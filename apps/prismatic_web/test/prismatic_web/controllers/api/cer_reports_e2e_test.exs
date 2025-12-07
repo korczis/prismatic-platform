@@ -7,8 +7,10 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
 
   MYCELIAL PATTERN: Uses centralized test fixtures from PrismaticCer.Test.Fixtures
   """
-  use PrismaticWeb.ConnCase, async: false  # async: false due to file system operations
-  use PrismaticCer.Test.Fixtures  # MYCELIAL: Centralized test data
+  # async: false due to file system operations
+  use PrismaticWeb.ConnCase, async: false
+  # MYCELIAL: Centralized test data
+  use PrismaticCer.Test.Fixtures
 
   alias PrismaticCer.Reporting
 
@@ -50,7 +52,6 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
       generated_reports =
         for report_type <- @report_types,
             format <- @formats do
-
           params = %{
             ico: @test_ico,
             type: report_type,
@@ -68,12 +69,12 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
 
           # Verify report was generated with correct metadata
           assert %{
-            "id" => ^report_id,
-            "entity_id" => @test_ico,
-            "type" => type_str,
-            "format" => format_str,
-            "status" => "completed"
-          } = json_response(conn_resp, 200)
+                   "id" => ^report_id,
+                   "entity_id" => @test_ico,
+                   "type" => type_str,
+                   "format" => format_str,
+                   "status" => "completed"
+                 } = json_response(conn_resp, 200)
 
           assert String.to_atom(type_str) == report_type
           assert String.to_atom(format_str) == format
@@ -89,12 +90,13 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
       conn_resp = get(conn, ~p"/api/cer/reports?ico=#{@test_ico}")
 
       assert %{
-        "reports" => reports,
-        "total" => total,
-        "page" => 1
-      } = json_response(conn_resp, 200)
+               "reports" => reports,
+               "total" => total,
+               "page" => 1
+             } = json_response(conn_resp, 200)
 
-      assert total >= 18  # May have more if previous tests left data
+      # May have more if previous tests left data
+      assert total >= 18
       assert length(reports) >= 18
 
       # Verify each generated report appears in the list
@@ -108,7 +110,8 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
       # Test filtering by type
       conn_resp = get(conn, ~p"/api/cer/reports?ico=#{@test_ico}&type=cer_annual")
       assert %{"reports" => annual_reports} = json_response(conn_resp, 200)
-      assert length(annual_reports) == 3  # 3 formats
+      # 3 formats
+      assert length(annual_reports) == 3
 
       for report <- annual_reports do
         assert report["type"] == "cer_annual"
@@ -127,7 +130,8 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
       # Verify no overlap between pages
       page1_ids = Enum.map(page1_reports, & &1["id"])
       page2_ids = Enum.map(page2_reports, & &1["id"])
-      assert length(page1_ids -- page2_ids) == 5  # No overlap
+      # No overlap
+      assert length(page1_ids -- page2_ids) == 5
 
       # === PHASE 3: GET SPECIFIC REPORTS ===
 
@@ -135,14 +139,14 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
         conn_resp = get(conn, ~p"/api/cer/reports/#{report_id}")
 
         assert %{
-          "id" => ^report_id,
-          "entity_id" => @test_ico,
-          "type" => type_str,
-          "format" => format_str,
-          "status" => "completed",
-          "generated_at" => generated_at,
-          "path" => path
-        } = json_response(conn_resp, 200)
+                 "id" => ^report_id,
+                 "entity_id" => @test_ico,
+                 "type" => type_str,
+                 "format" => format_str,
+                 "status" => "completed",
+                 "generated_at" => generated_at,
+                 "path" => path
+               } = json_response(conn_resp, 200)
 
         assert String.to_atom(type_str) == report_type
         assert String.to_atom(format_str) == format
@@ -157,12 +161,12 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
       conn_resp = get(conn, ~p"/api/cer/reports/#{sample_report_id}/status")
 
       assert %{
-        "id" => ^sample_report_id,
-        "status" => "completed",
-        "progress" => 100,
-        "estimated_completion" => nil,
-        "error" => nil
-      } = json_response(conn_resp, 200)
+               "id" => ^sample_report_id,
+               "status" => "completed",
+               "progress" => 100,
+               "estimated_completion" => nil,
+               "error" => nil
+             } = json_response(conn_resp, 200)
 
       # === PHASE 5: DOWNLOAD REPORTS ===
 
@@ -173,11 +177,12 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
         assert conn_resp.status == 200
 
         # Verify content type
-        expected_content_type = case format do
-          :html -> "text/html"
-          :pdf -> "application/pdf"
-          :json -> "application/json"
-        end
+        expected_content_type =
+          case format do
+            :html -> "text/html"
+            :pdf -> "application/pdf"
+            :json -> "application/json"
+          end
 
         assert [^expected_content_type] = get_resp_header(conn_resp, "content-type")
 
@@ -211,10 +216,10 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
         conn_resp = delete(conn, ~p"/api/cer/reports/#{report_id}")
 
         assert %{
-          "id" => ^report_id,
-          "deleted" => true,
-          "deleted_at" => deleted_at
-        } = json_response(conn_resp, 200)
+                 "id" => ^report_id,
+                 "deleted" => true,
+                 "deleted_at" => deleted_at
+               } = json_response(conn_resp, 200)
 
         assert is_binary(deleted_at)
 
@@ -292,7 +297,8 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
 
       # Try to download in PDF format (not generated)
       conn_resp = get(conn, ~p"/api/cer/reports/#{report_id}/download/pdf")
-      assert response(conn_resp, 400)  # Format not available
+      # Format not available
+      assert response(conn_resp, 400)
 
       # Clean up
       delete(conn, ~p"/api/cer/reports/#{report_id}")
@@ -303,7 +309,8 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
       tasks =
         for i <- 1..5 do
           Task.async(fn ->
-            ico = "#{@test_ico}#{i}"  # Different ICO for each task
+            # Different ICO for each task
+            ico = "#{@test_ico}#{i}"
 
             params = %{
               ico: ico,
@@ -322,7 +329,8 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
           end)
         end
 
-      report_ids = Task.await_many(tasks, 30_000)  # 30 second timeout
+      # 30 second timeout
+      report_ids = Task.await_many(tasks, 30_000)
 
       assert length(report_ids) == 5
       assert Enum.all?(report_ids, &String.starts_with?(&1, "RPT-"))
@@ -400,6 +408,7 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
   defp cleanup_test_reports do
     # Remove any test report files
     test_reports_dir = Path.join([File.cwd!(), "priv", "reports", @test_ico])
+
     if File.exists?(test_reports_dir) do
       File.rm_rf!(test_reports_dir)
     end

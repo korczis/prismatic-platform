@@ -211,18 +211,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   """
   def get_beneficial_owners(company_id, opts \\ []) do
     # Check if company_id looks like an ICO (8 digits) vs subjektId
-    subjekt_id = case String.match?(company_id, ~r/^\d{8}$/) do
-      true ->
-        # It's an ICO - need to search first to get subjektId
-        case search(company_id, search_type: :ico) do
-          {:ok, [%{data: %{company_id: sid}} | _]} -> sid
-          {:ok, []} -> company_id  # No results, try with ICO anyway
-          {:error, _} -> company_id  # Error, try with ICO anyway
-        end
-      false ->
-        # Already a subjektId or other format
-        company_id
-    end
+    subjekt_id =
+      case String.match?(company_id, ~r/^\d{8}$/) do
+        true ->
+          # It's an ICO - need to search first to get subjektId
+          case search(company_id, search_type: :ico) do
+            {:ok, [%{data: %{company_id: sid}} | _]} -> sid
+            # No results, try with ICO anyway
+            {:ok, []} -> company_id
+            # Error, try with ICO anyway
+            {:error, _} -> company_id
+          end
+
+        false ->
+          # Already a subjektId or other format
+          company_id
+      end
 
     with {:ok, details} <- get_details(subjekt_id, opts) do
       owners = extract_structured_beneficial_owners(details)
@@ -404,11 +408,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
           |> Enum.reject(&is_nil/1)
 
         # If no table rows found, check if we got a detail page instead
-        results = if Enum.empty?(results) do
-          extract_company_from_detail_page(document)
-        else
-          results
-        end
+        results =
+          if Enum.empty?(results) do
+            extract_company_from_detail_page(document)
+          else
+            results
+          end
 
         Logger.info("CommercialRegister parsed #{length(results)} companies for: #{search_term}")
         {:ok, results}
@@ -422,11 +427,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Extract company info from a detail page (when search redirects directly to detail)
   defp extract_company_from_detail_page(document) do
     # Look for links with subjektId parameter
-    subjekt_id = document
+    subjekt_id =
+      document
       |> Floki.find("a[href*='subjektId=']")
       |> List.first()
       |> case do
-        nil -> nil
+        nil ->
+          nil
+
         link ->
           href = Floki.attribute(link, "href") |> List.first()
           extract_id_from_url(href)
@@ -434,20 +442,25 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
 
     if subjekt_id && subjekt_id != "UNKNOWN_#{:rand.uniform(99999)}" do
       # Extract company details from the page
-      company_name = extract_text(document, "strong.left, th:contains('Název subjektu:') + td strong")
-      ico = extract_text(document, "th:contains('IČO:') + td strong")
+      company_name =
+        extract_text(document, "strong.left, th:contains('Název subjektu:') + td strong")
+
+      ico =
+        extract_text(document, "th:contains('IČO:') + td strong")
         |> then(fn ico -> if ico, do: String.replace(ico, ~r/\s+/, ""), else: nil end)
 
       if company_name do
-        [%{
-          company_id: subjekt_id,
-          company_name: company_name,
-          ico: ico || "unknown",
-          legal_form: "unknown",
-          registration_court: "unknown",
-          status: "active",
-          source_url: @search_endpoint
-        }]
+        [
+          %{
+            company_id: subjekt_id,
+            company_name: company_name,
+            ico: ico || "unknown",
+            legal_form: "unknown",
+            registration_court: "unknown",
+            status: "active",
+            source_url: @search_endpoint
+          }
+        ]
       else
         []
       end
@@ -492,6 +505,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     case Regex.run(~r/subjektId=(\d+)/, url) do
       [_, id] ->
         id
+
       _ ->
         # Fallback: try old detail URL format
         case Regex.run(~r/detail[\/=](\w+)/, url) do
@@ -678,19 +692,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   defp extract_shareholders(document) do
     # Czech Commercial Register uses div.vr-child sections for each shareholder
     # Look for sections containing "Společník:" (Shareholder:)
-    shareholder_sections = document
+    shareholder_sections =
+      document
       |> Floki.find("div.vr-child")
       |> Enum.filter(fn section ->
         text = Floki.text(section)
         String.contains?(text, "Společník:")
       end)
 
-    structured = shareholder_sections
+    structured =
+      shareholder_sections
       |> Enum.map(&extract_structured_shareholder_from_section/1)
       |> Enum.reject(&is_nil/1)
 
     # Extract basic list for backward compatibility
-    owners = Enum.map(structured, fn s -> Map.get(s, :name) end)
+    owners =
+      Enum.map(structured, fn s -> Map.get(s, :name) end)
       |> Enum.reject(&is_nil/1)
 
     %{
@@ -706,7 +723,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
 
     # Extract name - look for Czech names (can include titles like Mgr., Ing., etc.)
     # Names in Czech Commercial Register are typically in CAPS or with titles
-    name = section
+    name =
+      section
       |> Floki.find("span")
       |> Enum.map(&Floki.text/1)
       |> Enum.map(&String.trim/1)
@@ -714,29 +732,39 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
         # Look for patterns like "Mgr. DAVID THOMA" or "DAVID THOMA" or "David Novák"
         # Typical Czech name pattern: optional title, first name, last name
         String.length(text) >= 5 &&
-        String.match?(text, ~r/^(?:[A-Z][a-z]+\.?\s+)?[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ\s]+$/)
+          String.match?(
+            text,
+            ~r/^(?:[A-Z][a-z]+\.?\s+)?[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ\s]+$/
+          )
       end)
 
     # Extract ownership percentage from "Obchodní podíl: X%"
-    ownership_pct = case Regex.run(~r/Obchodní podíl:\s*(\d+(?:[.,]\d+)?)\s*%/, full_text) do
-      [_, pct_str] ->
-        normalized = String.replace(pct_str, ",", ".")
-        if String.contains?(normalized, ".") do
-          String.to_float(normalized)
-        else
-          String.to_integer(normalized) * 1.0
-        end
-      _ -> nil
-    end
+    ownership_pct =
+      case Regex.run(~r/Obchodní podíl:\s*(\d+(?:[.,]\d+)?)\s*%/, full_text) do
+        [_, pct_str] ->
+          normalized = String.replace(pct_str, ",", ".")
+
+          if String.contains?(normalized, ".") do
+            String.to_float(normalized)
+          else
+            String.to_integer(normalized) * 1.0
+          end
+
+        _ ->
+          nil
+      end
 
     # Extract capital contribution from "Vklad: X,- Kč"
-    share_value = case Regex.run(~r/Vklad:\s*([\d\s]+)(?:,-)?\s*Kč/, full_text) do
-      [_, value_str] ->
-        value_str
-        |> String.replace(~r/\s/, "")
-        |> String.to_integer()
-      _ -> nil
-    end
+    share_value =
+      case Regex.run(~r/Vklad:\s*([\d\s]+)(?:,-)?\s*Kč/, full_text) do
+        [_, value_str] ->
+          value_str
+          |> String.replace(~r/\s/, "")
+          |> String.to_integer()
+
+        _ ->
+          nil
+      end
 
     if name do
       %{
@@ -998,12 +1026,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # ARCHER SUPREME v2.0: Aggregate multiple shares owned by same person
   defp aggregate_ownership_by_name(owners, share_capital) do
     # Group owners by normalized name
-    owners_by_name = Enum.group_by(owners, fn owner ->
-      (Map.get(owner, :name) || "")
-      |> String.trim()
-      |> String.upcase()
-      |> String.replace(~r/\s+/, " ")
-    end)
+    owners_by_name =
+      Enum.group_by(owners, fn owner ->
+        (Map.get(owner, :name) || "")
+        |> String.trim()
+        |> String.upcase()
+        |> String.replace(~r/\s+/, " ")
+      end)
 
     # For each unique owner, sum their share values and calculate percentage
     Enum.map(owners_by_name, fn {_normalized_name, owner_shares} ->
@@ -1011,22 +1040,24 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
       primary_owner = List.first(owner_shares)
 
       # Sum all share values for this owner
-      total_share_value = owner_shares
+      total_share_value =
+        owner_shares
         |> Enum.map(&(Map.get(&1, :share_value) || 0))
         |> Enum.sum()
 
       # Calculate ownership percentage
-      ownership_pct = if total_share_value > 0 and share_capital != nil and not Decimal.eq?(share_capital, 0) do
-        Float.round(total_share_value / Decimal.to_float(share_capital) * 100, 2)
-      else
-        # ARCHER SUPREME v3.0: When share_capital is nil/zero but we have shares, assume 100% ownership
-        # This handles cases like HOPAX where share_capital isn't properly extracted
-        if total_share_value > 0 do
-          100.0
+      ownership_pct =
+        if total_share_value > 0 and share_capital != nil and not Decimal.eq?(share_capital, 0) do
+          Float.round(total_share_value / Decimal.to_float(share_capital) * 100, 2)
         else
-          Map.get(primary_owner, :ownership_pct) || 0.0
+          # ARCHER SUPREME v3.0: When share_capital is nil/zero but we have shares, assume 100% ownership
+          # This handles cases like HOPAX where share_capital isn't properly extracted
+          if total_share_value > 0 do
+            100.0
+          else
+            Map.get(primary_owner, :ownership_pct) || 0.0
+          end
         end
-      end
 
       # Return aggregated owner record
       Map.merge(primary_owner, %{
@@ -1090,34 +1121,46 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     # This avoids Floki's :contains() limitation while still capturing court data
 
     # 1. Get all text content from potential containers
-    all_elements = document
-    |> Floki.find("div, p, td, span, section, article")
-    |> Enum.map(&extract_text_from_element/1)
-    |> Enum.reject(&is_nil/1)
-    |> Enum.filter(fn text -> String.length(text) > 10 end)
+    all_elements =
+      document
+      |> Floki.find("div, p, td, span, section, article")
+      |> Enum.map(&extract_text_from_element/1)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.filter(fn text -> String.length(text) > 10 end)
 
     # 2. Filter for court-related content using regex patterns
     court_patterns = [
-      ~r/na\s+zakladě\s+rozsudku/i,      # "na základě rozsudku"
-      ~r/rozsudku.*krajsky.*soud/i,       # "rozsudku krajský soud"
-      ~r/krajsky.*soud.*ostrav/i,         # "krajský soud v ostravě"
-      ~r/soud.*zakaz.*dotac/i,            # "soud zákaz dotací"
-      ~r/zakaz.*prijmat.*dotac/i,         # "zákaz přijímat dotace"
-      ~r/nemůže.*prijmat.*dotac/i,        # "nemůže přijímat dotace"
-      ~r/ostrav.*olomouc/i,               # "ostrava - olomouc"
-      ~r/ref\.\s*č\./i,                   # "ref. č."
-      ~r/10.*let.*zakaz/i,                # "10 let zákaz"
-      ~r/vysok.*soud/i                    # "vysoký soud"
+      # "na základě rozsudku"
+      ~r/na\s+zakladě\s+rozsudku/i,
+      # "rozsudku krajský soud"
+      ~r/rozsudku.*krajsky.*soud/i,
+      # "krajský soud v ostravě"
+      ~r/krajsky.*soud.*ostrav/i,
+      # "soud zákaz dotací"
+      ~r/soud.*zakaz.*dotac/i,
+      # "zákaz přijímat dotace"
+      ~r/zakaz.*prijmat.*dotac/i,
+      # "nemůže přijímat dotace"
+      ~r/nemůže.*prijmat.*dotac/i,
+      # "ostrava - olomouc"
+      ~r/ostrav.*olomouc/i,
+      # "ref. č."
+      ~r/ref\.\s*č\./i,
+      # "10 let zákaz"
+      ~r/10.*let.*zakaz/i,
+      # "vysoký soud"
+      ~r/vysok.*soud/i
     ]
 
     # 3. Find text elements containing court-related patterns
-    court_texts = all_elements
-    |> Enum.filter(fn text ->
-      Enum.any?(court_patterns, fn pattern ->
-        Regex.match?(pattern, text)
+    court_texts =
+      all_elements
+      |> Enum.filter(fn text ->
+        Enum.any?(court_patterns, fn pattern ->
+          Regex.match?(pattern, text)
+        end)
       end)
-    end)
-    |> Enum.uniq()
+      |> Enum.uniq()
 
     # 4. Also look for "ostatní skutečnosti" sections
     other_facts_patterns = [
@@ -1128,19 +1171,21 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
       ~r/dodatecne.*informace/i
     ]
 
-    other_facts_texts = all_elements
-    |> Enum.filter(fn text ->
-      Enum.any?(other_facts_patterns, fn pattern ->
-        Regex.match?(pattern, text)
+    other_facts_texts =
+      all_elements
+      |> Enum.filter(fn text ->
+        Enum.any?(other_facts_patterns, fn pattern ->
+          Regex.match?(pattern, text)
+        end)
       end)
-    end)
-    |> Enum.uniq()
+      |> Enum.uniq()
 
     # 5. Combine court and other facts content
-    combined_texts = (court_texts ++ other_facts_texts)
-    |> Enum.uniq()
-    |> Enum.join(" | ")
-    |> String.trim()
+    combined_texts =
+      (court_texts ++ other_facts_texts)
+      |> Enum.uniq()
+      |> Enum.join(" | ")
+      |> String.trim()
 
     case combined_texts do
       "" -> ""

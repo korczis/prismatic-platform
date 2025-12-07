@@ -12,27 +12,40 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
 
   Run with: mix run test/benchmarks/cer_reports_benchmark.exs
   """
+  use PrismaticCer.Test.Fixtures
+
+  alias Benchee.Formatters.Console
+  alias Benchee.Formatters.HTML
+  alias PrismaticCer.Reporting
 
   # Import centralized test fixtures
   Code.require_file("../apps/prismatic_cer/test/support/test_fixtures.ex", __DIR__ <> "/../../../")
-  use PrismaticCer.Test.Fixtures
-
-  alias PrismaticCer.Reporting
 
   # Use well-known ICO from centralized fixtures
   @test_ico @well_known_ico
-  @report_types [:cer_annual, :nis2_incident, :due_diligence, :employee_screening, :risk_assessment, :monitoring_summary]
+  @report_types [
+    :cer_annual,
+    :nis2_incident,
+    :due_diligence,
+    :employee_screening,
+    :risk_assessment,
+    :monitoring_summary
+  ]
   @formats [:html, :pdf, :json]
 
   # Performance targets (in milliseconds)
-  @target_generation_time 5_000    # 5 seconds
-  @target_list_time 100            # 100ms
-  @target_get_time 50              # 50ms
-  @target_download_time 200        # 200ms
+  # 5 seconds
+  @target_generation_time 5_000
+  # 100ms
+  @target_list_time 100
+  # 50ms
+  @target_get_time 50
+  # 200ms
+  @target_download_time 200
 
   def run do
     IO.puts("\n🏹 ARCHER SUPREME CER Reports Performance Benchmark")
-    IO.puts("=" |> String.duplicate(80))
+    "=" |> String.duplicate(80) |> IO.puts()
     IO.puts("\n📊 Testing all 6 report types × 3 formats = 18 combinations")
     IO.puts("🎯 Performance Targets:")
     IO.puts("  - Generation: <#{@target_generation_time}ms")
@@ -73,7 +86,7 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
 
   defp benchmark_report_generation do
     IO.puts("\n📈 Benchmark 1: Report Generation Performance")
-    IO.puts("-" |> String.duplicate(80))
+    "-" |> String.duplicate(80) |> IO.puts()
 
     Benchee.run(
       %{
@@ -102,17 +115,15 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
           )
         end,
         "generate_risk_assessment_json" => fn ->
-          Reporting.generate(@test_ico, :risk_assessment,
-            format: :json
-          )
+          Reporting.generate(@test_ico, :risk_assessment, format: :json)
         end
       },
       time: 5,
       memory_time: 2,
       warmup: 1,
       formatters: [
-        {Benchee.Formatters.Console, extended_statistics: true},
-        {Benchee.Formatters.HTML, file: "bench/results/cer_reports_generation.html"}
+        {Console, extended_statistics: true},
+        {HTML, file: "bench/results/cer_reports_generation.html"}
       ],
       print: %{
         fast_warning: false,
@@ -126,7 +137,7 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
 
   defp benchmark_list_reports(test_reports) do
     IO.puts("\n📈 Benchmark 2: List Reports Performance")
-    IO.puts("-" |> String.duplicate(80))
+    "-" |> String.duplicate(80) |> IO.puts()
 
     Benchee.run(
       %{
@@ -150,8 +161,8 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
       memory_time: 2,
       warmup: 1,
       formatters: [
-        {Benchee.Formatters.Console, extended_statistics: true},
-        {Benchee.Formatters.HTML, file: "bench/results/cer_reports_list.html"}
+        {Console, extended_statistics: true},
+        {HTML, file: "bench/results/cer_reports_list.html"}
       ]
     )
 
@@ -161,14 +172,13 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
 
   defp benchmark_get_report(test_reports) do
     IO.puts("\n📈 Benchmark 3: Get Report Performance")
-    IO.puts("-" |> String.duplicate(80))
+    "-" |> String.duplicate(80) |> IO.puts()
 
     # Pick sample report IDs for different types
     sample_reports =
       test_reports
       |> Enum.group_by(fn {type, _, _} -> type end)
-      |> Enum.map(fn {type, reports} -> {type, reports |> List.first() |> elem(2)} end)
-      |> Map.new()
+      |> Map.new(fn {type, reports} -> {type, reports |> List.first() |> elem(2)} end)
 
     Benchee.run(
       %{
@@ -193,8 +203,8 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
       memory_time: 2,
       warmup: 1,
       formatters: [
-        {Benchee.Formatters.Console, extended_statistics: true},
-        {Benchee.Formatters.HTML, file: "bench/results/cer_reports_get.html"}
+        {Console, extended_statistics: true},
+        {HTML, file: "bench/results/cer_reports_get.html"}
       ]
     )
 
@@ -204,7 +214,7 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
 
   defp benchmark_download_report(test_reports) do
     IO.puts("\n📈 Benchmark 4: Download Report Performance")
-    IO.puts("-" |> String.duplicate(80))
+    "-" |> String.duplicate(80) |> IO.puts()
 
     {_, _, sample_html_id} = Enum.find(test_reports, fn {_, format, _} -> format == :html end)
     {_, _, sample_pdf_id} = Enum.find(test_reports, fn {_, format, _} -> format == :pdf end)
@@ -230,8 +240,8 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
       memory_time: 2,
       warmup: 1,
       formatters: [
-        {Benchee.Formatters.Console, extended_statistics: true},
-        {Benchee.Formatters.HTML, file: "bench/results/cer_reports_download.html"}
+        {Console, extended_statistics: true},
+        {HTML, file: "bench/results/cer_reports_download.html"}
       ]
     )
 
@@ -241,7 +251,7 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
 
   defp benchmark_concurrent_access(test_reports) do
     IO.puts("\n📈 Benchmark 5: Concurrent Access Performance")
-    IO.puts("-" |> String.duplicate(80))
+    "-" |> String.duplicate(80) |> IO.puts()
 
     {_, _, sample_id} = hd(test_reports)
 
@@ -266,6 +276,7 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
             Task.async(fn -> Reporting.get_report_status(sample_id) end),
             Task.async(fn -> Reporting.get_report_file(sample_id, :html) end)
           ]
+
           Task.await_many(tasks, 5_000)
         end
       },
@@ -273,8 +284,8 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
       memory_time: 2,
       warmup: 1,
       formatters: [
-        {Benchee.Formatters.Console, extended_statistics: true},
-        {Benchee.Formatters.HTML, file: "bench/results/cer_reports_concurrent.html"}
+        {Console, extended_statistics: true},
+        {HTML, file: "bench/results/cer_reports_concurrent.html"}
       ]
     )
 
@@ -283,7 +294,7 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
 
   defp benchmark_stress_test(test_reports) do
     IO.puts("\n📈 Benchmark 6: Stress Test - High Volume Operations")
-    IO.puts("-" |> String.duplicate(80))
+    "-" |> String.duplicate(80) |> IO.puts()
 
     Benchee.run(
       %{
@@ -303,6 +314,7 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
             Reporting.get_report(sample_id)
             Reporting.get_report_status(sample_id)
           end
+
           :ok
         end
       },
@@ -310,8 +322,8 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
       memory_time: 5,
       warmup: 2,
       formatters: [
-        {Benchee.Formatters.Console, extended_statistics: true},
-        {Benchee.Formatters.HTML, file: "bench/results/cer_reports_stress.html"}
+        {Console, extended_statistics: true},
+        {HTML, file: "bench/results/cer_reports_stress.html"}
       ]
     )
 
@@ -324,11 +336,12 @@ defmodule PrismaticWeb.Benchmarks.CerReportsBenchmark do
     # Generate test reports for all combinations
     for report_type <- @report_types,
         format <- @formats do
-      {:ok, report} = Reporting.generate(@test_ico, report_type,
-        format: format,
-        period: {~D[2025-01-01], ~D[2025-12-31]},
-        include_evidence: true
-      )
+      {:ok, report} =
+        Reporting.generate(@test_ico, report_type,
+          format: format,
+          period: {~D[2025-01-01], ~D[2025-12-31]},
+          include_evidence: true
+        )
 
       {report_type, format, report.id}
     end

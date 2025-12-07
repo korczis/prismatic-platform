@@ -161,8 +161,10 @@ defmodule PrismaticWeb.CerDashboardLive do
     # This prevents client-side timeout by responding immediately
     socket =
       socket
-      |> assign(:vetting_loading, true)  # Show loading state first
-      |> assign(:show_vetting_modal, true)  # Show modal immediately
+      # Show loading state first
+      |> assign(:vetting_loading, true)
+      # Show modal immediately
+      |> assign(:show_vetting_modal, true)
       |> assign(:selected_vetting, nil)
       |> assign(:vetting_error, nil)
       |> assign(:last_vetting_id, vetting_id)
@@ -395,78 +397,84 @@ defmodule PrismaticWeb.CerDashboardLive do
       try do
         # Wrap entire operation in try-catch to prevent ANY crash
         case PrismaticCer.Vetting.get_vetting_by_id(vetting_id) do
-        {:ok, vetting_detail} ->
-          Logger.info("✅ Vetting detail loaded successfully for #{vetting_id}")
-          Logger.debug("VET data loaded: ICO=#{vetting_detail.ico}, Risk=#{vetting_detail.risk_level}")
+          {:ok, vetting_detail} ->
+            Logger.info("✅ Vetting detail loaded successfully for #{vetting_id}")
+            Logger.debug("VET data loaded: ICO=#{vetting_detail.ico}, Risk=#{vetting_detail.risk_level}")
 
-          socket
-          |> assign(:selected_vetting, vetting_detail)
-          |> assign(:vetting_loading, false)
-          |> assign(:show_vetting_modal, true)
-          |> assign(:vetting_error, nil)
+            socket
+            |> assign(:selected_vetting, vetting_detail)
+            |> assign(:vetting_loading, false)
+            |> assign(:show_vetting_modal, true)
+            |> assign(:vetting_error, nil)
+
           # Don't show flash for successful load - it's expected
 
-        {:error, :timeout} ->
-          Logger.warning("⏱️  Timeout loading vetting detail for ID: #{vetting_id}")
-          # TACTICAL: On timeout, try one more time with direct database query
-          Logger.info("🔄 Attempting direct database query for #{vetting_id}")
+          {:error, :timeout} ->
+            Logger.warning("⏱️  Timeout loading vetting detail for ID: #{vetting_id}")
+            # TACTICAL: On timeout, try one more time with direct database query
+            Logger.info("🔄 Attempting direct database query for #{vetting_id}")
 
-          # Try direct query as fallback
-          case direct_vetting_query(vetting_id) do
-            {:ok, vetting_detail} ->
-              Logger.info("✅ Direct query successful for #{vetting_id}")
-              socket
-              |> assign(:selected_vetting, vetting_detail)
-              |> assign(:vetting_loading, false)
-              |> assign(:show_vetting_modal, true)
-              |> assign(:vetting_error, nil)
+            # Try direct query as fallback
+            case direct_vetting_query(vetting_id) do
+              {:ok, vetting_detail} ->
+                Logger.info("✅ Direct query successful for #{vetting_id}")
 
-            _ ->
-              # Still failed, show error
-              socket
-              |> assign(:vetting_loading, false)
-              |> assign(:show_vetting_modal, true)
-              |> assign(:selected_vetting, nil)
-              |> assign(:vetting_error, "Loading timeout. The vetting data may be very large. Try refreshing the page.")
-          end
+                socket
+                |> assign(:selected_vetting, vetting_detail)
+                |> assign(:vetting_loading, false)
+                |> assign(:show_vetting_modal, true)
+                |> assign(:vetting_error, nil)
 
-        {:error, :not_found} ->
-          # ARCHER SUPREME FIX: Enhanced phantom VET handling for VET-20251207-915696
-          Logger.warning("❌ ARCHER: Phantom VET detected - ID: #{vetting_id}")
+              _ ->
+                # Still failed, show error
+                socket
+                |> assign(:vetting_loading, false)
+                |> assign(:show_vetting_modal, true)
+                |> assign(:selected_vetting, nil)
+                |> assign(
+                  :vetting_error,
+                  "Loading timeout. The vetting data may be very large. Try refreshing the page."
+                )
+            end
 
-          # Provide detailed user-friendly error message
-          error_msg = if socket.assigns[:locale] == "cs" do
-            """
-            Případ prověření #{vetting_id} nebyl nalezen v databázi.
+          {:error, :not_found} ->
+            # ARCHER SUPREME FIX: Enhanced phantom VET handling for VET-20251207-915696
+            Logger.warning("❌ ARCHER: Phantom VET detected - ID: #{vetting_id}")
 
-            Toto ID bylo vygenerováno, ale proces prověření nebyl dokončen.
-            Zkuste prosím provést nové prověření společnosti.
-            """
-          else
-            """
-            Vetting case #{vetting_id} was not found in the database.
+            # Provide detailed user-friendly error message
+            error_msg =
+              if socket.assigns[:locale] == "cs" do
+                """
+                Případ prověření #{vetting_id} nebyl nalezen v databázi.
 
-            This ID was generated but the vetting process was not completed.
-            Please try conducting a new vetting for the company.
-            """
-          end
+                Toto ID bylo vygenerováno, ale proces prověření nebyl dokončen.
+                Zkuste prosím provést nové prověření společnosti.
+                """
+              else
+                """
+                Vetting case #{vetting_id} was not found in the database.
 
-          # Keep modal open with error message instead of crashing
-          socket
-          |> assign(:vetting_loading, false)
-          |> assign(:show_vetting_modal, true)
-          |> assign(:selected_vetting, nil)
-          |> assign(:vetting_error, error_msg)
-          |> put_flash(:error, "VET #{vetting_id} does not exist in the system")
+                This ID was generated but the vetting process was not completed.
+                Please try conducting a new vetting for the company.
+                """
+              end
 
-        {:error, reason} ->
-          Logger.error("❌ Error loading vetting for ID: #{vetting_id}, reason: #{inspect(reason)}")
-          # Keep modal open but show error
-          socket
-          |> assign(:vetting_loading, false)
-          |> assign(:show_vetting_modal, true)
-          |> assign(:selected_vetting, nil)
-          |> assign(:vetting_error, "Unable to load vetting details. Please try again.")
+            # Keep modal open with error message instead of crashing
+            socket
+            |> assign(:vetting_loading, false)
+            |> assign(:show_vetting_modal, true)
+            |> assign(:selected_vetting, nil)
+            |> assign(:vetting_error, error_msg)
+            |> put_flash(:error, "VET #{vetting_id} does not exist in the system")
+
+          {:error, reason} ->
+            Logger.error("❌ Error loading vetting for ID: #{vetting_id}, reason: #{inspect(reason)}")
+            # Keep modal open but show error
+            socket
+            |> assign(:vetting_loading, false)
+            |> assign(:show_vetting_modal, true)
+            |> assign(:selected_vetting, nil)
+            |> assign(:vetting_error, "Unable to load vetting details. Please try again.")
         end
       rescue
         exception ->
@@ -477,7 +485,8 @@ defmodule PrismaticWeb.CerDashboardLive do
           # Safely close modal and show user-friendly error
           socket
           |> assign(:vetting_loading, false)
-          |> assign(:show_vetting_modal, false)  # Close modal on critical error
+          # Close modal on critical error
+          |> assign(:show_vetting_modal, false)
           |> assign(:selected_vetting, nil)
           |> assign(:vetting_error, nil)
           |> put_flash(:error, "Unable to load vetting details. Please refresh the page and try again.")
@@ -488,18 +497,17 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   # TACTICAL: Direct database query fallback for timeout scenarios
   defp direct_vetting_query(vetting_id) do
-    try do
-      # Use the Vetting module's internal functionality instead
-      # This avoids direct Repo access from Web layer
-      Task.async(fn ->
-        PrismaticCer.Vetting.get_vetting_by_id(vetting_id)
-      end)
-      |> Task.await(20_000)
-    rescue
-      e ->
-        Logger.error("Direct query failed: #{inspect(e)}")
-        {:error, :query_failed}
+    # Use the Vetting module's internal functionality instead
+    # This avoids direct Repo access from Web layer
+    fn ->
+      PrismaticCer.Vetting.get_vetting_by_id(vetting_id)
     end
+    |> Task.async()
+    |> Task.await(20_000)
+  rescue
+    e ->
+      Logger.error("Direct query failed: #{inspect(e)}")
+      {:error, :query_failed}
   end
 
   ## Private Functions
@@ -544,7 +552,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     # Log for debugging
     if length(vettings) > 0 do
       Logger.debug("Loaded #{length(vettings)} vettings, most recent: #{List.first(vettings).id}")
-      Logger.debug("All VET IDs loaded: #{Enum.map(vettings, &(&1.id)) |> Enum.join(", ")}")
+      Logger.debug("All VET IDs loaded: #{Enum.map_join(vettings, ", ", & &1.id)}")
     end
 
     assign(socket, :vettings, vettings)
@@ -2071,7 +2079,9 @@ defmodule PrismaticWeb.CerDashboardLive do
             <div class="space-y-3">
               <!-- Risk Level -->
               <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :risk_level) || safe_get_nested(@vetting, :nominee_risk_assessment, :overall_risk) do %>
-                <% risk_level = safe_get_nested(@vetting, :nominee_risk_assessment, :risk_level) || safe_get_nested(@vetting, :nominee_risk_assessment, :overall_risk)
+                <% risk_level =
+                  safe_get_nested(@vetting, :nominee_risk_assessment, :risk_level) ||
+                    safe_get_nested(@vetting, :nominee_risk_assessment, :overall_risk)
 
                 {risk_color, risk_text_cs, risk_text_en} =
                   case risk_level do
@@ -2111,10 +2121,8 @@ defmodule PrismaticWeb.CerDashboardLive do
                     {if @locale == "cs", do: "Skóre rizika:", else: "Risk Score:"}
                   </span>
                   <span class="text-sm text-amber-800 dark:text-amber-200 font-mono">
-                    {
-                      risk_score = safe_get_nested(@vetting, :nominee_risk_assessment, :risk_score) || 0
-                      Float.round(risk_score * 100, 1)
-                    }%
+                    {risk_score = safe_get_nested(@vetting, :nominee_risk_assessment, :risk_score) || 0
+                    Float.round(risk_score * 100, 1)}%
                   </span>
                 </div>
               <% end %>
@@ -2285,15 +2293,20 @@ defmodule PrismaticWeb.CerDashboardLive do
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <!-- Background overlay -->
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-
-        <!-- Modal panel -->
+        
+    <!-- Modal panel -->
         <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <div class="sm:flex sm:items-start">
               <!-- Error Icon -->
               <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900 sm:mx-0 sm:h-10 sm:w-10">
                 <svg class="h-6 w-6 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
                 </svg>
               </div>
               <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
@@ -2387,27 +2400,27 @@ defmodule PrismaticWeb.CerDashboardLive do
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-2">
-                <%= if @locale == "cs", do: "Informace o společnosti", else: "Company Information" %>
+                {if @locale == "cs", do: "Informace o společnosti", else: "Company Information"}
               </h4>
               <dl class="space-y-1">
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">
-                    <%= if @locale == "cs", do: "Název:", else: "Name:" %>
+                    {if @locale == "cs", do: "Název:", else: "Name:"}
                   </dt>
                   <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= Map.get(@vetting, :company_name) || "N/A" %>
+                    {Map.get(@vetting, :company_name) || "N/A"}
                   </dd>
                 </div>
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">IČO:</dt>
-                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= @vetting.ico %></dd>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white">{@vetting.ico}</dd>
                 </div>
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">
-                    <%= if @locale == "cs", do: "Datum:", else: "Date:" %>
+                    {if @locale == "cs", do: "Datum:", else: "Date:"}
                   </dt>
                   <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= Calendar.strftime(@vetting.vetted_at, "%d.%m.%Y %H:%M") %>
+                    {Calendar.strftime(@vetting.vetted_at, "%d.%m.%Y %H:%M")}
                   </dd>
                 </div>
               </dl>
@@ -2416,32 +2429,32 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Risk Assessment -->
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-2">
-                <%= if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment" %>
+                {if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment"}
               </h4>
               <dl class="space-y-1">
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">
-                    <%= if @locale == "cs", do: "Úroveň:", else: "Level:" %>
+                    {if @locale == "cs", do: "Úroveň:", else: "Level:"}
                   </dt>
                   <dd class={"text-sm font-medium #{risk_level_color(@vetting.risk_level)}"}>
-                    <%= risk_level_label(@vetting.risk_level, @locale) %>
+                    {risk_level_label(@vetting.risk_level, @locale)}
                   </dd>
                 </div>
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">
-                    <%= if @locale == "cs", do: "Skóre:", else: "Score:" %>
+                    {if @locale == "cs", do: "Skóre:", else: "Score:"}
                   </dt>
-                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= Float.round(@vetting.risk_score, 3) %></dd>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white">{Float.round(@vetting.risk_score, 3)}</dd>
                 </div>
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">
-                    <%= if @locale == "cs", do: "Shoda:", else: "Compliant:" %>
+                    {if @locale == "cs", do: "Shoda:", else: "Compliant:"}
                   </dt>
                   <dd class={"text-sm font-medium #{if @vetting.compliant, do: "text-green-600", else: "text-red-600"}"}>
                     <%= if @vetting.compliant do %>
-                      <%= if @locale == "cs", do: "✓ Vyhovuje", else: "✓ Yes" %>
+                      {if @locale == "cs", do: "✓ Vyhovuje", else: "✓ Yes"}
                     <% else %>
-                      <%= if @locale == "cs", do: "✗ Nevyhovuje", else: "✗ No" %>
+                      {if @locale == "cs", do: "✗ Nevyhovuje", else: "✗ No"}
                     <% end %>
                   </dd>
                 </div>
@@ -2452,12 +2465,12 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Sources Checked -->
           <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
             <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-              <%= if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked" %>
+              {if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked"}
             </h4>
             <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
               <%= for source <- @vetting.sources_checked do %>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100">
-                  ✓ <%= source_label(source, @locale) %>
+                  ✓ {source_label(source, @locale)}
                 </span>
               <% end %>
             </div>
@@ -2467,20 +2480,20 @@ defmodule PrismaticWeb.CerDashboardLive do
           <%= if length(@vetting.legal_issues) > 0 do %>
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-                <%= if @locale == "cs", do: "Právní problémy", else: "Legal Issues" %>
+                {if @locale == "cs", do: "Právní problémy", else: "Legal Issues"}
                 <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
-                  (<%= length(@vetting.legal_issues) %>)
+                  ({length(@vetting.legal_issues)})
                 </span>
               </h4>
               <div class="space-y-2 max-h-40 overflow-y-auto">
                 <%= for issue <- @vetting.legal_issues do %>
                   <div class="p-2 bg-white dark:bg-gray-800 rounded border-l-4 border-red-400">
                     <div class="text-sm font-medium text-gray-900 dark:text-white">
-                      <%= issue.description %>
+                      {issue.description}
                     </div>
                     <%= if issue.case_number do %>
                       <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">
-                        <%= if @locale == "cs", do: "Číslo:", else: "Case:" %> <%= issue.case_number %>
+                        {if @locale == "cs", do: "Číslo:", else: "Case:"} {issue.case_number}
                       </div>
                     <% end %>
                   </div>
@@ -2502,12 +2515,12 @@ defmodule PrismaticWeb.CerDashboardLive do
                 </div>
                 <div class="ml-3">
                   <h3 class="text-sm font-medium text-green-800 dark:text-green-200">
-                    <%= if @locale == "cs", do: "Žádné právní problémy", else: "No Legal Issues" %>
+                    {if @locale == "cs", do: "Žádné právní problémy", else: "No Legal Issues"}
                   </h3>
                   <div class="text-sm text-green-700 dark:text-green-300 mt-1">
-                    <%= if @locale == "cs",
+                    {if @locale == "cs",
                       do: "Nebyly nalezeny žádné právní problémy.",
-                      else: "No legal issues were identified." %>
+                      else: "No legal issues were identified."}
                   </div>
                 </div>
               </div>
@@ -2518,9 +2531,9 @@ defmodule PrismaticWeb.CerDashboardLive do
           <%= if length(@vetting.beneficial_owners) > 0 do %>
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-                <%= if @locale == "cs", do: "Skuteční vlastníci", else: "Beneficial Owners" %>
+                {if @locale == "cs", do: "Skuteční vlastníci", else: "Beneficial Owners"}
                 <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
-                  (<%= length(@vetting.beneficial_owners) %>)
+                  ({length(@vetting.beneficial_owners)})
                 </span>
               </h4>
               <div class="space-y-2 max-h-32 overflow-y-auto">
@@ -2543,7 +2556,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                     <%= if is_probable_ubo do %>
                       <div class="absolute -top-1 -right-1">
                         <span class="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded-full">
-                          <%= if @locale == "cs", do: "Pravděpodobný UBO", else: "Probable UBO" %>
+                          {if @locale == "cs", do: "Pravděpodobný UBO", else: "Probable UBO"}
                         </span>
                       </div>
                     <% end %>
@@ -2554,7 +2567,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                         else: "text-gray-900 dark:text-white"
                       )
                     ]}>
-                      <%= get_owner_name(owner) %>
+                      {get_owner_name(owner)}
                     </div>
                     <%= if get_owner_share(owner) || get_owner_ownership(owner) do %>
                       <div class={[
@@ -2564,7 +2577,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                           else: "text-gray-600 dark:text-gray-300"
                         )
                       ]}>
-                        <%= if @locale == "cs", do: "Podíl:", else: "Share:" %> <%= Float.round(current_ownership, 1) %>%
+                        {if @locale == "cs", do: "Podíl:", else: "Share:"} {Float.round(current_ownership, 1)}%
                       </div>
                     <% end %>
                     <%= if get_owner_role(owner) do %>
@@ -2575,7 +2588,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                           else: "text-gray-600 dark:text-gray-300"
                         )
                       ]}>
-                        <%= if @locale == "cs", do: "Role:", else: "Role:" %> <%= get_owner_role(owner) %>
+                        {if @locale == "cs", do: "Role:", else: "Role:"} {get_owner_role(owner)}
                       </div>
                     <% end %>
                   </div>
@@ -2603,7 +2616,9 @@ defmodule PrismaticWeb.CerDashboardLive do
             <div class="space-y-3">
               <!-- Risk Level -->
               <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :risk_level) || safe_get_nested(@vetting, :nominee_risk_assessment, :overall_risk) do %>
-                <% risk_level = safe_get_nested(@vetting, :nominee_risk_assessment, :risk_level) || safe_get_nested(@vetting, :nominee_risk_assessment, :overall_risk)
+                <% risk_level =
+                  safe_get_nested(@vetting, :nominee_risk_assessment, :risk_level) ||
+                    safe_get_nested(@vetting, :nominee_risk_assessment, :overall_risk)
 
                 {risk_color, risk_text_cs, risk_text_en} =
                   case risk_level do
@@ -2643,10 +2658,8 @@ defmodule PrismaticWeb.CerDashboardLive do
                     {if @locale == "cs", do: "Skóre rizika:", else: "Risk Score:"}
                   </span>
                   <span class="text-sm text-amber-800 dark:text-amber-200 font-mono">
-                    {
-                      risk_score = safe_get_nested(@vetting, :nominee_risk_assessment, :risk_score) || 0
-                      Float.round(risk_score * 100, 1)
-                    }%
+                    {risk_score = safe_get_nested(@vetting, :nominee_risk_assessment, :risk_score) || 0
+                    Float.round(risk_score * 100, 1)}%
                   </span>
                 </div>
               <% end %>
@@ -3139,15 +3152,18 @@ defmodule PrismaticWeb.CerDashboardLive do
     field_string = Atom.to_string(field)
     vetting[field] || vetting[field_string]
   end
+
   defp get_vetting_field(_, _), do: nil
 
   defp safe_get_nested(map, key1, key2) when is_map(map) do
     case get_vetting_field(map, key1) do
       nested_map when is_map(nested_map) ->
         get_vetting_field(nested_map, key2)
+
       _ ->
         nil
     end
   end
+
   defp safe_get_nested(_, _, _), do: nil
 end

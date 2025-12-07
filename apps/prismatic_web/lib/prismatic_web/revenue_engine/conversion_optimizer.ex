@@ -29,11 +29,11 @@ defmodule PrismaticWeb.RevenueEngine.ConversionOptimizer do
   - Revenue impact of optimizations
   """
 
+  import Ecto.Query
+
   alias PrismaticWeb.Billing
   alias PrismaticWeb.Repo
   alias PrismaticWeb.RevenueEngine.ConversionEvent
-
-  import Ecto.Query
 
   require Logger
 
@@ -164,21 +164,18 @@ defmodule PrismaticWeb.RevenueEngine.ConversionOptimizer do
 
   defp calculate_trial_to_paid_rate do
     # Query active subscriptions that converted from trial
-    thirty_days_ago = DateTime.utc_now() |> DateTime.add(-30, :day)
+    thirty_days_ago = DateTime.add(DateTime.utc_now(), -30, :day)
 
     trial_conversions =
-      from(s in Billing.Subscription,
-        where: s.trial_start >= ^thirty_days_ago and s.status == "active",
-        select: count(s.id)
-      )
-      |> Repo.one() || 0
+      Repo.one(
+        from(s in Billing.Subscription,
+          where: s.trial_start >= ^thirty_days_ago and s.status == "active",
+          select: count(s.id)
+        )
+      ) || 0
 
     total_trials =
-      from(s in Billing.Subscription,
-        where: s.trial_start >= ^thirty_days_ago,
-        select: count(s.id)
-      )
-      |> Repo.one() || 0
+      Repo.one(from(s in Billing.Subscription, where: s.trial_start >= ^thirty_days_ago, select: count(s.id))) || 0
 
     if total_trials > 0 do
       Float.round(trial_conversions / total_trials * 100, 2)
@@ -217,8 +214,7 @@ defmodule PrismaticWeb.RevenueEngine.ConversionOptimizer do
   end
 
   defp get_current_trial_health do
-    active_trials = Billing.list_active_subscriptions()
-                    |> Enum.filter(&(&1.status == "trialing"))
+    active_trials = Enum.filter(Billing.list_active_subscriptions(), &(&1.status == "trialing"))
 
     %{
       total_active_trials: length(active_trials),
@@ -277,9 +273,10 @@ defmodule PrismaticWeb.RevenueEngine.ConversionOptimizer do
   end
 
   defp calculate_optimization_impact(recommendations) do
-    total_estimated_revenue = recommendations
-                              |> Enum.map(&extract_revenue_estimate/1)
-                              |> Enum.sum()
+    total_estimated_revenue =
+      recommendations
+      |> Enum.map(&extract_revenue_estimate/1)
+      |> Enum.sum()
 
     %{
       total_estimated_monthly_revenue: total_estimated_revenue,
@@ -392,7 +389,8 @@ defmodule PrismaticWeb.RevenueEngine.ConversionOptimizer do
 
   defp calculate_estimated_customer_value(segment) do
     case segment do
-      :enterprise -> 4999 * 12  # Annual enterprise value
+      # Annual enterprise value
+      :enterprise -> 4999 * 12
       :professional_services -> 999 * 12
       _ -> 299 * 12
     end

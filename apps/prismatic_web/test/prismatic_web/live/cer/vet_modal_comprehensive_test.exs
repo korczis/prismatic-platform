@@ -12,10 +12,12 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
   Created: 2025-12-07 (ARCHER SUPREME VET Modal Crisis Resolution)
   """
   use PrismaticWeb.ConnCase
-  import Phoenix.LiveViewTest
+
   import Mox
+  import Phoenix.LiveViewTest
 
   alias PrismaticCer.Vetting
+  alias PrismaticCer.Vetting.Mock
 
   @moduletag :vet_modal_comprehensive
 
@@ -47,7 +49,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
   describe "VET modal display for existing VETs" do
     test "shows modal immediately for existing VET", %{conn: conn, existing_vet: existing_vet} do
       # Mock existing VET
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn "VET-20251207-999001" ->
+      expect(Mock, :get_vetting_by_id, fn "VET-20251207-999001" ->
         {:ok, existing_vet}
       end)
 
@@ -74,7 +76,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
     end
 
     test "displays all VET details correctly in modal", %{conn: conn, existing_vet: existing_vet} do
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn _ -> {:ok, existing_vet} end)
+      expect(Mock, :get_vetting_by_id, fn _ -> {:ok, existing_vet} end)
 
       {:ok, view, _html} = live(conn, ~p"/cer?tab=vetting")
 
@@ -87,21 +89,27 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
       assert html =~ existing_vet.id
       assert html =~ existing_vet.ico
       assert html =~ existing_vet.company_name
-      assert html =~ "0.025"  # risk score
-      assert html =~ "MINIMAL"  # risk level
-      assert html =~ "✅"  # compliant indicator
-      assert html =~ "ares"  # sources checked
+      # risk score
+      assert html =~ "0.025"
+      # risk level
+      assert html =~ "MINIMAL"
+      # compliant indicator
+      assert html =~ "✅"
+      # sources checked
+      assert html =~ "ares"
       assert html =~ "isir"
-      assert html =~ "2025-12-07"  # vetted date
+      # vetted date
+      assert html =~ "2025-12-07"
     end
   end
 
   describe "VET modal behavior for phantom VETs" do
     test "shows error message for non-existent VET (phantom VET)", %{conn: conn} do
-      phantom_vet_id = "VET-20251207-154228"  # The actual reported phantom VET
+      # The actual reported phantom VET
+      phantom_vet_id = "VET-20251207-154228"
 
       # Mock phantom VET (doesn't exist)
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn ^phantom_vet_id ->
+      expect(Mock, :get_vetting_by_id, fn ^phantom_vet_id ->
         {:error, :not_found}
       end)
 
@@ -118,7 +126,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
 
       # Should show error flash message
       assert has_element?(view, "[data-test='flash-error']")
-      flash_html = element(view, "[data-test='flash-error']") |> render()
+      flash_html = view |> element("[data-test='flash-error']") |> render()
       assert flash_html =~ phantom_vet_id
       assert flash_html =~ "not found"
       assert flash_html =~ "may not have been created yet"
@@ -129,14 +137,17 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
 
     test "handles multiple phantom VET clicks gracefully", %{conn: conn} do
       phantom_vets = [
-        "VET-20251207-154228",  # Reported phantom VET
-        "VET-20251207-019781",  # Previous phantom VET
-        "VET-20251207-999999"   # Another phantom VET
+        # Reported phantom VET
+        "VET-20251207-154228",
+        # Previous phantom VET
+        "VET-20251207-019781",
+        # Another phantom VET
+        "VET-20251207-999999"
       ]
 
       # Mock all as phantom VETs
       Enum.each(phantom_vets, fn vet_id ->
-        expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn ^vet_id ->
+        expect(Mock, :get_vetting_by_id, fn ^vet_id ->
           {:error, :not_found}
         end)
       end)
@@ -164,7 +175,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
       timeout_vet_id = "VET-20251207-TIMEOUT"
 
       # Mock timeout on first call
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn ^timeout_vet_id ->
+      expect(Mock, :get_vetting_by_id, fn ^timeout_vet_id ->
         {:error, :timeout}
       end)
 
@@ -188,7 +199,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
       error_vet_id = "VET-20251207-ERROR"
 
       # Mock database error
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn ^error_vet_id ->
+      expect(Mock, :get_vetting_by_id, fn ^error_vet_id ->
         {:error, :database_error}
       end)
 
@@ -213,7 +224,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
       error_vet_id = "VET-20251207-CRASH"
 
       # Mock unexpected error
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn ^error_vet_id ->
+      expect(Mock, :get_vetting_by_id, fn ^error_vet_id ->
         raise "Simulated crash"
       end)
 
@@ -230,13 +241,13 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
 
       # Should show some form of error handling
       assert has_element?(view, "[data-test='flash-error']") or
-             has_element?(view, "[data-test='vetting-error']")
+               has_element?(view, "[data-test='vetting-error']")
     end
   end
 
   describe "VET modal close functionality" do
     test "modal can be closed with close button", %{conn: conn, existing_vet: existing_vet} do
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn _ -> {:ok, existing_vet} end)
+      expect(Mock, :get_vetting_by_id, fn _ -> {:ok, existing_vet} end)
 
       {:ok, view, _html} = live(conn, ~p"/cer?tab=vetting")
 
@@ -256,7 +267,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
     end
 
     test "modal can be closed by clicking outside (overlay)", %{conn: conn, existing_vet: existing_vet} do
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn _ -> {:ok, existing_vet} end)
+      expect(Mock, :get_vetting_by_id, fn _ -> {:ok, existing_vet} end)
 
       {:ok, view, _html} = live(conn, ~p"/cer?tab=vetting")
 
@@ -276,7 +287,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
     end
 
     test "modal state is properly reset after closing", %{conn: conn, existing_vet: existing_vet} do
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn _ -> {:ok, existing_vet} end)
+      expect(Mock, :get_vetting_by_id, fn _ -> {:ok, existing_vet} end)
 
       {:ok, view, _html} = live(conn, ~p"/cer?tab=vetting")
 
@@ -305,22 +316,31 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
   describe "UI crash prevention" do
     test "never crashes regardless of VET ID format", %{conn: conn} do
       invalid_vet_ids = [
-        "",  # empty string
-        "invalid",  # wrong format
-        "VET-",  # incomplete
-        "VET-20251207-",  # incomplete
-        "VET-99999999-999999",  # future date
-        "VET-20000101-000000",  # old date
-        nil,  # nil (if somehow passed)
-        123,  # number (if somehow passed)
-        "VET-20251207-154228-EXTRA"  # too long
+        # empty string
+        "",
+        # wrong format
+        "invalid",
+        # incomplete
+        "VET-",
+        # incomplete
+        "VET-20251207-",
+        # future date
+        "VET-99999999-999999",
+        # old date
+        "VET-20000101-000000",
+        # nil (if somehow passed)
+        nil,
+        # number (if somehow passed)
+        123,
+        # too long
+        "VET-20251207-154228-EXTRA"
       ]
 
       {:ok, view, _html} = live(conn, ~p"/cer?tab=vetting")
 
       Enum.each(invalid_vet_ids, fn vet_id ->
         # Mock all as not found
-        expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn _ ->
+        expect(Mock, :get_vetting_by_id, fn _ ->
           {:error, :not_found}
         end)
 
@@ -330,7 +350,8 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
           |> element("[phx-click='show_vetting_detail']")
           |> render_click(%{"vetting_id" => vet_id})
         rescue
-          _ -> :ok  # If it errors in test setup, that's fine
+          # If it errors in test setup, that's fine
+          _ -> :ok
         end
 
         # View should still be functional
@@ -341,7 +362,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
     test "handles rapid clicking gracefully", %{conn: conn} do
       vet_id = "VET-20251207-RAPID"
 
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn _ ->
+      expect(Mock, :get_vetting_by_id, fn _ ->
         {:error, :not_found}
       end)
 
@@ -366,7 +387,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
     test "shows meaningful error messages for phantom VETs", %{conn: conn} do
       phantom_vet_id = "VET-20251207-154228"
 
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn _ ->
+      expect(Mock, :get_vetting_by_id, fn _ ->
         {:error, :not_found}
       end)
 
@@ -377,7 +398,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
       |> render_click(%{"vetting_id" => phantom_vet_id})
 
       # Check error message is user-friendly
-      flash_html = element(view, "[data-test='flash-error']") |> render()
+      flash_html = view |> element("[data-test='flash-error']") |> render()
       assert flash_html =~ phantom_vet_id
       assert flash_html =~ "not found"
       assert flash_html =~ "may not have been created yet"
@@ -387,7 +408,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
     test "provides appropriate loading feedback", %{conn: conn} do
       timeout_vet_id = "VET-20251207-LOAD"
 
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn _ ->
+      expect(Mock, :get_vetting_by_id, fn _ ->
         {:error, :timeout}
       end)
 
@@ -411,7 +432,7 @@ defmodule PrismaticWeb.CerDashboardLive.VetModalComprehensiveTest do
       refute has_element?(view, "[data-test='vetting-modal']")
 
       # After clicking phantom VET, should return to no modal
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn _ ->
+      expect(Mock, :get_vetting_by_id, fn _ ->
         {:error, :not_found}
       end)
 

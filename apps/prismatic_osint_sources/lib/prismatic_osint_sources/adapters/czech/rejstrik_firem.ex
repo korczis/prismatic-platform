@@ -29,22 +29,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   @timeout 15_000
 
   @type company_info :: %{
-    ico: String.t(),
-    name: String.t(),
-    legal_form: String.t() | nil,
-    address: String.t() | nil,
-    founded: Date.t() | nil,
-    share_capital: integer() | nil,
-    status: String.t() | nil
-  }
+          ico: String.t(),
+          name: String.t(),
+          legal_form: String.t() | nil,
+          address: String.t() | nil,
+          founded: Date.t() | nil,
+          share_capital: integer() | nil,
+          status: String.t() | nil
+        }
 
   @type owner :: %{
-    name: String.t(),
-    ownership_percentage: float() | nil,
-    role: String.t() | nil,
-    since: Date.t() | nil,
-    address: String.t() | nil
-  }
+          name: String.t(),
+          ownership_percentage: float() | nil,
+          role: String.t() | nil,
+          since: Date.t() | nil,
+          address: String.t() | nil
+        }
 
   # ============================================================================
   # Public API
@@ -231,7 +231,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
             |> List.first()
             |> String.trim()
 
-          _ -> nil
+          _ ->
+            nil
         end
     end
   end
@@ -275,6 +276,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       _ ->
         # Try alternative patterns
         text = Floki.text(doc)
+
         case Regex.run(~r/Sídlo:\s*([^,\n]+(?:,\s*[^,\n]+){0,3})/, text) do
           [_, address] -> String.trim(address)
           _ -> nil
@@ -290,7 +292,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       [_, date_str] ->
         parse_czech_date(date_str)
 
-      _ -> nil
+      _ ->
+        nil
     end
   end
 
@@ -304,7 +307,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
         |> String.replace(~r/\s/, "")
         |> String.to_integer()
 
-      _ -> nil
+      _ ->
+        nil
     end
   end
 
@@ -340,7 +344,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
 
     Enum.find_value(selectors, fn selector ->
       case Floki.find(doc, selector) do
-        [] -> nil
+        [] ->
+          nil
+
         [element | _] ->
           # Get parent or sibling that contains the full section
           find_section_container(doc, element)
@@ -359,7 +365,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
 
     Enum.find_value(selectors, fn selector ->
       case Floki.find(doc, selector) do
-        [] -> nil
+        [] ->
+          nil
+
         [element | _] ->
           find_section_container(doc, element)
       end
@@ -421,7 +429,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
           _ -> nil
         end
 
-      _ -> nil
+      _ ->
+        nil
     end
   end
 end

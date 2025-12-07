@@ -20,6 +20,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: "JOZEF PAVLIK", share_value: 5_000_000},
         %{name: "JOZEF PAVLIK", share_value: 5_000_000}
       ]
+
       share_capital = Decimal.new("15000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -39,6 +40,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: "Jozef Pavlik", share_value: 5_000_000},
         %{name: "jozef pavlik", share_value: 5_000_000}
       ]
+
       share_capital = Decimal.new("15000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -56,6 +58,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: "  JOZEF PAVLIK  ", share_value: 5_000_000},
         %{name: "JOZEF  PAVLIK", share_value: 5_000_000}
       ]
+
       share_capital = Decimal.new("15000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -73,6 +76,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: "Owner A", share_value: 500_000},
         %{name: "Owner B", share_value: 500_000}
       ]
+
       share_capital = Decimal.new("1000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -91,6 +95,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: "Majority Owner", share_value: 700_000},
         %{name: "Minority Owner", share_value: 300_000}
       ]
+
       share_capital = Decimal.new("1000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -111,6 +116,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: "Owner B", share_value: 300_000},
         %{name: "Owner A", share_value: 300_000}
       ]
+
       share_capital = Decimal.new("1000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -120,7 +126,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
       owner_a = Enum.find(result, fn o -> String.contains?(o.name, "Owner A") end)
       owner_b = Enum.find(result, fn o -> String.contains?(o.name, "Owner B") end)
 
-      assert owner_a.ownership_pct == 70.0  # 400k + 300k = 700k = 70%
+      # 400k + 300k = 700k = 70%
+      assert owner_a.ownership_pct == 70.0
       assert owner_a.shares_count == 2
       assert owner_b.ownership_pct == 30.0
       assert owner_b.shares_count == 1
@@ -141,6 +148,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
       owners = [
         %{name: "Owner A", share_value: 500_000}
       ]
+
       share_capital = Decimal.new("0")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -154,6 +162,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: "Owner A", share_value: nil},
         %{name: "Owner A", share_value: 500_000}
       ]
+
       share_capital = Decimal.new("500000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -169,6 +178,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: nil, share_value: 500_000},
         %{name: "Owner B", share_value: 500_000}
       ]
+
       share_capital = Decimal.new("1000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -181,6 +191,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
       owners = [
         %{name: "Owner A", share_value: 500_000, ownership_pct: 25.0}
       ]
+
       share_capital = Decimal.new("1000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -188,7 +199,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
       # Should recalculate ownership_pct based on share_value
       assert length(result) == 1
       [owner] = result
-      assert owner.ownership_pct == 50.0  # Recalculated, not the original 25.0
+      # Recalculated, not the original 25.0
+      assert owner.ownership_pct == 50.0
     end
   end
 
@@ -200,6 +212,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: "JOZEF PAVLIK", share_value: 5_000_000, share_type: "základní podíl B"},
         %{name: "JOZEF PAVLIK", share_value: 5_000_000, share_type: "základní podíl C"}
       ]
+
       share_capital = Decimal.new("15000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -219,6 +232,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: "Majority Shareholder", share_value: 4_000_000, share_type: "základní podíl B"},
         %{name: "Minority Shareholder", share_value: 5_000_000, share_type: "základní podíl C"}
       ]
+
       share_capital = Decimal.new("15000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -228,8 +242,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
       majority = Enum.find(result, fn o -> String.contains?(o.name, "Majority") end)
       minority = Enum.find(result, fn o -> String.contains?(o.name, "Minority") end)
 
-      assert_in_delta majority.ownership_pct, 66.67, 0.01  # 10M / 15M
-      assert_in_delta minority.ownership_pct, 33.33, 0.01  # 5M / 15M
+      # 10M / 15M
+      assert_in_delta majority.ownership_pct, 66.67, 0.01
+      # 5M / 15M
+      assert_in_delta minority.ownership_pct, 33.33, 0.01
     end
   end
 
@@ -240,6 +256,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: "Owner B", share_value: 333_333},
         %{name: "Owner C", share_value: 333_334}
       ]
+
       share_capital = Decimal.new("1000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
@@ -255,18 +272,21 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterOwnershipTest d
         %{name: "Owner A", share_value: 1},
         %{name: "Owner B", share_value: 999_999}
       ]
+
       share_capital = Decimal.new("1000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
 
       owner_a = Enum.find(result, fn o -> String.contains?(o.name, "Owner A") end)
-      assert owner_a.ownership_pct == 0.0  # Rounds to 0
+      # Rounds to 0
+      assert owner_a.ownership_pct == 0.0
     end
 
     test "handles very large share capital" do
       owners = [
         %{name: "Owner A", share_value: 5_000_000_000}
       ]
+
       share_capital = Decimal.new("5000000000")
 
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)

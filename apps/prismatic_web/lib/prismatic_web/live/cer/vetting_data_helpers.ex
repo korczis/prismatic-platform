@@ -41,6 +41,7 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
   def get_owner_name(owner) when is_map(owner) do
     Map.get(owner, :name) || Map.get(owner, "name")
   end
+
   def get_owner_name(_), do: nil
 
   @doc """
@@ -50,6 +51,7 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
   def get_owner_share(owner) when is_map(owner) do
     Map.get(owner, :share) || Map.get(owner, "share")
   end
+
   def get_owner_share(_), do: nil
 
   @doc """
@@ -59,6 +61,7 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
   def get_owner_ownership(owner) when is_map(owner) do
     Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage")
   end
+
   def get_owner_ownership(_), do: nil
 
   @doc """
@@ -68,6 +71,7 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
   def get_owner_role(owner) when is_map(owner) do
     Map.get(owner, :role) || Map.get(owner, "role")
   end
+
   def get_owner_role(_), do: nil
 
   @doc """
@@ -86,6 +90,7 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
     field_string = Atom.to_string(field)
     vetting[field] || vetting[field_string]
   end
+
   def get_vetting_field(_, _), do: nil
 
   @doc """
@@ -107,10 +112,12 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
     case get_vetting_field(map, key1) do
       nested_map when is_map(nested_map) ->
         get_vetting_field(nested_map, key2)
+
       _ ->
         nil
     end
   end
+
   def safe_get_nested(_, _, _), do: nil
 
   @doc """
@@ -121,6 +128,7 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
   def get_effective_ownership(owner) when is_map(owner) do
     get_owner_share(owner) || get_owner_ownership(owner) || 0
   end
+
   def get_effective_ownership(_), do: 0
 
   @doc """
@@ -131,5 +139,6 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
   def sort_owners_by_share(owners) when is_list(owners) do
     Enum.sort_by(owners, &get_effective_ownership/1, :desc)
   end
+
   def sort_owners_by_share(_), do: []
 end

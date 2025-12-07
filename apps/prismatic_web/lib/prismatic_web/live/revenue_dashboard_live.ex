@@ -127,24 +127,22 @@ defmodule PrismaticWeb.RevenueDashboardLive do
                 phx-click="refresh_data"
                 class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
-                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-                Refresh
+                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
               <div class="relative">
                 <button
                   id="export-menu-button"
                   class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600"
                 >
-                  <.icon name="hero-arrow-down-tray" class="w-4 h-4 mr-2" />
-                  Export
+                  <.icon name="hero-arrow-down-tray" class="w-4 h-4 mr-2" /> Export
                 </button>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="-mb-px flex space-x-8">
@@ -163,26 +161,26 @@ defmodule PrismaticWeb.RevenueDashboardLive do
                   end
                 ]}
               >
-                <%= tab_name %>
+                {tab_name}
               </button>
             <% end %>
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <%= case @active_tab do %>
           <% :overview -> %>
-            <%= render_overview_tab(assigns) %>
+            {render_overview_tab(assigns)}
           <% :conversion -> %>
-            <%= render_conversion_tab(assigns) %>
+            {render_conversion_tab(assigns)}
           <% :customers -> %>
-            <%= render_customers_tab(assigns) %>
+            {render_customers_tab(assigns)}
           <% :forecasting -> %>
-            <%= render_forecasting_tab(assigns) %>
+            {render_forecasting_tab(assigns)}
           <% :intelligence -> %>
-            <%= render_intelligence_tab(assigns) %>
+            {render_intelligence_tab(assigns)}
         <% end %>
       </div>
     </div>
@@ -194,40 +192,40 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     <div class="space-y-6">
       <!-- Key Metrics Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <%= render_metric_card(%{
+        {render_metric_card(%{
           title: "Monthly Recurring Revenue",
           value: "€#{format_currency(@revenue_dashboard.revenue_metrics.mrr)}",
           change: "+#{@revenue_dashboard.revenue_metrics.growth_rate}%",
           positive: true,
           icon: "hero-currency-euro"
-        }) %>
+        })}
 
-        <%= render_metric_card(%{
+        {render_metric_card(%{
           title: "Annual Recurring Revenue",
           value: "€#{format_currency(@revenue_dashboard.revenue_metrics.arr)}",
           change: "+95.2%",
           positive: true,
           icon: "hero-chart-bar"
-        }) %>
+        })}
 
-        <%= render_metric_card(%{
+        {render_metric_card(%{
           title: "Customer Count",
           value: "#{@conversion_metrics.current_trial_health.total_active_trials + 142}",
           change: "+12.5%",
           positive: true,
           icon: "hero-users"
-        }) %>
+        })}
 
-        <%= render_metric_card(%{
+        {render_metric_card(%{
           title: "Churn Rate",
           value: "#{@revenue_dashboard.revenue_metrics.churn_rate}%",
           change: "-0.3%",
           positive: true,
           icon: "hero-arrow-trending-down"
-        }) %>
+        })}
       </div>
-
-      <!-- Revenue Trend Chart -->
+      
+    <!-- Revenue Trend Chart -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white">Revenue Trend</h3>
@@ -243,8 +241,8 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Quick Insights -->
+      
+    <!-- Quick Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Optimization Recommendations -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
@@ -255,10 +253,10 @@ defmodule PrismaticWeb.RevenueDashboardLive do
                 <div class="flex">
                   <div class="ml-3">
                     <p class="text-sm font-medium text-blue-800 dark:text-blue-300">
-                      <%= recommendation.title %>
+                      {recommendation.title}
                     </p>
                     <p class="text-sm text-blue-700 dark:text-blue-400 mt-1">
-                      <%= recommendation.estimated_impact %> • <%= recommendation.estimated_revenue %>
+                      {recommendation.estimated_impact} • {recommendation.estimated_revenue}
                     </p>
                   </div>
                 </div>
@@ -266,8 +264,8 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             <% end %>
           </div>
         </div>
-
-        <!-- Customer Health Summary -->
+        
+    <!-- Customer Health Summary -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Customer Health</h3>
           <div class="space-y-4">
@@ -301,34 +299,34 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-6">Conversion Funnel</h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <%= render_funnel_stage(%{
+          {render_funnel_stage(%{
             title: "Visitors",
             count: "12,450",
             rate: "100%",
             color: "blue"
-          }) %>
-          <%= render_funnel_stage(%{
+          })}
+          {render_funnel_stage(%{
             title: "Leads",
             count: "1,556",
             rate: "12.5%",
             color: "indigo"
-          }) %>
-          <%= render_funnel_stage(%{
+          })}
+          {render_funnel_stage(%{
             title: "Trials",
             count: "548",
             rate: "35.2%",
             color: "purple"
-          }) %>
-          <%= render_funnel_stage(%{
+          })}
+          {render_funnel_stage(%{
             title: "Customers",
             count: "102",
             rate: "18.7%",
             color: "green"
-          }) %>
+          })}
         </div>
       </div>
-
-      <!-- Conversion Optimization Insights -->
+      
+    <!-- Conversion Optimization Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Conversion Bottlenecks</h3>
@@ -358,14 +356,14 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             <%= for source <- @conversion_metrics.top_conversion_sources do %>
               <div class="flex items-center justify-between">
                 <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  <%= String.replace(source.source, "_", " ") |> String.upcase() %>
+                  {String.replace(source.source, "_", " ") |> String.upcase()}
                 </span>
                 <div class="text-right">
                   <p class="text-sm font-bold text-gray-900 dark:text-white">
-                    <%= source.conversion_rate %>%
+                    {source.conversion_rate}%
                   </p>
                   <p class="text-xs text-gray-500">
-                    <%= source.revenue_contribution %>% revenue
+                    {source.revenue_contribution}% revenue
                   </p>
                 </div>
               </div>
@@ -382,30 +380,30 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     <div class="space-y-6">
       <!-- Customer Segments -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <%= render_segment_card(%{
+        {render_segment_card(%{
           title: "High Value",
           count: 34,
           avg_revenue: "€3,200",
           clv: "€67,500",
           color: "green"
-        }) %>
-        <%= render_segment_card(%{
+        })}
+        {render_segment_card(%{
           title: "Growth",
           count: 78,
           avg_revenue: "€999",
           clv: "€28,400",
           color: "blue"
-        }) %>
-        <%= render_segment_card(%{
+        })}
+        {render_segment_card(%{
           title: "At Risk",
           count: 12,
           avg_revenue: "€650",
           churn_risk: "65%",
           color: "red"
-        }) %>
+        })}
       </div>
-
-      <!-- Customer Analytics -->
+      
+    <!-- Customer Analytics -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- CLV Distribution -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
@@ -419,8 +417,8 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             </div>
           </div>
         </div>
-
-        <!-- Churn Prediction -->
+        
+    <!-- Churn Prediction -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Churn Risk Analysis</h3>
           <div class="space-y-4">
@@ -459,24 +457,24 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-          <%= render_forecast_scenario(%{
+          {render_forecast_scenario(%{
             title: "Conservative",
             arr: "€4.2M",
             growth: "+48%",
             color: "gray"
-          }) %>
-          <%= render_forecast_scenario(%{
+          })}
+          {render_forecast_scenario(%{
             title: "Expected",
             arr: "€5.8M",
             growth: "+103%",
             color: "blue"
-          }) %>
-          <%= render_forecast_scenario(%{
+          })}
+          {render_forecast_scenario(%{
             title: "Optimistic",
             arr: "€7.9M",
             growth: "+177%",
             color: "green"
-          }) %>
+          })}
         </div>
         <div class="h-80 flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg">
           <div class="text-center">
@@ -485,8 +483,8 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Forecast Assumptions & Risks -->
+      
+    <!-- Forecast Assumptions & Risks -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Key Assumptions</h3>
@@ -572,8 +570,8 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Strategic Insights -->
+      
+    <!-- Strategic Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Strategic Insights</h3>
@@ -654,10 +652,10 @@ defmodule PrismaticWeb.RevenueDashboardLive do
         </div>
         <div class="ml-4 flex-1">
           <p class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-            <%= @metric.title %>
+            {@metric.title}
           </p>
           <p class="text-2xl font-semibold text-gray-900 dark:text-white">
-            <%= @metric.value %>
+            {@metric.value}
           </p>
         </div>
       </div>
@@ -670,7 +668,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             name={if(@metric.positive, do: "hero-arrow-trending-up", else: "hero-arrow-trending-down")}
             class="w-4 h-4 mr-1"
           />
-          <%= @metric.change %>
+          {@metric.change}
           <span class="text-gray-500 dark:text-gray-400 ml-1">vs last month</span>
         </div>
       </div>
@@ -687,10 +685,10 @@ defmodule PrismaticWeb.RevenueDashboardLive do
         "w-16 h-16 mx-auto rounded-full flex items-center justify-center text-white text-xl font-bold mb-4",
         "bg-#{@stage.color}-600"
       ]}>
-        <%= @stage.count %>
+        {@stage.count}
       </div>
-      <h4 class="text-lg font-medium text-gray-900 dark:text-white"><%= @stage.title %></h4>
-      <p class="text-sm text-gray-500"><%= @stage.rate %> conversion</p>
+      <h4 class="text-lg font-medium text-gray-900 dark:text-white">{@stage.title}</h4>
+      <p class="text-sm text-gray-500">{@stage.rate} conversion</p>
     </div>
     """
   end
@@ -702,31 +700,31 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
       <div class="flex items-center justify-between mb-4">
         <h4 class="text-lg font-medium text-gray-900 dark:text-white">
-          <%= @segment.title %>
+          {@segment.title}
         </h4>
         <span class={[
           "px-3 py-1 text-xs font-medium rounded-full",
           "bg-#{@segment.color}-100 text-#{@segment.color}-800",
           "dark:bg-#{@segment.color}-900 dark:text-#{@segment.color}-300"
         ]}>
-          <%= @segment.count %> customers
+          {@segment.count} customers
         </span>
       </div>
       <div class="space-y-2">
         <div class="flex justify-between">
           <span class="text-sm text-gray-600 dark:text-gray-400">Avg Revenue</span>
-          <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @segment.avg_revenue %></span>
+          <span class="text-sm font-medium text-gray-900 dark:text-white">{@segment.avg_revenue}</span>
         </div>
         <%= if Map.has_key?(@segment, :clv) do %>
           <div class="flex justify-between">
             <span class="text-sm text-gray-600 dark:text-gray-400">CLV</span>
-            <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @segment.clv %></span>
+            <span class="text-sm font-medium text-gray-900 dark:text-white">{@segment.clv}</span>
           </div>
         <% end %>
         <%= if Map.has_key?(@segment, :churn_risk) do %>
           <div class="flex justify-between">
             <span class="text-sm text-gray-600 dark:text-gray-400">Churn Risk</span>
-            <span class="text-sm font-medium text-red-600"><%= @segment.churn_risk %></span>
+            <span class="text-sm font-medium text-red-600">{@segment.churn_risk}</span>
           </div>
         <% end %>
       </div>
@@ -739,14 +737,14 @@ defmodule PrismaticWeb.RevenueDashboardLive do
 
     ~H"""
     <div class="text-center p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-      <p class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2"><%= @scenario.title %></p>
+      <p class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">{@scenario.title}</p>
       <p class={[
         "text-2xl font-bold mb-1",
         "text-#{@scenario.color}-600"
       ]}>
-        <%= @scenario.arr %>
+        {@scenario.arr}
       </p>
-      <p class="text-sm text-gray-500"><%= @scenario.growth %> growth</p>
+      <p class="text-sm text-gray-500">{@scenario.growth} growth</p>
     </div>
     """
   end

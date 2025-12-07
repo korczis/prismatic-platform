@@ -47,18 +47,17 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
     overall_score = Enum.sum(Map.values(categories))
 
     innovations =
-      [innovation, architecture, performance, security, developer_experience]
-      |> Enum.flat_map(& &1.innovations)
+      Enum.flat_map([innovation, architecture, performance, security, developer_experience], & &1.innovations)
 
     recommendations =
-      [innovation, architecture, performance, security, developer_experience]
-      |> Enum.flat_map(& &1.recommendations)
+      Enum.flat_map([innovation, architecture, performance, security, developer_experience], & &1.recommendations)
 
     %{
       overall_score: overall_score,
       max_possible_score: @total_max_score,
       categories: categories,
-      detailed_metrics: compile_detailed_metrics([innovation, architecture, performance, security, developer_experience]),
+      detailed_metrics:
+        compile_detailed_metrics([innovation, architecture, performance, security, developer_experience]),
       innovations: innovations,
       recommendations: recommendations,
       cosmic_tier: determine_cosmic_tier(overall_score),
@@ -197,7 +196,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_adaptive_behaviors?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_predictive_analytics do
@@ -210,7 +210,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_trend_analysis?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_self_healing_capabilities do
@@ -223,7 +224,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_adaptive_scaling?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_realtime_adaptation do
@@ -236,7 +238,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_runtime_optimization?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_intelligent_automation do
@@ -249,7 +252,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_scaling_automation?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_breakthrough_features do
@@ -262,7 +266,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_impossible_solutions?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   # Architecture Analysis Functions
@@ -276,7 +281,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_event_sourcing?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_event_driven_architecture do
@@ -289,7 +295,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_event_choreography?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_reactive_system_patterns do
@@ -302,7 +309,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_supervision_trees?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_fault_tolerance_sophistication do
@@ -315,7 +323,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_graceful_failures?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_scalability_architecture do
@@ -328,7 +337,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_resource_pooling?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_api_design_excellence do
@@ -341,7 +351,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_elegant_interfaces?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   # Performance Analysis Functions
@@ -355,7 +366,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_storage_optimization?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_concurrency_patterns do
@@ -368,7 +380,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_lock_free_algorithms?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_memory_optimization do
@@ -381,7 +394,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_leak_prevention?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_network_efficiency do
@@ -394,7 +408,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_cdn_integration?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_algorithm_innovations do
@@ -407,7 +422,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_heuristic_implementations?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_benchmarking_results do
@@ -420,7 +436,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_sla_compliance?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   # Security Analysis Functions
@@ -434,7 +451,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_least_privilege?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_threat_detection do
@@ -447,7 +465,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_behavioral_analysis?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_encryption_implementation do
@@ -460,7 +479,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_crypto_best_practices?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_security_automation do
@@ -473,7 +493,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_security_testing?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_compliance_frameworks do
@@ -486,7 +507,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_regulatory_compliance?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_incident_response_capability do
@@ -499,7 +521,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_lessons_learned_process?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   # Developer Experience Analysis Functions
@@ -513,7 +536,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_developer_friendly_errors?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_documentation_quality do
@@ -526,7 +550,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_onboarding_guides?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_testing_framework_sophistication do
@@ -539,7 +564,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_e2e_testing?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_development_tooling do
@@ -552,7 +578,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_code_formatting?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_code_generation_capabilities do
@@ -565,7 +592,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_boilerplate_generation?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   defp analyze_community_contributions do
@@ -578,15 +606,20 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
       has_ecosystem_integration?()
     ]
 
-    Enum.count(factors, & &1) * 2  # 0-10 points
+    # 0-10 points
+    Enum.count(factors, & &1) * 2
   end
 
   # Boolean check functions (simplified for now)
-  defp has_ml_pipelines?, do: true  # Platform has GenStage/Flow
+  # Platform has GenStage/Flow
+  defp has_ml_pipelines?, do: true
   defp has_predictive_models?, do: false
-  defp has_ai_automation?, do: true  # AIAD system
-  defp has_intelligent_routing?, do: true  # ARCHER SUPREME routing
-  defp has_adaptive_behaviors?, do: true  # Self-healing patterns
+  # AIAD system
+  defp has_ai_automation?, do: true
+  # ARCHER SUPREME routing
+  defp has_intelligent_routing?, do: true
+  # Self-healing patterns
+  defp has_adaptive_behaviors?, do: true
 
   defp has_telemetry_prediction?, do: false
   defp has_performance_forecasting?, do: false
@@ -595,7 +628,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
   defp has_trend_analysis?, do: false
 
   defp has_health_monitoring?, do: true
-  defp has_auto_recovery?, do: true  # Supervisor trees
+  # Supervisor trees
+  defp has_auto_recovery?, do: true
   defp has_circuit_breakers?, do: false
   defp has_graceful_degradation?, do: true
   defp has_adaptive_scaling?, do: false
@@ -603,37 +637,52 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
   defp has_dynamic_configuration?, do: true
   defp has_load_balancing?, do: false
   defp has_feature_toggles?, do: false
-  defp has_hot_code_swapping?, do: true  # Elixir capability
+  # Elixir capability
+  defp has_hot_code_swapping?, do: true
   defp has_runtime_optimization?, do: true
 
   defp has_automated_testing?, do: true
-  defp has_ci_cd_intelligence?, do: true  # GitLab CI
-  defp has_deployment_automation?, do: true  # Fly.io
+  # GitLab CI
+  defp has_ci_cd_intelligence?, do: true
+  # Fly.io
+  defp has_deployment_automation?, do: true
   defp has_monitoring_automation?, do: true
   defp has_scaling_automation?, do: false
 
-  defp has_revolutionary_apis?, do: true  # Trait system
-  defp has_novel_architectures?, do: true  # Streamlined Architecture
-  defp has_industry_firsts?, do: true  # AIAD standard
-  defp has_paradigm_shifts?, do: true  # COSMIC quality
+  # Trait system
+  defp has_revolutionary_apis?, do: true
+  # Streamlined Architecture
+  defp has_novel_architectures?, do: true
+  # AIAD standard
+  defp has_industry_firsts?, do: true
+  # COSMIC quality
+  defp has_paradigm_shifts?, do: true
   defp has_impossible_solutions?, do: false
 
   defp has_umbrella_architecture?, do: true
   defp has_service_discovery?, do: false
-  defp has_distributed_coordination?, do: true  # Agent coordination
+  # Agent coordination
+  defp has_distributed_coordination?, do: true
   defp has_saga_patterns?, do: false
   defp has_event_sourcing?, do: false
 
-  defp has_pubsub_system?, do: true  # Phoenix PubSub
-  defp has_event_streams?, do: true  # GenStage
+  # Phoenix PubSub
+  defp has_pubsub_system?, do: true
+  # GenStage
+  defp has_event_streams?, do: true
   defp has_cqrs_patterns?, do: false
-  defp has_reactive_streams?, do: true  # Flow
+  # Flow
+  defp has_reactive_streams?, do: true
   defp has_event_choreography?, do: false
 
-  defp has_actor_model?, do: true  # GenServer
-  defp has_backpressure_handling?, do: true  # Flow
-  defp has_non_blocking_io?, do: true  # BEAM
-  defp has_message_passing?, do: true  # Actor model
+  # GenServer
+  defp has_actor_model?, do: true
+  # Flow
+  defp has_backpressure_handling?, do: true
+  # BEAM
+  defp has_non_blocking_io?, do: true
+  # Actor model
+  defp has_message_passing?, do: true
   defp has_supervision_trees?, do: true
 
   defp has_supervisor_hierarchies?, do: true
@@ -646,25 +695,35 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
   defp has_vertical_scaling?, do: false
   defp has_auto_scaling?, do: false
   defp has_load_distribution?, do: false
-  defp has_resource_pooling?, do: true  # DB pools
+  # DB pools
+  defp has_resource_pooling?, do: true
 
-  defp has_consistent_apis?, do: true  # Trait system
+  # Trait system
+  defp has_consistent_apis?, do: true
   defp has_versioned_apis?, do: false
   defp has_documented_apis?, do: true
-  defp has_typed_apis?, do: true  # TypeSpecs
+  # TypeSpecs
+  defp has_typed_apis?, do: true
   defp has_elegant_interfaces?, do: true
 
-  defp has_zero_copy_optimizations?, do: true  # Binaries
-  defp has_memory_pooling?, do: true  # ETS
-  defp has_cpu_optimization?, do: true  # BEAM
+  # Binaries
+  defp has_zero_copy_optimizations?, do: true
+  # ETS
+  defp has_memory_pooling?, do: true
+  # BEAM
+  defp has_cpu_optimization?, do: true
   defp has_network_optimization?, do: false
   defp has_storage_optimization?, do: true
 
-  defp has_actor_concurrency?, do: true  # GenServer
+  # GenServer
+  defp has_actor_concurrency?, do: true
   defp has_genserver_patterns?, do: true
-  defp has_parallel_processing?, do: true  # Task
-  defp has_concurrent_collections?, do: true  # ETS
-  defp has_lock_free_algorithms?, do: true  # BEAM
+  # Task
+  defp has_parallel_processing?, do: true
+  # ETS
+  defp has_concurrent_collections?, do: true
+  # BEAM
+  defp has_lock_free_algorithms?, do: true
 
   defp has_ets_optimization?, do: true
   defp has_binary_optimization?, do: true
@@ -672,17 +731,21 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
   defp has_memory_monitoring?, do: true
   defp has_leak_prevention?, do: true
 
-  defp has_connection_pooling?, do: true  # DB pools
+  # DB pools
+  defp has_connection_pooling?, do: true
   defp has_request_batching?, do: false
   defp has_compression_optimization?, do: false
-  defp has_caching_strategies?, do: true  # ETS
+  # ETS
+  defp has_caching_strategies?, do: true
   defp has_cdn_integration?, do: false
 
   defp has_custom_algorithms?, do: true
   defp has_complexity_optimizations?, do: true
-  defp has_data_structure_innovations?, do: true  # Trait system
+  # Trait system
+  defp has_data_structure_innovations?, do: true
   defp has_mathematical_optimizations?, do: false
-  defp has_heuristic_implementations?, do: true  # ARCHER SUPREME
+  # ARCHER SUPREME
+  defp has_heuristic_implementations?, do: true
 
   defp has_performance_benchmarks?, do: false
   defp has_load_testing?, do: false
@@ -702,7 +765,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
   defp has_threat_intelligence?, do: false
   defp has_behavioral_analysis?, do: false
 
-  defp has_data_encryption?, do: true  # TLS
+  # TLS
+  defp has_data_encryption?, do: true
   defp has_transport_encryption?, do: true
   defp has_key_management?, do: false
   defp has_certificate_management?, do: false
@@ -711,7 +775,8 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
   defp has_security_scanning?, do: false
   defp has_vulnerability_assessment?, do: false
   defp has_automated_patching?, do: false
-  defp has_compliance_checking?, do: true  # Quality gates
+  # Quality gates
+  defp has_compliance_checking?, do: true
   defp has_security_testing?, do: false
 
   defp has_gdpr_compliance?, do: false
@@ -747,14 +812,17 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
   defp has_development_scripts?, do: true
   defp has_debugging_tools?, do: true
   defp has_profiling_tools?, do: false
-  defp has_linting_tools?, do: true  # Credo
-  defp has_code_formatting?, do: true  # Formatter
+  # Credo
+  defp has_linting_tools?, do: true
+  # Formatter
+  defp has_code_formatting?, do: true
 
   defp has_schema_generation?, do: false
   defp has_api_generation?, do: false
   defp has_documentation_generation?, do: false
   defp has_test_generation?, do: false
-  defp has_boilerplate_generation?, do: true  # Agents
+  # Agents
+  defp has_boilerplate_generation?, do: true
 
   defp has_open_source_components?, do: true
   defp has_community_documentation?, do: true
@@ -903,17 +971,17 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
   defp compile_detailed_metrics(category_results) do
     category_results
     |> Enum.flat_map(fn category ->
-      category.metrics
-      |> Enum.map(fn {metric_name, score} ->
-        {metric_name, %{
-          score: score,
-          max_score: 10,
-          description: format_metric_description(metric_name),
-          icon: get_metric_icon(metric_name)
-        }}
+      Enum.map(category.metrics, fn {metric_name, score} ->
+        {metric_name,
+         %{
+           score: score,
+           max_score: 10,
+           description: format_metric_description(metric_name),
+           icon: get_metric_icon(metric_name)
+         }}
       end)
     end)
-    |> Enum.into(%{})
+    |> Map.new()
   end
 
   defp format_metric_description(metric_name) do
@@ -921,8 +989,7 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzer do
     |> Atom.to_string()
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp get_metric_icon(metric_name) do

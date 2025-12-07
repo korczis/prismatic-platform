@@ -57,8 +57,9 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
     }
 
     Logger.info("[PredictiveAnalytics] Generated #{months}-month revenue forecast",
-                base_arr_forecast: forecast.base_scenario.arr_forecast,
-                confidence: forecast.confidence_interval.lower_bound)
+      base_arr_forecast: forecast.base_scenario.arr_forecast,
+      confidence: forecast.confidence_interval.lower_bound
+    )
 
     forecast
   end
@@ -158,7 +159,7 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
         current_mrr: mrr,
         current_arr: arr,
         growth_rate: growth_rate,
-        customer_count: Billing.list_active_subscriptions() |> length()
+        customer_count: length(Billing.list_active_subscriptions())
       }
     else
       _error ->
@@ -216,18 +217,19 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
     _monthly_forecasts = []
 
     # Generate monthly forecasts
-    monthly_forecasts = for month <- 1..months do
-      month_multiplier = get_seasonal_multiplier(month)
-      predicted_mrr = current_metrics.current_mrr * :math.pow(1 + base_growth_rate, month) * month_multiplier
+    monthly_forecasts =
+      for month <- 1..months do
+        month_multiplier = get_seasonal_multiplier(month)
+        predicted_mrr = current_metrics.current_mrr * :math.pow(1 + base_growth_rate, month) * month_multiplier
 
-      %{
-        month: month,
-        predicted_mrr: round(predicted_mrr),
-        predicted_arr: round(predicted_mrr * 12),
-        predicted_customers: estimate_customer_count(predicted_mrr, month),
-        confidence: calculate_forecast_confidence(month)
-      }
-    end
+        %{
+          month: month,
+          predicted_mrr: round(predicted_mrr),
+          predicted_arr: round(predicted_mrr * 12),
+          predicted_customers: estimate_customer_count(predicted_mrr, month),
+          confidence: calculate_forecast_confidence(month)
+        }
+      end
 
     final_forecast = List.last(monthly_forecasts)
 
@@ -257,7 +259,8 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
   end
 
   defp generate_pessimistic_forecast(current_metrics, months) do
-    pessimistic_growth = -0.02  # 2% monthly decline
+    # 2% monthly decline
+    pessimistic_growth = -0.02
 
     final_mrr = current_metrics.current_mrr * :math.pow(1 + pessimistic_growth, months)
 
@@ -293,7 +296,8 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
   defp predict_next_month_mrr do
     case Analytics.calculate_mrr() do
       {:ok, current_mrr} ->
-        growth_rate = 0.12  # 12% monthly growth assumption
+        # 12% monthly growth assumption
+        growth_rate = 0.12
         round(current_mrr * (1 + growth_rate))
 
       _error ->
@@ -313,11 +317,13 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
   defp calculate_annual_target do
     case Analytics.calculate_arr() do
       {:ok, current_arr} ->
-        target_growth = 2.5  # 150% growth target
+        # 150% growth target
+        target_growth = 2.5
         round(current_arr * target_growth)
 
       _error ->
-        1_000_000  # €1M default target
+        # €1M default target
+        1_000_000
     end
   end
 
@@ -341,8 +347,10 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
 
   defp assess_market_opportunity do
     %{
-      total_addressable_market: 2_500_000_000,  # €2.5B
-      serviceable_addressable_market: 125_000_000,  # €125M
+      # €2.5B
+      total_addressable_market: 2_500_000_000,
+      # €125M
+      serviceable_addressable_market: 125_000_000,
       current_market_share_pct: 0.05,
       growth_potential: :high,
       time_to_significant_share: "3-5 years"
@@ -398,7 +406,8 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
 
   defp calculate_churn_probability(features, days) do
     # Simple scoring model (would be ML model in production)
-    base_score = 0.1  # 10% base churn probability
+    # 10% base churn probability
+    base_score = 0.1
 
     # Adjust for various factors
     score = base_score
@@ -409,12 +418,13 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
     score = if features.last_login_days_ago > 14, do: score + 0.3, else: score
 
     # Adjust for time horizon
-    time_factor = case days do
-      30 -> 1.0
-      60 -> 1.4
-      90 -> 1.7
-      _ -> 1.0
-    end
+    time_factor =
+      case days do
+        30 -> 1.0
+        60 -> 1.4
+        90 -> 1.7
+        _ -> 1.0
+      end
 
     Float.round(min(score * time_factor, 1.0), 3)
   end
@@ -422,23 +432,26 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
   defp identify_churn_risk_factors(features) do
     risk_factors = []
 
-    risk_factors = if features.usage_score < 0.3 do
-      [%{factor: "Low usage", impact: :high} | risk_factors]
-    else
-      risk_factors
-    end
+    risk_factors =
+      if features.usage_score < 0.3 do
+        [%{factor: "Low usage", impact: :high} | risk_factors]
+      else
+        risk_factors
+      end
 
-    risk_factors = if features.last_login_days_ago > 14 do
-      [%{factor: "Inactive user", impact: :high} | risk_factors]
-    else
-      risk_factors
-    end
+    risk_factors =
+      if features.last_login_days_ago > 14 do
+        [%{factor: "Inactive user", impact: :high} | risk_factors]
+      else
+        risk_factors
+      end
 
-    risk_factors = if features.support_tickets > 5 do
-      [%{factor: "High support burden", impact: :medium} | risk_factors]
-    else
-      risk_factors
-    end
+    risk_factors =
+      if features.support_tickets > 5 do
+        [%{factor: "High support burden", impact: :medium} | risk_factors]
+      else
+        risk_factors
+      end
 
     risk_factors
   end
@@ -511,7 +524,8 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
   defp calculate_conservative_clv(customer_data) do
     # Conservative estimate using 70% of expected lifetime
     monthly_revenue = customer_data.monthly_revenue
-    conservative_lifetime = 18  # months
+    # months
+    conservative_lifetime = 18
     monthly_revenue * conservative_lifetime
   end
 
@@ -526,7 +540,8 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
   defp calculate_optimistic_clv(customer_data) do
     # Optimistic scenario with expansion and long tenure
     monthly_revenue = customer_data.monthly_revenue
-    optimistic_lifetime = 48  # months
+    # months
+    optimistic_lifetime = 48
     expansion_factor = 1.3
 
     round(monthly_revenue * optimistic_lifetime * expansion_factor)
@@ -549,9 +564,12 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
 
   defp calculate_expansion_potential(customer_data) do
     case customer_data.tier do
-      "starter" -> 0.8      # High expansion potential
-      "professional" -> 0.6 # Medium expansion potential
-      "enterprise" -> 0.3   # Lower expansion potential
+      # High expansion potential
+      "starter" -> 0.8
+      # Medium expansion potential
+      "professional" -> 0.6
+      # Lower expansion potential
+      "enterprise" -> 0.3
       _ -> 0.5
     end
   end
@@ -574,9 +592,12 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
   defp estimate_addressable_market do
     # This would use market research data
     %{
-      tam: 2_500_000_000,  # Total Addressable Market
-      sam: 125_000_000,    # Serviceable Addressable Market
-      som: 12_500_000      # Serviceable Obtainable Market
+      # Total Addressable Market
+      tam: 2_500_000_000,
+      # Serviceable Addressable Market
+      sam: 125_000_000,
+      # Serviceable Obtainable Market
+      som: 12_500_000
     }
   end
 
@@ -647,7 +668,8 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
 
   defp estimate_customer_count(mrr, _month) do
     # Estimate based on average revenue per customer
-    arpu = 850  # Average revenue per user
+    # Average revenue per user
+    arpu = 850
     round(mrr / arpu)
   end
 
@@ -656,7 +678,7 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalytics do
     base_confidence = 0.95
     monthly_decrease = 0.02
 
-    Float.round(max(base_confidence - (month * monthly_decrease), 0.5), 2)
+    Float.round(max(base_confidence - month * monthly_decrease, 0.5), 2)
   end
 
   defp calculate_total_growth(initial_arr, final_arr) do

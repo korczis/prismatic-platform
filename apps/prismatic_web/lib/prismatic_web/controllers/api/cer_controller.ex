@@ -756,26 +756,34 @@ defmodule PrismaticWeb.API.CerController do
   ## Private Report Functions
 
   defp validate_reports_query_params(params) do
-    valid_types = [:cer_annual, :nis2_incident, :due_diligence, :employee_screening, :risk_assessment, :monitoring_summary]
+    valid_types = [
+      :cer_annual,
+      :nis2_incident,
+      :due_diligence,
+      :employee_screening,
+      :risk_assessment,
+      :monitoring_summary
+    ]
 
-    query_params = %{}
-    |> maybe_add_param(:ico, params)
-    |> maybe_add_param(:type, params, fn type ->
-      atom_type = String.to_existing_atom(type)
-      if atom_type in valid_types, do: {:ok, atom_type}, else: {:error, :invalid_type}
-    end)
-    |> maybe_add_param(:limit, params, fn limit ->
-      case Integer.parse(limit) do
-        {int, ""} when int > 0 and int <= 100 -> {:ok, int}
-        _ -> {:error, :invalid_limit}
-      end
-    end)
-    |> maybe_add_param(:page, params, fn page ->
-      case Integer.parse(page) do
-        {int, ""} when int > 0 -> {:ok, int}
-        _ -> {:error, :invalid_page}
-      end
-    end)
+    query_params =
+      %{}
+      |> maybe_add_param(:ico, params)
+      |> maybe_add_param(:type, params, fn type ->
+        atom_type = String.to_existing_atom(type)
+        if atom_type in valid_types, do: {:ok, atom_type}, else: {:error, :invalid_type}
+      end)
+      |> maybe_add_param(:limit, params, fn limit ->
+        case Integer.parse(limit) do
+          {int, ""} when int > 0 and int <= 100 -> {:ok, int}
+          _ -> {:error, :invalid_limit}
+        end
+      end)
+      |> maybe_add_param(:page, params, fn page ->
+        case Integer.parse(page) do
+          {int, ""} when int > 0 -> {:ok, int}
+          _ -> {:error, :invalid_page}
+        end
+      end)
 
     {:ok, query_params}
   rescue
@@ -784,14 +792,19 @@ defmodule PrismaticWeb.API.CerController do
 
   defp maybe_add_param(map, key, params, validator \\ nil) do
     case Map.get(params, Atom.to_string(key)) do
-      nil -> map
+      nil ->
+        map
+
       value ->
         case validator do
-          nil -> Map.put(map, key, value)
+          nil ->
+            Map.put(map, key, value)
+
           validator_fn ->
             case validator_fn.(value) do
               {:ok, validated_value} -> Map.put(map, key, validated_value)
-              {:error, _} -> map  # Skip invalid params
+              # Skip invalid params
+              {:error, _} -> map
             end
         end
     end

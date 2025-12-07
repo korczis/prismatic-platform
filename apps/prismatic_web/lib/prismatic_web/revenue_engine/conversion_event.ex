@@ -10,6 +10,7 @@ defmodule PrismaticWeb.RevenueEngine.ConversionEvent do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
@@ -122,7 +123,9 @@ defmodule PrismaticWeb.RevenueEngine.ConversionEvent do
       :cancellation,
       :reactivation
     ])
-    |> validate_format(:utm_source, ~r/^[a-zA-Z0-9_.-]+$/, message: "must contain only alphanumeric characters, underscores, dots, and hyphens")
+    |> validate_format(:utm_source, ~r/^[a-zA-Z0-9_.-]+$/,
+      message: "must contain only alphanumeric characters, underscores, dots, and hyphens"
+    )
     |> foreign_key_constraint(:user_id)
     |> prepare_changes(&add_default_occurred_at/1)
   end
@@ -130,7 +133,7 @@ defmodule PrismaticWeb.RevenueEngine.ConversionEvent do
   defp add_default_occurred_at(changeset) do
     case get_field(changeset, :occurred_at) do
       nil ->
-        put_change(changeset, :occurred_at, DateTime.utc_now() |> DateTime.truncate(:second))
+        put_change(changeset, :occurred_at, DateTime.truncate(DateTime.utc_now(), :second))
 
       _ ->
         changeset

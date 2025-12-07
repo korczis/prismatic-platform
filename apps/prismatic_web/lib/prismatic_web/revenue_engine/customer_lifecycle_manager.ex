@@ -38,23 +38,24 @@ defmodule PrismaticWeb.RevenueEngine.CustomerLifecycleManager do
   """
   @spec analyze_customer_health(binary()) :: map()
   def analyze_customer_health(customer_id) do
-    with {:ok, subscription} <- Billing.get_subscription_by_user(customer_id) do
-      health_score = calculate_health_score(subscription)
-      usage_trends = analyze_usage_trends(subscription)
-      expansion_opportunities = identify_expansion_opportunities(subscription)
-      churn_risk = calculate_churn_risk(subscription)
+    case Billing.get_subscription_by_user(customer_id) do
+      {:ok, subscription} ->
+        health_score = calculate_health_score(subscription)
+        usage_trends = analyze_usage_trends(subscription)
+        expansion_opportunities = identify_expansion_opportunities(subscription)
+        churn_risk = calculate_churn_risk(subscription)
 
-      %{
-        customer_id: customer_id,
-        health_score: health_score,
-        health_grade: score_to_grade(health_score.overall_score),
-        lifecycle_stage: determine_lifecycle_stage(health_score),
-        usage_trends: usage_trends,
-        expansion_opportunities: expansion_opportunities,
-        churn_risk: churn_risk,
-        recommended_actions: generate_recommended_actions(health_score, churn_risk)
-      }
-    else
+        %{
+          customer_id: customer_id,
+          health_score: health_score,
+          health_grade: score_to_grade(health_score.overall_score),
+          lifecycle_stage: determine_lifecycle_stage(health_score),
+          usage_trends: usage_trends,
+          expansion_opportunities: expansion_opportunities,
+          churn_risk: churn_risk,
+          recommended_actions: generate_recommended_actions(health_score, churn_risk)
+        }
+
       {:error, :not_found} ->
         %{error: "Customer not found", customer_id: customer_id}
 
@@ -119,7 +120,8 @@ defmodule PrismaticWeb.RevenueEngine.CustomerLifecycleManager do
     end)
 
     Logger.info("[CustomerLifecycleManager] Completed retention campaigns",
-                customers_targeted: length(at_risk_customers))
+      customers_targeted: length(at_risk_customers)
+    )
 
     :ok
   end
@@ -143,7 +145,8 @@ defmodule PrismaticWeb.RevenueEngine.CustomerLifecycleManager do
     end)
 
     Logger.info("[CustomerLifecycleManager] Completed expansion campaigns",
-                customers_targeted: length(expansion_candidates))
+      customers_targeted: length(expansion_candidates)
+    )
 
     :ok
   end
@@ -153,28 +156,30 @@ defmodule PrismaticWeb.RevenueEngine.CustomerLifecycleManager do
   """
   @spec calculate_customer_lifetime_value(binary()) :: {:ok, map()} | {:error, term()}
   def calculate_customer_lifetime_value(customer_id) do
-    with {:ok, subscription} <- Billing.get_subscription_by_user(customer_id) do
-      monthly_revenue = get_monthly_revenue(subscription)
-      retention_probability = calculate_retention_probability(subscription)
-      expansion_potential = calculate_expansion_potential(subscription)
-      predicted_lifetime = calculate_predicted_lifetime(retention_probability)
+    case Billing.get_subscription_by_user(customer_id) do
+      {:ok, subscription} ->
+        monthly_revenue = get_monthly_revenue(subscription)
+        retention_probability = calculate_retention_probability(subscription)
+        expansion_potential = calculate_expansion_potential(subscription)
+        predicted_lifetime = calculate_predicted_lifetime(retention_probability)
 
-      clv_base = monthly_revenue * predicted_lifetime
-      clv_with_expansion = clv_base + expansion_potential
-      confidence = calculate_clv_confidence(subscription)
+        clv_base = monthly_revenue * predicted_lifetime
+        clv_with_expansion = clv_base + expansion_potential
+        confidence = calculate_clv_confidence(subscription)
 
-      {:ok, %{
-        customer_id: customer_id,
-        monthly_revenue: monthly_revenue,
-        predicted_lifetime_months: predicted_lifetime,
-        retention_probability: retention_probability,
-        base_clv: Float.round(clv_base, 2),
-        clv_with_expansion: Float.round(clv_with_expansion, 2),
-        expansion_potential: expansion_potential,
-        confidence_score: confidence,
-        calculation_date: DateTime.utc_now()
-      }}
-    else
+        {:ok,
+         %{
+           customer_id: customer_id,
+           monthly_revenue: monthly_revenue,
+           predicted_lifetime_months: predicted_lifetime,
+           retention_probability: retention_probability,
+           base_clv: Float.round(clv_base, 2),
+           clv_with_expansion: Float.round(clv_with_expansion, 2),
+           expansion_potential: expansion_potential,
+           confidence_score: confidence,
+           calculation_date: DateTime.utc_now()
+         }}
+
       error ->
         {:error, error}
     end
@@ -302,9 +307,12 @@ defmodule PrismaticWeb.RevenueEngine.CustomerLifecycleManager do
 
   defp calculate_expansion_potential(subscription) do
     case subscription.tier do
-      "starter" -> 700      # Potential upgrade to professional
-      "professional" -> 4000 # Potential upgrade to enterprise
-      "enterprise" -> 2000   # Add-ons and seat expansion
+      # Potential upgrade to professional
+      "starter" -> 700
+      # Potential upgrade to enterprise
+      "professional" -> 4000
+      # Add-ons and seat expansion
+      "enterprise" -> 2000
       _ -> 0
     end
   end

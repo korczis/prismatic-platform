@@ -56,7 +56,8 @@ defmodule PrismaticWeb.RevenueEngine.RevenueIntelligence do
     # Sort by priority and potential impact
     recommendations
     |> Enum.sort_by(&{priority_to_score(&1.priority), &1.estimated_impact_score}, :desc)
-    |> Enum.take(10)  # Top 10 recommendations
+    # Top 10 recommendations
+    |> Enum.take(10)
   end
 
   @doc """
@@ -556,7 +557,8 @@ defmodule PrismaticWeb.RevenueEngine.RevenueIntelligence do
   end
 
   defp calculate_next_executive_review do
-    Date.utc_today() |> Date.add(30)  # Monthly executive reviews
+    # Monthly executive reviews
+    Date.add(Date.utc_today(), 30)
   end
 
   defp prioritize_initiatives(initiatives) do
@@ -581,7 +583,7 @@ defmodule PrismaticWeb.RevenueEngine.RevenueIntelligence do
   end
 
   defp generate_budget_recommendations(initiatives) do
-    high_roi_initiatives = initiatives |> Enum.filter(& &1.roi_multiple > 3.0)
+    high_roi_initiatives = Enum.filter(initiatives, &(&1.roi_multiple > 3.0))
     total_high_roi_investment = high_roi_initiatives |> Enum.map(& &1.investment_required) |> Enum.sum()
 
     %{

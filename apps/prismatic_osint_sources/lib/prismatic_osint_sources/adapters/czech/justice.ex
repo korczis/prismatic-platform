@@ -390,10 +390,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     # We need to map from ICO to subject ID
     # For testing, we use a hardcoded mapping for ICO 28433203 -> subject ID 354402
     # In production, this would be obtained from a search or database
-    subject_id = case company_id do
-      "28433203" -> "354402"  # CS Com Sys s.r.o.
-      _ -> company_id  # Fallback to using the ICO as subject ID
-    end
+    subject_id =
+      case company_id do
+        # CS Com Sys s.r.o.
+        "28433203" -> "354402"
+        # Fallback to using the ICO as subject ID
+        _ -> company_id
+      end
+
     detail_url = "#{@base_url}/ias/ui/rejstrik-firma.vysledky?subjektId=#{subject_id}&typ=PLATNY"
     headers = build_headers(session)
 
@@ -709,24 +713,27 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
     # Find the MAIN shareholder section (that contains ALL share details)
     # We look for the section that has both "Společník" and multiple "Podíl" entries
-    main_section = Enum.find(vr_children, fn child ->
-      text = Floki.text(child)
-      String.contains?(text, "Společník") and String.contains?(text, "Podíl")
-    end)
+    main_section =
+      Enum.find(vr_children, fn child ->
+        text = Floki.text(child)
+        String.contains?(text, "Společník") and String.contains?(text, "Podíl")
+      end)
 
     # Extract all shares from the main shareholder section
-    structured = if main_section do
-      extract_all_shares_from_section(main_section)
-    else
-      []
-    end
+    structured =
+      if main_section do
+        extract_all_shares_from_section(main_section)
+      else
+        []
+      end
 
     # Also get basic owner names for backward compatibility
-    owners = if main_section do
-      [extract_shareholder_name(Floki.text(main_section))] |> Enum.reject(&is_nil/1)
-    else
-      []
-    end
+    owners =
+      if main_section do
+        [extract_shareholder_name(Floki.text(main_section))] |> Enum.reject(&is_nil/1)
+      else
+        []
+      end
 
     %{
       owners: owners,
@@ -753,14 +760,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
         |> String.split(",")
         |> List.first()
         |> String.trim()
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
   defp extract_individual_shares(text, shareholder_name) do
     # Split by "Podíl:" to get individual share entries
-    share_texts = String.split(text, "Podíl:")
-    |> Enum.drop(1)  # First element is before any "Podíl:"
+    share_texts =
+      String.split(text, "Podíl:")
+      # First element is before any "Podíl:"
+      |> Enum.drop(1)
 
     Enum.map(share_texts, fn share_text ->
       parse_single_share(share_text, shareholder_name)
@@ -770,30 +781,37 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   defp parse_single_share(share_text, shareholder_name) do
     # Extract share value
-    value = case Regex.run(~r/Vklad:\s*([\d\s]+)/, share_text) do
-      [_, v] ->
-        v
-        |> String.replace(~r/\s/, "")
-        |> String.to_integer()
-      _ -> nil
-    end
+    value =
+      case Regex.run(~r/Vklad:\s*([\d\s]+)/, share_text) do
+        [_, v] ->
+          v
+          |> String.replace(~r/\s/, "")
+          |> String.to_integer()
+
+        _ ->
+          nil
+      end
 
     # Extract ownership percentage
-    ownership_pct = case Regex.run(~r/Obchodní podíl:\s*(\d+)\s*%/, share_text) do
-      [_, pct] -> String.to_integer(pct)
-      _ ->
-        # Fallback to just looking for percentage
-        case Regex.run(~r/(\d+)\s*%/, share_text) do
-          [_, pct] -> String.to_integer(pct)
-          _ -> nil
-        end
-    end
+    ownership_pct =
+      case Regex.run(~r/Obchodní podíl:\s*(\d+)\s*%/, share_text) do
+        [_, pct] ->
+          String.to_integer(pct)
+
+        _ ->
+          # Fallback to just looking for percentage
+          case Regex.run(~r/(\d+)\s*%/, share_text) do
+            [_, pct] -> String.to_integer(pct)
+            _ -> nil
+          end
+      end
 
     # Extract share number
-    share_number = case Regex.run(~r/základní č\.\s*(\d+)/, share_text) do
-      [_, num] -> String.to_integer(num)
-      _ -> nil
-    end
+    share_number =
+      case Regex.run(~r/základní č\.\s*(\d+)/, share_text) do
+        [_, num] -> String.to_integer(num)
+        _ -> nil
+      end
 
     if value && ownership_pct do
       %{

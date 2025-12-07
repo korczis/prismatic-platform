@@ -60,6 +60,7 @@ Mox.defmock(Prismatic.MCP.ExecutionHistoryMock, for: Prismatic.MCP.ExecutionHist
 
 # Define Vetting mock for CER tests
 defmodule PrismaticCer.VettingBehavior do
+  @moduledoc false
   @callback get_vetting_by_id(String.t()) :: {:ok, map()} | {:error, atom()}
 end
 
