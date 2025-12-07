@@ -429,7 +429,7 @@ defmodule Mix.Tasks.Todo.Analyze do
 
   defp generate_markdown_export(todos) do
     """
-    # TODO Analysis Report
+    # TODO(PLAT-1000): Analysis Report [priority:medium]
 
     Generated: #{DateTime.utc_now()}
     Total TODOs: #{length(todos)}

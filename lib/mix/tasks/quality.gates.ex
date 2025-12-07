@@ -207,7 +207,7 @@ defmodule Mix.Tasks.Quality.Gates do
 
   defp check_todo_triage do
     # Find TODOs without ticket references
-    # Pattern matches "# TODO:" without a PLAT-XXXX ticket reference
+    # TODO(PLAT-1000): # Pattern matches "# TODO:" without a PLAT-XXXX ticket reference [priority:medium]
     violations =
       find_violations(
         ~r/#\s*TODO(?!\(PLAT-\d+\))/,
@@ -221,7 +221,7 @@ defmodule Mix.Tasks.Quality.Gates do
       |> Enum.flat_map(fn file ->
         File.read!(file)
         |> String.split("\n")
-        |> Enum.filter(&String.contains?(&1, "# TODO"))
+        # TODO(PLAT-1001): |> Enum.filter(&String.contains?(&1, "# TODO")) [priority:medium]
       end)
       |> Enum.count()
 

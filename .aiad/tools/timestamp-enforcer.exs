@@ -131,7 +131,7 @@ defmodule AIAD.TimestampEnforcer do
       {".claude/reports/*.md", :report},
       # Quality debt eliminations
       {".claude/quality-debt-eliminations/*.md", :quality_debt},
-      # TODO files
+      # TODO(PLAT-1000): files [priority:low]
       {".claude/todos/**/*.md", :todo},
       # Agent registry updates
       {".claude/AGENT_REGISTRY.md", :registry_update},

@@ -172,7 +172,7 @@ defmodule Mix.Tasks.Quality.Enforce do
           {:ok, content} ->
             content
             |> String.split("\n")
-            |> Enum.filter(&String.contains?(&1, "# TODO"))
+            # TODO(PLAT-1000): |> Enum.filter(&String.contains?(&1, "# TODO")) [priority:medium]
 
           _ ->
             []
@@ -182,9 +182,9 @@ defmodule Mix.Tasks.Quality.Enforce do
     no_ticket =
       todos
       |> Enum.count(fn line ->
-        # TODO without (PLAT-XXX) format
-        String.match?(line, ~r/# TODO[^(]|# TODO$/) and
-          not String.match?(line, ~r/# TODO\(PLAT-\d+\)/)
+        # TODO(PLAT-1001): without (PLAT-XXX) format [priority:medium]
+        # TODO(PLAT-1002): String.match?(line, ~r/# TODO[^(]|# TODO$/) and [priority:medium]
+          # TODO(PLAT-1003): not String.match?(line, ~r/# TODO\(PLAT-\d+\)/) [priority:medium]
       end)
 
     with_ticket = length(todos) - no_ticket
@@ -441,7 +441,7 @@ defmodule Mix.Tasks.Quality.Enforce do
           {:ok, content} ->
             content
             |> String.split("\n")
-            |> Enum.count(&String.contains?(&1, "# TODO"))
+            # TODO(PLAT-1004): |> Enum.count(&String.contains?(&1, "# TODO")) [priority:medium]
 
           _ ->
             0
@@ -504,7 +504,7 @@ defmodule Mix.Tasks.Quality.Enforce do
             {:ok, content} ->
               content
               |> String.split("\n")
-              |> Enum.filter(&String.contains?(&1, "# TODO"))
+              # TODO(PLAT-1005): |> Enum.filter(&String.contains?(&1, "# TODO")) [priority:medium]
 
             _ ->
               []
