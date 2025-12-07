@@ -2053,7 +2053,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         </div>
         
     <!-- Nominee Risk Assessment (for comprehensive vetting only) -->
-        <%= if @vetting.nominee_risk_assessment && @vetting.nominee_risk_assessment != %{} do %>
+        <%= if get_vetting_field(@vetting, :nominee_risk_assessment) && get_vetting_field(@vetting, :nominee_risk_assessment) != %{} do %>
           <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-lg border border-amber-200 dark:border-amber-700">
             <h4 class="font-medium text-amber-900 dark:text-amber-100 mb-3 flex items-center">
               <svg class="w-5 h-5 mr-2 text-amber-600 dark:text-amber-400" fill="currentColor" viewBox="0 0 20 20">
@@ -2069,8 +2069,8 @@ defmodule PrismaticWeb.CerDashboardLive do
 
             <div class="space-y-3">
               <!-- Risk Level -->
-              <%= if @vetting.nominee_risk_assessment.risk_level || @vetting.nominee_risk_assessment.overall_risk do %>
-                <% risk_level = @vetting.nominee_risk_assessment.risk_level || @vetting.nominee_risk_assessment.overall_risk
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :risk_level) || safe_get_nested(@vetting, :nominee_risk_assessment, :overall_risk) do %>
+                <% risk_level = safe_get_nested(@vetting, :nominee_risk_assessment, :risk_level) || safe_get_nested(@vetting, :nominee_risk_assessment, :overall_risk)
 
                 {risk_color, risk_text_cs, risk_text_en} =
                   case risk_level do
@@ -2104,19 +2104,22 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Risk Score -->
-              <%= if @vetting.nominee_risk_assessment.risk_score do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :risk_score) do %>
                 <div class="flex items-center justify-between">
                   <span class="text-sm font-medium text-amber-900 dark:text-amber-100">
                     {if @locale == "cs", do: "Skóre rizika:", else: "Risk Score:"}
                   </span>
                   <span class="text-sm text-amber-800 dark:text-amber-200 font-mono">
-                    {Float.round(@vetting.nominee_risk_assessment.risk_score * 100, 1)}%
+                    {
+                      risk_score = safe_get_nested(@vetting, :nominee_risk_assessment, :risk_score) || 0
+                      Float.round(risk_score * 100, 1)
+                    }%
                   </span>
                 </div>
               <% end %>
               
     <!-- Evidence Against Nominee -->
-              <%= if @vetting.nominee_risk_assessment.evidence_against_nominee && length(@vetting.nominee_risk_assessment.evidence_against_nominee) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) || []) > 0 do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
                     {if @locale == "cs",
@@ -2124,7 +2127,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                       else: "Evidence AGAINST nominee arrangement:"}
                   </h5>
                   <ul class="space-y-1">
-                    <%= for evidence <- @vetting.nominee_risk_assessment.evidence_against_nominee do %>
+                    <%= for evidence <- (safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) || []) do %>
                       <li class="flex items-start text-xs text-green-700 dark:text-green-300">
                         <svg
                           class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400"
@@ -2146,13 +2149,13 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Recommendations -->
-              <%= if @vetting.nominee_risk_assessment.recommendations && length(@vetting.nominee_risk_assessment.recommendations) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) || []) > 0 do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">
                     {if @locale == "cs", do: "Doporučení:", else: "Recommendations:"}
                   </h5>
                   <ul class="space-y-1">
-                    <%= for recommendation <- @vetting.nominee_risk_assessment.recommendations do %>
+                    <%= for recommendation <- (safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) || []) do %>
                       <li class="flex items-start text-xs text-blue-700 dark:text-blue-300">
                         <svg
                           class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-blue-600 dark:text-blue-400"
@@ -2174,13 +2177,13 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Missing Verifications -->
-              <%= if @vetting.nominee_risk_assessment.missing_verifications && length(@vetting.nominee_risk_assessment.missing_verifications) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) || []) > 0 do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-orange-800 dark:text-orange-200 mb-2">
                     {if @locale == "cs", do: "Chybějící ověření:", else: "Missing Verifications:"}
                   </h5>
                   <ul class="space-y-1">
-                    <%= for missing <- @vetting.nominee_risk_assessment.missing_verifications do %>
+                    <%= for missing <- (safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) || []) do %>
                       <li class="flex items-start text-xs text-orange-700 dark:text-orange-300">
                         <svg
                           class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-orange-600 dark:text-orange-400"
@@ -2582,7 +2585,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         </div>
         
     <!-- Nominee Risk Assessment (for comprehensive vetting only) -->
-        <%= if @vetting.nominee_risk_assessment && @vetting.nominee_risk_assessment != %{} do %>
+        <%= if get_vetting_field(@vetting, :nominee_risk_assessment) && get_vetting_field(@vetting, :nominee_risk_assessment) != %{} do %>
           <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-lg border border-amber-200 dark:border-amber-700">
             <h4 class="font-medium text-amber-900 dark:text-amber-100 mb-3 flex items-center">
               <svg class="w-5 h-5 mr-2 text-amber-600 dark:text-amber-400" fill="currentColor" viewBox="0 0 20 20">
@@ -2598,8 +2601,8 @@ defmodule PrismaticWeb.CerDashboardLive do
 
             <div class="space-y-3">
               <!-- Risk Level -->
-              <%= if @vetting.nominee_risk_assessment.risk_level || @vetting.nominee_risk_assessment.overall_risk do %>
-                <% risk_level = @vetting.nominee_risk_assessment.risk_level || @vetting.nominee_risk_assessment.overall_risk
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :risk_level) || safe_get_nested(@vetting, :nominee_risk_assessment, :overall_risk) do %>
+                <% risk_level = safe_get_nested(@vetting, :nominee_risk_assessment, :risk_level) || safe_get_nested(@vetting, :nominee_risk_assessment, :overall_risk)
 
                 {risk_color, risk_text_cs, risk_text_en} =
                   case risk_level do
@@ -2633,19 +2636,22 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Risk Score -->
-              <%= if @vetting.nominee_risk_assessment.risk_score do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :risk_score) do %>
                 <div class="flex items-center justify-between">
                   <span class="text-sm font-medium text-amber-900 dark:text-amber-100">
                     {if @locale == "cs", do: "Skóre rizika:", else: "Risk Score:"}
                   </span>
                   <span class="text-sm text-amber-800 dark:text-amber-200 font-mono">
-                    {Float.round(@vetting.nominee_risk_assessment.risk_score * 100, 1)}%
+                    {
+                      risk_score = safe_get_nested(@vetting, :nominee_risk_assessment, :risk_score) || 0
+                      Float.round(risk_score * 100, 1)
+                    }%
                   </span>
                 </div>
               <% end %>
               
     <!-- Evidence Against Nominee -->
-              <%= if @vetting.nominee_risk_assessment.evidence_against_nominee && length(@vetting.nominee_risk_assessment.evidence_against_nominee) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) || []) > 0 do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
                     {if @locale == "cs",
@@ -2653,7 +2659,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                       else: "Evidence AGAINST nominee arrangement:"}
                   </h5>
                   <ul class="space-y-1">
-                    <%= for evidence <- @vetting.nominee_risk_assessment.evidence_against_nominee do %>
+                    <%= for evidence <- (safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) || []) do %>
                       <li class="flex items-start text-xs text-green-700 dark:text-green-300">
                         <svg
                           class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400"
@@ -2675,13 +2681,13 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Recommendations -->
-              <%= if @vetting.nominee_risk_assessment.recommendations && length(@vetting.nominee_risk_assessment.recommendations) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) || []) > 0 do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">
                     {if @locale == "cs", do: "Doporučení:", else: "Recommendations:"}
                   </h5>
                   <ul class="space-y-1">
-                    <%= for recommendation <- @vetting.nominee_risk_assessment.recommendations do %>
+                    <%= for recommendation <- (safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) || []) do %>
                       <li class="flex items-start text-xs text-blue-700 dark:text-blue-300">
                         <svg
                           class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-blue-600 dark:text-blue-400"
@@ -2703,13 +2709,13 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
               
     <!-- Missing Verifications -->
-              <%= if @vetting.nominee_risk_assessment.missing_verifications && length(@vetting.nominee_risk_assessment.missing_verifications) > 0 do %>
+              <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) && length(safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) || []) > 0 do %>
                 <div class="mt-4">
                   <h5 class="text-sm font-medium text-orange-800 dark:text-orange-200 mb-2">
                     {if @locale == "cs", do: "Chybějící ověření:", else: "Missing Verifications:"}
                   </h5>
                   <ul class="space-y-1">
-                    <%= for missing <- @vetting.nominee_risk_assessment.missing_verifications do %>
+                    <%= for missing <- (safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) || []) do %>
                       <li class="flex items-start text-xs text-orange-700 dark:text-orange-300">
                         <svg
                           class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-orange-600 dark:text-orange-400"
@@ -3125,4 +3131,21 @@ defmodule PrismaticWeb.CerDashboardLive do
   defp get_owner_role(owner) when is_map(owner) do
     owner[:role] || owner["role"]
   end
+
+  # ARCHER SUPREME FIX EXTENSION: Handle vetting data string/atom key issues
+  defp get_vetting_field(vetting, field) when is_map(vetting) and is_atom(field) do
+    field_string = Atom.to_string(field)
+    vetting[field] || vetting[field_string]
+  end
+  defp get_vetting_field(_, _), do: nil
+
+  defp safe_get_nested(map, key1, key2) when is_map(map) do
+    case get_vetting_field(map, key1) do
+      nested_map when is_map(nested_map) ->
+        get_vetting_field(nested_map, key2)
+      _ ->
+        nil
+    end
+  end
+  defp safe_get_nested(_, _, _), do: nil
 end
