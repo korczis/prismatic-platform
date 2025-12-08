@@ -364,16 +364,16 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
         nil
 
       # Look for primary address flag
-      Enum.any?(addresses, & &1[:is_primary]) ->
-        Enum.find(addresses, & &1[:is_primary])
+      Enum.any?(addresses, &Map.get(&1, :is_primary)) ->
+        Enum.find(addresses, &Map.get(&1, :is_primary))
 
       # Use headquarters/main office
-      Enum.any?(addresses, & String.contains?(&1[:type] || "", ["headquarters", "main", "office"])) ->
-        Enum.find(addresses, & String.contains?(&1[:type] || "", ["headquarters", "main", "office"]))
+      Enum.any?(addresses, &String.contains?(Map.get(&1, :type) || "", ["headquarters", "main", "office"])) ->
+        Enum.find(addresses, &String.contains?(Map.get(&1, :type) || "", ["headquarters", "main", "office"]))
 
       # Use first business/registered address
-      Enum.any?(addresses, & &1[:type] in ["business", "registered", "commercial"]) ->
-        Enum.find(addresses, & &1[:type] in ["business", "registered", "commercial"])
+      Enum.any?(addresses, &(Map.get(&1, :type) in ["business", "registered", "commercial"])) ->
+        Enum.find(addresses, &(Map.get(&1, :type) in ["business", "registered", "commercial"]))
 
       # Default to first address
       true ->
@@ -471,15 +471,15 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
 
   defp normalize_address_structure(address_map) when is_map(address_map) do
     %{
-      street: address_map[:street] || address_map[:address_line_1],
-      street_2: address_map[:street_2] || address_map[:address_line_2],
-      city: address_map[:city] || address_map[:locality],
-      state: address_map[:state] || address_map[:region],
-      postal_code: address_map[:postal_code] || address_map[:zip_code],
-      country: address_map[:country] || address_map[:country_code],
-      type: address_map[:type] || :business,
-      is_primary: address_map[:is_primary] || false,
-      full_address: address_map[:full_address] || build_full_address_string(address_map)
+      street: Map.get(address_map, :street) || Map.get(address_map, :address_line_1),
+      street_2: Map.get(address_map, :street_2) || Map.get(address_map, :address_line_2),
+      city: Map.get(address_map, :city) || Map.get(address_map, :locality),
+      state: Map.get(address_map, :state) || Map.get(address_map, :region),
+      postal_code: Map.get(address_map, :postal_code) || Map.get(address_map, :zip_code),
+      country: Map.get(address_map, :country) || Map.get(address_map, :country_code),
+      type: Map.get(address_map, :type) || :business,
+      is_primary: Map.get(address_map, :is_primary) || false,
+      full_address: Map.get(address_map, :full_address) || build_full_address_string(address_map)
     }
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Map.new()
@@ -499,12 +499,12 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
 
   defp build_full_address_string(address_map) do
     [
-      address_map[:street],
-      address_map[:street_2],
-      address_map[:city],
-      address_map[:state],
-      address_map[:postal_code],
-      address_map[:country]
+      Map.get(address_map, :street),
+      Map.get(address_map, :street_2),
+      Map.get(address_map, :city),
+      Map.get(address_map, :state),
+      Map.get(address_map, :postal_code),
+      Map.get(address_map, :country)
     ]
     |> Enum.filter(&(is_binary(&1) and String.length(&1) > 0))
     |> Enum.join(", ")
