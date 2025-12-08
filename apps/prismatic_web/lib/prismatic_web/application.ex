@@ -98,6 +98,8 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.RevenueEngine,
       # Lead Storage for product landing pages (customer acquisition)
       PrismaticWeb.Leads.LeadStore,
+      # Golden Path Analytics - Business intelligence for core product demo flow
+      PrismaticWeb.Analytics.GoldenPathAnalytics,
       # Start to serve requests, typically the last entry
       PrismaticWeb.Endpoint
     ]

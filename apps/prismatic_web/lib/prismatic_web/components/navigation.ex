@@ -176,6 +176,12 @@ defmodule PrismaticWeb.Components.Navigation do
             badge_color="red"
             items={[
               %{
+                label: "🚀 Intelligence Investigation",
+                href: "/investigate",
+                description: "Golden Path: Email/Domain/IČO analysis",
+                badge: "GOLDEN PATH"
+              },
+              %{
                 label: "🔍 Prismatic Catch",
                 href: "/catch",
                 description: "Digital Due Diligence & Trust Analysis",

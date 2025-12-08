@@ -131,15 +131,15 @@ defmodule PrismaticWeb.Leads.LeadStore do
 
     lead = %{
       id: lead_id,
-      product: lead_data[:product] || "unknown",
-      name: lead_data[:name] || "",
-      email: lead_data[:email] || "",
-      company: lead_data[:company] || "",
-      phone: lead_data[:phone],
-      use_case: lead_data[:use_case],
-      submitted_at: lead_data[:submitted_at] || DateTime.utc_now() |> DateTime.truncate(:second),
-      source: lead_data[:source] || "landing_page",
-      metadata: lead_data[:metadata] || %{}
+      product: Map.get(lead_data, :product, "unknown"),
+      name: Map.get(lead_data, :name, ""),
+      email: Map.get(lead_data, :email, ""),
+      company: Map.get(lead_data, :company, ""),
+      phone: Map.get(lead_data, :phone),
+      use_case: Map.get(lead_data, :use_case),
+      submitted_at: Map.get(lead_data, :submitted_at) || DateTime.utc_now() |> DateTime.truncate(:second),
+      source: Map.get(lead_data, :source, "landing_page"),
+      metadata: Map.get(lead_data, :metadata, %{})
     }
 
     :ets.insert(@table_name, {lead_id, lead})

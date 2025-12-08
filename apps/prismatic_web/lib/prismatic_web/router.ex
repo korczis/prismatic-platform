@@ -219,6 +219,12 @@ defmodule PrismaticWeb.Router do
       live "/cer", CerDashboardLive, :index
     end
 
+    # Golden Path Investigation - Customer-facing investigation flow (ALPINE REGIME)
+    live "/investigate", GoldenPathInvestigationLive, :index
+
+    # Golden Path PDF Export - Generate and download investigation reports
+    post "/investigate/export/pdf", GoldenPathExportController, :export_pdf
+
     # Not implemented placeholder for cleanup
     live "/_todo/not-implemented", NotImplementedLive, :index
   end
@@ -317,6 +323,9 @@ defmodule PrismaticWeb.Router do
 
     # Analytics Dashboard - STEROID 5: ML-powered platform intelligence
     live "/analytics/dashboard", AnalyticsDashboardLive, :index
+
+    # Golden Path Analytics - Business Intelligence for Investigation Feature
+    live "/analytics/golden-path", GoldenPathAnalyticsLive, :index
 
     # CER Compliance Dashboard - Critical Entity Resilience (Law 266/2025, Law 264/2025)
     live "/cer/dashboard", CerDashboardLive, :index

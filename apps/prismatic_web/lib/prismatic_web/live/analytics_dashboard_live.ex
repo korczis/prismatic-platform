@@ -212,18 +212,30 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   defp load_tab_data(socket, _tab, _time_range), do: socket
 
-  defp generate_export("pdf", _assigns) do
-    # TODO(PLAT-12060): Implement PDF export [priority:low]
-    {:error, :not_implemented}
+  defp generate_export("pdf", assigns) do
+    # PDF export as HTML with print-friendly styling (ready for browser Print to PDF)
+    html_content = generate_pdf_ready_html(assigns)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
+    path = "/tmp/analytics_export_#{timestamp}.html"
+
+    case File.write(path, html_content) do
+      :ok -> {:ok, path}
+      {:error, reason} -> {:error, {:file_write_failed, reason}}
+    end
   end
 
-  defp generate_export("csv", _assigns) do
-    # TODO(PLAT-12061): Implement CSV export [priority:low]
-    {:error, :not_implemented}
+  defp generate_export("csv", assigns) do
+    csv_content = generate_csv_content(assigns)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
+    path = "/tmp/analytics_export_#{timestamp}.csv"
+
+    case File.write(path, csv_content) do
+      :ok -> {:ok, path}
+      {:error, reason} -> {:error, {:file_write_failed, reason}}
+    end
   end
 
   defp generate_export("json", assigns) do
-    # TODO(PLAT-12062): Implement JSON export [priority:low]
     data = %{
       platform_health: assigns.platform_health,
       sessions: assigns.sessions,
@@ -232,8 +244,160 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       exported_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
-    path = "/tmp/analytics_export_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.json"
-    File.write(path, Jason.encode!(data, pretty: true))
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
+    path = "/tmp/analytics_export_#{timestamp}.json"
+
+    case File.write(path, Jason.encode!(data, pretty: true)) do
+      :ok -> {:ok, path}
+      {:error, reason} -> {:error, {:file_write_failed, reason}}
+    end
+  end
+
+  # Generate print-friendly HTML for PDF export
+  defp generate_pdf_ready_html(assigns) do
+    platform_health = Map.get(assigns, :platform_health, %{})
+    sessions = Map.get(assigns, :sessions, %{})
+    agents = Map.get(assigns, :agents, %{})
+    quality_debt = Map.get(assigns, :quality_debt, %{})
+
+    """
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Prismatic Platform Analytics Report</title>
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 40px; color: #1a1a1a; }
+        h1 { color: #1e40af; border-bottom: 2px solid #1e40af; padding-bottom: 10px; }
+        h2 { color: #374151; margin-top: 30px; }
+        table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+        th, td { border: 1px solid #d1d5db; padding: 12px; text-align: left; }
+        th { background-color: #f3f4f6; font-weight: 600; }
+        .metric { display: inline-block; margin: 10px; padding: 15px; background: #f9fafb; border-radius: 8px; min-width: 150px; }
+        .metric-label { font-size: 12px; color: #6b7280; text-transform: uppercase; }
+        .metric-value { font-size: 24px; font-weight: bold; color: #1f2937; }
+        .healthy { color: #059669; }
+        .degraded { color: #d97706; }
+        .critical { color: #dc2626; }
+        .timestamp { color: #6b7280; font-size: 12px; margin-top: 40px; }
+        @media print { body { margin: 20px; } }
+      </style>
+    </head>
+    <body>
+      <h1>Prismatic Platform Analytics Report</h1>
+      <p class="timestamp">Generated: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}</p>
+
+      <h2>Platform Health Overview</h2>
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-label">Health Score</div>
+          <div class="metric-value #{health_class(platform_health)}">#{Map.get(platform_health, :score, "N/A")}</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Status</div>
+          <div class="metric-value">#{Map.get(platform_health, :status, "Unknown")}</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Uptime</div>
+          <div class="metric-value">#{format_uptime(Map.get(platform_health, :uptime_seconds, 0))}</div>
+        </div>
+      </div>
+
+      <h2>Session Statistics</h2>
+      <table>
+        <tr><th>Metric</th><th>Value</th></tr>
+        <tr><td>Total Sessions</td><td>#{Map.get(sessions, :total, 0)}</td></tr>
+        <tr><td>Active Sessions</td><td>#{Map.get(sessions, :active, 0)}</td></tr>
+        <tr><td>Completed Sessions</td><td>#{Map.get(sessions, :completed, 0)}</td></tr>
+        <tr><td>Average Duration</td><td>#{format_duration(Map.get(sessions, :avg_duration_ms, 0))}</td></tr>
+      </table>
+
+      <h2>Agent Statistics</h2>
+      <table>
+        <tr><th>Metric</th><th>Value</th></tr>
+        <tr><td>Total Agents</td><td>#{Map.get(agents, :total, 0)}</td></tr>
+        <tr><td>Active Agents</td><td>#{Map.get(agents, :active, 0)}</td></tr>
+        <tr><td>Success Rate</td><td>#{format_percentage(Map.get(agents, :success_rate, 0))}</td></tr>
+      </table>
+
+      <h2>Quality Debt Summary</h2>
+      <table>
+        <tr><th>Metric</th><th>Value</th></tr>
+        <tr><td>Total QDP</td><td>#{Map.get(quality_debt, :total_qdp, 0)}</td></tr>
+        <tr><td>TODOs</td><td>#{Map.get(quality_debt, :todo_count, 0)}</td></tr>
+        <tr><td>Credo Violations</td><td>#{Map.get(quality_debt, :credo_violations, 0)}</td></tr>
+        <tr><td>Quality Score</td><td>#{Map.get(quality_debt, :quality_score, 0)}/100</td></tr>
+      </table>
+
+      <p class="timestamp">
+        Report generated by Prismatic Platform Analytics Dashboard<br>
+        Export format: PDF-ready HTML (Use browser Print -> Save as PDF)
+      </p>
+    </body>
+    </html>
+    """
+  end
+
+  defp health_class(platform_health) do
+    score = Map.get(platform_health, :score, 0)
+
+    cond do
+      score >= 90 -> "healthy"
+      score >= 70 -> "degraded"
+      true -> "critical"
+    end
+  end
+
+  defp format_uptime(seconds) when is_number(seconds) do
+    cond do
+      seconds < 60 -> "#{seconds}s"
+      seconds < 3600 -> "#{div(seconds, 60)}m"
+      seconds < 86400 -> "#{div(seconds, 3600)}h #{rem(div(seconds, 60), 60)}m"
+      true -> "#{div(seconds, 86400)}d #{rem(div(seconds, 3600), 24)}h"
+    end
+  end
+
+  defp format_uptime(_), do: "N/A"
+
+  # Generate CSV content
+  defp generate_csv_content(assigns) do
+    platform_health = Map.get(assigns, :platform_health, %{})
+    sessions = Map.get(assigns, :sessions, %{})
+    agents = Map.get(assigns, :agents, %{})
+    quality_debt = Map.get(assigns, :quality_debt, %{})
+
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+
+    """
+    Prismatic Platform Analytics Export
+    Generated,#{timestamp}
+
+    Platform Health
+    Metric,Value
+    Health Score,#{Map.get(platform_health, :score, 0)}
+    Status,#{Map.get(platform_health, :status, "Unknown")}
+    Uptime (seconds),#{Map.get(platform_health, :uptime_seconds, 0)}
+
+    Session Statistics
+    Metric,Value
+    Total Sessions,#{Map.get(sessions, :total, 0)}
+    Active Sessions,#{Map.get(sessions, :active, 0)}
+    Completed Sessions,#{Map.get(sessions, :completed, 0)}
+    Average Duration (ms),#{Map.get(sessions, :avg_duration_ms, 0)}
+
+    Agent Statistics
+    Metric,Value
+    Total Agents,#{Map.get(agents, :total, 0)}
+    Active Agents,#{Map.get(agents, :active, 0)}
+    Success Rate,#{Map.get(agents, :success_rate, 0)}
+
+    Quality Debt
+    Metric,Value
+    Total QDP,#{Map.get(quality_debt, :total_qdp, 0)}
+    TODOs,#{Map.get(quality_debt, :todo_count, 0)}
+    Credo Violations,#{Map.get(quality_debt, :credo_violations, 0)}
+    Quality Score,#{Map.get(quality_debt, :quality_score, 0)}
+    """
   end
 
   defp health_status_color(score) when score >= 90, do: "green"
