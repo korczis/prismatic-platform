@@ -100,8 +100,7 @@ defmodule Mix.Tasks.Placeholder.Elimination do
     # Handle enforcement installation
     if opts[:enforce] do
       install_enforcement_hooks()
-      return()
-    end
+    else
 
     # Scan for violations
     start_time = System.monotonic_time(:millisecond)
@@ -123,6 +122,7 @@ defmodule Mix.Tasks.Placeholder.Elimination do
     exit_code = determine_exit_code(analysis, opts)
     if exit_code != 0 do
       System.halt(exit_code)
+    end
     end
   end
 
@@ -265,7 +265,7 @@ defmodule Mix.Tasks.Placeholder.Elimination do
     end
   end
 
-  defp analyze_violations(violations, opts) do
+  defp analyze_violations(violations, _opts) do
     total_violations = length(violations)
 
     violations_by_type = violations
@@ -301,50 +301,49 @@ defmodule Mix.Tasks.Placeholder.Elimination do
   defp display_violations(analysis, elapsed_ms, opts) do
     if opts[:count_only] do
       Mix.shell().info("#{analysis.total_violations}")
-      return()
-    end
-
-    Mix.shell().info("")
-    Mix.shell().info("📊 PLACEHOLDER VIOLATION ANALYSIS")
-    Mix.shell().info("=" |> String.duplicate(50))
-
-    Mix.shell().info("Total violations: #{analysis.total_violations}")
-    Mix.shell().info("Critical violations: #{analysis.critical_violations}")
-    Mix.shell().info("Affected functions: #{analysis.unique_functions}")
-
-    if analysis.total_violations > 0 do
+    else
       Mix.shell().info("")
-      Mix.shell().info("📋 VIOLATION BREAKDOWN")
-      Mix.shell().info("-" |> String.duplicate(30))
+      Mix.shell().info("📊 PLACEHOLDER VIOLATION ANALYSIS")
+      Mix.shell().info("=" |> String.duplicate(50))
 
-      analysis.violations_by_type
-      |> Enum.sort_by(fn {_type, count} -> -count end)
-      |> Enum.each(fn {type, count} ->
-        type_name = format_violation_type(type)
-        Mix.shell().info("  #{type_name}: #{count}")
-      end)
+      Mix.shell().info("Total violations: #{analysis.total_violations}")
+      Mix.shell().info("Critical violations: #{analysis.critical_violations}")
+      Mix.shell().info("Affected functions: #{analysis.unique_functions}")
 
-      # Show top violating files
-      Mix.shell().info("")
-      Mix.shell().info("📁 TOP VIOLATING FILES")
-      Mix.shell().info("-" |> String.duplicate(25))
+      if analysis.total_violations > 0 do
+        Mix.shell().info("")
+        Mix.shell().info("📋 VIOLATION BREAKDOWN")
+        Mix.shell().info("-" |> String.duplicate(30))
 
-      analysis.violations_by_file
-      |> Enum.take(10)
-      |> Enum.each(fn {file, count} ->
-        short_file = Path.relative_to(file, File.cwd!())
-        Mix.shell().info("  #{short_file}: #{count} violations")
-      end)
+        analysis.violations_by_type
+        |> Enum.sort_by(fn {_type, count} -> -count end)
+        |> Enum.each(fn {type, count} ->
+          type_name = format_violation_type(type)
+          Mix.shell().info("  #{type_name}: #{count}")
+        end)
 
-      if opts[:verbose] do
-        display_detailed_violations(analysis.violations)
+        # Show top violating files
+        Mix.shell().info("")
+        Mix.shell().info("📁 TOP VIOLATING FILES")
+        Mix.shell().info("-" |> String.duplicate(25))
+
+        analysis.violations_by_file
+        |> Enum.take(10)
+        |> Enum.each(fn {file, count} ->
+          short_file = Path.relative_to(file, File.cwd!())
+          Mix.shell().info("  #{short_file}: #{count} violations")
+        end)
+
+        if opts[:verbose] do
+          display_detailed_violations(analysis.violations)
+        end
       end
+
+      Mix.shell().info("")
+      Mix.shell().info("⚡ Scan completed in #{elapsed_ms}ms")
+
+      display_recommendations(analysis, opts)
     end
-
-    Mix.shell().info("")
-    Mix.shell().info("⚡ Scan completed in #{elapsed_ms}ms")
-
-    display_recommendations(analysis, opts)
   end
 
   defp display_detailed_violations(violations) do
@@ -435,7 +434,7 @@ defmodule Mix.Tasks.Placeholder.Elimination do
     Mix.shell().info("🔄 Remaining violations require manual implementation")
   end
 
-  defp fix_file_violations(file_path, violations, _opts) do
+  defp fix_file_violations(_file_path, violations, _opts) do
     # For now, report what would be fixed
     # In a full implementation, we would:
     # 1. Read the file content

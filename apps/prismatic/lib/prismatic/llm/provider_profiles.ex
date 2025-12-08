@@ -98,10 +98,24 @@ defmodule Prismatic.LLM.ProviderProfiles do
       description: "Only use cloud providers",
       providers: [
         %{type: :openrouter, priority: 1, config: %{}},
-        %{type: :anthropic, priority: 2, config: %{}}
+        %{type: :anthropic, priority: 2, config: %{}},
+        %{type: :openai, priority: 3, config: %{}}
       ],
       default_model: "anthropic/claude-3-5-sonnet",
-      fallback_model: "openai/gpt-4o-mini",
+      fallback_model: "gpt-4o",
+      params: %{temperature: 0.7, max_tokens: 4096}
+    },
+    openai_first: %Profile{
+      id: :openai_first,
+      name: "OpenAI First",
+      description: "Prefers OpenAI models, falls back to others",
+      providers: [
+        %{type: :openai, priority: 1, config: %{}},
+        %{type: :anthropic, priority: 2, config: %{}},
+        %{type: :openrouter, priority: 3, config: %{}}
+      ],
+      default_model: "gpt-4o",
+      fallback_model: "gpt-4o-mini",
       params: %{temperature: 0.7, max_tokens: 4096}
     },
     code_generation: %Profile{

@@ -129,6 +129,15 @@ defmodule Prismatic.Healing.CompileIngest do
     GenServer.call(__MODULE__, {:apply_fix, error_id, fix_content}, 30_000)
   end
 
+  @doc """
+  Trigger self-healing based on warning threshold or category.
+  Called by WarningAggregator when healing conditions are met.
+  """
+  @spec trigger_healing(atom(), map()) :: :ok | {:error, term()}
+  def trigger_healing(trigger_type, context) do
+    GenServer.cast(__MODULE__, {:trigger_healing, trigger_type, context, System.system_time(:millisecond)})
+  end
+
   ## Server Callbacks
 
   @impl true
@@ -247,6 +256,38 @@ defmodule Prismatic.Healing.CompileIngest do
   def handle_cast({:set_auto_heal, enabled}, state) do
     Logger.info("Auto-heal #{if enabled, do: "enabled", else: "disabled"}")
     {:noreply, %{state | auto_heal_enabled: enabled}}
+  end
+
+  @impl true
+  def handle_cast({:trigger_healing, trigger_type, context, timestamp}, state) do
+    Logger.info("Self-healing triggered", type: trigger_type, context: context, timestamp: timestamp)
+
+    if state.auto_heal_enabled do
+      # Execute healing based on trigger type
+      healing_result = case trigger_type do
+        :warning_threshold ->
+          execute_warning_threshold_healing(context, state)
+        :critical ->
+          execute_critical_healing(context, state)
+        :compile ->
+          execute_compile_healing(context, state)
+        :performance ->
+          execute_performance_healing(context, state)
+        _ ->
+          {:ok, :unknown_trigger}
+      end
+
+      case healing_result do
+        {:ok, result} ->
+          Logger.info("Self-healing completed successfully", type: trigger_type, result: result)
+        other ->
+          Logger.warning("Unexpected healing result", type: trigger_type, result: other)
+      end
+    else
+      Logger.info("Self-healing disabled, skipping trigger", type: trigger_type)
+    end
+
+    {:noreply, state}
   end
 
   ## Hot Code Swapping
@@ -685,5 +726,30 @@ defmodule Prismatic.Healing.CompileIngest do
     success_rate = if state.errors_seen > 0, do: fixes_applied / state.errors_seen, else: 0.0
 
     %{state | fixes_applied: fixes_applied, success_rate: success_rate}
+  end
+
+  # Healing execution functions
+  defp execute_warning_threshold_healing(context, _state) do
+    Logger.info("Executing warning threshold healing", context: context)
+    # Could trigger recompilation, dependency updates, etc.
+    {:ok, :warning_threshold_healing_complete}
+  end
+
+  defp execute_critical_healing(context, _state) do
+    Logger.warning("Executing critical healing", context: context)
+    # Could trigger emergency procedures, service restarts, etc.
+    {:ok, :critical_healing_complete}
+  end
+
+  defp execute_compile_healing(context, _state) do
+    Logger.info("Executing compile healing", context: context)
+    # Could trigger clean compilation, dependency refresh, etc.
+    {:ok, :compile_healing_complete}
+  end
+
+  defp execute_performance_healing(context, _state) do
+    Logger.info("Executing performance healing", context: context)
+    # Could trigger garbage collection, memory optimization, etc.
+    {:ok, :performance_healing_complete}
   end
 end

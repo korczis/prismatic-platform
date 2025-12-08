@@ -213,18 +213,33 @@ defmodule Prismatic.Health do
   end
 
   # KuzuDB health check
-  defp check_kuzu(_timeout) do
-    # Check if KuzuDB module exists
-    if Code.ensure_loaded?(KuzuDB) do
+  defp check_kuzu(timeout) do
+    # Check if KuzuNif module exists (the actual driver module)
+    if Code.ensure_loaded?(KuzuNif) do
       try do
-        # Attempt simple ping or trivial query
-        # Fallback if no connection pool configured
-        {:unknown, "KuzuDB health check not implemented"}
+        # Use default development database path
+        db_path = Application.get_env(:prismatic_storage_kuzudb, PrismaticStorageKuzudb)[:db_path] || "priv/kuzudb"
+
+        # Convert relative to absolute path for health check
+        absolute_db_path = Path.expand(db_path, Application.app_dir(:prismatic_storage_kuzudb))
+
+        # Create database directory if it doesn't exist
+        File.mkdir_p!(Path.dirname(absolute_db_path))
+
+        # Execute simple health check query with timeout
+        case Task.await(Task.async(fn ->
+          KuzuNif.run_query(absolute_db_path, "RETURN 1 AS health_check;")
+        end), timeout) do
+          {:ok, _result} -> :ok
+          {:error, reason} -> {:error, "KuzuDB query failed: #{inspect(reason)}"}
+        end
       rescue
-        _ -> {:unknown, "KuzuDB client not available"}
+        e -> {:error, "KuzuDB health check failed: #{inspect(e)}"}
+      catch
+        :exit, {:timeout, _} -> {:error, "KuzuDB health check timeout"}
       end
     else
-      {:unknown, "KuzuDB not configured"}
+      {:unknown, "KuzuNif not loaded (KuzuDB may be disabled in production)"}
     end
   end
 
@@ -298,6 +313,69 @@ defmodule Prismatic.Health do
       # Default to degraded for edge cases
       true ->
         :degraded
+    end
+  end
+
+  @doc """
+  Update component status for self-healing integration.
+
+  This function is called by the self-healing system to report component status updates.
+  """
+  @spec update_component_status(atom(), atom(), map()) :: :ok | {:error, term()}
+  def update_component_status(component, status, context) do
+    Logger.info("Component status update",
+      component: component,
+      status: status,
+      context: context,
+      timestamp: DateTime.utc_now()
+    )
+
+    # Could integrate with telemetry or external monitoring here
+    try do
+      :telemetry.execute(
+        [:prismatic, :health, :component_status_update],
+        %{timestamp: System.system_time(:millisecond)},
+        %{component: component, status: status, context: context}
+      )
+      :ok
+    rescue
+      error ->
+        Logger.warning("Failed to emit telemetry event for component status update: #{inspect(error)}")
+        :ok
+    end
+  end
+
+  @doc """
+  Restart health checks for self-healing integration.
+
+  This function can be called by the self-healing system to restart health monitoring
+  after critical system healing operations.
+  """
+  @spec restart_health_checks() :: :ok | {:error, term()}
+  def restart_health_checks do
+    Logger.info("Health checks restart requested by self-healing system")
+
+    try do
+      # Perform a fresh health check to validate system state
+      result = check(timeout: 3000)
+
+      Logger.info("Health check restart completed",
+        status: result.status,
+        components_checked: length(result.components)
+      )
+
+      # Emit telemetry event for restart
+      :telemetry.execute(
+        [:prismatic, :health, :checks_restarted],
+        %{timestamp: System.system_time(:millisecond)},
+        %{status: result.status, components: length(result.components)}
+      )
+
+      :ok
+    rescue
+      error ->
+        Logger.error("Failed to restart health checks: #{inspect(error)}")
+        {:error, error}
     end
   end
 

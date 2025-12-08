@@ -56,7 +56,7 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
       stats = WarningAggregator.get_stats()
 
       assert stats.total_warnings == 0
-      assert is_map(stats.warning_counts)
+      assert is_map(stats.warnings_by_category)
       assert is_boolean(stats.self_healing_enabled)
     end
 
@@ -108,8 +108,8 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
       stats = WarningAggregator.get_stats()
 
       assert stats.total_warnings == 3
-      assert stats.warning_counts.compile == 2
-      assert stats.warning_counts.critical == 1
+      assert stats.warnings_by_category.compile == 2
+      assert stats.warnings_by_category.critical == 1
     end
 
     test "filters warnings by category" do
@@ -158,14 +158,7 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
 
   describe "warning cleanup" do
     setup do
-      # Stop any existing process first
-      if pid = Process.whereis(WarningAggregator) do
-        GenServer.stop(pid)
-        Process.sleep(50)
-      end
-
-      {:ok, pid} = WarningAggregator.start_link([])
-      on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
+      pid = restart_aggregator([])
       %{pid: pid}
     end
 
@@ -196,14 +189,7 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
 
   describe "warning thresholds" do
     setup do
-      # Stop any existing process first
-      if pid = Process.whereis(WarningAggregator) do
-        GenServer.stop(pid)
-        Process.sleep(50)
-      end
-
-      {:ok, pid} = WarningAggregator.start_link([])
-      on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
+      pid = restart_aggregator([])
       %{pid: pid}
     end
 
@@ -222,7 +208,7 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
       stats = WarningAggregator.get_stats()
 
       # Should have different categories tracked
-      assert is_map(stats.warning_counts)
+      assert is_map(stats.warnings_by_category)
       assert stats.total_warnings == 3
     end
   end
@@ -231,14 +217,7 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
   describe "property-based warning tests" do
     @tag :property_based
     test "handles arbitrary warning data safely" do
-      # Stop any existing process first
-      if existing_pid = Process.whereis(WarningAggregator) do
-        GenServer.stop(existing_pid)
-        Process.sleep(50)
-      end
-
-      {:ok, pid} = WarningAggregator.start_link([])
-      on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
+      pid = restart_aggregator([])
 
       # Test with various data types
       test_cases = [
@@ -256,7 +235,7 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
       Process.sleep(100)
 
       # Should not crash and should have processed all warnings
-      assert Process.alive?(pid)
+      assert Process.alive?(Process.whereis(WarningAggregator))
 
       stats = WarningAggregator.get_stats()
       assert stats.total_warnings >= length(test_cases)
@@ -265,36 +244,21 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
 
   describe "edge cases and error handling" do
     test "handles process crash gracefully" do
-      # Stop any existing process first
-      if existing_pid = Process.whereis(WarningAggregator) do
-        GenServer.stop(existing_pid)
-        Process.sleep(50)
-      end
-
-      {:ok, pid} = WarningAggregator.start_link([])
+      pid = restart_aggregator([])
 
       # Kill the process
       Process.exit(pid, :kill)
 
-      # Allow restart
-      Process.sleep(100)
+      # Wait for process to terminate
+      wait_for_process_to_stop(WarningAggregator, 500)
 
       # Should be able to start a new one
-      {:ok, new_pid} = WarningAggregator.start_link([])
+      new_pid = restart_aggregator([])
       assert Process.alive?(new_pid)
-
-      GenServer.stop(new_pid)
     end
 
     test "handles malformed input gracefully" do
-      # Stop any existing process first
-      if existing_pid = Process.whereis(WarningAggregator) do
-        GenServer.stop(existing_pid)
-        Process.sleep(50)
-      end
-
-      {:ok, pid} = WarningAggregator.start_link([])
-      on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
+      pid = restart_aggregator([])
 
       # Test malformed inputs don't crash the process
       WarningAggregator.capture_warning(:invalid_level, "test", %{}, "invalid_timestamp")
@@ -304,21 +268,14 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
       Process.sleep(50)
 
       # Process should still be alive
-      assert Process.alive?(pid)
+      assert Process.alive?(Process.whereis(WarningAggregator))
     end
   end
 
   describe "performance characteristics" do
     @tag :performance
     test "handles high volume of warnings efficiently" do
-      # Stop any existing process first
-      if existing_pid = Process.whereis(WarningAggregator) do
-        GenServer.stop(existing_pid)
-        Process.sleep(50)
-      end
-
-      {:ok, pid} = WarningAggregator.start_link([])
-      on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
+      pid = restart_aggregator([])
 
       start_time = System.monotonic_time(:millisecond)
 

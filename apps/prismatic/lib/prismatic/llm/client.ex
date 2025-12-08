@@ -34,7 +34,7 @@ defmodule Prismatic.LLM.Client do
 
   @optional_callbacks execute: 2
 
-  @type provider :: :claude | :openrouter | :local
+  @type provider :: :claude | :openrouter | :openai | :local
   @type model :: String.t()
   @type prompt :: String.t()
   @type options :: keyword()
@@ -61,6 +61,11 @@ defmodule Prismatic.LLM.Client do
     Prismatic.LLM.Clients.OpenRouter.run(model, prompt, opts)
   end
 
+  def run(:openai, prompt, opts) do
+    model = Keyword.get(opts, :model, "gpt-4o")
+    Prismatic.LLM.Clients.OpenAI.run(model, prompt, opts)
+  end
+
   def run(:local, prompt, opts) do
     model = Keyword.get(opts, :model, "llama3.1-8b")
     Prismatic.LLM.Clients.Local.run(model, prompt, opts)
@@ -68,6 +73,7 @@ defmodule Prismatic.LLM.Client do
 
   def run("claude", prompt, opts), do: run(:claude, prompt, opts)
   def run("openrouter", prompt, opts), do: run(:openrouter, prompt, opts)
+  def run("openai", prompt, opts), do: run(:openai, prompt, opts)
   def run("local", prompt, opts), do: run(:local, prompt, opts)
 
   def run(unknown_provider, _prompt, _opts) do
@@ -79,7 +85,7 @@ defmodule Prismatic.LLM.Client do
   """
   @spec list_providers() :: [provider()]
   def list_providers do
-    [:claude, :openrouter, :local]
+    [:claude, :openrouter, :openai, :local]
   end
 
   @doc """
@@ -96,6 +102,7 @@ defmodule Prismatic.LLM.Client do
   @spec default_model(provider()) :: model()
   def default_model(:claude), do: "claude-3-5-sonnet-20241022"
   def default_model(:openrouter), do: "anthropic/claude-3.5-sonnet"
+  def default_model(:openai), do: "gpt-4o"
   def default_model(:local), do: "llama3.1-8b"
   def default_model(_), do: "unknown"
 end

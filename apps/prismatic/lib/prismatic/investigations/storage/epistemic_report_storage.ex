@@ -9,6 +9,8 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
   alias Prismatic.{Repo, Investigations.EpistemicReport}
   alias PrismaticStorage
 
+  require Logger
+
   @type report_id :: Ecto.UUID.t()
   @type case_id :: Ecto.UUID.t()
   @type run_id :: Ecto.UUID.t()
@@ -310,13 +312,135 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
   end
 
   @spec generate_pdf(EpistemicReport.t()) :: binary()
-  defp generate_pdf(_report) do
-    # PDF generation placeholder
-    # In production, integrate with PDF service like:
-    # - wkhtmltopdf
-    # - Puppeteer
-    # - Chrome headless
-    # - PrinceXML
-    "PDF generation not implemented yet - use markdown export"
+  defp generate_pdf(report) do
+    # Convert report to HTML first
+    html_content = markdown_to_html(EpistemicReport.to_markdown(report))
+
+    # Wrap in a complete HTML document with professional styling
+    full_html = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="utf-8">
+        <title>Epistemic OSINT Report - #{report.id}</title>
+        <style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                line-height: 1.6;
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 40px;
+                color: #333;
+            }
+            h1, h2, h3 { color: #2c3e50; margin-top: 30px; }
+            h1 { border-bottom: 3px solid #3498db; padding-bottom: 10px; }
+            h2 { border-bottom: 1px solid #bdc3c7; padding-bottom: 5px; }
+            .header { text-align: center; margin-bottom: 40px; color: #7f8c8d; }
+            .confidence { background: #ecf0f1; padding: 10px; border-left: 4px solid #3498db; }
+            .risk-assessment { background: #fdf2e9; padding: 15px; border: 1px solid #f39c12; border-radius: 5px; }
+            .sources { background: #eafaf1; padding: 10px; border-left: 4px solid #27ae60; }
+            @media print {
+                body { margin: 0; padding: 20px; }
+                .page-break { page-break-before: always; }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <small>Generated: #{DateTime.to_iso8601(report.generated_at)} | Confidence: #{Float.round(report.confidence_score * 100, 1)}%</small>
+        </div>
+        #{html_content}
+    </body>
+    </html>
+    """
+
+    # Try to generate PDF using available services
+    case try_pdf_generation(full_html) do
+      {:ok, pdf_data} -> pdf_data
+      {:error, reason} ->
+        Logger.warning("PDF generation failed: #{inspect(reason)}, falling back to placeholder")
+        # Return a graceful fallback message as binary
+        "PDF generation temporarily unavailable. Please use HTML or Markdown export. Error: #{inspect(reason)}"
+    end
+  end
+
+  # Try multiple PDF generation methods with fallback
+  @spec try_pdf_generation(String.t()) :: {:ok, binary()} | {:error, term()}
+  defp try_pdf_generation(html) do
+    # Method 1: Try Gotenberg service if available
+    case try_gotenberg_service(html) do
+      {:ok, pdf} -> {:ok, pdf}
+      {:error, _} ->
+        # Method 2: Try wkhtmltopdf if installed
+        case try_wkhtmltopdf(html) do
+          {:ok, pdf} -> {:ok, pdf}
+          {:error, reason} -> {:error, reason}
+        end
+    end
+  end
+
+  # Try Gotenberg (Docker-based PDF service)
+  @spec try_gotenberg_service(String.t()) :: {:ok, binary()} | {:error, term()}
+  defp try_gotenberg_service(html) do
+    # Gotenberg service URL (commonly used for PDF generation)
+    gotenberg_url = System.get_env("GOTENBERG_URL") || "http://localhost:3000"
+
+    try do
+      # Create multipart form data for Gotenberg
+      form_data = [
+        {"files", {"index.html", html, [{"Content-Type", "text/html"}]}}
+      ]
+
+      case Finch.build(:post, "#{gotenberg_url}/forms/chromium/convert/html",
+                       [{"Content-Type", "multipart/form-data"}],
+                       {:multipart, form_data})
+           |> Finch.request(Prismatic.Finch, receive_timeout: 30_000) do
+        {:ok, %{status: 200, body: pdf_data}} -> {:ok, pdf_data}
+        {:ok, %{status: code}} -> {:error, "Gotenberg service returned #{code}"}
+        {:error, reason} -> {:error, "Gotenberg service error: #{inspect(reason)}"}
+      end
+    rescue
+      e -> {:error, "Gotenberg service exception: #{inspect(e)}"}
+    end
+  end
+
+  # Try wkhtmltopdf command line tool
+  @spec try_wkhtmltopdf(String.t()) :: {:ok, binary()} | {:error, term()}
+  defp try_wkhtmltopdf(html) do
+    try do
+      # Create temporary file for HTML
+      temp_html = System.tmp_dir!() |> Path.join("report_#{:rand.uniform(999999)}.html")
+      temp_pdf = System.tmp_dir!() |> Path.join("report_#{:rand.uniform(999999)}.pdf")
+
+      try do
+        # Write HTML to temp file
+        File.write!(temp_html, html)
+
+        # Execute wkhtmltopdf
+        case System.cmd("wkhtmltopdf", [
+          "--page-size", "A4",
+          "--margin-top", "20mm",
+          "--margin-bottom", "20mm",
+          "--margin-left", "20mm",
+          "--margin-right", "20mm",
+          "--print-media-type",
+          temp_html,
+          temp_pdf
+        ], stderr_to_stdout: true) do
+          {_output, 0} ->
+            # Read generated PDF
+            pdf_data = File.read!(temp_pdf)
+            {:ok, pdf_data}
+          {error_output, _code} ->
+            {:error, "wkhtmltopdf failed: #{error_output}"}
+        end
+      after
+        # Cleanup temp files
+        File.rm(temp_html)
+        File.rm(temp_pdf)
+      end
+    rescue
+      e -> {:error, "wkhtmltopdf exception: #{inspect(e)}"}
+    end
   end
 end

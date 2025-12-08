@@ -40,7 +40,10 @@ defmodule Prismatic.Healing.WarningSupervisor do
     if logger_backend_enabled do
       Task.start(fn ->
         # Wait a bit for the supervisor to be fully started
-        Process.sleep(1000)
+        receive do
+        after
+          1000 -> :ok
+        end
         register_logger_backend()
       end)
     end

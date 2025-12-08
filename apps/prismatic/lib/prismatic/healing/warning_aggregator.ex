@@ -40,9 +40,16 @@ defmodule Prismatic.Healing.WarningAggregator do
   @doc """
   Capture a warning and analyze for self-healing triggers.
   Called automatically by our Logger backend.
+
+  ## Parameters
+    - `level` - The log level (:warning, :error, etc.)
+    - `message` - The warning message
+    - `metadata` - Additional metadata map or keyword list
+    - `timestamp` - Optional timestamp in milliseconds (defaults to current time)
   """
-  def capture_warning(level, message, metadata) do
-    GenServer.cast(__MODULE__, {:capture_warning, level, message, metadata, System.system_time(:millisecond)})
+  def capture_warning(level, message, metadata, timestamp \\ nil) do
+    ts = timestamp || System.system_time(:millisecond)
+    GenServer.cast(__MODULE__, {:capture_warning, level, message, metadata, ts})
   end
 
   @doc """

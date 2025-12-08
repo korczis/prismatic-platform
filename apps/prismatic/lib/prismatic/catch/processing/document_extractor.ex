@@ -267,10 +267,7 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
   end
 
   defp extract_text(file_path, :rtf, _opts) do
-    # RTF extraction would require external tool or library
-    # For now, return placeholder
-    Logger.warning("RTF extraction not implemented, using placeholder")
-    {:ok, "[RTF document: #{Path.basename(file_path)} - extraction not implemented]"}
+    extract_rtf(file_path)
   end
 
   defp extract_pdf_with_pdftotext(file_path, opts) do
@@ -458,5 +455,229 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
   defp get_pdftotext_cmd do
     Application.get_env(:prismatic, __MODULE__, [])
     |> Keyword.get(:pdftotext_cmd, "pdftotext")
+  end
+
+  # RTF Extraction Implementation
+
+  defp extract_rtf(file_path) do
+    Logger.debug("Extracting RTF content from: #{Path.basename(file_path)}")
+
+    with {:ok, rtf_binary} <- File.read(file_path),
+         {:ok, rtf_text} <- parse_rtf_content(rtf_binary) do
+      {:ok, rtf_text}
+    else
+      {:error, :enoent} ->
+        {:error, :file_not_found}
+
+      {:error, :invalid_rtf_header} ->
+        Logger.warning("Invalid RTF header in file: #{Path.basename(file_path)}")
+        {:ok, "[RTF document - invalid format]"}
+
+      {:error, reason} ->
+        Logger.error("RTF extraction failed for #{Path.basename(file_path)}: #{inspect(reason)}")
+        {:ok, "[RTF document - extraction failed]"}
+    end
+  rescue
+    e ->
+      Logger.error("RTF extraction error for #{Path.basename(file_path)}: #{inspect(e)}")
+      {:ok, "[RTF document - extraction error]"}
+  end
+
+  defp parse_rtf_content(binary) when is_binary(binary) do
+    # Validate RTF header - must start with {\rtf
+    case binary do
+      <<"{\\rtf", _rest::binary>> ->
+        extract_rtf_text(binary)
+
+      _ ->
+        {:error, :invalid_rtf_header}
+    end
+  end
+
+  defp extract_rtf_text(rtf_binary) do
+    Logger.debug("Parsing RTF content (#{byte_size(rtf_binary)} bytes)")
+
+    try do
+      # Convert to string for easier processing
+      rtf_string = to_string(rtf_binary)
+
+      # Extract text using comprehensive RTF parser
+      extracted_text =
+        rtf_string
+        |> remove_rtf_control_codes()
+        |> decode_rtf_special_chars()
+        |> normalize_whitespace()
+        |> String.trim()
+
+      # Validate we extracted meaningful content
+      if String.length(extracted_text) > 0 do
+        {:ok, extracted_text}
+      else
+        Logger.warning("RTF extraction resulted in empty text")
+        {:ok, "[RTF document - no extractable text content]"}
+      end
+    rescue
+      e ->
+        Logger.error("RTF parsing failed: #{inspect(e)}")
+        {:error, {:parse_error, inspect(e)}}
+    end
+  end
+
+  # Core RTF Control Code Removal
+  defp remove_rtf_control_codes(rtf_string) do
+    rtf_string
+    |> remove_rtf_header_and_font_table()
+    |> remove_rtf_destinations()
+    |> remove_rtf_control_words()
+    |> remove_rtf_control_symbols()
+    |> remove_rtf_groups()
+    |> extract_plain_text()
+  end
+
+  # Remove RTF header and font table that don't contain readable text
+  defp remove_rtf_header_and_font_table(rtf_string) do
+    # Remove font table: {\fonttbl...}
+    rtf_string = Regex.replace(~r/\{\\fonttbl[^}]*\}/, rtf_string, " ")
+
+    # Remove color table: {\colortbl...}
+    rtf_string = Regex.replace(~r/\{\\colortbl[^}]*\}/, rtf_string, " ")
+
+    # Remove style sheet: {\stylesheet...}
+    rtf_string = Regex.replace(~r/\{\\stylesheet[^}]*\}/, rtf_string, " ")
+
+    # Remove info group: {\info...}
+    rtf_string = Regex.replace(~r/\{\\info[^}]*\}/, rtf_string, " ")
+
+    rtf_string
+  end
+
+  # Remove RTF destination groups that don't contain document text
+  defp remove_rtf_destinations(rtf_string) do
+    # Common RTF destinations to ignore
+    destinations = [
+      "footnote", "annotation", "header", "footer", "field",
+      "xe", "tc", "bkmkstart", "bkmkend"
+    ]
+
+    Enum.reduce(destinations, rtf_string, fn dest, acc ->
+      Regex.replace(~r/\{\\#{dest}[^}]*\}/, acc, " ")
+    end)
+  end
+
+  # Remove RTF control words (backslash followed by letters/digits)
+  defp remove_rtf_control_words(rtf_string) do
+    # Remove control words with optional parameters: \word123
+    rtf_string = Regex.replace(~r/\\[a-zA-Z]+\d*\s?/, rtf_string, " ")
+
+    # Remove control words with negative parameters: \word-123
+    rtf_string = Regex.replace(~r/\\[a-zA-Z]+-?\d+\s?/, rtf_string, " ")
+
+    rtf_string
+  end
+
+  # Remove RTF control symbols (backslash followed by single character)
+  defp remove_rtf_control_symbols(rtf_string) do
+    # Preserve escaped special characters but remove formatting controls
+    rtf_string
+    # Preserve literal braces: \{ and \}
+    |> String.replace("\\{", "<<<LBRACE>>>")
+    |> String.replace("\\}", "<<<RBRACE>>>")
+    # Preserve backslashes: \\
+    |> String.replace("\\\\", "<<<BACKSLASH>>>")
+    # Remove other control symbols
+    |> Regex.replace(~r/\\[^a-zA-Z0-9\s]/, " ")
+    # Restore preserved characters
+    |> String.replace("<<<LBRACE>>>", "{")
+    |> String.replace("<<<RBRACE>>>", "}")
+    |> String.replace("<<<BACKSLASH>>>", "\\")
+  end
+
+  # Remove RTF grouping braces but preserve text content
+  defp remove_rtf_groups(rtf_string) do
+    # This is tricky - we need to remove braces but keep text inside
+    # Simple approach: remove isolated braces (not part of preserved text)
+    rtf_string
+    |> String.replace(~r/\{/, " ")
+    |> String.replace(~r/\}/, " ")
+  end
+
+  # Final text extraction and cleaning
+  defp extract_plain_text(text) do
+    text
+    # Remove any remaining control sequences we might have missed
+    |> Regex.replace(~r/\\[a-zA-Z0-9]+/, " ")
+    # Clean up multiple whitespace
+    |> Regex.replace(~r/\s+/, " ")
+    |> String.trim()
+  end
+
+  # Decode RTF special character sequences
+  defp decode_rtf_special_chars(text) do
+    text
+    # Common RTF escape sequences
+    |> String.replace("\\tab", "\t")
+    |> String.replace("\\line", "\n")
+    |> String.replace("\\par", "\n\n")
+    |> String.replace("\\'", "'")
+    # Unicode characters: \'xx (hexadecimal)
+    |> decode_rtf_hex_chars()
+    # Unicode characters: \u1234? (decimal with skip character)
+    |> decode_rtf_unicode_chars()
+  end
+
+  # Decode RTF hexadecimal character codes \'xx
+  defp decode_rtf_hex_chars(text) do
+    Regex.replace(~r/\\'([0-9a-fA-F]{2})/, text, fn _, hex ->
+      case Integer.parse(hex, 16) do
+        {code, ""} when code < 256 ->
+          <<code::utf8>>
+
+        _ ->
+          # Invalid hex code, remove it
+          ""
+      end
+    end)
+  end
+
+  # Decode RTF Unicode character codes \u1234?
+  defp decode_rtf_unicode_chars(text) do
+    Regex.replace(~r/\\u(-?\d+)\?/, text, fn _, unicode_str ->
+      case Integer.parse(unicode_str) do
+        {code, ""} when code >= 0 and code <= 0x10FFFF ->
+          try do
+            <<code::utf8>>
+          rescue
+            _ -> ""
+          end
+
+        {code, ""} when code < 0 ->
+          # Negative codes represent characters in upper range
+          try do
+            adjusted_code = 65536 + code
+            <<adjusted_code::utf8>>
+          rescue
+            _ -> ""
+          end
+
+        _ ->
+          ""
+      end
+    end)
+  end
+
+  # Normalize whitespace and clean up text
+  defp normalize_whitespace(text) do
+    text
+    # Convert multiple newlines to double newlines (paragraph breaks)
+    |> Regex.replace(~r/\n{3,}/, "\n\n")
+    # Convert multiple spaces to single spaces
+    |> Regex.replace(~r/[ \t]+/, " ")
+    # Clean up mixed whitespace
+    |> Regex.replace(~r/[ \t]*\n[ \t]*/, "\n")
+    # Trim each line
+    |> String.split("\n")
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.join("\n")
   end
 end

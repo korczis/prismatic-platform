@@ -61,6 +61,9 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
   require Logger
 
+  # ETS table for workflow registry
+  @workflow_registry :workflow_registry_ets
+
   @type workflow_status :: %{
           run: State.t(),
           session: Session.t() | nil,
@@ -131,6 +134,9 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
       run = State.new_workflow_run(name, session.id, params)
       run = State.start_execution(run, plan)
 
+      # Register workflow for pause/resume functionality
+      register_workflow(session.id, run)
+
       Logger.info("Starting workflow execution: #{name} (session: #{session.id})")
 
       # Broadcast workflow started event
@@ -153,6 +159,9 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
           # Broadcast completion event
           PubSubEvents.emit_workflow_completed(session.id, :completed, summary)
 
+          # Clean up workflow registry
+          unregister_workflow(session.id)
+
           {:ok, run}
 
         :failed ->
@@ -165,7 +174,15 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
             summary: State.get_summary(run)
           })
 
+          # Clean up workflow registry
+          unregister_workflow(session.id)
+
           {:error, error_message}
+
+        :paused ->
+          # Workflow is paused - keep in registry for resume
+          Logger.info("Workflow paused: #{session.id} - keeping in registry")
+          {:ok, run}
 
         _ ->
           {:error, "Unexpected workflow status: #{run.status}"}
@@ -199,12 +216,8 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
   @doc """
   Pause workflow execution.
 
-  Marks workflow as paused to prevent new job starts.
-
-  ## Implementation Status
-
-  Not yet implemented. Planned for Wave 3 - Advanced Features.
-  Requires state persistence and job interrupt handling.
+  Marks workflow as paused to prevent new job starts. Currently running
+  jobs are allowed to complete, but no new jobs will be started.
 
   ## Example
 
@@ -213,19 +226,28 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
   """
   @spec pause_workflow(String.t()) :: :ok | {:error, term()}
   def pause_workflow(session_id) when is_binary(session_id) do
-    Logger.warning("pause_workflow/1 not implemented (Wave 3): session_id=#{session_id}")
-    {:error, :not_implemented}
+    ensure_workflow_registry()
+
+    case :ets.lookup(@workflow_registry, session_id) do
+      [{^session_id, run}] ->
+        if run.status == :running do
+          paused_run = State.pause_workflow(run)
+          :ets.insert(@workflow_registry, {session_id, paused_run})
+          Logger.info("Workflow paused: #{session_id}")
+          :ok
+        else
+          {:error, "Workflow is not running (status: #{run.status})"}
+        end
+
+      [] ->
+        {:error, "Workflow not found: #{session_id}"}
+    end
   end
 
   @doc """
   Resume paused workflow execution.
 
-  Resumes workflow from paused state.
-
-  ## Implementation Status
-
-  Not yet implemented. Planned for Wave 3 - Advanced Features.
-  Requires state persistence and job resume handling.
+  Resumes workflow from paused state, continuing execution where it left off.
 
   ## Example
 
@@ -234,56 +256,90 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
   """
   @spec resume_workflow(String.t()) :: :ok | {:error, term()}
   def resume_workflow(session_id) when is_binary(session_id) do
-    Logger.warning("resume_workflow/1 not implemented (Wave 3): session_id=#{session_id}")
-    {:error, :not_implemented}
+    ensure_workflow_registry()
+
+    case :ets.lookup(@workflow_registry, session_id) do
+      [{^session_id, run}] ->
+        if run.status == :paused do
+          resumed_run = State.resume_workflow(run)
+          :ets.insert(@workflow_registry, {session_id, resumed_run})
+
+          # Continue execution loop asynchronously
+          Task.start(fn ->
+            final_run = execute_workflow_loop(resumed_run)
+            # Update registry with final state
+            :ets.insert(@workflow_registry, {session_id, final_run})
+
+            # Cleanup when workflow completes
+            if final_run.status in [:completed, :failed, :cancelled] do
+              :ets.delete(@workflow_registry, session_id)
+            end
+          end)
+
+          Logger.info("Workflow resumed: #{session_id}")
+          :ok
+        else
+          {:error, "Workflow is not paused (status: #{run.status})"}
+        end
+
+      [] ->
+        {:error, "Workflow not found: #{session_id}"}
+    end
   end
 
   # Private Functions - Execution Loop
 
   defp execute_workflow_loop(%State{} = run) do
-    if State.get_summary(run).status == :running do
-      # Get ready jobs
-      ready_jobs = Scheduler.get_ready_jobs(run.execution_plan)
+    case State.get_summary(run).status do
+      :running ->
+        # Get ready jobs
+        ready_jobs = Scheduler.get_ready_jobs(run.execution_plan)
 
-      if Enum.empty?(ready_jobs) do
-        # No jobs ready - check if complete
-        if Scheduler.is_execution_complete?(run.execution_plan) do
-          Logger.info("Workflow #{run.id} execution complete")
-          State.complete_workflow(run)
-        else
-          # Jobs still pending but none ready - possible deadlock
-          Logger.warning(
-            "Workflow #{run.id}: No jobs ready but execution not complete. Checking for errors..."
-          )
-
-          # Check if we have any failed jobs that broke the workflow
-          if State.get_summary(run).jobs_failed > 0 do
-            error_handling = get_error_handling_strategy(run)
-
-            case error_handling.strategy do
-              :continue_on_error ->
-                # Mark blocked jobs as skipped
-                run = skip_blocked_jobs(run)
-                execute_workflow_loop(run)
-
-              _ ->
-                State.fail_workflow(run, "Workflow blocked due to job failures")
-            end
+        if Enum.empty?(ready_jobs) do
+          # No jobs ready - check if complete
+          if Scheduler.is_execution_complete?(run.execution_plan) do
+            Logger.info("Workflow #{run.id} execution complete")
+            State.complete_workflow(run)
           else
-            # True deadlock - no failed jobs but nothing can run
-            State.fail_workflow(run, "Workflow deadlock detected")
-          end
-        end
-      else
-        # Execute ready jobs
-        run = execute_ready_jobs(run, ready_jobs)
+            # Jobs still pending but none ready - possible deadlock
+            Logger.warning(
+              "Workflow #{run.id}: No jobs ready but execution not complete. Checking for errors..."
+            )
 
-        # Continue loop
-        execute_workflow_loop(run)
-      end
-    else
-      # Workflow finished or failed
-      run
+            # Check if we have any failed jobs that broke the workflow
+            if State.get_summary(run).jobs_failed > 0 do
+              error_handling = get_error_handling_strategy(run)
+
+              case error_handling.strategy do
+                :continue_on_error ->
+                  # Mark blocked jobs as skipped
+                  run = skip_blocked_jobs(run)
+                  execute_workflow_loop(run)
+
+                _ ->
+                  State.fail_workflow(run, "Workflow blocked due to job failures")
+              end
+            else
+              # True deadlock - no failed jobs but nothing can run
+              State.fail_workflow(run, "Workflow deadlock detected")
+            end
+          end
+        else
+          # Execute ready jobs
+          run = execute_ready_jobs(run, ready_jobs)
+
+          # Continue loop
+          execute_workflow_loop(run)
+        end
+
+      :paused ->
+        # Workflow is paused - return current state without processing
+        Logger.debug("Workflow #{run.id} is paused - execution suspended")
+        run
+
+      _ ->
+        # Workflow finished, failed, or cancelled
+        run
     end
   end
 
@@ -569,5 +625,38 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
   defp generate_session_id do
     "sess-wf-" <> Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)
+  end
+
+  # Workflow Registry Management
+
+  defp ensure_workflow_registry do
+    # Check if table exists, create if not
+    case :ets.info(@workflow_registry) do
+      :undefined ->
+        try do
+          :ets.new(@workflow_registry, [:named_table, :set, :public])
+          Logger.debug("Created workflow registry ETS table")
+          :ok
+        rescue
+          ArgumentError ->
+            # Table already exists (race condition)
+            :ok
+        end
+
+      _ ->
+        :ok
+    end
+  end
+
+  defp register_workflow(session_id, run) do
+    ensure_workflow_registry()
+    :ets.insert(@workflow_registry, {session_id, run})
+    Logger.debug("Registered workflow: #{session_id}")
+  end
+
+  defp unregister_workflow(session_id) do
+    ensure_workflow_registry()
+    :ets.delete(@workflow_registry, session_id)
+    Logger.debug("Unregistered workflow: #{session_id}")
   end
 end

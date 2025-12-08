@@ -59,7 +59,7 @@ defmodule Prismatic.Orchestration.Workflow.State do
     :metadata
   ]
 
-  @type status :: :pending | :running | :completed | :failed | :cancelled
+  @type status :: :pending | :running | :paused | :completed | :failed | :cancelled
 
   @type execution_phase ::
           :init | :osint_collection | :ir_analysis | :validation | :synthesis | :complete
@@ -369,6 +369,42 @@ defmodule Prismatic.Orchestration.Workflow.State do
     Logger.info("Workflow #{run.id} cancelled")
 
     %{run | status: :cancelled, finished_at: DateTime.utc_now() |> DateTime.truncate(:second)}
+  end
+
+  @doc """
+  Pause workflow execution.
+
+  Transitions workflow from :running to :paused state. Running jobs are
+  allowed to complete, but no new jobs will be started.
+
+  ## Example
+
+      run = State.pause_workflow(run)
+
+  """
+  @spec pause_workflow(t()) :: t()
+  def pause_workflow(%__MODULE__{status: :running} = run) do
+    Logger.info("Workflow #{run.id} paused")
+
+    %{run | status: :paused}
+  end
+
+  @doc """
+  Resume workflow execution.
+
+  Transitions workflow from :paused back to :running state, allowing
+  execution to continue where it left off.
+
+  ## Example
+
+      run = State.resume_workflow(run)
+
+  """
+  @spec resume_workflow(t()) :: t()
+  def resume_workflow(%__MODULE__{status: :paused} = run) do
+    Logger.info("Workflow #{run.id} resumed")
+
+    %{run | status: :running}
   end
 
   @doc """
