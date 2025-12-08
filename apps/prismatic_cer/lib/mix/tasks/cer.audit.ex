@@ -66,21 +66,50 @@ defmodule Mix.Tasks.Cer.Audit do
     end
   end
 
+  # Whitelist of known safe argument keys for String-to-atom conversion
+  @known_argument_keys %{
+    "ico" => :ico,
+    "employee" => :employee,
+    "birth_date" => :birth_date,
+    "output" => :output,
+    "output_dir" => :output_dir,
+    "depth" => :depth,
+    "format" => :format,
+    "include_subsidiaries" => :include_subsidiaries,
+    "batch_file" => :batch_file,
+    "help" => :help,
+    "verbose" => :verbose,
+    "timestamp" => :timestamp
+  }
+
   defp parse_args(args) do
-    # Parse key=value format manually
+    # Parse key=value format manually using whitelist
     parsed = Enum.reduce(args, %{}, fn arg, acc ->
       case String.split(arg, "=", parts: 2) do
         [key, value] ->
-          atom_key = String.to_atom(key)
-          # Convert boolean strings
-          parsed_value = case {atom_key, value} do
-            {:include_subsidiaries, "true"} -> true
-            {:include_subsidiaries, "false"} -> false
-            {_, val} -> val
+          # Use whitelist to convert string key to atom safely
+          case Map.get(@known_argument_keys, key) do
+            nil ->
+              Logger.warning("Unknown argument key: #{key}, ignoring")
+              acc
+            atom_key ->
+              # Convert boolean strings
+              parsed_value = case {atom_key, value} do
+                {:include_subsidiaries, "true"} -> true
+                {:include_subsidiaries, "false"} -> false
+                {_, val} -> val
+              end
+              Map.put(acc, atom_key, parsed_value)
           end
-          Map.put(acc, atom_key, parsed_value)
         [key] ->
-          Map.put(acc, String.to_atom(key), true)
+          # Use whitelist for flag-style arguments
+          case Map.get(@known_argument_keys, key) do
+            nil ->
+              Logger.warning("Unknown argument flag: #{key}, ignoring")
+              acc
+            atom_key ->
+              Map.put(acc, atom_key, true)
+          end
         _ ->
           acc
       end
