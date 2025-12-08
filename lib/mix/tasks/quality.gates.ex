@@ -24,19 +24,21 @@ defmodule Mix.Tasks.Quality.Gates do
   2. **Timing Patterns** - Process.sleep in lib/
   3. **Guard Functions** - Decimal.* in guards (DISABLED)
   4. **TODO Triage** - TODO format and limits
-  5. **Compilation** - Zero warnings (dev/test/prod)
-  6. **Credo: Readability** - Code readability violations
-  7. **Credo: Refactoring** - Refactoring opportunities
-  8. **Credo: Warnings** - Warning-level violations
-  9. **Credo: Consistency** - Code consistency violations
-  10. **Credo: Design** - Design-level violations
-  11. **Credo: Custom P0** - Custom platform checks
-  12. **Code Formatting** - Format check
-  13. **Dialyzer Analysis** - Static type analysis
-  14. **Typespec Coverage** - All public functions have @spec
-  15. **Lean4 Adapter Quality** - Typespec coverage, tests, doctests
-  16. **IR Linting** - IR style and correctness checks
-  17. **Test Suite** - All tests passing
+  5. **LLM Guidelines** - LLM development guidelines compliance (NEW)
+  6. **Flowbite Compliance** - Design system compliance (NEW)
+  7. **Compilation** - Zero warnings (dev/test/prod)
+  8. **Credo: Readability** - Code readability violations
+  9. **Credo: Refactoring** - Refactoring opportunities
+  10. **Credo: Warnings** - Warning-level violations
+  11. **Credo: Consistency** - Code consistency violations
+  12. **Credo: Design** - Design-level violations
+  13. **Credo: Custom P0** - Custom platform checks
+  14. **Code Formatting** - Format check
+  15. **Dialyzer Analysis** - Static type analysis
+  16. **Typespec Coverage** - All public functions have @spec
+  17. **Lean4 Adapter Quality** - Typespec coverage, tests, doctests
+  18. **IR Linting** - IR style and correctness checks
+  19. **Test Suite** - All tests passing
 
   ## Exit Codes
 
@@ -77,6 +79,8 @@ defmodule Mix.Tasks.Quality.Gates do
       timing_patterns: run_gate("Timing Patterns", &check_timing_patterns/0, opts),
       guard_functions: %{status: :skipped, name: "Guard Functions (DISABLED - False Positives)", duration_ms: 0},
       todo_triage: run_gate("TODO Triage", &check_todo_triage/0, opts),
+      llm_guidelines: run_gate("LLM Guidelines", &check_llm_guidelines/0, opts),
+      flowbite_compliance: run_gate("Flowbite Compliance", &check_flowbite_compliance/0, opts),
       compilation_dev: run_gate("Compilation (dev)", fn -> check_compilation(:dev) end, opts),
       compilation_test: run_gate("Compilation (test)", fn -> check_compilation(:test) end, opts),
       compilation_prod: run_gate("Compilation (prod)", fn -> check_compilation(:prod) end, opts),
@@ -202,6 +206,42 @@ defmodule Mix.Tasks.Quality.Gates do
       {:pass, %{violations: []}}
     else
       {:fail, %{violations: violations, message: "Decimal.* function calls in guard clauses"}}
+    end
+  end
+
+  defp check_llm_guidelines do
+    result = Mix.Shell.cmd("mix quality.llm_compliance 2>&1", stderr_to_stdout: true)
+
+    case result do
+      {_output, 0} ->
+        {:pass, %{}}
+
+      {output, 1} ->
+        {:warning, %{output: output, message: "LLM guideline warnings detected"}}
+
+      {output, 2} ->
+        {:fail, %{output: output, message: "Critical LLM guideline violations detected"}}
+
+      {output, _exit_code} ->
+        {:fail, %{output: output, message: "LLM guidelines check failed"}}
+    end
+  end
+
+  defp check_flowbite_compliance do
+    result = Mix.Shell.cmd("mix quality.flowbite_compliance 2>&1", stderr_to_stdout: true)
+
+    case result do
+      {_output, 0} ->
+        {:pass, %{}}
+
+      {output, 1} ->
+        {:warning, %{output: output, message: "Flowbite compliance warnings detected"}}
+
+      {output, 2} ->
+        {:fail, %{output: output, message: "Critical Flowbite violations detected"}}
+
+      {output, _exit_code} ->
+        {:fail, %{output: output, message: "Flowbite compliance check failed"}}
     end
   end
 
@@ -880,6 +920,8 @@ defmodule Mix.Tasks.Quality.Gates do
           {:credo_consistency, :fail} -> acc + 3
           # High violations
           {:timing_patterns, :fail} -> acc + 10
+          {:llm_guidelines, :fail} -> acc + 10  # NEW: LLM guidelines enforcement
+          {:flowbite_compliance, :fail} -> acc + 8  # NEW: Design system enforcement
           # Medium violations
           {:todo_triage, :fail} -> acc + 5
           {:formatting, :fail} -> acc + 5
