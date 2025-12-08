@@ -171,19 +171,17 @@ defmodule Prismatic.GoldenPath.IntelligenceBridge do
   @spec quick_summary(subject()) :: {:ok, map()} | {:error, term()}
   def quick_summary(subject) do
     with {:ok, normalized} <- normalize_subject(subject) do
-      # Just do basic validation and type detection
-      # Valid if we got a recognized type (not :unknown)
-      valid = normalized.type != :unknown
-
+      # InputNormalizer always returns a valid recognized type
+      # (never returns :unknown - defaults to :person for unrecognized input)
       {:ok, %{
         subject: subject,
         type: normalized.type,
-        valid: valid,
+        valid: true,
         normalized_value: normalized.value,
-        domain: normalized.domain,
+        domain: Map.get(normalized, :domain),
         available_sources: RealIntelligenceSources.check_source_availability(),
         estimated_time_ms: estimate_investigation_time(normalized.type),
-        metadata: normalized.metadata
+        metadata: Map.get(normalized, :metadata, %{})
       }}
     end
   end
