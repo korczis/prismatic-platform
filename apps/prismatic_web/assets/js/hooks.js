@@ -77,6 +77,7 @@ import KernelHooks from './kernel-hooks.js';
 import MCPHooks from './mcp-hooks.js';
 import SocietyChatHooks from './hooks/society_chat.js';
 import CzechCrawlerCharts from './hooks/czech_crawler_charts.js';
+import StreamingChatHooks from './hooks/streaming-chat.js';
 
 const {
   ChatInterface,
@@ -3462,6 +3463,13 @@ Hooks.EntityTimelineChart = CzechCrawlerCharts.EntityTimelineChart;
 Hooks.SourceActivityChart = CzechCrawlerCharts.SourceActivityChart;
 Hooks.RateLimitGaugeChart = CzechCrawlerCharts.RateLimitGaugeChart;
 Hooks.ProcessingPerformanceChart = CzechCrawlerCharts.ProcessingPerformanceChart;
+
+// Add Streaming Chat hooks for real-time LLM streaming
+Hooks.StreamingResponse = StreamingChatHooks.StreamingResponse;
+Hooks.StreamingIndicator = StreamingChatHooks.StreamingIndicator;
+Hooks.StreamingStopButton = StreamingChatHooks.StreamingStopButton;
+Hooks.ChatStreamingContainer = StreamingChatHooks.ChatStreamingContainer;
+Hooks.TypewriterEffect = StreamingChatHooks.TypewriterEffect;
 
 // Billing Usage Chart Hook - Real-time billing metrics visualization
 Hooks.UsageChart = {
