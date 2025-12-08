@@ -175,6 +175,11 @@ defmodule PrismaticStorage.Registry do
             {:ok, adapter} ->
               Map.put(acc, name, adapter)
 
+            {:error, {:repo_not_available, _error}} ->
+              # Silently skip repo-dependent adapters during startup
+              # They will be registered later when repos are available
+              acc
+
             {:error, reason} ->
               require Logger
 
@@ -201,6 +206,14 @@ defmodule PrismaticStorage.Registry do
 
       {:ok, adapter}
     rescue
+      error in [KeyError] ->
+        # Handle repo not being available yet during startup
+        # This is expected during early application startup
+        if error.key == :repo do
+          {:error, {:repo_not_available, error}}
+        else
+          {:error, {:instantiation_failed, error}}
+        end
       error ->
         {:error, {:instantiation_failed, error}}
     end

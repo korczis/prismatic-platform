@@ -144,14 +144,14 @@ defmodule PrismaticKernel.Application do
         [:prismatic_kernel, :fix, :applied],
         [:prismatic_kernel, :rollback, :executed]
       ],
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
 
     Logger.info("Telemetry handlers attached for kernel system")
   end
 
-  defp handle_telemetry_event(event_name, measurements, metadata, _config) do
+  def handle_telemetry_event(event_name, measurements, metadata, _config) do
     # Log telemetry events and broadcast via PubSub for real-time updates
     Logger.debug(
       "Kernel telemetry event: #{inspect(event_name)} | " <>

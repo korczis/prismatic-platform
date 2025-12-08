@@ -592,7 +592,7 @@ defmodule PrismaticAgents.Registry do
   defp ensure_metadata_table do
     case :ets.whereis(@metadata_table) do
       :undefined ->
-        PrismaticCore.Utils.Logging.warn("Agent metadata ETS table missing at startup, creating new table", %{})
+        PrismaticCore.Utils.Logging.info("Creating agent metadata ETS table at startup", %{})
         :telemetry.execute(
           [:prismatic_agents, :adapter, :metadata_table_created],
           %{count: 1},
