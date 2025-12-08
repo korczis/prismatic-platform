@@ -480,10 +480,10 @@ defmodule PrismaticCer.PropertyTest do
     oneof([
       valid_ico_generator(),
       # Invalid ICOs
-      let n <- integer(0, 9999999) do
+      let n <- integer(0, 9_999_999) do
         to_string(n)
       end,
-      let n <- integer(100000000, 999999999) do
+      let n <- integer(100_000_000, 999_999_999) do
         to_string(n)
       end,
       string_generator()
@@ -491,7 +491,7 @@ defmodule PrismaticCer.PropertyTest do
   end
 
   defp valid_ico_generator do
-    let n <- integer(10000000, 99999999) do
+    let n <- integer(10_000_000, 99_999_999) do
       String.pad_leading(to_string(n), 8, "0")
     end
   end

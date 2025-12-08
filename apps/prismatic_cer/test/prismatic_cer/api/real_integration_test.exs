@@ -480,7 +480,7 @@ defmodule PrismaticCer.API.RealIntegrationTest do
 
       # Assert performance requirements
       assert avg_latency < 5000, "Average latency #{avg_latency}ms exceeds 5s requirement"
-      assert max_latency < 10000, "Max latency #{max_latency}ms exceeds 10s threshold"
+      assert max_latency < 10_000, "Max latency #{max_latency}ms exceeds 10s threshold"
     end
 
     @tag :performance

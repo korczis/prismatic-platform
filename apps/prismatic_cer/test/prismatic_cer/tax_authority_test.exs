@@ -67,14 +67,14 @@ defmodule PrismaticCer.TaxAuthorityTest do
     end
   end
 
-  describe "is_unreliable_payer?/1" do
+  describe "unreliable_payer?/1" do
     test "returns false for valid non-listed company" do
       # A generic ICO unlikely to be in the unreliable list
-      refute TaxAuthority.is_unreliable_payer?("12345678")
+      refute TaxAuthority.unreliable_payer?("12345678")
     end
 
     test "returns a boolean" do
-      result = TaxAuthority.is_unreliable_payer?("12345678")
+      result = TaxAuthority.unreliable_payer?("12345678")
 
       assert is_boolean(result)
     end
