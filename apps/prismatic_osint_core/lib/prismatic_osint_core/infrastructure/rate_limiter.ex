@@ -263,14 +263,21 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
 
   @impl true
   def init(_opts) do
-    # Create ETS table for rate limit state
-    :ets.new(@table_name, [
-      :named_table,
-      :set,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    # Create ETS table for rate limit state (idempotent - check existence first)
+    case :ets.whereis(@table_name) do
+      :undefined ->
+        :ets.new(@table_name, [
+          :named_table,
+          :set,
+          :public,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
+
+      _existing_tid ->
+        # Table already exists (e.g., from previous GenServer start in tests)
+        :ok
+    end
 
     # Initialize all configured sources
     Enum.each(@source_limits, fn {source_name, config} ->
