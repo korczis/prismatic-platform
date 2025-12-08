@@ -121,6 +121,7 @@ defmodule Prismatic.Healing.HealthIntegration do
     {:noreply, %{state | health_history: updated_history}}
   end
 
+  @impl GenServer
   def handle_cast({:trigger_health_healing, reason, health_data}, state) do
     Logger.warning("[HealthIntegration] Triggering health-based healing: #{reason}")
 

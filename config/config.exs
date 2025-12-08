@@ -86,14 +86,12 @@ config :logger, :console,
   metadata: []
 
 # Configures Elixir's Logger
+# Note: Custom backends should be added via LoggerBackends.add/1 in application startup
+# The :backends key is deprecated in Elixir 1.19+
 config :logger,
   level: :debug,
   compile_time_purge_matching: [
     [level_lower_than: :debug]
-  ],
-  backends: [
-    :console,
-    Prismatic.Healing.WarningLoggerBackend
   ]
 
 # Register text/event-stream MIME type for SSE endpoints
