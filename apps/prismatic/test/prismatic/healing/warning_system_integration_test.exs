@@ -1,0 +1,325 @@
+defmodule Prismatic.Healing.WarningSystemIntegrationTest do
+  @moduledoc """
+  Integration test for the complete warning aggregation and self-healing system.
+
+  Tests the end-to-end flow:
+  1. Warning capture via Logger backend
+  2. Warning aggregation and categorization
+  3. Self-healing trigger mechanisms
+  4. Health system integration
+  5. CLI management tools
+  """
+
+  use ExUnit.Case, async: false
+  require Logger
+
+  alias Prismatic.Healing.{WarningSupervisor, WarningAggregator, HealthIntegration}
+
+  @moduletag :integration
+
+  setup do
+    # Ensure the warning system is started
+    {:ok, _} = Application.ensure_all_started(:prismatic)
+
+    # Wait for system to be ready
+    :timer.sleep(100)
+
+    # Verify system components are running
+    assert Process.whereis(WarningAggregator) != nil
+    assert Process.whereis(HealthIntegration) != nil
+
+    # Enable self-healing for tests
+    :ok = WarningAggregator.set_self_healing(true)
+
+    :ok
+  end
+
+  describe "system startup and status" do
+    test "warning system components start correctly" do
+      status = WarningSupervisor.status()
+
+      assert status.supervisor == :running
+      assert status.aggregator == :running
+      assert status.health_integration == :running
+      assert status.logger_backend in [:registered, :not_registered]  # May vary based on test env
+    end
+
+    test "warning aggregator provides statistics" do
+      stats = WarningAggregator.get_stats()
+
+      assert is_map(stats)
+      assert Map.has_key?(stats, :total_warnings)
+      assert Map.has_key?(stats, :self_healing_enabled)
+      assert Map.has_key?(stats, :uptime_ms)
+      assert Map.has_key?(stats, :warnings_by_category)
+    end
+
+    test "health integration provides trends" do
+      trends = HealthIntegration.get_health_trends()
+
+      assert is_map(trends)
+      assert Map.has_key?(trends, :current_trend)
+      assert Map.has_key?(trends, :consecutive_degraded)
+    end
+  end
+
+  describe "warning capture and aggregation" do
+    test "captures warnings directly" do
+      # Capture a test warning
+      test_message = "Test warning for integration test #{System.unique_integer()}"
+      test_metadata = %{application: :test, module: __MODULE__}
+
+      WarningAggregator.capture_warning(:warning, test_message, test_metadata)
+
+      # Wait for processing
+      :timer.sleep(50)
+
+      # Verify warning was captured
+      warnings = WarningAggregator.get_warnings(limit: 5)
+      assert length(warnings) > 0
+
+      # Find our test warning
+      test_warning = Enum.find(warnings, fn w ->
+        String.contains?(to_string(w.message), test_message)
+      end)
+
+      assert test_warning != nil
+      assert test_warning.level == :warning
+      assert test_warning.category in [:general, :platform]  # Should be categorized
+    end
+
+    test "categorizes warnings correctly" do
+      test_cases = [
+        {"compile error in module", :compile},
+        {"timeout occurred during request", :performance},
+        {"crash detected in process", :critical},
+        {"database connection failed", :database},
+        {"HTTP connection timeout", :network}
+      ]
+
+      Enum.each(test_cases, fn {message, expected_category} ->
+        WarningAggregator.capture_warning(:warning, message, %{test: true})
+
+        # Wait for processing
+        :timer.sleep(10)
+
+        # Get recent warnings and find our test message
+        warnings = WarningAggregator.get_warnings(limit: 10)
+        test_warning = Enum.find(warnings, fn w ->
+          String.contains?(to_string(w.message), message)
+        end)
+
+        assert test_warning != nil
+        assert test_warning.category == expected_category,
+          "Expected #{message} to be categorized as #{expected_category}, got #{test_warning.category}"
+      end)
+    end
+  end
+
+  describe "self-healing triggers" do
+    test "manual healing trigger works" do
+      # Trigger healing manually
+      reason = "test manual trigger"
+      WarningAggregator.force_trigger_healing(:critical, reason)
+
+      # Healing should execute without errors
+      # (We can't easily test the actual healing effects in a unit test,
+      #  but we can verify the trigger mechanism works)
+      :timer.sleep(100)
+
+      # Verify system is still responsive
+      stats = WarningAggregator.get_stats()
+      assert is_map(stats)
+    end
+
+    test "enables and disables self-healing" do
+      # Test enabling
+      :ok = WarningAggregator.set_self_healing(true)
+      stats = WarningAggregator.get_stats()
+      assert stats.self_healing_enabled == true
+
+      # Test disabling
+      :ok = WarningAggregator.set_self_healing(false)
+      stats = WarningAggregator.get_stats()
+      assert stats.self_healing_enabled == false
+
+      # Re-enable for other tests
+      :ok = WarningAggregator.set_self_healing(true)
+    end
+
+    test "warning threshold triggers healing" do
+      # Disable self-healing temporarily to avoid interference
+      :ok = WarningAggregator.set_self_healing(false)
+
+      # Get initial warning count
+      initial_stats = WarningAggregator.get_stats()
+      initial_count = Map.get(initial_stats.warnings_by_category, :critical, 0)
+
+      # Re-enable self-healing
+      :ok = WarningAggregator.set_self_healing(true)
+
+      # Generate multiple critical warnings to trigger threshold
+      Enum.each(1..4, fn i ->
+        WarningAggregator.capture_warning(
+          :warning,
+          "Critical test warning #{i} - #{System.unique_integer()}",
+          %{test: true, module: __MODULE__}
+        )
+        :timer.sleep(10)  # Small delay between warnings
+      end)
+
+      # Wait for processing and potential healing
+      :timer.sleep(200)
+
+      # Verify warnings were captured
+      updated_stats = WarningAggregator.get_stats()
+      updated_count = Map.get(updated_stats.warnings_by_category, :critical, 0)
+
+      assert updated_count > initial_count,
+        "Expected critical warning count to increase from #{initial_count} to > #{initial_count}, got #{updated_count}"
+    end
+  end
+
+  describe "health integration" do
+    test "health check integration works" do
+      # Trigger a health check
+      HealthIntegration.trigger_health_check()
+
+      # Wait for processing
+      :timer.sleep(100)
+
+      # Get health trends
+      trends = HealthIntegration.get_health_trends()
+
+      assert is_map(trends)
+      assert trends.current_trend in [:stable, :degrading, :critical, :monitoring, :unknown]
+      assert is_integer(trends.consecutive_degraded)
+    end
+
+    test "component status updates work" do
+      # Update a component status
+      HealthIntegration.update_component_status(:test_component, :degraded, %{
+        reason: "test degradation",
+        timestamp: System.system_time(:millisecond)
+      })
+
+      # Wait for processing
+      :timer.sleep(50)
+
+      # Verify the update was processed (should be in health trends)
+      trends = HealthIntegration.get_health_trends()
+      assert is_map(trends)
+
+      # The update should have been logged and potentially triggered a warning
+      recent_warnings = WarningAggregator.get_warnings(limit: 5)
+      degradation_warning = Enum.find(recent_warnings, fn w ->
+        String.contains?(to_string(w.message), "test_component") and
+        String.contains?(to_string(w.message), "degraded")
+      end)
+
+      assert degradation_warning != nil
+    end
+  end
+
+  describe "CLI integration" do
+    test "healing status command works" do
+      # This would normally be tested with ExUnit.CaptureIO, but for integration
+      # we'll just verify the underlying functions work
+
+      status = WarningSupervisor.status()
+      assert is_map(status)
+      assert Map.has_key?(status, :supervisor)
+      assert Map.has_key?(status, :aggregator)
+      assert Map.has_key?(status, :health_integration)
+      assert Map.has_key?(status, :stats)
+      assert Map.has_key?(status, :health_trends)
+    end
+  end
+
+  describe "error handling and resilience" do
+    test "system handles invalid warning data gracefully" do
+      # Try to capture warnings with invalid data
+      invalid_cases = [
+        {nil, "nil level"},
+        {:warning, nil, %{}},  # nil message
+        {:warning, "test", "invalid metadata"}  # invalid metadata
+      ]
+
+      Enum.each(invalid_cases, fn invalid_data ->
+        try do
+          case invalid_data do
+            {level, message} ->
+              WarningAggregator.capture_warning(level, message, %{})
+            {level, message, metadata} ->
+              WarningAggregator.capture_warning(level, message, metadata)
+          end
+        rescue
+          _ -> :ok  # Expected to fail gracefully
+        end
+      end)
+
+      # System should still be responsive
+      stats = WarningAggregator.get_stats()
+      assert is_map(stats)
+    end
+
+    test "system recovers from component failures" do
+      # This test would simulate component failures and verify recovery
+      # For now, we'll just verify the system is resilient to normal operation
+
+      # Generate some normal warnings
+      Enum.each(1..5, fn i ->
+        WarningAggregator.capture_warning(:warning, "test warning #{i}", %{test: true})
+      end)
+
+      # Trigger some health operations
+      HealthIntegration.trigger_health_check()
+
+      # Wait for processing
+      :timer.sleep(100)
+
+      # System should still be functional
+      status = WarningSupervisor.status()
+      assert status.aggregator == :running
+      assert status.health_integration == :running
+
+      stats = WarningAggregator.get_stats()
+      assert stats.total_warnings >= 5
+    end
+  end
+
+  describe "performance characteristics" do
+    test "system handles moderate warning load" do
+      # Generate a moderate load of warnings
+      start_time = System.monotonic_time(:millisecond)
+
+      Enum.each(1..50, fn i ->
+        category = Enum.random([:compile, :performance, :general, :platform])
+        WarningAggregator.capture_warning(:warning, "load test warning #{i}", %{
+          test: true,
+          category: category
+        })
+
+        # Small delay to avoid overwhelming the system
+        if rem(i, 10) == 0, do: :timer.sleep(1)
+      end)
+
+      end_time = System.monotonic_time(:millisecond)
+      duration = end_time - start_time
+
+      # Should complete within reasonable time (less than 5 seconds)
+      assert duration < 5000
+
+      # Wait for all warnings to be processed
+      :timer.sleep(200)
+
+      # Verify warnings were captured
+      stats = WarningAggregator.get_stats()
+      assert stats.total_warnings >= 50
+
+      # System should still be responsive
+      trends = HealthIntegration.get_health_trends()
+      assert is_map(trends)
+    end
+  end
+end

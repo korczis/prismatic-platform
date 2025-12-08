@@ -327,7 +327,16 @@ defmodule Prismatic.Application do
           # Real-time intelligence subsystem with circuit breakers and fault tolerance
           # Includes: Circuit breakers, retry logic, and intelligence generator
           # Broadcasts REAL system intelligence: agent executions, health status, telemetry, MCP operations
-          Prismatic.IntelligenceSupervisor
+          Prismatic.IntelligenceSupervisor,
+
+          # WARNING AGGREGATION SYSTEM: Comprehensive warning logging and self-healing activation
+          # Captures all Logger.warning calls across the platform and routes to self-healing infrastructure
+          # Integrates with existing Prismatic.Healing.CompileIngest and Prismatic.Health systems
+          # Enables automatic self-healing trigger mechanisms based on warning patterns
+          {Prismatic.Healing.WarningSupervisor, [
+            self_healing_enabled: true,
+            logger_backend_enabled: true
+          ]}
         ]
 
     # Start periodic cleanup for chat sessions (commented out for MCP demo)
