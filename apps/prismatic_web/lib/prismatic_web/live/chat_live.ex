@@ -8,13 +8,15 @@ defmodule PrismaticWeb.ChatLive do
 
   ## Features
 
-  - **Real-time Streaming**: Live response updates as LLM generates content
+  - **Real-time Streaming**: Live response updates as LLM generates content via SSE
+  - **Channel-based Streaming**: Phoenix Channel integration for smooth token delivery
   - **Multi-Provider Support**: Switch between Ollama, OpenAI, Anthropic, LM Studio
   - **Session Management**: Persistent conversation sessions with context
   - **Message History**: Complete conversation history with metadata
   - **Provider Health**: Real-time provider status and circuit breaker integration
   - **Response Metrics**: Token counts, response times, quality scores
   - **Export Options**: Save conversations to various formats
+  - **Stream Interruption**: Stop button to cancel ongoing streams
   - **Mobile Responsive**: Optimized for mobile and desktop
 
   ## Usage
@@ -22,8 +24,16 @@ defmodule PrismaticWeb.ChatLive do
       # Navigate to /chat
       # Select LLM provider
       # Start typing in the message input
-      # View real-time responses with streaming
+      # View real-time responses with smooth typing animation
+      # Use stop button to interrupt streams
       # Access conversation history and metrics
+
+  ## Streaming Architecture
+
+  - **Channel Mode**: Uses PrismaticWeb.StreamingChannel for real-time token delivery
+  - **Direct Mode**: Uses PubSub for RuntimeAdapter-based streaming
+  - LiveView handles UI state, JavaScript hooks handle smooth animation
+  - Automatic fallback between streaming modes
 
   ## Architecture
 
@@ -37,6 +47,7 @@ defmodule PrismaticWeb.ChatLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.LLM.RuntimeAdapter
+  alias Prismatic.LLM.Clients.OpenAI
 
   require Logger
 
@@ -50,6 +61,7 @@ defmodule PrismaticWeb.ChatLive do
   @default_provider :ollama
   @max_message_length 4000
   @typing_timeout 3000
+  @streaming_mode :channel  # :channel for Phoenix Channel streaming, :pubsub for RuntimeAdapter
 
   ## LiveView Lifecycle
 
@@ -84,6 +96,10 @@ defmodule PrismaticWeb.ChatLive do
       |> assign(:show_settings, false)
       |> assign(:temperature, 0.7)
       |> assign(:max_tokens, 2000)
+      |> assign(:streaming_mode, @streaming_mode)
+      |> assign(:channel_connected, false)
+      |> assign(:stream_task, nil)
+      |> assign(:max_message_length, @max_message_length)
       |> load_conversation_history()
       |> load_provider_health()
       |> load_session_stats()
@@ -124,33 +140,56 @@ defmodule PrismaticWeb.ChatLive do
       user_message = create_user_message(message, socket.assigns.session_id)
       messages = [user_message | socket.assigns.messages]
 
-      # Send request to RuntimeAdapter
-      send_request_result =
-        RuntimeAdapter.send_request(
-          provider: socket.assigns.selected_provider,
-          prompt: message,
-          session_id: socket.assigns.session_id,
-          context: build_conversation_context(messages),
-          temperature: socket.assigns.temperature,
-          max_tokens: socket.assigns.max_tokens
-        )
-
       socket =
-        case send_request_result do
-          {:ok, _response_data} ->
-            socket
-            |> assign(:messages, messages)
-            |> assign(:current_message, "")
-            |> assign(:is_streaming, true)
-            |> assign(:streaming_response, nil)
-            |> assign(:error, nil)
+        socket
+        |> assign(:messages, messages)
+        |> assign(:current_message, "")
+        |> assign(:is_streaming, true)
+        |> assign(:streaming_response, nil)
+        |> assign(:error, nil)
 
-          {:error, reason} ->
-            error_message = format_error_message(reason)
+      # Choose streaming mode
+      socket =
+        case socket.assigns.streaming_mode do
+          :channel ->
+            # Channel-based streaming: push event to JS hook which will use the channel
+            model = get_model_for_provider(socket.assigns.selected_provider)
 
             socket
-            |> assign(:error, error_message)
-            |> assign(:is_streaming, false)
+            |> push_event("request_stream", %{
+              prompt: message,
+              model: model,
+              temperature: socket.assigns.temperature,
+              max_tokens: socket.assigns.max_tokens
+            })
+
+          :pubsub ->
+            # RuntimeAdapter-based streaming via PubSub
+            send_request_result =
+              RuntimeAdapter.send_request(
+                provider: socket.assigns.selected_provider,
+                prompt: message,
+                session_id: socket.assigns.session_id,
+                context: build_conversation_context(messages),
+                temperature: socket.assigns.temperature,
+                max_tokens: socket.assigns.max_tokens
+              )
+
+            case send_request_result do
+              {:ok, _response_data} ->
+                socket
+
+              {:error, reason} ->
+                error_message = format_error_message(reason)
+
+                socket
+                |> assign(:error, error_message)
+                |> assign(:is_streaming, false)
+            end
+
+          :direct ->
+            # Direct OpenAI streaming (for testing)
+            start_direct_stream(socket, message)
         end
 
       {:noreply, socket}
@@ -250,6 +289,138 @@ defmodule PrismaticWeb.ChatLive do
     end
   end
 
+  # ============================================================================
+  # Channel Streaming Event Handlers
+  # ============================================================================
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("channel_connected", _params, socket) do
+    Logger.debug("[ChatLive] Channel connected for session #{socket.assigns.session_id}")
+    {:noreply, assign(socket, :channel_connected, true)}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("channel_error", %{"error" => error}, socket) do
+    Logger.warning("[ChatLive] Channel error: #{inspect(error)}")
+    {:noreply, assign(socket, :channel_connected, false)}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("stream_token_received", %{"token" => _token, "content" => content}, socket) do
+    # Update streaming response with accumulated content
+    {:noreply, assign(socket, :streaming_response, content)}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("stream_started", _params, socket) do
+    Logger.debug("[ChatLive] Stream started")
+    {:noreply, assign(socket, :is_streaming, true)}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("stream_completed", %{"response" => response, "usage" => usage}, socket) do
+    Logger.info("[ChatLive] Stream completed",
+      response_length: String.length(response),
+      tokens: Map.get(usage, "total_tokens", 0)
+    )
+
+    # Create assistant message from streamed response
+    assistant_message =
+      create_assistant_message(
+        response,
+        socket.assigns.selected_provider,
+        socket.assigns.session_id,
+        %{
+          input_tokens: Map.get(usage, "input_tokens", 0),
+          output_tokens: Map.get(usage, "output_tokens", 0),
+          total_tokens: Map.get(usage, "total_tokens", 0)
+        }
+      )
+
+    messages = [assistant_message | socket.assigns.messages]
+
+    socket =
+      socket
+      |> assign(:messages, messages)
+      |> assign(:streaming_response, nil)
+      |> assign(:is_streaming, false)
+      |> assign(:error, nil)
+      |> load_session_stats()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("stream_error_received", %{"error" => error}, socket) do
+    Logger.error("[ChatLive] Stream error: #{error}")
+
+    socket =
+      socket
+      |> assign(:error, "Streaming error: #{error}")
+      |> assign(:is_streaming, false)
+      |> assign(:streaming_response, nil)
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("stream_stopped", %{"reason" => reason} = params, socket) do
+    Logger.info("[ChatLive] Stream stopped: #{reason}")
+
+    # If we have partial content, save it
+    partial_content = Map.get(params, "partial_content", socket.assigns.streaming_response)
+
+    socket =
+      if partial_content && String.length(partial_content) > 0 do
+        assistant_message =
+          create_assistant_message(
+            partial_content <> " [interrupted]",
+            socket.assigns.selected_provider,
+            socket.assigns.session_id,
+            %{interrupted: true}
+          )
+
+        messages = [assistant_message | socket.assigns.messages]
+
+        socket
+        |> assign(:messages, messages)
+        |> assign(:streaming_response, nil)
+        |> assign(:is_streaming, false)
+      else
+        socket
+        |> assign(:streaming_response, nil)
+        |> assign(:is_streaming, false)
+      end
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("stop_streaming", _params, socket) do
+    # Cancel any ongoing stream task
+    if socket.assigns.stream_task do
+      Task.shutdown(socket.assigns.stream_task, :brutal_kill)
+    end
+
+    # Push event to JS hook to stop channel stream
+    socket = push_event(socket, "stop_stream", %{})
+
+    socket =
+      socket
+      |> assign(:stream_task, nil)
+      |> assign(:is_streaming, false)
+
+    {:noreply, socket}
+  end
+
   ## Info Handlers (PubSub)
 
   @impl true
@@ -291,6 +462,76 @@ defmodule PrismaticWeb.ChatLive do
   @impl true
   def handle_info(:health_update, socket) do
     socket = load_provider_health(socket)
+    {:noreply, socket}
+  end
+
+  # Handle direct streaming messages
+  @impl true
+  def handle_info({:direct_stream_token, session_id, token}, socket) do
+    if session_id == socket.assigns.session_id do
+      current = socket.assigns.streaming_response || ""
+      {:noreply, assign(socket, :streaming_response, current <> token)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  @impl true
+  def handle_info({:direct_stream_complete, session_id, response, usage}, socket) do
+    if session_id == socket.assigns.session_id do
+      assistant_message =
+        create_assistant_message(
+          response,
+          socket.assigns.selected_provider,
+          socket.assigns.session_id,
+          %{
+            input_tokens: Map.get(usage, :input_tokens, 0),
+            output_tokens: Map.get(usage, :output_tokens, 0),
+            total_tokens: Map.get(usage, :total_tokens, 0)
+          }
+        )
+
+      messages = [assistant_message | socket.assigns.messages]
+
+      socket =
+        socket
+        |> assign(:messages, messages)
+        |> assign(:streaming_response, nil)
+        |> assign(:is_streaming, false)
+        |> assign(:stream_task, nil)
+        |> load_session_stats()
+
+      {:noreply, socket}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  @impl true
+  def handle_info({:direct_stream_error, session_id, reason}, socket) do
+    if session_id == socket.assigns.session_id do
+      socket =
+        socket
+        |> assign(:error, "Streaming error: #{inspect(reason)}")
+        |> assign(:is_streaming, false)
+        |> assign(:streaming_response, nil)
+        |> assign(:stream_task, nil)
+
+      {:noreply, socket}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  # Handle task completion
+  @impl true
+  def handle_info({ref, _result}, socket) when is_reference(ref) do
+    Process.demonitor(ref, [:flush])
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:DOWN, _ref, :process, _pid, _reason}, socket) do
     {:noreply, socket}
   end
 
@@ -537,4 +778,43 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   defp format_duration(_), do: ""
+
+  # ============================================================================
+  # Streaming Helper Functions
+  # ============================================================================
+
+  defp get_model_for_provider(provider) do
+    case provider do
+      :openai -> "gpt-4o"
+      :anthropic -> "anthropic/claude-3-5-sonnet-20241022"
+      :ollama -> "llama3.2:latest"
+      :lm_studio -> "local-model"
+      _ -> "gpt-4o"
+    end
+  end
+
+  defp start_direct_stream(socket, prompt) do
+    # Start async task for direct OpenAI streaming
+    liveview_pid = self()
+    session_id = socket.assigns.session_id
+
+    task =
+      Task.async(fn ->
+        stream_fun = fn token ->
+          send(liveview_pid, {:direct_stream_token, session_id, token})
+        end
+
+        model = get_model_for_provider(socket.assigns.selected_provider)
+
+        case OpenAI.run(model, prompt, stream: stream_fun) do
+          {:ok, response, usage} ->
+            send(liveview_pid, {:direct_stream_complete, session_id, response, usage})
+
+          {:error, reason} ->
+            send(liveview_pid, {:direct_stream_error, session_id, reason})
+        end
+      end)
+
+    assign(socket, :stream_task, task)
+  end
 end
