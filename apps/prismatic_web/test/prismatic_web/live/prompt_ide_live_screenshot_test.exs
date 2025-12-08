@@ -17,7 +17,8 @@ defmodule PrismaticWeb.PromptIdeLiveScreenshotTest do
 
       screenshot_path = "apps/prismatic_web/priv/golden/prompt_ide_interface.png"
       File.mkdir_p!(Path.dirname(screenshot_path))
-      File.write!(screenshot_path, "# Screenshot placeholder for Prompt IDE interface\n")
+      File.write!(screenshot_path, "# Screenshot placeholder for Prompt IDE interface
+")
 
       assert File.exists?(screenshot_path)
     end
@@ -30,7 +31,8 @@ defmodule PrismaticWeb.PromptIdeLiveScreenshotTest do
       # In real implementation, this would interact with the form
       screenshot_path = "apps/prismatic_web/priv/golden/prompt_ide_example.png"
       File.mkdir_p!(Path.dirname(screenshot_path))
-      File.write!(screenshot_path, "# Screenshot placeholder for Prompt IDE with example\n")
+      File.write!(screenshot_path, "# Screenshot placeholder for Prompt IDE with example
+")
 
       assert File.exists?(screenshot_path)
     end
@@ -41,7 +43,8 @@ defmodule PrismaticWeb.PromptIdeLiveScreenshotTest do
 
       screenshot_path = "apps/prismatic_web/priv/golden/prompt_ide_response.png"
       File.mkdir_p!(Path.dirname(screenshot_path))
-      File.write!(screenshot_path, "# Screenshot placeholder for Prompt IDE response\n")
+      File.write!(screenshot_path, "# Screenshot placeholder for Prompt IDE response
+")
 
       assert File.exists?(screenshot_path)
     end

@@ -6,7 +6,8 @@ defmodule PrismaticWeb.BiologicalDebugTest do
   use ExUnit.Case, async: false
 
   test "biological systems GenServers are available" do
-    IO.puts("\n=== Debug: Checking GenServer availability ===")
+    IO.puts("
+=== Debug: Checking GenServer availability ===")
 
     nutrient_pid = Process.whereis(PrismaticClaude.NutrientFlow)
     energy_pid = Process.whereis(PrismaticClaude.Energy)
@@ -20,7 +21,8 @@ defmodule PrismaticWeb.BiologicalDebugTest do
     assert energy_pid != nil, "Energy should be running"
     assert symbiosis_pid != nil, "Symbiosis should be running"
 
-    IO.puts("\n=== Trying to call reset_state on NutrientFlow ===")
+    IO.puts("
+=== Trying to call reset_state on NutrientFlow ===")
 
     try do
       result = PrismaticClaude.NutrientFlow.reset_state()

@@ -16,7 +16,8 @@ defmodule PrismaticWeb.OsintLiveScreenshotTest do
 
         screenshot_path = "apps/prismatic_web/priv/golden/osint_main.png"
         File.mkdir_p!(Path.dirname(screenshot_path))
-        File.write!(screenshot_path, "# Screenshot placeholder for OSINT main interface\n")
+        File.write!(screenshot_path, "# Screenshot placeholder for OSINT main interface
+")
 
         assert File.exists?(screenshot_path)
       rescue
@@ -24,7 +25,8 @@ defmodule PrismaticWeb.OsintLiveScreenshotTest do
           # If OSINT route requires special permissions, create placeholder
           screenshot_path = "apps/prismatic_web/priv/golden/osint_main.png"
           File.mkdir_p!(Path.dirname(screenshot_path))
-          File.write!(screenshot_path, "# Screenshot placeholder for OSINT (auth required)\n")
+          File.write!(screenshot_path, "# Screenshot placeholder for OSINT (auth required)
+")
 
           assert File.exists?(screenshot_path)
       end
@@ -37,14 +39,16 @@ defmodule PrismaticWeb.OsintLiveScreenshotTest do
 
         screenshot_path = "apps/prismatic_web/priv/golden/osint_results.png"
         File.mkdir_p!(Path.dirname(screenshot_path))
-        File.write!(screenshot_path, "# Screenshot placeholder for OSINT investigation results\n")
+        File.write!(screenshot_path, "# Screenshot placeholder for OSINT investigation results
+")
 
         assert File.exists?(screenshot_path)
       rescue
         _ ->
           screenshot_path = "apps/prismatic_web/priv/golden/osint_results.png"
           File.mkdir_p!(Path.dirname(screenshot_path))
-          File.write!(screenshot_path, "# Screenshot placeholder for OSINT results (auth required)\n")
+          File.write!(screenshot_path, "# Screenshot placeholder for OSINT results (auth required)
+")
 
           assert File.exists?(screenshot_path)
       end

@@ -184,7 +184,9 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponentTest do
       html =
         render_component(StreamingResponseComponent,
           id: "test-stream",
-          content: "# Heading\n\nParagraph",
+          content: "# Heading
+
+Paragraph",
           streaming?: false,
           error: nil
         )

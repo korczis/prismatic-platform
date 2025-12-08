@@ -106,7 +106,9 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
     test "multiline messages supported", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/llm/openai/general/main")
 
-      multiline = "Line 1\nLine 2\nLine 3"
+      multiline = "Line 1
+Line 2
+Line 3"
 
       view
       |> form("[data-testid=message-form]", message: multiline)

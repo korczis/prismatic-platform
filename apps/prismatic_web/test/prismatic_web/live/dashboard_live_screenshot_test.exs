@@ -23,7 +23,8 @@ defmodule PrismaticWeb.DashboardLiveScreenshotTest do
       File.mkdir_p!(Path.dirname(screenshot_path))
 
       # Simulate screenshot content for demo
-      File.write!(screenshot_path, "# Screenshot placeholder for dashboard overview\n")
+      File.write!(screenshot_path, "# Screenshot placeholder for dashboard overview
+")
 
       assert File.exists?(screenshot_path)
     end
@@ -37,7 +38,8 @@ defmodule PrismaticWeb.DashboardLiveScreenshotTest do
 
       screenshot_path = "apps/prismatic_web/priv/golden/dashboard_health.png"
       File.mkdir_p!(Path.dirname(screenshot_path))
-      File.write!(screenshot_path, "# Screenshot placeholder for dashboard health section\n")
+      File.write!(screenshot_path, "# Screenshot placeholder for dashboard health section
+")
 
       assert File.exists?(screenshot_path)
     end
@@ -51,7 +53,8 @@ defmodule PrismaticWeb.DashboardLiveScreenshotTest do
 
       screenshot_path = "apps/prismatic_web/priv/golden/dashboard_charts.png"
       File.mkdir_p!(Path.dirname(screenshot_path))
-      File.write!(screenshot_path, "# Screenshot placeholder for dashboard charts\n")
+      File.write!(screenshot_path, "# Screenshot placeholder for dashboard charts
+")
 
       assert File.exists?(screenshot_path)
     end

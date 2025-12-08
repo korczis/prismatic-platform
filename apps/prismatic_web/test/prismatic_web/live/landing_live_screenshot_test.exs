@@ -15,7 +15,8 @@ defmodule PrismaticWeb.LandingLiveScreenshotTest do
 
       screenshot_path = "apps/prismatic_web/priv/golden/landing_hero.png"
       File.mkdir_p!(Path.dirname(screenshot_path))
-      File.write!(screenshot_path, "# Screenshot placeholder for landing page hero\n")
+      File.write!(screenshot_path, "# Screenshot placeholder for landing page hero
+")
 
       assert File.exists?(screenshot_path)
     end
@@ -26,7 +27,8 @@ defmodule PrismaticWeb.LandingLiveScreenshotTest do
 
       screenshot_path = "apps/prismatic_web/priv/golden/landing_features.png"
       File.mkdir_p!(Path.dirname(screenshot_path))
-      File.write!(screenshot_path, "# Screenshot placeholder for landing features\n")
+      File.write!(screenshot_path, "# Screenshot placeholder for landing features
+")
 
       assert File.exists?(screenshot_path)
     end

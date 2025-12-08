@@ -328,7 +328,9 @@ defmodule PrismaticWeb.CzechLegalJavaScriptHooksTest do
 
       result = %{
         ares_data: %{
-          description: "Line 1\nLine 2\nLine 3"
+          description: "Line 1
+Line 2
+Line 3"
         }
       }
 

@@ -782,7 +782,9 @@ defmodule PrismaticWeb.CzechLegalOsintLiveComprehensiveTest do
       result = %{
         ares_data: %{
           company_name: "Test, Company \"Inc\"",
-          description: "Multi\nline\ntext"
+          description: "Multi
+line
+text"
         }
       }
 
