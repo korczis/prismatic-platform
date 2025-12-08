@@ -56,7 +56,7 @@ defmodule PrismaticCer.Test.Fixtures do
   Test person data for employee screening tests.
   """
   @test_person_name "Jan Novak"
-  @test_person_birth_date ~D[1985-03-15]
+  @test_person_birth_date {1985, 3, 15}
   @test_person_email "jan.novak@example.cz"
 
   @doc """
@@ -78,9 +78,9 @@ defmodule PrismaticCer.Test.Fixtures do
   @doc """
   Report periods for compliance testing.
   """
-  @current_year_period {~D[2025-01-01], ~D[2025-12-31]}
-  @previous_year_period {~D[2024-01-01], ~D[2024-12-31]}
-  @quarterly_period {~D[2025-01-01], ~D[2025-03-31]}
+  @current_year_period {{2025, 1, 1}, {2025, 12, 31}}
+  @previous_year_period {{2024, 1, 1}, {2024, 12, 31}}
+  @quarterly_period {{2025, 1, 1}, {2025, 3, 31}}
 
   defmacro __using__(_opts) do
     quote do
@@ -110,16 +110,16 @@ defmodule PrismaticCer.Test.Fixtures do
 
       # Test person data
       @test_person_name unquote(@test_person_name)
-      @test_person_birth_date unquote(@test_person_birth_date)
+      @test_person_birth_date unquote(Macro.escape(@test_person_birth_date))
       @test_person_email unquote(@test_person_email)
 
       # Batch ICOs
-      @batch_icos unquote(@batch_icos)
+      @batch_icos unquote(Macro.escape(@batch_icos))
 
       # Periods
-      @current_year_period unquote(@current_year_period)
-      @previous_year_period unquote(@previous_year_period)
-      @quarterly_period unquote(@quarterly_period)
+      @current_year_period unquote(Macro.escape(@current_year_period))
+      @previous_year_period unquote(Macro.escape(@previous_year_period))
+      @quarterly_period unquote(Macro.escape(@quarterly_period))
 
       # Helper functions
       defp random_ico, do: Enum.random(unquote(@batch_icos))
