@@ -348,10 +348,11 @@ defmodule Prismatic.Evolution do
       Enum.each(Enum.take(result.analysis.recommendations, 3), fn rec ->
         priority_emoji =
           case rec.priority do
-            :critical -> "💥"
+            :critical -> "🔥"
             :high -> "🔴"
             :medium -> "🟡"
             :low -> "🟢"
+            _ -> "⚠️"
           end
 
         IO.puts("   #{priority_emoji} #{rec.message}")
