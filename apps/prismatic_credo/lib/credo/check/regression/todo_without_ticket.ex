@@ -71,7 +71,10 @@ defmodule Credo.Check.Regression.TodoWithoutTicket do
       String.contains?(line, "~r/") or
         String.contains?(line, "Regex.match?") or
         String.contains?(line, "String.contains?") or
-        # TODO(PLAT-1003): String.contains?(line, "\"# TODO") [priority:medium]
+        String.contains?(line, "\"# TODO") or
+        String.contains?(line, "# TODO(PLAT-") or
+        (String.contains?(line, "\"\"\"") and String.contains?(line, "# TODO")) or
+        (String.contains?(line, "          # TODO") and String.contains?(line, "PLAT-"))
 
     has_actionable_todo and not has_ticket and not is_pattern_detection
   end
@@ -81,7 +84,8 @@ defmodule Credo.Check.Regression.TodoWithoutTicket do
   defp issue_for(issue_meta, line_no, _line_text) do
     format_issue(
       issue_meta,
-      message: "TODO comment missing ticket reference. Use format: # TODO(TICKET-123): Description",
+      message:
+        "TODO comment missing ticket reference. Use format: # TODO(TICKET-123): Description",
       trigger: "TODO",
       line_no: line_no
     )

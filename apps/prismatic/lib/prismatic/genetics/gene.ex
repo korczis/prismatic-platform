@@ -184,7 +184,8 @@ defmodule Prismatic.Genetics.Gene do
 
     :crypto.hash(:md5, signature_data)
     |> Base.encode16()
-    |> String.slice(0, 16)  # Use shorter signature for genes
+    # Use shorter signature for genes
+    |> String.slice(0, 16)
   end
 
   @doc """
@@ -197,26 +198,54 @@ defmodule Prismatic.Genetics.Gene do
 
   @spec generate_random_value_for_domain(atom()) :: term()
   defp generate_random_value_for_domain(:osint) do
-    values = [:query_optimization, :source_correlation, :threat_assessment,
-              :data_fusion, :pattern_recognition, :anomaly_detection]
+    values = [
+      :query_optimization,
+      :source_correlation,
+      :threat_assessment,
+      :data_fusion,
+      :pattern_recognition,
+      :anomaly_detection
+    ]
+
     Enum.random(values)
   end
 
   defp generate_random_value_for_domain(:storage) do
-    values = [:caching_strategy, :indexing_method, :query_optimization,
-              :data_partitioning, :consistency_model, :replication_strategy]
+    values = [
+      :caching_strategy,
+      :indexing_method,
+      :query_optimization,
+      :data_partitioning,
+      :consistency_model,
+      :replication_strategy
+    ]
+
     Enum.random(values)
   end
 
   defp generate_random_value_for_domain(:web) do
-    values = [:component_pattern, :state_management, :user_interaction,
-              :rendering_optimization, :event_handling, :responsive_design]
+    values = [
+      :component_pattern,
+      :state_management,
+      :user_interaction,
+      :rendering_optimization,
+      :event_handling,
+      :responsive_design
+    ]
+
     Enum.random(values)
   end
 
   defp generate_random_value_for_domain(:agents) do
-    values = [:coordination_protocol, :message_passing, :task_delegation,
-              :load_balancing, :behavior_adaptation, :failure_recovery]
+    values = [
+      :coordination_protocol,
+      :message_passing,
+      :task_delegation,
+      :load_balancing,
+      :behavior_adaptation,
+      :failure_recovery
+    ]
+
     Enum.random(values)
   end
 

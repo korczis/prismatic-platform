@@ -358,7 +358,7 @@ defmodule Prismatic.Genetics.Commander do
 
           {:reply, {:ok, Map.put(result, :duration_ms, duration)}, new_state}
 
-        # perform_breeding always returns {:ok, result, new_state} based on implementation
+          # perform_breeding always returns {:ok, result, new_state} based on implementation
       end
     rescue
       exception ->
@@ -383,7 +383,7 @@ defmodule Prismatic.Genetics.Commander do
 
           {:reply, {:ok, Map.put(result, :duration_ms, duration)}, new_state}
 
-        # perform_mutation always returns {:ok, result, new_state} based on implementation
+          # perform_mutation always returns {:ok, result, new_state} based on implementation
       end
     rescue
       exception ->
@@ -408,7 +408,7 @@ defmodule Prismatic.Genetics.Commander do
 
           {:reply, {:ok, Map.put(result, :duration_ms, duration)}, new_state}
 
-        # perform_crossover always returns {:ok, result, new_state} based on implementation
+          # perform_crossover always returns {:ok, result, new_state} based on implementation
       end
     rescue
       exception ->
@@ -433,7 +433,7 @@ defmodule Prismatic.Genetics.Commander do
 
           {:reply, {:ok, Map.put(result, :duration_ms, duration)}, new_state}
 
-        # perform_selection always returns {:ok, result, new_state} based on implementation
+          # perform_selection always returns {:ok, result, new_state} based on implementation
       end
     rescue
       exception ->
@@ -458,7 +458,7 @@ defmodule Prismatic.Genetics.Commander do
 
           {:reply, {:ok, Map.put(result, :duration_ms, duration)}, new_state}
 
-        # perform_evolution always returns {:ok, result, new_state} based on implementation
+          # perform_evolution always returns {:ok, result, new_state} based on implementation
       end
     rescue
       exception ->
@@ -478,7 +478,7 @@ defmodule Prismatic.Genetics.Commander do
 
           {:reply, {:ok, result}, state}
 
-        # perform_analysis always returns {:ok, result} based on implementation
+          # perform_analysis always returns {:ok, result} based on implementation
       end
     rescue
       exception ->
@@ -501,6 +501,7 @@ defmodule Prismatic.Genetics.Commander do
       avg_fitness: get_average_fitness(state),
       diversity: get_diversity_index(state)
     }
+
     {:reply, {:ok, status}, state}
   end
 
@@ -538,24 +539,25 @@ defmodule Prismatic.Genetics.Commander do
   end
 
   def handle_call({:get_best_individuals, count}, _from, state) do
-    individuals = case state.population do
-      nil ->
-        # Generate synthetic individuals for demo
-        Enum.map(1..count, fn i ->
-          %{
-            id: "individual-#{:rand.uniform(10000)}",
-            fitness: 0.95 - (i - 1) * 0.02 + :rand.uniform() * 0.01,
-            age: :rand.uniform(10),
-            generation: state.current_generation - :rand.uniform(5),
-            chromosomes: generate_demo_chromosomes(:rand.uniform(3)),
-            mutation_count: :rand.uniform(5)
-          }
-        end)
+    individuals =
+      case state.population do
+        nil ->
+          # Generate synthetic individuals for demo
+          Enum.map(1..count, fn i ->
+            %{
+              id: "individual-#{:rand.uniform(10000)}",
+              fitness: 0.95 - (i - 1) * 0.02 + :rand.uniform() * 0.01,
+              age: :rand.uniform(10),
+              generation: state.current_generation - :rand.uniform(5),
+              chromosomes: generate_demo_chromosomes(:rand.uniform(3)),
+              mutation_count: :rand.uniform(5)
+            }
+          end)
 
-      population ->
-        Population.select_elite(population, count)
-        |> Enum.map(&individual_to_map/1)
-    end
+        population ->
+          Population.select_elite(population, count)
+          |> Enum.map(&individual_to_map/1)
+      end
 
     {:reply, {:ok, individuals}, state}
   end
@@ -1124,11 +1126,13 @@ defmodule Prismatic.Genetics.Commander do
         &handle_telemetry_event/4,
         nil
       )
+
       ref
     catch
       :exit, {:noproc, _} ->
         Logger.debug("Telemetry not available in current environment")
         nil
+
       :exit, _ ->
         Logger.debug("Failed to setup telemetry")
         nil
@@ -1147,6 +1151,7 @@ defmodule Prismatic.Genetics.Commander do
       :error, :undef ->
         Logger.debug("Telemetry not available, skipping event", event: event)
         :ok
+
       :exit, _ ->
         Logger.debug("Telemetry error, skipping event", event: event)
         :ok
@@ -1169,7 +1174,9 @@ defmodule Prismatic.Genetics.Commander do
   @spec get_best_fitness(state()) :: float()
   defp get_best_fitness(state) do
     case state.population do
-      nil -> 0.85 + :rand.uniform() * 0.1
+      nil ->
+        0.85 + :rand.uniform() * 0.1
+
       population ->
         population.individuals
         |> Enum.map(& &1.fitness)
@@ -1180,7 +1187,9 @@ defmodule Prismatic.Genetics.Commander do
   @spec get_average_fitness(state()) :: float()
   defp get_average_fitness(state) do
     case state.population do
-      nil -> 0.72 + :rand.uniform() * 0.1
+      nil ->
+        0.72 + :rand.uniform() * 0.1
+
       population ->
         fitnesses = Enum.map(population.individuals, & &1.fitness)
         if Enum.empty?(fitnesses), do: 0.0, else: Enum.sum(fitnesses) / length(fitnesses)
@@ -1216,14 +1225,15 @@ defmodule Prismatic.Genetics.Commander do
       fitness: individual.fitness,
       age: individual.age,
       generation: individual.generation,
-      chromosomes: Enum.map(individual.chromosomes, fn chromo ->
-        %{
-          id: chromo.id,
-          gene_count: chromo.length,
-          fitness: chromo.fitness,
-          domain: chromo.domain
-        }
-      end),
+      chromosomes:
+        Enum.map(individual.chromosomes, fn chromo ->
+          %{
+            id: chromo.id,
+            gene_count: chromo.length,
+            fitness: chromo.fitness,
+            domain: chromo.domain
+          }
+        end),
       mutation_count: individual.mutation_count
     }
   end

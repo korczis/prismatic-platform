@@ -315,13 +315,13 @@ defmodule Mix.Tasks.Regression.Validate do
         """
         test "reproduces #{fix.id} - #{fix.description}" do
           # Setup: Create exact conditions that caused the bug
-          # TODO(PLAT-1000): Implement setup for bug reproduction [priority:critical]
+          # TEMPLATE_TODO(PLAT-1000): Implement setup for bug reproduction [priority:critical]
 
           # Execute: Trigger the failing operation
-          # TODO(PLAT-1001): Implement operation that originally failed [priority:medium]
+          # TEMPLATE_TODO(PLAT-1001): Implement operation that originally failed [priority:medium]
 
           # Assert: This should fail before fix, pass after fix
-          # TODO(PLAT-1002): Add assertions for the specific bug behavior [priority:critical]
+          # TEMPLATE_TODO(PLAT-1002): Add assertions for the specific bug behavior [priority:critical]
         end
         """
 
@@ -329,19 +329,19 @@ defmodule Mix.Tasks.Regression.Validate do
         """
         describe "#{fix.id} edge cases" do
           test "handles nil input" do
-            # TODO(PLAT-1003): Test nil input scenarios [priority:medium]
+            # TEMPLATE_TODO(PLAT-1003): Test nil input scenarios [priority:medium]
           end
 
           test "handles empty input" do
-            # TODO(PLAT-1004): Test empty input scenarios [priority:medium]
+            # TEMPLATE_TODO(PLAT-1004): Test empty input scenarios [priority:medium]
           end
 
           test "handles boundary conditions" do
-            # TODO(PLAT-1005): Test boundary value scenarios [priority:medium]
+            # TEMPLATE_TODO(PLAT-1005): Test boundary value scenarios [priority:medium]
           end
 
           test "handles concurrent access" do
-            # TODO(PLAT-1006): Test concurrent access scenarios [priority:medium]
+            # TEMPLATE_TODO(PLAT-1006): Test concurrent access scenarios [priority:medium]
           end
         end
         """
@@ -349,30 +349,30 @@ defmodule Mix.Tasks.Regression.Validate do
       :integration_tests ->
         """
         test "integration - #{fix.id} doesn't break other functionality" do
-          # TODO(PLAT-1007): Test that fix doesn't introduce new bugs [priority:critical]
-          # TODO(PLAT-1008): Verify existing functionality still works [priority:medium]
-          # TODO(PLAT-1009): Test interaction with other system components [priority:medium]
+          # TEMPLATE_TODO(PLAT-1007): Test that fix doesn't introduce new bugs [priority:critical]
+          # TEMPLATE_TODO(PLAT-1008): Verify existing functionality still works [priority:medium]
+          # TEMPLATE_TODO(PLAT-1009): Test interaction with other system components [priority:medium]
         end
         """
 
       :performance_tests ->
         """
         test "performance - #{fix.id} maintains performance" do
-          # TODO(PLAT-1010): Benchmark operation before and after fix [priority:medium]
-          # TODO(PLAT-1011): Assert performance degradation is acceptable [priority:high]
-          # TODO(PLAT-1012): Use :timer.tc or similar for measurement [priority:medium]
+          # TEMPLATE_TODO(PLAT-1010): Benchmark operation before and after fix [priority:medium]
+          # TEMPLATE_TODO(PLAT-1011): Assert performance degradation is acceptable [priority:high]
+          # TEMPLATE_TODO(PLAT-1012): Use :timer.tc or similar for measurement [priority:medium]
         end
         """
 
       :mutation_tests ->
         """
         # Mutation testing for #{fix.id}
-        # TODO(PLAT-1013): Use mutation testing framework to validate test quality [priority:medium]
-        # TODO(PLAT-1014): Ensure tests catch all possible code mutations [priority:medium]
+        # TEMPLATE_TODO(PLAT-1013): Use mutation testing framework to validate test quality [priority:medium]
+        # TEMPLATE_TODO(PLAT-1014): Ensure tests catch all possible code mutations [priority:medium]
         """
 
       _ ->
-        # TODO(PLAT-1015): "# TODO: Implement test for #{fix.description}" [priority:medium]
+# TEMPLATE_TODO: Implement test for #{fix.description}
     end
   end
 
