@@ -30,10 +30,10 @@ agent-spec:
     emergence_detection: true
 
   dependencies:
-    - session-pattern-analyzer
-    - recursive-optimizer
-    - capability-emergence-detector
-    - evolution-effectiveness-analyzer
+    - session-pattern-analyzer.v1
+    - recursive-optimizer.v1
+    - capability-emergence-detector.v1
+    - evolution-effectiveness-analyzer.v1
 
   coordination:
     - aiad-intelligence-coordinator

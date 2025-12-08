@@ -20,8 +20,9 @@ self_optimization = true
 # Meta-Evolution Agents
 agents = [
   "meta-evolution-orchestrator.agent.md",
-  "session-pattern-analyzer.agent.md"
-  # NOTE: recursive-optimizer.agent.md and capability-emergence-detector.agent.md removed (missing files)
+  "session-pattern-analyzer.agent.md",
+  "recursive-optimizer.agent.md",
+  "capability-emergence-detector.agent.md"
 ]
 
 # Self-Evolution Commands
@@ -87,8 +88,8 @@ agents = [
   "repair-society-coordinator.agent.md",
   "ui-flowbite-specialist.agent.md",
   "telemetry-specialist.agent.md",
-  "release-coordinator.agent.md"
-  # NOTE: billing-integration-specialist.agent.md and aiad-meta-specialist.agent.md removed (missing files)
+  "release-coordinator.agent.md",
+  "billing-integration-specialist.agent.md"
 ]
 
 # RC1 Strategic Objectives
@@ -201,7 +202,6 @@ primary = "cicd-tooling-specialist.agent.md"
 support = [
   "gitlab-ci-specialist.agent.md",
   "deployment-commander.agent.md"
-  # NOTE: qa-testing-specialist.agent.md removed (missing file)
 ]
 
 # Commands
@@ -286,8 +286,8 @@ tasks = [
 # ADR Agents
 [tools.adr.agents]
 specialists = [
-  "adr-specialist.agent.md"
-  # NOTE: architecture-review-specialist.agent.md removed (missing file)
+  "adr-specialist.agent.md",
+  "architecture-review-specialist.agent.md"
 ]
 
 # ADR Slash Command
@@ -438,8 +438,8 @@ specialists = [
   "ir-linter.agent.md",
   "pvm-compiler.agent.md",
   "pvm-executor.agent.md",
-  "ir-pvm-profiler.agent.md"
-  # NOTE: pvm-tracer.agent.md removed (missing file)
+  "ir-pvm-profiler.agent.md",
+  "pvm-tracer.agent.md"
 ]
 
 # IR/PVM Slash Commands
