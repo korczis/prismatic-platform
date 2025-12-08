@@ -866,11 +866,9 @@ defmodule Prismatic.MCP.UniversalCoordinator do
       case entity_type do
         :high_value_pattern ->
           fitness_threshold = get_fitness_threshold(query)
-
-          case MCPStorage.retrieve_patterns(:all, fitness_threshold) do
-            {:ok, patterns} -> patterns
-            {:error, _} -> []
-          end
+          # MCPStorage.retrieve_patterns always returns {:ok, patterns}
+          {:ok, patterns} = MCPStorage.retrieve_patterns(:all, fitness_threshold)
+          patterns
 
         :investigation_context ->
           # Would query investigation contexts if implemented

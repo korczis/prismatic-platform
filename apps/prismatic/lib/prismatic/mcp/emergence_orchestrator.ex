@@ -832,20 +832,17 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
   defp collect_mycelium_data(_time_window) do
     # Collect recent mycelium patterns and signals
-    case MCPStorage.retrieve_patterns(:all, 0.5) do
-      {:ok, patterns} ->
-        %{
-          domain: :mycelium,
-          patterns: patterns,
-          pattern_count: length(patterns),
-          avg_fitness: calculate_avg_fitness(patterns),
-          recent_signals: [],  # Would collect from MCPBridge
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+    # MCPStorage.retrieve_patterns always returns {:ok, patterns}
+    {:ok, patterns} = MCPStorage.retrieve_patterns(:all, 0.5)
 
-      {:error, _} ->
-        %{domain: :mycelium, data: [], timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
-    end
+    %{
+      domain: :mycelium,
+      patterns: patterns,
+      pattern_count: length(patterns),
+      avg_fitness: calculate_avg_fitness(patterns),
+      recent_signals: [],  # Would collect from MCPBridge
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   defp collect_investigations_data(_time_window) do
