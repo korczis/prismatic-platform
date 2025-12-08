@@ -23,7 +23,9 @@ defmodule PrismaticCer.Application do
       # Monitoring supervisor
       PrismaticCer.Monitoring.Supervisor,
       # Telemetry handlers
-      PrismaticCer.Telemetry
+      PrismaticCer.Telemetry,
+      # PDF generation supervisor (Chrome-based)
+      {ChromicPDF, chromic_pdf_opts()}
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticCer.Supervisor]
@@ -39,5 +41,22 @@ defmodule PrismaticCer.Application do
         Logger.error("Failed to start Prismatic CER: #{inspect(reason)}")
         error
     end
+  end
+
+  # ChromicPDF configuration for production-grade PDF generation
+  # Supports Czech UTF-8 characters and professional document styling
+  defp chromic_pdf_opts do
+    [
+      # Session pool for concurrent PDF generation
+      session_pool: [size: 2],
+      # Disable GPU for server environments
+      no_sandbox: true,
+      # Chrome/Chromium path (auto-detected if not set)
+      # chrome_executable: "/usr/bin/chromium-browser",
+      # Timeout for PDF generation (30 seconds default)
+      timeout: 30_000,
+      # Disable Chrome's output (cleaner logs)
+      discard_stderr: true
+    ]
   end
 end

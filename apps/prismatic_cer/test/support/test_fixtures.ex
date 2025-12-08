@@ -83,6 +83,12 @@ defmodule PrismaticCer.Test.Fixtures do
   @quarterly_period {{2025, 1, 1}, {2025, 3, 31}}
 
   defmacro __using__(_opts) do
+    # Escape Date structs and tuples containing dates for proper AST injection
+    test_person_birth_date = Macro.escape(@test_person_birth_date)
+    current_year_period = Macro.escape(@current_year_period)
+    previous_year_period = Macro.escape(@previous_year_period)
+    quarterly_period = Macro.escape(@quarterly_period)
+
     quote do
       # Well-known ICOs
       @well_known_ico unquote(@well_known_ico)
@@ -110,16 +116,16 @@ defmodule PrismaticCer.Test.Fixtures do
 
       # Test person data
       @test_person_name unquote(@test_person_name)
-      @test_person_birth_date unquote(Macro.escape(@test_person_birth_date))
+      @test_person_birth_date unquote(test_person_birth_date)
       @test_person_email unquote(@test_person_email)
 
       # Batch ICOs
-      @batch_icos unquote(Macro.escape(@batch_icos))
+      @batch_icos unquote(@batch_icos)
 
-      # Periods
-      @current_year_period unquote(Macro.escape(@current_year_period))
-      @previous_year_period unquote(Macro.escape(@previous_year_period))
-      @quarterly_period unquote(Macro.escape(@quarterly_period))
+      # Periods - using pre-escaped values
+      @current_year_period unquote(current_year_period)
+      @previous_year_period unquote(previous_year_period)
+      @quarterly_period unquote(quarterly_period)
 
       # Helper functions
       defp random_ico, do: Enum.random(unquote(@batch_icos))

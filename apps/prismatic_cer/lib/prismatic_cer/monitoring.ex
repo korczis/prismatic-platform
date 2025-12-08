@@ -234,9 +234,140 @@ defmodule PrismaticCer.Monitoring do
   """
   @spec list_monitors() :: {:ok, [monitor_status()]}
   def list_monitors do
-    # In production, this would iterate over the registry
-    # For now, return empty list
-    {:ok, []}
+    monitor_ids = PrismaticCer.Monitoring.Supervisor.list_monitors()
+
+    monitors =
+      monitor_ids
+      |> Enum.map(fn monitor_id ->
+        case get_status(monitor_id) do
+          {:ok, status} -> status
+          {:error, _} -> nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+
+    {:ok, monitors}
+  end
+
+  @doc """
+  Gets the health status of the monitoring system.
+
+  Returns comprehensive health information about all monitoring components:
+  - Registry connectivity (ARES, ISIR, Commercial Register)
+  - Worker process health
+  - Alert delivery status
+  - Cache availability
+  """
+  @spec health() :: {:ok, map()} | {:error, term()}
+  def health do
+    try do
+      report = PrismaticCer.Monitoring.Health.get_health_report()
+      {:ok, report}
+    rescue
+      e ->
+        {:error, {:health_check_failed, e}}
+    end
+  end
+
+  @doc """
+  Forces an immediate health check of all monitoring components.
+  """
+  @spec check_health_now() :: {:ok, map()}
+  def check_health_now do
+    try do
+      report = PrismaticCer.Monitoring.Health.check_now()
+      {:ok, report}
+    rescue
+      e ->
+        {:error, {:health_check_failed, e}}
+    end
+  end
+
+  @doc """
+  Gets statistics from the alert aggregator.
+
+  Returns:
+  - Total alerts submitted
+  - Alerts delivered
+  - Alerts deduplicated
+  - Alerts rate limited
+  - Pending alert count
+  """
+  @spec alert_stats() :: map()
+  def alert_stats do
+    try do
+      PrismaticCer.Monitoring.AlertAggregator.stats()
+    rescue
+      _ ->
+        %{error: :aggregator_unavailable}
+    end
+  end
+
+  @doc """
+  Flushes all pending alerts immediately.
+
+  Use this for testing or when shutting down gracefully.
+  """
+  @spec flush_alerts() :: :ok
+  def flush_alerts do
+    try do
+      PrismaticCer.Monitoring.AlertAggregator.flush()
+    rescue
+      _ ->
+        :ok
+    end
+  end
+
+  @doc """
+  Lists all failed webhook deliveries in the dead letter queue.
+
+  These deliveries can be retried using `retry_failed_delivery/1`.
+  """
+  @spec list_failed_deliveries() :: [map()]
+  def list_failed_deliveries do
+    PrismaticCer.Monitoring.WebhookDelivery.list_dead_letters()
+  end
+
+  @doc """
+  Retries a failed webhook delivery from the dead letter queue.
+  """
+  @spec retry_failed_delivery(String.t()) :: {:ok, String.t()} | {:error, term()}
+  def retry_failed_delivery(delivery_id) do
+    PrismaticCer.Monitoring.WebhookDelivery.retry_dead_letter(delivery_id)
+  end
+
+  @doc """
+  Gets the delivery status of a webhook notification.
+  """
+  @spec get_delivery_status(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_delivery_status(delivery_id) do
+    PrismaticCer.Monitoring.WebhookDelivery.get_delivery_status(delivery_id)
+  end
+
+  @doc """
+  Polls registries directly for an entity without using the monitoring worker.
+
+  Useful for one-off checks or testing.
+
+  ## Options
+
+  - `:sources` - List of sources to poll (default: all)
+  - `:timeout` - Timeout per source in ms (default: 15000)
+  """
+  @spec poll_registries(entity_id(), keyword()) :: {:ok, map()} | {:error, term()}
+  def poll_registries(entity_id, opts \\ []) do
+    sources = Keyword.get(opts, :sources, [:ares, :isir, :commercial_register])
+    PrismaticCer.Monitoring.RegistryPoller.poll_all(entity_id, sources, opts)
+  end
+
+  @doc """
+  Clears the cached registry state for an entity.
+
+  This forces a fresh poll on the next check.
+  """
+  @spec clear_registry_cache(entity_id()) :: :ok
+  def clear_registry_cache(entity_id) do
+    PrismaticCer.Monitoring.RegistryPoller.clear_cached_state(entity_id)
   end
 
   @doc """

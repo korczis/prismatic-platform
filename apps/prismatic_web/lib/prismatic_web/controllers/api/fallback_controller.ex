@@ -57,4 +57,18 @@ defmodule PrismaticWeb.API.FallbackController do
     |> put_view(json: ErrorJSON)
     |> render(:error, message: message)
   end
+
+  def call(conn, {:error, :bad_request}) do
+    conn
+    |> put_status(:bad_request)
+    |> put_view(json: ErrorJSON)
+    |> render(:"400")
+  end
+
+  def call(conn, {:error, :invalid_params, details}) do
+    conn
+    |> put_status(:unprocessable_entity)
+    |> put_view(json: ErrorJSON)
+    |> render(:error, message: "Invalid parameters", details: details)
+  end
 end

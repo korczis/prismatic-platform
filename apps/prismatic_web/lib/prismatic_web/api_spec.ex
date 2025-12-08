@@ -213,7 +213,26 @@ defmodule PrismaticWeb.ApiSpec do
           "MCPStateParams" => PrismaticWeb.Schemas.MCPSchemas.MCPStateParams.schema(),
           # Mirror diagnostic schemas
           "MirrorResponse" => PrismaticWeb.Schemas.MirrorSchemas.MirrorResponse.schema(),
-          "MirrorError" => PrismaticWeb.Schemas.MirrorSchemas.MirrorError.schema()
+          "MirrorError" => PrismaticWeb.Schemas.MirrorSchemas.MirrorError.schema(),
+          # CER (Critical Entity Resilience) API schemas
+          "CerScreeningRequest" => PrismaticWeb.Schemas.CerSchemas.ScreeningRequest.schema(),
+          "CerScreeningResponse" => PrismaticWeb.Schemas.CerSchemas.ScreeningResponse.schema(),
+          "CerBatchScreeningRequest" => PrismaticWeb.Schemas.CerSchemas.BatchScreeningRequest.schema(),
+          "CerBatchScreeningResponse" => PrismaticWeb.Schemas.CerSchemas.BatchScreeningResponse.schema(),
+          "CerVettingRequest" => PrismaticWeb.Schemas.CerSchemas.VettingRequest.schema(),
+          "CerVettingResponse" => PrismaticWeb.Schemas.CerSchemas.VettingResponse.schema(),
+          "CerRiskAssessmentRequest" => PrismaticWeb.Schemas.CerSchemas.RiskAssessmentRequest.schema(),
+          "CerRiskAssessmentResponse" => PrismaticWeb.Schemas.CerSchemas.RiskAssessmentResponse.schema(),
+          "CerReportRequest" => PrismaticWeb.Schemas.CerSchemas.ReportRequest.schema(),
+          "CerReportResponse" => PrismaticWeb.Schemas.CerSchemas.ReportResponse.schema(),
+          "CerReportListResponse" => PrismaticWeb.Schemas.CerSchemas.ReportListResponse.schema(),
+          "CerReportStatusResponse" => PrismaticWeb.Schemas.CerSchemas.ReportStatusResponse.schema(),
+          "CerFinding" => PrismaticWeb.Schemas.CerSchemas.Finding.schema(),
+          "CerBeneficialOwner" => PrismaticWeb.Schemas.CerSchemas.BeneficialOwner.schema(),
+          "CerLegalIssue" => PrismaticWeb.Schemas.CerSchemas.LegalIssue.schema(),
+          "CerHealthResponse" => PrismaticWeb.Schemas.CerSchemas.HealthResponse.schema(),
+          "CerError" => PrismaticWeb.Schemas.CerSchemas.CerError.schema(),
+          "CerRateLimitError" => PrismaticWeb.Schemas.CerSchemas.RateLimitError.schema()
         },
         securitySchemes: %{
           "SessionCookie" => %{
@@ -233,6 +252,12 @@ defmodule PrismaticWeb.ApiSpec do
             scheme: "bearer",
             bearerFormat: "JWT",
             description: "Optional signed JWT token"
+          },
+          "CerApiKey" => %{
+            type: "apiKey",
+            in: "header",
+            name: "X-API-Key",
+            description: "CER API Key for Critical Entity Resilience endpoints. Format: cer_xxx..."
           }
         }
       },
@@ -332,6 +357,41 @@ defmodule PrismaticWeb.ApiSpec do
           - Session history with configurable TTL
           - PII redaction (Authorization, Cookie headers)
           - Rate limiting (100 req/min)
+          """
+        },
+        %{
+          name: "CER",
+          description: """
+          **Critical Entity Resilience (CER) Compliance API**
+
+          Czech compliance operations under Law 266/2025 Sb. and Law 264/2025 Sb. (NIS2 transposition).
+          Provides complete screening, vetting, and reporting capabilities for critical infrastructure operators.
+
+          **Employee Screening** (POST /api/cer/screen):
+          - Identity verification and criminal record checks
+          - OSINT profiling and adverse media monitoring
+          - PEP and sanctions screening
+          - Risk scoring and compliance determination
+
+          **Supplier Vetting** (POST /api/cer/vet):
+          - Beneficial ownership analysis (25%+ stake identification)
+          - Financial health assessment
+          - Legal status verification (insolvency, court cases, enforcement)
+          - Czech registry integration (ARES, ISIR, Justice Portal)
+
+          **Risk Assessment** (POST /api/cer/risk):
+          - Real-time risk scoring with configurable thresholds
+          - Factor-based analysis with impact weighting
+          - Compliance recommendations
+
+          **Compliance Reports** (POST /api/cer/reports):
+          - CER annual reports (Law 266/2025 s.22)
+          - NIS2 incident reports (Law 264/2025 s.16)
+          - Due diligence documentation
+          - Multiple output formats (PDF, HTML, JSON, XML, CSV)
+
+          **Authentication**: X-API-Key header required for all endpoints.
+          **Rate Limits**: Per-endpoint limits (100/min screening, 50/min vetting, 20/min reports).
           """
         }
       ],

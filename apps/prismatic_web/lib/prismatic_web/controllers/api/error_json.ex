@@ -45,6 +45,26 @@ defmodule PrismaticWeb.API.ErrorJSON do
     %{error: "Forbidden"}
   end
 
+  @spec render(term(), term()) :: term()
+  def render("400.json", _assigns) do
+    %{error: "Bad Request"}
+  end
+
+  @spec render(term(), term()) :: term()
+  def render("422.json", _assigns) do
+    %{error: "Unprocessable Entity"}
+  end
+
+  @spec render(term(), term()) :: term()
+  def render("429.json", _assigns) do
+    %{error: "Too Many Requests"}
+  end
+
+  @spec render(term(), term()) :: term()
+  def render("500.json", _assigns) do
+    %{error: "Internal Server Error"}
+  end
+
   # Private helper functions
 
   defp translate_errors(changeset) do

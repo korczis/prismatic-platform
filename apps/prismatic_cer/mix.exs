@@ -76,6 +76,9 @@ defmodule PrismaticCer.MixProject do
       # CSV parsing for batch operations
       {:nimble_csv, "~> 1.2"},
 
+      # PDF generation (Chrome-based, supports UTF-8/Czech characters)
+      {:chromic_pdf, "~> 1.17"},
+
       # Testing
       {:ex_machina, "~> 2.7", only: :test},
       {:mox, "~> 1.1", only: :test},

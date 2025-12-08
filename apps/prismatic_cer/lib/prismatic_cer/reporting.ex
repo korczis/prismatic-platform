@@ -86,6 +86,15 @@ defmodule PrismaticCer.Reporting do
     with {:ok, data} <- gather_report_data(entity_id, report_type, period),
          {:ok, content} <- render_report(data, report_type, format, language, include_evidence),
          {:ok, path} <- save_report(report_id, entity_id, report_type, format, content) do
+      # For PDF format, don't store binary content in struct (use file path instead)
+      # For JSON, store the data; for HTML, store the HTML string
+      stored_content =
+        case format do
+          :json -> data
+          :pdf -> nil  # PDF binary stored in file only
+          :html -> content
+        end
+
       report = %{
         id: report_id,
         entity_id: entity_id,
@@ -93,12 +102,13 @@ defmodule PrismaticCer.Reporting do
         format: format,
         generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
         period: period,
-        content: if(format == :json, do: data, else: content),
+        content: stored_content,
         path: path,
         metadata: %{
           language: language,
           include_evidence: include_evidence,
-          generator_version: "1.0.0"
+          generator_version: "2.0.0",
+          pdf_size_bytes: if(format == :pdf and is_binary(content), do: byte_size(content), else: nil)
         }
       }
 
@@ -225,8 +235,47 @@ defmodule PrismaticCer.Reporting do
   # ============================================================================
 
   defp render_report(data, _report_type, :json, _language, _include_evidence) do
-    {:ok, Jason.encode!(data, pretty: true)}
+    # Convert period tuple to serializable format for JSON
+    json_safe_data = convert_to_json_safe(data)
+    {:ok, Jason.encode!(json_safe_data, pretty: true)}
   end
+
+  # Convert data structures to JSON-safe format
+  # Handles tuples, DateTime, Date, and nested structures
+  defp convert_to_json_safe(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
+  defp convert_to_json_safe(%Date{} = d), do: Date.to_iso8601(d)
+  defp convert_to_json_safe(%NaiveDateTime{} = ndt), do: NaiveDateTime.to_iso8601(ndt)
+
+  defp convert_to_json_safe(data) when is_struct(data) do
+    # Convert structs to maps first, then process recursively
+    data
+    |> Map.from_struct()
+    |> convert_to_json_safe()
+  end
+
+  defp convert_to_json_safe(data) when is_map(data) do
+    data
+    |> Enum.map(fn {k, v} -> {k, convert_to_json_safe(v)} end)
+    |> Map.new()
+  end
+
+  defp convert_to_json_safe({start_date, end_date})
+       when is_struct(start_date, Date) and is_struct(end_date, Date) do
+    %{start_date: Date.to_iso8601(start_date), end_date: Date.to_iso8601(end_date)}
+  end
+
+  defp convert_to_json_safe(tuple) when is_tuple(tuple) do
+    # Convert tuples to lists for JSON serialization
+    tuple
+    |> Tuple.to_list()
+    |> Enum.map(&convert_to_json_safe/1)
+  end
+
+  defp convert_to_json_safe(list) when is_list(list) do
+    Enum.map(list, &convert_to_json_safe/1)
+  end
+
+  defp convert_to_json_safe(other), do: other
 
   defp render_report(data, _report_type, :html, language, include_evidence) do
     html = render_html_report(data, :cer_annual, language, include_evidence)
@@ -235,9 +284,88 @@ defmodule PrismaticCer.Reporting do
 
   defp render_report(data, report_type, :pdf, language, include_evidence) do
     html = render_html_report(data, report_type, language, include_evidence)
-    # PDF generation would use pdf_generator library
-    # For now, return HTML
-    {:ok, html}
+
+    # Generate PDF using ChromicPDF (Chrome-based, full UTF-8/Czech support)
+    case generate_pdf_from_html(html) do
+      {:ok, pdf_binary} ->
+        {:ok, pdf_binary}
+
+      {:error, reason} ->
+        Logger.error("PDF generation failed: #{inspect(reason)}, falling back to HTML")
+        # Fallback to HTML if PDF generation fails
+        {:error, {:pdf_generation_failed, reason}}
+    end
+  end
+
+  # Generate PDF from HTML using ChromicPDF
+  # Supports Czech characters (UTF-8) with proper font embedding
+  @spec generate_pdf_from_html(String.t()) :: {:ok, binary()} | {:error, term()}
+  defp generate_pdf_from_html(html) do
+    pdf_options = [
+      # Print options for professional document output
+      print_to_pdf: %{
+        # A4 paper size (standard for Czech documents)
+        paperWidth: 8.27,
+        paperHeight: 11.69,
+        # Margins in inches (professional document margins)
+        marginTop: 0.5,
+        marginBottom: 0.5,
+        marginLeft: 0.5,
+        marginRight: 0.5,
+        # Enable header/footer rendering from HTML @page CSS
+        displayHeaderFooter: false,
+        # Print background colors and images
+        printBackground: true,
+        # Prefer CSS page-break settings
+        preferCSSPageSize: false,
+        # Scale (1.0 = 100%)
+        scale: 1.0
+      }
+    ]
+
+    try do
+      case ChromicPDF.print_to_pdf({:html, html}, pdf_options) do
+        # ChromicPDF returns Base64-encoded string when no output: option is given
+        {:ok, base64_blob} when is_binary(base64_blob) ->
+          # Decode Base64 to raw PDF binary
+          case Base.decode64(base64_blob) do
+            {:ok, pdf_binary} ->
+              Logger.debug("PDF generated successfully, size: #{byte_size(pdf_binary)} bytes")
+              {:ok, pdf_binary}
+
+            :error ->
+              # If it's not Base64, assume it's already raw binary (shouldn't happen but defensive)
+              Logger.debug("PDF returned as raw binary, size: #{byte_size(base64_blob)} bytes")
+              {:ok, base64_blob}
+          end
+
+        {:ok, %{blob: base64_blob}} when is_binary(base64_blob) ->
+          # Handle blob wrapper format
+          case Base.decode64(base64_blob) do
+            {:ok, pdf_binary} ->
+              Logger.debug("PDF generated successfully (blob), size: #{byte_size(pdf_binary)} bytes")
+              {:ok, pdf_binary}
+
+            :error ->
+              {:ok, base64_blob}
+          end
+
+        {:error, reason} ->
+          {:error, reason}
+
+        unexpected ->
+          Logger.warning("Unexpected ChromicPDF response: #{inspect(unexpected)}")
+          {:error, {:unexpected_response, unexpected}}
+      end
+    rescue
+      error ->
+        Logger.error("ChromicPDF exception: #{inspect(error)}")
+        {:error, {:exception, error}}
+    catch
+      :exit, reason ->
+        Logger.error("ChromicPDF exit: #{inspect(reason)}")
+        {:error, {:exit, reason}}
+    end
   end
 
   defp render_html_report(data, :cer_annual, :cs, _include_evidence) do

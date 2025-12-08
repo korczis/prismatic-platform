@@ -1,9 +1,14 @@
 defmodule PrismaticCer.Monitoring.Supervisor do
   @moduledoc """
-  Dynamic supervisor for monitoring workers.
+  Dynamic supervisor for monitoring workers and supporting services.
 
-  Manages the lifecycle of individual entity monitoring workers,
-  providing fault tolerance and automatic restart capabilities.
+  Manages the lifecycle of:
+  - Individual entity monitoring workers
+  - Alert aggregation service
+  - Health monitoring service
+  - Task supervisor for async operations
+
+  Provides fault tolerance and automatic restart capabilities.
   """
 
   use DynamicSupervisor
@@ -21,7 +26,69 @@ defmodule PrismaticCer.Monitoring.Supervisor do
 
   @impl true
   def init(_init_arg) do
+    # Start supporting services
+    spawn(fn -> start_supporting_services() end)
+
     DynamicSupervisor.init(strategy: :one_for_one, max_restarts: 100, max_seconds: 60)
+  end
+
+  defp start_supporting_services do
+    # Give the supervisor time to fully start
+    Process.sleep(100)
+
+    # Start Task.Supervisor for async webhook delivery
+    case start_task_supervisor() do
+      {:ok, _} -> Logger.debug("Task supervisor started for monitoring")
+      {:error, {:already_started, _}} -> :ok
+      {:error, reason} -> Logger.warning("Failed to start task supervisor: #{inspect(reason)}")
+    end
+
+    # Start Alert Aggregator
+    case start_alert_aggregator() do
+      {:ok, _} -> Logger.debug("Alert aggregator started")
+      {:error, {:already_started, _}} -> :ok
+      {:error, reason} -> Logger.warning("Failed to start alert aggregator: #{inspect(reason)}")
+    end
+
+    # Start Health Monitor
+    case start_health_monitor() do
+      {:ok, _} -> Logger.debug("Health monitor started")
+      {:error, {:already_started, _}} -> :ok
+      {:error, reason} -> Logger.warning("Failed to start health monitor: #{inspect(reason)}")
+    end
+  end
+
+  defp start_task_supervisor do
+    child_spec = %{
+      id: PrismaticCer.TaskSupervisor,
+      start: {Task.Supervisor, :start_link, [[name: PrismaticCer.TaskSupervisor]]},
+      restart: :permanent,
+      type: :supervisor
+    }
+
+    DynamicSupervisor.start_child(__MODULE__, child_spec)
+  end
+
+  defp start_alert_aggregator do
+    child_spec = %{
+      id: PrismaticCer.Monitoring.AlertAggregator,
+      start: {PrismaticCer.Monitoring.AlertAggregator, :start_link, [[]]},
+      restart: :permanent,
+      type: :worker
+    }
+
+    DynamicSupervisor.start_child(__MODULE__, child_spec)
+  end
+
+  defp start_health_monitor do
+    child_spec = %{
+      id: PrismaticCer.Monitoring.Health,
+      start: {PrismaticCer.Monitoring.Health, :start_link, [[]]},
+      restart: :permanent,
+      type: :worker
+    }
+
+    DynamicSupervisor.start_child(__MODULE__, child_spec)
   end
 
   @doc """
@@ -39,6 +106,10 @@ defmodule PrismaticCer.Monitoring.Supervisor do
     case DynamicSupervisor.start_child(__MODULE__, child_spec) do
       {:ok, pid} ->
         Logger.info("Started monitor worker: #{monitor_id}")
+
+        # Schedule initial Oban job if configured
+        schedule_oban_job(monitor_id, config)
+
         {:ok, pid}
 
       {:error, {:already_started, pid}} ->
@@ -48,6 +119,30 @@ defmodule PrismaticCer.Monitoring.Supervisor do
       {:error, reason} = error ->
         Logger.error("Failed to start monitor worker #{monitor_id}: #{inspect(reason)}")
         error
+    end
+  end
+
+  defp schedule_oban_job(monitor_id, config) do
+    # Schedule recurring registry check job via Oban
+    entity_id = config.entity_id
+    _check_interval = config.check_interval || 60
+
+    job_args = %{
+      monitor_id: monitor_id,
+      entity_id: entity_id,
+      sources: Enum.map(config.sources || [:ares, :isir, :commercial_register], &Atom.to_string/1)
+    }
+
+    # Schedule first check in 1 minute, then recurring
+    try do
+      job_args
+      |> PrismaticCer.Monitoring.Jobs.RegistryCheckJob.new(schedule_in: 60)
+      |> Oban.insert()
+
+      Logger.debug("Scheduled initial registry check for #{entity_id}")
+    rescue
+      e ->
+        Logger.debug("Oban not available for scheduling: #{inspect(e)}")
     end
   end
 
@@ -70,6 +165,32 @@ defmodule PrismaticCer.Monitoring.Supervisor do
   """
   @spec count_monitors() :: non_neg_integer()
   def count_monitors do
-    DynamicSupervisor.count_children(__MODULE__)[:active] || 0
+    # Count only worker processes, not supporting services
+    children = DynamicSupervisor.count_children(__MODULE__)
+    active = children[:active] || 0
+
+    # Subtract supporting services (TaskSupervisor, AlertAggregator, Health)
+    max(0, active - 3)
+  end
+
+  @doc """
+  Lists all active monitor IDs.
+  """
+  @spec list_monitors() :: [String.t()]
+  def list_monitors do
+    Registry.select(PrismaticCer.MonitorRegistry, [{{:"$1", :_, :_}, [], [:"$1"]}])
+  end
+
+  @doc """
+  Gets monitoring system health status.
+  """
+  @spec health_status() :: map()
+  def health_status do
+    try do
+      PrismaticCer.Monitoring.Health.get_health_report()
+    rescue
+      _ ->
+        %{status: :unknown, error: :health_monitor_unavailable}
+    end
   end
 end
