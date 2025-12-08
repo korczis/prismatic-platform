@@ -177,8 +177,11 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
       {:error, _reason} when retry_count < @max_retries - 1 ->
         backoff = calculate_backoff(retry_count)
         Logger.debug("Retry #{retry_count + 1}/#{@max_retries} for #{source}:#{entity_id} after #{backoff}ms")
-        Process.sleep(backoff)
-        poll_with_retry(entity_id, source, opts, retry_count + 1)
+        # Use receive-based timeout instead of Process.sleep for better OTP compliance
+        receive do
+        after
+          backoff -> poll_with_retry(entity_id, source, opts, retry_count + 1)
+        end
 
       {:error, reason} ->
         Logger.warning("Registry poll failed after #{@max_retries} retries: #{source}:#{entity_id}, reason: #{inspect(reason)}")

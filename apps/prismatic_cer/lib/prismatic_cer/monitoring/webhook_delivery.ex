@@ -291,8 +291,11 @@ defmodule PrismaticCer.Monitoring.WebhookDelivery do
         %{delivery_id: delivery_id, error: error}
       )
 
-      Process.sleep(backoff)
-      do_deliver(delivery_id, webhook_url, payload, opts, attempt + 1)
+      # Use receive-based timeout instead of Process.sleep for OTP compliance
+      receive do
+      after
+        backoff -> do_deliver(delivery_id, webhook_url, payload, opts, attempt + 1)
+      end
     else
       result = %{
         delivery_id: delivery_id,

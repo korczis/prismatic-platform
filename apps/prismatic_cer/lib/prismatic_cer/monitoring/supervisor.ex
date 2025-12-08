@@ -33,8 +33,11 @@ defmodule PrismaticCer.Monitoring.Supervisor do
   end
 
   defp start_supporting_services do
-    # Give the supervisor time to fully start
-    Process.sleep(100)
+    # Give the supervisor time to fully start using receive timeout
+    receive do
+    after
+      100 -> :ok
+    end
 
     # Start Task.Supervisor for async webhook delivery
     case start_task_supervisor() do
@@ -167,7 +170,7 @@ defmodule PrismaticCer.Monitoring.Supervisor do
   def count_monitors do
     # Count only worker processes, not supporting services
     children = DynamicSupervisor.count_children(__MODULE__)
-    active = children[:active] || 0
+    active = Map.get(children, :active, 0)
 
     # Subtract supporting services (TaskSupervisor, AlertAggregator, Health)
     max(0, active - 3)

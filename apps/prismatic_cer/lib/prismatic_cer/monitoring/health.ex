@@ -455,7 +455,7 @@ defmodule PrismaticCer.Monitoring.Health do
 
     # Check for cache issues - try to recreate tables
     recovery_actions =
-      if components[:cache].status == :error do
+      if Map.get(components, :cache, %{status: :ok}).status == :error do
         Logger.warning("Attempting cache recovery")
         Cache.ensure_table(:cer_monitoring)
         [%{component: :cache, action: :recreate_table, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)} | recovery_actions]
