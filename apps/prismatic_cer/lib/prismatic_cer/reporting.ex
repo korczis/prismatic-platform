@@ -240,6 +240,26 @@ defmodule PrismaticCer.Reporting do
     {:ok, Jason.encode!(json_safe_data, pretty: true)}
   end
 
+  defp render_report(data, _report_type, :html, language, include_evidence) do
+    html = render_html_report(data, :cer_annual, language, include_evidence)
+    {:ok, html}
+  end
+
+  defp render_report(data, report_type, :pdf, language, include_evidence) do
+    html = render_html_report(data, report_type, language, include_evidence)
+
+    # Generate PDF using ChromicPDF (Chrome-based, full UTF-8/Czech support)
+    case generate_pdf_from_html(html) do
+      {:ok, pdf_binary} ->
+        {:ok, pdf_binary}
+
+      {:error, reason} ->
+        Logger.error("PDF generation failed: #{inspect(reason)}, falling back to HTML")
+        # Fallback to HTML if PDF generation fails
+        {:error, {:pdf_generation_failed, reason}}
+    end
+  end
+
   # Convert data structures to JSON-safe format
   # Handles tuples, DateTime, Date, and nested structures
   defp convert_to_json_safe(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
@@ -276,26 +296,6 @@ defmodule PrismaticCer.Reporting do
   end
 
   defp convert_to_json_safe(other), do: other
-
-  defp render_report(data, _report_type, :html, language, include_evidence) do
-    html = render_html_report(data, :cer_annual, language, include_evidence)
-    {:ok, html}
-  end
-
-  defp render_report(data, report_type, :pdf, language, include_evidence) do
-    html = render_html_report(data, report_type, language, include_evidence)
-
-    # Generate PDF using ChromicPDF (Chrome-based, full UTF-8/Czech support)
-    case generate_pdf_from_html(html) do
-      {:ok, pdf_binary} ->
-        {:ok, pdf_binary}
-
-      {:error, reason} ->
-        Logger.error("PDF generation failed: #{inspect(reason)}, falling back to HTML")
-        # Fallback to HTML if PDF generation fails
-        {:error, {:pdf_generation_failed, reason}}
-    end
-  end
 
   # Generate PDF from HTML using ChromicPDF
   # Supports Czech characters (UTF-8) with proper font embedding

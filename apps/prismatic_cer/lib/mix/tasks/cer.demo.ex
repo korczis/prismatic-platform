@@ -163,19 +163,15 @@ defmodule Mix.Tasks.Cer.Demo do
   defp run_guided_demo(opts \\ []) do
     Mix.shell().info("\nStarting CER Guided Demo...\n")
 
-    case PrismaticCer.Demo.run_guided_demo(opts) do
-      {:ok, result} ->
-        Mix.shell().info("""
+    {:ok, result} = PrismaticCer.Demo.run_guided_demo(opts)
 
-        Demo Complete
-        =============
-        Steps Completed: #{length(result.steps)}
-        Completed At: #{format_datetime(result.completed_at)}
-        """)
+    Mix.shell().info("""
 
-      {:error, reason} ->
-        Mix.shell().error("Demo failed: #{inspect(reason)}")
-    end
+    Demo Complete
+    =============
+    Steps Completed: #{length(result.steps)}
+    Completed At: #{format_datetime(result.completed_at)}
+    """)
   end
 
   defp reset_demo do

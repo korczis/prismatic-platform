@@ -96,18 +96,11 @@ defmodule Credo.Check.Prismatic.StorageAdapterUsage do
   end
 
   # Detect direct :ets operations
-  defp traverse({:., meta, [:ets, operation]} = ast, issues, issue_meta, params)
+  defp traverse({:., meta, [:ets, operation]} = ast, issues, issue_meta, _params)
        when operation in [:insert, :lookup, :delete, :new, :select] do
-    ets_allowed = Params.get(params, :direct_ets_allowed_modules, @default_params)
-
-    # Check if we're in an allowed module
-    # Note: This is a simplified check - full implementation would track module context
-    if not in_allowed_module?(meta, ets_allowed) do
-      issue = issue_for_direct_ets(issue_meta, Keyword.get(meta, :line), operation)
-      {ast, [issue | issues]}
-    else
-      {ast, issues}
-    end
+    # Always flag direct ETS operations - path exclusions handle allowed modules
+    issue = issue_for_direct_ets(issue_meta, Keyword.get(meta, :line), operation)
+    {ast, [issue | issues]}
   end
 
   # Detect direct Repo operations (get, insert, update, delete)
@@ -154,11 +147,6 @@ defmodule Credo.Check.Prismatic.StorageAdapterUsage do
     {ast, issues}
   end
 
-  defp in_allowed_module?(_meta, _allowed_modules) do
-    # Simplified check - in a full implementation, we would track module context
-    # For now, we rely on path-based exclusions
-    false
-  end
 
   defp issue_for_direct_ets(issue_meta, line_no, operation) do
     format_issue(
