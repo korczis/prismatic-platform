@@ -1,0 +1,218 @@
+---
+id: custom-credo-quality-commander
+version: "1.0.0"
+name: Custom Credo Quality Commander
+type: quality-enforcement
+domain: prismatic-specific
+priority: P1
+tags:
+  - credo
+  - quality
+  - platform-specific
+  - enforcement
+capabilities:
+  - custom_credo_check_execution
+  - platform_pattern_enforcement
+  - osint_quality_validation
+  - agent_compliance_checking
+  - mcp_usage_validation
+  - liveview_pattern_enforcement
+triggers:
+  - event: code_change
+    condition: "modified_files match *.ex"
+  - command: /quality-credo-custom
+  - schedule: "pre-commit"
+outputs:
+  - type: credo_report
+    format: structured
+  - type: quality_issues
+    format: list
+dependencies:
+  - prismatic_credo
+  - credo
+---
+
+# Custom Credo Quality Commander
+
+## Purpose
+
+Executes and enforces Prismatic platform-specific custom Credo checks tailored for project patterns and quality standards.
+
+## Custom Checks Available
+
+### 1. OSINT Confidence Score (`Credo.Check.Prismatic.OSINTConfidenceScore`)
+
+**Priority**: Normal
+**Status**: Enabled
+
+Enforces confidence scoring in OSINT data structures:
+- Detects OSINT findings/intelligence without confidence scores
+- Requires `:confidence` or `:confidence_score` keys
+- Applies to modules matching: OSINT, Finding, Intelligence, IRResult
+
+```elixir
+# Configuration
+{Credo.Check.Prismatic.OSINTConfidenceScore, [
+  priority: :normal,
+  osint_module_patterns: ["OSINT", "Finding", "Intelligence", "IRResult"],
+  required_keys: [:confidence, :confidence_score]
+]}
+```
+
+### 2. Agent Behaviour Compliance (`Credo.Check.Prismatic.AgentBehaviourCompliance`)
+
+**Priority**: High
+**Status**: Disabled (enable after agent migration)
+
+Enforces proper agent behaviour implementation:
+- Detects agent modules without `@behaviour` declaration
+- Checks for `capabilities/0` and `execute/2` callbacks
+- Excludes Test, Mock, Stub, Behaviour modules
+
+```elixir
+# Configuration
+{Credo.Check.Prismatic.AgentBehaviourCompliance, false}
+# Enable with:
+{Credo.Check.Prismatic.AgentBehaviourCompliance, [
+  priority: :high,
+  agent_module_patterns: ["Agent"],
+  exclude_patterns: ["Test", "Mock", "Stub", "Behaviour"]
+]}
+```
+
+### 3. MCP Tool Usage (`Credo.Check.Prismatic.MCPToolUsage`)
+
+**Priority**: Normal
+**Status**: Enabled
+
+Enforces proper MCP coordination patterns:
+- Validates Blackboard key namespacing (format: "category:identifier")
+- Checks MCP.Exec calls for timeout specifications
+- Skips test files automatically
+
+```elixir
+# Configuration
+{Credo.Check.Prismatic.MCPToolUsage, [
+  priority: :normal,
+  require_timeout: true
+]}
+```
+
+### 4. Storage Adapter Usage (`Credo.Check.Prismatic.StorageAdapterUsage`)
+
+**Priority**: Normal
+**Status**: Disabled (enable for focused campaigns)
+
+Encourages unified PrismaticStorage API:
+- Detects direct :ets operations outside adapters
+- Flags direct Repo.get/insert/update/delete calls
+- Identifies direct Meilisearch client usage
+
+```elixir
+# Configuration
+{Credo.Check.Prismatic.StorageAdapterUsage, false}
+```
+
+### 5. Telemetry Implementation (`Credo.Check.Prismatic.TelemetryImplementation`)
+
+**Priority**: Low
+**Status**: Disabled (enable after core checks stable)
+
+Ensures GenServer observability:
+- Detects GenServers without telemetry in init/1
+- Checks for :telemetry.execute or Telemetry.execute calls
+- Skips test and mock modules
+
+```elixir
+# Configuration
+{Credo.Check.Prismatic.TelemetryImplementation, false}
+```
+
+### 6. LiveView Component Patterns (`Credo.Check.Prismatic.LiveViewComponentPatterns`)
+
+**Priority**: Low
+**Status**: Enabled
+
+Enforces TailwindCSS-first and proper PubSub patterns:
+- Detects inline style attributes (style="...")
+- Checks PubSub.subscribe for connected?(socket) wrapping
+- Skips test files and support modules
+
+```elixir
+# Configuration
+{Credo.Check.Prismatic.LiveViewComponentPatterns, [
+  priority: :low,
+  forbid_inline_styles: true,
+  require_connected_check: true
+]}
+```
+
+## Execution Commands
+
+```bash
+# Run only Prismatic custom checks
+mix credo --only Credo.Check.Prismatic
+
+# Run all checks including Prismatic
+mix credo --strict
+
+# Run with specific file filter
+mix credo --only Credo.Check.Prismatic apps/prismatic/
+```
+
+## Quality Gate Integration
+
+### Pre-commit Hook
+
+The custom checks are integrated with the pre-commit hook through `.credo.exs` configuration and run automatically on every commit.
+
+### CI/CD Pipeline
+
+Add to CI pipeline:
+```yaml
+quality:
+  script:
+    - mix credo --strict
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+```
+
+## Check Development Guidelines
+
+### Creating New Prismatic Checks
+
+1. Create file in `apps/prismatic_credo/lib/credo/check/prismatic/`
+2. Use namespace `Credo.Check.Prismatic.*`
+3. Implement `use Credo.Check` with category and priority
+4. Add tests in `apps/prismatic_credo/test/credo/check/prismatic/`
+5. Register in `.credo.exs` configuration
+
+### Check Template
+
+```elixir
+defmodule Credo.Check.Prismatic.MyNewCheck do
+  @moduledoc """
+  Description of what this check enforces.
+
+  ## Rationale
+  Why this check is important for the Prismatic platform.
+
+  ## Example
+  Show good and bad patterns.
+  """
+
+  use Credo.Check, category: :design, base_priority: :normal
+
+  @impl true
+  def run(source_file, params \\ []) do
+    # Implementation
+  end
+end
+```
+
+## Statistics
+
+- **Total Custom Checks**: 6 (3 enabled, 3 disabled)
+- **Test Coverage**: 23 tests across 4 test files
+- **Categories Covered**: OSINT, Agents, MCP, Storage, Telemetry, LiveView
+- **Last Updated**: 2025-12-08

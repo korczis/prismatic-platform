@@ -224,6 +224,55 @@
           ## P1 - High Priority (Session Analysis: Debug Artifacts)
           {Credo.Check.Regression.IoInspectInProduction,
            [priority: :high, exclude_test_files: true]},
+
+          ## ============================================================
+          ## PRISMATIC PLATFORM-SPECIFIC CHECKS (2025-12-08)
+          ## Custom checks tailored for Prismatic platform patterns
+          ## Evolution Mission: Custom Credo Task Enhancement
+          ## ============================================================
+
+          ## OSINT Quality Enforcement
+          ## Ensures all OSINT data structures include confidence scores
+          {Credo.Check.Prismatic.OSINTConfidenceScore,
+           [
+             priority: :normal,
+             osint_module_patterns: ["OSINT", "Finding", "Intelligence", "IRResult"],
+             required_keys: [:confidence, :confidence_score]
+           ]},
+
+          ## Agent Coordination Compliance
+          ## Enforces proper AgentBehaviour implementation in agent modules
+          ## DISABLED initially - enable after migration to new agent pattern
+          {Credo.Check.Prismatic.AgentBehaviourCompliance, false},
+
+          ## MCP Tool Usage Patterns
+          ## Enforces proper MCP coordination and blackboard key naming
+          {Credo.Check.Prismatic.MCPToolUsage,
+           [
+             priority: :normal,
+             require_timeout: true
+           ]},
+
+          ## Storage Adapter Usage
+          ## Encourages use of unified PrismaticStorage API
+          ## DISABLED initially - too noisy, enable for focused campaigns
+          {Credo.Check.Prismatic.StorageAdapterUsage, false},
+
+          ## Telemetry Implementation
+          ## Ensures GenServer modules have telemetry for observability
+          ## DISABLED initially - low priority, enable after core checks stable
+          {Credo.Check.Prismatic.TelemetryImplementation, false},
+
+          ## LiveView Component Patterns
+          ## Enforces TailwindCSS-first and proper PubSub patterns
+          {Credo.Check.Prismatic.LiveViewComponentPatterns,
+           [
+             priority: :low,
+             forbid_inline_styles: true,
+             require_connected_check: true
+           ]},
+
+          ## ============================================================
           {Credo.Check.Regression.GenServerCallWithoutTimeout,
            [priority: :normal, exclude_test_files: true]},
 
