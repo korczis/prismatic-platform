@@ -190,6 +190,14 @@ defmodule PrismaticWeb.Router do
       live "/contact", ContactLive, :index
       # Enhanced Alpine-Mycelial Framework 2.0 Landing Page
       live "/landing-enhanced", LandingLiveEnhanced, :index
+
+      # Product Landing Pages - Customer Acquisition (Days 6-8)
+      # OSINT Deep Dossier - Private investigators, security firms, law firms
+      live "/osint-dossier", Landing.OsintDossierLive, :index
+      # Corporate DD Engine - PE firms, M&A advisory, investment analysts
+      live "/corporate-dd", Landing.CorporateDdLive, :index
+      # CER-lite HR Screening - HR departments, compliance officers
+      live "/hr-screening", Landing.HrScreeningLive, :index
     end
 
     # Investigation Platform (Slack-like OSINT interface with top navbar)
