@@ -448,7 +448,7 @@ defmodule PrismaticCer.Monitoring.AlertAggregator do
 
     if length(alerts) > 0 do
       config = Map.get(state.entity_config, entity_id, %{})
-      webhook_url = config[:webhook_url]
+      webhook_url = Map.get(config, :webhook_url)
 
       if webhook_url do
         # Prepare alerts for delivery
