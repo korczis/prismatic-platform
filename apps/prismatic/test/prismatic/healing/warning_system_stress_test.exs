@@ -18,11 +18,61 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
   @moduletag :stress
   @moduletag capture_log: true
 
+  # Helper to stop and restart WarningSupervisor with fresh state
+  defp restart_supervisor(opts) do
+    case Process.whereis(WarningSupervisor) do
+      nil -> :ok
+      pid ->
+        try do
+          Supervisor.stop(pid, :normal, 1000)
+        catch
+          :exit, _ -> :ok
+        end
+    end
+
+    wait_for_process_to_stop(WarningSupervisor, 500)
+
+    case WarningSupervisor.start_link(opts) do
+      {:ok, pid} -> pid
+      {:error, {:already_started, pid}} -> pid
+    end
+  end
+
+  # Helper to stop and restart WarningAggregator with fresh state
+  defp restart_aggregator(opts) do
+    case Process.whereis(WarningAggregator) do
+      nil -> :ok
+      pid ->
+        try do
+          GenServer.stop(pid, :normal, 1000)
+        catch
+          :exit, _ -> :ok
+        end
+    end
+
+    wait_for_process_to_stop(WarningAggregator, 500)
+
+    case WarningAggregator.start_link(opts) do
+      {:ok, pid} -> pid
+      {:error, {:already_started, pid}} -> pid
+    end
+  end
+
+  defp wait_for_process_to_stop(name, timeout) when timeout > 0 do
+    case Process.whereis(name) do
+      nil -> :ok
+      _ ->
+        Process.sleep(10)
+        wait_for_process_to_stop(name, timeout - 10)
+    end
+  end
+  defp wait_for_process_to_stop(_name, _timeout), do: :timeout
+
   describe "high-volume warning processing" do
     setup do
-      {:ok, pid} = WarningSupervisor.start_link([])
+      Process.flag(:trap_exit, true)
+      pid = restart_supervisor([])
       Process.sleep(200)
-      on_exit(fn -> if Process.alive?(pid), do: Supervisor.stop(pid) end)
       %{supervisor: pid}
     end
 
@@ -135,9 +185,9 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
 
   describe "concurrent access patterns" do
     setup do
-      {:ok, pid} = WarningSupervisor.start_link([])
+      Process.flag(:trap_exit, true)
+      pid = restart_supervisor([])
       Process.sleep(200)
-      on_exit(fn -> if Process.alive?(pid), do: Supervisor.stop(pid) end)
       %{supervisor: pid}
     end
 
@@ -250,9 +300,9 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
 
   describe "recovery under stress" do
     setup do
-      {:ok, pid} = WarningSupervisor.start_link([])
+      Process.flag(:trap_exit, true)
+      pid = restart_supervisor([])
       Process.sleep(200)
-      on_exit(fn -> if Process.alive?(pid), do: Supervisor.stop(pid) end)
       %{supervisor: pid}
     end
 
@@ -293,12 +343,18 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
       Enum.each(1..5, fn _ ->
         # Kill supervisor
         supervisor_pid = Process.whereis(WarningSupervisor)
-        if supervisor_pid, do: Supervisor.stop(supervisor_pid, :normal)
+        if supervisor_pid do
+          try do
+            Supervisor.stop(supervisor_pid, :normal, 1000)
+          catch
+            :exit, _ -> :ok
+          end
+        end
 
-        Process.sleep(100)
+        wait_for_process_to_stop(WarningSupervisor, 500)
 
         # Start new supervisor
-        {:ok, new_pid} = WarningSupervisor.start_link([])
+        new_pid = restart_supervisor([])
         Process.sleep(200)
 
         # Should be functional
@@ -306,10 +362,7 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
         stats = WarningAggregator.get_stats()
         assert is_map(stats)
 
-        # Cleanup for next iteration (except last)
-        if new_pid != Process.whereis(WarningSupervisor) do
-          if Process.alive?(new_pid), do: Supervisor.stop(new_pid)
-        end
+        _ = new_pid  # Suppress unused variable warning
       end)
     end
   end
@@ -318,12 +371,9 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
     @tag timeout: 120_000
 
     test "handles sustained load for 30 seconds" do
-      {:ok, supervisor_pid} = WarningSupervisor.start_link([])
+      Process.flag(:trap_exit, true)
+      supervisor_pid = restart_supervisor([])
       Process.sleep(200)
-
-      on_exit(fn ->
-        if Process.alive?(supervisor_pid), do: Supervisor.stop(supervisor_pid)
-      end)
 
       duration_ms = 30_000
       start_time = System.monotonic_time(:millisecond)
@@ -387,9 +437,7 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
 
   describe "memory and resource management" do
     test "cleanup removes old warnings correctly" do
-      {:ok, pid} = WarningAggregator.start_link([])
-
-      on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
+      pid = restart_aggregator([])
 
       # Capture old warnings (6+ minutes ago)
       old_timestamp = System.system_time(:millisecond) - 400_000
@@ -420,12 +468,12 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
       # Old warnings should be cleaned up
       assert stats_after.total_warnings < stats_before.total_warnings,
              "Expected warnings to be cleaned up"
+
+      _ = pid  # Suppress unused variable warning
     end
 
     test "handles ETS table growth gracefully" do
-      {:ok, pid} = WarningAggregator.start_link([])
-
-      on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
+      pid = restart_aggregator([])
 
       # Fill ETS with many entries
       Enum.each(1..10_000, fn i ->
@@ -448,15 +496,16 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
       duration = System.monotonic_time(:microsecond) - start_time
 
       assert duration < 100_000, "ETS query should be fast even with many entries"
+
+      _ = pid  # Suppress unused variable warning
     end
   end
 
   describe "error injection testing" do
     test "survives malformed warning data under load" do
-      {:ok, pid} = WarningSupervisor.start_link([])
+      Process.flag(:trap_exit, true)
+      pid = restart_supervisor([])
       Process.sleep(200)
-
-      on_exit(fn -> if Process.alive?(pid), do: Supervisor.stop(pid) end)
 
       # Mix good and bad data
       Enum.each(1..500, fn i ->
@@ -492,15 +541,16 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
       stats = WarningAggregator.get_stats()
       # Should have captured at least the valid ones
       assert stats.total_warnings >= 100
+
+      _ = pid  # Suppress unused variable warning
     end
   end
 
   describe "threshold triggering under load" do
     test "triggers self-healing when thresholds exceeded during high load" do
-      {:ok, pid} = WarningSupervisor.start_link([])
+      Process.flag(:trap_exit, true)
+      pid = restart_supervisor([])
       Process.sleep(200)
-
-      on_exit(fn -> if Process.alive?(pid), do: Supervisor.stop(pid) end)
 
       # Ensure self-healing is enabled
       WarningAggregator.set_self_healing(true)
@@ -521,6 +571,8 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
 
       stats = WarningAggregator.get_stats()
       assert is_map(stats.warnings_by_category)
+
+      _ = pid  # Suppress unused variable warning
     end
   end
 end

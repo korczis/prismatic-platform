@@ -1548,12 +1548,94 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       %{component: component, attempt_id: attempt.id}
     )
 
-    # TODO(PLAT-12063): Send escalation alert to operations team [priority:low]
-    # - Send PagerDuty/Slack alert
-    # - Create incident ticket
-    # - Notify on-call engineer
+    # Send escalation alert to operations team
+    send_escalation_alert(component, failure_count, cooldown_ms, attempt)
 
     :ok
+  end
+
+  # Send escalation alert via multiple channels
+  defp send_escalation_alert(component, failure_count, cooldown_ms, attempt) do
+    alert = %{
+      type: :healing_escalation,
+      component: component,
+      failure_count: failure_count,
+      cooldown_ms: cooldown_ms,
+      attempt_id: attempt.id,
+      severity: determine_alert_severity(failure_count),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      message: "Healing escalated for #{component} after #{failure_count} failures. " <>
+               "Cooldown: #{div(cooldown_ms, 1000)}s"
+    }
+
+    # Log critical alert
+    Logger.error(
+      "[HealingEngine] ESCALATION ALERT: #{alert.message}",
+      alert: inspect(alert)
+    )
+
+    # Broadcast via Phoenix PubSub
+    broadcast_event("auto_healing:escalations", alert)
+
+    # Emit telemetry for monitoring dashboards
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :escalation, :alert],
+      %{failure_count: failure_count, cooldown_ms: cooldown_ms},
+      %{component: component, severity: alert.severity}
+    )
+
+    # Store alert in ETS for retrieval by operations dashboards
+    store_escalation_alert(alert)
+
+    :ok
+  end
+
+  defp determine_alert_severity(failure_count) do
+    cond do
+      failure_count >= 10 -> :critical
+      failure_count >= 5 -> :high
+      failure_count >= 3 -> :medium
+      true -> :low
+    end
+  end
+
+  defp store_escalation_alert(alert) do
+    try do
+      # Store in ETS for operational visibility
+      table_name = :auto_healing_escalations
+
+      unless :ets.whereis(table_name) != :undefined do
+        :ets.new(table_name, [:named_table, :public, :set])
+      end
+
+      alert_key = {alert.component, alert.timestamp}
+      :ets.insert(table_name, {alert_key, alert})
+
+      # Keep only last 100 alerts per component (cleanup old ones)
+      cleanup_old_alerts(table_name, alert.component)
+    rescue
+      _ ->
+        Logger.debug("[HealingEngine] Could not store escalation alert in ETS")
+    end
+
+    :ok
+  end
+
+  defp cleanup_old_alerts(table_name, component) do
+    try do
+      # Get all alerts for this component
+      alerts = :ets.match_object(table_name, {{component, :_}, :_})
+
+      # Keep only last 100
+      if length(alerts) > 100 do
+        alerts
+        |> Enum.sort_by(fn {{_comp, ts}, _alert} -> ts end, {:desc, DateTime})
+        |> Enum.drop(100)
+        |> Enum.each(fn {key, _alert} -> :ets.delete(table_name, key) end)
+      end
+    rescue
+      _ -> :ok
+    end
   end
 
   # Calculate exponential cooldown for repeated failures
@@ -2439,22 +2521,97 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   end
 
   defp broadcast_healing_success(attempt) do
-    # TODO(PLAT-12064): Broadcast healing success [priority:low]
+    # Log the success
     Logger.info(
       "[HealingEngine] Healing successful: #{attempt.component} (#{attempt.duration_ms}ms)"
+    )
+
+    # Broadcast via Phoenix PubSub
+    event = %{
+      type: :healing_success,
+      component: attempt.component,
+      duration_ms: attempt.duration_ms,
+      strategy: attempt.strategy,
+      attempt_id: attempt.id,
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+    }
+
+    broadcast_event("auto_healing:events", event)
+
+    # Emit telemetry for monitoring
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :healing, :success],
+      %{duration_ms: attempt.duration_ms},
+      %{component: attempt.component, strategy: attempt.strategy}
     )
   end
 
   defp broadcast_healing_failure(attempt) do
-    # TODO(PLAT-12065): Broadcast healing failure [priority:low]
+    # Log the failure
     Logger.warning("[HealingEngine] Healing failed: #{attempt.component}")
+
+    # Broadcast via Phoenix PubSub
+    event = %{
+      type: :healing_failure,
+      component: attempt.component,
+      strategy: attempt.strategy,
+      error: attempt.error,
+      attempt_id: attempt.id,
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+    }
+
+    broadcast_event("auto_healing:events", event)
+
+    # Emit telemetry for monitoring
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :healing, :failure],
+      %{count: 1},
+      %{component: attempt.component, strategy: attempt.strategy, error: inspect(attempt.error)}
+    )
   end
 
   defp broadcast_circuit_breaker_opened(service, failure_count) do
-    # TODO(PLAT-12066): Broadcast circuit breaker events [priority:low]
+    # Log the circuit breaker event
     Logger.warning(
       "[HealingEngine] Circuit breaker opened: #{service} (#{failure_count} failures)"
     )
+
+    # Broadcast via Phoenix PubSub
+    event = %{
+      type: :circuit_breaker_opened,
+      service: service,
+      failure_count: failure_count,
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+    }
+
+    broadcast_event("auto_healing:circuit_breakers", event)
+
+    # Emit telemetry for monitoring
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :circuit_breaker, :opened],
+      %{failure_count: failure_count},
+      %{service: service}
+    )
+  end
+
+  # Helper function to broadcast events via Phoenix PubSub
+  defp broadcast_event(topic, event) do
+    try do
+      # Use Phoenix PubSub if available
+      if Code.ensure_loaded?(Phoenix.PubSub) do
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {:auto_healing_event, event})
+      else
+        Logger.debug("[HealingEngine] PubSub not available, event not broadcast: #{inspect(event)}")
+      end
+    rescue
+      error ->
+        Logger.warning(
+          "[HealingEngine] Failed to broadcast event: #{inspect(error)}",
+          event: inspect(event)
+        )
+    end
+
+    :ok
   end
 
   ## Health Check Implementations

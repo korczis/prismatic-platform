@@ -35,7 +35,8 @@ defmodule Prismatic.Healing.WarningLoggerBackend do
 
   def handle_event({level, _gl, {Logger, msg, _ts, md}}, state) do
     # Only process warning level and above
-    if meet_level?(level, state.level) and level in [:warning, :warn, :error] do
+    # Note: :warn is deprecated in Elixir 1.15+, use :warning
+    if meet_level?(level, state.level) and level in [:warning, :error] do
       # Capture the warning for self-healing analysis
       capture_warning_async(level, msg, md)
     end
@@ -83,7 +84,7 @@ defmodule Prismatic.Healing.WarningLoggerBackend do
     %{
       enabled: Keyword.get(colors, :enabled, false),
       info: Keyword.get(colors, :info, :normal),
-      warn: Keyword.get(colors, :warn, :yellow),
+      warning: Keyword.get(colors, :warning, :yellow),
       error: Keyword.get(colors, :error, :red),
       debug: Keyword.get(colors, :debug, :cyan)
     }
@@ -92,8 +93,15 @@ defmodule Prismatic.Healing.WarningLoggerBackend do
   defp meet_level?(_lvl, nil), do: true
 
   defp meet_level?(lvl, min) do
-    Logger.compare_levels(lvl, min) != :lt
+    # Normalize :warn to :warning for Elixir 1.15+ compatibility
+    normalized_lvl = normalize_level(lvl)
+    normalized_min = normalize_level(min)
+    Logger.compare_levels(normalized_lvl, normalized_min) != :lt
   end
+
+  # Normalize deprecated :warn to :warning
+  defp normalize_level(:warn), do: :warning
+  defp normalize_level(level), do: level
 
   defp capture_warning_async(level, message, metadata) do
     # Use Task.start to avoid blocking the logger

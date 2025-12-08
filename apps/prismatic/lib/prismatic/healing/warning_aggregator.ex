@@ -101,18 +101,22 @@ defmodule Prismatic.Healing.WarningAggregator do
 
   @impl GenServer
   def handle_cast({:capture_warning, level, message, metadata, timestamp}, state) do
-    # Store warning
+    # Validate and normalize timestamp
+    validated_timestamp = validate_timestamp(timestamp)
+
+    # Store warning with unique key (timestamp + ref to avoid collisions)
     warning_id = make_ref()
     warning = %{
       id: warning_id,
       level: level,
       message: message,
       metadata: metadata,
-      timestamp: timestamp,
+      timestamp: validated_timestamp,
       category: classify_warning(message, metadata)
     }
 
-    :ets.insert(state.warnings, {timestamp, warning})
+    # Use {timestamp, warning_id} as key to ensure uniqueness
+    :ets.insert(state.warnings, {{validated_timestamp, warning_id}, warning})
 
     # Update counts
     category = warning.category
@@ -120,11 +124,15 @@ defmodule Prismatic.Healing.WarningAggregator do
 
     # Check for self-healing triggers
     if state.self_healing_enabled do
-      check_and_trigger_healing(category, updated_counts, state.warnings, timestamp)
+      check_and_trigger_healing(category, updated_counts, state.warnings, validated_timestamp)
     end
 
     {:noreply, %{state | warning_counts: updated_counts}}
   end
+
+  # Validate timestamp - must be an integer (milliseconds)
+  defp validate_timestamp(timestamp) when is_integer(timestamp), do: timestamp
+  defp validate_timestamp(_), do: System.system_time(:millisecond)
 
   @impl GenServer
   def handle_cast({:force_trigger_healing, category, reason}, state) do
@@ -141,9 +149,9 @@ defmodule Prismatic.Healing.WarningAggregator do
     warnings =
       state.warnings
       |> :ets.tab2list()
-      |> Enum.sort_by(fn {timestamp, _} -> timestamp end, :desc)
+      |> Enum.sort_by(fn {{timestamp, _ref}, _warning} -> timestamp end, :desc)
       |> Enum.take(limit)
-      |> Enum.map(fn {_timestamp, warning} -> warning end)
+      |> Enum.map(fn {{_timestamp, _ref}, warning} -> warning end)
       |> filter_by_category(category_filter)
 
     {:reply, warnings, state}
@@ -174,8 +182,8 @@ defmodule Prismatic.Healing.WarningAggregator do
     current_time = System.system_time(:millisecond)
     cutoff_time = current_time - @warning_retention_ms
 
-    # Remove old warnings
-    :ets.select_delete(state.warnings, [{{:"$1", :"$2"}, [{:<, :"$1", cutoff_time}], [true]}])
+    # Remove old warnings - key format is {{timestamp, ref}, warning}
+    :ets.select_delete(state.warnings, [{{{:"$1", :_}, :_}, [{:<, :"$1", cutoff_time}], [true]}])
 
     # Schedule next cleanup
     Process.send_after(self(), :cleanup_old_warnings, @warning_retention_ms)
@@ -216,18 +224,19 @@ defmodule Prismatic.Healing.WarningAggregator do
     timeframe_ms = threshold.timeframe_ms
 
     # Count recent warnings in this category
+    # Key format is {{timestamp, ref}, warning}
     cutoff_time = current_timestamp - timeframe_ms
 
     recent_warnings_count =
       warnings_table
-      |> :ets.select([{{:"$1", :"$2"}, [{:>=, :"$1", cutoff_time}], [:"$2"]}])
+      |> :ets.select([{{{:"$1", :_}, :"$2"}, [{:>=, :"$1", cutoff_time}], [:"$2"]}])
       |> Enum.count(fn warning -> warning.category == category end)
 
     if recent_warnings_count >= count_threshold do
       # Get recent warnings for context
       recent_warnings =
         warnings_table
-        |> :ets.select([{{:"$1", :"$2"}, [{:>=, :"$1", cutoff_time}], [:"$2"]}])
+        |> :ets.select([{{{:"$1", :_}, :"$2"}, [{:>=, :"$1", cutoff_time}], [:"$2"]}])
         |> Enum.filter(fn warning -> warning.category == category end)
         |> Enum.take(-5)  # Last 5 warnings
 
