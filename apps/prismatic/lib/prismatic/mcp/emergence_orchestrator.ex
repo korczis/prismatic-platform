@@ -134,7 +134,9 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.MCP.{UniversalCoordinator, IntelligenceRouter}
+  alias Prismatic.MCP.UniversalCoordinator
+  # IntelligenceRouter alias reserved for future routing integration
+  # alias Prismatic.MCP.IntelligenceRouter
   alias Prismatic.Mycelium.MCPStorage
   alias Prismatic.Investigations.MCPContextManager
 
@@ -944,11 +946,9 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
   defp detect_workflow_optimization(domain_data, _state) do
     # Analyze workflow patterns for optimization opportunities
-    patterns = []
-
     if Map.has_key?(domain_data, :mycelium) and Map.has_key?(domain_data, :investigations) do
       mycelium_data = domain_data[:mycelium]
-      investigation_data = domain_data[:investigations]
+      _investigation_data = domain_data[:investigations]
 
       # Detect mycelium pattern → investigation integration opportunities
       if mycelium_data.pattern_count > 5 and mycelium_data.avg_fitness > 0.7 do
@@ -966,11 +966,13 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
           evolution_potential: 0.82
         }
 
-        patterns = [pattern | patterns]
+        [pattern]
+      else
+        []
       end
+    else
+      []
     end
-
-    patterns
   end
 
   defp detect_knowledge_synthesis(_domain_data, _state) do

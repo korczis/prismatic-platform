@@ -96,7 +96,8 @@ defmodule Prismatic.MCP.IntelligenceRouter do
   use GenServer
   require Logger
 
-  alias Prismatic.MCP.UniversalCoordinator
+  # UniversalCoordinator alias reserved for future cross-coordinator routing
+  # alias Prismatic.MCP.UniversalCoordinator
 
   @type message :: %{
           type: atom(),
@@ -432,24 +433,6 @@ defmodule Prismatic.MCP.IntelligenceRouter do
   end
 
   @impl GenServer
-  def handle_info(:optimize_model, state) do
-    # Perform periodic model optimization
-    spawn_link(fn ->
-      try do
-        optimized_model = optimize_routing_model(state)
-
-        # Send optimization results back to router
-        GenServer.cast(self(), {:model_optimized, optimized_model})
-      rescue
-        error ->
-          Logger.error("Model optimization failed: #{inspect(error)}")
-      end
-    end)
-
-    {:noreply, state}
-  end
-
-  @impl GenServer
   def handle_cast({:model_optimized, optimized_model}, state) do
     Logger.info("Routing model optimized",
       previous_accuracy: calculate_model_accuracy(state.routing_model),
@@ -469,6 +452,24 @@ defmodule Prismatic.MCP.IntelligenceRouter do
     )
 
     {:noreply, new_state}
+  end
+
+  @impl GenServer
+  def handle_info(:optimize_model, state) do
+    # Perform periodic model optimization
+    spawn_link(fn ->
+      try do
+        optimized_model = optimize_routing_model(state)
+
+        # Send optimization results back to router
+        GenServer.cast(self(), {:model_optimized, optimized_model})
+      rescue
+        error ->
+          Logger.error("Model optimization failed: #{inspect(error)}")
+      end
+    end)
+
+    {:noreply, state}
   end
 
   ## Private Implementation Functions
