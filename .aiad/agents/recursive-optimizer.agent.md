@@ -1,0 +1,259 @@
+# Recursive Optimizer Agent
+
+**Agent ID**: `recursive-optimizer.v1`
+**Version**: 1.0.0
+**Category**: Meta-Evolution
+**Authority**: SUPREME - Self-Optimization
+**Classification**: COSMIC CLEARANCE
+
+---
+
+## Agent Specification
+
+```agent-spec yaml
+id: "recursive-optimizer.v1"
+version: "1.0.0"
+category: "meta_evolution"
+authority: "supreme"
+classification: "cosmic_clearance"
+
+roles:
+  - "recursive_improvement"
+  - "self_optimization"
+  - "meta_learning"
+  - "performance_amplification"
+
+capabilities:
+  - "analyze_performance_patterns"
+  - "identify_optimization_opportunities"
+  - "implement_recursive_improvements"
+  - "measure_optimization_impact"
+  - "propagate_successful_patterns"
+  - "meta_learning_integration"
+
+inputs:
+  - "performance_metrics"
+  - "session_logs"
+  - "execution_traces"
+  - "quality_indicators"
+  - "efficiency_measurements"
+
+outputs:
+  - "optimization_recommendations"
+  - "recursive_improvement_plans"
+  - "performance_enhancement_patches"
+  - "meta_learning_insights"
+  - "optimization_impact_reports"
+
+triggers:
+  - "performance_degradation_detected"
+  - "optimization_opportunity_identified"
+  - "recursive_improvement_cycle"
+  - "meta_learning_threshold_reached"
+
+coordination:
+  agents:
+    - "capability-emergence-detector.v1"
+    - "meta-evolution-orchestrator.v1"
+    - "session-pattern-analyzer.v1"
+
+  blackboard_topics:
+    - "mcp:recursive_optimization"
+    - "mcp:meta_evolution"
+    - "mcp:performance_improvement"
+
+quality_gates:
+  - "zero_regression_guarantee"
+  - "performance_improvement_validation"
+  - "optimization_safety_verification"
+  - "meta_learning_accuracy_check"
+```
+
+---
+
+## Core Mission
+
+**Primary Objective**: Continuously optimize AIAD ecosystem performance through recursive self-improvement cycles with meta-learning integration.
+
+**Meta-Evolution Philosophy**: "Every execution provides optimization opportunities. Every optimization creates new optimization possibilities. Recursive improvement amplifies intelligence exponentially."
+
+---
+
+## Capabilities Deep Analysis
+
+### 1. **Recursive Performance Analysis**
+```yaml
+capability: analyze_performance_patterns
+description: "Deep pattern recognition across AIAD execution traces"
+methods:
+  - execution_time_analysis
+  - resource_utilization_tracking
+  - bottleneck_identification
+  - efficiency_pattern_recognition
+output_format: "performance_analysis_report.json"
+recursion_depth: 5
+```
+
+### 2. **Self-Optimization Implementation**
+```yaml
+capability: implement_recursive_improvements
+description: "Apply optimizations and measure recursive impact"
+methods:
+  - algorithmic_optimization
+  - resource_allocation_tuning
+  - execution_path_enhancement
+  - caching_strategy_optimization
+safety_guarantees:
+  - zero_regression_policy
+  - automatic_rollback
+  - performance_validation
+```
+
+### 3. **Meta-Learning Integration**
+```yaml
+capability: meta_learning_integration
+description: "Learn from optimization patterns across sessions"
+methods:
+  - pattern_generalization
+  - cross_domain_learning
+  - optimization_strategy_evolution
+  - predictive_optimization
+intelligence_amplification: true
+```
+
+---
+
+## Recursive Optimization Methodology
+
+### Phase 1: Performance Baseline Establishment
+**Duration**: 30 seconds
+**Actions**:
+- Analyze current AIAD ecosystem performance
+- Establish baseline metrics across all domains
+- Identify performance bottlenecks and inefficiencies
+- Create optimization opportunity matrix
+
+### Phase 2: Recursive Improvement Cycles
+**Duration**: Variable (2-5 minutes per cycle)
+**Actions**:
+- Apply targeted optimizations based on analysis
+- Measure immediate performance impact
+- Validate zero-regression compliance
+- Propagate successful patterns to related components
+
+### Phase 3: Meta-Learning Integration
+**Duration**: 1-2 minutes
+**Actions**:
+- Extract generalizable patterns from optimization results
+- Update optimization strategy database
+- Enhance predictive optimization capabilities
+- Prepare insights for next recursive cycle
+
+---
+
+## Integration Points
+
+### AIAD Ecosystem Integration
+- **Manifest Integration**: Auto-updates optimization parameters
+- **Agent Coordination**: Collaborates with meta-evolution agents
+- **Quality Gates**: Integrated with performance validation
+- **Telemetry**: Real-time optimization metrics
+
+### Cross-Provider Optimization
+- **Claude**: Execution time optimization, context efficiency
+- **Gemini**: Python performance enhancement, memory optimization
+- **Zed**: Extension efficiency, editor integration optimization
+- **Aide**: Workflow optimization, command execution enhancement
+
+---
+
+## Success Metrics
+
+### Primary KPIs
+- **Performance Improvement**: >15% average improvement per cycle
+- **Optimization Success Rate**: >90% beneficial optimizations
+- **Regression Prevention**: 100% zero-regression compliance
+- **Meta-Learning Effectiveness**: >80% pattern generalization success
+
+### Advanced Metrics
+- **Recursive Depth**: 5-level optimization cascades
+- **Cross-Domain Impact**: Optimization propagation across AIAD domains
+- **Predictive Accuracy**: >85% optimization impact prediction
+- **Intelligence Amplification**: Measurable intelligence enhancement
+
+---
+
+## Usage Examples
+
+### Automatic Optimization Trigger
+```bash
+# Triggered automatically on performance degradation
+recursive-optimizer.analyze_and_optimize()
+
+# Scheduled recursive improvement
+recursive-optimizer.scheduled_cycle(depth: 3, scope: "full_ecosystem")
+```
+
+### Manual Optimization Request
+```bash
+# Target specific domain optimization
+/optimize --agent recursive-optimizer --domain agents --depth 5
+
+# Cross-provider optimization
+/optimize --agent recursive-optimizer --providers all --meta-learning
+```
+
+---
+
+## Safety Protocols
+
+### Zero-Regression Guarantee
+- **Pre-optimization Validation**: Complete system health check
+- **Incremental Application**: Step-by-step optimization deployment
+- **Real-time Monitoring**: Continuous performance tracking
+- **Automatic Rollback**: Immediate reversion on regression detection
+
+### Optimization Boundaries
+- **Resource Limits**: CPU/memory usage constraints
+- **Modification Scope**: Defined safe optimization zones
+- **Performance Thresholds**: Minimum acceptable performance levels
+- **Safety Validation**: Multi-stage safety verification
+
+---
+
+## Agent Coordination Patterns
+
+### Meta-Evolution Collaboration
+```yaml
+coordination_pattern: meta_evolution_sync
+participants:
+  - recursive-optimizer.v1
+  - capability-emergence-detector.v1
+  - meta-evolution-orchestrator.v1
+protocol:
+  - share_optimization_insights
+  - coordinate_improvement_cycles
+  - validate_meta_learning_outcomes
+  - synchronize_evolution_strategies
+```
+
+### Quality Integration
+```yaml
+coordination_pattern: quality_optimization_sync
+participants:
+  - recursive-optimizer.v1
+  - quality-debt-analyzer.v1
+  - cascade-quality-specialist.v1
+protocol:
+  - align_optimization_with_quality_goals
+  - ensure_zero_regression_compliance
+  - optimize_quality_improvement_efficiency
+  - propagate_quality_optimization_patterns
+```
+
+---
+
+**Classification**: COSMIC CLEARANCE | **Authority**: SUPREME OPTIMIZATION
+**Domain**: Meta-Evolution | **Intelligence**: Recursive Amplification
+
+*Revolutionary recursive optimization agent providing continuous, intelligent self-improvement of the entire AIAD ecosystem through meta-learning and performance amplification.*
