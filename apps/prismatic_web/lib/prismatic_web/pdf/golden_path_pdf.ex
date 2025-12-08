@@ -486,9 +486,9 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
 
   # Render header section
   defp render_header(result, report_id, timestamp) do
-    target = safe_html(result[:target] || "Unknown Target")
-    type = safe_html(String.capitalize(to_string(result[:type] || "unknown")))
-    status = safe_html(String.capitalize(to_string(result[:status] || "unknown")))
+    target = safe_html(Map.get(result, :target, "Unknown Target"))
+    type = safe_html(String.capitalize(to_string(Map.get(result, :type, "unknown"))))
+    status = safe_html(String.capitalize(to_string(Map.get(result, :status, "unknown"))))
 
     """
     <div class="classification-banner">INTELLIGENCE REPORT - CONFIDENTIAL</div>
@@ -535,9 +535,9 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
 
   # Render summary section
   defp render_summary(result) do
-    target = safe_html(result[:target] || "Unknown")
-    type = safe_html(to_string(result[:type] || "unknown"))
-    risk = safe_html(to_string(result[:risk_level] || "unknown"))
+    target = safe_html(Map.get(result, :target, "Unknown"))
+    type = safe_html(to_string(Map.get(result, :type, "unknown")))
+    risk = safe_html(to_string(Map.get(result, :risk_level, "unknown")))
 
     summary_text =
       "This intelligence report presents the findings from a comprehensive OSINT investigation " <>
@@ -557,10 +557,10 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
 
   # Render risk assessment section
   defp render_risk_assessment(result) do
-    risk_level = to_string(result[:risk_level] || "unknown")
+    risk_level = to_string(Map.get(result, :risk_level, "unknown"))
     risk_class = get_risk_class(risk_level)
-    risk_score = result[:risk_score] || calculate_risk_score(risk_level)
-    risk_factors = result[:risk_factors] || default_risk_factors(risk_level)
+    risk_score = Map.get(result, :risk_score) || calculate_risk_score(risk_level)
+    risk_factors = Map.get(result, :risk_factors) || default_risk_factors(risk_level)
 
     factors_html =
       risk_factors
@@ -589,7 +589,7 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
 
   # Render key findings section
   defp render_key_findings(result) do
-    findings = result[:key_findings] || []
+    findings = Map.get(result, :key_findings, [])
 
     if Enum.empty?(findings) do
       """
@@ -625,7 +625,7 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
 
   # Render data sources section
   defp render_data_sources(result) do
-    sources = result[:data_sources] || []
+    sources = Map.get(result, :data_sources, [])
 
     if Enum.empty?(sources) do
       """
@@ -674,7 +674,7 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
 
   # Render evidence section
   defp render_evidence(result) do
-    evidence = result[:evidence] || get_default_evidence(result)
+    evidence = Map.get(result, :evidence) || get_default_evidence(result)
 
     if Enum.empty?(evidence) do
       ""
@@ -682,8 +682,8 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
       evidence_html =
         evidence
         |> Enum.map(fn item ->
-          type = safe_html(item[:type] || item["type"] || "General")
-          content = safe_html(item[:content] || item["content"] || item[:description] || "No details available")
+          type = safe_html(Map.get(item, :type) || Map.get(item, "type", "General"))
+          content = safe_html(Map.get(item, :content) || Map.get(item, "content") || Map.get(item, :description, "No details available"))
 
           """
           <div class="evidence-item">
@@ -705,7 +705,7 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
 
   # Render recommendations section
   defp render_recommendations(result) do
-    recommendations = result[:recommendations] || get_default_recommendations(result)
+    recommendations = Map.get(result, :recommendations) || get_default_recommendations(result)
 
     if Enum.empty?(recommendations) do
       ""
@@ -713,9 +713,9 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
       rec_html =
         recommendations
         |> Enum.map(fn rec ->
-          priority = to_string(rec[:priority] || rec["priority"] || "medium")
+          priority = to_string(Map.get(rec, :priority) || Map.get(rec, "priority", "medium"))
           priority_class = "rec-priority-#{priority}"
-          action = safe_html(rec[:action] || rec["action"] || rec[:text] || "Review findings")
+          action = safe_html(Map.get(rec, :action) || Map.get(rec, "action") || Map.get(rec, :text, "Review findings"))
 
           """
           <div class="recommendation-item">
@@ -821,7 +821,7 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
   end
 
   defp get_default_evidence(result) do
-    findings = result[:key_findings] || []
+    findings = Map.get(result, :key_findings, [])
 
     if Enum.empty?(findings) do
       []
@@ -836,7 +836,7 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
   end
 
   defp get_default_recommendations(result) do
-    risk_level = to_string(result[:risk_level] || "medium")
+    risk_level = to_string(Map.get(result, :risk_level, "medium"))
 
     case String.downcase(risk_level) do
       "low" ->
