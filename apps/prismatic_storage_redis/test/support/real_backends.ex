@@ -126,11 +126,11 @@ defmodule PrismaticStorage.Test.RealBackends do
           wait_strategy: [:port]
         ]
 
-        case RedisContainer.new(config) |> Container.start() do
+        case RedisContainer.new() |> Container.start() do
           {:ok, container} ->
             connection_params = [
-              host: Container.get_host(container),
-              port: Container.get_mapped_port(container, 6379),
+              host: Container.host(container),
+              port: Container.mapped_port(container, 6379),
               database: 0
             ]
 

@@ -1113,84 +1113,161 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  # ARCHER SUPREME v4.0: Extract "ostatní skutečnosti" (other facts) section
-  # CRITICAL FIX: Floki does NOT support :contains() pseudo-class - completely rewritten approach
-  # Uses text-based filtering instead of CSS pseudo-selectors for HOPAX compatibility
+  # ARCHER SUPREME v5.0: EMERGENCY FIX - Enhanced extraction for detail page structure
+  # CRITICAL ISSUES FIXED:
+  # 1. v4.0 didn't properly extract from detail page table structure
+  # 2. Handle empty "Ostatní skutečnosti" sections gracefully
+  # 3. Search multiple sections for court-related information
   defp extract_other_facts(document) do
-    # NEW STRATEGY: Extract all text from common containers, then filter by content
-    # This avoids Floki's :contains() limitation while still capturing court data
+    # Strategy 1: Extract from specific "Ostatní skutečnosti" section structure
+    ostatni_facts = extract_ostatni_skutecnosti_section(document)
 
-    # 1. Get all text content from potential containers
-    all_elements =
-      document
-      |> Floki.find("div, p, td, span, section, article")
-      |> Enum.map(&extract_text_from_element/1)
-      |> Enum.reject(&is_nil/1)
-      |> Enum.filter(fn text -> String.length(text) > 10 end)
+    # Strategy 2: Search for court-related content anywhere in document
+    court_content = extract_court_related_content(document)
 
-    # 2. Filter for court-related content using regex patterns
-    court_patterns = [
-      # "na základě rozsudku"
-      ~r/na\s+zakladě\s+rozsudku/i,
-      # "rozsudku krajský soud"
-      ~r/rozsudku.*krajsky.*soud/i,
-      # "krajský soud v ostravě"
-      ~r/krajsky.*soud.*ostrav/i,
-      # "soud zákaz dotací"
-      ~r/soud.*zakaz.*dotac/i,
-      # "zákaz přijímat dotace"
-      ~r/zakaz.*prijmat.*dotac/i,
-      # "nemůže přijímat dotace"
-      ~r/nemůže.*prijmat.*dotac/i,
-      # "ostrava - olomouc"
-      ~r/ostrav.*olomouc/i,
-      # "ref. č."
-      ~r/ref\.\s*č\./i,
-      # "10 let zákaz"
-      ~r/10.*let.*zakaz/i,
-      # "vysoký soud"
-      ~r/vysok.*soud/i
-    ]
+    # Strategy 3: Look in other potential sections
+    other_sections = extract_from_legal_sections(document)
 
-    # 3. Find text elements containing court-related patterns
-    court_texts =
-      all_elements
-      |> Enum.filter(fn text ->
-        Enum.any?(court_patterns, fn pattern ->
-          Regex.match?(pattern, text)
-        end)
-      end)
-      |> Enum.uniq()
-
-    # 4. Also look for "ostatní skutečnosti" sections
-    other_facts_patterns = [
-      ~r/ostatni.*skutecnost/i,
-      ~r/other.*facts/i,
-      ~r/jine.*udaje/i,
-      ~r/dalsi.*informace/i,
-      ~r/dodatecne.*informace/i
-    ]
-
-    other_facts_texts =
-      all_elements
-      |> Enum.filter(fn text ->
-        Enum.any?(other_facts_patterns, fn pattern ->
-          Regex.match?(pattern, text)
-        end)
-      end)
-      |> Enum.uniq()
-
-    # 5. Combine court and other facts content
-    combined_texts =
-      (court_texts ++ other_facts_texts)
+    # Combine all findings, prioritizing specific section if found
+    all_facts =
+      [ostatni_facts, court_content, other_sections]
+      |> Enum.reject(&(&1 == "" or is_nil(&1)))
       |> Enum.uniq()
       |> Enum.join(" | ")
       |> String.trim()
 
-    case combined_texts do
+    case all_facts do
       "" -> ""
       text -> text
     end
+  end
+
+  # v5.0: Extract from the specific "Ostatní skutečnosti" table structure
+  defp extract_ostatni_skutecnosti_section(document) do
+    # Look for the specific Czech registry table structure
+    # Pattern: div-table > div-row with "Ostatní skutečnosti" header
+    document
+    |> Floki.find(".div-table .div-row")
+    |> Enum.find_value("", fn row ->
+      # Check if this row contains the header
+      header_text =
+        row
+        |> Floki.find(".vr-hlavicka, .div-cell:first-child")
+        |> Floki.text()
+        |> String.trim()
+        |> String.downcase()
+
+      if String.contains?(header_text, "ostatní skutečnosti") or
+         String.contains?(header_text, "ostatni skutecnosti") do
+        # Extract value from the data cell
+        value =
+          row
+          |> Floki.find("#udajVypis, .div-cell:last-child")
+          |> Floki.text()
+          |> String.trim()
+
+        # Return value if not empty
+        case value do
+          "" -> nil
+          text -> text
+        end
+      else
+        nil
+      end
+    end)
+  end
+
+  # v5.0: Enhanced court-related content extraction
+  defp extract_court_related_content(document) do
+    # Enhanced patterns for Czech court terminology
+    court_patterns = [
+      # Court rulings
+      ~r/na\s+z[áa]klad[ěe]\s+rozsudku/i,
+      ~r/rozsudku.*krajsk/i,
+      ~r/krajsk[ýy].*soud/i,
+      ~r/soudní.*rozhodnutí/i,
+      ~r/pravomocn[ýy]/i,
+
+      # Bans and restrictions
+      ~r/z[áa]kaz.*p[řr]ij[íi]mat.*dotac/i,
+      ~r/nem[ůu][žz]e.*p[řr]ij[íi]mat/i,
+      ~r/\d+\s*let.*z[áa]kaz/i,
+      ~r/z[áa]kaz.*\d+\s*let/i,
+      ~r/dotac.*z[áa]kaz/i,
+      ~r/subvenc.*z[áa]kaz/i,
+
+      # Legal references
+      ~r/ref\.\s*[čc]\./i,
+      ~r/sp\.?\s*zn\./i,
+      ~r/[čc]\.\s*j\./i,
+
+      # Criminal proceedings
+      ~r/trestn[íi].*[řr][íi]zen[íi]/i,
+      ~r/odsouzen/i,
+      ~r/trest/i,
+
+      # Specific courts
+      ~r/ostrav/i,
+      ~r/olomouc/i,
+      ~r/vysok[ýy].*soud/i
+    ]
+
+    # Get all substantial text blocks
+    all_text_blocks =
+      document
+      |> Floki.find("div, p, td, span, section, article, .div-cell")
+      |> Enum.map(&Floki.text/1)
+      |> Enum.map(&String.trim/1)
+      |> Enum.filter(fn text -> String.length(text) > 20 end)
+
+    # Find blocks with multiple court-related patterns (higher confidence)
+    court_blocks =
+      all_text_blocks
+      |> Enum.filter(fn text ->
+        matching_count =
+          Enum.count(court_patterns, fn pattern ->
+            Regex.match?(pattern, text)
+          end)
+        # Require at least 2 patterns for higher confidence
+        matching_count >= 2
+      end)
+      |> Enum.uniq()
+      |> Enum.join(" | ")
+
+    court_blocks
+  end
+
+  # v5.0: Look in other sections that might contain legal information
+  defp extract_from_legal_sections(document) do
+    # Czech registry might have court info in various sections
+    section_selectors = [
+      ".legal-notes",
+      ".court-decisions",
+      ".restrictions",
+      ".poznamky",
+      ".omezeni",
+      ".soudni-rozhodnuti",
+      ".upozorneni",
+      ".varovani",
+      "[class*='court']",
+      "[class*='soud']",
+      "[class*='legal']",
+      "[class*='zakaz']",
+      "[id*='court']",
+      "[id*='soud']",
+      "[id*='legal']"
+    ]
+
+    section_selectors
+    |> Enum.map(fn selector ->
+      document
+      |> Floki.find(selector)
+      |> Floki.text()
+      |> String.trim()
+    end)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.uniq()
+    |> Enum.join(" | ")
   end
 
   # Made public for testing
