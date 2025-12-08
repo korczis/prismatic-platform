@@ -167,7 +167,7 @@ defmodule Prismatic.MCP.IntelligenceRouter do
       domains: [:mycelium, :agents, :investigations],
       estimated_complexity: :very_high
     },
-    cross_domain_sync: %{
+    backbone_coordination: %{
       keywords: ["sync", "cross-domain", "universal", "coordination", "backbone"],
       priority_base: :critical,
       domains: [:mycelium, :investigations, :agents, :core],
