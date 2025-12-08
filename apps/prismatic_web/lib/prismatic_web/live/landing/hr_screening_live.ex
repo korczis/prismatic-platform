@@ -79,7 +79,14 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
         submitted_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      Logger.info("[HrScreeningLive] Lead captured: #{inspect(lead_data)}")
+      # Store in LeadStore
+      case PrismaticWeb.Leads.LeadStore.capture_lead(lead_data) do
+        {:ok, lead_id} ->
+          Logger.info("[HrScreeningLive] Lead captured: #{lead_id}")
+
+        {:error, reason} ->
+          Logger.error("[HrScreeningLive] Failed to capture lead: #{inspect(reason)}")
+      end
 
       {:noreply,
        socket

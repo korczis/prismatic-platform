@@ -78,7 +78,14 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
         submitted_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      Logger.info("[CorporateDdLive] Lead captured: #{inspect(lead_data)}")
+      # Store in LeadStore
+      case PrismaticWeb.Leads.LeadStore.capture_lead(lead_data) do
+        {:ok, lead_id} ->
+          Logger.info("[CorporateDdLive] Lead captured: #{lead_id}")
+
+        {:error, reason} ->
+          Logger.error("[CorporateDdLive] Failed to capture lead: #{inspect(reason)}")
+      end
 
       {:noreply,
        socket
