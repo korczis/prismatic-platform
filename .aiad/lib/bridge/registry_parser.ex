@@ -111,7 +111,8 @@ defmodule AIAD.Bridge.RegistryParser do
     {:ok, map()} | {:error, term()}
   def detect_registry_changes(registry_agents, aiad_agents) do
     # Build lookup maps by agent ID
-    registry_by_id = Map.new(registry_agents, fn agent ->
+    # Note: registry_by_id could be used for future bidirectional comparison
+    _registry_by_id = Map.new(registry_agents, fn agent ->
       {get_agent_id(agent), agent}
     end)
 
@@ -359,7 +360,7 @@ defmodule AIAD.Bridge.RegistryParser do
   defp extract_examples(section) do
     # Find code blocks after "**Examples**:" or "**Usage**:"
     case Regex.scan(~r/```(?:\w+)?\n(.+?)\n```/s, section) do
-      matches when length(matches) > 0 ->
+      [_ | _] = matches ->
         Enum.map(matches, fn [_, code] -> String.trim(code) end)
       _ -> []
     end

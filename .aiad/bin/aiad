@@ -25,9 +25,9 @@ Code.require_file(Path.join(lib_path, "extractor.ex"))
 Code.require_file(Path.join(lib_path, "builder.ex"))
 Code.require_file(Path.join(lib_path, "indexer.ex"))
 
-# Load optional modules if they exist
-optional_modules = ["loader.ex", "bootstrap.ex", "doctor.ex"]
-for mod <- optional_modules do
+# Load optional modules if they exist (loader and bootstrap before bridge)
+early_modules = ["loader.ex", "bootstrap.ex"]
+for mod <- early_modules do
   path = Path.join(lib_path, mod)
   if File.exists?(path) do
     try do
@@ -35,6 +35,41 @@ for mod <- optional_modules do
     rescue
       _ -> :ok
     end
+  end
+end
+
+# Load bridge modules if they exist (before doctor.ex which depends on them)
+bridge_path = Path.join(lib_path, "bridge")
+if File.dir?(bridge_path) do
+  # Load in dependency order
+  bridge_modules = [
+    "parser.ex",           # Core parser
+    "validator.ex",        # Validation (needed by sync)
+    "exporter.ex",         # Export (needed by sync)
+    "change_detector.ex",  # Change detection (needed by sync)
+    "merger.ex",           # Merger
+    "registry_parser.ex",  # Registry parser
+    "sync.ex"              # Sync (depends on validator, exporter, change_detector)
+  ]
+  for mod <- bridge_modules do
+    path = Path.join(bridge_path, mod)
+    if File.exists?(path) do
+      try do
+        Code.require_file(path)
+      rescue
+        _ -> :ok
+      end
+    end
+  end
+end
+
+# Load doctor.ex last (depends on bridge modules)
+doctor_path = Path.join(lib_path, "doctor.ex")
+if File.exists?(doctor_path) do
+  try do
+    Code.require_file(doctor_path)
+  rescue
+    _ -> :ok
   end
 end
 

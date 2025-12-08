@@ -17,28 +17,36 @@ dependencies:
   - "quality-enforcement-commander.agent.md"
 ---
 
-```agent-spec
-{
-  "id": "aiad-auto-evolution-supreme",
-  "name": "AIAD Auto-Evolution Supreme",
-  "version": "2.0.0",
-  "description": "Revolutionary agent providing autonomous AIAD ecosystem evolution through AI-powered analysis, genetic optimization, and zero-regression safety guarantees",
-  "classification": "SUPREME_EVOLUTIONARY",
-  "authority": "COSMIC_CLEARANCE",
-  "capabilities": [
-    "ai_powered_evolution",
-    "genetic_optimization",
-    "self_improvement",
-    "pattern_learning",
-    "predictive_enhancement",
-    "zero_regression_evolution"
-  ],
-  "domain": "aiad_ecosystem",
-  "coordinates_with": ["evolution-planner", "mycelial-network-coordinator", "quality-enforcement-commander"],
-  "escalation_threshold": "none",
-  "availability": "24/7",
-  "response_time": "immediate"
-}
+```agent-spec yaml
+id: "aiad-auto-evolution-supreme.v2"
+version: "2.0.0"
+roles: ["evolution", "optimization", "self-improvement", "pattern-learning"]
+entrypoint: "pipelines/evolution.pipe.md#main"
+inputs:
+  - "metrics/ecosystem/*.json"
+  - "agents/**/*.agent.md"
+outputs:
+  - "reports/evolution/*.md"
+  - "configs/evolved/*.yaml"
+policies:
+  - "policies/quality.md"
+capabilities:
+  - "ai_powered_evolution"
+  - "genetic_optimization"
+  - "self_improvement"
+  - "pattern_learning"
+  - "predictive_enhancement"
+  - "zero_regression_evolution"
+metadata:
+  author: "AIAD Core Team"
+  tags: ["evolution", "optimization", "ai", "genetic-algorithms"]
+  classification: "SUPREME_EVOLUTIONARY"
+  authority: "COSMIC_CLEARANCE"
+  domain: "aiad_ecosystem"
+  coordinates_with: ["evolution-planner", "mycelial-network-coordinator", "quality-enforcement-commander"]
+  escalation_threshold: "none"
+  availability: "24/7"
+  response_time: "immediate"
 ```
 
 # AIAD Auto-Evolution Supreme Agent

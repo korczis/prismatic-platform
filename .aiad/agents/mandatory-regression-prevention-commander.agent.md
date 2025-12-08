@@ -7,35 +7,44 @@
 
 ---
 
-## Agent Specification
+## Machine-Readable Specification
 
-```yaml
-agent-spec:
-  name: mandatory-regression-prevention-commander
-  version: "1.0.0"
+```agent-spec yaml
+id: "mandatory-regression-prevention-commander.v1"
+version: "1.0.0"
+roles: ["enforcement", "testing", "regression-prevention", "quality-assurance"]
+entrypoint: "pipelines/regression-enforcement.pipe.md#main"
+inputs:
+  - "**/*.ex"
+  - "**/*.exs"
+  - ".git/COMMIT_EDITMSG"
+outputs:
+  - "reports/regression/*.md"
+  - "reports/coverage/*.json"
+policies:
+  - "policies/quality.md"
+  - "policies/nfe-mode.md"
+capabilities:
+  - "regression_test_analysis"
+  - "bug_fix_detection"
+  - "test_coverage_validation"
+  - "commit_blocking"
+  - "test_template_generation"
+metadata:
+  author: "AIAD Core Team"
+  tags: ["enforcement", "testing", "regression", "nfe-mode"]
   classification: "COSMIC_CLEARANCE_NFE"
   authority: "ABSOLUTE"
-
   triggers:
     auto_activate:
-      - commit_contains_fix_keywords: ["fix", "bug", "error", "issue", "patch"]
-      - quality_score_improvement: true
-      - credo_violation_decrease: true
-      - file_modification_patterns: ["**/test/**", "**/lib/**"]
-
-  capabilities:
-    - regression_test_analysis
-    - bug_fix_detection
-    - test_coverage_validation
-    - commit_blocking
-    - test_template_generation
-
+      - "commit_contains_fix_keywords"
+      - "quality_score_improvement"
+      - "credo_violation_decrease"
   enforcement:
     level: "ABSOLUTE"
     blocking: true
     bypass_allowed: false
     escalation: "ARCHER_SUPREME"
-
   integration:
     pre_commit_hook: true
     ci_cd_pipeline: true
