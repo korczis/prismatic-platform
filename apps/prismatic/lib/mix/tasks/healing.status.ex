@@ -118,14 +118,15 @@ defmodule Mix.Tasks.Healing.Status do
 
   defp display_warning_stats(stats, detailed) do
     IO.puts("⚠️  Warning Statistics:")
-    IO.puts("  Total Warnings: #{stats[:total_warnings] || 0}")
-    IO.puts("  Self-Healing Enabled: #{if stats[:self_healing_enabled], do: "✅ Yes", else: "❌ No"}")
-    IO.puts("  Uptime: #{format_duration(stats[:uptime_ms] || 0)}")
+    IO.puts("  Total Warnings: #{Map.get(stats, :total_warnings, 0)}")
+    IO.puts("  Self-Healing Enabled: #{if Map.get(stats, :self_healing_enabled), do: "✅ Yes", else: "❌ No"}")
+    IO.puts("  Uptime: #{format_duration(Map.get(stats, :uptime_ms, 0))}")
     IO.puts("")
 
-    if stats[:warnings_by_category] && map_size(stats[:warnings_by_category]) > 0 do
+    warnings_by_category = Map.get(stats, :warnings_by_category, %{})
+    if map_size(warnings_by_category) > 0 do
       IO.puts("📋 Warning Breakdown by Category:")
-      Enum.each(stats[:warnings_by_category], fn {category, count} ->
+      Enum.each(warnings_by_category, fn {category, count} ->
         IO.puts("  #{format_category(category)}: #{count}")
       end)
       IO.puts("")
@@ -137,28 +138,33 @@ defmodule Mix.Tasks.Healing.Status do
   end
 
   defp display_health_trends(trends, detailed) do
-    if trends[:error] do
-      IO.puts("🏥 Health Trends: #{trends[:error]}")
+    if Map.get(trends, :error) do
+      IO.puts("🏥 Health Trends: #{Map.get(trends, :error)}")
     else
       IO.puts("🏥 Health Trends:")
-      IO.puts("  Current Trend: #{format_health_trend(trends[:current_trend])}")
-      IO.puts("  Consecutive Degraded: #{trends[:consecutive_degraded] || 0}")
+      IO.puts("  Current Trend: #{format_health_trend(Map.get(trends, :current_trend))}")
+      IO.puts("  Consecutive Degraded: #{Map.get(trends, :consecutive_degraded, 0)}")
 
-      if trends[:last_health_check] do
-        last_check = format_timestamp(trends[:last_health_check])
+      last_health_check = Map.get(trends, :last_health_check)
+      if last_health_check do
+        last_check = format_timestamp(last_health_check)
         IO.puts("  Last Health Check: #{last_check}")
       end
 
-      if trends[:warning_correlation] do
-        corr = trends[:warning_correlation]
-        IO.puts("  Warning Correlation: #{Float.round(corr[:correlation_percentage] || 0, 1)}%")
-        IO.puts("  Health-Related Warnings: #{corr[:health_related_warnings] || 0}/#{corr[:total_recent_warnings] || 0}")
+      warning_correlation = Map.get(trends, :warning_correlation)
+      if warning_correlation do
+        corr_pct = Map.get(warning_correlation, :correlation_percentage, 0)
+        health_warnings = Map.get(warning_correlation, :health_related_warnings, 0)
+        total_warnings = Map.get(warning_correlation, :total_recent_warnings, 0)
+        IO.puts("  Warning Correlation: #{Float.round(corr_pct, 1)}%")
+        IO.puts("  Health-Related Warnings: #{health_warnings}/#{total_warnings}")
       end
     end
     IO.puts("")
 
-    if detailed && trends[:recent_history] do
-      display_health_history(trends[:recent_history])
+    recent_history = Map.get(trends, :recent_history)
+    if detailed && recent_history do
+      display_health_history(recent_history)
     end
   end
 
@@ -185,8 +191,8 @@ defmodule Mix.Tasks.Healing.Status do
   defp display_health_history(history) do
     IO.puts("📈 Recent Health History:")
     Enum.each(Enum.take(history, 5), fn entry ->
-      timestamp = format_timestamp(entry[:timestamp])
-      status = format_health_status(entry[:status])
+      timestamp = format_timestamp(Map.get(entry, :timestamp))
+      status = format_health_status(Map.get(entry, :status))
       IO.puts("  [#{timestamp}] #{status}")
     end)
     IO.puts("")

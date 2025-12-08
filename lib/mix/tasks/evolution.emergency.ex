@@ -346,15 +346,23 @@ defmodule Mix.Tasks.Evolution.Emergency do
     end
   end
 
-  defp validate_authority_level(level_str) do
-    level = String.to_atom(level_str)
+  # Safe string-to-atom mapping for authority levels (memory safety)
+  @authority_level_map %{
+    "operational" => :operational,
+    "domain" => :domain,
+    "strategic" => :strategic,
+    "emergency" => :emergency
+  }
 
-    if level in @authority_levels do
-      level
-    else
-      Mix.shell().error("❌ Invalid authority level: #{level_str}")
-      Mix.shell().error("Valid levels: #{Enum.join(@authority_levels, ", ")}")
-      System.halt(1)
+  defp validate_authority_level(level_str) do
+    case Map.get(@authority_level_map, level_str) do
+      nil ->
+        Mix.shell().error("Invalid authority level: #{level_str}")
+        Mix.shell().error("Valid levels: #{Enum.join(@authority_levels, ", ")}")
+        System.halt(1)
+
+      level ->
+        level
     end
   end
 

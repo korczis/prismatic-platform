@@ -124,8 +124,9 @@ defmodule Mix.Tasks.Healing.Trigger do
       :timer.sleep(2000)
 
       trends = HealthIntegration.get_health_trends()
-      if trends[:current_trend] do
-        IO.puts("📊 Current health trend: #{format_health_trend(trends[:current_trend])}")
+      current_trend = Map.get(trends, :current_trend)
+      if current_trend do
+        IO.puts("📊 Current health trend: #{format_health_trend(current_trend)}")
       end
     rescue
       error ->
@@ -142,7 +143,7 @@ defmodule Mix.Tasks.Healing.Trigger do
 
       # Verify status
       stats = WarningAggregator.get_stats()
-      if stats[:self_healing_enabled] do
+      if Map.get(stats, :self_healing_enabled) do
         IO.puts("📊 Self-healing is now active")
       else
         IO.puts("⚠️  Warning: Self-healing status could not be confirmed")
@@ -162,7 +163,7 @@ defmodule Mix.Tasks.Healing.Trigger do
 
       # Verify status
       stats = WarningAggregator.get_stats()
-      unless stats[:self_healing_enabled] do
+      unless Map.get(stats, :self_healing_enabled) do
         IO.puts("📊 Self-healing is now inactive")
       else
         IO.puts("⚠️  Warning: Self-healing status could not be confirmed")
@@ -273,16 +274,18 @@ defmodule Mix.Tasks.Healing.Trigger do
     try do
       # Get current warning stats
       stats = WarningAggregator.get_stats()
-      IO.puts("📊 Total warnings: #{stats[:total_warnings] || 0}")
+      IO.puts("📊 Total warnings: #{Map.get(stats, :total_warnings, 0)}")
 
       # Get health trends
       trends = HealthIntegration.get_health_trends()
-      if trends[:current_trend] do
-        IO.puts("🏥 Health trend: #{format_health_trend(trends[:current_trend])}")
+      current_trend = Map.get(trends, :current_trend)
+      if current_trend do
+        IO.puts("🏥 Health trend: #{format_health_trend(current_trend)}")
       end
 
-      if trends[:consecutive_degraded] && trends[:consecutive_degraded] > 0 do
-        IO.puts("⚠️  Consecutive degraded checks: #{trends[:consecutive_degraded]}")
+      consecutive_degraded = Map.get(trends, :consecutive_degraded, 0)
+      if consecutive_degraded > 0 do
+        IO.puts("⚠️  Consecutive degraded checks: #{consecutive_degraded}")
       end
 
     rescue
