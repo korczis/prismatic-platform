@@ -517,7 +517,8 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
 
     # Count recent issues in domain
     current_time = System.system_time(:millisecond)
-    recent_issues = Enum.filter(domain_coordinator[:active_issues] || [], fn issue_record ->
+    active_issues = Map.get(domain_coordinator, :active_issues, [])
+    recent_issues = Enum.filter(active_issues, fn issue_record ->
       current_time - issue_record.timestamp < 300_000  # 5 minutes
     end)
 
@@ -557,7 +558,7 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
   defp count_cross_domain_issues(state, current_time) do
     state.domain_coordinators
     |> Enum.flat_map(fn {_domain, coordinator} ->
-      coordinator[:active_issues] || []
+      Map.get(coordinator, :active_issues, [])
     end)
     |> Enum.filter(fn issue_record ->
       current_time - issue_record.timestamp < 600_000  # 10 minutes
@@ -567,12 +568,13 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
 
   defp update_domain_coordinator(coordinators, domain, issue, timestamp) do
     coordinator = Map.get(coordinators, domain, %{active_issues: []})
+    existing_issues = Map.get(coordinator, :active_issues, [])
 
     updated_issues = [%{
       issue: issue,
       timestamp: timestamp,
       status: :active
-    } | coordinator[:active_issues] || []]
+    } | existing_issues]
 
     updated_coordinator = Map.put(coordinator, :active_issues, updated_issues)
     Map.put(coordinators, domain, updated_coordinator)
@@ -607,14 +609,15 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
 
   defp generate_domain_status(domain_coordinators) do
     Enum.map(domain_coordinators, fn {domain, coordinator} ->
-      active_issue_count = length(coordinator[:active_issues] || [])
+      active_issues = Map.get(coordinator, :active_issues, [])
+      active_issue_count = length(active_issues)
 
       %{
         domain: domain,
         active_issues: active_issue_count,
-        healing_count: coordinator[:healing_count] || 0,
-        last_healing: coordinator[:last_healing],
-        success_rate: coordinator[:success_rate] || 1.0
+        healing_count: Map.get(coordinator, :healing_count, 0),
+        last_healing: Map.get(coordinator, :last_healing),
+        success_rate: Map.get(coordinator, :success_rate, 1.0)
       }
     end)
   end
@@ -625,7 +628,8 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
 
     # Check for domains with high issue counts
     high_issue_domains = Enum.filter(state.domain_coordinators, fn {_domain, coordinator} ->
-      length(coordinator[:active_issues] || []) >= 3
+      active_issues = Map.get(coordinator, :active_issues, [])
+      length(active_issues) >= 3
     end)
 
     recommendations = if !Enum.empty?(high_issue_domains) do
@@ -642,7 +646,7 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
 
     # Check for evolution needs
     total_issues = state.domain_coordinators
-    |> Enum.map(fn {_domain, coordinator} -> length(coordinator[:active_issues] || []) end)
+    |> Enum.map(fn {_domain, coordinator} -> length(Map.get(coordinator, :active_issues, [])) end)
     |> Enum.sum()
 
     recommendations = if total_issues >= 10 do
