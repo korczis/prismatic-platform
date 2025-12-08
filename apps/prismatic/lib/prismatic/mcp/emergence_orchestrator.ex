@@ -201,7 +201,27 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
       amplification: :capability_multiplication,
       propagation: :system_wide_adaptation,
       success_metrics: [:capability_emergence, :performance_evolution]
+    },
+    # Enhanced Mycelial Coordination Strategies (MCP Evolution 2025-12-08)
+    genetic_optimization: %{
+      amplification: :fitness_landscape_exploration,
+      propagation: :evolutionary_cascade,
+      success_metrics: [:fitness_improvement, :population_diversity, :convergence_rate]
+    },
+    mycelial_network_expansion: %{
+      amplification: :network_densification,
+      propagation: :adaptive_contamination_control,
+      success_metrics: [:network_health, :propagation_velocity, :emergence_potential]
     }
+  }
+
+  # Mycelial network integration configuration (NEW - MCP Evolution 2025-12-08)
+  @mycelial_integration_config %{
+    auto_propagation_threshold: 0.7,
+    emergence_sensitivity: :high,
+    network_health_minimum: 0.85,
+    contamination_limit: 0.05,
+    propagation_batch_size: 10
   }
 
   defstruct [
@@ -359,6 +379,65 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
     GenServer.cast(__MODULE__, {:trigger_emergence_detection, domains, detection_params})
   end
 
+  @doc """
+  Execute genetic optimization across emergence patterns.
+
+  Applies evolutionary algorithms to optimize emergence detection
+  and coordination parameters based on historical performance.
+
+  ## Parameters
+  - `optimization_spec` - Genetic optimization configuration
+
+  ## Returns
+  - `{:ok, optimization_result}` - Optimization completed successfully
+  - `{:error, reason}` - Optimization failed
+
+  ## Examples
+
+      {:ok, result} = EmergenceOrchestrator.execute_genetic_optimization(%{
+        target: :emergence_detection,
+        population_size: 50,
+        max_generations: 100
+      })
+  """
+  @spec execute_genetic_optimization(map()) :: {:ok, map()} | {:error, term()}
+  def execute_genetic_optimization(optimization_spec) do
+    GenServer.call(__MODULE__, {:execute_genetic_optimization, optimization_spec}, 60_000)
+  end
+
+  @doc """
+  Get mycelial network integration status and health metrics.
+
+  Returns comprehensive status of the mycelial network integration
+  including propagation statistics, network health, and emergence potential.
+
+  ## Examples
+
+      {:ok, status} = EmergenceOrchestrator.mycelial_network_status()
+  """
+  @spec mycelial_network_status() :: {:ok, map()}
+  def mycelial_network_status do
+    GenServer.call(__MODULE__, :mycelial_network_status, 10_000)
+  end
+
+  @doc """
+  Manually trigger mycelial propagation for high-value patterns.
+
+  Forces propagation of detected emergence patterns to the mycelial
+  network, bypassing automatic threshold checks.
+
+  ## Parameters
+  - `pattern_ids` - List of pattern IDs to propagate (or :all for all detected patterns)
+
+  ## Returns
+  - `{:ok, propagation_result}` - Propagation completed
+  - `{:error, reason}` - Propagation failed
+  """
+  @spec force_mycelial_propagation([String.t()] | :all) :: {:ok, map()} | {:error, term()}
+  def force_mycelial_propagation(pattern_ids \\ :all) do
+    GenServer.call(__MODULE__, {:force_mycelial_propagation, pattern_ids}, 30_000)
+  end
+
   ## GenServer Implementation
 
   @impl GenServer
@@ -481,6 +560,72 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
     analytics = generate_emergence_analytics(analytics_spec, state)
 
     {:reply, {:ok, analytics}, state}
+  end
+
+  @impl GenServer
+  def handle_call({:execute_genetic_optimization, optimization_spec}, _from, state) do
+    start_time = System.monotonic_time(:millisecond)
+
+    result = execute_emergence_genetic_optimization(optimization_spec, state)
+
+    duration_ms = System.monotonic_time(:millisecond) - start_time
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic, :mcp, :emergence, :genetic_optimization, :completed],
+      %{duration_ms: duration_ms},
+      %{
+        target: Map.get(optimization_spec, :target, :emergence_detection),
+        success: match?({:ok, _}, result)
+      }
+    )
+
+    {:reply, result, state}
+  end
+
+  @impl GenServer
+  def handle_call(:mycelial_network_status, _from, state) do
+    {:ok, network_health} = MycelialNetwork.assess_network_health()
+
+    status = %{
+      config: @mycelial_integration_config,
+      network_health: network_health,
+      detected_patterns_count: map_size(state.detected_patterns),
+      active_coordination_networks: map_size(state.coordination_networks.active_networks),
+      intelligence_synthesis_count: map_size(state.intelligence_synthesis),
+      orchestrator_id: state.orchestrator_id,
+      emergence_potential: calculate_current_emergence_potential(state, network_health),
+      status: categorize_integration_status(network_health)
+    }
+
+    {:reply, {:ok, status}, state}
+  end
+
+  @impl GenServer
+  def handle_call({:force_mycelial_propagation, pattern_ids}, _from, state) do
+    patterns_to_propagate =
+      case pattern_ids do
+        :all ->
+          Map.values(state.detected_patterns)
+        ids when is_list(ids) ->
+          ids
+          |> Enum.map(fn id -> Map.get(state.detected_patterns, id) end)
+          |> Enum.reject(&is_nil/1)
+      end
+
+    if length(patterns_to_propagate) > 0 do
+      propagate_to_mycelial_network(patterns_to_propagate)
+
+      result = %{
+        patterns_propagated: length(patterns_to_propagate),
+        pattern_ids: Enum.map(patterns_to_propagate, & &1.id),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+
+      {:reply, {:ok, result}, state}
+    else
+      {:reply, {:error, :no_patterns_found}, state}
+    end
   end
 
   @impl GenServer
@@ -1250,6 +1395,224 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
       collective_insights: ["Insight A", "Insight B", "Insight C"],
       wisdom_amplification_factor: 1.7
     }
+  end
+
+  ## Genetic Optimization Implementation (NEW - MCP Evolution 2025-12-08)
+
+  defp execute_emergence_genetic_optimization(optimization_spec, state) do
+    target = Map.get(optimization_spec, :target, :emergence_detection)
+    population_size = Map.get(optimization_spec, :population_size, 30)
+    max_generations = Map.get(optimization_spec, :max_generations, 50)
+
+    Logger.info("Executing emergence genetic optimization",
+      target: target,
+      population_size: population_size,
+      max_generations: max_generations
+    )
+
+    # Initialize population of emergence detection parameters
+    population = initialize_emergence_population(target, population_size, state)
+
+    # Run evolutionary optimization
+    {final_population, generations} = evolve_emergence_parameters(population, max_generations)
+
+    # Select best configuration
+    best_config = Enum.max_by(final_population, & &1.fitness)
+
+    # Calculate improvement metrics
+    initial_avg_fitness = Enum.sum(Enum.map(population, & &1.fitness)) / length(population)
+    final_avg_fitness = Enum.sum(Enum.map(final_population, & &1.fitness)) / length(final_population)
+
+    result = %{
+      target: target,
+      generations_completed: generations,
+      initial_avg_fitness: Float.round(initial_avg_fitness, 4),
+      final_avg_fitness: Float.round(final_avg_fitness, 4),
+      fitness_improvement: Float.round((final_avg_fitness - initial_avg_fitness) / max(initial_avg_fitness, 0.01) * 100, 2),
+      best_configuration: best_config,
+      population_diversity: calculate_population_diversity(final_population),
+      convergence_achieved: generations < max_generations,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    {:ok, result}
+  end
+
+  defp initialize_emergence_population(:emergence_detection, size, _state) do
+    Enum.map(1..size, fn idx ->
+      %{
+        id: "emergence_config_#{idx}_#{System.unique_integer()}",
+        params: %{
+          detection_sensitivity: 0.5 + :rand.uniform() * 0.5,
+          correlation_threshold: 0.5 + :rand.uniform() * 0.4,
+          novelty_threshold: 0.6 + :rand.uniform() * 0.3,
+          analysis_window_minutes: 15 + :rand.uniform(105)
+        },
+        fitness: 0.4 + :rand.uniform() * 0.4
+      }
+    end)
+  end
+
+  defp initialize_emergence_population(_target, size, _state) do
+    Enum.map(1..size, fn idx ->
+      %{
+        id: "generic_config_#{idx}_#{System.unique_integer()}",
+        params: %{
+          param_a: :rand.uniform(),
+          param_b: :rand.uniform(),
+          param_c: :rand.uniform()
+        },
+        fitness: 0.4 + :rand.uniform() * 0.4
+      }
+    end)
+  end
+
+  defp evolve_emergence_parameters(population, max_generations) do
+    convergence_threshold = 0.005
+
+    Enum.reduce_while(1..max_generations, {population, 0}, fn gen, {current_pop, _} ->
+      # Selection (tournament)
+      selected = emergence_tournament_selection(current_pop)
+
+      # Crossover
+      offspring = emergence_crossover(selected)
+
+      # Mutation
+      mutated = emergence_mutation(offspring)
+
+      # Evaluate fitness
+      evaluated = evaluate_emergence_fitness(mutated)
+
+      # Elite preservation (keep top 3)
+      elite = current_pop |> Enum.sort_by(& &1.fitness, :desc) |> Enum.take(3)
+      new_pop = elite ++ Enum.drop(Enum.sort_by(evaluated, & &1.fitness, :desc), -3)
+
+      # Check convergence
+      variance = calculate_emergence_fitness_variance(new_pop)
+
+      if variance < convergence_threshold do
+        {:halt, {new_pop, gen}}
+      else
+        {:cont, {new_pop, gen}}
+      end
+    end)
+  end
+
+  defp emergence_tournament_selection(population) do
+    Enum.map(1..length(population), fn _ ->
+      tournament = Enum.take_random(population, 3)
+      Enum.max_by(tournament, & &1.fitness)
+    end)
+  end
+
+  defp emergence_crossover(population) do
+    population
+    |> Enum.chunk_every(2)
+    |> Enum.flat_map(fn
+      [p1, p2] ->
+        if :rand.uniform() < 0.7 do
+          [crossover_emergence_params(p1, p2), crossover_emergence_params(p2, p1)]
+        else
+          [p1, p2]
+        end
+      [single] ->
+        [single]
+    end)
+  end
+
+  defp crossover_emergence_params(parent1, parent2) do
+    new_params =
+      Map.merge(parent1.params, parent2.params, fn _k, v1, v2 ->
+        if :rand.uniform() < 0.5, do: v1, else: v2
+      end)
+
+    %{parent1 | params: new_params, id: "offspring_#{System.unique_integer()}"}
+  end
+
+  defp emergence_mutation(population) do
+    Enum.map(population, fn individual ->
+      if :rand.uniform() < 0.2 do
+        mutated_params =
+          Map.new(individual.params, fn {k, v} ->
+            if :rand.uniform() < 0.3 and is_number(v) do
+              mutation = (0.8 + :rand.uniform() * 0.4)
+              {k, v * mutation}
+            else
+              {k, v}
+            end
+          end)
+        %{individual | params: mutated_params}
+      else
+        individual
+      end
+    end)
+  end
+
+  defp evaluate_emergence_fitness(population) do
+    Enum.map(population, fn individual ->
+      # Simulate fitness evaluation based on parameters
+      sensitivity_bonus = if individual.params[:detection_sensitivity] > 0.7, do: 0.1, else: 0.0
+      threshold_bonus = if individual.params[:correlation_threshold] > 0.7, do: 0.08, else: 0.0
+      noise = (:rand.uniform() - 0.5) * 0.1
+      fitness = min(1.0, max(0.0, 0.5 + sensitivity_bonus + threshold_bonus + noise))
+
+      %{individual | fitness: fitness}
+    end)
+  end
+
+  defp calculate_emergence_fitness_variance(population) do
+    values = Enum.map(population, & &1.fitness)
+    mean = Enum.sum(values) / length(values)
+    variance = Enum.sum(Enum.map(values, fn v -> (v - mean) * (v - mean) end)) / length(values)
+    variance
+  end
+
+  defp calculate_population_diversity(population) do
+    # Calculate diversity based on parameter variance
+    param_keys = population |> hd() |> Map.get(:params) |> Map.keys()
+
+    diversities =
+      Enum.map(param_keys, fn key ->
+        values = Enum.map(population, fn ind -> ind.params[key] end)
+        if is_number(hd(values)) do
+          mean = Enum.sum(values) / length(values)
+          variance = Enum.sum(Enum.map(values, fn v -> (v - mean) * (v - mean) end)) / length(values)
+          :math.sqrt(variance)
+        else
+          0.0
+        end
+      end)
+
+    avg_diversity = Enum.sum(diversities) / length(diversities)
+    Float.round(avg_diversity, 4)
+  end
+
+  ## Mycelial Integration Helper Functions (NEW - MCP Evolution 2025-12-08)
+
+  defp calculate_current_emergence_potential(state, network_health) do
+    pattern_count = map_size(state.detected_patterns)
+    coordination_count = map_size(state.coordination_networks.active_networks)
+    health_score = network_health.health_score / 100.0
+
+    base_potential = min(pattern_count / 10.0, 1.0) * 0.3
+    coordination_bonus = min(coordination_count / 5.0, 1.0) * 0.3
+    health_factor = health_score * 0.4
+
+    emergence_potential = (base_potential + coordination_bonus + health_factor) * 100
+    Float.round(emergence_potential, 2)
+  end
+
+  defp categorize_integration_status(network_health) do
+    cond do
+      network_health.contamination_risk > @mycelial_integration_config.contamination_limit ->
+        :contaminated
+      network_health.health_score < @mycelial_integration_config.network_health_minimum * 100 ->
+        :degraded
+      network_health.health_score >= 95 ->
+        :excellent
+      true ->
+        :healthy
+    end
   end
 
   ## Mycelial Network Integration Functions

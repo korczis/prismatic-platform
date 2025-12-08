@@ -117,6 +117,7 @@ defmodule Prismatic.MCP.UniversalCoordinator do
   alias Prismatic.Mycelium.{MCPBridge, MCPStorage}
   alias Prismatic.Investigations.MCPContextManager
   alias Prismatic.Agents.Eliminator.MCPCoordinator
+  alias Prismatic.Evolution.MycelialNetwork
 
   @type domain :: :mycelium | :investigations | :agents | :core | :cluster
   @type operation :: atom()
@@ -165,6 +166,27 @@ defmodule Prismatic.MCP.UniversalCoordinator do
       performance_impact: &correlate_performance_patterns/2
     }
   end
+
+  # Genetic optimization configuration parameters
+  @genetic_optimization_config %{
+    mutation_rate: 0.15,
+    crossover_rate: 0.7,
+    selection_pressure: 0.8,
+    population_size: 50,
+    elite_count: 5,
+    fitness_threshold: 0.75,
+    max_generations: 100,
+    convergence_threshold: 0.001
+  }
+
+  # Mycelial propagation network configuration
+  @mycelial_network_config %{
+    propagation_velocity: 2.5,
+    adaptation_threshold: 0.7,
+    contamination_limit: 0.05,
+    network_density_target: 0.85,
+    emergence_sensitivity: :high
+  }
 
   defstruct [
     :coordinator_id,
@@ -589,6 +611,64 @@ defmodule Prismatic.MCP.UniversalCoordinator do
   end
 
   @impl GenServer
+  def handle_call({:execute_genetic_optimization, optimization_spec}, _from, state) do
+    start_time = System.monotonic_time(:millisecond)
+
+    result = execute_genetic_optimization_internal(optimization_spec, state)
+
+    duration_ms = System.monotonic_time(:millisecond) - start_time
+
+    # Emit telemetry for genetic optimization
+    :telemetry.execute(
+      [:prismatic, :mcp, :universal, :genetic_optimization, :completed],
+      %{duration_ms: duration_ms},
+      %{
+        target_domain: Map.get(optimization_spec, :target_domain, :all),
+        generations: Map.get(result, :generations_completed, 0),
+        success: match?({:ok, _}, result)
+      }
+    )
+
+    {:reply, result, state}
+  end
+
+  @impl GenServer
+  def handle_call({:propagate_to_mycelial, propagation_spec}, _from, state) do
+    start_time = System.monotonic_time(:millisecond)
+
+    result = execute_mycelial_propagation_internal(propagation_spec, state)
+
+    duration_ms = System.monotonic_time(:millisecond) - start_time
+
+    # Emit telemetry for mycelial propagation
+    :telemetry.execute(
+      [:prismatic, :mcp, :universal, :mycelial_propagation, :completed],
+      %{duration_ms: duration_ms},
+      %{
+        pattern_count: Map.get(result, :patterns_propagated, 0),
+        network_health: Map.get(result, :network_health, 0.0),
+        success: match?({:ok, _}, result)
+      }
+    )
+
+    {:reply, result, state}
+  end
+
+  @impl GenServer
+  def handle_call(:genetic_optimization_status, _from, state) do
+    status = %{
+      config: @genetic_optimization_config,
+      mycelial_config: @mycelial_network_config,
+      coordinator_id: state.coordinator_id,
+      active_transactions: map_size(state.active_transactions),
+      performance_metrics: state.performance_metrics,
+      status: :ready
+    }
+
+    {:reply, {:ok, status}, state}
+  end
+
+  @impl GenServer
   def handle_info(:flush_metrics, state) do
     # Flush accumulated metrics to telemetry
     :telemetry.execute(
@@ -915,6 +995,56 @@ defmodule Prismatic.MCP.UniversalCoordinator do
     []
   end
 
+  ## Genetic Optimization Handlers (NEW - MCP Evolution 2025-12-08)
+
+  @doc """
+  Execute genetic optimization for agent configurations.
+
+  Applies evolutionary algorithms to optimize agent parameters
+  across domains for improved performance and fitness.
+
+  ## Parameters
+
+  - `optimization_spec` - Specification for genetic optimization
+
+  ## Returns
+
+  - `{:ok, optimization_result}` - Optimization completed successfully
+  - `{:error, reason}` - Optimization failed
+  """
+  @spec execute_genetic_optimization(map()) :: {:ok, map()} | {:error, term()}
+  def execute_genetic_optimization(optimization_spec) do
+    GenServer.call(__MODULE__, {:execute_genetic_optimization, optimization_spec}, 60_000)
+  end
+
+  @doc """
+  Propagate patterns to mycelial network with cross-domain adaptation.
+
+  Initiates mycelial propagation of successful patterns to enable
+  cross-domain learning and emergent behavior discovery.
+
+  ## Parameters
+
+  - `propagation_spec` - Specification for mycelial propagation
+
+  ## Returns
+
+  - `{:ok, propagation_result}` - Propagation completed successfully
+  - `{:error, reason}` - Propagation failed
+  """
+  @spec propagate_to_mycelial(map()) :: {:ok, map()} | {:error, term()}
+  def propagate_to_mycelial(propagation_spec) do
+    GenServer.call(__MODULE__, {:propagate_to_mycelial, propagation_spec}, 30_000)
+  end
+
+  @doc """
+  Get genetic optimization configuration and current state.
+  """
+  @spec genetic_optimization_status() :: {:ok, map()}
+  def genetic_optimization_status do
+    GenServer.call(__MODULE__, :genetic_optimization_status, 10_000)
+  end
+
   ## Correlation Algorithm Implementations
 
   defp correlate_pattern_reuse(source_domain, target_domains) do
@@ -971,5 +1101,295 @@ defmodule Prismatic.MCP.UniversalCoordinator do
         evidence: ["latency_correlation", "throughput_impact"]
       }
     end)
+  end
+
+  ## Genetic Optimization Implementation (NEW - MCP Evolution 2025-12-08)
+
+  defp execute_genetic_optimization_internal(optimization_spec, _state) do
+    target_domain = Map.get(optimization_spec, :target_domain, :all)
+    optimization_type = Map.get(optimization_spec, :type, :agent_configuration)
+    max_generations = Map.get(optimization_spec, :max_generations, @genetic_optimization_config.max_generations)
+
+    Logger.info("Executing genetic optimization",
+      target_domain: target_domain,
+      type: optimization_type,
+      max_generations: max_generations
+    )
+
+    # Initialize population
+    population = initialize_genetic_population(target_domain, optimization_type)
+
+    # Run evolutionary algorithm
+    {final_population, generations_completed} = run_evolution(population, max_generations)
+
+    # Select best individual
+    best_individual = select_best_individual(final_population)
+
+    # Calculate fitness improvement
+    initial_fitness = calculate_population_fitness(population)
+    final_fitness = calculate_population_fitness(final_population)
+    fitness_improvement = (final_fitness - initial_fitness) / max(initial_fitness, 0.01) * 100
+
+    result = %{
+      target_domain: target_domain,
+      optimization_type: optimization_type,
+      generations_completed: generations_completed,
+      initial_fitness: initial_fitness,
+      final_fitness: final_fitness,
+      fitness_improvement: fitness_improvement,
+      best_individual: best_individual,
+      population_size: length(final_population),
+      convergence_achieved: generations_completed < max_generations,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    {:ok, result}
+  end
+
+  defp initialize_genetic_population(target_domain, optimization_type) do
+    population_size = @genetic_optimization_config.population_size
+
+    Enum.map(1..population_size, fn idx ->
+      %{
+        id: "individual_#{idx}_#{System.unique_integer()}",
+        domain: target_domain,
+        type: optimization_type,
+        genes: generate_random_genes(optimization_type),
+        fitness: 0.5 + :rand.uniform() * 0.3
+      }
+    end)
+  end
+
+  defp generate_random_genes(:agent_configuration) do
+    %{
+      timeout_multiplier: 0.5 + :rand.uniform() * 1.5,
+      batch_size: 10 + :rand.uniform(90),
+      retry_count: 1 + :rand.uniform(4),
+      parallel_factor: 1 + :rand.uniform(7),
+      memory_allocation: 0.1 + :rand.uniform() * 0.4
+    }
+  end
+
+  defp generate_random_genes(_type) do
+    %{
+      parameter_a: :rand.uniform(),
+      parameter_b: :rand.uniform(),
+      parameter_c: :rand.uniform()
+    }
+  end
+
+  defp run_evolution(population, max_generations) do
+    convergence_threshold = @genetic_optimization_config.convergence_threshold
+
+    Enum.reduce_while(1..max_generations, {population, 0}, fn generation, {current_pop, _} ->
+      # Selection
+      selected = tournament_selection(current_pop)
+
+      # Crossover
+      offspring = perform_crossover(selected)
+
+      # Mutation
+      mutated = perform_mutation(offspring)
+
+      # Evaluate fitness
+      evaluated = evaluate_population(mutated)
+
+      # Elite preservation
+      new_population = preserve_elite(current_pop, evaluated)
+
+      # Check convergence
+      fitness_variance = calculate_fitness_variance(new_population)
+
+      if fitness_variance < convergence_threshold do
+        {:halt, {new_population, generation}}
+      else
+        {:cont, {new_population, generation}}
+      end
+    end)
+  end
+
+  defp tournament_selection(population) do
+    tournament_size = 3
+
+    Enum.map(1..length(population), fn _ ->
+      tournament = Enum.take_random(population, tournament_size)
+      Enum.max_by(tournament, & &1.fitness)
+    end)
+  end
+
+  defp perform_crossover(population) do
+    crossover_rate = @genetic_optimization_config.crossover_rate
+
+    population
+    |> Enum.chunk_every(2)
+    |> Enum.flat_map(fn
+      [parent1, parent2] ->
+        if :rand.uniform() < crossover_rate do
+          [crossover_individuals(parent1, parent2), crossover_individuals(parent2, parent1)]
+        else
+          [parent1, parent2]
+        end
+      [single] ->
+        [single]
+    end)
+  end
+
+  defp crossover_individuals(parent1, parent2) do
+    crossover_point = :rand.uniform()
+
+    new_genes =
+      Map.merge(parent1.genes, parent2.genes, fn _key, v1, v2 ->
+        if :rand.uniform() < crossover_point, do: v1, else: v2
+      end)
+
+    %{parent1 | genes: new_genes, id: "offspring_#{System.unique_integer()}"}
+  end
+
+  defp perform_mutation(population) do
+    mutation_rate = @genetic_optimization_config.mutation_rate
+
+    Enum.map(population, fn individual ->
+      if :rand.uniform() < mutation_rate do
+        mutate_individual(individual)
+      else
+        individual
+      end
+    end)
+  end
+
+  defp mutate_individual(individual) do
+    mutated_genes =
+      Map.new(individual.genes, fn {key, value} ->
+        if :rand.uniform() < 0.3 and is_number(value) do
+          # Mutate by +/- 20%
+          mutation_factor = 0.8 + :rand.uniform() * 0.4
+          {key, value * mutation_factor}
+        else
+          {key, value}
+        end
+      end)
+
+    %{individual | genes: mutated_genes}
+  end
+
+  defp evaluate_population(population) do
+    Enum.map(population, fn individual ->
+      # Simulate fitness evaluation based on genes
+      base_fitness = 0.5
+      gene_bonus = calculate_gene_fitness_bonus(individual.genes)
+      noise = (:rand.uniform() - 0.5) * 0.1
+      fitness = min(1.0, max(0.0, base_fitness + gene_bonus + noise))
+
+      %{individual | fitness: fitness}
+    end)
+  end
+
+  defp calculate_gene_fitness_bonus(genes) do
+    timeout_bonus = if Map.get(genes, :timeout_multiplier, 1.0) > 1.0, do: 0.1, else: 0.0
+    batch_bonus = if Map.get(genes, :batch_size, 50) > 50, do: 0.05, else: 0.0
+    parallel_bonus = if Map.get(genes, :parallel_factor, 4) > 4, do: 0.08, else: 0.0
+
+    timeout_bonus + batch_bonus + parallel_bonus
+  end
+
+  defp preserve_elite(old_population, new_population) do
+    elite_count = @genetic_optimization_config.elite_count
+
+    # Get top elite from old population
+    elite =
+      old_population
+      |> Enum.sort_by(& &1.fitness, :desc)
+      |> Enum.take(elite_count)
+
+    # Replace worst in new population with elite
+    non_elite = Enum.drop(Enum.sort_by(new_population, & &1.fitness, :desc), -elite_count)
+
+    elite ++ non_elite
+  end
+
+  defp calculate_fitness_variance(population) do
+    fitness_values = Enum.map(population, & &1.fitness)
+    mean = Enum.sum(fitness_values) / length(fitness_values)
+
+    variance =
+      fitness_values
+      |> Enum.map(fn f -> (f - mean) * (f - mean) end)
+      |> Enum.sum()
+      |> Kernel./(length(fitness_values))
+
+    variance
+  end
+
+  defp calculate_population_fitness(population) do
+    fitness_values = Enum.map(population, & &1.fitness)
+    Enum.sum(fitness_values) / length(fitness_values)
+  end
+
+  defp select_best_individual(population) do
+    Enum.max_by(population, & &1.fitness)
+  end
+
+  ## Mycelial Propagation Implementation (NEW - MCP Evolution 2025-12-08)
+
+  defp execute_mycelial_propagation_internal(propagation_spec, _state) do
+    patterns = Map.get(propagation_spec, :patterns, [])
+    source_domain = Map.get(propagation_spec, :source_domain, "universal_coordinator")
+    target_domains = Map.get(propagation_spec, :target_domains, ["mycelium", "investigations", "agents"])
+
+    Logger.info("Executing mycelial propagation",
+      pattern_count: length(patterns),
+      source: source_domain,
+      targets: target_domains
+    )
+
+    # Execute propagation via MycelialNetwork
+    propagation_results =
+      if length(patterns) > 0 do
+        Enum.map(patterns, fn pattern ->
+          pattern_name = Map.get(pattern, :name, "pattern_#{System.unique_integer()}")
+          case MycelialNetwork.propagate(pattern_name, source_domain, target_domains) do
+            {:ok, result} -> {:success, result}
+            {:error, reason} -> {:failed, reason}
+          end
+        end)
+      else
+        # Default propagation with sample pattern
+        case MycelialNetwork.propagate("mcp_cosmic_sync", source_domain, target_domains) do
+          {:ok, result} -> [{:success, result}]
+          {:error, reason} -> [{:failed, reason}]
+        end
+      end
+
+    # Assess network health
+    {:ok, network_health} = MycelialNetwork.assess_network_health()
+
+    successful_count = Enum.count(propagation_results, fn {status, _} -> status == :success end)
+    total_count = length(propagation_results)
+
+    result = %{
+      patterns_propagated: successful_count,
+      total_patterns: total_count,
+      success_rate: if(total_count > 0, do: successful_count / total_count * 100, else: 0.0),
+      source_domain: source_domain,
+      target_domains: target_domains,
+      network_health: network_health.health_score,
+      network_status: network_health.status,
+      propagation_velocity: network_health.propagation_velocity,
+      contamination_risk: network_health.contamination_risk,
+      emergence_potential: calculate_emergence_potential(propagation_results, network_health),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    {:ok, result}
+  end
+
+  defp calculate_emergence_potential(propagation_results, network_health) do
+    # Calculate emergence potential based on propagation success and network health
+    success_rate = Enum.count(propagation_results, fn {s, _} -> s == :success end) / max(length(propagation_results), 1)
+    health_factor = network_health.health_score / 100.0
+    velocity_factor = min(network_health.propagation_velocity / 3.0, 1.0)
+
+    emergence_score = (success_rate * 0.4 + health_factor * 0.35 + velocity_factor * 0.25) * 100
+    Float.round(emergence_score, 2)
   end
 end

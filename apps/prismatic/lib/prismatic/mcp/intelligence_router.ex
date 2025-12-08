@@ -159,6 +159,25 @@ defmodule Prismatic.MCP.IntelligenceRouter do
       priority_base: :normal,
       domains: [:mycelium],
       estimated_complexity: :high
+    },
+    # Enhanced Mycelial Integration (MCP Evolution 2025-12-08)
+    genetic_optimization: %{
+      keywords: ["genetic", "optimization", "evolution", "fitness", "mutation", "crossover"],
+      priority_base: :high,
+      domains: [:mycelium, :agents, :investigations],
+      estimated_complexity: :very_high
+    },
+    cross_domain_sync: %{
+      keywords: ["sync", "cross-domain", "universal", "coordination", "backbone"],
+      priority_base: :critical,
+      domains: [:mycelium, :investigations, :agents, :core],
+      estimated_complexity: :high
+    },
+    network_health: %{
+      keywords: ["health", "connectivity", "contamination", "velocity", "network"],
+      priority_base: :normal,
+      domains: [:mycelium, :core],
+      estimated_complexity: :medium
     }
   }
 
@@ -206,6 +225,21 @@ defmodule Prismatic.MCP.IntelligenceRouter do
       max_throughput: 300,
       cpu_cost: :medium,
       memory_cost: :low
+    },
+    # Enhanced Handlers for Mycelial & Genetic Integration (MCP Evolution 2025-12-08)
+    genetic_optimizer: %{
+      strengths: [:genetic_optimization, :fitness_evaluation, :population_evolution],
+      avg_latency_ms: 50,
+      max_throughput: 50,
+      cpu_cost: :very_high,
+      memory_cost: :high
+    },
+    cross_domain_synchronizer: %{
+      strengths: [:cross_domain_sync, :transaction_coordination, :consistency_management],
+      avg_latency_ms: 8,
+      max_throughput: 500,
+      cpu_cost: :medium,
+      memory_cost: :medium
     }
   }
 
