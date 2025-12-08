@@ -2678,8 +2678,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     :math.sqrt(variance)
   end
 
-  # Calculate standard deviation (wrapper for consistency with legacy API)
-  defp calculate_standard_deviation(values, mean), do: safe_std_dev(values, mean)
+  # Note: calculate_standard_deviation/2 is defined at line ~2944
 
   # Find which community a node belongs to
   defp find_node_community(node_id, communities) do
