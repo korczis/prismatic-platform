@@ -90,6 +90,10 @@ config :logger,
   level: :debug,
   compile_time_purge_matching: [
     [level_lower_than: :debug]
+  ],
+  backends: [
+    :console,
+    Prismatic.Healing.WarningLoggerBackend
   ]
 
 # Register text/event-stream MIME type for SSE endpoints
