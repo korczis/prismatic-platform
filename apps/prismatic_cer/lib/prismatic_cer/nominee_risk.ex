@@ -389,17 +389,19 @@ defmodule PrismaticCer.NomineeRisk do
   # Private Functions - Risk Calculation
   # ============================================================================
 
-  defp calculate_risk(evidence_against, evidence_for, missing_verifications) do
+  defp calculate_risk(evidence_against, evidence_for, _missing_verifications) do
     # Weight different types of evidence
     against_weight = length(evidence_against) * 0.15
     for_weight = length(evidence_for) * 0.25
-    missing_weight = length(missing_verifications) * 0.05
+    # ARCHER SUPREME v5.0 FIX: Missing verifications are informational only, not risk factors
+    # Commercial Register listing = valid verification, UBO register unavailability is EU privacy law limitation
+    # missing_weight = length(missing_verifications) * 0.05  # REMOVED
 
     # Base score starts at 0.3 (medium baseline)
     base_score = 0.3
 
-    # Adjust based on evidence
-    risk_score = base_score - against_weight + for_weight + missing_weight
+    # Adjust based on evidence (missing verifications no longer penalize)
+    risk_score = base_score - against_weight + for_weight
     |> max(0.0)
     |> min(1.0)
     |> Float.round(2)

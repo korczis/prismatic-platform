@@ -372,6 +372,8 @@ defmodule PrismaticCer.Vetting do
       # ARCHER SUPREME: Sanctions and tax compliance integration (v2.0)
       Task.async(fn -> {:sanctions, check_sanctions(ico, company_info)} end),
       Task.async(fn -> {:tax_compliance, check_tax_compliance(ico)} end),
+      # ARCHER SUPREME v6.1: Always fetch Commercial Register for court ruling data
+      Task.async(fn -> {:commercial_register, fetch_commercial_register_data(ico)} end),
       # Always include comprehensive analysis
       Task.async(fn -> {:financial_health, analyze_financial_health(company_info)} end),
       Task.async(fn -> {:subsidiaries, analyze_subsidiaries(ico)} end)
@@ -834,6 +836,8 @@ defmodule PrismaticCer.Vetting do
       {cannot_receive_public_funds?(vetting_data), 0.75, "Prohibited from public contracts/subsidies"},
       # ARCHER SUPREME v2.0: Criminal court rulings on record
       {has_criminal_court_ruling?(vetting_data), 0.78, "Criminal court proceedings on record"},
+      # ARCHER SUPREME v6.1: Commercial Register court rulings (subsidy ban, business restrictions)
+      {has_commercial_register_court_ruling?(vetting_data), 0.75, "Court ruling recorded in Commercial Register"},
       # ARCHER SUPREME v2.0: Potential sanctions match requiring review
       {get_in(vetting_data, [:sanctions, :requires_review]) == true and
         get_in(vetting_data, [:sanctions, :has_sanctions_hit]) != true, 0.65, "Potential sanctions match requires manual review"}
@@ -954,9 +958,28 @@ defmodule PrismaticCer.Vetting do
   defp calculate_execution_risk(%{total: total}) when total > 0, do: 0.4
   defp calculate_execution_risk(_), do: 0.0
 
-  defp calculate_ownership_risk(%{verified: true}), do: 0.0
-  defp calculate_ownership_risk(%{verified: false}), do: 0.2
-  defp calculate_ownership_risk(_), do: 0.0
+  # ARCHER SUPREME v5.0: Enhanced ownership risk calculation with nominee risk assessment
+  # Priority 1: Check for beneficial owner individual risk assessments (addresses HOPAX case)
+  defp calculate_ownership_risk(%{nominee_risk_assessment: %{owners: owners}} = ownership_data) when is_list(owners) do
+    # Find the highest individual owner risk score
+    max_owner_risk = owners
+    |> Enum.map(fn owner -> Map.get(owner, "risk_score", 0.0) end)
+    |> Enum.max(fn -> 0.0 end)
+
+    # Use the highest individual risk score, but respect verification status
+    base_verification_risk = calculate_basic_ownership_risk(ownership_data)
+    max(max_owner_risk, base_verification_risk)
+  end
+
+  # Priority 2: Fall back to basic verification logic
+  defp calculate_ownership_risk(ownership_data) do
+    calculate_basic_ownership_risk(ownership_data)
+  end
+
+  # Helper function for basic ownership risk calculation
+  defp calculate_basic_ownership_risk(%{verified: true}), do: 0.0
+  defp calculate_basic_ownership_risk(%{verified: false}), do: 0.2
+  defp calculate_basic_ownership_risk(_), do: 0.0
 
   defp calculate_financial_risk(%{capital_adequate: false}), do: 0.3
   defp calculate_financial_risk(_), do: 0.0
@@ -1124,7 +1147,26 @@ defmodule PrismaticCer.Vetting do
           []
       end
 
-    liquidation_issues ++ status_issues ++ insolvency_issues ++ court_issues ++ execution_issues ++ sanctions_issues ++ tax_issues
+    # ARCHER SUPREME v6.1: Add Commercial Register court ruling issues
+    commercial_register_issues =
+      case get_in(vetting_data, [:commercial_register]) do
+        {:ok, %{other_facts: other_facts}} when is_binary(other_facts) and byte_size(other_facts) > 100 ->
+          if has_commercial_register_court_ruling?(vetting_data) do
+            [%{
+              type: :court_ruling,
+              case_number: nil,
+              status: "recorded",
+              amount: nil,
+              description: "Court ruling recorded in Commercial Register - subsidy ban or business restrictions"
+            }]
+          else
+            []
+          end
+        _ ->
+          []
+      end
+
+    liquidation_issues ++ status_issues ++ insolvency_issues ++ court_issues ++ execution_issues ++ sanctions_issues ++ tax_issues ++ commercial_register_issues
   end
 
   # ============================================================================
@@ -1349,6 +1391,40 @@ defmodule PrismaticCer.Vetting do
       error ->
         Logger.error("ARCHER SUPREME v4.0: Criminal court ruling detection failed: #{inspect(error)}")
         false
+    end
+  end
+
+  # ARCHER SUPREME v6.1: Check for court rulings in Commercial Register data
+  defp has_commercial_register_court_ruling?(vetting_data) do
+    case get_in(vetting_data, [:commercial_register]) do
+      {:ok, %{other_facts: other_facts}} when is_binary(other_facts) ->
+        # Check for Czech court ruling patterns
+        court_patterns = [
+          ~r/rozsudku.*krajského.*soudu/i,   # "rozsudku krajského soudu"
+          ~r/soud.*rozhodl/i,                # "soud rozhodl"
+          ~r/na základě.*rozsudku/i,         # "na základě rozsudku"
+          ~r/zákaz.*dotac/i,                 # "zákaz dotací" (subsidy ban)
+          ~r/zákaz.*přijímat/i,              # "zákaz přijímat" (ban on receiving)
+          ~r/nemůže.*přijímat.*dotac/i,      # "nemůže přijímat dotace"
+          ~r/\d+.*let.*zákaz/i,              # "10 let zákaz" (X years ban)
+        ]
+
+        Enum.any?(court_patterns, fn pattern ->
+          Regex.match?(pattern, other_facts)
+        end)
+      _ ->
+        false
+    end
+  end
+
+  # ARCHER SUPREME v6.1: Fetch Commercial Register data for court ruling analysis
+  defp fetch_commercial_register_data(ico) do
+    case CommercialRegister.get_details(ico) do
+      {:ok, data} ->
+        {:ok, data}
+      {:error, reason} ->
+        Logger.warning("Failed to fetch Commercial Register data for ICO #{ico}: #{inspect(reason)}")
+        {:error, reason}
     end
   end
 end

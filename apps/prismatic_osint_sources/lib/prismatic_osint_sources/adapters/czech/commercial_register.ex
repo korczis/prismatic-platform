@@ -107,22 +107,56 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
       company_id ->
         Logger.info("Commercial Register detail fetch: #{company_id}")
 
+        # ARCHER SUPREME v6 FIX: Check if it's an ICO and resolve to subjektId
+        resolved_id = resolve_ico_to_subjekt_id(company_id)
+
         # Check ETS cache first
-        cache_key = "detail:#{company_id}"
+        cache_key = "detail:#{resolved_id}"
 
         case :ets.lookup(@cache_table, cache_key) do
           [{^cache_key, cached_details, timestamp}] ->
             if System.monotonic_time(:millisecond) - timestamp < @cache_ttl do
-              Logger.debug("Commercial Register cache hit for: #{company_id}")
+              Logger.debug("Commercial Register cache hit for: #{resolved_id}")
               {:ok, cached_details}
             else
               :ets.delete(@cache_table, cache_key)
-              fetch_and_cache_details(company_id, cache_key)
+              fetch_and_cache_details(resolved_id, cache_key)
             end
 
           [] ->
-            fetch_and_cache_details(company_id, cache_key)
+            fetch_and_cache_details(resolved_id, cache_key)
         end
+    end
+  end
+
+  # ARCHER SUPREME v6: Helper to resolve ICO to subjektId
+  defp resolve_ico_to_subjekt_id(company_id) do
+    # Check if company_id looks like an ICO (8 digits)
+    case String.match?(company_id, ~r/^\d{8}$/) do
+      true ->
+        Logger.debug("Resolving ICO #{company_id} to subjektId")
+        # It's an ICO - need to search first to get subjektId
+        case search(company_id, search_type: :ico) do
+          {:ok, [first_result | _]} ->
+            # Extract the subjektId from search results
+            sid = Map.get(first_result, :source_id) ||
+                  get_in(first_result, [:data, :company_id]) ||
+                  company_id
+            Logger.info("Resolved ICO #{company_id} to subjektId #{sid}")
+            sid
+
+          {:ok, []} ->
+            Logger.warning("No results found for ICO #{company_id}, using as-is")
+            company_id
+
+          {:error, reason} ->
+            Logger.warning("Error resolving ICO #{company_id}: #{inspect(reason)}, using as-is")
+            company_id
+        end
+
+      false ->
+        # Already a subjektId or other format
+        company_id
     end
   end
 
