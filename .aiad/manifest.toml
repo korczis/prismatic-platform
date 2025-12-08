@@ -23,13 +23,18 @@ agents = [
   "session-pattern-analyzer.agent.md",
   "recursive-optimizer.agent.md",
   "capability-emergence-detector.agent.md",
-  "auto-evolution-engine.agent.md"
+  "auto-evolution-engine.agent.md",
+  "auto-ultimate-orchestrator.agent.md"
 ]
 
 # Self-Evolution Commands
 commands = [
-  "evolve.cmd.md",  # v3.0.0 with meta-evolution
-  "auto.cmd.md"     # v1.0.0 autonomous evolution engine
+  "evolve.cmd.md",           # v3.0.0 with meta-evolution
+  "auto.cmd.md",             # v1.0.0 autonomous evolution engine
+  "auto-pro.cmd.md",         # v1.0.0 steroids edition with genetic/swarm/quantum
+  "auto-ultimate.cmd.md",    # v1.0.0 maximum intelligence fusion
+  "mycelialize-formal.cmd.md",  # v1.0.0 Lean4 + Prolog formal verification
+  "mycelialize-living.cmd.md"   # v1.0.0 living self-evolving intelligence
 ]
 
 # Living Intelligence Capabilities
