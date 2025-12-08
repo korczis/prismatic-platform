@@ -1,0 +1,398 @@
+# ChatGPT Provider Adapter
+# AIAD v2.0.0 / UWDS v1.0.0 compliant
+# Designed for Custom GPT and ChatGPT API integration
+
+provider:
+  id: "chatgpt"
+  name: "ChatGPT / Custom GPT"
+  version: "1.0.0"
+  vendor: "OpenAI"
+  type: "conversational-assistant"
+
+  # Supported deployment modes
+  modes:
+    custom_gpt:
+      description: "Custom GPT with uploaded knowledge files"
+      instructions_source: ".aiad/providers/chatgpt/instructions/system-prompt.md"
+      max_context_mb: 512
+      supports_code_interpreter: true
+      supports_web_browsing: true
+      supports_dalle: true
+      supports_actions: true
+
+    api:
+      description: "ChatGPT API with function calling"
+      model: "gpt-4-turbo-preview"
+      functions_source: ".aiad/providers/chatgpt/functions/aiad-functions.json"
+      max_tokens: 128000
+      supports_function_calling: true
+      supports_parallel_functions: true
+      supports_json_mode: true
+
+capabilities:
+  tools:
+    # Custom GPT capabilities
+    - code_interpreter        # Python code execution
+    - web_browser            # Web browsing capability
+    - dalle                  # Image generation
+    - file_search            # Knowledge file search
+    - actions                # Custom API actions
+    # API function calling
+    - function_calling       # OpenAI function calling API
+
+  features:
+    parallel_tool_calls: true       # Supported in API mode
+    file_operations: true           # Via Code Interpreter
+    command_execution: true         # Via Code Interpreter (Python)
+    web_access: true                # Via web browsing
+    subagent_spawning: false        # Not natively supported
+    todo_management: false          # Requires custom implementation
+    knowledge_retrieval: true       # RAG from uploaded files
+    structured_output: true         # JSON mode support
+
+  context:
+    max_tokens: 128000              # GPT-4 Turbo context window
+    supports_images: true           # Vision capability
+    supports_pdfs: true             # Via file upload
+    supports_notebooks: false       # Not directly supported
+    file_upload_limit_mb: 512       # Custom GPT file limit
+    knowledge_cutoff: "2024-04"     # Model knowledge cutoff
+
+  limitations:
+    - "No native CLI/terminal access - Code Interpreter only"
+    - "No persistent file system - session-scoped"
+    - "No direct git integration"
+    - "Function calls limited to defined schemas"
+    - "Code Interpreter limited to Python"
+    - "Web browsing rate-limited"
+    - "No real-time MCP blackboard integration"
+
+# Tool mapping from UWDS actions to ChatGPT capabilities
+tool_mapping:
+  read-file:
+    custom_gpt:
+      tool: "file_search"
+      note: "Search uploaded knowledge files"
+    api:
+      tool: "function_calling"
+      function: "read_file"
+      params_map:
+        path: "file_path"
+
+  read-files:
+    custom_gpt:
+      tool: "file_search"
+      parallel: true
+      note: "Multiple file searches supported"
+    api:
+      tool: "function_calling"
+      function: "read_files"
+      parallel: true
+
+  glob-files:
+    custom_gpt:
+      tool: "code_interpreter"
+      transform: |
+        import glob
+        import os
+        files = glob.glob("${pattern}")
+        sorted_files = sorted(files, key=lambda x: os.path.getmtime(x) if os.path.exists(x) else 0, reverse=True)
+        print("\n".join(sorted_files[:50]))  # Limit output
+    api:
+      tool: "function_calling"
+      function: "search_files"
+      params_map:
+        pattern: "glob_pattern"
+
+  grep-search:
+    custom_gpt:
+      tool: "code_interpreter"
+      transform: |
+        import re
+        import os
+        pattern = re.compile("${pattern}", re.IGNORECASE if ${case_insensitive} else 0)
+        matches = []
+        for root, dirs, files in os.walk("${path}"):
+            for f in files:
+                filepath = os.path.join(root, f)
+                try:
+                    with open(filepath, 'r', encoding='utf-8', errors='ignore') as file:
+                        for i, line in enumerate(file, 1):
+                            if pattern.search(line):
+                                matches.append(f"{filepath}:{i}:{line.strip()}")
+                except: pass
+        print("\n".join(matches[:100]))  # Limit output
+    api:
+      tool: "function_calling"
+      function: "search_content"
+      params_map:
+        pattern: "regex_pattern"
+        path: "search_path"
+
+  execute-command:
+    custom_gpt:
+      tool: "code_interpreter"
+      transform: |
+        import subprocess
+        import shlex
+        # Sanitize and execute command in restricted environment
+        result = subprocess.run(
+            shlex.split("${command}"),
+            capture_output=True,
+            text=True,
+            timeout=60
+        )
+        print("STDOUT:", result.stdout)
+        if result.stderr:
+            print("STDERR:", result.stderr)
+        print("Exit code:", result.returncode)
+      note: "Limited to Python subprocess - no direct shell"
+    api:
+      tool: "function_calling"
+      function: "execute_command"
+      params_map:
+        command: "shell_command"
+        timeout: "timeout_seconds"
+
+  validate:
+    custom_gpt:
+      tool: "code_interpreter"
+      transform: "convert_validation_to_python_checks"
+    api:
+      tool: "function_calling"
+      function: "validate_project"
+
+  generate-output:
+    custom_gpt:
+      tool: "direct_output"
+      note: "ChatGPT responds directly in conversation"
+    api:
+      tool: "direct_response"
+
+  display-message:
+    custom_gpt:
+      tool: "direct_output"
+    api:
+      tool: "direct_response"
+
+  await-input:
+    custom_gpt:
+      tool: "implicit"
+      note: "ChatGPT naturally waits for user messages"
+    api:
+      tool: "implicit"
+
+  conditional:
+    tool: "native_logic"
+    note: "ChatGPT handles conditionals natively in conversation"
+
+  loop:
+    custom_gpt:
+      tool: "code_interpreter"
+      note: "Complex loops via Python"
+    api:
+      tool: "native_logic"
+
+  call-workflow:
+    custom_gpt:
+      tool: "not_directly_supported"
+      fallback: "inline_workflow_instructions"
+      note: "Describe workflow steps in conversation"
+    api:
+      tool: "function_calling"
+      function: "execute_workflow"
+      params_map:
+        workflow_id: "workflow_name"
+
+  web-search:
+    custom_gpt:
+      tool: "web_browser"
+      note: "ChatGPT can browse web for current information"
+    api:
+      tool: "not_supported"
+      fallback: "external_api_call"
+
+# Startup behavior for Custom GPT
+startup:
+  auto_load_knowledge: true
+  knowledge_priority:
+    - "platform-core-rules"
+    - "quality-requirements"
+    - "agent-registry-summary"
+    - "command-registry-summary"
+
+  # Custom GPT knowledge configuration
+  custom_gpt_knowledge:
+    upload_files:
+      - path: ".aiad/providers/chatgpt/instructions/system-prompt.md"
+        type: "instructions"
+        priority: 1
+      - path: "CLAUDE.md"
+        type: "knowledge"
+        priority: 2
+      - path: ".claude/AGENT_REGISTRY.md"
+        type: "reference"
+        priority: 3
+      - path: ".claude/COMMAND_REGISTRY.md"
+        type: "reference"
+        priority: 4
+      - path: ".aiad/README.md"
+        type: "reference"
+        priority: 5
+
+    archive_mode:
+      enabled: true
+      script: "scripts/pack-sources.sh"
+      mix_task: "mix context.chatgpt"
+      max_size_mb: 400
+
+  context_sources:
+    - path: "CLAUDE.md"
+      type: "instructions"
+      priority: 1
+      transform: "extract_essential_rules"
+    - path: ".aiad/README.md"
+      type: "reference"
+      priority: 2
+      max_tokens: 3000
+
+  session_context:
+    directory: ".claude/session-context/"
+    pattern: "*.md"
+    load_latest: true
+    save_on_exit: false
+    note: "ChatGPT sessions are stateless - context must be re-uploaded"
+
+# Command registration
+commands:
+  registration_method: "function_definitions"
+  source_directory: ".aiad/commands/"
+  pattern: "*.cmd.md"
+  auto_register: false
+  export_format: "openai_functions"
+  export_path: ".aiad/providers/chatgpt/functions/aiad-functions.json"
+  note: "Commands exported as OpenAI function definitions"
+
+# Quality enforcement
+quality:
+  enforce_qdp: true
+  method: "code_interpreter"
+  custom_gpt_script: |
+    import subprocess
+    import json
+
+    def run_quality_check():
+        """Run Prismatic quality gates via Code Interpreter"""
+        checks = {
+            'compile': 'mix compile --warnings-as-errors --force',
+            'credo': 'mix credo --strict',
+            'test': 'mix test',
+            'quality_gates': 'mix quality.gates'
+        }
+
+        results = {}
+        for name, cmd in checks.items():
+            result = subprocess.run(cmd.split(), capture_output=True, text=True)
+            results[name] = {
+                'success': result.returncode == 0,
+                'output': result.stdout[:1000],  # Truncate
+                'errors': result.stderr[:500] if result.stderr else None
+            }
+
+        return json.dumps(results, indent=2)
+
+    print(run_quality_check())
+
+# Adaptations for ChatGPT limitations
+adaptations:
+  no_persistent_filesystem:
+    strategy: "session_archive_upload"
+    description: "Upload project archive for each session"
+    archive_tool: "scripts/pack-sources.sh"
+
+  no_direct_cli:
+    strategy: "code_interpreter_subprocess"
+    fallback: "instruct_user_locally"
+    description: "Use Code Interpreter or instruct user to run commands locally"
+
+  no_mcp_integration:
+    strategy: "function_calling_proxy"
+    description: "Implement MCP-like operations via function calling"
+
+  no_real_time_sync:
+    strategy: "export_import_cycle"
+    description: "Export context at session end, import at session start"
+
+  stateless_sessions:
+    strategy: "knowledge_archive"
+    description: "Include essential context in uploaded knowledge files"
+
+# Cross-provider handoff configuration
+handoff:
+  from_claude:
+    instructions: ".aiad/providers/chatgpt/HANDOFF_INSTRUCTIONS.md"
+    required_files:
+      - ".aiad/sync/current-session.yaml"
+      - ".claude/session-context/LATEST_SESSION.md"
+    context_transfer: "archive_upload"
+
+  to_claude:
+    export_conversation: true
+    export_code_outputs: true
+    update_session_state: true
+    format: "markdown_summary"
+
+# Knowledge chunk adaptations for ChatGPT
+knowledge_adaptations:
+  use_condensed_versions: true
+  prefer_provider_overrides: true
+  max_chunk_tokens: 1500
+
+  custom_gpt_optimization:
+    combine_related_chunks: true
+    generate_index: true
+    include_examples: true
+
+  format_preferences:
+    prefer_markdown: true
+    include_code_examples: true
+    structured_headers: true
+
+# Custom GPT configuration template
+custom_gpt_config:
+  name: "Prismatic Platform Assistant"
+  description: "AI-powered development assistant for the Prismatic Platform - Elixir/Phoenix umbrella application with 44 apps, 251 agents, and production-grade architecture"
+
+  instructions_file: ".aiad/providers/chatgpt/instructions/system-prompt.md"
+
+  conversation_starters:
+    - "What is the current platform status and quality score?"
+    - "Help me understand the AIAD agent ecosystem"
+    - "Guide me through implementing a new feature"
+    - "Analyze this code for quality improvements"
+    - "Explain the CASCADE quality elimination methodology"
+
+  capabilities_enabled:
+    code_interpreter: true
+    web_browsing: true
+    dalle: false
+
+  actions:
+    enabled: false
+    note: "Can be enabled for direct API integration"
+
+# Telemetry and metrics
+telemetry:
+  track_usage: true
+  track_effectiveness: true
+  metrics:
+    - conversation_turns
+    - code_interpreter_calls
+    - knowledge_retrieval_accuracy
+    - task_completion_rate
+
+# Meta-evolution support (AIAD v2.0.0)
+meta_evolution:
+  enabled: false
+  note: "ChatGPT sessions are stateless - meta-evolution requires persistent state"
+  workaround: "Export learning patterns to Claude for meta-evolution processing"

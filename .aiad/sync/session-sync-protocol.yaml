@@ -139,6 +139,63 @@ coordination:
     summary_format: "markdown"
     include_recent_actions: 10
 
+  # Provider-specific configurations
+  provider_configs:
+    claude:
+      heartbeat_enabled: true
+      auto_sync: true
+      lock_method: "file_lock"
+
+    gemini:
+      heartbeat_enabled: true
+      auto_sync: true
+      lock_method: "file_lock"
+
+    zed:
+      heartbeat_enabled: true
+      auto_sync: false
+      lock_method: "file_lock"
+
+    chatgpt:
+      # ChatGPT is stateless - special handling required
+      heartbeat_enabled: false
+      auto_sync: false
+      lock_method: "none"
+      stateless_mode: true
+      handoff_mode: "manual"
+      context_transfer: "archive_upload"
+
+      # ChatGPT-specific handoff requirements
+      handoff_requirements:
+        from_chatgpt:
+          - "Export conversation summary as markdown"
+          - "Document all code changes with complete file contents"
+          - "Note files that need to be modified locally"
+          - "Include quality impact assessment"
+        to_chatgpt:
+          - "Generate project archive (scripts/pack-sources.sh)"
+          - "Create handoff summary document"
+          - "Include current quality state"
+          - "List active next steps"
+
+      # Archive generation for ChatGPT sessions
+      archive_config:
+        generation_script: "scripts/pack-sources.sh"
+        mix_task: "mix context.chatgpt"
+        max_size_mb: 400
+        include_patterns:
+          - "CLAUDE.md"
+          - ".aiad/**/*.md"
+          - ".claude/AGENT_REGISTRY.md"
+          - ".claude/COMMAND_REGISTRY.md"
+          - "apps/*/lib/**/*.ex"
+          - "apps/*/test/**/*.exs"
+        exclude_patterns:
+          - "**/_build/**"
+          - "**/deps/**"
+          - "**/node_modules/**"
+          - "**/*.beam"
+
 # Event notifications
 events:
   session_started:

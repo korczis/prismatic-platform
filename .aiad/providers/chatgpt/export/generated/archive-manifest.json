@@ -1,0 +1,34 @@
+{
+  "name": "Prismatic Platform Knowledge Archive",
+  "version": "1.0.0",
+  "generated": "2025-12-08T21:43:45Z",
+  "contents": {
+    "documentation": [
+      "CLAUDE.md",
+      ".aiad/README.md",
+      ".aiad/SPEC.md",
+      ".claude/AGENT_REGISTRY.md",
+      ".claude/COMMAND_REGISTRY.md"
+    ],
+    "configuration": [
+      ".aiad/manifest.toml",
+      ".aiad/providers/chatgpt/adapter.yaml"
+    ],
+    "examples": [
+      "apps/prismatic/lib/",
+      "apps/prismatic_web/lib/"
+    ],
+    "tests": [
+      "apps/prismatic/test/",
+      "apps/prismatic_web/test/"
+    ]
+  },
+  "generation_command": "scripts/pack-sources.sh --target chatgpt",
+  "max_size_mb": 400,
+  "compression": "zip",
+  "notes": [
+    "Upload this archive to Custom GPT knowledge",
+    "Code Interpreter can extract and analyze contents",
+    "Regenerate periodically to include latest changes"
+  ]
+}

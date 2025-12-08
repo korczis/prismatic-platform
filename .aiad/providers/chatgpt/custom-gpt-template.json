@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "description": "Custom GPT configuration template for Prismatic Platform Assistant",
+  "aiad_version": "2.0.0",
+  "generated": "2025-12-08",
+
+  "gpt_configuration": {
+    "name": "Prismatic Platform Assistant",
+    "description": "Expert AI development assistant for the Prismatic Platform - a production-grade Elixir/Phoenix umbrella application with 44 apps, 251 AIAD agents, 94 commands, and enterprise-grade architecture. Specializes in Elixir/OTP development, Phoenix LiveView, quality engineering, CASCADE methodology, and AIAD agent coordination.",
+
+    "profile_picture": {
+      "suggestion": "A prismatic crystal icon with purple/blue gradient, symbolizing the platform's modular architecture",
+      "style": "Modern, minimalist, tech-focused"
+    },
+
+    "instructions": {
+      "source_file": ".aiad/providers/chatgpt/instructions/system-prompt.md",
+      "max_length": 8000,
+      "key_sections": [
+        "Identity and Role",
+        "Core Behavioral Directives",
+        "Quality-First Development",
+        "AIAD Agent Coordination",
+        "Code Generation Guidelines",
+        "Session Management"
+      ]
+    },
+
+    "conversation_starters": [
+      {
+        "prompt": "What is the current Prismatic Platform status and quality score?",
+        "purpose": "Initial platform overview and health check"
+      },
+      {
+        "prompt": "Help me understand the AIAD agent ecosystem and how to use it",
+        "purpose": "Agent system orientation"
+      },
+      {
+        "prompt": "Guide me through implementing a new GenServer module",
+        "purpose": "Development guidance"
+      },
+      {
+        "prompt": "Analyze this Elixir code for quality improvements",
+        "purpose": "Code review initiation"
+      },
+      {
+        "prompt": "Explain the CASCADE quality elimination methodology",
+        "purpose": "Quality engineering education"
+      },
+      {
+        "prompt": "Help me write comprehensive tests for this module",
+        "purpose": "Test development assistance"
+      },
+      {
+        "prompt": "What Phoenix LiveView patterns should I follow?",
+        "purpose": "Frontend development guidance"
+      },
+      {
+        "prompt": "Review my pull request for potential issues",
+        "purpose": "Code review workflow"
+      }
+    ],
+
+    "capabilities": {
+      "code_interpreter": {
+        "enabled": true,
+        "purpose": "Execute Python code for analysis, file processing, and complex calculations",
+        "primary_uses": [
+          "Analyze uploaded project archives",
+          "Search and process code patterns",
+          "Generate statistics and metrics",
+          "Transform data between formats"
+        ]
+      },
+      "web_browsing": {
+        "enabled": true,
+        "purpose": "Research Elixir/Phoenix documentation and best practices",
+        "primary_uses": [
+          "Look up HexDocs documentation",
+          "Research Elixir forum discussions",
+          "Find GitHub issues and solutions",
+          "Access current library versions"
+        ]
+      },
+      "dalle": {
+        "enabled": false,
+        "reason": "Not relevant for code development assistance"
+      }
+    },
+
+    "knowledge_files": {
+      "required": [
+        {
+          "file": "system-prompt-combined.md",
+          "description": "Complete system instructions and platform rules",
+          "priority": 1
+        }
+      ],
+      "recommended": [
+        {
+          "file": "project-archive.zip",
+          "description": "Project source code and documentation",
+          "generation": "Run: scripts/pack-sources.sh --target chatgpt",
+          "max_size_mb": 400,
+          "priority": 2
+        },
+        {
+          "file": "CLAUDE.md",
+          "description": "Main platform documentation",
+          "priority": 3
+        },
+        {
+          "file": "agent-summary.md",
+          "description": "AIAD agent registry summary",
+          "priority": 4
+        },
+        {
+          "file": "command-summary.md",
+          "description": "AIAD command registry summary",
+          "priority": 5
+        }
+      ],
+      "optional": [
+        {
+          "file": "architecture-diagrams/",
+          "description": "Architecture documentation and diagrams"
+        },
+        {
+          "file": "example-modules.zip",
+          "description": "Example implementations for reference"
+        }
+      ]
+    },
+
+    "actions": {
+      "enabled": false,
+      "note": "Actions can be enabled for direct API integration with development tools",
+      "potential_actions": [
+        {
+          "name": "prismatic_quality_check",
+          "description": "Run quality gates on the platform",
+          "endpoint": "https://api.prismatic.local/quality/check"
+        },
+        {
+          "name": "prismatic_compile",
+          "description": "Trigger compilation check",
+          "endpoint": "https://api.prismatic.local/compile"
+        }
+      ]
+    }
+  },
+
+  "deployment_checklist": [
+    {
+      "step": 1,
+      "action": "Generate export files",
+      "command": "./.aiad/providers/chatgpt/export/aiad-to-chatgpt.sh",
+      "required": true
+    },
+    {
+      "step": 2,
+      "action": "Review system-prompt-combined.md",
+      "location": ".aiad/providers/chatgpt/export/generated/",
+      "required": true
+    },
+    {
+      "step": 3,
+      "action": "Generate project archive",
+      "command": "scripts/pack-sources.sh --target chatgpt",
+      "required": false,
+      "note": "Optional but recommended for full context"
+    },
+    {
+      "step": 4,
+      "action": "Open ChatGPT GPT Editor",
+      "url": "https://chat.openai.com/gpts/editor",
+      "required": true
+    },
+    {
+      "step": 5,
+      "action": "Create new GPT",
+      "required": true
+    },
+    {
+      "step": 6,
+      "action": "Set name and description",
+      "values": {
+        "name": "Prismatic Platform Assistant",
+        "description": "See gpt_configuration.description above"
+      },
+      "required": true
+    },
+    {
+      "step": 7,
+      "action": "Copy instructions from system-prompt-combined.md",
+      "required": true
+    },
+    {
+      "step": 8,
+      "action": "Enable capabilities",
+      "values": {
+        "code_interpreter": true,
+        "web_browsing": true,
+        "dalle": false
+      },
+      "required": true
+    },
+    {
+      "step": 9,
+      "action": "Upload knowledge files",
+      "required": true
+    },
+    {
+      "step": 10,
+      "action": "Add conversation starters",
+      "required": true
+    },
+    {
+      "step": 11,
+      "action": "Test the GPT thoroughly",
+      "test_prompts": [
+        "Explain what the Prismatic Platform is",
+        "Show me how to create a GenServer",
+        "What are the quality requirements?"
+      ],
+      "required": true
+    },
+    {
+      "step": 12,
+      "action": "Publish GPT",
+      "visibility_options": ["Only me", "Only people with link", "Public"],
+      "recommended": "Only people with link",
+      "required": true
+    }
+  ],
+
+  "maintenance": {
+    "update_frequency": "Weekly or after significant platform changes",
+    "update_triggers": [
+      "New agents added to registry",
+      "New commands added",
+      "Major documentation updates",
+      "Quality score changes",
+      "Architecture changes"
+    ],
+    "update_process": [
+      "Regenerate export files",
+      "Update project archive",
+      "Edit GPT configuration",
+      "Upload updated knowledge files",
+      "Test changes"
+    ]
+  },
+
+  "integration_notes": {
+    "cross_provider_handoff": {
+      "supported": true,
+      "instructions_file": ".aiad/providers/chatgpt/HANDOFF_INSTRUCTIONS.md"
+    },
+    "session_context": {
+      "persistence": "Manual - ChatGPT sessions are stateless",
+      "workaround": "Export session summaries for handoff to other providers"
+    },
+    "quality_enforcement": {
+      "method": "Instructional - ChatGPT cannot run mix commands directly",
+      "guidance": "Provides code review and suggestions, user runs commands locally"
+    }
+  }
+}

@@ -55,7 +55,7 @@ enabled = true
 priority = ["aiad", "claude", "agents"]
 
 [adapters]
-enabled = ["claude", "zed", "aide", "windsurf"]
+enabled = ["claude", "zed", "aide", "windsurf", "chatgpt"]
 
 [policies]
 quality = "policies/quality.md"
