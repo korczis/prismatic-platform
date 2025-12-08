@@ -162,8 +162,8 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   @impl GenServer
   def init(opts) do
     state = %__MODULE__{
-      thresholds: Map.merge(@default_thresholds, opts[:thresholds] || %{}),
-      autonomous_mode: opts[:autonomous_mode] || true,
+      thresholds: Map.merge(@default_thresholds, Keyword.get(opts, :thresholds, %{})),
+      autonomous_mode: Keyword.get(opts, :autonomous_mode, true),
       last_evolution: nil,
       learning_engine: init_learning_engine(),
       prediction_models: init_prediction_models(),
@@ -359,7 +359,7 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   end
 
   defp analyze_evolution_necessity(state, opts) do
-    force = opts[:force] || false
+    force = Keyword.get(opts, :force, false)
 
     cond do
       force ->
@@ -377,15 +377,18 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   defp check_warning_thresholds(state) do
     case WarningAggregator.get_stats() do
       {:ok, stats} ->
+        critical_count = Map.get(stats, :critical_count, 0)
+        warning_count_5min = Map.get(stats, :warning_count_5min, 0)
+
         cond do
-          stats[:critical_count] >= state.thresholds.critical_warning_threshold ->
+          critical_count >= state.thresholds.critical_warning_threshold ->
             {:evolution_needed,
-             "Critical warning threshold exceeded: #{stats[:critical_count]}",
+             "Critical warning threshold exceeded: #{critical_count}",
              generate_warning_recommendations(stats)}
 
-          stats[:warning_count_5min] >= state.thresholds.warning_threshold ->
+          warning_count_5min >= state.thresholds.warning_threshold ->
             {:evolution_needed,
-             "Warning threshold exceeded: #{stats[:warning_count_5min]} warnings in 5 minutes",
+             "Warning threshold exceeded: #{warning_count_5min} warnings in 5 minutes",
              generate_warning_recommendations(stats)}
 
           true ->
