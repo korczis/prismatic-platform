@@ -51,46 +51,44 @@ defmodule PrismaticBrowser.Telemetry do
     :telemetry.attach_many(
       "prismatic-browser-handler",
       events,
-      fn event, measurements, metadata, config ->
-        handle_event(event, measurements, metadata, config)
-      end,
+      &__MODULE__.handle_event/4,
       nil
     )
 
     {:ok, %{}}
   end
 
-  defp handle_event([:browser_pool, :execute, :start], _measurements, metadata, _config) do
+  def handle_event([:browser_pool, :execute, :start], _measurements, metadata, _config) do
     session_id = Map.get(metadata, :session_id, "unknown")
     Logger.debug("Browser execution started: #{session_id}")
   end
 
-  defp handle_event([:browser_pool, :execute, :stop], measurements, metadata, _config) do
+  def handle_event([:browser_pool, :execute, :stop], measurements, metadata, _config) do
     session_id = Map.get(metadata, :session_id, "unknown")
     Logger.info("Browser execution completed in #{measurements.duration}ms: #{session_id}")
   end
 
-  defp handle_event([:browser_pool, :execute, :exception], _measurements, metadata, _config) do
+  def handle_event([:browser_pool, :execute, :exception], _measurements, metadata, _config) do
     session_id = Map.get(metadata, :session_id, "unknown")
     error = Map.get(metadata, :error, "unknown error")
     Logger.error("Browser execution failed: #{session_id} - #{error}")
   end
 
-  defp handle_event([:source, :search, :start], _measurements, metadata, _config) do
+  def handle_event([:source, :search, :start], _measurements, metadata, _config) do
     Logger.debug("Source search started: #{metadata.source}")
   end
 
-  defp handle_event([:source, :search, :stop], measurements, metadata, _config) do
+  def handle_event([:source, :search, :stop], measurements, metadata, _config) do
     Logger.info(
       "Source search completed in #{measurements.duration}ms: #{metadata.source} (#{metadata.results_count} results)"
     )
   end
 
-  defp handle_event([:source, :search, :exception], _measurements, metadata, _config) do
+  def handle_event([:source, :search, :exception], _measurements, metadata, _config) do
     Logger.error("Source search failed: #{metadata.source} - #{metadata.error}")
   end
 
-  defp handle_event([:evidence, :screenshot, :saved], _measurements, metadata, _config) do
+  def handle_event([:evidence, :screenshot, :saved], _measurements, metadata, _config) do
     Logger.info("Screenshot saved: #{metadata.path}")
   end
 
