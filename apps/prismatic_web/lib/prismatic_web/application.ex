@@ -96,6 +96,8 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.Billing.Supervisor,
       # Revenue Engine - Revenue optimization and lifecycle management
       PrismaticWeb.RevenueEngine,
+      # Lead Storage for product landing pages (customer acquisition)
+      PrismaticWeb.Leads.LeadStore,
       # Start to serve requests, typically the last entry
       PrismaticWeb.Endpoint
     ]
