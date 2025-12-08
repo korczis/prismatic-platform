@@ -1010,7 +1010,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   >
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{screening.name}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {screening.metadata[:position] || "-"}
+                      {Map.get(screening.metadata || %{}, :position, "-")}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap"><.risk_badge level={screening.risk_level} /></td>
                     <td class="px-6 py-4 whitespace-nowrap">
