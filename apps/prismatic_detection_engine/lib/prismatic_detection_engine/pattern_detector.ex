@@ -1329,7 +1329,51 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     if hub_nodes == [], do: nil, else: create_pattern(:hub_nodes, %{hubs: hub_nodes}, 0.85)
   end
 
-  defp detect_hub_nodes(_network), do: nil
+  defp detect_hub_nodes(network) when is_map(network) do
+    %{nodes: nodes, edges: edges} = network
+
+    case {nodes, edges} do
+      {[], _} -> nil
+      {_, []} -> nil
+      _ ->
+        # Calculate degree centrality for each node
+        adjacency = build_adjacency_map(edges)
+
+        node_degrees =
+          nodes
+          |> Enum.map(fn node_id ->
+            degree = length(Map.get(adjacency, node_id, []))
+            {node_id, degree}
+          end)
+
+        # Calculate statistics to identify hubs
+        degrees = Enum.map(node_degrees, fn {_id, degree} -> degree end)
+        mean_degree = Enum.sum(degrees) / length(degrees)
+        std_dev = calculate_standard_deviation(degrees, mean_degree)
+
+        # Nodes with degree > mean + 2*std_dev are considered hubs
+        hub_threshold = mean_degree + 2 * std_dev
+
+        hubs =
+          node_degrees
+          |> Enum.filter(fn {_id, degree} -> degree > hub_threshold end)
+          |> Enum.sort_by(fn {_id, degree} -> degree end, :desc)
+          |> Enum.map(fn {node_id, degree} ->
+            %{
+              node_id: node_id,
+              degree: degree,
+              centrality_score: degree / max(1, length(nodes) - 1),
+              hub_strength: (degree - mean_degree) / max(1, std_dev),
+              connections: Map.get(adjacency, node_id, [])
+            }
+          end)
+
+        case hubs do
+          [] -> nil
+          _ -> hubs
+        end
+    end
+  end
 
   # Find bridge nodes connecting different network clusters.
   # Returns list of bridge nodes with clusters they connect, or nil for empty networks.
@@ -1380,7 +1424,73 @@ defmodule PrismaticDetectionEngine.PatternDetector do
       else: create_pattern(:bridge_nodes, %{bridges: bridge_nodes}, 0.8)
   end
 
-  defp detect_bridge_nodes(_network), do: nil
+  defp detect_bridge_nodes(network) when is_map(network) do
+    %{nodes: nodes, edges: edges} = network
+
+    case {nodes, edges} do
+      {[], _} -> nil
+      {_, []} -> nil
+      {nodes, ^edges} when length(nodes) < 3 -> nil  # Need at least 3 nodes for bridges
+      _ ->
+        # Build adjacency list for efficient traversal
+        adjacency = build_adjacency_map(edges)
+
+        # Detect communities using simple label propagation
+        communities = detect_communities_label_propagation(nodes, adjacency)
+
+        # Find nodes that connect different communities
+        bridge_candidates =
+          nodes
+          |> Enum.filter(fn node_id ->
+            node_connections = Map.get(adjacency, node_id, [])
+
+            # Get communities of connected nodes
+            connected_communities =
+              node_connections
+              |> Enum.map(fn connected_node ->
+                find_node_community(connected_node, communities)
+              end)
+              |> Enum.uniq()
+              |> Enum.reject(&is_nil/1)
+
+            # Bridge if connects 2+ different communities
+            length(connected_communities) >= 2
+          end)
+
+        # Calculate bridge metrics for each candidate
+        bridges =
+          bridge_candidates
+          |> Enum.map(fn node_id ->
+            node_connections = Map.get(adjacency, node_id, [])
+
+            connected_communities =
+              node_connections
+              |> Enum.map(fn connected_node ->
+                find_node_community(connected_node, communities)
+              end)
+              |> Enum.uniq()
+              |> Enum.reject(&is_nil/1)
+
+            # Calculate bridge strength
+            bridge_strength = calculate_bridge_strength(node_id, communities, adjacency)
+
+            %{
+              node_id: node_id,
+              connected_communities: connected_communities,
+              community_count: length(connected_communities),
+              bridge_strength: bridge_strength,
+              connections: node_connections,
+              is_critical: bridge_strength > 0.8
+            }
+          end)
+          |> Enum.sort_by(& &1.bridge_strength, :desc)
+
+        case bridges do
+          [] -> nil
+          _ -> bridges
+        end
+    end
+  end
 
   # Identify unusual connection patterns in network.
   # Returns list of anomalous connections with scores and reasons, or nil for empty networks.
@@ -2568,6 +2678,40 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     :math.sqrt(variance)
   end
 
+  # Calculate standard deviation (wrapper for consistency with legacy API)
+  defp calculate_standard_deviation(values, mean), do: safe_std_dev(values, mean)
+
+  # Find which community a node belongs to
+  defp find_node_community(node_id, communities) do
+    Map.get(communities, node_id)
+  end
+
+  # Calculate bridge strength for a node connecting multiple communities
+  defp calculate_bridge_strength(node_id, communities, adjacency) do
+    connections = Map.get(adjacency, node_id, [])
+
+    if connections == [] do
+      0.0
+    else
+      # Get communities of all connected nodes
+      connected_communities =
+        connections
+        |> Enum.map(fn conn_id -> Map.get(communities, conn_id) end)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.uniq()
+
+      # Bridge strength = number of unique communities connected / total connections
+      community_count = length(connected_communities)
+      connection_count = length(connections)
+
+      if connection_count > 0 do
+        min(1.0, community_count / max(1, connection_count / 2))
+      else
+        0.0
+      end
+    end
+  end
+
   # Community detection using label propagation (simplified)
   defp detect_communities_label_propagation(nodes, adjacency) do
     node_ids = Enum.map(nodes, &extract_node_id/1)
@@ -2794,5 +2938,20 @@ defmodule PrismaticDetectionEngine.PatternDetector do
 
     cluster = [point | nearby]
     cluster_points_recursive(far, epsilon, [cluster | clusters])
+  end
+
+  # Calculate standard deviation for a list of numbers given the mean
+  defp calculate_standard_deviation(numbers, mean) when is_list(numbers) and is_number(mean) do
+    if length(numbers) <= 1 do
+      0.0
+    else
+      variance =
+        numbers
+        |> Enum.map(fn x -> :math.pow(x - mean, 2) end)
+        |> Enum.sum()
+        |> Kernel./(length(numbers) - 1)  # Sample standard deviation
+
+      :math.sqrt(variance)
+    end
   end
 end
