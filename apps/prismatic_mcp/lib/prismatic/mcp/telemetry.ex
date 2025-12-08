@@ -265,7 +265,7 @@ defmodule Prismatic.MCP.Telemetry do
     update_counter([:mcp, :cache, :hit, Map.get(metadata, :type)])
   end
 
-  defp handle_cache_event([:mcp, :cache, :miss], _measurements, metadata, _config) do
+  def handle_cache_event([:mcp, :cache, :miss], _measurements, metadata, _config) do
     Logger.debug("Cache miss",
       type: Map.get(metadata, :type),
       reason: Map.get(metadata, :reason)
@@ -274,7 +274,7 @@ defmodule Prismatic.MCP.Telemetry do
     update_counter([:mcp, :cache, :miss, Map.get(metadata, :type)])
   end
 
-  defp handle_cache_event([:mcp, :cache, :put], measurements, metadata, _config) do
+  def handle_cache_event([:mcp, :cache, :put], measurements, metadata, _config) do
     Logger.debug("Cache put",
       type: Map.get(metadata, :type),
       ttl: Map.get(measurements, :ttl)
@@ -283,7 +283,7 @@ defmodule Prismatic.MCP.Telemetry do
     update_counter([:mcp, :cache, :put, Map.get(metadata, :type)])
   end
 
-  defp handle_cache_event([:mcp, :cache, :invalidate], measurements, metadata, _config) do
+  def handle_cache_event([:mcp, :cache, :invalidate], measurements, metadata, _config) do
     Logger.info("Cache invalidated",
       instance_id: Map.get(metadata, :instance_id),
       entries_removed: Map.get(measurements, :entries_removed)
@@ -292,7 +292,7 @@ defmodule Prismatic.MCP.Telemetry do
     update_counter([:mcp, :cache, :invalidate])
   end
 
-  defp handle_cache_event([:mcp, :cache, :clear], measurements, _metadata, _config) do
+  def handle_cache_event([:mcp, :cache, :clear], measurements, _metadata, _config) do
     Logger.info("Cache cleared", entries_cleared: Map.get(measurements, :entries_cleared))
     update_counter([:mcp, :cache, :clear])
   end
