@@ -337,7 +337,7 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
   end
 
   defp build_addresses(data) do
-    raw_addresses = data[:addresses] || data[:address] || []
+    raw_addresses = Map.get(data, :addresses) || Map.get(data, :address) || []
 
     case raw_addresses do
       [] -> []
@@ -389,11 +389,11 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
       equity: extract_financial_value(data, [:equity, :shareholder_equity]),
       employees: extract_numeric_value(data, [:employees, :employee_count, :staff_count, :workforce_size]),
       founded_year: extract_numeric_value(data, [:founded, :founded_year, :establishment_year]),
-      fiscal_year_end: data[:fiscal_year_end] || data[:year_end],
-      currency: data[:currency] || data[:base_currency] || "USD",
-      financial_status: data[:financial_status] || :unknown,
-      credit_rating: data[:credit_rating],
-      last_financial_update: data[:last_financial_update] || data[:financial_timestamp]
+      fiscal_year_end: Map.get(data, :fiscal_year_end) || Map.get(data, :year_end),
+      currency: Map.get(data, :currency) || Map.get(data, :base_currency) || "USD",
+      financial_status: Map.get(data, :financial_status) || :unknown,
+      credit_rating: Map.get(data, :credit_rating),
+      last_financial_update: Map.get(data, :last_financial_update) || Map.get(data, :financial_timestamp)
     }
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Map.new()
@@ -410,32 +410,32 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
       instagram: extract_contact_value(data, [:instagram, :instagram_handle]),
       alternative_emails: extract_contact_list(data, [:alt_emails, :alternative_emails, :secondary_emails]),
       alternative_phones: extract_contact_list(data, [:alt_phones, :alternative_phones, :secondary_phones]),
-      contact_person: data[:contact_person] || data[:primary_contact],
-      support_email: data[:support_email] || data[:customer_support],
-      sales_email: data[:sales_email] || data[:sales_contact]
+      contact_person: Map.get(data, :contact_person) || Map.get(data, :primary_contact),
+      support_email: Map.get(data, :support_email) || Map.get(data, :customer_support),
+      sales_email: Map.get(data, :sales_email) || Map.get(data, :sales_contact)
     }
     |> Enum.reject(fn {_k, v} -> is_nil(v) or v == [] end)
     |> Map.new()
   end
   defp build_operational_info(data) do
     %{
-      industry: data[:industry] || data[:industry_code] || data[:primary_industry],
-      sector: data[:sector] || data[:business_sector],
-      business_type: data[:business_type] || data[:entity_type] || data[:company_type],
-      legal_form: data[:legal_form] || data[:legal_structure],
-      sic_code: data[:sic_code] || data[:standard_industrial_classification],
-      naics_code: data[:naics_code] || data[:north_american_industry_classification],
-      operating_status: data[:operating_status] || data[:business_status] || :active,
-      registration_number: data[:registration_number] || data[:company_registration],
-      tax_id: data[:tax_id] || data[:tax_identification_number],
-      vat_number: data[:vat_number] || data[:vat_registration],
-      trade_registry: data[:trade_registry] || data[:commercial_registry],
+      industry: Map.get(data, :industry) || Map.get(data, :industry_code) || Map.get(data, :primary_industry),
+      sector: Map.get(data, :sector) || Map.get(data, :business_sector),
+      business_type: Map.get(data, :business_type) || Map.get(data, :entity_type) || Map.get(data, :company_type),
+      legal_form: Map.get(data, :legal_form) || Map.get(data, :legal_structure),
+      sic_code: Map.get(data, :sic_code) || Map.get(data, :standard_industrial_classification),
+      naics_code: Map.get(data, :naics_code) || Map.get(data, :north_american_industry_classification),
+      operating_status: Map.get(data, :operating_status) || Map.get(data, :business_status) || :active,
+      registration_number: Map.get(data, :registration_number) || Map.get(data, :company_registration),
+      tax_id: Map.get(data, :tax_id) || Map.get(data, :tax_identification_number),
+      vat_number: Map.get(data, :vat_number) || Map.get(data, :vat_registration),
+      trade_registry: Map.get(data, :trade_registry) || Map.get(data, :commercial_registry),
       licenses: extract_licenses_list(data),
       certifications: extract_certifications_list(data),
       operating_countries: extract_countries_list(data, [:countries, :operating_countries, :markets]),
-      parent_company: data[:parent_company] || data[:parent_organization],
+      parent_company: Map.get(data, :parent_company) || Map.get(data, :parent_organization),
       subsidiaries: extract_subsidiaries_list(data),
-      business_hours: data[:business_hours] || data[:operating_hours]
+      business_hours: Map.get(data, :business_hours) || Map.get(data, :operating_hours)
     }
     |> Enum.reject(fn {_k, v} -> is_nil(v) or v == [] end)
     |> Map.new()
@@ -517,7 +517,7 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
   end
 
   defp extract_financial_value(data, key) when is_atom(key) do
-    case data[key] do
+    case Map.get(data, key) do
       value when is_number(value) -> value
       value when is_binary(value) -> parse_financial_string(value)
       _ -> nil
@@ -543,7 +543,7 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
   end
 
   defp extract_numeric_value(data, key) when is_atom(key) do
-    case data[key] do
+    case Map.get(data, key) do
       value when is_integer(value) -> value
       value when is_binary(value) ->
         case Integer.parse(value) do
@@ -561,7 +561,7 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
   end
 
   defp extract_contact_value(data, key) when is_atom(key) do
-    value = data[key]
+    value = Map.get(data, key)
     if is_binary(value) and String.length(value) > 0, do: String.trim(value), else: nil
   end
 
@@ -576,14 +576,14 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
 
   # Helper functions for operational data
   defp extract_licenses_list(data) do
-    (data[:licenses] || data[:business_licenses] || [])
+    (Map.get(data, :licenses) || Map.get(data, :business_licenses) || [])
     |> ensure_list()
     |> Enum.map(&normalize_license_entry/1)
     |> Enum.reject(&is_nil/1)
   end
 
   defp extract_certifications_list(data) do
-    (data[:certifications] || data[:certificates] || [])
+    (Map.get(data, :certifications) || Map.get(data, :certificates) || [])
     |> ensure_list()
     |> Enum.map(&normalize_certification_entry/1)
     |> Enum.reject(&is_nil/1)
@@ -591,13 +591,13 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
 
   defp extract_countries_list(data, keys) when is_list(keys) do
     keys
-    |> Enum.find_value(&(data[&1]))
+    |> Enum.find_value(&(Map.get(data, &1)))
     |> ensure_list()
     |> Enum.filter(&is_binary/1)
   end
 
   defp extract_subsidiaries_list(data) do
-    (data[:subsidiaries] || data[:subsidiary_companies] || [])
+    (Map.get(data, :subsidiaries) || Map.get(data, :subsidiary_companies) || [])
     |> ensure_list()
     |> Enum.map(&normalize_subsidiary_entry/1)
     |> Enum.reject(&is_nil/1)
