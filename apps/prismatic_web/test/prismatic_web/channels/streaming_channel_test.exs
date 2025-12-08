@@ -52,16 +52,19 @@ defmodule PrismaticWeb.StreamingChannelTest do
 
   describe "start_stream" do
     test "rejects start_stream when already streaming", %{socket: socket} do
-      # First, start a stream to set is_streaming to true in the channel process
+      # Start first stream
       push(socket, "start_stream", %{"prompt" => "First prompt"})
 
-      # Wait for stream_start to confirm the first stream is active
-      assert_push "stream_start", _payload
-
-      # Now try to start another stream - should be rejected
+      # Immediately try to start second stream (before first completes)
+      # This tests the guard clause in handle_in/3
       ref = push(socket, "start_stream", %{"prompt" => "Second prompt"})
 
+      # Should receive error reply for second stream
       assert_reply ref, :error, %{reason: "already_streaming"}
+
+      # First stream should still complete normally
+      assert_push "stream_start", _payload
+      assert_receive %Phoenix.Socket.Message{event: "stream_complete"}, 5000
     end
 
     test "accepts start_stream parameters", %{socket: socket} do
