@@ -115,18 +115,16 @@ defmodule Prismatic.MCP.Telemetry do
     :telemetry.attach_many(
       "mcp-client-handler",
       events,
-      fn event, measurements, metadata, config ->
-        handle_client_event(event, measurements, metadata, config)
-      end,
+      &__MODULE__.handle_client_event/4,
       %{}
     )
   end
 
-  defp handle_client_event([:mcp, :client, operation, :start], _measurements, metadata, _config) do
+  def handle_client_event([:mcp, :client, operation, :start], _measurements, metadata, _config) do
     Logger.debug("MCP Client #{operation} started", metadata: metadata)
   end
 
-  defp handle_client_event([:mcp, :client, operation, :stop], measurements, metadata, _config) do
+  def handle_client_event([:mcp, :client, operation, :stop], measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     Logger.debug("MCP Client #{operation} completed",
@@ -157,21 +155,19 @@ defmodule Prismatic.MCP.Telemetry do
     :telemetry.attach_many(
       "mcp-worker-handler",
       events,
-      fn event, measurements, metadata, config ->
-        handle_worker_event(event, measurements, metadata, config)
-      end,
+      &__MODULE__.handle_worker_event/4,
       %{}
     )
   end
 
-  defp handle_worker_event([:mcp, :worker, :request, :start], _measurements, metadata, _config) do
+  def handle_worker_event([:mcp, :worker, :request, :start], _measurements, metadata, _config) do
     Logger.debug("MCP Worker request started",
       method: Map.get(metadata, :method),
       url: Map.get(metadata, :url)
     )
   end
 
-  defp handle_worker_event([:mcp, :worker, :request, :stop], measurements, metadata, _config) do
+  def handle_worker_event([:mcp, :worker, :request, :stop], measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     Logger.debug("MCP Worker request completed",
@@ -184,7 +180,7 @@ defmodule Prismatic.MCP.Telemetry do
     track_duration([:mcp, :worker, :request], duration_ms)
   end
 
-  defp handle_worker_event(
+  def handle_worker_event(
          [:mcp, :worker, :circuit_breaker, state],
          _measurements,
          metadata,
@@ -210,14 +206,12 @@ defmodule Prismatic.MCP.Telemetry do
     :telemetry.attach_many(
       "mcp-discovery-handler",
       events,
-      fn event, measurements, metadata, config ->
-        handle_discovery_event(event, measurements, metadata, config)
-      end,
+      &__MODULE__.handle_discovery_event/4,
       %{}
     )
   end
 
-  defp handle_discovery_event(
+  def handle_discovery_event(
          [:mcp, :discovery, :instance, :registered],
          measurements,
          metadata,
@@ -233,7 +227,7 @@ defmodule Prismatic.MCP.Telemetry do
     update_gauge([:mcp, :discovery, :total_instances], Map.get(measurements, :total_instances))
   end
 
-  defp handle_discovery_event(
+  def handle_discovery_event(
          [:mcp, :discovery, :health_check, result],
          _measurements,
          metadata,
@@ -261,14 +255,12 @@ defmodule Prismatic.MCP.Telemetry do
     :telemetry.attach_many(
       "mcp-cache-handler",
       events,
-      fn event, measurements, metadata, config ->
-        handle_cache_event(event, measurements, metadata, config)
-      end,
+      &__MODULE__.handle_cache_event/4,
       %{}
     )
   end
 
-  defp handle_cache_event([:mcp, :cache, :hit], _measurements, metadata, _config) do
+  def handle_cache_event([:mcp, :cache, :hit], _measurements, metadata, _config) do
     Logger.debug("Cache hit", type: Map.get(metadata, :type))
     update_counter([:mcp, :cache, :hit, Map.get(metadata, :type)])
   end
