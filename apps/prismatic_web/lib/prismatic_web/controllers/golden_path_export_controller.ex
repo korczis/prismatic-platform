@@ -43,7 +43,7 @@ defmodule PrismaticWeb.GoldenPathExportController do
       # Track PDF export for analytics
       session_id = get_session(conn, :golden_path_session_id) || "unknown"
       investigation_type = determine_investigation_type(result)
-      investigation_id = result[:target] || "unknown"
+      investigation_id = Map.get(result, :target, "unknown")
 
       GoldenPathAnalytics.track_pdf_export(session_id, investigation_id, investigation_type)
 
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.GoldenPathExportController do
 
   # Determine investigation type from result data
   defp determine_investigation_type(result) do
-    target = result[:target] || ""
+    target = Map.get(result, :target, "")
 
     cond do
       String.contains?(target, "@") -> :email
@@ -147,7 +147,7 @@ defmodule PrismaticWeb.GoldenPathExportController do
 
   # Generate filename for PDF download
   defp generate_filename(result) do
-    target = result[:target] || "investigation"
+    target = Map.get(result, :target, "investigation")
     # Sanitize target for filename
     safe_target =
       target
