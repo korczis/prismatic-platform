@@ -130,10 +130,6 @@ defmodule Prismatic.Healing.WarningAggregator do
     {:noreply, %{state | warning_counts: updated_counts}}
   end
 
-  # Validate timestamp - must be an integer (milliseconds)
-  defp validate_timestamp(timestamp) when is_integer(timestamp), do: timestamp
-  defp validate_timestamp(_), do: System.system_time(:millisecond)
-
   @impl GenServer
   def handle_cast({:force_trigger_healing, category, reason}, state) do
     Logger.warning("[WarningAggregator] Force triggering self-healing for #{category}: #{reason}")
@@ -192,6 +188,10 @@ defmodule Prismatic.Healing.WarningAggregator do
   end
 
   # Private functions
+
+  # Validate timestamp - must be an integer (milliseconds)
+  defp validate_timestamp(timestamp) when is_integer(timestamp), do: timestamp
+  defp validate_timestamp(_), do: System.system_time(:millisecond)
 
   defp classify_warning(message, metadata) do
     cond do

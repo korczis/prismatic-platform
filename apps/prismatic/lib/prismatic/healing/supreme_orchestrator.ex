@@ -483,9 +483,15 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
 
   defp execute_system_evolution(reason, state) do
     # Check if we can trigger evolution (not in cooldown)
-    result = AutonomousEngine.trigger_evolution_analysis()
-    Logger.info("[SupremeOrchestrator] System evolution triggered successfully")
-    {:ok, %{triggered: true, reason: reason, result: result}, state}
+    try do
+      result = AutonomousEngine.trigger_evolution_analysis()
+      Logger.info("[SupremeOrchestrator] System evolution triggered successfully")
+      {:ok, %{triggered: true, reason: reason, result: result}, state}
+    rescue
+      e ->
+        Logger.error("[SupremeOrchestrator] System evolution failed: #{inspect(e)}")
+        {:error, e, state}
+    end
   end
 
   defp activate_emergency_mode(state, reason) do
