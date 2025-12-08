@@ -355,7 +355,12 @@ defmodule PrismaticCer.Screening do
     supplier_risk_task = Task.async(fn -> check_supplier_risk(name, params) end)
     supplier_risk_results = [Task.await(supplier_risk_task, 55_000)]
 
-    all_results = registry_results ++ osint_results ++ technical_security_results ++ legal_economic_results ++ supplier_risk_results
+    all_results =
+      registry_results ++
+        osint_results ++
+        technical_security_results ++
+        legal_economic_results ++
+        supplier_risk_results
 
     findings =
       all_results
@@ -507,7 +512,7 @@ defmodule PrismaticCer.Screening do
     amount = Map.get(data, :amount_owed)
 
     cond do
-      status in ["active", "aktivní", "probíhá"] && is_high_amount?(amount) ->
+      status in ["active", "aktivní", "probíhá"] && high_amount?(amount) ->
         :critical
 
       status in ["active", "aktivní", "probíhá"] ->
@@ -521,10 +526,10 @@ defmodule PrismaticCer.Screening do
     end
   end
 
-  defp is_high_amount?(nil), do: false
-  defp is_high_amount?(%Decimal{} = amount), do: Decimal.gt?(amount, Decimal.new(100_000))
-  defp is_high_amount?(amount) when is_number(amount), do: amount > 100_000
-  defp is_high_amount?(_), do: false
+  defp high_amount?(nil), do: false
+  defp high_amount?(%Decimal{} = amount), do: Decimal.gt?(amount, Decimal.new(100_000))
+  defp high_amount?(amount) when is_number(amount), do: amount > 100_000
+  defp high_amount?(_), do: false
 
   defp build_execution_description(data) do
     case_num = Map.get(data, :case_number) || "unknown"

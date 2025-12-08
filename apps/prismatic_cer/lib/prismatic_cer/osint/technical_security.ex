@@ -325,51 +325,55 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
 
     # Generate findings for password-related breaches
     findings =
-      if length(password_breaches) > 0 do
-        critical_count = count_critical_password_breaches(password_breaches)
-        recent_count = count_recent_breaches(password_breaches, 365)
+      case password_breaches do
+        [_ | _] ->
+          breach_count = length(password_breaches)
+          critical_count = count_critical_password_breaches(password_breaches)
+          recent_count = count_recent_breaches(password_breaches, 365)
 
-        severity =
-          cond do
-            critical_count > 0 -> :critical
-            recent_count > 0 -> :warning
-            true -> :info
-          end
+          severity =
+            cond do
+              critical_count > 0 -> :critical
+              recent_count > 0 -> :warning
+              true -> :info
+            end
 
-        [
-          %{
-            type: :password_exposed_in_breach,
-            severity: severity,
-            description: "Password data exposed in #{length(password_breaches)} breach(es), #{critical_count} with plaintext passwords",
-            breach_name: get_most_severe_breach_name(password_breaches),
-            breach_date: get_most_recent_breach_date(password_breaches),
-            data_classes: get_all_password_classes(password_breaches),
-            data: %{
-              breach_count: length(password_breaches),
-              critical_count: critical_count,
-              recent_count: recent_count,
-              breach_names: Enum.map(password_breaches, &get_breach_name/1) |> Enum.take(5)
+          [
+            %{
+              type: :password_exposed_in_breach,
+              severity: severity,
+              description: "Password data exposed in #{breach_count} breach(es), #{critical_count} with plaintext passwords",
+              breach_name: get_most_severe_breach_name(password_breaches),
+              breach_date: get_most_recent_breach_date(password_breaches),
+              data_classes: get_all_password_classes(password_breaches),
+              data: %{
+                breach_count: breach_count,
+                critical_count: critical_count,
+                recent_count: recent_count,
+                breach_names: Enum.map(password_breaches, &get_breach_name/1) |> Enum.take(5)
+              }
             }
-          }
-          | findings
-        ]
-      else
-        findings
+            | findings
+          ]
+
+        [] ->
+          findings
       end
 
     # Check for password reuse indicators (multiple breaches with passwords)
+    pwd_breach_count = length(password_breaches)
     findings =
-      if length(password_breaches) > 2 do
+      if pwd_breach_count > 2 do
         [
           %{
             type: :password_reuse_risk,
             severity: :warning,
-            description: "Email found in #{length(password_breaches)} password breaches - high likelihood of password reuse",
+            description: "Email found in #{pwd_breach_count} password breaches - high likelihood of password reuse",
             breach_name: nil,
             breach_date: nil,
             data_classes: ["Passwords"],
             data: %{
-              breach_count: length(password_breaches),
+              breach_count: pwd_breach_count,
               risk_reason: "Multiple password exposures indicate potential password reuse"
             }
           }
@@ -395,23 +399,26 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
         "Password strengths" in data_classes
       end)
 
-    if length(weak_password_breaches) > 0 do
-      [
-        %{
-          type: :weak_password_detected,
-          severity: :critical,
-          description: "Weak password detected in #{length(weak_password_breaches)} breach(es) - password strength data exposed",
-          breach_name: get_breach_name(hd(weak_password_breaches)),
-          breach_date: get_breach_date(hd(weak_password_breaches)),
-          data_classes: ["Password strengths"],
-          data: %{
-            breach_count: length(weak_password_breaches),
-            breach_names: Enum.map(weak_password_breaches, &get_breach_name/1)
+    case weak_password_breaches do
+      [first | _] = non_empty ->
+        weak_count = length(non_empty)
+        [
+          %{
+            type: :weak_password_detected,
+            severity: :critical,
+            description: "Weak password detected in #{weak_count} breach(es) - password strength data exposed",
+            breach_name: get_breach_name(first),
+            breach_date: get_breach_date(first),
+            data_classes: ["Password strengths"],
+            data: %{
+              breach_count: weak_count,
+              breach_names: Enum.map(non_empty, &get_breach_name/1)
+            }
           }
-        }
-      ]
-    else
-      []
+        ]
+
+      [] ->
+        []
     end
   end
 
@@ -569,30 +576,33 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
       end)
 
     findings =
-      if length(sensitive_breaches) > 0 do
-        exposed_types =
-          sensitive_breaches
-          |> Enum.flat_map(&get_data_classes/1)
-          |> Enum.filter(&(&1 in sensitive_classes))
-          |> Enum.uniq()
+      case sensitive_breaches do
+        [_ | _] ->
+          sensitive_count = length(sensitive_breaches)
+          exposed_types =
+            sensitive_breaches
+            |> Enum.flat_map(&get_data_classes/1)
+            |> Enum.filter(&(&1 in sensitive_classes))
+            |> Enum.uniq()
 
-        [
-          %{
-            type: :sensitive_data_exposure,
-            severity: :critical,
-            description: "Sensitive data exposed: #{Enum.join(exposed_types, ", ")}",
-            account_count: 1,
-            breach_count: length(sensitive_breaches),
-            timeline: %{},
-            data: %{
-              exposed_types: exposed_types,
-              breach_names: Enum.map(sensitive_breaches, &get_breach_name/1)
+          [
+            %{
+              type: :sensitive_data_exposure,
+              severity: :critical,
+              description: "Sensitive data exposed: #{Enum.join(exposed_types, ", ")}",
+              account_count: 1,
+              breach_count: sensitive_count,
+              timeline: %{},
+              data: %{
+                exposed_types: exposed_types,
+                breach_names: Enum.map(sensitive_breaches, &get_breach_name/1)
+              }
             }
-          }
-          | findings
-        ]
-      else
-        findings
+            | findings
+          ]
+
+        [] ->
+          findings
       end
 
     # Check for repeated compromise pattern (same email, many breaches)
@@ -699,7 +709,7 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
 
   defp calculate_password_risk([]), do: 0.0
 
-  defp calculate_password_risk(findings) do
+  defp calculate_password_risk([_ | _] = findings) do
     has_weak_password = Enum.any?(findings, &(&1.type == :weak_password_detected))
     has_password_reuse = Enum.any?(findings, &(&1.type == :password_reuse_risk))
     has_critical = Enum.any?(findings, &(&1.severity == :critical))
@@ -710,8 +720,7 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
       has_password_reuse && has_critical -> 0.7
       has_password_reuse -> 0.5
       has_critical -> 0.6
-      length(findings) > 0 -> 0.3
-      true -> 0.0
+      true -> 0.3
     end
   end
 

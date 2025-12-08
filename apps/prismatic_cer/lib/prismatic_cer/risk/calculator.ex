@@ -224,12 +224,24 @@ defmodule PrismaticCer.Risk.Calculator do
   def aggregate_risk(entities) when is_list(entities) do
     scores = Enum.map(entities, & &1.risk_score)
 
-    %{
-      average: if(length(scores) > 0, do: Enum.sum(scores) / length(scores), else: 0.0),
-      max: if(length(scores) > 0, do: Enum.max(scores), else: 0.0),
-      min: if(length(scores) > 0, do: Enum.min(scores), else: 0.0),
-      distribution: calculate_distribution(scores)
-    }
+    case scores do
+      [] ->
+        %{
+          average: 0.0,
+          max: 0.0,
+          min: 0.0,
+          distribution: calculate_distribution([])
+        }
+
+      [_ | _] = non_empty_scores ->
+        count = length(non_empty_scores)
+        %{
+          average: Enum.sum(non_empty_scores) / count,
+          max: Enum.max(non_empty_scores),
+          min: Enum.min(non_empty_scores),
+          distribution: calculate_distribution(non_empty_scores)
+        }
+    end
   end
 
   defp calculate_distribution(scores) do

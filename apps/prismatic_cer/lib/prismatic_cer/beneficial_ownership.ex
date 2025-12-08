@@ -749,7 +749,16 @@ defmodule PrismaticCer.BeneficialOwnership do
     isir_deep_data = Map.get(source_results, :isir_deep, {:error, :not_queried})
 
     # Collect all owners from successful sources (Tax Authority priority)
-    all_owners = collect_all_owners(tax_authority_data, justice_data, commercial_data, rejstrik_firem_data, ares_data, ebr_data, isir_deep_data)
+    all_owners =
+      collect_all_owners(
+        tax_authority_data,
+        justice_data,
+        commercial_data,
+        rejstrik_firem_data,
+        ares_data,
+        ebr_data,
+        isir_deep_data
+      )
 
     # Merge owners with fuzzy matching and conflict resolution
     merged_owners = merge_owners_with_priority(all_owners)
@@ -764,7 +773,16 @@ defmodule PrismaticCer.BeneficialOwnership do
     )
 
     # Extract share capital (prioritize Tax Authority, Justice.cz, then EBR)
-    share_capital = extract_share_capital(tax_authority_data, justice_data, commercial_data, rejstrik_firem_data, ares_data, ebr_data, isir_deep_data)
+    share_capital =
+      extract_share_capital(
+        tax_authority_data,
+        justice_data,
+        commercial_data,
+        rejstrik_firem_data,
+        ares_data,
+        ebr_data,
+        isir_deep_data
+      )
 
     # Build final result
     %{

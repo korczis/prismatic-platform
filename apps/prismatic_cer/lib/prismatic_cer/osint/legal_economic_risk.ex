@@ -208,6 +208,14 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
           })
 
           {:ok, profile}
+        else
+          {:error, reason} = error ->
+            Logger.warning("Legal/Economic risk profile gather failed: #{inspect(reason)}")
+            error
+
+          error ->
+            Logger.warning("Legal/Economic risk unexpected error: #{inspect(error)}")
+            {:error, error}
         end
     end
   end
@@ -444,17 +452,17 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
     amount = Map.get(data, :amount_owed)
 
     cond do
-      status in ["active", "aktivní", "probíhá"] && is_high_amount?(amount) -> :critical
+      status in ["active", "aktivní", "probíhá"] && high_amount?(amount) -> :critical
       status in ["active", "aktivní", "probíhá"] -> :warning
       status in ["concluded", "ukončeno"] -> :info
       true -> :warning
     end
   end
 
-  defp is_high_amount?(nil), do: false
-  defp is_high_amount?(%Decimal{} = amount), do: Decimal.gt?(amount, Decimal.new(100_000))
-  defp is_high_amount?(amount) when is_number(amount), do: amount > 100_000
-  defp is_high_amount?(_), do: false
+  defp high_amount?(nil), do: false
+  defp high_amount?(%Decimal{} = amount), do: Decimal.gt?(amount, Decimal.new(100_000))
+  defp high_amount?(amount) when is_number(amount), do: amount > 100_000
+  defp high_amount?(_), do: false
 
   defp build_execution_description_detailed(data) do
     case_num = Map.get(data, :case_number) || "unknown"

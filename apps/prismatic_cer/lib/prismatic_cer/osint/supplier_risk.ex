@@ -93,7 +93,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
   @medium_risk_roles [:board_member, :authorized_signatory, :manager]
   @low_risk_roles [:employee, :contractor, :consultant]
 
-  # Outsourcing pattern indicators - used in is_outsourcing_indicator?/1
+  # Outsourcing pattern indicators - used in outsourcing_indicator?/1
   @outsourcing_indicators [
     :multiple_active_affiliations,
     :frequent_company_changes,
@@ -410,15 +410,10 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
         {:ok, []} ->
           {risk_factors, company_risk_level}
 
-        {:ok, cases} ->
-          active_count = Enum.count(cases, &(Map.get(&1.data, :status) in ["active", "pending", "probíhá"]))
+        {:ok, [_ | _] = cases} ->
+          active_count = Enum.count(cases, &(Map.get(&1.data, :status) in ["active", "pending", "probiha"]))
 
-          new_factors =
-            if length(cases) > 0 do
-              [%{type: :court_cases, total: length(cases), active: active_count, severity: severity_for_cases(active_count)}]
-            else
-              []
-            end
+          new_factors = [%{type: :court_cases, total: length(cases), active: active_count, severity: severity_for_cases(active_count)}]
 
           new_level = if active_count > 2, do: max_risk_level(company_risk_level, :high), else: company_risk_level
           {risk_factors ++ new_factors, new_level}
@@ -561,19 +556,21 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       Enum.filter(active_roles, &(&1.role_type in [:jednatel, :beneficial_owner]))
 
     risks =
-      if length(self_employment_roles) > 0 and length(active_roles) > 1 do
-        [
-          %{
-            pattern_type: :self_employment_pattern,
-            confidence: 0.70,
-            description: "Osoba je jednatelem/vlastníkem firmy a současně má další firemní vazby",
-            indicators: Enum.map(self_employment_roles, &"#{&1.company_name} (#{&1.role})"),
-            severity: :info
-          }
-          | risks
-        ]
-      else
-        risks
+      case {self_employment_roles, active_roles} do
+        {[_ | _], [_, _ | _]} ->
+          [
+            %{
+              pattern_type: :self_employment_pattern,
+              confidence: 0.70,
+              description: "Osoba je jednatelem/vlastnikem firmy a soucasne ma dalsi firemni vazby",
+              indicators: Enum.map(self_employment_roles, &"#{&1.company_name} (#{&1.role})"),
+              severity: :info
+            }
+            | risks
+          ]
+
+        _ ->
+          risks
       end
 
     # Pattern 4: High-risk company connections
@@ -581,26 +578,28 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       Enum.filter(affiliations, &(&1.company_risk_level in [:high, :critical]))
 
     risks =
-      if length(high_risk_affiliations) > 0 do
-        [
-          %{
-            pattern_type: :high_risk_company_connection,
-            confidence: 0.90,
-            description: "Vazby na #{length(high_risk_affiliations)} vysoce rizikovou(é) společnost(i)",
-            indicators: Enum.map(high_risk_affiliations, &"#{&1.company_name} (riziko: #{&1.company_risk_level})"),
-            severity: :critical
-          }
-          | risks
-        ]
-      else
-        risks
+      case high_risk_affiliations do
+        [_ | _] ->
+          [
+            %{
+              pattern_type: :high_risk_company_connection,
+              confidence: 0.90,
+              description: "Vazby na #{length(high_risk_affiliations)} vysoce rizikovou(e) spolecnost(i)",
+              indicators: Enum.map(high_risk_affiliations, &"#{&1.company_name} (riziko: #{&1.company_risk_level})"),
+              severity: :critical
+            }
+            | risks
+          ]
+
+        [] ->
+          risks
       end
 
     {:ok, risks}
   end
 
   @doc false
-  def is_outsourcing_indicator?(pattern_type) do
+  def outsourcing_indicator?(pattern_type) do
     pattern_type in @outsourcing_indicators
   end
 
@@ -628,7 +627,11 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
 
     # Confidence based on data completeness
     verified_count = Enum.count(affiliations, &(&1.verification_status == :verified))
-    confidence = if length(affiliations) > 0, do: verified_count / length(affiliations), else: 1.0
+    confidence =
+      case affiliations do
+        [] -> 1.0
+        [_ | _] -> verified_count / length(affiliations)
+      end
 
     risk_level = score_to_risk_level(total_score)
 

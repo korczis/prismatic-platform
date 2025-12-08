@@ -113,6 +113,9 @@ defmodule PrismaticCer.Intelligence.EvidenceNode do
       }
 
       {:ok, node}
+    else
+      {:error, _reason} = error -> error
+      error -> {:error, {:validation_failed, error}}
     end
   end
 

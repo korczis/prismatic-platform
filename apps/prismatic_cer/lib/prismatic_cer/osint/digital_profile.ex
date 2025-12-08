@@ -149,6 +149,14 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
           })
 
           {:ok, profile}
+        else
+          {:error, reason} = error ->
+            Logger.warning("Digital profile gather failed: #{inspect(reason)}")
+            error
+
+          error ->
+            Logger.warning("Digital profile unexpected error: #{inspect(error)}")
+            {:error, error}
         end
     end
   end
@@ -394,7 +402,7 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
 
     recent_breaches =
       all_breaches
-      |> Enum.filter(&is_recent_breach?/1)
+      |> Enum.filter(&recent_breach?/1)
       |> Enum.map(fn b -> Map.get(b, :breach_name) || Map.get(b, :name) end)
 
     exposed_data_types =
@@ -411,14 +419,14 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
     }
   end
 
-  defp is_recent_breach?(%{breach_date: date}) when not is_nil(date) do
+  defp recent_breach?(%{breach_date: date}) when not is_nil(date) do
     case Date.diff(Date.utc_today(), date) do
       days when days <= @recent_breach_days -> true
       _ -> false
     end
   end
 
-  defp is_recent_breach?(_), do: false
+  defp recent_breach?(_), do: false
 
   defp build_email_validation(email_intel, adapter_data) do
     intel_validation = Map.get(email_intel, :validation, %{})
@@ -597,7 +605,7 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
     [base_finding]
   end
 
-  defp determine_breach_severity(_count, critical) when length(critical) > 0, do: :critical
+  defp determine_breach_severity(_count, [_ | _]), do: :critical
   defp determine_breach_severity(count, _) when count >= 5, do: :warning
   defp determine_breach_severity(_, _), do: :info
 

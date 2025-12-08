@@ -345,7 +345,7 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
       duration_ms < 500 -> :"100-500ms"
       duration_ms < 1000 -> :"500ms-1s"
       duration_ms < 5000 -> :"1-5s"
-      duration_ms < 10000 -> :"5-10s"
+      duration_ms < 10_000 -> :"5-10s"
       true -> :">10s"
     end
   end
@@ -570,11 +570,11 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
         min_success_rate: 95.0
       },
       vetting: %{
-        max_duration: 30000,  # 30 seconds
+        max_duration: 30_000,  # 30 seconds
         min_success_rate: 90.0
       },
       risk: %{
-        max_duration: 10000,  # 10 seconds
+        max_duration: 10_000,  # 10 seconds
         min_success_rate: 95.0
       },
       monitoring: %{

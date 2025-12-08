@@ -143,8 +143,8 @@ defmodule PrismaticCer.TaxAuthority do
 
   Quick check for integration with vetting workflow.
   """
-  @spec is_unreliable_payer?(String.t()) :: boolean()
-  def is_unreliable_payer?(ico) do
+  @spec unreliable_payer?(String.t()) :: boolean()
+  def unreliable_payer?(ico) do
     case check_unreliable_payer(ico) do
       {:ok, %{is_unreliable: true}} -> true
       _ -> false
@@ -734,7 +734,7 @@ defmodule PrismaticCer.TaxAuthority do
     %{
       compliant: check_aml_compliance(ico),
       last_report_date: get_last_aml_report_date(ico),
-      reporting_required: is_aml_reporting_required?(ico)
+      reporting_required: aml_reporting_required?(ico)
     }
   end
 
@@ -751,7 +751,7 @@ defmodule PrismaticCer.TaxAuthority do
     Date.utc_today() |> Date.add(-30)
   end
 
-  defp is_aml_reporting_required?(ico) do
+  defp aml_reporting_required?(ico) do
     # AML reporting required for companies with >25K EUR turnover
     # or specific business activities
     String.first(ico) not in ["9"]  # ICOs starting with 9 are typically small sole traders

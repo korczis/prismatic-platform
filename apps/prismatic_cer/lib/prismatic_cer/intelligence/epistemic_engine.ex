@@ -155,6 +155,14 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
       )
 
       {:ok, assessment}
+    else
+      {:error, reason} = error ->
+        Logger.warning("Epistemic assessment step failed: #{inspect(reason)}")
+        error
+
+      error ->
+        Logger.warning("Epistemic assessment unexpected error: #{inspect(error)}")
+        {:error, {:assessment_step_failed, error}}
     end
   rescue
     e ->

@@ -375,7 +375,7 @@ defmodule PrismaticCer.Monitoring.WebhookDelivery do
         {:error, :missing_host}
 
       # Block localhost/private IPs in production (security)
-      Application.get_env(:prismatic_cer, :env, :dev) == :prod and is_private_host?(uri.host) ->
+      Application.get_env(:prismatic_cer, :env, :dev) == :prod and private_host?(uri.host) ->
         {:error, :private_host_not_allowed}
 
       true ->
@@ -385,7 +385,7 @@ defmodule PrismaticCer.Monitoring.WebhookDelivery do
 
   defp validate_webhook_url(_), do: {:error, :invalid_url}
 
-  defp is_private_host?(host) do
+  defp private_host?(host) do
     host in ["localhost", "127.0.0.1", "0.0.0.0"] or
       String.starts_with?(host, "192.168.") or
       String.starts_with?(host, "10.") or

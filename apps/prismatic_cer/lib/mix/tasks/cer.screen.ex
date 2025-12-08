@@ -228,7 +228,6 @@ defmodule Mix.Tasks.Cer.Screen do
     params
   end
 
-
   defp csv_row_to_params(row) do
     params = %{name: row["name"] || row["Name"]}
 

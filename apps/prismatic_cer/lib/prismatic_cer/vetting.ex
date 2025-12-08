@@ -145,7 +145,8 @@ defmodule PrismaticCer.Vetting do
           {:ok, cached} ->
             Logger.debug("Vetting cache hit for ICO: #{ico}")
             duration = System.monotonic_time(:millisecond) - start_time
-            Telemetry.emit_vetting_stop(duration, %{vetting_id: vetting_id, risk_level: cached.risk_level, cached: true})
+            metadata = %{vetting_id: vetting_id, risk_level: cached.risk_level, cached: true}
+            Telemetry.emit_vetting_stop(duration, metadata)
             {:ok, cached}
 
           :miss ->
@@ -212,7 +213,7 @@ defmodule PrismaticCer.Vetting do
     successful = Enum.filter(results, &match?({:ok, _}, &1)) |> Enum.map(&elem(&1, 1))
     failed = Enum.filter(results, &match?({:error, _, _}, &1))
 
-    if length(failed) > 0 do
+    unless Enum.empty?(failed) do
       Logger.warning("Batch vetting: #{length(successful)} successful, #{length(failed)} failed")
     end
 
@@ -534,7 +535,7 @@ defmodule PrismaticCer.Vetting do
   defp determine_active_status(status, in_liquidation) do
     cond do
       in_liquidation -> false
-      is_active_status?(status) -> true
+      active_status?(status) -> true
       # All other cases (nil, unknown, empty, etc.) are NOT considered active
       true -> false
     end
@@ -543,9 +544,9 @@ defmodule PrismaticCer.Vetting do
   # Normalize and check if status indicates active company
   # Handles: "AKTIVNI" (no accent), "AKTIVNÍ" (with accent), "active", "Active", "ACTIVE"
   # This fixes false-positive inactive status bug (VET-20251204-502347)
-  defp is_active_status?(nil), do: false
-  defp is_active_status?(status) when is_atom(status), do: is_active_status?(Atom.to_string(status))
-  defp is_active_status?(status) when is_binary(status) do
+  defp active_status?(nil), do: false
+  defp active_status?(status) when is_atom(status), do: active_status?(Atom.to_string(status))
+  defp active_status?(status) when is_binary(status) do
     normalized = status
       |> String.trim()
       |> String.downcase()
@@ -553,7 +554,7 @@ defmodule PrismaticCer.Vetting do
 
     normalized in ["aktivni", "active"]
   end
-  defp is_active_status?(_), do: false
+  defp active_status?(_), do: false
 
   # Normalize Czech diacritics to ASCII equivalents
   # Specifically handles: Í -> i, í -> i (common in "AKTIVNÍ")
@@ -821,7 +822,7 @@ defmodule PrismaticCer.Vetting do
     # Priority 2: HIGH risk conditions (score >= 0.7) - SERIOUS CONCERNS
     high_risk_conditions = [
       # Company not actively registered
-      {get_in(vetting_data, [:legal_status, :active]) == false and get_in(vetting_data, [:legal_status, :in_liquidation]) != true, 0.75, "Inactive registration status"},
+      {not_active_and_not_in_liquidation?(vetting_data), 0.75, "Inactive registration status"},
       # Recent insolvency (completed within timeframe)
       {insolvency_risk >= 0.5 and insolvency_risk < 1.0, 0.70, "Recent insolvency proceedings"},
       # Multiple court cases (significant legal exposure)
@@ -931,11 +932,11 @@ defmodule PrismaticCer.Vetting do
   end
 
   defp calculate_insolvency_risk(%{has_insolvency: true, proceedings: proceedings}) do
-    active_count = Enum.count(proceedings, &(&1.status in ["active", "AKTIVNÍ", :active]))
+    active_count = Enum.count(proceedings, &(&1.status in ["active", "AKTIVNI", :active]))
 
     cond do
       active_count > 0 -> 1.0
-      length(proceedings) > 0 -> 0.5
+      not Enum.empty?(proceedings) -> 0.5
       true -> 0.0
     end
   end
@@ -1097,7 +1098,7 @@ defmodule PrismaticCer.Vetting do
     # ARCHER SUPREME v2.0: Add sanctions issues
     sanctions_issues =
       case Map.get(vetting_data, :sanctions) do
-        %{has_sanctions_hit: true, matches: matches} when is_list(matches) and length(matches) > 0 ->
+        %{has_sanctions_hit: true, matches: [_ | _] = matches} ->
           Enum.map(matches, fn match ->
             %{
               type: :sanctions_hit,
@@ -1166,7 +1167,18 @@ defmodule PrismaticCer.Vetting do
           []
       end
 
-    liquidation_issues ++ status_issues ++ insolvency_issues ++ court_issues ++ execution_issues ++ sanctions_issues ++ tax_issues ++ commercial_register_issues
+    all_issues = [
+      liquidation_issues,
+      status_issues,
+      insolvency_issues,
+      court_issues,
+      execution_issues,
+      sanctions_issues,
+      tax_issues,
+      commercial_register_issues
+    ]
+
+    List.flatten(all_issues)
   end
 
   # ============================================================================
@@ -1238,6 +1250,13 @@ defmodule PrismaticCer.Vetting do
 
   defp generate_vetting_id do
     "VET-#{Date.utc_today() |> Date.to_iso8601(:basic)}-#{:rand.uniform(999_999) |> Integer.to_string() |> String.pad_leading(6, "0")}"
+  end
+
+  # Helper: Check if company is inactive but not in liquidation
+  defp not_active_and_not_in_liquidation?(vetting_data) do
+    not_active = get_in(vetting_data, [:legal_status, :active]) == false
+    not_in_liquidation = get_in(vetting_data, [:legal_status, :in_liquidation]) != true
+    not_active and not_in_liquidation
   end
 
   # ARCHER SUPREME: Helper function to detect multiple critical legal issues

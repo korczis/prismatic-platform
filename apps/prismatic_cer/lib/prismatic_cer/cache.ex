@@ -365,7 +365,7 @@ defmodule PrismaticCer.Cache do
           :ets.delete(table, key)
         end)
 
-        if length(expired) > 0 do
+        unless Enum.empty?(expired) do
           Logger.debug("Cleaned up #{length(expired)} expired entries from #{table}")
         end
       rescue

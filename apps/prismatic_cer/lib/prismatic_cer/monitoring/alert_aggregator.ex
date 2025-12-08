@@ -174,7 +174,7 @@ defmodule PrismaticCer.Monitoring.AlertAggregator do
 
     cond do
       # Check for duplicate
-      is_duplicate?(state, fingerprint) ->
+      duplicate?(state, fingerprint) ->
         new_state = update_stats(state, :alerts_deduplicated)
         Logger.debug("Alert deduplicated: #{entity_id}")
         {:reply, {:error, :duplicate}, new_state}
@@ -363,7 +363,7 @@ defmodule PrismaticCer.Monitoring.AlertAggregator do
     :crypto.hash(:sha256, data) |> Base.encode16(case: :lower)
   end
 
-  defp is_duplicate?(state, fingerprint) do
+  defp duplicate?(state, fingerprint) do
     case Map.get(state.seen_fingerprints, fingerprint) do
       nil ->
         false

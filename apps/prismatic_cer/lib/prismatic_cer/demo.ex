@@ -274,6 +274,14 @@ defmodule PrismaticCer.Demo do
         },
         loaded_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }}
+    else
+      {:error, reason} = error ->
+        Logger.warning("Demo setup failed: #{inspect(reason)}")
+        error
+
+      error ->
+        Logger.warning("Demo setup unexpected error: #{inspect(error)}")
+        {:error, {:setup_failed, error}}
     end
   end
 

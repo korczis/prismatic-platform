@@ -26,8 +26,8 @@ defmodule PrismaticCer.Monitoring.Supervisor do
 
   @impl true
   def init(_init_arg) do
-    # Start supporting services
-    spawn(fn -> start_supporting_services() end)
+    # Start supporting services using Task for proper supervision
+    Task.start_link(fn -> start_supporting_services() end)
 
     DynamicSupervisor.init(strategy: :one_for_one, max_restarts: 100, max_seconds: 60)
   end
