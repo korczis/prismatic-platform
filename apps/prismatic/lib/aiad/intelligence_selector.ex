@@ -99,7 +99,7 @@ defmodule AIAD.IntelligenceSelector do
   end
 
   # Load agent registry from .aiad/agents/registry.jsonl
-  @spec load_agent_registry() :: {:ok, [map()]} | {:error, term()}
+  @spec load_agent_registry() :: {:ok, [map()]}
   defp load_agent_registry do
     registry_path = Path.join([File.cwd!(), ".aiad", "agents", "registry.jsonl"])
 
@@ -119,8 +119,7 @@ defmodule AIAD.IntelligenceSelector do
   end
 
   # Select agents based on scoring and dependencies
-  @spec select_agents(map(), [map()], float(), non_neg_integer()) ::
-          {:ok, [agent_id()]} | {:error, term()}
+  @spec select_agents(map(), [map()], float(), non_neg_integer()) :: {:ok, [agent_id()]}
   defp select_agents(analysis, all_agents, threshold, max_agents) do
     # Score all agents
     scored_agents =
@@ -312,7 +311,7 @@ defmodule AIAD.IntelligenceSelector do
   end
 
   # Select commands based on analysis and selected agents
-  @spec select_commands(map(), [agent_id()]) :: {:ok, [String.t()]} | {:error, term()}
+  @spec select_commands(map(), [agent_id()]) :: {:ok, [String.t()]}
   defp select_commands(analysis, agents) do
     core_commands = ["/code", "/fix", "/test", "/review", "/refactor", "/doc", "/inject"]
 
@@ -329,7 +328,7 @@ defmodule AIAD.IntelligenceSelector do
   defp maybe_add_command(commands, false, _command), do: commands
 
   # Select workflows based on analysis
-  @spec select_workflows(map()) :: {:ok, [String.t()]} | {:error, term()}
+  @spec select_workflows(map()) :: {:ok, [String.t()]}
   defp select_workflows(analysis) do
     core_workflows = ["development-workflow", "code-review-workflow"]
 
@@ -345,7 +344,7 @@ defmodule AIAD.IntelligenceSelector do
   defp maybe_add_workflow(workflows, false, _workflow), do: workflows
 
   # Select protocols based on analysis
-  @spec select_protocols(map()) :: {:ok, [String.t()]} | {:error, term()}
+  @spec select_protocols(map()) :: {:ok, [String.t()]}
   defp select_protocols(_analysis) do
     # Core protocols always included
     {:ok, ["context-management", "quality-gates"]}

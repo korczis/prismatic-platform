@@ -172,7 +172,7 @@ defmodule AIAD.AdaptationEngine do
   end
 
   # Detect all Prismatic references in content
-  @spec detect_references(String.t(), atom()) :: {:ok, [String.t()]} | {:error, term()}
+  @spec detect_references(String.t(), atom()) :: {:ok, [String.t()]}
   defp detect_references(content, target_language) do
     matches =
       Enum.flat_map(@prismatic_patterns, fn pattern ->
@@ -203,7 +203,7 @@ defmodule AIAD.AdaptationEngine do
   end
 
   # Apply generic substitutions
-  @spec apply_substitutions(String.t(), map()) :: {:ok, String.t()} | {:error, term()}
+  @spec apply_substitutions(String.t(), map()) :: {:ok, String.t()}
   defp apply_substitutions(content, analysis) do
     project_module = Macro.camelize(analysis.project_name || "YourProject")
 
@@ -230,7 +230,7 @@ defmodule AIAD.AdaptationEngine do
   defp get_default_port(_), do: 8080
 
   # Adapt code examples to target language
-  @spec adapt_examples(String.t(), map()) :: {:ok, String.t()} | {:error, term()}
+  @spec adapt_examples(String.t(), map()) :: {:ok, String.t()}
   defp adapt_examples(content, _analysis) do
     # Code example adaptation is intentionally not implemented in MVP
     # Full implementation requires AST parsing and cross-language translation
@@ -239,7 +239,7 @@ defmodule AIAD.AdaptationEngine do
   end
 
   # Replace commands with target language equivalents
-  @spec replace_commands(String.t(), atom()) :: {:ok, String.t()} | {:error, term()}
+  @spec replace_commands(String.t(), atom()) :: {:ok, String.t()}
   defp replace_commands(content, :python) do
     replaced =
       content
@@ -303,7 +303,7 @@ defmodule AIAD.AdaptationEngine do
   end
 
   # Validate adaptation quality
-  @spec validate_quality(String.t(), map()) :: {:ok, quality_score()} | {:error, term()}
+  @spec validate_quality(String.t(), map()) :: {:ok, quality_score()}
   defp validate_quality(content, analysis) do
     checks = [
       check_references(content, analysis.language),
@@ -423,9 +423,8 @@ defmodule AIAD.AdaptationEngine do
   ## Returns
 
   - `{:ok, adapted}` - All components adapted with quality reports
-  - `{:error, reason}` - Adaptation failed
   """
-  @spec adapt_components(map(), map()) :: {:ok, map()} | {:error, term()}
+  @spec adapt_components(map(), map()) :: {:ok, map()}
   def adapt_components(selection, _analysis) do
     # For now, return the selection as-is with metadata
     # Full component adaptation would load each component file and adapt it
