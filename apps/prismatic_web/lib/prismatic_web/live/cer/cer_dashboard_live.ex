@@ -535,7 +535,9 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp load_tab_data(socket, "overview") do
-    socket
+    # Load recent vettings for overview tab display
+    vettings = PrismaticCer.Vetting.list_recent_vettings(limit: 20)
+    assign(socket, :vettings, vettings)
   end
 
   defp load_tab_data(socket, "screening") do
