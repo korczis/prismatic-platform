@@ -22,12 +22,14 @@ agents = [
   "meta-evolution-orchestrator.agent.md",
   "session-pattern-analyzer.agent.md",
   "recursive-optimizer.agent.md",
-  "capability-emergence-detector.agent.md"
+  "capability-emergence-detector.agent.md",
+  "auto-evolution-engine.agent.md"
 ]
 
 # Self-Evolution Commands
 commands = [
-  "evolve.cmd.md"  # v3.0.0 with meta-evolution
+  "evolve.cmd.md",  # v3.0.0 with meta-evolution
+  "auto.cmd.md"     # v1.0.0 autonomous evolution engine
 ]
 
 # Living Intelligence Capabilities
