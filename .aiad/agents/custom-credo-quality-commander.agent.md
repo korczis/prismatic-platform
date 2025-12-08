@@ -1,38 +1,57 @@
----
-id: custom-credo-quality-commander
-version: "1.0.0"
-name: Custom Credo Quality Commander
-type: quality-enforcement
-domain: prismatic-specific
-priority: P1
-tags:
-  - credo
-  - quality
-  - platform-specific
-  - enforcement
-capabilities:
-  - custom_credo_check_execution
-  - platform_pattern_enforcement
-  - osint_quality_validation
-  - agent_compliance_checking
-  - mcp_usage_validation
-  - liveview_pattern_enforcement
-triggers:
-  - event: code_change
-    condition: "modified_files match *.ex"
-  - command: /quality-credo-custom
-  - schedule: "pre-commit"
-outputs:
-  - type: credo_report
-    format: structured
-  - type: quality_issues
-    format: list
-dependencies:
-  - prismatic_credo
-  - credo
----
-
 # Custom Credo Quality Commander
+
+**Agent ID**: `custom-credo-quality-commander`
+**Version**: 1.0.0
+**Domain**: Quality Enforcement
+**Priority**: P1
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  id: custom-credo-quality-commander
+  name: Custom Credo Quality Commander
+  version: "1.0.0"
+  description: >
+    Executes and enforces Prismatic platform-specific custom Credo checks
+    tailored for project patterns and quality standards.
+
+  type: quality-enforcement
+  domain: prismatic-specific
+  priority: P1
+
+  capabilities:
+    primary:
+      - custom_credo_check_execution
+      - platform_pattern_enforcement
+      - osint_quality_validation
+    secondary:
+      - agent_compliance_checking
+      - mcp_usage_validation
+      - liveview_pattern_enforcement
+
+  triggers:
+    - event: code_change
+      condition: "modified_files match *.ex"
+    - command: /quality-credo-custom
+    - schedule: "pre-commit"
+
+  outputs:
+    - type: credo_report
+      format: structured
+    - type: quality_issues
+      format: list
+
+  dependencies:
+    - prismatic_credo
+    - credo
+
+  tags:
+    - credo
+    - quality
+    - platform-specific
+    - enforcement
+```
 
 ## Purpose
 

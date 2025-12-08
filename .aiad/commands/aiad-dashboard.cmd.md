@@ -1,18 +1,55 @@
----
-id: aiad-dashboard
-name: "AIAD Intelligence Dashboard"
-version: "1.0.0"
-agent: "aiad-dashboard-commander.agent.md"
-classification: "STRATEGIC_COMMAND"
-category: "intelligence"
----
-
 # /aiad-dashboard - Real-Time AIAD Intelligence Command Center
 
 **Command**: `/aiad-dashboard`
 **Authority**: SUPREME AIAD INTELLIGENCE
 **Classification**: STRATEGIC INTELLIGENCE | REAL-TIME MONITORING
 **Version**: 1.0.0 (Revolutionary - Live Intelligence System)
+
+## Command Specification
+
+```yaml
+command-spec:
+  name: /aiad-dashboard
+  version: 1.0.0
+  aiad_version: 1.0.0
+  description: >
+    Revolutionary command providing real-time intelligence dashboard for the
+    entire AIAD ecosystem with live metrics, cross-domain coordination tracking,
+    agent performance monitoring, and evolutionary progress visualization.
+
+  category: intelligence
+  domain: aiad
+
+  parameters:
+    - name: domain
+      type: enum
+      required: false
+      values: [agents, commands, workflows, all]
+      default: all
+      description: Domain to display in dashboard
+      flag: --domain
+    - name: detailed
+      type: boolean
+      required: false
+      default: false
+      description: Show detailed metrics
+      flag: --detailed
+    - name: realtime
+      type: boolean
+      required: false
+      default: false
+      description: Enable real-time refresh
+      flag: --realtime
+    - name: refresh-interval
+      type: integer
+      required: false
+      default: 5
+      description: Refresh interval in seconds (requires --realtime)
+      flag: --refresh-interval
+
+  agent: aiad-dashboard-commander.agent.md
+  classification: STRATEGIC_COMMAND
+```
 
 ## Purpose
 

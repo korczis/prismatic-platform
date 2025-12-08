@@ -9,7 +9,7 @@
 
 ```yaml
 command-spec:
-  name: /cer-report
+  name: cer-report
   version: 1.0.0
   aiad_version: 1.0.0
   description: >

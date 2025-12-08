@@ -9,7 +9,7 @@
 
 ```yaml
 command-spec:
-  name: /cer-vet
+  name: cer-vet
   version: 1.0.0
   aiad_version: 1.0.0
   description: >
