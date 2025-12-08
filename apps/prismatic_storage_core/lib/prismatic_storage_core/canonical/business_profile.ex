@@ -336,11 +336,110 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
     }
   end
 
-  defp build_addresses(_data), do: []
-  defp build_primary_address(_data), do: nil
-  defp build_financial_info(_data), do: %{}
-  defp build_contact_info(_data), do: %{}
-  defp build_operational_info(_data), do: %{}
+  defp build_addresses(data) do
+    raw_addresses = data[:addresses] || data[:address] || []
+
+    case raw_addresses do
+      [] -> []
+      [single_address] when is_binary(single_address) ->
+        [parse_address_string(single_address)]
+      [single_address] when is_map(single_address) ->
+        [normalize_address_structure(single_address)]
+      addresses when is_list(addresses) ->
+        addresses
+        |> Enum.map(&normalize_address_entry/1)
+        |> Enum.reject(&is_nil/1)
+      address when is_binary(address) ->
+        [parse_address_string(address)]
+      address when is_map(address) ->
+        [normalize_address_structure(address)]
+      _ -> []
+    end
+  end
+  defp build_primary_address(data) do
+    addresses = build_addresses(data)
+
+    cond do
+      Enum.empty?(addresses) ->
+        nil
+
+      # Look for primary address flag
+      Enum.any?(addresses, & &1[:is_primary]) ->
+        Enum.find(addresses, & &1[:is_primary])
+
+      # Use headquarters/main office
+      Enum.any?(addresses, & String.contains?(&1[:type] || "", ["headquarters", "main", "office"])) ->
+        Enum.find(addresses, & String.contains?(&1[:type] || "", ["headquarters", "main", "office"]))
+
+      # Use first business/registered address
+      Enum.any?(addresses, & &1[:type] in ["business", "registered", "commercial"]) ->
+        Enum.find(addresses, & &1[:type] in ["business", "registered", "commercial"])
+
+      # Default to first address
+      true ->
+        List.first(addresses)
+    end
+  end
+  defp build_financial_info(data) do
+    %{
+      revenue: extract_financial_value(data, [:revenue, :annual_revenue, :turnover]),
+      profit: extract_financial_value(data, [:profit, :net_profit, :net_income]),
+      assets: extract_financial_value(data, [:assets, :total_assets]),
+      liabilities: extract_financial_value(data, [:liabilities, :total_liabilities]),
+      equity: extract_financial_value(data, [:equity, :shareholder_equity]),
+      employees: extract_numeric_value(data, [:employees, :employee_count, :staff_count, :workforce_size]),
+      founded_year: extract_numeric_value(data, [:founded, :founded_year, :establishment_year]),
+      fiscal_year_end: data[:fiscal_year_end] || data[:year_end],
+      currency: data[:currency] || data[:base_currency] || "USD",
+      financial_status: data[:financial_status] || :unknown,
+      credit_rating: data[:credit_rating],
+      last_financial_update: data[:last_financial_update] || data[:financial_timestamp]
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+  defp build_contact_info(data) do
+    %{
+      phone: extract_contact_value(data, [:phone, :telephone, :phone_number, :primary_phone]),
+      fax: extract_contact_value(data, [:fax, :fax_number]),
+      email: extract_contact_value(data, [:email, :primary_email, :contact_email]),
+      website: extract_contact_value(data, [:website, :url, :web_address, :homepage]),
+      linkedin: extract_contact_value(data, [:linkedin, :linkedin_url]),
+      facebook: extract_contact_value(data, [:facebook, :facebook_url]),
+      twitter: extract_contact_value(data, [:twitter, :twitter_handle]),
+      instagram: extract_contact_value(data, [:instagram, :instagram_handle]),
+      alternative_emails: extract_contact_list(data, [:alt_emails, :alternative_emails, :secondary_emails]),
+      alternative_phones: extract_contact_list(data, [:alt_phones, :alternative_phones, :secondary_phones]),
+      contact_person: data[:contact_person] || data[:primary_contact],
+      support_email: data[:support_email] || data[:customer_support],
+      sales_email: data[:sales_email] || data[:sales_contact]
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) or v == [] end)
+    |> Map.new()
+  end
+  defp build_operational_info(data) do
+    %{
+      industry: data[:industry] || data[:industry_code] || data[:primary_industry],
+      sector: data[:sector] || data[:business_sector],
+      business_type: data[:business_type] || data[:entity_type] || data[:company_type],
+      legal_form: data[:legal_form] || data[:legal_structure],
+      sic_code: data[:sic_code] || data[:standard_industrial_classification],
+      naics_code: data[:naics_code] || data[:north_american_industry_classification],
+      operating_status: data[:operating_status] || data[:business_status] || :active,
+      registration_number: data[:registration_number] || data[:company_registration],
+      tax_id: data[:tax_id] || data[:tax_identification_number],
+      vat_number: data[:vat_number] || data[:vat_registration],
+      trade_registry: data[:trade_registry] || data[:commercial_registry],
+      licenses: extract_licenses_list(data),
+      certifications: extract_certifications_list(data),
+      operating_countries: extract_countries_list(data, [:countries, :operating_countries, :markets]),
+      parent_company: data[:parent_company] || data[:parent_organization],
+      subsidiaries: extract_subsidiaries_list(data),
+      business_hours: data[:business_hours] || data[:operating_hours]
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) or v == [] end)
+    |> Map.new()
+  end
   defp build_compliance_status, do: %{}
 
   defp calculate_completeness(_profile), do: 0.5
@@ -355,4 +454,168 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
   defp extract_address_text(_addresses), do: []
   defp extract_contact_text(_contact_info), do: []
   defp extract_industry_text(_operational_info), do: []
+
+  # Helper functions for address processing
+  defp normalize_address_entry(address) when is_binary(address), do: parse_address_string(address)
+  defp normalize_address_entry(address) when is_map(address), do: normalize_address_structure(address)
+  defp normalize_address_entry(_), do: nil
+
+  defp parse_address_string(address_str) when is_binary(address_str) do
+    %{
+      full_address: String.trim(address_str),
+      type: :business,
+      is_primary: false,
+      country: extract_country_from_string(address_str)
+    }
+  end
+
+  defp normalize_address_structure(address_map) when is_map(address_map) do
+    %{
+      street: address_map[:street] || address_map[:address_line_1],
+      street_2: address_map[:street_2] || address_map[:address_line_2],
+      city: address_map[:city] || address_map[:locality],
+      state: address_map[:state] || address_map[:region],
+      postal_code: address_map[:postal_code] || address_map[:zip_code],
+      country: address_map[:country] || address_map[:country_code],
+      type: address_map[:type] || :business,
+      is_primary: address_map[:is_primary] || false,
+      full_address: address_map[:full_address] || build_full_address_string(address_map)
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp extract_country_from_string(address_str) do
+    cond do
+      String.contains?(address_str, ["Czech Republic", "Czechia", "CZ"]) -> "CZ"
+      String.contains?(address_str, ["Slovakia", "Slovak Republic", "SK"]) -> "SK"
+      String.contains?(address_str, ["Germany", "Deutschland", "DE"]) -> "DE"
+      String.contains?(address_str, ["Austria", "Österreich", "AT"]) -> "AT"
+      String.contains?(address_str, ["Poland", "Polska", "PL"]) -> "PL"
+      String.contains?(address_str, ["United States", "USA", "US"]) -> "US"
+      true -> nil
+    end
+  end
+
+  defp build_full_address_string(address_map) do
+    [
+      address_map[:street],
+      address_map[:street_2],
+      address_map[:city],
+      address_map[:state],
+      address_map[:postal_code],
+      address_map[:country]
+    ]
+    |> Enum.filter(&(is_binary(&1) and String.length(&1) > 0))
+    |> Enum.join(", ")
+  end
+
+  # Helper functions for financial data
+  defp extract_financial_value(data, keys) when is_list(keys) do
+    keys
+    |> Enum.find_value(&extract_financial_value(data, &1))
+  end
+
+  defp extract_financial_value(data, key) when is_atom(key) do
+    case data[key] do
+      value when is_number(value) -> value
+      value when is_binary(value) -> parse_financial_string(value)
+      _ -> nil
+    end
+  end
+
+  defp parse_financial_string(str) when is_binary(str) do
+    # Remove currency symbols and common formatting
+    cleaned = str
+    |> String.replace(~r/[$€£¥₹₽₴₸₿]/, "")
+    |> String.replace(~r/[,\s]/, "")
+    |> String.replace(".", "")
+
+    case Float.parse(cleaned) do
+      {value, ""} -> value
+      _ -> nil
+    end
+  end
+
+  defp extract_numeric_value(data, keys) when is_list(keys) do
+    keys
+    |> Enum.find_value(&extract_numeric_value(data, &1))
+  end
+
+  defp extract_numeric_value(data, key) when is_atom(key) do
+    case data[key] do
+      value when is_integer(value) -> value
+      value when is_binary(value) ->
+        case Integer.parse(value) do
+          {int_value, ""} -> int_value
+          _ -> nil
+        end
+      _ -> nil
+    end
+  end
+
+  # Helper functions for contact data
+  defp extract_contact_value(data, keys) when is_list(keys) do
+    keys
+    |> Enum.find_value(&extract_contact_value(data, &1))
+  end
+
+  defp extract_contact_value(data, key) when is_atom(key) do
+    value = data[key]
+    if is_binary(value) and String.length(value) > 0, do: String.trim(value), else: nil
+  end
+
+  defp extract_contact_list(data, keys) when is_list(keys) do
+    keys
+    |> Enum.find_value(&extract_contact_list(data, &1))
+    |> case do
+      list when is_list(list) -> list |> Enum.filter(&is_binary/1) |> Enum.map(&String.trim/1)
+      _ -> []
+    end
+  end
+
+  # Helper functions for operational data
+  defp extract_licenses_list(data) do
+    (data[:licenses] || data[:business_licenses] || [])
+    |> ensure_list()
+    |> Enum.map(&normalize_license_entry/1)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp extract_certifications_list(data) do
+    (data[:certifications] || data[:certificates] || [])
+    |> ensure_list()
+    |> Enum.map(&normalize_certification_entry/1)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp extract_countries_list(data, keys) when is_list(keys) do
+    keys
+    |> Enum.find_value(&(data[&1]))
+    |> ensure_list()
+    |> Enum.filter(&is_binary/1)
+  end
+
+  defp extract_subsidiaries_list(data) do
+    (data[:subsidiaries] || data[:subsidiary_companies] || [])
+    |> ensure_list()
+    |> Enum.map(&normalize_subsidiary_entry/1)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp ensure_list(nil), do: []
+  defp ensure_list(item) when not is_list(item), do: [item]
+  defp ensure_list(list) when is_list(list), do: list
+
+  defp normalize_license_entry(license) when is_binary(license), do: %{name: license}
+  defp normalize_license_entry(license) when is_map(license), do: license
+  defp normalize_license_entry(_), do: nil
+
+  defp normalize_certification_entry(cert) when is_binary(cert), do: %{name: cert}
+  defp normalize_certification_entry(cert) when is_map(cert), do: cert
+  defp normalize_certification_entry(_), do: nil
+
+  defp normalize_subsidiary_entry(sub) when is_binary(sub), do: %{name: sub}
+  defp normalize_subsidiary_entry(sub) when is_map(sub), do: sub
+  defp normalize_subsidiary_entry(_), do: nil
 end

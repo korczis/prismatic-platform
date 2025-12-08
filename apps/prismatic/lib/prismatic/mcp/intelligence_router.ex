@@ -146,6 +146,19 @@ defmodule Prismatic.MCP.IntelligenceRouter do
       priority_base: :low,
       domains: [:core],
       estimated_complexity: :low
+    },
+    # MCP Cosmic Backbone Classifications (NEW - 2025-12-08)
+    emergence_detection: %{
+      keywords: ["emergence", "collective", "intelligence", "evolution", "network"],
+      priority_base: :high,
+      domains: [:mycelium, :investigations, :agents, :core],
+      estimated_complexity: :very_high
+    },
+    mycelial_propagation: %{
+      keywords: ["propagate", "mycelial", "adaptation", "contamination", "network"],
+      priority_base: :normal,
+      domains: [:mycelium],
+      estimated_complexity: :high
     }
   }
 
@@ -178,6 +191,21 @@ defmodule Prismatic.MCP.IntelligenceRouter do
       max_throughput: 200,
       cpu_cost: :high,
       memory_cost: :high
+    },
+    # MCP Cosmic Backbone Handlers (NEW - 2025-12-08)
+    emergence_orchestrator: %{
+      strengths: [:emergence_detection, :cross_domain_intelligence, :pattern_synthesis],
+      avg_latency_ms: 15,
+      max_throughput: 100,
+      cpu_cost: :high,
+      memory_cost: :medium
+    },
+    mycelial_network: %{
+      strengths: [:pattern_propagation, :domain_adaptation, :network_health],
+      avg_latency_ms: 10,
+      max_throughput: 300,
+      cpu_cost: :medium,
+      memory_cost: :low
     }
   }
 

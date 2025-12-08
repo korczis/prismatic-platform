@@ -134,11 +134,15 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.MCP.UniversalCoordinator
-  # IntelligenceRouter alias reserved for future routing integration
+  # Reserved for future cross-coordinator integration
+  # alias Prismatic.MCP.UniversalCoordinator
   # alias Prismatic.MCP.IntelligenceRouter
+  # alias Prismatic.Investigations.MCPContextManager
+
+  # Active mycelial integration aliases
   alias Prismatic.Mycelium.MCPStorage
-  alias Prismatic.Investigations.MCPContextManager
+  alias Prismatic.Mycelium.MCPBridge
+  alias Prismatic.Evolution.MycelialNetwork
 
   @type emergence_pattern :: %{
           id: String.t(),
@@ -503,6 +507,9 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
     new_detected_patterns = update_detected_patterns(state.detected_patterns, patterns)
 
     Logger.info("Background emergence detection completed", patterns_count: length(patterns))
+
+    # Propagate high-value patterns to mycelial network
+    propagate_to_mycelial_network(patterns)
 
     new_state = %{state | detected_patterns: new_detected_patterns}
 
@@ -1243,5 +1250,76 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
       collective_insights: ["Insight A", "Insight B", "Insight C"],
       wisdom_amplification_factor: 1.7
     }
+  end
+
+  ## Mycelial Network Integration Functions
+
+  @doc false
+  defp propagate_to_mycelial_network(patterns) do
+    # Filter high-value patterns for mycelial propagation
+    high_value_patterns = Enum.filter(patterns, fn pattern ->
+      pattern.strength >= 0.7 and pattern.novelty >= 0.7
+    end)
+
+    if length(high_value_patterns) > 0 do
+      Logger.info("Propagating #{length(high_value_patterns)} emergence patterns to mycelial network")
+
+      Enum.each(high_value_patterns, fn pattern ->
+        # Emit to MCPBridge for cross-domain signaling
+        MCPBridge.emit_signal_to_mcp(
+          :emergence_detected,
+          :strong,
+          %{
+            pattern_id: pattern.id,
+            pattern_type: pattern.type,
+            domains: pattern.domains,
+            strength: pattern.strength,
+            novelty: pattern.novelty,
+            evolution_potential: pattern.evolution_potential,
+            source: :emergence_orchestrator,
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+        )
+
+        # Propagate to MycelialNetwork for cross-domain adaptation
+        spawn(fn ->
+          try do
+            pattern_name = "emergence_#{pattern.type}_#{pattern.id}"
+            source_domain = "mcp_emergence"
+            target_domains = Enum.map(pattern.domains, &Atom.to_string/1)
+
+            case MycelialNetwork.propagate(pattern_name, source_domain, target_domains) do
+              {:ok, result} ->
+                Logger.debug("Mycelial propagation successful",
+                  pattern: pattern_name,
+                  success_rate: result.overall_success_rate
+                )
+
+                # Emit telemetry for successful propagation
+                :telemetry.execute(
+                  [:prismatic, :mcp, :emergence, :mycelial_propagation, :completed],
+                  %{success_rate: result.overall_success_rate},
+                  %{
+                    pattern_id: pattern.id,
+                    pattern_type: pattern.type,
+                    domains: pattern.domains
+                  }
+                )
+
+              {:error, reason} ->
+                Logger.warning("Mycelial propagation failed",
+                  pattern: pattern_name,
+                  reason: reason
+                )
+            end
+          rescue
+            error ->
+              Logger.error("Mycelial propagation error: #{inspect(error)}")
+          end
+        end)
+      end)
+    end
+
+    :ok
   end
 end
