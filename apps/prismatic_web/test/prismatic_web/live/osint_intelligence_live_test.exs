@@ -336,7 +336,7 @@ defp create_test_fixture(attrs \\ %{}) do
 end
 
 
-defp simulate_osint_intelligence_live.ex_event(view, event_type, data \\ %{}) do
+defp simulate_osint_intelligence_live_ex_event(view, event_type, data \\ %{}) do
   PubSub.broadcast(Prismatic.PubSub, "osint_intelligence_live.ex_updates", {event_type, data})
   :timer.sleep(10) # Allow event to process
   render(view)

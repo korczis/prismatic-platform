@@ -248,7 +248,7 @@ defp create_test_fixture(attrs \\ %{}) do
 end
 
 
-defp simulate_route_status_live.ex_event(view, event_type, data \\ %{}) do
+defp simulate_route_status_live_ex_event(view, event_type, data \\ %{}) do
   PubSub.broadcast(Prismatic.PubSub, "route_status_live.ex_updates", {event_type, data})
   :timer.sleep(10) # Allow event to process
   render(view)
