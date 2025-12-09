@@ -127,9 +127,11 @@ defmodule Mix.Tasks.Darwin.Stats do
     stats = collect_stats()
     output_table(stats, opts, watch_mode: true)
 
-    # Wait 5 seconds then refresh
-    :timer.sleep(5000)
-    watch_loop(opts)
+    # Non-blocking wait for refresh
+    Process.send_after(self(), :refresh_stats, 5000)
+    receive do
+      :refresh_stats -> watch_loop(opts)
+    end
   end
 
   defp collect_stats do

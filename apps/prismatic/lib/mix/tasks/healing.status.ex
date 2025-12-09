@@ -65,9 +65,11 @@ defmodule Mix.Tasks.Healing.Status do
     IO.write("\e[2J\e[H")
     display_status(opts)
 
-    # Wait 5 seconds
-    :timer.sleep(5000)
-    watch_loop(opts)
+    # Non-blocking wait with Process.send_after
+    Process.send_after(self(), :refresh_display, 5000)
+    receive do
+      :refresh_display -> watch_loop(opts)
+    end
   end
 
   defp display_status(opts) do

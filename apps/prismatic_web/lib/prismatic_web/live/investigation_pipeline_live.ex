@@ -183,9 +183,10 @@ defmodule PrismaticWeb.InvestigationPipelineLive do
       {:quality_review, 2000}
     ]
 
-    Enum.each(steps, fn {step, delay} ->
-      Process.sleep(delay)
-      send(self(), {:pipeline_update, step, :completed})
+    # Schedule pipeline steps with non-blocking delays
+    Enum.reduce(steps, 0, fn {step, delay}, acc_delay ->
+      Process.send_after(self(), {:pipeline_update, step, :completed}, acc_delay + delay)
+      acc_delay + delay
     end)
 
     # Generate the actual report

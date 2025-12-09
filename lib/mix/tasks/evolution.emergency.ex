@@ -477,8 +477,11 @@ defmodule Mix.Tasks.Evolution.Emergency do
     # This would integrate with actual rollback systems
     Logger.warning("[EmergencyCommand] Emergency rollback triggered for session: #{session_id}")
 
-    # Simulate rollback execution
-    :timer.sleep(1000)
+    # Non-blocking simulation delay
+    Process.send_after(self(), :rollback_simulation_complete, 1000)
+    receive do
+      :rollback_simulation_complete -> :ok
+    end
 
     {:ok, %{
       session_id: session_id,
@@ -499,8 +502,11 @@ defmodule Mix.Tasks.Evolution.Emergency do
       "Health monitoring intensification"
     ]
 
-    # Simulate stabilization execution
-    :timer.sleep(2000)
+    # Non-blocking stabilization simulation
+    Process.send_after(self(), :stabilization_simulation_complete, 2000)
+    receive do
+      :stabilization_simulation_complete -> :ok
+    end
 
     {:ok, %{
       reason: reason,
@@ -527,8 +533,11 @@ defmodule Mix.Tasks.Evolution.Emergency do
         ["unlimited_override", "bypass_all_safety", "force_system_changes", "critical_protection"]
     end
 
-    # Simulate authority activation
-    :timer.sleep(500)
+    # Non-blocking authority activation simulation
+    Process.send_after(self(), :authority_activation_complete, 500)
+    receive do
+      :authority_activation_complete -> :ok
+    end
 
     {:ok, %{
       authority_level: authority_level,

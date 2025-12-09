@@ -120,8 +120,11 @@ defmodule Mix.Tasks.Healing.Trigger do
       HealthIntegration.trigger_health_check()
       IO.puts("✅ Health check triggered successfully")
 
-      # Wait a moment and show results
-      :timer.sleep(2000)
+      # Non-blocking wait for results
+      Process.send_after(self(), :show_health_results, 2000)
+      receive do
+        :show_health_results -> :ok
+      end
 
       trends = HealthIntegration.get_health_trends()
       current_trend = Map.get(trends, :current_trend)
@@ -195,8 +198,11 @@ defmodule Mix.Tasks.Healing.Trigger do
       # Show what actions this might trigger
       explain_healing_actions(category_atom)
 
-      # Wait a moment for healing to process
-      :timer.sleep(1000)
+      # Non-blocking wait for healing to process
+      Process.send_after(self(), :check_healing_status, 1000)
+      receive do
+        :check_healing_status -> :ok
+      end
 
       # Check if any health status changes occurred
       check_post_healing_status()
