@@ -45,7 +45,10 @@ defmodule PrismaticDark.MixProject do
       {:phoenix, "~> 1.7"},
       {:phoenix_html, "~> 4.0"},
       {:phoenix_live_view, "~> 1.0"},
+      {:phoenix_html_helpers, "~> 1.0"},
+      {:phoenix_live_dashboard, "~> 0.8"},
       {:plug_cowboy, "~> 2.5"},
+      {:gettext, "~> 0.20"},
 
       # Synthetic data generation
       {:faker, "~> 0.17", only: :test},

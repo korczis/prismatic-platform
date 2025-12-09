@@ -106,12 +106,14 @@ defmodule PrismaticDarkWeb do
     end
   end
 
+  def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
+
   def verified_routes do
     quote do
       use Phoenix.VerifiedRoutes,
         endpoint: PrismaticDarkWeb.Endpoint,
         router: PrismaticDarkWeb.Router,
-        statics: ~w(assets fonts images favicon.ico robots.txt)
+        statics: PrismaticDarkWeb.static_paths()
     end
   end
 
