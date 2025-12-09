@@ -310,7 +310,7 @@ defmodule Mix.Tasks.Cer.Audit do
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>CER Audit Report - #{case_id}</title>
         <style>
-            body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 40px; line-height: 1.6; }
+            body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 40px; line-height: 1.6; color: #111827; background-color: #ffffff; }
             .header { border-bottom: 2px solid #1f2937; padding-bottom: 20px; margin-bottom: 30px; }
             .risk-critical { color: #dc2626; font-weight: bold; }
             .risk-high { color: #ea580c; font-weight: bold; }
@@ -332,7 +332,7 @@ defmodule Mix.Tasks.Cer.Audit do
         <div class="header">
             <h1>🏹 CER Audit Report</h1>
             <p><strong>Case ID:</strong> #{case_id}</p>
-            <p><strong>Generated:</strong> #{DateTime.utc_now() |> DateTime.to_string()}</p>
+            <p><strong>Generated:</strong> #{format_cet_time(DateTime.utc_now())}</p>
             <p><strong>Analysis Type:</strong> #{determine_analysis_type(result)}</p>
         </div>
 
@@ -392,6 +392,7 @@ defmodule Mix.Tasks.Cer.Audit do
     rows = Enum.map(owners, fn owner ->
       share = Map.get(owner, :share) || Map.get(owner, "share") || Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage") || 0
       name = Map.get(owner, :name) || Map.get(owner, "name") || "Unknown"
+      name = String.upcase(name)  # Convert to uppercase
       role = Map.get(owner, :role) || Map.get(owner, "role") || "N/A"
 
       "<tr><td>#{name}</td><td>#{share}%</td><td>#{role}</td></tr>"
@@ -455,10 +456,44 @@ defmodule Mix.Tasks.Cer.Audit do
   end
 
   defp render_raw_data_section(result) do
+    # Extract source results from metadata
+    source_results = get_in(result, [:metadata, :analysis, :beneficial_owners, :metadata, :source_results]) || %{}
+
+    sources = [
+      {"ARES", Map.get(source_results, :ares)},
+      {"Tax Authority", Map.get(source_results, :tax_authority)},
+      {"Justice", Map.get(source_results, :justice)},
+      {"ISIR Deep", Map.get(source_results, :isir_deep)},
+      {"Rejstrik Firem", Map.get(source_results, :rejstrik_firem)}
+    ]
+
+    rows = Enum.map(sources, fn {name, status} ->
+      status_icon = case status do
+        :success -> "✅"
+        :failed -> "❌"
+        _ -> "⚠️"
+      end
+      status_text = case status do
+        :success -> "Success"
+        :failed -> "Failed"
+        _ -> "N/A"
+      end
+      status_class = if status == :success, do: "compliant-yes", else: "compliant-no"
+
+      "<tr><td>#{name}</td><td class=\"#{status_class}\">#{status_icon} #{status_text}</td></tr>"
+    end)
+
     """
     <div class="section">
-        <h2>🗂️ Raw Analysis Data</h2>
-        <pre>#{inspect(result, pretty: true, limit: :infinity)}</pre>
+        <h2>🔍 Data Sources Checked</h2>
+        <table class="owners-table">
+            <thead>
+                <tr><th>Source</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                #{Enum.join(rows, "\n")}
+            </tbody>
+        </table>
     </div>
     """
   end
@@ -498,6 +533,13 @@ defmodule Mix.Tasks.Cer.Audit do
         IO.puts("⚠️  Invalid birth date format: #{date_string}. Use YYYY-MM-DD format.")
         nil
     end
+  end
+
+  defp format_cet_time(utc_datetime) do
+    # CET is UTC+1, CEST is UTC+2 (DST from last Sunday in March to last Sunday in October)
+    # For simplicity, use UTC+1 (CET)
+    cet_datetime = DateTime.add(utc_datetime, 3600, :second)
+    Calendar.strftime(cet_datetime, "%Y-%m-%d %H:%M:%S CET")
   end
 
   # Upload reports to Fly.io if enabled
