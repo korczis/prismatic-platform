@@ -44,20 +44,20 @@ defmodule PrismaticCer.Application do
     end
   end
 
-  # ChromicPDF configuration for production-grade PDF generation
+  # ChromicPDF configuration for production-grade PDF generation (DISABLED)
   # Supports Czech UTF-8 characters and professional document styling
-  defp chromic_pdf_opts do
-    [
-      # Session pool for concurrent PDF generation
-      session_pool: [size: 2],
-      # Disable GPU for server environments
-      no_sandbox: true,
-      # Chrome/Chromium path (auto-detected if not set)
-      # chrome_executable: "/usr/bin/chromium-browser",
-      # Timeout for PDF generation (30 seconds default)
-      timeout: 30_000,
-      # Disable Chrome's output (cleaner logs)
-      discard_stderr: true
-    ]
-  end
+  # defp chromic_pdf_opts do
+  #   [
+  #     # Session pool for concurrent PDF generation
+  #     session_pool: [size: 2],
+  #     # Disable GPU for server environments
+  #     no_sandbox: true,
+  #     # Chrome/Chromium path (auto-detected if not set)
+  #     # chrome_executable: "/usr/bin/chromium-browser",
+  #     # Timeout for PDF generation (30 seconds default)
+  #     timeout: 30_000,
+  #     # Disable Chrome's output (cleaner logs)
+  #     discard_stderr: true
+  #   ]
+  # end
 end
