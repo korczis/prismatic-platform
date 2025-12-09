@@ -281,7 +281,7 @@ defmodule PrismaticWeb.CerResultsLive do
           </div>
         </div>
 
-        <div class="prose dark:prose-invert max-w-none">
+        <div class="max-w-none">
           <%= raw(@report.html_report) %>
         </div>
       </div>
