@@ -311,7 +311,7 @@ defmodule Mix.Tasks.Cer.Audit do
         <title>CER Audit Report - #{case_id}</title>
         <style>
             body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 40px; line-height: 1.6; color: #111827; background-color: #ffffff; }
-            .header { border-bottom: 2px solid #1f2937; padding-bottom: 20px; margin-bottom: 30px; }
+            .header { border-bottom: 2px solid #1f2937; padding-bottom: 20px; margin-bottom: 30px; color: #ffffff; background-color: #374151; padding: 20px; border-radius: 8px; }
             .risk-critical { color: #dc2626; font-weight: bold; }
             .risk-high { color: #ea580c; font-weight: bold; }
             .risk-medium { color: #d97706; font-weight: bold; }
