@@ -1,0 +1,283 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+  <!-- Page Header -->
+  <div class="bg-white dark:bg-gray-800 shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="py-6">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <.icon name="hero-magnifying-glass" class="h-8 w-8 text-blue-600" />
+            <div>
+              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                Due Diligence Investigation
+              </h1>
+              <p class="text-sm text-gray-500 dark:text-gray-400">
+                Comprehensive business partner analysis pipeline
+              </p>
+            </div>
+          </div>
+          <%= if @investigation_id do %>
+            <div class="flex items-center space-x-2 text-sm font-medium text-gray-600 dark:text-gray-300">
+              <.icon name="hero-identification" class="h-4 w-4" />
+              <span><%= @investigation_id %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Investigation Input Form -->
+      <div class="lg:col-span-1">
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+          <div class="px-4 py-5 sm:p-6">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+              Investigation Target
+            </h3>
+
+            <.form
+              for={@form}
+              phx-submit="start_investigation"
+              class="space-y-4"
+            >
+              <!-- Target Input -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Target Identifier
+                </label>
+                <input
+                  type="text"
+                  name="investigation[target]"
+                  placeholder="email@example.com, domain.com, nebo IČO"
+                  class="block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                  disabled={@pipeline_status == :running}
+                />
+              </div>
+
+              <!-- Investigation Type -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Investigation Type
+                </label>
+                <select
+                  name="investigation[investigation_type]"
+                  class="block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                  disabled={@pipeline_status == :running}
+                >
+                  <option value="">Select type...</option>
+                  <option value="email">Email Investigation</option>
+                  <option value="domain">Domain Analysis</option>
+                  <option value="ico">IČO/Company ID</option>
+                  <option value="company">Company Name</option>
+                </select>
+              </div>
+
+              <!-- Investigation Depth -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Investigation Depth
+                </label>
+                <select
+                  name="investigation[depth]"
+                  class="block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                  disabled={@pipeline_status == :running}
+                >
+                  <option value="basic">Basic (15-30 min)</option>
+                  <option value="standard" selected>Standard (1-2 hours)</option>
+                  <option value="deep">Deep Forensic (2-4 hours)</option>
+                </select>
+              </div>
+
+              <!-- Submit Button -->
+              <button
+                type="submit"
+                class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={@pipeline_status == :running}
+              >
+                <%= if @pipeline_status == :running do %>
+                  <.icon name="hero-arrow-path" class="animate-spin h-4 w-4 mr-2" />
+                  Running Investigation...
+                <% else %>
+                  <.icon name="hero-play" class="h-4 w-4 mr-2" />
+                  Start Investigation
+                <% end %>
+              </button>
+            </.form>
+
+            <!-- Investigation Info -->
+            <%= if @investigation.target do %>
+              <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                <div class="text-sm">
+                  <strong class="text-blue-800 dark:text-blue-200">Target:</strong>
+                  <span class="text-blue-700 dark:text-blue-300 ml-2"><%= @investigation.target %></span>
+                </div>
+                <div class="text-sm mt-1">
+                  <strong class="text-blue-800 dark:text-blue-200">Type:</strong>
+                  <span class="text-blue-700 dark:text-blue-300 ml-2"><%= @investigation.investigation_type %></span>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Report Download Card -->
+        <%= if @report_ready do %>
+          <div class="mt-6 bg-white dark:bg-gray-800 shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+                Investigation Report
+              </h3>
+
+              <div class="space-y-3">
+                <button
+                  phx-click="download_report"
+                  phx-value-format="pdf"
+                  class="w-full flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                >
+                  <.icon name="hero-document-arrow-down" class="h-4 w-4 mr-2" />
+                  Download A4 Report (PDF)
+                </button>
+
+                <p class="text-xs text-gray-500 dark:text-gray-400 text-center">
+                  Professional due diligence report ready for download
+                </p>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Pipeline Status Dashboard -->
+      <div class="lg:col-span-2">
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+          <div class="px-4 py-5 sm:p-6">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-6">
+              AIAD Intelligence Pipeline
+            </h3>
+
+            <!-- Pipeline Status -->
+            <div class="mb-6">
+              <div class="flex items-center space-x-3">
+                <div class="flex-1">
+                  <div class="flex justify-between text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span>Pipeline Progress</span>
+                    <span><%= completed_steps_count(@pipeline_steps) %>/<%= length(@pipeline_steps) %></span>
+                  </div>
+                  <div class="mt-1 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div
+                      class="bg-blue-600 h-2 rounded-full transition-all duration-500 ease-out"
+                      style={"width: #{pipeline_progress_percentage(@pipeline_steps)}%"}
+                    ></div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <%= case @pipeline_status do %>
+                    <% :idle -> %>
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                        Ready
+                      </span>
+                    <% :running -> %>
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                        <.icon name="hero-arrow-path" class="animate-spin h-3 w-3 mr-1" />
+                        Running
+                      </span>
+                    <% :completed -> %>
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+                        <.icon name="hero-check" class="h-3 w-3 mr-1" />
+                        Completed
+                      </span>
+                    <% :error -> %>
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
+                        <.icon name="hero-exclamation-triangle" class="h-3 w-3 mr-1" />
+                        Error
+                      </span>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pipeline Steps -->
+            <div class="space-y-4">
+              <%= for step <- @pipeline_steps do %>
+                <div class="flex items-center space-x-4 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                  <!-- Step Icon -->
+                  <div class="flex-shrink-0">
+                    <%= case step.status do %>
+                      <% :pending -> %>
+                        <div class="w-8 h-8 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                          <.icon name={"hero-#{step.icon}"} class="h-4 w-4 text-gray-400" />
+                        </div>
+                      <% :running -> %>
+                        <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                          <.icon name="hero-arrow-path" class="animate-spin h-4 w-4 text-blue-600 dark:text-blue-400" />
+                        </div>
+                      <% :completed -> %>
+                        <div class="w-8 h-8 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
+                          <.icon name="hero-check" class="h-4 w-4 text-green-600 dark:text-green-400" />
+                        </div>
+                      <% :error -> %>
+                        <div class="w-8 h-8 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center">
+                          <.icon name="hero-exclamation-triangle" class="h-4 w-4 text-red-600 dark:text-red-400" />
+                        </div>
+                    <% end %>
+                  </div>
+
+                  <!-- Step Info -->
+                  <div class="flex-1">
+                    <h4 class="text-sm font-medium text-gray-900 dark:text-white">
+                      <%= step.name %>
+                    </h4>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                      <%= case step.status do %>
+                        <% :pending -> %>Waiting to start...
+                        <% :running -> %>Processing...
+                        <% :completed -> %>Completed successfully
+                        <% :error -> %>Failed to complete
+                      <% end %>
+                    </p>
+                  </div>
+
+                  <!-- Step Status -->
+                  <div class="flex-shrink-0">
+                    <%= case step.status do %>
+                      <% :completed -> %>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+                          Done
+                        </span>
+                      <% :running -> %>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                          Active
+                        </span>
+                      <% :error -> %>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
+                          Error
+                        </span>
+                      <% _ -> %>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                          Pending
+                        </span>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Handle download events
+  window.addEventListener("phx:download", (event) => {
+    const { url, filename } = event.detail;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+</script>
