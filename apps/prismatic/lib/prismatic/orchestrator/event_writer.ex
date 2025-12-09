@@ -770,7 +770,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
         events
         |> Enum.map(fn event ->
           event.metadata
-          |> Map.get("seq", event.metadata[:seq])
+          |> Map.get("seq", Map.get(event.metadata || %{}, :seq))
         end)
         |> Enum.reject(&is_nil/1)
 

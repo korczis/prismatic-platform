@@ -2387,8 +2387,8 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
   end
 
   defp function_name(fun) when is_function(fun) do
-    info = Function.info(fun)
-    "#{info[:module]}.#{info[:name]}/#{info[:arity]}"
+    info = Function.info(fun) || %{}
+    "#{Map.get(info, :module, "unknown")}.#{Map.get(info, :name, "unknown")}/#{Map.get(info, :arity, 0)}"
   end
 
   defp function_name(_), do: "unknown_function"
