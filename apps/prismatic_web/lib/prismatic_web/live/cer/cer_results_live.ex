@@ -152,6 +152,24 @@ defmodule PrismaticWeb.CerResultsLive do
             Prověření dodavatelů
           </button>
         </li>
+        <li class="mr-2" role="presentation">
+          <button
+            phx-click="switch_tab"
+            phx-value-tab="risk"
+            class={[
+              "inline-block p-4 border-b-2 rounded-t-lg",
+              if(@active_tab == :risk,
+                do: "text-blue-600 border-blue-600 dark:text-blue-500 dark:border-blue-500",
+                else:
+                  "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"
+              )
+            ]}
+            type="button"
+            role="tab"
+          >
+            Rizika
+          </button>
+        </li>
       </ul>
     </div>
     """
@@ -165,6 +183,7 @@ defmodule PrismaticWeb.CerResultsLive do
         :overview -> assigns.reports
         :employees -> Enum.filter(assigns.reports, &(&1.audit_type == "employee_screening"))
         :suppliers -> Enum.filter(assigns.reports, &(&1.audit_type == "supplier_vetting"))
+        :risk -> filter_high_risk_reports(assigns.reports)
         _ -> assigns.reports
       end
 
@@ -304,5 +323,26 @@ defmodule PrismaticWeb.CerResultsLive do
   defp empty_message(:overview), do: "Nahrajte výsledky z lokálního CER serveru"
   defp empty_message(:employees), do: "Žádné výsledky prověření zaměstnanců"
   defp empty_message(:suppliers), do: "Žádné výsledky prověření dodavatelů"
+  defp empty_message(:risk), do: "Žádné reporty s vysokým rizikem"
   defp empty_message(_), do: "Žádné výsledky"
+
+  # Filter reports by high risk levels (medium, high, critical)
+  defp filter_high_risk_reports(reports) do
+    Enum.filter(reports, fn report ->
+      risk_level = get_risk_level(report)
+      risk_level in ["medium", "high", "critical", :medium, :high, :critical]
+    end)
+  end
+
+  # Extract risk level from report metadata
+  defp get_risk_level(report) do
+    metadata = report.metadata || %{}
+
+    # Try different possible keys
+    metadata["risk_level"] ||
+    metadata[:risk_level] ||
+    get_in(metadata, ["result", "risk_level"]) ||
+    get_in(metadata, [:result, :risk_level]) ||
+    "unknown"
+  end
 end
