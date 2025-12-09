@@ -638,8 +638,8 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
       rows_html =
         sources
         |> Enum.map(fn source ->
-          name = safe_html(source[:name] || source["name"] || "Unknown")
-          records = source[:records] || source["records"] || 0
+          name = safe_html(Map.get(source, :name, Map.get(source, "name", "Unknown")))
+          records = Map.get(source, :records, Map.get(source, "records", 0))
           status = if records > 0, do: "Active", else: "No Data"
 
           """
@@ -682,8 +682,8 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
       evidence_html =
         evidence
         |> Enum.map(fn item ->
-          type = safe_html(Map.get(item, :type) || Map.get(item, "type", "General"))
-          content = safe_html(Map.get(item, :content) || Map.get(item, "content") || Map.get(item, :description, "No details available"))
+          type = safe_html(Map.get(item, :type, Map.get(item, "type", "General")))
+          content = safe_html(Map.get(item, :content, Map.get(item, "content", Map.get(item, :description, "No details available"))))
 
           """
           <div class="evidence-item">

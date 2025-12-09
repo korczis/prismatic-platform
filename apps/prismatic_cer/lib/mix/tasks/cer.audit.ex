@@ -390,9 +390,9 @@ defmodule Mix.Tasks.Cer.Audit do
 
   defp render_beneficial_owners(owners) do
     rows = Enum.map(owners, fn owner ->
-      share = Map.get(owner, :share) || Map.get(owner, "share") || Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage") || 0
-      name = Map.get(owner, :name) || Map.get(owner, "name") || "Unknown"
-      role = Map.get(owner, :role) || Map.get(owner, "role") || "N/A"
+      share = Map.get(owner, :share, Map.get(owner, "share", Map.get(owner, :ownership_percentage, Map.get(owner, "ownership_percentage", 0))))
+      name = Map.get(owner, :name, Map.get(owner, "name", "Unknown"))
+      role = Map.get(owner, :role, Map.get(owner, "role", "N/A"))
 
       "<tr><td>#{name}</td><td>#{share}%</td><td>#{role}</td></tr>"
     end)
@@ -414,9 +414,9 @@ defmodule Mix.Tasks.Cer.Audit do
 
   defp render_legal_issues(issues) do
     rows = Enum.map(issues, fn issue ->
-      type = Map.get(issue, :type) || Map.get(issue, "type") || "unknown"
-      status = Map.get(issue, :status) || Map.get(issue, "status") || "N/A"
-      description = Map.get(issue, :description) || Map.get(issue, "description") || "No description"
+      type = Map.get(issue, :type, Map.get(issue, "type", "unknown"))
+      status = Map.get(issue, :status, Map.get(issue, "status", "N/A"))
+      description = Map.get(issue, :description, Map.get(issue, "description", "No description"))
 
       "<tr><td>#{type}</td><td>#{status}</td><td>#{description}</td></tr>"
     end)
@@ -438,8 +438,8 @@ defmodule Mix.Tasks.Cer.Audit do
 
   defp render_employee_findings(findings) do
     items = Enum.map(findings, fn finding ->
-      source = Map.get(finding, :source) || Map.get(finding, "source") || "unknown"
-      count = Map.get(finding, :count) || Map.get(finding, "count") || 0
+      source = Map.get(finding, :source, Map.get(finding, "source", "unknown"))
+      count = Map.get(finding, :count, Map.get(finding, "count", 0))
 
       "<li><strong>#{source}:</strong> #{count} findings</li>"
     end)

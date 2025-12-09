@@ -247,9 +247,9 @@ defmodule Prismatic.Healing.HealthIntegration do
     actions = []
 
     # Analyze component statuses for specific actions
-    degraded_components = case health_data[:components] do
+    degraded_components = case Map.get(health_data, :components) do
       components when is_list(components) ->
-        Enum.filter(components, fn comp -> comp[:status] in ["degraded", "down"] end)
+        Enum.filter(components, fn comp -> Map.get(comp, :status) in ["degraded", "down"] end)
       _ -> []
     end
 
@@ -260,14 +260,14 @@ defmodule Prismatic.Healing.HealthIntegration do
     end
 
     # Add database healing if DB is degraded
-    actions = if Enum.any?(degraded_components, fn comp -> comp[:name] == "db" end) do
+    actions = if Enum.any?(degraded_components, fn comp -> Map.get(comp, :name) == "db" end) do
       [:database_healing | actions]
     else
       actions
     end
 
     # Add pubsub healing if PubSub is degraded
-    actions = if Enum.any?(degraded_components, fn comp -> comp[:name] == "pubsub" end) do
+    actions = if Enum.any?(degraded_components, fn comp -> Map.get(comp, :name) == "pubsub" end) do
       [:pubsub_healing | actions]
     else
       actions
@@ -314,7 +314,7 @@ defmodule Prismatic.Healing.HealthIntegration do
 
   defp determine_health_trend(_health_history, health_data) do
     # Simple trend analysis based on current health data
-    case health_data[:status] do
+    case Map.get(health_data, :status) do
       "ok" -> :stable
       "degraded" -> :degrading
       "down" -> :critical
