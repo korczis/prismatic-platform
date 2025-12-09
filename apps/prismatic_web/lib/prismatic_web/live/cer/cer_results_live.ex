@@ -110,8 +110,7 @@ defmodule PrismaticWeb.CerResultsLive do
               "inline-block p-4 border-b-2 rounded-t-lg",
               if(@active_tab == :overview,
                 do: "text-blue-600 border-blue-600 dark:text-blue-500 dark:border-blue-500",
-                else:
-                  "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"
+                else: "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"
               )
             ]}
             type="button"
@@ -128,8 +127,7 @@ defmodule PrismaticWeb.CerResultsLive do
               "inline-block p-4 border-b-2 rounded-t-lg",
               if(@active_tab == :employees,
                 do: "text-blue-600 border-blue-600 dark:text-blue-500 dark:border-blue-500",
-                else:
-                  "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"
+                else: "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"
               )
             ]}
             type="button"
@@ -146,8 +144,7 @@ defmodule PrismaticWeb.CerResultsLive do
               "inline-block p-4 border-b-2 rounded-t-lg",
               if(@active_tab == :suppliers,
                 do: "text-blue-600 border-blue-600 dark:text-blue-500 dark:border-blue-500",
-                else:
-                  "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"
+                else: "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"
               )
             ]}
             type="button"
@@ -164,8 +161,7 @@ defmodule PrismaticWeb.CerResultsLive do
               "inline-block p-4 border-b-2 rounded-t-lg",
               if(@active_tab == :risk,
                 do: "text-blue-600 border-blue-600 dark:text-blue-500 dark:border-blue-500",
-                else:
-                  "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"
+                else: "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"
               )
             ]}
             type="button"
@@ -185,8 +181,10 @@ defmodule PrismaticWeb.CerResultsLive do
     filtered_reports =
       case assigns.active_tab do
         :overview -> assigns.reports
-        :employees -> Enum.filter(assigns.reports, &(&1.audit_type == "employee_screening"))
-        :suppliers -> Enum.filter(assigns.reports, &(&1.audit_type == "supplier_vetting"))
+        # ATOM comparison!
+        :employees -> Enum.filter(assigns.reports, &(&1.audit_type == :employee_screening))
+        # ATOM comparison!
+        :suppliers -> Enum.filter(assigns.reports, &(&1.audit_type == :supplier_vetting))
         :risk -> filter_high_risk_reports(assigns.reports)
         _ -> assigns.reports
       end
@@ -205,7 +203,7 @@ defmodule PrismaticWeb.CerResultsLive do
           <div class="p-8 text-center">
             <p class="text-gray-600 dark:text-gray-400">Žádné výsledky</p>
             <p class="mt-2 text-sm text-gray-500">
-              <%= empty_message(@active_tab) %>
+              {empty_message(@active_tab)}
             </p>
           </div>
         <% else %>
@@ -224,16 +222,16 @@ defmodule PrismaticWeb.CerResultsLive do
                 <%= for report <- @filtered_reports do %>
                   <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
                     <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
-                      <%= report.case_id %>
+                      {report.case_id}
                     </td>
                     <td class="px-6 py-4">
                       <.audit_type_badge type={report.audit_type} />
                     </td>
                     <td class="px-6 py-4">
-                      <%= report.ico || "-" %>
+                      {report.ico || "-"}
                     </td>
                     <td class="px-6 py-4">
-                      <%= format_datetime(report.inserted_at) %>
+                      {format_datetime(report.inserted_at)}
                     </td>
                     <td class="px-6 py-4">
                       <.link
@@ -270,19 +268,19 @@ defmodule PrismaticWeb.CerResultsLive do
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <div class="mb-6 border-b pb-4">
           <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-            <%= @report.case_id %>
+            {@report.case_id}
           </h2>
           <div class="mt-2 flex gap-4 text-sm text-gray-600 dark:text-gray-400">
             <span>Typ: <.audit_type_badge type={@report.audit_type} /></span>
             <%= if @report.ico do %>
-              <span>IČO: <%= @report.ico %></span>
+              <span>IČO: {@report.ico}</span>
             <% end %>
-            <span>Nahrán: <%= format_datetime(@report.inserted_at) %></span>
+            <span>Nahrán: {format_datetime(@report.inserted_at)}</span>
           </div>
         </div>
 
         <div class="max-w-none">
-          <%= raw(@report.html_report) %>
+          {raw(@report.html_report)}
         </div>
       </div>
     </div>
@@ -301,7 +299,7 @@ defmodule PrismaticWeb.CerResultsLive do
         _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
       end
     ]}>
-      <%= format_audit_type(@type) %>
+      {format_audit_type(@type)}
     </span>
     """
   end
@@ -344,10 +342,10 @@ defmodule PrismaticWeb.CerResultsLive do
 
     # Try different possible keys
     metadata["risk_level"] ||
-    metadata[:risk_level] ||
-    get_in(metadata, ["result", "risk_level"]) ||
-    get_in(metadata, [:result, :risk_level]) ||
-    "unknown"
+      metadata[:risk_level] ||
+      get_in(metadata, ["result", "risk_level"]) ||
+      get_in(metadata, [:result, :risk_level]) ||
+      "unknown"
   end
 
   # Risk Overview Component (copied from CER Dashboard)
@@ -398,8 +396,8 @@ defmodule PrismaticWeb.CerResultsLive do
               />
             </div>
           </div>
-
-          <!-- Compliance Threshold -->
+          
+    <!-- Compliance Threshold -->
           <div>
             <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
               Prahy shody
@@ -470,10 +468,10 @@ defmodule PrismaticWeb.CerResultsLive do
     <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
       <div class="flex items-center">
         <.risk_badge level={@level} />
-        <span class="ml-2 text-sm text-gray-600 dark:text-gray-400"><%= @description %></span>
+        <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">{@description}</span>
       </div>
       <div class="flex items-center space-x-2">
-        <span class="text-xs font-mono text-gray-500"><%= @score %></span>
+        <span class="text-xs font-mono text-gray-500">{@score}</span>
         <%= if @compliant do %>
           <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
             <path
@@ -510,7 +508,7 @@ defmodule PrismaticWeb.CerResultsLive do
         _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
       end
     ]}>
-      <%= String.capitalize(@level) %>
+      {String.capitalize(@level)}
     </span>
     """
   end
@@ -521,10 +519,10 @@ defmodule PrismaticWeb.CerResultsLive do
     <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
       <div class="flex items-center mb-2">
         <.risk_factor_icon icon={@icon} />
-        <span class="ml-2 font-medium text-gray-900 dark:text-white"><%= @name %></span>
+        <span class="ml-2 font-medium text-gray-900 dark:text-white">{@name}</span>
       </div>
-      <p class="text-sm text-gray-500 dark:text-gray-400"><%= @description %></p>
-      <p class="mt-2 text-xs text-blue-600 dark:text-blue-400">Váha: <%= @weight %></p>
+      <p class="text-sm text-gray-500 dark:text-gray-400">{@description}</p>
+      <p class="mt-2 text-xs text-blue-600 dark:text-blue-400">Váha: {@weight}</p>
     </div>
     """
   end

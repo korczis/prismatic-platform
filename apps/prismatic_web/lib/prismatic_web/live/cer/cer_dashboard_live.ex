@@ -33,6 +33,8 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  alias PrismaticCer.Reports
+
   require Logger
 
   # 30 seconds refresh interval
@@ -117,11 +119,12 @@ defmodule PrismaticWeb.CerDashboardLive do
   @impl true
   def handle_event("screen_employee", %{"name" => name} = params, socket) do
     # Parse mode from form (default to :detailed for backward compatibility)
-    mode = case params["mode"] do
-      "minimal" -> :minimal
-      "detailed" -> :detailed
-      _ -> :detailed
-    end
+    mode =
+      case params["mode"] do
+        "minimal" -> :minimal
+        "detailed" -> :detailed
+        _ -> :detailed
+      end
 
     screening_params = %{
       name: name,
@@ -538,9 +541,8 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp load_tab_data(socket, "overview") do
-    # Load recent vettings for overview tab display
-    vettings = PrismaticCer.Vetting.list_recent_vettings(limit: 20)
-    assign(socket, :vettings, vettings)
+    # Overview tab doesn't need vettings - just metrics and alerts
+    socket
   end
 
   defp load_tab_data(socket, "screening") do
@@ -550,15 +552,18 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp load_tab_data(socket, "vetting") do
-    # ARCHER SUPREME FIX: Increase limit to show more VET records
-    # VET-20251207-915696 might not be in top 20, expand to 50
-    vettings = PrismaticCer.Vetting.list_recent_vettings(limit: 50)
-
-    # Log for debugging
-    if length(vettings) > 0 do
-      Logger.debug("Loaded #{length(vettings)} vettings, most recent: #{List.first(vettings).id}")
-      Logger.debug("All VET IDs loaded: #{Enum.map_join(vettings, ", ", & &1.id)}")
-    end
+    # ARCHER SUPREME FIX v2: Use ATOM comparison (audit_type is Ecto.Enum stored as atom)
+    # Bug was: comparing atom :supplier_vetting with string "supplier_vetting" = never matches!
+    vettings =
+      try do
+        [limit: 100, order_by: :inserted_at]
+        |> Reports.list_reports()
+        # ATOM comparison!
+        |> Enum.filter(&(&1.audit_type == :supplier_vetting))
+        |> Enum.map(&convert_report_to_vetting/1)
+      rescue
+        _ -> []
+      end
 
     assign(socket, :vettings, vettings)
   end
@@ -575,6 +580,26 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp load_tab_data(socket, _), do: socket
+
+  # Helper function to convert database Report struct to vetting display format
+  defp convert_report_to_vetting(%PrismaticCer.Report{} = report) do
+    # Extract metadata fields using the Report schema's helper
+    metrics = PrismaticCer.Report.extract_metrics(report)
+
+    %{
+      id: report.case_id,
+      ico: report.ico,
+      risk_level: metrics.risk_level || :unknown,
+      risk_score: metrics.risk_score || 0.0,
+      compliant: metrics.compliant || false,
+      company_name: metrics.company_name || "N/A",
+      vetted_at: report.inserted_at,
+      inserted_at: report.inserted_at,
+      source: :database,
+      audit_type: report.audit_type,
+      depth: report.depth
+    }
+  end
 
   defp default_metrics do
     %{
@@ -949,8 +974,8 @@ defmodule PrismaticWeb.CerDashboardLive do
               />
             </div>
           </div>
-
-          <!-- Screening Mode Selector -->
+          
+    <!-- Screening Mode Selector -->
           <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
               {t(@locale, :screening_mode)}
@@ -974,12 +999,20 @@ defmodule PrismaticWeb.CerDashboardLive do
                     </span>
                   </span>
                 </span>
-                <svg class="h-5 w-5 text-blue-600 dark:text-blue-400 hidden peer-checked:block" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                <svg
+                  class="h-5 w-5 text-blue-600 dark:text-blue-400 hidden peer-checked:block"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
               </label>
-
-              <!-- Detailed Mode Option (Default) -->
+              
+    <!-- Detailed Mode Option (Default) -->
               <label class="relative flex cursor-pointer rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 p-4 shadow-sm hover:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
                 <input
                   type="radio"
@@ -998,8 +1031,16 @@ defmodule PrismaticWeb.CerDashboardLive do
                     </span>
                   </span>
                 </span>
-                <svg class="h-5 w-5 text-blue-600 dark:text-blue-400 hidden peer-checked:block" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                <svg
+                  class="h-5 w-5 text-blue-600 dark:text-blue-400 hidden peer-checked:block"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
               </label>
             </div>
@@ -2435,7 +2476,10 @@ defmodule PrismaticWeb.CerDashboardLive do
   def vetting_simple_modal(assigns) do
     ~H"""
     <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" phx-click="close_modal">
-      <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white dark:bg-gray-800" onclick="event.stopPropagation()">
+      <div
+        class="relative top-20 mx-auto p-5 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white dark:bg-gray-800"
+        onclick="event.stopPropagation()"
+      >
         <div class="flex justify-between items-center pb-4 mb-4 border-b">
           <h3 class="text-lg font-semibold">Vetting Detail - VET ID: {@vetting.vetting_id}</h3>
           <button type="button" phx-click="close_modal" class="text-gray-400 hover:text-gray-900">✕</button>
@@ -2443,7 +2487,10 @@ defmodule PrismaticWeb.CerDashboardLive do
         <div class="space-y-4">
           <div><strong>Company:</strong> {@vetting.company_name || @vetting.ico}</div>
           <div><strong>ICO:</strong> {@vetting.ico}</div>
-          <div><strong>Risk Level:</strong> <span class={"text-#{risk_color(@vetting.risk_level)}-600"}>{@vetting.risk_level}</span></div>
+          <div>
+            <strong>Risk Level:</strong>
+            <span class={"text-#{risk_color(@vetting.risk_level)}-600"}>{@vetting.risk_level}</span>
+          </div>
           <div><strong>Risk Score:</strong> {@vetting.risk_score}</div>
           <div><strong>Compliant:</strong> {if @vetting.compliant, do: "✅ Yes", else: "❌ No"}</div>
           <div><strong>Vetted At:</strong> {Calendar.strftime(@vetting.inserted_at, "%Y-%m-%d %H:%M")}</div>
@@ -3289,30 +3336,30 @@ defmodule PrismaticWeb.CerDashboardLive do
   defp safe_to_number(_), do: 0
 
   defp safe_beneficial_owners(vetting) when is_map(vetting) do
-    try do
-      case Map.get(vetting, :beneficial_owners) do
-        owners when is_list(owners) ->
-          # Verify each owner is a valid map
-          Enum.filter(owners, &is_map/1)
-        _ -> []
-      end
-    rescue
-      _ -> []
+    case Map.get(vetting, :beneficial_owners) do
+      owners when is_list(owners) ->
+        # Verify each owner is a valid map
+        Enum.filter(owners, &is_map/1)
+
+      _ ->
+        []
     end
+  rescue
+    _ -> []
   end
 
   defp safe_beneficial_owners(_), do: []
 
   defp safe_legal_issues(vetting) when is_map(vetting) do
-    try do
-      case Map.get(vetting, :legal_issues) do
-        issues when is_list(issues) ->
-          Enum.filter(issues, &is_map/1)
-        _ -> []
-      end
-    rescue
-      _ -> []
+    case Map.get(vetting, :legal_issues) do
+      issues when is_list(issues) ->
+        Enum.filter(issues, &is_map/1)
+
+      _ ->
+        []
     end
+  rescue
+    _ -> []
   end
 
   defp safe_legal_issues(_), do: []
