@@ -1,17 +1,29 @@
 defmodule PrismaticCer.Screening do
   @moduledoc """
-  Employee screening module for CER compliance (v2.0.0).
+  Employee screening module for CER compliance (v2.1.0 - Two-Tier System).
 
-  Implements comprehensive employee vetting as required by Law 266/2025 Sb. section 15:
-  - Identity verification against official Czech registries
-  - Criminal background check via public court records
-  - Insolvency and execution check
+  ## Two-Tier Screening System
+
+  ### Minimal Mode (:minimal)
+  **Purpose**: Meets Law 266/2025 Sb. section 15 minimum requirements
+  **Processing**: 3-5 seconds
+  **Cost**: ~€0.05 per check
+  **Checks**:
+  - Identity verification (ARES if ICO provided)
+  - Criminal background check (InfoSoud criminal cases only)
+  - Insolvency check (ISIR active proceedings)
+  - Execution check (enforcement proceedings)
+
+  ### Detailed Mode (:detailed)
+  **Purpose**: Comprehensive OSINT security intelligence
+  **Processing**: 30-50 seconds
+  **Cost**: ~€2.50 per check
+  **Includes all minimal checks PLUS**:
   - **OSINT Digital Profile** (email footprint, breach exposure, dark web signals)
-  - **OSINT Legal/Economic Risk** (risky entity connections, detailed insolvency, executions, media)
-  - **OSINT Technical Security** (weak passwords, account correlation, historical compromise)
-  - **OSINT Supplier Risk** (company affiliations, outsourcing patterns, supplier verification) [NEW v2.0]
-  - **Epistemic Intelligence** (evidence nodes, confidence levels, interpretable reasoning) [NEW v2.0]
-  - Risk assessment and scoring
+  - **OSINT Legal/Economic Risk** (risky entity connections, detailed insolvency, media)
+  - **OSINT Technical Security** (weak passwords, account correlation, compromise history)
+  - **OSINT Supplier Risk** (company affiliations, outsourcing patterns, verification)
+  - **Epistemic Intelligence** (evidence nodes, confidence levels, interpretable reasoning)
 
   ## v2.0.0 Revolutionary Features
 
@@ -54,24 +66,32 @@ defmodule PrismaticCer.Screening do
   - `:high` - 51-70 - Significant concerns, restricted positions only
   - `:critical` - 71-100 - Major issues, not recommended for critical roles
 
-  ## Example
+  ## Examples
 
-      # Full v2.0 screening with epistemic intelligence
+      # Minimal mode - Law 266/2025 compliance only
+      {:ok, result} = Screening.screen_employee(%{
+        name: "Jan Novak",
+        birth_date: ~D[1985-03-15],
+        mode: :minimal
+      })
+
+      result.risk_level
+      # => :minimal or :low or :high or :critical
+
+      result.sources_checked
+      # => [:isir, :court_cases, :executors, :ares]
+
+      # Detailed mode - Full OSINT analysis
       {:ok, result} = Screening.screen_employee(%{
         name: "Jan Novak",
         birth_date: ~D[1985-03-15],
         email: "jan.novak@company.cz",
-        position: "IT Administrator"
+        position: "IT Administrator",
+        mode: :detailed
       })
 
       result.epistemic_score
       # => 42 (0-100 scale)
-
-      result.confidence_level
-      # => 0.87
-
-      result.epistemic_assessment.reasoning_path
-      # => [...detailed reasoning steps showing how Prismatic thinks...]
 
       result.sources_checked
       # => [:isir, :court_cases, :executors, :ares, :osint_legal, :osint_economic,
@@ -96,7 +116,8 @@ defmodule PrismaticCer.Screening do
           birth_date: Date.t() | nil,
           ico: String.t() | nil,
           position: String.t() | nil,
-          email: String.t() | nil
+          email: String.t() | nil,
+          mode: :minimal | :detailed
         }
 
   @type finding :: %{
@@ -303,6 +324,47 @@ defmodule PrismaticCer.Screening do
   # ============================================================================
 
   defp gather_findings(name, params) do
+    mode = Map.get(params, :mode, :detailed)  # Default to detailed for backward compatibility
+
+    case mode do
+      :minimal ->
+        gather_minimal_findings(name, params)
+
+      :detailed ->
+        gather_detailed_findings(name, params)
+    end
+  end
+
+  # Minimal mode: Only legally required checks for Law 266/2025 compliance
+  defp gather_minimal_findings(name, params) do
+    # Only Czech registry checks - no OSINT
+    registry_tasks = [
+      Task.async(fn -> check_isir(name, params) end),
+      Task.async(fn -> check_court_cases_criminal_only(name, params) end),  # Criminal only
+      Task.async(fn -> check_executors(name, params) end),
+      Task.async(fn -> check_ares_connections(name, params) end)
+    ]
+
+    registry_results = Task.await_many(registry_tasks, 15_000)  # Shorter timeout
+
+    findings =
+      registry_results
+      |> Enum.flat_map(fn
+        {:ok, findings} -> findings
+        {:error, source, reason} ->
+          Logger.warning("Minimal check #{source} failed: #{inspect(reason)}")
+          []
+      end)
+
+    {:ok, findings}
+  rescue
+    e ->
+      Logger.error("Error gathering minimal findings: #{inspect(e)}")
+      {:error, :gathering_failed}
+  end
+
+  # Detailed mode: Full OSINT analysis (original implementation)
+  defp gather_detailed_findings(name, params) do
     # Core Czech registry checks
     registry_tasks = [
       Task.async(fn -> check_isir(name, params) end),
@@ -426,6 +488,24 @@ defmodule PrismaticCer.Screening do
   rescue
     e ->
       Logger.warning("Court cases check failed: #{inspect(e)}")
+      {:error, :court_cases, e}
+  end
+
+  # Minimal mode: Check only criminal court cases (Law 266/2025 requirement)
+  defp check_court_cases_criminal_only(name, _params) do
+    # Only criminal cases for minimal compliance
+    case CourtCases.search_criminal(name) do
+      {:ok, cases} ->
+        findings = extract_court_findings({:ok, cases}, :criminal)
+        {:ok, findings}
+
+      {:error, reason} ->
+        Logger.warning("Criminal court cases check failed: #{inspect(reason)}")
+        {:error, :court_cases, reason}
+    end
+  rescue
+    e ->
+      Logger.warning("Criminal court cases check exception: #{inspect(e)}")
       {:error, :court_cases, e}
   end
 
@@ -894,16 +974,17 @@ defmodule PrismaticCer.Screening do
         override_applied: false
       }),
       metadata: %{
+        mode: Map.get(params, :mode, :detailed),
         position: Map.get(params, :position),
         access_level: Map.get(params, :access_level),
         birth_date: Map.get(params, :birth_date),
         employer_ico: Map.get(params, :ico),
         email_checked: not is_nil(params_email),
-        legal_economic_checked: true,
-        technical_security_checked: not is_nil(params_email),
-        supplier_risk_checked: true,
+        legal_economic_checked: Map.get(params, :mode, :detailed) == :detailed,
+        technical_security_checked: not is_nil(params_email) and Map.get(params, :mode, :detailed) == :detailed,
+        supplier_risk_checked: Map.get(params, :mode, :detailed) == :detailed,
         epistemic_intelligence_enabled: not is_nil(epistemic_assessment),
-        screening_version: "2.0.0"
+        screening_version: "2.1.0"
       }
     }
   end
