@@ -23,9 +23,10 @@ defmodule PrismaticCer.Application do
       # Monitoring supervisor
       PrismaticCer.Monitoring.Supervisor,
       # Telemetry handlers
-      PrismaticCer.Telemetry,
-      # PDF generation supervisor (Chrome-based)
-      {ChromicPDF, chromic_pdf_opts()}
+      PrismaticCer.Telemetry
+      # PDF generation supervisor (Chrome-based) - DISABLED for production
+      # Only needed for PDF report generation, not for HTML upload/display
+      # {ChromicPDF, chromic_pdf_opts()}
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticCer.Supervisor]
