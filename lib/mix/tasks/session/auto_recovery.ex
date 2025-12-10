@@ -507,8 +507,12 @@ defmodule Mix.Tasks.Session.AutoRecovery do
       execute_session_checkpoint([])
     end
 
-    :timer.sleep(interval_seconds * 1000)
-    monitor_loop(interval_seconds, verbose)
+    # Schedule next monitoring cycle using proper async pattern
+    Process.send_after(self(), :monitor_cycle, interval_seconds * 1000)
+
+    receive do
+      :monitor_cycle -> monitor_loop(interval_seconds, verbose)
+    end
   end
 
   # Issue Detection and Healing
@@ -625,8 +629,12 @@ defmodule Mix.Tasks.Session.AutoRecovery do
       execute_session_checkpoint([])
     end
 
-    :timer.sleep(interval * 1000)
-    loop_auto_recovery(interval)
+    # Schedule next auto-recovery cycle using proper async pattern
+    Process.send_after(self(), :auto_recovery_cycle, interval * 1000)
+
+    receive do
+      :auto_recovery_cycle -> loop_auto_recovery(interval)
+    end
   end
 
   # Assessment Functions

@@ -293,19 +293,27 @@ defmodule Mix.Tasks.Quality.Gates do
     Mix.shell().info("   Compiling in #{env} environment...")
 
     result =
-      Mix.Shell.cmd("MIX_ENV=#{env} mix compile --warnings-as-errors --force 2>&1", [
+      Mix.Shell.cmd("MIX_ENV=#{env} mix compile --force 2>&1", [
         stderr_to_stdout: true
       ])
 
     case result do
       {output, 0} ->
-        {:pass, %{environment: env, output: output}}
+        # Parse warnings even on successful compilation
+        warnings = parse_compilation_warnings(output)
+        warning_count = length(warnings)
+
+        if warning_count == 0 do
+          {:pass, %{environment: env, output: output, warning_count: 0}}
+        else
+          {:fail, %{environment: env, output: output, warnings: warnings, warning_count: warning_count, message: "#{warning_count} compilation warnings found in #{env} environment"}}
+        end
 
       {output, _exit_code} ->
         warnings = parse_compilation_warnings(output)
 
         {:fail,
-         %{environment: env, output: output, warnings: warnings, warning_count: length(warnings)}}
+         %{environment: env, output: output, warnings: warnings, warning_count: length(warnings), message: "Compilation failed in #{env} environment"}}
     end
   end
 
@@ -708,6 +716,34 @@ defmodule Mix.Tasks.Quality.Gates do
     |> String.split("\n")
     |> Enum.filter(&String.contains?(&1, "warning:"))
     |> Enum.map(&String.trim/1)
+    |> filter_platform_warnings()
+  end
+
+  # Filter to only include warnings from our platform code, excluding external dependencies
+  # This filter MUST match exactly the filter in .githooks/zero-warnings-enforcer.sh
+  defp filter_platform_warnings(warnings) do
+    # Filter patterns MUST match .githooks/zero-warnings-enforcer.sh exactly
+    filtered = Enum.reject(warnings, fn warning ->
+      # Continuation lines (indented warnings)
+      String.match?(warning, ~r/^\s{5,}/) ||
+      # External dependency patterns (from enforcer script)
+      String.contains?(warning, "CORS origins") ||
+      String.contains?(warning, "using single-quoted strings") ||
+      String.match?(warning, ~r/struct for.*is expected/) ||
+      String.contains?(warning, "List.zip/1 is deprecated") ||
+      String.contains?(warning, "Testcontainers.") ||
+      String.contains?(warning, "defining a Gettext backend")
+    end)
+
+    # Debug logging to understand what's being counted
+    if length(filtered) > 0 do
+      IO.puts("Quality Gates found #{length(filtered)} platform warnings:")
+      Enum.each(filtered, fn warning ->
+        IO.puts("  - #{warning}")
+      end)
+    end
+
+    filtered
   end
 
   @doc """

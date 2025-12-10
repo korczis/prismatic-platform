@@ -1,9 +1,31 @@
 #!/bin/bash
-# ARCHER SUPREME Pre-Commit Hook
-# Calls the comprehensive prevention system
+# ARCHER SUPREME Pre-Commit Hook v3.0
+# Zero Warnings + Quality Gates + Comprehensive Prevention
 
-# Execute the ARCHER SUPREME prevention script
+echo "🛡️  ARCHER SUPREME PRE-COMMIT v3.0"
+echo "🔒 Classification: COSMIC CLEARANCE"
+echo ""
+
+# PHASE 1: ZERO WARNINGS ENFORCEMENT (NEW - HIGHEST PRIORITY)
+echo "🚨 PHASE 1: ZERO WARNINGS ENFORCEMENT"
+./.githooks/zero-warnings-enforcer.sh
+if [ $? -ne 0 ]; then
+    echo "❌ COMMIT BLOCKED: Fix compilation warnings first"
+    exit 1
+fi
+echo "✅ PHASE 1 COMPLETE: Zero warnings confirmed"
+echo ""
+
+# PHASE 2: EXISTING COMPREHENSIVE PREVENTION
+echo "🚨 PHASE 2: COMPREHENSIVE QUALITY GATES"
 ./scripts/pre-commit-supreme-v2.sh
+if [ $? -ne 0 ]; then
+    echo "❌ COMMIT BLOCKED: Quality gates failed"
+    exit 1
+fi
+echo "✅ PHASE 2 COMPLETE: All quality gates passed"
 
-# Exit with the same code as the prevention script
-exit $?
+echo ""
+echo "🎉 ARCHER SUPREME AUTHORIZATION GRANTED"
+echo "🔒 Zero warnings + quality gates passed - commit authorized"
+exit 0

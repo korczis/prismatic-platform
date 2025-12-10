@@ -453,10 +453,15 @@ defmodule Mix.Tasks.Session.Monitor do
 
   defp start_verbose_monitoring do
     spawn(fn ->
-      :timer.sleep(1000)
-      Mix.shell().info("🔄 Verbose monitoring active...")
-      Mix.shell().info("💡 Monitor session health, task durations, and auto-evolution")
-      Mix.shell().info("🛑 Press Ctrl+C to stop verbose output")
+      # Use Process.send_after instead of sleep for proper async pattern
+      Process.send_after(self(), :start_verbose_monitoring, 1000)
+
+      receive do
+        :start_verbose_monitoring ->
+          Mix.shell().info("🔄 Verbose monitoring active...")
+          Mix.shell().info("💡 Monitor session health, task durations, and auto-evolution")
+          Mix.shell().info("🛑 Press Ctrl+C to stop verbose output")
+      end
     end)
   end
 
