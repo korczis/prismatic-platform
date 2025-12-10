@@ -251,7 +251,9 @@ defmodule Prismatic.LLM.Clients.OpenAI do
 
               {:data, data}, state ->
                 handle_stream_data(data, state, stream_fun)
-            end, receive_timeout: @stream_timeout)
+            end,
+            receive_timeout: @stream_timeout
+          )
 
         case stream_result do
           {:ok, final_state} ->

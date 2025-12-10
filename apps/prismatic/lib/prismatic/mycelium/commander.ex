@@ -910,8 +910,8 @@ defmodule Prismatic.Mycelium.Commander do
 
   @spec check_mcp_health() :: atom()
   defp check_mcp_health do
-    # Check MCP server health
-    case Code.ensure_loaded?(Prismatic.MCP) do
+    # Check MCP server health via MCP Blackboard availability
+    case Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
       true -> :healthy
       false -> :unknown
     end
@@ -933,7 +933,7 @@ defmodule Prismatic.Mycelium.Commander do
 
   @spec check_signal_health() :: atom()
   defp check_signal_health do
-    case Process.whereis(Coordinator) do
+    case Process.whereis(Prismatic.Mycelium.Coordinator) do
       nil -> :degraded
       _pid -> :healthy
     end

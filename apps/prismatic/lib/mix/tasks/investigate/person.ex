@@ -259,6 +259,7 @@ defmodule Mix.Tasks.Investigate.Person do
             companies: length(report.companies),
             database_id: saved_report.id
           )
+
         {:error, reason} ->
           Logger.error("Failed to save investigation to database",
             id: report.investigation_metadata.investigation_id,
@@ -336,7 +337,9 @@ defmodule Mix.Tasks.Investigate.Person do
         unless Keyword.get(opts, :quiet) do
           Mix.shell().info("📄 PDF report saved to: #{pdf_path}")
         end
+
         :ok
+
       {:error, reason} ->
         # Fallback to text format if PDF generation fails
         Logger.warning("PDF generation failed: #{reason}, falling back to text format")
@@ -344,24 +347,24 @@ defmodule Mix.Tasks.Investigate.Person do
         temp_file = "/tmp/investigation_#{System.system_time(:second)}.txt"
 
         case File.write(temp_file, text_report) do
-      :ok ->
-        case Keyword.get(opts, :output) do
-          nil ->
-            Mix.shell().info("📄 PDF generation not yet implemented.")
-            Mix.shell().info("📄 Text report generated at: #{temp_file}")
+          :ok ->
+            case Keyword.get(opts, :output) do
+              nil ->
+                Mix.shell().info("📄 PDF generation not yet implemented.")
+                Mix.shell().info("📄 Text report generated at: #{temp_file}")
 
-            Mix.shell().info(
-              "💡 Suggestion: Use 'pandoc #{temp_file} -o report.pdf' for PDF conversion"
-            )
+                Mix.shell().info(
+                  "💡 Suggestion: Use 'pandoc #{temp_file} -o report.pdf' for PDF conversion"
+                )
 
-          pdf_path ->
-            Mix.shell().info("📄 PDF generation not yet implemented.")
-            Mix.shell().info("💡 Text report available at: #{temp_file}")
+              pdf_path ->
+                Mix.shell().info("📄 PDF generation not yet implemented.")
+                Mix.shell().info("💡 Text report available at: #{temp_file}")
 
-            Mix.shell().info(
-              "💡 Suggestion: Use 'pandoc #{temp_file} -o #{pdf_path}' for PDF conversion"
-            )
-        end
+                Mix.shell().info(
+                  "💡 Suggestion: Use 'pandoc #{temp_file} -o #{pdf_path}' for PDF conversion"
+                )
+            end
 
           {:error, reason} ->
             {:error, "Failed to write temporary report: #{inspect(reason)}"}
@@ -489,10 +492,12 @@ defmodule Mix.Tasks.Investigate.Person do
       # Generate HTML content for PDF conversion
       html_content = generate_html_report(report)
       timestamp = System.system_time(:second)
-      output_path = case Keyword.get(opts, :output) do
-        nil -> "/tmp/investigation_#{timestamp}.pdf"
-        path -> Path.rootname(path) <> ".pdf"
-      end
+
+      output_path =
+        case Keyword.get(opts, :output) do
+          nil -> "/tmp/investigation_#{timestamp}.pdf"
+          path -> Path.rootname(path) <> ".pdf"
+        end
 
       # Basic HTML to PDF conversion (simplified implementation)
       temp_html_file = "/tmp/investigation_#{timestamp}.html"
@@ -558,10 +563,14 @@ defmodule Mix.Tasks.Investigate.Person do
 
           case File.write(output_path, pdf_content) do
             :ok ->
-              File.rm(temp_html_file) # Clean up temp file
+              # Clean up temp file
+              File.rm(temp_html_file)
               {:ok, output_path}
-            {:error, reason} -> {:error, reason}
+
+            {:error, reason} ->
+              {:error, reason}
           end
+
         {:error, reason} ->
           {:error, "Failed to write HTML temp file: #{reason}"}
       end
@@ -601,9 +610,7 @@ defmodule Mix.Tasks.Investigate.Person do
 
         <div class="section">
             <h2>Companies (#{length(report.companies)})</h2>
-            #{Enum.map(report.companies, fn company ->
-              "<p>• <strong>#{company.name}</strong> (IČO: #{company.ico}) - #{company.legal_form}</p>"
-            end) |> Enum.join("")}
+            #{Enum.map(report.companies, fn company -> "<p>• <strong>#{company.name}</strong> (IČO: #{company.ico}) - #{company.legal_form}</p>" end) |> Enum.join("")}
         </div>
     </body>
     </html>
@@ -630,9 +637,14 @@ defmodule Mix.Tasks.Investigate.Person do
       }
 
       # Store in database using existing storage infrastructure
-      case PrismaticStorage.put(:database, "investigation:#{investigation_data.id}", investigation_data) do
+      case PrismaticStorage.put(
+             :database,
+             "investigation:#{investigation_data.id}",
+             investigation_data
+           ) do
         :ok ->
           {:ok, investigation_data}
+
         {:error, reason} ->
           {:error, reason}
       end

@@ -400,14 +400,18 @@ defmodule Prismatic.Orchestrator.Invariants do
         cond do
           is_nil(session) or session == %{} ->
             {:error, :missing_session_data}
+
           is_nil(jobs) or jobs == [] ->
             {:error, :missing_job_data}
+
           is_nil(artifacts) ->
             {:error, :missing_artifact_data}
+
           true ->
             # Basic flow validation passed
             :ok
         end
+
       _ ->
         # Accept incomplete data for partial validation
         :ok
@@ -445,6 +449,7 @@ defmodule Prismatic.Orchestrator.Invariants do
           missing = required_events -- existing_events
           {:error, {:missing_audit_events, missing}}
         end
+
       _ ->
         # Accept missing audit trail for basic validation
         :ok

@@ -272,6 +272,9 @@ defmodule Prismatic.Application do
           Prismatic.Storage.Supervisor,
           # Storage adapters, telemetry, analytics
 
+          # Mycelium Network Coordinator - Biological-inspired coordination for MCP+Blackboard+Agents
+          Prismatic.Mycelium.Supervisor,
+
           # Phase 1 Database Architecture Enhancement - Production-Grade Components
           # Connection Pool Optimizer - CPU-aware pooling with health monitoring
           {Prismatic.Database.ConnectionPoolOptimizer, []},

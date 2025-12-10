@@ -66,8 +66,6 @@ defmodule Prismatic.Orchestrator.AgentSelector do
 
   require Logger
 
-  @ets_table :prismatic_agent_selector
-
   @type selector :: map()
   @type context :: map()
 
@@ -469,9 +467,10 @@ defmodule Prismatic.Orchestrator.AgentSelector do
       all_agents = get_available_agents()
 
       # Filter agents by priority capability based on agent name patterns
-      priority_agents = Enum.filter(all_agents, fn agent_id ->
-        supports_priority?(agent_id, priority)
-      end)
+      priority_agents =
+        Enum.filter(all_agents, fn agent_id ->
+          supports_priority?(agent_id, priority)
+        end)
 
       {:ok, priority_agents}
     rescue
@@ -485,14 +484,14 @@ defmodule Prismatic.Orchestrator.AgentSelector do
       :critical ->
         # Critical priority - only commanders and specialists with "supreme" or "commander"
         String.contains?(agent_id, "commander") or
-        String.contains?(agent_id, "supreme") or
-        String.contains?(agent_id, "emergency")
+          String.contains?(agent_id, "supreme") or
+          String.contains?(agent_id, "emergency")
 
       :high ->
         # High priority - commanders, specialists, and intelligence agents
         String.contains?(agent_id, "commander") or
-        String.contains?(agent_id, "intelligence") or
-        String.contains?(agent_id, "specialist")
+          String.contains?(agent_id, "intelligence") or
+          String.contains?(agent_id, "specialist")
 
       :normal ->
         # Normal priority - most agents except basic ones
@@ -511,11 +510,24 @@ defmodule Prismatic.Orchestrator.AgentSelector do
   # Fallback agents for each priority level
   defp get_fallback_agents_for_priority(priority) do
     case priority do
-      :critical -> ["supreme-coordinator", "archer-supreme", "emergency-response-commander"]
-      :high -> ["risk-intelligence-commander", "identity-intelligence-commander", "osint-intelligence-operative"]
-      :normal -> ["email-intelligence-specialist", "domain-intelligence-specialist"]
-      :low -> ["generic-osint-specialist"]
-      _ -> ["generic-osint-specialist"]
+      :critical ->
+        ["supreme-coordinator", "archer-supreme", "emergency-response-commander"]
+
+      :high ->
+        [
+          "risk-intelligence-commander",
+          "identity-intelligence-commander",
+          "osint-intelligence-operative"
+        ]
+
+      :normal ->
+        ["email-intelligence-specialist", "domain-intelligence-specialist"]
+
+      :low ->
+        ["generic-osint-specialist"]
+
+      _ ->
+        ["generic-osint-specialist"]
     end
   end
 
@@ -564,11 +576,17 @@ defmodule Prismatic.Orchestrator.AgentSelector do
   # TODO(PLAT-6789): Enhanced agent load monitoring with telemetry needed [priority:medium]
 
   @spec update_agent_load(String.t(), float()) :: :ok | {:error, term()}
-  def update_agent_load(agent_id, load_percentage) when is_binary(agent_id) and is_float(load_percentage) do
+  def update_agent_load(agent_id, load_percentage)
+      when is_binary(agent_id) and is_float(load_percentage) do
     # Basic implementation - store load in ETS with safety check
     try do
       ensure_ets_table()
-      :ets.insert(@ets_table, {{:agent_load, agent_id}, %{load: load_percentage, updated_at: DateTime.utc_now()}})
+
+      :ets.insert(
+        :prismatic_agent_selector,
+        {{:agent_load, agent_id}, %{load: load_percentage, updated_at: DateTime.utc_now()}}
+      )
+
       :ok
     rescue
       ArgumentError -> {:error, :ets_unavailable}
@@ -580,7 +598,8 @@ defmodule Prismatic.Orchestrator.AgentSelector do
     # Basic implementation - count active tasks in ETS with safety check
     try do
       ensure_ets_table()
-      case :ets.lookup(@ets_table, {:agent_tasks, agent_id}) do
+
+      case :ets.lookup(:prismatic_agent_selector, {:agent_tasks, agent_id}) do
         [] -> 0
         [{_key, tasks}] when is_list(tasks) -> length(tasks)
         _ -> 0
@@ -592,10 +611,11 @@ defmodule Prismatic.Orchestrator.AgentSelector do
 
   # Ensure ETS table exists, create if not
   defp ensure_ets_table do
-    case :ets.whereis(@ets_table) do
-      :undefined -> :ets.new(@ets_table, [:set, :public, :named_table])
+    case :ets.whereis(:prismatic_agent_selector) do
+      :undefined -> :ets.new(:prismatic_agent_selector, [:set, :public, :named_table])
       _tid -> :ok
     end
   end
+
   # Removed unused functions - will be implemented in future sprint
 end

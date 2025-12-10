@@ -251,9 +251,9 @@ defmodule Mix.Tasks.Evolve do
         warnings: analysis.compilation.warning_count
       },
       credo: %{
-        status: analysis.credo.status,
-        issues: analysis.credo.total_issues,
-        by_priority: analysis.credo.by_priority
+        status: Map.get(analysis.credo, :status, :unknown),
+        issues: Map.get(analysis.credo, :total_issues, 0),
+        by_priority: Map.get(analysis.credo, :by_priority, %{high: 0, normal: 0, low: 0})
       },
       todos: %{
         total: analysis.todos.total,
@@ -341,17 +341,34 @@ defmodule Mix.Tasks.Evolve do
       end)
     end
 
-    # Credo
-    credo_emoji = if analysis.credo.total_issues == 0, do: "✅", else: "⚠️"
+    # Credo (handle timeout case)
+    credo_total_issues = Map.get(analysis.credo, :total_issues, 0)
+    credo_status = Map.get(analysis.credo, :status, :unknown)
+
+    credo_emoji =
+      cond do
+        credo_status == :timeout -> "⏱️"
+        credo_total_issues == 0 -> "✅"
+        true -> "⚠️"
+      end
+
     Mix.shell().info("")
     Mix.shell().info("#{credo_emoji} Credo:")
-    Mix.shell().info("   Status: #{format_status(analysis.credo.status)}")
-    Mix.shell().info("   Total Issues: #{analysis.credo.total_issues}")
+    Mix.shell().info("   Status: #{format_status(credo_status)}")
 
-    if analysis.credo.total_issues > 0 do
-      Mix.shell().info(
-        "   Breakdown: #{analysis.credo.by_priority.high} high, #{analysis.credo.by_priority.normal} normal, #{analysis.credo.by_priority.low} low"
-      )
+    if credo_status == :timeout do
+      error_msg = Map.get(analysis.credo, :error, "Analysis timed out")
+      Mix.shell().info("   Error: #{error_msg}")
+    else
+      Mix.shell().info("   Total Issues: #{credo_total_issues}")
+
+      if credo_total_issues > 0 and Map.has_key?(analysis.credo, :by_priority) do
+        by_priority = analysis.credo.by_priority
+
+        Mix.shell().info(
+          "   Breakdown: #{by_priority.high} high, #{by_priority.normal} normal, #{by_priority.low} low"
+        )
+      end
     end
 
     # ========== TODO Metrics Section ==========

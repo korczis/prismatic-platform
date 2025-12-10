@@ -440,7 +440,9 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
                  "--print-media-type",
                  temp_html,
                  temp_pdf
-               ], stderr_to_stdout: true) do
+               ],
+               stderr_to_stdout: true
+             ) do
           {_output, 0} ->
             # Read generated PDF
             pdf_data = File.read!(temp_pdf)
