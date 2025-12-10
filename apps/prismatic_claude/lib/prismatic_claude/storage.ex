@@ -420,9 +420,29 @@ defmodule PrismaticClaude.Storage do
 
   @doc """
   Get a value from storage (wrapper for read/2).
+
+  Can be called in two ways:
+  - `get(full_key, opts)` - single key with path separators
+  - `get(scope, key)` - separate scope and key arguments
+
+  ## Examples
+
+      iex> Storage.get("mendel/plans/run123.json")
+      {:ok, "..."}
+
+      iex> Storage.get("evolution/societies", "session/audit.jsonl")
+      {:ok, "..."}
   """
-  @spec get(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
-  def get(key, _opts \\ []) do
+  @spec get(String.t(), String.t() | keyword()) :: {:ok, term()} | {:error, term()}
+  def get(scope_or_key, key_or_opts \\ [])
+
+  # Two-argument form with scope and key
+  def get(scope, key) when is_binary(key) do
+    read(scope, key)
+  end
+
+  # Single key form with optional opts
+  def get(key, opts) when is_list(opts) do
     [scope | rest] = String.split(key, "/", parts: 2)
     file_key = List.first(rest) || key
 
