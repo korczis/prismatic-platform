@@ -59,6 +59,9 @@ defmodule PrismaticClaude.Telemetry do
   @vitals_table :telemetry_vitals
   @alerts_table :telemetry_alerts
 
+  # Capture environment at compile time to avoid Mix.env() at runtime
+  @compile_env Mix.env()
+
   defstruct [
     :heartbeat_timer,
     :metrics_timer,
@@ -84,27 +87,27 @@ defmodule PrismaticClaude.Telemetry do
   def init(_opts) do
     # Initialize telemetry storage
     # In tests, avoid named tables to prevent conflicts
-    table_opts = if Mix.env() == :test do
+    table_opts = if @compile_env == :test do
       [:public, {:read_concurrency, true}]
     else
       [:public, :named_table, {:read_concurrency, true}]
     end
 
-    metrics_table = if Mix.env() == :test do
+    metrics_table = if @compile_env == :test do
       :ets.new(@metrics_table, [:ordered_set | table_opts])
     else
       :ets.new(@metrics_table, [:ordered_set | table_opts])
       @metrics_table
     end
 
-    vitals_table = if Mix.env() == :test do
+    vitals_table = if @compile_env == :test do
       :ets.new(@vitals_table, [:set | table_opts])
     else
       :ets.new(@vitals_table, [:set | table_opts])
       @vitals_table
     end
 
-    alerts_table = if Mix.env() == :test do
+    alerts_table = if @compile_env == :test do
       :ets.new(@alerts_table, [:ordered_set, :public])
     else
       :ets.new(@alerts_table, [:ordered_set, :public, :named_table])
@@ -294,7 +297,7 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Gets recent alerts and health issues.
   """
-  @spec get_recent_alerts(term()) :: {:ok, term()} | {:error, term()}
+  @spec get_recent_alerts(integer()) :: list()
   def get_recent_alerts(limit \\ 10) do
     :ets.tab2list(@alerts_table)
     |> Enum.sort_by(fn {timestamp, _alert} -> timestamp end, :desc)
@@ -323,7 +326,7 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Gets historical metrics for a specific metric name.
   """
-  @spec get_metric_history(term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec get_metric_history(term(), term()) :: list()
   def get_metric_history(metric_name, time_range \\ :last_hour) do
     cutoff = calculate_time_cutoff(time_range)
 
@@ -470,9 +473,15 @@ defmodule PrismaticClaude.Telemetry do
     if Code.ensure_loaded?(Blackboard) and GenServer.whereis(Blackboard) do
       try do
         case Blackboard.get_memory_status() do
-          %{utilization: %{memory_usage_mb: mb}} ->
+          {:ok, %{utilization: %{memory_usage_mb: mb}}} ->
             # Convert to 0-1 scale (assuming 1GB max)
             min(mb / 1000, 1.0)
+
+          {:ok, _} ->
+            0.5  # Default moderate usage
+
+          {:error, _} ->
+            0.5  # Error getting status
 
           _ ->
             0.5  # Default moderate usage
