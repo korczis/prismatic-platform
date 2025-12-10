@@ -211,10 +211,10 @@ defmodule PrismaticWeb.CerResultsLive do
             <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
               <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                 <tr>
-                  <th scope="col" class="px-6 py-3">ID Případu</th>
-                  <th scope="col" class="px-6 py-3">Typ</th>
+                  <th scope="col" class="px-6 py-3">Jméno firmy</th>
                   <th scope="col" class="px-6 py-3">IČO</th>
-                  <th scope="col" class="px-6 py-3">Nahrán</th>
+                  <th scope="col" class="px-6 py-3">Typ</th>
+                  <th scope="col" class="px-6 py-3">Nahráno</th>
                   <th scope="col" class="px-6 py-3">Akce</th>
                 </tr>
               </thead>
@@ -222,16 +222,16 @@ defmodule PrismaticWeb.CerResultsLive do
                 <%= for report <- @filtered_reports do %>
                   <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
                     <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
-                      {report.case_id}
-                    </td>
-                    <td class="px-6 py-4">
-                      <.audit_type_badge type={report.audit_type} />
+                      {get_company_name(report)}
                     </td>
                     <td class="px-6 py-4">
                       {report.ico || "-"}
                     </td>
                     <td class="px-6 py-4">
-                      {format_datetime(report.inserted_at)}
+                      <.audit_type_badge type={report.audit_type} />
+                    </td>
+                    <td class="px-6 py-4">
+                      {format_date(report.inserted_at)}
                     </td>
                     <td class="px-6 py-4">
                       <.link
@@ -268,9 +268,10 @@ defmodule PrismaticWeb.CerResultsLive do
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <div class="mb-6 border-b pb-4">
           <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-            {@report.case_id}
+            {get_company_name(@report)}
           </h2>
-          <div class="mt-2 flex gap-4 text-sm text-gray-600 dark:text-gray-400">
+          <div class="mt-2 flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400">
+            <span>ID případu: <span class="font-mono">{@report.case_id}</span></span>
             <span>Typ: <.audit_type_badge type={@report.audit_type} /></span>
             <%= if @report.ico do %>
               <span>IČO: {@report.ico}</span>
@@ -320,6 +321,42 @@ defmodule PrismaticWeb.CerResultsLive do
 
   defp format_datetime(datetime) do
     Calendar.strftime(datetime, "%d.%m.%Y %H:%M")
+  end
+
+  defp format_date(datetime) do
+    Calendar.strftime(datetime, "%d.%m.%Y")
+  end
+
+  defp get_company_name(report) do
+    # Try to extract company name from metadata
+    metadata = report.metadata || %{}
+
+    # Try different possible paths in metadata
+    cond do
+      # Direct result.company_name
+      company_name = get_in(metadata, ["result", "company_name"]) ->
+        company_name
+
+      # Direct company_name
+      company_name = metadata["company_name"] ->
+        company_name
+
+      # company_info.name
+      company_name = get_in(metadata, ["result", "company_info", "name"]) ->
+        company_name
+
+      # Try company_info.trade_name
+      company_name = get_in(metadata, ["result", "company_info", "trade_name"]) ->
+        company_name
+
+      # Fallback to ICO if available
+      report.ico ->
+        "IČO: #{report.ico}"
+
+      # No information available
+      true ->
+        "Neznámá firma"
+    end
   end
 
   defp empty_message(:overview), do: "Nahrajte výsledky z lokálního CER serveru"
