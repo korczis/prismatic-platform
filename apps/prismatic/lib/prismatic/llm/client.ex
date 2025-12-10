@@ -81,6 +81,33 @@ defmodule Prismatic.LLM.Client do
   end
 
   @doc """
+  Chat interface for LLM requests (compatibility wrapper).
+
+  This is a convenience wrapper that maps to the `run/3` function.
+  Used by components like the Issues.Extractor for LLM-based extraction.
+
+  ## Parameters
+
+  - `prompt` - The prompt string
+  - `context` - Context map (currently unused, for future expansion)
+  - `opts` - Options including `:provider`
+
+  ## Returns
+
+  - `{:ok, response}` - The LLM response string
+  - `{:error, reason}` - On failure
+  """
+  @spec chat(prompt(), map(), options()) :: {:ok, String.t()} | {:error, term()}
+  def chat(prompt, _context \\ %{}, opts \\ []) do
+    provider = Keyword.get(opts, :provider, :claude)
+
+    case run(provider, prompt, opts) do
+      {:ok, response, _usage} -> {:ok, response}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @doc """
   List available providers.
   """
   @spec list_providers() :: [provider()]

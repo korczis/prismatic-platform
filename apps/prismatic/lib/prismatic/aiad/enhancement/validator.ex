@@ -120,7 +120,7 @@ defmodule Prismatic.AIAD.Enhancement.Validator do
 
     # For now, just check that we have some links
     # Full validation would require file system access
-    if Enum.empty?(internal_links) or length(internal_links) > 0 do
+    if Enum.empty?(internal_links) or internal_links != [] do
       :ok
     else
       {:error, "Cross-reference validation failed"}

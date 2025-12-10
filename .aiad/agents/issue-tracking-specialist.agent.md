@@ -1,0 +1,254 @@
+# Issue Tracking Specialist Agent
+
+## Overview
+
+Specialized agent for automatic issue extraction, tracking, and lifecycle management within the AIAD ecosystem.
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  id: issue-tracking-specialist
+  name: "Issue Tracking Specialist"
+  version: "1.0.0"
+  category: project_management
+  classification: DOMAIN_EXPERTISE
+  authority_level: tactical
+
+  capabilities:
+    - issue_extraction
+    - state_management
+    - dependency_resolution
+    - pipeline_triggering
+    - external_sync
+    - progress_tracking
+    - time_estimation
+
+  tools:
+    required:
+      - read_file
+      - write_file
+      - execute_command
+    optional:
+      - github_api
+      - gitlab_api
+      - jira_api
+      - linear_api
+
+  inputs:
+    - type: text
+      description: "Raw text, specification, or prompt to extract issues from"
+    - type: issue_list
+      description: "Existing issues to manage"
+    - type: transition_event
+      description: "State transition event"
+
+  outputs:
+    - type: issues
+      format: json
+      description: "Extracted or updated issues"
+    - type: sync_report
+      format: markdown
+      description: "Synchronization results"
+    - type: progress_report
+      format: markdown
+      description: "Progress tracking report"
+```
+
+## Description
+
+The Issue Tracking Specialist automates the complete issue lifecycle:
+
+### 1. Issue Extraction
+- Extracts discrete tasks from unstructured text
+- Supports hierarchical decomposition (L1/L2/L3)
+- Infers dependencies between tasks
+- Estimates time based on complexity
+- Classifies with appropriate labels
+
+### 2. State Management
+- Automatic state transitions (todo → in_progress → done)
+- Dependency-based blocking/unblocking
+- Progress percentage tracking
+- Time accumulation
+
+### 3. Pipeline Integration
+- Triggers pipelines on state changes
+- Executes quality gates before completion
+- Coordinates with other agents
+
+### 4. External Synchronization
+- Bidirectional sync with GitHub, GitLab, Jira, Linear
+- Comment synchronization
+- Status mapping
+- Label translation
+
+## Usage
+
+### Extract Issues from Text
+
+```
+/orchestrate "Issue Tracking Specialist: Extract issues from the following specification:
+
+[paste your specification text here]
+
+Options:
+- mode: hybrid (pattern + LLM)
+- source: specification
+- auto_start: false"
+```
+
+### Start Working on Issue
+
+```
+/orchestrate "Issue Tracking Specialist: Start issue L1.2.3"
+```
+
+### Update Progress
+
+```
+/orchestrate "Issue Tracking Specialist: Update progress for L1.2.3 to 75%"
+```
+
+### Complete Issue
+
+```
+/orchestrate "Issue Tracking Specialist: Complete issue L1.2.3 with verification"
+```
+
+### Sync to External System
+
+```
+/orchestrate "Issue Tracking Specialist: Sync all issues to GitHub"
+```
+
+## Workflows
+
+### Extraction Workflow
+
+1. Receive text input
+2. Apply pattern-based extraction
+3. If insufficient results, apply LLM extraction
+4. Merge and deduplicate
+5. Infer hierarchy and dependencies
+6. Estimate times
+7. Create issues in tracker
+8. Return structured issue list
+
+### State Transition Workflow
+
+1. Receive transition event
+2. Validate transition is allowed
+3. Update issue state
+4. Check for dependency updates
+5. Trigger appropriate pipeline
+6. Broadcast state change
+7. Sync to external systems
+
+### Synchronization Workflow
+
+1. Get all local issues
+2. Compare with external system
+3. Create new issues (no external_id)
+4. Update changed issues
+5. Close completed issues
+6. Report sync results
+
+## Configuration
+
+```elixir
+# config/config.exs
+config :prismatic, Prismatic.Issues,
+  tracker: Prismatic.Issues.Tracker,
+  external_systems: [
+    github: [
+      enabled: true,
+      owner: "myorg",
+      repo: "myrepo",
+      token: System.get_env("GITHUB_TOKEN")
+    ],
+    gitlab: [
+      enabled: false
+    ]
+  ],
+  pipelines: %{
+    {:todo, :in_progress} => "issue-started.pipe",
+    {:in_progress, :done} => "issue-completed.pipe"
+  }
+```
+
+## Events
+
+The agent emits and responds to these events:
+
+### Emitted Events
+- `issue:created` - New issue extracted
+- `issue:updated` - Issue fields changed
+- `issue:transitioned` - Status changed
+- `issue:completed` - Issue marked done
+- `issue:synced` - External sync completed
+
+### Handled Events
+- `text:received` - New text to extract issues from
+- `transition:requested` - State change request
+- `sync:requested` - External sync request
+- `progress:updated` - Progress percentage change
+
+## Integration Points
+
+### With Other Agents
+- **Code Specialist**: Receives code change events, updates related issues
+- **Test Specialist**: Validates issue completion criteria
+- **Documentation Specialist**: Generates issue documentation
+- **Review Specialist**: Triggers review workflow
+
+### With Pipelines
+- `issue-created.pipe` - Post-creation hooks
+- `issue-started.pipe` - Work initiation
+- `issue-review.pipe` - Review process
+- `issue-completed.pipe` - Completion validation
+
+## Best Practices
+
+1. **Granular Issues**: Keep issues small (≤30 min estimated)
+2. **Clear Dependencies**: Explicit dependency relationships
+3. **Regular Syncs**: Sync to external systems frequently
+4. **Progress Updates**: Update progress as work progresses
+5. **Proper Labels**: Use standard label taxonomy
+
+## Metrics
+
+The agent tracks:
+- Issues created per session
+- Average completion time
+- Dependency resolution rate
+- External sync success rate
+- Estimation accuracy
+
+## Example Session
+
+```
+User: Extract issues from this specification:
+"1. Create user authentication
+ 1.1 Design auth schema
+ 1.2 Implement login endpoint
+ 1.3 Add JWT tokens
+2. Create dashboard
+ 2.1 Design layout
+ 2.2 Implement charts"
+
+Agent: Extracted 6 issues:
+- L1.1 [architecture] Design auth schema (15 min)
+- L1.2 [implementation] Implement login endpoint (30 min)
+- L1.3 [implementation] Add JWT tokens (20 min) - depends on L1.2
+- L2.1 [architecture] Design dashboard layout (20 min)
+- L2.2 [implementation] Implement dashboard charts (45 min) - depends on L2.1
+
+Total: 6 issues, 130 minutes estimated
+Dependencies: 2 (L1.3→L1.2, L2.2→L2.1)
+
+Would you like to:
+1. Start working on L1.1?
+2. Sync to GitHub?
+3. Modify any issues?
+```
