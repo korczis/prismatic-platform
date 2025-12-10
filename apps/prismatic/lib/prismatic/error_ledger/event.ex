@@ -387,11 +387,34 @@ defmodule Prismatic.ErrorLedger.Event do
       ArgumentError ->
         # Validate node name format before creating atom
         if valid_node_name?(node) do
-          # Safe: validated Erlang node name format (256 char limit + strict regex [a-zA-Z0-9_\-\.@]+)
-          {:ok, String.to_atom(node)}
+          # Memory Safety: Use String.to_existing_atom to prevent unbounded atom creation
+          # Only create atoms for known Erlang node names (current node or cluster nodes)
+          case get_known_node_atom(node) do
+            {:ok, atom} -> {:ok, atom}
+            {:error, :unknown_node} -> {:error, {:unknown_node, node}}
+          end
         else
           {:error, {:invalid_node, node}}
         end
+    end
+  end
+
+  # Memory Safety: Get atom for known node names only
+  # This prevents unbounded atom creation from arbitrary node strings
+  defp get_known_node_atom(node_string) when is_binary(node_string) do
+    # Check if this is the current node
+    if node_string == Atom.to_string(node()) do
+      {:ok, node()}
+    else
+      # Check if this is a connected cluster node
+      connected_nodes = [node() | Node.list()]
+
+      case Enum.find(connected_nodes, fn n ->
+        Atom.to_string(n) == node_string
+      end) do
+        nil -> {:error, :unknown_node}
+        atom -> {:ok, atom}
+      end
     end
   end
 
