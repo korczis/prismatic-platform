@@ -267,7 +267,8 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
         String.to_existing_atom(country)
       rescue
         e in ArgumentError ->
-          reraise "Invalid country: #{country}. Country must be a valid ISO country code. Original: #{Exception.message(e)}", __STACKTRACE__
+          reraise "Invalid country: #{country}. Country must be a valid ISO country code. Original: #{Exception.message(e)}",
+                  __STACKTRACE__
       end
 
     IO.puts("🚀 GENERATING PROVIDERS FOR: #{String.upcase(country)}")

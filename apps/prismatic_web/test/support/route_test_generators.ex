@@ -49,7 +49,6 @@ defmodule PrismaticWeb.RouteTestGenerators do
 
   use ExUnitProperties
 
-  alias PrismaticWeb.RouteTestTypes
   alias PrismaticWeb.RouteTestTypes.RouteSpec
 
   # ============================================

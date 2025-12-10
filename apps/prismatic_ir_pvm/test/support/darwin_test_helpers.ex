@@ -7,7 +7,8 @@ defmodule PrismaticIrPvm.DarwinTestHelpers do
   """
 
   import ExUnit.Assertions
-  alias Darwinization.{Lineage, FitnessSample, FitnessStats, DarwinEngine}
+  alias Darwinization.DarwinEngine
+  # Note: Lineage, FitnessSample, FitnessStats are kept as documentation references
 
   @doc """
   Creates a test lineage with sensible defaults.

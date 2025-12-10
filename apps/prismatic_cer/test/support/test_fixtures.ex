@@ -15,11 +15,8 @@ defmodule PrismaticCer.Test.Fixtures do
       end
   """
 
-  @doc """
-  Well-known Czech company ICOs for testing.
-
-  All ICOs are real, valid Czech company identifiers verified in public registries.
-  """
+  # Well-known Czech company ICOs for testing.
+  # All ICOs are real, valid Czech company identifiers verified in public registries.
 
   # Primary test ICO - Futuretics s.r.o. (exists in prod)
   @well_known_ico "05207321"
@@ -52,16 +49,12 @@ defmodule PrismaticCer.Test.Fixtures do
   # Non-existent ICO (for 404 testing)
   @nonexistent_ico "00000001"
 
-  @doc """
-  Test person data for employee screening tests.
-  """
+  # Test person data for employee screening tests.
   @test_person_name "Jan Novak"
   @test_person_birth_date {1985, 3, 15}
   @test_person_email "jan.novak@example.cz"
 
-  @doc """
-  Batch of ICOs for concurrent/stress testing.
-  """
+  # Batch of ICOs for concurrent/stress testing.
   @batch_icos [
     "05207321",  # Futuretics
     "28536495",  # Secondary
@@ -75,9 +68,7 @@ defmodule PrismaticCer.Test.Fixtures do
     "66666666"   # Batch test 6 (synthetic)
   ]
 
-  @doc """
-  Report periods for compliance testing.
-  """
+  # Report periods for compliance testing.
   @current_year_period {{2025, 1, 1}, {2025, 12, 31}}
   @previous_year_period {{2024, 1, 1}, {2024, 12, 31}}
   @quarterly_period {{2025, 1, 1}, {2025, 3, 31}}
