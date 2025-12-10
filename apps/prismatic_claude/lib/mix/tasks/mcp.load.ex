@@ -42,7 +42,7 @@ defmodule Mix.Tasks.Mcp.Load do
     result = case server_names do
       [] ->
         # Load all servers
-        PrismaticClaude.McpAutoLoader.load_all(force: Map.get(opts, :force, false))
+        PrismaticClaude.McpAutoLoader.load_all(force: Keyword.get(opts, :force, false))
 
       [server_name] ->
         # Load specific server

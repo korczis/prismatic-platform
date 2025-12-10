@@ -128,6 +128,12 @@ defmodule PrismaticClaude.McpAutoLoader do
     GenServer.call(__MODULE__, :get_config, 30_000)
   end
 
+  @doc "Get list of currently loaded servers"
+  @spec get_loaded_servers() :: [map()]
+  def get_loaded_servers do
+    GenServer.call(__MODULE__, :get_loaded_servers, 30_000)
+  end
+
   ## Server Callbacks
 
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
@@ -238,6 +244,12 @@ defmodule PrismaticClaude.McpAutoLoader do
   @impl true
   def handle_call(:get_config, _from, state) do
     {:reply, state.config, state}
+  end
+
+  @impl true
+  def handle_call(:get_loaded_servers, _from, state) do
+    servers = Map.values(state.loaded_servers)
+    {:reply, servers, state}
   end
 
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}

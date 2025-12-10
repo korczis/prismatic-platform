@@ -42,10 +42,10 @@ defmodule Mix.Tasks.Mcp.Status do
 
     status_data = gather_status_data()
 
-    if Map.get(opts, :json) do
+    if Keyword.get(opts, :json) do
       print_json(status_data)
     else
-      print_status(status_data, Map.get(opts, :detailed, false))
+      print_status(status_data, Keyword.get(opts, :detailed, false))
     end
   end
 
@@ -56,7 +56,7 @@ defmodule Mix.Tasks.Mcp.Status do
         %{}
       _pid ->
         case PrismaticClaude.McpAutoLoader.get_config() do
-          config when is_map(config) ->
+          {:ok, config} when is_map(config) ->
             Map.get(config, "mcpServers", %{})
           _ ->
             %{}

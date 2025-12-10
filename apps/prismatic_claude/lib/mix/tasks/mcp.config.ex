@@ -41,17 +41,17 @@ defmodule Mix.Tasks.Mcp.Config do
     )
 
     cond do
-      Map.get(opts, :validate) ->
+      Keyword.get(opts, :validate) ->
         validate_config()
 
-      Map.get(opts, :enable) ->
-        enable_server(Map.get(opts, :enable))
+      Keyword.get(opts, :enable) ->
+        enable_server(Keyword.get(opts, :enable))
 
-      Map.get(opts, :disable) ->
-        disable_server(Map.get(opts, :disable))
+      Keyword.get(opts, :disable) ->
+        disable_server(Keyword.get(opts, :disable))
 
-      Map.get(opts, :set_priority) && length(positional) > 0 ->
-        set_priority(Map.get(opts, :set_priority), List.first(positional))
+      Keyword.get(opts, :set_priority) && length(positional) > 0 ->
+        set_priority(Keyword.get(opts, :set_priority), List.first(positional))
 
       true ->
         show_config()
@@ -61,10 +61,19 @@ defmodule Mix.Tasks.Mcp.Config do
   defp show_config do
     IO.puts("\n" <> IO.ANSI.blue() <> "MCP Configuration" <> IO.ANSI.reset() <> "\n")
 
-    config = PrismaticClaude.McpAutoLoader.get_config()
+    case PrismaticClaude.McpAutoLoader.get_config() do
+      {:ok, config} ->
+        # Show policy
+        policy = Map.get(config, "policy", %{})
+        show_config_details(config, policy)
 
+      {:error, reason} ->
+        IO.puts(IO.ANSI.red() <> "Error loading config: #{inspect(reason)}" <> IO.ANSI.reset())
+    end
+  end
+
+  defp show_config_details(config, policy) do
     # Show policy
-    policy = Map.get(config, "policy", %{})
     IO.puts(IO.ANSI.yellow() <> "Policy:" <> IO.ANSI.reset())
     IO.puts("  Auto-load on startup: #{Map.get(policy, "autoLoadOnStartup", false)}")
     IO.puts("  Load order: #{Map.get(policy, "loadOrder", "priority")}")
@@ -90,25 +99,30 @@ defmodule Mix.Tasks.Mcp.Config do
   defp validate_config do
     IO.puts("\n" <> IO.ANSI.blue() <> "Validating MCP Configuration..." <> IO.ANSI.reset() <> "\n")
 
-    config = PrismaticClaude.McpAutoLoader.get_config()
+    case PrismaticClaude.McpAutoLoader.get_config() do
+      {:ok, config} ->
+        # Validate JSON structure
+        case validate_structure(config) do
+          :ok ->
+            IO.puts(IO.ANSI.green() <> "✓ Configuration structure is valid" <> IO.ANSI.reset())
 
-    # Validate JSON structure
-    case validate_structure(config) do
-      :ok ->
-        IO.puts(IO.ANSI.green() <> "✓ Configuration structure is valid" <> IO.ANSI.reset())
+          {:error, reason} ->
+            IO.puts(IO.ANSI.red() <> "✗ Invalid structure: #{reason}" <> IO.ANSI.reset())
+            exit({:shutdown, 1})
+        end
+
+        # Validate environment variables
+        validate_env_vars(config)
+
+        # Validate server configurations
+        validate_servers(config)
+
+        IO.puts("\n" <> IO.ANSI.green() <> "✓ Configuration validation complete" <> IO.ANSI.reset() <> "\n")
 
       {:error, reason} ->
-        IO.puts(IO.ANSI.red() <> "✗ Invalid structure: #{reason}" <> IO.ANSI.reset())
+        IO.puts(IO.ANSI.red() <> "✗ Failed to load config: #{inspect(reason)}" <> IO.ANSI.reset())
         exit({:shutdown, 1})
     end
-
-    # Validate environment variables
-    validate_env_vars(config)
-
-    # Validate server configurations
-    validate_servers(config)
-
-    IO.puts("\n" <> IO.ANSI.green() <> "✓ Configuration validation complete" <> IO.ANSI.reset() <> "\n")
   end
 
   defp validate_structure(config) do
