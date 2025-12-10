@@ -95,7 +95,7 @@ defmodule AIAD.InjectionCoordinatorTest do
       # May not be 100 if indexer missing
       assert report.verification.health_score >= 75
       assert is_list(report.verification.checks)
-      assert length(report.verification.checks) > 0
+      assert not Enum.empty?(report.verification.checks)
     end
 
     test "handles invalid project path gracefully", %{tmp_dir: tmp_dir} do

@@ -157,7 +157,7 @@ defmodule Prismatic.E2E.Mycelium.ApiTest do
 
       # In dry run, no issues should be marked healed
       healed = Enum.count(response.issues_detected, & &1.healed)
-      assert healed == 0 or length(response.issues_detected) == 0
+      assert healed == 0 or Enum.empty?(response.issues_detected)
     end
   end
 

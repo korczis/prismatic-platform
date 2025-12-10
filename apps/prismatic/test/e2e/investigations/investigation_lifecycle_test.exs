@@ -125,9 +125,9 @@ defmodule Prismatic.E2E.InvestigationLifecycleTest do
       assert report.run_id == run.id
       assert report.case_id == case_record.id
       assert report.summary =~ scenario.identifier
-      assert length(report.sections) >= 3
-      assert length(report.sources) >= 3
-      assert length(report.evidence) >= 1
+      assert Enum.count(report.sections) >= 3
+      assert Enum.count(report.sources) >= 3
+      assert Enum.count(report.evidence) >= 1
       assert report.risk_assessment.overall_risk in ["low", "medium", "high", "critical"]
 
       # PHASE 8: Complete Run
@@ -476,7 +476,7 @@ defmodule Prismatic.E2E.InvestigationLifecycleTest do
       {:ok, run_with_assoc} = Investigations.get_run_with_results(run.id)
       assert run_with_assoc.case.id == case_record.id
       assert run_with_assoc.epistemic_report.id == report.id
-      assert length(run_with_assoc.ir_results) > 0
+      assert not Enum.empty?(run_with_assoc.ir_results)
     end
 
     @tag :persistence

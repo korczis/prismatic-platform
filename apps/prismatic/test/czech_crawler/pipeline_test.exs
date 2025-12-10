@@ -221,7 +221,7 @@ defmodule Prismatic.CzechCrawler.PipelineTest do
         assert {:ok, records} = result
         assert is_list(records)
 
-        if length(records) > 0 do
+        if not Enum.empty?(records) do
           record = List.first(records)
           assert is_map(record)
         end

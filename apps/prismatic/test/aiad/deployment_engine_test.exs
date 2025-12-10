@@ -442,8 +442,8 @@ defmodule AIAD.DeploymentEngineTest do
       # Verify report
       assert report.success
       assert report.backup_dir != nil
-      assert length(report.files_created) >= 2
-      assert length(report.files_updated) >= 1
+      assert Enum.count(report.files_created) >= 2
+      assert Enum.count(report.files_updated) >= 1
       assert report.duration_ms > 0
 
       # Verify files deployed

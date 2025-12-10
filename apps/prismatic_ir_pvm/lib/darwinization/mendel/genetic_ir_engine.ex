@@ -53,7 +53,7 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   use GenServer
   require Logger
 
-  alias Darwinization.{DarwinEngine, Lineage, FitnessSample, FitnessStats, Storage}
+  alias Darwinization.DarwinEngine
   alias Darwinization.IR.VariantGenerator
 
   # Type definitions
@@ -112,7 +112,7 @@ defmodule Darwinization.Mendel.GeneticIREngine do
 
   # Genetic constants
   @crossover_points [:single, :two_point, :uniform]
-  @selection_strategies [:tournament, :roulette, :rank, :truncation]
+  # Available selection strategies: :tournament, :roulette, :rank, :truncation
 
   defstruct [
     :engine_id,
@@ -990,9 +990,10 @@ defmodule Darwinization.Mendel.GeneticIREngine do
     %IR.Case{
       case_id: lineage.ir_case_ref || generate_case_id(),
       version: lineage.version,
-      task_type: lineage.task_type,
+      pilot_scenario: lineage.task_type,
       nodes: [],
       edges: [],
+      outputs: [],
       metadata: lineage.metadata || %{}
     }
   end
@@ -1041,30 +1042,45 @@ defmodule Darwinization.Mendel.GeneticIREngine do
     %IR.Case{
       case_id: "#{task_type}_seed_#{index}_#{:erlang.system_time()}",
       version: "1.0.0",
-      task_type: task_type,
+      pilot_scenario: task_type,
       nodes: [
         %IR.Node{
           id: "start_#{index}",
+          kind: :agent,
+          name: "Initialize #{task_type}",
           op: "initialize",
+          inputs: [],
+          outputs: [%{artifact: "initialization_result", type: :json}],
           tags: ["start"],
           constraints: %{timeout_ms: 5000, max_retries: 3, required: true}
         },
         %IR.Node{
           id: "process_#{index}",
+          kind: :agent,
+          name: "Process #{task_type}",
           op: task_type,
+          inputs: [%{from: "start_#{index}", artifact: "initialization_result"}],
+          outputs: [%{artifact: "process_result", type: :json}],
           tags: ["main"],
           constraints: %{timeout_ms: 30_000, max_retries: 2, required: true}
         },
         %IR.Node{
           id: "finalize_#{index}",
+          kind: :agent,
+          name: "Finalize #{task_type}",
           op: "complete",
+          inputs: [%{from: "process_#{index}", artifact: "process_result"}],
+          outputs: [%{artifact: "final_result", type: :json}],
           tags: ["end"],
           constraints: %{timeout_ms: 5000, max_retries: 1, required: true}
         }
       ],
       edges: [
-        %IR.Edge{from: "start_#{index}", to: "process_#{index}", type: :data_flow},
-        %IR.Edge{from: "process_#{index}", to: "finalize_#{index}", type: :data_flow}
+        %IR.Edge{from: "start_#{index}", to: "process_#{index}", kind: :data_flow, artifacts: []},
+        %IR.Edge{from: "process_#{index}", to: "finalize_#{index}", kind: :data_flow, artifacts: []}
+      ],
+      outputs: [
+        %{from: "finalize_#{index}", artifact: "final_result", as: "result"}
       ],
       metadata: %{
         created_by: "genetic_ir_engine",

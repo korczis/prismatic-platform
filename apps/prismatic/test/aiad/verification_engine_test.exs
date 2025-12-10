@@ -402,7 +402,7 @@ defmodule AIAD.VerificationEngineTest do
       {:ok, report} = VerificationEngine.verify_installation(@test_project_dir)
 
       refute report.all_checks_passed
-      assert length(report.warnings) > 0
+      assert not Enum.empty?(report.warnings)
       assert Enum.any?(report.warnings, &String.contains?(&1, "invalid.agent.md"))
     end
 

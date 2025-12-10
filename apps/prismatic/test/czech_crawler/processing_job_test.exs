@@ -358,7 +358,7 @@ defmodule Prismatic.CzechCrawler.ProcessingJobTest do
 
         keywords = processed_data.keywords
         assert is_list(keywords)
-        assert length(keywords) > 0
+        assert not Enum.empty?(keywords)
 
         # Check keyword structure
         first_keyword = List.first(keywords)

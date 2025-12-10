@@ -496,7 +496,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
       conflicts = ResultAggregator.detect_confidence_conflicts(agent_results)
 
-      assert length(conflicts) > 0
+      assert not Enum.empty?(conflicts)
       conflict = List.first(conflicts)
       assert conflict.type == :confidence_conflict
       assert conflict.severity in [:low, :medium, :high, :critical]

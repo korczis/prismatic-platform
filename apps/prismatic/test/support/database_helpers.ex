@@ -383,14 +383,13 @@ defmodule Prismatic.DatabaseHelpers do
     try do
       String.to_existing_atom(field)
     rescue
-      ArgumentError ->
+      e in ArgumentError ->
         atom = String.to_atom(field)
 
         if atom in @allowed_jsonb_fields do
           atom
         else
-          raise ArgumentError,
-                "Unknown JSONB field: #{field}. Add to @allowed_jsonb_fields whitelist."
+          reraise %ArgumentError{message: "Unknown JSONB field: #{field}. Add to @allowed_jsonb_fields whitelist."}, __STACKTRACE__
         end
     end
   end
