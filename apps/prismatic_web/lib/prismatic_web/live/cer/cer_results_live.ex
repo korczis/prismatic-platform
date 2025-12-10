@@ -328,25 +328,29 @@ defmodule PrismaticWeb.CerResultsLive do
   end
 
   defp get_company_name(report) do
-    # Try to extract company name from metadata
+    # Company name is in json_report, not metadata
+    # metadata only contains: generated_at, platform, version
+    json_report = report.json_report || %{}
     metadata = report.metadata || %{}
 
-    # Try different possible paths in metadata
     cond do
-      # Direct result.company_name
+      # Primary source: json_report.result.company_name
+      company_name = get_in(json_report, ["result", "company_name"]) ->
+        if company_name != "Unknown Company", do: company_name
+
+      # Try json_report.result.company_info.name
+      company_name = get_in(json_report, ["result", "company_info", "name"]) ->
+        company_name
+
+      # Try json_report.result.company_info.trade_name
+      company_name = get_in(json_report, ["result", "company_info", "trade_name"]) ->
+        company_name
+
+      # Legacy: try metadata paths (for old reports)
       company_name = get_in(metadata, ["result", "company_name"]) ->
-        company_name
+        if company_name != "Unknown Company", do: company_name
 
-      # Direct company_name
-      company_name = metadata["company_name"] ->
-        company_name
-
-      # company_info.name
       company_name = get_in(metadata, ["result", "company_info", "name"]) ->
-        company_name
-
-      # Try company_info.trade_name
-      company_name = get_in(metadata, ["result", "company_info", "trade_name"]) ->
         company_name
 
       # Fallback to ICO if available
