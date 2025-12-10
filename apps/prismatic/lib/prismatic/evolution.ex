@@ -317,7 +317,15 @@ defmodule Prismatic.Evolution do
 
     IO.puts("📊 Analysis Results:")
     IO.puts("   Compilation: #{result.analysis.compilation.warning_count} warnings")
-    IO.puts("   Credo: #{result.analysis.credo.total_issues} issues")
+
+    # Handle Credo timeout case
+    credo_status = Map.get(result.analysis.credo, :status, :unknown)
+    if credo_status == :timeout do
+      IO.puts("   Credo: analysis timed out")
+    else
+      credo_issues = Map.get(result.analysis.credo, :total_issues, 0)
+      IO.puts("   Credo: #{credo_issues} issues")
+    end
 
     IO.puts(
       "   TODOs: #{result.analysis.todos.total} (#{result.analysis.todos.without_ticket} without ticket)"
