@@ -23,6 +23,7 @@ defmodule PrismaticWeb.CerDashboardOverviewVettingsTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   alias PrismaticCer.Schema.VettingResult
@@ -143,9 +144,9 @@ defmodule PrismaticWeb.CerDashboardOverviewVettingsTest do
       {:ok, vetting} = create_vetting(ico, "Persistence Test Company")
 
       # Verify it can be retrieved
-      retrieved = PrismaticCer.Schema.VettingResult.get(vetting.id)
+      retrieved = VettingResult.get(vetting.id)
 
-      assert retrieved != nil
+      assert retrieved
       assert retrieved.ico == ico
     end
   end
@@ -178,7 +179,7 @@ defmodule PrismaticWeb.CerDashboardOverviewVettingsTest do
       findings: [],
       sources_checked: ["ares", "isir"],
       metadata: %{},
-      vetted_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      vetted_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     VettingResult.save(attrs)

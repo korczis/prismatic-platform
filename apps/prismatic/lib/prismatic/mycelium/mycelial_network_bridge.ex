@@ -527,8 +527,16 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridge do
       end)
 
     new_frame_registry = %{state.frame_registry | agents: frames}
-    new_sync_state = %{state.sync_state | last_agent_sync: DateTime.utc_now() |> DateTime.truncate(:second)}
-    new_metrics = %{state.metrics | frames_created: state.metrics.frames_created + map_size(frames)}
+
+    new_sync_state = %{
+      state.sync_state
+      | last_agent_sync: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    new_metrics = %{
+      state.metrics
+      | frames_created: state.metrics.frames_created + map_size(frames)
+    }
 
     new_state = %{
       state
@@ -563,7 +571,11 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridge do
       end)
 
     new_frame_registry = %{state.frame_registry | commands: mapping}
-    new_sync_state = %{state.sync_state | last_command_sync: DateTime.utc_now() |> DateTime.truncate(:second)}
+
+    new_sync_state = %{
+      state.sync_state
+      | last_command_sync: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     new_state = %{
       state
@@ -604,8 +616,16 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridge do
       end)
 
     new_frame_registry = %{state.frame_registry | mcp_servers: frames}
-    new_sync_state = %{state.sync_state | last_mcp_sync: DateTime.utc_now() |> DateTime.truncate(:second)}
-    new_metrics = %{state.metrics | frames_created: state.metrics.frames_created + map_size(frames)}
+
+    new_sync_state = %{
+      state.sync_state
+      | last_mcp_sync: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    new_metrics = %{
+      state.metrics
+      | frames_created: state.metrics.frames_created + map_size(frames)
+    }
 
     new_state = %{
       state
@@ -639,7 +659,11 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridge do
       mcp_topics: @mcp_topics
     })
 
-    new_sync_state = %{state.sync_state | last_full_sync: DateTime.utc_now() |> DateTime.truncate(:second)}
+    new_sync_state = %{
+      state.sync_state
+      | last_full_sync: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
     new_metrics = %{state.metrics | syncs_completed: state.metrics.syncs_completed + 1}
 
     {:ok, %{state | sync_state: new_sync_state, metrics: new_metrics}}
@@ -655,14 +679,29 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridge do
     # Return agent registry from manifest configuration
     # In production, this would read from .aiad/manifest.toml
     %{
-      "archer-supreme" => %{category: :supreme_command, capabilities: [:orchestration, :crisis_management]},
-      "supreme-coordinator" => %{category: :supreme_command, capabilities: [:coordination, :delegation]},
+      "archer-supreme" => %{
+        category: :supreme_command,
+        capabilities: [:orchestration, :crisis_management]
+      },
+      "supreme-coordinator" => %{
+        category: :supreme_command,
+        capabilities: [:coordination, :delegation]
+      },
       "code-specialist" => %{category: :development, capabilities: [:code_analysis, :refactoring]},
       "test-specialist" => %{category: :development, capabilities: [:testing, :coverage]},
       "doc-specialist" => %{category: :development, capabilities: [:documentation, :api_docs]},
-      "quality-enforcement-commander" => %{category: :quality, capabilities: [:enforcement, :gates]},
-      "cascade-quality-specialist" => %{category: :quality, capabilities: [:cascade, :elimination]},
-      "mycelial-network-coordinator" => %{category: :mycelial, capabilities: [:propagation, :coordination]},
+      "quality-enforcement-commander" => %{
+        category: :quality,
+        capabilities: [:enforcement, :gates]
+      },
+      "cascade-quality-specialist" => %{
+        category: :quality,
+        capabilities: [:cascade, :elimination]
+      },
+      "mycelial-network-coordinator" => %{
+        category: :mycelial,
+        capabilities: [:propagation, :coordination]
+      },
       "mcp-evolution-coordinator" => %{category: :mcp, capabilities: [:evolution, :coordination]}
     }
 

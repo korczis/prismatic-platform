@@ -218,7 +218,9 @@ defmodule Prismatic.Health do
     if Code.ensure_loaded?(KuzuNif) do
       try do
         # Use default development database path
-        db_path = Application.get_env(:prismatic_storage_kuzudb, PrismaticStorageKuzudb)[:db_path] || "priv/kuzudb"
+        db_path =
+          Application.get_env(:prismatic_storage_kuzudb, PrismaticStorageKuzudb)[:db_path] ||
+            "priv/kuzudb"
 
         # Convert relative to absolute path for health check
         absolute_db_path = Path.expand(db_path, Application.app_dir(:prismatic_storage_kuzudb))
@@ -227,9 +229,12 @@ defmodule Prismatic.Health do
         File.mkdir_p!(Path.dirname(absolute_db_path))
 
         # Execute simple health check query with timeout
-        case Task.await(Task.async(fn ->
-          KuzuNif.run_query(absolute_db_path, "RETURN 1 AS health_check;")
-        end), timeout) do
+        case Task.await(
+               Task.async(fn ->
+                 KuzuNif.run_query(absolute_db_path, "RETURN 1 AS health_check;")
+               end),
+               timeout
+             ) do
           {:ok, _result} -> :ok
           {:error, reason} -> {:error, "KuzuDB query failed: #{inspect(reason)}"}
         end
@@ -337,10 +342,14 @@ defmodule Prismatic.Health do
         %{timestamp: System.system_time(:millisecond)},
         %{component: component, status: status, context: context}
       )
+
       :ok
     rescue
       error ->
-        Logger.warning("Failed to emit telemetry event for component status update: #{inspect(error)}")
+        Logger.warning(
+          "Failed to emit telemetry event for component status update: #{inspect(error)}"
+        )
+
         :ok
     end
   end

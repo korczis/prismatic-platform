@@ -9,7 +9,9 @@ defmodule Prismatic.Healing.HealthIntegrationTest do
   defp restart_health_integration(opts) do
     # Try to stop existing process
     case Process.whereis(HealthIntegration) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 1000)
@@ -30,12 +32,15 @@ defmodule Prismatic.Healing.HealthIntegrationTest do
 
   defp wait_for_process_to_stop(name, timeout) when timeout > 0 do
     case Process.whereis(name) do
-      nil -> :ok
+      nil ->
+        :ok
+
       _ ->
         Process.sleep(10)
         wait_for_process_to_stop(name, timeout - 10)
     end
   end
+
   defp wait_for_process_to_stop(_name, _timeout), do: :timeout
 
   describe "GenServer initialization" do
@@ -54,7 +59,8 @@ defmodule Prismatic.Healing.HealthIntegrationTest do
     end
 
     test "starts with custom health check interval" do
-      custom_interval = 10_000  # 10 seconds
+      # 10 seconds
+      custom_interval = 10_000
 
       pid = restart_health_integration(health_check_interval: custom_interval)
 
@@ -66,7 +72,8 @@ defmodule Prismatic.Healing.HealthIntegrationTest do
     setup do
       # Trap exits to prevent Redis failures from killing test process
       Process.flag(:trap_exit, true)
-      pid = restart_health_integration(health_check_interval: 60_000)  # 1 minute for testing
+      # 1 minute for testing
+      pid = restart_health_integration(health_check_interval: 60_000)
       %{pid: pid}
     end
 
@@ -96,6 +103,7 @@ defmodule Prismatic.Healing.HealthIntegrationTest do
             # Process crashed due to external dependency - acceptable in test env
             assert true
           end
+
         nil ->
           # Process not running - acceptable in test env
           assert true
@@ -146,6 +154,7 @@ defmodule Prismatic.Healing.HealthIntegrationTest do
           else
             assert true
           end
+
         nil ->
           assert true
       end
@@ -207,7 +216,8 @@ defmodule Prismatic.Healing.HealthIntegrationTest do
       health_data = %{
         overall_status: :degraded,
         failing_components: [:database, :cache],
-        degradation_duration: 300_000  # 5 minutes
+        # 5 minutes
+        degradation_duration: 300_000
       }
 
       HealthIntegration.trigger_health_healing("Performance degradation detected", health_data)
@@ -266,7 +276,8 @@ defmodule Prismatic.Healing.HealthIntegrationTest do
     test "schedules periodic health checks" do
       # Trap exits to prevent Redis failures from killing test process
       Process.flag(:trap_exit, true)
-      _pid = restart_health_integration(health_check_interval: 100)  # Very short for testing
+      # Very short for testing
+      _pid = restart_health_integration(health_check_interval: 100)
 
       # Wait for a few health check cycles
       Process.sleep(350)
@@ -291,6 +302,7 @@ defmodule Prismatic.Healing.HealthIntegrationTest do
             # Process crashed due to external dependency - acceptable in test env
             assert true
           end
+
         nil ->
           # Process not running - acceptable in test env
           assert true
@@ -317,7 +329,12 @@ defmodule Prismatic.Healing.HealthIntegrationTest do
       pid = restart_health_integration([])
 
       # Test invalid inputs
-      HealthIntegration.update_component_status(:invalid_component, :invalid_status, "invalid_metadata")
+      HealthIntegration.update_component_status(
+        :invalid_component,
+        :invalid_status,
+        "invalid_metadata"
+      )
+
       HealthIntegration.update_component_status(nil, :healthy, %{})
 
       # Allow processing

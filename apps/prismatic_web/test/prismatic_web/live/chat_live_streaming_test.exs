@@ -10,6 +10,7 @@ defmodule PrismaticWeb.ChatLiveStreamingTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.ChatLive
@@ -84,7 +85,8 @@ defmodule PrismaticWeb.ChatLiveStreamingTest do
 
       # Should handle stop request
       # Exact assertion depends on implementation
-      assert true # Placeholder
+      # Placeholder
+      assert true
     end
 
     test "streaming error handling in LiveView", %{conn: conn} do
@@ -101,10 +103,11 @@ defmodule PrismaticWeb.ChatLiveStreamingTest do
 
     test "concurrent users streaming", %{conn: conn} do
       # Create multiple LiveView connections
-      connections = for i <- 1..3 do
-        {:ok, view, _html} = live(conn, "/chat")
-        {i, view}
-      end
+      connections =
+        for i <- 1..3 do
+          {:ok, view, _html} = live(conn, "/chat")
+          {i, view}
+        end
 
       # All start streaming simultaneously
       Enum.each(connections, fn {i, view} ->
@@ -221,8 +224,8 @@ defmodule PrismaticWeb.ChatLiveStreamingTest do
       # Should show streaming UI elements
       # Note: Exact elements depend on implementation
       assert has_element?(view, "[data-streaming]") or
-             has_element?(view, ".streaming-indicator") or
-             has_element?(view, "[data-loading]")
+               has_element?(view, ".streaming-indicator") or
+               has_element?(view, "[data-loading]")
     end
 
     test "streaming mode persistence", %{conn: conn} do

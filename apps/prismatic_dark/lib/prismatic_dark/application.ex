@@ -28,7 +28,7 @@ defmodule PrismaticDark.Application do
       {:error, reason} ->
         Logger.error("❌ ETHICAL CONSTRAINT VIOLATION: #{reason}")
         Logger.error("🚨 SYSTEM STARTUP BLOCKED - Ethical safeguards activated")
-        raise PrismaticDark.EthicalViolationError, reason
+        raise PrismaticDark.Ethics.EthicalViolationError, reason
     end
 
     children = [

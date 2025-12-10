@@ -79,7 +79,6 @@ defmodule Darwinization.Evolution.Pipeline do
   alias Darwinization.DarwinEngine
   alias Darwinization.IR.VariantGenerator
   alias Darwinization.Evolution.Config
-  alias Prismatic.SignalBlackboard
 
   # Pipeline state
   defstruct [
@@ -458,9 +457,11 @@ defmodule Darwinization.Evolution.Pipeline do
 
   defp evaluate_with_llm(variants, _config) do
     # Delegate to LLM harness if available
-    if Code.ensure_loaded?(Darwinization.Eval.LLMHarness) do
+    # Use apply/3 to avoid compile-time warnings when module is not available
+    llm_harness_module = Darwinization.Eval.LLMHarness
+    if Code.ensure_loaded?(llm_harness_module) do
       Enum.map(variants, fn variant ->
-        case Darwinization.Eval.LLMHarness.evaluate(variant.ir_case) do
+        case apply(llm_harness_module, :evaluate, [variant.ir_case]) do
           {:ok, score, feedback} ->
             %{
               variant: variant,
@@ -690,7 +691,12 @@ defmodule Darwinization.Evolution.Pipeline do
       }
     }
 
-    SignalBlackboard.append_memory(blackboard_key, event)
+    # Use apply/3 to avoid compile-time warnings when module is not available
+    blackboard_module = Prismatic.SignalBlackboard
+    if Code.ensure_loaded?(blackboard_module) do
+      apply(blackboard_module, :append_memory, [blackboard_key, event])
+    end
+
     Logger.info("Generation #{result.generation} complete: #{result.variants_valid} valid variants, best fitness: #{Float.round(result.best_fitness, 3)}")
   end
 end

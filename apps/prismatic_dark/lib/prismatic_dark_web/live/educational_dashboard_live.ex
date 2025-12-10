@@ -30,7 +30,7 @@ defmodule PrismaticDarkWeb.EducationalDashboardLive do
   All activities are logged for educational assessment and compliance.
   """
 
-  alias PrismaticDark.{Ethics, Sandbox, Synthetic, Telemetry}
+  alias PrismaticDark.Ethics
 
   @system_purpose "[EDUCATIONAL SIMULATION ONLY - NOT FOR REAL SURVEILLANCE]"
   @scenarios [
@@ -255,12 +255,12 @@ defmodule PrismaticDarkWeb.EducationalDashboardLive do
   # PubSub event handlers
 
   @impl true
-  def handle_info({:simulation_started, simulation}, socket) do
+  def handle_info({:simulation_started, _simulation}, socket) do
     {:noreply, assign(socket, :last_activity, DateTime.utc_now())}
   end
 
   @impl true
-  def handle_info({:constraint_violation, violation}, socket) do
+  def handle_info({:constraint_violation, _violation}, socket) do
     violations = socket.assigns.constraint_violations + 1
 
     socket =

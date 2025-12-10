@@ -809,33 +809,19 @@ defmodule Darwinization.DarwinEngine do
   defp handle_no_lineages_fallback(task_type, state) do
     Logger.warning("No lineages available for task_type '#{task_type}', using fallback")
 
-    # Try to create a default fallback lineage
-    case create_fallback_lineage(task_type, state) do
-      {:ok, fallback_lineage} ->
-        Logger.info("Created fallback lineage #{fallback_lineage.id} for #{task_type}")
-        {:fallback, fallback_lineage, :no_active_lineages}
-
-      {:error, reason} ->
-        Logger.error("Failed to create fallback lineage: #{inspect(reason)}")
-        {:error, :no_lineages_and_fallback_failed}
-    end
+    # Create a default fallback lineage (always succeeds)
+    {:ok, fallback_lineage} = create_fallback_lineage(task_type, state)
+    Logger.info("Created fallback lineage #{fallback_lineage.id} for #{task_type}")
+    {:fallback, fallback_lineage, :no_active_lineages}
   end
 
   defp handle_engine_failure_fallback(task_type, state, error) do
     Logger.error("Darwin Engine failure, attempting fallback for #{task_type}: #{inspect(error)}")
 
-    # Try to create or retrieve a fallback lineage
-    case create_fallback_lineage(task_type, state) do
-      {:ok, fallback_lineage} ->
-        Logger.warning("Using fallback lineage #{fallback_lineage.id} due to engine failure")
-        {:ok, fallback_lineage}
-
-      {:error, _reason} ->
-        # Last resort: return a minimal in-memory lineage
-        fallback_lineage = create_minimal_fallback_lineage(task_type)
-        Logger.warning("Using minimal fallback lineage due to complete engine failure")
-        {:ok, fallback_lineage}
-    end
+    # Create or retrieve a fallback lineage (always succeeds)
+    {:ok, fallback_lineage} = create_fallback_lineage(task_type, state)
+    Logger.warning("Using fallback lineage #{fallback_lineage.id} due to engine failure")
+    {:ok, fallback_lineage}
   end
 
   defp create_fallback_lineage(task_type, state) do
@@ -867,26 +853,6 @@ defmodule Darwinization.DarwinEngine do
         Logger.warning("Could not persist fallback lineage, using in-memory: #{inspect(reason)}")
         {:ok, fallback_lineage}
     end
-  end
-
-  defp create_minimal_fallback_lineage(task_type) do
-    %Lineage{
-      id: "minimal_fallback_#{:erlang.system_time()}",
-      name: "minimal-fallback-#{task_type}",
-      version: "1.0.0",
-      origin: nil,
-      task_type: task_type,
-      ir_case_ref: "minimal_fallback_ir",
-      pvm_strategy: :conservative,
-      status: :active,
-      created_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now(),
-      metadata: %{
-        fallback: true,
-        minimal: true,
-        created_reason: "complete_engine_failure"
-      }
-    }
   end
 
   defp get_lineage_fitness_score(lineage_id) do

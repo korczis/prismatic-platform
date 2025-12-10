@@ -352,8 +352,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     cond do
       seconds < 60 -> "#{seconds}s"
       seconds < 3600 -> "#{div(seconds, 60)}m"
-      seconds < 86400 -> "#{div(seconds, 3600)}h #{rem(div(seconds, 60), 60)}m"
-      true -> "#{div(seconds, 86400)}d #{rem(div(seconds, 3600), 24)}h"
+      seconds < 86_400 -> "#{div(seconds, 3600)}h #{rem(div(seconds, 60), 60)}m"
+      true -> "#{div(seconds, 86_400)}d #{rem(div(seconds, 3600), 24)}h"
     end
   end
 

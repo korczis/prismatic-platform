@@ -214,6 +214,7 @@ defmodule PrismaticStorage.Registry do
         else
           {:error, {:instantiation_failed, error}}
         end
+
       error ->
         {:error, {:instantiation_failed, error}}
     end

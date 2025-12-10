@@ -15,23 +15,23 @@ defmodule Prismatic.Intelligence.Investigation do
   ]
 
   @type t :: %__MODULE__{
-    target: String.t(),
-    investigation_type: String.t(),
-    depth: String.t(),
-    created_at: DateTime.t(),
-    metadata: map()
-  }
+          target: String.t(),
+          investigation_type: String.t(),
+          depth: String.t(),
+          created_at: DateTime.t(),
+          metadata: map()
+        }
 
   @doc """
   Create new investigation struct with timestamp
   """
   def new(params \\ %{}) do
     %__MODULE__{
-      target: params[:target],
-      investigation_type: params[:investigation_type],
-      depth: params[:depth] || "standard",
+      target: Map.get(params, :target),
+      investigation_type: Map.get(params, :investigation_type),
+      depth: Map.get(params, :depth, "standard"),
       created_at: DateTime.utc_now(),
-      metadata: params[:metadata] || %{}
+      metadata: Map.get(params, :metadata, %{})
     }
   end
 

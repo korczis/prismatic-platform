@@ -13,7 +13,14 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
 
   alias Prismatic.Mycelium.MycelialNetworkBridge
   alias Prismatic.Mycelium.FrameSchemas
-  alias Prismatic.Mycelium.FrameSchemas.{AgentFrame, CommandFrame, MCPServerFrame, PipelineFrame, SignalFrame}
+
+  alias Prismatic.Mycelium.FrameSchemas.{
+    AgentFrame,
+    CommandFrame,
+    MCPServerFrame,
+    PipelineFrame,
+    SignalFrame
+  }
 
   # Start bridge for all tests
   setup do
@@ -50,10 +57,11 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
     end
 
     test "agent frames have required fields" do
-      frame = AgentFrame.new("test-agent",
-        category: :development,
-        capabilities: [:testing, :validation]
-      )
+      frame =
+        AgentFrame.new("test-agent",
+          category: :development,
+          capabilities: [:testing, :validation]
+        )
 
       assert frame.id == "test-agent"
       assert frame.category == :development
@@ -96,10 +104,11 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
     end
 
     test "creates valid CommandFrames" do
-      frame = CommandFrame.new("orchestrate",
-        mcp_tool: "prismatic-mcp:orchestrate",
-        routing_strategy: :unified_orchestrator
-      )
+      frame =
+        CommandFrame.new("orchestrate",
+          mcp_tool: "prismatic-mcp:orchestrate",
+          routing_strategy: :unified_orchestrator
+        )
 
       assert frame.id == "orchestrate"
       assert frame.mcp_tool == "prismatic-mcp:orchestrate"
@@ -138,10 +147,11 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
     end
 
     test "creates valid MCPServerFrames" do
-      frame = MCPServerFrame.new("prismatic-mcp",
-        priority: 1,
-        tools: ["blackboard", "agents", "coordination"]
-      )
+      frame =
+        MCPServerFrame.new("prismatic-mcp",
+          priority: 1,
+          tools: ["blackboard", "agents", "coordination"]
+        )
 
       assert frame.id == "prismatic-mcp"
       assert frame.priority == 1
@@ -267,10 +277,11 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
 
   describe "Pipeline Frame" do
     test "creates valid PipelineFrame" do
-      frame = PipelineFrame.new("test-pipeline",
-        total_steps: 5,
-        agents_involved: ["agent1", "agent2"]
-      )
+      frame =
+        PipelineFrame.new("test-pipeline",
+          total_steps: 5,
+          agents_involved: ["agent1", "agent2"]
+        )
 
       assert frame.id == "test-pipeline"
       assert frame.total_steps == 5
@@ -289,6 +300,7 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
         current_step: 10,
         total_steps: 5
       }
+
       {:error, errors} = FrameSchemas.validate_frame(invalid_frame)
       assert length(errors) > 0
     end
@@ -301,16 +313,18 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
 
   describe "Signal Frame" do
     test "creates valid SignalFrame" do
-      frame = SignalFrame.new(:agent_indexed,
-        strength: :strong,
-        source: "aiad",
-        payload: %{agent_id: "test"}
-      )
+      frame =
+        SignalFrame.new(:agent_indexed,
+          strength: :strong,
+          source: "aiad",
+          payload: %{agent_id: "test"}
+        )
 
       assert frame.signal_type == :agent_indexed
       assert frame.strength == :strong
       assert frame.source == "aiad"
-      assert frame.decay_rate == 0.1  # Strong signals decay slowly
+      # Strong signals decay slowly
+      assert frame.decay_rate == 0.1
     end
 
     test "signal decay rate varies by strength" do
@@ -355,9 +369,10 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
   describe "Performance" do
     @tag timeout: 10_000
     test "agent sync completes within 5 seconds" do
-      {time, {:ok, _}} = :timer.tc(fn ->
-        MycelialNetworkBridge.sync_agents_to_blackboard()
-      end)
+      {time, {:ok, _}} =
+        :timer.tc(fn ->
+          MycelialNetworkBridge.sync_agents_to_blackboard()
+        end)
 
       # 5 seconds in microseconds
       assert time < 5_000_000
@@ -365,9 +380,10 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
 
     @tag timeout: 5_000
     test "command mapping completes within 2 seconds" do
-      {time, {:ok, _}} = :timer.tc(fn ->
-        MycelialNetworkBridge.map_commands_to_mcp_tools()
-      end)
+      {time, {:ok, _}} =
+        :timer.tc(fn ->
+          MycelialNetworkBridge.map_commands_to_mcp_tools()
+        end)
 
       # 2 seconds in microseconds
       assert time < 2_000_000
@@ -375,13 +391,13 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
 
     @tag timeout: 60_000
     test "full network establishment completes within 30 seconds" do
-      {time, {:ok, _}} = :timer.tc(fn ->
-        MycelialNetworkBridge.establish_connections()
-      end)
+      {time, {:ok, _}} =
+        :timer.tc(fn ->
+          MycelialNetworkBridge.establish_connections()
+        end)
 
       # 30 seconds in microseconds
       assert time < 30_000_000
     end
   end
-
 end

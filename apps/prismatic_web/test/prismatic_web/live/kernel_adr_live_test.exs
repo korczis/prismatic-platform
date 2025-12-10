@@ -20,6 +20,7 @@ defmodule PrismaticWeb.KernelAdrLiveTest do
   use PrismaticWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
+
   alias Phoenix.PubSub
 
   # Setup can be added as needed
@@ -32,19 +33,16 @@ defmodule PrismaticWeb.KernelAdrLiveTest do
       assert has_element?(view, "[data-test='kernel-adr-live']")
     end
 
-    
-
     test "subscribes to PubSub for real-time updates", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/kernel-adr")
+      {:ok, view, _html} = live(conn, ~p"/kernel-adr")
 
-  # Simulate PubSub broadcast
-  PubSub.broadcast(Prismatic.PubSub, "test_topic", {:test_event, %{data: "test"}})
+      # Simulate PubSub broadcast
+      PubSub.broadcast(Prismatic.PubSub, "test_topic", {:test_event, %{data: "test"}})
 
-  # Verify UI updates
-  html = render(view)
-  assert html =~ "test" || has_element?(view, "[data-test='updated']")
-end
-
+      # Verify UI updates
+      html = render(view)
+      assert html =~ "test" || has_element?(view, "[data-test='updated']")
+    end
 
     test "sets correct initial assigns", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/kernel-adr")
@@ -54,67 +52,61 @@ end
     end
   end
 
-
   describe "handle_event/3 - User Interactions" do
     test "handles dashboard refresh", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/kernel-adr")
+      {:ok, view, _html} = live(conn, ~p"/kernel-adr")
 
-  view
-  |> element("button[data-test='refresh']")
-  |> render_click()
+      view
+      |> element("button[data-test='refresh']")
+      |> render_click()
 
-  html = render(view)
-  assert html =~ "refreshed" || html =~ "updated"
-end
+      html = render(view)
+      assert html =~ "refreshed" || html =~ "updated"
+    end
 
-test "handles metric filter changes", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/kernel-adr")
+    test "handles metric filter changes", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/kernel-adr")
 
-  view
-  |> element("select[data-test='metric-filter']")
-  |> render_change(%{filter: %{metric: "performance"}})
+      view
+      |> element("select[data-test='metric-filter']")
+      |> render_change(%{filter: %{metric: "performance"}})
 
-  html = render(view)
-  assert html =~ "performance" || has_element?(view, "[data-test='filtered-metrics']")
-end
-
+      html = render(view)
+      assert html =~ "performance" || has_element?(view, "[data-test='filtered-metrics']")
+    end
 
     test "handles form submission successfully", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/kernel-adr")
+      {:ok, view, _html} = live(conn, ~p"/kernel-adr")
 
-  view
-  |> form("form[phx-submit='submit']", %{form_data: %{field: "test_value"}})
-  |> render_submit()
+      view
+      |> form("form[phx-submit='submit']", %{form_data: %{field: "test_value"}})
+      |> render_submit()
 
-  html = render(view)
-  assert html =~ "success" || html =~ "saved"
-end
+      html = render(view)
+      assert html =~ "success" || html =~ "saved"
+    end
 
-test "handles form validation errors", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/kernel-adr")
+    test "handles form validation errors", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/kernel-adr")
 
-  view
-  |> form("form[phx-submit='submit']", %{form_data: %{field: ""}})
-  |> render_submit()
+      view
+      |> form("form[phx-submit='submit']", %{form_data: %{field: ""}})
+      |> render_submit()
 
-  html = render(view)
-  assert html =~ "error" || html =~ "required"
-end
-
+      html = render(view)
+      assert html =~ "error" || html =~ "required"
+    end
 
     test "handles search functionality", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/kernel-adr")
+      {:ok, view, _html} = live(conn, ~p"/kernel-adr")
 
-  view
-  |> form("form[phx-submit='search']", %{search: %{query: "test"}})
-  |> render_change()
+      view
+      |> form("form[phx-submit='search']", %{search: %{query: "test"}})
+      |> render_change()
 
-  html = render(view)
-  assert has_element?(view, "[data-test='search-results']")
-end
-
-
-    
+      html = render(view)
+      assert has_element?(view, "[data-test='search-results']")
+    end
 
     test "handles button clicks and navigation", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/kernel-adr")
@@ -129,7 +121,6 @@ end
       end
     end
   end
-
 
   describe "handle_info/2 - Real-time Updates" do
     test "receives and processes PubSub messages", %{conn: conn} do
@@ -151,7 +142,8 @@ end
       # Send multiple updates
       for i <- 1..3 do
         PubSub.broadcast(Prismatic.PubSub, "kernel_adr_live.ex_updates", {
-          :batch_update, %{batch_id: i, items: ["item_#{i}_1", "item_#{i}_2"]}
+          :batch_update,
+          %{batch_id: i, items: ["item_#{i}_1", "item_#{i}_2"]}
         })
       end
 
@@ -163,14 +155,14 @@ end
       {:ok, view, _html} = live(conn, ~p"/kernel-adr")
 
       PubSub.broadcast(Prismatic.PubSub, "kernel_adr_live.ex_updates", {
-        :error_occurred, %{error: "Test error message", severity: "high"}
+        :error_occurred,
+        %{error: "Test error message", severity: "high"}
       })
 
       html = render(view)
       assert html =~ "Test error message" || html =~ "error"
     end
   end
-
 
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
@@ -181,8 +173,6 @@ end
       assert html =~ "Kernel Adr"
       assert has_element?(view, "[data-test='kernel-adr-live']")
     end
-
-    
 
     test "handles network errors gracefully", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/kernel-adr")
@@ -205,10 +195,7 @@ end
       # Should still function normally
       assert has_element?(view, "[data-test='kernel-adr-live']")
     end
-
-    
   end
-
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
@@ -217,9 +204,10 @@ end
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
       assert html =~ "flex" || html =~ "grid"
+
       assert has_element?(view, "[class*='responsive']") ||
-             has_element?(view, "[class*='mobile']") ||
-             has_element?(view, "[class*='sm:']")
+               has_element?(view, "[class*='mobile']") ||
+               has_element?(view, "[class*='sm:']")
     end
 
     test "handles touch interactions", %{conn: conn} do
@@ -238,7 +226,6 @@ end
     end
   end
 
-
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/kernel-adr")
@@ -252,10 +239,11 @@ end
       {:ok, view, _html} = live(conn, ~p"/kernel-adr")
 
       # Should have keyboard event handlers or focusable elements
-      keyboard_support = has_element?(view, "[phx-keydown]") ||
-                       has_element?(view, "[tabindex]") ||
-                       has_element?(view, "button") ||
-                       has_element?(view, "input")
+      keyboard_support =
+        has_element?(view, "[phx-keydown]") ||
+          has_element?(view, "[tabindex]") ||
+          has_element?(view, "button") ||
+          has_element?(view, "input")
 
       assert keyboard_support, "Page should support keyboard navigation"
     end
@@ -264,15 +252,15 @@ end
       {:ok, view, html} = live(conn, ~p"/kernel-adr")
 
       # Should include screen reader friendly elements
-      sr_support = html =~ "sr-only" ||
-                  html =~ "aria-live" ||
-                  html =~ "aria-label" ||
-                  has_element?(view, "[aria-live]")
+      sr_support =
+        html =~ "sr-only" ||
+          html =~ "aria-live" ||
+          html =~ "aria-label" ||
+          has_element?(view, "[aria-live]")
 
       assert sr_support || html =~ "text", "Page should support screen readers"
     end
   end
-
 
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
@@ -286,30 +274,29 @@ end
       assert load_time < expected_time, "Page load took #{load_time}ms, expected < #{expected_time}ms"
     end
 
-    
-
     test "handles concurrent users efficiently", %{conn: conn} do
       # Simulate multiple concurrent connections
-      tasks = for _i <- 1..3 do
-        Task.async(fn ->
-          {:ok, _view, _html} = live(conn, ~p"/kernel-adr")
-          :ok
-        end)
-      end
+      tasks =
+        for _i <- 1..3 do
+          Task.async(fn ->
+            {:ok, _view, _html} = live(conn, ~p"/kernel-adr")
+            :ok
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, &(&1 == :ok)), "Should handle concurrent users"
     end
   end
 
-
   describe "Kernel_adr_live.ex Domain Features" do
     test "handles kernel_adr_live.ex-specific functionality", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/kernel-adr")
 
       # Domain-specific functionality should be present
-      domain_features = String.contains?(html, module_info.domain) ||
-                       has_element?(view, "[data-test='kernel_adr_live.ex']")
+      domain_features =
+        String.contains?(html, module_info.domain) ||
+          has_element?(view, "[data-test='kernel_adr_live.ex']")
 
       assert domain_features || String.length(html) > 100, "Should contain domain-specific features"
     end
@@ -322,19 +309,17 @@ end
     end
   end
 
-
   # Helper functions
-defp create_test_fixture(attrs \\ %{}) do
-  # Add domain-specific fixture creation
-  # Default test fixture
-  %{id: Ecto.UUID.generate(), name: "Test Item", attrs: attrs}
-end
+  defp create_test_fixture(attrs \\ %{}) do
+    # Add domain-specific fixture creation
+    # Default test fixture
+    %{id: Ecto.UUID.generate(), name: "Test Item", attrs: attrs}
+  end
 
-
-defp simulate_kernel_adr_live_ex_event(view, event_type, data \\ %{}) do
-  PubSub.broadcast(Prismatic.PubSub, "kernel_adr_live.ex_updates", {event_type, data})
-  :timer.sleep(10) # Allow event to process
-  render(view)
-end
-
+  defp simulate_kernel_adr_live_ex_event(view, event_type, data \\ %{}) do
+    PubSub.broadcast(Prismatic.PubSub, "kernel_adr_live.ex_updates", {event_type, data})
+    # Allow event to process
+    :timer.sleep(10)
+    render(view)
+  end
 end

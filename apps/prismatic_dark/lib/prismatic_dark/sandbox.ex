@@ -325,25 +325,65 @@ defmodule PrismaticDark.Sandbox do
   """
   @spec enable_strict_mode() :: :ok | {:error, String.t()}
   def enable_strict_mode do
-    Logger.info("🔒 Enabling strict isolation mode...")
+    Logger.info("Enabling strict isolation mode...")
 
-    case apply_isolation_level(:strict) do
-      :ok ->
-        Logger.info("✅ Strict isolation mode enabled")
+    :ok = apply_isolation_level(:strict)
+    Logger.info("Strict isolation mode enabled")
 
-        PrismaticDark.Ethics.log_educational_activity(
-          :strict_mode_enabled,
-          %{isolation_level: :strict, maximum_security: true}
-        )
+    PrismaticDark.Ethics.log_educational_activity(
+      :strict_mode_enabled,
+      %{isolation_level: :strict, maximum_security: true}
+    )
 
-        :ok
-
-      {:error, reason} ->
-        Logger.error("❌ Failed to enable strict mode: #{reason}")
-        {:error, reason}
-    end
+    :ok
   end
 
+  @doc """
+  Sets the sandbox isolation level.
+
+  ## Parameters
+  - level: One of :strict, :moderate, or :educational
+
+  ## Returns
+  - :ok on success
+  - {:error, reason} on failure
+  """
+  @spec set_isolation_level(atom()) :: :ok | {:error, String.t()}
+  def set_isolation_level(level) when level in @isolation_levels do
+    Logger.info("Setting isolation level to: #{level}")
+    apply_isolation_level(level)
+  end
+
+  def set_isolation_level(invalid_level) do
+    {:error, "Invalid isolation level: #{inspect(invalid_level)}. Must be one of #{inspect(@isolation_levels)}"}
+  end
+
+  @doc """
+  Triggers emergency lockdown mode.
+
+  Immediately suspends all operations and maximizes isolation.
+  Used in response to critical security violations.
+  """
+  @spec emergency_lockdown() :: :ok
+  def emergency_lockdown do
+    Logger.error("EMERGENCY LOCKDOWN INITIATED")
+
+    PrismaticDark.Ethics.log_educational_activity(
+      :emergency_lockdown,
+      %{timestamp: DateTime.utc_now(), reason: :manual_trigger}
+    )
+
+    # Apply maximum isolation
+    _ = apply_isolation_level(:strict)
+
+    # Notify all subsystems
+    _ = NetworkIsolation.lockdown()
+    _ = FilesystemIsolation.lockdown()
+    _ = ProcessIsolation.lockdown()
+    _ = ResourceMonitor.lockdown()
+
+    :ok
+  end
 
   # Private helper functions
 

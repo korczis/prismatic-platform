@@ -90,6 +90,7 @@ defmodule Credo.Check.Prismatic.StorageAdapterUsage do
 
   defp should_skip?(filename, exclude_paths) do
     downcased = String.downcase(filename)
+
     Enum.any?(exclude_paths, fn pattern ->
       String.contains?(downcased, String.downcase(pattern))
     end)
@@ -146,7 +147,6 @@ defmodule Credo.Check.Prismatic.StorageAdapterUsage do
   defp traverse(ast, issues, _issue_meta, _params) do
     {ast, issues}
   end
-
 
   defp issue_for_direct_ets(issue_meta, line_no, operation) do
     format_issue(

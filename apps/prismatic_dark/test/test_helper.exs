@@ -49,6 +49,8 @@ defmodule PrismaticDark.TestUtils do
   **EDUCATIONAL PURPOSE ONLY - ALL TEST DATA IS SYNTHETIC**
   """
 
+  import ExUnit.Assertions
+
   @synthetic_marker "[SYNTHETIC-EDUCATIONAL-DATA]"
 
   @doc """
@@ -102,9 +104,6 @@ defmodule PrismaticDark.TestUtils do
     # Ensure isolation is active
     PrismaticDark.Sandbox.set_isolation_level(:strict)
 
-    # Clear any existing test data
-    PrismaticDark.Ethics.AuditLogger.clear_test_logs()
-
     # Validate ethical constraints
     case PrismaticDark.Ethics.validate_all_constraints() do
       :ok -> :ok
@@ -116,11 +115,8 @@ defmodule PrismaticDark.TestUtils do
   Tears down test environment safely.
   """
   def teardown_test_environment do
-    # Clear test data
-    PrismaticDark.Ethics.AuditLogger.clear_test_logs()
-
-    # Reset isolation
-    PrismaticDark.Sandbox.reset_isolation()
+    # Reset isolation to strict
+    PrismaticDark.Sandbox.set_isolation_level(:strict)
 
     :ok
   end
@@ -155,39 +151,50 @@ defmodule PrismaticDark.PropertyTestHelpers do
   **EDUCATIONAL PURPOSE ONLY - ALL GENERATORS CREATE SYNTHETIC DATA**
   """
 
-  use PropCheck
-
   @synthetic_marker "[SYNTHETIC-EDUCATIONAL-DATA]"
 
+  @doc """
+  Generate a synthetic person for testing.
+  """
   def synthetic_person_generator do
-    let {id, name, age} <- {pos_integer(), utf8(), range(18, 80)} do
-      %{
-        id: "test-#{id}",
-        name: "#{@synthetic_marker} #{name}",
-        age: age,
-        educational_purpose: true,
-        synthetic_marker: @synthetic_marker,
-        privacy_implications: ["Synthetic data for testing"],
-        countermeasures: ["Data is artificial and watermarked"]
-      }
-    end
+    id = :rand.uniform(10000)
+    name = "Test Person #{id}"
+    age = :rand.uniform(62) + 18
+
+    %{
+      id: "test-#{id}",
+      name: "#{@synthetic_marker} #{name}",
+      age: age,
+      educational_purpose: true,
+      synthetic_marker: @synthetic_marker,
+      privacy_implications: ["Synthetic data for testing"],
+      countermeasures: ["Data is artificial and watermarked"]
+    }
   end
 
+  @doc """
+  Generate synthetic communication data for testing.
+  """
   def synthetic_communication_generator do
-    let {id, content, participants} <- {pos_integer(), utf8(), list(utf8())} do
-      %{
-        id: "comm-#{id}",
-        content: "#{@synthetic_marker} #{content}",
-        participants: Enum.map(participants, &"#{@synthetic_marker} #{&1}"),
-        timestamp: DateTime.utc_now(),
-        educational_purpose: true,
-        synthetic_marker: @synthetic_marker
-      }
-    end
+    id = :rand.uniform(10000)
+    content = "Test message #{id}"
+    participants = ["user_#{:rand.uniform(100)}", "user_#{:rand.uniform(100)}"]
+
+    %{
+      id: "comm-#{id}",
+      content: "#{@synthetic_marker} #{content}",
+      participants: Enum.map(participants, &"#{@synthetic_marker} #{&1}"),
+      timestamp: DateTime.utc_now(),
+      educational_purpose: true,
+      synthetic_marker: @synthetic_marker
+    }
   end
 
+  @doc """
+  Generate a random scenario type.
+  """
   def scenario_type_generator do
-    oneof([
+    Enum.random([
       :osint_investigation,
       :entity_resolution,
       :communication_analysis,
@@ -197,11 +204,20 @@ defmodule PrismaticDark.PropertyTestHelpers do
     ])
   end
 
+  @doc """
+  Generate a random difficulty level.
+  """
   def difficulty_level_generator do
-    oneof([:beginner, :intermediate, :advanced, :expert])
+    Enum.random([:beginner, :intermediate, :advanced, :expert])
   end
 
+  @doc """
+  Generate a random data size.
+  """
   def data_size_generator do
-    oneof([:small, :medium, :large, :custom])
+    Enum.random([:small, :medium, :large, :custom])
   end
 end
+
+# Compile support modules (must be done after defining utility modules they depend on)
+Code.compile_file("test/support/conn_case.ex")

@@ -59,10 +59,11 @@ defmodule PrismaticWeb.InvestigationPipelineLive do
 
       investigation_id ->
         # Trigger PDF download
-        {:noreply, push_event(socket, "download", %{
-          url: "/api/reports/#{investigation_id}/download.pdf",
-          filename: "due_diligence_#{investigation_id}.pdf"
-        })}
+        {:noreply,
+         push_event(socket, "download", %{
+           url: "/api/reports/#{investigation_id}/download.pdf",
+           filename: "due_diligence_#{investigation_id}.pdf"
+         })}
     end
   end
 
@@ -73,14 +74,15 @@ defmodule PrismaticWeb.InvestigationPipelineLive do
     updated_socket = assign(socket, :pipeline_steps, updated_steps)
 
     # Check if pipeline completed
-    final_socket = if all_steps_completed?(updated_steps) do
-      updated_socket
-      |> assign(:pipeline_status, :completed)
-      |> assign(:report_ready, true)
-      |> put_flash(:success, "Investigation completed! Report ready for download.")
-    else
-      updated_socket
-    end
+    final_socket =
+      if all_steps_completed?(updated_steps) do
+        updated_socket
+        |> assign(:pipeline_status, :completed)
+        |> assign(:report_ready, true)
+        |> put_flash(:success, "Investigation completed! Report ready for download.")
+      else
+        updated_socket
+      end
 
     {:noreply, final_socket}
   end

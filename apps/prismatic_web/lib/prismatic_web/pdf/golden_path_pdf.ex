@@ -563,9 +563,7 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
     risk_factors = Map.get(result, :risk_factors) || default_risk_factors(risk_level)
 
     factors_html =
-      risk_factors
-      |> Enum.map(fn factor -> "<li>#{safe_html(factor)}</li>" end)
-      |> Enum.join("\n")
+      Enum.map_join(risk_factors, "\n", fn factor -> "<li>#{safe_html(factor)}</li>" end)
 
     """
     <div class="section">
@@ -602,7 +600,7 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
       findings_html =
         findings
         |> Enum.with_index(1)
-        |> Enum.map(fn {finding, idx} ->
+        |> Enum.map_join("\n", fn {finding, idx} ->
           """
           <li class="finding-item">
             <div class="finding-icon">#{idx}</div>
@@ -610,7 +608,6 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
           </li>
           """
         end)
-        |> Enum.join("\n")
 
       """
       <div class="section">
@@ -636,8 +633,7 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
       """
     else
       rows_html =
-        sources
-        |> Enum.map(fn source ->
+        Enum.map_join(sources, "\n", fn source ->
           name = safe_html(Map.get(source, :name, Map.get(source, "name", "Unknown")))
           records = Map.get(source, :records, Map.get(source, "records", 0))
           status = if records > 0, do: "Active", else: "No Data"
@@ -650,7 +646,6 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
           </tr>
           """
         end)
-        |> Enum.join("\n")
 
       """
       <div class="section">
@@ -680,10 +675,13 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
       ""
     else
       evidence_html =
-        evidence
-        |> Enum.map(fn item ->
+        Enum.map_join(evidence, "\n", fn item ->
           type = safe_html(Map.get(item, :type, Map.get(item, "type", "General")))
-          content = safe_html(Map.get(item, :content, Map.get(item, "content", Map.get(item, :description, "No details available"))))
+
+          content =
+            safe_html(
+              Map.get(item, :content, Map.get(item, "content", Map.get(item, :description, "No details available")))
+            )
 
           """
           <div class="evidence-item">
@@ -692,7 +690,6 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
           </div>
           """
         end)
-        |> Enum.join("\n")
 
       """
       <div class="section">
@@ -711,8 +708,7 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
       ""
     else
       rec_html =
-        recommendations
-        |> Enum.map(fn rec ->
+        Enum.map_join(recommendations, "\n", fn rec ->
           priority = to_string(Map.get(rec, :priority) || Map.get(rec, "priority", "medium"))
           priority_class = "rec-priority-#{priority}"
           action = safe_html(Map.get(rec, :action) || Map.get(rec, "action") || Map.get(rec, :text, "Review findings"))
@@ -724,7 +720,6 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
           </div>
           """
         end)
-        |> Enum.join("\n")
 
       """
       <div class="section">
@@ -761,7 +756,7 @@ defmodule PrismaticWeb.PDF.GoldenPathPDF do
   # Helper functions
 
   defp generate_report_id do
-    "RPT-" <> (:crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower))
+    "RPT-" <> (6 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower))
   end
 
   defp format_timestamp(datetime) do

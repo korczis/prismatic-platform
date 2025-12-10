@@ -19,7 +19,6 @@ defmodule PrismaticWeb.CzechEntitiesLiveTest do
   use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
-  
 
   # Setup can be added as needed
 
@@ -31,10 +30,6 @@ defmodule PrismaticWeb.CzechEntitiesLiveTest do
       assert has_element?(view, "[data-test='czech-entities-live']")
     end
 
-    
-
-    
-
     test "sets correct initial assigns", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/czech-entities")
 
@@ -43,56 +38,50 @@ defmodule PrismaticWeb.CzechEntitiesLiveTest do
     end
   end
 
-
   describe "handle_event/3 - User Interactions" do
     test "handles form field changes", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/czech-entities")
+      {:ok, view, _html} = live(conn, ~p"/czech-entities")
 
-  view
-  |> form("form", %{field: "new_value"})
-  |> render_change()
+      view
+      |> form("form", %{field: "new_value"})
+      |> render_change()
 
-  html = render(view)
-  assert html =~ "new_value" || has_element?(view, "[data-test='field-updated']")
-end
-
+      html = render(view)
+      assert html =~ "new_value" || has_element?(view, "[data-test='field-updated']")
+    end
 
     test "handles form submission successfully", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/czech-entities")
+      {:ok, view, _html} = live(conn, ~p"/czech-entities")
 
-  view
-  |> form("form[phx-submit='submit']", %{form_data: %{field: "test_value"}})
-  |> render_submit()
+      view
+      |> form("form[phx-submit='submit']", %{form_data: %{field: "test_value"}})
+      |> render_submit()
 
-  html = render(view)
-  assert html =~ "success" || html =~ "saved"
-end
+      html = render(view)
+      assert html =~ "success" || html =~ "saved"
+    end
 
-test "handles form validation errors", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/czech-entities")
+    test "handles form validation errors", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/czech-entities")
 
-  view
-  |> form("form[phx-submit='submit']", %{form_data: %{field: ""}})
-  |> render_submit()
+      view
+      |> form("form[phx-submit='submit']", %{form_data: %{field: ""}})
+      |> render_submit()
 
-  html = render(view)
-  assert html =~ "error" || html =~ "required"
-end
-
+      html = render(view)
+      assert html =~ "error" || html =~ "required"
+    end
 
     test "handles search functionality", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/czech-entities")
+      {:ok, view, _html} = live(conn, ~p"/czech-entities")
 
-  view
-  |> form("form[phx-submit='search']", %{search: %{query: "test"}})
-  |> render_change()
+      view
+      |> form("form[phx-submit='search']", %{search: %{query: "test"}})
+      |> render_change()
 
-  html = render(view)
-  assert has_element?(view, "[data-test='search-results']")
-end
-
-
-    
+      html = render(view)
+      assert has_element?(view, "[data-test='search-results']")
+    end
 
     test "handles button clicks and navigation", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/czech-entities")
@@ -108,9 +97,6 @@ end
     end
   end
 
-
-  
-
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
@@ -122,13 +108,12 @@ end
     end
 
     test "handles missing/invalid ID parameter", %{conn: conn} do
-  fake_id = "00000000-0000-0000-0000-000000000000"
+      fake_id = "00000000-0000-0000-0000-000000000000"
 
-  assert_raise Ecto.NoResultsError, fn ->
-    live(conn, ~p"/czech-entities/#{fake_id}")
-  end
-end
-
+      assert_raise Ecto.NoResultsError, fn ->
+        live(conn, ~p"/czech-entities/#{fake_id}")
+      end
+    end
 
     test "handles network errors gracefully", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/czech-entities")
@@ -151,10 +136,7 @@ end
       # Should still function normally
       assert has_element?(view, "[data-test='czech-entities-live']")
     end
-
-    
   end
-
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
@@ -163,9 +145,10 @@ end
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
       assert html =~ "flex" || html =~ "grid"
+
       assert has_element?(view, "[class*='responsive']") ||
-             has_element?(view, "[class*='mobile']") ||
-             has_element?(view, "[class*='sm:']")
+               has_element?(view, "[class*='mobile']") ||
+               has_element?(view, "[class*='sm:']")
     end
 
     test "handles touch interactions", %{conn: conn} do
@@ -184,7 +167,6 @@ end
     end
   end
 
-
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/czech-entities")
@@ -198,10 +180,11 @@ end
       {:ok, view, _html} = live(conn, ~p"/czech-entities")
 
       # Should have keyboard event handlers or focusable elements
-      keyboard_support = has_element?(view, "[phx-keydown]") ||
-                       has_element?(view, "[tabindex]") ||
-                       has_element?(view, "button") ||
-                       has_element?(view, "input")
+      keyboard_support =
+        has_element?(view, "[phx-keydown]") ||
+          has_element?(view, "[tabindex]") ||
+          has_element?(view, "button") ||
+          has_element?(view, "input")
 
       assert keyboard_support, "Page should support keyboard navigation"
     end
@@ -210,15 +193,15 @@ end
       {:ok, view, html} = live(conn, ~p"/czech-entities")
 
       # Should include screen reader friendly elements
-      sr_support = html =~ "sr-only" ||
-                  html =~ "aria-live" ||
-                  html =~ "aria-label" ||
-                  has_element?(view, "[aria-live]")
+      sr_support =
+        html =~ "sr-only" ||
+          html =~ "aria-live" ||
+          html =~ "aria-label" ||
+          has_element?(view, "[aria-live]")
 
       assert sr_support || html =~ "text", "Page should support screen readers"
     end
   end
-
 
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
@@ -232,30 +215,29 @@ end
       assert load_time < expected_time, "Page load took #{load_time}ms, expected < #{expected_time}ms"
     end
 
-    
-
     test "handles concurrent users efficiently", %{conn: conn} do
       # Simulate multiple concurrent connections
-      tasks = for _i <- 1..3 do
-        Task.async(fn ->
-          {:ok, _view, _html} = live(conn, ~p"/czech-entities")
-          :ok
-        end)
-      end
+      tasks =
+        for _i <- 1..3 do
+          Task.async(fn ->
+            {:ok, _view, _html} = live(conn, ~p"/czech-entities")
+            :ok
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, &(&1 == :ok)), "Should handle concurrent users"
     end
   end
 
-
   describe "Czech_entities_live.ex Domain Features" do
     test "handles czech_entities_live.ex-specific functionality", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/czech-entities")
 
       # Domain-specific functionality should be present
-      domain_features = String.contains?(html, module_info.domain) ||
-                       has_element?(view, "[data-test='czech_entities_live.ex']")
+      domain_features =
+        String.contains?(html, module_info.domain) ||
+          has_element?(view, "[data-test='czech_entities_live.ex']")
 
       assert domain_features || String.length(html) > 100, "Should contain domain-specific features"
     end
@@ -268,19 +250,17 @@ end
     end
   end
 
-
   # Helper functions
-defp create_test_fixture(attrs \\ %{}) do
-  # Add domain-specific fixture creation
-  # Default test fixture
-  %{id: Ecto.UUID.generate(), name: "Test Item", attrs: attrs}
-end
+  defp create_test_fixture(attrs \\ %{}) do
+    # Add domain-specific fixture creation
+    # Default test fixture
+    %{id: Ecto.UUID.generate(), name: "Test Item", attrs: attrs}
+  end
 
-
-defp simulate_czech_entities_live_ex_event(view, event_type, data \\ %{}) do
-  PubSub.broadcast(Prismatic.PubSub, "czech_entities_live.ex_updates", {event_type, data})
-  :timer.sleep(10) # Allow event to process
-  render(view)
-end
-
+  defp simulate_czech_entities_live_ex_event(view, event_type, data \\ %{}) do
+    PubSub.broadcast(Prismatic.PubSub, "czech_entities_live.ex_updates", {event_type, data})
+    # Allow event to process
+    :timer.sleep(10)
+    render(view)
+  end
 end

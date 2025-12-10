@@ -449,6 +449,13 @@ config :prismatic_core, :rbac,
   # Cache permissions for performance
   cache_permissions: true
 
+# ============================================================================
+# PRISMATIC DARK CONFIGURATION
+# ============================================================================
+# Educational surveillance simulation system with strict ethical constraints.
+# Default environment type for all environments (override in test.exs/dev.exs as needed)
+config :prismatic_dark, :environment_type, :synthetic_educational
+
 # Configure IR/PVM Ecto repository
 config :prismatic_ir_pvm,
   ecto_repos: [PrismaticIrPvm.Repo]

@@ -317,13 +317,15 @@ defmodule Mix.Tasks.Mycelialize.Propagate do
   defp format_result(other), do: inspect(other)
 
   defp display_summary(results) do
-    total_count = Enum.reduce(results, 0, fn {_, status, count, _}, acc ->
-      if status == :ok, do: acc + count, else: acc
-    end)
+    total_count =
+      Enum.reduce(results, 0, fn {_, status, count, _}, acc ->
+        if status == :ok, do: acc + count, else: acc
+      end)
 
-    total_latency = Enum.reduce(results, 0, fn {_, _, _, latency}, acc ->
-      acc + latency
-    end)
+    total_latency =
+      Enum.reduce(results, 0, fn {_, _, _, latency}, acc ->
+        acc + latency
+      end)
 
     success_count = Enum.count(results, fn {_, status, _, _} -> status == :ok end)
     total_count_targets = length(results)

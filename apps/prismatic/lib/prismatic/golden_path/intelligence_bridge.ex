@@ -153,7 +153,8 @@ defmodule Prismatic.GoldenPath.IntelligenceBridge do
     - `{:ok, %{run: run, report: report}}` - Run and report data
     - `{:error, reason}` - Error
   """
-  @spec execute_with_epistemic_run(subject(), String.t(), investigation_opts()) :: investigation_result()
+  @spec execute_with_epistemic_run(subject(), String.t(), investigation_opts()) ::
+          investigation_result()
   def execute_with_epistemic_run(subject, case_id, opts \\ []) do
     with {:ok, case_record} <- get_or_create_case(subject, case_id),
          {:ok, run} <- Investigations.start_epistemic_run(case_record),
@@ -173,16 +174,17 @@ defmodule Prismatic.GoldenPath.IntelligenceBridge do
     with {:ok, normalized} <- normalize_subject(subject) do
       # InputNormalizer always returns a valid recognized type
       # (never returns :unknown - defaults to :person for unrecognized input)
-      {:ok, %{
-        subject: subject,
-        type: normalized.type,
-        valid: true,
-        normalized_value: normalized.value,
-        domain: Map.get(normalized, :domain),
-        available_sources: RealIntelligenceSources.check_source_availability(),
-        estimated_time_ms: estimate_investigation_time(normalized.type),
-        metadata: Map.get(normalized, :metadata, %{})
-      }}
+      {:ok,
+       %{
+         subject: subject,
+         type: normalized.type,
+         valid: true,
+         normalized_value: normalized.value,
+         domain: Map.get(normalized, :domain),
+         available_sources: RealIntelligenceSources.check_source_availability(),
+         estimated_time_ms: estimate_investigation_time(normalized.type),
+         metadata: Map.get(normalized, :metadata, %{})
+       }}
     end
   end
 
@@ -227,7 +229,8 @@ defmodule Prismatic.GoldenPath.IntelligenceBridge do
 
   defp perform_analysis(intelligence, agents) do
     # Extract risk assessment from gathered intelligence
-    risk = get_in(intelligence, [:intelligence, :risk]) || %{score: 0.0, level: :unknown, factors: []}
+    risk =
+      get_in(intelligence, [:intelligence, :risk]) || %{score: 0.0, level: :unknown, factors: []}
 
     # Add agent-based analysis layers
     analysis = %{
@@ -295,30 +298,38 @@ defmodule Prismatic.GoldenPath.IntelligenceBridge do
     findings = []
 
     # Email-specific findings
-    findings = case get_in(intelligence, [:intelligence, :email]) do
-      %{breach_count: count} when count > 0 ->
-        ["Email found in #{count} data breach(es)" | findings]
-      _ -> findings
-    end
+    findings =
+      case get_in(intelligence, [:intelligence, :email]) do
+        %{breach_count: count} when count > 0 ->
+          ["Email found in #{count} data breach(es)" | findings]
+
+        _ ->
+          findings
+      end
 
     # Business-specific findings
-    findings = case get_in(intelligence, [:intelligence, :legal, :has_insolvency_record]) do
-      true -> ["Insolvency record found" | findings]
-      _ -> findings
-    end
+    findings =
+      case get_in(intelligence, [:intelligence, :legal, :has_insolvency_record]) do
+        true -> ["Insolvency record found" | findings]
+        _ -> findings
+      end
 
-    findings = case get_in(intelligence, [:intelligence, :business, :status]) do
-      :inactive -> ["Company is inactive" | findings]
-      :active -> ["Company is active" | findings]
-      _ -> findings
-    end
+    findings =
+      case get_in(intelligence, [:intelligence, :business, :status]) do
+        :inactive -> ["Company is inactive" | findings]
+        :active -> ["Company is active" | findings]
+        _ -> findings
+      end
 
     # Domain-specific findings
-    findings = case get_in(intelligence, [:intelligence, :domain, :dns]) do
-      %{has_spf: false, has_dkim: false} ->
-        ["Domain lacks email security (no SPF/DKIM)" | findings]
-      _ -> findings
-    end
+    findings =
+      case get_in(intelligence, [:intelligence, :domain, :dns]) do
+        %{has_spf: false, has_dkim: false} ->
+          ["Domain lacks email security (no SPF/DKIM)" | findings]
+
+        _ ->
+          findings
+      end
 
     findings
   end
@@ -327,62 +338,75 @@ defmodule Prismatic.GoldenPath.IntelligenceBridge do
     recommendations = []
 
     # Risk-based recommendations
-    recommendations = case risk.level do
-      :critical ->
-        ["Immediate detailed review required",
-         "Consider additional verification before proceeding" | recommendations]
-      :high ->
-        ["Enhanced due diligence recommended",
-         "Request additional documentation" | recommendations]
-      :medium ->
-        ["Standard monitoring recommended",
-         "Periodic review suggested" | recommendations]
-      _ ->
-        recommendations
-    end
+    recommendations =
+      case risk.level do
+        :critical ->
+          [
+            "Immediate detailed review required",
+            "Consider additional verification before proceeding" | recommendations
+          ]
+
+        :high ->
+          [
+            "Enhanced due diligence recommended",
+            "Request additional documentation" | recommendations
+          ]
+
+        :medium ->
+          ["Standard monitoring recommended", "Periodic review suggested" | recommendations]
+
+        _ ->
+          recommendations
+      end
 
     # Type-specific recommendations
-    recommendations = case intelligence.identifier_type do
-      :email ->
-        if get_in(intelligence, [:intelligence, :email, :breach_count]) || 0 > 0 do
-          ["Verify email ownership directly",
-           "Check for credential reuse" | recommendations]
-        else
+    recommendations =
+      case intelligence.identifier_type do
+        :email ->
+          if get_in(intelligence, [:intelligence, :email, :breach_count]) || 0 > 0 do
+            ["Verify email ownership directly", "Check for credential reuse" | recommendations]
+          else
+            recommendations
+          end
+
+        :ico ->
+          if get_in(intelligence, [:intelligence, :legal, :has_insolvency_record]) do
+            [
+              "Review insolvency proceedings in detail",
+              "Verify current financial status" | recommendations
+            ]
+          else
+            recommendations
+          end
+
+        _ ->
           recommendations
-        end
-      :ico ->
-        if get_in(intelligence, [:intelligence, :legal, :has_insolvency_record]) do
-          ["Review insolvency proceedings in detail",
-           "Verify current financial status" | recommendations]
-        else
-          recommendations
-        end
-      _ ->
-        recommendations
-    end
+      end
 
     Enum.uniq(recommendations)
   end
 
   defp generate_summary(normalized, intelligence, analysis) do
-    type_description = case normalized.type do
-      :email -> "email address"
-      :ico -> "Czech company (ICO)"
-      :domain -> "domain"
-      :ip -> "IP address"
-      :phone -> "phone number"
-      :person -> "person"
-      _ -> "subject"
-    end
+    type_description =
+      case normalized.type do
+        :email -> "email address"
+        :ico -> "Czech company (ICO)"
+        :domain -> "domain"
+        :ip -> "IP address"
+        :phone -> "phone number"
+        :person -> "person"
+        _ -> "subject"
+      end
 
-    risk_description = case analysis.risk_assessment.level do
-      :minimal -> "No significant risk indicators found."
-      :low -> "Minor risk indicators detected."
-      :medium -> "Moderate risk indicators require attention."
-      :high -> "Significant risk indicators identified."
-      :critical -> "Critical risk indicators demand immediate review."
-      _ -> "Risk assessment inconclusive."
-    end
+    risk_description =
+      case analysis.risk_assessment.level do
+        :minimal -> "No significant risk indicators found."
+        :low -> "Minor risk indicators detected."
+        :medium -> "Moderate risk indicators require attention."
+        :high -> "Significant risk indicators identified."
+        :critical -> "Critical risk indicators demand immediate review."
+        _ -> "Risk assessment inconclusive."
+      end
 
     sources_description =
       "Intelligence gathered from #{length(intelligence.sources_queried)} source(s): #{Enum.join(intelligence.sources_queried, ", ")}."

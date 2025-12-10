@@ -101,7 +101,8 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
 
   describe "input validation and processing" do
     test "execute handles different prompt formats" do
-      System.delete_env("OPENAI_API_KEY")  # Force fallback to avoid HTTP calls
+      # Force fallback to avoid HTTP calls
+      System.delete_env("OPENAI_API_KEY")
 
       # String prompt
       assert {:ok, _result} = OpenAI.execute("simple string")
@@ -114,7 +115,8 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
     end
 
     test "execute handles various options" do
-      System.delete_env("OPENAI_API_KEY")  # Force fallback to avoid HTTP calls
+      # Force fallback to avoid HTTP calls
+      System.delete_env("OPENAI_API_KEY")
 
       opts = %{
         model: "gpt-4o-mini",
@@ -126,7 +128,8 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
     end
 
     test "run accepts model parameter and options" do
-      System.delete_env("OPENAI_API_KEY")  # Force fallback to avoid HTTP calls
+      # Force fallback to avoid HTTP calls
+      System.delete_env("OPENAI_API_KEY")
 
       opts = [
         temperature: 0.7,
@@ -137,7 +140,8 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
     end
 
     test "run handles streaming option" do
-      System.delete_env("OPENAI_API_KEY")  # Force fallback to avoid HTTP calls
+      # Force fallback to avoid HTTP calls
+      System.delete_env("OPENAI_API_KEY")
 
       stream_fun = fn chunk ->
         send(self(), {:stream_chunk, chunk})
@@ -175,7 +179,8 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
     end
 
     test "can be called through main client interface" do
-      System.delete_env("OPENAI_API_KEY")  # Force fallback to avoid HTTP calls
+      # Force fallback to avoid HTTP calls
+      System.delete_env("OPENAI_API_KEY")
 
       assert {:ok, response, usage} = Prismatic.LLM.Client.run(:openai, "test prompt")
       assert is_binary(response)
@@ -183,7 +188,8 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
     end
 
     test "handles string provider name" do
-      System.delete_env("OPENAI_API_KEY")  # Force fallback to avoid HTTP calls
+      # Force fallback to avoid HTTP calls
+      System.delete_env("OPENAI_API_KEY")
 
       assert {:ok, response, usage} = Prismatic.LLM.Client.run("openai", "test prompt")
       assert is_binary(response)

@@ -81,6 +81,30 @@ defmodule PrismaticDark.Sandbox.NetworkIsolation do
     GenServer.call(__MODULE__, {:add_to_whitelist, host, reason})
   end
 
+  @doc """
+  Force an immediate network scan.
+  Used by UI components for manual network activity checks.
+  """
+  def force_scan do
+    GenServer.call(__MODULE__, :force_scan)
+  end
+
+  @doc """
+  Get the network activity log.
+  Returns recent network activity events for monitoring display.
+  """
+  def get_activity_log(limit \\ 100) do
+    GenServer.call(__MODULE__, {:get_activity_log, limit})
+  end
+
+  @doc """
+  Trigger immediate lockdown mode.
+  Blocks all network activity and maximizes isolation.
+  """
+  def lockdown do
+    GenServer.cast(__MODULE__, :lockdown)
+  end
+
   # GenServer callbacks
 
   @impl true
@@ -180,6 +204,27 @@ defmodule PrismaticDark.Sandbox.NetworkIsolation do
   end
 
   @impl true
+  def handle_call(:force_scan, _from, state) do
+    Logger.info("Forcing network scan...")
+    scan_results = scan_network_activity()
+    {:reply, {:ok, scan_results}, state}
+  end
+
+  @impl true
+  def handle_call({:get_activity_log, limit}, _from, state) do
+    # Return recent activity (in real implementation, would maintain an activity log)
+    log = %{
+      recent_connections: [],
+      blocked_attempts: state.blocked_attempts,
+      total_attempts: state.connection_attempts,
+      whitelist: state.whitelist,
+      isolation_level: state.isolation_level
+    }
+
+    {:reply, Enum.take([log], limit), state}
+  end
+
+  @impl true
   def handle_info(:monitor_network, state) do
     new_state = perform_network_monitoring(state)
 
@@ -187,6 +232,19 @@ defmodule PrismaticDark.Sandbox.NetworkIsolation do
     if new_state.monitoring_active do
       schedule_monitoring()
     end
+
+    {:noreply, new_state}
+  end
+
+  @impl true
+  def handle_cast(:lockdown, state) do
+    Logger.error("NETWORK LOCKDOWN ACTIVATED")
+
+    new_state = %{state |
+      monitoring_active: true,
+      isolation_level: :strict,
+      whitelist: @allowed_hosts  # Reset to minimal whitelist
+    }
 
     {:noreply, new_state}
   end
@@ -270,16 +328,10 @@ defmodule PrismaticDark.Sandbox.NetworkIsolation do
     # Monitor network activity and detect violations
     network_activity = scan_network_activity()
 
-    case analyze_network_activity(network_activity) do
-      {:ok, activity_summary} ->
-        # Normal activity, update state
-        %{state |
-          connection_attempts: state.connection_attempts + activity_summary.total_attempts}
-
-      {:violation, violation_details} ->
-        # Network isolation violation detected
-        handle_violation(violation_details, state)
-    end
+    {:ok, activity_summary} = analyze_network_activity(network_activity)
+    # Normal activity, update state
+    %{state |
+      connection_attempts: state.connection_attempts + activity_summary.total_attempts}
   end
 
   defp handle_violation(violation_details, state) do

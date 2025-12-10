@@ -215,36 +215,24 @@ defmodule PrismaticDarkWeb.ScenarioBuilderLive do
   def handle_event("save_scenario", %{"name" => name}, socket) do
     scenario_with_name = %{socket.assigns.scenario | name: name}
 
-    case save_scenario(scenario_with_name) do
-      {:ok, saved_id} ->
-        socket =
-          socket
-          |> assign(:saved_scenarios, load_saved_scenarios())
-          |> put_flash(:success, "Scenario '#{name}' saved successfully!")
+    {:ok, _saved_id} = save_scenario(scenario_with_name)
+    socket =
+      socket
+      |> assign(:saved_scenarios, load_saved_scenarios())
+      |> put_flash(:success, "Scenario '#{name}' saved successfully!")
 
-        {:noreply, socket}
-
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Save failed: #{reason}")
-        {:noreply, socket}
-    end
+    {:noreply, socket}
   end
 
   def handle_event("load_scenario", %{"scenario_id" => scenario_id}, socket) do
-    case load_scenario(scenario_id) do
-      {:ok, loaded_scenario} ->
-        socket =
-          socket
-          |> assign(:scenario, loaded_scenario)
-          |> assign(:current_step, 1)
-          |> put_flash(:info, "Scenario '#{loaded_scenario.name}' loaded successfully")
+    {:ok, loaded_scenario} = load_scenario(scenario_id)
+    socket =
+      socket
+      |> assign(:scenario, loaded_scenario)
+      |> assign(:current_step, 1)
+      |> put_flash(:info, "Scenario '#{loaded_scenario.name}' loaded successfully")
 
-        {:noreply, socket}
-
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Load failed: #{reason}")
-        {:noreply, socket}
-    end
+    {:noreply, socket}
   end
 
   def handle_event("reset_scenario", _params, socket) do
@@ -427,7 +415,7 @@ defmodule PrismaticDarkWeb.ScenarioBuilderLive do
     end
   end
 
-  defp save_scenario(scenario) do
+  defp save_scenario(_scenario) do
     # In a real implementation, this would save to a database
     # For now, we'll simulate saving to ETS or file system
     scenario_id = :crypto.strong_rand_bytes(8) |> Base.encode16() |> String.downcase()
@@ -436,7 +424,7 @@ defmodule PrismaticDarkWeb.ScenarioBuilderLive do
     {:ok, scenario_id}
   end
 
-  defp load_scenario(scenario_id) do
+  defp load_scenario(_scenario_id) do
     # In a real implementation, this would load from database
     # For now, return a sample scenario
     {:ok, @default_scenario}

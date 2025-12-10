@@ -103,7 +103,6 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
   alias Prismatic.Evolution.AutonomousEngine
   alias Prismatic.Healing.CompileIngest
 
-
   # Agent deployment configurations
   @healing_agents %{
     compilation: "compilation-fix-specialist",
@@ -195,7 +194,9 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
       domain_coordinators: init_domain_coordinators()
     }
 
-    Logger.info("[SupremeOrchestrator] Started with #{map_size(state.domain_coordinators)} domain coordinators")
+    Logger.info(
+      "[SupremeOrchestrator] Started with #{map_size(state.domain_coordinators)} domain coordinators"
+    )
 
     {:ok, state}
   end
@@ -205,16 +206,17 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
     Logger.info("[SupremeOrchestrator] Issue reported: #{issue.domain} - #{issue.severity}")
 
     # Analyze and route issue
-    new_state = case analyze_and_route_issue(issue, timestamp, state) do
-      {:local_healing, updated_state} ->
-        handle_local_healing(issue, updated_state)
+    new_state =
+      case analyze_and_route_issue(issue, timestamp, state) do
+        {:local_healing, updated_state} ->
+          handle_local_healing(issue, updated_state)
 
-      {:escalation_needed, escalation_level, updated_state} ->
-        handle_escalation(issue, escalation_level, updated_state)
+        {:escalation_needed, escalation_level, updated_state} ->
+          handle_escalation(issue, escalation_level, updated_state)
 
-      {:emergency_response, updated_state} ->
-        handle_emergency_response(issue, updated_state)
-    end
+        {:emergency_response, updated_state} ->
+          handle_emergency_response(issue, updated_state)
+      end
 
     {:noreply, new_state}
   end
@@ -227,7 +229,10 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
         {:noreply, new_state}
 
       {:error, reason, new_state} ->
-        Logger.error("[SupremeOrchestrator] Failed to deploy agent for #{domain}: #{inspect(reason)}")
+        Logger.error(
+          "[SupremeOrchestrator] Failed to deploy agent for #{domain}: #{inspect(reason)}"
+        )
+
         {:noreply, new_state}
     end
   end
@@ -298,7 +303,8 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
       status: :closed,
       failure_count: 0,
       failure_threshold: 5,
-      reset_timeout_ms: 300_000,  # 5 minutes
+      # 5 minutes
+      reset_timeout_ms: 300_000,
       last_failure: nil
     }
   end
@@ -325,12 +331,13 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
       {:emergency_response, state}
     else
       # Update domain state
-      updated_domain_coordinators = update_domain_coordinator(
-        state.domain_coordinators,
-        domain,
-        issue,
-        timestamp
-      )
+      updated_domain_coordinators =
+        update_domain_coordinator(
+          state.domain_coordinators,
+          domain,
+          issue,
+          timestamp
+        )
 
       updated_state = %{state | domain_coordinators: updated_domain_coordinators}
 
@@ -373,7 +380,9 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
         trigger_performance_healing(issue)
 
       _ ->
-        Logger.warning("[SupremeOrchestrator] No local healing handler for domain: #{issue.domain}")
+        Logger.warning(
+          "[SupremeOrchestrator] No local healing handler for domain: #{issue.domain}"
+        )
     end
 
     state
@@ -424,18 +433,21 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
     affected_domains = identify_affected_domains(issue, state)
 
     # Deploy multiple agents
-    deployed_agents = Enum.reduce(affected_domains, [], fn domain, acc ->
-      case deploy_agent_for_domain(domain, issue, state) do
-        {:ok, agent_ref, _} -> [%{domain: domain, agent: agent_ref} | acc]
-        {:error, _reason, _} -> acc
-      end
-    end)
+    deployed_agents =
+      Enum.reduce(affected_domains, [], fn domain, acc ->
+        case deploy_agent_for_domain(domain, issue, state) do
+          {:ok, agent_ref, _} -> [%{domain: domain, agent: agent_ref} | acc]
+          {:error, _reason, _} -> acc
+        end
+      end)
 
     if Enum.empty?(deployed_agents) do
       # If no agents could be deployed, escalate to evolution
       handle_evolution_escalation(issue, state)
     else
-      escalation = create_escalation_record(:cross_domain, issue, {:agents_deployed, deployed_agents})
+      escalation =
+        create_escalation_record(:cross_domain, issue, {:agents_deployed, deployed_agents})
+
       add_escalation_history(state, escalation)
     end
   end
@@ -466,13 +478,14 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
         # Simulate agent deployment (would integrate with actual agent system)
         agent_ref = make_ref()
 
-        updated_deployed_agents = Map.put(state.deployed_agents, agent_ref, %{
-          domain: domain,
-          agent_name: agent_name,
-          deployed_at: System.system_time(:millisecond),
-          issue_metadata: issue_metadata,
-          status: :active
-        })
+        updated_deployed_agents =
+          Map.put(state.deployed_agents, agent_ref, %{
+            domain: domain,
+            agent_name: agent_name,
+            deployed_at: System.system_time(:millisecond),
+            issue_metadata: issue_metadata,
+            status: :active
+          })
 
         new_state = %{state | deployed_agents: updated_deployed_agents}
 
@@ -499,16 +512,13 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
 
     # Stop all healing operations
     # Activate circuit breaker
-    new_circuit_breaker = %{state.circuit_breaker |
-      status: :open,
-      last_failure: System.system_time(:millisecond)
+    new_circuit_breaker = %{
+      state.circuit_breaker
+      | status: :open,
+        last_failure: System.system_time(:millisecond)
     }
 
-    %{state |
-      emergency_mode: true,
-      circuit_breaker: new_circuit_breaker,
-      healing_pipeline: []
-    }
+    %{state | emergency_mode: true, circuit_breaker: new_circuit_breaker, healing_pipeline: []}
   end
 
   defp determine_escalation_level(issue, state) do
@@ -518,9 +528,12 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
     # Count recent issues in domain
     current_time = System.system_time(:millisecond)
     active_issues = Map.get(domain_coordinator, :active_issues, [])
-    recent_issues = Enum.filter(active_issues, fn issue_record ->
-      current_time - issue_record.timestamp < 300_000  # 5 minutes
-    end)
+
+    recent_issues =
+      Enum.filter(active_issues, fn issue_record ->
+        # 5 minutes
+        current_time - issue_record.timestamp < 300_000
+      end)
 
     issue_count = length(recent_issues)
     cross_domain_issues = count_cross_domain_issues(state, current_time)
@@ -544,13 +557,14 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
     # Identify related domains based on issue type and system state
     base_domain = issue.domain
 
-    related_domains = case base_domain do
-      :compilation -> [:quality, :testing]
-      :performance -> [:memory_safety, :timing]
-      :memory_safety -> [:performance, :security]
-      :quality -> [:compilation, :testing]
-      _ -> []
-    end
+    related_domains =
+      case base_domain do
+        :compilation -> [:quality, :testing]
+        :performance -> [:memory_safety, :timing]
+        :memory_safety -> [:performance, :security]
+        :quality -> [:compilation, :testing]
+        _ -> []
+      end
 
     [base_domain | related_domains] |> Enum.uniq()
   end
@@ -561,7 +575,8 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
       Map.get(coordinator, :active_issues, [])
     end)
     |> Enum.filter(fn issue_record ->
-      current_time - issue_record.timestamp < 600_000  # 10 minutes
+      # 10 minutes
+      current_time - issue_record.timestamp < 600_000
     end)
     |> length()
   end
@@ -570,11 +585,14 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
     coordinator = Map.get(coordinators, domain, %{active_issues: []})
     existing_issues = Map.get(coordinator, :active_issues, [])
 
-    updated_issues = [%{
-      issue: issue,
-      timestamp: timestamp,
-      status: :active
-    } | existing_issues]
+    updated_issues = [
+      %{
+        issue: issue,
+        timestamp: timestamp,
+        status: :active
+      }
+      | existing_issues
+    ]
 
     updated_coordinator = Map.put(coordinator, :active_issues, updated_issues)
     Map.put(coordinators, domain, updated_coordinator)
@@ -590,8 +608,10 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
   end
 
   defp add_escalation_history(state, escalation) do
-    updated_history = [escalation | state.escalation_history]
-    |> Enum.take(100)  # Keep last 100 escalations
+    updated_history =
+      [escalation | state.escalation_history]
+      # Keep last 100 escalations
+      |> Enum.take(100)
 
     %{state | escalation_history: updated_history}
   end
@@ -627,48 +647,57 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
     recommendations = []
 
     # Check for domains with high issue counts
-    high_issue_domains = Enum.filter(state.domain_coordinators, fn {_domain, coordinator} ->
-      active_issues = Map.get(coordinator, :active_issues, [])
-      length(active_issues) >= 3
-    end)
+    high_issue_domains =
+      Enum.filter(state.domain_coordinators, fn {_domain, coordinator} ->
+        active_issues = Map.get(coordinator, :active_issues, [])
+        length(active_issues) >= 3
+      end)
 
-    recommendations = if !Enum.empty?(high_issue_domains) do
-      domain_names = Enum.map(high_issue_domains, fn {domain, _} -> domain end)
-      [%{
-        type: :domain_escalation,
-        priority: :high,
-        domains: domain_names,
-        action: "Deploy specialized healing agents"
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if !Enum.empty?(high_issue_domains) do
+        domain_names = Enum.map(high_issue_domains, fn {domain, _} -> domain end)
+
+        [
+          %{
+            type: :domain_escalation,
+            priority: :high,
+            domains: domain_names,
+            action: "Deploy specialized healing agents"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Check for evolution needs
-    total_issues = state.domain_coordinators
-    |> Enum.map(fn {_domain, coordinator} -> length(Map.get(coordinator, :active_issues, [])) end)
-    |> Enum.sum()
+    total_issues =
+      state.domain_coordinators
+      |> Enum.map(fn {_domain, coordinator} ->
+        length(Map.get(coordinator, :active_issues, []))
+      end)
+      |> Enum.sum()
 
-    recommendations = if total_issues >= 10 do
-      [%{
-        type: :evolution_escalation,
-        priority: :critical,
-        total_issues: total_issues,
-        action: "Trigger system-wide evolution"
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if total_issues >= 10 do
+        [
+          %{
+            type: :evolution_escalation,
+            priority: :critical,
+            total_issues: total_issues,
+            action: "Trigger system-wide evolution"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     recommendations
   end
 
   defp reset_circuit_breaker_state(circuit_breaker) do
-    %{circuit_breaker |
-      status: :closed,
-      failure_count: 0,
-      last_failure: nil
-    }
+    %{circuit_breaker | status: :closed, failure_count: 0, last_failure: nil}
   end
 
   # Healing trigger implementations (simplified)

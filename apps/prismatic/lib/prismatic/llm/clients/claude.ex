@@ -56,7 +56,8 @@ defmodule Prismatic.LLM.Clients.Claude do
         ]
 
         # Add system message if present
-        request_params = if system, do: Keyword.put(request_params, :system, system), else: request_params
+        request_params =
+          if system, do: Keyword.put(request_params, :system, system), else: request_params
 
         case Anthropix.chat(client, request_params) do
           {:ok, %{"content" => content, "usage" => usage}} ->
@@ -179,7 +180,7 @@ defmodule Prismatic.LLM.Clients.Claude do
 
   defp extract_text_content(content) when is_list(content) do
     content
-    |> Enum.filter(& &1["type"] == "text")
+    |> Enum.filter(&(&1["type"] == "text"))
     |> Enum.map(& &1["text"])
     |> Enum.join("")
   end
@@ -230,7 +231,8 @@ defmodule Prismatic.LLM.Clients.Claude do
 
           result =
             stream
-            |> Enum.reduce_while({accumulated_text, final_usage}, fn chunk, {acc_text, acc_usage} ->
+            |> Enum.reduce_while({accumulated_text, final_usage}, fn chunk,
+                                                                     {acc_text, acc_usage} ->
               case chunk do
                 %{"type" => "content_block_delta", "delta" => %{"text" => text}} ->
                   # Send chunk to stream function

@@ -19,8 +19,9 @@ defmodule PrismaticWeb.Investigation.CasesLiveTest do
   use PrismaticWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
-  alias Phoenix.PubSub
   import Prismatic.InvestigationsFixtures
+
+  alias Phoenix.PubSub
 
   # Setup can be added as needed
 
@@ -32,19 +33,16 @@ defmodule PrismaticWeb.Investigation.CasesLiveTest do
       assert has_element?(view, "[data-test='investigation-cases-live']")
     end
 
-    
-
     test "subscribes to PubSub for real-time updates", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/investigation/cases")
+      {:ok, view, _html} = live(conn, ~p"/investigation/cases")
 
-  # Simulate PubSub broadcast
-  PubSub.broadcast(Prismatic.PubSub, "test_topic", {:test_event, %{data: "test"}})
+      # Simulate PubSub broadcast
+      PubSub.broadcast(Prismatic.PubSub, "test_topic", {:test_event, %{data: "test"}})
 
-  # Verify UI updates
-  html = render(view)
-  assert html =~ "test" || has_element?(view, "[data-test='updated']")
-end
-
+      # Verify UI updates
+      html = render(view)
+      assert html =~ "test" || has_element?(view, "[data-test='updated']")
+    end
 
     test "sets correct initial assigns", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/investigation/cases")
@@ -54,57 +52,50 @@ end
     end
   end
 
-
   describe "handle_event/3 - User Interactions" do
     test "handles dashboard refresh", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/investigation/cases")
+      {:ok, view, _html} = live(conn, ~p"/investigation/cases")
 
-  view
-  |> element("button[data-test='refresh']")
-  |> render_click()
+      view
+      |> element("button[data-test='refresh']")
+      |> render_click()
 
-  html = render(view)
-  assert html =~ "refreshed" || html =~ "updated"
-end
+      html = render(view)
+      assert html =~ "refreshed" || html =~ "updated"
+    end
 
-test "handles metric filter changes", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/investigation/cases")
+    test "handles metric filter changes", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/investigation/cases")
 
-  view
-  |> element("select[data-test='metric-filter']")
-  |> render_change(%{filter: %{metric: "performance"}})
+      view
+      |> element("select[data-test='metric-filter']")
+      |> render_change(%{filter: %{metric: "performance"}})
 
-  html = render(view)
-  assert html =~ "performance" || has_element?(view, "[data-test='filtered-metrics']")
-end
-
+      html = render(view)
+      assert html =~ "performance" || has_element?(view, "[data-test='filtered-metrics']")
+    end
 
     test "handles form submission successfully", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/investigation/cases")
+      {:ok, view, _html} = live(conn, ~p"/investigation/cases")
 
-  view
-  |> form("form[phx-submit='submit']", %{form_data: %{field: "test_value"}})
-  |> render_submit()
+      view
+      |> form("form[phx-submit='submit']", %{form_data: %{field: "test_value"}})
+      |> render_submit()
 
-  html = render(view)
-  assert html =~ "success" || html =~ "saved"
-end
+      html = render(view)
+      assert html =~ "success" || html =~ "saved"
+    end
 
-test "handles form validation errors", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/investigation/cases")
+    test "handles form validation errors", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/investigation/cases")
 
-  view
-  |> form("form[phx-submit='submit']", %{form_data: %{field: ""}})
-  |> render_submit()
+      view
+      |> form("form[phx-submit='submit']", %{form_data: %{field: ""}})
+      |> render_submit()
 
-  html = render(view)
-  assert html =~ "error" || html =~ "required"
-end
-
-
-    
-
-    
+      html = render(view)
+      assert html =~ "error" || html =~ "required"
+    end
 
     test "handles button clicks and navigation", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/investigation/cases")
@@ -119,7 +110,6 @@ end
       end
     end
   end
-
 
   describe "handle_info/2 - Real-time Updates" do
     test "receives and processes PubSub messages", %{conn: conn} do
@@ -141,7 +131,8 @@ end
       # Send multiple updates
       for i <- 1..3 do
         PubSub.broadcast(Prismatic.PubSub, "investigation_updates", {
-          :batch_update, %{batch_id: i, items: ["item_#{i}_1", "item_#{i}_2"]}
+          :batch_update,
+          %{batch_id: i, items: ["item_#{i}_1", "item_#{i}_2"]}
         })
       end
 
@@ -153,14 +144,14 @@ end
       {:ok, view, _html} = live(conn, ~p"/investigation/cases")
 
       PubSub.broadcast(Prismatic.PubSub, "investigation_updates", {
-        :error_occurred, %{error: "Test error message", severity: "high"}
+        :error_occurred,
+        %{error: "Test error message", severity: "high"}
       })
 
       html = render(view)
       assert html =~ "Test error message" || html =~ "error"
     end
   end
-
 
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
@@ -171,8 +162,6 @@ end
       assert html =~ "Cases"
       assert has_element?(view, "[data-test='investigation-cases-live']")
     end
-
-    
 
     test "handles network errors gracefully", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/investigation/cases")
@@ -195,10 +184,7 @@ end
       # Should still function normally
       assert has_element?(view, "[data-test='investigation-cases-live']")
     end
-
-    
   end
-
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
@@ -207,9 +193,10 @@ end
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
       assert html =~ "flex" || html =~ "grid"
+
       assert has_element?(view, "[class*='responsive']") ||
-             has_element?(view, "[class*='mobile']") ||
-             has_element?(view, "[class*='sm:']")
+               has_element?(view, "[class*='mobile']") ||
+               has_element?(view, "[class*='sm:']")
     end
 
     test "handles touch interactions", %{conn: conn} do
@@ -228,7 +215,6 @@ end
     end
   end
 
-
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/investigation/cases")
@@ -242,10 +228,11 @@ end
       {:ok, view, _html} = live(conn, ~p"/investigation/cases")
 
       # Should have keyboard event handlers or focusable elements
-      keyboard_support = has_element?(view, "[phx-keydown]") ||
-                       has_element?(view, "[tabindex]") ||
-                       has_element?(view, "button") ||
-                       has_element?(view, "input")
+      keyboard_support =
+        has_element?(view, "[phx-keydown]") ||
+          has_element?(view, "[tabindex]") ||
+          has_element?(view, "button") ||
+          has_element?(view, "input")
 
       assert keyboard_support, "Page should support keyboard navigation"
     end
@@ -254,15 +241,15 @@ end
       {:ok, view, html} = live(conn, ~p"/investigation/cases")
 
       # Should include screen reader friendly elements
-      sr_support = html =~ "sr-only" ||
-                  html =~ "aria-live" ||
-                  html =~ "aria-label" ||
-                  has_element?(view, "[aria-live]")
+      sr_support =
+        html =~ "sr-only" ||
+          html =~ "aria-live" ||
+          html =~ "aria-label" ||
+          has_element?(view, "[aria-live]")
 
       assert sr_support || html =~ "text", "Page should support screen readers"
     end
   end
-
 
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
@@ -276,22 +263,20 @@ end
       assert load_time < expected_time, "Page load took #{load_time}ms, expected < #{expected_time}ms"
     end
 
-    
-
     test "handles concurrent users efficiently", %{conn: conn} do
       # Simulate multiple concurrent connections
-      tasks = for _i <- 1..3 do
-        Task.async(fn ->
-          {:ok, _view, _html} = live(conn, ~p"/investigation/cases")
-          :ok
-        end)
-      end
+      tasks =
+        for _i <- 1..3 do
+          Task.async(fn ->
+            {:ok, _view, _html} = live(conn, ~p"/investigation/cases")
+            :ok
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, &(&1 == :ok)), "Should handle concurrent users"
     end
   end
-
 
   describe "Investigation Domain Features" do
     test "handles investigation workflow", %{conn: conn} do
@@ -312,41 +297,40 @@ end
       {:ok, view, html} = live(conn, ~p"/investigation/cases")
 
       # Should show investigation-related status
-      status_indicators = html =~ "pending" || html =~ "in_progress" ||
-                         html =~ "completed" || html =~ "failed" ||
-                         html =~ "status"
+      status_indicators =
+        html =~ "pending" || html =~ "in_progress" ||
+          html =~ "completed" || html =~ "failed" ||
+          html =~ "status"
 
       assert status_indicators || has_element?(view, "[data-test='status']")
     end
   end
 
-
   # Helper functions
-defp create_test_case(attrs \\ %{}) do
-  default_attrs = %{
-    identifier: "test@example.com",
-    identifier_type: :email,
-    status: :pending,
-    priority: :normal,
-    tags: ["test"],
-    metadata: %{}
-  }
+  defp create_test_case(attrs \\ %{}) do
+    default_attrs = %{
+      identifier: "test@example.com",
+      identifier_type: :email,
+      status: :pending,
+      priority: :normal,
+      tags: ["test"],
+      metadata: %{}
+    }
 
-  attrs = Map.merge(default_attrs, attrs)
-  {:ok, test_case} = Investigations.create_case(attrs)
-  test_case
-end
+    attrs = Map.merge(default_attrs, attrs)
+    {:ok, test_case} = Investigations.create_case(attrs)
+    test_case
+  end
 
-defp create_test_run(case_id) do
-  {:ok, run} = Investigations.start_epistemic_run(%{case_id: case_id})
-  run
-end
+  defp create_test_run(case_id) do
+    {:ok, run} = Investigations.start_epistemic_run(%{case_id: case_id})
+    run
+  end
 
-
-defp simulate_investigation_event(view, event_type, data \\ %{}) do
-  PubSub.broadcast(Prismatic.PubSub, "investigation_updates", {event_type, data})
-  :timer.sleep(10) # Allow event to process
-  render(view)
-end
-
+  defp simulate_investigation_event(view, event_type, data \\ %{}) do
+    PubSub.broadcast(Prismatic.PubSub, "investigation_updates", {event_type, data})
+    # Allow event to process
+    :timer.sleep(10)
+    render(view)
+  end
 end

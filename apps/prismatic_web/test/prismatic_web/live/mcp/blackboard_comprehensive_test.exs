@@ -20,8 +20,8 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias Prismatic.MCPBlackboard
   alias Phoenix.PubSub
+  alias Prismatic.MCPBlackboard
 
   setup [:register_and_log_in_user]
 
@@ -48,14 +48,17 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
 
     test "displays blackboard entries when data exists", %{conn: conn} do
       # Create test blackboard entries
-      {:ok, _} = MCPBlackboard.create_entry("test_key_1", %{
-        type: "investigation",
-        data: %{subject: "test@example.com", priority: "high"}
-      })
-      {:ok, _} = MCPBlackboard.create_entry("test_key_2", %{
-        type: "analysis",
-        data: %{confidence: 0.95, findings: ["breach_found", "domain_suspicious"]}
-      })
+      {:ok, _} =
+        MCPBlackboard.create_entry("test_key_1", %{
+          type: "investigation",
+          data: %{subject: "test@example.com", priority: "high"}
+        })
+
+      {:ok, _} =
+        MCPBlackboard.create_entry("test_key_2", %{
+          type: "analysis",
+          data: %{confidence: 0.95, findings: ["breach_found", "domain_suspicious"]}
+        })
 
       {:ok, view, html} = live(conn, ~p"/mcp/blackboard")
 
@@ -121,10 +124,11 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
     end
 
     test "handles edit existing entry", %{conn: conn} do
-      {:ok, _} = MCPBlackboard.create_entry("edit_test", %{
-        type: "analysis",
-        data: %{confidence: 0.7, status: "draft"}
-      })
+      {:ok, _} =
+        MCPBlackboard.create_entry("edit_test", %{
+          type: "analysis",
+          data: %{confidence: 0.7, status: "draft"}
+        })
 
       {:ok, view, _html} = live(conn, ~p"/mcp/blackboard")
 
@@ -159,10 +163,11 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
     end
 
     test "handles delete entry with confirmation", %{conn: conn} do
-      {:ok, _} = MCPBlackboard.create_entry("delete_test", %{
-        type: "temporary",
-        data: %{to_be_deleted: true}
-      })
+      {:ok, _} =
+        MCPBlackboard.create_entry("delete_test", %{
+          type: "temporary",
+          data: %{to_be_deleted: true}
+        })
 
       {:ok, view, _html} = live(conn, ~p"/mcp/blackboard")
 
@@ -185,18 +190,23 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
     end
 
     test "handles search and filtering", %{conn: conn} do
-      {:ok, _} = MCPBlackboard.create_entry("search_1", %{
-        type: "investigation",
-        data: %{subject: "email_investigation", priority: "high"}
-      })
-      {:ok, _} = MCPBlackboard.create_entry("search_2", %{
-        type: "analysis",
-        data: %{subject: "domain_analysis", priority: "low"}
-      })
-      {:ok, _} = MCPBlackboard.create_entry("search_3", %{
-        type: "investigation",
-        data: %{subject: "phone_investigation", priority: "high"}
-      })
+      {:ok, _} =
+        MCPBlackboard.create_entry("search_1", %{
+          type: "investigation",
+          data: %{subject: "email_investigation", priority: "high"}
+        })
+
+      {:ok, _} =
+        MCPBlackboard.create_entry("search_2", %{
+          type: "analysis",
+          data: %{subject: "domain_analysis", priority: "low"}
+        })
+
+      {:ok, _} =
+        MCPBlackboard.create_entry("search_3", %{
+          type: "investigation",
+          data: %{subject: "phone_investigation", priority: "high"}
+        })
 
       {:ok, view, _html} = live(conn, ~p"/mcp/blackboard")
 
@@ -295,10 +305,11 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
     end
 
     test "receives entry update notifications", %{conn: conn} do
-      {:ok, _} = MCPBlackboard.create_entry("update_test", %{
-        type: "analysis",
-        data: %{status: "pending"}
-      })
+      {:ok, _} =
+        MCPBlackboard.create_entry("update_test", %{
+          type: "analysis",
+          data: %{status: "pending"}
+        })
 
       {:ok, view, _html} = live(conn, ~p"/mcp/blackboard")
 
@@ -375,24 +386,25 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
 
   describe "Frames and Data Visualization" do
     test "displays frame-based data structure", %{conn: conn} do
-      {:ok, _} = MCPBlackboard.create_entry("frame_test", %{
-        type: "investigation_frame",
-        data: %{
-          frame_type: "person_profile",
-          slots: %{
-            name: "John Doe",
-            email: "john.doe@company.com",
-            phone: "+1234567890",
-            social_profiles: ["linkedin", "twitter"],
-            risk_score: 0.65
-          },
-          metadata: %{
-            confidence: 0.92,
-            sources: ["osint_engines", "social_media_crawler"],
-            last_updated: DateTime.utc_now()
+      {:ok, _} =
+        MCPBlackboard.create_entry("frame_test", %{
+          type: "investigation_frame",
+          data: %{
+            frame_type: "person_profile",
+            slots: %{
+              name: "John Doe",
+              email: "john.doe@company.com",
+              phone: "+1234567890",
+              social_profiles: ["linkedin", "twitter"],
+              risk_score: 0.65
+            },
+            metadata: %{
+              confidence: 0.92,
+              sources: ["osint_engines", "social_media_crawler"],
+              last_updated: DateTime.utc_now()
+            }
           }
-        }
-      })
+        })
 
       {:ok, view, html} = live(conn, ~p"/mcp/blackboard")
 
@@ -411,17 +423,18 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
     end
 
     test "supports frame slot editing", %{conn: conn} do
-      {:ok, _} = MCPBlackboard.create_entry("editable_frame", %{
-        type: "investigation_frame",
-        data: %{
-          frame_type: "entity_profile",
-          slots: %{
-            entity_type: "company",
-            name: "TechCorp Inc",
-            status: "active"
+      {:ok, _} =
+        MCPBlackboard.create_entry("editable_frame", %{
+          type: "investigation_frame",
+          data: %{
+            frame_type: "entity_profile",
+            slots: %{
+              entity_type: "company",
+              name: "TechCorp Inc",
+              status: "active"
+            }
           }
-        }
-      })
+        })
 
       {:ok, view, _html} = live(conn, ~p"/mcp/blackboard")
 
@@ -450,23 +463,25 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
     end
 
     test "displays frame inheritance and relationships", %{conn: conn} do
-      {:ok, _} = MCPBlackboard.create_entry("parent_frame", %{
-        type: "investigation_frame",
-        data: %{
-          frame_type: "entity",
-          slots: %{name: "Parent Entity"},
-          children: ["child_frame_1", "child_frame_2"]
-        }
-      })
+      {:ok, _} =
+        MCPBlackboard.create_entry("parent_frame", %{
+          type: "investigation_frame",
+          data: %{
+            frame_type: "entity",
+            slots: %{name: "Parent Entity"},
+            children: ["child_frame_1", "child_frame_2"]
+          }
+        })
 
-      {:ok, _} = MCPBlackboard.create_entry("child_frame_1", %{
-        type: "investigation_frame",
-        data: %{
-          frame_type: "person",
-          slots: %{name: "John Smith"},
-          parent: "parent_frame"
-        }
-      })
+      {:ok, _} =
+        MCPBlackboard.create_entry("child_frame_1", %{
+          type: "investigation_frame",
+          data: %{
+            frame_type: "person",
+            slots: %{name: "John Smith"},
+            parent: "parent_frame"
+          }
+        })
 
       {:ok, view, _html} = live(conn, ~p"/mcp/blackboard")
 
@@ -486,10 +501,11 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
     test "handles pagination for large number of entries", %{conn: conn} do
       # Create 100 test entries
       for i <- 1..100 do
-        {:ok, _} = MCPBlackboard.create_entry("test_#{i}", %{
-          type: "test_entry",
-          data: %{index: i}
-        })
+        {:ok, _} =
+          MCPBlackboard.create_entry("test_#{i}", %{
+            type: "test_entry",
+            data: %{index: i}
+          })
       end
 
       {:ok, view, html} = live(conn, ~p"/mcp/blackboard")
@@ -500,7 +516,13 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
       assert html =~ "Page 1 of"
 
       # Should show only page size entries (e.g., 25 per page)
-      entries_on_page = view |> element("[data-test^='blackboard-entry-']") |> render() |> String.split("blackboard-entry-") |> length() - 1
+      entries_on_page =
+        view
+        |> element("[data-test^='blackboard-entry-']")
+        |> render()
+        |> String.split("blackboard-entry-")
+        |> (length() - 1)
+
       assert entries_on_page <= 25
 
       # Test navigation to next page
@@ -516,13 +538,14 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
     test "handles efficient search with large datasets", %{conn: conn} do
       # Create entries with searchable content
       for i <- 1..50 do
-        {:ok, _} = MCPBlackboard.create_entry("search_large_#{i}", %{
-          type: if(rem(i, 2) == 0, do: "investigation", else: "analysis"),
-          data: %{
-            content: "This is test content #{i}",
-            keywords: ["test", "search", "content_#{i}"]
-          }
-        })
+        {:ok, _} =
+          MCPBlackboard.create_entry("search_large_#{i}", %{
+            type: if(rem(i, 2) == 0, do: "investigation", else: "analysis"),
+            data: %{
+              content: "This is test content #{i}",
+              keywords: ["test", "search", "content_#{i}"]
+            }
+          })
       end
 
       {:ok, view, _html} = live(conn, ~p"/mcp/blackboard")
@@ -571,7 +594,8 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
       view
       |> form("form[phx-submit='create_entry']", %{
         entry: %{
-          key: "", # Invalid empty key
+          # Invalid empty key
+          key: "",
           type: "test",
           data: %{}
         }
@@ -622,10 +646,11 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
 
     test "handles malformed data gracefully", %{conn: conn} do
       # Create entry with malformed JSON data
-      {:ok, _} = MCPBlackboard.create_entry("malformed", %{
-        type: "test",
-        data: "invalid_json_string"
-      })
+      {:ok, _} =
+        MCPBlackboard.create_entry("malformed", %{
+          type: "test",
+          data: "invalid_json_string"
+        })
 
       {:ok, view, html} = live(conn, ~p"/mcp/blackboard")
 
@@ -646,14 +671,16 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
     end
 
     test "shows mobile-optimized entry cards", %{conn: conn} do
-      {:ok, _} = MCPBlackboard.create_entry("mobile_test", %{
-        type: "test",
-        data: %{content: "Mobile test content"}
-      })
+      {:ok, _} =
+        MCPBlackboard.create_entry("mobile_test", %{
+          type: "test",
+          data: %{content: "Mobile test content"}
+        })
 
       {:ok, view, html} = live(conn, ~p"/mcp/blackboard")
 
-      assert html =~ "flex-col" # Mobile column layout
+      # Mobile column layout
+      assert html =~ "flex-col"
       assert has_element?(view, "[data-test='mobile-entry-card']")
       assert has_element?(view, "[data-test='mobile-actions-menu']")
     end

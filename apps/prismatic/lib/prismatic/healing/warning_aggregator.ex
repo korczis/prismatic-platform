@@ -16,12 +16,17 @@ defmodule Prismatic.Healing.WarningAggregator do
   alias Prismatic.Healing.CompileIngest
   alias Prismatic.Health
 
-  @warning_retention_ms 300_000  # 5 minutes
+  # 5 minutes
+  @warning_retention_ms 300_000
   @trigger_thresholds %{
-    critical: %{count: 3, timeframe_ms: 60_000},    # 3 critical warnings in 1 min
-    compile: %{count: 5, timeframe_ms: 120_000},    # 5 compile warnings in 2 min
-    performance: %{count: 10, timeframe_ms: 180_000}, # 10 perf warnings in 3 min
-    general: %{count: 20, timeframe_ms: 300_000}    # 20 general warnings in 5 min
+    # 3 critical warnings in 1 min
+    critical: %{count: 3, timeframe_ms: 60_000},
+    # 5 compile warnings in 2 min
+    compile: %{count: 5, timeframe_ms: 120_000},
+    # 10 perf warnings in 3 min
+    performance: %{count: 10, timeframe_ms: 180_000},
+    # 20 general warnings in 5 min
+    general: %{count: 20, timeframe_ms: 300_000}
   }
 
   defstruct [
@@ -94,7 +99,9 @@ defmodule Prismatic.Healing.WarningAggregator do
     # Schedule periodic cleanup
     Process.send_after(self(), :cleanup_old_warnings, @warning_retention_ms)
 
-    Logger.info("[WarningAggregator] Started with self-healing #{if state.self_healing_enabled, do: "enabled", else: "disabled"}")
+    Logger.info(
+      "[WarningAggregator] Started with self-healing #{if state.self_healing_enabled, do: "enabled", else: "disabled"}"
+    )
 
     {:ok, state}
   end
@@ -106,6 +113,7 @@ defmodule Prismatic.Healing.WarningAggregator do
 
     # Store warning with unique key (timestamp + ref to avoid collisions)
     warning_id = make_ref()
+
     warning = %{
       id: warning_id,
       level: level,
@@ -195,7 +203,12 @@ defmodule Prismatic.Healing.WarningAggregator do
 
   defp classify_warning(message, metadata) do
     cond do
-      String.contains?(to_string(message), ["compile", "compilation", "undefined function", "undefined module"]) ->
+      String.contains?(to_string(message), [
+        "compile",
+        "compilation",
+        "undefined function",
+        "undefined module"
+      ]) ->
         :compile
 
       String.contains?(to_string(message), ["timeout", "slow", "performance", "memory", "cpu"]) ->
@@ -238,14 +251,17 @@ defmodule Prismatic.Healing.WarningAggregator do
         warnings_table
         |> :ets.select([{{{:"$1", :_}, :"$2"}, [{:>=, :"$1", cutoff_time}], [:"$2"]}])
         |> Enum.filter(fn warning -> warning.category == category end)
-        |> Enum.take(-5)  # Last 5 warnings
+        # Last 5 warnings
+        |> Enum.take(-5)
 
       trigger_self_healing(category, "threshold_exceeded", recent_warnings)
     end
   end
 
   defp trigger_self_healing(category, reason, context_warnings) do
-    Logger.warning("[WarningAggregator] Triggering self-healing for category #{category}, reason: #{reason}")
+    Logger.warning(
+      "[WarningAggregator] Triggering self-healing for category #{category}, reason: #{reason}"
+    )
 
     case category do
       :compile ->
@@ -257,7 +273,10 @@ defmodule Prismatic.Healing.WarningAggregator do
           })
         rescue
           UndefinedFunctionError ->
-            Logger.info("[WarningAggregator] CompileIngest.trigger_healing/2 not available - using fallback")
+            Logger.info(
+              "[WarningAggregator] CompileIngest.trigger_healing/2 not available - using fallback"
+            )
+
             # Fallback compile healing actions
             execute_compile_healing_fallback(context_warnings, reason)
         end
@@ -307,6 +326,7 @@ defmodule Prismatic.Healing.WarningAggregator do
 
         :process_audit ->
           process_count = length(Process.list())
+
           if process_count > 10000 do
             Logger.warning("[SelfHealing] High process count detected: #{process_count}")
           end
@@ -331,7 +351,10 @@ defmodule Prismatic.Healing.WarningAggregator do
             Logger.info("[SelfHealing] Restarted health checks")
           rescue
             UndefinedFunctionError ->
-              Logger.info("[SelfHealing] Health.restart_health_checks/0 not available - using fallback")
+              Logger.info(
+                "[SelfHealing] Health.restart_health_checks/0 not available - using fallback"
+              )
+
               # Fallback: just log the action
               Logger.info("[SelfHealing] Health check restart requested (fallback)")
           end
@@ -383,17 +406,19 @@ defmodule Prismatic.Healing.WarningAggregator do
   defp analyze_performance_warnings(warnings) do
     actions = []
 
-    actions = if Enum.any?(warnings, &String.contains?(to_string(&1.message), "memory")) do
-      [:memory_cleanup | actions]
-    else
-      actions
-    end
+    actions =
+      if Enum.any?(warnings, &String.contains?(to_string(&1.message), "memory")) do
+        [:memory_cleanup | actions]
+      else
+        actions
+      end
 
-    actions = if Enum.any?(warnings, &String.contains?(to_string(&1.message), "process")) do
-      [:process_audit | actions]
-    else
-      actions
-    end
+    actions =
+      if Enum.any?(warnings, &String.contains?(to_string(&1.message), "process")) do
+        [:process_audit | actions]
+      else
+        actions
+      end
 
     if actions == [] do
       [:general_performance_optimization]
@@ -405,17 +430,19 @@ defmodule Prismatic.Healing.WarningAggregator do
   defp analyze_critical_warnings(warnings) do
     actions = []
 
-    actions = if Enum.any?(warnings, &String.contains?(to_string(&1.message), ["crash", "fail"])) do
-      [:restart_health_checks | actions]
-    else
-      actions
-    end
+    actions =
+      if Enum.any?(warnings, &String.contains?(to_string(&1.message), ["crash", "fail"])) do
+        [:restart_health_checks | actions]
+      else
+        actions
+      end
 
-    actions = if Enum.any?(warnings, &String.contains?(to_string(&1.message), "error")) do
-      [:clear_error_state | actions]
-    else
-      actions
-    end
+    actions =
+      if Enum.any?(warnings, &String.contains?(to_string(&1.message), "error")) do
+        [:clear_error_state | actions]
+      else
+        actions
+      end
 
     if actions == [] do
       [:general_critical_stabilization]
@@ -427,17 +454,19 @@ defmodule Prismatic.Healing.WarningAggregator do
   defp analyze_database_warnings(warnings) do
     actions = []
 
-    actions = if Enum.any?(warnings, &String.contains?(to_string(&1.message), ["connection", "timeout"])) do
-      [:connection_pool_restart | actions]
-    else
-      actions
-    end
+    actions =
+      if Enum.any?(warnings, &String.contains?(to_string(&1.message), ["connection", "timeout"])) do
+        [:connection_pool_restart | actions]
+      else
+        actions
+      end
 
-    actions = if Enum.any?(warnings, &String.contains?(to_string(&1.message), ["slow", "query"])) do
-      [:query_optimization | actions]
-    else
-      actions
-    end
+    actions =
+      if Enum.any?(warnings, &String.contains?(to_string(&1.message), ["slow", "query"])) do
+        [:query_optimization | actions]
+      else
+        actions
+      end
 
     if actions == [] do
       [:general_database_optimization]
@@ -455,6 +484,7 @@ defmodule Prismatic.Healing.WarningAggregator do
   end
 
   defp filter_by_category(warnings, nil), do: warnings
+
   defp filter_by_category(warnings, category) do
     Enum.filter(warnings, fn warning -> warning.category == category end)
   end
@@ -474,15 +504,18 @@ defmodule Prismatic.Healing.WarningAggregator do
       case action do
         :clear_compilation_cache ->
           Logger.info("[SelfHealing] Clearing compilation cache")
-          # Could implement cache clearing here
+
+        # Could implement cache clearing here
 
         :restart_compilation_processes ->
           Logger.info("[SelfHealing] Restarting compilation processes")
-          # Could implement process restart here
+
+        # Could implement process restart here
 
         :check_dependency_issues ->
           Logger.info("[SelfHealing] Checking dependency issues")
-          # Could implement dependency checks here
+
+        # Could implement dependency checks here
 
         _ ->
           Logger.info("[SelfHealing] Compile healing action: #{action}")

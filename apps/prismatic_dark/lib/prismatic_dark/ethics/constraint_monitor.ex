@@ -56,6 +56,14 @@ defmodule PrismaticDark.Ethics.ConstraintMonitor do
     GenServer.call(__MODULE__, :validate_now)
   end
 
+  @doc """
+  Force immediate constraint check (alias for validate_now).
+  Used by UI components for triggering manual constraint validation.
+  """
+  def force_check do
+    validate_now()
+  end
+
   @doc "Register callback for constraint violations"
   def register_alert_callback(callback_fun) when is_function(callback_fun, 2) do
     GenServer.cast(__MODULE__, {:register_callback, callback_fun})

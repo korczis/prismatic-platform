@@ -128,7 +128,11 @@ defmodule PrismaticBlackboard.HealthCheck do
 
       failures ->
         reasons = Enum.map(failures, fn {name, {:error, reason}} -> {name, reason} end)
-        Logger.error("PrismaticBlackboard.HealthCheck: Startup checks failed: #{inspect(reasons)}")
+
+        Logger.error(
+          "PrismaticBlackboard.HealthCheck: Startup checks failed: #{inspect(reasons)}"
+        )
+
         {:error, {:startup_checks_failed, reasons}}
     end
   end
@@ -208,7 +212,8 @@ defmodule PrismaticBlackboard.HealthCheck do
     ets = Keyword.get(memory_info, :ets, 0)
 
     # Calculate memory usage percentage (rough estimate based on system limits)
-    system_limit = :erlang.system_info(:wordsize) * 1_000_000_000  # Approximate limit
+    # Approximate limit
+    system_limit = :erlang.system_info(:wordsize) * 1_000_000_000
     usage_percent = Float.round(total / system_limit * 100, 2)
 
     status =
@@ -244,7 +249,8 @@ defmodule PrismaticBlackboard.HealthCheck do
       status =
         case supervisor_status do
           :running -> :pass
-          _ -> :warn  # Query system not running is a warning, not failure
+          # Query system not running is a warning, not failure
+          _ -> :warn
         end
 
       %{

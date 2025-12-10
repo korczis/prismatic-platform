@@ -49,7 +49,7 @@ defmodule PrismaticDarkWeb do
   def channel do
     quote do
       use Phoenix.Channel
-      import PrismaticDarkWeb.Gettext
+      use Gettext, backend: PrismaticDarkWeb.Gettext
     end
   end
 
@@ -60,7 +60,7 @@ defmodule PrismaticDarkWeb do
         layouts: [html: PrismaticDarkWeb.Layouts]
 
       import Plug.Conn
-      import PrismaticDarkWeb.Gettext
+      use Gettext, backend: PrismaticDarkWeb.Gettext
 
       unquote(verified_routes())
     end
@@ -100,7 +100,7 @@ defmodule PrismaticDarkWeb do
 
       import Phoenix.LiveView.Helpers
       import PrismaticDarkWeb.CoreComponents
-      import PrismaticDarkWeb.Gettext
+      use Gettext, backend: PrismaticDarkWeb.Gettext
 
       unquote(verified_routes())
     end

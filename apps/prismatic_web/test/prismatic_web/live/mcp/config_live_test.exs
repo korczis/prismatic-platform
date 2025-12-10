@@ -18,6 +18,7 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
   use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
+
   alias Prismatic.MCPBlackboard
 
   setup [:register_and_log_in_user]
@@ -30,10 +31,6 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
       assert has_element?(view, "[data-test='mcp-config-live']")
     end
 
-    
-
-    
-
     test "sets correct initial assigns", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/mcp/config")
 
@@ -42,16 +39,7 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
     end
   end
 
-
   describe "handle_event/3 - User Interactions" do
-    
-
-    
-
-    
-
-    
-
     test "handles button clicks and navigation", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/mcp/config")
 
@@ -66,9 +54,6 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
     end
   end
 
-
-  
-
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
@@ -78,8 +63,6 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
       assert html =~ "Config"
       assert has_element?(view, "[data-test='mcp-config-live']")
     end
-
-    
 
     test "handles network errors gracefully", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/mcp/config")
@@ -102,10 +85,7 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
       # Should still function normally
       assert has_element?(view, "[data-test='mcp-config-live']")
     end
-
-    
   end
-
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
@@ -114,9 +94,10 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
       assert html =~ "flex" || html =~ "grid"
+
       assert has_element?(view, "[class*='responsive']") ||
-             has_element?(view, "[class*='mobile']") ||
-             has_element?(view, "[class*='sm:']")
+               has_element?(view, "[class*='mobile']") ||
+               has_element?(view, "[class*='sm:']")
     end
 
     test "handles touch interactions", %{conn: conn} do
@@ -135,7 +116,6 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
     end
   end
 
-
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/mcp/config")
@@ -149,10 +129,11 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
       {:ok, view, _html} = live(conn, ~p"/mcp/config")
 
       # Should have keyboard event handlers or focusable elements
-      keyboard_support = has_element?(view, "[phx-keydown]") ||
-                       has_element?(view, "[tabindex]") ||
-                       has_element?(view, "button") ||
-                       has_element?(view, "input")
+      keyboard_support =
+        has_element?(view, "[phx-keydown]") ||
+          has_element?(view, "[tabindex]") ||
+          has_element?(view, "button") ||
+          has_element?(view, "input")
 
       assert keyboard_support, "Page should support keyboard navigation"
     end
@@ -161,15 +142,15 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
       {:ok, view, html} = live(conn, ~p"/mcp/config")
 
       # Should include screen reader friendly elements
-      sr_support = html =~ "sr-only" ||
-                  html =~ "aria-live" ||
-                  html =~ "aria-label" ||
-                  has_element?(view, "[aria-live]")
+      sr_support =
+        html =~ "sr-only" ||
+          html =~ "aria-live" ||
+          html =~ "aria-label" ||
+          has_element?(view, "[aria-live]")
 
       assert sr_support || html =~ "text", "Page should support screen readers"
     end
   end
-
 
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
@@ -183,30 +164,29 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
       assert load_time < expected_time, "Page load took #{load_time}ms, expected < #{expected_time}ms"
     end
 
-    
-
     test "handles concurrent users efficiently", %{conn: conn} do
       # Simulate multiple concurrent connections
-      tasks = for _i <- 1..3 do
-        Task.async(fn ->
-          {:ok, _view, _html} = live(conn, ~p"/mcp/config")
-          :ok
-        end)
-      end
+      tasks =
+        for _i <- 1..3 do
+          Task.async(fn ->
+            {:ok, _view, _html} = live(conn, ~p"/mcp/config")
+            :ok
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, &(&1 == :ok)), "Should handle concurrent users"
     end
   end
 
-
   describe "MCP Domain Features" do
     test "handles MCP coordination", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/mcp/config")
 
       # MCP-specific functionality
-      mcp_features = html =~ "MCP" || html =~ "blackboard" ||
-                    html =~ "coordination" || html =~ "agents"
+      mcp_features =
+        html =~ "MCP" || html =~ "blackboard" ||
+          html =~ "coordination" || html =~ "agents"
 
       assert mcp_features || has_element?(view, "[data-test='mcp']")
     end
@@ -216,24 +196,22 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
 
       # Should show MCP coordination status
       assert html =~ "server" || html =~ "tool" || html =~ "blackboard" ||
-             has_element?(view, "[data-test='coordination']")
+               has_element?(view, "[data-test='coordination']")
     end
   end
 
-
   # Helper functions
-defp create_test_blackboard_entry(key, data \\ %{}) do
-  default_data = %{type: "test", data: %{test: true}}
-  entry_data = Map.merge(default_data, data)
-  {:ok, entry} = MCPBlackboard.create_entry(key, entry_data)
-  entry
-end
+  defp create_test_blackboard_entry(key, data \\ %{}) do
+    default_data = %{type: "test", data: %{test: true}}
+    entry_data = Map.merge(default_data, data)
+    {:ok, entry} = MCPBlackboard.create_entry(key, entry_data)
+    entry
+  end
 
-
-defp simulate_mcp_event(view, event_type, data \\ %{}) do
-  PubSub.broadcast(Prismatic.PubSub, "mcp_updates", {event_type, data})
-  :timer.sleep(10) # Allow event to process
-  render(view)
-end
-
+  defp simulate_mcp_event(view, event_type, data \\ %{}) do
+    PubSub.broadcast(Prismatic.PubSub, "mcp_updates", {event_type, data})
+    # Allow event to process
+    :timer.sleep(10)
+    render(view)
+  end
 end

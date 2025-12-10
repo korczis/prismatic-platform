@@ -80,13 +80,15 @@ defmodule Prismatic.Healing.WarningSystemIntegrationTest do
       assert length(warnings) > 0
 
       # Find our test warning
-      test_warning = Enum.find(warnings, fn w ->
-        String.contains?(to_string(w.message), test_message)
-      end)
+      test_warning =
+        Enum.find(warnings, fn w ->
+          String.contains?(to_string(w.message), test_message)
+        end)
 
       assert test_warning != nil
       assert test_warning.level == :warning
-      assert test_warning.category in [:general, :platform]  # Should be categorized
+      # Should be categorized
+      assert test_warning.category in [:general, :platform]
     end
 
     test "categorizes warnings correctly" do
@@ -109,13 +111,16 @@ defmodule Prismatic.Healing.WarningSystemIntegrationTest do
 
         # Get recent warnings and find our test message
         warnings = WarningAggregator.get_warnings(limit: 10)
-        test_warning = Enum.find(warnings, fn w ->
-          String.contains?(to_string(w.message), message)
-        end)
+
+        test_warning =
+          Enum.find(warnings, fn w ->
+            String.contains?(to_string(w.message), message)
+          end)
 
         assert test_warning != nil
+
         assert test_warning.category in expected_categories,
-          "Expected #{message} to be categorized as one of #{inspect(expected_categories)}, got #{test_warning.category}"
+               "Expected #{message} to be categorized as one of #{inspect(expected_categories)}, got #{test_warning.category}"
       end)
     end
   end
@@ -163,13 +168,16 @@ defmodule Prismatic.Healing.WarningSystemIntegrationTest do
       # Generate multiple critical warnings to trigger threshold
       # Use messages that actually trigger :critical categorization (e.g. "crash")
       warnings_sent = 4
+
       Enum.each(1..warnings_sent, fn i ->
         WarningAggregator.capture_warning(
           :warning,
           "crash detected in system component #{i} - #{System.unique_integer()}",
           %{test: true, module: __MODULE__}
         )
-        :timer.sleep(10)  # Small delay between warnings
+
+        # Small delay between warnings
+        :timer.sleep(10)
       end)
 
       # Wait for processing and potential healing
@@ -194,6 +202,7 @@ defmodule Prismatic.Healing.WarningSystemIntegrationTest do
               # Process crashed during call - acceptable due to Redis
               assert true
           end
+
         nil ->
           # Process crashed due to Redis cascade - acceptable
           assert true
@@ -233,10 +242,12 @@ defmodule Prismatic.Healing.WarningSystemIntegrationTest do
 
       # The update should have been logged and potentially triggered a warning
       recent_warnings = WarningAggregator.get_warnings(limit: 5)
-      degradation_warning = Enum.find(recent_warnings, fn w ->
-        String.contains?(to_string(w.message), "test_component") and
-        String.contains?(to_string(w.message), "degraded")
-      end)
+
+      degradation_warning =
+        Enum.find(recent_warnings, fn w ->
+          String.contains?(to_string(w.message), "test_component") and
+            String.contains?(to_string(w.message), "degraded")
+        end)
 
       assert degradation_warning != nil
     end
@@ -262,8 +273,10 @@ defmodule Prismatic.Healing.WarningSystemIntegrationTest do
       # Try to capture warnings with invalid data
       invalid_cases = [
         {nil, "nil level"},
-        {:warning, nil, %{}},  # nil message
-        {:warning, "test", "invalid metadata"}  # invalid metadata
+        # nil message
+        {:warning, nil, %{}},
+        # invalid metadata
+        {:warning, "test", "invalid metadata"}
       ]
 
       Enum.each(invalid_cases, fn invalid_data ->
@@ -271,11 +284,13 @@ defmodule Prismatic.Healing.WarningSystemIntegrationTest do
           case invalid_data do
             {level, message} ->
               WarningAggregator.capture_warning(level, message, %{})
+
             {level, message, metadata} ->
               WarningAggregator.capture_warning(level, message, metadata)
           end
         rescue
-          _ -> :ok  # Expected to fail gracefully
+          # Expected to fail gracefully
+          _ -> :ok
         end
       end)
 
@@ -316,6 +331,7 @@ defmodule Prismatic.Healing.WarningSystemIntegrationTest do
 
       Enum.each(1..50, fn i ->
         category = Enum.random([:compile, :performance, :general, :platform])
+
         WarningAggregator.capture_warning(:warning, "load test warning #{i}", %{
           test: true,
           category: category

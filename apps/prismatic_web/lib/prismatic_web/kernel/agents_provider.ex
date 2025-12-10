@@ -287,49 +287,61 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
   end
 
   defp get_last_seen(agent_id, pid) when is_pid(pid) do
-    try do
-      # Try to get last activity from process dictionary or state
-      case Process.info(pid, :dictionary) do
-        {:dictionary, dict} ->
-          dict
-          |> Enum.find_value(fn
-            {:last_activity, timestamp} -> timestamp
-            {:last_seen, timestamp} -> timestamp
-            {:"$gen_server_last_message", timestamp} -> timestamp
-            _ -> nil
-          end)
-          |> case do
-            nil ->
-              # Fallback: use process start time if no activity recorded
-              case Process.info(pid, :current_function) do
-                {:current_function, _} -> DateTime.utc_now() |> DateTime.add(-300, :second)  # Assume 5 min ago
-                _ -> nil
-              end
-            timestamp when is_integer(timestamp) ->
-              DateTime.from_unix!(timestamp, :millisecond)
-            %DateTime{} = dt -> dt
-            _ -> nil
-          end
+    # Try to get last activity from process dictionary or state
+    case Process.info(pid, :dictionary) do
+      {:dictionary, dict} ->
+        dict
+        |> Enum.find_value(fn
+          {:last_activity, timestamp} -> timestamp
+          {:last_seen, timestamp} -> timestamp
+          {:"$gen_server_last_message", timestamp} -> timestamp
+          _ -> nil
+        end)
+        |> case do
+          nil ->
+            # Fallback: use process start time if no activity recorded
+            case Process.info(pid, :current_function) do
+              # Assume 5 min ago
+              {:current_function, _} -> DateTime.add(DateTime.utc_now(), -300, :second)
+              _ -> nil
+            end
 
-        nil ->
-          # Process info unavailable, try ETS cache
-          case :ets.lookup(:agent_last_seen, agent_id) do
-            [{^agent_id, timestamp}] when is_integer(timestamp) ->
-              DateTime.from_unix!(timestamp, :millisecond)
-            [{^agent_id, %DateTime{} = timestamp}] -> timestamp
-            _ -> nil
-          end
-      end
-    rescue
-      _ ->
-        # Process might have died, check ETS as fallback
+          timestamp when is_integer(timestamp) ->
+            DateTime.from_unix!(timestamp, :millisecond)
+
+          %DateTime{} = dt ->
+            dt
+
+          _ ->
+            nil
+        end
+
+      nil ->
+        # Process info unavailable, try ETS cache
         case :ets.lookup(:agent_last_seen, agent_id) do
           [{^agent_id, timestamp}] when is_integer(timestamp) ->
             DateTime.from_unix!(timestamp, :millisecond)
-          [{^agent_id, %DateTime{} = timestamp}] -> timestamp
-          _ -> nil
+
+          [{^agent_id, %DateTime{} = timestamp}] ->
+            timestamp
+
+          _ ->
+            nil
         end
     end
+  rescue
+    _ ->
+      # Process might have died, check ETS as fallback
+      case :ets.lookup(:agent_last_seen, agent_id) do
+        [{^agent_id, timestamp}] when is_integer(timestamp) ->
+          DateTime.from_unix!(timestamp, :millisecond)
+
+        [{^agent_id, %DateTime{} = timestamp}] ->
+          timestamp
+
+        _ ->
+          nil
+      end
   end
 
   defp determine_health_status(:online, process_info, last_seen) do
@@ -381,46 +393,45 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
   end
 
   defp get_response_time(pid) when is_pid(pid) do
-    try do
-      # Try to measure response time by sending a simple message
-      start_time = :erlang.monotonic_time(:millisecond)
+    # Try to measure response time by sending a simple message
+    start_time = :erlang.monotonic_time(:millisecond)
 
-      case GenServer.call(pid, :ping, 1000) do
-        :pong ->
-          end_time = :erlang.monotonic_time(:millisecond)
+    case GenServer.call(pid, :ping, 1000) do
+      :pong ->
+        end_time = :erlang.monotonic_time(:millisecond)
+
+        %{
+          response_time_ms: end_time - start_time,
+          status: :responsive,
+          measured_at: DateTime.utc_now()
+        }
+
+      _ ->
+        %{
+          response_time_ms: nil,
+          status: :unresponsive,
+          measured_at: DateTime.utc_now()
+        }
+    end
+  rescue
+    _ ->
+      # Agent doesn't respond to :ping, try process info as fallback
+      case Process.info(pid, :reductions) do
+        {:reductions, count} when is_integer(count) ->
           %{
-            response_time_ms: end_time - start_time,
-            status: :responsive,
-            measured_at: DateTime.utc_now()
+            response_time_ms: nil,
+            status: :unavailable,
+            measured_at: DateTime.utc_now(),
+            reductions: count
           }
 
         _ ->
           %{
             response_time_ms: nil,
-            status: :unresponsive,
+            status: :error,
             measured_at: DateTime.utc_now()
           }
       end
-    rescue
-      _ ->
-        # Agent doesn't respond to :ping, try process info as fallback
-        case Process.info(pid, :reductions) do
-          {:reductions, count} when is_integer(count) ->
-            %{
-              response_time_ms: nil,
-              status: :unavailable,
-              measured_at: DateTime.utc_now(),
-              reductions: count
-            }
-
-          _ ->
-            %{
-              response_time_ms: nil,
-              status: :error,
-              measured_at: DateTime.utc_now()
-            }
-        end
-    end
   end
 
   defp get_message_queue_len(process_info) when is_list(process_info) do

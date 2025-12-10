@@ -28,11 +28,12 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
         max_tokens = Map.get(opts, :max_tokens, 1000)
 
         # Extract prompt text
-        prompt_text = case prompt do
-          %{prompt: text} -> text
-          text when is_binary(text) -> text
-          _ -> to_string(prompt)
-        end
+        prompt_text =
+          case prompt do
+            %{prompt: text} -> text
+            text when is_binary(text) -> text
+            _ -> to_string(prompt)
+          end
 
         request_body = %{
           model: model,
@@ -126,8 +127,10 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
     headers = [
       {"Authorization", "Bearer #{api_key}"},
       {"Content-Type", "application/json"},
-      {"HTTP-Referer", "https://prismatic.cz"},  # Required by OpenRouter
-      {"X-Title", "Prismatic Platform"}           # Required by OpenRouter
+      # Required by OpenRouter
+      {"HTTP-Referer", "https://prismatic.cz"},
+      # Required by OpenRouter
+      {"X-Title", "Prismatic Platform"}
     ]
 
     json_body = Jason.encode!(request_body)
@@ -145,6 +148,7 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
           {:ok, error_data} ->
             error_message = get_in(error_data, ["error", "message"]) || "Unknown error"
             {:error, "OpenRouter API error #{status}: #{error_message}"}
+
           {:error, _} ->
             {:error, "OpenRouter API error #{status}: #{error_body}"}
         end

@@ -27,8 +27,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Analytics.GoldenPathAnalytics
   alias Phoenix.PubSub
+  alias PrismaticWeb.Analytics.GoldenPathAnalytics
 
   require Logger
 
@@ -163,7 +163,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
         |> assign(:dashboard_data, data)
         |> assign(:loading, false)
         |> assign(:error, nil)
-        |> assign(:last_updated, DateTime.utc_now() |> DateTime.truncate(:second))
+        |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
       {:error, reason} ->
         Logger.error("[GoldenPathAnalyticsLive] Failed to load data: #{inspect(reason)}")
@@ -203,8 +203,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                 <option value="last_7d" selected={@time_range == :last_7d}>Last 7 Days</option>
                 <option value="last_30d" selected={@time_range == :last_30d}>Last 30 Days</option>
               </select>
-
-              <!-- Auto-refresh Toggle -->
+              
+    <!-- Auto-refresh Toggle -->
               <button
                 phx-click="toggle_auto_refresh"
                 class={[
@@ -216,23 +216,38 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                 ]}
               >
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
                 </svg>
-                <%= if @auto_refresh, do: "Auto", else: "Manual" %>
+                {if @auto_refresh, do: "Auto", else: "Manual"}
               </button>
-
-              <!-- Refresh Button -->
+              
+    <!-- Refresh Button -->
               <button
                 phx-click="refresh"
                 class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
-                <svg class={["w-4 h-4 mr-2", if(@loading, do: "animate-spin", else: "")]} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                <svg
+                  class={["w-4 h-4 mr-2", if(@loading, do: "animate-spin", else: "")]}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
                 </svg>
                 Refresh
               </button>
-
-              <!-- Export Dropdown -->
+              
+    <!-- Export Dropdown -->
               <div class="relative inline-block text-left">
                 <button
                   type="button"
@@ -241,7 +256,12 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                   phx-click={JS.toggle(to: "#export-dropdown")}
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
                   Export
                 </button>
@@ -271,8 +291,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </div>
         </div>
       </div>
-
-      <!-- Loading State -->
+      
+    <!-- Loading State -->
       <%= if @loading do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div class="flex items-center justify-center">
@@ -281,14 +301,19 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Error State -->
+      
+    <!-- Error State -->
       <%= if @error do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div class="bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-700 rounded-lg p-4">
             <div class="flex">
               <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <div class="ml-3">
                 <h3 class="text-sm font-medium text-red-800 dark:text-red-200">Error</h3>
@@ -298,8 +323,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Dashboard Content -->
+      
+    <!-- Dashboard Content -->
       <%= if not @loading and not @error and @dashboard_data do %>
         <!-- Tabs -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
@@ -320,7 +345,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                     "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2",
                     if(@active_tab == tab_id,
                       do: "border-blue-500 text-blue-600 dark:text-blue-400",
-                      else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                      else:
+                        "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                     )
                   ]}
                 >
@@ -333,8 +359,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
             </nav>
           </div>
         </div>
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <%= case @active_tab do %>
             <% "overview" -> %>
@@ -353,8 +379,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
               {render_overview_tab(assigns)}
           <% end %>
         </div>
-
-        <!-- Footer with last updated -->
+        
+    <!-- Footer with last updated -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
           <p class="text-xs text-gray-500 dark:text-gray-400 text-center">
             Last updated: {Calendar.strftime(@last_updated, "%Y-%m-%d %H:%M:%S UTC")}
@@ -390,14 +416,19 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
             </div>
             <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-full">
               <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
             </div>
           </div>
           {render_trend_badge(@dashboard_data.trends.investigations)}
         </div>
-
-        <!-- Completion Rate -->
+        
+    <!-- Completion Rate -->
         <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex items-center justify-between">
             <div>
@@ -408,14 +439,19 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
             </div>
             <div class="p-3 bg-green-100 dark:bg-green-900 rounded-full">
               <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
             </div>
           </div>
           {render_trend_badge(@dashboard_data.trends.completions)}
         </div>
-
-        <!-- PDF Exports -->
+        
+    <!-- PDF Exports -->
         <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex items-center justify-between">
             <div>
@@ -426,14 +462,19 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
             </div>
             <div class="p-3 bg-red-100 dark:bg-red-900 rounded-full">
               <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
               </svg>
             </div>
           </div>
           {render_trend_badge(@dashboard_data.trends.exports)}
         </div>
-
-        <!-- Avg Duration -->
+        
+    <!-- Avg Duration -->
         <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex items-center justify-between">
             <div>
@@ -443,8 +484,18 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
               </p>
             </div>
             <div class="p-3 bg-purple-100 dark:bg-purple-900 rounded-full">
-              <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                class="w-6 h-6 text-purple-600 dark:text-purple-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
             </div>
           </div>
@@ -453,8 +504,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </p>
         </div>
       </div>
-
-      <!-- Investigation Breakdown -->
+      
+    <!-- Investigation Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- By Type -->
         <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
@@ -482,8 +533,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
             <% end %>
           </div>
         </div>
-
-        <!-- Active Alerts -->
+        
+    <!-- Active Alerts -->
         <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Active Alerts</h3>
           <div class="space-y-3">
@@ -494,7 +545,11 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
               ]}>
                 <div class="flex items-start gap-3">
                   <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   <div>
                     <p class="font-medium">{alert.message}</p>
@@ -506,7 +561,12 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
             <%= if @dashboard_data.alerts == [] do %>
               <div class="text-center py-6">
                 <svg class="w-12 h-12 mx-auto text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
                 <p class="mt-2 text-gray-500 dark:text-gray-400">All systems operating normally</p>
               </div>
@@ -542,8 +602,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </p>
         </div>
       </div>
-
-      <!-- By Type Details -->
+      
+    <!-- By Type Details -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Investigation Type Breakdown</h3>
@@ -552,18 +612,31 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead class="bg-gray-50 dark:bg-gray-900">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Type</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Started</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Completed</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Failed</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Success Rate</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Type
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Started
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Completed
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Failed
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Success Rate
+                </th>
               </tr>
             </thead>
             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
               <%= for {type, stats} <- @dashboard_data.investigations.by_type || %{} do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class={["inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium", type_badge_class(type)]}>
+                    <span class={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      type_badge_class(type)
+                    ]}>
                       {type}
                     </span>
                   </td>
@@ -584,8 +657,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </table>
         </div>
       </div>
-
-      <!-- Hourly Distribution -->
+      
+    <!-- Hourly Distribution -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Hourly Distribution</h3>
         <div class="flex items-end justify-between h-32 gap-1">
@@ -598,7 +671,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                 class="w-full bg-blue-500 dark:bg-blue-600 rounded-t"
                 style={"height: #{height}%; min-height: #{if count > 0, do: 4, else: 0}px"}
                 title={"#{hour}:00 - #{count} investigations"}
-              ></div>
+              >
+              </div>
               <span class="text-xs text-gray-500 dark:text-gray-400">{hour}</span>
             </div>
           <% end %>
@@ -638,8 +712,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </p>
         </div>
       </div>
-
-      <!-- Agent Performance Table -->
+      
+    <!-- Agent Performance Table -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Agent Performance</h3>
@@ -648,11 +722,21 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead class="bg-gray-50 dark:bg-gray-900">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Agent</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Executions</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Avg Duration</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Min/Max</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Success Rate</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Agent
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Executions
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Avg Duration
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Min/Max
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Success Rate
+                </th>
               </tr>
             </thead>
             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -660,14 +744,23 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">{agent_id}</td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{metrics.executions}</td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{metrics.avg_duration_ms}ms</td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{metrics.min_duration_ms}ms / {metrics.max_duration_ms}ms</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    {metrics.avg_duration_ms}ms
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    {metrics.min_duration_ms}ms / {metrics.max_duration_ms}ms
+                  </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <span class={[
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                      if(metrics.success_rate >= 90, do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-                         else: if(metrics.success_rate >= 70, do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-                                else: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"))
+                      if(metrics.success_rate >= 90,
+                        do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+                        else:
+                          if(metrics.success_rate >= 70,
+                            do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+                            else: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                          )
+                      )
                     ]}>
                       {metrics.success_rate}%
                     </span>
@@ -685,8 +778,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </table>
         </div>
       </div>
-
-      <!-- Error Rate & Throughput -->
+      
+    <!-- Error Rate & Throughput -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Error Rate</h3>
@@ -741,8 +834,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </p>
         </div>
       </div>
-
-      <!-- Session Engagement -->
+      
+    <!-- Session Engagement -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Session Engagement Insights</h3>
         <div class="prose dark:prose-invert max-w-none">
@@ -790,8 +883,8 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Drop-off Analysis -->
+      
+    <!-- Drop-off Analysis -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Drop-off Analysis</h3>
 
@@ -841,7 +934,11 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                   severity_icon_class(alert.severity)
                 ]}>
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                 </div>
                 <div class="flex-1">
@@ -863,7 +960,12 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           <%= if @dashboard_data.alerts == [] do %>
             <div class="text-center py-12">
               <svg class="w-16 h-16 mx-auto text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">All Clear</h3>
               <p class="mt-2 text-gray-500 dark:text-gray-400">No active alerts. System is operating normally.</p>
@@ -922,9 +1024,15 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
   defp type_icon(:ico), do: "#"
   defp type_icon(_), do: "?"
 
-  defp alert_class(:high), do: "bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200"
-  defp alert_class(:warning), do: "bg-yellow-50 dark:bg-yellow-900/30 border-yellow-200 dark:border-yellow-800 text-yellow-800 dark:text-yellow-200"
-  defp alert_class(_), do: "bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200"
+  defp alert_class(:high),
+    do: "bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200"
+
+  defp alert_class(:warning),
+    do:
+      "bg-yellow-50 dark:bg-yellow-900/30 border-yellow-200 dark:border-yellow-800 text-yellow-800 dark:text-yellow-200"
+
+  defp alert_class(_),
+    do: "bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200"
 
   defp severity_icon_class(:high), do: "bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400"
   defp severity_icon_class(:warning), do: "bg-yellow-100 dark:bg-yellow-900 text-yellow-600 dark:text-yellow-400"

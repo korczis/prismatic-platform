@@ -321,6 +321,9 @@ defmodule PrismaticWeb.Router do
     # Real-time Intelligence Dashboard - Live intelligence from RealtimeIntelligenceGenerator
     live "/intelligence", IntelligenceDashboardLive, :index
 
+    # Investigation Pipeline - Due Diligence AIAD Pipeline (ARCHER SUPREME)
+    live "/investigation-pipeline", InvestigationPipelineLive, :index
+
     # Analytics Dashboard - STEROID 5: ML-powered platform intelligence
     live "/analytics/dashboard", AnalyticsDashboardLive, :index
 
@@ -1009,6 +1012,10 @@ defmodule PrismaticWeb.Router do
 
     get "/health", ApiController, :health
     get "/metrics", ApiController, :metrics
+
+    # Investigation reports download (ARCHER SUPREME)
+    get "/reports/:investigation_id/download.pdf", ReportController, :download_pdf
+    get "/reports/:investigation_id/preview", ReportController, :preview_html
 
     # Authentication API - JWT-based auth for mobile apps (Cheetah)
     scope "/auth", API do

@@ -24,8 +24,6 @@ defmodule PrismaticDarkWeb.Endpoint do
     websocket: [connect_info: [session: @session_options]],
     longpoll: [connect_info: [session: @session_options]]
 
-  socket "/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket
-
   # Educational-specific plugs
   plug PrismaticDarkWeb.Plugs.EthicalValidation
   plug PrismaticDarkWeb.Plugs.EducationalContext

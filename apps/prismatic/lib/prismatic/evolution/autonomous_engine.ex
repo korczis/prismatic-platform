@@ -86,17 +86,25 @@ defmodule Prismatic.Evolution.AutonomousEngine do
 
   # Evolution trigger thresholds
   @default_thresholds %{
-    quality_degradation: 0.05,        # 5% quality score drop
-    performance_degradation: 0.10,    # 10% performance drop
-    warning_threshold: 50,             # 50 warnings in 5 minutes
-    critical_warning_threshold: 3,     # 3 critical warnings
-    evolution_cooldown_ms: 1_800_000   # 30 minutes between auto-evolutions
+    # 5% quality score drop
+    quality_degradation: 0.05,
+    # 10% performance drop
+    performance_degradation: 0.10,
+    # 50 warnings in 5 minutes
+    warning_threshold: 50,
+    # 3 critical warnings
+    critical_warning_threshold: 3,
+    # 30 minutes between auto-evolutions
+    evolution_cooldown_ms: 1_800_000
   }
 
   # Monitoring intervals
-  @health_check_interval 30_000      # 30 seconds
-  @prediction_interval 300_000       # 5 minutes
-  @learning_sync_interval 600_000    # 10 minutes
+  # 30 seconds
+  @health_check_interval 30_000
+  # 5 minutes
+  @prediction_interval 300_000
+  # 10 minutes
+  @learning_sync_interval 600_000
 
   defstruct [
     :thresholds,
@@ -200,7 +208,10 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   def handle_call({:set_autonomous_mode, enabled}, _from, state) do
     new_state = %{state | autonomous_mode: enabled}
 
-    Logger.info("[AutonomousEngine] Autonomous mode #{if enabled, do: "enabled", else: "disabled"}")
+    Logger.info(
+      "[AutonomousEngine] Autonomous mode #{if enabled, do: "enabled", else: "disabled"}"
+    )
+
     {:reply, :ok, new_state}
   end
 
@@ -221,6 +232,7 @@ defmodule Prismatic.Evolution.AutonomousEngine do
       current_health: state.current_health_baseline,
       learning_engine_status: get_learning_engine_status(state.learning_engine)
     }
+
     {:reply, {:ok, status}, status}
   end
 
@@ -240,12 +252,13 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   @impl GenServer
   def handle_cast({:record_healing_outcome, healing_action, outcome, metadata}, state) do
     # Record outcome in learning engine
-    updated_learning_engine = record_learning_outcome(
-      state.learning_engine,
-      healing_action,
-      outcome,
-      metadata
-    )
+    updated_learning_engine =
+      record_learning_outcome(
+        state.learning_engine,
+        healing_action,
+        outcome,
+        metadata
+      )
 
     new_state = %{state | learning_engine: updated_learning_engine}
     {:noreply, new_state}
@@ -296,7 +309,10 @@ defmodule Prismatic.Evolution.AutonomousEngine do
           trigger_autonomous_evolution(reason, recommendations, state)
 
         {:evolution_needed, reason, _recommendations} ->
-          Logger.warning("[AutonomousEngine] Health degradation detected but autonomous mode disabled: #{reason}")
+          Logger.warning(
+            "[AutonomousEngine] Health degradation detected but autonomous mode disabled: #{reason}"
+          )
+
           state
 
         {:evolution_not_needed, _reason} ->
@@ -319,7 +335,10 @@ defmodule Prismatic.Evolution.AutonomousEngine do
         trigger_autonomous_evolution(reason, recommendations, state)
 
       {:evolution_needed, reason, _recommendations} ->
-        Logger.info("[AutonomousEngine] Predictive analysis recommends evolution but autonomous mode disabled: #{reason}")
+        Logger.info(
+          "[AutonomousEngine] Predictive analysis recommends evolution but autonomous mode disabled: #{reason}"
+        )
+
         state
 
       {:evolution_not_needed, _reason} ->
@@ -337,13 +356,11 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   defp analyze_health_degradation(baseline, current, state) do
     with {:ok, baseline_score} <- calculate_health_score(baseline),
          {:ok, current_score} <- calculate_health_score(current) do
-
       degradation_pct = (baseline_score - current_score) / baseline_score
 
       cond do
         degradation_pct >= state.thresholds.quality_degradation ->
-          {:evolution_needed,
-           "Quality degradation of #{Float.round(degradation_pct * 100, 1)}%",
+          {:evolution_needed, "Quality degradation of #{Float.round(degradation_pct * 100, 1)}%",
            generate_quality_recommendations(baseline, current)}
 
         within_evolution_cooldown?(state) ->
@@ -382,8 +399,7 @@ defmodule Prismatic.Evolution.AutonomousEngine do
 
         cond do
           critical_count >= state.thresholds.critical_warning_threshold ->
-            {:evolution_needed,
-             "Critical warning threshold exceeded: #{critical_count}",
+            {:evolution_needed, "Critical warning threshold exceeded: #{critical_count}",
              generate_warning_recommendations(stats)}
 
           warning_count_5min >= state.thresholds.warning_threshold ->
@@ -402,7 +418,9 @@ defmodule Prismatic.Evolution.AutonomousEngine do
 
   defp within_evolution_cooldown?(state) do
     case state.last_evolution do
-      nil -> false
+      nil ->
+        false
+
       last_time ->
         System.system_time(:millisecond) - last_time < state.thresholds.evolution_cooldown_ms
     end
@@ -429,7 +447,6 @@ defmodule Prismatic.Evolution.AutonomousEngine do
     with {:ok, _plan} <- Planner.execute(:all, :moderate, session_id, []),
          {:ok, _validation} <- Validator.execute(:all, :moderate, session_id, []),
          {:ok, _application} <- Applicator.execute(:all, :moderate, session_id, []) do
-
       Logger.info("[AutonomousEngine] Autonomous evolution completed successfully")
       {:ok, %{session_id: session_id, reason: reason, recommendations: recommendations}}
     else
@@ -446,7 +463,9 @@ defmodule Prismatic.Evolution.AutonomousEngine do
         Logger.info("[AutonomousEngine] Evolution outcome recorded: success")
 
       {:error, reason} ->
-        Logger.warning("[AutonomousEngine] Evolution outcome recorded: failure - #{inspect(reason)}")
+        Logger.warning(
+          "[AutonomousEngine] Evolution outcome recorded: failure - #{inspect(reason)}"
+        )
     end
   end
 
@@ -472,39 +491,62 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   defp calculate_health_score(_health_data) do
     # Calculate composite health score from 0.0 to 1.0
     # This would integrate multiple health metrics
-    {:ok, 0.85} # Placeholder implementation
+    # Placeholder implementation
+    {:ok, 0.85}
   end
 
   defp generate_evolution_recommendations(_state) do
     # Generate evolution recommendations based on current state
     [
-      %{type: :quality_improvement, priority: :high, actions: ["run quality gates", "fix credo violations"]},
-      %{type: :performance_optimization, priority: :medium, actions: ["analyze slow queries", "optimize hot paths"]},
-      %{type: :warning_resolution, priority: :high, actions: ["address critical warnings", "fix compilation issues"]}
+      %{
+        type: :quality_improvement,
+        priority: :high,
+        actions: ["run quality gates", "fix credo violations"]
+      },
+      %{
+        type: :performance_optimization,
+        priority: :medium,
+        actions: ["analyze slow queries", "optimize hot paths"]
+      },
+      %{
+        type: :warning_resolution,
+        priority: :high,
+        actions: ["address critical warnings", "fix compilation issues"]
+      }
     ]
   end
 
   defp generate_quality_recommendations(baseline, current) do
     [
-      %{type: :quality_degradation,
+      %{
+        type: :quality_degradation,
         baseline: baseline,
         current: current,
-        actions: ["run mix credo --strict", "execute quality gates", "QDP elimination"]}
+        actions: ["run mix credo --strict", "execute quality gates", "QDP elimination"]
+      }
     ]
   end
 
   defp generate_warning_recommendations(warning_stats) do
     [
-      %{type: :warning_resolution,
+      %{
+        type: :warning_resolution,
         stats: warning_stats,
-        actions: ["analyze warning patterns", "trigger healing systems", "escalate critical warnings"]}
+        actions: [
+          "analyze warning patterns",
+          "trigger healing systems",
+          "escalate critical warnings"
+        ]
+      }
     ]
   end
 
   defp generate_general_recommendations do
     [
-      %{type: :general_evolution,
-        actions: ["full ecosystem analysis", "dependency updates", "performance optimization"]}
+      %{
+        type: :general_evolution,
+        actions: ["full ecosystem analysis", "dependency updates", "performance optimization"]
+      }
     ]
   end
 
@@ -523,7 +565,8 @@ defmodule Prismatic.Evolution.AutonomousEngine do
         {:evolution_needed, "High degradation risk predicted", generate_general_recommendations()}
 
       %{warning_pattern_detected: true} ->
-        {:evolution_needed, "Warning pattern detected by ML model", generate_general_recommendations()}
+        {:evolution_needed, "Warning pattern detected by ML model",
+         generate_general_recommendations()}
 
       _ ->
         {:evolution_not_needed, "Predictions within normal parameters"}

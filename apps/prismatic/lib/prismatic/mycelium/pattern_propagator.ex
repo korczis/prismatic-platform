@@ -209,15 +209,22 @@ defmodule Prismatic.Mycelium.PatternPropagator do
         health: health_result
       },
       totals: %{
-        frames_created: calculate_total_frames(agents_result, commands_result, pipelines_result, health_result),
-        success_rate: calculate_success_rate(agents_result, commands_result, pipelines_result, health_result)
+        frames_created:
+          calculate_total_frames(agents_result, commands_result, pipelines_result, health_result),
+        success_rate:
+          calculate_success_rate(agents_result, commands_result, pipelines_result, health_result)
       },
       metrics: state.metrics
     }
 
     # Update metrics
     new_metrics = %{state.metrics | total_propagations: state.metrics.total_propagations + 1}
-    new_state = %{state | metrics: new_metrics, last_propagation: DateTime.utc_now() |> DateTime.truncate(:second)}
+
+    new_state = %{
+      state
+      | metrics: new_metrics,
+        last_propagation: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     # Broadcast completion
     broadcast_event(:propagation_complete, report)
@@ -260,7 +267,8 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     status = %{
       propagator_id: state.propagator_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at, :second),
+      uptime_seconds:
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at, :second),
       propagation_state: state.propagation_state,
       metrics: state.metrics,
       last_propagation: state.last_propagation,
@@ -500,7 +508,12 @@ defmodule Prismatic.Mycelium.PatternPropagator do
       issues: issues
     }
 
-    new_state = %{state | propagation_state: prop_states, metrics: new_metrics, health: new_health}
+    new_state = %{
+      state
+      | propagation_state: prop_states,
+        metrics: new_metrics,
+        health: new_health
+    }
 
     result = {:ok, successful}
     {result, new_state}
@@ -555,8 +568,27 @@ defmodule Prismatic.Mycelium.PatternPropagator do
 
   defp extract_category(content) do
     case Regex.run(~r/classification:\s*(\w+)/i, content) do
-      [_, category] -> String.downcase(category) |> String.to_atom()
-      _ -> :unknown
+      [_, category] ->
+        # Safe conversion using allowlist of known categories
+        normalized_category = String.downcase(category)
+
+        case normalized_category do
+          "p0" -> :p0
+          "p1" -> :p1
+          "p2" -> :p2
+          "p3" -> :p3
+          "critical" -> :critical
+          "high" -> :high
+          "medium" -> :medium
+          "low" -> :low
+          "tactical" -> :tactical
+          "strategic" -> :strategic
+          "operational" -> :operational
+          _ -> :unknown
+        end
+
+      _ ->
+        :unknown
     end
   end
 
@@ -568,13 +600,42 @@ defmodule Prismatic.Mycelium.PatternPropagator do
         |> Enum.map(&String.trim/1)
         |> Enum.filter(&(&1 != ""))
         |> Enum.map(fn cap ->
-          cap
-          |> String.replace(~r/^-\s*/, "")
-          |> String.to_atom()
+          # Clean capability string and convert safely
+          clean_cap = String.replace(cap, ~r/^-\s*/, "")
+          convert_capability_to_atom(clean_cap)
         end)
+        |> Enum.reject(&is_nil/1)
 
       _ ->
         []
+    end
+  end
+
+  # Safe capability conversion with allowlist
+  defp convert_capability_to_atom(capability) do
+    case String.downcase(capability) do
+      # Agent capabilities
+      "coordination" -> :coordination
+      "analysis" -> :analysis
+      "execution" -> :execution
+      "monitoring" -> :monitoring
+      "reporting" -> :reporting
+      "intelligence" -> :intelligence
+      "osint" -> :osint
+      "investigation" -> :investigation
+      "search" -> :search
+      "processing" -> :processing
+      "validation" -> :validation
+      "storage" -> :storage
+      "communication" -> :communication
+      "workflow" -> :workflow
+      "automation" -> :automation
+      "security" -> :security
+      "audit" -> :audit
+      "health" -> :health
+      "metrics" -> :metrics
+      # Unknown capabilities are filtered out
+      _ -> nil
     end
   end
 
@@ -589,18 +650,19 @@ defmodule Prismatic.Mycelium.PatternPropagator do
   end
 
   defp create_agent_frame(agent) do
-    frame = AgentFrame.new(
-      agent.id,
-      category: Map.get(agent.metadata, :category, :unknown),
-      capabilities: Map.get(agent.metadata, :capabilities, []),
-      status: :available,
-      metadata: %{
-        file: agent.file,
-        path: agent.path,
-        size: Map.get(agent.metadata, :size, 0),
-        has_spec: Map.get(agent.metadata, :has_spec, false)
-      }
-    )
+    frame =
+      AgentFrame.new(
+        agent.id,
+        category: Map.get(agent.metadata, :category, :unknown),
+        capabilities: Map.get(agent.metadata, :capabilities, []),
+        status: :available,
+        metadata: %{
+          file: agent.file,
+          path: agent.path,
+          size: Map.get(agent.metadata, :size, 0),
+          has_spec: Map.get(agent.metadata, :has_spec, false)
+        }
+      )
 
     case FrameSchemas.validate_frame(frame) do
       :ok ->
@@ -696,19 +758,20 @@ defmodule Prismatic.Mycelium.PatternPropagator do
   defp create_command_frame(command) do
     mcp_tool = determine_mcp_tool(command.id)
 
-    frame = CommandFrame.new(
-      command.id,
-      mcp_tool: mcp_tool,
-      routing_strategy: determine_routing_strategy(command.id),
-      agent_id: Map.get(command.metadata, :agent_binding),
-      parameters: Map.get(command.metadata, :parameters, []),
-      metadata: %{
-        file: command.file,
-        path: command.path,
-        size: Map.get(command.metadata, :size, 0),
-        has_spec: Map.get(command.metadata, :has_spec, false)
-      }
-    )
+    frame =
+      CommandFrame.new(
+        command.id,
+        mcp_tool: mcp_tool,
+        routing_strategy: determine_routing_strategy(command.id),
+        agent_id: Map.get(command.metadata, :agent_binding),
+        parameters: Map.get(command.metadata, :parameters, []),
+        metadata: %{
+          file: command.file,
+          path: command.path,
+          size: Map.get(command.metadata, :size, 0),
+          has_spec: Map.get(command.metadata, :has_spec, false)
+        }
+      )
 
     case FrameSchemas.validate_frame(frame) do
       :ok ->
@@ -716,7 +779,10 @@ defmodule Prismatic.Mycelium.PatternPropagator do
         :ok
 
       {:error, errors} ->
-        Logger.warning("[PatternPropagator] Invalid command frame #{command.id}: #{inspect(errors)}")
+        Logger.warning(
+          "[PatternPropagator] Invalid command frame #{command.id}: #{inspect(errors)}"
+        )
+
         {:error, {:validation_failed, errors}}
     end
   end
@@ -799,17 +865,18 @@ defmodule Prismatic.Mycelium.PatternPropagator do
   end
 
   defp propagate_pipeline(pipeline) do
-    frame = PipelineFrame.new(
-      pipeline.id,
-      total_steps: Map.get(pipeline.metadata, :steps, 1),
-      agents_involved: Map.get(pipeline.metadata, :agents_involved, []),
-      metadata: %{
-        file: pipeline.file,
-        path: pipeline.path,
-        size: Map.get(pipeline.metadata, :size, 0),
-        has_spec: Map.get(pipeline.metadata, :has_spec, false)
-      }
-    )
+    frame =
+      PipelineFrame.new(
+        pipeline.id,
+        total_steps: Map.get(pipeline.metadata, :steps, 1),
+        agents_involved: Map.get(pipeline.metadata, :agents_involved, []),
+        metadata: %{
+          file: pipeline.file,
+          path: pipeline.path,
+          size: Map.get(pipeline.metadata, :size, 0),
+          has_spec: Map.get(pipeline.metadata, :has_spec, false)
+        }
+      )
 
     case FrameSchemas.validate_frame(frame) do
       :ok ->
@@ -817,7 +884,10 @@ defmodule Prismatic.Mycelium.PatternPropagator do
         :ok
 
       {:error, errors} ->
-        Logger.warning("[PatternPropagator] Invalid pipeline frame #{pipeline.id}: #{inspect(errors)}")
+        Logger.warning(
+          "[PatternPropagator] Invalid pipeline frame #{pipeline.id}: #{inspect(errors)}"
+        )
+
         {:error, {:validation_failed, errors}}
     end
   end
@@ -827,16 +897,20 @@ defmodule Prismatic.Mycelium.PatternPropagator do
   defp propagate_health_pattern(pattern) do
     result = pattern.check_fn.()
 
-    signal_frame = SignalFrame.new(
-      String.to_atom("#{pattern.id}_check"),
-      strength: if(result == :healthy, do: :strong, else: :moderate),
-      source: "pattern_propagator",
-      payload: %{
-        domain: pattern.domain,
-        status: result,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-    )
+    # Use string ID instead of dynamic atom to prevent memory leaks
+    frame_id = "#{pattern.id}_check"
+
+    signal_frame =
+      SignalFrame.new(
+        frame_id,
+        strength: if(result == :healthy, do: :strong, else: :moderate),
+        source: "pattern_propagator",
+        payload: %{
+          domain: pattern.domain,
+          status: result,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      )
 
     store_frame_in_blackboard(SignalFrame.frame_key(signal_frame.id), signal_frame)
 
@@ -890,7 +964,9 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     # First try to find project root by looking for mix.exs in umbrella
     # This handles both runtime and test environments
     case find_umbrella_root() do
-      {:ok, root} -> root
+      {:ok, root} ->
+        root
+
       :error ->
         case File.cwd() do
           {:ok, cwd} -> cwd
@@ -998,7 +1074,8 @@ defmodule Prismatic.Mycelium.PatternPropagator do
 
     new_avg =
       if new_total > 0 do
-        ((metrics.avg_latency_ms * (metrics.successful_propagations + metrics.failed_propagations)) + latency) /
+        (metrics.avg_latency_ms * (metrics.successful_propagations + metrics.failed_propagations) +
+           latency) /
           new_total
       else
         latency
@@ -1015,7 +1092,8 @@ defmodule Prismatic.Mycelium.PatternPropagator do
   end
 
   defp calculate_total_frames(agents, commands, pipelines, health) do
-    extract_count(agents) + extract_count(commands) + extract_count(pipelines) + extract_count(health)
+    extract_count(agents) + extract_count(commands) + extract_count(pipelines) +
+      extract_count(health)
   end
 
   defp extract_count({:ok, count}), do: count

@@ -21,7 +21,9 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
   # Helper to stop and restart WarningSupervisor with fresh state
   defp restart_supervisor(opts) do
     case Process.whereis(WarningSupervisor) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           Supervisor.stop(pid, :normal, 1000)
@@ -33,9 +35,15 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
     wait_for_process_to_stop(WarningSupervisor, 500)
 
     case WarningSupervisor.start_link(opts) do
-      {:ok, pid} -> pid
-      {:error, {:already_started, pid}} -> pid
-      {:error, {:shutdown, {:failed_to_start_child, _, {:already_started, pid}}}} -> pid
+      {:ok, pid} ->
+        pid
+
+      {:error, {:already_started, pid}} ->
+        pid
+
+      {:error, {:shutdown, {:failed_to_start_child, _, {:already_started, pid}}}} ->
+        pid
+
       {:error, _reason} ->
         # If supervisor fails to start, return the existing one if available
         case Process.whereis(WarningSupervisor) do
@@ -48,7 +56,9 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
   # Helper to stop and restart WarningAggregator with fresh state
   defp restart_aggregator(opts) do
     case Process.whereis(WarningAggregator) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 1000)
@@ -67,12 +77,15 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
 
   defp wait_for_process_to_stop(name, timeout) when timeout > 0 do
     case Process.whereis(name) do
-      nil -> :ok
+      nil ->
+        :ok
+
       _ ->
         Process.sleep(10)
         wait_for_process_to_stop(name, timeout - 10)
     end
   end
+
   defp wait_for_process_to_stop(_name, _timeout), do: :timeout
 
   describe "high-volume warning processing" do
@@ -125,7 +138,9 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
             stats = GenServer.call(WarningAggregator, :get_stats, 10_000)
 
             # Assertions
-            assert send_time < 2000, "Sending 1000 warnings should take < 2 seconds, took #{send_time}ms"
+            assert send_time < 2000,
+                   "Sending 1000 warnings should take < 2 seconds, took #{send_time}ms"
+
             assert process_time < 5000, "Processing should complete within 5 seconds"
             # Very relaxed assertion - Redis crashes can cause warning loss or restart
             # Key goal: system remains responsive and captures at least some warnings
@@ -137,10 +152,12 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
             :exit, {:timeout, _} ->
               # Timeout acceptable under load
               assert true
+
             :exit, _ ->
               # Process crashed - acceptable due to Redis
               assert true
           end
+
         nil ->
           # Process crashed due to Redis cascade - acceptable
           assert true
@@ -194,10 +211,12 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
             :exit, {:timeout, _} ->
               # Timeout acceptable under extreme load
               assert true
+
             :exit, _ ->
               # Process crashed due to Redis - acceptable
               assert true
           end
+
         nil ->
           # Process crashed due to Redis cascade - acceptable
           assert true
@@ -273,6 +292,7 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
 
       stats = WarningAggregator.get_stats()
       expected_total = num_processes * warnings_per_process
+
       assert stats.total_warnings >= expected_total * 0.95,
              "Expected ~#{expected_total} warnings, got #{stats.total_warnings}"
     end
@@ -394,6 +414,7 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
       Enum.each(1..5, fn _ ->
         # Kill supervisor
         supervisor_pid = Process.whereis(WarningSupervisor)
+
         if supervisor_pid do
           try do
             Supervisor.stop(supervisor_pid, :normal, 1000)
@@ -413,7 +434,8 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
         stats = WarningAggregator.get_stats()
         assert is_map(stats)
 
-        _ = new_pid  # Suppress unused variable warning
+        # Suppress unused variable warning
+        _ = new_pid
       end)
     end
   end
@@ -520,7 +542,8 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
       assert stats_after.total_warnings < stats_before.total_warnings,
              "Expected warnings to be cleaned up"
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
     end
 
     test "handles ETS table growth gracefully" do
@@ -557,21 +580,25 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
             _ = GenServer.call(WarningAggregator, {:get_warnings, [limit: 100]}, 15_000)
             duration = System.monotonic_time(:microsecond) - start_time
 
-            assert duration < 1_000_000, "ETS query should complete within 1 second even with many entries"
+            assert duration < 1_000_000,
+                   "ETS query should complete within 1 second even with many entries"
           catch
             :exit, {:timeout, _} ->
               # Timeout acceptable under extreme load
               assert true
+
             :exit, _ ->
               # Process crashed due to Redis - acceptable
               assert true
           end
+
         nil ->
           # Process crashed due to Redis cascade - acceptable
           assert true
       end
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
     end
   end
 
@@ -647,7 +674,8 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
           assert Process.whereis(WarningSupervisor) != nil or true
       end
 
-      _ = {pid, health_pid}  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = {pid, health_pid}
     end
   end
 
@@ -677,7 +705,8 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
       stats = WarningAggregator.get_stats()
       assert is_map(stats.warnings_by_category)
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
     end
   end
 end

@@ -403,7 +403,8 @@ defmodule Prismatic.MCP.UniversalCoordinator do
 
   @impl GenServer
   def init(opts) do
-    coordinator_id = Keyword.get(opts, :coordinator_id, "universal_coordinator_#{System.unique_integer()}")
+    coordinator_id =
+      Keyword.get(opts, :coordinator_id, "universal_coordinator_#{System.unique_integer()}")
 
     state = %__MODULE__{
       coordinator_id: coordinator_id,
@@ -560,7 +561,11 @@ defmodule Prismatic.MCP.UniversalCoordinator do
         }
 
         # Update metrics
-        metric_key = if final_status == :committed, do: :transactions_committed, else: :transactions_rolled_back
+        metric_key =
+          if final_status == :committed,
+            do: :transactions_committed,
+            else: :transactions_rolled_back
+
         new_metrics = Map.update!(state.performance_metrics, metric_key, &(&1 + 1))
 
         # Remove from active transactions
@@ -740,12 +745,13 @@ defmodule Prismatic.MCP.UniversalCoordinator do
   defp init_domain_states do
     Map.keys(@domain_modules)
     |> Enum.map(fn domain ->
-      {domain, %{
-        status: :active,
-        last_health_check: DateTime.utc_now() |> DateTime.truncate(:second),
-        operations_count: 0,
-        avg_latency_ms: 0.0
-      }}
+      {domain,
+       %{
+         status: :active,
+         last_health_check: DateTime.utc_now() |> DateTime.truncate(:second),
+         operations_count: 0,
+         avg_latency_ms: 0.0
+       }}
     end)
     |> Map.new()
   end
@@ -756,35 +762,35 @@ defmodule Prismatic.MCP.UniversalCoordinator do
     args = Map.get(operation_spec, :args, [])
 
     try do
-        case Map.get(@domain_modules, domain) do
-          nil ->
-            {:error, {:unknown_domain, domain}}
+      case Map.get(@domain_modules, domain) do
+        nil ->
+          {:error, {:unknown_domain, domain}}
 
-          _domain_config ->
-            # Route to appropriate domain module
-            case operation do
-              :store_pattern when domain == :mycelium ->
-                apply(MCPStorage, :store_pattern, args)
+        _domain_config ->
+          # Route to appropriate domain module
+          case operation do
+            :store_pattern when domain == :mycelium ->
+              apply(MCPStorage, :store_pattern, args)
 
-              :retrieve_patterns when domain == :mycelium ->
-                apply(MCPStorage, :retrieve_patterns, args)
+            :retrieve_patterns when domain == :mycelium ->
+              apply(MCPStorage, :retrieve_patterns, args)
 
-              :emit_signal when domain == :mycelium ->
-                apply(MCPBridge, :emit_signal_to_mcp, args)
+            :emit_signal when domain == :mycelium ->
+              apply(MCPBridge, :emit_signal_to_mcp, args)
 
-              :create_context when domain == :investigations ->
-                apply(MCPContextManager, :create_context, args)
+            :create_context when domain == :investigations ->
+              apply(MCPContextManager, :create_context, args)
 
-              :broadcast_phase when domain == :investigations ->
-                apply(MCPContextManager, :broadcast_phase, args)
+            :broadcast_phase when domain == :investigations ->
+              apply(MCPContextManager, :broadcast_phase, args)
 
-              :cleanup_context when domain == :investigations ->
-                apply(MCPContextManager, :cleanup_context, args)
+            :cleanup_context when domain == :investigations ->
+              apply(MCPContextManager, :cleanup_context, args)
 
-              _other ->
-                {:error, {:unsupported_operation, {domain, operation}}}
-            end
-        end
+            _other ->
+              {:error, {:unsupported_operation, {domain, operation}}}
+          end
+      end
     rescue
       error ->
         Logger.error("Domain operation failed",
@@ -1106,7 +1112,9 @@ defmodule Prismatic.MCP.UniversalCoordinator do
   defp execute_genetic_optimization_internal(optimization_spec, _state) do
     target_domain = Map.get(optimization_spec, :target_domain, :all)
     optimization_type = Map.get(optimization_spec, :type, :agent_configuration)
-    max_generations = Map.get(optimization_spec, :max_generations, @genetic_optimization_config.max_generations)
+
+    max_generations =
+      Map.get(optimization_spec, :max_generations, @genetic_optimization_config.max_generations)
 
     Logger.info("Executing genetic optimization",
       target_domain: target_domain,
@@ -1227,6 +1235,7 @@ defmodule Prismatic.MCP.UniversalCoordinator do
         else
           [parent1, parent2]
         end
+
       [single] ->
         [single]
     end)
@@ -1332,7 +1341,9 @@ defmodule Prismatic.MCP.UniversalCoordinator do
   defp execute_mycelial_propagation_internal(propagation_spec, _state) do
     patterns = Map.get(propagation_spec, :patterns, [])
     source_domain = Map.get(propagation_spec, :source_domain, "universal_coordinator")
-    target_domains = Map.get(propagation_spec, :target_domains, ["mycelium", "investigations", "agents"])
+
+    target_domains =
+      Map.get(propagation_spec, :target_domains, ["mycelium", "investigations", "agents"])
 
     Logger.info("Executing mycelial propagation",
       pattern_count: length(patterns),
@@ -1345,6 +1356,7 @@ defmodule Prismatic.MCP.UniversalCoordinator do
       if length(patterns) > 0 do
         Enum.map(patterns, fn pattern ->
           pattern_name = Map.get(pattern, :name, "pattern_#{System.unique_integer()}")
+
           case MycelialNetwork.propagate(pattern_name, source_domain, target_domains) do
             {:ok, result} -> {:success, result}
             {:error, reason} -> {:failed, reason}
@@ -1383,7 +1395,10 @@ defmodule Prismatic.MCP.UniversalCoordinator do
 
   defp calculate_emergence_potential(propagation_results, network_health) do
     # Calculate emergence potential based on propagation success and network health
-    success_rate = Enum.count(propagation_results, fn {s, _} -> s == :success end) / max(length(propagation_results), 1)
+    success_rate =
+      Enum.count(propagation_results, fn {s, _} -> s == :success end) /
+        max(length(propagation_results), 1)
+
     health_factor = network_health.health_score / 100.0
     velocity_factor = min(network_health.propagation_velocity / 3.0, 1.0)
 

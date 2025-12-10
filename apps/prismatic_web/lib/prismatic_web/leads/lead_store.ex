@@ -93,24 +93,24 @@ defmodule PrismaticWeb.Leads.LeadStore do
     headers = ["ID", "Product", "Name", "Email", "Company", "Phone", "Use Case", "Submitted At"]
 
     rows =
-      leads
-      |> Enum.map(fn lead ->
-        [
-          lead.id,
-          lead.product,
-          lead.name,
-          lead.email,
-          lead.company,
-          lead.phone || "",
-          lead.use_case || "",
-          DateTime.to_iso8601(lead.submitted_at)
-        ]
-        |> Enum.map(&escape_csv_field/1)
-        |> Enum.join(",")
+      Enum.map(leads, fn lead ->
+        Enum.map_join(
+          [
+            lead.id,
+            lead.product,
+            lead.name,
+            lead.email,
+            lead.company,
+            lead.phone || "",
+            lead.use_case || "",
+            DateTime.to_iso8601(lead.submitted_at)
+          ],
+          ",",
+          &escape_csv_field/1
+        )
       end)
 
-    [Enum.join(headers, ",") | rows]
-    |> Enum.join("\n")
+    Enum.join([Enum.join(headers, ",") | rows], "\n")
   end
 
   # Server Callbacks
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Leads.LeadStore do
       company: Map.get(lead_data, :company, ""),
       phone: Map.get(lead_data, :phone),
       use_case: Map.get(lead_data, :use_case),
-      submitted_at: Map.get(lead_data, :submitted_at) || DateTime.utc_now() |> DateTime.truncate(:second),
+      submitted_at: Map.get(lead_data, :submitted_at) || DateTime.truncate(DateTime.utc_now(), :second),
       source: Map.get(lead_data, :source, "landing_page"),
       metadata: Map.get(lead_data, :metadata, %{})
     }
@@ -167,7 +167,8 @@ defmodule PrismaticWeb.Leads.LeadStore do
     offset = Keyword.get(opts, :offset, 0)
 
     leads =
-      :ets.tab2list(@table_name)
+      @table_name
+      |> :ets.tab2list()
       |> Enum.map(fn {_id, lead} -> lead end)
       |> filter_by_product(product_filter)
       |> Enum.sort_by(& &1.submitted_at, {:desc, DateTime})
@@ -180,7 +181,8 @@ defmodule PrismaticWeb.Leads.LeadStore do
   @impl true
   def handle_call(:lead_counts, _from, state) do
     counts =
-      :ets.tab2list(@table_name)
+      @table_name
+      |> :ets.tab2list()
       |> Enum.map(fn {_id, lead} -> lead.product end)
       |> Enum.reduce(%{}, fn product, acc ->
         Map.update(acc, product, 1, &(&1 + 1))

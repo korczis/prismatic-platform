@@ -182,6 +182,12 @@ defmodule PrismaticWeb.Components.Navigation do
                 badge: "GOLDEN PATH"
               },
               %{
+                label: "🏆 Investigation Pipeline",
+                href: "/investigation-pipeline",
+                description: "ARCHER SUPREME: Complete due diligence pipeline",
+                badge: "SUPREME"
+              },
+              %{
                 label: "🔍 Prismatic Catch",
                 href: "/catch",
                 description: "Digital Due Diligence & Trust Analysis",

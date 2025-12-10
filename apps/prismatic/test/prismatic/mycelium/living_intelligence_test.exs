@@ -72,7 +72,7 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
 
   # Property-based tests for Introspection
   property "introspection always returns valid structure" do
-    check all _iteration <- StreamData.integer(1..100) do
+    check all(_iteration <- StreamData.integer(1..100)) do
       result = Introspection.introspect_self()
       assert is_map(result)
       assert map_size(result) > 0
@@ -80,7 +80,7 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
   end
 
   property "memory state values are always non-negative" do
-    check all _iteration <- StreamData.integer(1..50) do
+    check all(_iteration <- StreamData.integer(1..50)) do
       result = Introspection.introspect_self()
       memory = result.memory_state
 
@@ -126,7 +126,7 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
         type: :function,
         name: :test_function,
         args: [:arg1, :arg2],
-        body: quote do: arg1 + arg2
+        body: quote(do: arg1 + arg2)
       }
 
       result = LiveAST.generate_code(pattern, %{})
@@ -141,7 +141,7 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
         type: :function,
         name: :add,
         args: [:a, :b],
-        body: quote do: a + b
+        body: quote(do: a + b)
       }
 
       {:ok, %{code: code}} = LiveAST.generate_code(pattern, %{})
@@ -163,7 +163,7 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
 
     test "preserves semantics during transformation" do
       old_pattern = quote do: Enum.map(list, fn x -> x * 2 end)
-      new_pattern = quote do: for x <- list, do: x * 2
+      new_pattern = quote do: for(x <- list, do: x * 2)
 
       result = LiveAST.transform_pattern(old_pattern, new_pattern, :test_scope)
 
@@ -178,22 +178,24 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
   property "AST analysis never crashes on standard library modules" do
     stdlib_modules = [String, Enum, Map, List, Keyword, Integer, Float]
 
-    check all module <- StreamData.member_of(stdlib_modules) do
+    check all(module <- StreamData.member_of(stdlib_modules)) do
       result = LiveAST.analyze_ast(module)
       assert is_map(result) or match?({:error, _}, result)
     end
   end
 
   property "generated code is always syntactically valid" do
-    check all name <- StreamData.atom(:alphanumeric),
-              args_count <- StreamData.integer(0..5) do
+    check all(
+            name <- StreamData.atom(:alphanumeric),
+            args_count <- StreamData.integer(0..5)
+          ) do
       args = Enum.map(1..args_count, fn i -> :"arg#{i}" end)
 
       pattern = %{
         type: :function,
         name: name,
         args: args,
-        body: quote do: nil
+        body: quote(do: nil)
       }
 
       case LiveAST.generate_code(pattern, %{}) do
@@ -257,7 +259,7 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
 
   # Property-based tests for SelfEvolution
   property "fitness always improves or stays same across generations" do
-    check all generations <- StreamData.integer(1..10) do
+    check all(generations <- StreamData.integer(1..10)) do
       {:ok, pid} = SelfEvolution.start_evolution(generations: generations)
 
       Process.sleep(generations * 50)
@@ -308,6 +310,7 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
       behaviors = AgentSwarm.detect_emergence(swarm)
 
       assert is_list(behaviors)
+
       Enum.each(behaviors, fn {type, confidence} ->
         assert is_atom(type)
         assert is_float(confidence)
@@ -342,8 +345,10 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
 
   # Property-based tests for AgentSwarm
   property "swarm coordination always returns valid structure" do
-    check all task_type <- StreamData.member_of([:optimization, :analysis, :transformation]),
-              target <- StreamData.atom(:alphanumeric) do
+    check all(
+            task_type <- StreamData.member_of([:optimization, :analysis, :transformation]),
+            target <- StreamData.atom(:alphanumeric)
+          ) do
       task = %{type: task_type, target: target}
 
       result = AgentSwarm.coordinate_swarm(task)
@@ -372,12 +377,13 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
       population = generate_test_population(size: 20)
       fitness_fn = fn individual -> :rand.uniform() end
 
-      result = MendelIntegration.genetic_evolution(
-        population,
-        fitness_fn,
-        generations: 3,
-        crossover_rate: 0.8
-      )
+      result =
+        MendelIntegration.genetic_evolution(
+          population,
+          fitness_fn,
+          generations: 3,
+          crossover_rate: 0.8
+        )
 
       # Population should have evolved
       assert result != population
@@ -387,12 +393,13 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
       population = generate_test_population(size: 10)
       fitness_fn = fn _individual -> :rand.uniform() end
 
-      result = MendelIntegration.genetic_evolution(
-        population,
-        fitness_fn,
-        generations: 5,
-        mutation_rate: 0.3
-      )
+      result =
+        MendelIntegration.genetic_evolution(
+          population,
+          fitness_fn,
+          generations: 5,
+          mutation_rate: 0.3
+        )
 
       assert is_list(result)
     end
@@ -401,12 +408,13 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
       population = generate_test_population(size: 5)
       fitness_fn = fn individual -> String.length(individual) end
 
-      result = MendelIntegration.genetic_evolution(
-        population,
-        fitness_fn,
-        generations: 2,
-        lean4_verification: true
-      )
+      result =
+        MendelIntegration.genetic_evolution(
+          population,
+          fitness_fn,
+          generations: 2,
+          lean4_verification: true
+        )
 
       # All results should be verified
       assert Enum.all?(result, &MendelIntegration.is_verified?/1)
@@ -415,16 +423,19 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
 
   # Property-based tests for MENDEL
   property "genetic evolution always returns valid population" do
-    check all population_size <- StreamData.integer(5..50),
-              generations <- StreamData.integer(1..10) do
+    check all(
+            population_size <- StreamData.integer(5..50),
+            generations <- StreamData.integer(1..10)
+          ) do
       population = generate_test_population(size: population_size)
       fitness_fn = fn individual -> String.length(individual) end
 
-      result = MendelIntegration.genetic_evolution(
-        population,
-        fitness_fn,
-        generations: generations
-      )
+      result =
+        MendelIntegration.genetic_evolution(
+          population,
+          fitness_fn,
+          generations: generations
+        )
 
       assert is_list(result)
       assert length(result) > 0
@@ -432,22 +443,24 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
   end
 
   property "fitness improves across generations on average" do
-    check all population_size <- StreamData.integer(10..30) do
+    check all(population_size <- StreamData.integer(10..30)) do
       population = generate_test_population(size: population_size)
       fitness_fn = fn individual -> String.length(individual) end
 
       initial_avg = average_fitness(population, fitness_fn)
 
-      result = MendelIntegration.genetic_evolution(
-        population,
-        fitness_fn,
-        generations: 10
-      )
+      result =
+        MendelIntegration.genetic_evolution(
+          population,
+          fitness_fn,
+          generations: 10
+        )
 
       final_avg = average_fitness(result, fitness_fn)
 
       # Fitness should generally improve or stay same
-      assert final_avg >= initial_avg * 0.9  # Allow some variance
+      # Allow some variance
+      assert final_avg >= initial_avg * 0.9
     end
   end
 
@@ -469,7 +482,8 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
 
     test "rejects invalid transformation" do
       before_state = %{value: 1}
-      after_state = %{value: 100}  # Invalid - doesn't match transformation
+      # Invalid - doesn't match transformation
+      after_state = %{value: 100}
       transformation = fn s -> %{s | value: s.value + 1} end
 
       result = FormalLayer.lean4_verify(before_state, after_state, transformation)
@@ -522,7 +536,7 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
 
   # Property-based tests for FormalLayer
   property "lean4 verification is deterministic" do
-    check all value <- StreamData.integer(1..1000) do
+    check all(value <- StreamData.integer(1..1000)) do
       before_state = %{value: value}
       after_state = %{value: value + 1}
       transformation = fn s -> %{s | value: s.value + 1} end

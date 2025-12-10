@@ -15,8 +15,10 @@ defmodule Prismatic.Healing.HealthIntegration do
   alias Prismatic.Health
   alias Prismatic.Healing.WarningAggregator
 
-  @health_check_interval 30_000  # 30 seconds
-  @health_degradation_threshold 3  # Consecutive degraded checks before triggering healing
+  # 30 seconds
+  @health_check_interval 30_000
+  # Consecutive degraded checks before triggering healing
+  @health_degradation_threshold 3
 
   defstruct [
     :health_history,
@@ -170,25 +172,27 @@ defmodule Prismatic.Healing.HealthIntegration do
     Logger.info("[HealthIntegration] Health check: #{health_result.status}")
 
     # Analyze health status
-    {new_consecutive_degraded, health_trend} = analyze_health_status(
-      health_result.status,
-      state.consecutive_degraded,
-      state.health_history
-    )
-
-    # Check if we need to trigger health-based healing
-    final_consecutive_degraded = if new_consecutive_degraded >= @health_degradation_threshold do
-      Logger.warning(
-        "[HealthIntegration] #{@health_degradation_threshold} consecutive degraded health checks - triggering healing"
+    {new_consecutive_degraded, health_trend} =
+      analyze_health_status(
+        health_result.status,
+        state.consecutive_degraded,
+        state.health_history
       )
 
-      trigger_health_healing_internal(health_result, "consecutive_health_degradation")
+    # Check if we need to trigger health-based healing
+    final_consecutive_degraded =
+      if new_consecutive_degraded >= @health_degradation_threshold do
+        Logger.warning(
+          "[HealthIntegration] #{@health_degradation_threshold} consecutive degraded health checks - triggering healing"
+        )
 
-      # Reset counter after triggering healing
-      0
-    else
-      new_consecutive_degraded
-    end
+        trigger_health_healing_internal(health_result, "consecutive_health_degradation")
+
+        # Reset counter after triggering healing
+        0
+      else
+        new_consecutive_degraded
+      end
 
     # Update health history
     health_entry = %{
@@ -200,28 +204,33 @@ defmodule Prismatic.Healing.HealthIntegration do
 
     updated_history = [health_entry | state.health_history] |> Enum.take(100)
 
-    %{state |
-      health_history: updated_history,
-      consecutive_degraded: final_consecutive_degraded,
-      last_health_check: timestamp,
-      health_trend: health_trend
+    %{
+      state
+      | health_history: updated_history,
+        consecutive_degraded: final_consecutive_degraded,
+        last_health_check: timestamp,
+        health_trend: health_trend
     }
   end
 
   defp analyze_health_status(current_status, consecutive_degraded, _history) do
-    new_consecutive_degraded = case current_status do
-      "degraded" -> consecutive_degraded + 1
-      "down" -> consecutive_degraded + 2  # Down counts as 2
-      "ok" -> 0  # Reset on healthy status
-      _ -> consecutive_degraded
-    end
+    new_consecutive_degraded =
+      case current_status do
+        "degraded" -> consecutive_degraded + 1
+        # Down counts as 2
+        "down" -> consecutive_degraded + 2
+        # Reset on healthy status
+        "ok" -> 0
+        _ -> consecutive_degraded
+      end
 
-    health_trend = cond do
-      current_status == "down" -> :critical
-      new_consecutive_degraded >= 2 -> :degrading
-      new_consecutive_degraded == 0 -> :stable
-      true -> :monitoring
-    end
+    health_trend =
+      cond do
+        current_status == "down" -> :critical
+        new_consecutive_degraded >= 2 -> :degrading
+        new_consecutive_degraded == 0 -> :stable
+        true -> :monitoring
+      end
 
     {new_consecutive_degraded, health_trend}
   end
@@ -247,31 +256,37 @@ defmodule Prismatic.Healing.HealthIntegration do
     actions = []
 
     # Analyze component statuses for specific actions
-    degraded_components = case Map.get(health_data, :components) do
-      components when is_list(components) ->
-        Enum.filter(components, fn comp -> Map.get(comp, :status) in ["degraded", "down"] end)
-      _ -> []
-    end
+    degraded_components =
+      case Map.get(health_data, :components) do
+        components when is_list(components) ->
+          Enum.filter(components, fn comp -> Map.get(comp, :status) in ["degraded", "down"] end)
 
-    actions = if length(degraded_components) > 0 do
-      [:restart_degraded_components | actions]
-    else
-      actions
-    end
+        _ ->
+          []
+      end
+
+    actions =
+      if length(degraded_components) > 0 do
+        [:restart_degraded_components | actions]
+      else
+        actions
+      end
 
     # Add database healing if DB is degraded
-    actions = if Enum.any?(degraded_components, fn comp -> Map.get(comp, :name) == "db" end) do
-      [:database_healing | actions]
-    else
-      actions
-    end
+    actions =
+      if Enum.any?(degraded_components, fn comp -> Map.get(comp, :name) == "db" end) do
+        [:database_healing | actions]
+      else
+        actions
+      end
 
     # Add pubsub healing if PubSub is degraded
-    actions = if Enum.any?(degraded_components, fn comp -> Map.get(comp, :name) == "pubsub" end) do
-      [:pubsub_healing | actions]
-    else
-      actions
-    end
+    actions =
+      if Enum.any?(degraded_components, fn comp -> Map.get(comp, :name) == "pubsub" end) do
+        [:pubsub_healing | actions]
+      else
+        actions
+      end
 
     # Default action if no specific components identified
     if actions == [] do
@@ -330,15 +345,20 @@ defmodule Prismatic.Healing.HealthIntegration do
           warnings = WarningAggregator.get_warnings(limit: 20)
 
           # Count warning types that correlate with health issues
-          health_related_warnings = Enum.filter(warnings, fn warning ->
-            message_str = to_string(warning.message)
-            String.contains?(message_str, ["health", "degraded", "down", "failed", "timeout"])
-          end)
+          health_related_warnings =
+            Enum.filter(warnings, fn warning ->
+              message_str = to_string(warning.message)
+              String.contains?(message_str, ["health", "degraded", "down", "failed", "timeout"])
+            end)
 
           %{
             total_recent_warnings: length(warnings),
             health_related_warnings: length(health_related_warnings),
-            correlation_percentage: if(length(warnings) > 0, do: length(health_related_warnings) / length(warnings) * 100, else: 0)
+            correlation_percentage:
+              if(length(warnings) > 0,
+                do: length(health_related_warnings) / length(warnings) * 100,
+                else: 0
+              )
           }
         rescue
           _ -> %{error: "Could not correlate warnings"}

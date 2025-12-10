@@ -209,7 +209,7 @@ defmodule PrismaticWeb.ReportController do
             <p><strong>Overall Risk Score:</strong> <span class="risk-score">#{report_data.risk_evaluation.overall_risk_score}/5.0</span></p>
             <p><strong>Key Risk Factors:</strong></p>
             <ul>
-                #{Enum.map(report_data.risk_evaluation.risk_factors, fn factor -> "<li>#{factor}</li>" end) |> Enum.join("")}
+                #{Enum.map_join(report_data.risk_evaluation.risk_factors, "", fn factor -> "<li>#{factor}</li>" end)}
             </ul>
             <p><strong>Regulatory Risks:</strong> #{report_data.risk_evaluation.regulatory_risks.level}</p>
             <p><strong>Reputational Risks:</strong> #{report_data.risk_evaluation.reputational_risks.level}</p>
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.ReportController do
             <div class="recommendation">#{report_data.recommendations.partnership_recommendation}</div>
             <p><strong>Additional Actions Required:</strong></p>
             <ul>
-                #{Enum.map(report_data.recommendations.due_diligence_actions, fn action -> "<li>#{action}</li>" end) |> Enum.join("")}
+                #{Enum.map_join(report_data.recommendations.due_diligence_actions, "", fn action -> "<li>#{action}</li>" end)}
             </ul>
             <p><strong>Timeline:</strong> #{report_data.recommendations.timeline_recommendations}</p>
         </div>
@@ -249,7 +249,10 @@ defmodule PrismaticWeb.ReportController do
     """
   end
 
-  defp risk_color(score) when score <= 2.0, do: "#28a745"  # green
-  defp risk_color(score) when score <= 3.5, do: "#ffc107"  # yellow
-  defp risk_color(_score), do: "#dc3545"                   # red
+  # green
+  defp risk_color(score) when score <= 2.0, do: "#28a745"
+  # yellow
+  defp risk_color(score) when score <= 3.5, do: "#ffc107"
+  # red
+  defp risk_color(_score), do: "#dc3545"
 end

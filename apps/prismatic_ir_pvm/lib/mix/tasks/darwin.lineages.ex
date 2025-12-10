@@ -77,14 +77,14 @@ defmodule Mix.Tasks.Darwin.Lineages do
       ]
     )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
     else
       # Start necessary applications
       start_applications()
 
       cond do
-        opts[:inspect] -> inspect_lineage(opts[:inspect], opts)
+        Map.get(opts, :inspect) -> inspect_lineage(Map.get(opts, :inspect), opts)
         true -> list_lineages(opts)
       end
     end
@@ -117,12 +117,12 @@ defmodule Mix.Tasks.Darwin.Lineages do
         end)
     end
 
-    sorted_lineages = sort_lineages(lineages_with_stats, opts[:sort])
+    sorted_lineages = sort_lineages(lineages_with_stats, Map.get(opts, :sort))
 
-    case opts[:format] do
+    case Map.get(opts, :format) do
       "json" -> output_json(sorted_lineages)
       "csv" -> output_csv(sorted_lineages)
-      _ -> output_table(sorted_lineages, opts[:verbose])
+      _ -> output_table(sorted_lineages, Map.get(opts, :verbose))
     end
   end
 
@@ -134,7 +134,7 @@ defmodule Mix.Tasks.Darwin.Lineages do
           {:error, :not_found} -> Darwinization.FitnessStats.empty()
         end
 
-        show_lineage_details(lineage, stats, opts[:verbose])
+        show_lineage_details(lineage, stats, Map.get(opts, :verbose))
 
       {:error, :not_found} ->
         IO.puts "#{ANSI.red()}Error: Lineage '#{lineage_id}' not found#{ANSI.reset()}"
@@ -145,12 +145,12 @@ defmodule Mix.Tasks.Darwin.Lineages do
   defp build_filters(opts) do
     filters = []
 
-    filters = if opts[:task_type], do: [{:task_type, opts[:task_type]} | filters], else: filters
-    filters = if opts[:min_fitness], do: [{:min_fitness, opts[:min_fitness]} | filters], else: filters
-    filters = if opts[:min_samples], do: [{:min_samples, opts[:min_samples]} | filters], else: filters
+    filters = if Map.get(opts, :task_type), do: [{:task_type, Map.get(opts, :task_type)} | filters], else: filters
+    filters = if Map.get(opts, :min_fitness), do: [{:min_fitness, Map.get(opts, :min_fitness)} | filters], else: filters
+    filters = if Map.get(opts, :min_samples), do: [{:min_samples, Map.get(opts, :min_samples)} | filters], else: filters
 
-    if opts[:status] do
-      status = case String.downcase(opts[:status]) do
+    if Map.get(opts, :status) do
+      status = case String.downcase(Map.get(opts, :status)) do
         "active" -> :active
         "experimental" -> :experimental
         "deprecated" -> :deprecated

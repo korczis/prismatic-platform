@@ -555,8 +555,15 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
   defp remove_rtf_destinations(rtf_string) do
     # Common RTF destinations to ignore
     destinations = [
-      "footnote", "annotation", "header", "footer", "field",
-      "xe", "tc", "bkmkstart", "bkmkend"
+      "footnote",
+      "annotation",
+      "header",
+      "footer",
+      "field",
+      "xe",
+      "tc",
+      "bkmkstart",
+      "bkmkend"
     ]
 
     Enum.reduce(destinations, rtf_string, fn dest, acc ->

@@ -34,7 +34,8 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
       assert {:ok, state} = WarningLoggerBackend.init({WarningLoggerBackend, opts})
 
       assert state.level == :error
-      assert state.metadata == [:function, :module]  # Reversed
+      # Reversed
+      assert state.metadata == [:function, :module]
     end
 
     test "init/1 with empty options" do
@@ -90,7 +91,8 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
                  state
                )
 
-      assert new_state.metadata == [:module, :application]  # Reversed
+      # Reversed
+      assert new_state.metadata == [:module, :application]
     end
 
     test "reconfigures colors", %{state: state} do
@@ -107,10 +109,12 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
   describe "handle_event/2 for log messages" do
     setup do
       # Start WarningAggregator for capturing warnings - handle already_started case
-      aggregator_pid = case WarningAggregator.start_link([]) do
-        {:ok, pid} -> pid
-        {:error, {:already_started, pid}} -> pid
-      end
+      aggregator_pid =
+        case WarningAggregator.start_link([]) do
+          {:ok, pid} -> pid
+          {:error, {:already_started, pid}} -> pid
+        end
+
       {:ok, state} = WarningLoggerBackend.init(WarningLoggerBackend)
 
       %{state: state, aggregator: aggregator_pid}
@@ -135,7 +139,9 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
              end)
     end
 
-    test "ignores deprecated warn level messages (only captures :warning and :error)", %{state: state} do
+    test "ignores deprecated warn level messages (only captures :warning and :error)", %{
+      state: state
+    } do
       timestamp = {{2025, 1, 1}, {12, 0, 0, 0}}
       metadata = [application: :test_app]
 
@@ -203,10 +209,11 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
 
   describe "level filtering" do
     setup do
-      aggregator_pid = case WarningAggregator.start_link([]) do
-        {:ok, pid} -> pid
-        {:error, {:already_started, pid}} -> pid
-      end
+      aggregator_pid =
+        case WarningAggregator.start_link([]) do
+          {:ok, pid} -> pid
+          {:error, {:already_started, pid}} -> pid
+        end
 
       %{aggregator: aggregator_pid}
     end
@@ -321,10 +328,11 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
 
   describe "async capture behavior" do
     setup do
-      aggregator_pid = case WarningAggregator.start_link([]) do
-        {:ok, pid} -> pid
-        {:error, {:already_started, pid}} -> pid
-      end
+      aggregator_pid =
+        case WarningAggregator.start_link([]) do
+          {:ok, pid} -> pid
+          {:error, {:already_started, pid}} -> pid
+        end
 
       %{aggregator: aggregator_pid}
     end
@@ -351,7 +359,8 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
           String.contains?(to_string(w.message), "Concurrent warning")
         end)
 
-      assert length(concurrent_warnings) >= 15  # Allow for some timing variations
+      # Allow for some timing variations
+      assert length(concurrent_warnings) >= 15
     end
 
     test "does not block logger under load" do
@@ -377,10 +386,11 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
 
   describe "metadata handling" do
     setup do
-      aggregator_pid = case WarningAggregator.start_link([]) do
-        {:ok, pid} -> pid
-        {:error, {:already_started, pid}} -> pid
-      end
+      aggregator_pid =
+        case WarningAggregator.start_link([]) do
+          {:ok, pid} -> pid
+          {:error, {:already_started, pid}} -> pid
+        end
 
       %{aggregator: aggregator_pid}
     end
@@ -424,15 +434,17 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
       # Note: In real usage, the backend would be configured in config.exs
 
       # Start aggregator first - handle already_started case
-      aggregator_pid = case WarningAggregator.start_link([]) do
-        {:ok, pid} -> pid
-        {:error, {:already_started, pid}} -> pid
-      end
+      aggregator_pid =
+        case WarningAggregator.start_link([]) do
+          {:ok, pid} -> pid
+          {:error, {:already_started, pid}} -> pid
+        end
 
       on_exit(fn ->
         # Remove backend if added
         Logger.remove_backend(WarningLoggerBackend)
-        _ = aggregator_pid  # Suppress unused variable warning
+        # Suppress unused variable warning
+        _ = aggregator_pid
       end)
 
       # Try to add the backend
@@ -440,10 +452,10 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
 
       # Logger.add_backend can return various forms of "already present" error
       assert result in [
-        {:ok, nil},
-        {:error, {:already_present, WarningLoggerBackend}},
-        {:error, :already_present}
-      ]
+               {:ok, nil},
+               {:error, {:already_present, WarningLoggerBackend}},
+               {:error, :already_present}
+             ]
     end
   end
 
@@ -476,10 +488,11 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
 
   describe "boundary conditions" do
     setup do
-      aggregator_pid = case WarningAggregator.start_link([]) do
-        {:ok, pid} -> pid
-        {:error, {:already_started, pid}} -> pid
-      end
+      aggregator_pid =
+        case WarningAggregator.start_link([]) do
+          {:ok, pid} -> pid
+          {:error, {:already_started, pid}} -> pid
+        end
 
       %{aggregator: aggregator_pid}
     end

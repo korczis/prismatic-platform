@@ -402,7 +402,9 @@ defmodule Prismatic.MCP.IntelligenceRouter do
 
     # Cache classification for learning
     classification_cache_key = generate_classification_key(message)
-    new_classification_cache = Map.put(state.classification_cache, classification_cache_key, classification)
+
+    new_classification_cache =
+      Map.put(state.classification_cache, classification_cache_key, classification)
 
     routing_latency_us = System.monotonic_time(:microsecond) - start_time
 
@@ -446,18 +448,20 @@ defmodule Prismatic.MCP.IntelligenceRouter do
   @impl GenServer
   def handle_cast({:provide_feedback, routing_id, feedback}, state) do
     # Update performance history
-    new_performance_history = Map.put(state.performance_history, routing_id, %{
-      feedback: feedback,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    })
+    new_performance_history =
+      Map.put(state.performance_history, routing_id, %{
+        feedback: feedback,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
 
     # Update routing model based on feedback
-    new_routing_model = update_routing_model_with_feedback(
-      state.routing_model,
-      routing_id,
-      feedback,
-      state
-    )
+    new_routing_model =
+      update_routing_model_with_feedback(
+        state.routing_model,
+        routing_id,
+        feedback,
+        state
+      )
 
     new_state = %{
       state
@@ -481,13 +485,14 @@ defmodule Prismatic.MCP.IntelligenceRouter do
 
   @impl GenServer
   def handle_cast({:update_handler_health, handler_id, health_data}, state) do
-    new_handler_health = Map.put(state.handler_health, handler_id, %{
-      status: Map.get(health_data, :status, :unknown),
-      latency_ms: Map.get(health_data, :latency_ms, 0),
-      success_rate: Map.get(health_data, :success_rate, 0.0),
-      load: Map.get(health_data, :load, 0.0),
-      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
-    })
+    new_handler_health =
+      Map.put(state.handler_health, handler_id, %{
+        status: Map.get(health_data, :status, :unknown),
+        latency_ms: Map.get(health_data, :latency_ms, 0),
+        success_rate: Map.get(health_data, :success_rate, 0.0),
+        load: Map.get(health_data, :load, 0.0),
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
 
     new_state = %{state | handler_health: new_handler_health}
 
@@ -570,12 +575,13 @@ defmodule Prismatic.MCP.IntelligenceRouter do
     Map.keys(@handler_profiles)
     |> Enum.with_index()
     |> Enum.map(fn {handler, index} ->
-      {handler, %{
-        rank: index + 1,
-        score: 0.8 - (index * 0.1),
-        success_rate: 0.95,
-        avg_performance: 0.8
-      }}
+      {handler,
+       %{
+         rank: index + 1,
+         score: 0.8 - index * 0.1,
+         success_rate: 0.95,
+         avg_performance: 0.8
+       }}
     end)
     |> Map.new()
   end
@@ -583,13 +589,14 @@ defmodule Prismatic.MCP.IntelligenceRouter do
   defp init_handler_health do
     Map.keys(@handler_profiles)
     |> Enum.map(fn handler ->
-      {handler, %{
-        status: :healthy,
-        latency_ms: 0,
-        success_rate: 1.0,
-        load: 0.0,
-        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
-      }}
+      {handler,
+       %{
+         status: :healthy,
+         latency_ms: 0,
+         success_rate: 1.0,
+         load: 0.0,
+         last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
+       }}
     end)
     |> Map.new()
   end
@@ -597,11 +604,12 @@ defmodule Prismatic.MCP.IntelligenceRouter do
   defp init_load_balancer do
     Map.keys(@handler_profiles)
     |> Enum.map(fn handler ->
-      {handler, %{
-        current_load: 0,
-        request_count: 0,
-        last_request: nil
-      }}
+      {handler,
+       %{
+         current_load: 0,
+         request_count: 0,
+         last_request: nil
+       }}
     end)
     |> Map.new()
   end
@@ -648,9 +656,10 @@ defmodule Prismatic.MCP.IntelligenceRouter do
   end
 
   defp calculate_pattern_match_score(content, keywords) do
-    matching_keywords = Enum.count(keywords, fn keyword ->
-      String.contains?(content, keyword)
-    end)
+    matching_keywords =
+      Enum.count(keywords, fn keyword ->
+        String.contains?(content, keyword)
+      end)
 
     if length(keywords) > 0 do
       matching_keywords / length(keywords)
@@ -739,11 +748,13 @@ defmodule Prismatic.MCP.IntelligenceRouter do
 
   defp handler_supports_domains(handler, domains) do
     case handler do
-      :universal_coordinator -> true  # Supports all domains
+      # Supports all domains
+      :universal_coordinator -> true
       :mycelium_bridge -> :mycelium in domains
       :investigation_context -> :investigations in domains
       :agent_coordinator -> :agents in domains
-      _ -> true  # Default: assume support
+      # Default: assume support
+      _ -> true
     end
   end
 
@@ -765,19 +776,21 @@ defmodule Prismatic.MCP.IntelligenceRouter do
     load_adjustment = get_load_adjustment(handler, state.load_balancer_state)
 
     # Adjust for performance requirements
-    performance_adjustment = get_performance_adjustment(
-      handler,
-      Map.get(message, :performance_requirements, %{})
-    )
+    performance_adjustment =
+      get_performance_adjustment(
+        handler,
+        Map.get(message, :performance_requirements, %{})
+      )
 
     # Combine scores with weights
     weights = state.optimization_params
 
-    final_score = base_score * (1.0 +
-      health_adjustment * weights.health_weight +
-      load_adjustment * weights.load_weight +
-      performance_adjustment * weights.performance_weight
-    )
+    final_score =
+      base_score *
+        (1.0 +
+           health_adjustment * weights.health_weight +
+           load_adjustment * weights.load_weight +
+           performance_adjustment * weights.performance_weight)
 
     max(0.0, min(1.0, final_score))
   end
@@ -787,14 +800,16 @@ defmodule Prismatic.MCP.IntelligenceRouter do
 
     case get_in(tree, [:root, :branches, classification.type]) do
       %{handler: ^handler, confidence: confidence} -> confidence
-      _ -> 0.3  # Default score for non-matching handlers
+      # Default score for non-matching handlers
+      _ -> 0.3
     end
   end
 
   defp get_health_adjustment(handler, handler_health) do
     case Map.get(handler_health, handler) do
       %{status: :healthy, success_rate: success_rate} ->
-        (success_rate - 0.8) * 2  # Range: -1.6 to 0.4
+        # Range: -1.6 to 0.4
+        (success_rate - 0.8) * 2
 
       %{status: :degraded} ->
         -0.3
@@ -810,16 +825,20 @@ defmodule Prismatic.MCP.IntelligenceRouter do
   defp get_load_adjustment(handler, load_balancer_state) do
     case Map.get(load_balancer_state, handler) do
       %{current_load: load} when load < 50 ->
-        0.2  # Low load bonus
+        # Low load bonus
+        0.2
 
       %{current_load: load} when load < 80 ->
-        0.0  # Normal load
+        # Normal load
+        0.0
 
       %{current_load: load} when load < 95 ->
-        -0.3  # High load penalty
+        # High load penalty
+        -0.3
 
       _ ->
-        -0.6  # Overloaded penalty
+        # Overloaded penalty
+        -0.6
     end
   end
 
@@ -832,42 +851,51 @@ defmodule Prismatic.MCP.IntelligenceRouter do
         (max_latency - avg_latency) / max_latency * 0.3
 
       _ ->
-        -0.4  # Penalty for not meeting requirements
+        # Penalty for not meeting requirements
+        -0.4
     end
   end
 
   defp estimate_latency(handler, _message, classification) do
-    base_latency = case Map.get(@handler_profiles, handler) do
-      %{avg_latency_ms: latency} -> latency
-      nil -> 10  # Default
-    end
+    base_latency =
+      case Map.get(@handler_profiles, handler) do
+        %{avg_latency_ms: latency} -> latency
+        # Default
+        nil -> 10
+      end
 
-    complexity_multiplier = case classification.estimated_complexity do
-      :low -> 0.5
-      :medium -> 1.0
-      :high -> 1.8
-      :very_high -> 3.0
-      _ -> 1.0
-    end
+    complexity_multiplier =
+      case classification.estimated_complexity do
+        :low -> 0.5
+        :medium -> 1.0
+        :high -> 1.8
+        :very_high -> 3.0
+        _ -> 1.0
+      end
 
     round(base_latency * complexity_multiplier)
   end
 
   defp generate_routing_reason(handler, score, classification) do
     "Selected #{handler} (score: #{Float.round(score, 2)}) for #{classification.type} " <>
-    "with #{classification.confidence |> Float.round(2)} confidence"
+      "with #{classification.confidence |> Float.round(2)} confidence"
   end
 
   defp update_load_balancer(load_state, handler) do
     current_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    Map.update(load_state, handler, %{current_load: 1, request_count: 1, last_request: current_time}, fn existing ->
-      %{
-        current_load: min(100, existing.current_load + 1),
-        request_count: existing.request_count + 1,
-        last_request: current_time
-      }
-    end)
+    Map.update(
+      load_state,
+      handler,
+      %{current_load: 1, request_count: 1, last_request: current_time},
+      fn existing ->
+        %{
+          current_load: min(100, existing.current_load + 1),
+          request_count: existing.request_count + 1,
+          last_request: current_time
+        }
+      end
+    )
   end
 
   defp update_routing_model_with_feedback(routing_model, _routing_id, feedback, _state) do
@@ -890,7 +918,8 @@ defmodule Prismatic.MCP.IntelligenceRouter do
 
     if map_size(performance_data) > 10 do
       # Calculate success rate from recent feedback
-      successful_routings = performance_data
+      successful_routings =
+        performance_data
         |> Map.values()
         |> Enum.count(fn %{feedback: feedback} ->
           Map.get(feedback, :success, false)
@@ -947,7 +976,8 @@ defmodule Prismatic.MCP.IntelligenceRouter do
       accuracy: state.routing_model.accuracy,
       total_routings: get_total_routings(state),
       feedback_count: map_size(state.performance_history),
-      optimization_cycles: 0  # Would track actual optimization cycles
+      # Would track actual optimization cycles
+      optimization_cycles: 0
     }
   end
 

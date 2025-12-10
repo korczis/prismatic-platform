@@ -18,11 +18,11 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
   describe "streaming property tests" do
     property "token accumulation equals final response" do
       check all(
-        prompt <- string(:printable, min_length: 1, max_length: 100),
-        model <- member_of(["gpt-3.5-turbo", "gpt-4o", "gpt-4o-mini"]),
-        temperature <- float(min: 0.0, max: 2.0),
-        max_tokens <- integer(1..100)
-      ) do
+              prompt <- string(:printable, min_length: 1, max_length: 100),
+              model <- member_of(["gpt-3.5-turbo", "gpt-4o", "gpt-4o-mini"]),
+              temperature <- float(min: 0.0, max: 2.0),
+              max_tokens <- integer(1..100)
+            ) do
         # Collect all streamed tokens
         accumulated_tokens = Agent.start_link(fn -> [] end)
 
@@ -31,13 +31,14 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
         end
 
         # Execute streaming (will fallback to Local without API key)
-        {:ok, final_response, _usage} = OpenAI.run(
-          model,
-          prompt,
-          stream: stream_fun,
-          temperature: temperature,
-          max_tokens: max_tokens
-        )
+        {:ok, final_response, _usage} =
+          OpenAI.run(
+            model,
+            prompt,
+            stream: stream_fun,
+            temperature: temperature,
+            max_tokens: max_tokens
+          )
 
         # Get accumulated tokens
         tokens = Agent.get(accumulated_tokens, &Enum.reverse/1)
@@ -53,19 +54,21 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
 
     property "usage statistics are consistent" do
       check all(
-        prompt <- string(:printable, min_length: 1, max_length: 50),
-        max_tokens <- integer(1..50)
-      ) do
-        {:ok, response, usage} = OpenAI.run(
-          "gpt-3.5-turbo",
-          prompt,
-          max_tokens: max_tokens,
-          stream: fn _token -> :ok end
-        )
+              prompt <- string(:printable, min_length: 1, max_length: 50),
+              max_tokens <- integer(1..50)
+            ) do
+        {:ok, response, usage} =
+          OpenAI.run(
+            "gpt-3.5-turbo",
+            prompt,
+            max_tokens: max_tokens,
+            stream: fn _token -> :ok end
+          )
 
         # Invariants for usage statistics
         assert usage.input_tokens > 0, "Input tokens should be positive"
         assert usage.output_tokens >= 0, "Output tokens should be non-negative"
+
         assert usage.total_tokens == usage.input_tokens + usage.output_tokens,
                "Total tokens should equal sum of input and output"
 
@@ -73,6 +76,7 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
         # (approximate - tokenization varies)
         response_chars = String.length(response)
         tokens_per_char = if response_chars > 0, do: usage.output_tokens / response_chars, else: 0
+
         assert tokens_per_char >= 0 and tokens_per_char <= 2,
                "Tokens per character ratio should be reasonable: #{tokens_per_char}"
       end
@@ -80,16 +84,17 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
 
     property "streaming handles various prompt types" do
       check all(
-        prompt_type <- member_of([
-          :empty,
-          :short,
-          :medium,
-          :long,
-          :unicode,
-          :special_chars,
-          :mixed
-        ])
-      ) do
+              prompt_type <-
+                member_of([
+                  :empty,
+                  :short,
+                  :medium,
+                  :long,
+                  :unicode,
+                  :special_chars,
+                  :mixed
+                ])
+            ) do
         prompt = generate_prompt_by_type(prompt_type)
 
         stream_fun = fn _token -> :ok end
@@ -106,14 +111,19 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
     property "SSE-like parsing robustness" do
       # Test SSE format variations that might occur
       check all(
-        content_chunks <- list_of(string(:printable, min_length: 1, max_length: 20), min_length: 1, max_length: 10),
-        separator_type <- member_of(["\n\n", "\r\n\r\n", "\n\r\n\r"])
-      ) do
+              content_chunks <-
+                list_of(string(:printable, min_length: 1, max_length: 20),
+                  min_length: 1,
+                  max_length: 10
+                ),
+              separator_type <- member_of(["\n\n", "\r\n\r\n", "\n\r\n\r"])
+            ) do
         # Simulate SSE data chunks
-        _sse_data = content_chunks
-        |> Enum.map(&"data: {\"choices\":[{\"delta\":{\"content\":\"#{&1}\"}}]}")
-        |> Enum.join(separator_type)
-        |> Kernel.<>(separator_type <> "data: [DONE]")
+        _sse_data =
+          content_chunks
+          |> Enum.map(&"data: {\"choices\":[{\"delta\":{\"content\":\"#{&1}\"}}]}")
+          |> Enum.join(separator_type)
+          |> Kernel.<>(separator_type <> "data: [DONE]")
 
         # This would test the SSE parsing if we exposed it
         # For now, verify that content joining works correctly
@@ -128,28 +138,31 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
   describe "error handling properties" do
     property "handles invalid parameters gracefully" do
       check all(
-        model <- oneof([
-          string(:printable, max_length: 50),
-          nil,
-          :invalid_atom,
-          123
-        ]),
-        temperature <- oneof([
-          float(),
-          string(:alphanumeric),
-          nil,
-          :invalid
-        ])
-      ) do
+              model <-
+                oneof([
+                  string(:printable, max_length: 50),
+                  nil,
+                  :invalid_atom,
+                  123
+                ]),
+              temperature <-
+                oneof([
+                  float(),
+                  string(:alphanumeric),
+                  nil,
+                  :invalid
+                ])
+            ) do
         stream_fun = fn _token -> :ok end
 
         # Should not crash, should return error or fallback
-        result = try do
-          OpenAI.run(model, "test prompt", stream: stream_fun, temperature: temperature)
-        catch
-          :error, _ -> {:error, :invalid_params}
-          :exit, _ -> {:error, :process_exit}
-        end
+        result =
+          try do
+            OpenAI.run(model, "test prompt", stream: stream_fun, temperature: temperature)
+          catch
+            :error, _ -> {:error, :invalid_params}
+            :exit, _ -> {:error, :process_exit}
+          end
 
         # Should return either success (Local fallback) or error
         assert match?({:ok, _, _}, result) or match?({:error, _}, result)
@@ -158,13 +171,14 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
 
     property "stream function exception handling" do
       check all(
-        exception_type <- member_of([
-          :throw,
-          :error,
-          :exit,
-          :function_clause
-        ])
-      ) do
+              exception_type <-
+                member_of([
+                  :throw,
+                  :error,
+                  :exit,
+                  :function_clause
+                ])
+            ) do
         # Stream function that raises exceptions
         stream_fun = fn _token ->
           case exception_type do
@@ -176,11 +190,12 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
         end
 
         # Should handle exceptions in stream function gracefully
-        result = try do
-          OpenAI.run("gpt-3.5-turbo", "test", stream: stream_fun)
-        catch
-          kind, reason -> {:caught, kind, reason}
-        end
+        result =
+          try do
+            OpenAI.run("gpt-3.5-turbo", "test", stream: stream_fun)
+          catch
+            kind, reason -> {:caught, kind, reason}
+          end
 
         # Should either succeed (if exception handling works) or catch cleanly
         assert match?({:ok, _, _}, result) or match?({:caught, _, _}, result)

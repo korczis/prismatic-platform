@@ -168,6 +168,18 @@ config :prismatic_core, :rate_limiter,
   # Enable for testing functionality
   enabled: true
 
+# Disable PrismaticDark endpoint server in test environment
+config :prismatic_dark, PrismaticDarkWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4003],
+  secret_key_base: "test-secret-key-base-for-prismatic-dark-educational-system-only",
+  server: false
+
+# ============================================================================
+# PRISMATIC DARK TEST CONFIGURATION
+# ============================================================================
+# Configure PrismaticDark for test environment (educational simulation)
+config :prismatic_dark, :environment_type, :synthetic_educational
+
 # Configure IR/PVM Repo for testing
 config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
   username: "postgres",

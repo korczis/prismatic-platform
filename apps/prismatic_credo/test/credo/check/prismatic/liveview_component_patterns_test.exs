@@ -110,12 +110,19 @@ defmodule Credo.Check.Prismatic.LiveViewComponentPatternsTest do
       end
       """
 
-      issues = execute_check(source, LiveViewComponentPatterns, [], "test/live/dashboard_live_test.exs")
+      issues =
+        execute_check(source, LiveViewComponentPatterns, [], "test/live/dashboard_live_test.exs")
+
       assert issues == []
     end
   end
 
-  defp execute_check(source, check, params \\ [], filename \\ "lib/my_app_web/live/dashboard_live.ex") do
+  defp execute_check(
+         source,
+         check,
+         params \\ [],
+         filename \\ "lib/my_app_web/live/dashboard_live.ex"
+       ) do
     source
     |> to_source_file(filename)
     |> check.run(params)

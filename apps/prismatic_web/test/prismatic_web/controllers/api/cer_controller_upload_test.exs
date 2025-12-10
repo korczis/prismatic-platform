@@ -6,7 +6,9 @@ defmodule PrismaticWeb.API.CerControllerUploadTest do
   """
   use PrismaticWeb.ConnCase, async: false
 
-  alias PrismaticCer.{Repo, Report, Reports}
+  alias PrismaticCer.Repo
+  alias PrismaticCer.Report
+  alias PrismaticCer.Reports
 
   @valid_api_key "test-upload-api-key-12345"
   @upload_endpoint "/api/cer/reports/upload"

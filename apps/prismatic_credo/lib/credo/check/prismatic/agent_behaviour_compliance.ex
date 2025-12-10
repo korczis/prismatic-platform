@@ -85,13 +85,15 @@ defmodule Credo.Check.Prismatic.AgentBehaviourCompliance do
     basename = Path.basename(filename, ".ex")
     downcased = String.downcase(basename)
 
-    has_agent_pattern = Enum.any?(agent_patterns, fn pattern ->
-      String.contains?(downcased, String.downcase(pattern))
-    end)
+    has_agent_pattern =
+      Enum.any?(agent_patterns, fn pattern ->
+        String.contains?(downcased, String.downcase(pattern))
+      end)
 
-    is_excluded = Enum.any?(exclude_patterns, fn pattern ->
-      String.contains?(downcased, String.downcase(pattern))
-    end)
+    is_excluded =
+      Enum.any?(exclude_patterns, fn pattern ->
+        String.contains?(downcased, String.downcase(pattern))
+      end)
 
     has_agent_pattern and not is_excluded
   end
@@ -135,9 +137,13 @@ defmodule Credo.Check.Prismatic.AgentBehaviourCompliance do
     initial = {false, false, false, 1}
 
     result =
-      Credo.Code.prewalk(source_file, fn ast, acc ->
-        analyze_ast(ast, acc)
-      end, initial)
+      Credo.Code.prewalk(
+        source_file,
+        fn ast, acc ->
+          analyze_ast(ast, acc)
+        end,
+        initial
+      )
 
     # Result is already the tuple {has_behaviour, has_capabilities, has_execute, line}
     case result do
@@ -151,8 +157,10 @@ defmodule Credo.Check.Prismatic.AgentBehaviourCompliance do
   end
 
   # Detect @behaviour declaration
-  defp analyze_ast({:@, _, [{:behaviour, _, [{:__aliases__, _, parts}]}]} = ast,
-                   {_has_b, has_c, has_e, line}) do
+  defp analyze_ast(
+         {:@, _, [{:behaviour, _, [{:__aliases__, _, parts}]}]} = ast,
+         {_has_b, has_c, has_e, line}
+       ) do
     behaviour_name = parts |> Enum.map(&Atom.to_string/1) |> Enum.join(".")
 
     if String.contains?(behaviour_name, "AgentBehaviour") do
@@ -163,15 +171,19 @@ defmodule Credo.Check.Prismatic.AgentBehaviourCompliance do
   end
 
   # Detect capabilities/0 function
-  defp analyze_ast({:def, _, [{:capabilities, _, args}, _]} = ast,
-                   {has_b, _has_c, has_e, line})
+  defp analyze_ast(
+         {:def, _, [{:capabilities, _, args}, _]} = ast,
+         {has_b, _has_c, has_e, line}
+       )
        when is_nil(args) or args == [] do
     {ast, {has_b, true, has_e, line}}
   end
 
   # Detect execute/2 function
-  defp analyze_ast({:def, _, [{:execute, _, [_, _]}, _]} = ast,
-                   {has_b, has_c, _has_e, line}) do
+  defp analyze_ast(
+         {:def, _, [{:execute, _, [_, _]}, _]} = ast,
+         {has_b, has_c, _has_e, line}
+       ) do
     {ast, {has_b, has_c, true, line}}
   end
 

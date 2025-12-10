@@ -19,6 +19,11 @@ defmodule PrismaticDark.Sandbox.ProcessIsolation do
     GenServer.call(__MODULE__, :get_status)
   end
 
+  @doc "Trigger immediate process isolation lockdown"
+  def lockdown do
+    GenServer.cast(__MODULE__, :lockdown)
+  end
+
   @impl true
   def init(_opts) do
     {:ok, %{isolation_active: true}}
@@ -38,5 +43,12 @@ defmodule PrismaticDark.Sandbox.ProcessIsolation do
   def handle_call(:get_status, _from, state) do
     status = %{isolation_active: state.isolation_active, processes_monitored: true}
     {:reply, status, state}
+  end
+
+  @impl true
+  def handle_cast(:lockdown, state) do
+    require Logger
+    Logger.error("PROCESS LOCKDOWN ACTIVATED")
+    {:noreply, %{state | isolation_active: true}}
   end
 end

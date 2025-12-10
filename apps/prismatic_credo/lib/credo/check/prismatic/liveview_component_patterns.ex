@@ -100,13 +100,15 @@ defmodule Credo.Check.Prismatic.LiveViewComponentPatterns do
     is_live = String.contains?(downcased, "_live") or String.contains?(downcased, "/live/")
 
     # Additional test file checks
-    is_test_file = String.ends_with?(downcased, "_test.exs") or
-                   String.ends_with?(downcased, "_test.ex") or
-                   String.contains?(downcased, "/test/")
+    is_test_file =
+      String.ends_with?(downcased, "_test.exs") or
+        String.ends_with?(downcased, "_test.ex") or
+        String.contains?(downcased, "/test/")
 
-    is_excluded = Enum.any?(exclude_paths, fn pattern ->
-      String.contains?(downcased, pattern)
-    end)
+    is_excluded =
+      Enum.any?(exclude_paths, fn pattern ->
+        String.contains?(downcased, pattern)
+      end)
 
     is_live and not is_excluded and not is_test_file
   end
@@ -174,9 +176,13 @@ defmodule Credo.Check.Prismatic.LiveViewComponentPatterns do
 
     # Credo.Code.prewalk returns just the accumulated value, not a tuple
     result =
-      Credo.Code.prewalk(source_file, fn ast, acc ->
-        analyze_pubsub_ast(ast, acc)
-      end, initial)
+      Credo.Code.prewalk(
+        source_file,
+        fn ast, acc ->
+          analyze_pubsub_ast(ast, acc)
+        end,
+        initial
+      )
 
     # Result is already the tuple {has_subscribe, has_connected, line}
     case result do

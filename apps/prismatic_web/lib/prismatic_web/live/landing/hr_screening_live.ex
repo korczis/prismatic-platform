@@ -27,7 +27,10 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
     {:ok,
      socket
      |> assign(:page_title, "HR Screening s CER Compliance | Proverovani kandidatu za 15 minut")
-     |> assign(:meta_description, "HR Screening s CER compliance (Zakon 266/2025) - proverovani kandidatu za 15 minut. Automaticka kontrola registru, sankcnich seznamu, background check. Pilot 29,000 Kc.")
+     |> assign(
+       :meta_description,
+       "HR Screening s CER compliance (Zakon 266/2025) - proverovani kandidatu za 15 minut. Automaticka kontrola registru, sankcnich seznamu, background check. Pilot 29,000 Kc."
+     )
      |> assign(:lead_form, %{
        name: "",
        email: "",
@@ -76,7 +79,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
         company: lead_form.company,
         phone: lead_form.phone,
         use_case: lead_form.use_case,
-        submitted_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        submitted_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Store in LeadStore
@@ -123,8 +126,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             <rect width="100%" height="100%" fill="url(#grid)" />
           </svg>
         </div>
-
-        <!-- Floating elements -->
+        
+    <!-- Floating elements -->
         <div class="absolute top-20 right-20 w-72 h-72 bg-violet-500/20 rounded-full blur-3xl animate-pulse"></div>
         <div class="absolute bottom-20 left-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
 
@@ -135,7 +138,11 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
               <div class="flex items-center gap-3 mb-6">
                 <div class="inline-flex items-center px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-300 text-sm">
                   <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   CER Compliance Ready
                 </div>
@@ -145,8 +152,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
               </div>
 
               <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-                HR Screening
-                <span class="block text-violet-400">za 15 minut</span>
+                HR Screening <span class="block text-violet-400">za 15 minut</span>
               </h1>
 
               <p class="text-xl text-slate-300 mb-8 leading-relaxed">
@@ -160,7 +166,12 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                   class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-slate-900 bg-gradient-to-r from-violet-400 to-purple-400 rounded-lg hover:from-violet-300 hover:to-purple-300 focus:ring-4 focus:ring-violet-500/50 transition-all duration-200 shadow-lg shadow-violet-500/25"
                 >
                   <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                    />
                   </svg>
                   Spustit Pilot - 29,000 Kc
                 </button>
@@ -170,36 +181,53 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                   class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-slate-500 rounded-lg hover:bg-slate-800 focus:ring-4 focus:ring-slate-500/50 transition-all duration-200"
                 >
                   <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                    />
                   </svg>
                   Sjednat Demo
                 </button>
               </div>
-
-              <!-- Trust indicators -->
+              
+    <!-- Trust indicators -->
               <div class="flex items-center gap-8 text-slate-400">
                 <div class="flex items-center">
                   <svg class="w-5 h-5 mr-2 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   GDPR OK
                 </div>
                 <div class="flex items-center">
                   <svg class="w-5 h-5 mr-2 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   CER Ready
                 </div>
                 <div class="flex items-center">
                   <svg class="w-5 h-5 mr-2 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   Audit Trail
                 </div>
               </div>
             </div>
-
-            <!-- Right column - Visual -->
+            
+    <!-- Right column - Visual -->
             <div class="hidden lg:block">
               <div class="relative">
                 <!-- Mock dashboard preview -->
@@ -210,8 +238,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                     <div class="w-3 h-3 rounded-full bg-green-500"></div>
                     <span class="ml-4 text-slate-400 text-sm">HR Screening - Marie Svobodova</span>
                   </div>
-
-                  <!-- Mock content -->
+                  
+    <!-- Mock content -->
                   <div class="space-y-4">
                     <div class="flex items-center justify-between p-4 bg-green-500/10 border border-green-500/30 rounded-lg">
                       <div class="flex items-center">
@@ -233,7 +261,11 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                         <div class="text-slate-400 text-xs mb-1">Sankce</div>
                         <div class="flex items-center">
                           <svg class="w-4 h-4 text-green-400 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            <path
+                              fill-rule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                              clip-rule="evenodd"
+                            />
                           </svg>
                           <span class="text-white text-sm">Clear</span>
                         </div>
@@ -242,7 +274,11 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                         <div class="text-slate-400 text-xs mb-1">Insolvence</div>
                         <div class="flex items-center">
                           <svg class="w-4 h-4 text-green-400 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            <path
+                              fill-rule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                              clip-rule="evenodd"
+                            />
                           </svg>
                           <span class="text-white text-sm">Clear</span>
                         </div>
@@ -251,7 +287,11 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                         <div class="text-slate-400 text-xs mb-1">Trestni rejstrik</div>
                         <div class="flex items-center">
                           <svg class="w-4 h-4 text-green-400 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            <path
+                              fill-rule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                              clip-rule="evenodd"
+                            />
                           </svg>
                           <span class="text-white text-sm">Clear</span>
                         </div>
@@ -260,7 +300,11 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                         <div class="text-slate-400 text-xs mb-1">PEP Status</div>
                         <div class="flex items-center">
                           <svg class="w-4 h-4 text-green-400 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            <path
+                              fill-rule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                              clip-rule="evenodd"
+                            />
                           </svg>
                           <span class="text-white text-sm">Not PEP</span>
                         </div>
@@ -270,7 +314,12 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                     <div class="p-3 bg-violet-500/10 border border-violet-500/30 rounded-lg">
                       <div class="flex items-center text-violet-400 text-sm">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                          />
                         </svg>
                         Kandidat splnuje CER pozadavky pro kritickou infrastrukturu
                       </div>
@@ -282,8 +331,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                     <span class="text-violet-400">23 zdroju skenovano</span>
                   </div>
                 </div>
-
-                <!-- Floating badge -->
+                
+    <!-- Floating badge -->
                 <div class="absolute -top-4 -right-4 bg-gradient-to-r from-violet-500 to-purple-500 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg">
                   CER Compliant
                 </div>
@@ -292,15 +341,20 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
           </div>
         </div>
       </section>
-
-      <!-- CER Compliance Info -->
+      
+    <!-- CER Compliance Info -->
       <section class="py-12 bg-violet-50 border-b border-violet-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col md:flex-row items-center justify-center gap-8 text-center md:text-left">
             <div class="flex items-center gap-4">
               <div class="w-16 h-16 bg-violet-100 rounded-xl flex items-center justify-center">
                 <svg class="w-8 h-8 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  />
                 </svg>
               </div>
               <div>
@@ -318,8 +372,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
           </div>
         </div>
       </section>
-
-      <!-- Problem/Solution Section -->
+      
+    <!-- Problem/Solution Section -->
       <section class="py-20 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid lg:grid-cols-2 gap-16">
@@ -327,7 +381,12 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             <div>
               <div class="inline-flex items-center px-3 py-1 rounded-full bg-red-100 text-red-600 text-sm mb-6">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
                 Problem
               </div>
@@ -336,33 +395,53 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
               </h2>
               <ul class="space-y-4">
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                   <span class="text-slate-600">Background check jednoho kandidata trva az 2 hodiny</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                   <span class="text-slate-600">CER vyzaduje provereni v 15+ registrech - manualne nezvladnutelne</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                   <span class="text-slate-600">Chybejici audit trail = riziko pokuty az 5M Kc</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                   <span class="text-slate-600">HR nema kapacitu zpracovat vsechny kandidaty</span>
                 </li>
               </ul>
             </div>
-
-            <!-- Solution -->
+            
+    <!-- Solution -->
             <div>
               <div class="inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-600 text-sm mb-6">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -375,25 +454,45 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
               </h2>
               <ul class="space-y-4">
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
                   <span class="text-slate-600">Kompletni screening za 15 minut misto hodin</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
                   <span class="text-slate-600">Automaticka kontrola vsech CER pozadovanych registru</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
                   <span class="text-slate-600">Kompletni audit trail pro regulatora</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
                   <span class="text-slate-600">Batch processing - desitky kandidatu najednou</span>
@@ -403,8 +502,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
           </div>
         </div>
       </section>
-
-      <!-- Features Section -->
+      
+    <!-- Features Section -->
       <section class="py-20 bg-slate-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-16">
@@ -421,7 +520,12 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-violet-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  />
                 </svg>
               </div>
               <h3 class="text-xl font-bold text-slate-900 mb-3">CER Checklist</h3>
@@ -429,17 +533,40 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                 Automaticka kontrola vsech bodu pozadovanych zakonem o kriticke infrastrukture.
               </p>
               <ul class="space-y-2 text-sm text-slate-500">
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Trestni bezuhonnost</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Sankce a PEP</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Insolvence, exekuce</li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Trestni bezuhonnost
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Sankce a PEP
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Insolvence, exekuce
+                </li>
               </ul>
             </div>
-
-            <!-- Feature 2 -->
+            
+    <!-- Feature 2 -->
             <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                  />
                 </svg>
               </div>
               <h3 class="text-xl font-bold text-slate-900 mb-3">Audit Trail</h3>
@@ -447,17 +574,40 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                 Kompletni zaznam vsech kontrol pro regulatora a interni audit.
               </p>
               <ul class="space-y-2 text-sm text-slate-500">
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Casove razitka</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>PDF export</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Archivace 7 let</li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Casove razitka
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>PDF export
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Archivace 7 let
+                </li>
               </ul>
             </div>
-
-            <!-- Feature 3 -->
+            
+    <!-- Feature 3 -->
             <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                  />
                 </svg>
               </div>
               <h3 class="text-xl font-bold text-slate-900 mb-3">Batch Processing</h3>
@@ -465,16 +615,34 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                 Provereni desitky kandidatu najednou. Idealni pro hromadny nabor.
               </p>
               <ul class="space-y-2 text-sm text-slate-500">
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>CSV/Excel import</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Paralelni zpracovani</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Summary report</li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>CSV/Excel import
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Paralelni zpracovani
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Summary report
+                </li>
               </ul>
             </div>
           </div>
         </div>
       </section>
-
-      <!-- Pricing Section -->
+      
+    <!-- Pricing Section -->
       <section class="py-20 bg-slate-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-16">
@@ -506,27 +674,63 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
 
               <ul class="space-y-4 mb-8">
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   30 kompletních screeningu
                 </li>
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   CER compliance checklist
                 </li>
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   1h training pro HR tym
                 </li>
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   Audit trail + export
                 </li>
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   Email support
                 </li>
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   30 dni platnost
                 </li>
               </ul>
@@ -545,8 +749,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
           </div>
         </div>
       </section>
-
-      <!-- FAQ Section -->
+      
+    <!-- FAQ Section -->
       <section class="py-20 bg-white">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-16">
@@ -561,14 +765,19 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                   phx-value-index={index}
                   class="w-full flex items-center justify-between p-6 text-left bg-white hover:bg-slate-50"
                 >
-                  <span class="font-medium text-slate-900"><%= faq.question %></span>
-                  <svg class={"w-5 h-5 text-slate-500 transition-transform #{if @faq_open == index, do: "rotate-180"}"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <span class="font-medium text-slate-900">{faq.question}</span>
+                  <svg
+                    class={"w-5 h-5 text-slate-500 transition-transform #{if @faq_open == index, do: "rotate-180"}"}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
                 <%= if @faq_open == index do %>
                   <div class="px-6 pb-6 text-slate-600">
-                    <%= faq.answer %>
+                    {faq.answer}
                   </div>
                 <% end %>
               </div>
@@ -576,8 +785,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
           </div>
         </div>
       </section>
-
-      <!-- Final CTA -->
+      
+    <!-- Final CTA -->
       <section class="py-20 bg-gradient-to-r from-violet-600 to-purple-600">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
@@ -602,8 +811,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
           </div>
         </div>
       </section>
-
-      <!-- Footer -->
+      
+    <!-- Footer -->
       <footer class="bg-slate-900 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col md:flex-row justify-between items-center">
@@ -619,8 +828,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
           </div>
         </div>
       </footer>
-
-      <!-- Contact Modal -->
+      
+    <!-- Contact Modal -->
       <%= if @show_contact_modal do %>
         <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
           <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
@@ -726,23 +935,28 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
     [
       %{
         question: "Jsme pod zakonem o kriticke infrastrukture (CER)?",
-        answer: "Zakon 266/2025 Sb. se vztahuje na provozovatele kriticke infrastruktury v energetice, vodohospodarstvi, zdravotnictvi, doprave, financich, digitalni infrastrukture a dalsich sektorech. Pokud si nejste jisti, kontaktujte nas - pomuzeme vam urcit, zda se vas zakon tyka."
+        answer:
+          "Zakon 266/2025 Sb. se vztahuje na provozovatele kriticke infrastruktury v energetice, vodohospodarstvi, zdravotnictvi, doprave, financich, digitalni infrastrukture a dalsich sektorech. Pokud si nejste jisti, kontaktujte nas - pomuzeme vam urcit, zda se vas zakon tyka."
       },
       %{
         question: "Jak rychle dostanu vysledky screeningu?",
-        answer: "Typicky screening trva 10-20 minut v zavislosti na komplexnosti kandidata. Batch processing vice kandidatu najednou funguje paralelne, takze cas se neznasobiuje."
+        answer:
+          "Typicky screening trva 10-20 minut v zavislosti na komplexnosti kandidata. Batch processing vice kandidatu najednou funguje paralelne, takze cas se neznasobiuje."
       },
       %{
         question: "Jake registry proverujete?",
-        answer: "Proverujeme vsechny CER pozadovane registry: Rejstrik trestu, Insolventni rejstrik, Exekutorske rejstriky, Sankcni seznamy (EU, US, UN), PEP databaze, a dalsi. Celkem 23 zdroju automaticky."
+        answer:
+          "Proverujeme vsechny CER pozadovane registry: Rejstrik trestu, Insolventni rejstrik, Exekutorske rejstriky, Sankcni seznamy (EU, US, UN), PEP databaze, a dalsi. Celkem 23 zdroju automaticky."
       },
       %{
         question: "Mame existujici HRIS - jde integrovat?",
-        answer: "Ano, nabizime API pro integraci s vasim HR systemem. V pilotu vam ukazeme, jak lze screening spustit primo z vaseho HRIS nebo ATS."
+        answer:
+          "Ano, nabizime API pro integraci s vasim HR systemem. V pilotu vam ukazeme, jak lze screening spustit primo z vaseho HRIS nebo ATS."
       },
       %{
         question: "Jak dlouho uchovavate data?",
-        answer: "Data uchovavame po dobu 7 let v souladu s CER pozadavky. Vsechny zaznamy jsou sifrovane a pristup je logovany pro audit trail."
+        answer:
+          "Data uchovavame po dobu 7 let v souladu s CER pozadavky. Vsechny zaznamy jsou sifrovane a pristup je logovany pro audit trail."
       }
     ]
   end

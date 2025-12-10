@@ -20,11 +20,12 @@ defmodule Prismatic.Evolution.Validator do
   @spec execute(atom(), atom(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def execute(_scope, _intensity, _session_id, _opts \\ []) do
     # Stub implementation - returns validation passed
-    {:ok, %{
-      valid: true,
-      errors: [],
-      warnings: [],
-      validated_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       valid: true,
+       errors: [],
+       warnings: [],
+       validated_at: DateTime.utc_now()
+     }}
   end
 end

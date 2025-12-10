@@ -46,11 +46,12 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
   describe "gather_intelligence/3 - Email" do
     @tag timeout: 60_000
     test "gathers intelligence for valid email" do
-      result = RealIntelligenceSources.gather_intelligence(
-        "test@gmail.com",
-        :email,
-        timeout: 30_000
-      )
+      result =
+        RealIntelligenceSources.gather_intelligence(
+          "test@gmail.com",
+          :email,
+          timeout: 30_000
+        )
 
       assert {:ok, intel} = result
       assert intel.identifier == "test@gmail.com"
@@ -75,10 +76,11 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
 
     @tag timeout: 60_000
     test "validates email and returns validation data" do
-      {:ok, intel} = RealIntelligenceSources.gather_intelligence(
-        "test@example.com",
-        :email
-      )
+      {:ok, intel} =
+        RealIntelligenceSources.gather_intelligence(
+          "test@example.com",
+          :email
+        )
 
       validation = intel.intelligence.email.validation
       assert is_boolean(validation.valid_format)
@@ -87,19 +89,21 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
     end
 
     test "detects free email providers" do
-      {:ok, intel} = RealIntelligenceSources.gather_intelligence(
-        "test@gmail.com",
-        :email
-      )
+      {:ok, intel} =
+        RealIntelligenceSources.gather_intelligence(
+          "test@gmail.com",
+          :email
+        )
 
       assert intel.intelligence.email.validation.is_free_provider == true
     end
 
     test "handles invalid email format" do
-      result = RealIntelligenceSources.gather_intelligence(
-        "not-an-email",
-        :email
-      )
+      result =
+        RealIntelligenceSources.gather_intelligence(
+          "not-an-email",
+          :email
+        )
 
       # May return error or result with lower confidence
       case result do
@@ -119,11 +123,12 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
     @tag :external_api
     test "gathers intelligence for valid Czech ICO" do
       # Use a real Czech company ICO (Skoda Auto)
-      result = RealIntelligenceSources.gather_intelligence(
-        "00177041",
-        :ico,
-        timeout: 30_000
-      )
+      result =
+        RealIntelligenceSources.gather_intelligence(
+          "00177041",
+          :ico,
+          timeout: 30_000
+        )
 
       assert {:ok, intel} = result
       assert intel.identifier == "00177041"
@@ -146,10 +151,11 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
     @tag timeout: 60_000
     @tag :external_api
     test "returns not_found for non-existent ICO" do
-      {:ok, intel} = RealIntelligenceSources.gather_intelligence(
-        "99999999",
-        :ico
-      )
+      {:ok, intel} =
+        RealIntelligenceSources.gather_intelligence(
+          "99999999",
+          :ico
+        )
 
       # Should have low confidence for non-existent company
       assert intel.confidence <= 0.5
@@ -159,11 +165,12 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
   describe "gather_intelligence/3 - Domain" do
     @tag timeout: 60_000
     test "gathers DNS intelligence for domain" do
-      {:ok, intel} = RealIntelligenceSources.gather_intelligence(
-        "google.com",
-        :domain,
-        timeout: 30_000
-      )
+      {:ok, intel} =
+        RealIntelligenceSources.gather_intelligence(
+          "google.com",
+          :domain,
+          timeout: 30_000
+        )
 
       assert intel.identifier == "google.com"
       assert intel.identifier_type == :domain
@@ -181,10 +188,11 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
 
     @tag timeout: 60_000
     test "detects email security records" do
-      {:ok, intel} = RealIntelligenceSources.gather_intelligence(
-        "gmail.com",
-        :domain
-      )
+      {:ok, intel} =
+        RealIntelligenceSources.gather_intelligence(
+          "gmail.com",
+          :domain
+        )
 
       dns = intel.intelligence.domain.dns
       assert dns.has_spf == true
@@ -194,11 +202,12 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
 
   describe "gather_intelligence/3 - Skip Sources" do
     test "respects skip_sources option" do
-      {:ok, intel} = RealIntelligenceSources.gather_intelligence(
-        "test@example.com",
-        :email,
-        skip_sources: [:hibp]
-      )
+      {:ok, intel} =
+        RealIntelligenceSources.gather_intelligence(
+          "test@example.com",
+          :email,
+          skip_sources: [:hibp]
+        )
 
       # HIBP should not be in sources if skipped
       refute :hibp in intel.sources_queried
@@ -207,29 +216,32 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
 
   describe "gather_intelligence/3 - Edge Cases" do
     test "handles unsupported identifier type" do
-      result = RealIntelligenceSources.gather_intelligence(
-        "some-value",
-        :unknown_type
-      )
+      result =
+        RealIntelligenceSources.gather_intelligence(
+          "some-value",
+          :unknown_type
+        )
 
       assert {:error, {:unsupported_identifier_type, :unknown_type}} = result
     end
 
     test "includes duration in response" do
-      {:ok, intel} = RealIntelligenceSources.gather_intelligence(
-        "test@example.com",
-        :email
-      )
+      {:ok, intel} =
+        RealIntelligenceSources.gather_intelligence(
+          "test@example.com",
+          :email
+        )
 
       assert is_integer(intel.duration_ms)
       assert intel.duration_ms >= 0
     end
 
     test "metadata indicates real data" do
-      {:ok, intel} = RealIntelligenceSources.gather_intelligence(
-        "test@example.com",
-        :email
-      )
+      {:ok, intel} =
+        RealIntelligenceSources.gather_intelligence(
+          "test@example.com",
+          :email
+        )
 
       assert intel.metadata.real_data == true
     end
@@ -237,10 +249,11 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
 
   describe "IP Intelligence (Stub)" do
     test "returns stub response for IP" do
-      {:ok, intel} = RealIntelligenceSources.gather_intelligence(
-        "8.8.8.8",
-        :ip
-      )
+      {:ok, intel} =
+        RealIntelligenceSources.gather_intelligence(
+          "8.8.8.8",
+          :ip
+        )
 
       assert intel.identifier == "8.8.8.8"
       assert intel.identifier_type == :ip
@@ -251,10 +264,11 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
 
   describe "Phone Intelligence (Stub)" do
     test "returns stub response for phone" do
-      {:ok, intel} = RealIntelligenceSources.gather_intelligence(
-        "+420123456789",
-        :phone
-      )
+      {:ok, intel} =
+        RealIntelligenceSources.gather_intelligence(
+          "+420123456789",
+          :phone
+        )
 
       assert intel.identifier == "+420123456789"
       assert intel.identifier_type == :phone

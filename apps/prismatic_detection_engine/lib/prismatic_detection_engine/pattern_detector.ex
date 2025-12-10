@@ -1333,8 +1333,12 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     %{nodes: nodes, edges: edges} = network
 
     case {nodes, edges} do
-      {[], _} -> nil
-      {_, []} -> nil
+      {[], _} ->
+        nil
+
+      {_, []} ->
+        nil
+
       _ ->
         # Calculate degree centrality for each node
         adjacency = build_adjacency_map(edges)
@@ -1428,9 +1432,16 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     %{nodes: nodes, edges: edges} = network
 
     case {nodes, edges} do
-      {[], _} -> nil
-      {_, []} -> nil
-      {nodes, ^edges} when length(nodes) < 3 -> nil  # Need at least 3 nodes for bridges
+      {[], _} ->
+        nil
+
+      {_, []} ->
+        nil
+
+      # Need at least 3 nodes for bridges
+      {nodes, ^edges} when length(nodes) < 3 ->
+        nil
+
       _ ->
         # Build adjacency list for efficient traversal
         adjacency = build_adjacency_map(edges)
@@ -2948,7 +2959,8 @@ defmodule PrismaticDetectionEngine.PatternDetector do
         numbers
         |> Enum.map(fn x -> :math.pow(x - mean, 2) end)
         |> Enum.sum()
-        |> Kernel./(length(numbers) - 1)  # Sample standard deviation
+        # Sample standard deviation
+        |> Kernel./(length(numbers) - 1)
 
       :math.sqrt(variance)
     end

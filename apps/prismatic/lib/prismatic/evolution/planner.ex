@@ -20,11 +20,12 @@ defmodule Prismatic.Evolution.Planner do
   @spec execute(atom(), atom(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def execute(_scope, _intensity, _session_id, _opts \\ []) do
     # Stub implementation - returns a basic evolution plan
-    {:ok, %{
-      steps: [],
-      estimated_duration: 0,
-      risk_level: :low,
-      planned_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       steps: [],
+       estimated_duration: 0,
+       risk_level: :low,
+       planned_at: DateTime.utc_now()
+     }}
   end
 end

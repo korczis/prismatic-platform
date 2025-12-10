@@ -7,12 +7,15 @@ defmodule Prismatic.GoldenPath.InputNormalizer do
   """
 
   @type identifier_type :: :email | :domain | :ico | :phone | :ip | :person
-  @type normalized_result :: {:ok, %{
-    type: identifier_type(),
-    value: String.t(),
-    domain: String.t() | nil,
-    metadata: map()
-  }} | {:error, term()}
+  @type normalized_result ::
+          {:ok,
+           %{
+             type: identifier_type(),
+             value: String.t(),
+             domain: String.t() | nil,
+             metadata: map()
+           }}
+          | {:error, term()}
 
   @doc """
   Normalizes the input and detects its type.
@@ -32,19 +35,34 @@ defmodule Prismatic.GoldenPath.InputNormalizer do
     cond do
       email?(input) ->
         email_domain = extract_email_domain(input)
-        {:ok, %{type: :email, value: String.downcase(input), domain: email_domain, metadata: %{original: input}}}
+
+        {:ok,
+         %{
+           type: :email,
+           value: String.downcase(input),
+           domain: email_domain,
+           metadata: %{original: input}
+         }}
 
       ico?(input) ->
-        {:ok, %{type: :ico, value: normalize_ico(input), domain: nil, metadata: %{original: input}}}
+        {:ok,
+         %{type: :ico, value: normalize_ico(input), domain: nil, metadata: %{original: input}}}
 
       domain?(input) ->
-        {:ok, %{type: :domain, value: String.downcase(input), domain: String.downcase(input), metadata: %{original: input}}}
+        {:ok,
+         %{
+           type: :domain,
+           value: String.downcase(input),
+           domain: String.downcase(input),
+           metadata: %{original: input}
+         }}
 
       ip?(input) ->
         {:ok, %{type: :ip, value: input, domain: nil, metadata: %{original: input}}}
 
       phone?(input) ->
-        {:ok, %{type: :phone, value: normalize_phone(input), domain: nil, metadata: %{original: input}}}
+        {:ok,
+         %{type: :phone, value: normalize_phone(input), domain: nil, metadata: %{original: input}}}
 
       true ->
         # Default to person/general search
@@ -64,8 +82,11 @@ defmodule Prismatic.GoldenPath.InputNormalizer do
 
   defp domain?(input) do
     not String.contains?(input, "@") and
-    String.contains?(input, ".") and
-    String.match?(input, ~r/^[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?)+$/)
+      String.contains?(input, ".") and
+      String.match?(
+        input,
+        ~r/^[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?)+$/
+      )
   end
 
   defp ip?(input) do

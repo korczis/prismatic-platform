@@ -21,7 +21,9 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
   # Helper to stop and restart WarningAggregator with fresh state
   defp restart_aggregator(opts) do
     case Process.whereis(WarningAggregator) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 1000)
@@ -41,7 +43,9 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
   # Helper to stop and restart HealthIntegration with fresh state
   defp restart_health_integration(opts) do
     case Process.whereis(HealthIntegration) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 1000)
@@ -61,7 +65,9 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
   # Helper to stop and restart WarningSupervisor with fresh state
   defp restart_supervisor(opts) do
     case Process.whereis(WarningSupervisor) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           Supervisor.stop(pid, :normal, 1000)
@@ -80,12 +86,15 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
 
   defp wait_for_process_to_stop(name, timeout) when timeout > 0 do
     case Process.whereis(name) do
-      nil -> :ok
+      nil ->
+        :ok
+
       _ ->
         Process.sleep(10)
         wait_for_process_to_stop(name, timeout - 10)
     end
   end
+
   defp wait_for_process_to_stop(_name, _timeout), do: :timeout
 
   describe "timestamp boundary conditions" do
@@ -110,7 +119,8 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
     end
 
     test "handles very large timestamp" do
-      future_ts = System.system_time(:millisecond) + 1_000_000_000_000  # Way in future
+      # Way in future
+      future_ts = System.system_time(:millisecond) + 1_000_000_000_000
       WarningAggregator.capture_warning(:warning, "Future timestamp", %{}, future_ts)
       Process.sleep(50)
 
@@ -118,7 +128,8 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
     end
 
     test "handles timestamp at exactly retention boundary" do
-      retention_boundary = System.system_time(:millisecond) - 300_000  # Exactly 5 minutes
+      # Exactly 5 minutes
+      retention_boundary = System.system_time(:millisecond) - 300_000
       WarningAggregator.capture_warning(:warning, "Boundary timestamp", %{}, retention_boundary)
       Process.sleep(50)
 
@@ -279,7 +290,8 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
     end
 
     test "handles very long message" do
-      long_message = String.duplicate("A", 1_000_000)  # 1MB message
+      # 1MB message
+      long_message = String.duplicate("A", 1_000_000)
       WarningAggregator.capture_warning(:warning, long_message, %{})
       Process.sleep(200)
 
@@ -410,7 +422,8 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
       children = Supervisor.which_children(pid)
       assert length(children) >= 1
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
     end
 
     test "handles rapid start/stop cycles" do
@@ -433,6 +446,7 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
 
       # Crash a child
       aggregator_pid = Process.whereis(WarningAggregator)
+
       if aggregator_pid do
         Process.exit(aggregator_pid, :kill)
       end
@@ -451,7 +465,8 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
       assert is_map(status)
       assert status.supervisor == :running
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
     end
   end
 
@@ -512,7 +527,8 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
       stats = WarningAggregator.get_stats()
       assert stats.total_warnings == 0
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
     end
 
     test "cleanup with all warnings old" do
@@ -538,7 +554,8 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
       # After cleanup, old warnings should be removed (may have stragglers from other tests)
       assert stats_after.total_warnings < stats_before.total_warnings
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
     end
 
     test "cleanup with all warnings recent" do
@@ -560,9 +577,11 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
 
       stats_after = WarningAggregator.get_stats()
       # Recent warnings should not be removed, count should stay same or increase
-      assert stats_after.total_warnings >= stats_before.total_warnings - 1  # Allow small variance
+      # Allow small variance
+      assert stats_after.total_warnings >= stats_before.total_warnings - 1
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
     end
   end
 
@@ -592,7 +611,8 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
       # Should trigger at exactly 3 (or process gracefully handled Redis failure)
       case Process.whereis(WarningAggregator) do
         pid when is_pid(pid) -> assert Process.alive?(pid)
-        nil -> assert true  # Acceptable if Redis caused crash
+        # Acceptable if Redis caused crash
+        nil -> assert true
       end
     end
 
@@ -606,7 +626,8 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
       # Should not trigger healing yet
       case Process.whereis(WarningAggregator) do
         pid when is_pid(pid) -> assert Process.alive?(pid)
-        nil -> assert true  # Acceptable if Redis caused crash
+        # Acceptable if Redis caused crash
+        nil -> assert true
       end
     end
 
@@ -623,7 +644,8 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
       # Should still be running, healing should not trigger
       case Process.whereis(WarningAggregator) do
         pid when is_pid(pid) -> assert Process.alive?(pid)
-        nil -> assert true  # Acceptable if Redis caused crash
+        # Acceptable if Redis caused crash
+        nil -> assert true
       end
     end
 
@@ -648,7 +670,8 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
       # Should handle all triggers without issues (or gracefully handled Redis failure)
       case Process.whereis(WarningAggregator) do
         pid when is_pid(pid) -> assert Process.alive?(pid)
-        nil -> assert true  # Acceptable if Redis caused crash
+        # Acceptable if Redis caused crash
+        nil -> assert true
       end
     end
   end

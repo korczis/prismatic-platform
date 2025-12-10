@@ -81,6 +81,40 @@ defmodule PrismaticDark.Ethics.DataIntegrityScanner do
     GenServer.call(__MODULE__, {:validate_data, data})
   end
 
+  @doc """
+  Force immediate integrity scan (alias for scan_now).
+  Used by UI components for triggering manual scans.
+  """
+  def force_scan do
+    scan_now()
+  end
+
+  @doc """
+  Get the results of the most recent scan.
+  Returns a map with scan statistics and any detected violations.
+  """
+  def get_scan_results do
+    case status() do
+      %{last_scan: nil} ->
+        %{
+          status: :no_scans_yet,
+          violations: 0,
+          last_scan: nil,
+          message: "No scans have been performed yet"
+        }
+
+      status_data ->
+        %{
+          status: :scan_complete,
+          violations: Map.get(status_data, :violations_detected, 0),
+          last_scan: Map.get(status_data, :last_scan),
+          last_deep_scan: Map.get(status_data, :last_deep_scan),
+          scan_count: Map.get(status_data, :scan_count, 0),
+          scanning_active: Map.get(status_data, :scanning_active, true)
+        }
+    end
+  end
+
   # GenServer callbacks
 
   @impl true

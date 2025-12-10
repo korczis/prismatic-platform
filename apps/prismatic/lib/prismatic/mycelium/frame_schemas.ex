@@ -32,11 +32,16 @@ defmodule Prismatic.Mycelium.FrameSchemas do
 
   # TTL configurations in seconds
   @ttl_config %{
-    agent: 86_400,     # 24 hours
-    command: 3_600,    # 1 hour
-    mcp: 300,          # 5 minutes
-    pipeline: 43_200,  # 12 hours
-    signal: 60         # 1 minute
+    # 24 hours
+    agent: 86_400,
+    # 1 hour
+    command: 3_600,
+    # 5 minutes
+    mcp: 300,
+    # 12 hours
+    pipeline: 43_200,
+    # 1 minute
+    signal: 60
   }
 
   # AgentFrame - Represents AIAD agent state in Blackboard
@@ -509,7 +514,9 @@ defmodule Prismatic.Mycelium.FrameSchemas do
   def validate_frame(%AgentFrame{} = frame) do
     errors = []
     errors = if is_nil(frame.id), do: ["id is required" | errors], else: errors
-    errors = if is_nil(frame.schema_version), do: ["schema_version is required" | errors], else: errors
+
+    errors =
+      if is_nil(frame.schema_version), do: ["schema_version is required" | errors], else: errors
 
     if errors == [], do: :ok, else: {:error, errors}
   end

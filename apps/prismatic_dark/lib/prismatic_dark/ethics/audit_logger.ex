@@ -89,6 +89,51 @@ defmodule PrismaticDark.Ethics.AuditLogger do
     GenServer.call(__MODULE__, {:export_logs, format, time_range})
   end
 
+  @doc """
+  Export audit log to a file.
+  Returns {:ok, path} on success or {:error, reason} on failure.
+  """
+  def export_audit_log do
+    case export_logs(:json, :all) do
+      {:ok, json_data} ->
+        timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(~r/[:\-]/, "_")
+        filename = "audit_log_#{timestamp}.json"
+        path = Path.join(System.tmp_dir!(), filename)
+
+        case File.write(path, json_data) do
+          :ok -> {:ok, path}
+          {:error, reason} -> {:error, reason}
+        end
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Get recent activities for display.
+  Returns a list of recent audit entries formatted for UI display.
+  """
+  def get_recent_activities(limit \\ 50) do
+    case GenServer.call(__MODULE__, :get_statistics) do
+      %{recent_activities: activities} ->
+        activities
+        |> Enum.take(limit)
+        |> Enum.map(fn activity ->
+          %{
+            type: Map.get(activity, :activity, :unknown),
+            details: Map.get(activity, :category, "") |> to_string(),
+            timestamp: Map.get(activity, :timestamp, DateTime.utc_now())
+          }
+        end)
+
+      _ ->
+        []
+    end
+  rescue
+    _ -> []
+  end
+
   # GenServer callbacks
 
   @impl true

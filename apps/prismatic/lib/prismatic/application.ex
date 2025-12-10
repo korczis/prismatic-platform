@@ -340,10 +340,11 @@ defmodule Prismatic.Application do
           # Captures all Logger.warning calls across the platform and routes to self-healing infrastructure
           # Integrates with existing Prismatic.Healing.CompileIngest and Prismatic.Health systems
           # Enables automatic self-healing trigger mechanisms based on warning patterns
-          {Prismatic.Healing.WarningSupervisor, [
-            self_healing_enabled: true,
-            logger_backend_enabled: true
-          ]}
+          {Prismatic.Healing.WarningSupervisor,
+           [
+             self_healing_enabled: true,
+             logger_backend_enabled: true
+           ]}
         ]
 
     # Start periodic cleanup for chat sessions (commented out for MCP demo)

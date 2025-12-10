@@ -10,8 +10,11 @@ defmodule PrismaticWeb.StreamingChannelE2ETest do
   """
 
   use PrismaticWeb.ChannelCase
-  use ExUnit.Case, async: false # Sequential for proper state isolation
+  # Sequential for proper state isolation
+  use ExUnit.Case, async: false
 
+  alias Phoenix.Socket.Message
+  alias Phoenix.Socket.Reply
   alias PrismaticWeb.StreamingChannel
   alias PrismaticWeb.UserSocket
 
@@ -47,11 +50,12 @@ defmodule PrismaticWeb.StreamingChannelE2ETest do
       assert is_binary(stream_ref)
 
       # Should receive stream completion
-      assert_receive %Phoenix.Socket.Message{
-        topic: "streaming:" <> ^session_id,
-        event: "stream_complete",
-        payload: %{response: response, usage: usage}
-      }, 5000
+      assert_receive %Message{
+                       topic: "streaming:" <> ^session_id,
+                       event: "stream_complete",
+                       payload: %{response: response, usage: usage}
+                     },
+                     5000
 
       # Step 4: Verify response quality
       assert is_binary(response)
@@ -69,14 +73,15 @@ defmodule PrismaticWeb.StreamingChannelE2ETest do
       sessions = for i <- 1..3, do: "concurrent_session_#{i}_#{System.unique_integer()}"
 
       # Connect all sessions
-      sockets = Enum.map(sessions, fn session_id ->
-        {:ok, _, socket} =
-          UserSocket
-          |> socket("user_#{session_id}", %{user_id: "user_#{session_id}"})
-          |> subscribe_and_join(StreamingChannel, "streaming:#{session_id}", %{})
+      sockets =
+        Enum.map(sessions, fn session_id ->
+          {:ok, _, socket} =
+            UserSocket
+            |> socket("user_#{session_id}", %{user_id: "user_#{session_id}"})
+            |> subscribe_and_join(StreamingChannel, "streaming:#{session_id}", %{})
 
-        {session_id, socket}
-      end)
+          {session_id, socket}
+        end)
 
       # Start streaming on all sessions simultaneously
       Enum.each(sockets, fn {session_id, socket} ->
@@ -93,10 +98,11 @@ defmodule PrismaticWeb.StreamingChannelE2ETest do
 
       # Verify all streams complete independently
       Enum.each(sessions, fn session_id ->
-        assert_receive %Phoenix.Socket.Message{
-          topic: "streaming:" <> ^session_id,
-          event: "stream_complete"
-        }, 10000
+        assert_receive %Message{
+                         topic: "streaming:" <> ^session_id,
+                         event: "stream_complete"
+                       },
+                       10_000
       end)
     end
 
@@ -122,16 +128,18 @@ defmodule PrismaticWeb.StreamingChannelE2ETest do
 
       # Should receive stop confirmation (or error if stream already completed)
       receive do
-        %Phoenix.Socket.Reply{ref: ^ref, status: :ok} -> :ok
-        %Phoenix.Socket.Reply{ref: ^ref, status: :error, payload: %{reason: "not_streaming"}} -> :ok
+        %Reply{ref: ^ref, status: :ok} -> :ok
+        %Reply{ref: ^ref, status: :error, payload: %{reason: "not_streaming"}} -> :ok
       after
         100 -> flunk("No reply received for stop_stream")
       end
+
       # Only check for stream_stopped if we actually stopped the stream
       receive do
-        %Phoenix.Socket.Message{event: "stream_stopped"} -> :ok
+        %Message{event: "stream_stopped"} -> :ok
       after
-        100 -> :ok # Stream might have already completed
+        # Stream might have already completed
+        100 -> :ok
       end
     end
 
@@ -156,9 +164,10 @@ defmodule PrismaticWeb.StreamingChannelE2ETest do
       assert_push "stream_start", _payload
 
       # Should still complete (mock handles empty prompts)
-      assert_receive %Phoenix.Socket.Message{
-        event: "stream_complete"
-      }, 5000
+      assert_receive %Message{
+                       event: "stream_complete"
+                     },
+                     5000
     end
   end
 
@@ -188,9 +197,10 @@ defmodule PrismaticWeb.StreamingChannelE2ETest do
       assert latency < 100, "Stream start latency too high: #{latency}ms"
 
       # Wait for completion
-      assert_receive %Phoenix.Socket.Message{
-        event: "stream_complete"
-      }, 5000
+      assert_receive %Message{
+                       event: "stream_complete"
+                     },
+                     5000
     end
 
     @tag :performance
@@ -203,10 +213,11 @@ defmodule PrismaticWeb.StreamingChannelE2ETest do
         |> subscribe_and_join(StreamingChannel, "streaming:#{session_id}", %{})
 
       # Measure memory before
-      memory_before = case :erlang.process_info(self(), :memory) do
-        {_, mem} when is_integer(mem) -> mem
-        _ -> 0
-      end
+      memory_before =
+        case :erlang.process_info(self(), :memory) do
+          {_, mem} when is_integer(mem) -> mem
+          _ -> 0
+        end
 
       # Start streaming
       push(socket, "start_stream", %{
@@ -217,19 +228,21 @@ defmodule PrismaticWeb.StreamingChannelE2ETest do
       assert_push "stream_start", _payload
 
       # Wait for completion
-      assert_receive %Phoenix.Socket.Message{
-        event: "stream_complete"
-      }, 5000
+      assert_receive %Message{
+                       event: "stream_complete"
+                     },
+                     5000
 
       # Give GC a chance
       :erlang.garbage_collect()
       Process.sleep(10)
 
       # Measure memory after
-      memory_after = case :erlang.process_info(self(), :memory) do
-        {_, mem} when is_integer(mem) -> mem
-        _ -> 0
-      end
+      memory_after =
+        case :erlang.process_info(self(), :memory) do
+          {_, mem} when is_integer(mem) -> mem
+          _ -> 0
+        end
 
       # Memory growth should be reasonable (< 1MB for test)
       memory_growth = memory_after - memory_before

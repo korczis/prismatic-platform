@@ -17,7 +17,9 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
   # Helper to stop and restart WarningAggregator with fresh state
   defp restart_aggregator(opts) do
     case Process.whereis(WarningAggregator) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 1000)
@@ -37,7 +39,9 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
   # Helper to stop and restart HealthIntegration with fresh state
   defp restart_health_integration(opts) do
     case Process.whereis(HealthIntegration) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 1000)
@@ -57,7 +61,9 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
   # Helper to stop and restart WarningSupervisor with fresh state
   defp restart_supervisor(opts) do
     case Process.whereis(WarningSupervisor) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           Supervisor.stop(pid, :normal, 1000)
@@ -76,12 +82,15 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
 
   defp wait_for_process_to_stop(name, timeout) when timeout > 0 do
     case Process.whereis(name) do
-      nil -> :ok
+      nil ->
+        :ok
+
       _ ->
         Process.sleep(10)
         wait_for_process_to_stop(name, timeout - 10)
     end
   end
+
   defp wait_for_process_to_stop(_name, _timeout), do: :timeout
 
   describe "WarningAggregator property-based tests" do
@@ -109,7 +118,11 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
 
     property "warning counts are always non-negative" do
       check all(
-              messages <- list_of(string(:printable, min_length: 1, max_length: 100), min_length: 1, max_length: 20),
+              messages <-
+                list_of(string(:printable, min_length: 1, max_length: 100),
+                  min_length: 1,
+                  max_length: 20
+                ),
               max_runs: 30
             ) do
         # Capture multiple warnings
@@ -200,7 +213,8 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
         sorted = Enum.sort(timestamps)
         assert timestamps == sorted
 
-        _ = new_pid  # Suppress unused variable warning
+        # Suppress unused variable warning
+        _ = new_pid
       end
     end
   end
@@ -279,7 +293,9 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
         # Crash children multiple times
         Enum.each(1..crash_count, fn _ ->
           case Process.whereis(WarningSupervisor) do
-            nil -> :ok
+            nil ->
+              :ok
+
             sup_pid ->
               if Process.alive?(sup_pid) do
                 children = Supervisor.which_children(sup_pid)
@@ -307,6 +323,7 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
           nil ->
             # Supervisor died due to restart limit - acceptable
             assert true
+
           sup_pid ->
             if Process.alive?(sup_pid) do
               final_children = Supervisor.which_children(sup_pid)
@@ -317,7 +334,8 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
             end
         end
 
-        _ = supervisor_pid  # Suppress unused variable warning
+        # Suppress unused variable warning
+        _ = supervisor_pid
       end
     end
 
@@ -337,7 +355,8 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
         assert Map.has_key?(status, :aggregator)
         assert status.supervisor == :running
 
-        _ = supervisor_pid  # Suppress unused variable warning
+        # Suppress unused variable warning
+        _ = supervisor_pid
       end
     end
   end
@@ -353,7 +372,11 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
 
     property "warnings captured match warnings retrieved" do
       check all(
-              messages <- list_of(string(:printable, min_length: 1, max_length: 50), min_length: 1, max_length: 10),
+              messages <-
+                list_of(string(:printable, min_length: 1, max_length: 50),
+                  min_length: 1,
+                  max_length: 10
+                ),
               max_runs: 15
             ) do
         # Capture warnings
@@ -381,7 +404,8 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
 
     property "health integration responds to warning patterns" do
       check all(
-              category <- member_of([:compile, :performance, :critical, :database, :network, :general]),
+              category <-
+                member_of([:compile, :performance, :critical, :database, :network, :general]),
               count <- integer(1..5),
               max_runs: 15
             ) do
@@ -424,6 +448,7 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
               # Process crashed - acceptable if Redis caused cascade
               assert true
             end
+
           nil ->
             # Process not started or crashed - acceptable
             assert true
@@ -475,11 +500,13 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
             else
               assert true
             end
+
           nil ->
             assert true
         end
 
-        _ = supervisor_pid  # Suppress unused variable warning
+        # Suppress unused variable warning
+        _ = supervisor_pid
       end
     end
 
@@ -529,11 +556,13 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
             else
               assert true
             end
+
           nil ->
             assert true
         end
 
-        _ = supervisor_pid  # Suppress unused variable warning
+        # Suppress unused variable warning
+        _ = supervisor_pid
       end
     end
   end

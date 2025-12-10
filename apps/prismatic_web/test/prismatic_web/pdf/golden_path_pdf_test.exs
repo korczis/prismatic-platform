@@ -54,8 +54,10 @@ defmodule PrismaticWeb.PDF.GoldenPathPDFTest do
       # Should at least generate HTML without crashing
       case GoldenPathPDF.generate(result) do
         {:ok, _pdf_binary} -> :ok
-        {:error, {:exit, _}} -> :ok  # ChromicPDF not available
-        {:error, _reason} -> :ok  # Other errors acceptable for minimal input
+        # ChromicPDF not available
+        {:error, {:exit, _}} -> :ok
+        # Other errors acceptable for minimal input
+        {:error, _reason} -> :ok
       end
     end
 

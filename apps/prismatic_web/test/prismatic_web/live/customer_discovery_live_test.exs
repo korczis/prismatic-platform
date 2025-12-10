@@ -17,7 +17,6 @@ defmodule PrismaticWeb.CustomerDiscoveryLiveTest do
   use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
-  
 
   # Setup can be added as needed
 
@@ -30,24 +29,21 @@ defmodule PrismaticWeb.CustomerDiscoveryLiveTest do
     end
 
     test "displays empty state when no data exists", %{conn: conn} do
-  {:ok, view, html} = live(conn, ~p"/customer-discovery")
+      {:ok, view, html} = live(conn, ~p"/customer-discovery")
 
-  assert html =~ "No" || html =~ "empty"
-  assert has_element?(view, "[data-test='empty-state']")
-end
+      assert html =~ "No" || html =~ "empty"
+      assert has_element?(view, "[data-test='empty-state']")
+    end
 
-test "displays data when records exist", %{conn: conn} do
-  # Create test data
-  # test_record = create_test_fixture()
+    test "displays data when records exist", %{conn: conn} do
+      # Create test data
+      # test_record = create_test_fixture()
 
-  {:ok, view, html} = live(conn, ~p"/customer-discovery")
+      {:ok, view, html} = live(conn, ~p"/customer-discovery")
 
-  # assert html =~ test_record.name
-  assert has_element?(view, "[data-test='data-list']")
-end
-
-
-    
+      # assert html =~ test_record.name
+      assert has_element?(view, "[data-test='data-list']")
+    end
 
     test "sets correct initial assigns", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/customer-discovery")
@@ -57,40 +53,32 @@ end
     end
   end
 
-
   describe "handle_event/3 - User Interactions" do
     test "handles item selection", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/customer-discovery")
+      {:ok, view, _html} = live(conn, ~p"/customer-discovery")
 
-  if has_element?(view, "[data-test^='select-item-']") do
-    view
-    |> element("[data-test^='select-item-']")
-    |> render_click()
+      if has_element?(view, "[data-test^='select-item-']") do
+        view
+        |> element("[data-test^='select-item-']")
+        |> render_click()
 
-    html = render(view)
-    assert has_element?(view, "[data-test='item-selected']")
-  end
-end
+        html = render(view)
+        assert has_element?(view, "[data-test='item-selected']")
+      end
+    end
 
-test "handles sorting changes", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/customer-discovery")
+    test "handles sorting changes", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/customer-discovery")
 
-  if has_element?(view, "[data-test='sort-by']") do
-    view
-    |> element("[data-test='sort-by']")
-    |> render_click()
+      if has_element?(view, "[data-test='sort-by']") do
+        view
+        |> element("[data-test='sort-by']")
+        |> render_click()
 
-    html = render(view)
-    assert has_element?(view, "[data-test='sorted-list']")
-  end
-end
-
-
-    
-
-    
-
-    
+        html = render(view)
+        assert has_element?(view, "[data-test='sorted-list']")
+      end
+    end
 
     test "handles button clicks and navigation", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/customer-discovery")
@@ -106,9 +94,6 @@ end
     end
   end
 
-
-  
-
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
@@ -118,8 +103,6 @@ end
       assert html =~ "Customer Discovery"
       assert has_element?(view, "[data-test='customer-discovery-live']")
     end
-
-    
 
     test "handles network errors gracefully", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/customer-discovery")
@@ -142,10 +125,7 @@ end
       # Should still function normally
       assert has_element?(view, "[data-test='customer-discovery-live']")
     end
-
-    
   end
-
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
@@ -154,9 +134,10 @@ end
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
       assert html =~ "flex" || html =~ "grid"
+
       assert has_element?(view, "[class*='responsive']") ||
-             has_element?(view, "[class*='mobile']") ||
-             has_element?(view, "[class*='sm:']")
+               has_element?(view, "[class*='mobile']") ||
+               has_element?(view, "[class*='sm:']")
     end
 
     test "handles touch interactions", %{conn: conn} do
@@ -175,7 +156,6 @@ end
     end
   end
 
-
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/customer-discovery")
@@ -189,10 +169,11 @@ end
       {:ok, view, _html} = live(conn, ~p"/customer-discovery")
 
       # Should have keyboard event handlers or focusable elements
-      keyboard_support = has_element?(view, "[phx-keydown]") ||
-                       has_element?(view, "[tabindex]") ||
-                       has_element?(view, "button") ||
-                       has_element?(view, "input")
+      keyboard_support =
+        has_element?(view, "[phx-keydown]") ||
+          has_element?(view, "[tabindex]") ||
+          has_element?(view, "button") ||
+          has_element?(view, "input")
 
       assert keyboard_support, "Page should support keyboard navigation"
     end
@@ -201,15 +182,15 @@ end
       {:ok, view, html} = live(conn, ~p"/customer-discovery")
 
       # Should include screen reader friendly elements
-      sr_support = html =~ "sr-only" ||
-                  html =~ "aria-live" ||
-                  html =~ "aria-label" ||
-                  has_element?(view, "[aria-live]")
+      sr_support =
+        html =~ "sr-only" ||
+          html =~ "aria-live" ||
+          html =~ "aria-label" ||
+          has_element?(view, "[aria-live]")
 
       assert sr_support || html =~ "text", "Page should support screen readers"
     end
   end
-
 
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
@@ -223,30 +204,29 @@ end
       assert load_time < expected_time, "Page load took #{load_time}ms, expected < #{expected_time}ms"
     end
 
-    
-
     test "handles concurrent users efficiently", %{conn: conn} do
       # Simulate multiple concurrent connections
-      tasks = for _i <- 1..3 do
-        Task.async(fn ->
-          {:ok, _view, _html} = live(conn, ~p"/customer-discovery")
-          :ok
-        end)
-      end
+      tasks =
+        for _i <- 1..3 do
+          Task.async(fn ->
+            {:ok, _view, _html} = live(conn, ~p"/customer-discovery")
+            :ok
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, &(&1 == :ok)), "Should handle concurrent users"
     end
   end
 
-
   describe "Customer_discovery_live.ex Domain Features" do
     test "handles customer_discovery_live.ex-specific functionality", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/customer-discovery")
 
       # Domain-specific functionality should be present
-      domain_features = String.contains?(html, module_info.domain) ||
-                       has_element?(view, "[data-test='customer_discovery_live.ex']")
+      domain_features =
+        String.contains?(html, module_info.domain) ||
+          has_element?(view, "[data-test='customer_discovery_live.ex']")
 
       assert domain_features || String.length(html) > 100, "Should contain domain-specific features"
     end
@@ -259,19 +239,17 @@ end
     end
   end
 
-
   # Helper functions
-defp create_test_fixture(attrs \\ %{}) do
-  # Add domain-specific fixture creation
-  # Default test fixture
-  %{id: Ecto.UUID.generate(), name: "Test Item", attrs: attrs}
-end
+  defp create_test_fixture(attrs \\ %{}) do
+    # Add domain-specific fixture creation
+    # Default test fixture
+    %{id: Ecto.UUID.generate(), name: "Test Item", attrs: attrs}
+  end
 
-
-defp simulate_customer_discovery_live_ex_event(view, event_type, data \\ %{}) do
-  PubSub.broadcast(Prismatic.PubSub, "customer_discovery_live.ex_updates", {event_type, data})
-  :timer.sleep(10) # Allow event to process
-  render(view)
-end
-
+  defp simulate_customer_discovery_live_ex_event(view, event_type, data \\ %{}) do
+    PubSub.broadcast(Prismatic.PubSub, "customer_discovery_live.ex_updates", {event_type, data})
+    # Allow event to process
+    :timer.sleep(10)
+    render(view)
+  end
 end

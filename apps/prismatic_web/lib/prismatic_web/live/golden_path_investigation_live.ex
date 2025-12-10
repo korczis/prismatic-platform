@@ -15,11 +15,11 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Investigations
-  alias Phoenix.PubSub
-  alias PrismaticWeb.Analytics.GoldenPathAnalytics
-
   import Plug.CSRFProtection, only: [get_csrf_token: 0]
+
+  alias Phoenix.PubSub
+  alias Prismatic.Investigations
+  alias PrismaticWeb.Analytics.GoldenPathAnalytics
 
   # Sample investigation targets for demo purposes
   @sample_investigations [
@@ -31,7 +31,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
   @impl true
   def mount(_params, _session, socket) do
     # Generate unique session ID for analytics tracking
-    session_id = "gp_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
+    session_id = "gp_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
 
     # Track page view
     if connected?(socket) do
@@ -288,6 +288,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
         |> assign(:progress_stage, "Investigation complete!")
         |> assign(:processing, false)
         |> assign(:show_result, true)
+
       {:noreply, socket}
     rescue
       e ->
@@ -299,9 +300,11 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
           %{error: inspect(e)}
         )
 
-        socket = socket
+        socket =
+          socket
           |> assign(:error, "Failed to load report: #{inspect(e)}")
           |> assign(:processing, false)
+
         {:noreply, socket}
     end
   end
@@ -323,9 +326,11 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
       }
     )
 
-    socket = socket
+    socket =
+      socket
       |> assign(:error, "Investigation failed: #{reason}")
       |> assign(:processing, false)
+
     {:noreply, socket}
   end
 
@@ -334,6 +339,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
   def handle_info(msg, socket) do
     # Log unhandled messages for debugging
     require Logger
+
     Logger.debug("Unhandled PubSub message in Golden Path Investigation: #{inspect(msg)}")
     {:noreply, socket}
   end
@@ -344,8 +350,10 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
     <div class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-indigo-950 dark:to-purple-950">
       <!-- Decorative Background Elements -->
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
-        <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-purple-400/20 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-blue-400/20 to-indigo-400/20 rounded-full blur-3xl"></div>
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-purple-400/20 rounded-full blur-3xl">
+        </div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-blue-400/20 to-indigo-400/20 rounded-full blur-3xl">
+        </div>
       </div>
 
       <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -353,28 +361,42 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
         <div class="text-center mb-12 animate-fade-in-up">
           <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl shadow-lg shadow-indigo-500/30 mb-6">
             <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
           </div>
           <h1 class="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-            Intelligence <span class="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">Investigation</span>
+            Intelligence
+            <span class="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">Investigation</span>
           </h1>
           <p class="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
             Enterprise-grade OSINT analysis powered by multi-source intelligence
           </p>
         </div>
-
-        <!-- Trust Badges -->
+        
+    <!-- Trust Badges -->
         <div class="flex flex-wrap justify-center gap-4 mb-10">
           <div class="inline-flex items-center px-4 py-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full shadow-sm border border-gray-200 dark:border-gray-700">
             <svg class="w-5 h-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              />
             </svg>
             <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Secure & Encrypted</span>
           </div>
           <div class="inline-flex items-center px-4 py-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full shadow-sm border border-gray-200 dark:border-gray-700">
             <svg class="w-5 h-5 text-blue-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              />
             </svg>
             <span class="text-sm font-medium text-gray-700 dark:text-gray-300">GDPR Compliant</span>
           </div>
@@ -385,23 +407,34 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
             <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Multi-Source Intelligence</span>
           </div>
         </div>
-
-        <!-- Error Banner with Dismiss -->
+        
+    <!-- Error Banner with Dismiss -->
         <%= if @error do %>
           <div class="mb-8 animate-fade-in-up">
             <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl p-4">
               <div class="flex items-start">
                 <div class="flex-shrink-0">
                   <svg class="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                 </div>
                 <div class="ml-3 flex-1">
                   <p class="text-sm font-medium text-red-800 dark:text-red-200">{@error}</p>
                 </div>
-                <button phx-click="dismiss_error" class="ml-3 text-red-500 hover:text-red-700 dark:hover:text-red-300 transition-colors">
+                <button
+                  phx-click="dismiss_error"
+                  class="ml-3 text-red-500 hover:text-red-700 dark:hover:text-red-300 transition-colors"
+                >
                   <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                 </button>
               </div>
@@ -447,14 +480,22 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                       <% @input_valid -> %>
                         <div class="flex items-center text-green-600 dark:text-green-400">
                           <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            <path
+                              fill-rule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                              clip-rule="evenodd"
+                            />
                           </svg>
                           <span class="ml-2 text-sm font-medium">{type_label(@detected_type)}</span>
                         </div>
                       <% @investigation_input != "" and not @input_valid -> %>
                         <div class="flex items-center text-amber-600 dark:text-amber-400">
                           <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                            <path
+                              fill-rule="evenodd"
+                              d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                              clip-rule="evenodd"
+                            />
                           </svg>
                           <span class="ml-2 text-sm font-medium">Invalid format</span>
                         </div>
@@ -467,13 +508,15 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   Auto-detects: email addresses, domains, and 8-digit company IDs
                 </p>
               </div>
-
-              <!-- Visual Type Selection Cards -->
+              
+    <!-- Visual Type Selection Cards -->
               <div class="space-y-3">
                 <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300">
                   Target Type
                   <%= if @detected_type do %>
-                    <span class="ml-2 text-indigo-600 dark:text-indigo-400 font-normal">(auto-detected: {type_label(@detected_type)})</span>
+                    <span class="ml-2 text-indigo-600 dark:text-indigo-400 font-normal">
+                      (auto-detected: {type_label(@detected_type)})
+                    </span>
                   <% end %>
                 </label>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -504,11 +547,17 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                           "text-indigo-700 dark:text-indigo-300"
                         else
                           "text-gray-700 dark:text-gray-300"
-                        end}>{label}</span>
+                        end}>
+                        {label}
+                      </span>
                       <%= if (@investigation_type == type) or (@investigation_type == "" and @detected_type == type) do %>
                         <div class="absolute top-2 right-2">
                           <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            <path
+                              fill-rule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                              clip-rule="evenodd"
+                            />
                           </svg>
                         </div>
                       <% end %>
@@ -516,10 +565,14 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   <% end %>
                 </div>
                 <!-- Hidden select for form submission -->
-                <input type="hidden" name="type" value={if @investigation_type != "", do: @investigation_type, else: @detected_type || ""} />
+                <input
+                  type="hidden"
+                  name="type"
+                  value={if @investigation_type != "", do: @investigation_type, else: @detected_type || ""}
+                />
               </div>
-
-              <!-- Sample Investigations for Demo -->
+              
+    <!-- Sample Investigations for Demo -->
               <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
                 <p class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">Quick Demo Targets:</p>
                 <div class="flex flex-wrap gap-2">
@@ -532,15 +585,20 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                       class="inline-flex items-center px-3 py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 text-gray-700 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-300 rounded-lg text-sm font-medium transition-colors"
                     >
                       <svg class="w-4 h-4 mr-1.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M13 10V3L4 14h7v7l9-11h-7z"
+                        />
                       </svg>
                       {sample.label}
                     </button>
                   <% end %>
                 </div>
               </div>
-
-              <!-- Submit Button -->
+              
+    <!-- Submit Button -->
               <button
                 type="submit"
                 disabled={not can_submit?(assigns)}
@@ -552,7 +610,12 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   end}
               >
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
                 </svg>
                 Start Intelligence Investigation
               </button>
@@ -584,12 +647,13 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600 rounded-full transition-all duration-700 ease-out relative"
                     style={"width: #{@progress}%"}
                   >
-                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer">
+                    </div>
                   </div>
                 </div>
               </div>
-
-              <!-- Agent Activity Display -->
+              
+    <!-- Agent Activity Display -->
               <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-6 mb-6">
                 <div class="flex items-center mb-4">
                   <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse mr-3"></div>
@@ -598,7 +662,12 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                 <div class="flex items-center">
                   <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center mr-4">
                     <svg class="w-6 h-6 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                      />
                     </svg>
                   </div>
                   <div>
@@ -607,8 +676,8 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   </div>
                 </div>
               </div>
-
-              <!-- Agent Progress Grid -->
+              
+    <!-- Agent Progress Grid -->
               <div class="grid grid-cols-5 gap-3">
                 <%= for i <- 1..@total_agents do %>
                   <div class={"flex flex-col items-center p-3 rounded-lg transition-all duration-300 " <>
@@ -625,7 +694,11 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                       end}>
                       <%= if i <= @agents_completed do %>
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                          <path
+                            fill-rule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clip-rule="evenodd"
+                          />
                         </svg>
                       <% else %>
                         {i}
@@ -635,13 +708,18 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   </div>
                 <% end %>
               </div>
-
-              <!-- Processing Animation -->
+              
+    <!-- Processing Animation -->
               <div class="flex items-center justify-center mt-8">
                 <div class="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400">
                   <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    >
+                    </path>
                   </svg>
                   <span class="text-sm font-medium">Analyzing intelligence data...</span>
                 </div>
@@ -658,7 +736,11 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
               <div class="flex items-center">
                 <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mr-4">
                   <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                 </div>
                 <div>
@@ -667,8 +749,8 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                 </div>
               </div>
             </div>
-
-            <!-- Report Card -->
+            
+    <!-- Report Card -->
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
               <!-- Report Header -->
               <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6">
@@ -687,7 +769,12 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                         class="inline-flex items-center px-4 py-2 bg-white/20 hover:bg-white/30 text-white font-medium rounded-xl backdrop-blur-sm transition-colors"
                       >
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                          />
                         </svg>
                         Export PDF
                       </button>
@@ -726,28 +813,40 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     </span>
                   </div>
                 </div>
-
-                <!-- Key Findings -->
+                
+    <!-- Key Findings -->
                 <div class="mb-8">
                   <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
                     <svg class="w-5 h-5 mr-2 text-indigo-600 dark:text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                      <path
+                        fill-rule="evenodd"
+                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                     Key Findings
                   </h3>
                   <ul class="space-y-3">
                     <%= for finding <- @result.key_findings do %>
                       <li class="flex items-start bg-gray-50 dark:bg-gray-700/30 rounded-lg p-4">
-                        <svg class="h-5 w-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        <svg
+                          class="h-5 w-5 text-green-500 mr-3 mt-0.5 flex-shrink-0"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                            clip-rule="evenodd"
+                          />
                         </svg>
                         <span class="text-gray-700 dark:text-gray-300">{finding}</span>
                       </li>
                     <% end %>
                   </ul>
                 </div>
-
-                <!-- Data Sources -->
+                
+    <!-- Data Sources -->
                 <div class="mb-8">
                   <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
                     <svg class="w-5 h-5 mr-2 text-indigo-600 dark:text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
@@ -762,8 +861,16 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                       <div class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700/50 dark:to-gray-700/30 rounded-xl p-4 border border-gray-200 dark:border-gray-600">
                         <div class="flex items-center mb-2">
                           <div class="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/50 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                              <path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z" clip-rule="evenodd" />
+                            <svg
+                              class="w-4 h-4 text-indigo-600 dark:text-indigo-400"
+                              fill="currentColor"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fill-rule="evenodd"
+                                d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z"
+                                clip-rule="evenodd"
+                              />
                             </svg>
                           </div>
                           <p class="text-sm font-semibold text-gray-900 dark:text-white">{source.name}</p>
@@ -773,19 +880,27 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Report Footer -->
+                
+    <!-- Report Footer -->
                 <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
                   <div class="flex flex-col sm:flex-row items-center justify-between text-sm text-gray-500 dark:text-gray-400 gap-2">
                     <p class="flex items-center">
                       <svg class="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                        <path
+                          fill-rule="evenodd"
+                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                          clip-rule="evenodd"
+                        />
                       </svg>
                       Generated: {DateTime.utc_now() |> Calendar.strftime("%Y-%m-%d %H:%M UTC")}
                     </p>
                     <p class="flex items-center">
                       <svg class="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd" />
+                        <path
+                          fill-rule="evenodd"
+                          d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"
+                          clip-rule="evenodd"
+                        />
                       </svg>
                       Report ID: #{generate_report_id()}
                     </p>
@@ -811,9 +926,14 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
   defp type_cards do
     [
-      {"email", "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z", "Email"},
-      {"domain", "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9", "Domain"},
-      {"ico", "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4", "Company ID"}
+      {"email", "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
+       "Email"},
+      {"domain",
+       "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9",
+       "Domain"},
+      {"ico",
+       "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4",
+       "Company ID"}
     ]
   end
 
@@ -845,7 +965,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
   defp risk_dot_class(_), do: "bg-gray-500"
 
   defp generate_report_id do
-    :crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower)
+    6 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
   # ============================================================================
@@ -883,12 +1003,13 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
   defp create_investigation_case(input, type) do
     # Map UI types to Investigation identifier types
-    identifier_type = case type do
-      "email" -> :email
-      "domain" -> :domain
-      "ico" -> :ico
-      _ -> :unknown
-    end
+    identifier_type =
+      case type do
+        "email" -> :email
+        "domain" -> :domain
+        "ico" -> :ico
+        _ -> :unknown
+      end
 
     # Create case using real Investigations API
     case_attrs = %{
@@ -901,8 +1022,6 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
     with {:ok, case_record} <- Investigations.create_case(case_attrs),
          {:ok, run} <- Investigations.start_epistemic_run(case_record) do
       {:ok, case_record, run}
-    else
-      error -> error
     end
   end
 
@@ -926,6 +1045,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
       summary when is_binary(summary) ->
         # Try to extract identifier from summary text
         extract_identifier_from_text(summary)
+
       _ ->
         "Unknown target"
     end
@@ -935,11 +1055,14 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
     # Simple regex to find email, domain, or IČO in text
     cond do
       String.match?(text, ~r/[\w._%+-]+@[\w.-]+\.[A-Z]{2,}/i) ->
-        Regex.run(~r/([\w._%+-]+@[\w.-]+\.[A-Z]{2,})/i, text, capture: :first) |> List.first()
+        ~r/([\w._%+-]+@[\w.-]+\.[A-Z]{2,})/i |> Regex.run(text, capture: :first) |> List.first()
+
       String.match?(text, ~r/\d{8}/) ->
-        Regex.run(~r/(\d{8})/, text, capture: :first) |> List.first()
+        ~r/(\d{8})/ |> Regex.run(text, capture: :first) |> List.first()
+
       String.match?(text, ~r/[\w.-]+\.[A-Z]{2,}/i) ->
-        Regex.run(~r/([\w.-]+\.[A-Z]{2,})/i, text, capture: :first) |> List.first()
+        ~r/([\w.-]+\.[A-Z]{2,})/i |> Regex.run(text, capture: :first) |> List.first()
+
       true ->
         "Unknown"
     end
@@ -949,8 +1072,10 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
     case report.risk_assessment do
       %{level: level} when level in [:low, :medium, :high, :critical] ->
         Atom.to_string(level)
+
       %{"level" => level} when is_binary(level) ->
         level
+
       _ ->
         "unknown"
     end
@@ -960,38 +1085,44 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
     findings = []
 
     # Extract from summary
-    findings = if report.summary && String.length(report.summary) > 10 do
-      [report.summary | findings]
-    else
-      findings
-    end
+    findings =
+      if report.summary && String.length(report.summary) > 10 do
+        [report.summary | findings]
+      else
+        findings
+      end
 
     # Extract from evidence
-    evidence_findings = case report.evidence do
-      evidence when is_list(evidence) ->
-        Enum.map(evidence, fn
-          %{type: type, source: source} -> "#{String.capitalize(type)} evidence from #{source}"
-          %{"type" => type, "source" => source} -> "#{String.capitalize(type)} evidence from #{source}"
-          _ -> "Additional evidence found"
-        end)
-      _ ->
-        []
-    end
+    evidence_findings =
+      case report.evidence do
+        evidence when is_list(evidence) ->
+          Enum.map(evidence, fn
+            %{type: type, source: source} -> "#{String.capitalize(type)} evidence from #{source}"
+            %{"type" => type, "source" => source} -> "#{String.capitalize(type)} evidence from #{source}"
+            _ -> "Additional evidence found"
+          end)
+
+        _ ->
+          []
+      end
 
     # Extract from recommendations
-    rec_findings = case report.recommendations do
-      recs when is_list(recs) ->
-        Enum.map(recs, fn
-          %{action: action} -> "Recommendation: #{action}"
-          %{"action" => action} -> "Recommendation: #{action}"
-          _ -> "Additional recommendation available"
-        end)
-      _ ->
-        []
-    end
+    rec_findings =
+      case report.recommendations do
+        recs when is_list(recs) ->
+          Enum.map(recs, fn
+            %{action: action} -> "Recommendation: #{action}"
+            %{"action" => action} -> "Recommendation: #{action}"
+            _ -> "Additional recommendation available"
+          end)
+
+        _ ->
+          []
+      end
 
     (findings ++ evidence_findings ++ rec_findings)
-    |> Enum.take(4)  # Limit to 4 findings for UI
+    # Limit to 4 findings for UI
+    |> Enum.take(4)
     |> case do
       [] -> ["Investigation completed", "Report generated successfully", "No significant issues found"]
       findings -> findings
@@ -1001,26 +1132,32 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
   defp format_ir_results_as_sources(ir_results) when is_list(ir_results) do
     ir_results
     |> Enum.map(fn result ->
-      agent_name = case result do
-        %{agent_id: agent_id} -> format_agent_name(agent_id)
-        _ -> "Unknown Agent"
-      end
+      agent_name =
+        case result do
+          %{agent_id: agent_id} -> format_agent_name(agent_id)
+          _ -> "Unknown Agent"
+        end
 
-      record_count = case result do
-        %{osint_data: data} when is_map(data) -> map_size(data)
-        %{analysis: analysis} when is_map(analysis) -> map_size(analysis)
-        _ -> 1
-      end
+      record_count =
+        case result do
+          %{osint_data: data} when is_map(data) -> map_size(data)
+          %{analysis: analysis} when is_map(analysis) -> map_size(analysis)
+          _ -> 1
+        end
 
       %{name: agent_name, records: record_count}
     end)
-    |> Enum.take(6)  # Limit to 6 sources for UI
+    # Limit to 6 sources for UI
+    |> Enum.take(6)
     |> case do
-      [] -> [
-        %{name: "Investigation System", records: 1},
-        %{name: "Public Sources", records: 0}
-      ]
-      sources -> sources
+      [] ->
+        [
+          %{name: "Investigation System", records: 1},
+          %{name: "Public Sources", records: 0}
+        ]
+
+      sources ->
+        sources
     end
   end
 
@@ -1030,8 +1167,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
     agent_id
     |> String.replace(~r/[-_]/, " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp format_agent_name(_), do: "Unknown Agent"
@@ -1043,12 +1179,16 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
     cond do
       input == "" ->
         {false, nil}
+
       String.contains?(input, "@") and String.contains?(input, ".") ->
         {validate_email_format(input), "email"}
+
       String.match?(input, ~r/^\d{8}$/) ->
         {true, "ico"}
+
       String.contains?(input, ".") and not String.contains?(input, "@") ->
         {validate_domain_format(input), "domain"}
+
       true ->
         {false, nil}
     end
@@ -1061,7 +1201,10 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
   end
 
   defp validate_domain_format(domain) do
-    String.match?(domain, ~r/^[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*$/)
+    String.match?(
+      domain,
+      ~r/^[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*$/
+    )
   end
 
   defp format_error_message(reason) when is_binary(reason) do

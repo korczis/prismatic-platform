@@ -855,7 +855,7 @@ defmodule PrismaticWeb.Schemas.CerSchemas do
           "monitoring" => "operational",
           "reporting" => "operational"
         },
-        "uptime_seconds" => 86400,
+        "uptime_seconds" => 86_400,
         "timestamp" => "2025-12-08T10:30:00Z"
       }
     })

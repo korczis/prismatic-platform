@@ -66,7 +66,7 @@ defmodule Prismatic.Healing.WarningLoggerBackend do
   defp configure(opts) do
     level = Keyword.get(opts, :level, :warning)
     metadata = Keyword.get(opts, :metadata, []) |> configure_metadata()
-    colors = Keyword.get(opts, :colors, [enabled: false])
+    colors = Keyword.get(opts, :colors, enabled: false)
 
     %__MODULE__{
       level: level,

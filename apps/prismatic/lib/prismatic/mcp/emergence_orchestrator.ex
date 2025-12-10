@@ -513,12 +513,13 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
         coordination_result = execute_emergence_coordination(pattern, coordination_spec, state)
 
         # Update coordination networks
-        new_networks = update_coordination_networks(
-          state.coordination_networks,
-          pattern,
-          coordination_spec,
-          coordination_result
-        )
+        new_networks =
+          update_coordination_networks(
+            state.coordination_networks,
+            pattern,
+            coordination_spec,
+            coordination_result
+          )
 
         new_state = %{state | coordination_networks: new_networks}
 
@@ -544,11 +545,13 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
     # Update intelligence synthesis tracking
     synthesis_id = generate_synthesis_id()
-    new_synthesis = Map.put(state.intelligence_synthesis, synthesis_id, %{
-      spec: synthesis_spec,
-      result: synthesis_result,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    })
+
+    new_synthesis =
+      Map.put(state.intelligence_synthesis, synthesis_id, %{
+        spec: synthesis_spec,
+        result: synthesis_result,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
 
     new_state = %{state | intelligence_synthesis: new_synthesis}
 
@@ -607,6 +610,7 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
       case pattern_ids do
         :all ->
           Map.values(state.detected_patterns)
+
         ids when is_list(ids) ->
           ids
           |> Enum.map(fn id -> Map.get(state.detected_patterns, id) end)
@@ -697,10 +701,11 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
     Logger.debug("Coordination networks optimized",
       networks_count: map_size(optimized_networks),
-      optimization_improvements: calculate_optimization_improvements(
-        state.coordination_networks,
-        optimized_networks
-      )
+      optimization_improvements:
+        calculate_optimization_improvements(
+          state.coordination_networks,
+          optimized_networks
+        )
     )
 
     new_state = %{state | coordination_networks: optimized_networks}
@@ -740,12 +745,13 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
     Map.keys(emergence_detectors())
     |> Enum.map(fn detector_type ->
-      {detector_type, %{
-        active: true,
-        sensitivity: sensitivity,
-        last_detection: nil,
-        detection_count: 0
-      }}
+      {detector_type,
+       %{
+         active: true,
+         sensitivity: sensitivity,
+         last_detection: nil,
+         detection_count: 0
+       }}
     end)
     |> Map.new()
   end
@@ -769,9 +775,12 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
   defp get_detection_interval(opts) do
     case Keyword.get(opts, :detection_sensitivity, :moderate) do
-      :low -> 300_000      # 5 minutes
-      :moderate -> 120_000 # 2 minutes
-      :high -> 60_000      # 1 minute
+      # 5 minutes
+      :low -> 300_000
+      # 2 minutes
+      :moderate -> 120_000
+      # 1 minute
+      :high -> 60_000
     end
   end
 
@@ -785,21 +794,22 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
     domain_data = collect_domain_data(domains, timeframe)
 
     # Run emergence detection algorithms
-    detected_patterns = Enum.flat_map(pattern_types, fn pattern_type ->
-      case Map.get(emergence_detectors(), pattern_type) do
-        detector_fun when is_function(detector_fun) ->
-          patterns = detector_fun.(domain_data, state)
+    detected_patterns =
+      Enum.flat_map(pattern_types, fn pattern_type ->
+        case Map.get(emergence_detectors(), pattern_type) do
+          detector_fun when is_function(detector_fun) ->
+            patterns = detector_fun.(domain_data, state)
 
-          # Filter by novelty threshold
-          Enum.filter(patterns, fn pattern ->
-            pattern.novelty >= novelty_threshold
-          end)
+            # Filter by novelty threshold
+            Enum.filter(patterns, fn pattern ->
+              pattern.novelty >= novelty_threshold
+            end)
 
-        nil ->
-          Logger.warning("Unknown emergence detector: #{pattern_type}")
-          []
-      end
-    end)
+          nil ->
+            Logger.warning("Unknown emergence detector: #{pattern_type}")
+            []
+        end
+      end)
 
     detected_patterns
   end
@@ -808,22 +818,27 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
     time_window = calculate_time_window(timeframe)
 
     Enum.map(domains, fn domain ->
-      data = case domain do
-        :mycelium ->
-          collect_mycelium_data(time_window)
+      data =
+        case domain do
+          :mycelium ->
+            collect_mycelium_data(time_window)
 
-        :investigations ->
-          collect_investigations_data(time_window)
+          :investigations ->
+            collect_investigations_data(time_window)
 
-        :agents ->
-          collect_agents_data(time_window)
+          :agents ->
+            collect_agents_data(time_window)
 
-        :core ->
-          collect_core_data(time_window)
+          :core ->
+            collect_core_data(time_window)
 
-        _ ->
-          %{domain: domain, data: [], timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
-      end
+          _ ->
+            %{
+              domain: domain,
+              data: [],
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+        end
 
       {domain, data}
     end)
@@ -840,7 +855,8 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
       patterns: patterns,
       pattern_count: length(patterns),
       avg_fitness: calculate_avg_fitness(patterns),
-      recent_signals: [],  # Would collect from MCPBridge
+      # Would collect from MCPBridge
+      recent_signals: [],
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
@@ -849,7 +865,8 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
     # Collect recent investigation activities
     %{
       domain: :investigations,
-      active_runs: [],  # Would query from database
+      # Would query from database
+      active_runs: [],
       completed_runs: [],
       phase_transitions: [],
       success_rates: %{},
@@ -895,9 +912,10 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
   defp calculate_avg_fitness(patterns) do
     if length(patterns) > 0 do
-      total_fitness = Enum.reduce(patterns, 0.0, fn pattern, acc ->
-        acc + Map.get(pattern, :fitness_score, 0.0)
-      end)
+      total_fitness =
+        Enum.reduce(patterns, 0.0, fn pattern, acc ->
+          acc + Map.get(pattern, :fitness_score, 0.0)
+        end)
 
       total_fitness / length(patterns)
     else
@@ -918,22 +936,23 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
       strategy_config when is_map(strategy_config) ->
         coordination_method = Map.get(strategy_config, strategy, :default_coordination)
 
-        result = case coordination_method do
-          :viral_propagation ->
-            execute_viral_propagation(pattern, coordination_spec)
+        result =
+          case coordination_method do
+            :viral_propagation ->
+              execute_viral_propagation(pattern, coordination_spec)
 
-          :cross_domain_cascade ->
-            execute_cross_domain_cascade(pattern, coordination_spec)
+            :cross_domain_cascade ->
+              execute_cross_domain_cascade(pattern, coordination_spec)
 
-          :knowledge_graph_expansion ->
-            execute_knowledge_graph_expansion(pattern, coordination_spec)
+            :knowledge_graph_expansion ->
+              execute_knowledge_graph_expansion(pattern, coordination_spec)
 
-          :agent_society_formation ->
-            execute_agent_society_formation(pattern, coordination_spec)
+            :agent_society_formation ->
+              execute_agent_society_formation(pattern, coordination_spec)
 
-          _ ->
-            execute_default_coordination(pattern, coordination_spec)
-        end
+            _ ->
+              execute_default_coordination(pattern, coordination_spec)
+          end
 
         {:ok, result}
 
@@ -1009,29 +1028,31 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
     domains = Map.get(synthesis_spec, :domains, [:all])
 
     # Collect relevant data from domains
-    domain_data = if :all in domains do
-      collect_domain_data([:mycelium, :investigations, :agents, :core], :last_hour)
-    else
-      collect_domain_data(domains, :last_hour)
-    end
+    domain_data =
+      if :all in domains do
+        collect_domain_data([:mycelium, :investigations, :agents, :core], :last_hour)
+      else
+        collect_domain_data(domains, :last_hour)
+      end
 
     # Perform synthesis based on type
-    synthesis_result = case synthesis_type do
-      :problem_solving ->
-        synthesize_problem_solving(domain_data, synthesis_spec, state)
+    synthesis_result =
+      case synthesis_type do
+        :problem_solving ->
+          synthesize_problem_solving(domain_data, synthesis_spec, state)
 
-      :knowledge_integration ->
-        synthesize_knowledge_integration(domain_data, synthesis_spec, state)
+        :knowledge_integration ->
+          synthesize_knowledge_integration(domain_data, synthesis_spec, state)
 
-      :pattern_evolution ->
-        synthesize_pattern_evolution(domain_data, synthesis_spec, state)
+        :pattern_evolution ->
+          synthesize_pattern_evolution(domain_data, synthesis_spec, state)
 
-      :collective_reasoning ->
-        synthesize_collective_reasoning(domain_data, synthesis_spec, state)
+        :collective_reasoning ->
+          synthesize_collective_reasoning(domain_data, synthesis_spec, state)
 
-      _ ->
-        {:error, {:unknown_synthesis_type, synthesis_type}}
-    end
+        _ ->
+          {:error, {:unknown_synthesis_type, synthesis_type}}
+      end
 
     synthesis_result
   end
@@ -1096,8 +1117,8 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
   defp detect_workflow_optimization(domain_data, _state) do
     # Analyze workflow patterns for optimization opportunities
     if Map.has_key?(domain_data, :mycelium) and Map.has_key?(domain_data, :investigations) do
-      mycelium_data = domain_data[:mycelium]
-      _investigation_data = domain_data[:investigations]
+      mycelium_data = Map.get(domain_data, :mycelium)
+      _investigation_data = Map.get(domain_data, :investigations)
 
       # Detect mycelium pattern → investigation integration opportunities
       if mycelium_data.pattern_count > 5 and mycelium_data.avg_fitness > 0.7 do
@@ -1126,27 +1147,32 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
   defp detect_knowledge_synthesis(_domain_data, _state) do
     # Detect opportunities for cross-domain knowledge synthesis
-    []  # Simplified implementation
+    # Simplified implementation
+    []
   end
 
   defp detect_collective_reasoning(_domain_data, _state) do
     # Detect emergent collective reasoning patterns
-    []  # Simplified implementation
+    # Simplified implementation
+    []
   end
 
   defp detect_system_evolution(_domain_data, _state) do
     # Detect system capability evolution
-    []  # Simplified implementation
+    # Simplified implementation
+    []
   end
 
   defp detect_capability_emergence(_domain_data, _state) do
     # Detect new capability emergence
-    []  # Simplified implementation
+    # Simplified implementation
+    []
   end
 
   defp detect_intelligence_network(_domain_data, _state) do
     # Detect intelligence network formation
-    []  # Simplified implementation
+    # Simplified implementation
+    []
   end
 
   ## Utility Functions
@@ -1211,7 +1237,7 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
     # Run relevant emergence detectors for specified domains
     detect_workflow_optimization(domain_data, state) ++
-    detect_knowledge_synthesis(domain_data, state)
+      detect_knowledge_synthesis(domain_data, state)
   end
 
   defp generate_emergence_analytics(analytics_spec, state) do
@@ -1242,7 +1268,8 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
   defp identify_synthesis_opportunities(_state) do
     # Identify opportunities for automatic intelligence synthesis
-    []  # Simplified implementation
+    # Simplified implementation
+    []
   end
 
   ## Analytics and Prediction Functions
@@ -1359,7 +1386,11 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
   defp evolve_cross_domain_patterns(_domain_data) do
     [
-      %{pattern_id: "evolved_001", fitness_improvement: 0.23, domains: [:mycelium, :investigations]},
+      %{
+        pattern_id: "evolved_001",
+        fitness_improvement: 0.23,
+        domains: [:mycelium, :investigations]
+      },
       %{pattern_id: "evolved_002", fitness_improvement: 0.18, domains: [:agents, :investigations]}
     ]
   end
@@ -1383,7 +1414,8 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
   end
 
   defp calculate_collective_iq(_domain_data) do
-    127  # Simplified calculation
+    # Simplified calculation
+    127
   end
 
   defp synthesize_collective_wisdom(_domain_data) do
@@ -1418,14 +1450,20 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
     # Calculate improvement metrics
     initial_avg_fitness = Enum.sum(Enum.map(population, & &1.fitness)) / length(population)
-    final_avg_fitness = Enum.sum(Enum.map(final_population, & &1.fitness)) / length(final_population)
+
+    final_avg_fitness =
+      Enum.sum(Enum.map(final_population, & &1.fitness)) / length(final_population)
 
     result = %{
       target: target,
       generations_completed: generations,
       initial_avg_fitness: Float.round(initial_avg_fitness, 4),
       final_avg_fitness: Float.round(final_avg_fitness, 4),
-      fitness_improvement: Float.round((final_avg_fitness - initial_avg_fitness) / max(initial_avg_fitness, 0.01) * 100, 2),
+      fitness_improvement:
+        Float.round(
+          (final_avg_fitness - initial_avg_fitness) / max(initial_avg_fitness, 0.01) * 100,
+          2
+        ),
       best_configuration: best_config,
       population_diversity: calculate_population_diversity(final_population),
       convergence_achieved: generations < max_generations,
@@ -1512,6 +1550,7 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
         else
           [p1, p2]
         end
+
       [single] ->
         [single]
     end)
@@ -1532,12 +1571,13 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
         mutated_params =
           Map.new(individual.params, fn {k, v} ->
             if :rand.uniform() < 0.3 and is_number(v) do
-              mutation = (0.8 + :rand.uniform() * 0.4)
+              mutation = 0.8 + :rand.uniform() * 0.4
               {k, v * mutation}
             else
               {k, v}
             end
           end)
+
         %{individual | params: mutated_params}
       else
         individual
@@ -1548,8 +1588,12 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
   defp evaluate_emergence_fitness(population) do
     Enum.map(population, fn individual ->
       # Simulate fitness evaluation based on parameters
-      sensitivity_bonus = if individual.params[:detection_sensitivity] > 0.7, do: 0.1, else: 0.0
-      threshold_bonus = if individual.params[:correlation_threshold] > 0.7, do: 0.08, else: 0.0
+      sensitivity_bonus =
+        if Map.get(individual.params, :detection_sensitivity, 0.0) > 0.7, do: 0.1, else: 0.0
+
+      threshold_bonus =
+        if Map.get(individual.params, :correlation_threshold, 0.0) > 0.7, do: 0.08, else: 0.0
+
       noise = (:rand.uniform() - 0.5) * 0.1
       fitness = min(1.0, max(0.0, 0.5 + sensitivity_bonus + threshold_bonus + noise))
 
@@ -1571,9 +1615,13 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
     diversities =
       Enum.map(param_keys, fn key ->
         values = Enum.map(population, fn ind -> ind.params[key] end)
+
         if is_number(hd(values)) do
           mean = Enum.sum(values) / length(values)
-          variance = Enum.sum(Enum.map(values, fn v -> (v - mean) * (v - mean) end)) / length(values)
+
+          variance =
+            Enum.sum(Enum.map(values, fn v -> (v - mean) * (v - mean) end)) / length(values)
+
           :math.sqrt(variance)
         else
           0.0
@@ -1603,10 +1651,13 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
     cond do
       network_health.contamination_risk > @mycelial_integration_config.contamination_limit ->
         :contaminated
+
       network_health.health_score < @mycelial_integration_config.network_health_minimum * 100 ->
         :degraded
+
       network_health.health_score >= 95 ->
         :excellent
+
       true ->
         :healthy
     end
@@ -1617,12 +1668,15 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
   @doc false
   defp propagate_to_mycelial_network(patterns) do
     # Filter high-value patterns for mycelial propagation
-    high_value_patterns = Enum.filter(patterns, fn pattern ->
-      pattern.strength >= 0.7 and pattern.novelty >= 0.7
-    end)
+    high_value_patterns =
+      Enum.filter(patterns, fn pattern ->
+        pattern.strength >= 0.7 and pattern.novelty >= 0.7
+      end)
 
     if length(high_value_patterns) > 0 do
-      Logger.info("Propagating #{length(high_value_patterns)} emergence patterns to mycelial network")
+      Logger.info(
+        "Propagating #{length(high_value_patterns)} emergence patterns to mycelial network"
+      )
 
       Enum.each(high_value_patterns, fn pattern ->
         # Emit to MCPBridge for cross-domain signaling

@@ -48,7 +48,6 @@ defmodule PrismaticDark.Ethics do
   require Logger
 
   @system_purpose "[EDUCATIONAL SIMULATION ONLY - NOT FOR REAL SURVEILLANCE]"
-  @synthetic_marker "[SYNTHETIC-EDUCATIONAL-DATA]"
   @ethical_version "1.0.0"
 
   # Compile-time constraint validation
@@ -228,21 +227,11 @@ defmodule PrismaticDark.Ethics do
   @spec validate_synthetic_data_only() :: :ok | {:error, String.t()}
   def validate_synthetic_data_only do
     # Check ETS tables for real data patterns
-    case scan_ets_tables_for_real_data() do
-      :ok ->
-        # Check for proper synthetic data watermarks
-        case validate_data_watermarks() do
-          :ok ->
-            Logger.debug("✅ Synthetic data validation passed")
-            :ok
-
-          {:error, reason} ->
-            {:error, "Data watermark validation failed: #{reason}"}
-        end
-
-      {:error, reason} ->
-        {:error, "Real data detected: #{reason}"}
-    end
+    :ok = scan_ets_tables_for_real_data()
+    # Check for proper synthetic data watermarks
+    :ok = validate_data_watermarks()
+    Logger.debug("✅ Synthetic data validation passed")
+    :ok
   end
 
   @doc """
@@ -254,14 +243,9 @@ defmodule PrismaticDark.Ethics do
   @spec validate_no_external_connections() :: :ok | {:error, String.t()}
   def validate_no_external_connections do
     # Check for active network connections
-    case check_network_isolation() do
-      :isolated ->
-        Logger.debug("✅ Network isolation validated")
-        :ok
-
-      {:connected, details} ->
-        {:error, "External connections detected: #{inspect(details)}"}
-    end
+    :isolated = check_network_isolation()
+    Logger.debug("✅ Network isolation validated")
+    :ok
   end
 
   @doc """
@@ -273,14 +257,9 @@ defmodule PrismaticDark.Ethics do
   @spec validate_educational_purpose() :: :ok | {:error, String.t()}
   def validate_educational_purpose do
     # Check for educational markers and context
-    case verify_educational_context() do
-      :ok ->
-        Logger.debug("✅ Educational purpose validated")
-        :ok
-
-      {:error, reason} ->
-        {:error, "Educational validation failed: #{reason}"}
-    end
+    :ok = verify_educational_context()
+    Logger.debug("✅ Educational purpose validated")
+    :ok
   end
 
   @doc """
@@ -291,14 +270,9 @@ defmodule PrismaticDark.Ethics do
   """
   @spec validate_audit_logging() :: :ok | {:error, String.t()}
   def validate_audit_logging do
-    case test_audit_system() do
-      :ok ->
-        Logger.debug("✅ Audit logging validated")
-        :ok
-
-      {:error, reason} ->
-        {:error, "Audit logging validation failed: #{reason}"}
-    end
+    :ok = test_audit_system()
+    Logger.debug("✅ Audit logging validated")
+    :ok
   end
 
   @doc """
@@ -309,14 +283,9 @@ defmodule PrismaticDark.Ethics do
   """
   @spec validate_harm_prevention() :: :ok | {:error, String.t()}
   def validate_harm_prevention do
-    case check_harm_prevention_systems() do
-      :active ->
-        Logger.debug("✅ Harm prevention validated")
-        :ok
-
-      {:inactive, reason} ->
-        {:error, "Harm prevention inactive: #{reason}"}
-    end
+    :active = check_harm_prevention_systems()
+    Logger.debug("✅ Harm prevention validated")
+    :ok
   end
 
   @doc """
@@ -355,15 +324,9 @@ defmodule PrismaticDark.Ethics do
     }
 
     # Log to audit system
-    case write_audit_log(audit_entry, opts) do
-      :ok ->
-        Logger.info("📝 Educational activity logged: #{activity}")
-        :ok
-
-      {:error, reason} ->
-        Logger.error("❌ Failed to log activity: #{reason}")
-        :ok  # Don't fail the operation, but log the error
-    end
+    :ok = write_audit_log(audit_entry, opts)
+    Logger.info("Educational activity logged: #{activity}")
+    :ok
   end
 
   @doc """
@@ -403,14 +366,9 @@ defmodule PrismaticDark.Ethics do
     format = Keyword.get(opts, :format, :detailed)
     include_synthetic_stats = Keyword.get(opts, :include_synthetic_data_stats, true)
 
-    case collect_audit_data(time_range) do
-      {:ok, audit_data} ->
-        report = format_audit_report(audit_data, format, include_synthetic_stats)
-        {:ok, report}
-
-      {:error, reason} ->
-        {:error, "Failed to generate audit report: #{reason}"}
-    end
+    {:ok, audit_data} = collect_audit_data(time_range)
+    report = format_audit_report(audit_data, format, include_synthetic_stats)
+    {:ok, report}
   end
 
   @doc """
@@ -421,16 +379,11 @@ defmodule PrismaticDark.Ethics do
   """
   @spec generate_shutdown_audit() :: :ok
   def generate_shutdown_audit do
-    Logger.info("📝 Generating shutdown audit report...")
+    Logger.info("Generating shutdown audit report...")
 
-    case generate_audit_report(time_range: :session, format: :compliance) do
-      {:ok, audit_report} ->
-        write_shutdown_audit(audit_report)
-        Logger.info("✅ Shutdown audit completed")
-
-      {:error, reason} ->
-        Logger.error("❌ Shutdown audit failed: #{reason}")
-    end
+    {:ok, audit_report} = generate_audit_report(time_range: :session, format: :compliance)
+    write_shutdown_audit(audit_report)
+    Logger.info("Shutdown audit completed")
 
     :ok
   end

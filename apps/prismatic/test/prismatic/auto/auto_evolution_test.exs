@@ -69,14 +69,15 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
     end
 
     test "parses combined parameters" do
-      result = Engine.parse_parameters([
-        "optimize performance",
-        "--scope=global",
-        "--iter=3",
-        "--risk=high",
-        "--tests=full",
-        "--mode=evolve"
-      ])
+      result =
+        Engine.parse_parameters([
+          "optimize performance",
+          "--scope=global",
+          "--iter=3",
+          "--risk=high",
+          "--tests=full",
+          "--mode=evolve"
+        ])
 
       assert result.goal == "optimize performance"
       assert result.scope == :global
@@ -136,16 +137,18 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
 
   # Property-based tests for Engine
   property "parameter parsing never crashes" do
-    check all args <- StreamData.list_of(StreamData.string(:alphanumeric), max_length: 10) do
+    check all(args <- StreamData.list_of(StreamData.string(:alphanumeric), max_length: 10)) do
       result = Engine.parse_parameters(args)
       assert is_map(result)
     end
   end
 
   property "execution always returns valid structure" do
-    check all scope <- StreamData.member_of([:local, :global]),
-              risk <- StreamData.member_of([:low, :medium, :high]),
-              iterations <- StreamData.integer(1..5) do
+    check all(
+            scope <- StreamData.member_of([:local, :global]),
+            risk <- StreamData.member_of([:low, :medium, :high]),
+            iterations <- StreamData.integer(1..5)
+          ) do
       params = %{
         scope: scope,
         risk: risk,
@@ -200,7 +203,7 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
 
   # Property-based tests for SensingLayer
   property "context analysis always returns valid structure" do
-    check all scope <- StreamData.member_of([:local, :global, {:module, :test}]) do
+    check all(scope <- StreamData.member_of([:local, :global, {:module, :test}])) do
       result = SensingLayer.analyze_context(%{scope: scope})
 
       assert is_map(result)
@@ -289,9 +292,11 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
 
   # Property-based tests for DecisionEngine
   property "candidate generation always produces valid candidates" do
-    check all gap_count <- StreamData.integer(0..10),
-              mode <- StreamData.member_of([:evolve, :stabilize, :mycelialize]),
-              risk <- StreamData.member_of([:low, :medium, :high]) do
+    check all(
+            gap_count <- StreamData.integer(0..10),
+            mode <- StreamData.member_of([:evolve, :stabilize, :mycelialize]),
+            risk <- StreamData.member_of([:low, :medium, :high])
+          ) do
       gaps = Enum.map(1..gap_count, fn i -> :"gap_#{i}" end)
       context = %{quality_gaps: gaps, stable_components: []}
       params = %{mode: mode, risk: risk}
@@ -299,6 +304,7 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
       candidates = DecisionEngine.generate_candidates(context, params)
 
       assert is_list(candidates)
+
       Enum.each(candidates, fn c ->
         assert is_map(c)
         assert is_number(c.score)
@@ -320,6 +326,7 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
         effort: :S,
         risk: :low
       }
+
       params = %{tests: :fast, risk: :low}
 
       result = IterativeExecution.execute_iteration(candidate, params)
@@ -384,9 +391,11 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
 
   # Property-based tests for IterativeExecution
   property "iteration execution always returns valid result" do
-    check all title <- StreamData.string(:alphanumeric, min_length: 1),
-              impact <- StreamData.member_of([:low, :medium, :high]),
-              effort <- StreamData.member_of([:S, :M, :L]) do
+    check all(
+            title <- StreamData.string(:alphanumeric, min_length: 1),
+            impact <- StreamData.member_of([:low, :medium, :high]),
+            effort <- StreamData.member_of([:S, :M, :L])
+          ) do
       candidate = %{title: title, area: [:test], impact: impact, effort: effort, risk: :low}
       params = %{tests: :fast, risk: :medium}
 
@@ -516,23 +525,27 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
 
   # Property-based tests for advanced features
   property "genetic evolution maintains population size" do
-    check all population_size <- StreamData.integer(5..50),
-              generations <- StreamData.integer(1..10) do
+    check all(
+            population_size <- StreamData.integer(5..50),
+            generations <- StreamData.integer(1..10)
+          ) do
       population = generate_solution_population(population_size)
       fitness_fn = &solution_fitness/1
 
       result = GeneticOptimization.evolve(population, fitness_fn, generations: generations)
 
       assert length(result) > 0
-      assert length(result) <= population_size * 2  # Allow growth but not explosion
+      # Allow growth but not explosion
+      assert length(result) <= population_size * 2
     end
   end
 
   property "swarm consensus is deterministic for same inputs" do
-    check all solution_count <- StreamData.integer(3..10) do
-      proposals = Enum.map(1..solution_count, fn i ->
-        %{solution: :"solution_#{i}", votes: :rand.uniform(10)}
-      end)
+    check all(solution_count <- StreamData.integer(3..10)) do
+      proposals =
+        Enum.map(1..solution_count, fn i ->
+          %{solution: :"solution_#{i}", votes: :rand.uniform(10)}
+        end)
 
       consensus1 = SwarmIntelligence.achieve_consensus(proposals, threshold: 0.5)
       consensus2 = SwarmIntelligence.achieve_consensus(proposals, threshold: 0.5)
@@ -549,7 +562,15 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
   describe "Performance Benchmarks" do
     test "parameter parsing performance" do
       simple_args = ["--scope=local"]
-      complex_args = ["optimize all", "--scope=global", "--iter=5", "--risk=high", "--tests=full", "--mode=evolve"]
+
+      complex_args = [
+        "optimize all",
+        "--scope=global",
+        "--iter=5",
+        "--risk=high",
+        "--tests=full",
+        "--mode=evolve"
+      ]
 
       Benchee.run(
         %{
@@ -659,9 +680,14 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
           "learn_pattern" => fn -> LearningSystem.learn(pattern) end,
           "predict_outcome" => fn -> LearningSystem.predict_outcome(context) end,
           "adapt_parameters" => fn ->
-            history = Enum.map(1..100, fn _ ->
-              %{parameters: %{risk: Enum.random([:low, :medium, :high])}, success: :rand.uniform() > 0.5}
-            end)
+            history =
+              Enum.map(1..100, fn _ ->
+                %{
+                  parameters: %{risk: Enum.random([:low, :medium, :high])},
+                  success: :rand.uniform() > 0.5
+                }
+              end)
+
             LearningSystem.adapt_parameters(history)
           end
         },

@@ -9,7 +9,9 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
   defp restart_supervisor(opts) do
     # Try to stop existing process
     case Process.whereis(WarningSupervisor) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           Supervisor.stop(pid, :normal, 1000)
@@ -30,12 +32,15 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
 
   defp wait_for_process_to_stop(name, timeout) when timeout > 0 do
     case Process.whereis(name) do
-      nil -> :ok
+      nil ->
+        :ok
+
       _ ->
         Process.sleep(10)
         wait_for_process_to_stop(name, timeout - 10)
     end
   end
+
   defp wait_for_process_to_stop(_name, _timeout), do: :timeout
 
   describe "supervisor initialization" do
@@ -82,9 +87,11 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
 
       # Get the WarningAggregator child process
       children = Supervisor.which_children(supervisor_pid)
-      {_id, aggregator_pid, _type, _modules} = Enum.find(children, fn {id, _pid, _type, _modules} ->
-        id == Prismatic.Healing.WarningAggregator
-      end)
+
+      {_id, aggregator_pid, _type, _modules} =
+        Enum.find(children, fn {id, _pid, _type, _modules} ->
+          id == Prismatic.Healing.WarningAggregator
+        end)
 
       original_pid = aggregator_pid
       assert Process.alive?(original_pid)
@@ -97,9 +104,11 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
 
       # Check that a new process was started
       new_children = Supervisor.which_children(supervisor_pid)
-      {_id, new_aggregator_pid, _type, _modules} = Enum.find(new_children, fn {id, _pid, _type, _modules} ->
-        id == Prismatic.Healing.WarningAggregator
-      end)
+
+      {_id, new_aggregator_pid, _type, _modules} =
+        Enum.find(new_children, fn {id, _pid, _type, _modules} ->
+          id == Prismatic.Healing.WarningAggregator
+        end)
 
       assert Process.alive?(new_aggregator_pid)
       assert new_aggregator_pid != original_pid
@@ -114,7 +123,8 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
       Enum.each(children, fn {_id, child_pid, _type, _modules} ->
         if child_pid != :undefined do
           Process.exit(child_pid, :kill)
-          Process.sleep(50)  # Allow restart
+          # Allow restart
+          Process.sleep(50)
         end
       end)
 
@@ -125,9 +135,11 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
       assert Process.alive?(supervisor_pid)
 
       final_children = Supervisor.which_children(supervisor_pid)
-      running_children = Enum.count(final_children, fn {_id, pid, _type, _modules} ->
-        pid != :undefined and Process.alive?(pid)
-      end)
+
+      running_children =
+        Enum.count(final_children, fn {_id, pid, _type, _modules} ->
+          pid != :undefined and Process.alive?(pid)
+        end)
 
       # Should have restarted at least some children
       assert running_children > 0
@@ -180,7 +192,8 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
       pid = restart_supervisor(logger_backend_enabled: true)
 
       # Allow time for async logger backend registration
-      Process.sleep(1100)  # Logger backend has 1000ms delay
+      # Logger backend has 1000ms delay
+      Process.sleep(1100)
 
       # Verify supervisor is still alive after logger registration
       assert Process.alive?(pid)
@@ -280,7 +293,9 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
           if Process.alive?(aggregator_pid) do
             assert is_map(Prismatic.Healing.WarningAggregator.get_stats())
           end
-        nil -> :ok
+
+        nil ->
+          :ok
       end
 
       case Process.whereis(Prismatic.Healing.HealthIntegration) do
@@ -288,10 +303,13 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
           if Process.alive?(health_pid) do
             assert is_map(Prismatic.Healing.HealthIntegration.get_health_trends())
           end
-        nil -> :ok
+
+        nil ->
+          :ok
       end
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
     end
   end
 
@@ -323,7 +341,9 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
                 end
               end)
             end
-          nil -> :ok
+
+          nil ->
+            :ok
         end
 
         # Flush any exit messages
@@ -333,7 +353,8 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
           0 -> :ok
         end
 
-        Process.sleep(50)  # Brief pause between restart cycles
+        # Brief pause between restart cycles
+        Process.sleep(50)
       end)
 
       # Allow final restart
@@ -351,21 +372,26 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
         supervisor_pid when is_pid(supervisor_pid) ->
           if Process.alive?(supervisor_pid) do
             final_children = Supervisor.which_children(supervisor_pid)
-            running_count = Enum.count(final_children, fn {_id, child_pid, _type, _modules} ->
-              child_pid != :undefined and Process.alive?(child_pid)
-            end)
+
+            running_count =
+              Enum.count(final_children, fn {_id, child_pid, _type, _modules} ->
+                child_pid != :undefined and Process.alive?(child_pid)
+              end)
+
             # May have 0 children if restart limit exceeded
             assert running_count >= 0
           else
             # Supervisor died due to restart limit - acceptable
             assert true
           end
+
         nil ->
           # Supervisor not running - acceptable after stress test
           assert true
       end
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
     end
   end
 end

@@ -44,9 +44,10 @@ defmodule Prismatic.Mycelium.PatternPropagatorTest do
     end
 
     test "agent propagation completes within latency requirements" do
-      {time, {:ok, _count}} = :timer.tc(fn ->
-        PatternPropagator.propagate_agents()
-      end)
+      {time, {:ok, _count}} =
+        :timer.tc(fn ->
+          PatternPropagator.propagate_agents()
+        end)
 
       # Should complete within 30 seconds (30_000_000 microseconds)
       assert time < 30_000_000
@@ -73,9 +74,10 @@ defmodule Prismatic.Mycelium.PatternPropagatorTest do
     end
 
     test "command propagation completes within latency requirements" do
-      {time, {:ok, _count}} = :timer.tc(fn ->
-        PatternPropagator.propagate_commands()
-      end)
+      {time, {:ok, _count}} =
+        :timer.tc(fn ->
+          PatternPropagator.propagate_commands()
+        end)
 
       # Should complete within 30 seconds
       assert time < 30_000_000
@@ -101,9 +103,10 @@ defmodule Prismatic.Mycelium.PatternPropagatorTest do
     end
 
     test "pipeline propagation completes within latency requirements" do
-      {time, {:ok, _count}} = :timer.tc(fn ->
-        PatternPropagator.propagate_pipelines()
-      end)
+      {time, {:ok, _count}} =
+        :timer.tc(fn ->
+          PatternPropagator.propagate_pipelines()
+        end)
 
       # Should complete within 30 seconds
       assert time < 30_000_000
@@ -135,9 +138,10 @@ defmodule Prismatic.Mycelium.PatternPropagatorTest do
     end
 
     test "health propagation completes quickly" do
-      {time, {:ok, _count}} = :timer.tc(fn ->
-        PatternPropagator.propagate_health_patterns()
-      end)
+      {time, {:ok, _count}} =
+        :timer.tc(fn ->
+          PatternPropagator.propagate_health_patterns()
+        end)
 
       # Health checks should be fast - under 10 seconds
       assert time < 10_000_000
@@ -224,9 +228,10 @@ defmodule Prismatic.Mycelium.PatternPropagatorTest do
   describe "Performance" do
     @tag timeout: 60_000
     test "agent propagation meets latency target" do
-      {time, {:ok, _}} = :timer.tc(fn ->
-        PatternPropagator.propagate_agents()
-      end)
+      {time, {:ok, _}} =
+        :timer.tc(fn ->
+          PatternPropagator.propagate_agents()
+        end)
 
       # Per-agent latency should be low
       {:ok, status} = PatternPropagator.get_status()
@@ -242,9 +247,10 @@ defmodule Prismatic.Mycelium.PatternPropagatorTest do
 
     @tag timeout: 60_000
     test "command propagation meets latency target" do
-      {time, {:ok, _}} = :timer.tc(fn ->
-        PatternPropagator.propagate_commands()
-      end)
+      {time, {:ok, _}} =
+        :timer.tc(fn ->
+          PatternPropagator.propagate_commands()
+        end)
 
       {:ok, status} = PatternPropagator.get_status()
       count = status.propagation_state.commands.count

@@ -81,6 +81,7 @@ defmodule Credo.Check.Prismatic.OSINTConfidenceScore do
 
   defp is_osint_module?(filename, patterns) do
     downcased = String.downcase(filename)
+
     Enum.any?(patterns, fn pattern ->
       String.contains?(downcased, String.downcase(pattern))
     end)
@@ -150,10 +151,21 @@ defmodule Credo.Check.Prismatic.OSINTConfidenceScore do
 
   defp looks_like_osint_data?(keys) do
     osint_indicators = [
-      :title, :source, :source_ref, :source_type,
-      :risk_level, :risk_assessment, :finding, :findings,
-      :evidence, :intelligence, :osint_data, :analysis,
-      :category, :snippet, :risk_score
+      :title,
+      :source,
+      :source_ref,
+      :source_type,
+      :risk_level,
+      :risk_assessment,
+      :finding,
+      :findings,
+      :evidence,
+      :intelligence,
+      :osint_data,
+      :analysis,
+      :category,
+      :snippet,
+      :risk_score
     ]
 
     # Must have at least 2 OSINT-related keys to be considered OSINT data

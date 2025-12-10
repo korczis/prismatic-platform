@@ -198,7 +198,10 @@ defmodule Darwinization.Schemas.LineageSchema do
   defp normalize_pvm_strategy(%{"type" => "atom", "value" => value}) when is_binary(value) do
     String.to_existing_atom(value)
   rescue
-    ArgumentError -> String.to_atom(value)
+    ArgumentError ->
+      # Instead of creating new atom, return as string in map format
+      # This preserves the original value without memory leak risk
+      %{"type" => "string", "value" => value}
   end
 
   defp normalize_pvm_strategy(strategy) when is_map(strategy), do: strategy

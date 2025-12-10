@@ -133,7 +133,8 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
         :ico
       )
   """
-  @spec gather_intelligence(identifier(), identifier_type(), gather_opts()) :: intelligence_result()
+  @spec gather_intelligence(identifier(), identifier_type(), gather_opts()) ::
+          intelligence_result()
   def gather_intelligence(identifier, identifier_type, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
     timeout = Keyword.get(opts, :timeout, @default_timeout)
@@ -199,9 +200,12 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
   def check_source_availability do
     %{
       hibp: hibp_configured?(),
-      ares: true,  # ARES is public API, always available
-      justice: true,  # Justice.cz is public
-      dns: true,  # DNS resolution always available
+      # ARES is public API, always available
+      ares: true,
+      # Justice.cz is public
+      justice: true,
+      # DNS resolution always available
+      dns: true,
       virustotal: virustotal_configured?(),
       shodan: shodan_configured?()
     }
@@ -220,13 +224,14 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
   # ============================================================================
 
   defp gather_email_intelligence(email, skip_sources, timeout) do
-    tasks = [
-      {:hibp, Task.async(fn -> fetch_hibp_breaches(email) end)},
-      {:validation, Task.async(fn -> validate_email(email) end)},
-      {:domain_intel, Task.async(fn -> fetch_domain_info(email) end)},
-      {:adapter_intel, Task.async(fn -> fetch_adapter_intelligence(email) end)}
-    ]
-    |> Enum.reject(fn {source, _} -> source in skip_sources end)
+    tasks =
+      [
+        {:hibp, Task.async(fn -> fetch_hibp_breaches(email) end)},
+        {:validation, Task.async(fn -> validate_email(email) end)},
+        {:domain_intel, Task.async(fn -> fetch_domain_info(email) end)},
+        {:adapter_intel, Task.async(fn -> fetch_adapter_intelligence(email) end)}
+      ]
+      |> Enum.reject(fn {source, _} -> source in skip_sources end)
 
     results = await_tasks(tasks, timeout)
 
@@ -301,15 +306,16 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     has_spf = Enum.any?(txt_records, &String.contains?(&1, "v=spf1"))
     has_dkim = check_dkim(domain)
 
-    {:ok, %{
-      valid_format: valid_email_format?(email),
-      mx_records: mx_valid,
-      has_spf: has_spf,
-      has_dkim: has_dkim,
-      domain: domain,
-      is_disposable: check_disposable_domain(domain),
-      is_free_provider: check_free_provider(domain)
-    }}
+    {:ok,
+     %{
+       valid_format: valid_email_format?(email),
+       mx_records: mx_valid,
+       has_spf: has_spf,
+       has_dkim: has_dkim,
+       domain: domain,
+       is_disposable: check_disposable_domain(domain),
+       is_free_provider: check_free_provider(domain)
+     }}
   rescue
     _ -> {:ok, %{valid_format: valid_email_format?(email), error: :validation_failed}}
   end
@@ -320,13 +326,14 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     nameservers = get_nameservers(domain)
     mx_records = get_mx_record_hosts(domain)
 
-    {:ok, %{
-      domain: domain,
-      nameservers: nameservers,
-      mx_hosts: mx_records,
-      provider: detect_email_provider(domain, mx_records),
-      infrastructure: detect_infrastructure(nameservers)
-    }}
+    {:ok,
+     %{
+       domain: domain,
+       nameservers: nameservers,
+       mx_hosts: mx_records,
+       provider: detect_email_provider(domain, mx_records),
+       infrastructure: detect_infrastructure(nameservers)
+     }}
   rescue
     _ -> {:ok, %{domain: extract_domain(email), error: :lookup_failed}}
   end
@@ -345,12 +352,13 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
   # ============================================================================
 
   defp gather_czech_business_intelligence(ico, skip_sources, timeout) do
-    tasks = [
-      {:ares, Task.async(fn -> fetch_ares_data(ico) end)},
-      {:justice_commercial, Task.async(fn -> fetch_justice_commercial(ico) end)},
-      {:justice_insolvency, Task.async(fn -> fetch_justice_insolvency(ico) end)}
-    ]
-    |> Enum.reject(fn {source, _} -> source in skip_sources end)
+    tasks =
+      [
+        {:ares, Task.async(fn -> fetch_ares_data(ico) end)},
+        {:justice_commercial, Task.async(fn -> fetch_justice_commercial(ico) end)},
+        {:justice_insolvency, Task.async(fn -> fetch_justice_insolvency(ico) end)}
+      ]
+      |> Enum.reject(fn {source, _} -> source in skip_sources end)
 
     results = await_tasks(tasks, timeout)
 
@@ -359,9 +367,10 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     insolvency_data = get_result(results, :justice_insolvency)
 
     # Extract company name for additional searches
-    company_name = get_in(ares_data, [:business_name]) ||
-                   get_in(ares_data, [:name]) ||
-                   get_in(commercial_data, [:basic_info, :name])
+    company_name =
+      get_in(ares_data, [:business_name]) ||
+        get_in(ares_data, [:name]) ||
+        get_in(commercial_data, [:basic_info, :name])
 
     intelligence = %{
       identifier: ico,
@@ -398,7 +407,10 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     {:ok, intelligence}
   rescue
     error ->
-      Logger.error("[RealIntelligenceSources] Czech business intelligence failed: #{inspect(error)}")
+      Logger.error(
+        "[RealIntelligenceSources] Czech business intelligence failed: #{inspect(error)}"
+      )
+
       {:error, {:czech_business_intelligence_failed, error}}
   end
 
@@ -456,12 +468,13 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
   # ============================================================================
 
   defp gather_domain_intelligence(domain, skip_sources, timeout) do
-    tasks = [
-      {:dns, Task.async(fn -> fetch_dns_intelligence(domain) end)},
-      {:whois, Task.async(fn -> fetch_whois_info(domain) end)},
-      {:ssl, Task.async(fn -> fetch_ssl_info(domain) end)}
-    ]
-    |> Enum.reject(fn {source, _} -> source in skip_sources end)
+    tasks =
+      [
+        {:dns, Task.async(fn -> fetch_dns_intelligence(domain) end)},
+        {:whois, Task.async(fn -> fetch_whois_info(domain) end)},
+        {:ssl, Task.async(fn -> fetch_ssl_info(domain) end)}
+      ]
+      |> Enum.reject(fn {source, _} -> source in skip_sources end)
 
     results = await_tasks(tasks, timeout)
 
@@ -503,16 +516,17 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
   end
 
   defp fetch_dns_intelligence(domain) do
-    {:ok, %{
-      a_records: get_a_records(domain),
-      aaaa_records: get_aaaa_records(domain),
-      mx_records: get_mx_record_hosts(domain),
-      nameservers: get_nameservers(domain),
-      txt_records: get_txt_records(domain),
-      has_spf: has_spf_record?(domain),
-      has_dkim: check_dkim(domain),
-      has_dmarc: has_dmarc_record?(domain)
-    }}
+    {:ok,
+     %{
+       a_records: get_a_records(domain),
+       aaaa_records: get_aaaa_records(domain),
+       mx_records: get_mx_record_hosts(domain),
+       nameservers: get_nameservers(domain),
+       txt_records: get_txt_records(domain),
+       has_spf: has_spf_record?(domain),
+       has_dkim: check_dkim(domain),
+       has_dmarc: has_dmarc_record?(domain)
+     }}
   rescue
     _ -> {:ok, %{error: :dns_lookup_failed}}
   end
@@ -520,19 +534,21 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
   defp fetch_whois_info(_domain) do
     # WHOIS lookup would require external API or whois binary
     # For now, return placeholder indicating WHOIS needs external integration
-    {:ok, %{
-      note: "WHOIS lookup requires external service integration",
-      available: false
-    }}
+    {:ok,
+     %{
+       note: "WHOIS lookup requires external service integration",
+       available: false
+     }}
   end
 
   defp fetch_ssl_info(_domain) do
     # SSL certificate analysis would require connecting to the domain
     # Placeholder for future integration
-    {:ok, %{
-      note: "SSL analysis requires connection to target",
-      available: false
-    }}
+    {:ok,
+     %{
+       note: "SSL analysis requires connection to target",
+       available: false
+     }}
   end
 
   # ============================================================================
@@ -541,67 +557,71 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
 
   defp gather_ip_intelligence(ip, _skip_sources, _timeout) do
     # IP intelligence would integrate with Shodan, VirusTotal, etc.
-    {:ok, %{
-      identifier: ip,
-      identifier_type: :ip,
-      gathered_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      sources_queried: [],
-      intelligence: %{
-        ip: %{
-          address: ip,
-          note: "IP intelligence requires external API integration (Shodan, VirusTotal)"
-        },
-        risk: %{score: 0.0, level: :unknown, factors: []}
-      },
-      confidence: 0.1,
-      metadata: %{real_data: false, stub: true}
-    }}
+    {:ok,
+     %{
+       identifier: ip,
+       identifier_type: :ip,
+       gathered_at: DateTime.utc_now() |> DateTime.truncate(:second),
+       sources_queried: [],
+       intelligence: %{
+         ip: %{
+           address: ip,
+           note: "IP intelligence requires external API integration (Shodan, VirusTotal)"
+         },
+         risk: %{score: 0.0, level: :unknown, factors: []}
+       },
+       confidence: 0.1,
+       metadata: %{real_data: false, stub: true}
+     }}
   end
 
   defp gather_phone_intelligence(phone, _skip_sources, _timeout) do
     # Phone intelligence would integrate with telecom lookup services
-    {:ok, %{
-      identifier: phone,
-      identifier_type: :phone,
-      gathered_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      sources_queried: [],
-      intelligence: %{
-        phone: %{
-          number: phone,
-          note: "Phone intelligence requires external API integration"
-        },
-        risk: %{score: 0.0, level: :unknown, factors: []}
-      },
-      confidence: 0.1,
-      metadata: %{real_data: false, stub: true}
-    }}
+    {:ok,
+     %{
+       identifier: phone,
+       identifier_type: :phone,
+       gathered_at: DateTime.utc_now() |> DateTime.truncate(:second),
+       sources_queried: [],
+       intelligence: %{
+         phone: %{
+           number: phone,
+           note: "Phone intelligence requires external API integration"
+         },
+         risk: %{score: 0.0, level: :unknown, factors: []}
+       },
+       confidence: 0.1,
+       metadata: %{real_data: false, stub: true}
+     }}
   end
 
   defp gather_person_intelligence(name, skip_sources, timeout) do
     # Person intelligence combines email (if extractable) and Czech business searches
-    tasks = [
-      {:czech_business, Task.async(fn -> search_person_in_business(name) end)}
-    ]
-    |> Enum.reject(fn {source, _} -> source in skip_sources end)
+    tasks =
+      [
+        {:czech_business, Task.async(fn -> search_person_in_business(name) end)}
+      ]
+      |> Enum.reject(fn {source, _} -> source in skip_sources end)
 
     results = await_tasks(tasks, timeout)
     business_connections = get_result(results, :czech_business)
 
-    {:ok, %{
-      identifier: name,
-      identifier_type: :person,
-      gathered_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      sources_queried: extract_successful_sources(results),
-      intelligence: %{
-        person: %{
-          name: name,
-          business_connections: business_connections
-        },
-        risk: %{score: 0.0, level: :unknown, factors: []}
-      },
-      confidence: calculate_confidence(results),
-      metadata: %{real_data: true}
-    }}
+    {:ok,
+     %{
+       identifier: name,
+       identifier_type: :person,
+       gathered_at: DateTime.utc_now() |> DateTime.truncate(:second),
+       sources_queried: extract_successful_sources(results),
+       intelligence: %{
+         person: %{
+           name: name,
+           business_connections: business_connections
+         },
+         risk: %{score: 0.0, level: :unknown, factors: []}
+       },
+       confidence: calculate_confidence(results),
+       metadata: %{real_data: true}
+     }}
   end
 
   defp search_person_in_business(name) do
@@ -686,10 +706,13 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
       cond do
         !Map.get(dns_data, :has_spf) and !Map.get(dns_data, :has_dkim) ->
           {0.2, ["No SPF or DKIM records" | factors]}
+
         !Map.get(dns_data, :has_spf) ->
           {0.1, ["No SPF record" | factors]}
+
         !Map.get(dns_data, :has_dkim) ->
           {0.05, ["No DKIM record" | factors]}
+
         true ->
           {0.0, factors}
       end
@@ -713,9 +736,20 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
   defp build_email_risk_factors(breaches, validation_data) do
     factors = []
 
-    factors = if length(breaches) > 0, do: ["Found in #{length(breaches)} breach(es)" | factors], else: factors
-    factors = if Map.get(validation_data, :is_disposable), do: ["Disposable email provider" | factors], else: factors
-    factors = if !Map.get(validation_data, :mx_records, true), do: ["Invalid MX records" | factors], else: factors
+    factors =
+      if length(breaches) > 0,
+        do: ["Found in #{length(breaches)} breach(es)" | factors],
+        else: factors
+
+    factors =
+      if Map.get(validation_data, :is_disposable),
+        do: ["Disposable email provider" | factors],
+        else: factors
+
+    factors =
+      if !Map.get(validation_data, :mx_records, true),
+        do: ["Invalid MX records" | factors],
+        else: factors
 
     factors
   end
@@ -787,7 +821,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
 
   defp has_insolvency?(insolvency_data) do
     Map.get(insolvency_data, :has_records, false) ||
-    length(Map.get(insolvency_data, :records, [])) > 0
+      length(Map.get(insolvency_data, :records, [])) > 0
   end
 
   defp mask_identifier(identifier) when is_binary(identifier) do
@@ -816,7 +850,9 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     case :inet_res.lookup(String.to_charlist(domain), :in, :mx) do
       records when is_list(records) ->
         Enum.map(records, fn {_priority, host} -> to_string(host) end)
-      _ -> []
+
+      _ ->
+        []
     end
   rescue
     _ -> []
@@ -837,7 +873,9 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
         Enum.map(records, fn parts ->
           parts |> Enum.map(&to_string/1) |> Enum.join("")
         end)
-      _ -> []
+
+      _ ->
+        []
     end
   rescue
     _ -> []
@@ -847,7 +885,9 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     case :inet_res.lookup(String.to_charlist(domain), :in, :a) do
       records when is_list(records) ->
         Enum.map(records, fn {a, b, c, d} -> "#{a}.#{b}.#{c}.#{d}" end)
-      _ -> []
+
+      _ ->
+        []
     end
   rescue
     _ -> []
@@ -859,7 +899,9 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
         Enum.map(records, fn addr ->
           addr |> Tuple.to_list() |> Enum.map(&Integer.to_string(&1, 16)) |> Enum.join(":")
         end)
-      _ -> []
+
+      _ ->
+        []
     end
   rescue
     _ -> []
@@ -870,6 +912,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
 
     Enum.any?(selectors, fn selector ->
       dkim_domain = "#{selector}._domainkey.#{domain}"
+
       case :inet_res.lookup(String.to_charlist(dkim_domain), :in, :txt) do
         [] -> false
         records when is_list(records) -> length(records) > 0
@@ -886,12 +929,15 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
 
   defp has_dmarc_record?(domain) do
     dmarc_domain = "_dmarc.#{domain}"
+
     case :inet_res.lookup(String.to_charlist(dmarc_domain), :in, :txt) do
       records when is_list(records) ->
         Enum.any?(records, fn parts ->
           parts |> Enum.map(&to_string/1) |> Enum.join("") |> String.contains?("v=DMARC1")
         end)
-      _ -> false
+
+      _ ->
+        false
     end
   rescue
     _ -> false
@@ -906,19 +952,35 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
 
   defp check_disposable_domain(domain) do
     disposable_domains = [
-      "tempmail.com", "guerrillamail.com", "10minutemail.com",
-      "throwaway.email", "maildrop.cc", "mailinator.com",
-      "temp-mail.org", "fakeinbox.com", "getnada.com"
+      "tempmail.com",
+      "guerrillamail.com",
+      "10minutemail.com",
+      "throwaway.email",
+      "maildrop.cc",
+      "mailinator.com",
+      "temp-mail.org",
+      "fakeinbox.com",
+      "getnada.com"
     ]
+
     String.downcase(domain) in disposable_domains
   end
 
   defp check_free_provider(domain) do
     free_providers = [
-      "gmail.com", "yahoo.com", "outlook.com", "hotmail.com",
-      "aol.com", "protonmail.com", "icloud.com", "mail.com",
-      "seznam.cz", "email.cz", "centrum.cz"
+      "gmail.com",
+      "yahoo.com",
+      "outlook.com",
+      "hotmail.com",
+      "aol.com",
+      "protonmail.com",
+      "icloud.com",
+      "mail.com",
+      "seznam.cz",
+      "email.cz",
+      "centrum.cz"
     ]
+
     String.downcase(domain) in free_providers
   end
 
@@ -926,11 +988,20 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     mx_string = Enum.join(mx_records, " ") |> String.downcase()
 
     cond do
-      String.contains?(domain, "gmail.com") or String.contains?(mx_string, "google") -> :google
-      String.contains?(domain, "outlook.com") or String.contains?(mx_string, "outlook") -> :microsoft
-      String.contains?(domain, "yahoo.com") or String.contains?(mx_string, "yahoo") -> :yahoo
-      String.contains?(domain, "protonmail") or String.contains?(mx_string, "proton") -> :protonmail
-      true -> :other
+      String.contains?(domain, "gmail.com") or String.contains?(mx_string, "google") ->
+        :google
+
+      String.contains?(domain, "outlook.com") or String.contains?(mx_string, "outlook") ->
+        :microsoft
+
+      String.contains?(domain, "yahoo.com") or String.contains?(mx_string, "yahoo") ->
+        :yahoo
+
+      String.contains?(domain, "protonmail") or String.contains?(mx_string, "proton") ->
+        :protonmail
+
+      true ->
+        :other
     end
   end
 

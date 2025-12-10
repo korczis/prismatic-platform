@@ -46,8 +46,8 @@ defmodule PrismaticWeb.ChatLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.LLM.RuntimeAdapter
   alias Prismatic.LLM.Clients.OpenAI
+  alias Prismatic.LLM.RuntimeAdapter
 
   require Logger
 
@@ -61,7 +61,8 @@ defmodule PrismaticWeb.ChatLive do
   @default_provider :ollama
   @max_message_length 4000
   @typing_timeout 3000
-  @streaming_mode :channel  # :channel for Phoenix Channel streaming, :pubsub for RuntimeAdapter
+  # :channel for Phoenix Channel streaming, :pubsub for RuntimeAdapter
+  @streaming_mode :channel
 
   ## LiveView Lifecycle
 
@@ -155,8 +156,7 @@ defmodule PrismaticWeb.ChatLive do
             # Channel-based streaming: push event to JS hook which will use the channel
             model = get_model_for_provider(socket.assigns.selected_provider)
 
-            socket
-            |> push_event("request_stream", %{
+            push_event(socket, "request_stream", %{
               prompt: message,
               model: model,
               temperature: socket.assigns.temperature,

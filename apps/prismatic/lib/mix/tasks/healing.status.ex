@@ -39,10 +39,11 @@ defmodule Mix.Tasks.Healing.Status do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _args} = OptionParser.parse!(args,
-      strict: [detailed: :boolean, watch: :boolean, json: :boolean],
-      aliases: [d: :detailed, w: :watch, j: :json]
-    )
+    {opts, _args} =
+      OptionParser.parse!(args,
+        strict: [detailed: :boolean, watch: :boolean, json: :boolean],
+        aliases: [d: :detailed, w: :watch, j: :json]
+      )
 
     Application.ensure_all_started(:prismatic)
 
@@ -67,6 +68,7 @@ defmodule Mix.Tasks.Healing.Status do
 
     # Non-blocking wait with Process.send_after
     Process.send_after(self(), :refresh_display, 5000)
+
     receive do
       :refresh_display -> watch_loop(opts)
     end
@@ -121,16 +123,23 @@ defmodule Mix.Tasks.Healing.Status do
   defp display_warning_stats(stats, detailed) do
     IO.puts("⚠️  Warning Statistics:")
     IO.puts("  Total Warnings: #{Map.get(stats, :total_warnings, 0)}")
-    IO.puts("  Self-Healing Enabled: #{if Map.get(stats, :self_healing_enabled), do: "✅ Yes", else: "❌ No"}")
+
+    IO.puts(
+      "  Self-Healing Enabled: #{if Map.get(stats, :self_healing_enabled), do: "✅ Yes", else: "❌ No"}"
+    )
+
     IO.puts("  Uptime: #{format_duration(Map.get(stats, :uptime_ms, 0))}")
     IO.puts("")
 
     warnings_by_category = Map.get(stats, :warnings_by_category, %{})
+
     if map_size(warnings_by_category) > 0 do
       IO.puts("📋 Warning Breakdown by Category:")
+
       Enum.each(warnings_by_category, fn {category, count} ->
         IO.puts("  #{format_category(category)}: #{count}")
       end)
+
       IO.puts("")
     end
 
@@ -148,12 +157,14 @@ defmodule Mix.Tasks.Healing.Status do
       IO.puts("  Consecutive Degraded: #{Map.get(trends, :consecutive_degraded, 0)}")
 
       last_health_check = Map.get(trends, :last_health_check)
+
       if last_health_check do
         last_check = format_timestamp(last_health_check)
         IO.puts("  Last Health Check: #{last_check}")
       end
 
       warning_correlation = Map.get(trends, :warning_correlation)
+
       if warning_correlation do
         corr_pct = Map.get(warning_correlation, :correlation_percentage, 0)
         health_warnings = Map.get(warning_correlation, :health_related_warnings, 0)
@@ -162,9 +173,11 @@ defmodule Mix.Tasks.Healing.Status do
         IO.puts("  Health-Related Warnings: #{health_warnings}/#{total_warnings}")
       end
     end
+
     IO.puts("")
 
     recent_history = Map.get(trends, :recent_history)
+
     if detailed && recent_history do
       display_health_history(recent_history)
     end
@@ -173,14 +186,17 @@ defmodule Mix.Tasks.Healing.Status do
   defp display_recent_warnings do
     try do
       warnings = WarningAggregator.get_warnings(limit: 10)
+
       if length(warnings) > 0 do
         IO.puts("🔍 Recent Warnings (last 10):")
+
         Enum.each(warnings, fn warning ->
           timestamp = format_timestamp(warning.timestamp)
           category = format_category(warning.category)
           message = String.slice(to_string(warning.message), 0, 80)
           IO.puts("  [#{timestamp}] #{category}: #{message}")
         end)
+
         IO.puts("")
       end
     rescue
@@ -192,11 +208,13 @@ defmodule Mix.Tasks.Healing.Status do
 
   defp display_health_history(history) do
     IO.puts("📈 Recent Health History:")
+
     Enum.each(Enum.take(history, 5), fn entry ->
       timestamp = format_timestamp(Map.get(entry, :timestamp))
       status = format_health_status(Map.get(entry, :status))
       IO.puts("  [#{timestamp}] #{status}")
     end)
+
     IO.puts("")
   end
 
@@ -217,7 +235,6 @@ defmodule Mix.Tasks.Healing.Status do
       IO.puts("    Degradation Threshold: 3 consecutive checks")
       IO.puts("    Warning Retention: 5 minutes")
       IO.puts("")
-
     rescue
       _ ->
         IO.puts("  Configuration details unavailable")
@@ -278,6 +295,7 @@ defmodule Mix.Tasks.Healing.Status do
       true -> "#{Float.round(ms / 3_600_000, 1)}h"
     end
   end
+
   defp format_duration(_), do: "unknown"
 
   defp format_timestamp(timestamp) when is_integer(timestamp) do
@@ -286,5 +304,6 @@ defmodule Mix.Tasks.Healing.Status do
     |> DateTime.to_time()
     |> Time.to_string()
   end
+
   defp format_timestamp(_), do: "unknown"
 end

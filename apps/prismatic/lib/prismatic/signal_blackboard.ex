@@ -180,6 +180,36 @@ defmodule Prismatic.SignalBlackboard do
     GenServer.call(__MODULE__, :cleanup_expired_signals, 10_000)
   end
 
+  @doc """
+  Append data to an existing memory key or create new entry.
+  Used for incremental signal storage and runtime integration.
+  """
+  @spec append_memory(memory_key(), term()) :: :ok | {:error, term()}
+  def append_memory(memory_key, data) do
+    GenServer.call(__MODULE__, {:append_memory, memory_key, data}, 5_000)
+  catch
+    :exit, {:noproc, _} ->
+      # GenServer not started, log and return error
+      require Logger
+      Logger.warning("SignalBlackboard not started, cannot append memory")
+      {:error, :not_started}
+  end
+
+  @doc """
+  Get memory data for a specific key.
+  Returns the accumulated data for the memory key.
+  """
+  @spec get_memory(memory_key()) :: {:ok, term()} | {:error, :not_found | term()}
+  def get_memory(memory_key) do
+    GenServer.call(__MODULE__, {:get_memory, memory_key}, 5_000)
+  catch
+    :exit, {:noproc, _} ->
+      # GenServer not started, log and return error
+      require Logger
+      Logger.warning("SignalBlackboard not started, cannot get memory")
+      {:error, :not_started}
+  end
+
   # ============================================================================
   # GenServer Callbacks
   # ============================================================================
@@ -389,6 +419,39 @@ defmodule Prismatic.SignalBlackboard do
   def handle_call(:cleanup_expired_signals, _from, state) do
     Logger.info("Cleanup expired signals (simplified implementation)")
     {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_call({:append_memory, memory_key, data}, _from, state) do
+    # Append data to existing memory or create new entry
+    case store_signals_via_mcp([data], memory_key) do
+      :ok ->
+        new_state = %{
+          state
+          | memory_keys: MapSet.put(state.memory_keys, memory_key),
+            signal_count: state.signal_count + 1
+        }
+
+        {:reply, :ok, new_state}
+
+      {:error, reason} ->
+        Logger.error("Failed to append memory: #{inspect(reason)}")
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:get_memory, memory_key}, _from, state) do
+    # Get memory data for the key
+    signals = query_signals_via_mcp(memory_key, %{})
+
+    case signals do
+      [] ->
+        {:reply, {:error, :not_found}, state}
+
+      data ->
+        {:reply, {:ok, data}, state}
+    end
   end
 
   # ============================================================================

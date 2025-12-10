@@ -1,0 +1,27 @@
+{
+  "name": "prismatic-playwright-tests",
+  "version": "1.0.0",
+  "description": "Playwright E2E tests for Prismatic Platform - 100% route coverage",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:routes": "playwright test tests/routes/",
+    "test:public": "playwright test tests/routes/public.spec.ts",
+    "test:api": "playwright test tests/routes/api.spec.ts",
+    "test:dashboard": "playwright test tests/routes/dashboard.spec.ts",
+    "test:admin": "playwright test tests/routes/admin.spec.ts",
+    "codegen": "playwright codegen http://localhost:4000",
+    "report": "playwright show-report",
+    "install-browsers": "playwright install"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

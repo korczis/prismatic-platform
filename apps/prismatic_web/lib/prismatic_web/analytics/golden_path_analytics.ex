@@ -52,9 +52,10 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
   """
 
   use GenServer
-  require Logger
 
   alias Phoenix.PubSub
+
+  require Logger
 
   @table_events :golden_path_events
   @table_metrics :golden_path_metrics
@@ -64,10 +65,10 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
   @max_events 50_000
 
   # Session timeout (30 minutes of inactivity)
-  @session_timeout_ms :timer.minutes(30)
+  @session_timeout_ms to_timeout(minute: 30)
 
   # Metric retention (keep last 30 days)
-  @max_metric_age_ms :timer.hours(24 * 30)
+  @max_metric_age_ms to_timeout(day: 30)
 
   # ============================================================================
   # Client API
@@ -98,7 +99,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       investigation_type: investigation_type,
       input: anonymize_input(input, investigation_type),
       metadata: metadata,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     GenServer.cast(__MODULE__, {:track_event, event})
@@ -121,7 +122,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       investigation_type: investigation_type,
       duration_ms: duration_ms,
       result_metadata: result_metadata,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     GenServer.cast(__MODULE__, {:track_event, event})
@@ -144,7 +145,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       investigation_type: investigation_type,
       error_reason: error_reason,
       metadata: metadata,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     GenServer.cast(__MODULE__, {:track_event, event})
@@ -166,7 +167,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       session_id: session_id,
       investigation_id: investigation_id,
       investigation_type: investigation_type,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     GenServer.cast(__MODULE__, {:track_event, event})
@@ -189,7 +190,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       page_path: page_path,
       user_agent: Map.get(metadata, :user_agent),
       referrer: Map.get(metadata, :referrer),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     GenServer.cast(__MODULE__, {:track_event, event})
@@ -212,7 +213,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       agent_id: agent_id,
       duration_ms: duration_ms,
       status: status,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     GenServer.cast(__MODULE__, {:track_event, event})
@@ -313,7 +314,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
     Logger.info("[GoldenPathAnalytics] Started successfully")
 
     state = %{
-      start_time: DateTime.utc_now() |> DateTime.truncate(:second),
+      start_time: DateTime.truncate(DateTime.utc_now(), :second),
       event_count: 0,
       last_aggregation: nil
     }
@@ -341,7 +342,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
 
   @impl true
   def handle_cast({:update_session, session_id, metadata}, state) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     session_data =
       case :ets.lookup(@table_sessions, session_id) do
@@ -375,7 +376,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       conversion_funnel: calculate_conversion_funnel(timeframe),
       trends: calculate_trends(timeframe),
       alerts: get_active_alerts(),
-      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:reply, {:ok, data}, state}
@@ -407,7 +408,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       performance: calculate_performance_metrics(timeframe),
       sessions: get_session_analytics(timeframe),
       conversion_funnel: calculate_conversion_funnel(timeframe),
-      exported_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second),
       timeframe: timeframe
     }
 
@@ -428,7 +429,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
     count =
       :ets.foldl(
         fn {_key, session}, acc ->
-          if DateTime.compare(session.last_activity, cutoff) == :gt do
+          if DateTime.after?(session.last_activity, cutoff) do
             acc + 1
           else
             acc
@@ -452,7 +453,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
   def handle_info(:aggregate_metrics, state) do
     aggregate_metrics()
     schedule_aggregation()
-    {:noreply, %{state | last_aggregation: DateTime.utc_now() |> DateTime.truncate(:second)}}
+    {:noreply, %{state | last_aggregation: DateTime.truncate(DateTime.utc_now(), :second)}}
   end
 
   @impl true
@@ -531,7 +532,8 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
 
   defp cleanup_old_events do
     cutoff =
-      DateTime.add(DateTime.utc_now(), -div(@max_metric_age_ms, 1000), :second)
+      DateTime.utc_now()
+      |> DateTime.add(-div(@max_metric_age_ms, 1000), :second)
       |> DateTime.to_unix(:millisecond)
 
     :ets.foldl(
@@ -559,7 +561,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
 
     :ets.foldl(
       fn {session_id, session}, acc ->
-        if DateTime.compare(session.last_activity, cutoff) == :lt do
+        if DateTime.before?(session.last_activity, cutoff) do
           :ets.delete(@table_sessions, session_id)
         end
 
@@ -609,7 +611,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       events
       |> Enum.filter(fn {_, e} -> e.event_type == :investigation_started end)
       |> Enum.group_by(fn {_, e} -> e.investigation_type end)
-      |> Enum.map(fn {type, type_events} ->
+      |> Map.new(fn {type, type_events} ->
         completed =
           Enum.count(events, fn {_, e} ->
             e.event_type == :investigation_completed and e.investigation_type == type
@@ -620,21 +622,21 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
             e.event_type == :investigation_failed and e.investigation_type == type
           end)
 
-        {type, %{
-          started: length(type_events),
-          completed: completed,
-          failed: failed,
-          success_rate: if(length(type_events) > 0, do: Float.round(completed / length(type_events) * 100, 2), else: 0.0)
-        }}
+        {type,
+         %{
+           started: length(type_events),
+           completed: completed,
+           failed: failed,
+           success_rate:
+             if(length(type_events) > 0, do: Float.round(completed / length(type_events) * 100, 2), else: 0.0)
+         }}
       end)
-      |> Enum.into(%{})
 
     hourly_distribution =
       events
       |> Enum.filter(fn {_, e} -> e.event_type == :investigation_started end)
       |> Enum.group_by(fn {_, e} -> e.timestamp.hour end)
-      |> Enum.map(fn {hour, hour_events} -> {hour, length(hour_events)} end)
-      |> Enum.into(%{})
+      |> Map.new(fn {hour, hour_events} -> {hour, length(hour_events)} end)
 
     %{
       by_type: by_type,
@@ -653,19 +655,20 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       events
       |> Enum.filter(fn {_, e} -> e.event_type == :agent_execution end)
       |> Enum.group_by(fn {_, e} -> e.agent_id end)
-      |> Enum.map(fn {agent_id, agent_events} ->
+      |> Map.new(fn {agent_id, agent_events} ->
         durations = Enum.map(agent_events, fn {_, e} -> Map.get(e, :duration_ms, 0) end)
         success_count = Enum.count(agent_events, fn {_, e} -> e.status == :success end)
 
-        {agent_id, %{
-          executions: length(agent_events),
-          avg_duration_ms: round(calculate_average(durations)),
-          max_duration_ms: Enum.max(durations, fn -> 0 end),
-          min_duration_ms: Enum.min(durations, fn -> 0 end),
-          success_rate: if(length(agent_events) > 0, do: Float.round(success_count / length(agent_events) * 100, 2), else: 0.0)
-        }}
+        {agent_id,
+         %{
+           executions: length(agent_events),
+           avg_duration_ms: round(calculate_average(durations)),
+           max_duration_ms: Enum.max(durations, fn -> 0 end),
+           min_duration_ms: Enum.min(durations, fn -> 0 end),
+           success_rate:
+             if(length(agent_events) > 0, do: Float.round(success_count / length(agent_events) * 100, 2), else: 0.0)
+         }}
       end)
-      |> Enum.into(%{})
 
     # Investigation duration distribution
     investigation_durations =
@@ -699,13 +702,12 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
 
     active_sessions =
       Enum.filter(sessions, fn {_id, session} ->
-        DateTime.compare(session.last_activity, cutoff) == :gt
+        DateTime.after?(session.last_activity, cutoff)
       end)
 
     # Session duration analysis
     session_durations =
-      sessions
-      |> Enum.map(fn {_id, session} ->
+      Enum.map(sessions, fn {_id, session} ->
         DateTime.diff(session.last_activity, session.started_at, :second)
       end)
 
@@ -745,9 +747,18 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
         }
       ],
       drop_off_rates: %{
-        view_to_start: if(page_views > 0, do: Float.round((1 - investigations_started / page_views) * 100, 2), else: 0.0),
-        start_to_complete: if(investigations_started > 0, do: Float.round((1 - investigations_completed / investigations_started) * 100, 2), else: 0.0),
-        complete_to_export: if(investigations_completed > 0, do: Float.round((1 - pdf_exports / investigations_completed) * 100, 2), else: 0.0)
+        view_to_start:
+          if(page_views > 0, do: Float.round((1 - investigations_started / page_views) * 100, 2), else: 0.0),
+        start_to_complete:
+          if(investigations_started > 0,
+            do: Float.round((1 - investigations_completed / investigations_started) * 100, 2),
+            else: 0.0
+          ),
+        complete_to_export:
+          if(investigations_completed > 0,
+            do: Float.round((1 - pdf_exports / investigations_completed) * 100, 2),
+            else: 0.0
+          )
       }
     }
   end
@@ -794,13 +805,24 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
 
     # High error rate alert
     error_rate = calculate_error_rate(events)
-    alerts = if error_rate > 0.1, do: [%{type: :error_rate, severity: :high, message: "Error rate above 10%", value: error_rate} | alerts], else: alerts
+
+    alerts =
+      if error_rate > 0.1,
+        do: [%{type: :error_rate, severity: :high, message: "Error rate above 10%", value: error_rate} | alerts],
+        else: alerts
 
     # Low completion rate alert
     started = count_events(events, :investigation_started)
     completed = count_events(events, :investigation_completed)
     completion_rate = if started > 0, do: completed / started, else: 1.0
-    alerts = if completion_rate < 0.5 and started > 5, do: [%{type: :completion_rate, severity: :warning, message: "Completion rate below 50%", value: completion_rate} | alerts], else: alerts
+
+    alerts =
+      if completion_rate < 0.5 and started > 5,
+        do: [
+          %{type: :completion_rate, severity: :warning, message: "Completion rate below 50%", value: completion_rate}
+          | alerts
+        ],
+        else: alerts
 
     # High latency alert
     durations =
@@ -809,7 +831,19 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       |> Enum.map(fn {_, e} -> Map.get(e, :duration_ms, 0) end)
 
     avg_duration = calculate_average(durations)
-    alerts = if avg_duration > 60_000, do: [%{type: :latency, severity: :warning, message: "Average investigation time above 60 seconds", value: avg_duration} | alerts], else: alerts
+
+    alerts =
+      if avg_duration > 60_000,
+        do: [
+          %{
+            type: :latency,
+            severity: :warning,
+            message: "Average investigation time above 60 seconds",
+            value: avg_duration
+          }
+          | alerts
+        ],
+        else: alerts
 
     alerts
   end
@@ -824,7 +858,8 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
     :ets.foldl(
       fn {key, event}, acc ->
         event_time = get_event_timestamp(event)
-        if DateTime.compare(event_time, cutoff) == :gt do
+
+        if DateTime.after?(event_time, cutoff) do
           [{key, event} | acc]
         else
           acc
@@ -841,8 +876,9 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
     :ets.foldl(
       fn {key, event}, acc ->
         event_time = get_event_timestamp(event)
-        if DateTime.compare(event_time, previous_cutoff) == :gt and
-           DateTime.compare(event_time, current_cutoff) != :gt do
+
+        if DateTime.after?(event_time, previous_cutoff) and
+             DateTime.compare(event_time, current_cutoff) != :gt do
           [{key, event} | acc]
         else
           acc
@@ -856,32 +892,36 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
   defp get_event_timestamp(event) do
     case Map.get(event, :timestamp) do
       %DateTime{} = dt -> dt
-      _ -> DateTime.utc_now() |> DateTime.truncate(:second)
+      _ -> DateTime.truncate(DateTime.utc_now(), :second)
     end
   end
 
   defp get_timeframe_cutoff(:last_1h), do: DateTime.add(DateTime.utc_now(), -3600, :second)
-  defp get_timeframe_cutoff(:last_24h), do: DateTime.add(DateTime.utc_now(), -86400, :second)
-  defp get_timeframe_cutoff(:last_7d), do: DateTime.add(DateTime.utc_now(), -604800, :second)
-  defp get_timeframe_cutoff(:last_30d), do: DateTime.add(DateTime.utc_now(), -2592000, :second)
-  defp get_timeframe_cutoff(_), do: DateTime.add(DateTime.utc_now(), -86400, :second)
+  defp get_timeframe_cutoff(:last_24h), do: DateTime.add(DateTime.utc_now(), -86_400, :second)
+  defp get_timeframe_cutoff(:last_7d), do: DateTime.add(DateTime.utc_now(), -604_800, :second)
+  defp get_timeframe_cutoff(:last_30d), do: DateTime.add(DateTime.utc_now(), -2_592_000, :second)
+  defp get_timeframe_cutoff(_), do: DateTime.add(DateTime.utc_now(), -86_400, :second)
 
   defp get_previous_timeframe_cutoffs(:last_1h) do
     now = DateTime.utc_now()
     {DateTime.add(now, -3600, :second), DateTime.add(now, -7200, :second)}
   end
+
   defp get_previous_timeframe_cutoffs(:last_24h) do
     now = DateTime.utc_now()
-    {DateTime.add(now, -86400, :second), DateTime.add(now, -172800, :second)}
+    {DateTime.add(now, -86_400, :second), DateTime.add(now, -172_800, :second)}
   end
+
   defp get_previous_timeframe_cutoffs(:last_7d) do
     now = DateTime.utc_now()
-    {DateTime.add(now, -604800, :second), DateTime.add(now, -1209600, :second)}
+    {DateTime.add(now, -604_800, :second), DateTime.add(now, -1_209_600, :second)}
   end
+
   defp get_previous_timeframe_cutoffs(:last_30d) do
     now = DateTime.utc_now()
-    {DateTime.add(now, -2592000, :second), DateTime.add(now, -5184000, :second)}
+    {DateTime.add(now, -2_592_000, :second), DateTime.add(now, -5_184_000, :second)}
   end
+
   defp get_previous_timeframe_cutoffs(_), do: get_previous_timeframe_cutoffs(:last_24h)
 
   defp count_events(events, event_type) do
@@ -896,6 +936,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
   defp calculate_average(values), do: Enum.sum(values) / length(values)
 
   defp calculate_percentiles([]), do: %{p50: 0, p90: 0, p99: 0}
+
   defp calculate_percentiles(values) do
     sorted = Enum.sort(values)
     len = length(sorted)
@@ -921,6 +962,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
   end
 
   defp calculate_percentage_change(0, _current), do: 100.0
+
   defp calculate_percentage_change(previous, current) do
     Float.round((current - previous) / previous * 100, 2)
   end
@@ -930,23 +972,27 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
   defp determine_trend(_, _), do: :stable
 
   defp format_duration(ms) when ms < 1000, do: "#{round(ms)}ms"
-  defp format_duration(ms) when ms < 60000, do: "#{Float.round(ms / 1000, 1)}s"
-  defp format_duration(ms), do: "#{Float.round(ms / 60000, 1)}m"
+  defp format_duration(ms) when ms < 60_000, do: "#{Float.round(ms / 1000, 1)}s"
+  defp format_duration(ms), do: "#{Float.round(ms / 60_000, 1)}m"
 
   defp anonymize_input(input, :email) do
     case String.split(input, "@") do
       [local, domain] ->
         masked_local = String.slice(local, 0, 2) <> "***"
         "#{masked_local}@#{domain}"
+
       _ ->
         "***"
     end
   end
+
   defp anonymize_input(input, :domain), do: input
+
   defp anonymize_input(input, :ico) do
     # Keep first 3 digits, mask rest
     String.slice(input, 0, 3) <> "*****"
   end
+
   defp anonymize_input(_input, _type), do: "***"
 
   defp generate_csv_export(data) do
@@ -989,26 +1035,25 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
   # ============================================================================
 
   defp schedule_cleanup do
-    Process.send_after(self(), :cleanup_old_events, :timer.minutes(15))
+    Process.send_after(self(), :cleanup_old_events, to_timeout(minute: 15))
   end
 
   defp schedule_aggregation do
-    Process.send_after(self(), :aggregate_metrics, :timer.seconds(30))
+    Process.send_after(self(), :aggregate_metrics, to_timeout(second: 30))
   end
 
   defp schedule_session_cleanup do
-    Process.send_after(self(), :cleanup_sessions, :timer.minutes(5))
+    Process.send_after(self(), :cleanup_sessions, to_timeout(minute: 5))
   end
 
   defp aggregate_metrics do
     # Pre-compute metrics for each timeframe
-    [:last_1h, :last_24h, :last_7d, :last_30d]
-    |> Enum.each(fn timeframe ->
+    Enum.each([:last_1h, :last_24h, :last_7d, :last_30d], fn timeframe ->
       metrics = %{
         summary: get_summary_metrics(timeframe),
         investigations: get_investigation_breakdown(timeframe),
         performance: calculate_performance_metrics(timeframe),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ets.insert(@table_metrics, {{:aggregated, timeframe}, metrics})
@@ -1040,16 +1085,14 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
   end
 
   defp broadcast_event(event) do
-    try do
-      PubSub.broadcast(
-        PrismaticWeb.PubSub,
-        "golden_path:analytics:events",
-        {:golden_path_event, event}
-      )
-    rescue
-      ArgumentError ->
-        # PubSub not available in tests
-        :ok
-    end
+    PubSub.broadcast(
+      PrismaticWeb.PubSub,
+      "golden_path:analytics:events",
+      {:golden_path_event, event}
+    )
+  rescue
+    ArgumentError ->
+      # PubSub not available in tests
+      :ok
   end
 end

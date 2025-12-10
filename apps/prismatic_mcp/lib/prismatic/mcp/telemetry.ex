@@ -181,11 +181,11 @@ defmodule Prismatic.MCP.Telemetry do
   end
 
   def handle_worker_event(
-         [:mcp, :worker, :circuit_breaker, state],
-         _measurements,
-         metadata,
-         _config
-       ) do
+        [:mcp, :worker, :circuit_breaker, state],
+        _measurements,
+        metadata,
+        _config
+      ) do
     Logger.info("Circuit breaker #{state}",
       fuse: Map.get(metadata, :fuse),
       url: Map.get(metadata, :url)
@@ -212,11 +212,11 @@ defmodule Prismatic.MCP.Telemetry do
   end
 
   def handle_discovery_event(
-         [:mcp, :discovery, :instance, :registered],
-         measurements,
-         metadata,
-         _config
-       ) do
+        [:mcp, :discovery, :instance, :registered],
+        measurements,
+        metadata,
+        _config
+      ) do
     Logger.info("MCP instance registered",
       instance_id: Map.get(metadata, :instance_id),
       url: Map.get(metadata, :url),
@@ -228,11 +228,11 @@ defmodule Prismatic.MCP.Telemetry do
   end
 
   def handle_discovery_event(
-         [:mcp, :discovery, :health_check, result],
-         _measurements,
-         metadata,
-         _config
-       ) do
+        [:mcp, :discovery, :health_check, result],
+        _measurements,
+        metadata,
+        _config
+      ) do
     Logger.debug("Health check #{result}",
       instance_id: Map.get(metadata, :instance_id),
       status: Map.get(metadata, :status)

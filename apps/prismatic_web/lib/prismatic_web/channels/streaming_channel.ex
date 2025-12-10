@@ -71,7 +71,8 @@ defmodule PrismaticWeb.StreamingChannel do
   end
 
   @impl true
-  @spec handle_in(String.t(), map(), Phoenix.Socket.t()) :: {:noreply, Phoenix.Socket.t()} | {:reply, {:ok, map()} | {:error, map()}, Phoenix.Socket.t()}
+  @spec handle_in(String.t(), map(), Phoenix.Socket.t()) ::
+          {:noreply, Phoenix.Socket.t()} | {:reply, {:ok, map()} | {:error, map()}, Phoenix.Socket.t()}
   def handle_in("start_stream", params, socket) do
     if socket.assigns.is_streaming do
       {:reply, {:error, %{reason: "already_streaming"}}, socket}

@@ -26,7 +26,10 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
     {:ok,
      socket
      |> assign(:page_title, "Corporate Due Diligence Engine | DD za 24 hodin misto 7 dni")
-     |> assign(:meta_description, "Corporate Due Diligence Engine - kompletni M&A due diligence za 24 hodin misto tydne. AI-powered proverovani firem, 233 agentu, ceske registry. Pilot 89,000 Kc.")
+     |> assign(
+       :meta_description,
+       "Corporate Due Diligence Engine - kompletni M&A due diligence za 24 hodin misto tydne. AI-powered proverovani firem, 233 agentu, ceske registry. Pilot 89,000 Kc."
+     )
      |> assign(:lead_form, %{
        name: "",
        email: "",
@@ -75,7 +78,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
         company: lead_form.company,
         phone: lead_form.phone,
         use_case: lead_form.use_case,
-        submitted_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        submitted_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Store in LeadStore
@@ -122,8 +125,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             <rect width="100%" height="100%" fill="url(#grid)" />
           </svg>
         </div>
-
-        <!-- Floating elements -->
+        
+    <!-- Floating elements -->
         <div class="absolute top-20 right-20 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl animate-pulse"></div>
         <div class="absolute bottom-20 left-20 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl"></div>
 
@@ -133,14 +136,17 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             <div>
               <div class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-sm mb-6">
                 <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 Pro PE firmy a M&A advisory
               </div>
 
               <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-                Due Diligence
-                <span class="block text-emerald-400">za 24 hodin misto 7 dni</span>
+                Due Diligence <span class="block text-emerald-400">za 24 hodin misto 7 dni</span>
               </h1>
 
               <p class="text-xl text-slate-300 mb-8 leading-relaxed">
@@ -154,7 +160,12 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-slate-900 bg-gradient-to-r from-emerald-400 to-teal-400 rounded-lg hover:from-emerald-300 hover:to-teal-300 focus:ring-4 focus:ring-emerald-500/50 transition-all duration-200 shadow-lg shadow-emerald-500/25"
                 >
                   <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
                   Spustit Pilot - 89,000 Kc
                 </button>
@@ -164,36 +175,53 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-slate-500 rounded-lg hover:bg-slate-800 focus:ring-4 focus:ring-slate-500/50 transition-all duration-200"
                 >
                   <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                    />
                   </svg>
                   Sjednat Demo
                 </button>
               </div>
-
-              <!-- Trust indicators -->
+              
+    <!-- Trust indicators -->
               <div class="flex items-center gap-8 text-slate-400">
                 <div class="flex items-center">
                   <svg class="w-5 h-5 mr-2 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   M&A Ready
                 </div>
                 <div class="flex items-center">
                   <svg class="w-5 h-5 mr-2 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   Red Flag Detection
                 </div>
                 <div class="flex items-center">
                   <svg class="w-5 h-5 mr-2 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   UBO Analysis
                 </div>
               </div>
             </div>
-
-            <!-- Right column - Visual -->
+            
+    <!-- Right column - Visual -->
             <div class="hidden lg:block">
               <div class="relative">
                 <!-- Mock dashboard preview -->
@@ -204,8 +232,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                     <div class="w-3 h-3 rounded-full bg-green-500"></div>
                     <span class="ml-4 text-slate-400 text-sm">DD Report - ABC Holding s.r.o.</span>
                   </div>
-
-                  <!-- Mock content -->
+                  
+    <!-- Mock content -->
                   <div class="space-y-4">
                     <div class="p-4 bg-slate-700/50 rounded-lg">
                       <div class="flex items-center justify-between mb-3">
@@ -234,7 +262,11 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                     <div class="p-3 bg-orange-500/10 border border-orange-500/30 rounded-lg">
                       <div class="flex items-center text-orange-400 text-sm">
                         <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                          <path
+                            fill-rule="evenodd"
+                            d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                            clip-rule="evenodd"
+                          />
                         </svg>
                         Attention: Offshore entity detected in ownership chain
                       </div>
@@ -246,8 +278,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                     <span class="text-emerald-400">87 sources analyzed</span>
                   </div>
                 </div>
-
-                <!-- Floating badge -->
+                
+    <!-- Floating badge -->
                 <div class="absolute -top-4 -right-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg">
                   7x rychleji
                 </div>
@@ -256,8 +288,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
           </div>
         </div>
       </section>
-
-      <!-- Problem/Solution Section -->
+      
+    <!-- Problem/Solution Section -->
       <section class="py-20 bg-slate-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid lg:grid-cols-2 gap-16">
@@ -265,7 +297,12 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             <div>
               <div class="inline-flex items-center px-3 py-1 rounded-full bg-red-100 text-red-600 text-sm mb-6">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
                 Problem
               </div>
@@ -274,33 +311,53 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
               </h2>
               <ul class="space-y-4">
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                   <span class="text-slate-600">Korporatni DD trva typicky 5-10 pracovnich dni</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                   <span class="text-slate-600">Externi DD poskytovatele si uctují 150-300k Kc za report</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                   <span class="text-slate-600">Manualni prochazeni registru je nakladne a chybove</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                   <span class="text-slate-600">Komplexni vlastnicke struktury se tezko rozpadaji</span>
                 </li>
               </ul>
             </div>
-
-            <!-- Solution -->
+            
+    <!-- Solution -->
             <div>
               <div class="inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-600 text-sm mb-6">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -313,25 +370,45 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
               </h2>
               <ul class="space-y-4">
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
                   <span class="text-slate-600">Kompletni DD za 24 hodin - 7x rychlejsi</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
                   <span class="text-slate-600">Automaticky screening vicevrstvych vlastnickych struktur</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
                   <span class="text-slate-600">Red flag detection a UBO identifikace</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    class="w-6 h-6 text-green-500 mr-3 flex-shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
                   <span class="text-slate-600">M&A ready reporty s grafem vztahu</span>
@@ -341,8 +418,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
           </div>
         </div>
       </section>
-
-      <!-- Features Section -->
+      
+    <!-- Features Section -->
       <section class="py-20 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-16">
@@ -359,7 +436,12 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             <div class="bg-slate-50 rounded-xl p-8 hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-emerald-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                  />
                 </svg>
               </div>
               <h3 class="text-xl font-bold text-slate-900 mb-3">Ownership Analysis</h3>
@@ -367,17 +449,40 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                 Kompletni mapa vlastnickych struktur vcetne UBO, offshore entit a propojeni.
               </p>
               <ul class="space-y-2 text-sm text-slate-500">
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Multi-layer tracing</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>UBO identifikace</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Offshore detection</li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Multi-layer tracing
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>UBO identifikace
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Offshore detection
+                </li>
               </ul>
             </div>
-
-            <!-- Feature 2 -->
+            
+    <!-- Feature 2 -->
             <div class="bg-slate-50 rounded-xl p-8 hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
                 </svg>
               </div>
               <h3 class="text-xl font-bold text-slate-900 mb-3">Red Flag Detection</h3>
@@ -385,17 +490,40 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                 Automaticke odhaleni rizikovych faktoru, sankcnich zasahu a negativnich medii.
               </p>
               <ul class="space-y-2 text-sm text-slate-500">
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Sankce screening</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Insolvence, exekuce</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Negative news</li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Sankce screening
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Insolvence, exekuce
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Negative news
+                </li>
               </ul>
             </div>
-
-            <!-- Feature 3 -->
+            
+    <!-- Feature 3 -->
             <div class="bg-slate-50 rounded-xl p-8 hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                  />
                 </svg>
               </div>
               <h3 class="text-xl font-bold text-slate-900 mb-3">Financial Overview</h3>
@@ -403,16 +531,34 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                 Financni zdravi firmy, trend ukazatelu, srovnani s odvetvim.
               </p>
               <ul class="space-y-2 text-sm text-slate-500">
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Revenue trends</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Debt analysis</li>
-                <li class="flex items-center"><svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Industry benchmark</li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Revenue trends
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Debt analysis
+                </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    /></svg>Industry benchmark
+                </li>
               </ul>
             </div>
           </div>
         </div>
       </section>
-
-      <!-- Pricing Section -->
+      
+    <!-- Pricing Section -->
       <section class="py-20 bg-slate-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-16">
@@ -444,27 +590,63 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
 
               <ul class="space-y-4 mb-8">
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   5 kompletních DD reportu
                 </li>
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   Full ownership structure analysis
                 </li>
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   UBO + Red flag detection
                 </li>
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   3h onboarding + dedicated support
                 </li>
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   M&A ready export formaty
                 </li>
                 <li class="flex items-center text-white">
-                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                  <svg class="w-5 h-5 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
                   60 dni platnost
                 </li>
               </ul>
@@ -483,8 +665,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
           </div>
         </div>
       </section>
-
-      <!-- FAQ Section -->
+      
+    <!-- FAQ Section -->
       <section class="py-20 bg-white">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-16">
@@ -499,14 +681,19 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   phx-value-index={index}
                   class="w-full flex items-center justify-between p-6 text-left bg-white hover:bg-slate-50"
                 >
-                  <span class="font-medium text-slate-900"><%= faq.question %></span>
-                  <svg class={"w-5 h-5 text-slate-500 transition-transform #{if @faq_open == index, do: "rotate-180"}"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <span class="font-medium text-slate-900">{faq.question}</span>
+                  <svg
+                    class={"w-5 h-5 text-slate-500 transition-transform #{if @faq_open == index, do: "rotate-180"}"}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
                 <%= if @faq_open == index do %>
                   <div class="px-6 pb-6 text-slate-600">
-                    <%= faq.answer %>
+                    {faq.answer}
                   </div>
                 <% end %>
               </div>
@@ -514,8 +701,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
           </div>
         </div>
       </section>
-
-      <!-- Final CTA -->
+      
+    <!-- Final CTA -->
       <section class="py-20 bg-gradient-to-r from-emerald-600 to-teal-600">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
@@ -540,8 +727,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
           </div>
         </div>
       </section>
-
-      <!-- Footer -->
+      
+    <!-- Footer -->
       <footer class="bg-slate-900 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col md:flex-row justify-between items-center">
@@ -557,8 +744,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
           </div>
         </div>
       </footer>
-
-      <!-- Contact Modal -->
+      
+    <!-- Contact Modal -->
       <%= if @show_contact_modal do %>
         <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
           <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
@@ -665,23 +852,28 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
     [
       %{
         question: "Jak se lisi od tradicniho DD poskytovatele?",
-        answer: "Zatimco tradicni DD trva 5-10 dni a stoji 150-300k Kc, nase AI platforma dodava srovnatelne vysledky za 24 hodin za zlomek ceny. AI zpracovava registry a databaze automaticky, coz eliminuje lidske chyby a dramaticky zkracuje cas."
+        answer:
+          "Zatimco tradicni DD trva 5-10 dni a stoji 150-300k Kc, nase AI platforma dodava srovnatelne vysledky za 24 hodin za zlomek ceny. AI zpracovava registry a databaze automaticky, coz eliminuje lidske chyby a dramaticky zkracuje cas."
       },
       %{
         question: "Jake registry a databaze prohledavate?",
-        answer: "Kompletni ceske registry (ARES, OR, Insolventni rejstrik, Katastr, Evidence skutecnych majitelu), mezinarodni sankce (OFAC, EU, UN), media monitoring, a dalsi. Celkem 87+ zdroju automaticky."
+        answer:
+          "Kompletni ceske registry (ARES, OR, Insolventni rejstrik, Katastr, Evidence skutecnych majitelu), mezinarodni sankce (OFAC, EU, UN), media monitoring, a dalsi. Celkem 87+ zdroju automaticky."
       },
       %{
         question: "Muzete proverit zahranicni firmy?",
-        answer: "Ano, podporujeme firmy z EU a dalsich 30+ jurisdikci. Pro CR a SK je pokryti nejkomplexnejsi, ale provereni v zahranici je mozne - kontaktujte nas pro specifika."
+        answer:
+          "Ano, podporujeme firmy z EU a dalsich 30+ jurisdikci. Pro CR a SK je pokryti nejkomplexnejsi, ale provereni v zahranici je mozne - kontaktujte nas pro specifika."
       },
       %{
         question: "Jak funguje UBO identifikace?",
-        answer: "AI automaticky sleduje vlastnicke retezce az k fyzickym osobam (Ultimate Beneficial Owners). Identifikuje offshore entity, nominee struktury a potencialne rizikove propojeni."
+        answer:
+          "AI automaticky sleduje vlastnicke retezce az k fyzickym osobam (Ultimate Beneficial Owners). Identifikuje offshore entity, nominee struktury a potencialne rizikove propojeni."
       },
       %{
         question: "Je mozne integrovat do naseho workflow?",
-        answer: "Ano, nabizime API integraci a white-label reporty. V ramci pilotu vam ukazeme, jak lze DD vysledky integrovat do vasich existujicich M&A procesu."
+        answer:
+          "Ano, nabizime API integraci a white-label reporty. V ramci pilotu vam ukazeme, jak lze DD vysledky integrovat do vasich existujicich M&A procesu."
       }
     ]
   end

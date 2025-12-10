@@ -17,10 +17,10 @@ defmodule PrismaticWeb.GoldenPathExportController do
 
   use PrismaticWeb, :controller
 
-  require Logger
-
-  alias PrismaticWeb.PDF.GoldenPathPDF
   alias PrismaticWeb.Analytics.GoldenPathAnalytics
+  alias PrismaticWeb.PDF.GoldenPathPDF
+
+  require Logger
 
   @doc """
   Generate and download PDF report for investigation results.
@@ -154,9 +154,7 @@ defmodule PrismaticWeb.GoldenPathExportController do
       |> String.replace(~r/[^a-zA-Z0-9._-]/, "_")
       |> String.slice(0, 30)
 
-    timestamp =
-      DateTime.utc_now()
-      |> Calendar.strftime("%Y%m%d_%H%M%S")
+    timestamp = Calendar.strftime(DateTime.utc_now(), "%Y%m%d_%H%M%S")
 
     "intelligence_report_#{safe_target}_#{timestamp}.pdf"
   end

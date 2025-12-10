@@ -40,7 +40,7 @@ defmodule PrismaticDarkWeb.ConnCase do
     end
   end
 
-  setup tags do
+  setup _tags do
     # Validate ethical constraints before each test
     case PrismaticDark.Ethics.validate_all_constraints() do
       :ok ->

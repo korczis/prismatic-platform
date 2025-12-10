@@ -9,18 +9,20 @@ defmodule Mix.Tasks.Healing.StatusTest do
 
   describe "basic status command" do
     test "runs without arguments" do
-      output = capture_io(fn ->
-        Status.run([])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run([])
+        end)
 
       assert output =~ "Warning Aggregation"
       assert output =~ "Self-Healing Status"
     end
 
     test "displays basic status information" do
-      output = capture_io(fn ->
-        Status.run([])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run([])
+        end)
 
       # Should show key status elements
       assert output =~ ~r/Status:|Total Warnings:|Self-Healing:/
@@ -29,9 +31,10 @@ defmodule Mix.Tasks.Healing.StatusTest do
 
   describe "detailed status option" do
     test "runs with --detailed flag" do
-      output = capture_io(fn ->
-        Status.run(["--detailed"])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run(["--detailed"])
+        end)
 
       assert output =~ "Warning Aggregation"
       # Detailed output should have more information
@@ -39,9 +42,10 @@ defmodule Mix.Tasks.Healing.StatusTest do
     end
 
     test "runs with -d alias" do
-      output = capture_io(fn ->
-        Status.run(["-d"])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run(["-d"])
+        end)
 
       assert output =~ "Warning Aggregation"
     end
@@ -49,9 +53,10 @@ defmodule Mix.Tasks.Healing.StatusTest do
 
   describe "JSON output option" do
     test "runs with --json flag" do
-      output = capture_io(fn ->
-        Status.run(["--json"])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run(["--json"])
+        end)
 
       # Should output valid JSON structure
       assert output =~ "{"
@@ -62,18 +67,20 @@ defmodule Mix.Tasks.Healing.StatusTest do
     end
 
     test "runs with -j alias" do
-      output = capture_io(fn ->
-        Status.run(["-j"])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run(["-j"])
+        end)
 
       # Should output JSON
       assert output =~ "{"
     end
 
     test "produces parseable JSON" do
-      output = capture_io(fn ->
-        Status.run(["--json"])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run(["--json"])
+        end)
 
       # Should be valid JSON
       assert {:ok, _parsed} = Jason.decode(output)
@@ -82,9 +89,10 @@ defmodule Mix.Tasks.Healing.StatusTest do
 
   describe "combined options" do
     test "runs with --detailed --json" do
-      output = capture_io(fn ->
-        Status.run(["--detailed", "--json"])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run(["--detailed", "--json"])
+        end)
 
       # Should still output JSON even with detailed flag
       assert output =~ "{"
@@ -104,9 +112,10 @@ defmodule Mix.Tasks.Healing.StatusTest do
     end
 
     test "handles multiple valid flags" do
-      output = capture_io(fn ->
-        Status.run(["-d", "-j"])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run(["-d", "-j"])
+        end)
 
       # Should work with multiple flags
       assert output =~ "{"
@@ -119,15 +128,18 @@ defmodule Mix.Tasks.Healing.StatusTest do
       # by mocking or using a very short duration
 
       # Create a task that will timeout to simulate watch mode
-      task = Task.async(fn ->
-        capture_io(fn ->
-          # This would normally run indefinitely, but we'll terminate quickly
-          spawn(fn ->
-            Status.run(["--watch"])
+      task =
+        Task.async(fn ->
+          capture_io(fn ->
+            # This would normally run indefinitely, but we'll terminate quickly
+            spawn(fn ->
+              Status.run(["--watch"])
+            end)
+
+            # Brief pause
+            Process.sleep(100)
           end)
-          Process.sleep(100)  # Brief pause
         end)
-      end)
 
       # Don't let it run too long
       Task.shutdown(task, 500)
@@ -138,14 +150,16 @@ defmodule Mix.Tasks.Healing.StatusTest do
 
     test "runs with -w alias" do
       # Test watch alias setup
-      task = Task.async(fn ->
-        capture_io(fn ->
-          spawn(fn ->
-            Status.run(["-w"])
+      task =
+        Task.async(fn ->
+          capture_io(fn ->
+            spawn(fn ->
+              Status.run(["-w"])
+            end)
+
+            Process.sleep(50)
           end)
-          Process.sleep(50)
         end)
-      end)
 
       Task.shutdown(task, 200)
       assert true
@@ -157,9 +171,10 @@ defmodule Mix.Tasks.Healing.StatusTest do
       # The Status.run/1 function calls Application.ensure_all_started(:prismatic)
       # We can test this indirectly by ensuring the command doesn't crash
 
-      output = capture_io(fn ->
-        Status.run([])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run([])
+        end)
 
       # Should complete without errors
       assert is_binary(output)
@@ -169,9 +184,10 @@ defmodule Mix.Tasks.Healing.StatusTest do
   describe "error handling" do
     test "handles missing dependencies gracefully" do
       # Test that the task handles cases where healing services might not be running
-      output = capture_io(fn ->
-        Status.run([])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run([])
+        end)
 
       # Should not crash and should provide some output
       assert is_binary(output)
@@ -180,9 +196,10 @@ defmodule Mix.Tasks.Healing.StatusTest do
 
     test "handles service unavailable scenarios" do
       # Even if healing services are not available, should provide meaningful output
-      output = capture_io(fn ->
-        Status.run([])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run([])
+        end)
 
       # Should indicate status even if services are down
       assert output =~ ~r/(Status|Warning|Healing)/i
@@ -191,9 +208,10 @@ defmodule Mix.Tasks.Healing.StatusTest do
 
   describe "output format validation" do
     test "standard output contains required sections" do
-      output = capture_io(fn ->
-        Status.run([])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run([])
+        end)
 
       # Should contain key status sections
       sections = [
@@ -208,22 +226,25 @@ defmodule Mix.Tasks.Healing.StatusTest do
     end
 
     test "detailed output has additional information" do
-      basic_output = capture_io(fn ->
-        Status.run([])
-      end)
+      basic_output =
+        capture_io(fn ->
+          Status.run([])
+        end)
 
-      detailed_output = capture_io(fn ->
-        Status.run(["--detailed"])
-      end)
+      detailed_output =
+        capture_io(fn ->
+          Status.run(["--detailed"])
+        end)
 
       # Detailed output should be longer than basic output
       assert String.length(detailed_output) >= String.length(basic_output)
     end
 
     test "JSON output is well-formed" do
-      output = capture_io(fn ->
-        Status.run(["--json"])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run(["--json"])
+        end)
 
       {:ok, json_data} = Jason.decode(output)
 
@@ -240,9 +261,10 @@ defmodule Mix.Tasks.Healing.StatusTest do
     test "shows current timestamp" do
       before_time = DateTime.utc_now()
 
-      output = capture_io(fn ->
-        Status.run([])
-      end)
+      output =
+        capture_io(fn ->
+          Status.run([])
+        end)
 
       after_time = DateTime.utc_now()
 
@@ -274,11 +296,12 @@ defmodule Mix.Tasks.Healing.StatusTest do
 
     test "handles rapid successive calls" do
       # Run the command multiple times in succession
-      results = Enum.map(1..5, fn _i ->
-        capture_io(fn ->
-          Status.run([])
+      results =
+        Enum.map(1..5, fn _i ->
+          capture_io(fn ->
+            Status.run([])
+          end)
         end)
-      end)
 
       # All calls should succeed
       Enum.each(results, fn output ->

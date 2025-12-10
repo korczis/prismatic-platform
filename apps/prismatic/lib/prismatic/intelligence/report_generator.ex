@@ -150,7 +150,10 @@ defmodule Prismatic.Intelligence.ReportGenerator do
 
   # Simplified implementations for demo
   defp generate_entity_name(target, "email"), do: extract_domain_from_email(target)
-  defp generate_entity_name(target, "domain"), do: String.replace(target, ~r/\.(com|cz|sk|eu)$/, "")
+
+  defp generate_entity_name(target, "domain"),
+    do: String.replace(target, ~r/\.(com|cz|sk|eu)$/, "")
+
   defp generate_entity_name(target, "ico"), do: "Company with IČO #{target}"
   defp generate_entity_name(target, "company"), do: target
 
@@ -171,46 +174,88 @@ defmodule Prismatic.Intelligence.ReportGenerator do
   # Analysis functions (simplified implementations)
   defp analyze_company_structure(_investigation), do: %{structure: "standard", complexity: "low"}
   defp analyze_business_model(_investigation), do: %{model: "B2B", sustainability: "good"}
-  defp analyze_market_position(_investigation), do: %{position: "competitive", market_share: "5-10%"}
-  defp analyze_competitive_landscape(_investigation), do: %{competition: "moderate", differentiation: "good"}
-  defp analyze_operational_capabilities(_investigation), do: %{capabilities: "adequate", scalability: "good"}
+
+  defp analyze_market_position(_investigation),
+    do: %{position: "competitive", market_share: "5-10%"}
+
+  defp analyze_competitive_landscape(_investigation),
+    do: %{competition: "moderate", differentiation: "good"}
+
+  defp analyze_operational_capabilities(_investigation),
+    do: %{capabilities: "adequate", scalability: "good"}
 
   defp assess_financial_standing(_investigation), do: %{status: "stable", trend: "positive"}
   defp determine_credit_rating(_investigation), do: "B+"
-  defp analyze_revenue_streams(_investigation), do: %{diversification: "moderate", stability: "good"}
-  defp evaluate_assets(_investigation), do: %{assets: "adequate", liquidity: "good"}
-  defp analyze_debt_obligations(_investigation), do: %{debt_level: "manageable", structure: "reasonable"}
 
-  defp calculate_risk_score(_investigation), do: 3.2  # Scale 1-5, where 1 is low risk
-  defp identify_risk_factors(_investigation), do: ["market_concentration", "key_person_dependency"]
+  defp analyze_revenue_streams(_investigation),
+    do: %{diversification: "moderate", stability: "good"}
+
+  defp evaluate_assets(_investigation), do: %{assets: "adequate", liquidity: "good"}
+
+  defp analyze_debt_obligations(_investigation),
+    do: %{debt_level: "manageable", structure: "reasonable"}
+
+  # Scale 1-5, where 1 is low risk
+  defp calculate_risk_score(_investigation), do: 3.2
+
+  defp identify_risk_factors(_investigation),
+    do: ["market_concentration", "key_person_dependency"]
+
   defp assess_regulatory_risks(_investigation), do: %{level: "low", compliance: "good"}
   defp assess_operational_risks(_investigation), do: %{level: "moderate", mitigation: "adequate"}
   defp assess_reputational_risks(_investigation), do: %{level: "low", public_image: "positive"}
-  defp recommend_mitigation_strategies(_investigation), do: ["diversify_customer_base", "improve_governance"]
+
+  defp recommend_mitigation_strategies(_investigation),
+    do: ["diversify_customer_base", "improve_governance"]
 
   defp analyze_key_personnel(_investigation), do: %{leadership: "experienced", stability: "good"}
-  defp analyze_business_connections(_investigation), do: %{network: "professional", quality: "good"}
-  defp analyze_ownership_structure(_investigation), do: %{structure: "transparent", concentration: "moderate"}
+
+  defp analyze_business_connections(_investigation),
+    do: %{network: "professional", quality: "good"}
+
+  defp analyze_ownership_structure(_investigation),
+    do: %{structure: "transparent", concentration: "moderate"}
+
   defp identify_related_entities(_investigation), do: ["subsidiary_1", "partner_company"]
-  defp analyze_political_connections(_investigation), do: %{connections: "none_identified", risk: "low"}
+
+  defp analyze_political_connections(_investigation),
+    do: %{connections: "none_identified", risk: "low"}
 
   defp check_regulatory_compliance(_investigation), do: %{status: "compliant", issues: "none"}
-  defp perform_sanctions_screening(_investigation), do: %{result: "clear", last_checked: DateTime.utc_now()}
+
+  defp perform_sanctions_screening(_investigation),
+    do: %{result: "clear", last_checked: DateTime.utc_now()}
+
   defp check_aml_compliance(_investigation), do: %{status: "compliant", rating: "low_risk"}
   defp verify_licensing_status(_investigation), do: %{status: "valid", expiry: "2025-12-31"}
   defp check_legal_proceedings(_investigation), do: %{proceedings: "none", history: "clean"}
 
   defp make_partnership_recommendation(_investigation), do: "PROCEED with standard precautions"
-  defp recommend_additional_actions(_investigation), do: ["verify_financial_statements", "reference_checks"]
-  defp define_monitoring_requirements(_investigation), do: ["quarterly_review", "annual_assessment"]
-  defp suggest_contractual_considerations(_investigation), do: ["standard_terms", "performance_clauses"]
+
+  defp recommend_additional_actions(_investigation),
+    do: ["verify_financial_statements", "reference_checks"]
+
+  defp define_monitoring_requirements(_investigation),
+    do: ["quarterly_review", "annual_assessment"]
+
+  defp suggest_contractual_considerations(_investigation),
+    do: ["standard_terms", "performance_clauses"]
+
   defp suggest_timeline_recommendations(_investigation), do: "2-4 weeks for full verification"
 
-  defp list_primary_sources(_investigation), do: ["business_registry", "financial_reports", "court_records"]
-  defp list_public_records_checked(_investigation), do: ["company_registry", "property_records", "court_filings"]
+  defp list_primary_sources(_investigation),
+    do: ["business_registry", "financial_reports", "court_records"]
+
+  defp list_public_records_checked(_investigation),
+    do: ["company_registry", "property_records", "court_filings"]
+
   defp list_commercial_databases(_investigation), do: ["creditinfo", "bisnode", "d&b"]
-  defp list_osint_sources(_investigation), do: ["google", "linkedin", "facebook", "company_website"]
-  defp describe_verification_methods(_investigation), do: ["document_verification", "reference_calls", "site_visit"]
+
+  defp list_osint_sources(_investigation),
+    do: ["google", "linkedin", "facebook", "company_website"]
+
+  defp describe_verification_methods(_investigation),
+    do: ["document_verification", "reference_calls", "site_visit"]
 
   defp store_report_data(investigation_id, report_data) do
     # Store in ETS or database for PDF generation

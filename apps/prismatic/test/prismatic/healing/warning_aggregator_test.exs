@@ -9,7 +9,9 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
   defp restart_aggregator(opts) do
     # Try to stop existing process
     case Process.whereis(WarningAggregator) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 1000)
@@ -30,12 +32,15 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
 
   defp wait_for_process_to_stop(name, timeout) when timeout > 0 do
     case Process.whereis(name) do
-      nil -> :ok
+      nil ->
+        :ok
+
       _ ->
         Process.sleep(10)
         wait_for_process_to_stop(name, timeout - 10)
     end
   end
+
   defp wait_for_process_to_stop(_name, _timeout), do: :timeout
 
   describe "GenServer initialization" do
@@ -98,9 +103,26 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
       initial_critical = Map.get(initial_stats.warnings_by_category, :critical, 0)
 
       # Note: messages must contain lowercase keywords for classification
-      WarningAggregator.capture_warning(:warning, "compile warning issue", %{category: :compile}, System.system_time(:millisecond))
-      WarningAggregator.capture_warning(:error, "critical error occurred", %{category: :critical}, System.system_time(:millisecond))
-      WarningAggregator.capture_warning(:warning, "another compile warning", %{category: :compile}, System.system_time(:millisecond))
+      WarningAggregator.capture_warning(
+        :warning,
+        "compile warning issue",
+        %{category: :compile},
+        System.system_time(:millisecond)
+      )
+
+      WarningAggregator.capture_warning(
+        :error,
+        "critical error occurred",
+        %{category: :critical},
+        System.system_time(:millisecond)
+      )
+
+      WarningAggregator.capture_warning(
+        :warning,
+        "another compile warning",
+        %{category: :compile},
+        System.system_time(:millisecond)
+      )
 
       # Allow async processing
       Process.sleep(100)
@@ -118,9 +140,26 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
       initial_count = length(initial_compile_warnings)
 
       # Note: messages must contain lowercase keywords for classification
-      WarningAggregator.capture_warning(:warning, "compile issue detected 1", %{category: :compile}, System.system_time(:millisecond))
-      WarningAggregator.capture_warning(:warning, "performance timeout detected", %{category: :performance}, System.system_time(:millisecond))
-      WarningAggregator.capture_warning(:warning, "compile error found 2", %{category: :compile}, System.system_time(:millisecond))
+      WarningAggregator.capture_warning(
+        :warning,
+        "compile issue detected 1",
+        %{category: :compile},
+        System.system_time(:millisecond)
+      )
+
+      WarningAggregator.capture_warning(
+        :warning,
+        "performance timeout detected",
+        %{category: :performance},
+        System.system_time(:millisecond)
+      )
+
+      WarningAggregator.capture_warning(
+        :warning,
+        "compile error found 2",
+        %{category: :compile},
+        System.system_time(:millisecond)
+      )
 
       # Allow async processing
       Process.sleep(100)
@@ -169,11 +208,13 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
 
     test "handles cleanup message" do
       # Send old warnings
-      old_timestamp = System.system_time(:millisecond) - 400_000  # 6+ minutes ago
+      # 6+ minutes ago
+      old_timestamp = System.system_time(:millisecond) - 400_000
       WarningAggregator.capture_warning(:warning, "Old warning", %{}, old_timestamp)
 
       # Send recent warning
-      recent_timestamp = System.system_time(:millisecond) - 60_000  # 1 minute ago
+      # 1 minute ago
+      recent_timestamp = System.system_time(:millisecond) - 60_000
       WarningAggregator.capture_warning(:warning, "Recent warning", %{}, recent_timestamp)
 
       # Allow processing
@@ -207,9 +248,26 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
       critical_warning = %{error_type: :critical_system_failure}
       perf_warning = %{category: :performance, metric: "latency"}
 
-      WarningAggregator.capture_warning(:warning, "Compile issue", compile_warning, System.system_time(:millisecond))
-      WarningAggregator.capture_warning(:error, "Critical issue", critical_warning, System.system_time(:millisecond))
-      WarningAggregator.capture_warning(:warning, "Slow operation", perf_warning, System.system_time(:millisecond))
+      WarningAggregator.capture_warning(
+        :warning,
+        "Compile issue",
+        compile_warning,
+        System.system_time(:millisecond)
+      )
+
+      WarningAggregator.capture_warning(
+        :error,
+        "Critical issue",
+        critical_warning,
+        System.system_time(:millisecond)
+      )
+
+      WarningAggregator.capture_warning(
+        :warning,
+        "Slow operation",
+        perf_warning,
+        System.system_time(:millisecond)
+      )
 
       # Allow processing
       Process.sleep(100)
@@ -278,7 +336,13 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
 
       # Test malformed inputs don't crash the process
       WarningAggregator.capture_warning(:invalid_level, "test", %{}, "invalid_timestamp")
-      WarningAggregator.capture_warning(:warning, "test", "invalid_metadata", System.system_time(:millisecond))
+
+      WarningAggregator.capture_warning(
+        :warning,
+        "test",
+        "invalid_metadata",
+        System.system_time(:millisecond)
+      )
 
       # Allow processing
       Process.sleep(100)
@@ -341,6 +405,7 @@ defmodule Prismatic.Healing.WarningAggregatorTest do
             # Process crashed due to external dependency - acceptable in test env
             assert true
           end
+
         nil ->
           # Process not running - acceptable in test env
           assert true

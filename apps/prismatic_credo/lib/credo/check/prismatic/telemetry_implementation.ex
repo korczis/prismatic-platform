@@ -112,9 +112,13 @@ defmodule Credo.Check.Prismatic.TelemetryImplementation do
     initial = {false, false, 1}
 
     result =
-      Credo.Code.prewalk(source_file, fn ast, acc ->
-        analyze_ast(ast, acc)
-      end, initial)
+      Credo.Code.prewalk(
+        source_file,
+        fn ast, acc ->
+          analyze_ast(ast, acc)
+        end,
+        initial
+      )
 
     # Result is already the tuple {is_genserver, has_telemetry, init_line}
     case result do
@@ -124,32 +128,42 @@ defmodule Credo.Check.Prismatic.TelemetryImplementation do
   end
 
   # Detect use GenServer
-  defp analyze_ast({:use, _, [{:__aliases__, _, [:GenServer]} | _]} = ast,
-                   {_is_gs, has_t, line}) do
+  defp analyze_ast(
+         {:use, _, [{:__aliases__, _, [:GenServer]} | _]} = ast,
+         {_is_gs, has_t, line}
+       ) do
     {ast, {true, has_t, line}}
   end
 
   # Detect :telemetry.execute call
-  defp analyze_ast({:., _, [:telemetry, :execute]} = ast,
-                   {is_gs, _has_t, line}) do
+  defp analyze_ast(
+         {:., _, [:telemetry, :execute]} = ast,
+         {is_gs, _has_t, line}
+       ) do
     {ast, {is_gs, true, line}}
   end
 
   # Detect Telemetry.execute call (aliased)
-  defp analyze_ast({{:., _, [{:__aliases__, _, [:Telemetry]}, :execute]}, _, _} = ast,
-                   {is_gs, _has_t, line}) do
+  defp analyze_ast(
+         {{:., _, [{:__aliases__, _, [:Telemetry]}, :execute]}, _, _} = ast,
+         {is_gs, _has_t, line}
+       ) do
     {ast, {is_gs, true, line}}
   end
 
   # Detect :telemetry.span call
-  defp analyze_ast({:., _, [:telemetry, :span]} = ast,
-                   {is_gs, _has_t, line}) do
+  defp analyze_ast(
+         {:., _, [:telemetry, :span]} = ast,
+         {is_gs, _has_t, line}
+       ) do
     {ast, {is_gs, true, line}}
   end
 
   # Detect def init
-  defp analyze_ast({:def, meta, [{:init, _, _} | _]} = ast,
-                   {is_gs, has_t, _line}) do
+  defp analyze_ast(
+         {:def, meta, [{:init, _, _} | _]} = ast,
+         {is_gs, has_t, _line}
+       ) do
     {ast, {is_gs, has_t, Keyword.get(meta, :line, 1)}}
   end
 

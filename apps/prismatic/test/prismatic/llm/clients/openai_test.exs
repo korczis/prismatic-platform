@@ -117,7 +117,8 @@ defmodule Prismatic.LLM.Clients.OpenAITest do
 
       # Local client returns mock data
       assert is_binary(result.response)
-      assert result.model == "gpt-4o"  # Default model passed through
+      # Default model passed through
+      assert result.model == "gpt-4o"
     end
 
     test "handles HTTP error responses" do
@@ -172,6 +173,7 @@ defmodule Prismatic.LLM.Clients.OpenAITest do
       expect_finch_request("https://api.openai.com/v1/chat/completions", @valid_response)
 
       stream_chunks = []
+
       stream_fun = fn chunk ->
         send(self(), {:stream_chunk, chunk})
         :ok
@@ -229,6 +231,7 @@ defmodule Prismatic.LLM.Clients.OpenAITest do
         "choices" => [%{"message" => %{"content" => "test"}}],
         "usage" => %{"total_tokens" => 1}
       }
+
       expect_finch_request("https://api.openai.com/v1/chat/completions", minimal_response)
 
       assert {:ok, :healthy} = OpenAI.health_check()
@@ -259,14 +262,19 @@ defmodule Prismatic.LLM.Clients.OpenAITest do
   # Test helper functions
 
   defp expect_finch_request(expected_url, response_body) do
-    response_json = if is_binary(response_body), do: response_body, else: Jason.encode!(response_body)
+    response_json =
+      if is_binary(response_body), do: response_body, else: Jason.encode!(response_body)
 
     # Mock successful Finch request
-    Process.put(:mock_finch_response, {:ok, %Finch.Response{
-      status: 200,
-      body: response_json,
-      headers: [{"content-type", "application/json"}]
-    }})
+    Process.put(
+      :mock_finch_response,
+      {:ok,
+       %Finch.Response{
+         status: 200,
+         body: response_json,
+         headers: [{"content-type", "application/json"}]
+       }}
+    )
 
     Process.put(:expected_url, expected_url)
   end
@@ -274,11 +282,15 @@ defmodule Prismatic.LLM.Clients.OpenAITest do
   defp expect_finch_error(status, error_body) do
     error_json = if is_binary(error_body), do: error_body, else: Jason.encode!(error_body)
 
-    Process.put(:mock_finch_response, {:ok, %Finch.Response{
-      status: status,
-      body: error_json,
-      headers: [{"content-type", "application/json"}]
-    }})
+    Process.put(
+      :mock_finch_response,
+      {:ok,
+       %Finch.Response{
+         status: status,
+         body: error_json,
+         headers: [{"content-type", "application/json"}]
+       }}
+    )
   end
 
   defp expect_finch_timeout do

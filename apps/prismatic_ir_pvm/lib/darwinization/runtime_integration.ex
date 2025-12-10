@@ -71,7 +71,6 @@ defmodule Darwinization.RuntimeIntegration do
 
   require Logger
   alias Darwinization.{DarwinEngine, FitnessSample}
-  alias Prismatic.SignalBlackboard
 
   @type request_context :: map()
   @type session_metadata :: map()
@@ -390,14 +389,11 @@ defmodule Darwinization.RuntimeIntegration do
   end
 
   defp extract_ir_metrics(%{ir_case: ir_case}) when not is_nil(ir_case) do
-    case IR.Linter.lint(ir_case) do
-      {:ok, issues} ->
-        errors = Enum.count(issues, &(&1.severity == :error))
-        warnings = Enum.count(issues, &(&1.severity == :warning))
-        {errors, warnings}
-      {:error, _reason} ->
-        {1, 0}  # Count linter failure as an error
-    end
+    # IR.Linter.lint/1 always returns {:ok, issues} - no error case needed
+    {:ok, issues} = IR.Linter.lint(ir_case)
+    errors = Enum.count(issues, &(&1.severity == :error))
+    warnings = Enum.count(issues, &(&1.severity == :warning))
+    {errors, warnings}
   end
   defp extract_ir_metrics(_outcome), do: {0, 0}
 
@@ -428,9 +424,13 @@ defmodule Darwinization.RuntimeIntegration do
       }
     }
 
-    # Log to Blackboard (simplified implementation)
-    blackboard_key = "darwin_lineage_events:#{session_id}"
-    SignalBlackboard.append_memory(blackboard_key, event)
+    # Log to Blackboard (optional - only if module available)
+    # Use apply/3 to avoid compile-time warnings when module is not available
+    blackboard_module = Prismatic.SignalBlackboard
+    if Code.ensure_loaded?(blackboard_module) do
+      blackboard_key = "darwin_lineage_events:#{session_id}"
+      apply(blackboard_module, :append_memory, [blackboard_key, event])
+    end
 
     Logger.debug("Logged lineage selection: #{lineage.id} for #{task_type}")
   end
@@ -450,26 +450,36 @@ defmodule Darwinization.RuntimeIntegration do
       metadata: sample.metadata
     }
 
-    blackboard_key = "darwin_lineage_events:#{session_id}"
-    SignalBlackboard.append_memory(blackboard_key, event)
+    # Use apply/3 to avoid compile-time warnings when module is not available
+    blackboard_module = Prismatic.SignalBlackboard
+    if Code.ensure_loaded?(blackboard_module) do
+      blackboard_key = "darwin_lineage_events:#{session_id}"
+      apply(blackboard_module, :append_memory, [blackboard_key, event])
+    end
 
     Logger.debug("Logged outcome: #{sample.lineage_id} success=#{sample.success?}")
   end
 
   defp query_blackboard_lineage_events(session_id, _context) do
-    blackboard_key = "darwin_lineage_events:#{session_id}"
+    # Use apply/3 to avoid compile-time warnings when module is not available
+    blackboard_module = Prismatic.SignalBlackboard
+    if Code.ensure_loaded?(blackboard_module) do
+      blackboard_key = "darwin_lineage_events:#{session_id}"
 
-    case SignalBlackboard.get_memory(blackboard_key) do
-      {:ok, events} ->
-        # Find the most recent lineage_selected event
-        lineage_events = Enum.filter(events, &(&1["event_type"] == "lineage_selected"))
+      case apply(blackboard_module, :get_memory, [blackboard_key]) do
+        {:ok, events} ->
+          # Find the most recent lineage_selected event
+          lineage_events = Enum.filter(events, &(&1["event_type"] == "lineage_selected"))
 
-        case List.last(lineage_events) do
-          nil -> {:error, :no_lineage_events}
-          event -> {:ok, event}
-        end
+          case List.last(lineage_events) do
+            nil -> {:error, :no_lineage_events}
+            event -> {:ok, event}
+          end
 
-      {:error, reason} -> {:error, reason}
+        {:error, reason} -> {:error, reason}
+      end
+    else
+      {:error, :blackboard_unavailable}
     end
   end
 
@@ -485,17 +495,23 @@ defmodule Darwinization.RuntimeIntegration do
   end
 
   defp check_blackboard_access do
-    try do
-      # Test Blackboard access with a simple operation
-      test_key = "darwin_health_check:#{System.system_time()}"
-      test_value = %{timestamp: DateTime.utc_now()}
+    # Use apply/3 to avoid compile-time warnings when module is not available
+    blackboard_module = Prismatic.SignalBlackboard
+    if Code.ensure_loaded?(blackboard_module) do
+      try do
+        # Test Blackboard access with a simple operation
+        test_key = "darwin_health_check:#{System.system_time()}"
+        test_value = %{timestamp: DateTime.utc_now()}
 
-      case SignalBlackboard.append_memory(test_key, test_value) do
-        :ok -> :ok
-        {:error, reason} -> {:error, {:blackboard_error, reason}}
+        case apply(blackboard_module, :append_memory, [test_key, test_value]) do
+          :ok -> :ok
+          {:error, reason} -> {:error, {:blackboard_error, reason}}
+        end
+      rescue
+        _ -> {:error, :blackboard_not_accessible}
       end
-    rescue
-      _ -> {:error, :blackboard_not_accessible}
+    else
+      {:error, :blackboard_module_not_available}
     end
   end
 end

@@ -1,5 +1,6 @@
 defmodule Prismatic.Healing.SystemIntegrationTest do
-  use ExUnit.Case, async: false  # Not async due to shared healing system state
+  # Not async due to shared healing system state
+  use ExUnit.Case, async: false
 
   alias Prismatic.Healing.{WarningSupervisor, WarningAggregator, HealthIntegration}
 
@@ -9,11 +10,13 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
   describe "complete healing system integration" do
     setup do
       # Start the complete healing system
-      {:ok, supervisor_pid} = WarningSupervisor.start_link([
-        self_healing_enabled: true,
-        logger_backend_enabled: false,  # Disable to avoid logger conflicts
-        health_integration_enabled: true
-      ])
+      {:ok, supervisor_pid} =
+        WarningSupervisor.start_link(
+          self_healing_enabled: true,
+          # Disable to avoid logger conflicts
+          logger_backend_enabled: false,
+          health_integration_enabled: true
+        )
 
       on_exit(fn ->
         Supervisor.stop(supervisor_pid)
@@ -32,7 +35,8 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
           :warning,
           "Compile warning #{i}",
           %{category: :compile, file: "test_#{i}.ex", line: i * 10},
-          timestamp + (i * 1000)  # Spread over time
+          # Spread over time
+          timestamp + i * 1000
         )
       end)
 
@@ -120,7 +124,8 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
       new_health_pid = get_child_pid(new_children, HealthIntegration)
 
       assert new_aggregator_pid != aggregator_pid
-      assert new_health_pid == health_pid  # HealthIntegration should not restart
+      # HealthIntegration should not restart
+      assert new_health_pid == health_pid
 
       # Verify new instance is functional
       WarningAggregator.capture_warning(
@@ -133,7 +138,8 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
       Process.sleep(50)
 
       stats = WarningAggregator.get_stats()
-      assert stats.total_warnings >= 1  # New instance working
+      # New instance working
+      assert stats.total_warnings >= 1
     end
 
     test "mix tasks integration with healing system" do
@@ -168,32 +174,35 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
 
     test "performance under concurrent load" do
       # Simulate concurrent warnings from multiple sources
-      warning_tasks = Enum.map(1..10, fn task_id ->
-        Task.async(fn ->
-          Enum.each(1..50, fn i ->
-            WarningAggregator.capture_warning(
-              :warning,
-              "Concurrent warning #{task_id}-#{i}",
-              %{task: task_id, iteration: i, category: :performance},
-              System.system_time(:millisecond)
-            )
+      warning_tasks =
+        Enum.map(1..10, fn task_id ->
+          Task.async(fn ->
+            Enum.each(1..50, fn i ->
+              WarningAggregator.capture_warning(
+                :warning,
+                "Concurrent warning #{task_id}-#{i}",
+                %{task: task_id, iteration: i, category: :performance},
+                System.system_time(:millisecond)
+              )
+            end)
           end)
         end)
-      end)
 
       # Concurrent health updates
-      health_tasks = Enum.map(1..5, fn task_id ->
-        Task.async(fn ->
-          Enum.each(1..20, fn i ->
-            status = if rem(i, 2) == 0, do: :healthy, else: :degraded
-            HealthIntegration.update_component_status(
-              :"component_#{task_id}",
-              status,
-              %{task: task_id, iteration: i, load_test: true}
-            )
+      health_tasks =
+        Enum.map(1..5, fn task_id ->
+          Task.async(fn ->
+            Enum.each(1..20, fn i ->
+              status = if rem(i, 2) == 0, do: :healthy, else: :degraded
+
+              HealthIntegration.update_component_status(
+                :"component_#{task_id}",
+                status,
+                %{task: task_id, iteration: i, load_test: true}
+              )
+            end)
           end)
         end)
-      end)
 
       # Wait for all tasks to complete
       Task.await_many(warning_tasks ++ health_tasks, 10_000)
@@ -205,7 +214,8 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
       stats = WarningAggregator.get_stats()
       trends = HealthIntegration.get_health_trends()
 
-      assert stats.total_warnings >= 500  # Should have processed most warnings
+      # Should have processed most warnings
+      assert stats.total_warnings >= 500
       assert is_map(trends)
 
       # Verify processes are still alive and responsive
@@ -221,7 +231,8 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
       initial_stats = WarningAggregator.get_stats()
 
       # Generate many old warnings (simulate time passing)
-      old_timestamp = System.system_time(:millisecond) - 400_000  # 6+ minutes ago
+      # 6+ minutes ago
+      old_timestamp = System.system_time(:millisecond) - 400_000
 
       Enum.each(1..100, fn i ->
         WarningAggregator.capture_warning(
@@ -235,7 +246,8 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
       Process.sleep(100)
 
       # Add some recent warnings
-      recent_timestamp = System.system_time(:millisecond) - 30_000  # 30 seconds ago
+      # 30 seconds ago
+      recent_timestamp = System.system_time(:millisecond) - 30_000
 
       Enum.each(1..10, fn i ->
         WarningAggregator.capture_warning(
@@ -270,10 +282,19 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
       error_scenarios = [
         # Invalid warning data
         fn -> WarningAggregator.capture_warning(:invalid_level, "test", %{}, "bad_timestamp") end,
-        fn -> WarningAggregator.capture_warning(:warning, nil, "bad_metadata", System.system_time(:millisecond)) end,
+        fn ->
+          WarningAggregator.capture_warning(
+            :warning,
+            nil,
+            "bad_metadata",
+            System.system_time(:millisecond)
+          )
+        end,
 
         # Invalid health data
-        fn -> HealthIntegration.update_component_status(:invalid, :invalid_status, "bad_metadata") end,
+        fn ->
+          HealthIntegration.update_component_status(:invalid, :invalid_status, "bad_metadata")
+        end,
         fn -> HealthIntegration.trigger_health_healing(nil, %{invalid: :data}) end
       ]
 
@@ -282,7 +303,8 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
         try do
           scenario.()
         catch
-          _, _ -> :ok  # Expected to potentially error
+          # Expected to potentially error
+          _, _ -> :ok
         end
       end)
 
@@ -318,10 +340,11 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
     @tag :logger_backend
     test "logger backend registration and functionality" do
       # Start with logger backend enabled
-      {:ok, supervisor_pid} = WarningSupervisor.start_link([
-        logger_backend_enabled: true,
-        self_healing_enabled: true
-      ])
+      {:ok, supervisor_pid} =
+        WarningSupervisor.start_link(
+          logger_backend_enabled: true,
+          self_healing_enabled: true
+        )
 
       # Wait for logger backend registration
       Process.sleep(1200)
@@ -346,18 +369,25 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
 
   describe "configuration variations" do
     test "minimal configuration" do
-      {:ok, pid} = WarningSupervisor.start_link([
-        self_healing_enabled: false,
-        logger_backend_enabled: false,
-        health_integration_enabled: false
-      ])
+      {:ok, pid} =
+        WarningSupervisor.start_link(
+          self_healing_enabled: false,
+          logger_backend_enabled: false,
+          health_integration_enabled: false
+        )
 
       # Should start minimal system
       children = Supervisor.which_children(pid)
-      assert length(children) >= 1  # At least WarningAggregator
+      # At least WarningAggregator
+      assert length(children) >= 1
 
       # WarningAggregator should work even with healing disabled
-      WarningAggregator.capture_warning(:warning, "Minimal config test", %{}, System.system_time(:millisecond))
+      WarningAggregator.capture_warning(
+        :warning,
+        "Minimal config test",
+        %{},
+        System.system_time(:millisecond)
+      )
 
       Process.sleep(50)
 
@@ -369,12 +399,14 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
     end
 
     test "full feature configuration" do
-      {:ok, pid} = WarningSupervisor.start_link([
-        self_healing_enabled: true,
-        logger_backend_enabled: false,  # Keep false to avoid conflicts
-        health_integration_enabled: true,
-        health_check_interval: 5000
-      ])
+      {:ok, pid} =
+        WarningSupervisor.start_link(
+          self_healing_enabled: true,
+          # Keep false to avoid conflicts
+          logger_backend_enabled: false,
+          health_integration_enabled: true,
+          health_check_interval: 5000
+        )
 
       children = Supervisor.which_children(pid)
       child_names = Enum.map(children, fn {name, _pid, _type, _modules} -> name end)

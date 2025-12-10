@@ -135,7 +135,10 @@ defmodule Prismatic.Healing.CompileIngest do
   """
   @spec trigger_healing(atom(), map()) :: :ok | {:error, term()}
   def trigger_healing(trigger_type, context) do
-    GenServer.cast(__MODULE__, {:trigger_healing, trigger_type, context, System.system_time(:millisecond)})
+    GenServer.cast(
+      __MODULE__,
+      {:trigger_healing, trigger_type, context, System.system_time(:millisecond)}
+    )
   end
 
   ## Server Callbacks
@@ -260,26 +263,36 @@ defmodule Prismatic.Healing.CompileIngest do
 
   @impl true
   def handle_cast({:trigger_healing, trigger_type, context, timestamp}, state) do
-    Logger.info("Self-healing triggered", type: trigger_type, context: context, timestamp: timestamp)
+    Logger.info("Self-healing triggered",
+      type: trigger_type,
+      context: context,
+      timestamp: timestamp
+    )
 
     if state.auto_heal_enabled do
       # Execute healing based on trigger type
-      healing_result = case trigger_type do
-        :warning_threshold ->
-          execute_warning_threshold_healing(context, state)
-        :critical ->
-          execute_critical_healing(context, state)
-        :compile ->
-          execute_compile_healing(context, state)
-        :performance ->
-          execute_performance_healing(context, state)
-        _ ->
-          {:ok, :unknown_trigger}
-      end
+      healing_result =
+        case trigger_type do
+          :warning_threshold ->
+            execute_warning_threshold_healing(context, state)
+
+          :critical ->
+            execute_critical_healing(context, state)
+
+          :compile ->
+            execute_compile_healing(context, state)
+
+          :performance ->
+            execute_performance_healing(context, state)
+
+          _ ->
+            {:ok, :unknown_trigger}
+        end
 
       case healing_result do
         {:ok, result} ->
           Logger.info("Self-healing completed successfully", type: trigger_type, result: result)
+
         other ->
           Logger.warning("Unexpected healing result", type: trigger_type, result: other)
       end

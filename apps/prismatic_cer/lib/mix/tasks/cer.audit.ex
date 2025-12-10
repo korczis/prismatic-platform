@@ -53,7 +53,7 @@ defmodule Mix.Tasks.Cer.Audit do
     IO.puts("\n🏹 ARCHER SUPREME CER AUDIT")
     IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     IO.puts("Mode: #{determine_mode(options)}")
-    IO.puts("Output: #{options[:output_dir]}")
+    IO.puts("Output: #{Map.get(options, :output_dir)}")
     IO.puts("Timestamp: #{DateTime.utc_now() |> DateTime.to_iso8601()}")
     IO.puts("")
 
@@ -165,8 +165,8 @@ defmodule Mix.Tasks.Cer.Audit do
 
     # Use existing PrismaticCer business logic (NO rewrite)
     vetting_options = [
-      depth: options[:depth],
-      include_subsidiaries: options[:include_subsidiaries]
+      depth: Map.get(options, :depth),
+      include_subsidiaries: Map.get(options, :include_subsidiaries)
     ]
 
     case PrismaticCer.vet_supplier(ico, vetting_options) do
@@ -246,13 +246,13 @@ defmodule Mix.Tasks.Cer.Audit do
 
   defp save_reports(result, case_id, options) do
     # Ensure output directory exists
-    output_dir = options[:output_dir]
+    output_dir = Map.get(options, :output_dir)
     File.mkdir_p!(output_dir)
 
-    timestamp = options[:timestamp]
+    timestamp = Map.get(options, :timestamp)
     base_filename = "#{timestamp}-#{case_id}"
 
-    case options[:format] do
+    case Map.get(options, :format) do
       :json ->
         json_path = save_json_report(result, output_dir, base_filename)
         %{json: json_path, html: nil}
@@ -516,14 +516,14 @@ defmodule Mix.Tasks.Cer.Audit do
     IO.puts("📤 Uploading reports to Fly.io...")
 
     # Read report contents
-    html_content = if report_paths[:html] do
-      File.read!(report_paths[:html])
+    html_content = if Map.get(report_paths, :html) do
+      File.read!(Map.get(report_paths, :html))
     else
       generate_html_report(result, case_id)
     end
 
-    json_content = if report_paths[:json] do
-      File.read!(report_paths[:json])
+    json_content = if Map.get(report_paths, :json) do
+      File.read!(Map.get(report_paths, :json))
     else
       result |> serialize_result() |> Jason.encode!()
     end
@@ -533,12 +533,12 @@ defmodule Mix.Tasks.Cer.Audit do
       case_id: case_id,
       ico: identifier,
       audit_type: audit_type,
-      depth: options[:depth],
+      depth: Map.get(options, :depth),
       metadata: %{
-        timestamp: options[:timestamp],
+        timestamp: Map.get(options, :timestamp),
         generator: "mix cer.audit",
-        format: options[:format],
-        include_subsidiaries: options[:include_subsidiaries]
+        format: Map.get(options, :format),
+        include_subsidiaries: Map.get(options, :include_subsidiaries)
       },
       html_report: html_content,
       json_report: json_content

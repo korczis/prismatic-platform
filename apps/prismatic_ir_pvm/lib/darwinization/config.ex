@@ -302,10 +302,10 @@ defmodule Darwinization.Config do
   def validate_config(config) do
     errors = []
 
-    errors = validate_darwin_engine_config(config[:darwin_engine] || %{}, errors)
-    errors = validate_storage_config(config[:storage] || %{}, errors)
-    errors = validate_safety_config(config[:safety] || %{}, errors)
-    errors = validate_evolution_config(config[:evolution] || %{}, errors)
+    errors = validate_darwin_engine_config(Map.get(config, :darwin_engine, %{}), errors)
+    errors = validate_storage_config(Map.get(config, :storage, %{}), errors)
+    errors = validate_safety_config(Map.get(config, :safety, %{}), errors)
+    errors = validate_evolution_config(Map.get(config, :evolution, %{}), errors)
 
     case errors do
       [] -> {:ok, config}
@@ -331,11 +331,11 @@ defmodule Darwinization.Config do
   # Private validation functions
 
   defp validate_darwin_engine_config(config, errors) do
-    errors = validate_range(config[:experimental_traffic_pct], 0.05, 0.15, "experimental_traffic_pct", errors)
-    errors = validate_positive_integer(config[:min_samples_for_promotion], "min_samples_for_promotion", errors)
-    errors = validate_positive_integer(config[:min_samples_for_reliable_selection], "min_samples_for_reliable_selection", errors)
+    errors = validate_range(Map.get(config, :experimental_traffic_pct), 0.05, 0.15, "experimental_traffic_pct", errors)
+    errors = validate_positive_integer(Map.get(config, :min_samples_for_promotion), "min_samples_for_promotion", errors)
+    errors = validate_positive_integer(Map.get(config, :min_samples_for_reliable_selection), "min_samples_for_reliable_selection", errors)
 
-    if config[:selection_strategy] && config[:selection_strategy] not in [:fitness_weighted, :random, :round_robin] do
+    if Map.get(config, :selection_strategy) && Map.get(config, :selection_strategy) not in [:fitness_weighted, :random, :round_robin] do
       ["selection_strategy must be one of: :fitness_weighted, :random, :round_robin" | errors]
     else
       errors
@@ -343,20 +343,20 @@ defmodule Darwinization.Config do
   end
 
   defp validate_storage_config(config, errors) do
-    errors = validate_enum(config[:mode], [:ets, :ecto, :hybrid], "storage.mode", errors)
-    errors = validate_positive_integer(config[:persistence_interval_ms], "storage.persistence_interval_ms", errors)
-    validate_positive_integer(config[:cache_size], "storage.cache_size", errors)
+    errors = validate_enum(Map.get(config, :mode), [:ets, :ecto, :hybrid], "storage.mode", errors)
+    errors = validate_positive_integer(Map.get(config, :persistence_interval_ms), "storage.persistence_interval_ms", errors)
+    validate_positive_integer(Map.get(config, :cache_size), "storage.cache_size", errors)
   end
 
   defp validate_safety_config(config, errors) do
-    errors = validate_positive_integer(config[:max_selection_time_ms], "safety.max_selection_time_ms", errors)
-    validate_positive_integer(config[:max_derivation_time_ms], "safety.max_derivation_time_ms", errors)
+    errors = validate_positive_integer(Map.get(config, :max_selection_time_ms), "safety.max_selection_time_ms", errors)
+    validate_positive_integer(Map.get(config, :max_derivation_time_ms), "safety.max_derivation_time_ms", errors)
   end
 
   defp validate_evolution_config(config, errors) do
-    errors = validate_positive_integer(config[:max_experimental_lineages_per_task], "evolution.max_experimental_lineages_per_task", errors)
-    errors = validate_range(config[:experimental_traffic_cap], 0.1, 0.2, "evolution.experimental_traffic_cap", errors)
-    validate_positive_integer(config[:lineage_retention_days], "evolution.lineage_retention_days", errors)
+    errors = validate_positive_integer(Map.get(config, :max_experimental_lineages_per_task), "evolution.max_experimental_lineages_per_task", errors)
+    errors = validate_range(Map.get(config, :experimental_traffic_cap), 0.1, 0.2, "evolution.experimental_traffic_cap", errors)
+    validate_positive_integer(Map.get(config, :lineage_retention_days), "evolution.lineage_retention_days", errors)
   end
 
   defp validate_range(value, min, max, field, errors) when is_number(value) do

@@ -3,9 +3,9 @@ defmodule PrismaticDarkWeb.CoreComponents do
   Provides core UI components for PrismaticDark educational interface.
   """
   use Phoenix.Component
+  use Gettext, backend: PrismaticDarkWeb.Gettext
 
   alias Phoenix.LiveView.JS
-  import PrismaticDarkWeb.Gettext
 
   @doc """
   Renders a modal.
@@ -420,10 +420,9 @@ defmodule PrismaticDarkWeb.CoreComponents do
   Translates an error message using gettext.
   """
   def translate_error({msg, opts}) do
-    if count = opts[:count] do
-      Gettext.dngettext(PrismaticDarkWeb.Gettext, "errors", msg, msg, count, opts)
-    else
-      Gettext.dgettext(PrismaticDarkWeb.Gettext, "errors", msg, opts)
+    case Keyword.get(opts, :count) do
+      nil -> Gettext.dgettext(PrismaticDarkWeb.Gettext, "errors", msg, opts)
+      count -> Gettext.dngettext(PrismaticDarkWeb.Gettext, "errors", msg, msg, count, opts)
     end
   end
 

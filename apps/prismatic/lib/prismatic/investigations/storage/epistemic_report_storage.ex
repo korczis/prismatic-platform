@@ -356,7 +356,9 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
 
     # Try to generate PDF using available services
     case try_pdf_generation(full_html) do
-      {:ok, pdf_data} -> pdf_data
+      {:ok, pdf_data} ->
+        pdf_data
+
       {:error, reason} ->
         Logger.warning("PDF generation failed: #{inspect(reason)}, falling back to placeholder")
         # Return a graceful fallback message as binary
@@ -369,7 +371,9 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
   defp try_pdf_generation(html) do
     # Method 1: Try Gotenberg service if available
     case try_gotenberg_service(html) do
-      {:ok, pdf} -> {:ok, pdf}
+      {:ok, pdf} ->
+        {:ok, pdf}
+
       {:error, _} ->
         # Method 2: Try wkhtmltopdf if installed
         case try_wkhtmltopdf(html) do
@@ -391,9 +395,12 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
         {"files", {"index.html", html, [{"Content-Type", "text/html"}]}}
       ]
 
-      case Finch.build(:post, "#{gotenberg_url}/forms/chromium/convert/html",
-                       [{"Content-Type", "multipart/form-data"}],
-                       {:multipart, form_data})
+      case Finch.build(
+             :post,
+             "#{gotenberg_url}/forms/chromium/convert/html",
+             [{"Content-Type", "multipart/form-data"}],
+             {:multipart, form_data}
+           )
            |> Finch.request(Prismatic.Finch, receive_timeout: 30_000) do
         {:ok, %{status: 200, body: pdf_data}} -> {:ok, pdf_data}
         {:ok, %{status: code}} -> {:error, "Gotenberg service returned #{code}"}
@@ -409,28 +416,36 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
   defp try_wkhtmltopdf(html) do
     try do
       # Create temporary file for HTML
-      temp_html = System.tmp_dir!() |> Path.join("report_#{:rand.uniform(999999)}.html")
-      temp_pdf = System.tmp_dir!() |> Path.join("report_#{:rand.uniform(999999)}.pdf")
+      temp_html = System.tmp_dir!() |> Path.join("report_#{:rand.uniform(999_999)}.html")
+      temp_pdf = System.tmp_dir!() |> Path.join("report_#{:rand.uniform(999_999)}.pdf")
 
       try do
         # Write HTML to temp file
         File.write!(temp_html, html)
 
         # Execute wkhtmltopdf
-        case System.cmd("wkhtmltopdf", [
-          "--page-size", "A4",
-          "--margin-top", "20mm",
-          "--margin-bottom", "20mm",
-          "--margin-left", "20mm",
-          "--margin-right", "20mm",
-          "--print-media-type",
-          temp_html,
-          temp_pdf
-        ], stderr_to_stdout: true) do
+        case System.cmd(
+               "wkhtmltopdf",
+               [
+                 "--page-size",
+                 "A4",
+                 "--margin-top",
+                 "20mm",
+                 "--margin-bottom",
+                 "20mm",
+                 "--margin-left",
+                 "20mm",
+                 "--margin-right",
+                 "20mm",
+                 "--print-media-type",
+                 temp_html,
+                 temp_pdf
+               ], stderr_to_stdout: true) do
           {_output, 0} ->
             # Read generated PDF
             pdf_data = File.read!(temp_pdf)
             {:ok, pdf_data}
+
           {error_output, _code} ->
             {:error, "wkhtmltopdf failed: #{error_output}"}
         end

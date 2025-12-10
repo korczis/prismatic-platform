@@ -20,11 +20,12 @@ defmodule Prismatic.Evolution.Applicator do
   @spec execute(atom(), atom(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def execute(_scope, _intensity, _session_id, _opts \\ []) do
     # Stub implementation - returns application success
-    {:ok, %{
-      applied: true,
-      changes: [],
-      rollback_available: true,
-      applied_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       applied: true,
+       changes: [],
+       rollback_available: true,
+       applied_at: DateTime.utc_now()
+     }}
   end
 end

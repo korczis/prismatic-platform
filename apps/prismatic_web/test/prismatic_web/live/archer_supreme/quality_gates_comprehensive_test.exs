@@ -407,9 +407,10 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
       PubSub.broadcast(Prismatic.PubSub, "quality_gates", {
         :large_dataset_update,
         %{
-          violations: Enum.map(1..1000, fn i ->
-            %{id: i, type: "test_violation", severity: "warning"}
-          end),
+          violations:
+            Enum.map(1..1000, fn i ->
+              %{id: i, type: "test_violation", severity: "warning"}
+            end),
           timestamp: DateTime.utc_now()
         }
       })
@@ -457,8 +458,10 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesComprehensiveTest do
       assert html =~ "aria-label="
       assert html =~ "aria-describedby="
       assert has_element?(view, "[role='dashboard']")
-      assert has_element?(view, "[role='meter']") # For progress indicators
-      assert has_element?(view, "[role='status']") # For live updates
+      # For progress indicators
+      assert has_element?(view, "[role='meter']")
+      # For live updates
+      assert has_element?(view, "[role='status']")
     end
 
     test "supports keyboard navigation", %{conn: conn} do

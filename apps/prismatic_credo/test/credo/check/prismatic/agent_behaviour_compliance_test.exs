@@ -52,7 +52,9 @@ defmodule Credo.Check.Prismatic.AgentBehaviourComplianceTest do
       end
       """
 
-      issues = execute_check(source, AgentBehaviourCompliance, [], "test/agents/data_agent_test.exs")
+      issues =
+        execute_check(source, AgentBehaviourCompliance, [], "test/agents/data_agent_test.exs")
+
       assert issues == []
     end
 
@@ -74,7 +76,9 @@ defmodule Credo.Check.Prismatic.AgentBehaviourComplianceTest do
       end
       """
 
-      issues = execute_check(source, AgentBehaviourCompliance, [], "lib/agents/agent_behaviour.ex")
+      issues =
+        execute_check(source, AgentBehaviourCompliance, [], "lib/agents/agent_behaviour.ex")
+
       assert issues == []
     end
 

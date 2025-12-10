@@ -33,12 +33,13 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingIntegrationTest do
           send(self(), {:token, token})
         end
 
-        {:ok, response, usage} = OpenAI.run(
-          "gpt-3.5-turbo",
-          "Say 'Hello streaming world' in exactly those words",
-          stream: stream_fun,
-          max_tokens: 10
-        )
+        {:ok, response, usage} =
+          OpenAI.run(
+            "gpt-3.5-turbo",
+            "Say 'Hello streaming world' in exactly those words",
+            stream: stream_fun,
+            max_tokens: 10
+          )
 
         # Verify we received tokens
         received_tokens = collect_tokens([])
@@ -64,11 +65,12 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingIntegrationTest do
         # Test with invalid model
         stream_fun = fn _token -> :ok end
 
-        result = OpenAI.run(
-          "invalid-model-name",
-          "Test prompt",
-          stream: stream_fun
-        )
+        result =
+          OpenAI.run(
+            "invalid-model-name",
+            "Test prompt",
+            stream: stream_fun
+          )
 
         assert {:error, _reason} = result
       end
@@ -89,11 +91,12 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingIntegrationTest do
           send(self(), {:token, token})
         end
 
-        {:ok, response, usage} = OpenAI.run(
-          "gpt-4o",
-          "Test streaming fallback",
-          stream: stream_fun
-        )
+        {:ok, response, usage} =
+          OpenAI.run(
+            "gpt-4o",
+            "Test streaming fallback",
+            stream: stream_fun
+          )
 
         # Should get response from Local client
         assert is_binary(response)
@@ -115,12 +118,14 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingIntegrationTest do
       # This ensures buffer parsing handles edge cases correctly
 
       # Test case 1: Multiple events in single chunk
-      buffer = "data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\" World\"}}]}\n\n"
+      buffer =
+        "data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\" World\"}}]}\n\n"
 
       # Use reflection to test private functions through the public API
       # by creating controlled input that exercises the parsing logic
 
-      assert true # Placeholder - would need HTTP mocking for full test
+      # Placeholder - would need HTTP mocking for full test
+      assert true
     end
   end
 

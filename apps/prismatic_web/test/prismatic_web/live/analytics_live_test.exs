@@ -20,7 +20,6 @@ defmodule PrismaticWeb.AnalyticsLiveTest do
   use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
-  
 
   # Setup can be added as needed
 
@@ -32,10 +31,6 @@ defmodule PrismaticWeb.AnalyticsLiveTest do
       assert has_element?(view, "[data-test='analytics-live']")
     end
 
-    
-
-    
-
     test "sets correct initial assigns", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/analytics")
 
@@ -44,67 +39,61 @@ defmodule PrismaticWeb.AnalyticsLiveTest do
     end
   end
 
-
   describe "handle_event/3 - User Interactions" do
     test "handles dashboard refresh", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/analytics")
+      {:ok, view, _html} = live(conn, ~p"/analytics")
 
-  view
-  |> element("button[data-test='refresh']")
-  |> render_click()
+      view
+      |> element("button[data-test='refresh']")
+      |> render_click()
 
-  html = render(view)
-  assert html =~ "refreshed" || html =~ "updated"
-end
+      html = render(view)
+      assert html =~ "refreshed" || html =~ "updated"
+    end
 
-test "handles metric filter changes", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/analytics")
+    test "handles metric filter changes", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/analytics")
 
-  view
-  |> element("select[data-test='metric-filter']")
-  |> render_change(%{filter: %{metric: "performance"}})
+      view
+      |> element("select[data-test='metric-filter']")
+      |> render_change(%{filter: %{metric: "performance"}})
 
-  html = render(view)
-  assert html =~ "performance" || has_element?(view, "[data-test='filtered-metrics']")
-end
-
+      html = render(view)
+      assert html =~ "performance" || has_element?(view, "[data-test='filtered-metrics']")
+    end
 
     test "handles form submission successfully", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/analytics")
+      {:ok, view, _html} = live(conn, ~p"/analytics")
 
-  view
-  |> form("form[phx-submit='submit']", %{form_data: %{field: "test_value"}})
-  |> render_submit()
+      view
+      |> form("form[phx-submit='submit']", %{form_data: %{field: "test_value"}})
+      |> render_submit()
 
-  html = render(view)
-  assert html =~ "success" || html =~ "saved"
-end
+      html = render(view)
+      assert html =~ "success" || html =~ "saved"
+    end
 
-test "handles form validation errors", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/analytics")
+    test "handles form validation errors", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/analytics")
 
-  view
-  |> form("form[phx-submit='submit']", %{form_data: %{field: ""}})
-  |> render_submit()
+      view
+      |> form("form[phx-submit='submit']", %{form_data: %{field: ""}})
+      |> render_submit()
 
-  html = render(view)
-  assert html =~ "error" || html =~ "required"
-end
-
+      html = render(view)
+      assert html =~ "error" || html =~ "required"
+    end
 
     test "handles search functionality", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/analytics")
+      {:ok, view, _html} = live(conn, ~p"/analytics")
 
-  view
-  |> form("form[phx-submit='search']", %{search: %{query: "test"}})
-  |> render_change()
+      view
+      |> form("form[phx-submit='search']", %{search: %{query: "test"}})
+      |> render_change()
 
-  html = render(view)
-  assert has_element?(view, "[data-test='search-results']")
-end
-
-
-    
+      html = render(view)
+      assert has_element?(view, "[data-test='search-results']")
+    end
 
     test "handles button clicks and navigation", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/analytics")
@@ -120,9 +109,6 @@ end
     end
   end
 
-
-  
-
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
@@ -132,8 +118,6 @@ end
       assert html =~ "Analytics"
       assert has_element?(view, "[data-test='analytics-live']")
     end
-
-    
 
     test "handles network errors gracefully", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/analytics")
@@ -156,10 +140,7 @@ end
       # Should still function normally
       assert has_element?(view, "[data-test='analytics-live']")
     end
-
-    
   end
-
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
@@ -168,9 +149,10 @@ end
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
       assert html =~ "flex" || html =~ "grid"
+
       assert has_element?(view, "[class*='responsive']") ||
-             has_element?(view, "[class*='mobile']") ||
-             has_element?(view, "[class*='sm:']")
+               has_element?(view, "[class*='mobile']") ||
+               has_element?(view, "[class*='sm:']")
     end
 
     test "handles touch interactions", %{conn: conn} do
@@ -189,7 +171,6 @@ end
     end
   end
 
-
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/analytics")
@@ -203,10 +184,11 @@ end
       {:ok, view, _html} = live(conn, ~p"/analytics")
 
       # Should have keyboard event handlers or focusable elements
-      keyboard_support = has_element?(view, "[phx-keydown]") ||
-                       has_element?(view, "[tabindex]") ||
-                       has_element?(view, "button") ||
-                       has_element?(view, "input")
+      keyboard_support =
+        has_element?(view, "[phx-keydown]") ||
+          has_element?(view, "[tabindex]") ||
+          has_element?(view, "button") ||
+          has_element?(view, "input")
 
       assert keyboard_support, "Page should support keyboard navigation"
     end
@@ -215,15 +197,15 @@ end
       {:ok, view, html} = live(conn, ~p"/analytics")
 
       # Should include screen reader friendly elements
-      sr_support = html =~ "sr-only" ||
-                  html =~ "aria-live" ||
-                  html =~ "aria-label" ||
-                  has_element?(view, "[aria-live]")
+      sr_support =
+        html =~ "sr-only" ||
+          html =~ "aria-live" ||
+          html =~ "aria-label" ||
+          has_element?(view, "[aria-live]")
 
       assert sr_support || html =~ "text", "Page should support screen readers"
     end
   end
-
 
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
@@ -238,42 +220,43 @@ end
     end
 
     test "renders charts efficiently", %{conn: conn} do
-  {:ok, view, _html} = live(conn, ~p"/analytics")
+      {:ok, view, _html} = live(conn, ~p"/analytics")
 
-  start_time = System.monotonic_time(:millisecond)
-  # Trigger chart rendering
-  if has_element?(view, "[data-test='chart-container']") do
-    render(view)
-  end
-  end_time = System.monotonic_time(:millisecond)
+      start_time = System.monotonic_time(:millisecond)
+      # Trigger chart rendering
+      if has_element?(view, "[data-test='chart-container']") do
+        render(view)
+      end
 
-  render_time = end_time - start_time
-  assert render_time < 200, "Chart render took #{render_time}ms, expected < 200ms"
-end
+      end_time = System.monotonic_time(:millisecond)
 
+      render_time = end_time - start_time
+      assert render_time < 200, "Chart render took #{render_time}ms, expected < 200ms"
+    end
 
     test "handles concurrent users efficiently", %{conn: conn} do
       # Simulate multiple concurrent connections
-      tasks = for _i <- 1..3 do
-        Task.async(fn ->
-          {:ok, _view, _html} = live(conn, ~p"/analytics")
-          :ok
-        end)
-      end
+      tasks =
+        for _i <- 1..3 do
+          Task.async(fn ->
+            {:ok, _view, _html} = live(conn, ~p"/analytics")
+            :ok
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, &(&1 == :ok)), "Should handle concurrent users"
     end
   end
 
-
   describe "Analytics_live.ex Domain Features" do
     test "handles analytics_live.ex-specific functionality", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/analytics")
 
       # Domain-specific functionality should be present
-      domain_features = String.contains?(html, module_info.domain) ||
-                       has_element?(view, "[data-test='analytics_live.ex']")
+      domain_features =
+        String.contains?(html, module_info.domain) ||
+          has_element?(view, "[data-test='analytics_live.ex']")
 
       assert domain_features || String.length(html) > 100, "Should contain domain-specific features"
     end
@@ -286,19 +269,17 @@ end
     end
   end
 
-
   # Helper functions
-defp create_test_fixture(attrs \\ %{}) do
-  # Add domain-specific fixture creation
-  # Default test fixture
-  %{id: Ecto.UUID.generate(), name: "Test Item", attrs: attrs}
-end
+  defp create_test_fixture(attrs \\ %{}) do
+    # Add domain-specific fixture creation
+    # Default test fixture
+    %{id: Ecto.UUID.generate(), name: "Test Item", attrs: attrs}
+  end
 
-
-defp simulate_analytics_live_ex_event(view, event_type, data \\ %{}) do
-  PubSub.broadcast(Prismatic.PubSub, "analytics_live.ex_updates", {event_type, data})
-  :timer.sleep(10) # Allow event to process
-  render(view)
-end
-
+  defp simulate_analytics_live_ex_event(view, event_type, data \\ %{}) do
+    PubSub.broadcast(Prismatic.PubSub, "analytics_live.ex_updates", {event_type, data})
+    # Allow event to process
+    :timer.sleep(10)
+    render(view)
+  end
 end

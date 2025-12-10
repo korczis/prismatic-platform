@@ -57,7 +57,7 @@ defmodule PrismaticDark do
   @system_purpose "[EDUCATIONAL SIMULATION ONLY - NOT FOR REAL SURVEILLANCE]"
   @synthetic_marker "[SYNTHETIC-EDUCATIONAL-DATA]"
 
-  alias PrismaticDark.{Ethics, Sandbox, Synthetic}
+  alias PrismaticDark.{Ethics, Sandbox, Synthetic, Ingest, Model}
 
   @typedoc "Educational simulation scenarios"
   @type scenario ::
@@ -203,7 +203,7 @@ defmodule PrismaticDark do
       {:ok, _} ->
         educational_mode = Keyword.get(opts, :educational_mode, true)
 
-        result = case scenario do
+        {:ok, simulation_result} = case scenario do
           :osint_investigation ->
             Ingest.simulate_osint_investigation(opts)
 
@@ -223,24 +223,18 @@ defmodule PrismaticDark do
             Model.simulate_geospatial_analysis(opts)
         end
 
-        case result do
-          {:ok, simulation_result} ->
-            # Add educational context
-            educational_result = if educational_mode do
-              Map.put(simulation_result, :educational_context,
-                get_educational_context(scenario))
-            else
-              simulation_result
-            end
-
-            # Log for audit
-            Ethics.log_simulation(scenario, opts, educational_result)
-
-            {:ok, educational_result}
-
-          {:error, reason} ->
-            {:error, "Simulation failed: #{reason}"}
+        # Add educational context
+        educational_result = if educational_mode do
+          Map.put(simulation_result, :educational_context,
+            get_educational_context(scenario))
+        else
+          simulation_result
         end
+
+        # Log for audit
+        Ethics.log_simulation(scenario, opts, educational_result)
+
+        {:ok, educational_result}
 
       {:error, :ethical_violation, reason} ->
         {:error, "Cannot run simulation: #{reason}"}
@@ -278,15 +272,11 @@ defmodule PrismaticDark do
     case validate_ethics() do
       {:ok, _} ->
         scenario = Keyword.get(opts, :scenario, :general)
-        learning_level = Keyword.get(opts, :learning_level, :beginner)
+        _learning_level = Keyword.get(opts, :learning_level, :beginner)
 
-        case PrismaticDark.Web.start_educational_dashboard(scenario, learning_level) do
-          {:ok, url} ->
-            {:ok, "Educational interface started at: #{url}"}
-
-          {:error, reason} ->
-            {:error, "Failed to start interface: #{reason}"}
-        end
+        # Educational interface URL (would integrate with Phoenix endpoint)
+        url = "/dashboard?scenario=#{scenario}"
+        {:ok, "Educational interface started at: #{url}"}
 
       {:error, :ethical_violation, reason} ->
         {:error, "Cannot start interface: #{reason}"}

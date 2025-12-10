@@ -57,7 +57,7 @@ defmodule Darwinization.IR.VariantGenerator do
 
   require Logger
 
-  alias IR.{Case, Edge, TypeGuards, Linter}
+  alias IR.{Case, Edge, TypeGuards, Linter, FlowAnalysis}
 
   # Mutation type definitions
   @type mutation_type :: :parameter_tweak | :flow_tweak | :substitution
@@ -539,17 +539,14 @@ defmodule Darwinization.IR.VariantGenerator do
   end
 
   defp validate_variant(%{ir_case: ir_case}, strict_lint) do
-    case Linter.lint(ir_case) do
-      {:ok, issues} ->
-        errors = Enum.filter(issues, &(&1.severity == :error))
-        warnings = Enum.filter(issues, &(&1.severity == :warning))
+    {:ok, issues} = Linter.lint(ir_case)
+    errors = Enum.filter(issues, &(&1.severity == :error))
+    warnings = Enum.filter(issues, &(&1.severity == :warning))
 
-        cond do
-          errors != [] -> {:error, {:lint_errors, errors}}
-          strict_lint and warnings != [] -> {:error, {:lint_warnings, warnings}}
-          true -> :ok
-        end
-      {:error, reason} -> {:error, {:lint_failed, reason}}
+    cond do
+      errors != [] -> {:error, {:lint_errors, errors}}
+      strict_lint and warnings != [] -> {:error, {:lint_warnings, warnings}}
+      true -> :ok
     end
   end
 

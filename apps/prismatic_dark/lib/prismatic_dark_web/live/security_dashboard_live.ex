@@ -108,18 +108,12 @@ defmodule PrismaticDarkWeb.SecurityDashboardLive do
   end
 
   def handle_event("emergency_lockdown", _params, socket) do
-    case Sandbox.emergency_lockdown() do
-      :ok ->
-        socket =
-          socket
-          |> put_flash(:warning, "Emergency lockdown activated")
-          |> load_security_data()
-        {:noreply, socket}
-
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Lockdown failed: #{reason}")
-        {:noreply, socket}
-    end
+    :ok = Sandbox.emergency_lockdown()
+    socket =
+      socket
+      |> put_flash(:warning, "Emergency lockdown activated")
+      |> load_security_data()
+    {:noreply, socket}
   end
 
   defp load_security_data(socket) do

@@ -55,11 +55,12 @@ defmodule Prismatic.LLM.Clients.OpenAI do
         mapped_model = Map.get(@model_mappings, model, model)
 
         # Extract prompt text
-        prompt_text = case prompt do
-          %{prompt: text} -> text
-          text when is_binary(text) -> text
-          _ -> to_string(prompt)
-        end
+        prompt_text =
+          case prompt do
+            %{prompt: text} -> text
+            text when is_binary(text) -> text
+            _ -> to_string(prompt)
+          end
 
         request_body = %{
           model: mapped_model,
@@ -90,12 +91,13 @@ defmodule Prismatic.LLM.Clients.OpenAI do
         Logger.warning("OpenAI API key not configured: #{reason}, falling back to Local")
 
         # Convert prompt to format expected by Local client
-        local_prompt = case prompt do
-          %{prompt: _} -> prompt
-          text when is_binary(text) -> %{prompt: text}
-          other when is_map(other) -> %{prompt: inspect(other)}
-          other -> %{prompt: to_string(other)}
-        end
+        local_prompt =
+          case prompt do
+            %{prompt: _} -> prompt
+            text when is_binary(text) -> %{prompt: text}
+            other when is_map(other) -> %{prompt: inspect(other)}
+            other -> %{prompt: to_string(other)}
+          end
 
         Prismatic.LLM.Clients.Local.execute(local_prompt, opts)
     end
@@ -135,7 +137,9 @@ defmodule Prismatic.LLM.Clients.OpenAI do
 
           case make_chat_request(api_key, request_body) do
             {:ok, response_data} ->
-              response_text = get_in(response_data, ["choices", Access.at(0), "message", "content"])
+              response_text =
+                get_in(response_data, ["choices", Access.at(0), "message", "content"])
+
               usage_data = get_in(response_data, ["usage"])
 
               usage = %{
@@ -191,6 +195,7 @@ defmodule Prismatic.LLM.Clients.OpenAI do
             error_message = get_in(error_data, ["error", "message"]) || "Unknown error"
             error_type = get_in(error_data, ["error", "type"]) || "unknown_error"
             {:error, "OpenAI API error #{status} (#{error_type}): #{error_message}"}
+
           {:error, _} ->
             {:error, "OpenAI API error #{status}: #{error_body}"}
         end
@@ -233,16 +238,20 @@ defmodule Prismatic.LLM.Clients.OpenAI do
         request = Finch.build(:post, url, headers, json_body)
 
         stream_result =
-          Finch.stream(request, Prismatic.Finch, initial_state, fn
-            {:status, status}, state ->
-              handle_stream_status(status, state)
+          Finch.stream(
+            request,
+            Prismatic.Finch,
+            initial_state,
+            fn
+              {:status, status}, state ->
+                handle_stream_status(status, state)
 
-            {:headers, response_headers}, state ->
-              handle_stream_headers(response_headers, state)
+              {:headers, response_headers}, state ->
+                handle_stream_headers(response_headers, state)
 
-            {:data, data}, state ->
-              handle_stream_data(data, state, stream_fun)
-          end, receive_timeout: @stream_timeout)
+              {:data, data}, state ->
+                handle_stream_data(data, state, stream_fun)
+            end, receive_timeout: @stream_timeout)
 
         case stream_result do
           {:ok, final_state} ->

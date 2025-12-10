@@ -19,8 +19,8 @@ defmodule PrismaticWeb.Plugs.CerUploadAuth do
 
   """
 
-  import Plug.Conn
   import Phoenix.Controller, only: [json: 2]
+  import Plug.Conn
 
   require Logger
 
@@ -103,15 +103,11 @@ defmodule PrismaticWeb.Plugs.CerUploadAuth do
   defp format_error_message(:invalid_auth_format),
     do: "Invalid Authorization format. Expected: Authorization: Bearer <token>"
 
-  defp format_error_message(:invalid_auth_header),
-    do: "Invalid Authorization header"
+  defp format_error_message(:invalid_auth_header), do: "Invalid Authorization header"
 
-  defp format_error_message(:server_misconfigured),
-    do: "Server authentication not configured"
+  defp format_error_message(:server_misconfigured), do: "Server authentication not configured"
 
-  defp format_error_message(:invalid_token),
-    do: "Invalid API key"
+  defp format_error_message(:invalid_token), do: "Invalid API key"
 
-  defp format_error_message(_),
-    do: "Authentication failed"
+  defp format_error_message(_), do: "Authentication failed"
 end

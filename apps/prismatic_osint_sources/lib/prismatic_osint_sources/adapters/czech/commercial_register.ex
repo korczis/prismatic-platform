@@ -139,9 +139,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
         case search(company_id, search_type: :ico) do
           {:ok, [first_result | _]} ->
             # Extract the subjektId from search results
-            sid = Map.get(first_result, :source_id) ||
-                  get_in(first_result, [:data, :company_id]) ||
-                  company_id
+            sid =
+              Map.get(first_result, :source_id) ||
+                get_in(first_result, [:data, :company_id]) ||
+                company_id
+
             Logger.info("Resolved ICO #{company_id} to subjektId #{sid}")
             sid
 
@@ -1192,7 +1194,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
         |> String.downcase()
 
       if String.contains?(header_text, "ostatní skutečnosti") or
-         String.contains?(header_text, "ostatni skutecnosti") do
+           String.contains?(header_text, "ostatni skutecnosti") do
         # Extract value from the data cell
         value =
           row
@@ -1262,6 +1264,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
           Enum.count(court_patterns, fn pattern ->
             Regex.match?(pattern, text)
           end)
+
         # Require at least 2 patterns for higher confidence
         matching_count >= 2
       end)
