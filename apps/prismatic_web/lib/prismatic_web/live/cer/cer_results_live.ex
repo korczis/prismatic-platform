@@ -33,6 +33,8 @@ defmodule PrismaticWeb.CerResultsLive do
   @impl true
   def handle_params(%{"id" => report_id}, _uri, socket) do
     # Show detail view
+    # NOTE: get_report/1 is currently a stub returning only {:error, :not_found}
+    # This pattern match is ready for when full implementation is added
     case Reports.get_report(report_id) do
       {:ok, report} ->
         {:noreply, assign(socket, :selected_report, report)}
