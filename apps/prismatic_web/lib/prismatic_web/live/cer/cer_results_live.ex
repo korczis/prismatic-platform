@@ -214,6 +214,7 @@ defmodule PrismaticWeb.CerResultsLive do
                   <th scope="col" class="px-6 py-3">Jméno firmy</th>
                   <th scope="col" class="px-6 py-3">IČO</th>
                   <th scope="col" class="px-6 py-3">Typ</th>
+                  <th scope="col" class="px-6 py-3">Úroveň rizika</th>
                   <th scope="col" class="px-6 py-3">Nahráno</th>
                   <th scope="col" class="px-6 py-3">Akce</th>
                 </tr>
@@ -229,6 +230,9 @@ defmodule PrismaticWeb.CerResultsLive do
                     </td>
                     <td class="px-6 py-4">
                       <.audit_type_badge type={report.audit_type} />
+                    </td>
+                    <td class="px-6 py-4">
+                      <.risk_badge level={get_risk_level(report)} />
                     </td>
                     <td class="px-6 py-4">
                       {format_date(report.inserted_at)}
@@ -377,16 +381,23 @@ defmodule PrismaticWeb.CerResultsLive do
     end)
   end
 
-  # Extract risk level from report metadata
+  # Extract risk level from report metadata or json_report
   defp get_risk_level(report) do
     metadata = report.metadata || %{}
+    json_report = report.json_report || %{}
 
-    # Try different possible keys
-    metadata["risk_level"] ||
+    # Try different possible keys (metadata first, then json_report)
+    risk_level =
+      metadata["risk_level"] ||
       metadata[:risk_level] ||
       get_in(metadata, ["result", "risk_level"]) ||
       get_in(metadata, [:result, :risk_level]) ||
+      get_in(json_report, ["result", "risk_level"]) ||
+      get_in(json_report, [:result, :risk_level]) ||
       "unknown"
+
+    # Convert atom to string if needed
+    if is_atom(risk_level), do: Atom.to_string(risk_level), else: risk_level
   end
 
   # Risk Overview Component (copied from CER Dashboard)
