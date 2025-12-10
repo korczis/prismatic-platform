@@ -1,0 +1,15 @@
+{
+  "health_check_interval": 30000,
+  "auto_load": true,
+  "optional_servers": [
+    "github",
+    "postgres",
+    "memory"
+  ],
+  "required_servers": [
+    "prismatic-mcp",
+    "context7",
+    "filesystem"
+  ],
+  "startup_timeout": 30000
+}
