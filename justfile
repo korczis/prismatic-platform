@@ -951,6 +951,74 @@ metrics:
     mix mcp.status 2>/dev/null || echo "MCP status unavailable"
 
 # ============================================================================
+# 🏢 CER LOCAL OPERATIONS - Czech Entity Resilience
+# ============================================================================
+
+# Start CER backend locally (Mac development)
+[group('cer')]
+cer-server:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🏢 Starting CER Local Server...{{NC}}"
+    ./bin/cer_server
+
+# Run CER audit on ICO (supplier vetting)
+[group('cer')]
+cer-audit ico output="./cer_reports":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔍 Running CER audit for ICO {{ico}}...{{NC}}"
+    mix cer.audit ico={{ico}} output={{output}}
+
+# Run CER employee screening
+[group('cer')]
+cer-employee name output="./cer_reports":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}👤 Running CER employee screening for {{name}}...{{NC}}"
+    mix cer.audit employee="{{name}}" output={{output}}
+
+# Run comprehensive CER analysis
+[group('cer')]
+cer-comprehensive ico output="./cer_reports":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔬 Running comprehensive CER analysis for ICO {{ico}}...{{NC}}"
+    mix cer.audit ico={{ico}} depth=comprehensive include_subsidiaries=true output={{output}}
+
+# Show CER reports directory
+[group('cer')]
+cer-reports:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}📊 CER Reports:{{NC}}"
+    if [ -d "./cer_reports" ]; then
+        ls -la ./cer_reports/ | head -20
+    else
+        echo "No reports directory found. Run 'just cer-audit ico=<ICO>' first."
+    fi
+
+# Setup local CER database
+[group('cer')]
+cer-setup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🗄️ Setting up CER local database...{{NC}}"
+
+    # Check PostgreSQL
+    if ! command -v psql >/dev/null 2>&1; then
+        echo "❌ PostgreSQL not found. Install: brew install postgresql"
+        exit 1
+    fi
+
+    # Create CER database if not exists
+    createdb prismatic_cer_dev 2>/dev/null || echo "Database already exists"
+
+    # Run migrations for CER-specific tables
+    MIX_ENV=dev mix ecto.migrate
+
+    echo "✅ CER database ready"
+
+# ============================================================================
 # 🛠️ Platform Operations
 # ============================================================================
 
@@ -1423,6 +1491,13 @@ help:
     @echo "  lint [tool]     Run linters"
     @echo "  format          Format code"
     @echo "  audit           Security audit"
+    @echo ""
+    @echo -e "{{BLUE}}🏢 CER LOCAL:{{NC}}"
+    @echo "  cer-server      Start CER backend locally"
+    @echo "  cer-audit       Run CER audit (ICO)"
+    @echo "  cer-employee    Run employee screening"
+    @echo "  cer-setup       Setup CER database"
+    @echo "  cer-reports     Show generated reports"
     @echo ""
     @echo -e "{{BLUE}}📜 SCRIPTS:{{NC}}"
     @echo "  run <script>    Run script from scripts/"

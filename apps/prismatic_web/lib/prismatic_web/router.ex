@@ -177,6 +177,15 @@ defmodule PrismaticWeb.Router do
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
+  # CER Upload API - Bearer token authentication for report upload from local execution
+  pipeline :cer_upload_api do
+    plug RequestLogger
+    plug CORS
+    plug :accepts, ["json"]
+    plug PrismaticWeb.Plugs.CerUploadAuth
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
+  end
+
   # Public landing page scope - NO authentication required
   scope "/", PrismaticWeb do
     pipe_through :browser
@@ -1231,6 +1240,15 @@ defmodule PrismaticWeb.Router do
     delete "/reports/:id", CerController, :delete_report
     get "/reports/:id/status", CerController, :get_report_status
     get "/reports/:id/download/:format", CerController, :download_report
+  end
+
+  # CER Report Upload API - Bearer token authentication for local audit report uploads
+  # This endpoint uses Bearer token auth (CER_UPLOAD_API_KEY) instead of X-API-Key
+  scope "/api/cer", PrismaticWeb.API do
+    pipe_through :cer_upload_api
+
+    # Report Upload - Upload CER audit reports from local execution
+    post "/reports/upload", CerController, :upload_report
   end
 
   # Orchestration API routes removed - feature not implemented in current architecture

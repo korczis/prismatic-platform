@@ -832,4 +832,91 @@ defmodule PrismaticWeb.API.CerController do
     {uptime_ms, _} = :erlang.statistics(:wall_clock)
     div(uptime_ms, 1000)
   end
+
+  @doc """
+  Upload a CER audit report from local execution.
+
+  ## Request
+
+      POST /api/cer/reports/upload
+      Authorization: Bearer <CER_UPLOAD_API_KEY>
+      Content-Type: application/json
+
+      {
+        "case_id": "20251208T182533-SUP-60779713",
+        "ico": "60779713",
+        "audit_type": "supplier_vetting",
+        "depth": "comprehensive",
+        "metadata": {
+          "risk_level": "critical",
+          "risk_score": 0.75,
+          "compliant": false,
+          "company_name": "Example s.r.o."
+        },
+        "html_report": "<html>...</html>",
+        "json_report": {...}
+      }
+
+  ## Response
+
+      {
+        "status": "success",
+        "report_id": "550e8400-e29b-41d4-a716-446655440000",
+        "case_id": "20251208T182533-SUP-60779713",
+        "uploaded_at": "2025-12-08T18:25:33Z"
+      }
+
+  ## Error Responses
+
+  - **401 Unauthorized**: Invalid or missing Bearer token
+  - **422 Unprocessable Entity**: Invalid payload or validation errors
+  - **500 Internal Server Error**: Server error
+  """
+  def upload_report(conn, params) do
+    with {:ok, upload_params} <- validate_upload_params(params),
+         {:ok, report} <- PrismaticCer.Reports.create_report(upload_params) do
+      conn
+      |> put_status(:created)
+      |> json(%{
+        status: "success",
+        report_id: report.id,
+        case_id: report.case_id,
+        uploaded_at: format_datetime(report.inserted_at)
+      })
+    end
+  end
+
+  # Private validation for upload endpoint
+
+  defp validate_upload_params(params) do
+    required_fields = ["case_id", "audit_type", "html_report", "metadata"]
+
+    missing_fields = Enum.filter(required_fields, fn field ->
+      is_nil(params[field]) || params[field] == ""
+    end)
+
+    if Enum.empty?(missing_fields) do
+      {:ok, normalize_upload_params(params)}
+    else
+      {:error, "Missing required fields: #{Enum.join(missing_fields, ", ")}"}
+    end
+  end
+
+  defp normalize_upload_params(params) do
+    # Convert string keys to atom keys and validate audit_type
+    %{
+      case_id: params["case_id"],
+      ico: params["ico"],
+      audit_type: normalize_audit_type(params["audit_type"]),
+      depth: params["depth"],
+      metadata: params["metadata"] || %{},
+      html_report: params["html_report"],
+      json_report: params["json_report"]
+    }
+  end
+
+  defp normalize_audit_type("supplier_vetting"), do: :supplier_vetting
+  defp normalize_audit_type("employee_screening"), do: :employee_screening
+  defp normalize_audit_type(type) when is_atom(type), do: type
+  defp normalize_audit_type(_), do: :supplier_vetting  # Default
 end
