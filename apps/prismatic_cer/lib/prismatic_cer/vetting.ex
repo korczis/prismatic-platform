@@ -798,7 +798,10 @@ defmodule PrismaticCer.Vetting do
     legal_status_risk = calculate_legal_status_risk(vetting_data.legal_status)
     court_case_risk = calculate_court_case_risk(Map.get(vetting_data, :court_cases))
     execution_risk = calculate_execution_risk(Map.get(vetting_data, :executions))
-    ownership_risk = calculate_ownership_risk(Map.get(vetting_data, :beneficial_owners))
+    ownership_risk = calculate_ownership_risk(
+      Map.get(vetting_data, :beneficial_owners),
+      Map.get(vetting_data, :company_info)
+    )
     financial_risk = calculate_financial_risk(Map.get(vetting_data, :financial_health))
 
     # ARCHER SUPREME v2.0: Sanctions and tax compliance risk factors
@@ -963,9 +966,9 @@ defmodule PrismaticCer.Vetting do
   defp calculate_execution_risk(%{total: total}) when total > 0, do: 0.4
   defp calculate_execution_risk(_), do: 0.0
 
-  # ARCHER SUPREME v5.0: Enhanced ownership risk calculation with nominee risk assessment
+  # ARCHER SUPREME v6.0: Enhanced ownership risk calculation with legal form analysis
   # Priority 1: Check for beneficial owner individual risk assessments (addresses HOPAX case)
-  defp calculate_ownership_risk(%{nominee_risk_assessment: %{owners: owners}} = ownership_data) when is_list(owners) do
+  defp calculate_ownership_risk(%{nominee_risk_assessment: %{owners: owners}} = ownership_data, company_info) when is_list(owners) do
     # Find the highest individual owner risk score
     max_owner_risk = owners
     |> Enum.map(fn owner -> Map.get(owner, "risk_score", 0.0) end)
@@ -973,18 +976,34 @@ defmodule PrismaticCer.Vetting do
 
     # Use the highest individual risk score, but respect verification status
     base_verification_risk = calculate_basic_ownership_risk(ownership_data)
-    max(max_owner_risk, base_verification_risk)
+    base_risk = max(max_owner_risk, base_verification_risk)
+
+    # Apply legal form penalty (a.s. = +0.35, s.r.o. = +0.0, etc.)
+    legal_form_penalty = calculate_legal_form_risk(company_info)
+    base_risk + legal_form_penalty
   end
 
-  # Priority 2: Fall back to basic verification logic
-  defp calculate_ownership_risk(ownership_data) do
-    calculate_basic_ownership_risk(ownership_data)
+  # Priority 2: Fall back to basic verification logic with legal form penalty
+  defp calculate_ownership_risk(ownership_data, company_info) do
+    base_risk = calculate_basic_ownership_risk(ownership_data)
+    legal_form_penalty = calculate_legal_form_risk(company_info)
+    base_risk + legal_form_penalty
   end
 
   # Helper function for basic ownership risk calculation
   defp calculate_basic_ownership_risk(%{verified: true}), do: 0.0
   defp calculate_basic_ownership_risk(%{verified: false}), do: 0.2
   defp calculate_basic_ownership_risk(_), do: 0.0
+
+  # NEW: Calculate risk based on legal form and UBO transparency
+  defp calculate_legal_form_risk(company_info) when is_map(company_info) do
+    {_transparency, risk_penalty, _requires_disclosure} =
+      PrismaticCer.LegalForms.analyze_legal_form(company_info)
+
+    risk_penalty
+  end
+
+  defp calculate_legal_form_risk(_), do: 0.0
 
   defp calculate_financial_risk(%{capital_adequate: false}), do: 0.3
   defp calculate_financial_risk(_), do: 0.0
