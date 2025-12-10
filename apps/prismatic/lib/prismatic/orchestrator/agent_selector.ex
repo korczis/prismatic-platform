@@ -66,6 +66,8 @@ defmodule Prismatic.Orchestrator.AgentSelector do
 
   require Logger
 
+  @ets_table :prismatic_agent_selector
+
   @type selector :: map()
   @type context :: map()
 
@@ -453,10 +455,68 @@ defmodule Prismatic.Orchestrator.AgentSelector do
   end
 
   @spec get_agents_by_priority(atom()) :: [String.t()]
-  defp get_agents_by_priority(_priority) do
-    # TODO(PLAT-13026): Query agents that support priority level [priority:low]
-    # For now, return all agents
-    get_available_agents()
+  defp get_agents_by_priority(priority) do
+    # Query agents that support priority level implementation
+    case query_agents_by_priority_level(priority) do
+      {:ok, agents} when is_list(agents) -> agents
+      {:error, _reason} -> get_fallback_agents_for_priority(priority)
+    end
+  end
+
+  # Query agents by priority level from AIAD registry
+  defp query_agents_by_priority_level(priority) do
+    try do
+      all_agents = get_available_agents()
+
+      # Filter agents by priority capability based on agent name patterns
+      priority_agents = Enum.filter(all_agents, fn agent_id ->
+        supports_priority?(agent_id, priority)
+      end)
+
+      {:ok, priority_agents}
+    rescue
+      error -> {:error, error}
+    end
+  end
+
+  # Check if agent supports specific priority level
+  defp supports_priority?(agent_id, priority) do
+    case priority do
+      :critical ->
+        # Critical priority - only commanders and specialists with "supreme" or "commander"
+        String.contains?(agent_id, "commander") or
+        String.contains?(agent_id, "supreme") or
+        String.contains?(agent_id, "emergency")
+
+      :high ->
+        # High priority - commanders, specialists, and intelligence agents
+        String.contains?(agent_id, "commander") or
+        String.contains?(agent_id, "intelligence") or
+        String.contains?(agent_id, "specialist")
+
+      :normal ->
+        # Normal priority - most agents except basic ones
+        not String.contains?(agent_id, "basic")
+
+      :low ->
+        # Low priority - all agents
+        true
+
+      _ ->
+        # Unknown priority - conservative approach, only basic agents
+        String.contains?(agent_id, "basic") or String.contains?(agent_id, "generic")
+    end
+  end
+
+  # Fallback agents for each priority level
+  defp get_fallback_agents_for_priority(priority) do
+    case priority do
+      :critical -> ["supreme-coordinator", "archer-supreme", "emergency-response-commander"]
+      :high -> ["risk-intelligence-commander", "identity-intelligence-commander", "osint-intelligence-operative"]
+      :normal -> ["email-intelligence-specialist", "domain-intelligence-specialist"]
+      :low -> ["generic-osint-specialist"]
+      _ -> ["generic-osint-specialist"]
+    end
   end
 
   @spec get_agent_load(String.t()) :: float()
@@ -501,8 +561,41 @@ defmodule Prismatic.Orchestrator.AgentSelector do
     end
   end
 
-  # TODO(PLAT-6789): Implement agent load monitoring
-  # @spec update_agent_load(String.t(), float()) :: :ok | {:error, term()}
-  # @spec get_active_task_count(String.t()) :: non_neg_integer()
+  # TODO(PLAT-6789): Enhanced agent load monitoring with telemetry needed [priority:medium]
+
+  @spec update_agent_load(String.t(), float()) :: :ok | {:error, term()}
+  def update_agent_load(agent_id, load_percentage) when is_binary(agent_id) and is_float(load_percentage) do
+    # Basic implementation - store load in ETS with safety check
+    try do
+      ensure_ets_table()
+      :ets.insert(@ets_table, {{:agent_load, agent_id}, %{load: load_percentage, updated_at: DateTime.utc_now()}})
+      :ok
+    rescue
+      ArgumentError -> {:error, :ets_unavailable}
+    end
+  end
+
+  @spec get_active_task_count(String.t()) :: non_neg_integer()
+  def get_active_task_count(agent_id) when is_binary(agent_id) do
+    # Basic implementation - count active tasks in ETS with safety check
+    try do
+      ensure_ets_table()
+      case :ets.lookup(@ets_table, {:agent_tasks, agent_id}) do
+        [] -> 0
+        [{_key, tasks}] when is_list(tasks) -> length(tasks)
+        _ -> 0
+      end
+    rescue
+      ArgumentError -> 0
+    end
+  end
+
+  # Ensure ETS table exists, create if not
+  defp ensure_ets_table do
+    case :ets.whereis(@ets_table) do
+      :undefined -> :ets.new(@ets_table, [:set, :public, :named_table])
+      _tid -> :ok
+    end
+  end
   # Removed unused functions - will be implemented in future sprint
 end
