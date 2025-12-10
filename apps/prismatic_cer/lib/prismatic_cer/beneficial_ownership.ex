@@ -348,15 +348,35 @@ defmodule PrismaticCer.BeneficialOwnership do
   end
 
   defp find_ultimate_owners(owners) do
-    # Ultimate owners are those without via_company (top of chain) and persons
-    owners
+    # ARCHER SUPREME FIX: Ultimate beneficial owners MUST be natural persons only
+    # Czech Law (Act 253/2008 Coll. § 4): UBO = natural person with >25% ownership OR ultimate control
+    # Corporate shareholders (like APIPA HOLDING A.S.) are NOT ultimate beneficial owners
+
+    ultimate_natural_persons = owners
     |> Enum.filter(fn owner ->
-      is_nil(Map.get(owner, :via_company)) and
-      (Map.get(owner, :type) == :person or Map.get(owner, "type") == "person" or
-       # Or companies with no parent
-       (is_nil(Map.get(owner, :via_company)) and Map.get(owner, :ownership_type) == :indirect))
+      # STRICT FILTER: Only natural persons qualify as UBOs
+      owner_type = Map.get(owner, :type) || Map.get(owner, "type")
+      is_natural_person = owner_type == :person or owner_type == "person" or
+                         String.contains?(to_string(owner_type || ""), ["person", "natural", "individual"])
+
+      # Additional validation: Check ownership threshold (>25% or controlling)
+      ownership_pct = Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage") || 0
+
+      # Must be natural person AND meet ownership/control criteria
+      is_natural_person and (ownership_pct > 25.0 or Map.get(owner, :controlling_interest) == true)
     end)
-    |> format_owners_for_chain()
+
+    # If no natural persons with sufficient ownership found, return empty list
+    # This correctly indicates that UBOs cannot be identified from available data
+    case ultimate_natural_persons do
+      [] ->
+        # Log this situation for akciová společnost companies
+        Logger.info("No ultimate natural person beneficial owners identified - corporate shareholders only")
+        []
+
+      persons ->
+        format_owners_for_chain(persons)
+    end
   end
 
   # ============================================================================
@@ -857,14 +877,73 @@ defmodule PrismaticCer.BeneficialOwnership do
   end
 
   defp merge_owners_with_priority(all_owners) do
-    all_owners
+    merged = all_owners
     |> Enum.group_by(&normalize_name(&1.name))
     |> Enum.map(fn {normalized_name, owner_entries} ->
       merge_single_owner(normalized_name, owner_entries)
     end)
     |> Enum.filter(& &1)  # Remove nil entries
-    |> Enum.sort_by(& &1.ownership_percentage, &>=/2)  # Sort by ownership percentage
+
+    # Validate and normalize ownership percentages
+    normalized = normalize_ownership_percentages(merged)
+
+    # Sort by ownership percentage
+    Enum.sort_by(normalized, & (&1.ownership_percentage || 0.0), &>=/2)
   end
+
+  defp normalize_ownership_percentages(owners) when is_list(owners) and length(owners) == 0 do
+    []
+  end
+
+  defp normalize_ownership_percentages(owners) when is_list(owners) do
+    # Get all non-nil ownership percentages
+    percentages = owners
+    |> Enum.map(& &1.ownership_percentage)
+    |> Enum.reject(&is_nil/1)
+
+    cond do
+      # No percentages - can't normalize
+      length(percentages) == 0 ->
+        owners
+
+      # All owners have 100% - this is impossible, reset all to nil
+      length(percentages) == length(owners) and Enum.all?(percentages, &(&1 == 100.0)) ->
+        Logger.warning("Detected impossible ownership: all #{length(owners)} owners have 100%. Setting to nil.")
+        Enum.map(owners, fn owner ->
+          %{owner | ownership_percentage: nil}
+        end)
+
+      # Sum is not approximately 100% (allow 1% tolerance for rounding)
+      true ->
+        total = Enum.sum(percentages)
+
+        cond do
+          # Sum is reasonable (99-101%)
+          total >= 99.0 and total <= 101.0 ->
+            owners
+
+          # Sum is way off - normalize proportionally
+          total > 0 ->
+            Logger.info("Normalizing ownership percentages (total: #{total}% -> 100%)")
+            Enum.map(owners, fn owner ->
+              case owner.ownership_percentage do
+                nil -> owner
+                pct ->
+                  normalized = Float.round(pct / total * 100, 2)
+                  %{owner | ownership_percentage: normalized}
+              end
+            end)
+
+          # Total is 0 - set all to nil
+          true ->
+            Enum.map(owners, fn owner ->
+              %{owner | ownership_percentage: nil}
+            end)
+        end
+    end
+  end
+
+  defp normalize_ownership_percentages(owners), do: owners
 
   defp merge_single_owner(_normalized_name, owner_entries) do
     # Sort by priority (Justice.cz first)

@@ -370,6 +370,8 @@ defmodule PrismaticCer.Vetting do
       Task.async(fn -> {:court_cases, check_court_cases(ico)} end),
       Task.async(fn -> {:executions, check_executions(ico)} end),
       Task.async(fn -> {:beneficial_owners, analyze_beneficial_owners(company_info, ico, :comprehensive)} end),
+      # UBO Intelligence for akciová společnost (joint-stock companies)
+      Task.async(fn -> {:ubo_intelligence, PrismaticCer.UboIntelligence.analyze_ubo_intelligence(ico, company_info)} end),
       # ARCHER SUPREME: Sanctions and tax compliance integration (v2.0)
       Task.async(fn -> {:sanctions, check_sanctions(ico, company_info)} end),
       Task.async(fn -> {:tax_compliance, check_tax_compliance(ico)} end),
@@ -816,7 +818,9 @@ defmodule PrismaticCer.Vetting do
       {has_multiple_critical_issues?(vetting_data), 0.88, "Multiple critical legal issues"},
       # ARCHER SUPREME v2.0: Sanctions hit (ABSOLUTE CRITICAL)
       {get_in(vetting_data, [:sanctions, :has_sanctions_hit]) == true and
-        get_in(vetting_data, [:sanctions, :confidence]) in [:high, :medium], 0.95, "Sanctions list match detected"}
+        get_in(vetting_data, [:sanctions, :confidence]) in [:high, :medium], 0.95, "Sanctions list match detected"},
+      # Criminal conviction from Hlídač státu (CRITICAL - disqualifies from public contracts)
+      {has_criminal_conviction?(vetting_data), 0.92, "Criminal conviction on record - public procurement ban"}
     ]
 
     # Priority 2: HIGH risk conditions (score >= 0.7) - SERIOUS CONCERNS
@@ -1208,6 +1212,7 @@ defmodule PrismaticCer.Vetting do
       },
       beneficial_owners: beneficial_owners,
       nominee_risk_assessment: nominee_risk_assessment,
+      ubo_intelligence: unwrap_ubo_intelligence(Map.get(vetting_data, :ubo_intelligence)),
       financial_health: Map.get(vetting_data, :financial_health, %{}),
       legal_issues: risk_assessment.legal_issues,
       sources_checked: sources_for_depth(depth),
@@ -1229,6 +1234,10 @@ defmodule PrismaticCer.Vetting do
   end
   defp extract_nominee_risk_assessment(_), do: nil
 
+  defp unwrap_ubo_intelligence({:ok, data}) when is_map(data), do: data
+  defp unwrap_ubo_intelligence(data) when is_map(data), do: data
+  defp unwrap_ubo_intelligence(_), do: nil
+
   # TACTICAL: Always return comprehensive sources
   # ARCHER SUPREME v2.0: Updated sources to include sanctions and tax compliance
   defp sources_for_depth(_depth) do
@@ -1244,7 +1253,9 @@ defmodule PrismaticCer.Vetting do
       :eu_sanctions,
       :ofac_sanctions,
       :un_sanctions,
-      :tax_authority_unreliable_payer
+      :tax_authority_unreliable_payer,
+      # Criminal records and UBO intelligence
+      :hlidac_statu
     ]
   end
 
@@ -1444,6 +1455,34 @@ defmodule PrismaticCer.Vetting do
       {:error, reason} ->
         Logger.warning("Failed to fetch Commercial Register data for ICO #{ico}: #{inspect(reason)}")
         {:error, reason}
+    end
+  end
+
+  # Check for criminal conviction from Hlídač státu UBO intelligence
+  defp has_criminal_conviction?(vetting_data) do
+    case get_in(vetting_data, [:ubo_intelligence]) do
+      {:ok, ubo_intel} when is_map(ubo_intel) ->
+        # Check criminal records from Hlídač státu
+        criminal_records = get_in(ubo_intel, [:criminal_records]) ||
+                          get_in(ubo_intel, [:hlidac_statu_intelligence, :criminal_records])
+
+        case criminal_records do
+          %{has_records: true} -> true
+          _ -> false
+        end
+
+      ubo_intel when is_map(ubo_intel) ->
+        # Already unwrapped
+        criminal_records = get_in(ubo_intel, [:criminal_records]) ||
+                          get_in(ubo_intel, [:hlidac_statu_intelligence, :criminal_records])
+
+        case criminal_records do
+          %{has_records: true} -> true
+          _ -> false
+        end
+
+      _ ->
+        false
     end
   end
 end
