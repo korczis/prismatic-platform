@@ -9,10 +9,10 @@ set -Eeuo pipefail
 # Maximizes context value while staying under upload limits.
 #
 # Usage:
-#   ./pack-sources.sh                    # Full pack with git (100 commits)
+#   ./pack-sources.sh                    # Full pack with git (5000 commits)
 #   ./pack-sources.sh --fast             # Quick pack, no git, minimal docs
 #   ./pack-sources.sh --full             # Everything including archives
-#   ./pack-sources.sh --depth 200        # More git history
+#   ./pack-sources.sh --depth 200        # Less git history
 #   ./pack-sources.sh --no-git           # Skip git entirely
 #
 # Target: <512MB for ChatGPT, optimized for AI context understanding
@@ -30,7 +30,7 @@ BOLD='\033[1m'
 # Configuration
 MAX_SIZE_MB=512
 TIMESTAMP=$(date +%Y%m%d-%H%M)
-GIT_DEPTH="${GIT_DEPTH:-100}"
+GIT_DEPTH="${GIT_DEPTH:-5000}"
 
 # Defaults
 INCLUDE_GIT=true
@@ -68,7 +68,7 @@ PRESETS:
 OPTIONS:
   --no-git            Exclude git history (saves ~180MB)
   --include-archives  Include .claude/archives (adds ~400MB)
-  --depth N           Git history depth (default: 100 commits)
+  --depth N           Git history depth (default: 5000 commits)
   --no-docs           Skip documentation files
   --verbose, -v       Show detailed progress
   --dry-run           Show what would be packed without creating archive
