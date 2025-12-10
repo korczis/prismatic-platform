@@ -29,9 +29,9 @@ defmodule Mix.Tasks.Prismatic.Claude.Launch do
         aliases: [r: :real]
       )
 
-    mode = if Map.get(parsed_args, :real), do: :real, else: :dry
+    mode = if Keyword.get(parsed_args, :real), do: :real, else: :dry
 
-    {:ok, bin} = IO.read(:stdio, :all) |> then(&{:ok, &1})
+    bin = IO.read(:stdio, :eof)
 
     plan =
       case Jason.decode(bin) do
