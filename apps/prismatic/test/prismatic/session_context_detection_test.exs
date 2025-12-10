@@ -761,7 +761,7 @@ defmodule Prismatic.SessionContextDetectionTest do
             category: Enum.random([:threat, :anomaly, :indicator]),
             severity: Enum.random([:low, :medium, :high, :critical]),
             source: "generator_#{i}",
-            labels: [String.to_atom("label_#{i}")]
+            labels: ["label_#{i}"]
           )
         end
 
