@@ -12,6 +12,8 @@ defmodule Prismatic.Umbrella.MixProject do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases(),
+      # Include umbrella-level lib/ for shared mix tasks
+      elixirc_paths: elixirc_paths(Mix.env()),
       listeners: [Phoenix.CodeReloader],
       releases: releases(),
 
@@ -198,6 +200,9 @@ defmodule Prismatic.Umbrella.MixProject do
   end
 
   defp elixirc_options(_), do: elixirc_options(:dev)
+
+  # Umbrella-level elixirc_paths - compile mix tasks from lib/
+  defp elixirc_paths(_env), do: ["lib"]
 
   # ✨ NEW: Dialyzer configuration
   defp dialyzer_config do

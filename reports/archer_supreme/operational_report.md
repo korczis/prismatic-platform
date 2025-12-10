@@ -1,10 +1,9 @@
 # Operational Report
 
-## Ops Night
+## Ops
 
 **Status:** Stable
 
 ## Incidents
 
-- Breach
-- Patch
+- B
