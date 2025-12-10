@@ -906,8 +906,9 @@ defmodule PrismaticCer.BeneficialOwnership do
       length(percentages) == 0 ->
         owners
 
-      # All owners have 100% - this is impossible, reset all to nil
-      length(percentages) == length(owners) and Enum.all?(percentages, &(&1 == 100.0)) ->
+      # Multiple owners all have 100% - this is impossible, reset all to nil
+      # Single owner with 100% is valid for s.r.o. companies
+      length(percentages) == length(owners) and length(owners) > 1 and Enum.all?(percentages, &(&1 == 100.0)) ->
         Logger.warning("Detected impossible ownership: all #{length(owners)} owners have 100%. Setting to nil.")
         Enum.map(owners, fn owner ->
           %{owner | ownership_percentage: nil}
