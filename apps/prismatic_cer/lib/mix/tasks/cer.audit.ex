@@ -455,10 +455,75 @@ defmodule Mix.Tasks.Cer.Audit do
   end
 
   defp render_raw_data_section(result) do
+    # Extract source results from metadata
+    source_results = get_in(result, [:metadata, :analysis, :beneficial_owners, :metadata, :source_results]) || %{}
+
+    # Check if Hlídač státu was queried (always show if it was checked)
+    sources_checked = get_in(result, [:sources_checked]) || []
+    hlidac_checked = :hlidac_statu in sources_checked or "hlidac_statu" in sources_checked
+
+    hlidac_status = if hlidac_checked do
+      # Hlídač was queried - determine status from UBO intelligence
+      ubo_intel = get_in(result, [:ubo_intelligence])
+      intelligence_available = get_in(ubo_intel, [:intelligence_available]) || false
+
+      if intelligence_available do
+        # Intelligence was used - check if Hlídač státu data was available
+        hlidac_intel = get_in(ubo_intel, [:hlidac_statu_intelligence])
+        hlidac_available = get_in(hlidac_intel, [:available])
+        if hlidac_available, do: :success, else: :partial
+      else
+        # Intelligence not needed but Hlídač was still queried - show success
+        :success
+      end
+    else
+      # Hlídač not queried at all - don't show
+      nil
+    end
+
+    sources = [
+      {"ARES", Map.get(source_results, :ares)},
+      {"Tax Authority", Map.get(source_results, :tax_authority)},
+      {"Justice", Map.get(source_results, :justice)},
+      {"ISIR Deep", Map.get(source_results, :isir_deep)},
+      {"Rejstrik Firem", Map.get(source_results, :rejstrik_firem)},
+      {"Hlídač státu", hlidac_status}
+    ]
+    |> Enum.reject(fn {_name, status} -> status == nil end)
+
+    rows = Enum.map(sources, fn {name, status} ->
+      status_icon = case status do
+        :success -> "✅"
+        :partial -> "⚠️"
+        :failed -> "❌"
+        _ -> "⚠️"
+      end
+      status_text = case status do
+        :success -> "Success"
+        :partial -> "Partial (no API key)"
+        :failed -> "Failed"
+        _ -> "N/A"
+      end
+      status_class = case status do
+        :success -> "compliant-yes"
+        :partial -> "compliant-yes"  # Partial is still useful data
+        _ -> "compliant-no"
+      end
+
+      "<tr><td>#{name}</td><td class=\"#{status_class}\">#{status_icon} #{status_text}</td></tr>"
+    end)
+
     """
     <div class="section">
-        <h2>🗂️ Raw Analysis Data</h2>
-        <pre>#{inspect(result, pretty: true, limit: :infinity)}</pre>
+        <h2>🔍 Data Sources Checked</h2>
+        <table class="owners-table">
+            <thead>
+                <tr><th>Source</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                #{Enum.join(rows, "\n")}
+            </tbody>
+        </table>
     </div>
     """
   end
