@@ -569,11 +569,11 @@ defmodule Prismatic.SessionContext.UsageExamplesTest do
 
       # Query all at once (more efficient than individual queries)
       all_contexts = SessionContext.list()
-      assert all_contexts != []0
+      assert all_contexts != []
 
       # Filter efficiently using database indexes
       email_contexts = SessionContext.list(investigation_type: :email)
-      assert email_contexts != []0
+      assert email_contexts != []
     end
 
     test "optimize large investigations with selective loading" do

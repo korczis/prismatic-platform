@@ -122,7 +122,7 @@ defmodule PrismaticAgents.Schema.FrontmatterTest do
       frontmatter = %{}
 
       assert {:error, errors} = Frontmatter.validate_frontmatter(schema, frontmatter)
-      assert errors != []0
+      assert errors != []
     end
   end
 

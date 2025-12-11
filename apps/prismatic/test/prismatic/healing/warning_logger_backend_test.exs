@@ -360,7 +360,7 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
         end)
 
       # Allow for some timing variations
-      assert concurrent_warnings != []5
+      assert concurrent_warnings != []
     end
 
     test "does not block logger under load" do

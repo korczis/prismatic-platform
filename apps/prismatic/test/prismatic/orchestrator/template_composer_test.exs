@@ -19,7 +19,7 @@ defmodule Prismatic.Orchestrator.TemplateComposerTest do
 
       # Should have jobs from both templates
       # 5 from email + 6 from domain
-      assert jobs != []1
+      assert jobs != []
 
       # Verify dependencies chain between templates
       # (last jobs of first template should be dependencies of first jobs of second template)
@@ -72,7 +72,7 @@ defmodule Prismatic.Orchestrator.TemplateComposerTest do
 
       # Should have jobs from both templates
       # 5 from email + 7 from company
-      assert jobs != []2
+      assert jobs != []
 
       # Root jobs should have no cross-template dependencies
       assert has_independent_roots?(jobs)
@@ -121,7 +121,7 @@ defmodule Prismatic.Orchestrator.TemplateComposerTest do
 
       # Should have jobs from all three stages
       # 5 + 6 + 7
-      assert jobs != []8
+      assert jobs != []
 
       # Stages should be dependent (stage2 depends on stage1, etc.)
       assert has_stage_dependencies?(jobs)
@@ -140,7 +140,7 @@ defmodule Prismatic.Orchestrator.TemplateComposerTest do
 
       # Stage1 templates should be parallel (independent roots)
       # Stage2 should depend on stage1
-      assert jobs != []8
+      assert jobs != []
     end
   end
 
