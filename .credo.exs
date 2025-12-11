@@ -1,3 +1,9 @@
+Code.require_file("lib/prismatic/credo/check/unsafe_map_access.ex")
+Code.require_file("lib/prismatic/credo/check/genserver_timeout.ex")
+Code.require_file("lib/prismatic/credo/check/process_sleep_in_lib.ex")
+Code.require_file("lib/prismatic/credo/check/impl_missing.ex")
+Code.require_file("lib/prismatic/credo/check/undefined_module_attribute.ex")
+
 %{
   configs: [
     %{

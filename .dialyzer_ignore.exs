@@ -196,6 +196,14 @@
   ~r"Unknown warning:",
 
   # ==========================================================================
+  # TELEMETRY COMPILE-TIME CONDITIONALS - Intentional @compile_env checks
+  # These are defensive patterns for test vs dev/prod environment handling
+  # The code intentionally checks @compile_env == :test at compile time
+  # ==========================================================================
+  ~r"lib/prismatic_claude/telemetry.ex.*The test.*can never evaluate to",
+  {"lib/prismatic_claude/telemetry.ex", :exact_compare},
+
+  # ==========================================================================
   # REVENUE ENGINE - Mock/stub implementations with constant return values
   # [REMOVED NON-EXISTENT FILES: conversion_optimizer.ex, predictive_analytics.ex]
   # ==========================================================================

@@ -95,6 +95,7 @@ defmodule Mix.Tasks.Quality.Gates do
       typespec_coverage: run_gate("Typespec Coverage", &check_typespec_coverage/0, opts),
       lean4_adapter: run_gate("Lean4 Adapter Quality", &check_lean4_adapter/0, opts),
       ir_linting: run_gate("IR Linting", &check_ir_linting/0, opts),
+      session_hygiene: run_gate("Session Hygiene (PLAT-103)", &check_session_hygiene/0, opts),
       tests: if(opts[:skip_tests], do: %{status: :skipped}, else: run_gate("Test Suite", &check_tests/0, opts))
     }
 
@@ -652,6 +653,109 @@ defmodule Mix.Tasks.Quality.Gates do
       end
     rescue
       _ -> {:error, :invalid_json}
+    end
+  end
+
+  defp check_session_hygiene do
+    Mix.shell().info("   Checking session hygiene (PLAT-103)...")
+
+    # Session hygiene thresholds
+    session_dir = ".claude/session-context"
+    size_threshold_kb = 100
+    warn_threshold_kb = 75
+    max_active_sessions = 50
+    session_age_days = 30
+    total_dir_size_mb = 50
+
+    if !File.dir?(session_dir) do
+      {:pass, %{message: "No session directory found (OK for new projects)"}}
+    else
+      # Get all session files
+      sessions = Path.wildcard(Path.join(session_dir, "*.md"))
+                 |> Enum.reject(&String.contains?(&1, "/archive/"))
+                 |> Enum.reject(&String.contains?(&1, "/compressed/"))
+
+      # Analyze sessions
+      session_stats =
+        sessions
+        |> Enum.map(fn file ->
+          stat = File.stat!(file)
+          size_kb = div(stat.size, 1024)
+
+          # Calculate age in days
+          {:ok, mtime_dt} = NaiveDateTime.from_erl(stat.mtime)
+          now = NaiveDateTime.utc_now()
+          age_days = NaiveDateTime.diff(now, mtime_dt, :day)
+
+          %{
+            file: Path.basename(file),
+            size_kb: size_kb,
+            age_days: age_days,
+            critical: size_kb > size_threshold_kb,
+            warning: size_kb > warn_threshold_kb,
+            old: age_days > session_age_days
+          }
+        end)
+
+      # Calculate totals
+      total_sessions = length(session_stats)
+      total_bytes = sessions |> Enum.map(&File.stat!(&1).size) |> Enum.sum()
+      total_mb = div(total_bytes, 1_048_576)
+
+      critical_count = Enum.count(session_stats, & &1.critical)
+      warning_count = Enum.count(session_stats, & &1.warning)
+      old_count = Enum.count(session_stats, & &1.old)
+
+      # Determine result
+      cond do
+        critical_count > 0 ->
+          critical_files = session_stats
+                          |> Enum.filter(& &1.critical)
+                          |> Enum.map(& "#{&1.file} (#{&1.size_kb}KB)")
+
+          {:warning, %{
+            message: "#{critical_count} session(s) exceed #{size_threshold_kb}KB",
+            critical_sessions: critical_count,
+            warning_sessions: warning_count,
+            old_sessions: old_count,
+            total_sessions: total_sessions,
+            total_mb: total_mb,
+            critical_files: critical_files,
+            recommendation: "Run: mix quality.session_hygiene --auto-compress"
+          }}
+
+        total_sessions > max_active_sessions ->
+          {:warning, %{
+            message: "Too many active sessions (#{total_sessions}/#{max_active_sessions})",
+            total_sessions: total_sessions,
+            max_sessions: max_active_sessions,
+            recommendation: "Run: mix quality.session_hygiene --auto-archive"
+          }}
+
+        total_mb > total_dir_size_mb ->
+          {:warning, %{
+            message: "Session directory too large (#{total_mb}MB/#{total_dir_size_mb}MB)",
+            total_mb: total_mb,
+            max_mb: total_dir_size_mb,
+            recommendation: "Run: mix quality.session_hygiene --auto-compress --auto-archive"
+          }}
+
+        warning_count > 0 or old_count > 0 ->
+          {:pass, %{
+            message: "Session hygiene OK (#{warning_count} warnings, #{old_count} old)",
+            total_sessions: total_sessions,
+            warning_sessions: warning_count,
+            old_sessions: old_count,
+            total_mb: total_mb
+          }}
+
+        true ->
+          {:pass, %{
+            message: "All sessions within limits",
+            total_sessions: total_sessions,
+            total_mb: total_mb
+          }}
+      end
     end
   end
 
