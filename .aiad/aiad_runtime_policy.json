@@ -1,0 +1,203 @@
+{
+  "aiad_version": "1.0.0",
+  "policy_version": "3.0",
+  "enforcement_level": "HARD",
+  "policy_name": "AIAD Runtime Enforcement Policy",
+  "description": "Hard enforcement policy for AI-Assisted Development with zero tolerance for violations",
+  "metadata": {
+    "created_at": "2025-12-11T09:45:00Z",
+    "created_by": "ARCHER SUPREME",
+    "platform": "Prismatic Platform",
+    "authority_level": "COSMIC CLEARANCE",
+    "mission_criticality": "P0 ABSOLUTE"
+  },
+  "enforcement_rules": {
+    "session_management": {
+      "mandatory_context_save": {
+        "enabled": true,
+        "frequency_minutes": 30,
+        "triggers": ["task_completion", "agent_switch", "session_end"],
+        "location": ".claude/session-context/",
+        "format": "markdown",
+        "violation_action": "BLOCK_OPERATION"
+      },
+      "context_load_on_startup": {
+        "enabled": true,
+        "automatic": true,
+        "display_summary": true,
+        "violation_action": "MANDATORY_DISPLAY"
+      },
+      "parallel_safe_coordination": {
+        "enabled": true,
+        "check_existing_sessions": true,
+        "unique_session_ids": true,
+        "violation_action": "SESSION_TERMINATION"
+      }
+    },
+    "agent_usage": {
+      "mandatory_agent_orchestration": {
+        "enabled": true,
+        "required_for": ["complex_tasks", "multi_domain_operations"],
+        "preferred_coordinators": ["/orchestrate", "/archer-supreme", "/supreme-coordinator"],
+        "violation_action": "REDIRECT_TO_ORCHESTRATOR"
+      },
+      "agent_ecosystem_compliance": {
+        "enabled": true,
+        "total_agents": 257,
+        "aiad_compatible": "100%",
+        "coverage_domains": 13,
+        "violation_action": "AGENT_ENFORCEMENT"
+      }
+    },
+    "quality_debt_elimination": {
+      "qdp_quota_enforcement": {
+        "enabled": true,
+        "current_phase": "CRISIS",
+        "session_quota": 50,
+        "remaining_qdp": 1946,
+        "perfect_domains": 8,
+        "target_domains": 13,
+        "violation_action": "BLOCK_TASK_COMPLETION"
+      },
+      "absolute_enforcement_v6": {
+        "enabled": true,
+        "pre_commit_hooks": true,
+        "automatic_elimination": true,
+        "quality_gates": true,
+        "violation_action": "COMMIT_BLOCKED"
+      },
+      "cascade_methodology": {
+        "enabled": true,
+        "targeted_elimination": true,
+        "zero_regression": true,
+        "documentation_required": true,
+        "violation_action": "METHODOLOGY_ENFORCEMENT"
+      }
+    },
+    "code_quality": {
+      "zero_warning_policy": {
+        "enabled": true,
+        "compilation_environments": ["dev", "test", "prod"],
+        "warnings_as_errors": true,
+        "violation_action": "BUILD_FAILURE"
+      },
+      "credo_strict_compliance": {
+        "enabled": true,
+        "mode": "strict",
+        "zero_violations": true,
+        "violation_action": "BUILD_FAILURE"
+      },
+      "static_analysis_gates": {
+        "enabled": true,
+        "memory_safety": true,
+        "timing_patterns": true,
+        "guard_functions": true,
+        "todo_management": true,
+        "violation_action": "QUALITY_GATE_FAILURE"
+      }
+    },
+    "testing_requirements": {
+      "mandatory_test_coverage": {
+        "enabled": true,
+        "coverage_threshold": 100,
+        "archer_supreme_mandate": true,
+        "comprehensive_tests": true,
+        "violation_action": "TEST_FAILURE"
+      },
+      "regression_prevention": {
+        "enabled": true,
+        "nfe_mode": true,
+        "bug_reproduction_tests": true,
+        "edge_case_coverage": true,
+        "violation_action": "DEVELOPMENT_BLOCKED"
+      }
+    },
+    "ui_ux_standards": {
+      "tailwindcss_first": {
+        "enabled": true,
+        "utilities_only": true,
+        "flowbite_components": true,
+        "custom_css_forbidden": true,
+        "violation_action": "STYLE_REJECTION"
+      },
+      "navigation_protection": {
+        "enabled": true,
+        "functional_at_all_times": true,
+        "phx_click_preservation": true,
+        "violation_action": "NAV_FAILURE_PROTECTION"
+      }
+    },
+    "aiad_integration": {
+      "standard_compliance": {
+        "enabled": true,
+        "vendor_neutral": true,
+        "manifest_driven": true,
+        "polyglot_support": true,
+        "violation_action": "STANDARD_ENFORCEMENT"
+      },
+      "uwds_compliance": {
+        "enabled": true,
+        "universal_workflows": true,
+        "cross_provider_support": true,
+        "session_sync": true,
+        "violation_action": "WORKFLOW_ENFORCEMENT"
+      }
+    },
+    "mcp_integration": {
+      "auto_loading": {
+        "enabled": true,
+        "server_count": 14,
+        "blackboard_tools": 27,
+        "health_monitoring": true,
+        "violation_action": "MCP_ENFORCEMENT"
+      },
+      "production_readiness": {
+        "enabled": true,
+        "zed_extension": true,
+        "real_time_coordination": true,
+        "violation_action": "INTEGRATION_FAILURE"
+      }
+    }
+  },
+  "violation_responses": {
+    "BLOCK_OPERATION": {
+      "action": "immediate_halt",
+      "message": "Operation blocked due to policy violation",
+      "recovery_action": "comply_with_policy"
+    },
+    "SESSION_TERMINATION": {
+      "action": "terminate_session",
+      "message": "Session terminated for safety violations",
+      "recovery_action": "restart_with_compliance"
+    },
+    "BUILD_FAILURE": {
+      "action": "fail_build",
+      "message": "Build failed due to quality violations",
+      "recovery_action": "fix_violations_and_rebuild"
+    },
+    "DEVELOPMENT_BLOCKED": {
+      "action": "block_development",
+      "message": "Development blocked until compliance achieved",
+      "recovery_action": "complete_mandatory_requirements"
+    },
+    "COMMIT_BLOCKED": {
+      "action": "reject_commit",
+      "message": "Commit rejected: QDP quota not met",
+      "recovery_action": "eliminate_required_qdp"
+    }
+  },
+  "monitoring": {
+    "real_time_enforcement": true,
+    "violation_logging": true,
+    "compliance_metrics": true,
+    "enforcement_dashboard": "/admin/aiad-compliance",
+    "alert_channels": ["mcp_blackboard", "telemetry", "audit_log"]
+  },
+  "escalation": {
+    "cosmic_clearance_required": true,
+    "archer_supreme_authority": true,
+    "zero_tolerance_mode": true,
+    "override_codes": ["HP4_OVERRIDE", "ARCHER_SUPREME_OVERRIDE"],
+    "emergency_protocols": ["nfe_mode", "absolute_enforcement"]
+  }
+}

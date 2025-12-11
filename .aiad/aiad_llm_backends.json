@@ -1,0 +1,272 @@
+{
+  "aiad_version": "1.0.0",
+  "backend_mapping_version": "2.1",
+  "description": "Backend-to-policy mapping for multi-LLM AIAD orchestration",
+  "metadata": {
+    "created_at": "2025-12-11T09:45:00Z",
+    "created_by": "ARCHER SUPREME",
+    "platform": "Prismatic Platform",
+    "mission_classification": "COSMIC CLEARANCE",
+    "enforcement_authority": "ABSOLUTE"
+  },
+  "backends": {
+    "claude": {
+      "provider": "Anthropic",
+      "models": {
+        "primary": "claude-opus-4-5",
+        "secondary": "claude-sonnet-4",
+        "fallback": "claude-sonnet-3-5"
+      },
+      "capabilities": {
+        "parallel_tools": true,
+        "max_tool_calls": 20,
+        "context_length": 200000,
+        "tool_suite": [
+          "Bash", "Read", "Write", "Edit", "Grep", "Glob",
+          "Task", "TodoWrite", "AskUserQuestion", "EnterPlanMode",
+          "ExitPlanMode", "SlashCommand", "Skill"
+        ],
+        "specializations": [
+          "Code generation", "Architecture design", "Quality enforcement",
+          "Agent orchestration", "Complex reasoning", "Multi-domain coordination"
+        ]
+      },
+      "policy_enforcement": {
+        "level": "HARD",
+        "context_management": "MANDATORY",
+        "agent_usage": "REQUIRED",
+        "quality_debt": "ENFORCED",
+        "testing_coverage": "100%_REQUIRED",
+        "code_quality": "ZERO_WARNINGS"
+      },
+      "runtime_integration": {
+        "aiad_compatible": true,
+        "uwds_support": true,
+        "mcp_integration": true,
+        "session_handoff": true,
+        "cross_provider_sync": true
+      },
+      "performance_profile": {
+        "reasoning_speed": "high",
+        "code_quality": "exceptional",
+        "multi_tasking": "excellent",
+        "agent_coordination": "superior",
+        "quality_enforcement": "absolute"
+      }
+    },
+    "gemini": {
+      "provider": "Google",
+      "models": {
+        "primary": "gemini-2.0-flash-exp",
+        "secondary": "gemini-1.5-pro",
+        "fallback": "gemini-1.5-flash"
+      },
+      "capabilities": {
+        "parallel_tools": false,
+        "max_tool_calls": 10,
+        "context_length": 2000000,
+        "tool_suite": [
+          "code_execution", "python", "file_operations"
+        ],
+        "specializations": [
+          "Data analysis", "Python automation", "Large context processing",
+          "Mathematical computation", "Research synthesis"
+        ]
+      },
+      "policy_enforcement": {
+        "level": "HARD",
+        "context_management": "MANDATORY",
+        "agent_usage": "ADAPTED",
+        "quality_debt": "ENFORCED",
+        "testing_coverage": "PYTHON_BASED",
+        "code_quality": "ANALYSIS_FOCUSED"
+      },
+      "runtime_integration": {
+        "aiad_compatible": true,
+        "uwds_support": true,
+        "mcp_integration": "LIMITED",
+        "session_handoff": true,
+        "cross_provider_sync": true
+      },
+      "performance_profile": {
+        "reasoning_speed": "high",
+        "code_quality": "good",
+        "multi_tasking": "sequential",
+        "agent_coordination": "adapted",
+        "quality_enforcement": "analytical"
+      },
+      "limitations": {
+        "max_command_output": 10000,
+        "sequential_execution": true,
+        "no_native_bash": true,
+        "python_workarounds": true
+      },
+      "adaptations": {
+        "tool_mapping": {
+          "bash_equivalent": "code_execution",
+          "file_operations": "python file I/O",
+          "grep_equivalent": "python regex",
+          "glob_equivalent": "python pathlib"
+        },
+        "workflow_adjustments": {
+          "sequential_only": true,
+          "python_automation": true,
+          "analysis_focused": true,
+          "handoff_coordination": true
+        }
+      }
+    },
+    "gpt": {
+      "provider": "OpenAI",
+      "models": {
+        "primary": "gpt-4o",
+        "secondary": "gpt-4-turbo",
+        "fallback": "gpt-4"
+      },
+      "capabilities": {
+        "parallel_tools": true,
+        "max_tool_calls": 15,
+        "context_length": 128000,
+        "tool_suite": [
+          "python", "browser", "dall-e", "file_operations"
+        ],
+        "specializations": [
+          "Balanced reasoning", "Creative problem solving",
+          "API integrations", "Documentation", "General purpose"
+        ]
+      },
+      "policy_enforcement": {
+        "level": "HARD",
+        "context_management": "MANDATORY",
+        "agent_usage": "ADAPTED",
+        "quality_debt": "ENFORCED",
+        "testing_coverage": "STANDARD",
+        "code_quality": "BALANCED"
+      },
+      "runtime_integration": {
+        "aiad_compatible": true,
+        "uwds_support": true,
+        "mcp_integration": "PLANNED",
+        "session_handoff": true,
+        "cross_provider_sync": true
+      },
+      "performance_profile": {
+        "reasoning_speed": "medium",
+        "code_quality": "good",
+        "multi_tasking": "good",
+        "agent_coordination": "standard",
+        "quality_enforcement": "balanced"
+      }
+    },
+    "ollama": {
+      "provider": "Local",
+      "models": {
+        "primary": "llama3.1:70b",
+        "secondary": "codellama:34b",
+        "fallback": "llama3.1:8b"
+      },
+      "capabilities": {
+        "parallel_tools": false,
+        "max_tool_calls": 5,
+        "context_length": 131072,
+        "tool_suite": [
+          "bash", "file_operations"
+        ],
+        "specializations": [
+          "Local inference", "Privacy-focused", "Code completion",
+          "Offline operation", "Resource constrained"
+        ]
+      },
+      "policy_enforcement": {
+        "level": "SOFT",
+        "context_management": "RECOMMENDED",
+        "agent_usage": "OPTIONAL",
+        "quality_debt": "MONITORED",
+        "testing_coverage": "BASIC",
+        "code_quality": "RELAXED"
+      },
+      "runtime_integration": {
+        "aiad_compatible": "PARTIAL",
+        "uwds_support": "LIMITED",
+        "mcp_integration": false,
+        "session_handoff": "LIMITED",
+        "cross_provider_sync": false
+      },
+      "performance_profile": {
+        "reasoning_speed": "variable",
+        "code_quality": "basic",
+        "multi_tasking": "limited",
+        "agent_coordination": "minimal",
+        "quality_enforcement": "advisory"
+      }
+    }
+  },
+  "orchestration_rules": {
+    "primary_backend": "claude",
+    "fallback_sequence": ["claude", "gemini", "gpt", "ollama"],
+    "task_specialization": {
+      "architecture_design": ["claude"],
+      "code_generation": ["claude", "gemini"],
+      "data_analysis": ["gemini", "gpt"],
+      "quality_enforcement": ["claude"],
+      "research_synthesis": ["gemini", "claude"],
+      "documentation": ["gpt", "claude"],
+      "testing": ["claude", "gemini"],
+      "agent_coordination": ["claude"]
+    },
+    "session_handoff": {
+      "enabled": true,
+      "protocols": ["uwds", "mcp_blackboard", "session_sync"],
+      "state_persistence": ".aiad/sync/",
+      "coordination_file": "current-session.yaml",
+      "handoff_triggers": [
+        "task_specialization_required",
+        "backend_unavailable",
+        "performance_optimization",
+        "user_preference"
+      ]
+    },
+    "quality_gates": {
+      "enforcement_backend": "claude",
+      "validation_backends": ["claude", "gemini"],
+      "cross_validation": true,
+      "consensus_threshold": 0.8
+    }
+  },
+  "monitoring": {
+    "performance_tracking": true,
+    "quality_metrics": true,
+    "usage_analytics": true,
+    "error_logging": true,
+    "cross_backend_coordination": true
+  },
+  "emergency_protocols": {
+    "backend_failure": {
+      "automatic_fallback": true,
+      "user_notification": true,
+      "state_preservation": true,
+      "recovery_procedures": true
+    },
+    "quality_violations": {
+      "enforcement_backend": "claude",
+      "violation_logging": true,
+      "automatic_correction": true,
+      "escalation_procedures": ["archer_supreme", "cosmic_clearance"]
+    },
+    "session_corruption": {
+      "state_recovery": true,
+      "backup_restoration": true,
+      "manual_intervention": false,
+      "data_preservation": "absolute"
+    }
+  },
+  "integration_status": {
+    "claude": "PRODUCTION_READY",
+    "gemini": "PRODUCTION_READY",
+    "gpt": "INTEGRATION_PLANNED",
+    "ollama": "DEVELOPMENT_READY",
+    "cross_provider_sync": "ACTIVE",
+    "uwds_workflows": "DEPLOYED",
+    "mcp_coordination": "OPERATIONAL"
+  }
+}
