@@ -266,7 +266,7 @@ defmodule Prismatic.Healing.HealthIntegration do
       end
 
     actions =
-      if length(degraded_components) > 0 do
+      if degraded_components != [] do
         [:restart_degraded_components | actions]
       else
         actions
@@ -355,7 +355,7 @@ defmodule Prismatic.Healing.HealthIntegration do
             total_recent_warnings: length(warnings),
             health_related_warnings: length(health_related_warnings),
             correlation_percentage:
-              if(length(warnings) > 0,
+              if(warnings != [],
                 do: length(health_related_warnings) / length(warnings) * 100,
                 else: 0
               )

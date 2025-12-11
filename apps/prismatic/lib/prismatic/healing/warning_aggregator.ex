@@ -14,6 +14,7 @@ defmodule Prismatic.Healing.WarningAggregator do
   require Logger
 
   alias Prismatic.Healing.CompileIngest
+  alias Prismatic.Healing.WarningStore
   alias Prismatic.Health
 
   # 5 minutes
@@ -129,6 +130,26 @@ defmodule Prismatic.Healing.WarningAggregator do
     # Update counts
     category = warning.category
     updated_counts = Map.update(state.warning_counts, category, 1, &(&1 + 1))
+
+    # Persist to permanent storage (async)
+    spawn(fn ->
+      try do
+        WarningStore.store_warning(warning)
+      rescue
+        e -> Logger.debug("[WarningAggregator] WarningStore error: #{inspect(e)}")
+      end
+    end)
+
+    # Auto-fix immediate warnings (async)
+    if state.self_healing_enabled do
+      spawn(fn ->
+        try do
+          Prismatic.Healing.AutoFixer.fix_warning(warning)
+        rescue
+          e -> Logger.debug("[WarningAggregator] AutoFixer error: #{inspect(e)}")
+        end
+      end)
+    end
 
     # Check for self-healing triggers
     if state.self_healing_enabled do
@@ -476,7 +497,7 @@ defmodule Prismatic.Healing.WarningAggregator do
   end
 
   defp analyze_generic_warnings(warnings) do
-    if length(warnings) > 0 do
+    if warnings != [] do
       [:log_analysis, :pattern_recognition]
     else
       [:general_system_check]

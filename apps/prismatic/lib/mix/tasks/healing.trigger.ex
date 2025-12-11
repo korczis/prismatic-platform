@@ -82,7 +82,7 @@ defmodule Mix.Tasks.Healing.Trigger do
       opts[:disable_healing] ->
         disable_healing()
 
-      length(args) > 0 ->
+      args != [] ->
         category = List.first(args)
         reason = List.last(args)
         trigger_healing(category, if(length(args) > 1, do: reason, else: "manual trigger"))

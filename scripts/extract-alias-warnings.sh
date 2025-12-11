@@ -1,4 +1,7 @@
 #!/bin/bash
+
+set -euo pipefail
+
 # Session 8: Extract unused alias warnings with file locations
 
 echo "=== Extracting unused alias warnings with locations ==="

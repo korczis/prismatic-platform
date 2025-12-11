@@ -986,7 +986,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     recommendations = []
 
     recommendations =
-      if length(critical_issues) > 0 do
+      if critical_issues != [] do
         ["Address critical issues immediately" | recommendations]
       else
         recommendations
@@ -1000,7 +1000,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       end
 
     recommendations =
-      if length(degraded_components) > 0 do
+      if degraded_components != [] do
         [
           "Check degraded components: #{degraded_components |> Enum.map(& &1.component) |> Enum.join(", ")}"
           | recommendations

@@ -187,7 +187,7 @@ defmodule Mix.Tasks.Healing.Status do
     try do
       warnings = WarningAggregator.get_warnings(limit: 10)
 
-      if length(warnings) > 0 do
+      if warnings != [] do
         IO.puts("🔍 Recent Warnings (last 10):")
 
         Enum.each(warnings, fn warning ->

@@ -756,7 +756,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         end)
 
       avg_heap_size =
-        if length(processes) > 0 do
+        if processes != [] do
           total_heap = Enum.reduce(processes, 0, fn {_pid, _mem, heap, _gc}, acc -> acc + heap end)
           Float.round(total_heap / length(processes) / 1_024, 2)
         else
@@ -1000,7 +1000,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         end)
 
       avg_utilization =
-        if length(utilizations) > 0 do
+        if utilizations != [] do
           total_util = Enum.reduce(utilizations, 0, fn {_id, util}, acc -> acc + util end)
           Float.round(total_util / length(utilizations), 2)
         else
@@ -1456,7 +1456,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         |> Enum.sort_by(fn {_pid, queue_len, _name} -> queue_len end, :desc)
 
       max_queue_len =
-        if length(large_queue_processes) > 0 do
+        if large_queue_processes != [] do
           {_pid, max_len, _name} = hd(large_queue_processes)
           max_len
         else
@@ -1596,7 +1596,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       |> Enum.map(& &1.score)
       |> Enum.sum()
 
-    overall_score = if length(checks) > 0, do: div(total_score, length(checks)), else: 0
+    overall_score = if checks != [], do: div(total_score, length(checks)), else: 0
 
     # Determine overall status
     critical_count = Enum.count(checks, & &1.status == :critical)

@@ -1090,7 +1090,8 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
     cascade_duration_seconds = DateTime.diff(last_failure.detected_at, potential_root_cause.detected_at, :second)
 
     # Determine cascade severity
-    cascade_severity = calculate_cascade_severity(all_failures, affected_components)
+    cascade_score = calculate_cascade_severity(all_failures, affected_components)
+    cascade_severity = classify_score(cascade_score)
 
     %{
       affected_components: affected_components,
@@ -1157,7 +1158,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       true -> 1.0
     end
 
-    # Failure severity score
+    # Failure severity score (failures guaranteed non-empty by caller context)
     severity_scores = %{critical: 4, high: 3, medium: 2, low: 1}
     avg_severity_score = failures
     |> Enum.map(fn f -> Map.get(severity_scores, f.severity, 1) end)
@@ -1165,16 +1166,17 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
     |> Kernel./(length(failures))
 
     # Failure count score
-    count_score = cond do
-      length(failures) >= 10 -> 4.0
-      length(failures) >= 5 -> 3.0
-      length(failures) >= 3 -> 2.0
-      true -> 1.0
+    count_score = case length(failures) do
+      n when n >= 5 -> 3.0
+      n when n >= 3 -> 2.0
+      _ -> 1.0
     end
 
     # Combined score (weighted average)
-    combined_score = (component_score * 0.4) + (avg_severity_score * 0.4) + (count_score * 0.2)
+    (component_score * 0.4) + (avg_severity_score * 0.4) + (count_score * 0.2)
+  end
 
+  defp classify_score(combined_score) do
     cond do
       combined_score >= 3.5 -> :critical
       combined_score >= 2.5 -> :high

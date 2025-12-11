@@ -908,7 +908,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       end)
       |> Enum.take(10)  # Top 10
 
-      improvements = if length(cpu_bound_processes) > 0 do
+      improvements = if cpu_bound_processes != [] do
         process_info = Enum.map(cpu_bound_processes, fn pid ->
           reductions = case Process.info(pid, :reductions) do
             {:reductions, r} -> r
