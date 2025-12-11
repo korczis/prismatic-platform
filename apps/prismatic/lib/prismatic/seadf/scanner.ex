@@ -30,9 +30,7 @@ defmodule Prismatic.SEADF.Scanner do
   use GenServer
   require Logger
 
-  alias Prismatic.SEADF.{Pipeline, Reporter}
-  alias Prismatic.Evolution.AutonomousEngine
-  alias Prismatic.Mycelium.{Commander, Emergence}
+  alias Prismatic.Mycelium.Commander
 
   @scan_interval_default :timer.minutes(30)
 
@@ -327,7 +325,7 @@ defmodule Prismatic.SEADF.Scanner do
   defp scan_dialyzer_warnings do
     # Check PLT and run dialyzer analysis
     case System.cmd("mix", ["dialyzer", "--quiet"], stderr_to_stdout: true) do
-      {output, 0} -> []  # No warnings
+      {_output, 0} -> []  # No warnings
       {output, 1} ->
         # Parse dialyzer output for warnings
         warnings = parse_dialyzer_output(output)

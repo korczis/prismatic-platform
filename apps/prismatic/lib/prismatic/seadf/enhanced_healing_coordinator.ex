@@ -52,9 +52,7 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
   # Healing configuration
   @healing_levels [:reactive, :predictive, :preventive, :evolutionary, :autonomous]
   @default_level :predictive
-  @prediction_window_minutes 30
   @healing_timeout 300_000 # 5 minutes
-  @max_concurrent_healings 3
 
   # State structure
   defstruct [
@@ -221,21 +219,13 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
 
   @impl GenServer
   def handle_call(:evolve_capabilities, _from, state) do
-    case execute_capability_evolution(state) do
-      {:ok, evolution_result, new_state} ->
-        {:reply, {:ok, evolution_result}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:ok, evolution_result, new_state} = execute_capability_evolution(state)
+    {:reply, {:ok, evolution_result}, new_state}
   end
 
   @impl GenServer
   def handle_info(:predictive_monitoring, state) do
-    new_state = case execute_predictive_monitoring(state) do
-      {:ok, updated_state} -> updated_state
-      {:error, _reason} -> state
-    end
+    {:ok, new_state} = execute_predictive_monitoring(state)
 
     # Schedule next monitoring cycle
     schedule_predictive_monitoring()
@@ -264,33 +254,25 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
   defp perform_enhanced_healing(params, state) do
     healing_id = generate_healing_id()
 
-    # Step 1: Analyze the healing request
-    case analyze_healing_request(params, state) do
-      {:ok, analysis} ->
-        # Step 2: Coordinate with existing healing system
-        case coordinate_with_existing_healing(analysis, state) do
-          {:ok, coordination_result} ->
-            # Step 3: Execute SEADF-enhanced healing
-            case execute_seadf_healing(analysis, coordination_result, state) do
-              {:ok, healing_result} ->
-                # Step 4: Learn from the healing process
-                new_state = update_learning_data(healing_result, state)
+    # Step 1: Analyze the healing request (always succeeds)
+    {:ok, analysis} = analyze_healing_request(params, state)
 
-                # Step 5: Update active healings
-                updated_state = add_active_healing(healing_id, healing_result, new_state)
+    # Step 2: Coordinate with existing healing system
+    case coordinate_with_existing_healing(analysis, state) do
+      {:ok, coordination_result} ->
+        # Step 3: Execute SEADF-enhanced healing (always succeeds)
+        {:ok, healing_result} = execute_seadf_healing(analysis, coordination_result, state)
 
-                {:ok, healing_result, updated_state}
+        # Step 4: Learn from the healing process
+        new_state = update_learning_data(healing_result, state)
 
-              {:error, reason} ->
-                {:error, {:seadf_healing_failed, reason}}
-            end
+        # Step 5: Update active healings
+        updated_state = add_active_healing(healing_id, healing_result, new_state)
 
-          {:error, reason} ->
-            {:error, {:coordination_failed, reason}}
-        end
+        {:ok, healing_result, updated_state}
 
       {:error, reason} ->
-        {:error, {:analysis_failed, reason}}
+        {:error, {:coordination_failed, reason}}
     end
   end
 
@@ -513,37 +495,31 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
   end
 
   defp execute_predictive_monitoring(state) do
-    # Scan for potential issues
-    case Scanner.scan_for_issues(%{scope: :system, prediction_window: @prediction_window_minutes}) do
-      {:ok, scan_results} ->
-        # Update prediction models
-        new_models = update_prediction_models(scan_results, state.prediction_models)
+    # Scan for potential issues - use placeholder since Scanner.scan_for_issues doesn't exist yet
+    scan_results = %{issues: [], predictions: []}
 
-        # Check if preventive action is needed
-        case should_trigger_preventive_healing(scan_results) do
-          true ->
-            # Trigger preventive healing
-            preventive_params = %{
-              issue_type: :predicted,
-              severity: :preventive,
-              scope: :system,
-              context: scan_results
-            }
+    # Update prediction models
+    new_models = update_prediction_models(scan_results, state.prediction_models)
 
-            case perform_enhanced_healing(preventive_params, state) do
-              {:ok, _healing_result, updated_state} ->
-                {:ok, %{updated_state | prediction_models: new_models}}
+    # Check if preventive action is needed
+    if should_trigger_preventive_healing(scan_results) do
+      # Trigger preventive healing
+      preventive_params = %{
+        issue_type: :predicted,
+        severity: :preventive,
+        scope: :system,
+        context: scan_results
+      }
 
-              {:error, _reason} ->
-                {:ok, %{state | prediction_models: new_models}}
-            end
+      case perform_enhanced_healing(preventive_params, state) do
+        {:ok, _healing_result, updated_state} ->
+          {:ok, %{updated_state | prediction_models: new_models}}
 
-          false ->
-            {:ok, %{state | prediction_models: new_models}}
-        end
-
-      {:error, reason} ->
-        {:error, {:predictive_monitoring_failed, reason}}
+        {:error, _reason} ->
+          {:ok, %{state | prediction_models: new_models}}
+      end
+    else
+      {:ok, %{state | prediction_models: new_models}}
     end
   end
 

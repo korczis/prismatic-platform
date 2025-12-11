@@ -198,7 +198,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
   end
 
   @impl true
-  def search_investigations(query, opts) do
+  def search_investigations(query, _opts) do
     Logger.debug("IRContext.RealImplementation: Searching investigations with query: #{inspect(query)}")
 
     # TODO: Integrate with actual search system (likely Meilisearch or similar)

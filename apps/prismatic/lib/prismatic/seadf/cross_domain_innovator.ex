@@ -35,10 +35,6 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   require Logger
 
   alias Prismatic.Mycelium.Commander
-  alias Prismatic.Mycelium.Emergence
-  alias Prismatic.Mycelium.PatternPropagator
-  alias Prismatic.SEADF.QualityGuardian
-  alias Prismatic.SEADF.Pipeline
 
   @innovation_interval :timer.minutes(30) # More conservative for innovations
   @max_concurrent_innovations 2
@@ -749,7 +745,7 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   defp calculate_connection_strength(_config_a, _config_b), do: :rand.uniform()
   defp update_success_rate(current, new), do: (current + new) / 2.0
 
-  defp implement_innovation(opportunity, state) do
+  defp implement_innovation(opportunity, _state) do
     # Implement innovation opportunity with safety checks
     innovation_id = generate_opportunity_id()
 

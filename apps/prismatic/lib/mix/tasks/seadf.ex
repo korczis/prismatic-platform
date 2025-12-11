@@ -424,7 +424,7 @@ defmodule Mix.Tasks.Seadf do
 
   # Helper functions for operations
 
-  defp get_subsystem_status(scope, verbose) do
+  defp get_subsystem_status(_scope, _verbose) do
     # Implementation would query actual SEADF subsystem status
     # For now, return mock data structure
     %{
@@ -482,7 +482,7 @@ defmodule Mix.Tasks.Seadf do
     monitor_framework()
   end
 
-  defp preview_evolution(scope, priority, options) do
+  defp preview_evolution(scope, priority, _options) do
     Mix.shell().info("🔍 Evolution Preview for scope: #{scope}")
     Mix.shell().info("   Priority: #{priority}")
     Mix.shell().info("   Estimated changes:")
@@ -502,7 +502,7 @@ defmodule Mix.Tasks.Seadf do
     }}
   end
 
-  defp display_evolution_results(results, options) do
+  defp display_evolution_results(results, _options) do
     Mix.shell().info("📊 Evolution Results:")
     Mix.shell().info("   • Improvements implemented: #{results.improvements}")
     Mix.shell().info("   • Patterns optimized: #{results.patterns}")
@@ -514,7 +514,7 @@ defmodule Mix.Tasks.Seadf do
     {:ok, %{violations_fixed: 0, quality_score: 100, interventions: 1}}
   end
 
-  defp display_healing_results(results, options) do
+  defp display_healing_results(results, _options) do
     Mix.shell().info("🏥 Healing Results:")
     Mix.shell().info("   • Violations fixed: #{results.violations_fixed}")
     Mix.shell().info("   • Quality score: #{results.quality_score}/100")
@@ -525,7 +525,7 @@ defmodule Mix.Tasks.Seadf do
     {:ok, %{files_synced: 23, patterns_learned: 5, updates: 12}}
   end
 
-  defp display_sync_results(results, options) do
+  defp display_sync_results(results, _options) do
     Mix.shell().info("🔄 Sync Results:")
     Mix.shell().info("   • Files synchronized: #{results.files_synced}")
     Mix.shell().info("   • Patterns learned: #{results.patterns_learned}")

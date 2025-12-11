@@ -30,7 +30,7 @@ defmodule Prismatic.SEADF.Pipeline do
   use GenServer
   require Logger
 
-  alias Prismatic.SEADF.{QualityGuardian, Reporter}
+  alias Prismatic.SEADF.Reporter
 
   defstruct [
     :config,
@@ -233,7 +233,7 @@ defmodule Prismatic.SEADF.Pipeline do
     end
   end
 
-  defp should_execute?(queue_item, state) do
+  defp should_execute?(queue_item, _state) do
     case queue_item.execution_type do
       :auto_execute -> true
       :auto_notify -> true  # Execute but notify
@@ -523,7 +523,7 @@ defmodule Prismatic.SEADF.Pipeline do
     end
   end
 
-  defp apply_refactor_fix(lines, line_no) do
+  defp apply_refactor_fix(lines, _line_no) do
     # Example refactoring fixes
     {:ok, lines}  # Placeholder
   end
@@ -628,7 +628,7 @@ defmodule Prismatic.SEADF.Pipeline do
     }
   end
 
-  defp validate_changes(changes, quality_snapshot) do
+  defp validate_changes(_changes, quality_snapshot) do
     Logger.debug("[SEADF.Pipeline] Validating changes")
 
     validations = [
@@ -676,7 +676,7 @@ defmodule Prismatic.SEADF.Pipeline do
     {:ok, :no_regressions}
   end
 
-  defp rollback_changes(changes, quality_snapshot) do
+  defp rollback_changes(_changes, quality_snapshot) do
     Logger.warning("[SEADF.Pipeline] Rolling back changes due to validation failure")
 
     case quality_snapshot.git_commit do

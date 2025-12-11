@@ -1229,7 +1229,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
 
   defp extract_ssl_cert_info(socket) do
     case :ssl.peercert(socket) do
-      {:ok, cert_der} ->
+      {:ok, _cert_der} ->
         # Parse basic certificate info
         %{
           has_certificate: true,
@@ -1296,8 +1296,6 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
 
   defp simulate_email_intelligence(email, _inputs, _context) do
     # Production email intelligence using real sources
-    alias Prismatic.Agents.Osint.EmailIntelligence
-
     domain = extract_domain_from_email(email)
 
     # Gather real email intelligence

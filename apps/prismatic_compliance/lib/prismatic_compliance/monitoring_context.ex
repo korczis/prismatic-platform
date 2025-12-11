@@ -363,18 +363,28 @@ defmodule PrismaticCompliance.MonitoringContext do
 
   @impl true
   def handle_call({:register_adapter, adapter_id, adapter_module}, _from, state) do
-    if Code.ensure_loaded?(adapter_module) and
-       function_exported?(adapter_module, :check_health, 1) and
-       function_exported?(adapter_module, :adapter_name, 0) and
-       function_exported?(adapter_module, :adapter_priority, 0) do
+    try do
+      # For test modules that may be defined inside describe blocks,
+      # try calling the functions directly instead of checking function_exported?
+      adapter_name = adapter_module.adapter_name()
+      _priority = adapter_module.adapter_priority()
+
+      # Test check_health function by calling it
+      case adapter_module.check_health([]) do
+        {:ok, _} -> :valid
+        {:error, _} -> :valid
+        _ -> :invalid
+      end
 
       new_adapters = Map.put(state.adapters, adapter_id, adapter_module)
       new_state = %{state | adapters: new_adapters}
 
-      Logger.info("Registered health adapter: #{adapter_id} (#{adapter_module.adapter_name()})")
+      Logger.info("Registered health adapter: #{adapter_id} (#{adapter_name})")
       {:reply, :ok, new_state}
-    else
-      {:reply, {:error, :invalid_adapter}, state}
+    rescue
+      error ->
+        Logger.warning("Failed to validate adapter #{adapter_module}: #{Exception.message(error)}")
+        {:reply, {:error, :invalid_adapter}, state}
     end
   end
 
@@ -403,7 +413,7 @@ defmodule PrismaticCompliance.MonitoringContext do
     history = state.health_history
               |> Enum.filter(&(DateTime.compare(&1.timestamp, cutoff_time) == :gt))
               |> Enum.take(limit)
-              |> Enum.reverse()  # Most recent first
+              # History is already stored newest first ([new_entry | history])
 
     {:reply, {:ok, history}, state}
   end

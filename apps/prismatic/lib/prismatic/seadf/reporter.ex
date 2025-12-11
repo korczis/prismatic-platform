@@ -757,17 +757,28 @@ defmodule Prismatic.SEADF.Reporter do
   # Recommendation Generators
 
   defp generate_scan_recommendations(scan_data) do
-    recommendations = []
-
     # Add priority-based recommendations
     credo_count = length(Map.get(scan_data, :credo_violations, []))
-    if credo_count > 50, do: recommendations = ["Consider running Credo auto-fix for #{credo_count} violations" | recommendations]
-
     dialyzer_count = length(Map.get(scan_data, :dialyzer_warnings, []))
-    if dialyzer_count > 20, do: recommendations = ["Address #{dialyzer_count} Dialyzer warnings for type safety" | recommendations]
-
     compilation_count = length(Map.get(scan_data, :compilation_warnings, []))
-    if compilation_count > 10, do: recommendations = ["Fix #{compilation_count} compilation warnings" | recommendations]
+
+    recommendations =
+      []
+      |> then(fn recs ->
+        if credo_count > 50,
+          do: ["Consider running Credo auto-fix for #{credo_count} violations" | recs],
+          else: recs
+      end)
+      |> then(fn recs ->
+        if dialyzer_count > 20,
+          do: ["Address #{dialyzer_count} Dialyzer warnings for type safety" | recs],
+          else: recs
+      end)
+      |> then(fn recs ->
+        if compilation_count > 10,
+          do: ["Fix #{compilation_count} compilation warnings" | recs],
+          else: recs
+      end)
 
     if length(recommendations) == 0 do
       ["Platform quality is excellent - continue monitoring"]
@@ -777,7 +788,7 @@ defmodule Prismatic.SEADF.Reporter do
   end
 
   defp generate_execution_plan(scan_data) do
-    total_items = count_total_opportunities(scan_data)
+    _total_items = count_total_opportunities(scan_data)
     priority_dist = analyze_priority_distribution(scan_data)
 
     %{
@@ -801,7 +812,7 @@ defmodule Prismatic.SEADF.Reporter do
   end
 
   defp generate_execution_recommendations(execution_result, status) do
-    recommendations = []
+    _recommendations = []
 
     case status do
       :success ->

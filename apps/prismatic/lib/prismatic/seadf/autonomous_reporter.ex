@@ -34,8 +34,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   use GenServer
   require Logger
 
-  alias Prismatic.SEADF.{Scanner, Pipeline, QualityGuardian, KnowledgeSync, CrossDomainInnovator}
-  alias Prismatic.Mycelium.Commander
+  alias Prismatic.SEADF.{Scanner, QualityGuardian, KnowledgeSync, CrossDomainInnovator}
 
   @reporting_interval :timer.minutes(15) # Regular reporting cycle
   @executive_report_interval :timer.hours(4) # Executive summary frequency
@@ -1148,7 +1147,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   defp identify_subsystem_optimizations(subsystem) when is_atom(subsystem) do
     # Identify optimization opportunities for specific subsystem
-    base_optimizations = []
+    _base_optimizations = []
 
     # Add performance optimizations
     optimizations = [
@@ -1164,7 +1163,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   defp generate_subsystem_recommendations(subsystem, status) when is_atom(subsystem) and is_map(status) do
     # Generate recommendations for specific subsystem
-    base_recommendations = []
+    _base_recommendations = []
 
     recommendations = case status[:health] do
       :healthy -> ["Maintain current optimization level", "Monitor for performance trends"]

@@ -36,8 +36,6 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   use GenServer
   require Logger
 
-  alias Prismatic.SEADF.Reporter
-
   defstruct [
     :config,
     :sync_targets,
@@ -932,7 +930,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
   ## Specific Document Sync
 
-  defp sync_specific_document(document_type, opts) do
+  defp sync_specific_document(document_type, _opts) do
     Logger.debug("[SEADF.KnowledgeSync] Syncing specific document: #{document_type}")
 
     case document_type do

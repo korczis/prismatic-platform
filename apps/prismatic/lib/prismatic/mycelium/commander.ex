@@ -234,6 +234,29 @@ defmodule Prismatic.Mycelium.Commander do
   end
 
   @doc """
+  Returns the current status of the Mycelium Commander.
+
+  ## Examples
+
+      {:ok, status} = Commander.status()
+
+  ## Returns
+
+  A map containing:
+  - `:status` - Current operational status (:active, :inactive, :unavailable)
+  - `:commander_id` - Unique identifier for this commander instance
+  - `:uptime_seconds` - Seconds since commander started
+  - `:metrics` - Current operational metrics
+
+  """
+  @spec status() :: {:ok, map()} | {:error, term()}
+  def status do
+    GenServer.call(__MODULE__, :status, 5_000)
+  rescue
+    _ -> {:ok, %{status: :unavailable, message: "Commander not running"}}
+  end
+
+  @doc """
   Returns compatible target domains for a given source domain.
   """
   @spec compatible_domains(atom()) :: [atom()]
@@ -521,6 +544,25 @@ defmodule Prismatic.Mycelium.Commander do
       {:error, _} = error ->
         {:reply, error, state}
     end
+  end
+
+  @impl true
+  def handle_call(:status, _from, state) do
+    status_result = %{
+      status: :active,
+      commander_id: state.commander_id,
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
+      metrics: state.metrics,
+      evolution_generation: state.evolution_generation,
+      network_connections_count: calculate_total_connections(state.network_connections)
+    }
+
+    {:reply, {:ok, status_result}, state}
   end
 
   @impl true
