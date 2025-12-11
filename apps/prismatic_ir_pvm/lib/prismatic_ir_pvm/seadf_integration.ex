@@ -58,28 +58,20 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   @spec initialize() :: {:ok, map()} | {:error, term()}
   def initialize do
     # Register SEADF-specific IR templates
-    case register_ir_templates() do
-      {:ok, templates} ->
-        # Register PVM workflow templates
-        case register_pvm_workflows() do
-          {:ok, workflows} ->
-            # Setup coordination hooks
-            setup_coordination_hooks()
+    {:ok, templates} = register_ir_templates()
 
-            {:ok, %{
-              ir_templates: templates,
-              pvm_workflows: workflows,
-              status: :initialized,
-              timestamp: DateTime.utc_now()
-            }}
+    # Register PVM workflow templates
+    {:ok, workflows} = register_pvm_workflows()
 
-          {:error, reason} ->
-            {:error, {:workflow_registration_failed, reason}}
-        end
+    # Setup coordination hooks
+    setup_coordination_hooks()
 
-      {:error, reason} ->
-        {:error, {:template_registration_failed, reason}}
-    end
+    {:ok, %{
+      ir_templates: templates,
+      pvm_workflows: workflows,
+      status: :initialized,
+      timestamp: DateTime.utc_now()
+    }}
   end
 
   @doc """
@@ -335,12 +327,9 @@ defmodule PrismaticIrPvm.SeadfIntegration do
     ]
 
     registered = Enum.map(templates, fn template ->
-      case register_single_template(template) do
-        {:ok, _} -> template
-        {:error, _} -> nil
-      end
+      {:ok, _} = register_single_template(template)
+      template
     end)
-    |> Enum.filter(& &1)
 
     {:ok, registered}
   end
@@ -356,12 +345,9 @@ defmodule PrismaticIrPvm.SeadfIntegration do
     ]
 
     registered = Enum.map(workflows, fn workflow ->
-      case register_single_workflow(workflow) do
-        {:ok, _} -> workflow
-        {:error, _} -> nil
-      end
+      {:ok, _} = register_single_workflow(workflow)
+      workflow
     end)
-    |> Enum.filter(& &1)
 
     {:ok, registered}
   end
