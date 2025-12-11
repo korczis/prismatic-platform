@@ -315,15 +315,15 @@ defmodule PrismaticStorage.Telemetry.SystemCollector do
     used_memory = if total_memory > 0, do: total_memory - free_memory, else: 0
 
     Map.merge(metrics, %{
-      memory_total: Map.get(mem, :total),
-      memory_processes: Map.get(mem, :processes),
-      memory_processes_used: Map.get(mem, :processes_used),
-      memory_system: Map.get(mem, :system),
-      memory_atom: Map.get(mem, :atom),
-      memory_atom_used: Map.get(mem, :atom_used),
-      memory_binary: Map.get(mem, :binary),
-      memory_code: Map.get(mem, :code),
-      memory_ets: Map.get(mem, :ets),
+      memory_total: Keyword.get(mem, :total),
+      memory_processes: Keyword.get(mem, :processes),
+      memory_processes_used: Keyword.get(mem, :processes_used),
+      memory_system: Keyword.get(mem, :system),
+      memory_atom: Keyword.get(mem, :atom),
+      memory_atom_used: Keyword.get(mem, :atom_used),
+      memory_binary: Keyword.get(mem, :binary),
+      memory_code: Keyword.get(mem, :code),
+      memory_ets: Keyword.get(mem, :ets),
       system_memory_total: total_memory,
       system_memory_free: free_memory,
       system_memory_used: used_memory
