@@ -41,7 +41,6 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   require Logger
 
   alias PrismaticOsintSources.Adapters.Universal.EmailIntelligence
-  alias PrismaticOsintCore.RateLimiter
   alias PrismaticOsintCore.RateLimiter.{TestMode}
   # alias PrismaticOsintCore.RateLimiter.{GenStageCoordinator}
   # alias PrismaticOsintCore.RateLimiter.Broadway, as: RateLimiterBroadway
@@ -49,26 +48,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   @source_name "email_intelligence"
-  @rate_limiter_name "email_intelligence_rate_limiter"
 
-  # Default configuration
-  @default_config %{
-    rate_limit: %{
-      limit: 100,
-      period: 60_000,
-      burst: 10
-    },
-    circuit_breaker: %{
-      failure_threshold: 5,
-      timeout: 30_000,
-      recovery_threshold: 3
-    },
-    test_mode: false,
-    broadway: %{
-      processors: [default: [concurrency: 5]],
-      batchers: [email_validation: [batch_size: 10, batch_timeout: 5_000]]
-    }
-  }
+  # Note: Configuration handled directly in SimpleRateLimiter for simplicity
 
   # =============================================================================
   # Supervisor and Startup
@@ -84,14 +65,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
     end
   end
 
-  defp deep_merge_keywords([], acc), do: acc
-  defp deep_merge_keywords([{key, value} | rest], acc) when is_list(value) do
-    nested_map = deep_merge_keywords(value, %{})
-    deep_merge_keywords(rest, Map.put(acc, key, nested_map))
-  end
-  defp deep_merge_keywords([{key, value} | rest], acc) do
-    deep_merge_keywords(rest, Map.put(acc, key, value))
-  end
+  # Note: Deep merge keywords functions removed as not needed with SimpleRateLimiter
 
   # =============================================================================
   # Source Behaviour Implementation
@@ -218,7 +192,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   # Create a Flow for stream processing emails with rate limiting.
   # """
   # @spec email_flow(Enumerable.t(), keyword()) :: Flow.t()
-  def email_flow(emails, opts \\ []) do
+  def email_flow(_emails, _opts \\ []) do
     # TODO: Implement Flow processing when Flow dependency is added
     Logger.info("Flow processing requested for emails (not yet implemented)")
     []  # Return empty list for now
@@ -240,45 +214,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
     end
   end
 
-  defp execute_with_rate_limit_flow(email) do
-    execute_with_rate_limit(fn ->
-      EmailIntelligence.get_details(email)
-    end)
-  end
-
-  defp broadway_config(config) do
-    [
-      name: Module.concat([__MODULE__, Pipeline]),
-      producer: [
-        module: {Broadway.DummyProducer, []},
-        transformer: {__MODULE__, :transform_email, []}
-      ],
-      processors: config.broadway.processors,
-      batchers: config.broadway.batchers,
-      context: %{
-        rate_limiter: @rate_limiter_name
-      }
-    ]
-  end
-
-  defp genstage_config(config) do
-    [
-      sources: [
-        %{
-          name: :email_api,
-          rate_limit: config.rate_limit,
-          circuit_breaker: config.circuit_breaker
-        }
-      ],
-      consumers: [
-        %{
-          module: __MODULE__.EmailProcessor,
-          concurrency: 3,
-          max_demand: 5
-        }
-      ]
-    ]
-  end
+  # Note: Flow and Broadway configuration functions removed until dependencies are added
 
   # =============================================================================
   # Broadway Callbacks (TODO: Implement when Broadway dependency is added)
@@ -373,7 +309,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   defp get_uptime do
     case Process.whereis(String.to_atom(@source_name <> "_rate_limiter")) do
       nil -> 0
-      pid ->
+      _pid ->
         start_time = System.system_time(:millisecond) - 5000  # Fake uptime for now
         System.system_time(:millisecond) - start_time
     end

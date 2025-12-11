@@ -43,7 +43,7 @@ defmodule PrismaticAudio.MixProject do
     [
       {:telemetry, "~> 1.2"},
       {:telemetry_poller, "~> 1.0"},
-      {:rustler, "~> 0.34.0"},
+      {:rustler, "~> 0.34 or ~> 0.35 or ~> 0.36 or ~> 0.37"},
       {:req, "~> 0.5"}
     ]
   end

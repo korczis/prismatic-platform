@@ -282,7 +282,13 @@ defmodule PrismaticIRPVM.MCPClientAdapter do
     # Check if production MCP client is available
     if Code.ensure_loaded?(Prismatic.MCP.Client) and function_exported?(Prismatic.MCP.Client, :call_tool, 2) do
       try do
-        Prismatic.MCP.Client.call_tool(tool_name, params)
+        case Prismatic.MCP.Client.call_tool(tool_name, params) do
+          {:ok, result} -> {:ok, result}
+          {:error, :no_instances} -> {:error, :production_unavailable}
+          {:error, :not_found} -> {:error, :production_unavailable}
+          {:error, :tool_not_found} -> {:error, :production_unavailable}
+          {:error, reason} -> {:error, reason}
+        end
       catch
         :exit, _ -> {:error, :production_unavailable}
         _, _ -> {:error, :production_unavailable}

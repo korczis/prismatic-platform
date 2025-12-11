@@ -37,6 +37,9 @@ defmodule PrismaticOsintCore.MixProject do
       {:telemetry, "~> 1.2"},
       {:phoenix_pubsub, "~> 2.1"},
       {:req, "~> 0.5"},
+      {:broadway, "~> 1.0"},
+      {:gen_stage, "~> 1.2"},
+      {:flow, "~> 1.2"},
 
       # Testing dependencies
       {:stream_data, "~> 1.1", only: [:test, :dev]},

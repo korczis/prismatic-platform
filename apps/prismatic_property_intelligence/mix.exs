@@ -51,7 +51,7 @@ defmodule PrismaticPropertyIntelligence.MixProject do
       {:exla, "~> 0.7"},
       {:axon, "~> 0.6"},
       {:scholar, "~> 0.3"},
-      {:explorer, "~> 0.8"},
+      {:explorer, "~> 0.10 or ~> 0.11"},
       {:polaris, "~> 0.1"},
 
       # Storage (will use PrismaticStorage once available)

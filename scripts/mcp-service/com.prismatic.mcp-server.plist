@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Service identification -->
+    <key>Label</key>
+    <string>com.prismatic.mcp-server</string>
+
+    <!-- Program and arguments -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>-c</string>
+        <string>cd /Users/korczis/dev/prismatic-platform && source .envrc.local 2>/dev/null; PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" /Users/korczis/.asdf/shims/mix phx.server</string>
+    </array>
+
+    <!-- Working directory -->
+    <key>WorkingDirectory</key>
+    <string>/Users/korczis/dev/prismatic-platform</string>
+
+    <!-- Environment variables -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>HOME</key>
+        <string>/Users/korczis</string>
+        <key>USER</key>
+        <string>korczis</string>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Users/korczis/.asdf/shims</string>
+        <key>LANG</key>
+        <string>en_US.UTF-8</string>
+        <key>MIX_ENV</key>
+        <string>dev</string>
+        <key>PHX_SERVER</key>
+        <string>true</string>
+        <key>PRISMATIC_MCP_SERVICE</key>
+        <string>true</string>
+        <!-- Disable code reloader for stable service operation -->
+        <key>PHX_DISABLE_CODE_RELOADER</key>
+        <string>true</string>
+    </dict>
+
+    <!-- Run at load (startup) -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <!-- Keep alive configuration -->
+    <key>KeepAlive</key>
+    <dict>
+        <!-- Restart if the service exits unexpectedly -->
+        <key>SuccessfulExit</key>
+        <false/>
+        <!-- Restart if crashes -->
+        <key>Crashed</key>
+        <true/>
+    </dict>
+
+    <!-- Throttle interval (seconds between restarts) -->
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <!-- Start interval (check every N seconds) -->
+    <key>StartInterval</key>
+    <integer>0</integer>
+
+    <!-- Logging -->
+    <key>StandardOutPath</key>
+    <string>/Users/korczis/Library/Logs/prismatic-mcp-server.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/korczis/Library/Logs/prismatic-mcp-server.error.log</string>
+
+    <!-- Process limits -->
+    <key>SoftResourceLimits</key>
+    <dict>
+        <key>NumberOfFiles</key>
+        <integer>65536</integer>
+        <key>NumberOfProcesses</key>
+        <integer>1024</integer>
+    </dict>
+    <key>HardResourceLimits</key>
+    <dict>
+        <key>NumberOfFiles</key>
+        <integer>65536</integer>
+        <key>NumberOfProcesses</key>
+        <integer>1024</integer>
+    </dict>
+
+    <!-- Process priority -->
+    <key>Nice</key>
+    <integer>0</integer>
+
+    <!-- Session type -->
+    <key>LimitLoadToSessionType</key>
+    <string>Aqua</string>
+
+    <!-- Exit timeout (graceful shutdown time in seconds) -->
+    <key>ExitTimeOut</key>
+    <integer>30</integer>
+</dict>
+</plist>

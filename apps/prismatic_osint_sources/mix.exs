@@ -34,6 +34,10 @@ defmodule PrismaticOsintSources.MixProject do
       # Core OSINT dependencies
       {:prismatic_osint_core, in_umbrella: true},
 
+      # Storage dependencies
+      {:prismatic_storage_kuzudb, in_umbrella: true},
+      {:prismatic_storage_meilisearch, in_umbrella: true},
+
       # Required dependencies
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.2"},

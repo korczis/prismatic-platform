@@ -44,7 +44,7 @@ defmodule PrismaticDetectionEngine.MixProject do
       # ML algorithms
       {:scholar, "~> 0.3"},
       # Data analysis
-      {:explorer, "~> 0.8"},
+      {:explorer, "~> 0.10 or ~> 0.11"},
       # Parallel processing
       {:flow, "~> 1.2"},
 

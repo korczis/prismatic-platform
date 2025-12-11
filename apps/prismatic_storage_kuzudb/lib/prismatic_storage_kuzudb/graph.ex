@@ -5,19 +5,23 @@ defmodule PrismaticStorageKuzudb.Graph do
   Provides high-level functions for common graph operations including
   path finding, traversal, pattern matching, and relationship analysis.
 
-  ## ⚠️ STUB IMPLEMENTATION STATUS
+  ## ⚠️ DEPRECATED
 
-  **Development Stage**: STUB IMPLEMENTATION
-  **Expected Warnings**: ~15 "unreachable clause" warnings (INTENTIONAL)
+  **Status**: DEPRECATED - Use `PrismaticStorageKuzudb.GraphAlgorithms` instead
+  **Reason**: `GraphAlgorithms` provides more comprehensive and optimized graph functionality
 
-  All graph functions currently return empty results or error tuples for stub behavior.
-  Pattern match warnings about unreachable `{:ok, data}` branches are EXPECTED.
+  This module is maintained for backward compatibility but will be removed in a future version.
+  All new development should use `PrismaticStorageKuzudb.GraphAlgorithms` which provides:
+  - Advanced algorithms (PageRank, centrality measures, community detection)
+  - Better performance with query optimization
+  - OSINT-specific graph intelligence
+  - Comprehensive error handling
   """
 
-  @dialyzer {:no_match, [
-    shortest_path: 3, neighborhood: 3, common_neighbors: 3, find_hubs: 2,
-    node_degree: 3, graph_density: 2
-  ]}
+  @deprecated "Use PrismaticStorageKuzudb.GraphAlgorithms instead"
+
+  # Note: This module is deprecated in favor of PrismaticStorageKuzudb.GraphAlgorithms
+  # which provides more comprehensive and optimized graph functionality
 
   require Logger
 
@@ -126,16 +130,16 @@ defmodule PrismaticStorageKuzudb.Graph do
         "MATCH (n {id: $key})-[r]-() RETURN COUNT(DISTINCT r) AS degree"
       end
 
-    # Stub implementation: query always returns {:ok, []} or {:error, reason}
-    # Pattern match for {:ok, [%{"degree" => degree}]} is unreachable in stub
+    # Handle KuzuDB query results for node degree
     case PrismaticStorageKuzudb.query(
            adapter,
            cypher_query,
            timeout: timeout,
            params: %{"key" => node_key}
          ) do
+      {:ok, [[{:int64, degree}]]} when is_integer(degree) -> {:ok, degree}
+      {:ok, [%{"degree" => degree}]} when is_integer(degree) -> {:ok, degree}
       {:ok, []} -> {:ok, 0}
-      # Future implementation: {:ok, [%{"degree" => degree}]} -> {:ok, degree}
       {:error, reason} -> {:error, reason}
     end
   end
@@ -176,11 +180,12 @@ defmodule PrismaticStorageKuzudb.Graph do
     END AS density_percent
     """
 
-    # Stub implementation: query always returns {:ok, []} or {:error, reason}
-    # Pattern match for {:ok, [%{"density_percent" => density}]} is unreachable in stub
+    # Handle KuzuDB query results for graph density
     case PrismaticStorageKuzudb.query(adapter, cypher_query, timeout: timeout) do
+      {:ok, [[{:float64, density}]]} when is_float(density) -> {:ok, density}
+      {:ok, [[{:int64, density}]]} when is_integer(density) -> {:ok, density / 1.0}
+      {:ok, [%{"density_percent" => density}]} when is_number(density) -> {:ok, density / 1.0}
       {:ok, []} -> {:ok, 0.0}
-      # Future implementation: {:ok, [%{"density_percent" => density}]} -> {:ok, density}
       {:error, reason} -> {:error, reason}
     end
   end
