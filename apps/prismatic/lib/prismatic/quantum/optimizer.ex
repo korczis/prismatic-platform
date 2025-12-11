@@ -895,16 +895,24 @@ defmodule Prismatic.Quantum.Optimizer do
         agents = Map.get(problem, :agents, [])
         tasks = Map.get(problem, :tasks, [])
 
-        agents
-        |> Enum.zip(Stream.cycle(tasks))
-        |> Map.new()
+        if agents == [] or tasks == [] do
+          %{}
+        else
+          agents
+          |> Enum.zip(Stream.cycle(tasks))
+          |> Map.new()
+        end
 
       :pipeline_schedule ->
         Map.get(problem, :steps, [])
 
       _ ->
         num_vars = get_num_variables(problem)
-        Enum.map(1..num_vars, fn _ -> :rand.uniform(2) - 1 end)
+        if num_vars > 0 do
+          Enum.map(1..num_vars, fn _ -> :rand.uniform(2) - 1 end)
+        else
+          []
+        end
     end
   end
 

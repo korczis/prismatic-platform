@@ -1,12 +1,19 @@
 #!/bin/bash
-# ARCHER SUPREME Pre-Commit Hook v5.0
-# Zero Warnings + DX Quality + Session Hygiene + Comprehensive Prevention
+# ARCHER SUPREME Pre-Commit Hook v5.1
+# Zero Warnings + DX Quality + Session Hygiene + Comprehensive Prevention + GitLab Sync
 # Classification: COSMIC CLEARANCE - ABSOLUTE ENFORCEMENT v6.0
-# Authority: PLAT-103 Session Compressor Enforcement
+# Authority: PLAT-103 Session Compressor Enforcement + AIAD GitLab Integration
 
-echo "🛡️  ARCHER SUPREME PRE-COMMIT v5.0"
+# PHASE 0: Load environment variables (CRITICAL for GitLab sync)
+if [ -f ".envrc.local" ]; then
+    set -a
+    source .envrc.local 2>/dev/null || true
+    set +a
+fi
+
+echo "🛡️  ARCHER SUPREME PRE-COMMIT v5.1"
 echo "🔒 Classification: COSMIC CLEARANCE"
-echo "🎯 Enforcement: ABSOLUTE ENFORCEMENT v6.0"
+echo "🎯 Enforcement: ABSOLUTE ENFORCEMENT v6.0 + AIAD GitLab"
 echo ""
 
 # PHASE 1: ZERO WARNINGS ENFORCEMENT (HIGHEST PRIORITY)

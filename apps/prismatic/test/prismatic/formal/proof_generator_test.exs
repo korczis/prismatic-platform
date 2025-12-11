@@ -52,7 +52,8 @@ defmodule Prismatic.Formal.ProofGeneratorTest do
       {:ok, proof} = ProofGenerator.generate_quality_invariant(:max_violations, threshold: 5)
 
       assert proof.metadata.threshold == 5
-      assert String.contains?(proof.lean4_code, "threshold")
+      # Threshold is stored in the Lean comment header
+      assert String.contains?(proof.lean4_code, "Threshold: 5")
     end
 
     test "generates proof for specific domain" do

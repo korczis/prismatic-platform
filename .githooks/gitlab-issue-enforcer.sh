@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 
-# GITLAB ISSUE ENFORCER v1.0
-# Automatic GitLab sync on commit
+# GITLAB ISSUE ENFORCER v2.0
+# Automatic GitLab sync on commit with AIAD enforcement
 # Classification: ARCHER SUPREME - ENTERPRISE INTEGRATION
 # Date: 2025-12-11
+# Update: Added .envrc.local loading for AIAD compliance
 
 set -euo pipefail
 
@@ -16,31 +17,48 @@ CYAN='\033[0;36m'
 NC='\033[0m'
 
 echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "${CYAN}🔗 GITLAB ISSUE ENFORCER v1.0${NC}"
+echo -e "${CYAN}🔗 GITLAB ISSUE ENFORCER v2.0 (AIAD COMPLIANT)${NC}"
 echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 
-# Check if GitLab integration is enabled
+# Load environment variables from .envrc.local (CRITICAL)
+if [ -f ".envrc.local" ]; then
+    echo -e "${BLUE}📋 Loading environment from .envrc.local...${NC}"
+    set -a
+    source .envrc.local 2>/dev/null || true
+    set +a
+fi
+
+# Get variables (with defaults)
 GITLAB_ENABLED="${GITLAB_ENABLED:-true}"
 GITLAB_AUTO_SYNC="${GITLAB_AUTO_SYNC:-true}"
 GITLAB_TOKEN="${GITLAB_TOKEN:-}"
+GITLAB_PROJECT_ID="${GITLAB_PROJECT_ID:-korczis/prismatic-platform}"
+
+# Debug output
+echo -e "${BLUE}📊 GitLab Configuration:${NC}"
+echo -e "   GITLAB_ENABLED: ${GITLAB_ENABLED}"
+echo -e "   GITLAB_AUTO_SYNC: ${GITLAB_AUTO_SYNC}"
+echo -e "   GITLAB_PROJECT_ID: ${GITLAB_PROJECT_ID}"
+echo -e "   GITLAB_TOKEN: ${GITLAB_TOKEN:0:10}... (${#GITLAB_TOKEN} chars)"
 
 if [ "$GITLAB_ENABLED" != "true" ]; then
-    echo -e "${YELLOW}⚠️  GitLab integration disabled, skipping...${NC}"
+    echo -e "${YELLOW}⚠️  GitLab integration disabled (GITLAB_ENABLED != true)${NC}"
     exit 0
 fi
 
 if [ -z "$GITLAB_TOKEN" ]; then
-    echo -e "${YELLOW}⚠️  GITLAB_TOKEN not set, skipping sync...${NC}"
-    echo -e "${YELLOW}   Run: ./scripts/setup-gitlab-enforcement.sh${NC}"
+    echo -e "${YELLOW}⚠️  GITLAB_TOKEN not set${NC}"
+    echo -e "${YELLOW}   Configure in .envrc.local:${NC}"
+    echo -e "${YELLOW}   export GITLAB_TOKEN=\"glpat-xxx...\"${NC}"
     exit 0
 fi
 
 if [ "$GITLAB_AUTO_SYNC" != "true" ]; then
-    echo -e "${YELLOW}⚠️  Auto-sync disabled, skipping...${NC}"
+    echo -e "${YELLOW}⚠️  Auto-sync disabled (GITLAB_AUTO_SYNC != true)${NC}"
     exit 0
 fi
 
-echo -e "${BLUE}🔍 Checking for completed issues to sync...${NC}"
+echo -e "${BLUE}🔍 Checking for issues to sync...${NC}"
 
 # Check if mix command is available
 if ! command -v mix &> /dev/null; then
@@ -48,18 +66,24 @@ if ! command -v mix &> /dev/null; then
     exit 0
 fi
 
-# Run GitLab sync in dry-run mode first
-echo -e "${BLUE}📋 Running dry-run sync to preview changes...${NC}"
-if mix issues sync gitlab --dry-run 2>/dev/null; then
-    # If dry-run succeeds, do actual sync
-    echo -e "${BLUE}🚀 Syncing issues to GitLab...${NC}"
-    if mix issues sync gitlab 2>/dev/null; then
-        echo -e "${GREEN}✅ GitLab sync completed successfully${NC}"
-    else
-        echo -e "${YELLOW}⚠️  GitLab sync encountered issues (non-blocking)${NC}"
-    fi
+# Export variables for mix task
+export GITLAB_TOKEN
+export GITLAB_PROJECT_ID
+export GITLAB_ENABLED
+export GITLAB_AUTO_SYNC
+
+# Run GitLab sync
+echo -e "${BLUE}🚀 Syncing issues to GitLab...${NC}"
+if timeout 30 mix issues sync gitlab 2>&1; then
+    echo -e "${GREEN}✅ GitLab sync completed successfully${NC}"
 else
-    echo -e "${YELLOW}⚠️  No issues to sync or sync unavailable${NC}"
+    EXIT_CODE=$?
+    if [ $EXIT_CODE -eq 124 ]; then
+        echo -e "${YELLOW}⚠️  GitLab sync timed out (30s) - will retry next commit${NC}"
+    else
+        echo -e "${YELLOW}⚠️  GitLab sync encountered issues (exit code: $EXIT_CODE)${NC}"
+        echo -e "${YELLOW}   This is non-blocking - commit will proceed${NC}"
+    fi
 fi
 
 echo -e "${GREEN}✅ GitLab enforcement check complete${NC}"

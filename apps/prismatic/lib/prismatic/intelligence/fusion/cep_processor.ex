@@ -502,7 +502,9 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
         }
         {[], new_state}
       else
-        {[], state}
+        # Non-matching event interrupts the sequence - reset state
+        # This ensures strict sequence matching: any unrelated event breaks the sequence
+        {[], initialize_pattern_state(pattern)}
       end
     end
   end

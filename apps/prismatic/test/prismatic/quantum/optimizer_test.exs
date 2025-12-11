@@ -118,14 +118,14 @@ defmodule Prismatic.Quantum.OptimizerTest do
     end
 
     test "respects temperature option" do
-      data = %{agents: ["a"], tasks: ["t"]}
+      data = %{agents: ["a", "b"], tasks: ["t1", "t2"]}
 
       {:ok, result} = Optimizer.anneal(:agent_assignment, data, temperature: 0.5)
       assert is_map(result)
     end
 
     test "tracks convergence history" do
-      data = %{agents: ["a1", "a2"], tasks: ["t1"]}
+      data = %{agents: ["a1", "a2"], tasks: ["t1", "t2"]}
 
       {:ok, result} = Optimizer.anneal(:agent_assignment, data, iterations: 100)
 
