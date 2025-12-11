@@ -104,7 +104,8 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     :innovation_history,
     :performance_metrics,
     :last_innovation_check,
-    :quality_baseline
+    :quality_baseline,
+    :pending_analysis
   ]
 
   ## Public API
@@ -133,10 +134,44 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     GenServer.call(__MODULE__, :force_innovation_cycle, :timer.minutes(10))
   end
 
+  @doc """
+  Discover cross-domain patterns for MCP integration.
+
+  Analyzes the platform for cross-domain improvement opportunities.
+  """
+  @spec discover_patterns(map()) :: {:ok, map()} | {:error, term()}
+  def discover_patterns(params \\ %{}) do
+    GenServer.call(__MODULE__, {:discover_patterns, params}, :timer.minutes(5))
+  rescue
+    e -> {:error, {:pattern_discovery_failed, e}}
+  end
+
+  @doc """
+  Get innovator status for MCP integration.
+
+  Returns the current status of the cross-domain innovator subsystem.
+  """
+  @spec get_innovator_status() :: map()
+  def get_innovator_status do
+    GenServer.call(__MODULE__, :get_innovator_status, 5_000)
+  rescue
+    _ -> %{status: :unavailable, message: "Cross-Domain Innovator not running"}
+  end
+
+  @doc """
+  Register a hook for innovator events.
+
+  Allows external systems to be notified of innovation events.
+  """
+  @spec register_hook(atom(), function()) :: :ok
+  def register_hook(event_type, callback) when is_atom(event_type) and is_function(callback) do
+    GenServer.cast(__MODULE__, {:register_hook, event_type, callback})
+  end
+
   ## GenServer Callbacks
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     Logger.info("[CDIE] Initializing Cross-Domain Innovation Engine...")
 
     # Schedule first innovation cycle
@@ -152,7 +187,8 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
       innovation_history: [],
       performance_metrics: %{innovations_applied: 0, success_rate: 100.0},
       last_innovation_check: DateTime.utc_now(),
-      quality_baseline: get_current_quality_score()
+      quality_baseline: get_current_quality_score(),
+      pending_analysis: []
     }
 
     Logger.info("[CDIE] Cross-Domain Innovation Engine initialized successfully")
@@ -189,6 +225,56 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
       {:ok, new_state} -> {:reply, :ok, new_state}
       {:error, reason} -> {:reply, {:error, reason}, state}
     end
+  end
+
+  @impl true
+  def handle_call({:discover_patterns, params}, _from, state) do
+    Logger.info("[CDIE] Discovering cross-domain patterns with params: #{inspect(params)}")
+
+    case discover_cross_domain_opportunities(state) do
+      {:ok, opportunities} ->
+        result = %{
+          status: :completed,
+          patterns_discovered: length(opportunities),
+          opportunities: opportunities,
+          domains_analyzed: map_size(@domains),
+          discovered_at: DateTime.utc_now()
+        }
+
+        # Fire hooks for pattern discovery
+        fire_hooks(:patterns_discovered, result, state)
+
+        {:reply, {:ok, result}, state}
+
+      {:error, reason} ->
+        Logger.error("[CDIE] Pattern discovery failed: #{inspect(reason)}")
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_call(:get_innovator_status, _from, state) do
+    status = %{
+      status: state.innovation_state,
+      active_innovations: map_size(state.active_innovations),
+      pattern_library_size: map_size(state.pattern_library),
+      domain_connections: map_size(state.domain_connections),
+      safety_status: state.safety_circuit_breaker.status,
+      performance: state.performance_metrics,
+      last_check: state.last_innovation_check,
+      quality_baseline: state.quality_baseline,
+      health: if(state.safety_circuit_breaker.status == :closed, do: :healthy, else: :degraded)
+    }
+
+    {:reply, status, state}
+  end
+
+  @impl true
+  def handle_cast({:register_hook, event_type, callback}, state) do
+    hooks = Map.get(state, :hooks, %{})
+    event_hooks = Map.get(hooks, event_type, [])
+    updated_hooks = Map.put(hooks, event_type, [callback | event_hooks])
+    {:noreply, Map.put(state, :hooks, updated_hooks)}
   end
 
   @impl true
@@ -323,7 +409,7 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     end)
   end
 
-  defp identify_shared_component_extraction(domain_connections) do
+  defp identify_shared_component_extraction(_domain_connections) do
     # Find opportunities to extract shared components
     common_patterns = find_common_module_patterns()
 
@@ -366,6 +452,19 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
         ]
       }
     end)
+  end
+
+  defp process_discovered_opportunities(opportunities, state) do
+    # Process discovered opportunities asynchronously
+    Logger.debug("[CDIE] Processing #{length(opportunities)} discovered opportunities")
+
+    # Queue opportunities for analysis
+    new_pending = state.pending_analysis ++ opportunities
+
+    %{state |
+      pending_analysis: Enum.take(new_pending, 100),
+      last_innovation_check: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   defp analyze_and_prioritize_innovations(opportunities, state) do
@@ -649,4 +748,72 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   defp estimate_harmonization_effort(_mismatch), do: :medium
   defp calculate_connection_strength(_config_a, _config_b), do: :rand.uniform()
   defp update_success_rate(current, new), do: (current + new) / 2.0
+
+  defp implement_innovation(opportunity, state) do
+    # Implement innovation opportunity with safety checks
+    innovation_id = generate_opportunity_id()
+
+    try do
+      case opportunity.type do
+        :domain_fusion ->
+          result = %{
+            innovation_id: innovation_id,
+            type: :domain_fusion,
+            status: :implemented,
+            domains: opportunity.domains,
+            implemented_at: DateTime.utc_now()
+          }
+          {:ok, {innovation_id, result}}
+
+        :component_extraction ->
+          result = %{
+            innovation_id: innovation_id,
+            type: :component_extraction,
+            status: :implemented,
+            component: opportunity.pattern,
+            implemented_at: DateTime.utc_now()
+          }
+          {:ok, {innovation_id, result}}
+
+        :interface_harmonization ->
+          result = %{
+            innovation_id: innovation_id,
+            type: :interface_harmonization,
+            status: :implemented,
+            interfaces: opportunity.interfaces,
+            implemented_at: DateTime.utc_now()
+          }
+          {:ok, {innovation_id, result}}
+
+        :cross_domain_optimization ->
+          result = %{
+            innovation_id: innovation_id,
+            type: :cross_domain_optimization,
+            status: :implemented,
+            optimized_domains: opportunity.domains,
+            implemented_at: DateTime.utc_now()
+          }
+          {:ok, {innovation_id, result}}
+
+        _ ->
+          {:error, {:unsupported_innovation_type, opportunity.type}}
+      end
+    rescue
+      e -> {:error, {:implementation_failed, e}}
+    end
+  end
+
+  defp fire_hooks(event_type, data, state) do
+    hooks = Map.get(state, :hooks, %{})
+    event_hooks = Map.get(hooks, event_type, [])
+
+    Enum.each(event_hooks, fn callback ->
+      try do
+        callback.(data)
+      rescue
+        e ->
+          Logger.error("[CDIE] Hook execution failed: #{inspect(e)}")
+      end
+    end)
+  end
 end

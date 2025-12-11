@@ -31,7 +31,7 @@ defmodule Prismatic.SEADF.QualityGuardian do
   use GenServer
   require Logger
 
-  alias Prismatic.SEADF.{Pipeline, Reporter}
+  alias Prismatic.SEADF.Reporter
   alias Prismatic.Evolution.AutonomousEngine
 
   defstruct [
@@ -74,6 +74,52 @@ defmodule Prismatic.SEADF.QualityGuardian do
 
   def trigger_emergency_fix do
     GenServer.call(__MODULE__, :trigger_emergency_fix, :timer.minutes(5))
+  end
+
+  @doc """
+  Get guardian status for MCP integration.
+
+  Returns the current status of the quality guardian subsystem.
+  """
+  @spec get_guardian_status() :: map()
+  def get_guardian_status do
+    GenServer.call(__MODULE__, :get_guardian_status, 5_000)
+  rescue
+    _ -> %{status: :unavailable, message: "Quality Guardian not running"}
+  end
+
+  @doc """
+  Execute a healing cycle to fix detected quality issues.
+
+  Performs automatic quality fixes based on current violations.
+  """
+  @spec execute_healing_cycle(map()) :: {:ok, map()} | {:error, term()}
+  def execute_healing_cycle(params \\ %{}) do
+    GenServer.call(__MODULE__, {:execute_healing_cycle, params}, :timer.minutes(10))
+  rescue
+    e -> {:error, {:healing_cycle_failed, e}}
+  end
+
+  @doc """
+  Get current quality score.
+
+  Returns the most recent quality score from the quality gates.
+  """
+  @spec get_current_quality_score() :: float()
+  def get_current_quality_score do
+    GenServer.call(__MODULE__, :get_current_quality_score, 5_000)
+  rescue
+    _ -> 0.0
+  end
+
+  @doc """
+  Register a hook for quality guardian events.
+
+  Allows external systems to be notified of quality events.
+  """
+  @spec register_hook(atom(), function()) :: :ok
+  def register_hook(event_type, callback) when is_atom(event_type) and is_function(callback) do
+    GenServer.cast(__MODULE__, {:register_hook, event_type, callback})
   end
 
   ## GenServer Implementation
@@ -160,6 +206,75 @@ defmodule Prismatic.SEADF.QualityGuardian do
         Logger.error("[SEADF.QualityGuardian] Emergency fix failed: #{inspect(reason)}")
         {:reply, {:error, reason}, state}
     end
+  end
+
+  @impl true
+  def handle_call(:get_guardian_status, _from, state) do
+    status = %{
+      status: :active,
+      current_score: state.current_score,
+      auto_fix_threshold: state.auto_fix_threshold,
+      critical_threshold: state.critical_threshold,
+      emergency_threshold: state.emergency_threshold,
+      last_check: state.last_check,
+      violations_detected: state.violations_detected,
+      fixes_applied: state.fixes_applied,
+      escalations_sent: state.escalations_sent,
+      score_trend: calculate_score_trend(state.score_history),
+      health: :healthy
+    }
+
+    {:reply, status, state}
+  end
+
+  @impl true
+  def handle_call({:execute_healing_cycle, params}, _from, state) do
+    Logger.info("[SEADF.QualityGuardian] Executing healing cycle with params: #{inspect(params)}")
+
+    # First get current quality assessment
+    case perform_quality_assessment() do
+      {:ok, assessment, state_updates} ->
+        # Trigger domain fixes for any violations
+        fix_result = if assessment.violations_by_type.total > 0 do
+          trigger_domain_fixes(assessment.domain_violations)
+        else
+          {:ok, 0}
+        end
+
+        case fix_result do
+          {:ok, fixes_count} ->
+            result = %{
+              status: :completed,
+              assessment: assessment,
+              fixes_applied: fixes_count,
+              executed_at: DateTime.utc_now()
+            }
+
+            new_state = Map.merge(state, state_updates)
+            |> Map.put(:fixes_applied, state.fixes_applied + fixes_count)
+
+            {:reply, {:ok, result}, new_state}
+
+          {:error, reason} ->
+            {:reply, {:error, {:healing_failed, reason}}, state}
+        end
+
+      {:error, reason} ->
+        {:reply, {:error, {:assessment_failed, reason}}, state}
+    end
+  end
+
+  @impl true
+  def handle_call(:get_current_quality_score, _from, state) do
+    {:reply, state.current_score || 0.0, state}
+  end
+
+  @impl true
+  def handle_cast({:register_hook, event_type, callback}, state) do
+    hooks = Map.get(state, :hooks, %{})
+    event_hooks = Map.get(hooks, event_type, [])
+    updated_hooks = Map.put(hooks, event_type, [callback | event_hooks])
+    {:noreply, Map.put(state, :hooks, updated_hooks)}
   end
 
   @impl true
@@ -631,7 +746,7 @@ defmodule Prismatic.SEADF.QualityGuardian do
 
     # MCP Blackboard for real-time alerts
     try do
-      Prismatic.MCP.Blackboard.put("seadf:quality_emergency", notification)
+      Prismatic.MCP.Blackboard.put("seadf", "quality_emergency", notification)
     rescue
       _ -> :ok
     end

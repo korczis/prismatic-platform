@@ -34,11 +34,21 @@ defmodule Prismatic.Healing.WarningLoggerBackend do
   end
 
   def handle_event({level, _gl, {Logger, msg, _ts, md}}, state) do
-    # Only process warning level and above
+    # Process warnings, errors, and info-level stub/unimplemented messages
     # Note: :warn is deprecated in Elixir 1.15+, use :warning
-    if meet_level?(level, state.level) and level in [:warning, :error] do
-      # Capture the warning for self-healing analysis
-      capture_warning_async(level, msg, md)
+    if meet_level?(level, state.level) do
+      cond do
+        # Always capture warnings and errors
+        level in [:warning, :error] ->
+          capture_warning_async(level, msg, md)
+
+        # Capture info-level messages that indicate stubs/unimplemented functionality
+        level == :info and contains_stub_indicator?(msg) ->
+          capture_warning_async(:warning, msg, Map.put(md, :source_category, :stub_implementation))
+
+        true ->
+          :skip
+      end
     end
 
     {:ok, state}
@@ -102,6 +112,36 @@ defmodule Prismatic.Healing.WarningLoggerBackend do
   # Normalize deprecated :warn to :warning
   defp normalize_level(:warn), do: :warning
   defp normalize_level(level), do: level
+
+  # Detect stub/unimplemented functionality indicators
+  defp contains_stub_indicator?(message) when is_binary(message) do
+    message_lower = String.downcase(message)
+
+    Enum.any?([
+      "not implemented",
+      "todo",
+      "fixme",
+      "stub implementation",
+      "placeholder",
+      "mock implementation",
+      "temporary implementation",
+      "needs implementation",
+      "unimplemented",
+      "not yet implemented",
+      "coming soon",
+      "work in progress",
+      "wip:",
+      "returning empty",
+      "returning nil",
+      "returning default",
+      "fallback implementation",
+      "default implementation"
+    ], fn pattern ->
+      String.contains?(message_lower, pattern)
+    end)
+  end
+
+  defp contains_stub_indicator?(_), do: false
 
   defp capture_warning_async(level, message, metadata) do
     # Use Task.start to avoid blocking the logger

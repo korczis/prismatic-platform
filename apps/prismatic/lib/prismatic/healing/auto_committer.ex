@@ -41,7 +41,7 @@ defmodule Prismatic.Healing.AutoCommitter do
   @spec commit_fix(fix_changes()) :: commit_result()
   def commit_fix(changes) do
     file = Map.get(changes, :file, "unknown")
-    action = Map.get(changes, :action, "auto-fix")
+    _action = Map.get(changes, :action, "auto-fix")
 
     # Stage the file
     case stage_file(file) do

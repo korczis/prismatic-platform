@@ -233,7 +233,7 @@ defmodule Mix.Tasks.AutoTodoEngine do
     min(candidate_count, 25)  # Conservative autonomous target
   end
 
-  defp calculate_priority_order(analysis) do
+  defp calculate_priority_order(_analysis) do
     [:simple_basic, :medium_basic, :simple_wellformed, :complex_basic]
   end
 

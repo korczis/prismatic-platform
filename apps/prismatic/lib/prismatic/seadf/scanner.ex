@@ -63,6 +63,40 @@ defmodule Prismatic.SEADF.Scanner do
     GenServer.call(__MODULE__, :get_stats)
   end
 
+  @doc """
+  Get scanner status for MCP integration.
+
+  Returns the current status of the scanner subsystem.
+  """
+  @spec get_scanner_status() :: map()
+  def get_scanner_status do
+    GenServer.call(__MODULE__, :get_status, 5_000)
+  rescue
+    _ -> %{status: :unavailable, message: "Scanner not running"}
+  end
+
+  @doc """
+  Execute a complete evolution cycle.
+
+  Performs scan, analysis, and queues improvements for execution.
+  """
+  @spec execute_evolution_cycle(map()) :: {:ok, map()} | {:error, term()}
+  def execute_evolution_cycle(params \\ %{}) do
+    GenServer.call(__MODULE__, {:execute_evolution_cycle, params}, :timer.minutes(5))
+  rescue
+    e -> {:error, {:evolution_cycle_failed, e}}
+  end
+
+  @doc """
+  Register a hook for scanner events.
+
+  Allows external systems to be notified of scanner events.
+  """
+  @spec register_hook(atom(), function()) :: :ok
+  def register_hook(event_type, callback) when is_atom(event_type) and is_function(callback) do
+    GenServer.cast(__MODULE__, {:register_hook, event_type, callback})
+  end
+
   ## GenServer Implementation
 
   @impl true
@@ -117,6 +151,58 @@ defmodule Prismatic.SEADF.Scanner do
     }
 
     {:reply, stats, state}
+  end
+
+  @impl true
+  def handle_call(:get_status, _from, state) do
+    status = %{
+      status: :active,
+      scan_count: state.scan_count,
+      last_scan: state.last_scan,
+      opportunities_found: state.opportunities_found,
+      scan_interval_ms: state.scan_interval,
+      next_scan: get_next_scan_time(state),
+      health: :healthy
+    }
+
+    {:reply, status, state}
+  end
+
+  @impl true
+  def handle_call({:execute_evolution_cycle, params}, _from, state) do
+    Logger.info("[SEADF.Scanner] Executing evolution cycle with params: #{inspect(params)}")
+
+    case perform_comprehensive_scan(state) do
+      {:ok, opportunities, new_state} ->
+        process_opportunities(opportunities)
+
+        result = %{
+          status: :completed,
+          opportunities_found: length(opportunities),
+          auto_execute: Enum.count(opportunities, &auto_executable?/1),
+          auto_notify: Enum.count(opportunities, &auto_notifiable?/1),
+          review_required: Enum.count(opportunities, &review_required?/1),
+          executed_at: DateTime.utc_now(),
+          cycle_id: generate_opportunity_id()
+        }
+
+        # Fire hooks for evolution completion
+        fire_hooks(:evolution_completed, result, new_state)
+
+        {:reply, {:ok, result}, new_state}
+
+      {:error, reason} ->
+        Logger.error("[SEADF.Scanner] Evolution cycle failed: #{inspect(reason)}")
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_cast({:register_hook, event_type, callback}, state) do
+    hooks = Map.get(state, :hooks, %{})
+    event_hooks = Map.get(hooks, event_type, [])
+    updated_hooks = Map.put(hooks, event_type, [callback | event_hooks])
+    {:noreply, Map.put(state, :hooks, updated_hooks)}
   end
 
   @impl true
@@ -259,7 +345,7 @@ defmodule Prismatic.SEADF.Scanner do
         end)
 
       {output, _exit_code} ->
-        Logger.warn("[SEADF.Scanner] Dialyzer scan failed: #{output}")
+        Logger.warning("[SEADF.Scanner] Dialyzer scan failed: #{output}")
         []
     end
   end
@@ -283,7 +369,7 @@ defmodule Prismatic.SEADF.Scanner do
         end)
 
       {output, _exit_code} ->
-        Logger.warn("[SEADF.Scanner] Compilation scan failed: #{output}")
+        Logger.warning("[SEADF.Scanner] Compilation scan failed: #{output}")
         []
     end
   end
@@ -391,18 +477,84 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp scan_slow_queries do
-    # Placeholder - would integrate with database monitoring
-    []
+    # Check for potentially slow queries by scanning Ecto queries
+    case System.cmd("grep", ["-r", "-n", "Repo\\.", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+      {output, 0} ->
+        output
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> Enum.filter(&(String.contains?(&1, ["select", "where", "join"]) and not String.contains?(&1, "limit")))
+        |> Enum.take(10)  # Limit to top potential issues
+        |> Enum.map(fn line ->
+          [file, line_no | _] = String.split(line, ":")
+          create_opportunity(
+            :performance_query_optimization,
+            "Potential slow query optimization in #{Path.basename(file)}",
+            %{file: file, line: String.to_integer(line_no || "0"), priority: 70}
+          )
+        end)
+
+      _ -> []
+    end
   end
 
   defp scan_memory_usage do
-    # Placeholder - would integrate with memory monitoring
-    []
+    # Check for memory-intensive patterns
+    memory_patterns = [
+      {"Enum.map.*Enum.map", "Nested Enum operations - consider Stream"},
+      {"String.to_atom", "Memory leak risk - use String.to_existing_atom"},
+      {":ets.new.*public", "Uncontrolled ETS table growth risk"}
+    ]
+
+    Enum.flat_map(memory_patterns, fn {pattern, description} ->
+      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+        {output, 0} ->
+          output
+          |> String.split("\n")
+          |> Enum.reject(&(&1 == ""))
+          |> Enum.take(5)  # Limit per pattern
+          |> Enum.map(fn line ->
+            [file, line_no | _] = String.split(line, ":")
+            create_opportunity(
+              :performance_memory_optimization,
+              description,
+              %{file: file, line: String.to_integer(line_no || "0"), pattern: pattern, priority: 65}
+            )
+          end)
+
+        _ -> []
+      end
+    end)
   end
 
   defp scan_cpu_bottlenecks do
-    # Placeholder - would integrate with CPU monitoring
-    []
+    # Check for CPU-intensive patterns
+    cpu_patterns = [
+      {"Process.sleep", "Blocking CPU operation"},
+      {"Task.await.*infinity", "Infinite await blocks CPU"},
+      {"GenServer.call.*infinity", "Infinite GenServer calls"},
+      {"Enum.reduce.*Enum.reduce", "Nested reduce operations"}
+    ]
+
+    Enum.flat_map(cpu_patterns, fn {pattern, description} ->
+      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+        {output, 0} ->
+          output
+          |> String.split("\n")
+          |> Enum.reject(&(&1 == ""))
+          |> Enum.take(5)  # Limit per pattern
+          |> Enum.map(fn line ->
+            [file, line_no | _] = String.split(line, ":")
+            create_opportunity(
+              :performance_cpu_optimization,
+              description,
+              %{file: file, line: String.to_integer(line_no || "0"), pattern: pattern, priority: 75}
+            )
+          end)
+
+        _ -> []
+      end
+    end)
   end
 
   defp scan_documentation_coverage do
@@ -477,8 +629,53 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp scan_missing_spec do
-    # Similar to missing @doc but for @spec
-    []  # Placeholder for now
+    # Find public functions without @spec annotations
+    case System.cmd("grep", ["-r", "-n", "^  def ", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+      {output, 0} ->
+        output
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> Enum.filter(fn line ->
+          # Filter public functions (not starting with defp)
+          not String.contains?(line, "defp ")
+        end)
+        |> Enum.map(fn line ->
+          [file | rest] = String.split(line, ":")
+          line_no = rest |> hd() |> String.to_integer()
+
+          # Check if there's a @spec above this function (crude check)
+          case File.read(file) do
+            {:ok, content} ->
+              lines = String.split(content, "\n")
+              if line_no > 1 and line_no <= length(lines) do
+                prev_line = Enum.at(lines, line_no - 2, "")
+                if String.contains?(prev_line, "@spec") do
+                  nil  # Has spec
+                else
+                  create_opportunity(
+                    :typespec_addition,
+                    "Add @spec typespec to function in #{Path.basename(file)}:#{line_no}",
+                    %{
+                      file: file,
+                      line: line_no,
+                      function_signature: String.trim(Enum.at(lines, line_no - 1, "")),
+                      type: :missing_spec,
+                      priority: 40
+                    }
+                  )
+                end
+              else
+                nil
+              end
+            _ -> nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.take(15)  # Limit to avoid overwhelming
+      _ -> []
+    end
+  rescue
+    _ -> []
   end
 
   defp scan_test_gaps do
@@ -520,8 +717,41 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp scan_low_coverage do
-    # Placeholder - would integrate with coverage tools
-    []
+    # Use excoveralls or basic test coverage analysis
+    case System.cmd("grep", ["-r", "-n", "defmodule.*Test", "test/", "--include=*.exs"], stderr_to_stdout: true) do
+      {output, 0} ->
+        test_modules = output
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> length()
+
+        case System.cmd("find", ["lib/", "-name", "*.ex", "-type", "f"], stderr_to_stdout: true) do
+          {lib_output, 0} ->
+            lib_modules = lib_output
+            |> String.split("\n")
+            |> Enum.reject(&(&1 == ""))
+            |> length()
+
+            coverage_ratio = if lib_modules > 0, do: test_modules / lib_modules, else: 0.0
+
+            if coverage_ratio < 0.8 do
+              [create_opportunity(
+                :test_coverage_improvement,
+                "Low test coverage detected: #{Float.round(coverage_ratio * 100, 1)}% (target: 80%)",
+                %{
+                  test_modules: test_modules,
+                  lib_modules: lib_modules,
+                  coverage_ratio: coverage_ratio,
+                  priority: 70
+                }
+              )]
+            else
+              []
+            end
+          _ -> []
+        end
+      _ -> []
+    end
   end
 
   defp scan_agent_efficiency do
@@ -540,13 +770,111 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp scan_unused_agents do
-    # Placeholder - would analyze AIAD usage patterns
-    []
+    # Scan for AIAD agents that are defined but never referenced
+    case System.cmd("find", [".aiad/agents/", "-name", "*.agent.md", "-type", "f"], stderr_to_stdout: true) do
+      {output, 0} ->
+        agent_files = output
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+
+        unused_agents = Enum.filter(agent_files, fn agent_file ->
+          agent_name = agent_file
+          |> Path.basename()
+          |> String.replace(".agent.md", "")
+
+          # Check if agent is referenced anywhere
+          case System.cmd("grep", ["-r", agent_name, "apps/", "--include=*.ex", "--include=*.exs"], stderr_to_stdout: true) do
+            {_, exit_code} when exit_code != 0 ->
+              true  # Not found - potentially unused
+            _ ->
+              false  # Found references
+          end
+        end)
+
+        Enum.map(unused_agents, fn agent_file ->
+          agent_name = Path.basename(agent_file, ".agent.md")
+          create_opportunity(
+            :agent_cleanup,
+            "Remove unused AIAD agent: #{agent_name}",
+            %{
+              agent_file: agent_file,
+              agent_name: agent_name,
+              type: :unused_agent,
+              priority: 30
+            }
+          )
+        end)
+        |> Enum.take(5)  # Limit to avoid overwhelming
+      _ -> []
+    end
+  rescue
+    _ -> []
   end
 
   defp scan_coordination_issues do
-    # Placeholder - would analyze agent coordination patterns
-    []
+    # Check for potential agent coordination bottlenecks
+    coordination_issues = []
+
+    # Check for excessive sequential agent calls (should be parallel)
+    case System.cmd("grep", ["-r", "-A5", "-B5", "Task\\.await", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+      {output, 0} ->
+        sequential_patterns = output
+        |> String.split("\n")
+        |> Enum.chunk_every(11)  # 5 before + 1 match + 5 after
+        |> Enum.filter(fn lines ->
+          # Look for multiple Task.await calls in sequence
+          await_count = lines
+          |> Enum.count(fn line -> String.contains?(line, "Task.await") end)
+
+          await_count > 1
+        end)
+        |> Enum.take(3)
+        |> Enum.map(fn _lines ->
+          create_opportunity(
+            :coordination_optimization,
+            "Potential sequential agent execution detected - consider parallelization",
+            %{
+              type: :sequential_coordination,
+              priority: 50
+            }
+          )
+        end)
+
+        coordination_issues ++ sequential_patterns
+      _ -> coordination_issues
+    end
+
+    # Check for missing error handling in agent calls
+    case System.cmd("grep", ["-r", "-n", "Agent\\.", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+      {output, 0} ->
+        agent_calls = output
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> Enum.filter(fn line ->
+          # Look for agent calls without surrounding try/rescue or with clauses
+          not (String.contains?(line, "try") or
+               String.contains?(line, "with") or
+               String.contains?(line, "case"))
+        end)
+        |> Enum.take(5)
+        |> Enum.map(fn line ->
+          [file | _] = String.split(line, ":")
+          create_opportunity(
+            :error_handling_improvement,
+            "Add error handling for agent call in #{Path.basename(file)}",
+            %{
+              file: file,
+              type: :missing_error_handling,
+              priority: 60
+            }
+          )
+        end)
+
+        coordination_issues ++ agent_calls
+      _ -> coordination_issues
+    end
+  rescue
+    _ -> []
   end
 
   defp scan_mycelial_health do
@@ -587,13 +915,171 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp scan_cascade_opportunities do
-    # Placeholder - would analyze code for CASCADE pattern application
-    []
+    # Analyze code for potential CASCADE pattern applications
+    cascade_opportunities = []
+
+    # Look for repeated patterns that could benefit from CASCADE fixes
+    patterns = [
+      # Type mismatch patterns
+      {"String.split.*\\|>.*hd", "Type mismatch CASCADE - consider pattern matching"},
+      {"GenServer.call.*timeout", "Timeout CASCADE - apply contextual timeouts"},
+      {"length.*> 0", "Length check CASCADE - use pattern matching instead"},
+      {"map\\[:.*\\]", "Map access CASCADE - use Map.get for safety"}
+    ]
+
+    Enum.reduce(patterns, cascade_opportunities, fn {pattern, description}, acc ->
+      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+        {output, 0} ->
+          matches = output
+          |> String.split("\n")
+          |> Enum.reject(&(&1 == ""))
+          |> Enum.take(3)  # Limit per pattern
+          |> Enum.map(fn line ->
+            [file | _] = String.split(line, ":")
+            create_opportunity(
+              :cascade_pattern_application,
+              "#{description} in #{Path.basename(file)}",
+              %{
+                file: file,
+                pattern: pattern,
+                type: :cascade_opportunity,
+                priority: 65
+              }
+            )
+          end)
+
+          acc ++ matches
+        _ -> acc
+      end
+    end)
+  rescue
+    _ -> []
   end
 
   defp scan_refactoring_opportunities do
-    # Placeholder - would analyze code complexity and suggest refactoring
-    []
+    # Analyze code for refactoring opportunities based on complexity
+    refactoring_opportunities = []
+
+    # Look for functions with high cyclomatic complexity
+    case System.cmd("grep", ["-r", "-n", "^  def ", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+      {output, 0} ->
+        complex_functions = output
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> Enum.map(fn line ->
+          [file | rest] = String.split(line, ":")
+          line_no = rest |> hd() |> String.to_integer()
+
+          # Read function to analyze complexity (crude analysis)
+          case File.read(file) do
+            {:ok, content} ->
+              lines = String.split(content, "\n")
+              function_lines = get_function_lines(lines, line_no - 1)
+
+              # Count complexity indicators
+              complexity_score = count_complexity_indicators(function_lines)
+
+              if complexity_score > 10 do
+                {file, line_no, complexity_score, function_lines}
+              else
+                nil
+              end
+            _ -> nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.take(5)
+        |> Enum.map(fn {file, line_no, score, _lines} ->
+          create_opportunity(
+            :function_refactoring,
+            "High complexity function in #{Path.basename(file)}:#{line_no} (score: #{score})",
+            %{
+              file: file,
+              line: line_no,
+              complexity_score: score,
+              type: :complex_function,
+              priority: 55
+            }
+          )
+        end)
+
+        refactoring_opportunities ++ complex_functions
+      _ -> refactoring_opportunities
+    end
+
+    # Look for duplicate code patterns
+    case System.cmd("grep", ["-r", "-F", "def ", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+      {output, 0} ->
+        # Simple duplicate detection - look for identical function signatures
+        function_signatures = output
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> Enum.map(fn line ->
+          [file | rest] = String.split(line, ":")
+          signature = rest |> Enum.join(":") |> String.trim()
+          {file, signature}
+        end)
+        |> Enum.group_by(&elem(&1, 1))
+        |> Enum.filter(fn {_sig, files} -> length(files) > 1 end)
+        |> Enum.take(3)
+        |> Enum.map(fn {signature, files} ->
+          file_list = files |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
+          create_opportunity(
+            :duplicate_code_elimination,
+            "Potential duplicate function: #{String.slice(signature, 0, 50)}...",
+            %{
+              files: file_list,
+              signature: signature,
+              type: :duplicate_function,
+              priority: 45
+            }
+          )
+        end)
+
+        refactoring_opportunities ++ function_signatures
+      _ -> refactoring_opportunities
+    end
+  rescue
+    _ -> []
+  end
+
+  # Helper function to extract function lines
+  defp get_function_lines(all_lines, start_index) when start_index < length(all_lines) do
+    # Simple function boundary detection (until next 'def' or 'defp' or 'end')
+    all_lines
+    |> Enum.drop(start_index)
+    |> Enum.take_while(fn line ->
+      trimmed = String.trim(line)
+      not (String.starts_with?(trimmed, "def ") or
+           String.starts_with?(trimmed, "defp ") or
+           String.starts_with?(trimmed, "end"))
+    end)
+  end
+  defp get_function_lines(_all_lines, _start_index), do: []
+
+  # Helper function to count complexity indicators
+  defp count_complexity_indicators(function_lines) do
+    function_lines
+    |> Enum.reduce(0, fn line, acc ->
+      complexity = 0
+      complexity = complexity + count_occurrences(line, "if ")
+      complexity = complexity + count_occurrences(line, "case ")
+      complexity = complexity + count_occurrences(line, "cond ")
+      complexity = complexity + count_occurrences(line, "with ")
+      complexity = complexity + count_occurrences(line, "try ")
+      complexity = complexity + count_occurrences(line, "rescue ")
+      complexity = complexity + count_occurrences(line, "catch ")
+      complexity = complexity + count_occurrences(line, "->")
+      acc + complexity
+    end)
+  end
+
+  defp count_occurrences(string, substring) do
+    string
+    |> String.split(substring)
+    |> length()
+    |> Kernel.-(1)
+    |> max(0)
   end
 
   ## Opportunity Creation and Prioritization
@@ -845,6 +1331,20 @@ defmodule Prismatic.SEADF.Scanner do
       version: "1.0",
       loaded_at: DateTime.utc_now()
     }
+  end
+
+  defp fire_hooks(event_type, data, state) do
+    hooks = Map.get(state, :hooks, %{})
+    event_hooks = Map.get(hooks, event_type, [])
+
+    Enum.each(event_hooks, fn callback ->
+      try do
+        callback.(data)
+      rescue
+        e ->
+          Logger.error("[SEADF.Scanner] Hook execution failed: #{inspect(e)}")
+      end
+    end)
   end
 
   defp map_credo_priority(priority) when priority >= 100, do: 90

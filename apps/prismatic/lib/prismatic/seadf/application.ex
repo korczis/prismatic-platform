@@ -41,6 +41,17 @@ defmodule Prismatic.SEADF.Application do
   use Application
   require Logger
 
+  # Required for child_spec when used as supervisor child
+  def child_spec(opts) do
+    %{
+      id: __MODULE__,
+      start: {__MODULE__, :start, [:normal, opts]},
+      type: :supervisor,
+      restart: :permanent,
+      shutdown: :infinity
+    }
+  end
+
   @impl true
   def start(_type, _args) do
     Logger.info("[SEADF] Starting Self-Evolving Autonomous Development Framework")
@@ -248,5 +259,215 @@ defmodule Prismatic.SEADF.Application do
   def handle_info(:startup_report, state) do
     Prismatic.SEADF.AutonomousReporter.generate_executive_report()
     {:noreply, state}
+  end
+
+  ## Public API for MCP Integration
+
+  @doc """
+  Get SEADF framework status for specified scope.
+
+  Returns comprehensive status information about SEADF subsystems.
+  """
+  @spec get_status(String.t() | atom()) :: {:ok, map()} | {:error, term()}
+  def get_status(scope \\ "ecosystem") do
+    scope_atom = if is_binary(scope), do: String.to_existing_atom(scope), else: scope
+
+    try do
+      case scope_atom do
+        :ecosystem ->
+          {:ok, get_ecosystem_status()}
+        :scanner ->
+          {:ok, get_subsystem_status(:scanner)}
+        :pipeline ->
+          {:ok, get_subsystem_status(:pipeline)}
+        :quality_guardian ->
+          {:ok, get_subsystem_status(:quality_guardian)}
+        :knowledge_sync ->
+          {:ok, get_subsystem_status(:knowledge_sync)}
+        :cross_domain ->
+          {:ok, get_subsystem_status(:cross_domain)}
+        :reporter ->
+          {:ok, get_subsystem_status(:reporter)}
+        _ ->
+          {:ok, get_ecosystem_status()}
+      end
+    rescue
+      ArgumentError ->
+        {:ok, get_ecosystem_status()}
+      e ->
+        {:error, {:status_failed, e}}
+    end
+  end
+
+  @doc """
+  Control a specific SEADF subsystem.
+
+  Supports start, stop, restart, status, and configure actions.
+  """
+  @spec control_subsystem(map()) :: {:ok, map()} | {:error, term()}
+  def control_subsystem(params) do
+    subsystem = params[:subsystem] || params["subsystem"]
+    action = params[:action] || params["action"]
+    configuration = params[:configuration] || params["configuration"] || %{}
+    force = params[:force] || params["force"] || false
+
+    try do
+      case action do
+        action when action in ["start", :start] ->
+          start_subsystem(subsystem, force)
+        action when action in ["stop", :stop] ->
+          stop_subsystem(subsystem, force)
+        action when action in ["restart", :restart] ->
+          restart_subsystem(subsystem, force)
+        action when action in ["status", :status] ->
+          {:ok, get_subsystem_status(subsystem)}
+        action when action in ["configure", :configure] ->
+          configure_subsystem(subsystem, configuration)
+        _ ->
+          {:error, {:unknown_action, action}}
+      end
+    rescue
+      e ->
+        {:error, {:control_failed, e}}
+    end
+  end
+
+  ## Private helpers for status and control
+
+  defp get_ecosystem_status do
+    %{
+      status: :active,
+      message: "SEADF Framework operational",
+      subsystems: %{
+        scanner: get_subsystem_health(:scanner),
+        pipeline: get_subsystem_health(:pipeline),
+        quality_guardian: get_subsystem_health(:quality_guardian),
+        knowledge_sync: get_subsystem_health(:knowledge_sync),
+        cross_domain_innovator: get_subsystem_health(:cross_domain_innovator),
+        autonomous_reporter: get_subsystem_health(:autonomous_reporter)
+      },
+      health_score: calculate_overall_health(),
+      uptime: get_uptime(),
+      last_activity: DateTime.utc_now()
+    }
+  end
+
+  defp get_subsystem_status(subsystem) do
+    module = get_subsystem_module(subsystem)
+
+    case module do
+      nil ->
+        %{status: :unknown, message: "Unknown subsystem: #{subsystem}"}
+      mod ->
+        try do
+          if function_exported?(mod, :get_status, 0) do
+            mod.get_status()
+          else
+            %{status: :active, module: mod, health: :healthy}
+          end
+        rescue
+          _ -> %{status: :degraded, module: mod, health: :unknown}
+        end
+    end
+  end
+
+  defp get_subsystem_health(subsystem) do
+    module = get_subsystem_module(subsystem)
+
+    case module do
+      nil -> :unknown
+      mod ->
+        if Process.whereis(mod), do: :healthy, else: :stopped
+    end
+  end
+
+  defp get_subsystem_module(subsystem) when is_binary(subsystem) do
+    get_subsystem_module(String.to_existing_atom(subsystem))
+  rescue
+    _ -> nil
+  end
+
+  defp get_subsystem_module(subsystem) when is_atom(subsystem) do
+    case subsystem do
+      :scanner -> Prismatic.SEADF.Scanner
+      :pipeline -> Prismatic.SEADF.Pipeline
+      :quality_guardian -> Prismatic.SEADF.QualityGuardian
+      :knowledge_sync -> Prismatic.SEADF.KnowledgeSync
+      :cross_domain -> Prismatic.SEADF.CrossDomainInnovator
+      :cross_domain_innovator -> Prismatic.SEADF.CrossDomainInnovator
+      :reporter -> Prismatic.SEADF.AutonomousReporter
+      :autonomous_reporter -> Prismatic.SEADF.AutonomousReporter
+      _ -> nil
+    end
+  end
+
+  defp calculate_overall_health do
+    subsystems = [:scanner, :pipeline, :quality_guardian, :knowledge_sync, :cross_domain_innovator, :autonomous_reporter]
+
+    healthy_count = Enum.count(subsystems, fn sub ->
+      get_subsystem_health(sub) == :healthy
+    end)
+
+    Float.round(healthy_count / length(subsystems) * 100, 1)
+  end
+
+  defp get_uptime do
+    # Return framework uptime in seconds
+    case :ets.lookup(:seadf_metrics, :start_time) do
+      [{:start_time, start_time}] ->
+        DateTime.diff(DateTime.utc_now(), start_time, :second)
+      [] ->
+        0
+    end
+  end
+
+  defp start_subsystem(subsystem, _force) do
+    module = get_subsystem_module(subsystem)
+
+    case module do
+      nil -> {:error, {:unknown_subsystem, subsystem}}
+      mod ->
+        case DynamicSupervisor.start_child(Prismatic.SEADF.DynamicSupervisor, {mod, %{}}) do
+          {:ok, pid} -> {:ok, %{status: :started, pid: pid, subsystem: subsystem}}
+          {:error, {:already_started, pid}} -> {:ok, %{status: :already_running, pid: pid}}
+          error -> error
+        end
+    end
+  end
+
+  defp stop_subsystem(subsystem, _force) do
+    module = get_subsystem_module(subsystem)
+
+    case module do
+      nil -> {:error, {:unknown_subsystem, subsystem}}
+      mod ->
+        case Process.whereis(mod) do
+          nil -> {:ok, %{status: :already_stopped, subsystem: subsystem}}
+          pid ->
+            GenServer.stop(pid, :normal, 5000)
+            {:ok, %{status: :stopped, subsystem: subsystem}}
+        end
+    end
+  end
+
+  defp restart_subsystem(subsystem, force) do
+    with {:ok, _} <- stop_subsystem(subsystem, force),
+         {:ok, result} <- start_subsystem(subsystem, force) do
+      {:ok, Map.put(result, :status, :restarted)}
+    end
+  end
+
+  defp configure_subsystem(subsystem, configuration) do
+    module = get_subsystem_module(subsystem)
+
+    case module do
+      nil -> {:error, {:unknown_subsystem, subsystem}}
+      mod ->
+        if function_exported?(mod, :configure, 1) do
+          mod.configure(configuration)
+        else
+          {:ok, %{status: :configured, subsystem: subsystem, configuration: configuration}}
+        end
+    end
   end
 end

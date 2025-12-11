@@ -11,7 +11,7 @@ defmodule Prismatic.Healing.WarningSupervisor do
   use Supervisor
   require Logger
 
-  alias Prismatic.Healing.{WarningAggregator, WarningLoggerBackend, HealthIntegration}
+  alias Prismatic.Healing.{WarningAggregator, WarningLoggerBackend, HealthIntegration, WarningStore, TelemetryErrorHandler}
 
   def start_link(opts) do
     Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
@@ -23,9 +23,12 @@ defmodule Prismatic.Healing.WarningSupervisor do
     self_healing_enabled = Keyword.get(opts, :self_healing_enabled, true)
     logger_backend_enabled = Keyword.get(opts, :logger_backend_enabled, true)
     health_integration_enabled = Keyword.get(opts, :health_integration_enabled, true)
+    telemetry_error_enabled = Keyword.get(opts, :telemetry_error_enabled, true)
 
     children = [
-      # Start the warning aggregator first
+      # Start the warning store first (required by aggregator)
+      {WarningStore, []},
+      # Start the warning aggregator second (depends on WarningStore)
       {WarningAggregator, [self_healing_enabled: self_healing_enabled]}
     ]
 
@@ -50,8 +53,21 @@ defmodule Prismatic.Healing.WarningSupervisor do
       end)
     end
 
+    # Attach telemetry error handlers after supervisor starts
+    if telemetry_error_enabled do
+      Task.start(fn ->
+        # Wait a bit for the supervisor to be fully started
+        receive do
+        after
+          1500 -> :ok
+        end
+
+        attach_telemetry_handlers()
+      end)
+    end
+
     Logger.info(
-      "[WarningSupervisor] Starting with self-healing: #{self_healing_enabled}, logger backend: #{logger_backend_enabled}"
+      "[WarningSupervisor] Starting with self-healing: #{self_healing_enabled}, logger backend: #{logger_backend_enabled}, telemetry errors: #{telemetry_error_enabled}"
     )
 
     Supervisor.init(children, strategy: :one_for_one)
@@ -96,9 +112,38 @@ defmodule Prismatic.Healing.WarningSupervisor do
   end
 
   @doc """
+  Attach telemetry error handlers for runtime error capture.
+  """
+  def attach_telemetry_handlers do
+    case TelemetryErrorHandler.attach_all() do
+      :ok ->
+        Logger.info("[WarningSupervisor] Telemetry error handlers attached successfully")
+
+      error ->
+        Logger.error(
+          "[WarningSupervisor] Failed to attach telemetry error handlers: #{inspect(error)}"
+        )
+    end
+  end
+
+  @doc """
+  Detach telemetry error handlers.
+  """
+  def detach_telemetry_handlers do
+    TelemetryErrorHandler.detach_all()
+    Logger.info("[WarningSupervisor] Telemetry error handlers detached")
+  end
+
+  @doc """
   Get the status of the warning system.
   """
   def status do
+    store_status =
+      case Process.whereis(WarningStore) do
+        pid when is_pid(pid) -> :running
+        nil -> :not_running
+      end
+
     aggregator_status =
       case Process.whereis(WarningAggregator) do
         pid when is_pid(pid) -> :running
@@ -138,6 +183,16 @@ defmodule Prismatic.Healing.WarningSupervisor do
         %{}
       end
 
+    store_stats =
+      if store_status == :running do
+        case WarningStore.get_stats() do
+          {:ok, stats} -> stats
+          {:error, _} -> %{}
+        end
+      else
+        %{}
+      end
+
     health_trends =
       if health_integration_status == :running do
         try do
@@ -151,10 +206,12 @@ defmodule Prismatic.Healing.WarningSupervisor do
 
     %{
       supervisor: :running,
+      store: store_status,
       aggregator: aggregator_status,
       health_integration: health_integration_status,
       logger_backend: backend_status,
       stats: stats,
+      store_stats: store_stats,
       health_trends: health_trends
     }
   end
