@@ -443,12 +443,14 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapterTest do
       without: proper: closing
       """
 
-      result = OSINTOrchestrationAdapter.yaml_workflow_to_jobs(invalid_yaml, "test-session-invalid")
+      result =
+        OSINTOrchestrationAdapter.yaml_workflow_to_jobs(invalid_yaml, "test-session-invalid")
 
       # Should return error, not crash
       case result do
         {:error, _reason} -> :ok
-        {:ok, _} -> :ok  # May return empty jobs list
+        # May return empty jobs list
+        {:ok, _} -> :ok
       end
     end
 
@@ -470,7 +472,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapterTest do
         name: minimal
       """
 
-      result = OSINTOrchestrationAdapter.yaml_workflow_to_jobs(minimal_yaml, "test-session-minimal")
+      result =
+        OSINTOrchestrationAdapter.yaml_workflow_to_jobs(minimal_yaml, "test-session-minimal")
 
       case result do
         {:ok, jobs} ->
@@ -608,7 +611,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapterTest do
         priority: :normal
       }
 
-      result = OSINTOrchestrationAdapter.execute_osint_workflow(investigation_spec, %{timeout: 30_000})
+      result =
+        OSINTOrchestrationAdapter.execute_osint_workflow(investigation_spec, %{timeout: 30_000})
 
       case result do
         {:ok, session, artifacts} ->

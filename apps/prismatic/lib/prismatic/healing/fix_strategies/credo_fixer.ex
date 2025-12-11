@@ -94,9 +94,7 @@ defmodule Prismatic.Healing.FixStrategies.CredoFixer do
               new_content = Enum.join(new_lines, "\n")
               File.write!(source_file, new_content)
 
-              Logger.info(
-                "[CredoFixer] Fixed unsafe map access at #{source_file}:#{source_line}"
-              )
+              Logger.info("[CredoFixer] Fixed unsafe map access at #{source_file}:#{source_line}")
 
               {:ok, :fixed,
                %{

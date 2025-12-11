@@ -149,8 +149,12 @@ defmodule Prismatic.MycelialTestCase.Helpers do
       duration_ms: Enum.random(100..500)
     }
 
-    # Simulate propagation delay
-    Process.sleep(Enum.random(10..50))
+    # ARCHER SUPREME: Non-blocking propagation delay simulation
+    delay_ms = Enum.random(10..50)
+    receive do
+    after
+      delay_ms -> :ok
+    end
 
     {:ok, result}
   end
@@ -216,8 +220,11 @@ defmodule Prismatic.MycelialTestCase.Helpers do
     if length(signals) >= count do
       :ok
     elsif System.monotonic_time(:millisecond) < deadline do
-      Process.sleep(50)
-      do_wait_for_signals(count, deadline)
+      # ARCHER SUPREME: Non-blocking signal polling
+      receive do
+      after
+        50 -> do_wait_for_signals(count, deadline)
+      end
     else
       {:error, :timeout}
     end

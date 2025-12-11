@@ -460,7 +460,12 @@ defmodule Prismatic.Healing.AutoFixer do
   Fix all stored warnings with auto-commit for each fix.
   FULL AUTO mode - processes all warnings and commits fixes.
   """
-  @spec fix_all_and_commit() :: %{fixed: integer(), committed: integer(), skipped: integer(), errors: integer()}
+  @spec fix_all_and_commit() :: %{
+          fixed: integer(),
+          committed: integer(),
+          skipped: integer(),
+          errors: integer()
+        }
   def fix_all_and_commit do
     # Get warnings from both ETS (recent) and Store (persistent)
     ets_warnings = WarningAggregator.get_warnings(limit: 1000)
@@ -474,7 +479,8 @@ defmodule Prismatic.Healing.AutoFixer do
     all_warnings = ets_warnings ++ store_warnings
 
     results =
-      Enum.reduce(all_warnings, %{fixed: 0, committed: 0, skipped: 0, errors: 0}, fn warning, acc ->
+      Enum.reduce(all_warnings, %{fixed: 0, committed: 0, skipped: 0, errors: 0}, fn warning,
+                                                                                     acc ->
         case fix_and_commit(warning) do
           {:ok, :fixed} -> %{acc | fixed: acc.fixed + 1, committed: acc.committed + 1}
           {:ok, :no_fix_needed} -> %{acc | skipped: acc.skipped + 1}
@@ -544,7 +550,9 @@ defmodule Prismatic.Healing.AutoFixer do
             end
           end)
 
-        Logger.info("[AutoFixer] Credo violations: #{results.fixed} fixed, #{results.skipped} skipped")
+        Logger.info(
+          "[AutoFixer] Credo violations: #{results.fixed} fixed, #{results.skipped} skipped"
+        )
 
         results
     end

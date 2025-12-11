@@ -157,7 +157,7 @@ defmodule Prismatic.Application do
           # which blocks application startup during development. Made conditional to allow
           # testing and development to proceed while SEADF prerequisites are being met.
           if Application.get_env(:prismatic, :env, :prod) != :test and
-             Application.get_env(:prismatic, :seadf_enabled, false) do
+               Application.get_env(:prismatic, :seadf_enabled, false) do
             Prismatic.SEADF.Application
           end,
 

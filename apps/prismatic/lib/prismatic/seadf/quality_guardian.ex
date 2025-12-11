@@ -52,7 +52,8 @@ defmodule Prismatic.SEADF.QualityGuardian do
   @default_auto_fix_threshold 95
   @default_critical_threshold 90
   @default_emergency_threshold 85
-  @max_history_entries 288  # 24 hours of 5-minute intervals
+  # 24 hours of 5-minute intervals
+  @max_history_entries 288
 
   ## Public API
 
@@ -146,9 +147,13 @@ defmodule Prismatic.SEADF.QualityGuardian do
     }
 
     # Perform initial quality check
-    schedule_quality_check(1000)  # Check after 1 second
+    # Check after 1 second
+    schedule_quality_check(1000)
 
-    Logger.info("[SEADF.QualityGuardian] Quality guardian initialized - monitoring every #{check_interval}ms")
+    Logger.info(
+      "[SEADF.QualityGuardian] Quality guardian initialized - monitoring every #{check_interval}ms"
+    )
+
     {:ok, state}
   end
 
@@ -235,11 +240,12 @@ defmodule Prismatic.SEADF.QualityGuardian do
     case perform_quality_assessment() do
       {:ok, assessment, state_updates} ->
         # Trigger domain fixes for any violations
-        fix_result = if assessment.violations_by_type.total > 0 do
-          trigger_domain_fixes(assessment.domain_violations)
-        else
-          {:ok, 0}
-        end
+        fix_result =
+          if assessment.violations_by_type.total > 0 do
+            trigger_domain_fixes(assessment.domain_violations)
+          else
+            {:ok, 0}
+          end
 
         case fix_result do
           {:ok, fixes_count} ->
@@ -250,8 +256,9 @@ defmodule Prismatic.SEADF.QualityGuardian do
               executed_at: DateTime.utc_now()
             }
 
-            new_state = Map.merge(state, state_updates)
-            |> Map.put(:fixes_applied, state.fixes_applied + fixes_count)
+            new_state =
+              Map.merge(state, state_updates)
+              |> Map.put(:fixes_applied, state.fixes_applied + fixes_count)
 
             {:reply, {:ok, result}, new_state}
 
@@ -306,7 +313,10 @@ defmodule Prismatic.SEADF.QualityGuardian do
           case parse_quality_output(output) do
             {:ok, assessment} ->
               duration = System.monotonic_time(:millisecond) - start_time
-              Logger.debug("[SEADF.QualityGuardian] Quality assessment completed in #{duration}ms: #{assessment.overall_score}/100")
+
+              Logger.debug(
+                "[SEADF.QualityGuardian] Quality assessment completed in #{duration}ms: #{assessment.overall_score}/100"
+              )
 
               state_updates = %{
                 current_score: assessment.overall_score,
@@ -322,7 +332,6 @@ defmodule Prismatic.SEADF.QualityGuardian do
         {output, exit_code} ->
           {:error, {:quality_gates_failed, exit_code, output}}
       end
-
     rescue
       error ->
         {:error, {:assessment_crashed, error}}
@@ -351,7 +360,6 @@ defmodule Prismatic.SEADF.QualityGuardian do
       }
 
       {:ok, assessment}
-
     rescue
       error ->
         {:error, {:parse_error, error}}
@@ -387,10 +395,11 @@ defmodule Prismatic.SEADF.QualityGuardian do
     full_text = Enum.join(lines, " ")
 
     Enum.reduce(domain_patterns, %{}, fn {domain, pattern}, acc ->
-      violations = case Regex.run(pattern, full_text) do
-        [_, count] -> String.to_integer(count)
-        _ -> 0
-      end
+      violations =
+        case Regex.run(pattern, full_text) do
+          [_, count] -> String.to_integer(count)
+          _ -> 0
+        end
 
       Map.put(acc, domain, violations)
     end)
@@ -414,6 +423,7 @@ defmodule Prismatic.SEADF.QualityGuardian do
 
   defp count_critical_violations(domain_violations) do
     critical_domains = ["Memory safety", "Dialyzer", "Compilation"]
+
     Enum.reduce(critical_domains, 0, fn domain, acc ->
       acc + Map.get(domain_violations, domain, 0)
     end)
@@ -421,6 +431,7 @@ defmodule Prismatic.SEADF.QualityGuardian do
 
   defp count_high_violations(domain_violations) do
     high_domains = ["Unsafe map access", "Timing patterns", "Performance"]
+
     Enum.reduce(high_domains, 0, fn domain, acc ->
       acc + Map.get(domain_violations, domain, 0)
     end)
@@ -428,6 +439,7 @@ defmodule Prismatic.SEADF.QualityGuardian do
 
   defp count_medium_violations(domain_violations) do
     medium_domains = ["Credo", "Guard functions", "Regression prevention"]
+
     Enum.reduce(medium_domains, 0, fn domain, acc ->
       acc + Map.get(domain_violations, domain, 0)
     end)
@@ -435,6 +447,7 @@ defmodule Prismatic.SEADF.QualityGuardian do
 
   defp count_low_violations(domain_violations) do
     low_domains = ["Todo management", "Typespec coverage", "Impl coverage", "Datetime precision"]
+
     Enum.reduce(low_domains, 0, fn domain, acc ->
       acc + Map.get(domain_violations, domain, 0)
     end)
@@ -446,9 +459,10 @@ defmodule Prismatic.SEADF.QualityGuardian do
     base_state = Map.merge(%__MODULE__{}, state_updates)
     current_violations = Map.get(base_state, :violations_detected, 0)
 
-    new_state = base_state
-    |> add_to_history(assessment)
-    |> Map.put(:violations_detected, current_violations + assessment.violations_by_type.total)
+    new_state =
+      base_state
+      |> add_to_history(assessment)
+      |> Map.put(:violations_detected, current_violations + assessment.violations_by_type.total)
 
     # Determine action based on score
     cond do
@@ -489,7 +503,9 @@ defmodule Prismatic.SEADF.QualityGuardian do
   end
 
   defp handle_good_quality(assessment, state) do
-    Logger.debug("[SEADF.QualityGuardian] Good quality maintained: #{assessment.overall_score}/100")
+    Logger.debug(
+      "[SEADF.QualityGuardian] Good quality maintained: #{assessment.overall_score}/100"
+    )
 
     # Update metrics
     :ets.insert(:seadf_metrics, {:quality_status, :good})
@@ -498,7 +514,9 @@ defmodule Prismatic.SEADF.QualityGuardian do
   end
 
   defp handle_degraded_quality(assessment, state) do
-    Logger.info("[SEADF.QualityGuardian] Quality degraded to #{assessment.overall_score}/100 - triggering auto-fix")
+    Logger.info(
+      "[SEADF.QualityGuardian] Quality degraded to #{assessment.overall_score}/100 - triggering auto-fix"
+    )
 
     # Trigger automatic fixes
     case trigger_domain_fixes(assessment.domain_violations) do
@@ -518,7 +536,9 @@ defmodule Prismatic.SEADF.QualityGuardian do
   end
 
   defp handle_critical_quality(assessment, state) do
-    Logger.warning("[SEADF.QualityGuardian] Critical quality degradation: #{assessment.overall_score}/100")
+    Logger.warning(
+      "[SEADF.QualityGuardian] Critical quality degradation: #{assessment.overall_score}/100"
+    )
 
     # Escalate to autonomous engine
     escalate_to_autonomous_engine(assessment, :critical_degradation)
@@ -530,7 +550,9 @@ defmodule Prismatic.SEADF.QualityGuardian do
   end
 
   defp handle_emergency_quality(assessment, state) do
-    Logger.error("[SEADF.QualityGuardian] EMERGENCY: Quality score critical: #{assessment.overall_score}/100")
+    Logger.error(
+      "[SEADF.QualityGuardian] EMERGENCY: Quality score critical: #{assessment.overall_score}/100"
+    )
 
     # Send human notification
     send_human_notification(assessment, :emergency)
@@ -553,9 +575,10 @@ defmodule Prismatic.SEADF.QualityGuardian do
     fix_plans = create_fix_plans(domain_violations)
 
     # Execute fixes in priority order
-    results = Enum.map(fix_plans, fn plan ->
-      execute_domain_fix(plan)
-    end)
+    results =
+      Enum.map(fix_plans, fn plan ->
+        execute_domain_fix(plan)
+      end)
 
     # Aggregate results
     successful_fixes = Enum.count(results, fn {status, _} -> status == :ok end)
@@ -584,19 +607,26 @@ defmodule Prismatic.SEADF.QualityGuardian do
   end
 
   defp execute_domain_fix(plan) do
-    Logger.debug("[SEADF.QualityGuardian] Executing fix for #{plan.domain}: #{plan.violations} violations")
+    Logger.debug(
+      "[SEADF.QualityGuardian] Executing fix for #{plan.domain}: #{plan.violations} violations"
+    )
 
     try do
       case plan.fixer_module.fix_violations(plan.violations) do
         {:ok, fixes_applied} ->
-          Logger.info("[SEADF.QualityGuardian] Successfully fixed #{fixes_applied} #{plan.domain} violations")
+          Logger.info(
+            "[SEADF.QualityGuardian] Successfully fixed #{fixes_applied} #{plan.domain} violations"
+          )
+
           {:ok, fixes_applied}
 
         {:error, reason} ->
-          Logger.error("[SEADF.QualityGuardian] Fix failed for #{plan.domain}: #{inspect(reason)}")
+          Logger.error(
+            "[SEADF.QualityGuardian] Fix failed for #{plan.domain}: #{inspect(reason)}"
+          )
+
           {:error, reason}
       end
-
     rescue
       error ->
         Logger.error("[SEADF.QualityGuardian] Fix crashed for #{plan.domain}: #{inspect(error)}")
@@ -696,12 +726,13 @@ defmodule Prismatic.SEADF.QualityGuardian do
       ["mix", "compile", "--warnings-as-errors", "--force"]
     ]
 
-    results = Enum.map(commands, fn cmd ->
-      case System.cmd(List.first(cmd), Enum.drop(cmd, 1), stderr_to_stdout: true) do
-        {_output, 0} -> :ok
-        {output, _} -> {:error, output}
-      end
-    end)
+    results =
+      Enum.map(commands, fn cmd ->
+        case System.cmd(List.first(cmd), Enum.drop(cmd, 1), stderr_to_stdout: true) do
+          {_output, 0} -> :ok
+          {output, _} -> {:error, output}
+        end
+      end)
 
     if Enum.all?(results, &(&1 == :ok)) do
       Logger.info("[SEADF.QualityGuardian] Nuclear cache invalidation successful")
@@ -759,8 +790,9 @@ defmodule Prismatic.SEADF.QualityGuardian do
   ## Utility Functions
 
   defp add_to_history(state, assessment) do
-    new_history = [assessment | state.score_history]
-    |> Enum.take(@max_history_entries)
+    new_history =
+      [assessment | state.score_history]
+      |> Enum.take(@max_history_entries)
 
     %{state | score_history: new_history}
   end

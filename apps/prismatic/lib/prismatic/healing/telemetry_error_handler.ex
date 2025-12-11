@@ -38,10 +38,16 @@ defmodule Prismatic.Healing.TelemetryErrorHandler do
 
     Enum.each(events, fn event_id ->
       case :telemetry.detach(event_id) do
-        :ok -> :ok
-        {:error, :not_found} -> :ok
+        :ok ->
+          :ok
+
+        {:error, :not_found} ->
+          :ok
+
         {:error, reason} ->
-          Logger.warning("[TelemetryErrorHandler] Failed to detach #{event_id}: #{inspect(reason)}")
+          Logger.warning(
+            "[TelemetryErrorHandler] Failed to detach #{event_id}: #{inspect(reason)}"
+          )
       end
     end)
 
@@ -245,9 +251,7 @@ defmodule Prismatic.Healing.TelemetryErrorHandler do
       rescue
         error ->
           # Don't crash telemetry - log and continue
-          Logger.warning(
-            "[TelemetryErrorHandler] Error processing telemetry: #{inspect(error)}"
-          )
+          Logger.warning("[TelemetryErrorHandler] Error processing telemetry: #{inspect(error)}")
       end
     end)
   end
@@ -295,16 +299,16 @@ defmodule Prismatic.Healing.TelemetryErrorHandler do
   defp extract_error_details(metadata) do
     error_message =
       metadata[:error] ||
-      metadata[:reason] ||
-      metadata[:exception] ||
-      metadata[:message] ||
-      "Unknown telemetry error"
+        metadata[:reason] ||
+        metadata[:exception] ||
+        metadata[:message] ||
+        "Unknown telemetry error"
 
     error_reason =
       metadata[:reason] ||
-      metadata[:error_reason] ||
-      metadata[:cause] ||
-      :unknown
+        metadata[:error_reason] ||
+        metadata[:cause] ||
+        :unknown
 
     {to_string(error_message), error_reason}
   end

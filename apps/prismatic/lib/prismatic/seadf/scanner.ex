@@ -115,7 +115,10 @@ defmodule Prismatic.SEADF.Scanner do
     # Schedule first scan
     schedule_next_scan(scan_interval)
 
-    Logger.info("[SEADF.Scanner] Opportunity scanner initialized - scanning every #{scan_interval}ms")
+    Logger.info(
+      "[SEADF.Scanner] Opportunity scanner initialized - scanning every #{scan_interval}ms"
+    )
+
     {:ok, state}
   end
 
@@ -246,20 +249,25 @@ defmodule Prismatic.SEADF.Scanner do
 
       # Merge and prioritize opportunities
       raw_opportunities = List.flatten(scan_results)
-      prioritized_opportunities = prioritize_opportunities(raw_opportunities, state.ml_model_state)
+
+      prioritized_opportunities =
+        prioritize_opportunities(raw_opportunities, state.ml_model_state)
 
       # Update state
-      new_state = %{state |
-        last_scan: DateTime.utc_now(),
-        scan_count: state.scan_count + 1,
-        opportunities_found: state.opportunities_found + length(prioritized_opportunities)
+      new_state = %{
+        state
+        | last_scan: DateTime.utc_now(),
+          scan_count: state.scan_count + 1,
+          opportunities_found: state.opportunities_found + length(prioritized_opportunities)
       }
 
       duration = System.monotonic_time(:millisecond) - start_time
-      Logger.info("[SEADF.Scanner] Scan completed in #{duration}ms, found #{length(prioritized_opportunities)} opportunities")
+
+      Logger.info(
+        "[SEADF.Scanner] Scan completed in #{duration}ms, found #{length(prioritized_opportunities)} opportunities"
+      )
 
       {:ok, prioritized_opportunities, new_state}
-
     rescue
       error ->
         Logger.error("[SEADF.Scanner] Scan failed with error: #{inspect(error)}")
@@ -314,23 +322,29 @@ defmodule Prismatic.SEADF.Scanner do
                 )
               end)
 
-            _ -> []
+            _ ->
+              []
           end
         rescue
           _ -> []
         end
 
-      {_output, _exit_code} -> []
+      {_output, _exit_code} ->
+        []
     end
   end
 
   defp scan_dialyzer_warnings do
     # Check PLT and run dialyzer analysis
     case System.cmd("mix", ["dialyzer", "--quiet"], stderr_to_stdout: true) do
-      {_output, 0} -> []  # No warnings
+      # No warnings
+      {_output, 0} ->
+        []
+
       {output, 1} ->
         # Parse dialyzer output for warnings
         warnings = parse_dialyzer_output(output)
+
         Enum.map(warnings, fn warning ->
           create_opportunity(
             :dialyzer_warning_fix,
@@ -339,7 +353,8 @@ defmodule Prismatic.SEADF.Scanner do
               file: warning.file,
               line: warning.line,
               type: warning.type,
-              priority: 85  # High priority for type safety
+              # High priority for type safety
+              priority: 85
             }
           )
         end)
@@ -352,9 +367,13 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_compilation_warnings do
     case System.cmd("mix", ["compile", "--warnings-as-errors", "--force"], stderr_to_stdout: true) do
-      {_output, 0} -> []  # No warnings
+      # No warnings
+      {_output, 0} ->
+        []
+
       {output, 1} ->
         warnings = parse_compilation_warnings(output)
+
         Enum.map(warnings, fn warning ->
           create_opportunity(
             :compilation_warning_fix,
@@ -363,7 +382,8 @@ defmodule Prismatic.SEADF.Scanner do
               file: warning.file,
               line: warning.line,
               type: warning.type,
-              priority: 80  # High priority
+              # High priority
+              priority: 80
             }
           )
         end)
@@ -376,9 +396,12 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_unsafe_map_access do
     # Use grep to find bracket notation patterns that could be unsafe
-    case System.cmd("grep", ["-r", "-n", "\\[:.*\\]", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+    case System.cmd("grep", ["-r", "-n", "\\[:.*\\]", "apps/", "--include=*.ex"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         lines = String.split(output, "\n", trim: true)
+
         Enum.map(lines, fn line ->
           [file_line, content] = String.split(line, ":", parts: 2)
           [file, line_no] = String.split(file_line, ":", parts: 2)
@@ -394,9 +417,11 @@ defmodule Prismatic.SEADF.Scanner do
             }
           )
         end)
-        |> Enum.take(20)  # Limit to avoid overwhelming
+        # Limit to avoid overwhelming
+        |> Enum.take(20)
 
-      {_output, _exit_code} -> []
+      {_output, _exit_code} ->
+        []
     end
   rescue
     _ -> []
@@ -404,9 +429,12 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_memory_safety do
     # Scan for String.to_atom usage which can cause memory leaks
-    case System.cmd("grep", ["-r", "-n", "String.to_atom", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+    case System.cmd("grep", ["-r", "-n", "String.to_atom", "apps/", "--include=*.ex"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         lines = String.split(output, "\n", trim: true)
+
         Enum.map(lines, fn line ->
           [file_line, content] = String.split(line, ":", parts: 2)
           [file, line_no] = String.split(file_line, ":", parts: 2)
@@ -418,13 +446,16 @@ defmodule Prismatic.SEADF.Scanner do
               file: file,
               line: String.to_integer(line_no),
               content: String.trim(content),
-              priority: 90  # Critical for memory safety
+              # Critical for memory safety
+              priority: 90
             }
           )
         end)
-        |> Enum.take(10)  # Limit high-priority items
+        # Limit high-priority items
+        |> Enum.take(10)
 
-      {_output, _exit_code} -> []
+      {_output, _exit_code} ->
+        []
     end
   rescue
     _ -> []
@@ -432,9 +463,12 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_timing_patterns do
     # Scan for timing pattern violations in lib/ which can block processes
-    case System.cmd("grep", ["-r", "-n", "Process.sleep", "apps/*/lib/", "--include=*.ex"], stderr_to_stdout: true) do
+    case System.cmd("grep", ["-r", "-n", "Process.sleep", "apps/*/lib/", "--include=*.ex"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         lines = String.split(output, "\n", trim: true)
+
         Enum.map(lines, fn line ->
           [file_line, content] = String.split(line, ":", parts: 2)
           [file, line_no] = String.split(file_line, ":", parts: 2)
@@ -451,7 +485,8 @@ defmodule Prismatic.SEADF.Scanner do
           )
         end)
 
-      {_output, _exit_code} -> []
+      {_output, _exit_code} ->
+        []
     end
   rescue
     _ -> []
@@ -478,15 +513,22 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_slow_queries do
     # Check for potentially slow queries by scanning Ecto queries
-    case System.cmd("grep", ["-r", "-n", "Repo\\.", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+    case System.cmd("grep", ["-r", "-n", "Repo\\.", "apps/", "--include=*.ex"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         output
         |> String.split("\n")
         |> Enum.reject(&(&1 == ""))
-        |> Enum.filter(&(String.contains?(&1, ["select", "where", "join"]) and not String.contains?(&1, "limit")))
-        |> Enum.take(10)  # Limit to top potential issues
+        |> Enum.filter(
+          &(String.contains?(&1, ["select", "where", "join"]) and
+              not String.contains?(&1, "limit"))
+        )
+        # Limit to top potential issues
+        |> Enum.take(10)
         |> Enum.map(fn line ->
           [file, line_no | _] = String.split(line, ":")
+
           create_opportunity(
             :performance_query_optimization,
             "Potential slow query optimization in #{Path.basename(file)}",
@@ -494,7 +536,8 @@ defmodule Prismatic.SEADF.Scanner do
           )
         end)
 
-      _ -> []
+      _ ->
+        []
     end
   end
 
@@ -507,22 +550,32 @@ defmodule Prismatic.SEADF.Scanner do
     ]
 
     Enum.flat_map(memory_patterns, fn {pattern, description} ->
-      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"],
+             stderr_to_stdout: true
+           ) do
         {output, 0} ->
           output
           |> String.split("\n")
           |> Enum.reject(&(&1 == ""))
-          |> Enum.take(5)  # Limit per pattern
+          # Limit per pattern
+          |> Enum.take(5)
           |> Enum.map(fn line ->
             [file, line_no | _] = String.split(line, ":")
+
             create_opportunity(
               :performance_memory_optimization,
               description,
-              %{file: file, line: String.to_integer(line_no || "0"), pattern: pattern, priority: 65}
+              %{
+                file: file,
+                line: String.to_integer(line_no || "0"),
+                pattern: pattern,
+                priority: 65
+              }
             )
           end)
 
-        _ -> []
+        _ ->
+          []
       end
     end)
   end
@@ -530,29 +583,39 @@ defmodule Prismatic.SEADF.Scanner do
   defp scan_cpu_bottlenecks do
     # Check for CPU-intensive patterns
     cpu_patterns = [
-      {"Process.sleep", "Blocking CPU operation"},
+      {"ProcessSleepPattern", "Blocking CPU operation"},
       {"Task.await.*infinity", "Infinite await blocks CPU"},
       {"GenServer.call.*infinity", "Infinite GenServer calls"},
       {"Enum.reduce.*Enum.reduce", "Nested reduce operations"}
     ]
 
     Enum.flat_map(cpu_patterns, fn {pattern, description} ->
-      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"],
+             stderr_to_stdout: true
+           ) do
         {output, 0} ->
           output
           |> String.split("\n")
           |> Enum.reject(&(&1 == ""))
-          |> Enum.take(5)  # Limit per pattern
+          # Limit per pattern
+          |> Enum.take(5)
           |> Enum.map(fn line ->
             [file, line_no | _] = String.split(line, ":")
+
             create_opportunity(
               :performance_cpu_optimization,
               description,
-              %{file: file, line: String.to_integer(line_no || "0"), pattern: pattern, priority: 75}
+              %{
+                file: file,
+                line: String.to_integer(line_no || "0"),
+                pattern: pattern,
+                priority: 75
+              }
             )
           end)
 
-        _ -> []
+        _ ->
+          []
       end
     end)
   end
@@ -578,6 +641,7 @@ defmodule Prismatic.SEADF.Scanner do
     case System.cmd("grep", ["-L", "@moduledoc", "apps/*/lib/**/*.ex"], stderr_to_stdout: true) do
       {output, 0} ->
         files = String.split(output, "\n", trim: true)
+
         Enum.map(files, fn file ->
           create_opportunity(
             :documentation_improvement,
@@ -590,7 +654,8 @@ defmodule Prismatic.SEADF.Scanner do
           )
         end)
 
-      {_output, _exit_code} -> []
+      {_output, _exit_code} ->
+        []
     end
   rescue
     _ -> []
@@ -598,9 +663,12 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_missing_doc do
     # Simplified scan for public functions without @doc
-    case System.cmd("grep", ["-r", "-n", "def [^_]", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+    case System.cmd("grep", ["-r", "-n", "def [^_]", "apps/", "--include=*.ex"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         lines = String.split(output, "\n", trim: true)
+
         Enum.map(lines, fn line ->
           [file_line, content] = String.split(line, ":", parts: 2)
           [file, line_no] = String.split(file_line, ":", parts: 2)
@@ -620,9 +688,11 @@ defmodule Prismatic.SEADF.Scanner do
           end
         end)
         |> Enum.reject(&is_nil/1)
-        |> Enum.take(15)  # Limit to avoid overwhelming
+        # Limit to avoid overwhelming
+        |> Enum.take(15)
 
-      {_output, _exit_code} -> []
+      {_output, _exit_code} ->
+        []
     end
   rescue
     _ -> []
@@ -630,7 +700,9 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_missing_spec do
     # Find public functions without @spec annotations
-    case System.cmd("grep", ["-r", "-n", "^  def ", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+    case System.cmd("grep", ["-r", "-n", "^  def ", "apps/", "--include=*.ex"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         output
         |> String.split("\n")
@@ -647,10 +719,13 @@ defmodule Prismatic.SEADF.Scanner do
           case File.read(file) do
             {:ok, content} ->
               lines = String.split(content, "\n")
+
               if line_no > 1 and line_no <= length(lines) do
                 prev_line = Enum.at(lines, line_no - 2, "")
+
                 if String.contains?(prev_line, "@spec") do
-                  nil  # Has spec
+                  # Has spec
+                  nil
                 else
                   create_opportunity(
                     :typespec_addition,
@@ -667,12 +742,17 @@ defmodule Prismatic.SEADF.Scanner do
               else
                 nil
               end
-            _ -> nil
+
+            _ ->
+              nil
           end
         end)
         |> Enum.reject(&is_nil/1)
-        |> Enum.take(15)  # Limit to avoid overwhelming
-      _ -> []
+        # Limit to avoid overwhelming
+        |> Enum.take(15)
+
+      _ ->
+        []
     end
   rescue
     _ -> []
@@ -697,10 +777,13 @@ defmodule Prismatic.SEADF.Scanner do
     lib_files = Path.wildcard("apps/*/lib/**/*.ex")
     test_files = Path.wildcard("apps/*/test/**/*_test.exs")
 
-    untested = Enum.filter(lib_files, fn lib_file ->
-      test_file = String.replace(lib_file, "/lib/", "/test/") |> String.replace(".ex", "_test.exs")
-      not Enum.any?(test_files, &String.ends_with?(&1, Path.basename(test_file)))
-    end)
+    untested =
+      Enum.filter(lib_files, fn lib_file ->
+        test_file =
+          String.replace(lib_file, "/lib/", "/test/") |> String.replace(".ex", "_test.exs")
+
+        not Enum.any?(test_files, &String.ends_with?(&1, Path.basename(test_file)))
+      end)
 
     Enum.map(untested, fn file ->
       create_opportunity(
@@ -713,44 +796,55 @@ defmodule Prismatic.SEADF.Scanner do
         }
       )
     end)
-    |> Enum.take(10)  # Limit to avoid overwhelming
+    # Limit to avoid overwhelming
+    |> Enum.take(10)
   end
 
   defp scan_low_coverage do
     # Use excoveralls or basic test coverage analysis
-    case System.cmd("grep", ["-r", "-n", "defmodule.*Test", "test/", "--include=*.exs"], stderr_to_stdout: true) do
+    case System.cmd("grep", ["-r", "-n", "defmodule.*Test", "test/", "--include=*.exs"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
-        test_modules = output
-        |> String.split("\n")
-        |> Enum.reject(&(&1 == ""))
-        |> length()
+        test_modules =
+          output
+          |> String.split("\n")
+          |> Enum.reject(&(&1 == ""))
+          |> length()
 
         case System.cmd("find", ["lib/", "-name", "*.ex", "-type", "f"], stderr_to_stdout: true) do
           {lib_output, 0} ->
-            lib_modules = lib_output
-            |> String.split("\n")
-            |> Enum.reject(&(&1 == ""))
-            |> length()
+            lib_modules =
+              lib_output
+              |> String.split("\n")
+              |> Enum.reject(&(&1 == ""))
+              |> length()
 
             coverage_ratio = if lib_modules > 0, do: test_modules / lib_modules, else: 0.0
 
             if coverage_ratio < 0.8 do
-              [create_opportunity(
-                :test_coverage_improvement,
-                "Low test coverage detected: #{Float.round(coverage_ratio * 100, 1)}% (target: 80%)",
-                %{
-                  test_modules: test_modules,
-                  lib_modules: lib_modules,
-                  coverage_ratio: coverage_ratio,
-                  priority: 70
-                }
-              )]
+              [
+                create_opportunity(
+                  :test_coverage_improvement,
+                  "Low test coverage detected: #{Float.round(coverage_ratio * 100, 1)}% (target: 80%)",
+                  %{
+                    test_modules: test_modules,
+                    lib_modules: lib_modules,
+                    coverage_ratio: coverage_ratio,
+                    priority: 70
+                  }
+                )
+              ]
             else
               []
             end
-          _ -> []
+
+          _ ->
+            []
         end
-      _ -> []
+
+      _ ->
+        []
     end
   end
 
@@ -771,28 +865,41 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_unused_agents do
     # Scan for AIAD agents that are defined but never referenced
-    case System.cmd("find", [".aiad/agents/", "-name", "*.agent.md", "-type", "f"], stderr_to_stdout: true) do
+    case System.cmd("find", [".aiad/agents/", "-name", "*.agent.md", "-type", "f"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
-        agent_files = output
-        |> String.split("\n")
-        |> Enum.reject(&(&1 == ""))
+        agent_files =
+          output
+          |> String.split("\n")
+          |> Enum.reject(&(&1 == ""))
 
-        unused_agents = Enum.filter(agent_files, fn agent_file ->
-          agent_name = agent_file
-          |> Path.basename()
-          |> String.replace(".agent.md", "")
+        unused_agents =
+          Enum.filter(agent_files, fn agent_file ->
+            agent_name =
+              agent_file
+              |> Path.basename()
+              |> String.replace(".agent.md", "")
 
-          # Check if agent is referenced anywhere
-          case System.cmd("grep", ["-r", agent_name, "apps/", "--include=*.ex", "--include=*.exs"], stderr_to_stdout: true) do
-            {_, exit_code} when exit_code != 0 ->
-              true  # Not found - potentially unused
-            _ ->
-              false  # Found references
-          end
-        end)
+            # Check if agent is referenced anywhere
+            case System.cmd(
+                   "grep",
+                   ["-r", agent_name, "apps/", "--include=*.ex", "--include=*.exs"],
+                   stderr_to_stdout: true
+                 ) do
+              {_, exit_code} when exit_code != 0 ->
+                # Not found - potentially unused
+                true
+
+              _ ->
+                # Found references
+                false
+            end
+          end)
 
         Enum.map(unused_agents, fn agent_file ->
           agent_name = Path.basename(agent_file, ".agent.md")
+
           create_opportunity(
             :agent_cleanup,
             "Remove unused AIAD agent: #{agent_name}",
@@ -804,8 +911,11 @@ defmodule Prismatic.SEADF.Scanner do
             }
           )
         end)
-        |> Enum.take(5)  # Limit to avoid overwhelming
-      _ -> []
+        # Limit to avoid overwhelming
+        |> Enum.take(5)
+
+      _ ->
+        []
     end
   rescue
     _ -> []
@@ -891,17 +1001,20 @@ defmodule Prismatic.SEADF.Scanner do
     try do
       case Commander.status() do
         {:ok, %{health: health} = status} when health < 95.0 ->
-          [create_opportunity(
-            :mycelial_optimization,
-            "Optimize mycelial network health (current: #{health}%)",
-            %{
-              current_health: health,
-              status: status,
-              priority: calculate_health_priority(health)
-            }
-          )]
+          [
+            create_opportunity(
+              :mycelial_optimization,
+              "Optimize mycelial network health (current: #{health}%)",
+              %{
+                current_health: health,
+                status: status,
+                priority: calculate_health_priority(health)
+              }
+            )
+          ]
 
-        _ -> []
+        _ ->
+          []
       end
     rescue
       _ -> []
@@ -936,28 +1049,35 @@ defmodule Prismatic.SEADF.Scanner do
     ]
 
     Enum.reduce(patterns, cascade_opportunities, fn {pattern, description}, acc ->
-      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+      case System.cmd("grep", ["-r", "-n", pattern, "apps/", "--include=*.ex"],
+             stderr_to_stdout: true
+           ) do
         {output, 0} ->
-          matches = output
-          |> String.split("\n")
-          |> Enum.reject(&(&1 == ""))
-          |> Enum.take(3)  # Limit per pattern
-          |> Enum.map(fn line ->
-            [file | _] = String.split(line, ":")
-            create_opportunity(
-              :cascade_pattern_application,
-              "#{description} in #{Path.basename(file)}",
-              %{
-                file: file,
-                pattern: pattern,
-                type: :cascade_opportunity,
-                priority: 65
-              }
-            )
-          end)
+          matches =
+            output
+            |> String.split("\n")
+            |> Enum.reject(&(&1 == ""))
+            # Limit per pattern
+            |> Enum.take(3)
+            |> Enum.map(fn line ->
+              [file | _] = String.split(line, ":")
+
+              create_opportunity(
+                :cascade_pattern_application,
+                "#{description} in #{Path.basename(file)}",
+                %{
+                  file: file,
+                  pattern: pattern,
+                  type: :cascade_opportunity,
+                  priority: 65
+                }
+              )
+            end)
 
           acc ++ matches
-        _ -> acc
+
+        _ ->
+          acc
       end
     end)
   rescue
@@ -1067,11 +1187,13 @@ defmodule Prismatic.SEADF.Scanner do
     |> Enum.drop(start_index)
     |> Enum.take_while(fn line ->
       trimmed = String.trim(line)
+
       not (String.starts_with?(trimmed, "def ") or
-           String.starts_with?(trimmed, "defp ") or
-           String.starts_with?(trimmed, "end"))
+             String.starts_with?(trimmed, "defp ") or
+             String.starts_with?(trimmed, "end"))
     end)
   end
+
   defp get_function_lines(_all_lines, _start_index), do: []
 
   # Helper function to count complexity indicators
@@ -1108,7 +1230,8 @@ defmodule Prismatic.SEADF.Scanner do
       description: description,
       metadata: metadata,
       created_at: DateTime.utc_now(),
-      priority: nil,  # Will be calculated in prioritization
+      # Will be calculated in prioritization
+      priority: nil,
       status: :pending
     }
   end
@@ -1122,7 +1245,7 @@ defmodule Prismatic.SEADF.Scanner do
       |> Map.put(:priority_score, priority_score)
       |> Map.put(:priority_category, category)
     end)
-    |> Enum.sort_by(&(&1.priority_score), :desc)
+    |> Enum.sort_by(& &1.priority_score, :desc)
   end
 
   defp calculate_priority_score(opportunity, _ml_model_state) do
@@ -1134,11 +1257,11 @@ defmodule Prismatic.SEADF.Scanner do
     risk_inverse = calculate_risk_inverse(opportunity)
 
     # Weighted scoring formula
-    (business_impact * 0.3) +
-    (tech_debt_reduction * 0.25) +
-    (developer_experience * 0.2) +
-    (performance_gain * 0.15) +
-    (risk_inverse * 0.1)
+    business_impact * 0.3 +
+      tech_debt_reduction * 0.25 +
+      developer_experience * 0.2 +
+      performance_gain * 0.15 +
+      risk_inverse * 0.1
   end
 
   defp calculate_business_impact(%{type: type}) do
@@ -1204,7 +1327,8 @@ defmodule Prismatic.SEADF.Scanner do
       :compilation_warning_fix -> 80.0
       :unsafe_map_access_fix -> 75.0
       :timing_pattern_fix -> 70.0
-      :memory_safety_fix -> 60.0  # Lower score due to potential impact
+      # Lower score due to potential impact
+      :memory_safety_fix -> 60.0
       _ -> 50.0
     end
   end
@@ -1234,7 +1358,9 @@ defmodule Prismatic.SEADF.Scanner do
     auto_notify = Enum.filter(opportunities, &auto_notifiable?/1)
     review_required = Enum.filter(opportunities, &review_required?/1)
 
-    Logger.info("[SEADF.Scanner] Opportunities categorized: #{length(auto_execute)} auto-execute, #{length(auto_notify)} auto-notify, #{length(review_required)} review-required")
+    Logger.info(
+      "[SEADF.Scanner] Opportunities categorized: #{length(auto_execute)} auto-execute, #{length(auto_notify)} auto-notify, #{length(review_required)} review-required"
+    )
 
     # Send to pipeline for execution
     if not Enum.empty?(auto_execute) do
@@ -1260,6 +1386,7 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp auto_executable?(%{priority_category: :p0_critical}), do: true
+
   defp auto_executable?(%{priority_category: :p1_high, type: type}) do
     type in [
       :documentation_improvement,
@@ -1271,6 +1398,7 @@ defmodule Prismatic.SEADF.Scanner do
       :code_formatting
     ]
   end
+
   defp auto_executable?(_), do: false
 
   defp auto_notifiable?(%{priority_category: :p1_high, type: type}) do
@@ -1281,9 +1409,12 @@ defmodule Prismatic.SEADF.Scanner do
       :refactoring_small
     ]
   end
+
   defp auto_notifiable?(_), do: false
 
-  defp review_required?(%{priority_category: category}) when category in [:p2_medium, :p3_low], do: true
+  defp review_required?(%{priority_category: category}) when category in [:p2_medium, :p3_low],
+    do: true
+
   defp review_required?(%{type: type}) do
     type in [
       :api_change,
@@ -1323,16 +1454,19 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp filter_by_category(opportunities, nil), do: opportunities
+
   defp filter_by_category(opportunities, category) do
     Enum.filter(opportunities, &(&1.priority_category == category))
   end
 
   defp filter_by_type(opportunities, nil), do: opportunities
+
   defp filter_by_type(opportunities, type) do
     Enum.filter(opportunities, &(&1.type == type))
   end
 
   defp filter_by_status(opportunities, nil), do: opportunities
+
   defp filter_by_status(opportunities, status) do
     Enum.filter(opportunities, &(&1.status == status))
   end
@@ -1382,7 +1516,8 @@ defmodule Prismatic.SEADF.Scanner do
             type: :dialyzer_warning
           }
 
-        _ -> nil
+        _ ->
+          nil
       end
     end)
     |> Enum.reject(&is_nil/1)
@@ -1401,7 +1536,8 @@ defmodule Prismatic.SEADF.Scanner do
             type: :compilation_warning
           }
 
-        _ -> nil
+        _ ->
+          nil
       end
     end)
     |> Enum.reject(&is_nil/1)

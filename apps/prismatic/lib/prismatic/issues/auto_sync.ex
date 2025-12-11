@@ -37,7 +37,8 @@ defmodule Prismatic.Issues.AutoSync do
 
   alias Prismatic.Issues
 
-  @default_sync_interval 300_000  # 5 minutes
+  # 5 minutes
+  @default_sync_interval 300_000
 
   # Client API
 
@@ -282,7 +283,9 @@ defmodule Prismatic.Issues.AutoSync do
 
   defp get_sync_interval do
     case System.get_env("GITLAB_SYNC_INTERVAL") do
-      nil -> @default_sync_interval
+      nil ->
+        @default_sync_interval
+
       value ->
         case Integer.parse(value) do
           {interval, _} -> interval

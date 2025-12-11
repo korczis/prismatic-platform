@@ -30,7 +30,8 @@ defmodule Prismatic.Issues.AutoSyncTest do
       if original_sync_on_completion,
         do: System.put_env("GITLAB_AUTO_SYNC_ON_COMPLETION", original_sync_on_completion)
 
-      if original_sync_interval, do: System.put_env("GITLAB_SYNC_INTERVAL", original_sync_interval)
+      if original_sync_interval,
+        do: System.put_env("GITLAB_SYNC_INTERVAL", original_sync_interval)
 
       # Stop the GenServer if running
       if pid = Process.whereis(AutoSync) do

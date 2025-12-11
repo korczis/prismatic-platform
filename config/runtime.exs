@@ -272,6 +272,25 @@ if is_prod do
     import_config "m3_production.exs"
   end
 
+  # Issues system configuration
+  config :prismatic, Prismatic.Issues,
+    auto_start: true,
+    extraction_mode: :hybrid,
+    default_external_system: :gitlab,
+    auto_sync_on_completion: System.get_env("GITLAB_AUTO_SYNC_ON_COMPLETION", "true") == "true",
+    external_systems: [
+      gitlab: [
+        enabled: System.get_env("GITLAB_ENABLED", "true") == "true",
+        project_id: System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform",
+        token: System.get_env("GITLAB_TOKEN")
+      ]
+    ],
+    webhooks: [
+      enabled: System.get_env("ISSUES_WEBHOOKS_ENABLED", "false") == "true",
+      url: System.get_env("ISSUES_WEBHOOK_URL")
+    ],
+    telemetry: [enabled: true]
+
   # ============================================================================
   # GITLAB ISSUE TRACKING CONFIGURATION (ARCHER SUPREME - 2025-12-11)
   # ============================================================================
@@ -295,23 +314,4 @@ if is_prod do
       compliance: "domain::compliance",
       quality: "domain::quality"
     }
-
-  # Issues system configuration
-  config :prismatic, Prismatic.Issues,
-    auto_start: true,
-    extraction_mode: :hybrid,
-    default_external_system: :gitlab,
-    auto_sync_on_completion: System.get_env("GITLAB_AUTO_SYNC_ON_COMPLETION", "true") == "true",
-    external_systems: [
-      gitlab: [
-        enabled: System.get_env("GITLAB_ENABLED", "true") == "true",
-        project_id: System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform",
-        token: System.get_env("GITLAB_TOKEN")
-      ]
-    ],
-    webhooks: [
-      enabled: System.get_env("ISSUES_WEBHOOKS_ENABLED", "false") == "true",
-      url: System.get_env("ISSUES_WEBHOOK_URL")
-    ],
-    telemetry: [enabled: true]
 end

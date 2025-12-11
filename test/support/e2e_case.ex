@@ -645,8 +645,12 @@ defmodule PrismaticPlatform.E2ECase do
         flunk("Condition not met within #{timeout}ms")
 
       true ->
-        Process.sleep(interval)
-        wait_until_impl(session, timeout, interval, condition_fn, start_time)
+        # ARCHER SUPREME: Non-blocking async polling pattern
+        receive do
+        after
+          interval ->
+            wait_until_impl(session, timeout, interval, condition_fn, start_time)
+        end
     end
   end
 end

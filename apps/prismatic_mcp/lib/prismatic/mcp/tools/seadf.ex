@@ -60,7 +60,15 @@ defmodule Prismatic.MCP.Tools.SEADF do
         properties: %{
           scope: %{
             type: "string",
-            enum: ["scanner", "pipeline", "quality_guardian", "knowledge_sync", "cross_domain", "reporter", "ecosystem"],
+            enum: [
+              "scanner",
+              "pipeline",
+              "quality_guardian",
+              "knowledge_sync",
+              "cross_domain",
+              "reporter",
+              "ecosystem"
+            ],
             description: "Scope of status check"
           },
           include_metrics: %{
@@ -83,7 +91,15 @@ defmodule Prismatic.MCP.Tools.SEADF do
         properties: %{
           scope: %{
             type: "string",
-            enum: ["scanner", "pipeline", "quality_guardian", "knowledge_sync", "cross_domain", "reporter", "ecosystem"],
+            enum: [
+              "scanner",
+              "pipeline",
+              "quality_guardian",
+              "knowledge_sync",
+              "cross_domain",
+              "reporter",
+              "ecosystem"
+            ],
             description: "Evolution scope"
           },
           priority: %{
@@ -115,7 +131,15 @@ defmodule Prismatic.MCP.Tools.SEADF do
         properties: %{
           scope: %{
             type: "string",
-            enum: ["scanner", "pipeline", "quality_guardian", "knowledge_sync", "cross_domain", "reporter", "ecosystem"],
+            enum: [
+              "scanner",
+              "pipeline",
+              "quality_guardian",
+              "knowledge_sync",
+              "cross_domain",
+              "reporter",
+              "ecosystem"
+            ],
             description: "Healing scope"
           },
           priority: %{
@@ -172,7 +196,15 @@ defmodule Prismatic.MCP.Tools.SEADF do
           },
           scope: %{
             type: "string",
-            enum: ["scanner", "pipeline", "quality_guardian", "knowledge_sync", "cross_domain", "reporter", "ecosystem"],
+            enum: [
+              "scanner",
+              "pipeline",
+              "quality_guardian",
+              "knowledge_sync",
+              "cross_domain",
+              "reporter",
+              "ecosystem"
+            ],
             description: "Report scope"
           },
           time_range: %{
@@ -197,7 +229,14 @@ defmodule Prismatic.MCP.Tools.SEADF do
         properties: %{
           subsystem: %{
             type: "string",
-            enum: ["scanner", "pipeline", "quality_guardian", "knowledge_sync", "cross_domain", "reporter"],
+            enum: [
+              "scanner",
+              "pipeline",
+              "quality_guardian",
+              "knowledge_sync",
+              "cross_domain",
+              "reporter"
+            ],
             description: "Target subsystem"
           },
           action: %{
@@ -308,46 +347,51 @@ defmodule Prismatic.MCP.Tools.SEADF do
     include_history = Map.get(args, "include_history", false)
 
     # Get SEADF status (runtime call to avoid compile-time dependency)
-    status = case safe_call(Prismatic.SEADF.Application, :get_status, [scope]) do
-      {:ok, status_data} ->
-        status_data
-      {:error, _reason} ->
-        %{
-          status: :unavailable,
-          message: "SEADF Framework not running or not responding",
-          subsystems: %{}
-        }
-    end
+    status =
+      case safe_call(Prismatic.SEADF.Application, :get_status, [scope]) do
+        {:ok, status_data} ->
+          status_data
+
+        {:error, _reason} ->
+          %{
+            status: :unavailable,
+            message: "SEADF Framework not running or not responding",
+            subsystems: %{}
+          }
+      end
 
     # Enhance with metrics if requested
-    status = if include_metrics do
-      metrics = get_performance_metrics(scope)
-      Map.put(status, :metrics, metrics)
-    else
-      status
-    end
+    status =
+      if include_metrics do
+        metrics = get_performance_metrics(scope)
+        Map.put(status, :metrics, metrics)
+      else
+        status
+      end
 
     # Enhance with history if requested
-    status = if include_history do
-      history = get_activity_history(scope, "24h")
-      Map.put(status, :history, history)
-    else
-      status
-    end
+    status =
+      if include_history do
+        history = get_activity_history(scope, "24h")
+        Map.put(status, :history, history)
+      else
+        status
+      end
 
     # Broadcast status to MCP blackboard for distributed coordination
     Blackboard.put("seadf", "last_status", status)
     Blackboard.put("seadf", "last_status_time", DateTime.utc_now() |> DateTime.to_iso8601())
 
-    {:ok, %{
-      content: [
-        %{
-          type: "text",
-          text: "SEADF Framework Status Retrieved",
-          data: status
-        }
-      ]
-    }}
+    {:ok,
+     %{
+       content: [
+         %{
+           type: "text",
+           text: "SEADF Framework Status Retrieved",
+           data: status
+         }
+       ]
+     }}
   end
 
   def handle_tool_call("seadf_evolve", args) do
@@ -371,24 +415,31 @@ defmodule Prismatic.MCP.Tools.SEADF do
       {:ok, results} ->
         # Broadcast results to MCP blackboard
         Blackboard.put("seadf", "last_evolution", results)
-        Blackboard.put("seadf", "last_evolution_time", DateTime.utc_now() |> DateTime.to_iso8601())
 
-        {:ok, %{
-          content: [
-            %{
-              type: "text",
-              text: "SEADF Evolution Cycle Executed Successfully",
-              data: results
-            }
-          ]
-        }}
+        Blackboard.put(
+          "seadf",
+          "last_evolution_time",
+          DateTime.utc_now() |> DateTime.to_iso8601()
+        )
+
+        {:ok,
+         %{
+           content: [
+             %{
+               type: "text",
+               text: "SEADF Evolution Cycle Executed Successfully",
+               data: results
+             }
+           ]
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          type: "execution_error",
-          message: "Evolution cycle failed",
-          details: reason
-        }}
+        {:error,
+         %{
+           type: "execution_error",
+           message: "Evolution cycle failed",
+           details: reason
+         }}
     end
   end
 
@@ -413,22 +464,24 @@ defmodule Prismatic.MCP.Tools.SEADF do
         Blackboard.put("seadf", "last_healing", results)
         Blackboard.put("seadf", "last_healing_time", DateTime.utc_now() |> DateTime.to_iso8601())
 
-        {:ok, %{
-          content: [
-            %{
-              type: "text",
-              text: "SEADF Self-Healing Intervention Completed",
-              data: results
-            }
-          ]
-        }}
+        {:ok,
+         %{
+           content: [
+             %{
+               type: "text",
+               text: "SEADF Self-Healing Intervention Completed",
+               data: results
+             }
+           ]
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          type: "healing_error",
-          message: "Self-healing intervention failed",
-          details: reason
-        }}
+        {:error,
+         %{
+           type: "healing_error",
+           message: "Self-healing intervention failed",
+           details: reason
+         }}
     end
   end
 
@@ -451,22 +504,24 @@ defmodule Prismatic.MCP.Tools.SEADF do
         Blackboard.put("seadf", "last_sync", results)
         Blackboard.put("seadf", "last_sync_time", DateTime.utc_now() |> DateTime.to_iso8601())
 
-        {:ok, %{
-          content: [
-            %{
-              type: "text",
-              text: "SEADF Knowledge Synchronization Completed",
-              data: results
-            }
-          ]
-        }}
+        {:ok,
+         %{
+           content: [
+             %{
+               type: "text",
+               text: "SEADF Knowledge Synchronization Completed",
+               data: results
+             }
+           ]
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          type: "sync_error",
-          message: "Knowledge synchronization failed",
-          details: reason
-        }}
+        {:error,
+         %{
+           type: "sync_error",
+           message: "Knowledge synchronization failed",
+           details: reason
+         }}
     end
   end
 
@@ -495,27 +550,29 @@ defmodule Prismatic.MCP.Tools.SEADF do
           generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
         })
 
-        {:ok, %{
-          content: [
-            %{
-              type: "text",
-              text: "SEADF Report Generated Successfully",
-              data: %{
-                report_path: report_path,
-                type: report_type,
-                scope: scope,
-                format: format
-              }
-            }
-          ]
-        }}
+        {:ok,
+         %{
+           content: [
+             %{
+               type: "text",
+               text: "SEADF Report Generated Successfully",
+               data: %{
+                 report_path: report_path,
+                 type: report_type,
+                 scope: scope,
+                 format: format
+               }
+             }
+           ]
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          type: "report_error",
-          message: "Report generation failed",
-          details: reason
-        }}
+        {:error,
+         %{
+           type: "report_error",
+           message: "Report generation failed",
+           details: reason
+         }}
     end
   end
 
@@ -544,22 +601,24 @@ defmodule Prismatic.MCP.Tools.SEADF do
           executed_at: DateTime.utc_now() |> DateTime.to_iso8601()
         })
 
-        {:ok, %{
-          content: [
-            %{
-              type: "text",
-              text: "SEADF Subsystem Control Executed",
-              data: results
-            }
-          ]
-        }}
+        {:ok,
+         %{
+           content: [
+             %{
+               type: "text",
+               text: "SEADF Subsystem Control Executed",
+               data: results
+             }
+           ]
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          type: "control_error",
-          message: "Subsystem control failed",
-          details: reason
-        }}
+        {:error,
+         %{
+           type: "control_error",
+           message: "Subsystem control failed",
+           details: reason
+         }}
     end
   end
 
@@ -587,27 +646,29 @@ defmodule Prismatic.MCP.Tools.SEADF do
           discovered_at: DateTime.utc_now() |> DateTime.to_iso8601()
         })
 
-        {:ok, %{
-          content: [
-            %{
-              type: "text",
-              text: "SEADF Pattern Discovery Completed",
-              data: %{
-                patterns: patterns,
-                count: length(patterns),
-                domain: domain,
-                pattern_type: pattern_type
-              }
-            }
-          ]
-        }}
+        {:ok,
+         %{
+           content: [
+             %{
+               type: "text",
+               text: "SEADF Pattern Discovery Completed",
+               data: %{
+                 patterns: patterns,
+                 count: length(patterns),
+                 domain: domain,
+                 pattern_type: pattern_type
+               }
+             }
+           ]
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          type: "discovery_error",
-          message: "Pattern discovery failed",
-          details: reason
-        }}
+        {:error,
+         %{
+           type: "discovery_error",
+           message: "Pattern discovery failed",
+           details: reason
+         }}
     end
   end
 
@@ -630,23 +691,25 @@ defmodule Prismatic.MCP.Tools.SEADF do
     Blackboard.put("seadf", "current_metrics", metrics)
     Blackboard.put("seadf", "metrics_time", DateTime.utc_now() |> DateTime.to_iso8601())
 
-    {:ok, %{
-      content: [
-        %{
-          type: "text",
-          text: "SEADF Quality Metrics Retrieved",
-          data: metrics
-        }
-      ]
-    }}
+    {:ok,
+     %{
+       content: [
+         %{
+           type: "text",
+           text: "SEADF Quality Metrics Retrieved",
+           data: metrics
+         }
+       ]
+     }}
   end
 
   def handle_tool_call(tool_name, _args) do
-    {:error, %{
-      type: "unknown_tool",
-      message: "Unknown SEADF tool: #{tool_name}",
-      available_tools: Enum.map(@tools, & &1.name)
-    }}
+    {:error,
+     %{
+       type: "unknown_tool",
+       message: "Unknown SEADF tool: #{tool_name}",
+       available_tools: Enum.map(@tools, & &1.name)
+     }}
   end
 
   # Helper functions
@@ -713,15 +776,16 @@ defmodule Prismatic.MCP.Tools.SEADF do
     }
 
     # Add trends if requested
-    metrics = if params.include_trends do
-      Map.put(metrics, :trends, %{
-        quality_score: %{direction: "stable", change: 0.0},
-        performance: %{direction: "improving", change: 2.1},
-        reliability: %{direction: "stable", change: 0.1}
-      })
-    else
-      metrics
-    end
+    metrics =
+      if params.include_trends do
+        Map.put(metrics, :trends, %{
+          quality_score: %{direction: "stable", change: 0.0},
+          performance: %{direction: "improving", change: 2.1},
+          reliability: %{direction: "stable", change: 0.1}
+        })
+      else
+        metrics
+      end
 
     {:ok, metrics}
   end

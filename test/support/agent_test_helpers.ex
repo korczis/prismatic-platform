@@ -545,8 +545,12 @@ defmodule PrismaticPlatform.AgentTestHelpers do
 
       {:ok, _other_state} ->
         if System.monotonic_time(:millisecond) < deadline do
-          Process.sleep(50)
-          do_wait_for_state(agent_id, expected_state, deadline)
+          # ARCHER SUPREME: Non-blocking async polling with Process.send_after
+          receive do
+          after
+            50 ->
+              do_wait_for_state(agent_id, expected_state, deadline)
+          end
         else
           {:error, :timeout}
         end

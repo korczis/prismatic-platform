@@ -250,7 +250,8 @@ defmodule PrismaticStorage.ChartData do
   end
 
   defp format_operations_analytics(adapter_metrics) do
-    total_ops = Enum.sum(for {_name, metrics} <- adapter_metrics, do: Map.get(metrics, :operations) || 0)
+    total_ops =
+      Enum.sum(for {_name, metrics} <- adapter_metrics, do: Map.get(metrics, :operations) || 0)
 
     successful_ops =
       Enum.sum(
@@ -354,7 +355,8 @@ defmodule PrismaticStorage.ChartData do
   end
 
   defp format_error_data(adapter_metrics) do
-    total_errors = Enum.sum(for {_name, metrics} <- adapter_metrics, do: Map.get(metrics, :error_rate) || 0)
+    total_errors =
+      Enum.sum(for {_name, metrics} <- adapter_metrics, do: Map.get(metrics, :error_rate) || 0)
 
     %{
       total_error_rate: Float.round(total_errors / max(map_size(adapter_metrics), 1), 3),
@@ -422,7 +424,9 @@ defmodule PrismaticStorage.ChartData do
 
   defp determine_system_health_status(vm_stats) do
     cpu_load = Map.get(vm_stats, :cpu_utilization) || 0
-    memory_usage = safe_percentage(Map.get(vm_stats, :memory_used), Map.get(vm_stats, :memory_total), 2)
+
+    memory_usage =
+      safe_percentage(Map.get(vm_stats, :memory_used), Map.get(vm_stats, :memory_total), 2)
 
     cond do
       cpu_load > 80 or memory_usage > 85 -> "critical"
@@ -469,11 +473,19 @@ defmodule PrismaticStorage.ChartData do
 
   defp calculate_load_average(vm_stats) do
     # Simplified load average calculation with safe division
-    safe_round(safe_divide(Map.get(vm_stats, :process_count) || 0, Map.get(vm_stats, :scheduler_count) || 1), 2)
+    safe_round(
+      safe_divide(
+        Map.get(vm_stats, :process_count) || 0,
+        Map.get(vm_stats, :scheduler_count) || 1
+      ),
+      2
+    )
   end
 
   defp calculate_storage_usage(adapter_metrics) do
-    total_usage = Enum.sum(for {_name, metrics} <- adapter_metrics, do: Map.get(metrics, :memory_usage) || 0)
+    total_usage =
+      Enum.sum(for {_name, metrics} <- adapter_metrics, do: Map.get(metrics, :memory_usage) || 0)
+
     total_mb = bytes_to_mb(total_usage)
     # Assume total storage capacity (this would be configured in production)
     # 10GB
@@ -489,7 +501,8 @@ defmodule PrismaticStorage.ChartData do
   end
 
   defp format_storage_breakdown(adapter_metrics) do
-    total_usage = Enum.sum(for {_name, metrics} <- adapter_metrics, do: Map.get(metrics, :memory_usage) || 0)
+    total_usage =
+      Enum.sum(for {_name, metrics} <- adapter_metrics, do: Map.get(metrics, :memory_usage) || 0)
 
     for {name, metrics} <- adapter_metrics do
       usage_mb = bytes_to_mb(Map.get(metrics, :memory_usage) || 0)
@@ -529,7 +542,8 @@ defmodule PrismaticStorage.ChartData do
   end
 
   defp format_adapter_operations_breakdown(adapter_metrics) do
-    total_ops = Enum.sum(for {_name, metrics} <- adapter_metrics, do: Map.get(metrics, :operations) || 0)
+    total_ops =
+      Enum.sum(for {_name, metrics} <- adapter_metrics, do: Map.get(metrics, :operations) || 0)
 
     for {name, metrics} <- adapter_metrics do
       ops = Map.get(metrics, :operations) || 0
@@ -748,7 +762,8 @@ defmodule PrismaticStorage.ChartData do
     # Simple storage utilization calculation
     total_usage =
       Enum.sum(
-        for {_name, metrics} <- adapter_metrics, do: bytes_to_mb(Map.get(metrics, :memory_usage) || 0)
+        for {_name, metrics} <- adapter_metrics,
+            do: bytes_to_mb(Map.get(metrics, :memory_usage) || 0)
       )
 
     # 10GB in MB

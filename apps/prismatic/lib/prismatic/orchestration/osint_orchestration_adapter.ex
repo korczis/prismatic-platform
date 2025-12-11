@@ -1039,7 +1039,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
 
   defp execute_risk_assessment(target) do
     # Real risk assessment based on gathered intelligence
-    case RealIntelligenceSources.gather_intelligence(target, detect_identifier_type(target), timeout: 15_000) do
+    case RealIntelligenceSources.gather_intelligence(target, detect_identifier_type(target),
+           timeout: 15_000
+         ) do
       {:ok, intel} ->
         risk_data = get_in(intel, [:intelligence, :risk]) || %{}
 
@@ -1133,7 +1135,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     case :inet_res.lookup(String.to_charlist(domain), :in, :a) do
       records when is_list(records) ->
         Enum.map(records, fn {a, b, c, d} -> "#{a}.#{b}.#{c}.#{d}" end)
-      _ -> []
+
+      _ ->
+        []
     end
   rescue
     _ -> []
@@ -1145,7 +1149,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         Enum.map(records, fn addr ->
           addr |> Tuple.to_list() |> Enum.map(&Integer.to_string(&1, 16)) |> Enum.join(":")
         end)
-      _ -> []
+
+      _ ->
+        []
     end
   rescue
     _ -> []
@@ -1157,7 +1163,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         Enum.map(records, fn {priority, exchange} ->
           %{priority: priority, exchange: to_string(exchange)}
         end)
-      _ -> []
+
+      _ ->
+        []
     end
   rescue
     _ -> []
@@ -1178,7 +1186,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         Enum.map(records, fn parts ->
           parts |> Enum.map(&to_string/1) |> Enum.join("")
         end)
-      _ -> []
+
+      _ ->
+        []
     end
   rescue
     _ -> []
@@ -1286,6 +1296,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     end)
     |> Enum.reject(&is_nil/1)
   end
+
   defp extract_activity_names(_), do: []
 
   defp format_address_string(nil), do: nil
@@ -1306,13 +1317,15 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
 
         # Extract breach data from intelligence
         breaches = Map.get(email_data, :breaches, [])
-        breach_data = Enum.map(breaches, fn breach ->
-          %{
-            source: Map.get(breach, :name) || Map.get(breach, "Name", "Unknown"),
-            severity: determine_breach_severity(breach),
-            exposed_data: Map.get(breach, :data_types) || Map.get(breach, "DataClasses", [])
-          }
-        end)
+
+        breach_data =
+          Enum.map(breaches, fn breach ->
+            %{
+              source: Map.get(breach, :name) || Map.get(breach, "Name", "Unknown"),
+              severity: determine_breach_severity(breach),
+              exposed_data: Map.get(breach, :data_types) || Map.get(breach, "DataClasses", [])
+            }
+          end)
 
         # Get validation info
         validation = Map.get(email_data, :validation, %{})
@@ -1449,7 +1462,10 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
           {:error, :not_found} ->
             %{
               business_summary: %{ico: ico, status: :not_found},
-              registry_data: %{companies: [], last_updated: DateTime.truncate(DateTime.utc_now(), :second)},
+              registry_data: %{
+                companies: [],
+                last_updated: DateTime.truncate(DateTime.utc_now(), :second)
+              },
               court_data: %{},
               sources_used: [:ares],
               risk_indicators: ["Company not found in registry"],
@@ -1460,7 +1476,10 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
           {:error, _} ->
             %{
               business_summary: %{ico: ico, status: :error},
-              registry_data: %{companies: [], last_updated: DateTime.truncate(DateTime.utc_now(), :second)},
+              registry_data: %{
+                companies: [],
+                last_updated: DateTime.truncate(DateTime.utc_now(), :second)
+              },
               court_data: %{},
               sources_used: [],
               risk_indicators: ["Unable to query business registry"],
@@ -1511,15 +1530,19 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   defp format_business_legal_form(_), do: nil
 
   defp extract_main_activity([]), do: nil
+
   defp extract_main_activity(activities) when is_list(activities) do
     # Find main activity or take first one
-    main = Enum.find(activities, fn
-      %{main: true} -> true
-      _ -> false
-    end)
+    main =
+      Enum.find(activities, fn
+        %{main: true} -> true
+        _ -> false
+      end)
 
     case main do
-      %{name: name} -> name
+      %{name: name} ->
+        name
+
       nil ->
         case List.first(activities) do
           %{name: name} -> name
@@ -1528,13 +1551,17 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         end
     end
   end
+
   defp extract_main_activity(_), do: nil
 
   defp format_business_address(nil), do: nil
   defp format_business_address(%{full_address: addr}) when is_binary(addr), do: addr
-  defp format_business_address(%{city: city, street: street}) when is_binary(city) and is_binary(street) do
+
+  defp format_business_address(%{city: city, street: street})
+       when is_binary(city) and is_binary(street) do
     "#{street}, #{city}"
   end
+
   defp format_business_address(%{city: city}) when is_binary(city), do: city
   defp format_business_address(addr) when is_binary(addr), do: addr
   defp format_business_address(_), do: nil

@@ -36,9 +36,12 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   alias Prismatic.SEADF.{Scanner, QualityGuardian, KnowledgeSync, CrossDomainInnovator, Pipeline}
 
-  @reporting_interval :timer.minutes(15) # Regular reporting cycle
-  @executive_report_interval :timer.hours(4) # Executive summary frequency
-  @documentation_sync_interval :timer.minutes(5) # Doc sync frequency
+  # Regular reporting cycle
+  @reporting_interval :timer.minutes(15)
+  # Executive summary frequency
+  @executive_report_interval :timer.hours(4)
+  # Doc sync frequency
+  @documentation_sync_interval :timer.minutes(5)
 
   # Report classifications
 
@@ -187,6 +190,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
         new_state = %{state | last_executive_report: DateTime.utc_now()}
         save_report_to_file(report, :executive_summary)
         {:reply, {:ok, report}, new_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -198,6 +202,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       {:ok, report} ->
         save_report_to_file(report, :technical_deep_dive)
         {:reply, {:ok, report}, state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -220,6 +225,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     case compile_innovation_summary(state) do
       {:ok, summary} ->
         {:reply, summary, state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -230,23 +236,30 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     report_type = params[:report_type] || params["report_type"] || :executive
     scope = params[:scope] || params["scope"] || :full
 
-    result = case report_type do
-      type when type in [:executive, "executive"] ->
-        generate_executive_summary_report(state)
-      type when type in [:technical, "technical"] ->
-        subsystem = params[:subsystem] || params["subsystem"] || :all
-        generate_technical_deep_dive_report(subsystem, state)
-      type when type in [:performance, "performance"] ->
-        {:ok, generate_performance_analytics(state)}
-      type when type in [:innovation, "innovation"] ->
-        compile_innovation_summary(state)
-      type when type in [:safety, "safety"] ->
-        {:ok, compile_safety_audit(state)}
-      type when type in [:real_time, "real_time"] ->
-        {:ok, compile_real_time_status(state)}
-      _ ->
-        {:error, {:unknown_report_type, report_type}}
-    end
+    result =
+      case report_type do
+        type when type in [:executive, "executive"] ->
+          generate_executive_summary_report(state)
+
+        type when type in [:technical, "technical"] ->
+          subsystem = params[:subsystem] || params["subsystem"] || :all
+          generate_technical_deep_dive_report(subsystem, state)
+
+        type when type in [:performance, "performance"] ->
+          {:ok, generate_performance_analytics(state)}
+
+        type when type in [:innovation, "innovation"] ->
+          compile_innovation_summary(state)
+
+        type when type in [:safety, "safety"] ->
+          {:ok, compile_safety_audit(state)}
+
+        type when type in [:real_time, "real_time"] ->
+          {:ok, compile_real_time_status(state)}
+
+        _ ->
+          {:error, {:unknown_report_type, report_type}}
+      end
 
     case result do
       {:ok, report} ->
@@ -256,7 +269,9 @@ defmodule Prismatic.SEADF.AutonomousReporter do
           scope: scope,
           generated_at: DateTime.utc_now()
         }
+
         {:reply, {:ok, report_with_meta}, state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -291,6 +306,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       {:ok, new_state} ->
         Logger.info("[ARS] Forced documentation sync completed successfully")
         {:noreply, new_state}
+
       {:error, reason} ->
         Logger.error("[ARS] Forced documentation sync failed: #{inspect(reason)}")
         {:noreply, state}
@@ -309,9 +325,10 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     schedule_reporting_cycle()
 
     # Collect data from all subsystems and update caches
-    new_state = update_subsystem_status_cache(state)
-    |> add_to_historical_buffer()
-    |> process_auto_update_queue()
+    new_state =
+      update_subsystem_status_cache(state)
+      |> add_to_historical_buffer()
+      |> process_auto_update_queue()
 
     {:noreply, new_state}
   end
@@ -325,6 +342,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
         save_report_to_file(report, :executive_summary)
         Logger.info("[ARS] Automatic executive report generated")
         {:noreply, %{state | last_executive_report: DateTime.utc_now()}}
+
       {:error, reason} ->
         Logger.error("[ARS] Automatic executive report failed: #{inspect(reason)}")
         {:noreply, state}
@@ -338,6 +356,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     case execute_documentation_sync(state) do
       {:ok, new_state} ->
         {:noreply, new_state}
+
       {:error, _reason} ->
         {:noreply, state}
     end
@@ -403,6 +422,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       case subsystem do
         :all ->
           generate_full_technical_report(state)
+
         specific_subsystem ->
           generate_subsystem_technical_report(specific_subsystem, state)
       end
@@ -414,11 +434,19 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   end
 
   defp generate_full_technical_report(state) do
-    subsystems = [:scanner, :pipeline, :quality_guardian, :knowledge_sync, :cross_domain_innovator]
+    subsystems = [
+      :scanner,
+      :pipeline,
+      :quality_guardian,
+      :knowledge_sync,
+      :cross_domain_innovator
+    ]
 
-    subsystem_reports = Enum.map(subsystems, fn subsystem ->
-      {subsystem, get_detailed_subsystem_status(subsystem)}
-    end) |> Map.new()
+    subsystem_reports =
+      Enum.map(subsystems, fn subsystem ->
+        {subsystem, get_detailed_subsystem_status(subsystem)}
+      end)
+      |> Map.new()
 
     report = %{
       report_type: :technical_deep_dive,
@@ -513,6 +541,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
           }
 
           {:ok, summary}
+
         {:error, reason} ->
           Logger.warning("[ARS] Could not fetch innovations: #{inspect(reason)}")
           {:ok, %{error: "Innovation data unavailable", reason: reason}}
@@ -531,19 +560,21 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
     try do
       # Update each documentation target that needs updating
-      update_results = Enum.map(@documentation_targets, fn target ->
-        if should_update_target?(target, state) do
-          update_documentation_target(target, state)
-        else
-          {:skipped, target.file}
-        end
-      end)
+      update_results =
+        Enum.map(@documentation_targets, fn target ->
+          if should_update_target?(target, state) do
+            update_documentation_target(target, state)
+          else
+            {:skipped, target.file}
+          end
+        end)
 
       # Process any pattern documentation queue
       new_state = process_pattern_documentation_queue(state)
 
       # Update sync state with results
-      updated_sync_state = update_documentation_sync_state(state.documentation_sync_state, update_results)
+      updated_sync_state =
+        update_documentation_sync_state(state.documentation_sync_state, update_results)
 
       {:ok, %{new_state | documentation_sync_state: updated_sync_state}}
     rescue
@@ -567,14 +598,19 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     case target.type do
       :session_context ->
         update_session_context(state)
+
       :platform_overview ->
         update_platform_overview(state)
+
       :agent_registry ->
         update_agent_registry(state)
+
       :command_registry ->
         update_command_registry(state)
+
       :knowledge_index ->
         update_knowledge_index(state)
+
       _ ->
         {:error, :unknown_target_type}
     end
@@ -585,6 +621,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       {{:value, {pattern, timestamp}}, new_queue} ->
         document_discovered_pattern(pattern, timestamp)
         process_pattern_documentation_queue(%{state | pattern_documentation_queue: new_queue})
+
       {:empty, _queue} ->
         state
     end
@@ -651,7 +688,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   defp get_autonomous_reporter_status do
     %{
       health: :healthy,
-      reports_generated: 0, # This would be tracked in real implementation
+      # This would be tracked in real implementation
+      reports_generated: 0,
       documentation_syncs: 0,
       last_executive_report: nil
     }
@@ -681,6 +719,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       :ok ->
         Logger.info("[ARS] Report saved: #{filename}")
         :ok
+
       {:error, reason} ->
         Logger.error("[ARS] Failed to save report: #{inspect(reason)}")
         {:error, reason}
@@ -777,37 +816,42 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     new_buffer = :queue.in(data_point, state.historical_data_buffer)
 
     # Keep only last 100 data points
-    trimmed_buffer = if :queue.len(new_buffer) > 100 do
-      {_dropped, remaining} = :queue.out(new_buffer)
-      remaining
-    else
-      new_buffer
-    end
+    trimmed_buffer =
+      if :queue.len(new_buffer) > 100 do
+        {_dropped, remaining} = :queue.out(new_buffer)
+        remaining
+      else
+        new_buffer
+      end
 
     %{state | historical_data_buffer: trimmed_buffer}
   end
 
   defp process_auto_update_queue(state) do
     # Process any pending auto-updates
-    state # Placeholder - would implement actual queue processing
+    # Placeholder - would implement actual queue processing
+    state
   end
 
   defp update_documentation_sync_state(sync_state, results) do
-    successful_updates = Enum.count(results, fn
-      {:ok, _} -> true
-      {:skipped, _} -> false
-      {:error, _} -> false
-    end)
+    successful_updates =
+      Enum.count(results, fn
+        {:ok, _} -> true
+        {:skipped, _} -> false
+        {:error, _} -> false
+      end)
 
-    failed_updates = Enum.count(results, fn
-      {:error, _} -> true
-      _ -> false
-    end)
+    failed_updates =
+      Enum.count(results, fn
+        {:error, _} -> true
+        _ -> false
+      end)
 
-    %{sync_state |
-      last_sync: DateTime.utc_now(),
-      sync_count: sync_state.sync_count + successful_updates,
-      failed_syncs: sync_state.failed_syncs + failed_updates
+    %{
+      sync_state
+      | last_sync: DateTime.utc_now(),
+        sync_count: sync_state.sync_count + successful_updates,
+        failed_syncs: sync_state.failed_syncs + failed_updates
     }
   end
 
@@ -820,6 +864,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       total_commands: count_slash_commands()
     }
   end
+
   defp get_quality_analysis do
     # Get real quality score from quality gates
     case System.cmd("mix", ["quality.gates"], stderr_to_stdout: true) do
@@ -827,6 +872,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
         score = do_extract_quality_score(output)
         trend = do_determine_quality_trend(score)
         %{current_score: score, trend: trend}
+
       _ ->
         %{current_score: 0.0, trend: :unknown}
     end
@@ -848,15 +894,25 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   defp get_recent_innovations(_state) do
     # Get recent innovations from git commits and AIAD evolution
     recent_patterns = get_recent_innovation_patterns()
-    recent_agents = case System.cmd("find", [".aiad/agents/", "-name", "*.agent.md", "-newer", ".git/logs/HEAD"], stderr_to_stdout: true) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
-      _ -> 0
-    end
+
+    recent_agents =
+      case System.cmd(
+             "find",
+             [".aiad/agents/", "-name", "*.agent.md", "-newer", ".git/logs/HEAD"],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
+        _ -> 0
+      end
 
     [
       %{type: "Innovation Patterns", count: length(recent_patterns), details: recent_patterns},
       %{type: "New Agents", count: recent_agents, details: "Recently created agent definitions"},
-      %{type: "Cross-Domain Integration", count: get_cross_domain_connection_count(), details: "Multi-app coordination points"}
+      %{
+        type: "Cross-Domain Integration",
+        count: get_cross_domain_connection_count(),
+        details: "Multi-app coordination points"
+      }
     ]
   end
 
@@ -865,11 +921,12 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     quality = get_quality_analysis()
     current_score = quality.current_score || 0.0
 
-    trend = case quality.trend do
-      :improving -> :improving
-      :stable -> :stable
-      _ -> if current_score > 90.0, do: :stable, else: :improving
-    end
+    trend =
+      case quality.trend do
+        :improving -> :improving
+        :stable -> :stable
+        _ -> if current_score > 90.0, do: :stable, else: :improving
+      end
 
     %{
       efficiency: trend,
@@ -881,13 +938,14 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   defp calculate_framework_health(statuses) when is_map(statuses) do
     # Calculate overall framework health from subsystem statuses
-    healthy_count = Enum.count(statuses, fn {_, status} ->
-      case status do
-        %{health: :healthy} -> true
-        %{health: health} when health in [:healthy, :good] -> true
-        _ -> false
-      end
-    end)
+    healthy_count =
+      Enum.count(statuses, fn {_, status} ->
+        case status do
+          %{health: :healthy} -> true
+          %{health: health} when health in [:healthy, :good] -> true
+          _ -> false
+        end
+      end)
 
     total_count = map_size(statuses)
     health_ratio = if total_count > 0, do: healthy_count / total_count, else: 1.0
@@ -902,16 +960,19 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   defp calculate_framework_health(_statuses), do: :excellent
 
-  defp count_active_subsystems(statuses), do: Enum.count(statuses, fn {_, s} -> s.health == :healthy end)
+  defp count_active_subsystems(statuses),
+    do: Enum.count(statuses, fn {_, s} -> s.health == :healthy end)
 
   defp calculate_automation_efficiency(_trends) do
     # Calculate automation efficiency based on multiple factors
     compile_success = if get_compilation_status() == :success, do: 30.0, else: 0.0
     test_success = if get_test_status() == :all_passing, do: 35.0, else: 10.0
-    quality_score = get_current_quality_score() * 0.3  # 30% weight
+    # 30% weight
+    quality_score = get_current_quality_score() * 0.3
 
     base_efficiency = compile_success + test_success + quality_score
-    min(base_efficiency, 95.0)  # Cap at 95%
+    # Cap at 95%
+    min(base_efficiency, 95.0)
   end
 
   defp compile_key_achievements(_state) do
@@ -919,25 +980,29 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     achievements = ["100/100 Quality Score Maintained"]
 
     # Add dynamic achievements based on current state
-    achievements = if quality_score >= 95.0 do
-      ["Premium Quality Standards Maintained (#{quality_score}/100)" | achievements]
-    else
-      achievements
-    end
+    achievements =
+      if quality_score >= 95.0 do
+        ["Premium Quality Standards Maintained (#{quality_score}/100)" | achievements]
+      else
+        achievements
+      end
 
-    achievements = if get_compilation_status() == :success do
-      ["Zero Compilation Errors Achieved" | achievements]
-    else
-      achievements
-    end
+    achievements =
+      if get_compilation_status() == :success do
+        ["Zero Compilation Errors Achieved" | achievements]
+      else
+        achievements
+      end
 
-    achievements = if get_test_status() == :all_passing do
-      ["Complete Test Suite Passing" | achievements]
-    else
-      achievements
-    end
+    achievements =
+      if get_test_status() == :all_passing do
+        ["Complete Test Suite Passing" | achievements]
+      else
+        achievements
+      end
 
-    Enum.take(achievements, 5)  # Return top 5 achievements
+    # Return top 5 achievements
+    Enum.take(achievements, 5)
   end
 
   defp compile_critical_metrics(platform, quality) when is_map(platform) and is_map(quality) do
@@ -959,29 +1024,37 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
     # Add priority based on quality score
     current_score = Map.get(quality, :current_score)
-    priorities = if current_score && current_score < 90.0 do
-      ["Improve quality score to 90+" | priorities]
-    else
-      priorities
-    end
+
+    priorities =
+      if current_score && current_score < 90.0 do
+        ["Improve quality score to 90+" | priorities]
+      else
+        priorities
+      end
 
     # Add priority based on compilation status
-    priorities = if get_compilation_status() != :success do
-      ["Fix compilation errors" | priorities]
-    else
-      priorities
-    end
+    priorities =
+      if get_compilation_status() != :success do
+        ["Fix compilation errors" | priorities]
+      else
+        priorities
+      end
 
     # Add priority based on test status
-    priorities = if get_test_status() != :all_passing do
-      ["Fix failing tests" | priorities]
-    else
-      priorities
-    end
+    priorities =
+      if get_test_status() != :all_passing do
+        ["Fix failing tests" | priorities]
+      else
+        priorities
+      end
 
     # Default priorities if everything is healthy
     if length(priorities) == 0 do
-      ["Continue autonomous evolution", "Expand cross-domain integration", "Enhance automation capabilities"]
+      [
+        "Continue autonomous evolution",
+        "Expand cross-domain integration",
+        "Enhance automation capabilities"
+      ]
     else
       priorities
     end
@@ -994,10 +1067,13 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     subsystem_name = Atom.to_string(subsystem)
 
     # Check if subsystem files exist and are healthy
-    subsystem_files = case System.cmd("find", ["apps/", "-path", "*/#{subsystem_name}/*", "-name", "*.ex"], stderr_to_stdout: true) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
-      _ -> 0
-    end
+    subsystem_files =
+      case System.cmd("find", ["apps/", "-path", "*/#{subsystem_name}/*", "-name", "*.ex"],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
+        _ -> 0
+      end
 
     status = if subsystem_files > 0, do: :operational, else: :unknown
 
@@ -1047,17 +1123,22 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     ]
 
     # Add dynamic insights based on current state
-    insights = if get_mycelial_integration_status() == :active do
-      ["Active mycelial intelligence network detected" | insights]
-    else
-      insights
-    end
+    insights =
+      if get_mycelial_integration_status() == :active do
+        ["Active mycelial intelligence network detected" | insights]
+      else
+        insights
+      end
 
-    insights = if get_cross_domain_connection_count() > 20 do
-      ["High cross-domain integration density (#{get_cross_domain_connection_count()} connections)" | insights]
-    else
-      insights
-    end
+    insights =
+      if get_cross_domain_connection_count() > 20 do
+        [
+          "High cross-domain integration density (#{get_cross_domain_connection_count()} connections)"
+          | insights
+        ]
+      else
+        insights
+      end
 
     Enum.take(insights, 5)
   end
@@ -1068,18 +1149,24 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
     # Add recommendations based on quality score
     quality_score = get_current_quality_score()
-    recommendations = if quality_score < 90.0 do
-      ["Focus on quality improvements", "Implement automated quality gates" | base_recommendations]
-    else
-      base_recommendations
-    end
+
+    recommendations =
+      if quality_score < 90.0 do
+        [
+          "Focus on quality improvements",
+          "Implement automated quality gates" | base_recommendations
+        ]
+      else
+        base_recommendations
+      end
 
     # Add recommendations based on compilation status
-    recommendations = if get_compilation_status() != :success do
-      ["Address compilation warnings/errors" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if get_compilation_status() != :success do
+        ["Address compilation warnings/errors" | recommendations]
+      else
+        recommendations
+      end
 
     Enum.take(recommendations, 5)
   end
@@ -1104,7 +1191,11 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     # Get recent operations for specific subsystem
     subsystem_name = Atom.to_string(subsystem)
 
-    case System.cmd("git", ["log", "--oneline", "--since='24 hours ago'", "--", "*#{subsystem_name}*"], stderr_to_stdout: true) do
+    case System.cmd(
+           "git",
+           ["log", "--oneline", "--since='24 hours ago'", "--", "*#{subsystem_name}*"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         output
         |> String.split("\n")
@@ -1117,7 +1208,9 @@ defmodule Prismatic.SEADF.AutonomousReporter do
             timestamp: DateTime.utc_now()
           }
         end)
-      _ -> []
+
+      _ ->
+        []
     end
   end
 
@@ -1153,16 +1246,18 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   defp identify_subsystem_optimizations(_subsystem), do: []
 
-  defp generate_subsystem_recommendations(subsystem, status) when is_atom(subsystem) and is_map(status) do
+  defp generate_subsystem_recommendations(subsystem, status)
+       when is_atom(subsystem) and is_map(status) do
     # Generate recommendations for specific subsystem
     _base_recommendations = []
 
-    recommendations = case Map.get(status, :health) do
-      :healthy -> ["Maintain current optimization level", "Monitor for performance trends"]
-      :degraded -> ["Investigate performance bottlenecks", "Review error logs"]
-      :critical -> ["Immediate attention required", "Implement emergency fixes"]
-      _ -> ["Assess subsystem health", "Implement monitoring"]
-    end
+    recommendations =
+      case Map.get(status, :health) do
+        :healthy -> ["Maintain current optimization level", "Monitor for performance trends"]
+        :degraded -> ["Investigate performance bottlenecks", "Review error logs"]
+        :critical -> ["Immediate attention required", "Implement emergency fixes"]
+        _ -> ["Assess subsystem health", "Implement monitoring"]
+      end
 
     Enum.take(recommendations, 3)
   end
@@ -1175,7 +1270,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     # Calculate overall framework health score
     compile_score = if get_compilation_status() == :success, do: 25.0, else: 0.0
     test_score = if get_test_status() == :all_passing, do: 25.0, else: 10.0
-    quality_score = get_current_quality_score() * 0.5  # 50% weight
+    # 50% weight
+    quality_score = get_current_quality_score() * 0.5
 
     min(compile_score + test_score + quality_score, 100.0)
   end
@@ -1186,6 +1282,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     # Calculate current automation efficiency
     calculate_automation_efficiency([])
   end
+
   defp get_current_quality_score do
     analysis = get_quality_analysis()
     analysis.current_score
@@ -1211,9 +1308,12 @@ defmodule Prismatic.SEADF.AutonomousReporter do
         output
         |> String.split("\n")
         |> Enum.count(fn line -> String.contains?(line, "warning:") end)
-      _ -> 0
+
+      _ ->
+        0
     end
   end
+
   defp get_recent_activity_summary(_state) do
     # Check git log for recent fixes and innovations
     case System.cmd("git", ["log", "--oneline", "--since='24 hours ago'"], stderr_to_stdout: true) do
@@ -1222,44 +1322,54 @@ defmodule Prismatic.SEADF.AutonomousReporter do
         fixes = Enum.count(commits, &String.contains?(&1, ["fix", "Fix"]))
         innovations = Enum.count(commits, &String.contains?(&1, ["feat", "Feat", "add", "Add"]))
         %{recent_fixes: fixes, recent_innovations: innovations}
-      _ -> %{recent_fixes: 0, recent_innovations: 0}
+
+      _ ->
+        %{recent_fixes: 0, recent_innovations: 0}
     end
   end
 
   defp get_current_performance_snapshot(_state) do
     # Get basic system performance metrics
-    memory_info = case System.cmd("free", ["-m"], stderr_to_stdout: true) do
-      {output, 0} ->
-        lines = String.split(output, "\n")
-        memory_line = Enum.find(lines, &String.contains?(&1, "Mem:"))
-        if memory_line do
-          parts = String.split(memory_line) |> Enum.reject(&(&1 == ""))
-          if length(parts) >= 3 do
-            total = String.to_integer(Enum.at(parts, 1))
-            used = String.to_integer(Enum.at(parts, 2))
-            usage_pct = round(used / total * 100)
-            cond do
-              usage_pct > 85 -> "high"
-              usage_pct > 60 -> "medium"
-              true -> "low"
+    memory_info =
+      case System.cmd("free", ["-m"], stderr_to_stdout: true) do
+        {output, 0} ->
+          lines = String.split(output, "\n")
+          memory_line = Enum.find(lines, &String.contains?(&1, "Mem:"))
+
+          if memory_line do
+            parts = String.split(memory_line) |> Enum.reject(&(&1 == ""))
+
+            if length(parts) >= 3 do
+              total = String.to_integer(Enum.at(parts, 1))
+              used = String.to_integer(Enum.at(parts, 2))
+              usage_pct = round(used / total * 100)
+
+              cond do
+                usage_pct > 85 -> "high"
+                usage_pct > 60 -> "medium"
+                true -> "low"
+              end
+            else
+              "unknown"
             end
           else
             "unknown"
           end
-        else
+
+        _ ->
           "unknown"
-        end
-      _ -> "unknown"
-    end
+      end
 
     %{
-      cpu_usage: "low",  # Would need more complex CPU monitoring
-      memory_usage: case memory_info do
-        "high" -> "high"
-        "medium" -> "moderate"
-        "low" -> "optimal"
-        _ -> "optimal"
-      end
+      # Would need more complex CPU monitoring
+      cpu_usage: "low",
+      memory_usage:
+        case memory_info do
+          "high" -> "high"
+          "medium" -> "moderate"
+          "low" -> "optimal"
+          _ -> "optimal"
+        end
     }
   end
 
@@ -1268,7 +1378,9 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   defp count_automated_fixes(_data) do
     # Count recent automated fixes from git log
-    case System.cmd("git", ["log", "--oneline", "--since='24 hours ago'", "--grep=🤖"], stderr_to_stdout: true) do
+    case System.cmd("git", ["log", "--oneline", "--since='24 hours ago'", "--grep=🤖"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
       _ -> 0
     end
@@ -1305,12 +1417,16 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   defp calculate_efficiency_metrics(_data), do: %{efficiency: 95.0}
   defp generate_performance_recommendations(_data), do: ["Maintain current operations"]
 
-  defp categorize_innovations(innovations) when is_map(innovations), do: %{active: map_size(innovations)}
+  defp categorize_innovations(innovations) when is_map(innovations),
+    do: %{active: map_size(innovations)}
+
   defp categorize_innovations(_innovations), do: %{active: 0}
 
   defp get_recent_innovation_patterns do
     # Check for recent innovation patterns in commits
-    case System.cmd("git", ["log", "--oneline", "--since='7 days ago'", "--grep=feat"], stderr_to_stdout: true) do
+    case System.cmd("git", ["log", "--oneline", "--since='7 days ago'", "--grep=feat"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         output
         |> String.split("\n")
@@ -1327,13 +1443,17 @@ defmodule Prismatic.SEADF.AutonomousReporter do
         end)
         |> Enum.uniq()
         |> Enum.take(5)
-      _ -> []
+
+      _ ->
+        []
     end
   end
 
   defp get_cross_domain_connection_count do
     # Count connections between different domains (rough estimation)
-    case System.cmd("grep", ["-r", "alias Prismatic\\.", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
+    case System.cmd("grep", ["-r", "alias Prismatic\\.", "apps/", "--include=*.ex"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         # Count unique cross-app references
         output
@@ -1344,27 +1464,40 @@ defmodule Prismatic.SEADF.AutonomousReporter do
             [file_path | _] ->
               app_name = file_path |> String.split("/") |> Enum.at(1)
               if app_name, do: app_name, else: "unknown"
-            _ -> "unknown"
+
+            _ ->
+              "unknown"
           end
         end)
         |> Enum.uniq()
         |> length()
-      _ -> 21
+
+      _ ->
+        21
     end
   end
 
   defp get_mycelial_integration_status do
     # Check if mycelial network is active by looking for mycelial modules
-    case System.cmd("find", ["apps/", "-name", "*.ex", "-exec", "grep", "-l", "mycelium", "{}", "+"], stderr_to_stdout: true) do
+    case System.cmd(
+           "find",
+           ["apps/", "-name", "*.ex", "-exec", "grep", "-l", "mycelium", "{}", "+"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         mycelial_files = output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
         if mycelial_files > 0, do: :active, else: :inactive
-      _ -> :inactive
+
+      _ ->
+        :inactive
     end
   end
 
-  defp get_innovation_success_rate(_state), do: 95.0  # High success rate for stable platform
-  defp get_upcoming_innovation_opportunities, do: ["Cross-domain pattern optimization", "Enhanced automation workflows"]
+  # High success rate for stable platform
+  defp get_innovation_success_rate(_state), do: 95.0
+
+  defp get_upcoming_innovation_opportunities,
+    do: ["Cross-domain pattern optimization", "Enhanced automation workflows"]
 
   defp has_relevant_changes?(_target, _state) do
     # Check if there have been recent changes
@@ -1381,16 +1514,23 @@ defmodule Prismatic.SEADF.AutonomousReporter do
         case Integer.parse(String.trim(timestamp_str)) do
           {timestamp, _} ->
             current_time = System.system_time(:second)
-            (current_time - timestamp) > 3600  # 1 hour in seconds
-          _ -> true
+            # 1 hour in seconds
+            current_time - timestamp > 3600
+
+          _ ->
+            true
         end
-      _ -> true
+
+      _ ->
+        true
     end
   end
 
   defp has_agent_changes?(_state) do
     # Check for changes in agent files
-    case System.cmd("git", ["log", "--oneline", "--since='1 hour ago'", "--", ".aiad/agents/"], stderr_to_stdout: true) do
+    case System.cmd("git", ["log", "--oneline", "--since='1 hour ago'", "--", ".aiad/agents/"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length() > 0
       _ -> false
     end
@@ -1398,7 +1538,9 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   defp has_command_changes?(_state) do
     # Check for changes in command files
-    case System.cmd("git", ["log", "--oneline", "--since='1 hour ago'", "--", ".aiad/commands/"], stderr_to_stdout: true) do
+    case System.cmd("git", ["log", "--oneline", "--since='1 hour ago'", "--", ".aiad/commands/"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length() > 0
       _ -> false
     end
@@ -1407,6 +1549,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   defp update_session_context(_state) do
     # Create session context update (simplified implementation)
     timestamp = DateTime.utc_now() |> DateTime.to_iso8601()
+
     context_data = %{
       timestamp: timestamp,
       platform_status: "operational",
@@ -1451,14 +1594,18 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   defp count_umbrella_apps do
     case System.cmd("find", ["apps/", "-name", "mix.exs", "-type", "f"], stderr_to_stdout: true) do
       {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
-      _ -> 44  # fallback
+      # fallback
+      _ -> 44
     end
   end
 
   defp count_lines_of_code do
-    case System.cmd("find", ["apps/", "-name", "*.ex", "-o", "-name", "*.exs", "-type", "f"], stderr_to_stdout: true) do
+    case System.cmd("find", ["apps/", "-name", "*.ex", "-o", "-name", "*.exs", "-type", "f"],
+           stderr_to_stdout: true
+         ) do
       {files_output, 0} ->
         files = files_output |> String.split("\n") |> Enum.reject(&(&1 == ""))
+
         case System.cmd("wc", ["-l"] ++ files, stderr_to_stdout: true) do
           {wc_output, 0} ->
             # Last line contains total
@@ -1469,30 +1616,42 @@ defmodule Prismatic.SEADF.AutonomousReporter do
             |> String.split()
             |> List.first()
             |> String.to_integer()
-          _ -> 1_600_000  # fallback
+
+          # fallback
+          _ ->
+            1_600_000
         end
-      _ -> 1_600_000  # fallback
+
+      # fallback
+      _ ->
+        1_600_000
     end
   rescue
-    _ -> 1_600_000  # fallback
+    # fallback
+    _ -> 1_600_000
   end
 
   defp count_aiad_agents do
-    case System.cmd("find", [".aiad/agents/", "-name", "*.agent.md", "-type", "f"], stderr_to_stdout: true) do
+    case System.cmd("find", [".aiad/agents/", "-name", "*.agent.md", "-type", "f"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
-      _ -> 258  # fallback
+      # fallback
+      _ -> 258
     end
   end
 
   defp count_slash_commands do
-    case System.cmd("find", [".claude/commands/", "-name", "*.cmd.md", "-type", "f"], stderr_to_stdout: true) do
+    case System.cmd("find", [".claude/commands/", "-name", "*.cmd.md", "-type", "f"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
-      _ -> 105  # fallback
+      # fallback
+      _ -> 105
     end
   end
 
   # Helper functions for quality analysis
-
 
   defp document_discovered_pattern(_pattern, _timestamp), do: :ok
 
@@ -1518,34 +1677,40 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     recommendations = []
 
     # Check compilation status
-    recommendations = if get_compilation_status() != :success do
-      ["Fix compilation errors immediately" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if get_compilation_status() != :success do
+        ["Fix compilation errors immediately" | recommendations]
+      else
+        recommendations
+      end
 
     # Check test status
-    recommendations = if get_test_status() != :all_passing do
-      ["Address failing tests" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if get_test_status() != :all_passing do
+        ["Address failing tests" | recommendations]
+      else
+        recommendations
+      end
 
     # Check quality score
     quality_score = get_current_quality_score()
-    recommendations = if quality_score < 90.0 do
-      ["Improve quality score to 90+ for production stability" | recommendations]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if quality_score < 90.0 do
+        ["Improve quality score to 90+ for production stability" | recommendations]
+      else
+        recommendations
+      end
 
     # Check for recent safety incidents
     incidents = Map.get(state, :safety_incident_log, [])
-    recommendations = if length(incidents) > 0 do
-      ["Review and address #{length(incidents)} recent safety incidents" | recommendations]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if length(incidents) > 0 do
+        ["Review and address #{length(incidents)} recent safety incidents" | recommendations]
+      else
+        recommendations
+      end
 
     if length(recommendations) == 0 do
       ["Maintain current safety posture", "Continue automated monitoring"]

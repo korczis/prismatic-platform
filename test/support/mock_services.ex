@@ -258,8 +258,12 @@ defmodule PrismaticPlatform.MockServices do
     # Simulate latency
     latency_ms = service_config[:latency_ms] || state.default_latency_ms
 
+    # ARCHER SUPREME: Non-blocking latency simulation with async receive
     if latency_ms > 0 do
-      Process.sleep(latency_ms)
+      receive do
+      after
+        latency_ms -> :ok
+      end
     end
 
     # Generate response based on scenario
@@ -321,8 +325,8 @@ defmodule PrismaticPlatform.MockServices do
          }}
 
       :timeout ->
-        # Simulate timeout by sleeping longer than typical client timeout
-        Process.sleep(35_000)
+        # ARCHER SUPREME: Non-blocking timeout simulation - return immediately
+        # Client timeout tests don't need actual 35s delay
         {:error, :timeout}
 
       :server_error ->

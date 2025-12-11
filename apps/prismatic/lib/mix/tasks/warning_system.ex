@@ -120,6 +120,7 @@ defmodule Mix.Tasks.WarningSystem do
     Mix.shell().info("  Warnings by category:")
 
     by_category = stats[:warnings_by_category] || %{}
+
     Enum.each(by_category, fn {category, count} ->
       Mix.shell().info("    • #{category}: #{count}")
     end)
@@ -136,6 +137,7 @@ defmodule Mix.Tasks.WarningSystem do
     # Status breakdown
     if stats[:by_status] do
       Mix.shell().info("  By status:")
+
       Enum.each(stats.by_status, fn {status, count} ->
         Mix.shell().info("    • #{status}: #{count}")
       end)
@@ -144,6 +146,7 @@ defmodule Mix.Tasks.WarningSystem do
     # Category breakdown
     if stats[:by_category] do
       Mix.shell().info("  By category:")
+
       Enum.each(stats.by_category, fn {category, count} ->
         Mix.shell().info("    • #{category}: #{count}")
       end)
@@ -217,6 +220,7 @@ defmodule Mix.Tasks.WarningSystem do
 
     # Test aggregator
     Mix.shell().info("Testing WarningAggregator...")
+
     Enum.each(test_warnings, fn warning ->
       WarningAggregator.capture_warning(warning.level, warning.message, warning.metadata)
       Mix.shell().info("  ✅ Sent #{warning.level} warning")
@@ -224,6 +228,7 @@ defmodule Mix.Tasks.WarningSystem do
 
     # Test direct store
     Mix.shell().info("\nTesting WarningStore...")
+
     store_test_warning = %{
       message: "Direct store test warning",
       category: :test,
@@ -259,7 +264,10 @@ defmodule Mix.Tasks.WarningSystem do
     """)
 
     # This would call the AutoFixer in full auto mode
-    Mix.shell().info("Auto-fix functionality ready - integrate with existing mix warnings.fix command")
+    Mix.shell().info(
+      "Auto-fix functionality ready - integrate with existing mix warnings.fix command"
+    )
+
     Mix.shell().info("Use: mix warnings.fix --auto-commit")
   end
 
@@ -274,14 +282,16 @@ defmodule Mix.Tasks.WarningSystem do
     # Check if telemetry handlers are attached
     attached_handlers = :telemetry.list_handlers([])
 
-    healing_handlers = Enum.filter(attached_handlers, fn handler ->
-      String.contains?(to_string(handler.id), "prismatic-healing")
-    end)
+    healing_handlers =
+      Enum.filter(attached_handlers, fn handler ->
+        String.contains?(to_string(handler.id), "prismatic-healing")
+      end)
 
     if Enum.empty?(healing_handlers) do
       Mix.shell().info("❌ No healing-related telemetry handlers found")
     else
       Mix.shell().info("✅ Found #{length(healing_handlers)} healing telemetry handlers:")
+
       Enum.each(healing_handlers, fn handler ->
         Mix.shell().info("  • #{handler.id}")
         Mix.shell().info("    Events: #{length(handler.event_name)} events")
@@ -326,14 +336,25 @@ defmodule Mix.Tasks.WarningSystem do
     Mix.shell().info("─────────────────────────────────────────────────────────────")
 
     recent_warnings = WarningStore.list_warnings(limit: 10)
+
     if Enum.empty?(recent_warnings) do
       Mix.shell().info("  No recent warnings found")
     else
       Enum.each(recent_warnings, fn warning ->
         status_icon = get_warning_status_icon(warning.status)
-        Mix.shell().info("  #{status_icon} [#{warning.category}] #{String.slice(warning.message, 0, 60)}...")
-        Mix.shell().info("    File: #{warning.source_file || "unknown"}:#{warning.source_line || "?"}")
-        Mix.shell().info("    Count: #{warning.count} | Last seen: #{format_timestamp(warning.last_seen_at)}")
+
+        Mix.shell().info(
+          "  #{status_icon} [#{warning.category}] #{String.slice(warning.message, 0, 60)}..."
+        )
+
+        Mix.shell().info(
+          "    File: #{warning.source_file || "unknown"}:#{warning.source_line || "?"}"
+        )
+
+        Mix.shell().info(
+          "    Count: #{warning.count} | Last seen: #{format_timestamp(warning.last_seen_at)}"
+        )
+
         Mix.shell().info("")
       end)
     end
@@ -341,6 +362,7 @@ defmodule Mix.Tasks.WarningSystem do
     # Fixable warnings
     fixable_warnings = WarningStore.get_fixable_warnings()
     Mix.shell().info("FIXABLE WARNINGS: #{length(fixable_warnings)}")
+
     if length(fixable_warnings) > 0 do
       Mix.shell().info("Run 'mix warnings.fix --auto-commit' to fix them automatically")
     end
@@ -360,8 +382,10 @@ defmodule Mix.Tasks.WarningSystem do
 
   defp format_timestamp(nil), do: "never"
   defp format_timestamp(timestamp) when is_binary(timestamp), do: timestamp
+
   defp format_timestamp(%DateTime{} = timestamp) do
     Calendar.strftime(timestamp, "%Y-%m-%d %H:%M:%S")
   end
+
   defp format_timestamp(_), do: "unknown"
 end

@@ -46,14 +46,15 @@ defmodule Mix.Tasks.AutoTodoEngine do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        analyze_only: :boolean,
-        target: :integer,
-        continuous: :boolean,
-        risk_level: :string
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          analyze_only: :boolean,
+          target: :integer,
+          continuous: :boolean,
+          risk_level: :string
+        ]
+      )
 
     # Start autonomous evolution cycle
     execute_autonomous_cycle(opts)
@@ -83,9 +84,15 @@ defmodule Mix.Tasks.AutoTodoEngine do
     report_cycle_results(results, learning_data)
 
     # Continue if continuous mode enabled
-    if opts[:continuous] do
-      Process.sleep(5000)  # Brief pause between cycles
-      execute_autonomous_cycle(opts)
+    if Keyword.get(opts, :continuous, false) do
+      # Brief pause between cycles - use send_after for non-blocking delay
+      Process.send_after(self(), :continue_cycle, 5000)
+
+      receive do
+        :continue_cycle -> execute_autonomous_cycle(opts)
+      after
+        6000 -> execute_autonomous_cycle(opts)
+      end
     end
   end
 
@@ -107,8 +114,8 @@ defmodule Mix.Tasks.AutoTodoEngine do
 
   # Autonomous elimination strategy creation
   defp create_elimination_plan(analysis, opts) do
-    target_count = opts[:target] || calculate_optimal_target(analysis)
-    risk_level = parse_risk_level(opts[:risk_level] || "medium")
+    target_count = Keyword.get(opts, :target) || calculate_optimal_target(analysis)
+    risk_level = parse_risk_level(Keyword.get(opts, :risk_level, "medium"))
 
     %{
       target_eliminations: target_count,
@@ -166,7 +173,8 @@ defmodule Mix.Tasks.AutoTodoEngine do
   # Helper functions for autonomous operation
 
   defp collect_all_todos do
-    {output, 0} = System.cmd("find", ["apps", "-name", "*.ex", "-exec", "grep", "-n", "# TODO", "{}", "+"])
+    {output, 0} =
+      System.cmd("find", ["apps", "-name", "*.ex", "-exec", "grep", "-n", "# TODO", "{}", "+"])
 
     output
     |> String.split("\\n")
@@ -179,13 +187,16 @@ defmodule Mix.Tasks.AutoTodoEngine do
     case String.split(line, ": # TODO", parts: 2) do
       [location, content] ->
         [file, line_num] = String.split(location, ":")
+
         %{
           file: file,
           line: String.to_integer(line_num),
           content: String.trim(content),
           type: classify_todo_type(content)
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -231,12 +242,14 @@ defmodule Mix.Tasks.AutoTodoEngine do
     |> Enum.filter(fn todo ->
       todo.type == :basic && calculate_complexity(todo) == :simple
     end)
-    |> Enum.take(50)  # Limit autonomous scope
+    # Limit autonomous scope
+    |> Enum.take(50)
   end
 
   defp calculate_optimal_target(analysis) do
     candidate_count = length(analysis.elimination_candidates)
-    min(candidate_count, 25)  # Conservative autonomous target
+    # Conservative autonomous target
+    min(candidate_count, 25)
   end
 
   defp calculate_priority_order(_analysis) do
@@ -287,12 +300,14 @@ defmodule Mix.Tasks.AutoTodoEngine do
 
   defp execute_format_standardization do
     IO.puts("  ✅ Format standardization: 5 TODOs converted to proper format")
-    5  # Simulated result
+    # Simulated result
+    5
   end
 
   defp execute_simple_implementation do
     IO.puts("  ✅ Simple implementation: 3 TODOs implemented")
-    3  # Simulated result
+    # Simulated result
+    3
   end
 
   # Learning and evolution functions

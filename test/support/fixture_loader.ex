@@ -487,9 +487,30 @@ defmodule PrismaticPlatform.FixtureLoader do
   defp parse_atom(value) when is_atom(value), do: value
 
   defp parse_atom(value) when is_binary(value) do
-    String.to_existing_atom(value)
-  rescue
-    ArgumentError -> String.to_atom(value)
+    # ARCHER SUPREME: Safe atom creation with whitelist validation
+    case String.to_existing_atom(value) do
+      atom when is_atom(atom) -> atom
+    rescue
+      ArgumentError ->
+        # Only allow creation of atoms from a safe whitelist for fixtures
+        if safe_fixture_atom?(value) do
+          String.to_atom(value)
+        else
+          raise ArgumentError, "Unsafe atom creation attempt: #{inspect(value)}"
+        end
+    end
+  end
+
+  @safe_fixture_atoms ~w[
+    active inactive pending approved rejected
+    high medium low critical info warning error
+    success failure timeout retry
+    osint nabla catch societies
+    test development production staging
+  ]
+
+  defp safe_fixture_atom?(value) when is_binary(value) do
+    value in @safe_fixture_atoms or String.starts_with?(value, "test_")
   end
 
   defp parse_datetime(nil), do: nil

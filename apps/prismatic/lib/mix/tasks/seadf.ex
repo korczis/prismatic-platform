@@ -65,31 +65,36 @@ defmodule Mix.Tasks.Seadf do
 
   @impl Mix.Task
   def run(args) do
-    {options, args, _} = OptionParser.parse(args,
-      strict: [
-        scope: :string,
-        priority: :string,
-        force: :boolean,
-        dry_run: :boolean,
-        verbose: :boolean,
-        auto_approve: :boolean,
-        background: :boolean,
-        monitor: :boolean
-      ]
-    )
+    {options, args, _} =
+      OptionParser.parse(args,
+        strict: [
+          scope: :string,
+          priority: :string,
+          force: :boolean,
+          dry_run: :boolean,
+          verbose: :boolean,
+          auto_approve: :boolean,
+          background: :boolean,
+          monitor: :boolean
+        ]
+      )
 
-    action = case args do
-      [action | _] when action in @valid_actions -> action
-      [invalid_action | _] ->
-        Mix.shell().error("Invalid action: #{invalid_action}")
-        Mix.shell().info("Valid actions: #{Enum.join(@valid_actions, ", ")}")
-        exit({:shutdown, 1})
-      [] ->
-        Mix.shell().error("Action required")
-        Mix.shell().info("Usage: mix seadf <action> [options]")
-        Mix.shell().info("Valid actions: #{Enum.join(@valid_actions, ", ")}")
-        exit({:shutdown, 1})
-    end
+    action =
+      case args do
+        [action | _] when action in @valid_actions ->
+          action
+
+        [invalid_action | _] ->
+          Mix.shell().error("Invalid action: #{invalid_action}")
+          Mix.shell().info("Valid actions: #{Enum.join(@valid_actions, ", ")}")
+          exit({:shutdown, 1})
+
+        [] ->
+          Mix.shell().error("Action required")
+          Mix.shell().info("Usage: mix seadf <action> [options]")
+          Mix.shell().info("Valid actions: #{Enum.join(@valid_actions, ", ")}")
+          exit({:shutdown, 1})
+      end
 
     # Validate options
     validate_options!(options)
@@ -114,10 +119,12 @@ defmodule Mix.Tasks.Seadf do
     rescue
       error ->
         Mix.shell().error("SEADF operation failed: #{Exception.message(error)}")
+
         if options[:verbose] do
           Mix.shell().info("Stack trace:")
           Mix.shell().info(Exception.format_stacktrace(__STACKTRACE__))
         end
+
         exit({:shutdown, 1})
     end
   end
@@ -241,23 +248,25 @@ defmodule Mix.Tasks.Seadf do
       preview_evolution(scope, priority, options)
     else
       evolution_params = %{
-      scope: scope,
-      priority: priority,
-      force: options[:force] || false,
-      auto_approve: options[:auto_approve] || false,
-      background: options[:background] || false
-    }
+        scope: scope,
+        priority: priority,
+        force: options[:force] || false,
+        auto_approve: options[:auto_approve] || false,
+        background: options[:background] || false
+      }
 
-    if not options[:auto_approve] do
-      unless Mix.shell().yes?("Execute evolution cycle for scope '#{scope}' with priority '#{priority}'?") do
-        Mix.shell().info("Evolution cancelled")
-        exit({:shutdown, 0})
+      if not options[:auto_approve] do
+        unless Mix.shell().yes?(
+                 "Execute evolution cycle for scope '#{scope}' with priority '#{priority}'?"
+               ) do
+          Mix.shell().info("Evolution cancelled")
+          exit({:shutdown, 0})
+        end
       end
-    end
 
-    {:ok, results} = execute_evolution_cycle(evolution_params)
-    Mix.shell().info("✅ Evolution cycle completed successfully")
-    display_evolution_results(results, options)
+      {:ok, results} = execute_evolution_cycle(evolution_params)
+      Mix.shell().info("✅ Evolution cycle completed successfully")
+      display_evolution_results(results, options)
     end
   end
 
@@ -400,13 +409,16 @@ defmodule Mix.Tasks.Seadf do
     Mix.shell().info("\n📊 Subsystem Status:")
 
     Enum.each(subsystems, fn {name, status} ->
-      health_icon = case status.health do
-        h when h >= 95 -> "💚"
-        h when h >= 80 -> "💛"
-        _ -> "❤️"
-      end
+      health_icon =
+        case status.health do
+          h when h >= 95 -> "💚"
+          h when h >= 80 -> "💛"
+          _ -> "❤️"
+        end
 
-      Mix.shell().info("   #{health_icon} #{String.capitalize(to_string(name))}: #{status.status} (#{status.health}%)")
+      Mix.shell().info(
+        "   #{health_icon} #{String.capitalize(to_string(name))}: #{status.status} (#{status.health}%)"
+      )
 
       if verbose do
         Enum.each(Map.drop(status, [:status, :health]), fn {key, value} ->
@@ -453,12 +465,14 @@ defmodule Mix.Tasks.Seadf do
 
   defp execute_evolution_cycle(_params) do
     # Mock implementation - would call actual SEADF evolution
-    {:ok, %{
-      improvements: 3,
-      patterns: 1,
-      documentation: 2,
-      duration: 420_000 # 7 minutes in milliseconds
-    }}
+    {:ok,
+     %{
+       improvements: 3,
+       patterns: 1,
+       documentation: 2,
+       # 7 minutes in milliseconds
+       duration: 420_000
+     }}
   end
 
   defp display_evolution_results(results, _options) do
@@ -522,7 +536,11 @@ defmodule Mix.Tasks.Seadf do
   defp display_integration_results(results, _options) do
     Mix.shell().info("🔗 Integration Results:")
     Mix.shell().info("   • MCP integration: #{if results.mcp_integrated, do: "✅", else: "❌"}")
-    Mix.shell().info("   • IR/PVM integration: #{if results.ir_pvm_integrated, do: "✅", else: "❌"}")
+
+    Mix.shell().info(
+      "   • IR/PVM integration: #{if results.ir_pvm_integrated, do: "✅", else: "❌"}"
+    )
+
     Mix.shell().info("   • Agents registered: #{results.agents_registered}")
   end
 

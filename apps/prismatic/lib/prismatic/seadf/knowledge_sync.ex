@@ -48,7 +48,8 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   ]
 
   @default_sync_interval :timer.minutes(30)
-  @real_time_sync_threshold 30_000  # 30 seconds
+  # 30 seconds
+  @real_time_sync_threshold 30_000
   @max_learning_buffer 100
 
   ## Public API
@@ -125,7 +126,8 @@ defmodule Prismatic.SEADF.KnowledgeSync do
     }
 
     # Schedule first sync
-    schedule_next_sync(5000)  # Start after 5 seconds
+    # Start after 5 seconds
+    schedule_next_sync(5000)
 
     Logger.info("[SEADF.KnowledgeSync] Knowledge synchronization system initialized")
     {:ok, state}
@@ -239,12 +241,14 @@ defmodule Prismatic.SEADF.KnowledgeSync do
     Logger.debug("[SEADF.KnowledgeSync] Learning new pattern: #{pattern_data.type}")
 
     # Add to learning buffer
-    new_buffer = [pattern_data | state.learning_buffer]
-    |> Enum.take(@max_learning_buffer)
+    new_buffer =
+      [pattern_data | state.learning_buffer]
+      |> Enum.take(@max_learning_buffer)
 
-    new_state = %{state |
-      learning_buffer: new_buffer,
-      patterns_learned: state.patterns_learned + 1
+    new_state = %{
+      state
+      | learning_buffer: new_buffer,
+        patterns_learned: state.patterns_learned + 1
     }
 
     # Trigger pattern learning if buffer is full
@@ -291,25 +295,30 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
     try do
       # Sync all targets
-      sync_results = Enum.map(state.sync_targets, fn {target, config} ->
-        {target, sync_target(target, config)}
-      end)
+      sync_results =
+        Enum.map(state.sync_targets, fn {target, config} ->
+          {target, sync_target(target, config)}
+        end)
 
       # Compile results
       successful_syncs = Enum.count(sync_results, fn {_target, {status, _}} -> status == :ok end)
       failed_syncs = Enum.count(sync_results, fn {_target, {status, _}} -> status == :error end)
 
       # Update state
-      new_state = %{state |
-        last_sync: DateTime.utc_now(),
-        docs_updated: state.docs_updated + successful_syncs
+      new_state = %{
+        state
+        | last_sync: DateTime.utc_now(),
+          docs_updated: state.docs_updated + successful_syncs
       }
 
       duration = System.monotonic_time(:millisecond) - start_time
-      Logger.info("[SEADF.KnowledgeSync] Full sync completed in #{duration}ms: #{successful_syncs} successful, #{failed_syncs} failed")
 
-      {:ok, %{successful: successful_syncs, failed: failed_syncs, results: sync_results}, new_state}
+      Logger.info(
+        "[SEADF.KnowledgeSync] Full sync completed in #{duration}ms: #{successful_syncs} successful, #{failed_syncs} failed"
+      )
 
+      {:ok, %{successful: successful_syncs, failed: failed_syncs, results: sync_results},
+       new_state}
     rescue
       error ->
         Logger.error("[SEADF.KnowledgeSync] Full sync crashed: #{inspect(error)}")
@@ -356,7 +365,6 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       else
         {:ok, :no_changes}
       end
-
     rescue
       error ->
         {:error, {:claude_md_sync_failed, error}}
@@ -379,7 +387,6 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
       Logger.info("[SEADF.KnowledgeSync] Updated AGENT_REGISTRY.md with #{length(agents)} agents")
       {:ok, :updated}
-
     rescue
       error ->
         {:error, {:agent_registry_sync_failed, error}}
@@ -400,9 +407,11 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       registry_path = ".claude/COMMAND_REGISTRY.md"
       File.write(registry_path, registry_content)
 
-      Logger.info("[SEADF.KnowledgeSync] Updated COMMAND_REGISTRY.md with #{length(commands)} commands")
-      {:ok, :updated}
+      Logger.info(
+        "[SEADF.KnowledgeSync] Updated COMMAND_REGISTRY.md with #{length(commands)} commands"
+      )
 
+      {:ok, :updated}
     rescue
       error ->
         {:error, {:command_registry_sync_failed, error}}
@@ -423,9 +432,11 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       index_path = ".claude/KNOWLEDGE_INDEX.md"
       File.write(index_path, index_content)
 
-      Logger.info("[SEADF.KnowledgeSync] Updated KNOWLEDGE_INDEX.md with #{length(markdown_files)} documents")
-      {:ok, :updated}
+      Logger.info(
+        "[SEADF.KnowledgeSync] Updated KNOWLEDGE_INDEX.md with #{length(markdown_files)} documents"
+      )
 
+      {:ok, :updated}
     rescue
       error ->
         {:error, {:knowledge_index_sync_failed, error}}
@@ -444,7 +455,6 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       :ets.insert(:seadf_metrics, {:stats_last_updated, DateTime.utc_now()})
 
       {:ok, :updated}
-
     rescue
       error ->
         {:error, {:platform_stats_sync_failed, error}}
@@ -459,18 +469,18 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       session_files = find_compressible_sessions()
 
       # Compress if needed
-      compressions = Enum.map(session_files, fn file ->
-        case compress_session_file(file) do
-          {:ok, compressed} -> {:ok, compressed}
-          error -> error
-        end
-      end)
+      compressions =
+        Enum.map(session_files, fn file ->
+          case compress_session_file(file) do
+            {:ok, compressed} -> {:ok, compressed}
+            error -> error
+          end
+        end)
 
       successful_compressions = Enum.count(compressions, fn {status, _} -> status == :ok end)
 
       Logger.info("[SEADF.KnowledgeSync] Compressed #{successful_compressions} session files")
       {:ok, :updated}
-
     rescue
       error ->
         {:error, {:session_sync_failed, error}}
@@ -526,7 +536,8 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
   defp estimate_lines_of_code do
     # Simplified estimation - would be more accurate with proper counting
-    count_elixir_files() * 250  # Average ~250 LOC per file
+    # Average ~250 LOC per file
+    count_elixir_files() * 250
   end
 
   defp count_umbrella_apps do
@@ -573,7 +584,8 @@ defmodule Prismatic.SEADF.KnowledgeSync do
           _ -> 0
         end
 
-      _ -> 0
+      _ ->
+        0
     end
   end
 
@@ -644,21 +656,22 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
     """
 
-    agent_entries = Enum.map(agents, fn agent ->
-      """
-      ### #{agent.name}
+    agent_entries =
+      Enum.map(agents, fn agent ->
+        """
+        ### #{agent.name}
 
-      **ID**: `#{agent.id}`
-      **Authority**: #{agent.authority}
-      **Classification**: #{agent.classification}
+        **ID**: `#{agent.id}`
+        **Authority**: #{agent.authority}
+        **Classification**: #{agent.classification}
 
-      #{agent.description}
+        #{agent.description}
 
-      **Capabilities**:
-      #{Enum.map(agent.capabilities, fn cap -> "- #{cap}" end) |> Enum.join("\n")}
+        **Capabilities**:
+        #{Enum.map(agent.capabilities, fn cap -> "- #{cap}" end) |> Enum.join("\n")}
 
-      """
-    end)
+        """
+      end)
 
     header <> Enum.join(agent_entries, "\n")
   end
@@ -675,20 +688,21 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
     """
 
-    command_entries = Enum.map(commands, fn command ->
-      """
-      ### #{command.name}
+    command_entries =
+      Enum.map(commands, fn command ->
+        """
+        ### #{command.name}
 
-      **Command**: `#{command.command}`
-      **Agent**: #{command.agent_id}
-      **Classification**: #{command.classification}
+        **Command**: `#{command.command}`
+        **Agent**: #{command.agent_id}
+        **Classification**: #{command.classification}
 
-      #{command.description}
+        #{command.description}
 
-      **Usage**: `#{command.usage}`
+        **Usage**: `#{command.usage}`
 
-      """
-    end)
+        """
+      end)
 
     header <> Enum.join(command_entries, "\n")
   end
@@ -706,24 +720,26 @@ defmodule Prismatic.SEADF.KnowledgeSync do
     """
 
     # Group files by category
-    categorized = Enum.group_by(markdown_files, fn file ->
-      cond do
-        String.contains?(file, ".aiad/") -> "AIAD System"
-        String.contains?(file, ".claude/") -> "Claude Documentation"
-        String.contains?(file, "apps/") -> "Application Documentation"
-        String.contains?(file, "docs/") -> "Architecture Documentation"
-        true -> "Platform Documentation"
-      end
-    end)
+    categorized =
+      Enum.group_by(markdown_files, fn file ->
+        cond do
+          String.contains?(file, ".aiad/") -> "AIAD System"
+          String.contains?(file, ".claude/") -> "Claude Documentation"
+          String.contains?(file, "apps/") -> "Application Documentation"
+          String.contains?(file, "docs/") -> "Architecture Documentation"
+          true -> "Platform Documentation"
+        end
+      end)
 
-    category_sections = Enum.map(categorized, fn {category, files} ->
-      """
-      ### #{category} (#{length(files)} files)
+    category_sections =
+      Enum.map(categorized, fn {category, files} ->
+        """
+        ### #{category} (#{length(files)} files)
 
-      #{Enum.map(files, fn file -> "- [#{Path.basename(file)}](#{file})" end) |> Enum.join("\n")}
+        #{Enum.map(files, fn file -> "- [#{Path.basename(file)}](#{file})" end) |> Enum.join("\n")}
 
-      """
-    end)
+        """
+      end)
 
     header <> Enum.join(category_sections, "\n")
   end
@@ -731,16 +747,19 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   ## Pattern Learning and Compilation
 
   defp compile_knowledge_base(learning_buffer) do
-    Logger.info("[SEADF.KnowledgeSync] Compiling knowledge base from #{length(learning_buffer)} patterns")
+    Logger.info(
+      "[SEADF.KnowledgeSync] Compiling knowledge base from #{length(learning_buffer)} patterns"
+    )
 
     try do
       # Group patterns by type
       grouped_patterns = Enum.group_by(learning_buffer, & &1.type)
 
       # Compile each pattern type
-      compilation_results = Enum.map(grouped_patterns, fn {pattern_type, patterns} ->
-        compile_pattern_type(pattern_type, patterns)
-      end)
+      compilation_results =
+        Enum.map(grouped_patterns, fn {pattern_type, patterns} ->
+          compile_pattern_type(pattern_type, patterns)
+        end)
 
       # Update pattern library
       pattern_library_content = generate_pattern_library_content(grouped_patterns)
@@ -749,14 +768,16 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       File.mkdir_p(Path.dirname(pattern_library_path))
       File.write(pattern_library_path, pattern_library_content)
 
-      Logger.info("[SEADF.KnowledgeSync] Pattern library updated with #{map_size(grouped_patterns)} pattern types")
+      Logger.info(
+        "[SEADF.KnowledgeSync] Pattern library updated with #{map_size(grouped_patterns)} pattern types"
+      )
 
-      {:ok, %{
-        patterns_compiled: length(learning_buffer),
-        pattern_types: map_size(grouped_patterns),
-        compilation_results: compilation_results
-      }}
-
+      {:ok,
+       %{
+         patterns_compiled: length(learning_buffer),
+         pattern_types: map_size(grouped_patterns),
+         compilation_results: compilation_results
+       }}
     rescue
       error ->
         {:error, {:compilation_failed, error}}
@@ -764,7 +785,9 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp compile_pattern_type(pattern_type, patterns) do
-    Logger.debug("[SEADF.KnowledgeSync] Compiling #{length(patterns)} patterns of type: #{pattern_type}")
+    Logger.debug(
+      "[SEADF.KnowledgeSync] Compiling #{length(patterns)} patterns of type: #{pattern_type}"
+    )
 
     # Analyze patterns for common elements
     common_elements = extract_common_elements(patterns)
@@ -806,9 +829,10 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
   defp calculate_pattern_effectiveness(patterns) do
     # Calculate success rate and impact metrics
-    successful = Enum.count(patterns, fn pattern ->
-      Map.get(pattern, :success, false)
-    end)
+    successful =
+      Enum.count(patterns, fn pattern ->
+        Map.get(pattern, :success, false)
+      end)
 
     %{
       success_rate: if(length(patterns) > 0, do: successful / length(patterns) * 100, else: 0),
@@ -831,20 +855,21 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
     """
 
-    pattern_sections = Enum.map(grouped_patterns, fn {pattern_type, patterns} ->
-      effectiveness = calculate_pattern_effectiveness(patterns)
+    pattern_sections =
+      Enum.map(grouped_patterns, fn {pattern_type, patterns} ->
+        effectiveness = calculate_pattern_effectiveness(patterns)
 
-      """
-      ### #{String.capitalize(to_string(pattern_type))} Patterns
+        """
+        ### #{String.capitalize(to_string(pattern_type))} Patterns
 
-      **Count**: #{length(patterns)}
-      **Success Rate**: #{Float.round(effectiveness.success_rate, 1)}%
-      **Applications**: #{effectiveness.total_applications}
+        **Count**: #{length(patterns)}
+        **Success Rate**: #{Float.round(effectiveness.success_rate, 1)}%
+        **Applications**: #{effectiveness.total_applications}
 
-      #{create_pattern_template(pattern_type, [])}
+        #{create_pattern_template(pattern_type, [])}
 
-      """
-    end)
+        """
+      end)
 
     header <> Enum.join(pattern_sections, "\n")
   end
@@ -862,10 +887,12 @@ defmodule Prismatic.SEADF.KnowledgeSync do
               _ -> []
             end
 
-          _ -> []
+          _ ->
+            []
         end
 
-      _ -> []
+      _ ->
+        []
     end
   end
 
@@ -880,10 +907,12 @@ defmodule Prismatic.SEADF.KnowledgeSync do
               _ -> []
             end
 
-          _ -> []
+          _ ->
+            []
         end
 
-      _ -> []
+      _ ->
+        []
     end
   end
 
@@ -893,8 +922,8 @@ defmodule Prismatic.SEADF.KnowledgeSync do
     |> Enum.reject(fn file ->
       # Exclude certain directories
       String.contains?(file, "_build/") or
-      String.contains?(file, "deps/") or
-      String.contains?(file, "node_modules/")
+        String.contains?(file, "deps/") or
+        String.contains?(file, "node_modules/")
     end)
     |> Enum.sort()
   end
@@ -910,10 +939,12 @@ defmodule Prismatic.SEADF.KnowledgeSync do
           modified = DateTime.from_unix!(stat.mtime)
           DateTime.compare(modified, cutoff) == :lt
 
-        _ -> false
+        _ ->
+          false
       end
     end)
-    |> Enum.take(10)  # Limit compression batch size
+    # Limit compression batch size
+    |> Enum.take(10)
   end
 
   defp compress_session_file(file_path) do

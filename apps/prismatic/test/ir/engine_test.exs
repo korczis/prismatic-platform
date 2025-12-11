@@ -116,7 +116,7 @@ defmodule IR.EngineTest do
     test "returns error for missing required fields" do
       # Missing :type field - IR.Engine requires :type for generate_ir_id
       payload = %{
-        type: :threat_analysis,
+        type: :threat_analysis
         # Missing :data field
       }
 
@@ -151,7 +151,8 @@ defmodule IR.EngineTest do
 
       assert {:ok, result} = IR.Engine.run(payload, context)
       # Should use default session_id "unknown-session" or have session_id = nil
-      assert result.session_id == "unknown-session" or result.session_id == nil or is_binary(result.session_id)
+      assert result.session_id == "unknown-session" or result.session_id == nil or
+               is_binary(result.session_id)
     end
 
     test "generates unique ir_id for each run" do

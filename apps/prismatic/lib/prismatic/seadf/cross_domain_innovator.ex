@@ -37,7 +37,8 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   alias Prismatic.Mycelium.Commander
   alias Prismatic.SEADF.QualityGuardian
 
-  @innovation_interval :timer.minutes(30) # More conservative for innovations
+  # More conservative for innovations
+  @innovation_interval :timer.minutes(30)
   @max_concurrent_innovations 2
   @quality_safety_threshold 95.0
 
@@ -192,6 +193,7 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
       performance: state.performance_metrics,
       last_check: state.last_innovation_check
     }
+
     {:reply, status, state}
   end
 
@@ -270,6 +272,7 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
         Logger.info("[CDIE] Discovered #{length(opportunities)} cross-domain opportunities")
         new_state = process_discovered_opportunities(opportunities, state)
         {:noreply, new_state}
+
       {:error, reason} ->
         Logger.error("[CDIE] Innovation discovery failed: #{inspect(reason)}")
         {:noreply, update_circuit_breaker_failure(state)}
@@ -286,6 +289,7 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
           {:ok, new_state} -> {:noreply, new_state}
           {:error, _reason} -> {:noreply, update_circuit_breaker_failure(state)}
         end
+
       false ->
         Logger.debug("[CDIE] Skipping innovation cycle - conditions not met")
         {:noreply, state}
@@ -300,13 +304,13 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
          {:ok, opportunities} <- discover_cross_domain_opportunities(state),
          {:ok, innovations} <- analyze_and_prioritize_innovations(opportunities, state),
          {:ok, new_state} <- implement_selected_innovations(innovations, state) do
-
       Logger.info("[CDIE] Innovation cycle completed successfully")
       {:ok, %{new_state | last_innovation_check: DateTime.utc_now()}}
     else
       {:error, reason} ->
         Logger.error("[CDIE] Innovation cycle failed: #{inspect(reason)}")
         {:error, reason}
+
       false ->
         Logger.warning("[CDIE] Innovation cycle skipped - quality score below safety threshold")
         {:error, :quality_safety_violation}
@@ -327,15 +331,16 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
       fusion_opportunities = identify_fusion_opportunities(mycelial_patterns, domain_interactions)
 
       # Step 4: Extract shared component opportunities
-      shared_component_opportunities = identify_shared_component_extraction(state.domain_connections)
+      shared_component_opportunities =
+        identify_shared_component_extraction(state.domain_connections)
 
       # Step 5: Find interface harmonization opportunities
       interface_opportunities = identify_interface_harmonization()
 
       all_opportunities =
-        fusion_opportunities ++
-        shared_component_opportunities ++
-        interface_opportunities
+        (fusion_opportunities ++
+           shared_component_opportunities ++
+           interface_opportunities)
         |> Enum.uniq_by(& &1.id)
         |> Enum.sort_by(& &1.priority_score, :desc)
 
@@ -357,13 +362,16 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   defp analyze_domain_interactions(domain_connections) do
     Enum.flat_map(domain_connections, fn {domain_a, connections_a} ->
       Enum.flat_map(connections_a, fn {domain_b, connection_strength} ->
-        if connection_strength > 0.3 do # Threshold for meaningful interaction
-          [%{
-            domains: [domain_a, domain_b],
-            strength: connection_strength,
-            interaction_type: classify_interaction_type(domain_a, domain_b),
-            potential_improvements: suggest_improvements(domain_a, domain_b)
-          }]
+        # Threshold for meaningful interaction
+        if connection_strength > 0.3 do
+          [
+            %{
+              domains: [domain_a, domain_b],
+              strength: connection_strength,
+              interaction_type: classify_interaction_type(domain_a, domain_b),
+              potential_improvements: suggest_improvements(domain_a, domain_b)
+            }
+          ]
         else
           []
         end
@@ -374,7 +382,7 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   defp identify_fusion_opportunities(mycelial_patterns, domain_interactions) do
     # High-value fusion opportunities between domains
     domain_interactions
-    |> Enum.filter(& &1.strength > 0.7)
+    |> Enum.filter(&(&1.strength > 0.7))
     |> Enum.map(fn interaction ->
       %{
         id: generate_opportunity_id(),
@@ -441,18 +449,20 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     # Queue opportunities for analysis
     new_pending = state.pending_analysis ++ opportunities
 
-    %{state |
-      pending_analysis: Enum.take(new_pending, 100),
-      last_innovation_check: DateTime.utc_now() |> DateTime.truncate(:second)
+    %{
+      state
+      | pending_analysis: Enum.take(new_pending, 100),
+        last_innovation_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
   defp analyze_and_prioritize_innovations(opportunities, state) do
     # Filter and prioritize based on current platform state
-    filtered = opportunities
-    |> Enum.filter(&innovation_safety_check(&1, state))
-    |> Enum.sort_by(& &1.priority_score, :desc)
-    |> Enum.take(@max_concurrent_innovations)
+    filtered =
+      opportunities
+      |> Enum.filter(&innovation_safety_check(&1, state))
+      |> Enum.sort_by(& &1.priority_score, :desc)
+      |> Enum.take(@max_concurrent_innovations)
 
     {:ok, filtered}
   end
@@ -460,29 +470,33 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   defp implement_selected_innovations(innovations, state) do
     Logger.info("[CDIE] Implementing #{length(innovations)} selected innovations...")
 
-    results = Enum.map(innovations, fn innovation ->
-      implement_single_innovation(innovation, state)
-    end)
+    results =
+      Enum.map(innovations, fn innovation ->
+        implement_single_innovation(innovation, state)
+      end)
 
     # Process results and update state
     {successes, failures} = Enum.split_with(results, fn {status, _} -> status == :ok end)
 
     new_active_innovations =
       successes
-      |> Enum.map(fn {:ok, {innovation_id, innovation_data}} -> {innovation_id, innovation_data} end)
+      |> Enum.map(fn {:ok, {innovation_id, innovation_data}} ->
+        {innovation_id, innovation_data}
+      end)
       |> Map.new()
       |> Map.merge(state.active_innovations)
 
-    success_rate = if length(innovations) > 0 do
-      length(successes) / length(innovations) * 100.0
-    else
-      100.0
-    end
+    success_rate =
+      if length(innovations) > 0 do
+        length(successes) / length(innovations) * 100.0
+      else
+        100.0
+      end
 
     new_metrics = %{
-      state.performance_metrics |
-      innovations_applied: state.performance_metrics.innovations_applied + length(successes),
-      success_rate: update_success_rate(state.performance_metrics.success_rate, success_rate)
+      state.performance_metrics
+      | innovations_applied: state.performance_metrics.innovations_applied + length(successes),
+        success_rate: update_success_rate(state.performance_metrics.success_rate, success_rate)
     }
 
     new_history = [
@@ -492,13 +506,16 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
         successes: length(successes),
         failures: length(failures),
         success_rate: success_rate
-      } | Enum.take(state.innovation_history, 20)  # Keep last 20 entries
+      }
+      # Keep last 20 entries
+      | Enum.take(state.innovation_history, 20)
     ]
 
-    updated_state = %{state |
-      active_innovations: new_active_innovations,
-      performance_metrics: new_metrics,
-      innovation_history: new_history
+    updated_state = %{
+      state
+      | active_innovations: new_active_innovations,
+        performance_metrics: new_metrics,
+        innovation_history: new_history
     }
 
     if length(failures) > 0 do
@@ -516,12 +533,16 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
       case innovation.type do
         :domain_fusion_opportunity ->
           implement_domain_fusion(innovation, state)
+
         :shared_component_extraction ->
           implement_component_extraction(innovation, state)
+
         :interface_harmonization ->
           implement_interface_harmonization(innovation, state)
+
         :cross_domain_optimization ->
           implement_cross_domain_optimization(innovation, state)
+
         _ ->
           {:error, :unsupported_innovation_type}
       end
@@ -539,12 +560,14 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
 
     :ok = create_bridge_module(bridge_module_name, bridge_content)
 
-    {:ok, {innovation.id, %{
-      type: :domain_fusion,
-      bridge_module: bridge_module_name,
-      status: :implemented,
-      timestamp: DateTime.utc_now()
-    }}}
+    {:ok,
+     {innovation.id,
+      %{
+        type: :domain_fusion,
+        bridge_module: bridge_module_name,
+        status: :implemented,
+        timestamp: DateTime.utc_now()
+      }}}
   end
 
   defp implement_component_extraction(innovation, _state) do
@@ -557,12 +580,14 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     # Update referring modules to use shared component
     update_referring_modules(innovation, component_module_name)
 
-    {:ok, {innovation.id, %{
-      type: :component_extraction,
-      component_module: component_module_name,
-      status: :implemented,
-      timestamp: DateTime.utc_now()
-    }}}
+    {:ok,
+     {innovation.id,
+      %{
+        type: :component_extraction,
+        component_module: component_module_name,
+        status: :implemented,
+        timestamp: DateTime.utc_now()
+      }}}
   end
 
   defp implement_interface_harmonization(innovation, _state) do
@@ -572,12 +597,14 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
 
     :ok = create_behaviour_module(behaviour_module_name, behaviour_content)
 
-    {:ok, {innovation.id, %{
-      type: :interface_harmonization,
-      behaviour_module: behaviour_module_name,
-      status: :implemented,
-      timestamp: DateTime.utc_now()
-    }}}
+    {:ok,
+     {innovation.id,
+      %{
+        type: :interface_harmonization,
+        behaviour_module: behaviour_module_name,
+        status: :implemented,
+        timestamp: DateTime.utc_now()
+      }}}
   end
 
   defp implement_cross_domain_optimization(innovation, _state) do
@@ -587,21 +614,29 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
 
     :ok = create_optimization_module(optimization_module_name, optimization_content)
 
-    {:ok, {innovation.id, %{
-      type: :cross_domain_optimization,
-      optimization_module: optimization_module_name,
-      status: :implemented,
-      timestamp: DateTime.utc_now()
-    }}}
+    {:ok,
+     {innovation.id,
+      %{
+        type: :cross_domain_optimization,
+        optimization_module: optimization_module_name,
+        status: :implemented,
+        timestamp: DateTime.utc_now()
+      }}}
   end
 
   ## Helper Functions
 
   defp should_run_innovation_cycle?(state) do
     case state.safety_circuit_breaker.status do
-      :open -> false
-      :half_open -> DateTime.diff(DateTime.utc_now(), state.safety_circuit_breaker.last_failure) > 300 # 5 min
-      :closed -> true
+      :open ->
+        false
+
+      # 5 min
+      :half_open ->
+        DateTime.diff(DateTime.utc_now(), state.safety_circuit_breaker.last_failure) > 300
+
+      :closed ->
+        true
     end
   end
 
@@ -613,12 +648,15 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
       current_quality < @quality_safety_threshold ->
         Logger.warning("[CDIE] Innovation rejected - quality score too low: #{current_quality}")
         false
+
       innovation.estimated_effort > :high and innovation.priority_score < 80.0 ->
         Logger.debug("[CDIE] Innovation rejected - high effort, low priority")
         false
+
       map_size(state.active_innovations) >= @max_concurrent_innovations ->
         Logger.debug("[CDIE] Innovation rejected - too many active innovations")
         false
+
       true ->
         true
     end
@@ -632,12 +670,13 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     failures = state.safety_circuit_breaker.failures + 1
     new_status = if failures >= 3, do: :open, else: :half_open
 
-    %{state |
-      safety_circuit_breaker: %{
-        failures: failures,
-        last_failure: DateTime.utc_now(),
-        status: new_status
-      }
+    %{
+      state
+      | safety_circuit_breaker: %{
+          failures: failures,
+          last_failure: DateTime.utc_now(),
+          status: new_status
+        }
     }
   end
 
@@ -655,13 +694,14 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     # Map connections between domains based on module dependencies
     @domains
     |> Enum.map(fn {domain, config} ->
-      connections = @domains
-      |> Enum.reject(fn {other_domain, _} -> other_domain == domain end)
-      |> Enum.map(fn {other_domain, other_config} ->
-        strength = calculate_connection_strength(config, other_config)
-        {other_domain, strength}
-      end)
-      |> Map.new()
+      connections =
+        @domains
+        |> Enum.reject(fn {other_domain, _} -> other_domain == domain end)
+        |> Enum.map(fn {other_domain, other_config} ->
+          strength = calculate_connection_strength(config, other_config)
+          {other_domain, strength}
+        end)
+        |> Map.new()
 
       {domain, connections}
     end)
@@ -688,7 +728,9 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   defp generate_bridge_module_name(domains), do: "Prismatic.Bridge.#{Enum.join(domains, "")}"
   defp generate_component_module_name(innovation), do: "Prismatic.Shared.#{innovation.id}"
   defp generate_behaviour_module_name(innovation), do: "Prismatic.Behaviour.#{innovation.id}"
-  defp generate_optimization_module_name(innovation), do: "Prismatic.Optimization.#{innovation.id}"
+
+  defp generate_optimization_module_name(innovation),
+    do: "Prismatic.Optimization.#{innovation.id}"
 
   # Placeholder implementations for content generation
   defp generate_bridge_module_content(_innovation), do: "# Generated bridge module"

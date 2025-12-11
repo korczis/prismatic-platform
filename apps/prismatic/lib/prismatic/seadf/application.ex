@@ -61,7 +61,9 @@ defmodule Prismatic.SEADF.Application do
 
     # Validate prerequisites
     case validate_prerequisites() do
-      :ok -> start_framework(config)
+      :ok ->
+        start_framework(config)
+
       {:error, reason} ->
         Logger.error("[SEADF] Prerequisites validation failed: #{inspect(reason)}")
         {:error, reason}
@@ -111,7 +113,10 @@ defmodule Prismatic.SEADF.Application do
 
     case Supervisor.start_link(children, opts) do
       {:ok, pid} ->
-        Logger.info("[SEADF] Framework started successfully - Endless autonomous development active")
+        Logger.info(
+          "[SEADF] Framework started successfully - Endless autonomous development active"
+        )
+
         schedule_startup_report()
         {:ok, pid}
 
@@ -149,7 +154,6 @@ defmodule Prismatic.SEADF.Application do
         :impl_annotation,
         :code_formatting
       ],
-
       auto_notify_categories: [
         :performance_optimization,
         :dependency_update_minor,
@@ -212,7 +216,7 @@ defmodule Prismatic.SEADF.Application do
 
   defp check_aiad_ecosystem do
     if File.exists?(".aiad/manifest.toml") and
-       File.exists?(".aiad/bin/aiad") do
+         File.exists?(".aiad/bin/aiad") do
       :ok
     else
       {:error, "AIAD ecosystem not available - required for agent coordination"}
@@ -240,9 +244,10 @@ defmodule Prismatic.SEADF.Application do
       Prismatic.Genetics.FitnessEvaluator
     ]
 
-    missing = Enum.filter(required_modules, fn mod ->
-      not Code.ensure_loaded?(mod)
-    end)
+    missing =
+      Enum.filter(required_modules, fn mod ->
+        not Code.ensure_loaded?(mod)
+      end)
 
     if Enum.empty?(missing) do
       :ok
@@ -276,24 +281,32 @@ defmodule Prismatic.SEADF.Application do
       case scope_atom do
         :ecosystem ->
           {:ok, get_ecosystem_status()}
+
         :scanner ->
           {:ok, get_subsystem_status(:scanner)}
+
         :pipeline ->
           {:ok, get_subsystem_status(:pipeline)}
+
         :quality_guardian ->
           {:ok, get_subsystem_status(:quality_guardian)}
+
         :knowledge_sync ->
           {:ok, get_subsystem_status(:knowledge_sync)}
+
         :cross_domain ->
           {:ok, get_subsystem_status(:cross_domain)}
+
         :reporter ->
           {:ok, get_subsystem_status(:reporter)}
+
         _ ->
           {:ok, get_ecosystem_status()}
       end
     rescue
       ArgumentError ->
         {:ok, get_ecosystem_status()}
+
       e ->
         {:error, {:status_failed, e}}
     end
@@ -315,14 +328,19 @@ defmodule Prismatic.SEADF.Application do
       case action do
         action when action in ["start", :start] ->
           start_subsystem(subsystem, force)
+
         action when action in ["stop", :stop] ->
           stop_subsystem(subsystem, force)
+
         action when action in ["restart", :restart] ->
           restart_subsystem(subsystem, force)
+
         action when action in ["status", :status] ->
           {:ok, get_subsystem_status(subsystem)}
+
         action when action in ["configure", :configure] ->
           configure_subsystem(subsystem, configuration)
+
         _ ->
           {:error, {:unknown_action, action}}
       end
@@ -358,6 +376,7 @@ defmodule Prismatic.SEADF.Application do
     case module do
       nil ->
         %{status: :unknown, message: "Unknown subsystem: #{subsystem}"}
+
       mod ->
         try do
           if function_exported?(mod, :get_status, 0) do
@@ -375,7 +394,9 @@ defmodule Prismatic.SEADF.Application do
     module = get_subsystem_module(subsystem)
 
     case module do
-      nil -> :unknown
+      nil ->
+        :unknown
+
       mod ->
         if Process.whereis(mod), do: :healthy, else: :stopped
     end
@@ -402,11 +423,19 @@ defmodule Prismatic.SEADF.Application do
   end
 
   defp calculate_overall_health do
-    subsystems = [:scanner, :pipeline, :quality_guardian, :knowledge_sync, :cross_domain_innovator, :autonomous_reporter]
+    subsystems = [
+      :scanner,
+      :pipeline,
+      :quality_guardian,
+      :knowledge_sync,
+      :cross_domain_innovator,
+      :autonomous_reporter
+    ]
 
-    healthy_count = Enum.count(subsystems, fn sub ->
-      get_subsystem_health(sub) == :healthy
-    end)
+    healthy_count =
+      Enum.count(subsystems, fn sub ->
+        get_subsystem_health(sub) == :healthy
+      end)
 
     Float.round(healthy_count / length(subsystems) * 100, 1)
   end
@@ -416,6 +445,7 @@ defmodule Prismatic.SEADF.Application do
     case :ets.lookup(:seadf_metrics, :start_time) do
       [{:start_time, start_time}] ->
         DateTime.diff(DateTime.utc_now(), start_time, :second)
+
       [] ->
         0
     end
@@ -425,7 +455,9 @@ defmodule Prismatic.SEADF.Application do
     module = get_subsystem_module(subsystem)
 
     case module do
-      nil -> {:error, {:unknown_subsystem, subsystem}}
+      nil ->
+        {:error, {:unknown_subsystem, subsystem}}
+
       mod ->
         case DynamicSupervisor.start_child(Prismatic.SEADF.DynamicSupervisor, {mod, %{}}) do
           {:ok, pid} -> {:ok, %{status: :started, pid: pid, subsystem: subsystem}}
@@ -439,10 +471,14 @@ defmodule Prismatic.SEADF.Application do
     module = get_subsystem_module(subsystem)
 
     case module do
-      nil -> {:error, {:unknown_subsystem, subsystem}}
+      nil ->
+        {:error, {:unknown_subsystem, subsystem}}
+
       mod ->
         case Process.whereis(mod) do
-          nil -> {:ok, %{status: :already_stopped, subsystem: subsystem}}
+          nil ->
+            {:ok, %{status: :already_stopped, subsystem: subsystem}}
+
           pid ->
             GenServer.stop(pid, :normal, 5000)
             {:ok, %{status: :stopped, subsystem: subsystem}}
@@ -461,7 +497,9 @@ defmodule Prismatic.SEADF.Application do
     module = get_subsystem_module(subsystem)
 
     case module do
-      nil -> {:error, {:unknown_subsystem, subsystem}}
+      nil ->
+        {:error, {:unknown_subsystem, subsystem}}
+
       mod ->
         if function_exported?(mod, :configure, 1) do
           mod.configure(configuration)

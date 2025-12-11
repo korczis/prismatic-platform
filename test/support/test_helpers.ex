@@ -144,8 +144,11 @@ defmodule Prismatic.TestHelpers do
       if all_ready do
         :ok
       else
-        Process.sleep(50)
-        do_await_consensus(nodes, deadline)
+        # ARCHER SUPREME: Non-blocking consensus polling
+        receive do
+        after
+          50 -> do_await_consensus(nodes, deadline)
+        end
       end
     end
   end

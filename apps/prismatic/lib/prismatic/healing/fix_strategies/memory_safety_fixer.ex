@@ -69,7 +69,7 @@ defmodule Prismatic.Healing.FixStrategies.MemorySafetyFixer do
 
   defp is_string_to_atom_warning?(message) do
     String.contains?(message, "String.to_atom") or
-      String.contains?(message, "memory leak") and String.contains?(message, "atom")
+      (String.contains?(message, "memory leak") and String.contains?(message, "atom"))
   end
 
   defp is_process_sleep_warning?(message) do

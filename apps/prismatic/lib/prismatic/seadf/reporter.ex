@@ -117,9 +117,11 @@ defmodule Prismatic.SEADF.Reporter do
       # Store report in MCP Blackboard
       store_report("scan", report)
 
-      Logger.info("[SEADF.Reporter] Scan report generated successfully: #{total_opportunities} opportunities")
-      {:ok, report}
+      Logger.info(
+        "[SEADF.Reporter] Scan report generated successfully: #{total_opportunities} opportunities"
+      )
 
+      {:ok, report}
     rescue
       error ->
         Logger.error("[SEADF.Reporter] Scan report generation failed: #{inspect(error)}")
@@ -144,7 +146,8 @@ defmodule Prismatic.SEADF.Reporter do
   - `{:error, reason}`: Report generation failed
   """
   @spec generate_execution_report(map(), atom()) :: {:ok, map()} | {:error, atom()}
-  def generate_execution_report(execution_result, status) when is_map(execution_result) and is_atom(status) do
+  def generate_execution_report(execution_result, status)
+      when is_map(execution_result) and is_atom(status) do
     Logger.info("[SEADF.Reporter] Generating execution report with status: #{status}")
 
     try do
@@ -192,9 +195,11 @@ defmodule Prismatic.SEADF.Reporter do
       # Store report
       store_report("execution", report)
 
-      Logger.info("[SEADF.Reporter] Execution report generated: #{fixes_applied} fixes applied, #{Float.round(success_rate, 1)}% success rate")
-      {:ok, report}
+      Logger.info(
+        "[SEADF.Reporter] Execution report generated: #{fixes_applied} fixes applied, #{Float.round(success_rate, 1)}% success rate"
+      )
 
+      {:ok, report}
     rescue
       error ->
         Logger.error("[SEADF.Reporter] Execution report generation failed: #{inspect(error)}")
@@ -258,9 +263,11 @@ defmodule Prismatic.SEADF.Reporter do
       # Store achievement report
       store_report("quality_achievement", report)
 
-      Logger.info("[SEADF.Reporter] Quality achievement report generated: #{Float.round(current_score, 1)}/100 score, #{Float.round(improvement, 1)} improvement")
-      {:ok, report}
+      Logger.info(
+        "[SEADF.Reporter] Quality achievement report generated: #{Float.round(current_score, 1)}/100 score, #{Float.round(improvement, 1)} improvement"
+      )
 
+      {:ok, report}
     rescue
       error ->
         Logger.error("[SEADF.Reporter] Quality achievement report failed: #{inspect(error)}")
@@ -306,9 +313,11 @@ defmodule Prismatic.SEADF.Reporter do
 
       store_report("pattern_discovery", report)
 
-      Logger.info("[SEADF.Reporter] Pattern report generated: #{length(patterns_discovered)} patterns, #{length(innovations_applied)} innovations")
-      {:ok, report}
+      Logger.info(
+        "[SEADF.Reporter] Pattern report generated: #{length(patterns_discovered)} patterns, #{length(innovations_applied)} innovations"
+      )
 
+      {:ok, report}
     rescue
       error ->
         Logger.error("[SEADF.Reporter] Pattern report generation failed: #{inspect(error)}")
@@ -352,9 +361,11 @@ defmodule Prismatic.SEADF.Reporter do
 
       store_report("knowledge_sync", report)
 
-      Logger.info("[SEADF.Reporter] Sync report generated: #{length(documents_updated)} documents updated")
-      {:ok, report}
+      Logger.info(
+        "[SEADF.Reporter] Sync report generated: #{length(documents_updated)} documents updated"
+      )
 
+      {:ok, report}
     rescue
       error ->
         Logger.error("[SEADF.Reporter] Sync report generation failed: #{inspect(error)}")
@@ -383,10 +394,15 @@ defmodule Prismatic.SEADF.Reporter do
       innovation_status = get_innovation_status()
 
       # Calculate overall health
-      overall_health = calculate_framework_health([
-        application_status, scanner_status, pipeline_status,
-        quality_status, knowledge_status, innovation_status
-      ])
+      overall_health =
+        calculate_framework_health([
+          application_status,
+          scanner_status,
+          pipeline_status,
+          quality_status,
+          knowledge_status,
+          innovation_status
+        ])
 
       report = %{
         framework_health: overall_health,
@@ -413,7 +429,6 @@ defmodule Prismatic.SEADF.Reporter do
 
       Logger.info("[SEADF.Reporter] Framework status report generated: #{overall_health}% health")
       {:ok, report}
-
     rescue
       error ->
         Logger.error("[SEADF.Reporter] Framework status report failed: #{inspect(error)}")
@@ -457,6 +472,7 @@ defmodule Prismatic.SEADF.Reporter do
       _ -> :low
     end
   end
+
   defp get_item_priority(_), do: :medium
 
   defp calculate_total_effort(scan_data) do
@@ -470,6 +486,7 @@ defmodule Prismatic.SEADF.Reporter do
   defp get_item_effort(item) when is_map(item) do
     Map.get(item, :effort, 1)
   end
+
   defp get_item_effort(_), do: 1
 
   defp count_fixes_applied(execution_result) do
@@ -486,8 +503,9 @@ defmodule Prismatic.SEADF.Reporter do
 
   defp calculate_success_rate(fixes_applied, failures) do
     total = fixes_applied + failures
+
     if total > 0 do
-      (fixes_applied / total) * 100.0
+      fixes_applied / total * 100.0
     else
       100.0
     end
@@ -517,7 +535,7 @@ defmodule Prismatic.SEADF.Reporter do
     total = eliminated + remaining
 
     if total > 0 do
-      (eliminated / total) * 100.0
+      eliminated / total * 100.0
     else
       100.0
     end
@@ -595,7 +613,11 @@ defmodule Prismatic.SEADF.Reporter do
     |> Enum.sort_by(fn {_domain, status} -> status.violations end)
     |> Enum.take(3)
     |> Enum.map(fn {domain, status} ->
-      %{domain: domain, violations: status.violations, priority: determine_domain_priority(domain, status)}
+      %{
+        domain: domain,
+        violations: status.violations,
+        priority: determine_domain_priority(domain, status)
+      }
     end)
   end
 
@@ -612,8 +634,10 @@ defmodule Prismatic.SEADF.Reporter do
     elimination_rate = calculate_elimination_rate(assessment)
 
     if elimination_rate > 0 do
-      sessions_needed = ceil(remaining_violations / (elimination_rate / 100.0 * 50)) # Assume 50 fixes per session
-      hours_needed = sessions_needed * 2 # Assume 2 hours per session
+      # Assume 50 fixes per session
+      sessions_needed = ceil(remaining_violations / (elimination_rate / 100.0 * 50))
+      # Assume 2 hours per session
+      hours_needed = sessions_needed * 2
 
       %{
         sessions_estimated: sessions_needed,
@@ -644,14 +668,16 @@ defmodule Prismatic.SEADF.Reporter do
   end
 
   defp analyze_innovation_impact(innovations) do
-    total_impact = Enum.reduce(innovations, 0.0, fn innovation, acc ->
-      acc + Map.get(innovation, :impact_score, 0.0)
-    end)
+    total_impact =
+      Enum.reduce(innovations, 0.0, fn innovation, acc ->
+        acc + Map.get(innovation, :impact_score, 0.0)
+      end)
 
     %{
       total_innovations: length(innovations),
       total_impact: total_impact,
-      average_impact: (if length(innovations) > 0, do: total_impact / length(innovations), else: 0.0),
+      average_impact:
+        if(length(innovations) > 0, do: total_impact / length(innovations), else: 0.0),
       high_impact_count: Enum.count(innovations, &(Map.get(&1, :impact_score, 0.0) > 8.0))
     }
   end
@@ -662,7 +688,11 @@ defmodule Prismatic.SEADF.Reporter do
     %{
       total_patterns: length(patterns),
       reusable_patterns: length(reusable_patterns),
-      reusability_percentage: if(length(patterns) > 0, do: length(reusable_patterns) / length(patterns) * 100.0, else: 0.0)
+      reusability_percentage:
+        if(length(patterns) > 0,
+          do: length(reusable_patterns) / length(patterns) * 100.0,
+          else: 0.0
+        )
     }
   end
 
@@ -681,7 +711,7 @@ defmodule Prismatic.SEADF.Reporter do
     synced_targets = Map.get(sync_results, :synced_targets, 0)
 
     if total_targets > 0 do
-      (synced_targets / total_targets) * 100.0
+      synced_targets / total_targets * 100.0
     else
       100.0
     end
@@ -694,7 +724,11 @@ defmodule Prismatic.SEADF.Reporter do
   end
 
   defp get_scanner_status do
-    %{status: :active, last_scan: DateTime.utc_now() |> DateTime.add(-3600, :second), opportunities_found: 42}
+    %{
+      status: :active,
+      last_scan: DateTime.utc_now() |> DateTime.add(-3600, :second),
+      opportunities_found: 42
+    }
   end
 
   defp get_pipeline_status do
@@ -702,11 +736,19 @@ defmodule Prismatic.SEADF.Reporter do
   end
 
   defp get_quality_guardian_status do
-    %{status: :monitoring, current_score: 94.2, last_assessment: DateTime.utc_now() |> DateTime.add(-1800, :second)}
+    %{
+      status: :monitoring,
+      current_score: 94.2,
+      last_assessment: DateTime.utc_now() |> DateTime.add(-1800, :second)
+    }
   end
 
   defp get_knowledge_sync_status do
-    %{status: :synchronized, last_sync: DateTime.utc_now() |> DateTime.add(-900, :second), coverage: 87.3}
+    %{
+      status: :synchronized,
+      last_sync: DateTime.utc_now() |> DateTime.add(-900, :second),
+      coverage: 87.3
+    }
   end
 
   defp get_innovation_status do
@@ -795,19 +837,23 @@ defmodule Prismatic.SEADF.Reporter do
       phase_1: %{
         target: "High priority items",
         items: priority_dist.high,
-        estimated_time: priority_dist.high * 5 # 5 minutes per high priority item
+        # 5 minutes per high priority item
+        estimated_time: priority_dist.high * 5
       },
       phase_2: %{
         target: "Medium priority items",
         items: priority_dist.medium,
-        estimated_time: priority_dist.medium * 3 # 3 minutes per medium priority item
+        # 3 minutes per medium priority item
+        estimated_time: priority_dist.medium * 3
       },
       phase_3: %{
         target: "Low priority items",
         items: priority_dist.low,
-        estimated_time: priority_dist.low * 1 # 1 minute per low priority item
+        # 1 minute per low priority item
+        estimated_time: priority_dist.low * 1
       },
-      total_estimated_time: (priority_dist.high * 5) + (priority_dist.medium * 3) + (priority_dist.low * 1)
+      total_estimated_time:
+        priority_dist.high * 5 + priority_dist.medium * 3 + priority_dist.low * 1
     }
   end
 
@@ -817,9 +863,11 @@ defmodule Prismatic.SEADF.Reporter do
     case status do
       :success ->
         ["Continue with next batch of opportunities", "Monitor for regressions"]
+
       :partial ->
         failures = count_failures(execution_result)
         ["Investigate #{failures} failed fixes", "Consider rollback for critical failures"]
+
       :failed ->
         ["Perform immediate rollback", "Analyze root cause of failures", "Enhance fix strategies"]
     end
@@ -831,12 +879,19 @@ defmodule Prismatic.SEADF.Reporter do
     cond do
       score >= 95.0 ->
         ["Maintain excellence", "Focus on innovation", "Share quality patterns"]
+
       score >= 85.0 ->
         ["Target remaining violations", "Implement automated fixes", "Enhance quality gates"]
+
       score >= 70.0 ->
         ["Prioritize high-impact fixes", "Increase quality focus", "Add regression tests"]
+
       true ->
-        ["Immediate quality intervention required", "Focus on critical violations", "Implement quality recovery plan"]
+        [
+          "Immediate quality intervention required",
+          "Focus on critical violations",
+          "Implement quality recovery plan"
+        ]
     end
   end
 
@@ -864,7 +919,8 @@ defmodule Prismatic.SEADF.Reporter do
   defp store_report(report_type, report) do
     try do
       key = "seadf:reports:#{report_type}:#{DateTime.utc_now() |> DateTime.to_unix()}"
-      Blackboard.put(key, report, %{ttl: 3600 * 24 * 7}) # Store for 1 week
+      # Store for 1 week
+      Blackboard.put(key, report, %{ttl: 3600 * 24 * 7})
       Logger.debug("[SEADF.Reporter] Report stored: #{key}")
     rescue
       error ->

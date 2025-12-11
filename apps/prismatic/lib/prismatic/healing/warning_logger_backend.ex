@@ -44,7 +44,11 @@ defmodule Prismatic.Healing.WarningLoggerBackend do
 
         # Capture info-level messages that indicate stubs/unimplemented functionality
         level == :info and contains_stub_indicator?(msg) ->
-          capture_warning_async(:warning, msg, Map.put(md, :source_category, :stub_implementation))
+          capture_warning_async(
+            :warning,
+            msg,
+            Map.put(md, :source_category, :stub_implementation)
+          )
 
         true ->
           :skip
@@ -117,28 +121,31 @@ defmodule Prismatic.Healing.WarningLoggerBackend do
   defp contains_stub_indicator?(message) when is_binary(message) do
     message_lower = String.downcase(message)
 
-    Enum.any?([
-      "not implemented",
-      "todo",
-      "fixme",
-      "stub implementation",
-      "placeholder",
-      "mock implementation",
-      "temporary implementation",
-      "needs implementation",
-      "unimplemented",
-      "not yet implemented",
-      "coming soon",
-      "work in progress",
-      "wip:",
-      "returning empty",
-      "returning nil",
-      "returning default",
-      "fallback implementation",
-      "default implementation"
-    ], fn pattern ->
-      String.contains?(message_lower, pattern)
-    end)
+    Enum.any?(
+      [
+        "not implemented",
+        "todo",
+        "fixme",
+        "stub implementation",
+        "placeholder",
+        "mock implementation",
+        "temporary implementation",
+        "needs implementation",
+        "unimplemented",
+        "not yet implemented",
+        "coming soon",
+        "work in progress",
+        "wip:",
+        "returning empty",
+        "returning nil",
+        "returning default",
+        "fallback implementation",
+        "default implementation"
+      ],
+      fn pattern ->
+        String.contains?(message_lower, pattern)
+      end
+    )
   end
 
   defp contains_stub_indicator?(_), do: false

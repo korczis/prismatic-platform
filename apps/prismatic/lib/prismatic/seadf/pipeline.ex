@@ -97,17 +97,21 @@ defmodule Prismatic.SEADF.Pipeline do
 
   @impl true
   def handle_cast({:queue_opportunities, opportunities, execution_type}, state) do
-    Logger.info("[SEADF.Pipeline] Queuing #{length(opportunities)} opportunities for #{execution_type}")
+    Logger.info(
+      "[SEADF.Pipeline] Queuing #{length(opportunities)} opportunities for #{execution_type}"
+    )
 
-    new_queue = Enum.reduce(opportunities, state.execution_queue, fn opportunity, queue ->
-      queue_item = %{
-        opportunity: opportunity,
-        execution_type: execution_type,
-        queued_at: DateTime.utc_now(),
-        priority: opportunity.priority_score || 50
-      }
-      :queue.in(queue_item, queue)
-    end)
+    new_queue =
+      Enum.reduce(opportunities, state.execution_queue, fn opportunity, queue ->
+        queue_item = %{
+          opportunity: opportunity,
+          execution_type: execution_type,
+          queued_at: DateTime.utc_now(),
+          priority: opportunity.priority_score || 50
+        }
+
+        :queue.in(queue_item, queue)
+      end)
 
     new_state = %{state | execution_queue: new_queue}
     {:noreply, new_state}
@@ -136,9 +140,10 @@ defmodule Prismatic.SEADF.Pipeline do
         new_queue = remove_from_queue(state.execution_queue, opportunity_id)
         execution_id = start_execution(queue_item, from)
 
-        new_state = %{state |
-          execution_queue: new_queue,
-          active_executions: Map.put(state.active_executions, execution_id, queue_item)
+        new_state = %{
+          state
+          | execution_queue: new_queue,
+            active_executions: Map.put(state.active_executions, execution_id, queue_item)
         }
 
         {:noreply, new_state}
@@ -160,10 +165,11 @@ defmodule Prismatic.SEADF.Pipeline do
       end
     end)
 
-    new_state = %{state |
-      execution_queue: :queue.new(),
-      active_executions: %{},
-      circuit_breaker_state: :open
+    new_state = %{
+      state
+      | execution_queue: :queue.new(),
+        active_executions: %{},
+        circuit_breaker_state: :open
     }
 
     {:reply, :ok, new_state}
@@ -184,8 +190,9 @@ defmodule Prismatic.SEADF.Pipeline do
         {:noreply, state}
 
       {queue_item, remaining_executions} ->
-        new_state = handle_execution_result(result, queue_item, state)
-        |> Map.put(:active_executions, remaining_executions)
+        new_state =
+          handle_execution_result(result, queue_item, state)
+          |> Map.put(:active_executions, remaining_executions)
 
         {:noreply, new_state}
     end
@@ -200,7 +207,10 @@ defmodule Prismatic.SEADF.Pipeline do
         state
 
       map_size(state.active_executions) >= @max_parallel_executions ->
-        Logger.debug("[SEADF.Pipeline] Max parallel executions reached, skipping queue processing")
+        Logger.debug(
+          "[SEADF.Pipeline] Max parallel executions reached, skipping queue processing"
+        )
+
         state
 
       :queue.is_empty(state.execution_queue) ->
@@ -216,11 +226,15 @@ defmodule Prismatic.SEADF.Pipeline do
       {{:value, queue_item}, remaining_queue} ->
         if should_execute?(queue_item, state) do
           execution_id = start_execution(queue_item)
-          Logger.info("[SEADF.Pipeline] Started execution #{execution_id} for #{queue_item.opportunity.type}")
 
-          %{state |
-            execution_queue: remaining_queue,
-            active_executions: Map.put(state.active_executions, execution_id, queue_item)
+          Logger.info(
+            "[SEADF.Pipeline] Started execution #{execution_id} for #{queue_item.opportunity.type}"
+          )
+
+          %{
+            state
+            | execution_queue: remaining_queue,
+              active_executions: Map.put(state.active_executions, execution_id, queue_item)
           }
         else
           # Skip this item and try next
@@ -236,8 +250,10 @@ defmodule Prismatic.SEADF.Pipeline do
   defp should_execute?(queue_item, _state) do
     case queue_item.execution_type do
       :auto_execute -> true
-      :auto_notify -> true  # Execute but notify
-      :review_required -> false  # Don't auto-execute
+      # Execute but notify
+      :auto_notify -> true
+      # Don't auto-execute
+      :review_required -> false
       _ -> false
     end
   end
@@ -269,19 +285,20 @@ defmodule Prismatic.SEADF.Pipeline do
       quality_snapshot = create_quality_snapshot()
 
       # Execute based on opportunity type
-      execution_result = case opportunity.type do
-        :credo_violation_fix -> execute_credo_fix(opportunity)
-        :dialyzer_warning_fix -> execute_dialyzer_fix(opportunity)
-        :compilation_warning_fix -> execute_compilation_fix(opportunity)
-        :unsafe_map_access_fix -> execute_unsafe_map_fix(opportunity)
-        :memory_safety_fix -> execute_memory_safety_fix(opportunity)
-        :timing_pattern_fix -> execute_timing_pattern_fix(opportunity)
-        :documentation_improvement -> execute_documentation_fix(opportunity)
-        :test_coverage_increase -> execute_test_coverage_fix(opportunity)
-        :typespec_addition -> execute_typespec_fix(opportunity)
-        :impl_annotation -> execute_impl_annotation_fix(opportunity)
-        _ -> {:error, :unsupported_type}
-      end
+      execution_result =
+        case opportunity.type do
+          :credo_violation_fix -> execute_credo_fix(opportunity)
+          :dialyzer_warning_fix -> execute_dialyzer_fix(opportunity)
+          :compilation_warning_fix -> execute_compilation_fix(opportunity)
+          :unsafe_map_access_fix -> execute_unsafe_map_fix(opportunity)
+          :memory_safety_fix -> execute_memory_safety_fix(opportunity)
+          :timing_pattern_fix -> execute_timing_pattern_fix(opportunity)
+          :documentation_improvement -> execute_documentation_fix(opportunity)
+          :test_coverage_increase -> execute_test_coverage_fix(opportunity)
+          :typespec_addition -> execute_typespec_fix(opportunity)
+          :impl_annotation -> execute_impl_annotation_fix(opportunity)
+          _ -> {:error, :unsupported_type}
+        end
 
       case execution_result do
         {:ok, changes} ->
@@ -291,13 +308,14 @@ defmodule Prismatic.SEADF.Pipeline do
               duration = System.monotonic_time(:millisecond) - start_time
               Logger.info("[SEADF.Pipeline] Execution successful in #{duration}ms")
 
-              {:ok, %{
-                opportunity: opportunity,
-                execution_type: execution_type,
-                changes: changes,
-                validation: validation_results,
-                duration_ms: duration
-              }}
+              {:ok,
+               %{
+                 opportunity: opportunity,
+                 execution_type: execution_type,
+                 changes: changes,
+                 validation: validation_results,
+                 duration_ms: duration
+               }}
 
             {:error, validation_error} ->
               # Rollback changes
@@ -308,7 +326,6 @@ defmodule Prismatic.SEADF.Pipeline do
         {:error, execution_error} ->
           {:error, {:execution_failed, execution_error}}
       end
-
     rescue
       error ->
         Logger.error("[SEADF.Pipeline] Execution crashed: #{inspect(error)}")
@@ -397,7 +414,9 @@ defmodule Prismatic.SEADF.Pipeline do
     end
   end
 
-  defp execute_timing_pattern_fix(%{metadata: %{file: file, line: line_no, content: line_content}}) do
+  defp execute_timing_pattern_fix(%{
+         metadata: %{file: file, line: line_no, content: line_content}
+       }) do
     Logger.debug("[SEADF.Pipeline] Fixing timing pattern in #{file}:#{line_no}")
 
     # CASCADE Pattern: Timer Replacement CASCADE
@@ -490,7 +509,11 @@ defmodule Prismatic.SEADF.Pipeline do
     String.replace(content, line_content, fn line ->
       case Regex.run(~r/Process\.sleep\((\d+)\)/, line) do
         [_, duration] ->
-          String.replace(line, "Process.sleep(#{duration})", "Process.send_after(self(), :continue, #{duration})")
+          String.replace(
+            line,
+            "Process.sleep(#{duration})",
+            "Process.send_after(self(), :continue, #{duration})"
+          )
 
         _ ->
           line
@@ -505,7 +528,8 @@ defmodule Prismatic.SEADF.Pipeline do
     case metadata[:category] do
       "readability" -> apply_readability_fix(lines, line_no)
       "refactor" -> apply_refactor_fix(lines, line_no)
-      _ -> {:ok, lines}  # Default - no change
+      # Default - no change
+      _ -> {:ok, lines}
     end
   end
 
@@ -525,7 +549,8 @@ defmodule Prismatic.SEADF.Pipeline do
 
   defp apply_refactor_fix(lines, _line_no) do
     # Example refactoring fixes
-    {:ok, lines}  # Placeholder
+    # Placeholder
+    {:ok, lines}
   end
 
   defp apply_dialyzer_fix(lines, line_no, metadata) do
@@ -569,7 +594,9 @@ defmodule Prismatic.SEADF.Pipeline do
     # Add @moduledoc to module
     case Regex.run(~r/defmodule\s+(\w+(?:\.\w+)*)\s+do/, content) do
       [_, module_name] ->
-        module_doc = "@moduledoc \"\"\"\n  #{module_name} module.\n  \n  TODO: Add detailed module documentation.\n  \"\"\""
+        module_doc =
+          "@moduledoc \"\"\"\n  #{module_name} module.\n  \n  TODO: Add detailed module documentation.\n  \"\"\""
+
         String.replace(content, ~r/(defmodule\s+\w+(?:\.\w+)*\s+do)/, "\\1\n  #{module_doc}")
 
       _ ->
@@ -712,35 +739,44 @@ defmodule Prismatic.SEADF.Pipeline do
       send_execution_notification(result, :success)
     end
 
-    %{state |
-      success_count: state.success_count + 1,
-      last_execution: DateTime.utc_now(),
-      circuit_breaker_state: reset_circuit_breaker(state.circuit_breaker_state)
+    %{
+      state
+      | success_count: state.success_count + 1,
+        last_execution: DateTime.utc_now(),
+        circuit_breaker_state: reset_circuit_breaker(state.circuit_breaker_state)
     }
   end
 
   defp handle_execution_result({:error, reason}, queue_item, state) do
-    Logger.error("[SEADF.Pipeline] Execution failed: #{queue_item.opportunity.description} - #{inspect(reason)}")
+    Logger.error(
+      "[SEADF.Pipeline] Execution failed: #{queue_item.opportunity.description} - #{inspect(reason)}"
+    )
 
     # Update opportunity status in ETS
     update_opportunity_status(queue_item.opportunity.id, :failed)
 
     # Generate failure report
-    Reporter.generate_execution_report(%{opportunity: queue_item.opportunity, error: reason}, :failure)
+    Reporter.generate_execution_report(
+      %{opportunity: queue_item.opportunity, error: reason},
+      :failure
+    )
 
     # Update circuit breaker
-    new_circuit_breaker = update_circuit_breaker(state.circuit_breaker_state, state.failure_count + 1)
+    new_circuit_breaker =
+      update_circuit_breaker(state.circuit_breaker_state, state.failure_count + 1)
 
-    %{state |
-      failure_count: state.failure_count + 1,
-      last_execution: DateTime.utc_now(),
-      circuit_breaker_state: new_circuit_breaker
+    %{
+      state
+      | failure_count: state.failure_count + 1,
+        last_execution: DateTime.utc_now(),
+        circuit_breaker_state: new_circuit_breaker
     }
   end
 
   ## Circuit Breaker Logic
 
-  defp update_circuit_breaker(:closed, failure_count) when failure_count >= @circuit_breaker_threshold do
+  defp update_circuit_breaker(:closed, failure_count)
+       when failure_count >= @circuit_breaker_threshold do
     Logger.warning("[SEADF.Pipeline] Circuit breaker opened due to consecutive failures")
     :open
   end
@@ -753,7 +789,8 @@ defmodule Prismatic.SEADF.Pipeline do
   ## Utility Functions
 
   defp schedule_queue_processing do
-    Process.send_after(self(), :process_queue, 10_000)  # Process every 10 seconds
+    # Process every 10 seconds
+    Process.send_after(self(), :process_queue, 10_000)
   end
 
   defp find_queued_opportunity(queue, opportunity_id) do
@@ -836,28 +873,34 @@ defmodule Prismatic.SEADF.Pipeline do
 
   defp apply_common_type_fixes(line) do
     line
-    |> String.replace(~r/\{:ok, (.+?)\}/, "{{:ok, \\1}}")  # Fix tuple patterns
-    |> String.replace(~r/(\w+) = nil/, "\\1 = nil")  # Ensure nil assignments are clear
+    # Fix tuple patterns
+    |> String.replace(~r/\{:ok, (.+?)\}/, "{{:ok, \\1}}")
+    # Ensure nil assignments are clear
+    |> String.replace(~r/(\w+) = nil/, "\\1 = nil")
   end
 
   defp apply_compilation_warning_fixes(line) do
     line
-    |> String.replace(~r/def (.+?)_unused/, "def _\\1")  # Prefix unused parameters
-    |> String.replace(~r/(\w+)_unused/, "_\\1")  # Fix unused variable warnings
+    # Prefix unused parameters
+    |> String.replace(~r/def (.+?)_unused/, "def _\\1")
+    # Fix unused variable warnings
+    |> String.replace(~r/(\w+)_unused/, "_\\1")
   end
 
   defp parse_function_signature(function_line) do
     case Regex.run(~r/def\s+(\w+)\((.*?)\)/, function_line) do
       [_, func_name, args] ->
-        arg_specs = if String.trim(args) == "" do
-          ""
-        else
-          args
-          |> String.split(",")
-          |> Enum.map(&String.trim/1)
-          |> Enum.map(fn _arg -> "term()" end)  # Simplified - would analyze actual types
-          |> Enum.join(", ")
-        end
+        arg_specs =
+          if String.trim(args) == "" do
+            ""
+          else
+            args
+            |> String.split(",")
+            |> Enum.map(&String.trim/1)
+            # Simplified - would analyze actual types
+            |> Enum.map(fn _arg -> "term()" end)
+            |> Enum.join(", ")
+          end
 
         spec = "@spec #{func_name}(#{arg_specs}) :: term()"
         {:ok, spec}

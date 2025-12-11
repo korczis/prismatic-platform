@@ -208,9 +208,10 @@ defmodule FlokiCzechOsintIntegrationTest do
       links = Floki.find(document, "tr.company-row a[href*='subjektId']")
       assert length(links) == 2
 
-      hrefs = Enum.map(links, fn link ->
-        Floki.attribute(link, "href") |> List.first()
-      end)
+      hrefs =
+        Enum.map(links, fn link ->
+          Floki.attribute(link, "href") |> List.first()
+        end)
 
       assert Enum.any?(hrefs, &String.contains?(&1, "12345"))
       assert Enum.any?(hrefs, &String.contains?(&1, "67890"))
@@ -239,31 +240,39 @@ defmodule FlokiCzechOsintIntegrationTest do
       {:ok, document} = Floki.parse_document(@commercial_register_detail_html)
 
       # Extract company name
-      name = document
-             |> Floki.find("h1.company-name")
-             |> Floki.text()
-             |> String.trim()
+      name =
+        document
+        |> Floki.find("h1.company-name")
+        |> Floki.text()
+        |> String.trim()
+
       assert name == "ACME Czech s.r.o."
 
       # Extract ICO
-      ico = document
-            |> Floki.find("td.ico strong")
-            |> Floki.text()
-            |> String.trim()
+      ico =
+        document
+        |> Floki.find("td.ico strong")
+        |> Floki.text()
+        |> String.trim()
+
       assert ico == "12345678"
 
       # Extract DIC
-      dic = document
-            |> Floki.find("td.dic")
-            |> Floki.text()
-            |> String.trim()
+      dic =
+        document
+        |> Floki.find("td.dic")
+        |> Floki.text()
+        |> String.trim()
+
       assert dic == "CZ12345678"
 
       # Extract address
-      address = document
-                |> Floki.find("td.address")
-                |> Floki.text()
-                |> String.trim()
+      address =
+        document
+        |> Floki.find("td.address")
+        |> Floki.text()
+        |> String.trim()
+
       assert String.contains?(address, "Praha")
       assert String.contains?(address, "Na Prikope")
     end
@@ -271,20 +280,23 @@ defmodule FlokiCzechOsintIntegrationTest do
     test "extracts registration date and parses Czech format" do
       {:ok, document} = Floki.parse_document(@commercial_register_detail_html)
 
-      date_text = document
-                  |> Floki.find("td.registration-date")
-                  |> Floki.text()
-                  |> String.trim()
+      date_text =
+        document
+        |> Floki.find("td.registration-date")
+        |> Floki.text()
+        |> String.trim()
 
       assert date_text == "15.03.2010"
 
       # Parse Czech date format DD.MM.YYYY
       [day, month, year] = String.split(date_text, ".")
-      {:ok, date} = Date.new(
-        String.to_integer(year),
-        String.to_integer(month),
-        String.to_integer(day)
-      )
+
+      {:ok, date} =
+        Date.new(
+          String.to_integer(year),
+          String.to_integer(month),
+          String.to_integer(day)
+        )
 
       assert date == ~D[2010-03-15]
     end
@@ -292,17 +304,19 @@ defmodule FlokiCzechOsintIntegrationTest do
     test "extracts and parses share capital" do
       {:ok, document} = Floki.parse_document(@commercial_register_detail_html)
 
-      capital_text = document
-                     |> Floki.find("td.share-capital")
-                     |> Floki.text()
-                     |> String.trim()
+      capital_text =
+        document
+        |> Floki.find("td.share-capital")
+        |> Floki.text()
+        |> String.trim()
 
       assert capital_text == "200 000 Kc"
 
       # Parse monetary value
-      capital_value = capital_text
-                      |> String.replace(~r/[^\d]/, "")
-                      |> String.to_integer()
+      capital_value =
+        capital_text
+        |> String.replace(~r/[^\d]/, "")
+        |> String.to_integer()
 
       assert capital_value == 200_000
     end
@@ -310,10 +324,11 @@ defmodule FlokiCzechOsintIntegrationTest do
     test "extracts statutory body members" do
       {:ok, document} = Floki.parse_document(@commercial_register_detail_html)
 
-      executives = document
-                   |> Floki.find("div.executive")
-                   |> Enum.map(&Floki.text/1)
-                   |> Enum.map(&String.trim/1)
+      executives =
+        document
+        |> Floki.find("div.executive")
+        |> Enum.map(&Floki.text/1)
+        |> Enum.map(&String.trim/1)
 
       assert length(executives) == 2
       assert Enum.any?(executives, &String.contains?(&1, "Jan Novak"))
@@ -323,24 +338,27 @@ defmodule FlokiCzechOsintIntegrationTest do
     test "extracts shareholders with ownership percentages" do
       {:ok, document} = Floki.parse_document(@commercial_register_detail_html)
 
-      shareholders = document
-                     |> Floki.find("div.shareholder")
-                     |> Enum.map(&Floki.text/1)
-                     |> Enum.map(&String.trim/1)
+      shareholders =
+        document
+        |> Floki.find("div.shareholder")
+        |> Enum.map(&Floki.text/1)
+        |> Enum.map(&String.trim/1)
 
       assert length(shareholders) == 2
 
       # Parse ownership percentages
-      parsed_shareholders = Enum.map(shareholders, fn sh_text ->
-        case Regex.run(~r/(.+?)\s*\((\d+)%\)/, sh_text) do
-          [_, name, pct] -> %{name: String.trim(name), ownership_pct: String.to_integer(pct)}
-          _ -> %{name: sh_text, ownership_pct: nil}
-        end
-      end)
+      parsed_shareholders =
+        Enum.map(shareholders, fn sh_text ->
+          case Regex.run(~r/(.+?)\s*\((\d+)%\)/, sh_text) do
+            [_, name, pct] -> %{name: String.trim(name), ownership_pct: String.to_integer(pct)}
+            _ -> %{name: sh_text, ownership_pct: nil}
+          end
+        end)
 
-      total_ownership = parsed_shareholders
-                        |> Enum.map(&Map.get(&1, :ownership_pct, 0))
-                        |> Enum.sum()
+      total_ownership =
+        parsed_shareholders
+        |> Enum.map(&Map.get(&1, :ownership_pct, 0))
+        |> Enum.sum()
 
       assert total_ownership == 100
     end
@@ -351,57 +369,70 @@ defmodule FlokiCzechOsintIntegrationTest do
       {:ok, document} = Floki.parse_document(@justice_court_case_html)
 
       # Extract case number
-      case_number = document
-                    |> Floki.find("h1.case-number")
-                    |> Floki.text()
-                    |> String.trim()
+      case_number =
+        document
+        |> Floki.find("h1.case-number")
+        |> Floki.text()
+        |> String.trim()
+
       assert case_number == "42 C 123/2024"
 
       # Extract court
-      court = document
-              |> Floki.find("td.court")
-              |> Floki.text()
-              |> String.trim()
+      court =
+        document
+        |> Floki.find("td.court")
+        |> Floki.text()
+        |> String.trim()
+
       assert String.contains?(court, "Okresni soud v Praze")
 
       # Extract case type
-      case_type = document
-                  |> Floki.find("td.case-type")
-                  |> Floki.text()
-                  |> String.trim()
+      case_type =
+        document
+        |> Floki.find("td.case-type")
+        |> Floki.text()
+        |> String.trim()
+
       assert String.contains?(case_type, "Obcanskoprávní")
 
       # Extract status
-      status = document
-               |> Floki.find("td.status")
-               |> Floki.text()
-               |> String.trim()
+      status =
+        document
+        |> Floki.find("td.status")
+        |> Floki.text()
+        |> String.trim()
+
       assert status == "probiha"
     end
 
     test "extracts parties to the case" do
       {:ok, document} = Floki.parse_document(@justice_court_case_html)
 
-      plaintiff = document
-                  |> Floki.find("div.plaintiff")
-                  |> Floki.text()
-                  |> String.trim()
+      plaintiff =
+        document
+        |> Floki.find("div.plaintiff")
+        |> Floki.text()
+        |> String.trim()
+
       assert String.contains?(plaintiff, "Jan Novak")
 
-      defendant = document
-                  |> Floki.find("div.defendant")
-                  |> Floki.text()
-                  |> String.trim()
+      defendant =
+        document
+        |> Floki.find("div.defendant")
+        |> Floki.text()
+        |> String.trim()
+
       assert String.contains?(defendant, "ACME Czech")
     end
 
     test "extracts document list" do
       {:ok, document} = Floki.parse_document(@justice_court_case_html)
 
-      documents = document
-                  |> Floki.find("li.document a")
-                  |> Enum.map(&Floki.text/1)
-                  |> Enum.map(&String.trim/1)
+      documents =
+        document
+        |> Floki.find("li.document a")
+        |> Enum.map(&Floki.text/1)
+        |> Enum.map(&String.trim/1)
 
       assert length(documents) == 2
       assert Enum.any?(documents, &String.contains?(&1, "Zaloba"))
@@ -506,17 +537,19 @@ defmodule FlokiCzechOsintIntegrationTest do
       # Generate large HTML with 100 companies
       large_html = generate_large_company_list_html(100)
 
-      {time_us, {:ok, document}} = :timer.tc(fn ->
-        Floki.parse_document(large_html)
-      end)
+      {time_us, {:ok, document}} =
+        :timer.tc(fn ->
+          Floki.parse_document(large_html)
+        end)
 
       # Parsing should complete in under 100ms
       assert time_us < 100_000, "Large HTML parsing took #{time_us}us"
 
       # Verify all companies extracted
-      {extraction_time, rows} = :timer.tc(fn ->
-        Floki.find(document, "tr.company-row")
-      end)
+      {extraction_time, rows} =
+        :timer.tc(fn ->
+          Floki.find(document, "tr.company-row")
+        end)
 
       assert length(rows) == 100
       assert extraction_time < 50_000, "Row extraction took #{extraction_time}us"
@@ -526,9 +559,10 @@ defmodule FlokiCzechOsintIntegrationTest do
       # Generate batch of 50 company JSON records
       batch_json = generate_batch_companies_json(50)
 
-      {time_us, {:ok, data}} = :timer.tc(fn ->
-        Jason.decode(batch_json)
-      end)
+      {time_us, {:ok, data}} =
+        :timer.tc(fn ->
+          Jason.decode(batch_json)
+        end)
 
       # JSON parsing should be fast
       assert time_us < 10_000, "JSON parsing took #{time_us}us"
@@ -542,13 +576,15 @@ defmodule FlokiCzechOsintIntegrationTest do
     required_fields = [:ico, :obchodni_firma, :dic, :sidlo, :pravni_forma]
     optional_fields = [:datum_vzniku, :zakladni_kapital, :statutarni_organ, :spolecnici]
 
-    required_score = required_fields
-                     |> Enum.count(&Map.has_key?(data, &1))
-                     |> then(&(&1 / length(required_fields) * 0.7))
+    required_score =
+      required_fields
+      |> Enum.count(&Map.has_key?(data, &1))
+      |> then(&(&1 / length(required_fields) * 0.7))
 
-    optional_score = optional_fields
-                     |> Enum.count(&Map.has_key?(data, &1))
-                     |> then(&(&1 / length(optional_fields) * 0.3))
+    optional_score =
+      optional_fields
+      |> Enum.count(&Map.has_key?(data, &1))
+      |> then(&(&1 / length(optional_fields) * 0.3))
 
     required_score + optional_score
   end
@@ -569,17 +605,19 @@ defmodule FlokiCzechOsintIntegrationTest do
 
       {_num, ""} ->
         # Czech ICO modulo 11 checksum validation
-        digits = ico
-                 |> String.graphemes()
-                 |> Enum.map(&String.to_integer/1)
+        digits =
+          ico
+          |> String.graphemes()
+          |> Enum.map(&String.to_integer/1)
 
         weights = [8, 7, 6, 5, 4, 3, 2]
 
-        weighted_sum = digits
-                       |> Enum.take(7)
-                       |> Enum.zip(weights)
-                       |> Enum.map(fn {d, w} -> d * w end)
-                       |> Enum.sum()
+        weighted_sum =
+          digits
+          |> Enum.take(7)
+          |> Enum.zip(weights)
+          |> Enum.map(fn {d, w} -> d * w end)
+          |> Enum.sum()
 
         checksum = rem(11 - rem(weighted_sum, 11), 10)
         Enum.at(digits, 7) == checksum
@@ -590,18 +628,20 @@ defmodule FlokiCzechOsintIntegrationTest do
   end
 
   defp generate_large_company_list_html(count) do
-    rows = for i <- 1..count do
-      ico = String.pad_leading("#{10000000 + i}", 8, "0")
-      """
-      <tr class="company-row">
-        <td><a href="/detail/subjektId=#{i}">Company #{i} s.r.o.</a></td>
-        <td>#{ico}</td>
-        <td>s.r.o.</td>
-        <td>Mestsky soud v Praze</td>
-        <td>aktivni</td>
-      </tr>
-      """
-    end
+    rows =
+      for i <- 1..count do
+        ico = String.pad_leading("#{10_000_000 + i}", 8, "0")
+
+        """
+        <tr class="company-row">
+          <td><a href="/detail/subjektId=#{i}">Company #{i} s.r.o.</a></td>
+          <td>#{ico}</td>
+          <td>s.r.o.</td>
+          <td>Mestsky soud v Praze</td>
+          <td>aktivni</td>
+        </tr>
+        """
+      end
 
     """
     <html>
@@ -618,15 +658,17 @@ defmodule FlokiCzechOsintIntegrationTest do
   end
 
   defp generate_batch_companies_json(count) do
-    companies = for i <- 1..count do
-      ico = String.pad_leading("#{10000000 + i}", 8, "0")
-      %{
-        "ico" => ico,
-        "obchodni_firma" => "Company #{i} s.r.o.",
-        "sidlo" => %{"obec" => "Praha", "psc" => "11000"},
-        "pravni_forma" => "s.r.o."
-      }
-    end
+    companies =
+      for i <- 1..count do
+        ico = String.pad_leading("#{10_000_000 + i}", 8, "0")
+
+        %{
+          "ico" => ico,
+          "obchodni_firma" => "Company #{i} s.r.o.",
+          "sidlo" => %{"obec" => "Praha", "psc" => "11000"},
+          "pravni_forma" => "s.r.o."
+        }
+      end
 
     Jason.encode!(%{"companies" => companies})
   end

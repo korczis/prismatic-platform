@@ -245,25 +245,30 @@ defmodule Prismatic.Healing.FixStrategies.CompileWarningFixer do
     # Matches: var_name = ..., {var_name, ...}, [var_name | ...], etc.
     patterns = [
       # Pattern match: {var_name, _} = ...
-      {~r/\{([^}]*)\b#{Regex.escape(var_name)}\b([^}]*)\}/, fn match ->
-        String.replace(match, var_name, "_#{var_name}")
-      end},
+      {~r/\{([^}]*)\b#{Regex.escape(var_name)}\b([^}]*)\}/,
+       fn match ->
+         String.replace(match, var_name, "_#{var_name}")
+       end},
       # Pattern match in list: [var_name | rest]
-      {~r/\[([^\]]*)\b#{Regex.escape(var_name)}\b([^\]]*)\]/, fn match ->
-        String.replace(match, var_name, "_#{var_name}")
-      end},
+      {~r/\[([^\]]*)\b#{Regex.escape(var_name)}\b([^\]]*)\]/,
+       fn match ->
+         String.replace(match, var_name, "_#{var_name}")
+       end},
       # Simple assignment: var_name = ...
-      {~r/\b#{Regex.escape(var_name)}\s*=/, fn match ->
-        String.replace(match, var_name, "_#{var_name}")
-      end},
+      {~r/\b#{Regex.escape(var_name)}\s*=/,
+       fn match ->
+         String.replace(match, var_name, "_#{var_name}")
+       end},
       # Function parameter: def foo(var_name, ...)
-      {~r/def\s+\w+\([^)]*\b#{Regex.escape(var_name)}\b[^)]*\)/, fn match ->
-        String.replace(match, var_name, "_#{var_name}")
-      end},
+      {~r/def\s+\w+\([^)]*\b#{Regex.escape(var_name)}\b[^)]*\)/,
+       fn match ->
+         String.replace(match, var_name, "_#{var_name}")
+       end},
       # Anonymous function: fn var_name -> ...
-      {~r/fn\s+[^-]*\b#{Regex.escape(var_name)}\b[^-]*->/, fn match ->
-        String.replace(match, var_name, "_#{var_name}")
-      end}
+      {~r/fn\s+[^-]*\b#{Regex.escape(var_name)}\b[^-]*->/,
+       fn match ->
+         String.replace(match, var_name, "_#{var_name}")
+       end}
     ]
 
     Enum.reduce_while(patterns, line, fn {pattern, replacer}, current_line ->

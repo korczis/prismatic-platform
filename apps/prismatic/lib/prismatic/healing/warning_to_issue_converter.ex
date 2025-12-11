@@ -56,10 +56,10 @@ defmodule Prismatic.Healing.WarningToIssueConverter do
     count = Map.get(warning, :count, 1)
 
     # Immediate categories always create issues
+    # High count warnings
+    # Old unresolved warnings (more than 24 hours)
     category in @immediate_categories or
-      # High count warnings
       count >= @count_threshold or
-      # Old unresolved warnings (more than 24 hours)
       warning_age_hours(warning) > 24
   end
 
@@ -230,8 +230,8 @@ defmodule Prismatic.Healing.WarningToIssueConverter do
     # Categories that are typically auto-fixable
     auto_fixable_categories = [:compile, :credo, :deprecation]
 
+    # Specific patterns we can fix
     category in auto_fixable_categories or
-      # Specific patterns we can fix
       String.contains?(message, "unused variable") or
       String.contains?(message, "missing @impl") or
       String.contains?(message, "Logger.warn is deprecated") or

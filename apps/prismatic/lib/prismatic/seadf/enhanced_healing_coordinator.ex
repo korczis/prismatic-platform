@@ -49,7 +49,8 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
   # Healing configuration
   @healing_levels [:reactive, :predictive, :preventive, :evolutionary, :autonomous]
   @default_level :predictive
-  @healing_timeout 300_000 # 5 minutes
+  # 5 minutes
+  @healing_timeout 300_000
 
   # State structure
   defstruct [
@@ -277,13 +278,14 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
     }
 
     # Enhanced analysis based on healing level
-    enhanced_analysis = case state.healing_level do
-      level when level in [:predictive, :preventive, :evolutionary, :autonomous] ->
-        add_predictive_analysis(analysis, state)
+    enhanced_analysis =
+      case state.healing_level do
+        level when level in [:predictive, :preventive, :evolutionary, :autonomous] ->
+          add_predictive_analysis(analysis, state)
 
-      _ ->
-        analysis
-    end
+        _ ->
+          analysis
+      end
 
     {:ok, enhanced_analysis}
   end
@@ -291,14 +293,15 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
   defp coordinate_with_existing_healing(_analysis, state) do
     # Note: coordinate_healing functions not yet implemented on SupremeOrchestrator and QualityGuardian
     # Using placeholder coordination until full integration is complete
-    {:ok, %{
-      supreme_orchestrator: %{status: :coordinated, timestamp: DateTime.utc_now()},
-      seadf_quality_guardian: %{status: :coordinated, timestamp: DateTime.utc_now()},
-      enhanced_coordinator: %{
-        level: state.healing_level,
-        capabilities: get_available_capabilities(state)
-      }
-    }}
+    {:ok,
+     %{
+       supreme_orchestrator: %{status: :coordinated, timestamp: DateTime.utc_now()},
+       seadf_quality_guardian: %{status: :coordinated, timestamp: DateTime.utc_now()},
+       enhanced_coordinator: %{
+         level: state.healing_level,
+         capabilities: get_available_capabilities(state)
+       }
+     }}
   end
 
   defp execute_seadf_healing(analysis, coordination, state) do
@@ -326,13 +329,14 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
     healing_actions = generate_reactive_actions(analysis, coordination)
     {:ok, results} = apply_healing_actions(healing_actions)
 
-    {:ok, %{
-      type: :reactive,
-      analysis: analysis,
-      actions: healing_actions,
-      results: results,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       type: :reactive,
+       analysis: analysis,
+       actions: healing_actions,
+       results: results,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   defp execute_predictive_healing(analysis, coordination, state) do
@@ -341,14 +345,15 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
     preventive_actions = generate_preventive_actions(predictions, coordination)
     {:ok, results} = apply_healing_actions(preventive_actions)
 
-    {:ok, %{
-      type: :predictive,
-      analysis: analysis,
-      predictions: predictions,
-      actions: preventive_actions,
-      results: results,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       type: :predictive,
+       analysis: analysis,
+       predictions: predictions,
+       actions: preventive_actions,
+       results: results,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   defp execute_preventive_healing(analysis, _coordination, state) do
@@ -356,13 +361,14 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
     hardening_plan = generate_system_hardening_plan(analysis, state)
     {:ok, results} = apply_system_hardening(hardening_plan)
 
-    {:ok, %{
-      type: :preventive,
-      analysis: analysis,
-      hardening_plan: hardening_plan,
-      results: results,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       type: :preventive,
+       analysis: analysis,
+       hardening_plan: hardening_plan,
+       results: results,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   defp execute_evolutionary_healing(analysis, _coordination, state) do
@@ -370,13 +376,14 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
     evolution_plan = generate_healing_evolution_plan(analysis, state)
     {:ok, results} = apply_healing_evolution(evolution_plan)
 
-    {:ok, %{
-      type: :evolutionary,
-      analysis: analysis,
-      evolution_plan: evolution_plan,
-      results: results,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       type: :evolutionary,
+       analysis: analysis,
+       evolution_plan: evolution_plan,
+       results: results,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   defp execute_autonomous_healing(analysis, _coordination, state) do
@@ -395,13 +402,14 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
       }
     })
 
-    {:ok, %{
-      type: :autonomous,
-      analysis: analysis,
-      autonomous_plan: autonomous_plan,
-      results: results,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       type: :autonomous,
+       analysis: analysis,
+       autonomous_plan: autonomous_plan,
+       results: results,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   defp activate_predictive_mode(state) do
@@ -463,12 +471,13 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
     # Apply evolution
     {:ok, new_state} = apply_capability_evolution(evolution_plan, state)
 
-    {:ok, %{
-      analysis: analysis,
-      evolution_plan: evolution_plan,
-      capabilities_evolved: length(evolution_plan.improvements),
-      timestamp: DateTime.utc_now()
-    }, new_state}
+    {:ok,
+     %{
+       analysis: analysis,
+       evolution_plan: evolution_plan,
+       capabilities_evolved: length(evolution_plan.improvements),
+       timestamp: DateTime.utc_now()
+     }, new_state}
   end
 
   defp execute_predictive_monitoring(state) do
@@ -504,9 +513,10 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
       last_check: DateTime.utc_now()
     }
 
-    new_state = %{state |
-      performance_metrics: Map.merge(state.performance_metrics, health_metrics),
-      last_health_check: DateTime.utc_now()
+    new_state = %{
+      state
+      | performance_metrics: Map.merge(state.performance_metrics, health_metrics),
+        last_health_check: DateTime.utc_now()
     }
 
     # Update MCP blackboard with health metrics
@@ -522,10 +532,7 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
     # Update learning data
     new_learning = update_learning_from_completion(healing_id, result, state.learning_data)
 
-    %{state |
-      active_healings: new_active,
-      learning_data: new_learning
-    }
+    %{state | active_healings: new_active, learning_data: new_learning}
   end
 
   # Helper functions for initialization and coordination
@@ -564,11 +571,13 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
   end
 
   defp schedule_predictive_monitoring do
-    Process.send_after(self(), :predictive_monitoring, 60_000) # Every minute
+    # Every minute
+    Process.send_after(self(), :predictive_monitoring, 60_000)
   end
 
   defp schedule_health_check do
-    Process.send_after(self(), :health_check, 300_000) # Every 5 minutes
+    # Every 5 minutes
+    Process.send_after(self(), :health_check, 300_000)
   end
 
   defp generate_healing_id do
@@ -592,9 +601,11 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
   defp execute_autonomous_plan(_plan), do: {:ok, %{autonomous_execution: true}}
   defp get_model_status(_models), do: %{status: :active}
   defp assess_system_health(_state), do: %{overall: :healthy}
+
   defp add_active_healing(id, result, state) do
     %{state | active_healings: Map.put(state.active_healings, id, result)}
   end
+
   defp update_learning_data(_result, state), do: state
   defp analyze_healing_history(_state), do: {:ok, %{patterns: []}}
   defp generate_capability_evolution_plan(_analysis), do: {:ok, %{improvements: []}}
