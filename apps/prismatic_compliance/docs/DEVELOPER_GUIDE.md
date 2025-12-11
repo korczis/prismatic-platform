@@ -1235,6 +1235,235 @@ Planned additions:
 
 ---
 
+## Runtime Context Management
+
+### Overview
+
+The compliance module includes three GenServer-based context managers for stateful compliance operations:
+
+- **ComplianceContext** - Assessment lifecycle management
+- **RiskContext** - Risk register and mitigation tracking
+- **IncidentContext** - Incident lifecycle and resolution
+
+### Quick Start with Context Modules
+
+```elixir
+# Start context GenServers (typically via Application supervision tree)
+{:ok, incident_ctx} = PrismaticCompliance.IncidentContext.start_link(name: :incidents)
+{:ok, risk_ctx} = PrismaticCompliance.RiskContext.start_link(name: :risks)
+{:ok, compliance_ctx} = PrismaticCompliance.ComplianceContext.start_link(name: :compliance)
+```
+
+### Complete Compliance Workflow Example
+
+```elixir
+# 1. Create incident from detected security event
+{:ok, incident} = IncidentContext.create_incident(:incidents, %{
+  title: "Suspicious login attempts detected",
+  description: "Multiple failed login attempts from unusual IP ranges",
+  severity: :high,
+  source: "security_monitoring"
+})
+
+# 2. Create associated risk
+{:ok, risk} = RiskContext.create_risk(:risks, %{
+  title: "Unauthorized Access Risk",
+  description: "Risk of unauthorized system access",
+  category: :security,
+  likelihood: :possible,
+  impact: :high
+})
+
+# 3. Link risk to incident
+{:ok, _linked_risk} = RiskContext.link_to_incident(:risks, risk.id, incident.id)
+
+# 4. Update risk status with assessment
+{:ok, _assessed_risk} = RiskContext.update_risk_status(:risks, risk.id, :assessed, %{
+  performed_by: "security_team",
+  description: "Initial risk assessment completed"
+})
+
+# 5. Add mitigation action
+{:ok, _risk_with_mitigation} = RiskContext.add_mitigation_action(:risks, risk.id, %{
+  action: "Implement IP-based access controls",
+  due_date: Date.add(Date.utc_today(), 7),
+  assigned_to: "security_team"
+})
+
+# 6. Create compliance assessment
+{:ok, assessment} = ComplianceContext.create_assessment(:compliance, %{
+  name: "Q4 2025 NIS2 Assessment",
+  framework_id: :nis2,
+  target: "system-123",
+  scope: "Full system assessment"
+})
+
+# 7. Link assessment to risk
+{:ok, _linked_assessment} = ComplianceContext.link_to_risk(
+  :compliance,
+  assessment.id,
+  risk.id
+)
+
+# 8. Execute compliance evaluation
+ir_results = fetch_ir_results("system-123")
+{:ok, _evaluated} = ComplianceContext.assess_compliance(
+  :compliance,
+  assessment.id,
+  :nis2,
+  ir_results
+)
+
+# 9. Complete and approve assessment
+{:ok, _completed} = ComplianceContext.update_assessment_status(
+  :compliance,
+  assessment.id,
+  :completed
+)
+
+{:ok, _approved} = ComplianceContext.update_assessment_status(
+  :compliance,
+  assessment.id,
+  :approved
+)
+```
+
+### State Machines
+
+#### Incident States
+```
+:open → :investigating → :resolved → :closed
+```
+
+#### Risk States
+```
+:draft → :identified → :assessed → :mitigating → :monitored → :closed
+```
+
+#### Assessment States
+```
+:draft → :in_progress → :completed → :approved
+                                   → :rejected
+```
+
+### Dashboard APIs
+
+```elixir
+# Get risk dashboard with statistics
+{:ok, risk_dashboard} = RiskContext.get_risk_dashboard(:risks)
+# => %{
+#      total_risks: 15,
+#      by_status: %{draft: 2, identified: 3, assessed: 5, ...},
+#      by_category: %{security: 8, operational: 4, compliance: 3},
+#      high_impact_count: 6,
+#      recent_activity: [...]
+#    }
+
+# Get compliance dashboard
+{:ok, compliance_dashboard} = ComplianceContext.get_compliance_dashboard(:compliance)
+# => %{
+#      summary: %{total_assessments: 10, compliant: 7, partial: 2, ...},
+#      by_framework: %{nis2: 5, zkb: 5},
+#      recent_assessments: [...],
+#      findings_summary: %{critical: 3, high: 8, ...}
+#    }
+
+# List incidents with filtering
+{:ok, incidents} = IncidentContext.list_incidents(:incidents,
+  state: :open,
+  severity: :high,
+  sort_by: :created_at,
+  sort_order: :desc,
+  limit: 10
+)
+```
+
+### Cross-Module Integration Tests
+
+```elixir
+defmodule MyApp.ComplianceIntegrationTest do
+  use ExUnit.Case
+
+  alias PrismaticCompliance.{IncidentContext, RiskContext, ComplianceContext}
+
+  setup do
+    test_id = System.unique_integer([:positive])
+
+    {:ok, incident_ctx} = IncidentContext.start_link(name: :"incidents_#{test_id}")
+    {:ok, risk_ctx} = RiskContext.start_link(name: :"risks_#{test_id}")
+    {:ok, compliance_ctx} = ComplianceContext.start_link(name: :"compliance_#{test_id}")
+
+    on_exit(fn ->
+      GenServer.stop(incident_ctx, :normal, 1000)
+      GenServer.stop(risk_ctx, :normal, 1000)
+      GenServer.stop(compliance_ctx, :normal, 1000)
+    end)
+
+    %{
+      incident_ctx: incident_ctx,
+      risk_ctx: risk_ctx,
+      compliance_ctx: compliance_ctx
+    }
+  end
+
+  test "complete compliance workflow", ctx do
+    # Create incident
+    {:ok, incident} = IncidentContext.create_incident(ctx.incident_ctx, %{
+      title: "Test Incident",
+      severity: :medium
+    })
+    assert incident.state == :open
+
+    # Create and link risk
+    {:ok, risk} = RiskContext.create_risk(ctx.risk_ctx, %{
+      title: "Test Risk",
+      category: :operational
+    })
+    {:ok, linked_risk} = RiskContext.link_to_incident(ctx.risk_ctx, risk.id, incident.id)
+    assert length(linked_risk.linked_incidents) == 1
+
+    # Create assessment and link to risk
+    {:ok, assessment} = ComplianceContext.create_assessment(ctx.compliance_ctx, %{
+      name: "Test Assessment",
+      framework_id: :nis2,
+      target: "test-target"
+    })
+    {:ok, linked_assessment} = ComplianceContext.link_to_risk(
+      ctx.compliance_ctx,
+      assessment.id,
+      risk.id
+    )
+    assert length(linked_assessment.linked_risks) == 1
+  end
+end
+```
+
+### Configuration Options
+
+```elixir
+# IncidentContext options
+IncidentContext.start_link(
+  name: :incidents,
+  max_incidents: 1000,           # Maximum incidents in memory
+  auto_cleanup_hours: 24         # Hours after which resolved incidents are archived
+)
+
+# RiskContext options
+RiskContext.start_link(
+  name: :risks,
+  max_risks: 500                 # Maximum risks in memory
+)
+
+# ComplianceContext options
+ComplianceContext.start_link(
+  name: :compliance,
+  max_assessments: 200,          # Maximum assessments in memory
+  ir_context: MyApp.IRContext    # Custom IR context implementation
+)
+```
+
+---
+
 ## Additional Resources
 
 - [API Documentation](API.md)

@@ -21,11 +21,13 @@ lib/prismatic_compliance/
 ├── prismatic_compliance.ex          # Main API module
 ├── application.ex                   # OTP Application
 ├── assessment.ex                    # Assessment result struct
+├── shared_types.ex                  # Shared type definitions (NEW)
 │
 ├── behaviours/
 │   ├── ir_context.ex               # IRContext behaviour definition
 │   └── ir_context/
-│       └── default.ex              # Default implementation
+│       ├── default.ex              # Default implementation
+│       └── mock.ex                 # Mock for testing
 │
 ├── schema/
 │   ├── framework.ex                # Framework definition
@@ -42,8 +44,14 @@ lib/prismatic_compliance/
 │   ├── nis2.ex                     # NIS2 Directive framework
 │   └── zkb.ex                      # Czech Due Diligence framework
 │
-└── reporting/
-    └── report_generator.ex         # Report generation
+├── reporting/
+│   └── report_generator.ex         # Report generation
+│
+├── # GenServer Context Modules (NEW - Phase 2D)
+├── compliance_context.ex            # Assessment lifecycle GenServer
+├── risk_context.ex                  # Risk register GenServer
+├── incident_context.ex              # Incident management GenServer
+└── monitoring_orchestrator.ex       # Cross-module orchestration
 ```
 
 ## Core Data Structures
@@ -360,12 +368,101 @@ config :prismatic_compliance,
 - `telemetry` - Metrics
 - `mox` - Testing mocks
 
+## Runtime Context Management (NEW - Phase 2D)
+
+The compliance module includes three GenServer-based context managers for stateful compliance operations:
+
+### ComplianceContext
+
+Assessment lifecycle management:
+
+```elixir
+# State Machine: :draft → :in_progress → :completed → :approved/:rejected
+
+# Start the GenServer
+{:ok, ctx} = ComplianceContext.start_link(name: :compliance)
+
+# Create assessment
+{:ok, assessment} = ComplianceContext.create_assessment(ctx, %{
+  name: "Q4 NIS2 Assessment",
+  framework_id: :nis2,
+  target: "system-123"
+})
+
+# Execute compliance evaluation
+{:ok, evaluated} = ComplianceContext.assess_compliance(ctx, assessment.id, :nis2, ir_results)
+
+# Link to risk
+{:ok, linked} = ComplianceContext.link_to_risk(ctx, assessment.id, "RSK-001")
+
+# Get dashboard
+{:ok, dashboard} = ComplianceContext.get_compliance_dashboard(ctx)
+```
+
+### RiskContext
+
+Risk register and mitigation tracking:
+
+```elixir
+# State Machine: :draft → :identified → :assessed → :mitigating → :monitored → :closed
+
+{:ok, ctx} = RiskContext.start_link(name: :risks)
+
+# Create and assess risk
+{:ok, risk} = RiskContext.create_risk(ctx, %{title: "Security Risk", category: :security})
+{:ok, assessed} = RiskContext.assess_risk(ctx, risk.id, %{likelihood: :high, impact: :high})
+
+# Add mitigation
+{:ok, mitigated} = RiskContext.add_mitigation_action(ctx, risk.id, %{action: "Implement controls"})
+
+# Link to incident
+{:ok, linked} = RiskContext.link_to_incident(ctx, risk.id, "INC-001")
+```
+
+### IncidentContext
+
+Incident lifecycle management:
+
+```elixir
+# State Machine: :open → :investigating → :resolved → :closed
+
+{:ok, ctx} = IncidentContext.start_link(name: :incidents)
+
+# Create incident
+{:ok, incident} = IncidentContext.create_incident(ctx, %{
+  title: "Security Event Detected",
+  severity: :high,
+  source: "monitoring"
+})
+
+# Update state
+{:ok, updated} = IncidentContext.update_incident(ctx, incident.id, :investigating, %{
+  performed_by: "security_team"
+})
+
+# Assign and add notes
+{:ok, assigned} = IncidentContext.assign_incident(ctx, incident.id, "john.doe")
+{:ok, noted} = IncidentContext.add_note(ctx, incident.id, "Investigation started")
+```
+
+### Cross-Module Integration
+
+```elixir
+# Complete workflow: Incident → Risk → Compliance Assessment
+{:ok, incident} = IncidentContext.create_incident(incident_ctx, incident_attrs)
+{:ok, risk} = RiskContext.create_risk(risk_ctx, risk_attrs)
+{:ok, _} = RiskContext.link_to_incident(risk_ctx, risk.id, incident.id)
+{:ok, assessment} = ComplianceContext.create_assessment(compliance_ctx, assessment_attrs)
+{:ok, _} = ComplianceContext.link_to_risk(compliance_ctx, assessment.id, risk.id)
+```
+
 ## Status
 
-- **Phase**: Architecture Complete
-- **Next**: Tactical implementation with real IR/PVM integration
+- **Phase**: Phase 2D Complete (GenServer Context Modules)
+- **Implementation**: ComplianceContext, RiskContext, IncidentContext fully implemented
+- **Tests**: 419 tests total (15 cross-module integration tests)
 - **Frameworks**: NIS2, ZKB defined
-- **Tests**: Core test structure in place
+- **Next**: Phase 3 - Real IR/PVM integration
 
 ## Documentation
 

@@ -71,14 +71,122 @@ defmodule PrismaticCompliance.SharedTypes do
   @type risk_level :: :very_low | :low | :medium | :high | :very_high | :extreme
   @type risk_category :: :operational | :financial | :reputational | :legal | :regulatory | :strategic | :technical
 
+  defmodule RiskAssessment do
+    @moduledoc "Represents a risk assessment with impact, likelihood, and score"
+    @type t :: %__MODULE__{
+      impact: float(),
+      likelihood: float(),
+      risk_score: float(),
+      risk_level: :very_low | :low | :medium | :high | :very_high | :extreme,
+      assessed_by: String.t(),
+      assessed_at: DateTime.t(),
+      methodology: String.t(),
+      confidence: float(),
+      notes: String.t() | nil
+    }
+
+    @enforce_keys [:impact, :likelihood, :risk_score, :risk_level, :assessed_by, :assessed_at, :methodology, :confidence]
+    defstruct [
+      :impact, :likelihood, :risk_score, :risk_level, :assessed_by, :assessed_at, :methodology, :confidence, :notes
+    ]
+  end
+
+  defmodule RiskItem do
+    @moduledoc "Represents a compliance risk item with full lifecycle management"
+    @type t :: %__MODULE__{
+      id: String.t(),
+      title: String.t(),
+      description: String.t(),
+      category: :operational | :financial | :reputational | :legal | :regulatory | :strategic | :technical,
+      source: String.t(),
+      source_data: map(),
+      status: :draft | :identified | :assessed | :mitigating | :monitored | :closed | :accepted,
+      current_assessment: RiskAssessment.t(),
+      assessment_history: [RiskAssessment.t()],
+      assignee: String.t() | nil,
+      created_at: DateTime.t(),
+      updated_at: DateTime.t(),
+      closed_at: DateTime.t() | nil,
+      mitigation_actions: [map()],
+      status_transitions: [StatusTransition.t()],
+      regulatory_context: RegulatoryContext.t() | nil
+    }
+
+    @enforce_keys [:id, :title, :category, :source, :status, :current_assessment, :created_at, :updated_at]
+    defstruct [
+      :id, :title, :description, :category, :source, :source_data, :status,
+      :current_assessment, :assessment_history, :assignee, :created_at, :updated_at, :closed_at,
+      :mitigation_actions, :status_transitions, :regulatory_context
+    ]
+  end
+
   @type compliance_status :: :compliant | :non_compliant | :partial | :not_applicable | :pending_review
   @type control_status :: :implemented | :partially_implemented | :not_implemented | :not_applicable
   @type finding_severity :: :low | :medium | :high | :critical
 
+  defmodule ComplianceFinding do
+    @moduledoc "Represents a compliance finding for a specific requirement"
+    @type t :: %__MODULE__{
+      id: String.t(),
+      framework_id: atom(),
+      requirement_id: String.t(),
+      control_ids: [String.t()],
+      status: :compliant | :non_compliant | :partial | :not_applicable | :pending_review,
+      severity: :low | :medium | :high | :critical,
+      confidence: float(),
+      evidence_count: integer(),
+      supporting_evidence: [map()],
+      gaps: [String.t()],
+      recommendations: [String.t()],
+      assessed_by: String.t(),
+      assessed_at: DateTime.t(),
+      next_review_at: DateTime.t() | nil,
+      metadata: map()
+    }
+
+    @enforce_keys [:id, :framework_id, :requirement_id, :status, :assessed_by, :assessed_at]
+    defstruct [
+      :id, :framework_id, :requirement_id, :control_ids, :status, :severity, :confidence,
+      :evidence_count, :supporting_evidence, :gaps, :recommendations, :assessed_by,
+      :assessed_at, :next_review_at, :metadata
+    ]
+  end
+
+  defmodule ComplianceAssessment do
+    @moduledoc "Represents a complete framework assessment"
+    @type t :: %__MODULE__{
+      id: String.t(),
+      framework_id: atom(),
+      investigation_id: String.t() | nil,
+      status: :draft | :in_progress | :completed | :approved | :rejected,
+      overall_score: float(),
+      compliance_score: float(),
+      risk_score: float(),
+      findings: [ComplianceFinding.t()],
+      summary: map(),
+      assessor: String.t(),
+      reviewer: String.t() | nil,
+      created_at: DateTime.t(),
+      updated_at: DateTime.t(),
+      completed_at: DateTime.t() | nil,
+      approved_at: DateTime.t() | nil,
+      regulatory_context: RegulatoryContext.t() | nil,
+      metadata: map()
+    }
+
+    @enforce_keys [:id, :framework_id, :assessor, :created_at, :updated_at]
+    defstruct [
+      :id, :framework_id, :investigation_id, :status, :overall_score, :compliance_score,
+      :risk_score, :findings, :summary, :assessor, :reviewer, :created_at, :updated_at,
+      :completed_at, :approved_at, :regulatory_context, :metadata
+    ]
+  end
+
   # Link types for cross-module relationships
 
-  @type link_type :: :monitoring_to_incident | :incident_to_risk | :compliance_to_risk |
-                     :incident_to_compliance | :risk_to_compliance | :generic
+  @type link_type :: :monitoring_to_incident | :incident_to_risk | :risk_to_incident | :compliance_to_risk |
+                     :incident_to_compliance | :risk_to_compliance | :compliance_to_incident |
+                     :assessment_to_risk | :finding_to_incident | :generic
 
   # Shared data structures
 
@@ -146,8 +254,9 @@ defmodule PrismaticCompliance.SharedTypes do
       source_id: String.t(),
       target_module: atom(),
       target_id: String.t(),
-      link_type: :monitoring_to_incident | :incident_to_risk | :compliance_to_risk |
-                 :incident_to_compliance | :risk_to_compliance | :generic,
+      link_type: :monitoring_to_incident | :incident_to_risk | :risk_to_incident | :compliance_to_risk |
+                 :incident_to_compliance | :risk_to_compliance | :compliance_to_incident |
+                 :assessment_to_risk | :finding_to_incident | :generic,
       strength: float(),
       created_at: DateTime.t(),
       created_by: String.t(),

@@ -827,6 +827,205 @@ ir_results
 
 ---
 
+## Runtime Context Management
+
+### GenServer-Based Compliance Management
+
+The platform includes three GenServer-based context modules for stateful compliance lifecycle management:
+
+```
++-------------------------------------------------------------------+
+|                    Runtime Context Layer                           |
++-------------------------------------------------------------------+
+|                                                                    |
+|  +------------------+  +------------------+  +------------------+  |
+|  | ComplianceContext|  | RiskContext      |  | IncidentContext  |  |
+|  | (GenServer)      |  | (GenServer)      |  | (GenServer)      |  |
+|  +------------------+  +------------------+  +------------------+  |
+|  | - Assessments    |  | - Risk Register  |  | - Incidents      |  |
+|  | - Findings       |  | - Mitigations    |  | - Actions        |  |
+|  | - Controls       |  | - Assessments    |  | - Assignments    |  |
+|  | - Dashboards     |  | - Dashboards     |  | - Timelines      |  |
+|  +------------------+  +------------------+  +------------------+  |
+|           |                    |                    |              |
+|           +--------------------+--------------------+              |
+|                                |                                   |
+|                    +----------------------+                        |
+|                    | CrossModuleLink      |                        |
+|                    | - incident_id        |                        |
+|                    | - risk_id            |                        |
+|                    | - compliance_id      |                        |
+|                    +----------------------+                        |
++-------------------------------------------------------------------+
+```
+
+### ComplianceContext Module
+
+Manages compliance assessment lifecycle:
+
+```elixir
+# State Machine: :draft → :in_progress → :completed → :approved/:rejected
+defmodule PrismaticCompliance.ComplianceContext do
+  use GenServer
+
+  # Client API
+  def create_assessment(server, attrs)
+  def update_assessment_status(server, id, new_status)
+  def assess_compliance(server, assessment_id, framework_id, ir_results)
+  def add_finding(server, assessment_id, finding_attrs)
+  def link_to_risk(server, assessment_id, risk_id)
+  def link_finding_to_incident(server, assessment_id, finding_id, incident_id)
+  def get_compliance_dashboard(server)
+end
+```
+
+### RiskContext Module
+
+Manages risk register and assessment:
+
+```elixir
+# State Machine: :draft → :identified → :assessed → :mitigating → :monitored → :closed
+defmodule PrismaticCompliance.RiskContext do
+  use GenServer
+
+  # Client API
+  def create_risk(server, attrs)
+  def update_risk_status(server, id, new_status, action_attrs)
+  def assess_risk(server, risk_id, assessment_attrs)
+  def add_mitigation_action(server, risk_id, action_attrs)
+  def link_to_incident(server, risk_id, incident_id)
+  def get_risk_dashboard(server)
+end
+```
+
+### IncidentContext Module
+
+Manages incident lifecycle:
+
+```elixir
+# State Machine: :open → :investigating → :resolved → :closed
+defmodule PrismaticCompliance.IncidentContext do
+  use GenServer
+
+  # Client API
+  def create_incident(server, attrs)
+  def update_incident(server, id, new_state, action_attrs)
+  def assign_incident(server, id, assignee)
+  def add_note(server, id, note)
+  def list_incidents(server, opts)
+  def cleanup_incidents(server)
+end
+```
+
+### Cross-Module Integration
+
+Modules communicate through CrossModuleLink structs:
+
+```elixir
+%CrossModuleLink{
+  id: "link-123",
+  link_type: :incident_to_risk,  # or :risk_to_compliance, :finding_to_incident
+  source_id: "INC-20251211-0001",
+  target_id: "RSK-20251211-0001",
+  created_at: ~U[2025-12-11 10:00:00Z],
+  metadata: %{linked_by: "system", reason: "Auto-detected correlation"}
+}
+```
+
+### Complete Compliance Workflow
+
+```
+1. Incident Detection
+   +-------------------+
+   | External Event    | → MonitoringOrchestrator
+   +-------------------+
+            |
+            v
+2. Incident Creation
+   +-------------------+
+   | IncidentContext   | → create_incident/2
+   | :open             |
+   +-------------------+
+            |
+            v
+3. Risk Identification
+   +-------------------+
+   | RiskContext       | → create_risk/2
+   | :draft → :identified |
+   +-------------------+
+            |
+            v
+4. Risk-Incident Linking
+   +-------------------+
+   | RiskContext       | → link_to_incident/3
+   +-------------------+
+            |
+            v
+5. Risk Assessment
+   +-------------------+
+   | RiskContext       | → assess_risk/3
+   | :identified → :assessed |
+   +-------------------+
+            |
+            v
+6. Compliance Assessment
+   +-------------------+
+   | ComplianceContext | → create_assessment/2
+   | :draft            |
+   +-------------------+
+            |
+            v
+7. Evidence Collection
+   +-------------------+
+   | assess_compliance | → Framework evaluation
+   | :draft → :in_progress |
+   +-------------------+
+            |
+            v
+8. Finding-Risk Linking
+   +-------------------+
+   | link_to_risk/3    | → Cross-module link
+   +-------------------+
+            |
+            v
+9. Assessment Completion
+   +-------------------+
+   | :in_progress →    |
+   | :completed        |
+   +-------------------+
+            |
+            v
+10. Approval/Rejection
+    +-------------------+
+    | :completed →      |
+    | :approved/:rejected|
+    +-------------------+
+```
+
+### SharedTypes Module
+
+Common types shared across all context modules:
+
+```elixir
+defmodule PrismaticCompliance.SharedTypes do
+  # Core structs
+  defstruct Incident: [:id, :title, :description, :severity, :source, :state, :assignee, ...]
+  defstruct RiskItem: [:id, :title, :description, :category, :likelihood, :impact, :state, ...]
+  defstruct ComplianceAssessment: [:id, :name, :framework_id, :target, :state, :findings, ...]
+  defstruct ComplianceFinding: [:id, :requirement_id, :status, :confidence, :gaps, ...]
+  defstruct CrossModuleLink: [:id, :link_type, :source_id, :target_id, :metadata]
+  defstruct RegulatoryContext: [:framework_id, :jurisdiction, :deadline, :requirements]
+
+  # State types
+  @type incident_state :: :open | :investigating | :resolved | :closed
+  @type risk_state :: :draft | :identified | :assessed | :mitigating | :monitored | :closed
+  @type assessment_state :: :draft | :in_progress | :completed | :approved | :rejected
+  @type finding_status :: :compliant | :partial | :non_compliant | :not_assessed
+end
+```
+
+---
+
 ## Future Architecture
 
 ### Planned Enhancements
