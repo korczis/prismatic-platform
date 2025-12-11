@@ -790,8 +790,10 @@ defmodule Prismatic.SEADF.QualityGuardian do
   ## Utility Functions
 
   defp add_to_history(state, assessment) do
+    # ARCHER SUPREME: Ensure proper list construction to prevent Dialyzer improper_list_constr
+    current_history = state.score_history || []
     new_history =
-      [assessment | state.score_history]
+      [assessment | current_history]
       |> Enum.take(@max_history_entries)
 
     %{state | score_history: new_history}

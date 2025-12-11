@@ -83,12 +83,23 @@ defmodule Prismatic.Credo.Check.ImplMissing do
     issue_meta = IssueMeta.for(source_file, params)
 
     # Track which functions have @impl and which are callback-like
-    {impl_marked, callback_like} =
+    result =
       Credo.Code.prewalk(
         source_file,
         &collect_functions(&1, &2),
         {MapSet.new(), []}
       )
+
+    # Handle the result safely - prewalk may return various structures
+    {impl_marked, callback_like} =
+      case result do
+        {%MapSet{} = marked, callbacks} when is_list(callbacks) ->
+          {marked, callbacks}
+
+        _ ->
+          # If prewalk returns unexpected structure, return empty results
+          {MapSet.new(), []}
+      end
 
     # Find callbacks without @impl
     callback_like

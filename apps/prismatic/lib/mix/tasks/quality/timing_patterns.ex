@@ -53,7 +53,11 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
     ~r{/mock/},
     ~r{_mock\.ex$},
     # Exclude support/scheduler infrastructure
-    ~r{lib/support/scheduler\.ex$}
+    ~r{lib/support/scheduler\.ex$},
+    # Exclude healing fix strategies (meta-tools that fix this pattern in other files)
+    ~r{lib/prismatic/healing/fix_strategies/},
+    # Exclude SEADF pipeline (meta-tool that applies code transformations)
+    ~r{lib/prismatic/seadf/pipeline\.ex$}
   ]
 
   @whitelist_content_patterns [

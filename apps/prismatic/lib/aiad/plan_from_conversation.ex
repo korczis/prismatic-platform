@@ -7,7 +7,7 @@ defmodule AIAD.PlanFromConversation do
   """
 
   alias AIAD.ExecutionPlan
-  alias Prismatic.LLM
+  alias Prismatic.LLM.RuntimeAdapter
   require Logger
 
   @doc """
@@ -94,16 +94,30 @@ defmodule AIAD.PlanFromConversation do
 
     prompt = build_analysis_prompt(conversation_history, project)
 
-    llm_opts = [
+    # Generate session_id for tracking - AIAD system operations
+    session_id = Keyword.get(opts, :session_id, "aiad_plan_#{System.unique_integer([:positive])}")
+    tenant_id = Keyword.get(opts, :tenant_id, "aiad_system")
+
+    runtime_opts = [
+      tenant_id: tenant_id,
+      session_id: session_id,
       provider: Keyword.get(opts, :provider, :openai),
       model: get_model_for_analysis(opts),
+      prompt: prompt,
       # Low temperature for structured output
-      temperature: 0.1
+      temperature: 0.1,
+      tags: %{operation: "plan_analysis", project: project}
     ]
 
-    case LLM.chat(prompt, %{}, llm_opts) do
-      {:ok, response} ->
+    case RuntimeAdapter.send_request(runtime_opts) do
+      {:ok, %{content: response}} ->
         parse_conversation_analysis(response)
+
+      {:ok, response} when is_binary(response) ->
+        parse_conversation_analysis(response)
+
+      {:ok, response} when is_map(response) ->
+        parse_conversation_analysis(Map.get(response, :content, inspect(response)))
 
       error ->
         error
@@ -115,16 +129,30 @@ defmodule AIAD.PlanFromConversation do
 
     prompt = build_plan_generation_prompt(analysis, project)
 
-    llm_opts = [
+    # Generate session_id for tracking - AIAD system operations
+    session_id = Keyword.get(opts, :session_id, "aiad_plan_#{System.unique_integer([:positive])}")
+    tenant_id = Keyword.get(opts, :tenant_id, "aiad_system")
+
+    runtime_opts = [
+      tenant_id: tenant_id,
+      session_id: session_id,
       provider: Keyword.get(opts, :provider, :openai),
       model: get_model_for_generation(opts),
+      prompt: prompt,
       # Zero temperature for strict JSON adherence
-      temperature: 0.0
+      temperature: 0.0,
+      tags: %{operation: "plan_generation", project: project}
     ]
 
-    case LLM.chat(prompt, %{}, llm_opts) do
-      {:ok, response} ->
+    case RuntimeAdapter.send_request(runtime_opts) do
+      {:ok, %{content: response}} ->
         parse_plan_json(response)
+
+      {:ok, response} when is_binary(response) ->
+        parse_plan_json(response)
+
+      {:ok, response} when is_map(response) ->
+        parse_plan_json(Map.get(response, :content, inspect(response)))
 
       error ->
         error

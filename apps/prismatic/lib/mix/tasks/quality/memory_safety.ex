@@ -50,7 +50,11 @@ defmodule Mix.Tasks.Quality.MemorySafety do
     # Exclude priv/scripts (batch operation scripts, not production runtime)
     ~r{^apps/[^/]+/priv/scripts/},
     # Exclude quality check tools themselves (documentation/examples)
-    ~r{lib/mix/tasks/quality/}
+    ~r{lib/mix/tasks/quality/},
+    # Exclude healing fix strategies (meta-tools that fix this pattern in other files)
+    ~r{lib/prismatic/healing/fix_strategies/},
+    # Exclude SEADF pipeline (meta-tool that applies code transformations)
+    ~r{lib/prismatic/seadf/pipeline\.ex$}
   ]
 
   # Content patterns that indicate intentionally safe usage

@@ -108,21 +108,38 @@ if Code.ensure_loaded?(Credo.Check) do
       "Prismatic.LLM.Client.OpenAI",
       "Prismatic.LLM.Client.Anthropic",
       "Prismatic.LLM.Client.LMStudio",
-      "Prismatic.LLM.Client.LocalAI"
+      "Prismatic.LLM.Client.LocalAI",
+      # Direct provider client modules
+      "Prismatic.LLM.Clients.OpenAI",
+      "Prismatic.LLM.Clients.OpenRouter",
+      "Prismatic.LLM.Clients.Anthropic",
+      "Prismatic.LLM.Clients.Ollama",
+      "Prismatic.LLM.Clients.LMStudio"
     ]
 
     # Forbidden direct facade calls
     @facade_calls [
       "Prismatic.LLM.chat",
+      "Prismatic.LLM.chat_with_messages",
       "Prismatic.LLM.stream",
+      "Prismatic.LLM.stream_with_messages",
       "Prismatic.LLM.embed"
     ]
 
-    # Modules allowed to call providers directly
+    # Additional forbidden functions on provider modules
+    @forbidden_functions [:chat, :stream, :embed, :run, :ask, :complete]
+
+    # Modules allowed to call providers directly (internal LLM subsystem)
     @whitelist_modules [
       "Prismatic.LLM.RuntimeAdapter",
       "Prismatic.LLM.RuntimeAdapterTest",
-      "Prismatic.LLM.Client.Behaviour"
+      "Prismatic.LLM.Client.Behaviour",
+      # Internal LLM routing module (used by RuntimeAdapter)
+      "Prismatic.LLM.Client",
+      # RuntimeAdapter implementation modules
+      "Prismatic.LLM.RuntimeAdapter.Ollama",
+      "Prismatic.LLM.RuntimeAdapter.OpenAI",
+      "Prismatic.LLM.RuntimeAdapter.Anthropic"
     ]
 
     @doc false
@@ -181,8 +198,8 @@ if Code.ensure_loaded?(Credo.Check) do
       full_call = "#{module_name}.#{function_name}"
 
       cond do
-        # Check if calling forbidden provider module
-        Enum.member?(@provider_modules, module_name) and function_name in [:chat, :stream, :embed] ->
+        # Check if calling forbidden provider module with any forbidden function
+        Enum.member?(@provider_modules, module_name) and function_name in @forbidden_functions ->
           issue =
             create_issue(issue_meta, Map.get(meta, :line), module_name, function_name, :provider)
 
