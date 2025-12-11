@@ -232,7 +232,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
     children = count_children()
 
     %{
-      status: if(length(members) > 0, do: :healthy, else: :degraded),
+      status: if(members != [], do: :healthy, else: :degraded),
       member_count: length(members),
       total_children: Map.get(children, :active, 0),
       local_node: node(),

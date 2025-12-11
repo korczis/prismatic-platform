@@ -601,7 +601,7 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
 
   defp extract_contact_value(data, key) when is_atom(key) do
     value = Map.get(data, key)
-    if is_binary(value) and String.length(value) > 0, do: String.trim(value), else: nil
+    if is_binary(value) and value != "", do: String.trim(value), else: nil
   end
 
   defp extract_contact_list(data, keys) when is_list(keys) do

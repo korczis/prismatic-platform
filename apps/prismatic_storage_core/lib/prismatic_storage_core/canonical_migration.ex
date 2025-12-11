@@ -358,7 +358,10 @@ defmodule PrismaticStorageCore.CanonicalMigration do
 
   @spec generate_migration_id() :: String.t()
   defp generate_migration_id do
-    "migration_#{:erlang.system_time(:millisecond)}_#{:rand.uniform(10_000)}"
+    # Generate unique ID using system time and process entropy
+    {_, entropy} = :erlang.statistics(:reductions)
+    unique_part = rem(abs(entropy), 10_000)
+    "migration_#{:erlang.system_time(:millisecond)}_#{unique_part}"
   end
 
   @spec build_migration_options(keyword()) :: migration_options()

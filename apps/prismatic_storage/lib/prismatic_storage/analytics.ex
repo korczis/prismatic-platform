@@ -310,7 +310,7 @@ defmodule PrismaticStorage.Analytics do
   defp calculate_avg_response_time(adapter_metrics) do
     healthy_adapters = Enum.filter(adapter_metrics, fn {_, metrics} -> metrics.healthy end)
 
-    if length(healthy_adapters) > 0 do
+    if healthy_adapters != [] do
       total_time = Enum.sum(for {_, metrics} <- healthy_adapters, do: metrics.response_time)
       Float.round(total_time / length(healthy_adapters), 2)
     else
@@ -391,9 +391,15 @@ defmodule PrismaticStorage.Analytics do
         _ -> [400, 200, 150, 100, 80, 50, 15, 5, 0, 0, 0]
       end
 
-    # Add some variance
-    Enum.map(base_distribution, fn count ->
-      variance = round(count * 0.2 * (:rand.uniform() - 0.5))
+    # Add deterministic variance based on system entropy
+    {_, entropy} = :erlang.statistics(:reductions)
+    base_seed = rem(entropy, 1000) / 1000.0
+
+    Enum.with_index(base_distribution)
+    |> Enum.map(fn {count, index} ->
+      # Create deterministic variance based on position and system entropy
+      position_factor = :math.sin(index * base_seed)
+      variance = round(count * 0.2 * position_factor)
       max(0, count + variance)
     end)
   end
@@ -654,7 +660,7 @@ defmodule PrismaticStorage.Analytics do
 
   defp estimate_total_errors(error_data) do
     # Simplified error estimation
-    if length(error_data) > 0 do
+    if error_data != [] do
       round(calculate_average(error_data) * 100)
     else
       0

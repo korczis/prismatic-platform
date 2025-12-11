@@ -420,7 +420,7 @@ defmodule PrismaticStorageCore.ContractTest do
         test "adapter declares traits" do
           traits = @adapter_module.__adapter_traits__()
           assert is_list(traits)
-          assert length(traits) > 0
+          assert traits != []
 
           # NOTE: Trait implementation is verified at compile-time via @after_compile hook
           # in PrismaticStorageCore.Adapter. Runtime behaviour checking via module_info

@@ -195,8 +195,7 @@ defmodule Mix.Tasks.Storage.Validate do
     trait_coverage = validate_trait_coverage(adapter, contract_test_usage)
 
     %{
-      status:
-        if(length(contract_test_usage) > 0 and trait_coverage.complete?, do: :pass, else: :fail),
+      status: if(contract_test_usage != [] and trait_coverage.complete?, do: :pass, else: :fail),
       contract_test_files: contract_test_usage,
       trait_coverage: trait_coverage,
       details: %{

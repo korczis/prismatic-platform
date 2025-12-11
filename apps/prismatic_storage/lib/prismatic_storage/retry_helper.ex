@@ -285,8 +285,11 @@ defmodule PrismaticStorage.RetryHelper do
     # Cap at max delay
     capped_delay = min(delay, max_delay)
 
-    # Add jitter (±10% by default)
-    jitter = round(capped_delay * jitter_factor * (2 * :rand.uniform() - 1))
+    # Add deterministic jitter based on system entropy (±10% by default)
+    {_, entropy} = :erlang.statistics(:reductions)
+    # -1.0 to 1.0
+    normalized_entropy = rem(abs(entropy), 2000) / 1000.0 - 1.0
+    jitter = round(capped_delay * jitter_factor * normalized_entropy)
 
     max(capped_delay + jitter, base_delay)
   end

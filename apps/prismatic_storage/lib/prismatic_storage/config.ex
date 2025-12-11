@@ -489,7 +489,7 @@ defmodule PrismaticStorage.Config do
     valid_keys = [:read_preference, :write_targets, :consistency]
     invalid_keys = Map.keys(routing) -- valid_keys
 
-    if length(invalid_keys) > 0 do
+    if invalid_keys != [] do
       {:error, {:invalid_routing_keys, invalid_keys}}
     else
       :ok
@@ -505,7 +505,7 @@ defmodule PrismaticStorage.Config do
     valid_keys = [:telemetry, :health_check_interval, :metrics_collection_interval]
     invalid_keys = Map.keys(monitoring) -- valid_keys
 
-    if length(invalid_keys) > 0 do
+    if invalid_keys != [] do
       {:error, {:invalid_monitoring_keys, invalid_keys}}
     else
       :ok
@@ -521,7 +521,7 @@ defmodule PrismaticStorage.Config do
     valid_keys = [:default_timeout, :health_check_timeout, :migration_timeout]
     invalid_keys = Map.keys(timeouts) -- valid_keys
 
-    if length(invalid_keys) > 0 do
+    if invalid_keys != [] do
       {:error, {:invalid_timeout_keys, invalid_keys}}
     else
       :ok

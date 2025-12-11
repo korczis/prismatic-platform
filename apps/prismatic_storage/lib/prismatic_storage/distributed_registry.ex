@@ -253,7 +253,7 @@ defmodule PrismaticStorage.DistributedRegistry do
     adapter_count = count_adapters()
 
     %{
-      status: if(length(members) > 0, do: :healthy, else: :degraded),
+      status: if(members != [], do: :healthy, else: :degraded),
       member_count: length(members),
       adapter_count: adapter_count,
       local_node: node(),
