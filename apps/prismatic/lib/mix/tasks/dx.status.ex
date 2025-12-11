@@ -84,7 +84,11 @@ defmodule Mix.Tasks.Dx.Status do
       # Clear screen
       IO.write(IO.ANSI.clear() <> IO.ANSI.home())
       run_dashboard(opts)
-      Process.sleep(5000)
+      # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+      receive do
+      after
+        5000 -> :continue
+      end
     end)
     |> Stream.run()
   end

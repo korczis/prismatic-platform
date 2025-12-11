@@ -489,7 +489,7 @@ defmodule Mix.Tasks.Mendelize do
     if detailed do
       mutations = Map.get(result, :mutation_details, [])
 
-      if length(mutations) > 0 do
+      if mutations != [] do
         Mix.shell().info("#{IO.ANSI.blue()}Mutation Details:#{IO.ANSI.reset()}")
 
         Enum.with_index(mutations, 1)
@@ -605,7 +605,7 @@ defmodule Mix.Tasks.Mendelize do
     if detailed do
       hotspots = Map.get(result, :genetic_hotspots, [])
 
-      if length(hotspots) > 0 do
+      if hotspots != [] do
         Mix.shell().info("#{IO.ANSI.blue()}Genetic Hotspots:#{IO.ANSI.reset()}")
 
         Enum.with_index(hotspots, 1)
@@ -659,7 +659,7 @@ defmodule Mix.Tasks.Mendelize do
         Population Diversity: #{Float.round(Map.get(genetics_status, :diversity, 0.0), 2)}
       """)
 
-      if length(recommendations) > 0 do
+      if recommendations != [] do
         Mix.shell().info("#{IO.ANSI.blue()}Recommendations:#{IO.ANSI.reset()}")
 
         Enum.each(recommendations, fn rec ->

@@ -362,7 +362,7 @@ defmodule Mix.Tasks.Mcp.Vector.Backfill do
       end)
       |> Enum.reverse()
 
-    if length(documents) > 0 do
+    if documents != [] do
       # Batch insert into Meilisearch
       case MeiliAdapter.add_documents(index_name, documents) do
         {:ok, _} ->

@@ -592,7 +592,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
       Enum.filter(results.regressions, &(&1.enforcement_level == :block_commit))
 
     %{
-      block_commit: length(blocking_violations) > 0,
+      block_commit: blocking_violations != [],
       blocking_violations: blocking_violations,
       warnings_issued: count_by_enforcement_level(results.regressions, :warn_and_track),
       immediate_fixes_required: filter_immediate_fixes(results.regressions)
@@ -628,7 +628,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
     end
 
     # Critical Regressions
-    if length(report.critical_regressions) > 0 do
+    if report.critical_regressions != [] do
       Mix.shell().info("\n🚨 CRITICAL REGRESSIONS (BLOCKING):")
 
       Enum.each(report.critical_regressions, fn regression ->

@@ -73,7 +73,7 @@ defmodule Mix.Tasks.Adr.Report do
     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     #{format_impact_counts(stats.by_impact)}
 
-    #{if length(needs_review) > 0 do
+    #{if needs_review != [] do
       """
       #{IO.ANSI.red()}⚠️  Needs Review (#{length(needs_review)})#{IO.ANSI.reset()}
       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -114,7 +114,7 @@ defmodule Mix.Tasks.Adr.Report do
 
     #{format_markdown_table(stats.by_impact)}
 
-    #{if length(needs_review) > 0 do
+    #{if needs_review != [] do
       """
       ## Needs Review (#{length(needs_review)})
 

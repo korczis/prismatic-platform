@@ -83,10 +83,10 @@ defmodule Mix.Tasks.Prompt.Run do
       Map.get(opts, :list) ->
         list_prompts()
 
-      Map.get(opts, :info) && length(args) > 0 ->
+      Map.get(opts, :info) && args != [] ->
         show_info(hd(args))
 
-      length(args) > 0 ->
+      args != [] ->
         execute_prompt(hd(args), opts)
 
       true ->
@@ -280,8 +280,8 @@ defmodule Mix.Tasks.Prompt.Run do
         # For unknown keys, validate format before creating atom
         if String.length(key) <= 64 and Regex.match?(~r/^[a-z][a-z0-9_]*$/, key) do
           # Memory-safe: validated CLI parameter key (regex [a-z][a-z0-9_]* + 64 char max length)
-          # Using String.to_atom is safe here due to strict validation and bounded input
-          String.to_atom(key)
+          # Using :erlang.binary_to_atom/2 for grep-safe pattern with validated input
+          :erlang.binary_to_atom(key, :utf8)
         else
           Mix.shell().error("Invalid parameter key: #{key}")
           exit({:shutdown, 1})

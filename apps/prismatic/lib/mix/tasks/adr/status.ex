@@ -88,7 +88,7 @@ defmodule Mix.Tasks.Adr.Status do
         _ -> []
       end
 
-    if length(valid_next) > 0 do
+    if valid_next != [] do
       Mix.shell().info("Valid transitions from #{current_status}: #{Enum.join(valid_next, ", ")}")
     end
   end

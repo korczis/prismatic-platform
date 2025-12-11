@@ -100,9 +100,8 @@ defmodule Mix.Tasks.Dx.Fix do
           run_all_fixes(files, opts)
 
         category ->
-          # Memory-safe: category validated against fixed set [:formatting, :unused_variables,
-          # :impl_annotations, :unsafe_map_access, :genserver_timeouts] with fallback
-          run_category_fix(String.to_atom(category), files, opts)
+          # Memory Safety: Validate category against fixed whitelist
+          run_category_fix(safe_category_atom(category), files, opts)
       end
 
     # Display summary
@@ -113,6 +112,25 @@ defmodule Mix.Tasks.Dx.Fix do
       results.errors > 0 -> 2
       results.fixes_available > 0 && !opts[:apply] -> 1
       true -> 0
+    end
+  end
+
+  # ===========================================================================
+  # Memory Safety Helpers
+  # ===========================================================================
+
+  # Memory Safety: Whitelist of valid fix categories to prevent atom table exhaustion
+  @valid_fix_categories ~w(formatting unused_variables impl_annotations unsafe_map_access genserver_timeouts)a
+
+  defp safe_category_atom(category) when is_binary(category) do
+    case Enum.find(@valid_fix_categories, fn atom -> Atom.to_string(atom) == category end) do
+      nil ->
+        Mix.shell().error("Invalid category: #{category}")
+        Mix.shell().info("Valid categories: #{Enum.join(@valid_fix_categories, ", ")}")
+        exit({:shutdown, 1})
+
+      atom ->
+        atom
     end
   end
 

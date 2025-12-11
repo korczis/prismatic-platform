@@ -551,7 +551,7 @@ defmodule Mix.Tasks.Docs.Index do
         |> Enum.map(fn link -> {source, link} end)
       end)
 
-    if length(broken_links) > 0 do
+    if broken_links != [] do
       Mix.shell().error("\n⚠️  Found #{length(broken_links)} broken link(s):")
 
       Enum.each(broken_links, fn {source, link} ->

@@ -169,7 +169,7 @@ defmodule Mix.Tasks.Mycelium.Discover do
     Enum.each(categories, fn {prefix, name} ->
       matching = Enum.filter(tasks, &String.starts_with?(&1, "mix #{prefix}"))
 
-      if length(matching) > 0 do
+      if matching != [] do
         Mix.shell().info("#{IO.ANSI.yellow()}#{name}:#{IO.ANSI.reset()}")
         display_tasks = Enum.take(matching, 5)
         Enum.each(display_tasks, fn task -> Mix.shell().info("  #{task}") end)
@@ -246,7 +246,7 @@ defmodule Mix.Tasks.Mycelium.Discover do
     Enum.each(categories, fn {path, name} ->
       scripts = Path.wildcard("#{path}/**/*.sh")
 
-      if length(scripts) > 0 do
+      if scripts != [] do
         Mix.shell().info(
           "#{IO.ANSI.yellow()}#{name}:#{IO.ANSI.reset()} #{length(scripts)} scripts"
         )
@@ -385,7 +385,7 @@ defmodule Mix.Tasks.Mycelium.Tasks do
     Enum.reduce(categories, 0, fn {prefix, name}, acc ->
       matching = Enum.filter(tasks, &String.contains?(&1, prefix))
 
-      if length(matching) > 0 do
+      if matching != [] do
         Mix.shell().info(
           "#{IO.ANSI.yellow()}#{name}#{IO.ANSI.reset()} (#{length(matching)} tasks)"
         )

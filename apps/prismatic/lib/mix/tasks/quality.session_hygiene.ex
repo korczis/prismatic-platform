@@ -232,9 +232,7 @@ defmodule Mix.Tasks.Quality.SessionHygiene do
       for session <- results.large_sessions do
         status_icon = if session.status == :critical, do: "❌", else: "⚠️"
 
-        Mix.shell().info(
-          "   #{status_icon} #{session.basename} (#{session.size_kb}KB)"
-        )
+        Mix.shell().info("   #{status_icon} #{session.basename} (#{session.size_kb}KB)")
       end
 
       Mix.shell().info("")

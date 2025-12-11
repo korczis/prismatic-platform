@@ -522,7 +522,7 @@ defmodule Mix.Tasks.Performance.Analyze do
       end
 
     lines =
-      if verbose and length(recommendations) > 0 do
+      if verbose and recommendations != [] do
         rec_lines =
           Enum.map(recommendations, fn rec ->
             "  - #{rec}"
@@ -595,7 +595,7 @@ defmodule Mix.Tasks.Performance.Analyze do
       end
 
     lines =
-      if verbose and length(recommendations) > 0 do
+      if verbose and recommendations != [] do
         rec_lines =
           Enum.map(recommendations, fn rec ->
             "- #{rec}"

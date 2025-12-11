@@ -436,7 +436,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Register do
       Map.get(opts, :discover_all) ->
         discover_and_register_all(opts)
 
-      length(modules) > 0 ->
+      modules != [] ->
         register_specific_modules(modules, opts)
 
       true ->
@@ -600,7 +600,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Unregister do
       Map.get(opts, :id) ->
         unregister_by_id(Map.get(opts, :id), opts)
 
-      length(modules) > 0 ->
+      modules != [] ->
         unregister_by_module(modules, opts)
 
       true ->
@@ -786,7 +786,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Test do
       Map.get(opts, :id) ->
         test_knowledge_source_by_id(Map.get(opts, :id), opts)
 
-      length(modules) > 0 ->
+      modules != [] ->
         test_specific_modules(modules, opts)
 
       true ->
@@ -1005,7 +1005,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Test do
     successful = Enum.count(results, &(&1.status == :success))
     failed = length(results) - successful
     total_duration = Enum.sum(Enum.map(results, & &1.duration_ms))
-    avg_duration = if length(results) > 0, do: div(total_duration, length(results)), else: 0
+    avg_duration = if results != [], do: div(total_duration, length(results)), else: 0
 
     Mix.shell().info("")
     Mix.shell().info("📊 Test Summary")

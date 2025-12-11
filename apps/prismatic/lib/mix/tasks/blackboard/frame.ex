@@ -853,7 +853,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Delete do
       Map.get(opts, :type) ->
         delete_frames_by_type(Map.get(opts, :type), opts)
 
-      length(frame_ids) > 0 ->
+      frame_ids != [] ->
         delete_specific_frames(frame_ids, opts)
 
       true ->

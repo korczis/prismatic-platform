@@ -104,7 +104,10 @@ defmodule Mix.Tasks.Issues do
 
   defp extract(args, opts) do
     mode_str = Keyword.get(opts, :mode, "hybrid")
-    mode = if mode_str in ~w(hybrid llm pattern), do: String.to_existing_atom(mode_str), else: :hybrid
+
+    mode =
+      if mode_str in ~w(hybrid llm pattern), do: String.to_existing_atom(mode_str), else: :hybrid
+
     source = Keyword.get(opts, :source, "cli")
     auto_start = Keyword.get(opts, :auto_start, false)
 
@@ -354,12 +357,14 @@ defmodule Mix.Tasks.Issues do
     Mix.shell().info("")
 
     Mix.shell().info("By Status:")
+
     Enum.each(stats.by_status, fn {status, count} ->
       Mix.shell().info("  #{status_emoji(status)} #{status}: #{count}")
     end)
 
     Mix.shell().info("")
     Mix.shell().info("By Priority:")
+
     Enum.each(stats.by_priority, fn {priority, count} ->
       Mix.shell().info("  #{priority_emoji(priority)} #{priority}: #{count}")
     end)

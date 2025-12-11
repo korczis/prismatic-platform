@@ -213,7 +213,7 @@ defmodule Mix.Tasks.Hygiene.Scan do
     Enum.each(violations(), fn {type, config} ->
       violations_list = Map.get(results, type, [])
 
-      if length(violations_list) > 0 do
+      if violations_list != [] do
         severity_icon = if config.severity == :error, do: "❌", else: "⚠️ "
         Mix.shell().info("")
         Mix.shell().info("#{severity_icon} #{String.upcase(to_string(type))}: #{config.message}")

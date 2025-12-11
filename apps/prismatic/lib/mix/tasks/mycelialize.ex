@@ -496,7 +496,7 @@ defmodule Mix.Tasks.Mycelialize do
       Improvement: #{IO.ANSI.green()}+#{Float.round((health_after - health_before) * 100, 1)}%#{IO.ANSI.reset()}
     """)
 
-    if detailed and length(issues) > 0 do
+    if detailed and issues != [] do
       Mix.shell().info("#{IO.ANSI.blue()}Issue Details:#{IO.ANSI.reset()}")
 
       Enum.with_index(issues, 1)
@@ -555,7 +555,7 @@ defmodule Mix.Tasks.Mycelialize do
         Last Healing: #{Map.get(healing_status, :last_healing, "Never")}
       """)
 
-      if length(recommendations) > 0 do
+      if recommendations != [] do
         Mix.shell().info("#{IO.ANSI.blue()}Recommendations:#{IO.ANSI.reset()}")
 
         Enum.each(recommendations, fn rec ->

@@ -180,13 +180,13 @@ defmodule Mix.Tasks.Adr.Validate do
   defp check_cross_references(adr, errors, warnings) do
     # Check affected modules exist
     warnings =
-      if adr.affected_modules && length(adr.affected_modules) > 0 do
+      if adr.affected_modules && adr.affected_modules != [] do
         non_existent =
           Enum.filter(adr.affected_modules, fn module_name ->
             !module_exists?(module_name)
           end)
 
-        if length(non_existent) > 0 do
+        if non_existent != [] do
           ["Affected modules not found: #{Enum.join(non_existent, ", ")}" | warnings]
         else
           warnings
@@ -227,26 +227,26 @@ defmodule Mix.Tasks.Adr.Validate do
   defp print_result(_adr, errors, warnings, fixes_applied) do
     status =
       cond do
-        length(errors) > 0 -> IO.ANSI.red() <> "  ❌ FAILED" <> IO.ANSI.reset()
-        length(warnings) > 0 -> IO.ANSI.yellow() <> "  ⚠️  WARNINGS" <> IO.ANSI.reset()
+        errors != [] -> IO.ANSI.red() <> "  ❌ FAILED" <> IO.ANSI.reset()
+        warnings != [] -> IO.ANSI.yellow() <> "  ⚠️  WARNINGS" <> IO.ANSI.reset()
         true -> IO.ANSI.green() <> "  ✅ PASSED" <> IO.ANSI.reset()
       end
 
     Mix.shell().info(status)
 
-    if length(errors) > 0 do
+    if errors != [] do
       Enum.each(errors, fn err ->
         Mix.shell().info("     #{IO.ANSI.red()}ERROR:#{IO.ANSI.reset()} #{err}")
       end)
     end
 
-    if length(warnings) > 0 do
+    if warnings != [] do
       Enum.each(warnings, fn warn ->
         Mix.shell().info("     #{IO.ANSI.yellow()}WARN:#{IO.ANSI.reset()} #{warn}")
       end)
     end
 
-    if length(fixes_applied) > 0 do
+    if fixes_applied != [] do
       Enum.each(fixes_applied, fn fix ->
         Mix.shell().info("     #{IO.ANSI.green()}FIXED:#{IO.ANSI.reset()} #{fix}")
       end)

@@ -194,7 +194,7 @@ defmodule Mix.Tasks.Osint do
             Mix.shell().info("   Duration: #{full_report.duration_ms}ms")
             Mix.shell().info("")
 
-            if length(full_report.validation.missing_in_meilisearch) > 0 do
+            if full_report.validation.missing_in_meilisearch != [] do
               Mix.shell().info("⚠️  Missing documents (first 5):")
 
               full_report.validation.missing_in_meilisearch

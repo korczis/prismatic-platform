@@ -82,7 +82,7 @@ defmodule Mix.Tasks.Blackboard.Debug do
   defp determine_debug_sections(opts) do
     # If no specific sections requested, debug everything
     specific_opts = [:frames, :ks, :transcripts, :agenda, :storage, :runtime, :memory]
-    requested_sections = Enum.filter(specific_opts, &opts[&1])
+    requested_sections = Enum.filter(specific_opts, &Map.get(opts, &1, false))
 
     if Enum.empty?(requested_sections) do
       [:system_overview | specific_opts]
@@ -1890,7 +1890,7 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
         acc + ops
       end)
 
-    avg_ops = if length(benchmarks) > 0, do: div(total_ops, length(benchmarks)), else: 0
+    avg_ops = if benchmarks != [], do: div(total_ops, length(benchmarks)), else: 0
 
     %{
       total_benchmarks: length(benchmarks),

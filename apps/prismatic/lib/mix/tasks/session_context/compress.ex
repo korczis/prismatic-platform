@@ -161,11 +161,18 @@ defmodule Mix.Tasks.SessionContext.Compress do
       |> filter_excluded(config)
 
     if Enum.empty?(old_sessions) do
-      Mix.shell().info("\n#{IO.ANSI.green()}No sessions older than #{config.days} days found.#{IO.ANSI.reset()}\n")
+      Mix.shell().info(
+        "\n#{IO.ANSI.green()}No sessions older than #{config.days} days found.#{IO.ANSI.reset()}\n"
+      )
+
       :ok
     else
       total_size = calculate_total_size(old_sessions)
-      Mix.shell().info("\n#{IO.ANSI.cyan()}Found #{length(old_sessions)} sessions to compress#{IO.ANSI.reset()}")
+
+      Mix.shell().info(
+        "\n#{IO.ANSI.cyan()}Found #{length(old_sessions)} sessions to compress#{IO.ANSI.reset()}"
+      )
+
       Mix.shell().info("Total size: #{format_size(total_size)}\n")
 
       if config.verbose do
@@ -173,7 +180,10 @@ defmodule Mix.Tasks.SessionContext.Compress do
       end
 
       if config.dry_run do
-        Mix.shell().info("\n#{IO.ANSI.yellow()}DRY RUN - No changes will be made#{IO.ANSI.reset()}\n")
+        Mix.shell().info(
+          "\n#{IO.ANSI.yellow()}DRY RUN - No changes will be made#{IO.ANSI.reset()}\n"
+        )
+
         preview_compression(old_sessions)
       else
         if config.force or confirm_compression(length(old_sessions)) do
@@ -243,7 +253,9 @@ defmodule Mix.Tasks.SessionContext.Compress do
     Mix.shell().info("\n#{IO.ANSI.cyan()}Restoring session:#{IO.ANSI.reset()} #{filename}\n")
 
     unless File.exists?(archive_path) do
-      Mix.raise("Archive not found: #{archive_path}\nThe session may not have been compressed, or the archive was deleted.")
+      Mix.raise(
+        "Archive not found: #{archive_path}\nThe session may not have been compressed, or the archive was deleted."
+      )
     end
 
     if config.dry_run do
@@ -278,7 +290,10 @@ defmodule Mix.Tasks.SessionContext.Compress do
 
     # Check archive directory exists
     unless File.dir?(archive_dir) do
-      Mix.shell().info("#{IO.ANSI.yellow()}Archive directory not found - no archives to validate.#{IO.ANSI.reset()}\n")
+      Mix.shell().info(
+        "#{IO.ANSI.yellow()}Archive directory not found - no archives to validate.#{IO.ANSI.reset()}\n"
+      )
+
       :ok
     else
       archive_files = list_archive_files(archive_dir)
@@ -290,7 +305,10 @@ defmodule Mix.Tasks.SessionContext.Compress do
 
         Mix.shell().info("#{IO.ANSI.cyan()}Validation Results:#{IO.ANSI.reset()}")
         Mix.shell().info("  #{IO.ANSI.green()}Valid archives:#{IO.ANSI.reset()} #{length(valid)}")
-        Mix.shell().info("  #{IO.ANSI.red()}Invalid archives:#{IO.ANSI.reset()} #{length(invalid)}")
+
+        Mix.shell().info(
+          "  #{IO.ANSI.red()}Invalid archives:#{IO.ANSI.reset()} #{length(invalid)}"
+        )
 
         if config.verbose and not Enum.empty?(invalid) do
           Mix.shell().info("\n#{IO.ANSI.red()}Invalid archives:#{IO.ANSI.reset()}")
@@ -334,7 +352,8 @@ defmodule Mix.Tasks.SessionContext.Compress do
         # Check if session file references this archive
         content = File.read!(session_path)
 
-        if String.contains?(content, "COMPRESSED") or String.contains?(content, "session-context-archive") do
+        if String.contains?(content, "COMPRESSED") or
+             String.contains?(content, "session-context-archive") do
           :valid
         else
           {:invalid, "Session file exists but is not a compressed stub"}
@@ -466,7 +485,9 @@ defmodule Mix.Tasks.SessionContext.Compress do
   defp count_compressed_sessions(files) do
     Enum.count(files, fn file ->
       content = File.read!(file.path)
-      String.contains?(content, "COMPRESSED") and String.contains?(content, "session-context-archive")
+
+      String.contains?(content, "COMPRESSED") and
+        String.contains?(content, "session-context-archive")
     end)
   end
 
@@ -495,7 +516,9 @@ defmodule Mix.Tasks.SessionContext.Compress do
       |> Enum.with_index(1)
       |> Enum.map(fn {file, index} ->
         if config.verbose do
-          Mix.shell().info("[#{index}/#{length(sessions)}] Compressing: #{Path.basename(file.path)}")
+          Mix.shell().info(
+            "[#{index}/#{length(sessions)}] Compressing: #{Path.basename(file.path)}"
+          )
         end
 
         result = compress_file(file, archive_dir, config)
@@ -503,7 +526,9 @@ defmodule Mix.Tasks.SessionContext.Compress do
         if config.verbose do
           case result do
             {:ok, stats} ->
-              Mix.shell().info("  #{IO.ANSI.green()}Done#{IO.ANSI.reset()} - #{stats.compression_ratio}% reduction")
+              Mix.shell().info(
+                "  #{IO.ANSI.green()}Done#{IO.ANSI.reset()} - #{stats.compression_ratio}% reduction"
+              )
 
             {:skip, reason} ->
               Mix.shell().info("  #{IO.ANSI.yellow()}Skipped#{IO.ANSI.reset()} - #{reason}")
@@ -699,7 +724,11 @@ defmodule Mix.Tasks.SessionContext.Compress do
     Mix.shell().info("\n#{IO.ANSI.cyan()}Compression Preview:#{IO.ANSI.reset()}")
     Mix.shell().info("  Original size: #{format_size(file_info.size)}")
     Mix.shell().info("  Estimated compressed: ~#{format_size(estimated_compressed)}")
-    Mix.shell().info("  Estimated savings: ~#{format_size(file_info.size - estimated_compressed)}")
+
+    Mix.shell().info(
+      "  Estimated savings: ~#{format_size(file_info.size - estimated_compressed)}"
+    )
+
     Mix.shell().info("\nRun without --dry-run to perform compression.\n")
   end
 

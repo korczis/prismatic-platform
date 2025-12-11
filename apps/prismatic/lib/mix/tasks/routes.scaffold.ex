@@ -177,7 +177,7 @@ defmodule Mix.Tasks.Routes.Scaffold do
 
     path_without_last = Enum.drop(path_parts, -1)
 
-    if length(path_without_last) > 0 do
+    if path_without_last != [] do
       Path.join([base_path | path_without_last] ++ [file_name])
     else
       Path.join(base_path, file_name)

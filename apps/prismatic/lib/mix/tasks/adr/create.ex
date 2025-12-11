@@ -275,7 +275,7 @@ defmodule Mix.Tasks.Adr.Create do
       Mix.shell().info("Summary:  #{String.slice(attrs.summary, 0, 60)}...")
     end
 
-    if attrs.authors && length(attrs.authors) > 0 do
+    if attrs.authors && attrs.authors != [] do
       Mix.shell().info("Authors:  #{Enum.join(attrs.authors, ", ")}")
     end
 
@@ -426,7 +426,7 @@ defmodule Mix.Tasks.Adr.Create do
     date = Date.utc_today() |> Date.to_string()
 
     authors_str =
-      if adr.authors && length(adr.authors) > 0,
+      if adr.authors && adr.authors != [],
         do: Enum.join(adr.authors, ", "),
         else: "[Your Name]"
 

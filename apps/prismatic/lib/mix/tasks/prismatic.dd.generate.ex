@@ -188,7 +188,7 @@ defmodule Mix.Tasks.Prismatic.Dd.Generate do
     Mix.shell().info("   Legal Risk: #{data.risk.legal}/100")
     Mix.shell().info("   Corporate Risk: #{data.risk.corporate}/100")
 
-    if length(data.red_flags) > 0 do
+    if data.red_flags != [] do
       Mix.shell().info("")
       Mix.shell().info("   🚩 Red Flags:")
 

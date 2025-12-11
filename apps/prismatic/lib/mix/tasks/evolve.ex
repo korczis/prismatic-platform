@@ -333,7 +333,7 @@ defmodule Mix.Tasks.Evolve do
 
     details = Map.get(analysis.compilation, :details, [])
 
-    if Map.get(opts, :verbose) == true && is_list(details) && length(details) > 0 do
+    if Map.get(opts, :verbose) == true && is_list(details) && details != [] do
       Mix.shell().info("   Sample warnings:")
 
       Enum.each(Enum.take(details, 3), fn warning ->
@@ -437,7 +437,7 @@ defmodule Mix.Tasks.Evolve do
     end
 
     # Recommendations
-    if length(analysis.recommendations) > 0 do
+    if analysis.recommendations != [] do
       Mix.shell().info("")
       Mix.shell().info("💡 Recommendations (#{length(analysis.recommendations)}):")
 

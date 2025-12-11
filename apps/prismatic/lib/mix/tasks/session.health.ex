@@ -106,6 +106,7 @@ defmodule Mix.Tasks.Session.Health do
     Mix.shell().info("🔄 Next refresh in #{div(interval, 1000)}s...")
 
     Process.send_after(self(), :refresh, interval)
+
     receive do
       :refresh -> watch_loop(opts, interval)
     end
@@ -157,22 +158,24 @@ defmodule Mix.Tasks.Session.Health do
     compressed_count = count_files(@compressed_dir, "*")
 
     # Calculate health score
-    health_score = calculate_health_score(%{
-      critical_count: critical_count,
-      warning_count: warning_count,
-      old_count: old_count,
-      total_sessions: total_sessions,
-      total_mb: total_mb
-    })
+    health_score =
+      calculate_health_score(%{
+        critical_count: critical_count,
+        warning_count: warning_count,
+        old_count: old_count,
+        total_sessions: total_sessions,
+        total_mb: total_mb
+      })
 
     # Generate recommendations
-    recommendations = generate_recommendations(%{
-      critical_count: critical_count,
-      warning_count: warning_count,
-      old_count: old_count,
-      total_sessions: total_sessions,
-      total_mb: total_mb
-    })
+    recommendations =
+      generate_recommendations(%{
+        critical_count: critical_count,
+        warning_count: warning_count,
+        old_count: old_count,
+        total_sessions: total_sessions,
+        total_mb: total_mb
+      })
 
     %{
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -219,16 +222,30 @@ defmodule Mix.Tasks.Session.Health do
     # Session Overview
     Mix.shell().info("📁 Session Overview:")
     Mix.shell().info("   Total Active: #{data.metrics.total_sessions}")
-    Mix.shell().info("   Total Size:   #{data.metrics.total_mb}MB / #{data.thresholds.max_total_mb}MB")
+
+    Mix.shell().info(
+      "   Total Size:   #{data.metrics.total_mb}MB / #{data.thresholds.max_total_mb}MB"
+    )
+
     Mix.shell().info("   Archived:     #{data.metrics.archive_count}")
     Mix.shell().info("   Compressed:   #{data.metrics.compressed_count}")
     Mix.shell().info("")
 
     # Status Breakdown
     Mix.shell().info("📈 Status Breakdown:")
-    Mix.shell().info("   ❌ Critical (>#{data.thresholds.size_critical_kb}KB): #{data.metrics.critical_count}")
-    Mix.shell().info("   ⚠️  Warning (>#{data.thresholds.size_warning_kb}KB):  #{data.metrics.warning_count}")
-    Mix.shell().info("   📅 Old (>#{data.thresholds.max_age_days} days):        #{data.metrics.old_count}")
+
+    Mix.shell().info(
+      "   ❌ Critical (>#{data.thresholds.size_critical_kb}KB): #{data.metrics.critical_count}"
+    )
+
+    Mix.shell().info(
+      "   ⚠️  Warning (>#{data.thresholds.size_warning_kb}KB):  #{data.metrics.warning_count}"
+    )
+
+    Mix.shell().info(
+      "   📅 Old (>#{data.thresholds.max_age_days} days):        #{data.metrics.old_count}"
+    )
+
     Mix.shell().info("   ✅ OK:                       #{data.metrics.ok_count}")
     Mix.shell().info("")
 
@@ -240,7 +257,10 @@ defmodule Mix.Tasks.Session.Health do
       |> Enum.take(5)
       |> Enum.each(fn session ->
         status_icon = status_icon(session.status)
-        Mix.shell().info("   #{status_icon} #{session.file} (#{session.size_kb}KB, #{session.age_days}d)")
+
+        Mix.shell().info(
+          "   #{status_icon} #{session.file} (#{session.size_kb}KB, #{session.age_days}d)"
+        )
       end)
 
       Mix.shell().info("")
@@ -381,7 +401,9 @@ defmodule Mix.Tasks.Session.Health do
     recommendations =
       if metrics.critical_count > 0 do
         recommendations ++
-          ["Compress #{metrics.critical_count} critical sessions: mix quality.session_hygiene --auto-compress"]
+          [
+            "Compress #{metrics.critical_count} critical sessions: mix quality.session_hygiene --auto-compress"
+          ]
       else
         recommendations
       end
@@ -389,7 +411,9 @@ defmodule Mix.Tasks.Session.Health do
     recommendations =
       if metrics.old_count > 0 do
         recommendations ++
-          ["Archive #{metrics.old_count} old sessions: mix quality.session_hygiene --auto-archive"]
+          [
+            "Archive #{metrics.old_count} old sessions: mix quality.session_hygiene --auto-archive"
+          ]
       else
         recommendations
       end

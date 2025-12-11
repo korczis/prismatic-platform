@@ -551,8 +551,7 @@ defmodule Mix.Tasks.Docs.Validate do
       category: "Apps",
       total: length(app_dirs),
       documented: documented,
-      coverage:
-        if(length(app_dirs) > 0, do: round(documented / length(app_dirs) * 100), else: 100)
+      coverage: if(app_dirs != [], do: round(documented / length(app_dirs) * 100), else: 100)
     }
   end
 
@@ -579,7 +578,7 @@ defmodule Mix.Tasks.Docs.Validate do
       total: length(agent_files),
       documented: documented,
       coverage:
-        if(length(agent_files) > 0, do: round(documented / length(agent_files) * 100), else: 100)
+        if(agent_files != [], do: round(documented / length(agent_files) * 100), else: 100)
     }
   end
 
@@ -605,7 +604,7 @@ defmodule Mix.Tasks.Docs.Validate do
       total: length(command_files),
       documented: documented,
       coverage:
-        if(length(command_files) > 0,
+        if(command_files != [],
           do: round(documented / length(command_files) * 100),
           else: 100
         )
@@ -724,7 +723,7 @@ defmodule Mix.Tasks.Docs.Validate do
         Mix.shell().info("  Coverage: #{result.coverage_percent}%")
       end
 
-      if Map.has_key?(result, :broken_links) and length(result.broken_links) > 0 do
+      if Map.has_key?(result, :broken_links) and result.broken_links != [] do
         Mix.shell().info("  Broken links: #{length(result.broken_links)}")
 
         Enum.take(result.broken_links, 5)

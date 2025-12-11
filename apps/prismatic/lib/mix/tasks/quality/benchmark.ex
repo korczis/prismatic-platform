@@ -236,11 +236,11 @@ defmodule Mix.Tasks.Quality.Benchmark do
 
     # Return appropriate status
     cond do
-      length(threshold_violations) > 0 and
+      threshold_violations != [] and
           Enum.any?(threshold_violations, fn {_, _, level} -> level == :critical end) ->
         Mix.raise("Benchmark failed: Critical threshold violations detected")
 
-      length(regression_violations) > 0 ->
+      regression_violations != [] ->
         Mix.shell().error("Warning: Performance regressions detected")
         :ok
 
@@ -1096,7 +1096,7 @@ defmodule Mix.Tasks.Quality.Benchmark do
       end)
     end)
 
-    if length(threshold_violations) > 0 do
+    if threshold_violations != [] do
       Mix.shell().info("""
 
       Threshold Violations:
@@ -1108,7 +1108,7 @@ defmodule Mix.Tasks.Quality.Benchmark do
       end)
     end
 
-    if length(regression_violations) > 0 do
+    if regression_violations != [] do
       Mix.shell().info("""
 
       Performance Regressions:

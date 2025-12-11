@@ -177,7 +177,7 @@ defmodule Mix.Tasks.Aiad.Sync do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
 
     case AIAD.Bridge.Sync.list_history(limit: limit) do
-      {:ok, histories} when is_list(histories) and length(histories) > 0 ->
+      {:ok, histories} when is_list(histories) and histories != [] ->
         Enum.each(histories, fn history ->
           display_history_entry(history, verbose)
         end)
@@ -606,7 +606,7 @@ defmodule Mix.Tasks.Aiad.Sync do
         Mix.shell().info("Changes: #{result.changes}")
         Mix.shell().info("Duration: #{result.duration_ms}ms")
 
-        if result.conflicts && length(result.conflicts) > 0 do
+        if result.conflicts && result.conflicts != [] do
           Mix.shell().info("Conflicts: #{length(result.conflicts)}")
         end
 

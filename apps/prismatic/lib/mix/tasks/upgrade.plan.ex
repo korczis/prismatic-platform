@@ -223,7 +223,7 @@ defmodule Mix.Tasks.Upgrade.Plan do
 
       plan.dependencies
       |> Enum.each(fn {module, deps} ->
-        if length(deps) > 0 do
+        if deps != [] do
           Mix.shell().info("  #{inspect(module)}:")
           Enum.each(deps, fn dep -> Mix.shell().info("    → #{inspect(dep)}") end)
         end

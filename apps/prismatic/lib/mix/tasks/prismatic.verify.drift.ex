@@ -145,7 +145,7 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
       IO.puts("  Registry: #{map_size(registry_traits)} items")
       IO.puts("  Database: #{map_size(db_traits)} items")
 
-      if length(missing) > 0 do
+      if missing != [] do
         IO.puts("  ❌ Missing in DB: #{length(missing)} items")
 
         Enum.each(Enum.take(missing, 5), fn code_id ->
@@ -157,7 +157,7 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
         IO.puts("  ✅ Missing in DB: 0 items")
       end
 
-      if length(orphaned) > 0 do
+      if orphaned != [] do
         IO.puts("  ❌ Orphaned in DB: #{length(orphaned)} items")
 
         Enum.each(Enum.take(orphaned, 5), fn code_id ->
@@ -169,7 +169,7 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
         IO.puts("  ✅ Orphaned in DB: 0 items")
       end
 
-      if length(mismatched) > 0 do
+      if mismatched != [] do
         IO.puts("  ⚠️  Data mismatch: #{length(mismatched)} items")
 
         Enum.each(Enum.take(mismatched, 5), fn code_id ->
@@ -239,7 +239,7 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
       IO.puts("  Registry: #{map_size(registry_modalities)} items")
       IO.puts("  Database: #{map_size(db_modalities)} items")
 
-      if length(missing) > 0 do
+      if missing != [] do
         IO.puts("  ❌ Missing in DB: #{length(missing)} items")
 
         Enum.each(Enum.take(missing, 5), fn code_id ->
@@ -251,7 +251,7 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
         IO.puts("  ✅ Missing in DB: 0 items")
       end
 
-      if length(orphaned) > 0 do
+      if orphaned != [] do
         IO.puts("  ❌ Orphaned in DB: #{length(orphaned)} items")
 
         Enum.each(Enum.take(orphaned, 5), fn code_id ->
@@ -263,7 +263,7 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
         IO.puts("  ✅ Orphaned in DB: 0 items")
       end
 
-      if length(mismatched) > 0 do
+      if mismatched != [] do
         IO.puts("  ⚠️  Data mismatch: #{length(mismatched)} items")
 
         Enum.each(Enum.take(mismatched, 5), fn code_id ->
