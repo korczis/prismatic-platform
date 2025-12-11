@@ -182,7 +182,7 @@ defmodule Prismatic.BlackboardTest do
 
       # Verify activation
       activations = Blackboard.get_activation_history()
-      assert length(activations) > 0
+      assert activations != []
     end
 
     test "does not activate KS when conditions not met" do

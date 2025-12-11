@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Ops.CommandBrokerTest do
       {:ok, _awaiting_command} = create_awaiting_approval_command()
 
       commands = CommandBroker.list_commands(%{status: :prepared})
-      assert length(commands) >= 1
+      assert commands != []
       assert Enum.all?(commands, &(&1.status == :prepared))
     end
 
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Ops.CommandBrokerTest do
 
       assert returned_command.id == command.id
       assert is_list(events)
-      assert length(events) > 0
+      assert events != []
     end
 
     test "returns error for non-existent command" do

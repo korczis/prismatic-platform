@@ -9,7 +9,7 @@ defmodule Prismatic.MCP.ToolsTest do
       tools = Tools.registry()
 
       assert is_list(tools)
-      assert length(tools) > 0
+      assert tools != []
     end
 
     test "all tools have required fields" do
@@ -84,7 +84,7 @@ defmodule Prismatic.MCP.ToolsTest do
       tools = Tools.get_by_category("blackboard")
 
       assert is_list(tools)
-      assert length(tools) > 0
+      assert tools != []
       assert Enum.all?(tools, fn t -> t.category == "blackboard" end)
     end
 
@@ -92,7 +92,7 @@ defmodule Prismatic.MCP.ToolsTest do
       tools = Tools.get_by_category("agent")
 
       assert is_list(tools)
-      assert length(tools) > 0
+      assert tools != []
       assert Enum.all?(tools, fn t -> t.category == "agent" end)
     end
 
@@ -100,7 +100,7 @@ defmodule Prismatic.MCP.ToolsTest do
       tools = Tools.get_by_category("system")
 
       assert is_list(tools)
-      assert length(tools) > 0
+      assert tools != []
       assert Enum.all?(tools, fn t -> t.category == "system" end)
     end
 

@@ -223,7 +223,7 @@ defmodule Prismatic.Blackboard.PersistenceTest do
         end)
 
       # Should have start and stop events
-      assert length(events) >= 1
+      assert events != []
     end
 
     test "respects adapter priority ordering", %{adapters: adapters} do

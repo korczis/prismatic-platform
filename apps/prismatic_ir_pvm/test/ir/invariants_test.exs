@@ -240,7 +240,7 @@ defmodule IR.InvariantsTest do
     test "detects self-loop violation" do
       ir_case = self_loop_case()
       assert {:error, violations} = Invariants.check_all(ir_case)
-      assert length(violations) > 0
+      assert violations != []
       assert Enum.any?(violations, &String.contains?(&1, "Self-loop"))
     end
 
@@ -421,7 +421,7 @@ defmodule IR.InvariantsTest do
       Enum.each(invariants, fn invariant ->
         description = Invariants.describe_invariant(invariant)
         assert is_binary(description)
-        assert String.length(description) > 0
+        assert String.description != []
       end)
     end
 

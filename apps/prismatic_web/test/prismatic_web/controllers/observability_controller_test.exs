@@ -90,7 +90,7 @@ defmodule PrismaticWeb.ObservabilityControllerTest do
       assert is_list(response)
 
       # If there are alerts, verify structure
-      if length(response) > 0 do
+      if response != [] do
         alert = hd(response)
         assert Map.has_key?(alert, "id")
         assert Map.has_key?(alert, "title")
@@ -176,7 +176,7 @@ defmodule PrismaticWeb.ObservabilityControllerTest do
       assert is_list(breakers)
 
       # If there are breakers, verify structure
-      if length(breakers) > 0 do
+      if breakers != [] do
         breaker = hd(breakers)
         assert Map.has_key?(breaker, "name")
         assert Map.has_key?(breaker, "state")

@@ -64,7 +64,7 @@ defmodule Credo.Check.Regression.WithClauseWithoutElseTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = WithClauseWithoutElse.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "allows with statement with single clause (no else needed)" do
@@ -81,7 +81,7 @@ defmodule Credo.Check.Regression.WithClauseWithoutElseTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = WithClauseWithoutElse.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "allows with statement with catch-all else" do
@@ -101,7 +101,7 @@ defmodule Credo.Check.Regression.WithClauseWithoutElseTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = WithClauseWithoutElse.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 

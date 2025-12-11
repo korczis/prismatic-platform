@@ -121,7 +121,7 @@ defmodule PrismaticWeb.KernelRoutesIntegrationTest do
       # Verify navigation structure
       document = from_fragment(html)
       nav_elements = filter(document, "nav")
-      assert length(nav_elements) > 0
+      assert nav_elements != []
     end
 
     test "kernel routes are accessible from navigation", %{conn: conn} do

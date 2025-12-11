@@ -64,21 +64,21 @@ defmodule Prismatic.GeoNames.QueryTest do
     test "filters by feature_class" do
       {:ok, results} = Query.find_nearest(50.08, 14.43, feature_class: "P", limit: 10)
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.all?(results, &(&1.feature_class == "P"))
     end
 
     test "filters by country_code" do
       {:ok, results} = Query.find_nearest(50.08, 14.43, country_code: "CZ", limit: 10)
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.all?(results, &(&1.country_code == "CZ"))
     end
 
     test "filters populated_only" do
       {:ok, results} = Query.find_nearest(50.08, 14.43, populated_only: true, limit: 10)
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.all?(results, &(&1.population > 0))
     end
   end
@@ -103,27 +103,27 @@ defmodule Prismatic.GeoNames.QueryTest do
     test "finds city by exact name" do
       {:ok, results} = Query.search_by_name("Prague")
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.any?(results, &(&1.name == "Prague"))
     end
 
     test "finds city by case-insensitive search" do
       {:ok, results} = Query.search_by_name("prague", case_sensitive: false)
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.any?(results, &(&1.name == "Prague"))
     end
 
     test "finds city by fuzzy match" do
       {:ok, results} = Query.search_by_name("Prag", fuzzy: true, min_similarity: 0.3)
 
-      assert length(results) > 0
+      assert results != []
     end
 
     test "searches alternate names" do
       {:ok, results} = Query.search_by_name("Praha")
 
-      assert length(results) > 0
+      assert results != []
 
       assert Enum.any?(results, fn r ->
                "Praha" in (r.alternate_names || [])
@@ -133,7 +133,7 @@ defmodule Prismatic.GeoNames.QueryTest do
     test "filters by country_code" do
       {:ok, results} = Query.search_by_name("Prague", country_code: "CZ")
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.all?(results, &(&1.country_code == "CZ"))
     end
 
@@ -248,14 +248,14 @@ defmodule Prismatic.GeoNames.QueryTest do
     test "finds features by code" do
       {:ok, results} = Query.get_by_feature_code("PPLC")
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.all?(results, &(&1.feature_code == "PPLC"))
     end
 
     test "filters by country" do
       {:ok, results} = Query.get_by_feature_code("PPLC", country_code: "CZ")
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.all?(results, &(&1.country_code == "CZ"))
     end
   end

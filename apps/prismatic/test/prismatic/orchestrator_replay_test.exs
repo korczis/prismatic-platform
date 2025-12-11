@@ -27,7 +27,7 @@ defmodule Prismatic.OrchestratorReplayTest do
       {:ok, events} = EventWriter.get_events(original.session.id)
 
       # Events should exist
-      assert length(events) > 0
+      assert events != []
 
       # Verify event structure
       assert Enum.all?(events, fn event ->

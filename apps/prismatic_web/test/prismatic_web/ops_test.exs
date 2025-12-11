@@ -161,7 +161,7 @@ defmodule PrismaticWeb.OpsTest do
         })
 
       playbooks = Ops.list_playbooks(user)
-      assert length(playbooks) >= 1
+      assert playbooks != []
       assert Enum.any?(playbooks, &(&1.id == playbook.id))
     end
 
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.OpsTest do
         })
 
       executions = Ops.list_executions(user)
-      assert length(executions) >= 1
+      assert executions != []
       assert Enum.any?(executions, &(&1.id == execution.id))
 
       # Test filtering by operation
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.OpsTest do
         })
 
       metrics = Ops.get_metrics(user)
-      assert length(metrics) >= 1
+      assert metrics != []
       assert Enum.any?(metrics, &(&1.id == metric.id))
 
       # Test filtering by metric name

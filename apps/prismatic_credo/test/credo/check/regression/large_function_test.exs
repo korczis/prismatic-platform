@@ -112,7 +112,7 @@ defmodule Credo.Check.Regression.LargeFunctionTest do
       issues = run_check(LargeFunction, code)
 
       # 45 lines should be safely under 50 threshold
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores small functions" do
@@ -130,7 +130,7 @@ defmodule Credo.Check.Regression.LargeFunctionTest do
 
       issues = run_check(LargeFunction, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores one-line functions" do
@@ -143,7 +143,7 @@ defmodule Credo.Check.Regression.LargeFunctionTest do
 
       issues = run_check(LargeFunction, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores medium-sized functions under threshold" do
@@ -164,7 +164,7 @@ defmodule Credo.Check.Regression.LargeFunctionTest do
 
       issues = run_check(LargeFunction, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -186,7 +186,7 @@ defmodule Credo.Check.Regression.LargeFunctionTest do
       issues = LargeFunction.run(source, [])
 
       # Test files are ignored by default
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects issues in test files when configured" do
@@ -226,7 +226,7 @@ defmodule Credo.Check.Regression.LargeFunctionTest do
 
       # With default max_lines: 50, should not be detected
       issues_default = run_check(LargeFunction, code)
-      assert length(issues_default) == 0
+      assert issues_default == []
 
       # With custom max_lines: 20, should be detected
       issues_custom = run_check(LargeFunction, code, max_lines: 20)
@@ -250,7 +250,7 @@ defmodule Credo.Check.Regression.LargeFunctionTest do
       issues_check = LargeFunction.run(source, ignore_test_files: false)
 
       # When ignoring test files
-      assert length(issues_ignore) == 0
+      assert issues_ignore == []
 
       # When checking test files (may or may not detect depending on AST)
       assert length(issues_check) >= 0
@@ -268,7 +268,7 @@ defmodule Credo.Check.Regression.LargeFunctionTest do
 
       issues = run_check(LargeFunction, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles function with only comments" do
@@ -285,7 +285,7 @@ defmodule Credo.Check.Regression.LargeFunctionTest do
       issues = run_check(LargeFunction, code)
 
       # Comments still count as lines
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles function with nested blocks" do
@@ -453,7 +453,7 @@ defmodule Credo.Check.Regression.LargeFunctionTest do
       issues = run_check(LargeFunction, code)
 
       # Well-factored code should have no issues
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 end

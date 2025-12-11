@@ -73,7 +73,7 @@ defmodule Credo.Check.Regression.ProcessSleepInLibTest do
       source = create_source_with_path(code, "test/my_test.exs")
       issues = ProcessSleepInLib.run(source, allow_in_tests: true)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects Process.sleep in test files when not allowed" do
@@ -101,7 +101,7 @@ defmodule Credo.Check.Regression.ProcessSleepInLibTest do
       source = create_source_with_path(code, "config/config.exs")
       issues = ProcessSleepInLib.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -119,7 +119,7 @@ defmodule Credo.Check.Regression.ProcessSleepInLibTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = ProcessSleepInLib.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores sleep in strings" do
@@ -134,7 +134,7 @@ defmodule Credo.Check.Regression.ProcessSleepInLibTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = ProcessSleepInLib.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects sleep in nested modules" do

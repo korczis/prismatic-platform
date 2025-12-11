@@ -216,7 +216,7 @@ defmodule EpRun.ErrorTest do
       Enum.each(errors, fn error ->
         result = Error.format(error)
         assert is_binary(result), "Expected format/1 to return string for #{inspect(error)}"
-        assert String.length(result) > 0, "Expected non-empty format for #{inspect(error)}"
+        assert String.result != [], "Expected non-empty format for #{inspect(error)}"
       end)
     end
 

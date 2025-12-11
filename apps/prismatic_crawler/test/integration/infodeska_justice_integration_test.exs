@@ -113,7 +113,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
 
     # VERIFY REAL DATABASE: Check Meilisearch was populated
     {:ok, search_results} = search_meilisearch("*")
-    assert length(search_results) > 0, "No documents found in REAL Meilisearch database"
+    assert search_results != [], "No documents found in REAL Meilisearch database"
 
     # VERIFY REAL STORAGE: Check files were created
     pdf_files = count_files_by_extension(@test_storage_path, ".pdf")
@@ -180,7 +180,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     # VERIFY REAL DATABASE: Document was indexed
     # Removed: # Removed: Process.sleep(2000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Wait for indexing
     {:ok, results} = search_meilisearch(test_doc["case_number"])
-    assert length(results) > 0
+    assert results != []
 
     found_doc = hd(results)
     assert found_doc["case_number"] == test_doc["case_number"]
@@ -250,8 +250,8 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     pdf_files = list_files_by_extension(@test_storage_path, ".pdf")
     json_files = list_files_by_extension(@test_storage_path, ".json")
 
-    assert length(pdf_files) > 0, "No PDF files created"
-    assert length(json_files) > 0, "No JSON metadata files created"
+    assert pdf_files != [], "No PDF files created"
+    assert json_files != [], "No JSON metadata files created"
 
     # VERIFY REAL STORAGE: File contents
     pdf_file = hd(pdf_files)
@@ -285,7 +285,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     # VERIFY REAL RESPONSE: Parse courts from real HTML
     {:ok, document} = Floki.parse_document(response.body)
     court_links = Floki.find(document, "a[href*='subjkod=']")
-    assert length(court_links) > 0, "No court links found in real response"
+    assert court_links != [], "No court links found in real response"
 
     Logger.info("InfodeskaJustice connectivity verified: #{length(court_links)} courts found")
   end
@@ -312,7 +312,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     # VERIFY REAL RESPONSE: Parse documents from real HTML
     {:ok, court_doc} = Floki.parse_document(court_response.body)
     document_rows = Floki.find(court_doc, "table tr")
-    assert length(document_rows) > 0, "No document rows found"
+    assert document_rows != [], "No document rows found"
 
     Logger.info("Court documents verified: #{length(document_rows)} rows found")
   end
@@ -348,7 +348,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     # VERIFY REAL DATABASE: Job effects were applied
     # Removed: # Removed: Process.sleep(2000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Wait for async indexing
     {:ok, search_results} = search_meilisearch(test_doc["case_number"])
-    assert length(search_results) > 0
+    assert search_results != []
 
     Logger.info("Oban job integration verified: job processed and database updated")
   end
@@ -468,7 +468,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     assert reported_docs >= storage_files, "Reported docs less than stored files"
 
     # VERIFY CONSISTENCY: Sample document integrity
-    if storage_files > 0 and length(indexed_docs) > 0 do
+    if storage_files > 0 and indexed_docs != [] do
       json_files = list_files_by_extension(@test_storage_path, ".json")
       sample_json = json_files |> hd() |> File.read!() |> Jason.decode!()
 
@@ -550,7 +550,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
 
     # Verify Meilisearch indexer worked (documents indexed)
     {:ok, indexed_docs} = search_meilisearch("*")
-    component_results = Map.put(component_results, :meilisearch_indexer, length(indexed_docs) > 0)
+    component_results = Map.put(component_results, :meilisearch_indexer, indexed_docs != [])
 
     # VERIFY ALL COMPONENTS SUCCEEDED
     failed_components =
@@ -558,7 +558,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
       |> Enum.filter(fn {_component, success} -> not success end)
       |> Enum.map(fn {component, _} -> component end)
 
-    if length(failed_components) > 0 do
+    if failed_components != [] do
       Logger.error("Failed components: #{inspect(failed_components)}")
       Logger.error("Component results: #{inspect(component_results)}")
       flunk("Some components failed: #{inspect(failed_components)}")

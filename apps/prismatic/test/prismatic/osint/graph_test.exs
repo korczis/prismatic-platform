@@ -79,7 +79,7 @@ defmodule Prismatic.OSINT.GraphTest do
 
       # Should have GENERATES edges
       generates_edges = Enum.filter(graph_data.edges, fn edge -> edge.type == "GENERATES" end)
-      assert length(generates_edges) > 0
+      assert generates_edges != []
     end
   end
 
@@ -206,7 +206,7 @@ defmodule Prismatic.OSINT.GraphTest do
       assert metadata.edge_count == length(links)
 
       # Verify node structure
-      if length(nodes) > 0 do
+      if nodes != [] do
         node = List.first(nodes)
         assert Map.has_key?(node, :id)
         assert Map.has_key?(node, :label)
@@ -215,7 +215,7 @@ defmodule Prismatic.OSINT.GraphTest do
       end
 
       # Verify link structure
-      if length(links) > 0 do
+      if links != [] do
         link = List.first(links)
         assert Map.has_key?(link, :source)
         assert Map.has_key?(link, :target)

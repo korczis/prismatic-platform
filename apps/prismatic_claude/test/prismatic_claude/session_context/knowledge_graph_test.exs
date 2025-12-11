@@ -86,7 +86,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphTest do
       assert is_list(dependencies)
 
       # Each dependency should have session_id and files
-      if length(dependencies) > 0 do
+      if dependencies != [] do
         first_dep = hd(dependencies)
         assert Map.has_key?(first_dep, :session_id)
         assert Map.has_key?(first_dep, :files)
@@ -241,7 +241,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphTest do
 
       assert is_list(patterns)
 
-      if length(patterns) > 0 do
+      if patterns != [] do
         first_pattern = hd(patterns)
         assert Map.has_key?(first_pattern, :agent)
         assert Map.has_key?(first_pattern, :total_sessions)
@@ -267,7 +267,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphTest do
 
       assert is_list(chains)
 
-      if length(chains) > 0 do
+      if chains != [] do
         first_chain = hd(chains)
         assert Map.has_key?(first_chain, :decision)
         assert Map.has_key?(first_chain, :session)

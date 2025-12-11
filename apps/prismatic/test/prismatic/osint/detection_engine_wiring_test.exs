@@ -41,7 +41,7 @@ defmodule Prismatic.OSINT.DetectionEngineWiringTest do
           %{detectors: [:breach, :reputation]}
         )
 
-      assert length(signals) > 0
+      assert signals != []
 
       # Step 2: Process signals through SignalProcessor
       {:ok, updated_ctx} =
@@ -49,7 +49,7 @@ defmodule Prismatic.OSINT.DetectionEngineWiringTest do
 
       # Verify signals added to SessionContext
       session_signals = SessionContext.get_signals(updated_ctx)
-      assert length(session_signals) > 0
+      assert session_signals != []
 
       # Step 3: Persist signals to blackboard with indexing
       {:ok, persisted_count} =
@@ -92,7 +92,7 @@ defmodule Prismatic.OSINT.DetectionEngineWiringTest do
       # Query by category
       {:ok, threat_signals} = MycelialCoordinator.query_signals_by_category(:threat)
 
-      assert length(threat_signals) >= 1
+      assert threat_signals != []
       assert Enum.any?(threat_signals, fn s -> Map.get(s, "category") == "threat" end)
     end
   end
@@ -140,7 +140,7 @@ defmodule Prismatic.OSINT.DetectionEngineWiringTest do
         SignalProcessor.correlate_cross_investigation(updated_ctx2, [signal1_inv2])
 
       # Verify correlations found
-      assert length(cross_correlations) > 0
+      assert cross_correlations != []
 
       # Verify correlation structure
       correlation = List.first(cross_correlations)

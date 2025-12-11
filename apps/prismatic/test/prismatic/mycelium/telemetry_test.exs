@@ -313,7 +313,7 @@ defmodule Prismatic.Mycelium.TelemetryTest do
       metrics = Telemetry.metrics()
 
       assert is_list(metrics)
-      assert length(metrics) > 0
+      assert metrics != []
     end
 
     test "includes propagation metrics" do

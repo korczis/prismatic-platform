@@ -262,7 +262,7 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
         )
 
       # Should find common patterns
-      assert length(patterns) > 0
+      assert patterns != []
 
       # Verify pattern structure
       pattern = hd(patterns)

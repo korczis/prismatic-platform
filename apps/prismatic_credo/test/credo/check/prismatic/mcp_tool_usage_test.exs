@@ -75,7 +75,7 @@ defmodule Credo.Check.Prismatic.MCPToolUsageTest do
       """
 
       issues = execute_check(source, MCPToolUsage)
-      assert length(issues) >= 1
+      assert issues != []
       assert Enum.any?(issues, &(&1.message =~ "timeout"))
     end
   end

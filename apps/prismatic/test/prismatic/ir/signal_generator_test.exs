@@ -417,7 +417,7 @@ defmodule Prismatic.IR.SignalGeneratorTest do
 
       # Step 1: Analyze graph
       {:ok, patterns} = SignalGenerator.analyze_graph(graph)
-      assert length(patterns) >= 1
+      assert patterns != []
 
       # Step 2: Convert to signals
       {:ok, signals} =
@@ -427,7 +427,7 @@ defmodule Prismatic.IR.SignalGeneratorTest do
         })
 
       # Verify all signals are valid
-      assert length(signals) >= 1
+      assert signals != []
 
       Enum.each(signals, fn signal ->
         assert %Signal{} = signal

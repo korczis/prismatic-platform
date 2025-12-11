@@ -128,7 +128,7 @@ defmodule PrismaticWeb.ErrorHTMLTest do
       for template <- templates do
         assert File.exists?(template), "Template #{template} should exist"
         content = File.read!(template)
-        assert String.length(content) > 0, "Template #{template} should not be empty"
+        assert String.content() != [], "Template #{template} should not be empty"
       end
     end
   end

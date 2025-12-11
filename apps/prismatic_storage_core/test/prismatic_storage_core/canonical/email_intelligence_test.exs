@@ -148,7 +148,7 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligenceTest do
       content = EmailIntelligence.extract_searchable_content(profile)
 
       assert is_binary(content)
-      assert String.length(content) > 0
+      assert String.content() != []
     end
 
     test "content is trimmed" do

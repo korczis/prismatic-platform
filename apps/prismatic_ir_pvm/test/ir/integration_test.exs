@@ -274,7 +274,7 @@ defmodule IR.IntegrationTest do
       dead_node_issues = Enum.filter(issues, fn issue ->
         issue.rule == "no_dead_nodes"
       end)
-      assert length(dead_node_issues) > 0
+      assert dead_node_issues != []
     end
   end
 
@@ -366,13 +366,13 @@ defmodule IR.IntegrationTest do
       naming_issues = Enum.filter(issues, fn issue ->
         issue.category == :naming
       end)
-      assert length(naming_issues) > 0
+      assert naming_issues != []
 
       # Should report maintainability violations
       maint_issues = Enum.filter(issues, fn issue ->
         issue.category == :maintainability
       end)
-      assert length(maint_issues) > 0
+      assert maint_issues != []
     end
 
     test "workflow validates invariants throughout pipeline" do
@@ -486,7 +486,7 @@ defmodule IR.IntegrationTest do
       unreachable_issues = Enum.filter(issues, fn issue ->
         issue.rule == "no_unreachable_outputs"
       end)
-      assert length(unreachable_issues) > 0
+      assert unreachable_issues != []
     end
 
     test "all squads handle edge cases gracefully" do
@@ -525,7 +525,7 @@ defmodule IR.IntegrationTest do
       {:ok, issues} = Linter.lint_file(temp_file)
 
       # Should detect dead node
-      assert length(issues) > 0
+      assert issues != []
 
       File.rm!(temp_file)
     end

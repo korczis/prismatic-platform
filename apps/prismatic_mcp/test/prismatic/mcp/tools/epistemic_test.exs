@@ -1021,7 +1021,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
         {:ok, stored_contradictions} =
           Blackboard.query("contradictions", filter: fn _entry -> true end, limit: 1)
 
-        if length(stored_contradictions) > 0 do
+        if stored_contradictions != [] do
           entry = hd(stored_contradictions)
           # 4 hours
           assert entry.ttl == 14_400

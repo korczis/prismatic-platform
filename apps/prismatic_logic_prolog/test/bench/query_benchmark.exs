@@ -194,7 +194,7 @@ defmodule PrismaticLogicProlog.Bench.QueryBenchmark do
         end)
 
       # Verify correctness
-      assert length(results) >= 1
+      assert results != []
 
       # Performance target: <200ms (200,000 microseconds) for p95
       time_ms = time_us / 1_000

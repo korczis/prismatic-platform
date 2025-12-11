@@ -460,7 +460,7 @@ defmodule Prismatic.SessionContext.UsageExamplesTest do
       assert length(running) >= 2
 
       completed = SessionContext.list(status: :completed)
-      assert length(completed) >= 1
+      assert completed != []
 
       # Query by type
       emails = SessionContext.list(investigation_type: :email)
@@ -569,11 +569,11 @@ defmodule Prismatic.SessionContext.UsageExamplesTest do
 
       # Query all at once (more efficient than individual queries)
       all_contexts = SessionContext.list()
-      assert length(all_contexts) >= 10
+      assert all_contexts != []0
 
       # Filter efficiently using database indexes
       email_contexts = SessionContext.list(investigation_type: :email)
-      assert length(email_contexts) >= 10
+      assert email_contexts != []0
     end
 
     test "optimize large investigations with selective loading" do

@@ -108,7 +108,7 @@ defmodule Prismatic.Integration.OsintIrPvmIntegrationTest do
       {:ok, correlations} = SignalProcessor.correlate_signals(signals)
 
       # Should find correlation based on shared evidence
-      assert length(correlations) > 0
+      assert correlations != []
       corr = hd(correlations)
       assert corr.type == :evidential
       assert corr.score > 0.5

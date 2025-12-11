@@ -176,7 +176,7 @@ defmodule Prismatic.Workflows.StepExecutionPropertyTest do
               fail_idx <- integer(0..(length(steps) - 1)),
               max_runs: 30
             ) do
-        if length(steps) > 0 do
+        if steps != [] do
           unique_steps =
             steps
             |> Enum.with_index()

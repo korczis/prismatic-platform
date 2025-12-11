@@ -118,7 +118,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.EdgeTypesTest do
       Enum.each(EdgeTypes.all(), fn edge_type ->
         artifact = EdgeTypes.default_artifact(edge_type)
         assert is_binary(artifact)
-        assert String.length(artifact) > 0
+        assert String.artifact != []
       end)
     end
 
@@ -194,7 +194,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.EdgeTypesTest do
 
         # Should have description
         desc = EdgeTypes.description(edge_type)
-        assert is_binary(desc) and String.length(desc) > 0
+        assert is_binary(desc) and String.desc != []
       end)
     end
 

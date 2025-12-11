@@ -38,7 +38,7 @@ defmodule CredoTestHelper do
   def assert_issue(check_module, code, expected_trigger \\ nil) do
     issues = run_check(check_module, code)
 
-    assert length(issues) > 0, """
+    assert issues != [], """
     Expected check #{inspect(check_module)} to find an issue in:
     #{code}
 
@@ -63,7 +63,7 @@ defmodule CredoTestHelper do
   def refute_issue(check_module, code) do
     issues = run_check(check_module, code)
 
-    assert length(issues) == 0, """
+    assert issues == [], """
     Expected check #{inspect(check_module)} to find NO issues in:
     #{code}
 

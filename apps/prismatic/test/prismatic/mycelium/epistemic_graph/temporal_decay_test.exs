@@ -190,7 +190,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
         end)
 
       # At least some should have decayed (those old enough)
-      assert length(decayed_nodes) > 0
+      assert decayed_nodes != []
     end
 
     test "process_all_decay/0 handles empty graph gracefully" do

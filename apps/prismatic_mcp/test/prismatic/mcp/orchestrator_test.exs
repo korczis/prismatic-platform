@@ -226,7 +226,7 @@ defmodule Prismatic.MCP.OrchestratorTest do
 
       # Should have stored task with generated ID
       task_keys = Context.list_keys(namespace: "task")
-      assert length(task_keys) > 0
+      assert task_keys != []
 
       GenServer.stop(pid, :normal)
     end

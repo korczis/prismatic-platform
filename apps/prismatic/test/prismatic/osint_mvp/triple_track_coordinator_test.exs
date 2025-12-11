@@ -189,7 +189,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinatorTest do
 
       {:ok, dependencies} = TripleTrackCoordinator.list_dependencies()
 
-      assert length(dependencies) > 0
+      assert dependencies != []
 
       assert Enum.any?(dependencies, fn dep ->
                dep.from_squad == "alpha" and dep.to_squad == "bravo"

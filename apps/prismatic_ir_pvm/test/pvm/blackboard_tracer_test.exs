@@ -157,7 +157,7 @@ defmodule PVM.BlackboardTracerTest do
       {:ok, fast_traces} = BlackboardTracer.query_by_performance(:p50)
 
       # Should include fast execution
-      assert length(fast_traces) >= 1
+      assert fast_traces != []
       assert Enum.any?(fast_traces, fn trace ->
         duration = trace["duration_ms"] || trace[:duration_ms]
         duration != nil and duration < 100
@@ -168,7 +168,7 @@ defmodule PVM.BlackboardTracerTest do
       {:ok, moderate_traces} = BlackboardTracer.query_by_performance(:p95)
 
       # Should include moderate execution
-      assert length(moderate_traces) >= 1
+      assert moderate_traces != []
       assert Enum.any?(moderate_traces, fn trace ->
         duration = trace["duration_ms"] || trace[:duration_ms]
         duration != nil and duration >= 100 and duration < 500
@@ -179,7 +179,7 @@ defmodule PVM.BlackboardTracerTest do
       {:ok, slow_traces} = BlackboardTracer.query_by_performance(:p99)
 
       # Should include slow execution
-      assert length(slow_traces) >= 1
+      assert slow_traces != []
       assert Enum.any?(slow_traces, fn trace ->
         duration = trace["duration_ms"] || trace[:duration_ms]
         duration != nil and duration >= 500
@@ -265,7 +265,7 @@ defmodule PVM.BlackboardTracerTest do
       # Wait for auto-flush
       # Should have at least 100 traces flushed
       {:ok, traces} = BlackboardTracer.get_traces(session_id)
-      assert length(traces) >= 100
+      assert traces != []00
     end
 
     test "flushes on interval", %{tracer: tracer, session_id: session_id} do
@@ -401,7 +401,7 @@ defmodule PVM.BlackboardTracerTest do
       # Wait for termination
       # Traces should be flushed
       {:ok, traces} = BlackboardTracer.get_traces(session_id)
-      assert length(traces) >= 10
+      assert traces != []0
     end
 
     test "survives tracer crash by restarting", %{session_id: session_id} do

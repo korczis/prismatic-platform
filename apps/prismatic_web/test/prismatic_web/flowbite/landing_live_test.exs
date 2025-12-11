@@ -203,7 +203,7 @@ defmodule PrismaticWeb.Flowbite.LandingLiveTest do
 
       # Check for proper link structure
       links = view |> element("a") |> render() |> Floki.find("a")
-      assert length(links) > 0
+      assert links != []
 
       # Ensure buttons have descriptive text
       assert html =~ "Launch Dashboard"

@@ -52,7 +52,7 @@ defmodule Credo.Check.Regression.SpawnWithoutLinkTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = SpawnWithoutLink.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "allows spawn_link/3" do
@@ -67,7 +67,7 @@ defmodule Credo.Check.Regression.SpawnWithoutLinkTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = SpawnWithoutLink.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "allows Task.start_link" do
@@ -82,7 +82,7 @@ defmodule Credo.Check.Regression.SpawnWithoutLinkTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = SpawnWithoutLink.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "allows spawn_monitor" do
@@ -97,7 +97,7 @@ defmodule Credo.Check.Regression.SpawnWithoutLinkTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = SpawnWithoutLink.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -117,7 +117,7 @@ defmodule Credo.Check.Regression.SpawnWithoutLinkTest do
       source = create_source_with_path(code, "test/my_lib_test.exs")
       issues = SpawnWithoutLink.run(source, exclude_test_files: true)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores spawn outside lib/ directories" do
@@ -132,7 +132,7 @@ defmodule Credo.Check.Regression.SpawnWithoutLinkTest do
       source = create_source_with_path(code, "scripts/my_script.ex")
       issues = SpawnWithoutLink.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 

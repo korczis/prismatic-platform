@@ -91,7 +91,7 @@ defmodule PrismaticCer.VettingTest do
           # Should be verified if multi-source lookup succeeded
           case beneficial_owners_data do
             %{verified: true, owners: owners, confidence: confidence} ->
-              assert length(owners) > 0
+              assert owners != []
               assert confidence >= 0.5
 
               # Should find Mgr. David Thoma as owner
@@ -715,7 +715,7 @@ defmodule PrismaticCer.VettingTest do
 
           # Should have legal issues related to court ruling
           legal_issues = vetting.legal_issues || []
-          assert length(legal_issues) > 0,
+          assert legal_issues != [],
             "Should have at least one legal issue"
 
         {:error, reason} ->

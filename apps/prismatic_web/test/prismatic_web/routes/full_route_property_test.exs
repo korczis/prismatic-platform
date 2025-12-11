@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Routes.FullRoutePropertyTest do
   ## Examples
 
       iex> routes = extract_all_routes()
-      iex> length(routes) > 0
+      iex> routes != []
       true
   """
   @spec extract_all_routes() :: [route_def()]

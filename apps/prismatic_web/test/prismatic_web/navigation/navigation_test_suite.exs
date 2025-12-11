@@ -481,7 +481,7 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
                 |> Regex.scan(content)
                 |> Enum.map(fn [_, time] -> String.to_integer(time) end)
 
-              if length(time_thresholds) > 0 do
+              if time_thresholds != [] do
                 max_threshold = Enum.max(time_thresholds)
                 min_threshold = Enum.min(time_thresholds)
 

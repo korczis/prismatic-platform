@@ -392,7 +392,7 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
         end)
 
         # Test interaction with one agent from each society
-        if length(society_agents) > 0 do
+        if society_agents != [] do
           first_agent = hd(society_agents)
 
           view

@@ -33,7 +33,7 @@ defmodule Prismatic.SessionContextDetectionTest do
       # Verify signals were stored
       signals = updated_ctx.detection_state["signals"]
       assert is_list(signals)
-      assert length(signals) >= 1
+      assert signals != []
 
       # Check signal structure
       signal_map = hd(signals)
@@ -57,7 +57,7 @@ defmodule Prismatic.SessionContextDetectionTest do
 
       signals = updated_ctx.detection_state["signals"]
       assert is_list(signals)
-      assert length(signals) >= 1
+      assert signals != []
 
       # Check domain-specific signal
       signal_map = Enum.find(signals, fn s -> s["source"] == "mock_reputation_detector" end)
@@ -110,7 +110,7 @@ defmodule Prismatic.SessionContextDetectionTest do
 
       signals = updated_ctx.detection_state["signals"]
       assert is_list(signals)
-      assert length(signals) >= 1
+      assert signals != []
     end
 
     test "preserves existing detection_state when running detection" do
@@ -556,7 +556,7 @@ defmodule Prismatic.SessionContextDetectionTest do
       assert {:ok, ctx_step1} = SessionContext.run_detection(ctx)
 
       initial_signals = SessionContext.get_signals(ctx_step1)
-      assert length(initial_signals) >= 1
+      assert initial_signals != []
 
       # Step 2: Add manual analysis signal
       {:ok, manual_signal} =

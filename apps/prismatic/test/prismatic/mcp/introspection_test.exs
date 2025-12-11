@@ -39,7 +39,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
       {:ok, modules} = Introspection.list_modules()
 
       assert is_list(modules)
-      assert length(modules) > 0
+      assert modules != []
       # Should include standard Elixir modules
       assert Enum in modules
       assert String in modules
@@ -50,7 +50,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
       {:ok, modules} = Introspection.list_modules(pattern: ~r/^Prismatic\.MCP/)
 
       assert is_list(modules)
-      assert length(modules) > 0
+      assert modules != []
       # All modules should match pattern
       assert Enum.all?(modules, fn mod ->
                to_string(mod) =~ ~r/^Elixir\.Prismatic\.MCP/
@@ -103,7 +103,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
       functions = analysis.functions
 
       assert is_list(functions)
-      assert length(functions) > 0
+      assert functions != []
 
       # Should include public API functions
       function_names = Enum.map(functions, fn {name, _arity} -> name end)
@@ -160,7 +160,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
 
       assert is_list(children)
       # Should have multiple children
-      assert length(children) > 0
+      assert children != []
 
       # Each child should have required fields
       Enum.each(children, fn child ->
@@ -189,7 +189,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
         end)
 
       # We should have at least one nested supervisor
-      assert length(nested_supervisors) > 0
+      assert nested_supervisors != []
     end
   end
 
@@ -198,7 +198,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
       {:ok, processes} = Introspection.list_genservers()
 
       assert is_list(processes)
-      assert length(processes) > 0
+      assert processes != []
 
       # Each process should have required fields
       Enum.each(processes, fn proc ->
@@ -225,7 +225,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
       {:ok, processes} = Introspection.list_genservers(filter: "Prismatic")
 
       assert is_list(processes)
-      assert length(processes) > 0
+      assert processes != []
 
       # All should match the filter
       Enum.each(processes, fn proc ->
@@ -254,7 +254,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
       {:ok, deps} = Introspection.module_dependencies(Prismatic.MCP.Introspection)
 
       assert is_list(deps)
-      assert length(deps) > 0
+      assert deps != []
 
       # Should include GenServer (behaviour dependency)
       assert GenServer in deps
@@ -280,7 +280,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
 
       assert is_list(rdeps)
       # Many modules use GenServer
-      assert length(rdeps) > 0
+      assert rdeps != []
 
       # Introspection should be in the list
       assert Prismatic.MCP.Introspection in rdeps
@@ -323,11 +323,11 @@ defmodule Prismatic.MCP.IntrospectionTest do
       paths = info.code_paths
 
       assert is_list(paths)
-      assert length(paths) > 0
+      assert paths != []
 
       # At least some paths should exist
       existing_paths = Enum.filter(paths, &File.dir?/1)
-      assert length(existing_paths) > 0
+      assert existing_paths != []
     end
   end
 
@@ -469,7 +469,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
 
       # Should complete in less than 100ms uncached
       assert time < 100_000
-      assert length(modules) > 0
+      assert modules != []
     end
 
     test "cached lookups are very fast" do

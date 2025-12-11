@@ -446,7 +446,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
 
       # Check artifacts were created
       artifacts = Artifact.list_for_session(session.id)
-      assert length(artifacts) > 0
+      assert artifacts != []
 
       # Find IR result artifact
       ir_artifact = Enum.find(artifacts, &(&1.kind in [:ir_analysis_result, :ir_execution_trace]))

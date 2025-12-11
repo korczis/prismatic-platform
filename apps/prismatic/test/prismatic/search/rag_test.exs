@@ -40,7 +40,7 @@ defmodule Prismatic.Search.RAGTest do
       assert length(context) <= 5
 
       # Verify context item structure
-      if length(context) > 0 do
+      if context != [] do
         item = hd(context)
         assert Map.has_key?(item, :source)
         assert Map.has_key?(item, :content)
@@ -157,7 +157,7 @@ defmodule Prismatic.Search.RAGTest do
       assert length(similar) <= 3
 
       # Verify structure
-      if length(similar) > 0 do
+      if similar != [] do
         conv = hd(similar)
         assert Map.has_key?(conv, :source)
         assert Map.has_key?(conv, :content)

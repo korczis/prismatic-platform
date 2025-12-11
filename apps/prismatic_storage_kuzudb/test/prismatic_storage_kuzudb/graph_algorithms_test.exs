@@ -154,7 +154,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsTest do
 
       assert {:ok, matches} = result
 
-      if length(matches) > 0 do
+      if matches != [] do
         [match | _] = matches
         assert Map.has_key?(match, :bindings)
         assert Map.has_key?(match, :path)

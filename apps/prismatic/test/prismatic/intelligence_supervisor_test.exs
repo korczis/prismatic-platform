@@ -134,7 +134,7 @@ defmodule Prismatic.IntelligenceSupervisorTest do
 
       # Verify children are configured
       assert is_list(children)
-      assert length(children) > 0
+      assert children != []
     end
 
     test "has correct restart limits" do
@@ -304,7 +304,7 @@ defmodule Prismatic.IntelligenceSupervisorTest do
         end)
 
       # Should have some documented public functions
-      assert length(public_docs) > 0
+      assert public_docs != []
     end
   end
 end

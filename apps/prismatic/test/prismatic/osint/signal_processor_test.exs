@@ -266,7 +266,7 @@ defmodule Prismatic.OSINT.SignalProcessorTest do
       assert {:ok, correlations} = SignalProcessor.correlate_signals(ctx)
 
       # Should find at least one correlation (signal1 and signal2 both threat/critical)
-      assert length(correlations) > 0
+      assert correlations != []
 
       # Verify correlation structure
       [first_correlation | _] = correlations

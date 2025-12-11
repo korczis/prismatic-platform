@@ -281,7 +281,7 @@ defmodule Prismatic.OSINT.GoogleDorkPropertyTest do
         # Should only contain valid variable names (if any)
         for var <- result do
           assert is_binary(var)
-          assert String.length(var) > 0
+          assert String.var() != []
         end
       end
     end
@@ -346,7 +346,7 @@ defmodule Prismatic.OSINT.GoogleDorkPropertyTest do
         # All results should be non-empty strings
         for var <- result do
           assert is_binary(var)
-          assert String.length(var) > 0
+          assert String.var() != []
         end
       end
     end
@@ -367,7 +367,7 @@ defmodule Prismatic.OSINT.GoogleDorkPropertyTest do
         vars = Enum.take(variables, var_count) |> Enum.uniq()
         vals = Enum.take(values, length(vars))
 
-        if length(vars) > 0 and length(template_parts) > length(vars) do
+        if vars != [] and length(template_parts) > length(vars) do
           # Create template by interleaving template parts with variables
           template =
             vars

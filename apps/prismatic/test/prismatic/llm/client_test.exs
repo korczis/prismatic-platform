@@ -9,7 +9,7 @@ defmodule Prismatic.LLM.ClientTest do
       {:ok, response, usage} = Client.run(:local, "Hello, how are you?")
 
       assert is_binary(response)
-      assert String.length(response) > 0
+      assert String.response() != []
 
       assert is_map(usage)
       assert Map.has_key?(usage, :input_tokens)
@@ -38,7 +38,7 @@ defmodule Prismatic.LLM.ClientTest do
         receive_chunks([])
         |> Enum.reverse()
 
-      assert length(chunks) > 0
+      assert chunks != []
       assert is_binary(response)
       assert is_map(usage)
     end

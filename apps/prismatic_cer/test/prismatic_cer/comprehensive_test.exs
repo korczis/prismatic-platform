@@ -516,7 +516,7 @@ defmodule PrismaticCer.ComprehensiveTest do
 
       assert is_list(reports)
 
-      if length(reports) > 0 do
+      if reports != [] do
         Enum.each(reports, fn report ->
           assert report[:type]
           assert report[:generated_at] or report[:id]

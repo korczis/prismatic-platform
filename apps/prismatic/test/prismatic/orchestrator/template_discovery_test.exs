@@ -14,7 +14,7 @@ defmodule Prismatic.Orchestrator.TemplateDiscoveryTest do
       {:ok, suggestions} = TemplateDiscovery.suggest_templates(context)
 
       assert is_list(suggestions)
-      assert length(suggestions) > 0
+      assert suggestions != []
 
       # First suggestion should be osint_email
       first = hd(suggestions)

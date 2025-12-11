@@ -101,7 +101,7 @@ defmodule PrismaticCer.HopaxProductionValidationTest do
       assert {:ok, result} = PrismaticCer.vet_supplier("60779713", depth: :comprehensive)
 
       legal_issues = Map.get(result, :legal_issues, [])
-      assert length(legal_issues) > 0, "Should have at least one legal issue"
+      assert legal_issues != [], "Should have at least one legal issue"
 
       # Verify court ruling issue is included
       court_issue = Enum.find(legal_issues, fn issue ->

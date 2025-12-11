@@ -77,7 +77,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
         |> Repo.all()
         |> Enum.filter(&(&1.actor_id == user.id))
 
-      assert length(audit_events) > 0
+      assert audit_events != []
       assert Enum.any?(audit_events, &(&1.event_type == "failed_login_attempt"))
     end
 

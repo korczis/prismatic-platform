@@ -344,7 +344,7 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
 
       # Test pattern-based queries (implementation dependent)
       active_users = query_by_pattern(adapter, %{status: :active})
-      assert length(active_users) > 0
+      assert active_users != []
 
       # 3. Memory efficiency for similar objects
       similar_objects = create_similar_objects_dataset(count: 1000)

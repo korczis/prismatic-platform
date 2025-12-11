@@ -68,7 +68,7 @@ defmodule Prismatic.GeoNamesTest do
     test "filters by feature class", %{prague: _prague} do
       {:ok, results} = GeoNames.find_nearest({50.08, 14.43}, feature_class: "P", limit: 10)
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.all?(results, &(&1.feature_class == "P"))
     end
   end
@@ -93,20 +93,20 @@ defmodule Prismatic.GeoNamesTest do
     test "finds city by exact name" do
       {:ok, results} = GeoNames.search_by_name("Prague")
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.any?(results, &(&1.name == "Prague"))
     end
 
     test "finds city by fuzzy match" do
       {:ok, results} = GeoNames.search_by_name("Prag", fuzzy: true, min_similarity: 0.3)
 
-      assert length(results) > 0
+      assert results != []
     end
 
     test "filters by country code" do
       {:ok, results} = GeoNames.search_by_name("Prague", country_code: "CZ")
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.all?(results, &(&1.country_code == "CZ"))
     end
   end

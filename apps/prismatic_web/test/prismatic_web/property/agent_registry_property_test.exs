@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Property.AgentRegistryPropertyTest do
 
   property "search_agents returns subset of original agents" do
     forall {agents, query} <- {list(agent_generator()), utf8()},
-           length(agents) > 0 do
+           agents != [] do
       # Mock the agent list
       with_mock(AgentRegistry, [:passthrough],
         list_agents: fn -> agents end,

@@ -346,7 +346,7 @@ defmodule Prismatic.MCP.EnforcementTest do
           _ -> false
         end)
 
-      if length(successful_deployments) > 0 do
+      if successful_deployments != [] do
         # Verify all successful deployments have unique IDs
         deployment_ids =
           Enum.map(successful_deployments, fn {:ok, dep} -> dep.id end)

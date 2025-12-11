@@ -133,7 +133,7 @@ defmodule Prismatic.Mycelium.MyceliumE2EWorkflowTest do
         |> Enum.uniq()
 
       # Should include targeted domains
-      if length(targets) > 0 do
+      if targets != [] do
         assert Enum.any?(targets, &(&1 in [:nabla, :catch]))
       end
     end

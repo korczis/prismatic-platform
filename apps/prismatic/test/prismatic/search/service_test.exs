@@ -202,7 +202,7 @@ defmodule Prismatic.Search.ServiceTest do
 
       # Results should be from multiple indexes
       index_names = results |> Enum.map(& &1.index) |> Enum.uniq()
-      assert length(index_names) >= 1
+      assert index_names != []
     end
 
     @tag :external_api
@@ -443,7 +443,7 @@ defmodule Prismatic.Search.ServiceTest do
       {:ok, page2} = Service.search("mcp_blackboard", "test", user_context, limit: 5, offset: 5)
 
       # Pages should be different (if enough results exist)
-      if length(page1) == 5 and length(page2) > 0 do
+      if length(page1) == 5 and page2 != [] do
         refute Enum.any?(page1, fn r1 ->
                  Enum.any?(page2, fn r2 -> r1.id == r2.id end)
                end)

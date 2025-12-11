@@ -656,7 +656,7 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
     confidence_scores = Enum.map(ir_results, & &1.confidence_score)
 
     avg_confidence =
-      if length(confidence_scores) > 0 do
+      if confidence_scores != [] do
         Enum.sum(confidence_scores) / length(confidence_scores)
       else
         0.5

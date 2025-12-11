@@ -249,10 +249,10 @@ defmodule PrismaticWeb.AdapterSimpleTest do
           html =~ content
         end)
 
-      if length(found_content) > 0 do
-        IO.puts("✅ Found adapter-related content: #{Enum.join(found_content, ", ")}")
-      else
+      if found_content == [] do
         IO.puts("ℹ️  No adapter-specific content found in dashboard")
+      else
+        IO.puts("✅ Found adapter-related content: #{Enum.join(found_content, ", ")}")
       end
     end
 
@@ -272,10 +272,10 @@ defmodule PrismaticWeb.AdapterSimpleTest do
           html =~ element
         end)
 
-      if length(found_nav) > 0 do
-        IO.puts("✅ Found navigation elements: #{Enum.join(found_nav, ", ")}")
-      else
+      if found_nav == [] do
         IO.puts("ℹ️  Limited navigation structure found")
+      else
+        IO.puts("✅ Found navigation elements: #{Enum.join(found_nav, ", ")}")
       end
     end
   end

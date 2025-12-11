@@ -45,7 +45,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
       issues = run_check(ConsecutiveBlankLines, code)
 
       # Single blank lines are acceptable
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores code with no blank lines" do
@@ -62,7 +62,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
 
       issues = run_check(ConsecutiveBlankLines, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores single blank line between attributes" do
@@ -80,7 +80,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
 
       issues = run_check(ConsecutiveBlankLines, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores single blank line in function body" do
@@ -97,7 +97,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
 
       issues = run_check(ConsecutiveBlankLines, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores well-formatted module" do
@@ -123,7 +123,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
 
       issues = run_check(ConsecutiveBlankLines, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -133,7 +133,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
 
       issues = run_check(ConsecutiveBlankLines, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles file with one line" do
@@ -141,7 +141,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
 
       issues = run_check(ConsecutiveBlankLines, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles file with one blank line" do
@@ -149,7 +149,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
 
       issues = run_check(ConsecutiveBlankLines, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores consecutive comment lines" do
@@ -167,7 +167,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
       issues = run_check(ConsecutiveBlankLines, code)
 
       # Comments are not blank lines
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -219,7 +219,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
       issues = run_check(ConsecutiveBlankLines, code)
 
       # If any issues are found, they should have correct trigger
-      if length(issues) > 0 do
+      if issues != [] do
         assert Enum.all?(issues, fn issue ->
                  issue.trigger == "blank_lines"
                end)
@@ -238,7 +238,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
       issues = run_check(ConsecutiveBlankLines, code)
 
       # If any issues are found, message should be clear
-      if length(issues) > 0 do
+      if issues != [] do
         issue = List.first(issues)
         assert issue.message =~ "consecutive blank line"
         assert issue.message =~ "single blank line"
@@ -307,7 +307,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
 
       assert is_binary(moduledoc)
       # Moduledoc should exist (content may vary based on Credo formatting)
-      assert String.length(moduledoc) > 0
+      assert String.moduledoc() != []
     end
 
     test "check has explanation" do

@@ -1176,7 +1176,7 @@ defmodule Prismatic.Mendel.HealthTest do
       recommendations = assessment.recommendations
 
       # Should recommend investigating failures
-      if length(recommendations) > 0 do
+      if recommendations != [] do
         assert Enum.any?(recommendations, fn rec ->
                  String.contains?(rec, "Circuit breakers") or String.contains?(rec, "failures")
                end)

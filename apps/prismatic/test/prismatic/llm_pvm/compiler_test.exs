@@ -144,7 +144,7 @@ defmodule Prismatic.LlmPvm.CompilerTest do
       examples = Compiler.get_examples()
 
       assert is_list(examples)
-      assert length(examples) > 0
+      assert examples != []
 
       Enum.each(examples, fn example ->
         assert is_map(example)

@@ -83,7 +83,7 @@ defmodule Prismatic.Orchestration.Workflow.ValidatorTest do
       }
 
       cycles = Validator.find_cycles(graph)
-      assert length(cycles) > 0
+      assert cycles != []
     end
 
     test "returns empty for acyclic graph" do

@@ -164,7 +164,7 @@ defmodule Prismatic.Orchestration.Commands.OSINTCzechICOTest do
 
       # 3. Verify artifacts collected
       {:ok, artifacts} = Investigations.list_ir_results(result.job_id)
-      assert length(artifacts) > 0
+      assert artifacts != []
 
       # 4. Verify final report generated
       assert {:ok, report} = Investigations.get_report_for_run(result.job_id)

@@ -57,7 +57,7 @@ defmodule Prismatic.OSINT.Sources.SourceBehaviourTest do
       {:ok, results} = MockSource.search("test query", [])
 
       assert is_list(results)
-      assert length(results) > 0
+      assert results != []
 
       result = List.first(results)
       assert result.source == :mock_source

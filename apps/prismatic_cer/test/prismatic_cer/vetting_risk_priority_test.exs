@@ -196,7 +196,7 @@ defmodule PrismaticCer.VettingRiskPriorityTest do
 
       cond do
         active_count > 0 -> 1.0
-        length(proceedings) > 0 -> 0.5
+        proceedings != [] -> 0.5
         true -> 0.0
       end
     end

@@ -101,7 +101,7 @@ defmodule Prismatic.Search.IntegrationTest do
         )
 
       # Step 4: Verify results
-      assert length(search_results) > 0
+      assert search_results != []
       result = hd(search_results)
       assert result.document["frame"] == "agents"
 
@@ -117,7 +117,7 @@ defmodule Prismatic.Search.IntegrationTest do
       # Step 6: Verify RAG context
       assert is_list(context)
 
-      if length(context) > 0 do
+      if context != [] do
         item = hd(context)
         assert Map.has_key?(item, :content)
         assert Map.has_key?(item, :relevance)
@@ -214,7 +214,7 @@ defmodule Prismatic.Search.IntegrationTest do
       {:ok, results} = Service.search("mcp_blackboard", "neural network", user_context)
 
       # Should find the deep learning message
-      assert length(results) > 0
+      assert results != []
     end
 
     @tag :external_api
@@ -259,7 +259,7 @@ defmodule Prismatic.Search.IntegrationTest do
         )
 
       # Should find both messages due to semantic similarity
-      assert length(results) >= 1
+      assert results != []
     end
   end
 
@@ -298,7 +298,7 @@ defmodule Prismatic.Search.IntegrationTest do
       {:ok, results} = Service.search("societies", "legal compliance", user_context)
 
       # Should find the society
-      assert length(results) > 0
+      assert results != []
     end
 
     @tag :external_api
@@ -340,7 +340,7 @@ defmodule Prismatic.Search.IntegrationTest do
           limit: 5
         )
 
-      assert length(results) >= 1
+      assert results != []
     end
   end
 
@@ -560,7 +560,7 @@ defmodule Prismatic.Search.IntegrationTest do
         Service.search("mcp_blackboard", "performance test", user_context, limit: 100)
 
       # Should process reasonable number
-      assert length(results) > 0
+      assert results != []
 
       # Should complete in reasonable time
       assert duration_ms < 60_000
@@ -705,7 +705,7 @@ defmodule Prismatic.Search.IntegrationTest do
       # Should find results from multiple indexes
       indexes = results |> Enum.map(& &1.index) |> Enum.uniq()
 
-      assert length(results) > 0
+      assert results != []
       # May or may not find from multiple depending on indexing speed
       assert is_list(indexes)
     end

@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Ops.AuditStoreExportTest do
 
       # Should still have header
       lines = String.split(csv_data, "\n")
-      assert length(lines) >= 1
+      assert lines != []
       [header | _] = lines
       assert String.contains?(header, "id")
     end

@@ -365,7 +365,7 @@ defmodule Prismatic.Mendel.PlannerTest do
       }
 
       assert {:error, cycles} = Planner.validate_dag(tasks, dependencies)
-      assert length(cycles) > 0
+      assert cycles != []
     end
 
     test "detects self-referencing task" do
@@ -378,7 +378,7 @@ defmodule Prismatic.Mendel.PlannerTest do
       }
 
       assert {:error, cycles} = Planner.validate_dag(tasks, dependencies)
-      assert length(cycles) > 0
+      assert cycles != []
     end
 
     test "detects complex circular dependency" do
@@ -395,7 +395,7 @@ defmodule Prismatic.Mendel.PlannerTest do
       }
 
       assert {:error, cycles} = Planner.validate_dag(tasks, dependencies)
-      assert length(cycles) > 0
+      assert cycles != []
     end
 
     test "validates complex acyclic graph" do

@@ -194,7 +194,7 @@ defmodule PrismaticCer.PerformanceTest do
         |> Enum.filter(fn {result, _} -> match?({:ok, _}, result) end)
         |> Enum.map(fn {_, duration} -> duration end)
 
-        avg_latency = if length(latencies) > 0 do
+        avg_latency = if latencies != [] do
           Enum.sum(latencies) / length(latencies)
         else
           0
@@ -266,7 +266,7 @@ defmodule PrismaticCer.PerformanceTest do
         |> Enum.filter(fn {_, result, _} -> match?({:ok, _}, result) end)
         |> Enum.map(fn {_, _, duration} -> duration end)
 
-        avg_latency = if length(latencies) > 0 do
+        avg_latency = if latencies != [] do
           Enum.sum(latencies) / length(latencies)
         else
           0

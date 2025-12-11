@@ -55,7 +55,7 @@ defmodule Prismatic.MCP.Integration.GatewayTest do
       unless Map.get(context, :skip, true) do
         case Client.list_tools() do
           {:ok, tools} when is_list(tools) ->
-            assert length(tools) > 0
+            assert tools != []
             IO.puts("\n✅ Found #{length(tools)} tools from local MCP server")
 
           {:error, reason} ->

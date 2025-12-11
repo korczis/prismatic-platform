@@ -226,7 +226,7 @@ defmodule PrismaticClaude.McpTest do
 
       # At least some variation in results is expected over multiple runs
       strategies = Enum.map(results, & &1.strategy) |> Enum.uniq()
-      assert length(strategies) >= 1
+      assert strategies != []
     end
 
     test "handles Mendel service unavailability gracefully", %{task_context: context} do
@@ -269,12 +269,12 @@ defmodule PrismaticClaude.McpTest do
       # Should produce valid results for all iterations
       Enum.each(results, fn agents_list ->
         assert is_list(agents_list)
-        assert length(agents_list) >= 1
+        assert agents_list != []
       end)
 
       # Should have some variety in the results
       all_agents = List.flatten(results) |> Enum.uniq()
-      assert length(all_agents) >= 1, "Should produce valid agent selections, got: #{inspect(all_agents)}"
+      assert all_agents != [], "Should produce valid agent selections, got: #{inspect(all_agents)}"
     end
 
     test "persists learning state across restarts", %{task_context: context} do

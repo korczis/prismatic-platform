@@ -143,7 +143,7 @@ defmodule Credo.Check.Regression.MergeConflictMarkersTest do
 
       # Still detects them because they start with the marker
       # (Git conflict markers at start of line even in comments are problematic)
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores markers inside strings" do
@@ -159,7 +159,7 @@ defmodule Credo.Check.Regression.MergeConflictMarkersTest do
       issues = run_check(MergeConflictMarkers, code)
 
       # These don't start the line, so they're ignored
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles empty lines correctly" do

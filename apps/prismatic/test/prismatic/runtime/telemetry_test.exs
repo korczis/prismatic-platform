@@ -20,7 +20,7 @@ defmodule Prismatic.Runtime.TelemetryTest do
       metrics = Telemetry.metrics()
 
       assert is_list(metrics)
-      assert length(metrics) > 0
+      assert metrics != []
 
       # Verify coordinator heartbeat metrics
       assert Enum.any?(metrics, fn metric ->

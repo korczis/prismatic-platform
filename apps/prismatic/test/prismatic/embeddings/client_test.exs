@@ -35,7 +35,7 @@ defmodule Prismatic.Embeddings.ClientTest do
 
         assert {:ok, embedding} = Client.embed(text, provider: :openai)
         assert is_list(embedding)
-        assert length(embedding) > 0
+        assert embedding != []
         assert Enum.all?(embedding, &is_float/1)
 
         # OpenAI text-embedding-3-small should return 384 dimensions (or configured)
@@ -58,7 +58,7 @@ defmodule Prismatic.Embeddings.ClientTest do
 
         assert {:ok, embedding} = Client.embed(text, provider: :openai)
         assert is_list(embedding)
-        assert length(embedding) > 0
+        assert embedding != []
       end
     end
 
@@ -132,7 +132,7 @@ defmodule Prismatic.Embeddings.ClientTest do
 
         assert {:ok, embedding} = Client.embed(text, provider: :rest_embedder)
         assert is_list(embedding)
-        assert length(embedding) > 0
+        assert embedding != []
       end
     end
   end
@@ -157,7 +157,7 @@ defmodule Prismatic.Embeddings.ClientTest do
         # Each embedding should be a list of floats
         Enum.each(embeddings, fn embedding ->
           assert is_list(embedding)
-          assert length(embedding) > 0
+          assert embedding != []
           assert Enum.all?(embedding, &is_float/1)
         end)
 
@@ -245,7 +245,7 @@ defmodule Prismatic.Embeddings.ClientTest do
         # All embeddings should be valid
         Enum.each(embeddings, fn embedding ->
           assert is_list(embedding)
-          assert length(embedding) > 0
+          assert embedding != []
         end)
       end
     end
@@ -315,7 +315,7 @@ defmodule Prismatic.Embeddings.ClientTest do
 
         assert {:ok, embedding} = Client.embed(long_text, provider: :openai)
         assert is_list(embedding)
-        assert length(embedding) > 0
+        assert embedding != []
       end
     end
 
@@ -327,7 +327,7 @@ defmodule Prismatic.Embeddings.ClientTest do
 
         assert {:ok, embedding} = Client.embed(unicode_text, provider: :openai)
         assert is_list(embedding)
-        assert length(embedding) > 0
+        assert embedding != []
       end
     end
 
@@ -424,7 +424,7 @@ defmodule Prismatic.Embeddings.ClientTest do
 
         assert {:ok, embedding} = Client.embed(text, provider: :openai)
         assert is_list(embedding)
-        assert length(embedding) > 0
+        assert embedding != []
       end
     end
 
@@ -457,7 +457,7 @@ defmodule Prismatic.Embeddings.ClientTest do
 
         assert {:ok, embedding} = Client.embed(text, provider: :openai)
         assert is_list(embedding)
-        assert length(embedding) > 0
+        assert embedding != []
       end
     end
 

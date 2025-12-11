@@ -80,7 +80,7 @@ defmodule PrismaticCer.BeneficialOwnershipIntegrationTest do
         Map.values(result.metadata.source_results),
         & &1 == :success
       )
-      assert length(successful) > 0
+      assert successful != []
     end
 
     @tag timeout: 30_000
@@ -195,7 +195,7 @@ defmodule PrismaticCer.BeneficialOwnershipIntegrationTest do
             Map.values(data.metadata.source_results),
             & &1 == :timeout
           )
-          assert length(timeouts) > 0
+          assert timeouts != []
       end
     end
   end
@@ -287,7 +287,7 @@ defmodule PrismaticCer.BeneficialOwnershipIntegrationTest do
         match?({:ok, {:ok, _}}, result)
       end)
 
-      assert length(successful) > 0
+      assert successful != []
     end
   end
 

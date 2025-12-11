@@ -176,7 +176,7 @@ defmodule PrismaticWeb.Ops.BackendServicesIntegrationTest do
           get_in(event, [:event, :event_type]) == "command.created"
         end)
 
-      assert length(creation_events) >= 1
+      assert creation_events != []
     end
 
     test "audit bundle includes command lifecycle" do

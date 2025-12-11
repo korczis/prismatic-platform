@@ -159,7 +159,7 @@ defmodule Prismatic.IR.IntegrationTest do
       }
 
       assert {:error, errors} = IR.validate(invalid_ir)
-      assert length(errors) > 0
+      assert errors != []
 
       # Test 3: Circular dependency detection
       input = %{

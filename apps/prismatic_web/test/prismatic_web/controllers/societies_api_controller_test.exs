@@ -48,7 +48,7 @@ defmodule PrismaticWeb.SocietiesApiControllerTest do
           true -> []
         end
 
-      if is_list(societies) and length(societies) > 0 do
+      if is_list(societies) and societies != [] do
         society = hd(societies)
         assert is_binary(society["id"]) or is_binary(society["name"])
       end

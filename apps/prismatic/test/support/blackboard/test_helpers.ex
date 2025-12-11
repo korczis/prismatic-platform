@@ -433,7 +433,7 @@ defmodule Prismatic.Blackboard.Test.Helpers do
         Persistence.persist_frame(frame)
       end)
 
-      assert length(events) > 0
+      assert events != []
   """
   def capture_telemetry_events(event_prefix, test_fn) do
     test_pid = self()

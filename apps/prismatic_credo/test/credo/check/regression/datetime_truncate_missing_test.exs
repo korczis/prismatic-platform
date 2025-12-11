@@ -116,7 +116,7 @@ defmodule Credo.Check.Regression.DateTimeTruncateMissingTest do
       source = create_source_with_path(code, "lib/my_app/logger.ex")
       issues = DateTimeTruncateMissing.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores DateTime.utc_now in config files" do
@@ -129,7 +129,7 @@ defmodule Credo.Check.Regression.DateTimeTruncateMissingTest do
       source = create_source_with_path(code, "config/config.exs")
       issues = DateTimeTruncateMissing.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores DateTime.utc_now in test files" do
@@ -148,7 +148,7 @@ defmodule Credo.Check.Regression.DateTimeTruncateMissingTest do
       source = create_source_with_path(code, "test/my_app/user_test.exs")
       issues = DateTimeTruncateMissing.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 

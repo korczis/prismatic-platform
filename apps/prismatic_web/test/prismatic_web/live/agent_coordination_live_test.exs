@@ -102,7 +102,7 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
 
       # Should have touch-friendly elements
       buttons = view |> element("button") |> render()
-      assert String.contains?(buttons, "touch") || String.length(buttons) > 0
+      assert String.contains?(buttons, "touch") || String.buttons() != []
     end
 
     test "adapts to different screen sizes", %{conn: conn} do

@@ -267,7 +267,7 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfileTest do
 
       content = BusinessProfile.extract_searchable_content(profile)
 
-      assert String.length(content) > 0
+      assert String.content() != []
       assert String.trim(content) != ""
     end
 

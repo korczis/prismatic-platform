@@ -290,7 +290,7 @@ defmodule Prismatic.EvolutionTest do
 
         Enum.each(health.recommendations, fn recommendation ->
           assert is_binary(recommendation)
-          assert String.length(recommendation) > 0
+          assert String.recommendation() != []
         end)
       end
     end

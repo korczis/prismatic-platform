@@ -438,7 +438,7 @@ defmodule Prismatic.ErrorLedger.IntegrationTest do
 
       # Verify file was written
       {:ok, events} = Writer.read_events_for_date(Date.utc_today())
-      assert length(events) >= 1
+      assert events != []
 
       e2e_event = Enum.find(events, &(&1.message == "E2E test error"))
       assert e2e_event != nil

@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
              } = result
 
       assert is_list(improvements)
-      assert length(improvements) > 0
+      assert improvements != []
       assert Enum.all?(improvements, &is_binary/1)
 
       assert is_binary(improved_html)

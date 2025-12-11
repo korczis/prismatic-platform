@@ -262,7 +262,7 @@ defmodule PrismaticAgents.McpCoordinatorTest do
         entry.value.type == "mcp_coordinator"
       end)
 
-      assert length(coordinator_entries) >= 1
+      assert coordinator_entries != []
 
       coordinator = hd(coordinator_entries).value
       assert coordinator.type == "mcp_coordinator"
@@ -416,7 +416,7 @@ defmodule PrismaticAgents.McpCoordinatorTest do
       # Verify coordination was stored in MCP Blackboard
       {:ok, coordinations} = MockBlackboard.query("coordinations")
 
-      if length(coordinations) > 0 do
+      if coordinations != [] do
         coordination = hd(coordinations).value
         assert coordination.task == :test_coordination
         assert coordination.agents == [agent1, agent2]
@@ -881,8 +881,8 @@ defmodule PrismaticAgents.McpCoordinatorTest do
         "analysis" in agent.capabilities
       end)
 
-      assert length(osint_agents) >= 1
-      assert length(analysis_agents) >= 1
+      assert osint_agents != []
+      assert analysis_agents != []
 
       osint_agent = hd(osint_agents)
       assert osint_agent.agent_id == "osint-agent"
@@ -948,7 +948,7 @@ defmodule PrismaticAgents.McpCoordinatorTest do
         entry.value.type == "mcp_coordinator"
       end)
 
-      assert length(coordinator_agents) >= 1
+      assert coordinator_agents != []
     end
   end
 end

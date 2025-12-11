@@ -10,28 +10,28 @@ defmodule Prismatic.LLM.StubSocietyDirTest do
       societies = StubSocietyDir.list_societies("openai")
 
       assert is_list(societies)
-      assert length(societies) > 0
+      assert societies != []
     end
 
     test "returns societies for Anthropic" do
       societies = StubSocietyDir.list_societies("anthropic")
 
       assert is_list(societies)
-      assert length(societies) > 0
+      assert societies != []
     end
 
     test "returns societies for Google" do
       societies = StubSocietyDir.list_societies("google")
 
       assert is_list(societies)
-      assert length(societies) > 0
+      assert societies != []
     end
 
     test "returns societies for Mistral" do
       societies = StubSocietyDir.list_societies("mistral")
 
       assert is_list(societies)
-      assert length(societies) > 0
+      assert societies != []
     end
 
     test "all societies have required fields" do
@@ -94,14 +94,14 @@ defmodule Prismatic.LLM.StubSocietyDirTest do
       channels = StubSocietyDir.list_channels("openai", "general")
 
       assert is_list(channels)
-      assert length(channels) > 0
+      assert channels != []
     end
 
     test "returns channels for research society" do
       channels = StubSocietyDir.list_channels("openai", "research")
 
       assert is_list(channels)
-      assert length(channels) > 0
+      assert channels != []
     end
 
     test "all channels have required fields" do
@@ -371,7 +371,7 @@ defmodule Prismatic.LLM.StubSocietyDirTest do
     test "finds societies by name" do
       results = StubSocietyDir.search_societies("openai", query: "General")
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.any?(results, &(&1.id == "general"))
     end
 

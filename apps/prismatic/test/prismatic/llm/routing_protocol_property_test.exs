@@ -167,7 +167,7 @@ defmodule Prismatic.LLM.RoutingProtocolPropertyTest do
               |> Enum.uniq()
 
             # Should have at least tried primary strategy
-            length(attempted_strategies) >= 1
+            attempted_strategies != []
 
           {:error, _other_reason, trace} ->
             # Other errors are OK if trace is provided
@@ -256,7 +256,7 @@ defmodule Prismatic.LLM.RoutingProtocolPropertyTest do
             event == [:prismatic, :router, :decision, :start]
           end)
 
-        length(start_events) >= 1
+        start_events != []
       end
     end
   end

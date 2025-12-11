@@ -14,7 +14,7 @@ defmodule PrismaticAgents.ApplicationTest do
   test "application has required children" do
     # Verify critical children are running
     children = Supervisor.which_children(PrismaticAgents.Supervisor)
-    assert length(children) > 0
+    assert children != []
 
     # Check for key components
     child_ids = Enum.map(children, fn {id, _pid, _type, _modules} -> id end)

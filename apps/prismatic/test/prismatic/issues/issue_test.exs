@@ -15,14 +15,15 @@ defmodule Prismatic.Issues.IssueTest do
     end
 
     test "creates issue with all fields" do
-      issue = Issue.new(%{
-        title: "Complex issue",
-        description: "A detailed description",
-        hierarchical_id: "L1.2.3",
-        priority: :p1,
-        labels: [:implementation, :testing],
-        estimated_minutes: 60
-      })
+      issue =
+        Issue.new(%{
+          title: "Complex issue",
+          description: "A detailed description",
+          hierarchical_id: "L1.2.3",
+          priority: :p1,
+          labels: [:implementation, :testing],
+          estimated_minutes: 60
+        })
 
       assert issue.title == "Complex issue"
       assert issue.hierarchical_id == "L1.2.3"

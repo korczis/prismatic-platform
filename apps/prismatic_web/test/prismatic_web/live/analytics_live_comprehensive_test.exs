@@ -152,7 +152,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       top_adapters = view.assigns.metrics[:top_adapters] || []
 
-      if length(top_adapters) > 0 do
+      if top_adapters != [] do
         html = render(view)
         assert html =~ "Top Performing Adapters"
 
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       top_adapters = view.assigns.metrics[:top_adapters] || []
 
-      if length(top_adapters) > 0 do
+      if top_adapters != [] do
         html = render(view)
 
         # Progress bars for distribution
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       adapter_latencies = view.assigns.metrics[:adapter_latencies] || []
 
-      if length(adapter_latencies) > 0 do
+      if adapter_latencies != [] do
         html = render(view)
         assert html =~ "Adapter Latencies"
 
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       adapter_latencies = view.assigns.metrics[:adapter_latencies] || []
 
-      if length(adapter_latencies) > 0 do
+      if adapter_latencies != [] do
         html = render(view)
 
         # Color-coded badges based on status
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       historical = view.assigns.historical_data
 
-      if length(historical) > 0 do
+      if historical != [] do
         point = List.first(historical)
         assert Map.has_key?(point, :timestamp)
         assert Map.has_key?(point, :value)
@@ -451,7 +451,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       hourly = view.assigns.metrics[:hourly_breakdown] || []
 
-      if length(hourly) > 0 do
+      if hourly != [] do
         first_hour = List.first(hourly)
         assert Map.has_key?(first_hour, :hour)
         assert Map.has_key?(first_hour, :operations)
@@ -465,7 +465,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
       hourly = view.assigns.metrics[:hourly_breakdown] || []
 
       # Should have data for all 24 hours
-      if length(hourly) > 0 do
+      if hourly != [] do
         hours = Enum.map(hourly, & &1.hour)
         assert Enum.all?(hours, fn h -> h >= 0 and h <= 23 end)
       end
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       hourly_trend = view.assigns.metrics[:hourly_trend] || []
 
-      if length(hourly_trend) > 0 do
+      if hourly_trend != [] do
         first_hour = List.first(hourly_trend)
         assert Map.has_key?(first_hour, :hour)
         assert Map.has_key?(first_hour, :latency)

@@ -164,7 +164,7 @@ defmodule PrismaticWeb.RouteTestGenerators do
   ## Examples
 
       check all local <- local_part_generator() do
-        assert String.length(local) >= 1
+        assert String.local != []
         assert String.match?(local, ~r/^[a-z0-9._+-]+$/)
       end
   """
@@ -739,7 +739,7 @@ defmodule PrismaticWeb.RouteTestGenerators do
 
       check all name <- company_name_generator() do
         assert is_binary(name)
-        assert String.length(name) > 0
+        assert String.name != []
       end
   """
   @spec company_name_generator() :: StreamData.t(String.t())
@@ -844,7 +844,7 @@ defmodule PrismaticWeb.RouteTestGenerators do
   """
   @spec valid_slug?(String.t()) :: boolean()
   def valid_slug?(slug) when is_binary(slug) do
-    String.match?(slug, ~r/^[a-z0-9-]+$/) and String.length(slug) > 0
+    String.match?(slug, ~r/^[a-z0-9-]+$/) and String.slug() != []
   end
 
   def valid_slug?(_), do: false

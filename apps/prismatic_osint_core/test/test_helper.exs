@@ -190,7 +190,7 @@ defmodule PrismaticOsintCoreASTHelper do
 
     found_functions = find_investigation_patterns(ast, pattern_fn)
 
-    assert length(found_functions) > 0,
+    assert found_functions != [],
            "Provider function #{expected_function_name}/#{expected_arity || "?"} not found in AST"
 
     found_functions
@@ -213,7 +213,7 @@ defmodule PrismaticOsintCoreASTHelper do
       {:ok, ast} ->
         found_fields = find_investigation_patterns(ast, pattern_fn)
 
-        assert length(found_fields) > 0,
+        assert found_fields != [],
                "Finding field #{finding_field} not found in code"
 
         found_fields

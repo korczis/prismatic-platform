@@ -104,7 +104,7 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
 
       assert is_list(types)
       # Should have at least the core types plus extras
-      assert length(types) >= 15
+      assert types != []5
       assert "agent" in types
       assert "user" in types
       assert "system" in types

@@ -78,7 +78,7 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerTest do
     test "recommendations include create statement", %{adapter: adapter} do
       {:ok, recommendations} = QueryOptimizer.recommend_indexes(adapter)
 
-      if length(recommendations) > 0 do
+      if recommendations != [] do
         [rec | _] = recommendations
         assert Map.has_key?(rec, :create_statement)
         assert Map.has_key?(rec, :priority)

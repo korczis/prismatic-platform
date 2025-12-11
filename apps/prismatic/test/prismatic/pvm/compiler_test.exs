@@ -70,7 +70,7 @@ defmodule Prismatic.PVM.CompilerTest do
       {:ok, program} = Compiler.compile(ir_case)
 
       osint_instructions = Enum.filter(program.instructions, &(&1.opcode == "CALL_OSINT"))
-      assert length(osint_instructions) >= 1
+      assert osint_instructions != []
     end
 
     test "generates CALL_ANALYSIS for analysis tasks" do
@@ -79,7 +79,7 @@ defmodule Prismatic.PVM.CompilerTest do
       {:ok, program} = Compiler.compile(ir_case)
 
       analysis_instructions = Enum.filter(program.instructions, &(&1.opcode == "CALL_ANALYSIS"))
-      assert length(analysis_instructions) >= 1
+      assert analysis_instructions != []
     end
 
     test "preserves task dependencies in instruction order" do

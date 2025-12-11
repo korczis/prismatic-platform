@@ -284,7 +284,7 @@ defmodule Prismatic.Chaos.Injectors.DataCorruptTest do
 
       # Assert
       frames = Blackboard.query(blackboard, %{type: :chaos_injection})
-      assert length(frames) > 0
+      assert frames != []
 
       injection_frame = hd(frames)
       assert injection_frame.injector == :data_corrupt

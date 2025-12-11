@@ -297,7 +297,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
 
       # Verify compilation progress events
       progress_events = filter_events(events, "llm_pvm_compilation_progress")
-      assert length(progress_events) > 0
+      assert progress_events != []
       assert Enum.all?(progress_events, &(&1.user_id == user.id))
 
       # Verify compilation completion event
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
 
       # Verify MCP coordination events
       mcp_events = filter_events(events, "mcp_coordination")
-      assert length(mcp_events) > 0
+      assert mcp_events != []
       assert Enum.any?(mcp_events, &(&1.action == "agent_coordination"))
       assert Enum.any?(mcp_events, &(&1.action == "shared_memory_update"))
 

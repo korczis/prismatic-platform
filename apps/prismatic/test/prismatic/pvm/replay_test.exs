@@ -100,7 +100,7 @@ defmodule Prismatic.PVM.ReplayTest do
 
       assert comparison.identical == false
       missing_diffs = Enum.filter(comparison.differences, &(&1.type == :missing_in_a))
-      assert length(missing_diffs) > 0
+      assert missing_diffs != []
     end
 
     test "detects missing artifacts in second set" do
@@ -111,7 +111,7 @@ defmodule Prismatic.PVM.ReplayTest do
 
       assert comparison.identical == false
       missing_diffs = Enum.filter(comparison.differences, &(&1.type == :missing_in_b))
-      assert length(missing_diffs) > 0
+      assert missing_diffs != []
     end
   end
 

@@ -210,7 +210,7 @@ defmodule Darwinization.IntegrationTest do
         status: :active,
         task_type: "email_investigation"
       ]})
-      assert length(active_email) >= 1
+      assert active_email != []
       assert Enum.all?(active_email, &(&1.status == :active and &1.task_type == "email_investigation"))
     end
   end

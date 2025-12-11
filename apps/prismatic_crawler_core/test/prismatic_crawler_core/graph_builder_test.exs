@@ -92,7 +92,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       assert {:ok, graph} = GraphBuilder.build_osint_graph(artifacts)
 
       phone_entities = Enum.filter(Map.values(graph.entities), &(&1.type == :phone))
-      assert length(phone_entities) >= 1
+      assert phone_entities != []
 
       phone = hd(phone_entities)
       assert String.contains?(phone.attributes.number, "555")
@@ -111,7 +111,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       assert {:ok, graph} = GraphBuilder.build_osint_graph(artifacts)
 
       url_entities = Enum.filter(Map.values(graph.entities), &(&1.type == :url))
-      assert length(url_entities) >= 1
+      assert url_entities != []
 
       urls = Enum.map(url_entities, & &1.attributes.url)
       assert "https://example.com" in urls or "http://demo.org" in urls
@@ -134,7 +134,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
 
       employment_rels = Enum.filter(graph.relationships, &(&1.type == :works_at))
 
-      if length(employment_rels) > 0 do
+      if employment_rels != [] do
         rel = hd(employment_rels)
         assert rel.from_id == "person_john_doe"
         assert rel.to_id == "company_acme_corp"
@@ -156,7 +156,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
 
       ownership_rels = Enum.filter(graph.relationships, &(&1.type == :owns))
 
-      if length(ownership_rels) > 0 do
+      if ownership_rels != [] do
         rel = hd(ownership_rels)
         assert rel.from_id == "person_john_doe"
         assert rel.to_id == "company_acme_corp"
@@ -177,7 +177,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
 
       location_rels = Enum.filter(graph.relationships, &(&1.type == :located_at))
 
-      if length(location_rels) > 0 do
+      if location_rels != [] do
         rel = hd(location_rels)
         assert rel.from_id == "company_acme_corp"
         assert rel.to_id == "location_prague"
@@ -314,15 +314,15 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       entities = GraphBuilder.extract_entities(artifact)
 
       assert is_list(entities)
-      assert length(entities) >= 1
+      assert entities != []
 
       # Should have email entity
       email_entities = Enum.filter(entities, &(&1.type == :email))
-      assert length(email_entities) >= 1
+      assert email_entities != []
 
       # Should have phone entity
       phone_entities = Enum.filter(entities, &(&1.type == :phone))
-      assert length(phone_entities) >= 1
+      assert phone_entities != []
 
       # All entities should have source URL
       for entity <- entities do
@@ -384,7 +384,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       # Check for employment relationship
       work_rels = Enum.filter(relationships, &(&1.type == :works_at))
 
-      if length(work_rels) > 0 do
+      if work_rels != [] do
         rel = hd(work_rels)
         assert rel.from_id == "person_john_doe"
         assert rel.to_id == "company_acme_corp"
@@ -395,7 +395,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       # Check for ownership relationship
       own_rels = Enum.filter(relationships, &(&1.type == :owns))
 
-      if length(own_rels) > 0 do
+      if own_rels != [] do
         rel = hd(own_rels)
         assert rel.from_id == "person_john_doe"
         assert rel.to_id == "company_acme_corp"
@@ -436,7 +436,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       relationships = GraphBuilder.create_relationships(entities)
 
       assert is_list(relationships)
-      assert length(relationships) >= 1
+      assert relationships != []
 
       # Should create bidirectional connections
       john_to_email =
@@ -491,7 +491,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
             (rel.from_id == "email_1" and rel.to_id == "person_1")
         end)
 
-      assert length(page1_relationships) >= 1
+      assert page1_relationships != []
 
       # Should not create relationships across different sources
       cross_page_relationships =
@@ -515,7 +515,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       entities = GraphBuilder.extract_entities(artifact)
       email_entities = Enum.filter(entities, &(&1.type == :email))
 
-      if length(email_entities) > 0 do
+      if email_entities != [] do
         email_entity = hd(email_entities)
         # ID should be sanitized (lowercase, special chars replaced)
         assert String.starts_with?(email_entity.id, "email_")
@@ -533,7 +533,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       entities = GraphBuilder.extract_entities(artifact)
       email_entities = Enum.filter(entities, &(&1.type == :email))
 
-      if length(email_entities) > 0 do
+      if email_entities != [] do
         email_entity = hd(email_entities)
         assert email_entity.attributes.domain == "sub.example.com"
         assert email_entity.attributes.address == "user@sub.example.com"

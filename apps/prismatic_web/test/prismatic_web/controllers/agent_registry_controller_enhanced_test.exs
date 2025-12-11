@@ -22,7 +22,7 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
     # Ensure we have test agents available
     all_agents = AgentRegistry.list_agents()
 
-    sample_agent = if length(all_agents) > 0, do: hd(all_agents)
+    sample_agent = if all_agents != [], do: hd(all_agents)
 
     %{
       all_agents: all_agents,
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
 
   describe "GET /api/agents - Search Functionality" do
     test "searches by agent name", %{conn: conn, all_agents: agents} do
-      if length(agents) > 0 do
+      if agents != [] do
         test_agent = hd(agents)
         # Search for first few characters of name
         search_term = String.slice(test_agent.name, 0, 5)

@@ -235,7 +235,7 @@ defmodule Prismatic.Orchestration.Workflow.ExecutorTest do
 
       # Artifacts should be emitted (can verify via Artifact.list)
       artifacts = Artifact.list(run.session_id)
-      assert length(artifacts) > 0
+      assert artifacts != []
 
       # Verify artifact contains job output
       artifact = hd(artifacts)

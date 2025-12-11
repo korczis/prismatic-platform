@@ -65,7 +65,7 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
       case ProviderManager.list_models_for_provider("lmstudio") do
         {:ok, models} ->
           assert is_list(models)
-          assert length(models) > 0
+          assert models != []
           IO.puts("\n✓ Available LM Studio models: #{inspect(models)}")
 
         {:error, reason} ->
@@ -107,7 +107,7 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
           [first_choice | _] = response["choices"]
           content = get_in(first_choice, ["message", "content"])
           assert is_binary(content)
-          assert String.length(content) > 0
+          assert String.content() != []
 
           IO.puts("\n✓ LM Studio response: #{content}")
 
@@ -133,7 +133,7 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
         {:ok, response} ->
           content = get_in(response, ["choices", Access.at(0), "message", "content"])
           assert is_binary(content)
-          assert String.length(content) > 0
+          assert String.content() != []
 
           IO.puts("\n✓ LM Studio Czech response: #{content}")
 
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
       case ProviderManager.chat("lmstudio", model, messages, config, opts) do
         {:ok, _result} ->
           IO.puts("\n✓ LM Studio streaming: #{length(chunks)} chunks received")
-          assert length(chunks) > 0
+          assert chunks != []
 
         {:error, :streaming_not_supported} ->
           IO.puts("\n⚠️  LM Studio streaming not implemented yet")

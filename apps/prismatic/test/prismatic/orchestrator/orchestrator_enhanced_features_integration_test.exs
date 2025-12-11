@@ -52,7 +52,7 @@ defmodule Prismatic.Orchestrator.EnhancedFeaturesIntegrationTest do
       # Step 6: Analyze dependency chains
       {:ok, chains} = DAGRenderer.analyze_dependency_chains(jobs)
 
-      assert length(chains) >= 1
+      assert chains != []
 
       # Step 7: Get execution levels
       {:ok, levels} = DAGRenderer.get_execution_levels(jobs)
@@ -167,11 +167,11 @@ defmodule Prismatic.Orchestrator.EnhancedFeaturesIntegrationTest do
       mermaid_with_metadata = DAGRenderer.render_mermaid(jobs, show_metadata: true)
 
       # All should render successfully
-      assert String.length(ascii) > 0
-      assert String.length(ascii_compact) > 0
-      assert String.length(ascii_with_metadata) > 0
-      assert String.length(mermaid) > 0
-      assert String.length(mermaid_with_metadata) > 0
+      assert String.ascii() != []
+      assert String.ascii_compact() != []
+      assert String.ascii_with_metadata() != []
+      assert String.mermaid() != []
+      assert String.mermaid_with_metadata() != []
 
       # Compact should be shorter than full
       assert String.length(ascii_compact) < String.length(ascii)

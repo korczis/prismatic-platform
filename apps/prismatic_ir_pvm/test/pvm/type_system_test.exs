@@ -42,7 +42,7 @@ defmodule PVM.TypeSystemTest do
 
       # csv_parse expects string, not http_response
       assert {:error, errors} = TypeSystem.infer_register_types(instructions)
-      assert length(errors) > 0
+      assert errors != []
     end
 
     test "handles type conversions" do

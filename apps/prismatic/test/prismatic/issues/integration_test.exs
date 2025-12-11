@@ -17,12 +17,13 @@ defmodule Prismatic.Issues.IntegrationTest do
   describe "full issue lifecycle" do
     test "creates and tracks issue through complete workflow" do
       # Create an issue - it automatically transitions to :todo
-      {:ok, issue} = Issues.create_issue(%{
-        title: "Test Issue",
-        description: "Test description",
-        priority: :p1,
-        labels: [:testing, :integration]
-      })
+      {:ok, issue} =
+        Issues.create_issue(%{
+          title: "Test Issue",
+          description: "Test description",
+          priority: :p1,
+          labels: [:testing, :integration]
+        })
 
       assert issue.title == "Test Issue"
       # create_issue automatically transitions to :todo
@@ -146,17 +147,20 @@ defmodule Prismatic.Issues.IntegrationTest do
 
     test "filters issues by labels" do
       # Use valid labels from @standard_labels
-      {:ok, bug_issue} = Issues.create_issue(%{
-        title: "Bug Issue - labels test",
-        labels: [:bugfix, :security]
-      })
-      {:ok, feature_issue} = Issues.create_issue(%{
-        title: "Feature Issue - labels test",
-        labels: [:feature, :frontend]
-      })
+      {:ok, bug_issue} =
+        Issues.create_issue(%{
+          title: "Bug Issue - labels test",
+          labels: [:bugfix, :security]
+        })
 
-      bugfix_issues = Issues.list_issues(labels: [:bugfix])
-      feature_issues = Issues.list_issues(labels: [:feature])
+      {:ok, feature_issue} =
+        Issues.create_issue(%{
+          title: "Feature Issue - labels test",
+          labels: [:feature, :frontend]
+        })
+
+      bugfix_issues = Issues.list_issues(labels: ~w(bugfix)a)
+      feature_issues = Issues.list_issues(labels: ~w(feature)a)
 
       assert Enum.any?(bugfix_issues, &(&1.id == bug_issue.id))
       assert Enum.any?(feature_issues, &(&1.id == feature_issue.id))

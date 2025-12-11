@@ -92,7 +92,7 @@ defmodule PrismaticStorageCore.Property.StorablePropertyTest do
               key <- string(:alphanumeric, min_length: 1, max_length: 100),
               max_runs: 100
             ) do
-        assert String.length(key) >= 1
+        assert String.key() != []
       end
     end
   end
@@ -124,7 +124,7 @@ defmodule PrismaticStorageCore.Property.StorablePropertyTest do
 
     property "batch size is within bounds" do
       check all(batch <- storage_batch(min_size: 5, max_size: 20), max_runs: 50) do
-        assert length(batch) >= 1
+        assert batch != []
         assert length(batch) <= 20
       end
     end

@@ -141,7 +141,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if length(failures) > 0 do
+    if failures != [] do
       flunk("""
       Circuit breaker assertion failed
 
@@ -212,7 +212,7 @@ defmodule Prismatic.MendelCase.Assertions do
         not Map.has_key?(plan, field)
       end)
 
-    if length(missing_fields) > 0 do
+    if missing_fields != [] do
       flunk("Plan missing required fields: #{inspect(missing_fields)}")
     end
 
@@ -307,7 +307,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if length(violations) > 0 do
+    if violations != [] do
       flunk("""
       Resource usage assertion failed
 
@@ -361,7 +361,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if length(violations) > 0 do
+    if violations != [] do
       flunk("""
       Latency percentile assertion failed
 
@@ -404,7 +404,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if length(mismatches) > 0 do
+    if mismatches != [] do
       flunk("""
       Component coordination assertion failed
 
@@ -557,7 +557,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if length(violations) > 0 do
+    if violations != [] do
       flunk("""
       Telemetry events assertion failed
 
@@ -590,7 +590,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if length(violations) > 0 do
+    if violations != [] do
       flunk("""
       Metric statistics assertion failed
 

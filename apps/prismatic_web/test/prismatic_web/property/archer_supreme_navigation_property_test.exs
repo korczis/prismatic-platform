@@ -390,7 +390,7 @@ defmodule PrismaticWeb.Property.ArcherSupremeNavigationPropertyTest do
           label == String.trim(label) and not String.starts_with?(label, " ")
         end)
 
-      meaningful_labels and consistent_case and length(labels) > 0
+      meaningful_labels and consistent_case and labels != []
     end
   end
 

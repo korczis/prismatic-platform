@@ -155,7 +155,7 @@ defmodule Prismatic.Healing.WarningSupervisorTest do
       assert Process.alive?(pid)
 
       children = Supervisor.which_children(pid)
-      assert length(children) > 0
+      assert children != []
     end
 
     test "disables components when configured" do

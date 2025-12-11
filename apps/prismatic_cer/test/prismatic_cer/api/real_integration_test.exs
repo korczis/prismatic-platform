@@ -543,7 +543,7 @@ defmodule PrismaticCer.API.RealIntegrationTest do
         |> Enum.filter(fn {code, _} -> code == 200 end)
         |> Enum.map(fn {_, duration} -> duration end)
         |> then(fn durations ->
-          if length(durations) > 0 do
+          if durations != [] do
             Enum.sum(durations) / length(durations)
           else
             0

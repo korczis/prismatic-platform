@@ -242,7 +242,7 @@ defmodule Prismatic.Orchestrator.CrossComponentIntegrationTest do
       assert is_list(suggestions)
 
       # If suggestions exist, verify structure
-      if length(suggestions) > 0 do
+      if suggestions != [] do
         top_suggestion = hd(suggestions)
         assert Map.has_key?(top_suggestion, :template)
         assert Map.has_key?(top_suggestion, :confidence)
@@ -391,14 +391,14 @@ defmodule Prismatic.Orchestrator.CrossComponentIntegrationTest do
 
       # Step 2: Template Composition (use osint_basic as fallback)
       top_template =
-        if length(suggestions) > 0, do: hd(suggestions).template, else: :osint_basic
+        if suggestions != [], do: hd(suggestions).template, else: :osint_basic
 
       composition_specs = [
         %{template: top_template, params: Map.put(context, :identifier, "e2e@test.com")}
       ]
 
       {:ok, composed_jobs} = TemplateComposer.compose_sequential(session, composition_specs)
-      assert length(composed_jobs) > 0
+      assert composed_jobs != []
 
       # Step 3: Plan Validation (verify structure is correct)
       # Verify all jobs have session_id
@@ -406,7 +406,7 @@ defmodule Prismatic.Orchestrator.CrossComponentIntegrationTest do
 
       # Step 4: Visualization
       ascii_viz = DAGRenderer.render_ascii(composed_jobs)
-      assert String.length(ascii_viz) > 0
+      assert String.ascii_viz() != []
 
       # Step 5: Execution
       state = %{
@@ -489,7 +489,7 @@ defmodule Prismatic.Orchestrator.CrossComponentIntegrationTest do
           identifier: "miss@test.com"
         })
 
-      assert length(jobs) > 0
+      assert jobs != []
     end
 
     test "health checks handle component unavailability", _context do

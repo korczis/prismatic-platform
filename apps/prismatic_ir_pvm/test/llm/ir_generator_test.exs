@@ -608,7 +608,7 @@ defmodule LLM.IRGeneratorTestTest do
       # Each validation error should be a list of error strings
       for errors <- metrics.validation_errors do
         assert is_list(errors)
-        assert length(errors) > 0
+        assert errors != []
       end
     end
   end

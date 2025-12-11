@@ -194,13 +194,13 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
 
     test "list_reports/1 filters by status" do
       draft_reports = OsintPersistent.list_reports(status: :draft)
-      assert length(draft_reports) > 0
+      assert draft_reports != []
       assert Enum.all?(draft_reports, fn r -> r.status.current_status == :draft end)
     end
 
     test "list_reports/1 filters by analyst" do
       analyst_reports = OsintPersistent.list_reports(analyst: "security@example.com")
-      assert length(analyst_reports) >= 1
+      assert analyst_reports != []
       assert Enum.all?(analyst_reports, fn r -> r.metadata.analyst == "security@example.com" end)
     end
 
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
     test "search_reports/2 finds reports by text content", %{reports: _reports} do
       # Search for malware-related reports
       malware_reports = OsintPersistent.search_reports("malware")
-      assert length(malware_reports) >= 1
+      assert malware_reports != []
 
       malware_report =
         Enum.find(malware_reports, fn r ->
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
 
       # Search for domain-related reports
       domain_reports = OsintPersistent.search_reports("domain")
-      assert length(domain_reports) >= 1
+      assert domain_reports != []
 
       domain_report =
         Enum.find(domain_reports, fn r ->
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
 
       critical_draft_reports = OsintPersistent.search_reports("", filters)
 
-      if length(critical_draft_reports) > 0 do
+      if critical_draft_reports != [] do
         assert Enum.all?(critical_draft_reports, fn r ->
                  r.status.current_status == :draft and r.metadata.priority == :critical
                end)

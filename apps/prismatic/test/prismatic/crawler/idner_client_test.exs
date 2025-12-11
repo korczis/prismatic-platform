@@ -268,7 +268,7 @@ defmodule Prismatic.Crawler.IdnerClientTest do
       {:ok, articles} = IdnerClient.fetch_articles_page(1)
 
       # If we got articles, verify they have correct structure
-      if length(articles) > 0 do
+      if articles != [] do
         # Articles from fetch_articles_page are just URLs
         assert Enum.all?(articles, &is_binary/1)
       end

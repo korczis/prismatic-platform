@@ -256,7 +256,7 @@ defmodule Prismatic.MCP.BlackboardEdgeCasesTest do
 
       assert {:ok, matches} = results
       assert is_list(matches)
-      assert length(matches) > 0
+      assert matches != []
 
       # Query should be reasonably fast (< 500ms for 500 items)
       assert time_us < 500_000

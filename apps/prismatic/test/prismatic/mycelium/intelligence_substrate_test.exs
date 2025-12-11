@@ -144,7 +144,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
 
       assert {:ok, decisions} = GenServer.call(substrate, {:route_event, event})
       assert is_list(decisions)
-      assert length(decisions) > 0
+      assert decisions != []
     end
 
     test "routes OSINT signal detected event", %{substrate: substrate} do
@@ -158,7 +158,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
 
       assert {:ok, decisions} = GenServer.call(substrate, {:route_event, event})
       assert is_list(decisions)
-      assert length(decisions) > 0
+      assert decisions != []
     end
 
     test "routes emergent pattern event to all domains", %{substrate: substrate} do

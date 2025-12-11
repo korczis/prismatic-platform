@@ -38,7 +38,7 @@ defmodule LLM.LMStudioClientTest do
 
         assert {:ok, response} = LMStudioClient.generate(prompt, opts)
         assert is_binary(response)
-        assert String.length(response) > 0
+        assert String.response != []
       else
         IO.puts("Skipping: Set LM_STUDIO_AVAILABLE=1 and LM_STUDIO_MODEL to run")
       end
@@ -116,7 +116,7 @@ defmodule LLM.LMStudioClientTest do
           {:ok, models} ->
             assert is_list(models)
 
-            if length(models) > 0 do
+            if models != [] do
               model = List.first(models)
               assert Map.has_key?(model, :id)
               assert Map.has_key?(model, :type)
@@ -147,7 +147,7 @@ defmodule LLM.LMStudioClientTest do
         case result do
           {:ok, model_name} ->
             assert is_binary(model_name)
-            assert String.length(model_name) > 0
+            assert String.model_name != []
 
           {:error, "No model loaded in LM Studio"} ->
             # This is acceptable if no model is loaded
@@ -309,7 +309,7 @@ defmodule LLM.LMStudioClientTest do
 
         {:error, error} ->
           assert is_binary(error)
-          assert String.length(error) > 0
+          assert String.error != []
       end
     end
 
@@ -333,7 +333,7 @@ defmodule LLM.LMStudioClientTest do
         {:ok, models} ->
           assert is_list(models)
           # If successful, verify structure
-          if length(models) > 0 do
+          if models != [] do
             model = List.first(models)
             assert Map.has_key?(model, :id)
           end
@@ -349,7 +349,7 @@ defmodule LLM.LMStudioClientTest do
       case LMStudioClient.current_model(timeout: 1000) do
         {:ok, model_name} ->
           assert is_binary(model_name)
-          assert String.length(model_name) > 0
+          assert String.model_name != []
 
         {:error, "No model loaded in LM Studio"} ->
           # This is expected when no model is loaded
@@ -386,7 +386,7 @@ defmodule LLM.LMStudioClientTest do
         {:error, error_msg} ->
           assert is_binary(error_msg)
           # Error should not be empty
-          assert String.length(error_msg) > 0
+          assert String.error_msg != []
       end
     end
 

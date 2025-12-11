@@ -255,7 +255,7 @@ defmodule PrismaticIrPvm.MyceliumIntegrationTest do
         end
 
         assert is_list(valid_transitions)
-        assert length(valid_transitions) > 0
+        assert valid_transitions != []
       end
     end
 

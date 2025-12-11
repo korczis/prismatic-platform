@@ -23,7 +23,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
 
       # Currently disabled, so expect no issues
       # When re-enabled, should detect 2 unused aliases
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects single unused alias" do
@@ -39,7 +39,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
 
       issues = run_check(UnusedAlias, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects unused aliases with as option" do
@@ -57,7 +57,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Should detect both unused aliases when enabled
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects unused nested aliases" do
@@ -74,7 +74,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Should detect all three unused aliases when enabled
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -92,7 +92,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
 
       issues = run_check(UnusedAlias, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores used alias in pattern matching" do
@@ -108,7 +108,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
 
       issues = run_check(UnusedAlias, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores used alias in type specifications" do
@@ -125,7 +125,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
 
       issues = run_check(UnusedAlias, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores used alias with 'as' option" do
@@ -141,7 +141,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
 
       issues = run_check(UnusedAlias, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores partially used nested aliases" do
@@ -159,7 +159,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Should detect 2 unused aliases (Post, Comment) when enabled
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -182,7 +182,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Should detect 2 unused aliases (Post, Category) when enabled
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles aliases in different contexts" do
@@ -208,7 +208,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Should detect Post as unused when enabled
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -224,7 +224,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
 
       issues = run_check(UnusedAlias, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles aliases in guards" do
@@ -241,7 +241,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Constants should not be flagged as unused
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles aliases in module attributes" do
@@ -260,7 +260,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Config should not be flagged as unused
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles aliases in comprehensions" do
@@ -277,7 +277,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # User should not be flagged as unused
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles aliases in pipe operations" do
@@ -296,7 +296,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Transformer should not be flagged as unused
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles aliases in function capture" do
@@ -313,7 +313,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Processor should not be flagged as unused
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -334,7 +334,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Should detect PostRepo as unused when enabled
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles aliases with common names" do
@@ -353,7 +353,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Both are actually used in this case
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles aliases in macro definitions" do
@@ -372,7 +372,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Helper should not be flagged as unused
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -393,7 +393,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues = run_check(UnusedAlias, code)
 
       # Verify that the check is disabled and returns no issues
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "check correctly identifies when re-enabled" do
@@ -427,9 +427,9 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
       issues2 = run_check(UnusedAlias, code_with_used)
 
       # Should be 1 when enabled
-      assert length(issues1) == 0
+      assert issues1 == []
       # Should remain 0 when enabled
-      assert length(issues2) == 0
+      assert issues2 == []
     end
   end
 
@@ -448,7 +448,7 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
 
       # For now, main run returns empty because check is disabled
       issues = run_check(UnusedAlias, code)
-      assert length(issues) == 0
+      assert issues == []
 
       # When enabled, the message should be:
       # "Unused alias UnusedModule. Remove it or use it."

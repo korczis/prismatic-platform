@@ -237,7 +237,7 @@ defmodule Prismatic.Pipeline.DetectionPipelineTest do
       # Verify signals are preserved
       reloaded_ctx = SessionContext.get(ctx.id)
       signals = DetectionBridge.get_signals(reloaded_ctx)
-      assert length(signals) > 0
+      assert signals != []
     end
   end
 

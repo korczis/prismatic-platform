@@ -651,7 +651,7 @@ defmodule PrismaticWeb.Routes.ExhaustiveRouteCoverageTest do
         routes = Enum.filter(@all_routes, &(&1.method == method))
 
         # Verify we have routes for each method or log if missing
-        if length(routes) == 0 do
+        if routes == [] do
           IO.puts("Note: No #{method} routes found in router")
         end
       end

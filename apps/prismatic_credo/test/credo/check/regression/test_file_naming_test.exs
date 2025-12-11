@@ -21,7 +21,7 @@ defmodule Credo.Check.Regression.TestFileNamingTest do
       source = create_source_with_path(code, "test/my_module_test.exs")
       issues = TestFileNaming.run(source, [])
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores correctly named test files with longer paths" do
@@ -38,7 +38,7 @@ defmodule Credo.Check.Regression.TestFileNamingTest do
       source = create_source_with_path(code, "test/my_app/user_test.exs")
       issues = TestFileNaming.run(source, [])
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores correctly named test files in nested directories" do
@@ -55,7 +55,7 @@ defmodule Credo.Check.Regression.TestFileNamingTest do
       source = create_source_with_path(code, "test/my_app/controllers/user_controller_test.exs")
       issues = TestFileNaming.run(source, [])
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -127,7 +127,7 @@ defmodule Credo.Check.Regression.TestFileNamingTest do
 
       # This file won't be flagged because it doesn't end with .exs
       # Only .exs files in test directory are checked
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects underscore variations" do
@@ -159,7 +159,7 @@ defmodule Credo.Check.Regression.TestFileNamingTest do
       source = create_source_with_path(code, "lib/my_module_tests.exs")
       issues = TestFileNaming.run(source, [])
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores files in test/support directory" do
@@ -172,7 +172,7 @@ defmodule Credo.Check.Regression.TestFileNamingTest do
       source = create_source_with_path(code, "test/support/test_helper.exs")
       issues = TestFileNaming.run(source, [])
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores files in nested test/support directories" do
@@ -185,7 +185,7 @@ defmodule Credo.Check.Regression.TestFileNamingTest do
       source = create_source_with_path(code, "test/support/data/data_helper.exs")
       issues = TestFileNaming.run(source, [])
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects files in test subdirectories" do
@@ -209,7 +209,7 @@ defmodule Credo.Check.Regression.TestFileNamingTest do
       source = create_source_with_path(code, "test/config.txt")
       issues = TestFileNaming.run(source, [])
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -377,7 +377,7 @@ defmodule Credo.Check.Regression.TestFileNamingTest do
         source = create_source_with_path(code, "test/#{pattern}")
         issues = TestFileNaming.run(source, [])
 
-        assert length(issues) == 0, "Unexpected issue for valid pattern: #{pattern}"
+        assert issues == [], "Unexpected issue for valid pattern: #{pattern}"
       end
     end
   end

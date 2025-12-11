@@ -69,7 +69,7 @@ defmodule PVM.RuntimeETSDebugTest do
     Logger.info("Checkpoints table (#{checkpoints_table}) info: #{inspect(checkpoints_info)}")
 
     # Check if the RuntimeETS process is actually the owner of any tables
-    if length(pvm_tables) > 0 do
+    if pvm_tables != [] do
       Enum.each(pvm_tables, fn table ->
         info = :ets.info(table)
         if info != :undefined do

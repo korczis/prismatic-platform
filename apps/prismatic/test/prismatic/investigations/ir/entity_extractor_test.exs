@@ -117,7 +117,7 @@ defmodule Prismatic.Investigations.IR.EntityExtractorTest do
       types = Enum.map(result.entities, & &1.type) |> Enum.uniq()
       assert "email" in types
       # Phone and company may or may not be extracted depending on patterns
-      assert length(types) >= 1
+      assert types != []
     end
   end
 

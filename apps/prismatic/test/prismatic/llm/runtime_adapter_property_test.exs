@@ -384,7 +384,7 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
         ])
 
       snapshot_files = Path.wildcard(snapshot_file)
-      assert length(snapshot_files) >= 1
+      assert snapshot_files != []
 
       # Verify snapshot contains expected data
       [actual_snapshot_file] = snapshot_files

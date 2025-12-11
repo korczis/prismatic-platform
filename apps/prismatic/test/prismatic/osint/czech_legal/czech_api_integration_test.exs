@@ -130,7 +130,7 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
         {:ok, results} ->
           assert is_list(results)
 
-          if length(results) > 0 do
+          if results != [] do
             result = hd(results)
             assert Map.has_key?(result, :case_number)
             assert Map.has_key?(result, :debtor_name)
@@ -185,7 +185,7 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
           {:ok, results} ->
             assert is_list(results)
 
-            if length(results) > 0 do
+            if results != [] do
               result = hd(results)
               assert Map.has_key?(result, :case_number) or Map.has_key?(result, :id)
             end

@@ -124,7 +124,7 @@ defmodule Prismatic.Integration.Mycelium.CrossDomainPropagationTest do
       result = Propagator.propagate_patterns([pattern], [:web])
 
       assert {:ok, results} = result
-      assert length(results) >= 1
+      assert results != []
 
       web_result = Enum.find(results, fn r -> r.target_domain == :web end)
       assert web_result != nil
@@ -215,8 +215,8 @@ defmodule Prismatic.Integration.Mycelium.CrossDomainPropagationTest do
       nabla_pattern = %{nabla_pattern | domain: :nabla}
       {:ok, results2} = Propagator.propagate_patterns([nabla_pattern], [:catch])
 
-      assert length(results1) >= 1
-      assert length(results2) >= 1
+      assert results1 != []
+      assert results2 != []
     end
 
     test "multi-domain propagation maintains pattern integrity" do

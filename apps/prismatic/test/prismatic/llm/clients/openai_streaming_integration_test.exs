@@ -43,7 +43,7 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingIntegrationTest do
 
         # Verify we received tokens
         received_tokens = collect_tokens([])
-        assert length(received_tokens) > 0
+        assert received_tokens != []
 
         # Verify complete response
         assert is_binary(response)

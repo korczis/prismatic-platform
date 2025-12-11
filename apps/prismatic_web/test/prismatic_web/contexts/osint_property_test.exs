@@ -453,8 +453,8 @@ defmodule PrismaticWeb.Contexts.OsintPropertyTest do
         upper_results = Osint.search_reports(String.upcase(email), %{})
 
         # Should find both regardless of case
-        assert length(lower_results) >= 1
-        assert length(upper_results) >= 1
+        assert lower_results != []
+        assert upper_results != []
       end
     end
   end

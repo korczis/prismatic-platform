@@ -106,7 +106,7 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
       patches = Semantic.diff(base, modified)
 
       # Should have exactly one change
-      assert length(patches) > 0
+      assert patches != []
 
       # Applying patches should recreate modified map
       result = Semantic.apply_patches(base, patches)
@@ -146,7 +146,7 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
       assert is_binary(preview)
 
       # Should contain operation markers
-      if length(patches) > 0 do
+      if patches != [] do
         has_markers = String.contains?(preview, "+") or
                      String.contains?(preview, "-") or
                      String.contains?(preview, "~")

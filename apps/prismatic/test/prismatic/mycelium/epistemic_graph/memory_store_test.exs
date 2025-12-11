@@ -150,7 +150,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStoreTest do
         MemoryStore.insert_node(:hypothesis, %{hyp: "test2"}, entropy: 0.8, confidence: 0.6)
 
       {:ok, filtered} = MemoryStore.list_nodes(%{max_entropy: 0.5})
-      assert length(filtered) > 0
+      assert filtered != []
       assert Enum.all?(filtered, fn n -> n.entropy <= 0.5 end)
     end
 
@@ -176,7 +176,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStoreTest do
           since: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :second)
         })
 
-      assert length(recent) >= 1
+      assert recent != []
     end
 
     test "combines multiple filters" do
@@ -186,7 +186,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStoreTest do
           min_confidence: 0.8
         })
 
-      assert length(nodes) >= 1
+      assert nodes != []
       assert Enum.all?(nodes, fn n -> n.type == :belief and n.confidence >= 0.8 end)
     end
   end

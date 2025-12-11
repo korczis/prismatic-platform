@@ -291,7 +291,7 @@ defmodule Prismatic.Mycelium.KuzuStoreTest do
     test "filters by maximum entropy" do
       assert {:ok, low_entropy} = KuzuStore.list_nodes(%{max_entropy: 0.6})
 
-      assert length(low_entropy) >= 1
+      assert low_entropy != []
       assert Enum.all?(low_entropy, fn n -> n.entropy <= 0.6 end)
     end
 

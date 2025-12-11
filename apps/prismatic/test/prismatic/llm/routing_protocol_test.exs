@@ -53,7 +53,7 @@ defmodule Prismatic.LLM.RoutingProtocolTest do
       trace = RoutingProtocol.decision_trace(request, {:ok, provider}, [])
 
       assert is_list(trace)
-      assert length(trace) > 0
+      assert trace != []
 
       # Check trace entry structure
       entry = hd(trace)
@@ -116,7 +116,7 @@ defmodule Prismatic.LLM.RoutingProtocolTest do
       trace = RoutingProtocol.decision_trace(request, {:ok, provider}, [])
 
       assert is_list(trace)
-      assert length(trace) > 0
+      assert trace != []
 
       # Check for capability analysis in trace
       capability_entry =
@@ -140,7 +140,7 @@ defmodule Prismatic.LLM.RoutingProtocolTest do
       assert {:ok, provider, trace} = RoutingProtocol.route_with_trace(request, [])
       assert is_atom(provider)
       assert is_list(trace)
-      assert length(trace) > 0
+      assert trace != []
     end
 
     test "emits telemetry events" do
@@ -209,7 +209,7 @@ defmodule Prismatic.LLM.RoutingProtocolTest do
         {:error, :all_strategies_failed, trace} ->
           # All strategies failed, but trace should show attempts
           assert is_list(trace)
-          assert length(trace) > 0
+          assert trace != []
       end
     end
 
@@ -308,7 +308,7 @@ defmodule Prismatic.LLM.RoutingProtocolTest do
              ) do
           {:ok, _provider, trace} ->
             # Successful routing should have at least one trace entry
-            length(trace) >= 1
+            trace != []
 
           {:error, _reason, trace} ->
             # Failed routing should still have trace entries from attempts

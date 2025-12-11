@@ -241,7 +241,7 @@ defmodule PVM.ExecutionCoordinatorTest do
       # Give them time to register
       {:ok, executions} = ExecutionCoordinator.list_executions(coordinator)
       assert is_list(executions)
-      assert length(executions) >= 1
+      assert executions != []
     end
 
     test "execution list contains expected fields", %{coordinator: coordinator} do

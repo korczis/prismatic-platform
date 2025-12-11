@@ -99,7 +99,7 @@ defmodule PrismaticAgents.Coordination.TaskRouterPropertyTest do
         all_caps = ["osint", "data_analysis", "web_scraping", "security_audit", "translation"]
         missing_caps = all_caps -- agent.capabilities
 
-        if length(missing_caps) > 0 do
+        if missing_caps != [] do
           required = [hd(missing_caps)]
           result = has_required_capabilities?(agent, required)
 
@@ -351,7 +351,7 @@ defmodule PrismaticAgents.Coordination.TaskRouterPropertyTest do
           |> Enum.uniq_by(& &1.id)
           |> Enum.map(&%{&1 | status: :idle, capabilities: task.requirements ++ &1.capabilities})
 
-        if length(prepared) >= 1 do
+        if prepared != [] do
           result1 = route_task(prepared, task)
           result2 = route_task(prepared, task)
 

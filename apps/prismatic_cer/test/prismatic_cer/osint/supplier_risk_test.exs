@@ -202,7 +202,7 @@ defmodule PrismaticCer.OSINT.SupplierRiskTest do
 
       findings = SupplierRisk.to_findings(profile)
 
-      assert length(findings) >= 1
+      assert findings != []
       finding = hd(findings)
       assert finding.source == :osint_company_affiliation
       assert finding.type == :company_affiliation_risk
@@ -229,7 +229,7 @@ defmodule PrismaticCer.OSINT.SupplierRiskTest do
 
       findings = SupplierRisk.to_findings(profile)
 
-      assert length(findings) >= 1
+      assert findings != []
       critical_finding = Enum.find(findings, &(&1.severity == :critical))
       assert critical_finding != nil
     end
@@ -475,7 +475,7 @@ defmodule PrismaticCer.OSINT.SupplierRiskTest do
       }
 
       findings = SupplierRisk.to_findings(high_risk_profile)
-      assert length(findings) >= 1
+      assert findings != []
     end
   end
 
@@ -535,7 +535,7 @@ defmodule PrismaticCer.OSINT.SupplierRiskTest do
 
       findings = SupplierRisk.to_findings(profile)
 
-      if length(findings) > 0 do
+      if findings != [] do
         finding = hd(findings)
         assert String.contains?(finding.description, "Liquidating Corp")
       end
@@ -563,7 +563,7 @@ defmodule PrismaticCer.OSINT.SupplierRiskTest do
 
       findings = SupplierRisk.to_findings(profile)
 
-      if length(findings) > 0 do
+      if findings != [] do
         finding = hd(findings)
         # Description should include risk factor details
         assert is_binary(finding.description)

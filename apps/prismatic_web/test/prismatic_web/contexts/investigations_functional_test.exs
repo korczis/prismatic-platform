@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Contexts.InvestigationsFunctionalTest do
 
     test "search by target works", %{investigations: [inv1, _inv2]} do
       results = Investigations.search_investigations("search1@example.com")
-      assert length(results) >= 1
+      assert results != []
       found = Enum.find(results, fn inv -> inv.id == inv1.id end)
       assert found
     end

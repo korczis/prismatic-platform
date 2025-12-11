@@ -39,7 +39,7 @@ defmodule Credo.Check.Regression.IoInspectInProductionTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = IoInspectInProduction.run(source)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects multiple IO.inspect calls" do
@@ -78,7 +78,7 @@ defmodule Credo.Check.Regression.IoInspectInProductionTest do
       source = create_source_with_path(code, "test/my_lib_test.exs")
       issues = IoInspectInProduction.run(source, exclude_test_files: true)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores IO.inspect outside lib/ directories" do
@@ -93,7 +93,7 @@ defmodule Credo.Check.Regression.IoInspectInProductionTest do
       source = create_source_with_path(code, "scripts/my_script.ex")
       issues = IoInspectInProduction.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 

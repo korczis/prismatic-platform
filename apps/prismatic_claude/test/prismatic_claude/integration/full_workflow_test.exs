@@ -190,7 +190,7 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
 
         {:conflict, conflicts, partial} ->
           # Conflicts detected - verify they're reported
-          assert length(conflicts) > 0
+          assert conflicts != []
           assert is_map(partial)
 
           # Preview conflicts

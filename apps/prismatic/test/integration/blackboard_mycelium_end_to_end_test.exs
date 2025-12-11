@@ -255,7 +255,7 @@ defmodule Prismatic.Integration.BlackboardMyceliumEndToEndTest do
       # STEP 3: Verify repair queue prioritization
       {:ok, pending_tickets} = RepairQueue.list_tickets(status: :pending)
 
-      if length(pending_tickets) > 0 do
+      if pending_tickets != [] do
         # Sort by priority
         sorted = Enum.sort_by(pending_tickets, &priority_value/1, :desc)
 

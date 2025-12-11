@@ -81,7 +81,7 @@ defmodule PrismaticDark.EthicsTest do
 
       # Verify log entry was created
       logs = AuditLogger.get_recent_activities(10)
-      assert length(logs) > 0
+      assert logs != []
 
       latest_log = List.first(logs)
       assert latest_log.type == :test_simulation

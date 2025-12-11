@@ -508,7 +508,7 @@ defmodule PrismaticBlackboard.Query.BuilderPropertyTest do
 
         assert {:error, errors} = result
         assert is_list(errors)
-        assert length(errors) > 0
+        assert errors != []
       end
     end
 

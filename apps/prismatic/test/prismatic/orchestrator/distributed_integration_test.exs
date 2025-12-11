@@ -55,7 +55,7 @@ defmodule Prismatic.Orchestrator.DistributedIntegrationTest do
 
       # Verify node is healthy
       {:ok, nodes} = NodeHealthMonitor.list_healthy_nodes()
-      assert length(nodes) >= 1
+      assert nodes != []
 
       # Submit job
       job_definition = %{
@@ -87,7 +87,7 @@ defmodule Prismatic.Orchestrator.DistributedIntegrationTest do
       Process.sleep(5_100)
 
       {:ok, nodes_before} = NodeHealthMonitor.list_healthy_nodes()
-      assert length(nodes_before) >= 1
+      assert nodes_before != []
 
       # Wait for cleanup cycle (15 seconds + buffer)
       # Note: In test environment, we can't easily simulate node failure
@@ -95,7 +95,7 @@ defmodule Prismatic.Orchestrator.DistributedIntegrationTest do
       Process.sleep(5_000)
 
       {:ok, nodes_after} = NodeHealthMonitor.list_healthy_nodes()
-      assert length(nodes_after) >= 1
+      assert nodes_after != []
     end
   end
 

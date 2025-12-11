@@ -123,7 +123,7 @@ defmodule PrismaticIrPvm.MyceliumPropertyTest do
         end
 
         assert is_list(valid_transitions)
-        assert length(valid_transitions) > 0
+        assert valid_transitions != []
 
         # All transitions should be valid states
         Enum.each(valid_transitions, fn state ->

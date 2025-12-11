@@ -37,7 +37,7 @@ defmodule Credo.Check.Regression.TaskAsyncWithoutAwaitTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = TaskAsyncWithoutAwait.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "allows Task.async when Task.yield is present" do
@@ -56,7 +56,7 @@ defmodule Credo.Check.Regression.TaskAsyncWithoutAwaitTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = TaskAsyncWithoutAwait.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "allows Task.async when Task.await_many is present" do
@@ -74,7 +74,7 @@ defmodule Credo.Check.Regression.TaskAsyncWithoutAwaitTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = TaskAsyncWithoutAwait.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -93,7 +93,7 @@ defmodule Credo.Check.Regression.TaskAsyncWithoutAwaitTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = TaskAsyncWithoutAwait.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "does NOT flag Task.Supervisor.async (supervised)" do
@@ -111,7 +111,7 @@ defmodule Credo.Check.Regression.TaskAsyncWithoutAwaitTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = TaskAsyncWithoutAwait.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 

@@ -235,7 +235,7 @@ defmodule IR.ArtifactBindingTest do
     test "detects missing artifact reference" do
       ir_case = missing_artifact_case()
       assert {:error, errors} = ArtifactBinding.validate_bindings(ir_case)
-      assert length(errors) > 0
+      assert errors != []
 
       error = Enum.at(errors, 0)
       assert error.node_id == "n2_transform"
@@ -386,7 +386,7 @@ defmodule IR.ArtifactBindingTest do
       {:ok, binding} = ArtifactBinding.bind_operation(node, ir_case)
 
       assert {:error, errors} = ArtifactBinding.check_type_compatibility(binding, ir_case)
-      assert length(errors) > 0
+      assert errors != []
       assert String.contains?(Enum.at(errors, 0), "not found")
     end
 

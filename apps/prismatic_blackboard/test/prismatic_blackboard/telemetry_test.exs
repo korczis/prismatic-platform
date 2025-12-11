@@ -599,7 +599,7 @@ defmodule PrismaticBlackboard.TelemetryTest do
 
       # Should be list of StatsD formatted strings
       assert is_list(statsd_output)
-      assert length(statsd_output) > 0
+      assert statsd_output != []
 
       # Check specific metric formats
       assert "blackboard.query.total:1|c" in statsd_output

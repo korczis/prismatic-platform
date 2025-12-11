@@ -24,7 +24,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
       issues = run_check(EnumUnusedReturn, code)
 
       # Simplified check detects all Enum.map calls
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects Enum.filter" do
@@ -38,7 +38,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects Enum.reject" do
@@ -52,7 +52,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects Enum.reduce" do
@@ -66,7 +66,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects Enum.flat_map" do
@@ -80,7 +80,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects Enum.uniq" do
@@ -94,7 +94,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects Enum.sort" do
@@ -108,7 +108,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects Enum.reverse" do
@@ -122,7 +122,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects multiple transforming functions" do
@@ -207,7 +207,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
       issues = run_check(EnumUnusedReturn, code)
 
       # Enum.each is for side-effects, not in transforming list
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores Enum.count" do
@@ -221,7 +221,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores Enum.all?" do
@@ -235,7 +235,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores Enum.any?" do
@@ -249,7 +249,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores Enum.find" do
@@ -263,7 +263,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -282,7 +282,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
       issues = run_check(EnumUnusedReturn, code)
 
       # Only Enum module is checked
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores local function calls" do
@@ -429,7 +429,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles module without enum calls" do
@@ -443,7 +443,7 @@ defmodule Credo.Check.Regression.EnumUnusedReturnTest do
 
       issues = run_check(EnumUnusedReturn, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles nested enum calls" do

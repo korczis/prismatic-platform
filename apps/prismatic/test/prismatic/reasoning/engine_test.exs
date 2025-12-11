@@ -127,7 +127,7 @@ defmodule Prismatic.Reasoning.EngineTest do
 
       assert {:ok, contradictions} = Engine.detect_contradictions(MemoryStore)
 
-      assert length(contradictions) > 0
+      assert contradictions != []
       cycle = Enum.find(contradictions, &(&1.type == :cycle))
       assert cycle != nil
       assert cycle.severity in [:high, :critical]

@@ -40,7 +40,7 @@ defmodule PrismaticWeb.McpControllerRoutesTest do
 
       # Find the most recent routes_snapshot file
       files = Path.wildcard("tmp/diag/routes_snapshot-*.json")
-      assert length(files) > 0
+      assert files != []
     end
   end
 
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.McpControllerRoutesTest do
 
       # Check that diagnostic file was saved
       files = Path.wildcard("tmp/diag/routes_coverage-*.json")
-      assert length(files) > 0
+      assert files != []
     end
   end
 
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.McpControllerRoutesTest do
 
       # Check that diagnostic file was saved
       files = Path.wildcard("tmp/diag/routes_scaffold-*.json")
-      assert length(files) > 0
+      assert files != []
     end
   end
 
@@ -196,9 +196,9 @@ defmodule PrismaticWeb.McpControllerRoutesTest do
       coverage_files = Path.wildcard("tmp/diag/routes_coverage-*.json")
       scaffold_files = Path.wildcard("tmp/diag/routes_scaffold-*.json")
 
-      assert length(snapshot_files) >= 1
-      assert length(coverage_files) >= 1
-      assert length(scaffold_files) >= 1
+      assert snapshot_files != []
+      assert coverage_files != []
+      assert scaffold_files != []
     end
 
     test "diagnostic files contain valid JSON", %{conn: conn} do

@@ -279,10 +279,10 @@ defmodule PrismaticWeb.AdapterManagementLiveTest do
 
       IO.puts("✅ Found content indicators: #{Enum.join(found_indicators, ", ")}")
 
-      if length(found_indicators) > 0 do
-        IO.puts("✅ Page contains relevant adapter content")
-      else
+      if found_indicators == [] do
         IO.puts("ℹ️  No typical adapter content found (may be intentional)")
+      else
+        IO.puts("✅ Page contains relevant adapter content")
       end
     end
 
@@ -307,10 +307,10 @@ defmodule PrismaticWeb.AdapterManagementLiveTest do
 
       IO.puts("✅ Found form content: #{Enum.join(found_form_content, ", ")}")
 
-      if length(found_form_content) > 0 do
-        IO.puts("✅ New adapter page contains form-related content")
-      else
+      if found_form_content == [] do
         IO.puts("ℹ️  No typical form content found")
+      else
+        IO.puts("✅ New adapter page contains form-related content")
       end
     end
   end

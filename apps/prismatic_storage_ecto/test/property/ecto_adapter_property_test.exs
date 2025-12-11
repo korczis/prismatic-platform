@@ -259,7 +259,7 @@ defmodule PrismaticStorageEcto.AdapterPropertyTest do
         sql = build_condition_sql(operator, field, value)
 
         assert is_binary(sql)
-        assert String.length(sql) > 0
+        assert String.sql != []
       end
     end
 

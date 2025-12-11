@@ -65,7 +65,7 @@ defmodule Prismatic.LlmPvm.TokenizerTest do
       result = Tokenizer.tokenize("HYGIENE_CHECK → VALIDATE")
 
       assert is_list(result)
-      assert length(result) > 0
+      assert result != []
 
       assert Enum.all?(result, fn token ->
                is_map(token) and

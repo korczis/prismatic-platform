@@ -169,7 +169,7 @@ defmodule Prismatic.Investigations.Wave2IntegrationTest do
 
       # Verify cache has data
       assert {:ok, results} = CoordinatorCache.get_results(run.id)
-      assert length(results) >= 1
+      assert results != []
 
       # Cleanup
       CoordinatorCache.cleanup_cache(run.id)

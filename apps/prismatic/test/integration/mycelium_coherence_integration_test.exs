@@ -204,7 +204,7 @@ defmodule Prismatic.Integration.MyceliumCoherenceTest do
       {:ok, violations} = CoherenceLoop.check_coherence()
 
       # If violations detected, repair tickets should be submitted
-      if length(violations) > 0 do
+      if violations != [] do
         # May receive ticket submission event
         receive do
           {:ticket_submitted, ticket} ->
@@ -233,7 +233,7 @@ defmodule Prismatic.Integration.MyceliumCoherenceTest do
 
         coherence_tickets = Enum.filter(tickets, &(&1.type == :coherence_violation))
 
-        if length(coherence_tickets) > 0 do
+        if coherence_tickets != [] do
           ticket = List.first(coherence_tickets)
 
           assert is_binary(ticket.violation_id)
@@ -254,7 +254,7 @@ defmodule Prismatic.Integration.MyceliumCoherenceTest do
       # Run coherence check
       {:ok, violations} = CoherenceLoop.check_coherence()
 
-      if length(violations) > 0 do
+      if violations != [] do
         # Get tickets
         {:ok, tickets} = RepairQueue.list_tickets()
 
@@ -296,7 +296,7 @@ defmodule Prismatic.Integration.MyceliumCoherenceTest do
       assert health.global_coherence_score <= 1.0
 
       # 6. Verify repair queue if violations exist
-      if length(violations) > 0 do
+      if violations != [] do
         {:ok, queue_stats} = RepairQueue.get_queue_stats()
         assert queue_stats.total_tickets >= 0
       end

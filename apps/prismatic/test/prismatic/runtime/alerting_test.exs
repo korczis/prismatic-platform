@@ -590,7 +590,7 @@ defmodule Prismatic.Runtime.AlertingTest do
           alert.type in [:health_critical, :health_degraded]
         end)
 
-      assert length(health_alerts) > 0
+      assert health_alerts != []
     end
   end
 

@@ -23,7 +23,7 @@ defmodule Prismatic.Detection.UniversalTest do
 
       assert {:ok, signals} = Universal.run_detection(input)
       assert is_list(signals)
-      assert length(signals) >= 1
+      assert signals != []
 
       # Check signal structure
       signal = hd(signals)
@@ -99,7 +99,7 @@ defmodule Prismatic.Detection.UniversalTest do
 
       assert {:ok, signals} = Universal.run_detection(input, opts)
       assert is_list(signals)
-      assert length(signals) >= 1
+      assert signals != []
     end
 
     test "handles invalid input gracefully" do
@@ -228,7 +228,7 @@ defmodule Prismatic.Detection.UniversalTest do
       assert is_map(updated_context.detection_state)
       signals = updated_context.detection_state["signals"]
       assert is_list(signals)
-      assert length(signals) >= 1
+      assert signals != []
 
       signal_map = hd(signals)
       assert is_map(signal_map)
@@ -284,7 +284,7 @@ defmodule Prismatic.Detection.UniversalTest do
 
       signals = updated_context.detection_state["signals"]
       assert is_list(signals)
-      assert length(signals) >= 1
+      assert signals != []
     end
 
     test "handles invalid session context gracefully" do
@@ -331,7 +331,7 @@ defmodule Prismatic.Detection.UniversalTest do
                Universal.correlate_with_existing(new_signals, existing_signals)
 
       assert is_list(correlations)
-      assert length(correlations) >= 1
+      assert correlations != []
 
       correlation = hd(correlations)
       assert is_map(correlation)
@@ -472,7 +472,7 @@ defmodule Prismatic.Detection.UniversalTest do
       assert duration < 1_000
 
       assert is_list(signals)
-      assert length(signals) >= 1
+      assert signals != []
     end
 
     test "sequential mode executes detectors one by one" do
@@ -482,7 +482,7 @@ defmodule Prismatic.Detection.UniversalTest do
       assert {:ok, signals} = Universal.run_detection(input, opts)
 
       assert is_list(signals)
-      assert length(signals) >= 1
+      assert signals != []
 
       # Check signals have different timestamps (sequential execution)
       if length(signals) > 1 do
@@ -523,7 +523,7 @@ defmodule Prismatic.Detection.UniversalTest do
       # Should use default timeout (30 seconds)
       assert {:ok, signals} = Universal.run_detection(input)
       assert is_list(signals)
-      assert length(signals) >= 1
+      assert signals != []
     end
   end
 
@@ -532,7 +532,7 @@ defmodule Prismatic.Detection.UniversalTest do
       input = %{email: "test@malicious-site.com"}
 
       assert {:ok, signals} = Universal.run_detection(input)
-      assert length(signals) >= 1
+      assert signals != []
 
       # Aggregate signals using Signal.aggregate_signals/1
       aggregated = Signal.aggregate_signals(signals)
@@ -766,7 +766,7 @@ defmodule Prismatic.Detection.UniversalTest do
       # Extract signals for further propagation
       signals_data = updated_session.detection_state["signals"]
       assert is_list(signals_data)
-      assert length(signals_data) >= 1
+      assert signals_data != []
 
       # Convert back to Signal structs for further processing
       signals =

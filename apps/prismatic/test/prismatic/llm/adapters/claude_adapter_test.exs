@@ -14,7 +14,7 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapterTest do
       case result do
         {:ok, response} ->
           assert is_binary(response)
-          assert String.length(response) > 0
+          assert String.response() != []
 
         {:error, :api_key_not_configured} ->
           # Expected in test environment without API key

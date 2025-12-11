@@ -80,7 +80,7 @@ defmodule PrismaticWeb.LLM.Client.OllamaOpenAITest do
 
           assert {:ok, response} = result
           assert is_binary(response)
-          assert String.length(response) > 0
+          assert String.response() != []
 
         {:error, _} ->
           # Ollama not running, skip test
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.LLM.Client.OllamaOpenAITest do
           chunks = Enum.take(stream, 10)
 
           assert is_list(chunks)
-          assert length(chunks) > 0
+          assert chunks != []
           assert Enum.all?(chunks, &is_binary/1)
 
         {:error, _} ->
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.LLM.Client.OllamaOpenAITest do
           assert is_list(models)
           assert Enum.all?(models, &is_map/1)
 
-          if length(models) > 0 do
+          if models != [] do
             model = List.first(models)
             assert Map.has_key?(model, :name) or Map.has_key?(model, "name")
           end

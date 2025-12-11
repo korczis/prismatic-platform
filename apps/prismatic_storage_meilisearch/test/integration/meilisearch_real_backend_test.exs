@@ -151,7 +151,7 @@ defmodule PrismaticStorageMeilisearch.Integration.RealBackendTest do
 
       # Test full-text search queries
       search_results = search_meilisearch(adapter, "financial investigation")
-      assert length(search_results) >= 1
+      assert search_results != []
 
       # Verify search ranking and relevance
       first_result = List.first(search_results)
@@ -159,7 +159,7 @@ defmodule PrismaticStorageMeilisearch.Integration.RealBackendTest do
 
       # Test partial matches and typo tolerance
       typo_results = search_meilisearch(adapter, "financi investigtion")  # Intentional typos
-      assert length(typo_results) >= 1  # Meilisearch should handle typos
+      assert typo_results != []  # Meilisearch should handle typos
 
       # Test category-based filtering
       filtered_results = search_meilisearch(adapter, "", %{filter: "category = corporate"})
@@ -192,7 +192,7 @@ defmodule PrismaticStorageMeilisearch.Integration.RealBackendTest do
       duration_ms = System.convert_time_unit(end_time - start_time, :native, :millisecond)
 
       # Verify search results
-      assert length(search_results) > 0
+      assert search_results != []
 
       # Performance assertion (should be fast even with 100 docs)
       assert duration_ms < 1_000, "Search took #{duration_ms}ms, expected < 1000ms"
@@ -257,7 +257,7 @@ defmodule PrismaticStorageMeilisearch.Integration.RealBackendTest do
         sort: ["priority:desc", "created_at:desc"]
       })
 
-      assert length(sorted_results) >= 1
+      assert sorted_results != []
     end
 
     test "validates error handling with real Meilisearch connection", %{adapter: adapter} do

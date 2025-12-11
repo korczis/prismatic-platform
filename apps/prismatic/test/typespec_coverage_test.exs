@@ -231,7 +231,7 @@ defmodule Prismatic.TypespecCoverageTest do
     test "exports expected functions" do
       exports = PrismaticCore.Auth.RBAC.__info__(:functions)
       # At least one function should be exported
-      assert length(exports) > 0
+      assert exports != []
     end
   end
 end

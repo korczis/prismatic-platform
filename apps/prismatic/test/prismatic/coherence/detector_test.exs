@@ -24,7 +24,7 @@ defmodule Prismatic.Coherence.DetectorTest do
       frames = [frame1, frame2]
 
       assert {:ok, violations} = Detector.detect(frames)
-      assert length(violations) > 0
+      assert violations != []
 
       contradiction = Enum.find(violations, &(&1.type == :contradiction))
       assert contradiction != nil
@@ -46,7 +46,7 @@ defmodule Prismatic.Coherence.DetectorTest do
       frames = [frame]
 
       assert {:ok, violations} = Detector.detect(frames, temporal_threshold_seconds: 3600)
-      assert length(violations) > 0
+      assert violations != []
 
       temporal = Enum.find(violations, &(&1.type == :temporal_inconsistency))
       assert temporal != nil
@@ -58,7 +58,7 @@ defmodule Prismatic.Coherence.DetectorTest do
       frames = [frame]
 
       assert {:ok, violations} = Detector.detect(frames)
-      assert length(violations) > 0
+      assert violations != []
 
       logic = Enum.find(violations, &(&1.type == :logic_violation))
       assert logic != nil
@@ -70,7 +70,7 @@ defmodule Prismatic.Coherence.DetectorTest do
       frames = [frame]
 
       assert {:ok, violations} = Detector.detect(frames)
-      assert length(violations) > 0
+      assert violations != []
 
       integrity = Enum.find(violations, &(&1.type == :data_integrity))
       assert integrity != nil
@@ -145,7 +145,7 @@ defmodule Prismatic.Coherence.DetectorTest do
       frames = [frame1, frame2]
 
       assert {:ok, violations} = Detector.detect_contradictions(frames, 0.8)
-      assert length(violations) > 0
+      assert violations != []
 
       violation = List.first(violations)
       assert violation.type == :contradiction
@@ -192,7 +192,7 @@ defmodule Prismatic.Coherence.DetectorTest do
       frames = [frame]
 
       assert {:ok, violations} = Detector.detect_missing_dependencies(frames)
-      assert length(violations) > 0
+      assert violations != []
 
       violation = List.first(violations)
       assert violation.type == :missing_dependency
@@ -295,7 +295,7 @@ defmodule Prismatic.Coherence.DetectorTest do
       frames = [frame]
 
       assert {:ok, violations} = Detector.detect_logic_violations(frames)
-      assert length(violations) > 0
+      assert violations != []
 
       violation = Enum.find(violations, &(&1.metadata.field == :confidence))
       assert violation != nil

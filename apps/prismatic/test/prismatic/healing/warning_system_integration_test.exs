@@ -77,7 +77,7 @@ defmodule Prismatic.Healing.WarningSystemIntegrationTest do
 
       # Verify warning was captured
       warnings = WarningAggregator.get_warnings(limit: 5)
-      assert length(warnings) > 0
+      assert warnings != []
 
       # Find our test warning
       test_warning =

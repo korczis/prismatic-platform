@@ -167,7 +167,7 @@ defmodule Prismatic.Chaos.Injectors.ProcessKillTest do
 
       # Assert
       frames = Blackboard.query(blackboard, %{type: :chaos_injection})
-      assert length(frames) > 0
+      assert frames != []
 
       frame = hd(frames)
       assert frame.injector == :process_kill

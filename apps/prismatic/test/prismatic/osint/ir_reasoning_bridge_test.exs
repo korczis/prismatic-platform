@@ -19,7 +19,7 @@ defmodule Prismatic.OSINT.IRReasoningBridgeTest do
 
       {:ok, tasks} = IRReasoningBridge.signals_to_reasoning_tasks([signal1, signal2])
 
-      assert length(tasks) >= 1
+      assert tasks != []
 
       assert Enum.all?(tasks, fn task ->
                is_map(task) and
@@ -151,7 +151,7 @@ defmodule Prismatic.OSINT.IRReasoningBridgeTest do
       {:ok, signals} = IRReasoningBridge.reasoning_results_to_signals(graph)
 
       assert is_list(signals)
-      assert length(signals) >= 1
+      assert signals != []
 
       assert Enum.all?(signals, fn signal ->
                %Signal{} = signal
@@ -340,7 +340,7 @@ defmodule Prismatic.OSINT.IRReasoningBridgeTest do
 
       # Step 2: Convert to reasoning tasks
       {:ok, tasks} = IRReasoningBridge.signals_to_reasoning_tasks(initial_signals)
-      assert length(tasks) >= 1
+      assert tasks != []
 
       # Step 3: Execute reasoning
       task = List.first(tasks)

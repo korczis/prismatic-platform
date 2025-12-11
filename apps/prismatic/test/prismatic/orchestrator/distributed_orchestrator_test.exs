@@ -174,7 +174,7 @@ defmodule Prismatic.Orchestrator.DistributedOrchestratorTest do
     test "returns list of available nodes" do
       assert {:ok, nodes} = DistributedOrchestrator.list_nodes()
       assert is_list(nodes)
-      assert length(nodes) >= 1
+      assert nodes != []
       assert Enum.any?(nodes, fn n -> n.node == node() end)
     end
   end

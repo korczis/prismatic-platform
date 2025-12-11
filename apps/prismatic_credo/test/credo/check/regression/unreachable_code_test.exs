@@ -125,7 +125,7 @@ defmodule Credo.Check.Regression.UnreachableCodeTest do
 
       issues = run_check(UnreachableCode, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores single-line functions" do
@@ -137,7 +137,7 @@ defmodule Credo.Check.Regression.UnreachableCodeTest do
 
       issues = run_check(UnreachableCode, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores functions with only raise" do
@@ -152,7 +152,7 @@ defmodule Credo.Check.Regression.UnreachableCodeTest do
       issues = run_check(UnreachableCode, code)
 
       # Raise is the only statement, so nothing is unreachable
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -169,7 +169,7 @@ defmodule Credo.Check.Regression.UnreachableCodeTest do
       issues = run_check(UnreachableCode, code)
 
       # Properly ordered clauses, catch-all at end
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "documents limitation for unreachable clauses" do
@@ -187,7 +187,7 @@ defmodule Credo.Check.Regression.UnreachableCodeTest do
       issues = run_check(UnreachableCode, code)
 
       # The third clause is unreachable but simplified check won't detect it
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -197,7 +197,7 @@ defmodule Credo.Check.Regression.UnreachableCodeTest do
 
       issues = run_check(UnreachableCode, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles module without functions" do
@@ -209,7 +209,7 @@ defmodule Credo.Check.Regression.UnreachableCodeTest do
 
       issues = run_check(UnreachableCode, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles function with nested blocks" do
@@ -313,7 +313,7 @@ defmodule Credo.Check.Regression.UnreachableCodeTest do
 
       issues = run_check(UnreachableCode, code)
 
-      if length(issues) > 0 do
+      if issues != [] do
         issue = List.first(issues)
         assert issue.message =~ "unreachable"
         assert issue.message =~ "my_function"
@@ -333,7 +333,7 @@ defmodule Credo.Check.Regression.UnreachableCodeTest do
 
       issues = run_check(UnreachableCode, code)
 
-      if length(issues) > 0 do
+      if issues != [] do
         issue = List.first(issues)
         assert issue.trigger == "process_data"
       end

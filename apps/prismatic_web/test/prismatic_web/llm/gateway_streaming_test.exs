@@ -183,14 +183,18 @@ defmodule PrismaticWeb.LLM.GatewayStreamingTest do
         |> Enum.filter(&match?({:ok, _ref}, &1))
         |> Enum.map(fn {:ok, ref} -> ref end)
 
-      if length(active_streams) > 0 do
+      if active_streams == [] do
+        # No runtimes available - test passes
+        assert true
         # Wait a bit for chunks
         # Stop all streams
+
+        # Verify we received chunks from multiple streams
+      else
         for stream_ref <- active_streams do
           Gateway.stop_stream(stream_ref)
         end
 
-        # Verify we received chunks from multiple streams
         chunks =
           [:stream_chunk]
           |> receive_all_messages(1000)
@@ -198,10 +202,7 @@ defmodule PrismaticWeb.LLM.GatewayStreamingTest do
           |> Enum.uniq()
 
         # At least one stream should have produced chunks
-        assert length(chunks) >= 1
-      else
-        # No runtimes available - test passes
-        assert true
+        assert chunks != []
       end
     end
   end

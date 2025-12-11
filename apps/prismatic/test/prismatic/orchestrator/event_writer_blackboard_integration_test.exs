@@ -95,7 +95,7 @@ defmodule Prismatic.Orchestrator.EventWriterBlackboardIntegrationTest do
 
       # Frame should be created successfully
       {:ok, frames} = BlackboardFrames.get_session_frames(session_id)
-      assert length(frames) >= 1
+      assert frames != []
 
       # Latest frame should match the event
       {:ok, latest} = BlackboardFrames.get_latest_frame(session_id)

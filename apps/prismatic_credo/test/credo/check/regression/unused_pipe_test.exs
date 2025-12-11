@@ -21,7 +21,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
       issues = run_check(UnusedPipe, code)
 
       # Single pipe operation
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects multiple single pipes" do
@@ -52,7 +52,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
 
       issues = run_check(UnusedPipe, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects single pipe as return value" do
@@ -66,7 +66,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
 
       issues = run_check(UnusedPipe, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
   end
 
@@ -141,7 +141,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
 
       issues = run_check(UnusedPipe, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "ignores multi-operation chain with arguments" do
@@ -169,7 +169,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
 
       issues = run_check(UnusedPipe, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles code without pipes" do
@@ -183,7 +183,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
 
       issues = run_check(UnusedPipe, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles pipes in pattern matching" do
@@ -198,7 +198,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
       issues = run_check(UnusedPipe, code)
 
       # Single pipe in pattern match
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "handles pipes in guards" do
@@ -227,7 +227,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
 
       issues = run_check(UnusedPipe, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
   end
 
@@ -244,7 +244,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
       issues = run_check(UnusedPipe, code)
 
       # Should use Map.get(user, :email) directly
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "ignores justified pipe chain in data processing" do
@@ -282,7 +282,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
 
       issues = run_check(UnusedPipe, code)
 
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "mixed single and multi-operation pipes" do
@@ -304,7 +304,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
       issues = run_check(UnusedPipe, code)
 
       # Should detect the single pipe, not the chain
-      assert length(issues) >= 1
+      assert issues != []
     end
   end
 
@@ -320,9 +320,9 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
 
       issues = run_check(UnusedPipe, code)
 
-      assert length(issues) >= 1
+      assert issues != []
 
-      if length(issues) > 0 do
+      if issues != [] do
         issue = List.first(issues)
         assert issue.message =~ "Single-operation pipe"
         assert issue.message =~ "readability"
@@ -344,7 +344,7 @@ defmodule Credo.Check.Regression.UnusedPipeTest do
 
       issues = run_check(UnusedPipe, code)
 
-      if length(issues) > 0 do
+      if issues != [] do
         line_numbers = Enum.map(issues, & &1.line_no)
         assert Enum.all?(line_numbers, &(&1 > 0))
       end

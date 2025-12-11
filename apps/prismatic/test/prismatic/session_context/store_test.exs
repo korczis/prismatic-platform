@@ -242,13 +242,13 @@ defmodule Prismatic.SessionContext.StoreTest do
 
     test "filters by status", %{ctx2: ctx2} do
       sessions = Store.list_sessions(status: :running)
-      assert length(sessions) >= 1
+      assert sessions != []
       assert Enum.any?(sessions, &(&1.id == ctx2.id))
     end
 
     test "filters by investigation_type", %{ctx1: ctx1} do
       sessions = Store.list_sessions(investigation_type: :email)
-      assert length(sessions) >= 1
+      assert sessions != []
       assert Enum.any?(sessions, &(&1.id == ctx1.id))
     end
 
@@ -287,7 +287,7 @@ defmodule Prismatic.SessionContext.StoreTest do
 
     test "combines multiple filters", %{ctx2: ctx2} do
       sessions = Store.list_sessions(status: :running, investigation_type: :url)
-      assert length(sessions) >= 1
+      assert sessions != []
       assert Enum.any?(sessions, &(&1.id == ctx2.id))
     end
   end

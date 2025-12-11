@@ -102,7 +102,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.NodeTypesTest do
       tags = NodeTypes.default_tags(:session_start)
 
       assert is_list(tags)
-      assert length(tags) > 0
+      assert tags != []
       assert Enum.all?(tags, &is_binary/1)
     end
 
@@ -217,7 +217,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.NodeTypesTest do
         # Should have tags
         tags = NodeTypes.default_tags(node_type)
         assert is_list(tags)
-        assert length(tags) > 0
+        assert tags != []
 
         # Should have source/sink classification
         assert is_boolean(NodeTypes.source_node?(node_type))

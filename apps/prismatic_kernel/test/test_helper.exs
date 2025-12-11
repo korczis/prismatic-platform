@@ -150,7 +150,7 @@ defmodule PrismaticKernelASTHelper do
     end) do
       ast ->
         found_functions = find_ast_nodes(ast, pattern_fn)
-        assert length(found_functions) > 0,
+        assert found_functions != [],
           "Function #{expected_function_name}/#{expected_arity || "?"} not found in AST"
         found_functions
       error -> error
@@ -169,7 +169,7 @@ defmodule PrismaticKernelASTHelper do
     case Code.string_to_quoted(code) do
       {:ok, ast} ->
         found_attrs = find_ast_nodes(ast, pattern_fn)
-        assert length(found_attrs) > 0,
+        assert found_attrs != [],
           "Module attribute @#{attribute_name} not found in code"
         found_attrs
       {:error, reason} ->

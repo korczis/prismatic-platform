@@ -397,9 +397,9 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
       issues_check = MissingModuledoc.run(source, ignore_test_files: false)
 
       # Currently disabled, all should return 0
-      assert length(issues_default) == 0
-      assert length(issues_ignore) == 0
-      assert length(issues_check) == 0
+      assert issues_default == []
+      assert issues_ignore == []
+      assert issues_check == []
     end
   end
 

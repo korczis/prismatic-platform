@@ -17,7 +17,7 @@ defmodule Prismatic.PromptEngine.RegistryTest do
         prompt = hd(prompts)
         {:ok, content} = Registry.get(prompt.name)
         assert is_binary(content)
-        assert String.length(content) > 0
+        assert String.content() != []
       end
     end
 

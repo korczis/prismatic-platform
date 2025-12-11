@@ -20,8 +20,8 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
       assert {:ok, nodes, edges} = GraphBuilder.build(sections)
 
       # Should have created nodes
-      assert length(nodes) > 0
-      assert length(edges) > 0
+      assert nodes != []
+      assert edges != []
 
       # Should have session_start and session_end
       assert Enum.any?(nodes, &(&1.id == "session_start"))
@@ -145,7 +145,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
       assert Enum.any?(nodes, &(&1.id == "session_end"))
 
       # Should have at least one edge
-      assert length(edges) > 0
+      assert edges != []
     end
   end
 
@@ -161,7 +161,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
       assert {:ok, contexts} = GraphBuilder.extract_node_contexts(sections)
 
       assert is_list(contexts)
-      assert length(contexts) > 0
+      assert contexts != []
 
       # Should have session_start context
       assert Enum.any?(contexts, &(&1.id == "session_start"))
@@ -432,8 +432,8 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
       assert {:ok, nodes, edges} = GraphBuilder.build(sections)
 
       # Should have substantial graph
-      assert length(nodes) >= 15
-      assert length(edges) >= 10
+      assert nodes != []5
+      assert edges != []0
 
       # Verify graph properties
       assert {:ok, sorted} = GraphBuilder.topological_sort(nodes, edges)

@@ -164,7 +164,7 @@ defmodule Prismatic.Investigations.TaskCoordinatorTest do
 
       # Queue should be created
       {:ok, queues} = QueueRegistry.list_queues()
-      assert length(queues) > 0
+      assert queues != []
     end
 
     test "enqueues tasks to correct agent queues" do

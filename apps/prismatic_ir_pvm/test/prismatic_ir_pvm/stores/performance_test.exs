@@ -108,7 +108,7 @@ defmodule PrismaticIrPvm.Stores.PerformanceTest do
       assert time_ms < 100,
              "Search query took #{Float.round(time_ms, 2)}ms, expected <100ms"
 
-      assert length(results) > 0
+      assert results != []
     end
 
     @tag :performance

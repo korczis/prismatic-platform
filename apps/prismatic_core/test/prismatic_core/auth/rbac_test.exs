@@ -363,7 +363,7 @@ defmodule PrismaticCore.Auth.RBACTest do
       end)
 
       # Should have assigned roles
-      assert length(roles) >= 1
+      assert roles != []
     end
   end
 

@@ -45,7 +45,7 @@ defmodule Credo.Check.Regression.StringToAtomMemoryLeakTest do
       source = create_source_with_path(code, "config/config.exs")
       issues = StringToAtomMemoryLeak.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "allows String.to_atom in test support" do
@@ -58,7 +58,7 @@ defmodule Credo.Check.Regression.StringToAtomMemoryLeakTest do
       source = create_source_with_path(code, "test/support/helpers.ex")
       issues = StringToAtomMemoryLeak.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "allows String.to_atom in migrations" do
@@ -73,7 +73,7 @@ defmodule Credo.Check.Regression.StringToAtomMemoryLeakTest do
       source = create_source_with_path(code, "priv/repo/migrations/20250101_migration.exs")
       issues = StringToAtomMemoryLeak.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects String.to_atom in production code" do
@@ -101,7 +101,7 @@ defmodule Credo.Check.Regression.StringToAtomMemoryLeakTest do
       source = create_source_with_path(code, "lib/special/allowed.ex")
       issues = StringToAtomMemoryLeak.run(source, whitelist_files: ["lib/special/"])
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 

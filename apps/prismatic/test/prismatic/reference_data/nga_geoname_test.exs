@@ -210,7 +210,7 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
         )
 
       # Only Berlin has population > 2M
-      assert length(results) >= 1
+      assert results != []
       assert Enum.any?(results, &(&1.name == "Berlin"))
     end
   end
@@ -387,7 +387,7 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
     test "finds exact matches" do
       results = NgaGeoname.search_by_name("Prague", limit: 5)
 
-      assert length(results) >= 1
+      assert results != []
       assert Enum.any?(results, &(&1.name == "Prague"))
     end
 
@@ -395,7 +395,7 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
       # Typo: "Prage" instead of "Prague"
       results = NgaGeoname.search_by_name("Prage", min_similarity: 0.5, limit: 5)
 
-      assert length(results) >= 1
+      assert results != []
 
       # Should still find Prague despite typo
       city_names = Enum.map(results, & &1.name)
@@ -414,7 +414,7 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
     test "filters by country" do
       results = NgaGeoname.search_by_name("Prag", country_code: "CZ", limit: 5)
 
-      assert length(results) >= 1
+      assert results != []
       assert Enum.all?(results, &(&1.country_code == "CZ"))
     end
   end
@@ -678,7 +678,7 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
 
       # Should have statistics for CZ
       cz_stats = Enum.filter(stats, &(&1["country_code"] == "CZ"))
-      assert length(cz_stats) > 0
+      assert cz_stats != []
     end
   end
 end

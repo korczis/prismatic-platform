@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Billing.NotifierTest do
         |> where([e], e.event_type == :subscription_trial_will_end)
         |> Repo.all()
 
-      assert length(events) > 0
+      assert events != []
       event = List.first(events)
       assert event.processed == true
       assert event.event_data["email_sent"] == true
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.Billing.NotifierTest do
         |> where([e], e.event_type == :subscription_trial_will_end)
         |> Repo.all()
 
-      assert length(events) > 0
+      assert events != []
       event = List.first(events)
       assert event.processed == true
       assert event.event_data["email_sent"] == true

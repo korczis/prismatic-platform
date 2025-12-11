@@ -77,7 +77,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       assert is_list(evidence_list)
 
       # Verify evidence structure from Flow transformation
-      if length(evidence_list) > 0 do
+      if evidence_list != [] do
         evidence_item = List.first(evidence_list)
         assert Map.has_key?(evidence_item, :id)
         assert Map.has_key?(evidence_item, :tool)
@@ -355,7 +355,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
         |> Enum.uniq()
 
       # Should coordinate across multiple tools (may not be all 3 due to mock limitations)
-      assert length(used_tools) >= 1
+      assert used_tools != []
       assert Enum.all?(used_tools, fn tool -> tool in ["search", "documents", "metrics"] end)
     end
 
@@ -471,7 +471,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       assert {:ok, evidence_list} = result
 
       # Verify evidence items contain storage metadata
-      if length(evidence_list) > 0 do
+      if evidence_list != [] do
         evidence_item = List.first(evidence_list)
 
         # Should have been stored with proper structure
@@ -834,7 +834,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       assert is_list(tools)
 
       # Verify Flow-based discovery results
-      if length(tools) > 0 do
+      if tools != [] do
         tool = List.first(tools)
         assert Map.has_key?(tool, :name)
         assert Map.has_key?(tool, :capabilities)

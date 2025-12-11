@@ -109,7 +109,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTest do
           assert is_list(results)
 
           # If we got results, validate format
-          if length(results) > 0 do
+          if results != [] do
             result = hd(results)
             assert Map.has_key?(result, :ico)
             assert Map.has_key?(result, :name)

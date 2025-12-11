@@ -82,7 +82,7 @@ defmodule PrismaticWeb.OpenApiTest do
       spec = json_response(conn, 200)
 
       assert %{"servers" => servers} = spec
-      assert length(servers) >= 1
+      assert servers != []
 
       # Should include localhost for development
       localhost_server = Enum.find(servers, &String.contains?(&1["url"], "localhost"))
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.OpenApiTest do
       for {path, path_spec} <- spec["paths"] do
         # Each path should have at least one HTTP method
         methods = Map.keys(path_spec)
-        assert length(methods) > 0, "Path #{path} has no HTTP methods"
+        assert methods != [], "Path #{path} has no HTTP methods"
 
         for {method, operation} <- path_spec do
           # Each operation should have required fields
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.OpenApiTest do
           # Should have at least one successful response
           responses = operation["responses"]
           success_responses = responses |> Map.keys() |> Enum.filter(&String.starts_with?(&1, "2"))
-          assert length(success_responses) > 0, "#{method} #{path} has no success responses"
+          assert success_responses != [], "#{method} #{path} has no success responses"
         end
       end
     end

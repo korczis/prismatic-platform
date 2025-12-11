@@ -57,7 +57,7 @@ defmodule PrismaticWeb.SimpleRoutesTest do
           String.starts_with?(route.path, "/api")
         end)
 
-      assert length(api_routes) > 0, "At least one API route should be defined"
+      assert api_routes != [], "At least one API route should be defined"
 
       # Check for specific API routes
       api_paths = Enum.map(api_routes, & &1.path)
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.SimpleRoutesTest do
       # Find the health route and verify it accepts GET
       health_routes = Enum.filter(routes, fn route -> route.path == "/health" end)
 
-      assert length(health_routes) > 0, "Health route should exist"
+      assert health_routes != [], "Health route should exist"
 
       health_route = hd(health_routes)
       assert health_route.verb in [:get, :*], "Health route should accept GET requests"
@@ -85,7 +85,7 @@ defmodule PrismaticWeb.SimpleRoutesTest do
           route.kind == :live
         end)
 
-      assert length(liveview_routes) > 0, "At least one LiveView route should be defined"
+      assert liveview_routes != [], "At least one LiveView route should be defined"
 
       # Verify dashboard is a LiveView
       dashboard_routes =
@@ -93,7 +93,7 @@ defmodule PrismaticWeb.SimpleRoutesTest do
           route.path == "/dashboard"
         end)
 
-      assert length(dashboard_routes) > 0, "Dashboard should be a LiveView route"
+      assert dashboard_routes != [], "Dashboard should be a LiveView route"
     end
 
     test "route coverage analysis" do

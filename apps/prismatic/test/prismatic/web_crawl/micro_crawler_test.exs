@@ -269,7 +269,7 @@ defmodule Prismatic.WebCrawl.MicroCrawlerTest do
       assert Map.has_key?(result.link_graph, "http://localhost:4002/primary")
       primary_links = result.link_graph["http://localhost:4002/primary"]
       assert is_list(primary_links)
-      assert length(primary_links) > 0
+      assert primary_links != []
     end
 
     test "respects 1-hop depth limit strictly" do

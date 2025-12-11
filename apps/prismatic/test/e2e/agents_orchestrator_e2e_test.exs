@@ -236,7 +236,7 @@ defmodule Prismatic.AgentsOrchestratorE2ETest do
       retry_events = Enum.filter(events, fn e -> e.event == "retry" end)
 
       # Should have at least one retry
-      assert length(retry_events) >= 1, "No retry events emitted"
+      assert retry_events != [], "No retry events emitted"
     end
 
     test "orchestrator gives up after max retries" do

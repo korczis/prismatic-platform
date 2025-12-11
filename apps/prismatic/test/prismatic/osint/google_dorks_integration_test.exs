@@ -114,20 +114,20 @@ defmodule Prismatic.OSINT.GoogleDorksIntegrationTest do
 
       # 7. Test database operations
       {dorks, pagination} = GoogleDorks.list_google_dorks(page: 1, per_page: 10)
-      assert length(dorks) >= 1
+      assert dorks != []
       assert pagination.total >= 1
 
       # 8. Test search functionality
       {search_results, _search_pagination} =
         GoogleDorks.list_google_dorks(search: "Integration Test")
 
-      assert length(search_results) >= 1
+      assert search_results != []
 
       # 9. Test category filtering
       {security_dorks, _security_pagination} =
         GoogleDorks.list_google_dorks(category: "Security")
 
-      assert length(security_dorks) >= 1
+      assert security_dorks != []
 
       # 10. Test cleanup
       assert {:ok, _deleted} = GoogleDorks.delete_google_dork(dork)
@@ -214,13 +214,13 @@ defmodule Prismatic.OSINT.GoogleDorksIntegrationTest do
 
       # Test category filtering
       {security_dorks, _} = GoogleDorks.list_google_dorks(category: "Security")
-      assert length(security_dorks) >= 1
+      assert security_dorks != []
 
       {files_dorks, _} = GoogleDorks.list_google_dorks(category: "Files")
-      assert length(files_dorks) >= 1
+      assert files_dorks != []
 
       {osint_dorks, _} = GoogleDorks.list_google_dorks(category: "OSINT")
-      assert length(osint_dorks) >= 1
+      assert osint_dorks != []
 
       # Test tag filtering
       {batch_dorks, _} = GoogleDorks.list_google_dorks(tag: "batch")
@@ -238,7 +238,7 @@ defmodule Prismatic.OSINT.GoogleDorksIntegrationTest do
           tag: "batch"
         )
 
-      assert length(filtered_dorks) >= 1
+      assert filtered_dorks != []
 
       # Test batch interpolation
       test_variables = [
@@ -400,7 +400,7 @@ defmodule Prismatic.OSINT.GoogleDorksIntegrationTest do
       {search_results, _} = GoogleDorks.list_google_dorks(search: "Performance")
       end_time = System.monotonic_time(:millisecond)
 
-      assert length(search_results) >= 1
+      assert search_results != []
       # Should complete within 1 second
       assert end_time - start_time < 1000
 

@@ -54,7 +54,7 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
       assert "gpt-4o-mini" in models
       assert "gpt-4-turbo" in models
       assert "gpt-3.5-turbo" in models
-      assert length(models) > 0
+      assert models != []
     end
   end
 

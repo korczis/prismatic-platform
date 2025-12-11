@@ -64,7 +64,7 @@ defmodule IR.LinterTest do
       ir_case = %{create_minimal_case() | nodes: []}
       assert {:ok, issues} = Linter.lint(ir_case)
       # Should have structural issues (unreachable outputs)
-      assert length(issues) > 0
+      assert issues != []
     end
   end
 

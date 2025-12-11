@@ -51,7 +51,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
 
       assert is_list(patterns)
 
-      if length(patterns) > 0 do
+      if patterns != [] do
         first = hd(patterns)
         assert Map.has_key?(first, :pattern_id)
         assert Map.has_key?(first, :type)
@@ -96,7 +96,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
 
         assert is_list(patterns)
 
-        if length(patterns) > 0 do
+        if patterns != [] do
           assert Enum.all?(patterns, fn p -> p.type == pattern_type end)
         end
       end
@@ -119,7 +119,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
 
       assert is_list(anti_patterns)
 
-      if length(anti_patterns) > 0 do
+      if anti_patterns != [] do
         first = hd(anti_patterns)
         assert Map.has_key?(first, :pattern_id)
         assert Map.has_key?(first, :type)
@@ -366,7 +366,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
       assert is_list(anti_patterns)
 
       # Step 3: Store patterns
-      if length(workflow_patterns) > 0 do
+      if workflow_patterns != [] do
         first_pattern = hd(workflow_patterns)
         :ok = PatternDetector.store_pattern(first_pattern)
 

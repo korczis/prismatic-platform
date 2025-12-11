@@ -232,7 +232,7 @@ defmodule PVM.Learning.ExecutionAnalyzerTest do
       {:ok, patterns} = ExecutionAnalyzer.detect_patterns(pid)
 
       recurring_patterns = Enum.filter(patterns, & &1.type == :recurring)
-      assert length(recurring_patterns) > 0
+      assert recurring_patterns != []
 
       pattern = Enum.find(recurring_patterns, & String.contains?(&1.description, "Recurring instruction pattern"))
       assert pattern != nil
@@ -257,7 +257,7 @@ defmodule PVM.Learning.ExecutionAnalyzerTest do
       {:ok, patterns} = ExecutionAnalyzer.detect_patterns(pid)
 
       anomaly_patterns = Enum.filter(patterns, & &1.type == :anomaly)
-      assert length(anomaly_patterns) > 0
+      assert anomaly_patterns != []
 
       anomaly = Enum.find(anomaly_patterns, & String.contains?(&1.description, "Performance anomalies"))
       assert anomaly != nil
@@ -286,7 +286,7 @@ defmodule PVM.Learning.ExecutionAnalyzerTest do
       {:ok, patterns} = ExecutionAnalyzer.detect_patterns(pid)
 
       bottleneck_patterns = Enum.filter(patterns, & &1.type == :bottleneck)
-      assert length(bottleneck_patterns) > 0
+      assert bottleneck_patterns != []
 
       bottleneck = hd(bottleneck_patterns)
       assert String.contains?(bottleneck.description, "bottleneck")
@@ -311,7 +311,7 @@ defmodule PVM.Learning.ExecutionAnalyzerTest do
         pattern.type == :anomaly and String.contains?(pattern.description, "failure rate")
       end)
 
-      assert length(failure_patterns) > 0
+      assert failure_patterns != []
 
       failure_pattern = hd(failure_patterns)
       assert failure_pattern.impact == :high
@@ -335,7 +335,7 @@ defmodule PVM.Learning.ExecutionAnalyzerTest do
 
       {:ok, recommendations} = ExecutionAnalyzer.get_recommendations(pid)
 
-      assert length(recommendations) == 0
+      assert recommendations == []
     end
 
     test "generates recommendations for high error rate" do
@@ -359,7 +359,7 @@ defmodule PVM.Learning.ExecutionAnalyzerTest do
         String.contains?(rec.description, "error rate")
       end)
 
-      assert length(error_recommendations) > 0
+      assert error_recommendations != []
 
       rec = hd(error_recommendations)
       assert rec.type == :monitoring
@@ -385,7 +385,7 @@ defmodule PVM.Learning.ExecutionAnalyzerTest do
         String.contains?(rec.description, "latency")
       end)
 
-      assert length(perf_recommendations) > 0
+      assert perf_recommendations != []
 
       rec = hd(perf_recommendations)
       assert rec.type == :optimization
@@ -419,7 +419,7 @@ defmodule PVM.Learning.ExecutionAnalyzerTest do
         String.contains?(rec.description, "bottleneck")
       end)
 
-      assert length(bottleneck_recommendations) > 0
+      assert bottleneck_recommendations != []
 
       rec = hd(bottleneck_recommendations)
       assert rec.type == :optimization
@@ -672,11 +672,11 @@ defmodule PVM.Learning.ExecutionAnalyzerTest do
 
       # Detect patterns
       {:ok, patterns} = ExecutionAnalyzer.detect_patterns(pid)
-      assert length(patterns) > 0
+      assert patterns != []
 
       # Get recommendations
       {:ok, recommendations} = ExecutionAnalyzer.get_recommendations(pid)
-      assert length(recommendations) > 0
+      assert recommendations != []
 
       # Generate comprehensive report
       {:ok, report} = ExecutionAnalyzer.get_analysis_report(pid)

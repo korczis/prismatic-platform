@@ -634,7 +634,7 @@ defmodule PrismaticWeb.LLM.PropertyTest do
           end)
 
         # Should have at least some important items preserved
-        assert length(important_items) > 0
+        assert important_items != []
       end
     end
   end

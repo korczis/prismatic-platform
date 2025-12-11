@@ -130,7 +130,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphTest do
       assert {:ok, patterns} = result
       assert is_list(patterns)
 
-      if length(patterns) > 0 do
+      if patterns != [] do
         pattern_types = Enum.map(patterns, & &1.pattern_type)
         assert Enum.all?(pattern_types, &(&1 in [:circular_ownership, :shell_company]))
       end
@@ -143,7 +143,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphTest do
 
       assert {:ok, patterns} = result
 
-      if length(patterns) > 0 do
+      if patterns != [] do
         assert Enum.all?(patterns, &(&1.severity in [:high, :critical]))
       end
     end
@@ -160,7 +160,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphTest do
     test "pattern structure includes required fields", %{adapter: adapter} do
       {:ok, patterns} = OsintGraph.detect_suspicious_patterns(adapter, "investigation:1")
 
-      if length(patterns) > 0 do
+      if patterns != [] do
         [pattern | _] = patterns
         assert Map.has_key?(pattern, :pattern_type)
         assert Map.has_key?(pattern, :severity)
@@ -178,7 +178,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphTest do
       assert {:ok, patterns} = result
       assert is_list(patterns)
 
-      if length(patterns) > 0 do
+      if patterns != [] do
         assert Enum.all?(patterns, &(&1.pattern_type == :circular_ownership))
       end
     end
@@ -281,7 +281,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphTest do
     test "returns tuples of entity_id and score", %{adapter: adapter} do
       {:ok, rankings} = OsintGraph.rank_by_influence(adapter)
 
-      if length(rankings) > 0 do
+      if rankings != [] do
         [{entity_id, score} | _] = rankings
         # entity_id may be nil in stub mode
         assert is_binary(entity_id) or is_nil(entity_id)
@@ -335,7 +335,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphTest do
     test "connection structure includes required fields", %{adapter: adapter} do
       {:ok, connections} = OsintGraph.find_common_connections(adapter, "person:1", "person:2")
 
-      if length(connections) > 0 do
+      if connections != [] do
         [conn | _] = connections
         assert Map.has_key?(conn, :entity_id)
         assert Map.has_key?(conn, :connection_type)
@@ -427,7 +427,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphTest do
     test "UBO structure includes required fields", %{adapter: adapter} do
       {:ok, ubos} = OsintGraph.trace_beneficial_owners(adapter, "company:target")
 
-      if length(ubos) > 0 do
+      if ubos != [] do
         [ubo | _] = ubos
         assert Map.has_key?(ubo, :ubo_id)
         assert Map.has_key?(ubo, :effective_ownership)

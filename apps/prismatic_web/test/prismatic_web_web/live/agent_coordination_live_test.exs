@@ -449,7 +449,7 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
 
       Enum.each(focusable_elements, fn selector ->
         elements = Floki.find(document, selector)
-        assert length(elements) > 0, "No #{selector} elements found"
+        assert elements != [], "No #{selector} elements found"
       end)
     end
 
@@ -471,11 +471,11 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
 
       # Check that event appears in the live log
       log_elements = Floki.find(document, "[role='log']")
-      assert length(log_elements) > 0
+      assert log_elements != []
 
       # Check that the recent events section contains our event
       events_section = Floki.find(document, "[data-testid='recent-events']")
-      assert length(events_section) > 0
+      assert events_section != []
     end
   end
 
@@ -698,10 +698,10 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
 
       # Check that "No recent events" message is shown
       events_section = Floki.find(document, "[data-testid='recent-events']")
-      assert length(events_section) > 0
+      assert events_section != []
 
       no_events_message = Floki.find(document, "div:contains('No recent events')")
-      assert length(no_events_message) > 0
+      assert no_events_message != []
     end
   end
 

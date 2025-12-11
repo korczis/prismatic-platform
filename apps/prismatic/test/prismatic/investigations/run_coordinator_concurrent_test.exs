@@ -213,7 +213,7 @@ defmodule Prismatic.Investigations.RunCoordinatorConcurrentTest do
 
       # Verify no orphaned records
       all_runs = Investigations.list_runs_for_case(Enum.at(cases, 0))
-      assert length(all_runs) >= 1
+      assert all_runs != []
     end
 
     test "isolates blackboard state between concurrent investigations" do
@@ -352,7 +352,7 @@ defmodule Prismatic.Investigations.RunCoordinatorConcurrentTest do
             # Get random case and list its runs
             cases = Investigations.list_cases()
 
-            if length(cases) > 0 do
+            if cases != [] do
               test_case = Enum.random(cases)
               Investigations.list_runs_for_case(test_case)
             end

@@ -164,6 +164,6 @@ defmodule PrismaticWeb.ButtonExtractorTest do
     inventory = extract_all_buttons()
 
     assert File.exists?(@output_file)
-    assert length(inventory) > 0
+    assert inventory != []
   end
 end

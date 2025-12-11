@@ -349,7 +349,7 @@ defmodule PrismaticIrPvm.Integration.WorkflowPipelineTest do
 
       # Verify execution record exists regardless of success/failure
       executions = ExecutionStore.list_executions(tenant.id)
-      assert length(executions) > 0
+      assert executions != []
 
       case result do
         {:ok, success_result} ->
@@ -470,8 +470,8 @@ defmodule PrismaticIrPvm.Integration.WorkflowPipelineTest do
       programs_before = ProgramStore.list_programs(tenant.id, ir_case_id: workflow.id)
       executions_before = ExecutionStore.list_executions(tenant.id)
 
-      assert length(programs_before) > 0
-      assert length(executions_before) > 0
+      assert programs_before != []
+      assert executions_before != []
 
       # Delete workflow (should cascade or handle gracefully)
       # Note: This behavior depends on your database constraints

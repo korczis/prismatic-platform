@@ -24,7 +24,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       # Currently disabled, so expect no issues
       # When re-enabled, should expect 1 issue
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects silent rescue with pattern matching" do
@@ -42,7 +42,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects multiple silent rescue patterns" do
@@ -70,7 +70,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       issues = run_check(MissingErrorHandling, code)
 
       # Should detect multiple silent rescue clauses when enabled
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -92,7 +92,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores rescue with reraise" do
@@ -112,7 +112,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores rescue with various Logger methods" do
@@ -140,7 +140,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
         issues = run_check(MissingErrorHandling, code)
 
-        assert length(issues) == 0, "Expected no issues for pattern: #{pattern}"
+        assert issues == [], "Expected no issues for pattern: #{pattern}"
       end
     end
   end
@@ -172,7 +172,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       issues = run_check(MissingErrorHandling, code)
 
       # Should only detect the silent rescue when enabled
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles nested try/rescue blocks" do
@@ -197,7 +197,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       issues = run_check(MissingErrorHandling, code)
 
       # Should detect the silent inner rescue when enabled
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -217,7 +217,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores modules without try/rescue" do
@@ -231,7 +231,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles try/rescue/after combinations" do
@@ -253,7 +253,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       issues = run_check(MissingErrorHandling, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -282,7 +282,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       issues = run_check(MissingErrorHandling, code)
 
       # Verify that the check is disabled and returns no issues
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "check correctly identifies when re-enabled" do
@@ -322,9 +322,9 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       issues2 = run_check(MissingErrorHandling, code_without_issue)
 
       # Should be 1 when enabled
-      assert length(issues1) == 0
+      assert issues1 == []
       # Should remain 0 when enabled
-      assert length(issues2) == 0
+      assert issues2 == []
     end
   end
 
@@ -345,7 +345,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
 
       # For now, main run returns empty because check is disabled
       issues = run_check(MissingErrorHandling, code)
-      assert length(issues) == 0
+      assert issues == []
 
       # When enabled, the message should be:
       # "rescue clause should log errors with Logger or reraise them"

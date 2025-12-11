@@ -69,7 +69,7 @@ defmodule Prismatic.Mendel.EngineTest do
           end
         )
 
-      assert length(events) >= 1
+      assert events != []
       startup_event = Enum.find(events, &(&1.name == [:mendel, :engine, :started]))
       assert startup_event != nil
       assert is_map(startup_event.metadata.config)
@@ -252,7 +252,7 @@ defmodule Prismatic.Mendel.EngineTest do
           end
         )
 
-      assert length(events) >= 1
+      assert events != []
     end
 
     test "processes failed execution result", %{engine_name: engine_name} do

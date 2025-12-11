@@ -29,7 +29,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       # Currently disabled, so expect no issues
       # When re-enabled, should detect missing code_change/3
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects multiple PID references without code_change" do
@@ -48,7 +48,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects PID in nested state structures" do
@@ -71,7 +71,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -102,7 +102,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores GenServer with proper PID re-lookup" do
@@ -134,7 +134,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores GenServer with Registry-based lookup" do
@@ -163,7 +163,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -180,7 +180,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores modules without PID references" do
@@ -202,7 +202,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores Supervisor modules" do
@@ -222,7 +222,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -248,7 +248,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       issues = run_check(PidInGenServerState, code)
 
       # Has code_change but doesn't re-lookup - might still be flagged
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles GenServer with multiple callbacks" do
@@ -278,7 +278,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles GenServer with Agent-like behavior" do
@@ -301,7 +301,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       issues = run_check(PidInGenServerState, code)
 
       # No PID references, should be ignored
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -326,7 +326,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       issues = run_check(PidInGenServerState, code)
 
       # Missing code_change/3 despite using Process.whereis
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores proper hot-swap implementation" do
@@ -360,7 +360,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -389,7 +389,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects PIDs in lists" do
@@ -407,7 +407,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles mixed state with PIDs and data" do
@@ -435,7 +435,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       issues = run_check(PidInGenServerState, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -462,7 +462,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       issues = run_check(PidInGenServerState, code)
 
       # Verify that the check is disabled and returns no issues
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "check correctly identifies when re-enabled" do
@@ -503,9 +503,9 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       issues2 = run_check(PidInGenServerState, code_without_issue)
 
       # Should be 1 when enabled
-      assert length(issues1) == 0
+      assert issues1 == []
       # Should remain 0 when enabled
-      assert length(issues2) == 0
+      assert issues2 == []
     end
   end
 
@@ -525,7 +525,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
 
       # For now, main run returns empty because check is disabled
       issues = run_check(PidInGenServerState, code)
-      assert length(issues) == 0
+      assert issues == []
 
       # When enabled, the message should be:
       # "GenServer stores PID in state but missing code_change/3 for hot-swap re-lookup"

@@ -38,7 +38,7 @@ defmodule LLM.OllamaClientTest do
 
         assert {:ok, response} = OllamaClient.generate(prompt, opts)
         assert is_binary(response)
-        assert String.length(response) > 0
+        assert String.response != []
       else
         IO.puts("Skipping: Set OLLAMA_AVAILABLE=1 and OLLAMA_MODEL to run")
       end
@@ -132,7 +132,7 @@ defmodule LLM.OllamaClientTest do
         assert {:ok, models} = OllamaClient.list_models()
         assert is_list(models)
 
-        if length(models) > 0 do
+        if models != [] do
           model = List.first(models)
           assert Map.has_key?(model, :name)
           assert Map.has_key?(model, :size)
@@ -231,7 +231,7 @@ defmodule LLM.OllamaClientTest do
 
         {:error, error} ->
           assert is_binary(error)
-          assert String.length(error) > 0
+          assert String.error != []
       end
     end
 
@@ -250,7 +250,7 @@ defmodule LLM.OllamaClientTest do
         {:ok, models} ->
           assert is_list(models)
 
-          if length(models) > 0 do
+          if models != [] do
             model = List.first(models)
             assert Map.has_key?(model, :name)
             assert Map.has_key?(model, :size)
@@ -272,7 +272,7 @@ defmodule LLM.OllamaClientTest do
 
         {:error, error} ->
           assert is_binary(error)
-          assert String.length(error) > 0
+          assert String.error != []
       end
     end
 

@@ -122,7 +122,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
 
       # Get active alerts
       alerts = GenServer.call(engine, :list_active_alerts)
-      assert length(alerts) >= 1
+      assert alerts != []
 
       alert = hd(alerts)
       user_id = "test_user"
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
       :timer.sleep(10)
 
       alerts = GenServer.call(engine, :list_active_alerts)
-      assert length(alerts) >= 1
+      assert alerts != []
 
       alert = Enum.find(alerts, &(&1.rule_id == rule.id))
       assert alert

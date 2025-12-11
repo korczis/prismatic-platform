@@ -305,7 +305,7 @@ defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
       {:ok, _stats} = TraitsLoader.reload_traits(:test_integrity_loader)
 
       traits = Repo.all(Trait)
-      assert length(traits) > 0
+      assert traits != []
 
       Enum.each(traits, fn trait ->
         assert trait.code_id != nil

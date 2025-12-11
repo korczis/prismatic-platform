@@ -184,7 +184,7 @@ defmodule Prismatic.LLM.ProviderRegistryPropertyTest do
 
         missing_caps = all_caps -- config.capabilities
 
-        if length(missing_caps) > 0 do
+        if missing_caps != [] do
           required = Enum.take(missing_caps, 1)
 
           registry = new_registry()

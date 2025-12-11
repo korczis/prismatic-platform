@@ -115,7 +115,7 @@ defmodule Prismatic.DatabaseHelpers do
 
     results = Repo.all(query)
 
-    assert length(results) > 0,
+    assert results != [],
            "Expected to find records with #{jsonb_field}->#{inspect(path)} = #{inspect(expected_value)}"
 
     results
@@ -137,7 +137,7 @@ defmodule Prismatic.DatabaseHelpers do
 
     results = Repo.all(query)
 
-    assert length(results) > 0,
+    assert results != [],
            "Expected at least one record with #{jsonb_field}->#{inspect(path)} to exist"
 
     results

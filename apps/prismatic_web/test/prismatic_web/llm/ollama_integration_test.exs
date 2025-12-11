@@ -70,7 +70,7 @@ defmodule PrismaticWeb.LLM.OllamaIntegrationTest do
       case ProviderManager.list_models_for_provider("ollama") do
         {:ok, models} ->
           assert is_list(models)
-          assert length(models) > 0
+          assert models != []
           IO.puts("\n✓ Available Ollama models: #{inspect(models)}")
 
         {:error, reason} ->
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.LLM.OllamaIntegrationTest do
           [first_choice | _] = response["choices"]
           content = get_in(first_choice, ["message", "content"])
           assert is_binary(content)
-          assert String.length(content) > 0
+          assert String.content() != []
 
           IO.puts("\n✓ Ollama response: #{content}")
 

@@ -74,7 +74,7 @@ defmodule Prismatic.Orchestrator.IntegrationTest do
       assert String.starts_with?(session.id, "session-")
 
       # Validate jobs executed
-      assert length(jobs) > 0
+      assert jobs != []
       assert Enum.all?(jobs, &(&1.status in [:completed, :failed]))
 
       # Find IR execution job
@@ -113,7 +113,7 @@ defmodule Prismatic.Orchestrator.IntegrationTest do
       end
 
       # Validate artifacts generated
-      assert length(artifacts) > 0
+      assert artifacts != []
 
       ir_artifact = Enum.find(artifacts, fn art -> art.type == :ir_result end)
       assert ir_artifact != nil

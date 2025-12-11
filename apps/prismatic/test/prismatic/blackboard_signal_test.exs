@@ -224,7 +224,7 @@ defmodule Prismatic.SignalBlackboardTest do
 
       # Verify indexing works on large set
       high_score_signals = SignalBlackboard.query_signals(memory_key, %{min_score: 0.8})
-      assert length(high_score_signals) > 0
+      assert high_score_signals != []
     end
 
     test "prevents duplicate signal IDs within same memory", %{threat_signal: signal} do
@@ -434,7 +434,7 @@ defmodule Prismatic.SignalBlackboardTest do
           max_results: 5
         })
 
-      assert length(similar) >= 1
+      assert similar != []
 
       # Check correlation score
       {signal, correlation_score} = hd(similar)
@@ -471,7 +471,7 @@ defmodule Prismatic.SignalBlackboardTest do
       # Cross-correlate
       {:ok, correlations} = SignalBlackboard.correlate_signals([memory_key1, memory_key2])
 
-      assert length(correlations) > 0
+      assert correlations != []
 
       # Should find correlation between email and domain threats
       correlation = hd(correlations)
@@ -935,7 +935,7 @@ defmodule Prismatic.SignalBlackboardTest do
       # Verify system remained stable
       final_signals = SignalBlackboard.query_signals(memory_key)
       # At least initial signal
-      assert length(final_signals) >= 1
+      assert final_signals != []
       # At most initial + 5 writers
       assert length(final_signals) <= 6
     end
@@ -1156,7 +1156,7 @@ defmodule Prismatic.SignalBlackboardTest do
       {:ok, correlations} = SignalBlackboard.correlate_signals([email_key, domain_key])
 
       # Should find high correlation due to shared domain
-      assert length(correlations) > 0
+      assert correlations != []
       correlation = hd(correlations)
       assert correlation.score > 0.6
 

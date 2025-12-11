@@ -334,8 +334,8 @@ defmodule PVM.CircuitBreakerIntegrationTest do
       end)
 
       # Should have some successes and failures
-      assert length(successes) > 0
-      assert length(failures) > 0
+      assert successes != []
+      assert failures != []
 
       # Check final circuit state
       final_state = CircuitBreaker.get_state(breaker)

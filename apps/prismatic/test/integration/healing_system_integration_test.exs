@@ -379,7 +379,7 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
       # Should start minimal system
       children = Supervisor.which_children(pid)
       # At least WarningAggregator
-      assert length(children) >= 1
+      assert children != []
 
       # WarningAggregator should work even with healing disabled
       WarningAggregator.capture_warning(

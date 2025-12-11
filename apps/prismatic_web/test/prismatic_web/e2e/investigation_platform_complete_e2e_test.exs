@@ -73,7 +73,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
 
       # Step 5: Verify EventStore recorded creation event
       assert {:ok, events} = EventStore.all(investigation.case_id)
-      assert length(events) >= 1
+      assert events != []
 
       creation_event = Enum.find(events, &(&1.type == :case_created))
       assert creation_event

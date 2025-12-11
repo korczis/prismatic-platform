@@ -122,7 +122,7 @@ defmodule PrismaticClaude.OrganismVitalsTest do
       # Test agent suggestions
       agents = TaskContext.suggest_agents(context)
       assert is_list(agents)
-      assert length(agents) > 0
+      assert agents != []
     end
 
     test "can convert to blackboard entry format" do
@@ -169,7 +169,7 @@ defmodule PrismaticClaude.OrganismVitalsTest do
       case result do
         {:ok, models} ->
           assert is_list(models)
-          assert length(models) > 0
+          assert models != []
 
           # Check model structure
           model = List.first(models)

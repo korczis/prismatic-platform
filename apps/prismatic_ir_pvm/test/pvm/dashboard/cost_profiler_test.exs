@@ -449,7 +449,7 @@ defmodule PVM.Dashboard.CostProfilerTest do
         String.contains?(rec.title, "High cost")
       end)
 
-      assert length(high_cost_recs) > 0
+      assert high_cost_recs != []
       assert hd(high_cost_recs).estimated_savings_usd > 0
     end
 
@@ -476,7 +476,7 @@ defmodule PVM.Dashboard.CostProfilerTest do
         String.contains?(rec.title, "variance")
       end)
 
-      assert length(variance_recs) > 0
+      assert variance_recs != []
     end
 
     test "generates budget warnings when approaching limits" do
@@ -502,7 +502,7 @@ defmodule PVM.Dashboard.CostProfilerTest do
         rec.type == :budget_reallocation
       end)
 
-      assert length(budget_recs) > 0
+      assert budget_recs != []
       assert hd(budget_recs).priority in [:high, :critical]
     end
   end

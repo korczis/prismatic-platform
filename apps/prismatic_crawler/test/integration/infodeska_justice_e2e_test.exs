@@ -315,7 +315,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
 
     # Search for document
     {:ok, results} = search_meilisearch(test_doc["case_number"])
-    assert length(results) > 0
+    assert results != []
 
     found_doc = hd(results)
     assert found_doc["case_number"] == test_doc["case_number"]
@@ -386,7 +386,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
 
     # Verify all indexed
     {:ok, results} = search_meilisearch("BATCH")
-    assert length(results) >= 15, "Expected at least 15 batch documents indexed"
+    assert results != []5, "Expected at least 15 batch documents indexed"
 
     # Performance assertion
     docs_per_second = length(test_docs) / (duration_ms / 1000)
@@ -428,8 +428,8 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     pdf_files = find_files_with_extension(@test_storage_path, ".pdf")
     json_files = find_files_with_extension(@test_storage_path, ".json")
 
-    assert length(pdf_files) > 0, "No PDF files created"
-    assert length(json_files) > 0, "No JSON metadata files created"
+    assert pdf_files != [], "No PDF files created"
+    assert json_files != [], "No JSON metadata files created"
 
     # Verify file contents
     pdf_file = hd(pdf_files)
@@ -514,7 +514,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     {:ok, document} = Floki.parse_document(response.body)
     court_links = Floki.find(document, "a[href*='subjkod=']")
 
-    assert length(court_links) > 0, "No court links found"
+    assert court_links != [], "No court links found"
     Logger.info("Found #{length(court_links)} courts")
   end
 
@@ -617,7 +617,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
       2000 -> :ok
     end
     {:ok, results} = search_meilisearch(test_doc["case_number"])
-    assert length(results) > 0
+    assert results != []
   end
 
   @tag timeout: @medium_timeout
@@ -1016,7 +1016,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     # Check document timestamps
     json_files = find_files_with_extension(@test_storage_path, ".json")
 
-    if length(json_files) > 0 do
+    if json_files != [] do
       doc = File.read!(hd(json_files)) |> Jason.decode!()
 
       assert doc["discovered_at"] != nil
@@ -1300,7 +1300,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
 
     # Verify Meilisearch
     {:ok, indexed_docs} = search_meilisearch("*")
-    assert length(indexed_docs) > 0, "No documents indexed"
+    assert indexed_docs != [], "No documents indexed"
 
     Logger.info("✅ Complete pipeline verification passed")
   end
@@ -1325,7 +1325,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     # Verify HTTP → Storage → Search flow
     {:ok, indexed_docs} = search_meilisearch("*")
 
-    if length(indexed_docs) > 0 do
+    if indexed_docs != [] do
       sample_doc = hd(indexed_docs)
 
       # Verify document has all expected fields

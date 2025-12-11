@@ -56,7 +56,7 @@ defmodule Prismatic.Audio.TTS.AzureTTSTest do
 
     test "returns non-empty list" do
       formats = AzureTTS.supported_formats()
-      assert length(formats) > 0
+      assert formats != []
     end
   end
 
@@ -73,7 +73,7 @@ defmodule Prismatic.Audio.TTS.AzureTTSTest do
 
     test "returns non-empty list" do
       languages = AzureTTS.supported_languages()
-      assert length(languages) > 0
+      assert languages != []
     end
 
     test "all language codes are strings" do

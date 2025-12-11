@@ -403,7 +403,7 @@ defmodule PrismaticCer.Schema.PersistenceIntegrationTest do
         # Filter by partial name match
         filtered = ScreeningResult.list_recent(name: "Filter Target")
 
-        if length(filtered) > 0 do
+        if filtered != [] do
           assert Enum.all?(filtered, fn s -> String.contains?(s.name, "Filter Target") end)
         end
       end

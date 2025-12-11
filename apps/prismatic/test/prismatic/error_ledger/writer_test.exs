@@ -150,7 +150,7 @@ defmodule Prismatic.ErrorLedger.WriterTest do
       :ok = Writer.close(state)
 
       files = Writer.list_files()
-      assert length(files) >= 1
+      assert files != []
       assert Enum.any?(files, &String.contains?(&1, Date.to_iso8601(Date.utc_today())))
     end
 

@@ -104,6 +104,6 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeformTest do
       )
 
     frames = Blackboard.query(blackboard, %{type: :chaos_injection})
-    assert length(frames) > 0
+    assert frames != []
   end
 end

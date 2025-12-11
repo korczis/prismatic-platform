@@ -197,7 +197,7 @@ defmodule Prismatic.MCP.ToolsPropertyTest do
         tools = Tools.get_by_category(category)
 
         # Should return at least one tool
-        assert length(tools) > 0
+        assert tools != []
 
         # All tools should have the correct category
         Enum.each(tools, fn tool ->
@@ -222,7 +222,7 @@ defmodule Prismatic.MCP.ToolsPropertyTest do
     property "all categories have at least one tool" do
       check all(category <- member_of(@valid_categories), max_runs: 20) do
         tools = Tools.get_by_category(category)
-        assert length(tools) >= 1
+        assert tools != []
       end
     end
 

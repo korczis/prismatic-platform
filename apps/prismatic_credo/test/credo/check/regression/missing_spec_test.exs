@@ -87,7 +87,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
       # Implementation has been fixed - functions WITH @spec should NOT be detected
       # Previously this was returning 1 (false positive) due to simplified implementation
       # Now correctly returns 0
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "does NOT detect multiple functions with @spec (implementation now correct)" do
@@ -115,7 +115,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
       # Implementation has been fixed - all functions have @spec, should detect 0 violations
       # Previously this was returning 2 (false positives) due to simplified implementation
       # Now correctly returns 0
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "currently detects functions with complex @spec (simplified implementation)" do
@@ -159,7 +159,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
       issues = run_check(MissingSpec, code)
 
       # Default: ignore private functions
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores underscore-prefixed private functions" do
@@ -174,7 +174,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
       issues = run_check(MissingSpec, code)
 
       # Functions starting with _ are considered private
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects private functions when configured" do
@@ -214,7 +214,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
       issues = MissingSpec.run(source, [])
 
       # Test files are ignored by default
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects issues in test files when configured" do
@@ -380,7 +380,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
 
       issues = run_check(MissingSpec, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles modules with only private functions" do
@@ -394,7 +394,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
       issues = run_check(MissingSpec, code)
 
       # All private, should be ignored by default
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles callback implementations" do
@@ -519,7 +519,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
       issues_check = MissingSpec.run(source, ignore_test_files: false)
 
       # When ignoring test files
-      assert length(issues_ignore) == 0
+      assert issues_ignore == []
 
       # When checking test files
       assert length(issues_check) >= 0
@@ -541,7 +541,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
       # Expected message format (when check works properly):
       # "Public function my_function/N is missing @spec typespec annotation"
       # with trigger "my_function"
-      if length(issues) > 0 do
+      if issues != [] do
         issue = List.first(issues)
         assert issue.message =~ "missing @spec typespec annotation"
         assert issue.trigger == "my_function"
@@ -566,7 +566,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
       issues = run_check(MissingSpec, code)
 
       # Line numbers should point to def statements
-      if length(issues) > 0 do
+      if issues != [] do
         line_numbers = Enum.map(issues, & &1.line_no)
         # Should include lines 2, 4, and 8
         assert Enum.all?(line_numbers, &(&1 in [2, 4, 8]))

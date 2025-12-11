@@ -229,7 +229,7 @@ defmodule Prismatic.LLM.StubClientTest do
 
       chunks = Enum.to_list(stream)
 
-      assert length(chunks) > 0
+      assert chunks != []
       assert Enum.all?(chunks, &is_binary/1)
     end
 
@@ -244,7 +244,7 @@ defmodule Prismatic.LLM.StubClientTest do
 
       full_response = Enum.join(stream, "")
 
-      assert String.length(full_response) > 0
+      assert String.full_response() != []
     end
 
     test "streaming simulates realistic delays" do
@@ -272,7 +272,7 @@ defmodule Prismatic.LLM.StubClientTest do
       suggestions = StubClient.suggestions("openai", "general/main")
 
       assert is_list(suggestions)
-      assert length(suggestions) > 0
+      assert suggestions != []
       assert Enum.all?(suggestions, &is_binary/1)
     end
 

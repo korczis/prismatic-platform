@@ -83,7 +83,7 @@ defmodule PrismaticWeb.Intelligence.AggregatorTest do
       {:ok, files} = Aggregator.discover_files()
 
       assert is_list(files)
-      assert length(files) > 0
+      assert files != []
 
       # Verify file structure
       file = List.first(files)

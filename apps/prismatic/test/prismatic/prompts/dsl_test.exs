@@ -86,7 +86,7 @@ defmodule Prismatic.Prompts.DSLTest do
       prompts = Examples.all_prompts()
 
       assert is_list(prompts)
-      assert length(prompts) > 0
+      assert prompts != []
       assert Enum.all?(prompts, fn p -> match?(%Prismatic.Prompts.Core.Types.Prompt{}, p) end)
     end
   end

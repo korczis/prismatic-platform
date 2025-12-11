@@ -73,7 +73,7 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       assert is_list(adapters)
 
       # Check adapter structure if any exist
-      if length(adapters) > 0 do
+      if adapters != [] do
         adapter = hd(adapters)
         assert Map.has_key?(adapter, :name) or Map.has_key?(adapter, "name")
       end
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       Enum.each(inputs, fn num ->
         result = format_test_number(num)
         assert is_binary(result)
-        assert String.length(result) > 0
+        assert String.result() != []
       end)
     end
   end
@@ -1176,7 +1176,7 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       Enum.each(values, fn value ->
         result = format_test_number(value)
         assert is_binary(result)
-        assert String.length(result) > 0
+        assert String.result() != []
       end)
     end
 

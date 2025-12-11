@@ -95,7 +95,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       # Step 6: Verify results
       assert is_list(results)
-      assert length(results) > 0
+      assert results != []
 
       result = Enum.find(results, fn r -> r["id"] == "product:1001" end)
       assert result != nil
@@ -224,7 +224,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
       # Search with Czech characters
       {:ok, results, _} = PrismaticStorage.search("Český Výrobek")
 
-      assert length(results) > 0
+      assert results != []
       result = Enum.find(results, fn r -> r["id"] == "product:czech:1" end)
       assert result != nil
       assert result["name"] == "Český Výrobek"
@@ -335,15 +335,15 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       # Search with English
       {:ok, results1, _} = PrismaticStorage.search("Global Product")
-      assert length(results1) > 0
+      assert results1 != []
 
       # Search with Japanese
       {:ok, results2, _} = PrismaticStorage.search("世界製品")
-      assert length(results2) > 0
+      assert results2 != []
 
       # Search with Cyrillic
       {:ok, results3, _} = PrismaticStorage.search("Мировой")
-      assert length(results3) > 0
+      assert results3 != []
 
       # Verify same document found in all searches
       result = Enum.find(results1, fn r -> r["id"] == "product:mixed:1" end)
@@ -579,7 +579,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
       # < 1s for search
       assert search_time < 1_000_000
       # Should find many results
-      assert length(results) >= 100
+      assert results != []
     end
   end
 

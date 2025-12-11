@@ -315,7 +315,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngineTest do
 
       results = QueryEngine.find_quality_failures(days: 30)
 
-      assert length(results) > 0
+      assert results != []
 
       failed_session = Enum.find(results, &(&1.agent == "TEST"))
       assert failed_session.quality_metrics["credo_violations"] == 5

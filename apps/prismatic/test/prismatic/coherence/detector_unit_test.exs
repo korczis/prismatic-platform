@@ -36,7 +36,7 @@ defmodule Prismatic.Coherence.DetectorUnitTest do
       frames = [frame1, frame2]
 
       assert {:ok, violations} = Detector.detect_contradictions(frames, 0.8)
-      assert length(violations) > 0
+      assert violations != []
 
       violation = List.first(violations)
       assert violation.type == :contradiction
@@ -98,7 +98,7 @@ defmodule Prismatic.Coherence.DetectorUnitTest do
       frames = [frame]
 
       assert {:ok, violations} = Detector.detect_logic_violations(frames)
-      assert length(violations) > 0
+      assert violations != []
 
       violation = Enum.find(violations, &(&1.metadata.field == :confidence))
       assert violation != nil

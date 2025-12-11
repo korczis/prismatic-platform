@@ -200,7 +200,7 @@ defmodule Prismatic.Agents.EliminatorIntegrationTest do
 
       # Should detect conflicts
       conflicts = result["AUDIT_REPORT"]["conflicts"]
-      assert length(conflicts) >= 1
+      assert conflicts != []
 
       # Should have decision log
       assert is_list(result["AUDIT_REPORT"]["decision_log"])

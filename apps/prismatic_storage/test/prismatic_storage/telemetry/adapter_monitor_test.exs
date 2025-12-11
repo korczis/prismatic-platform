@@ -169,7 +169,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
         alerts = AdapterMonitor.get_alerts(pid)
 
         result =
-          if length(alerts) > 0 do
+          if alerts != [] do
             Enum.all?(alerts, fn alert ->
               is_map(alert)
             end)

@@ -509,7 +509,7 @@ defmodule Darwinization.Mendel.FitnessEvaluatorTest do
       # Extract best front (rank 0)
       best_front = Enum.filter(ranked, fn {_, m} -> m.pareto_rank == 0 end)
 
-      assert length(best_front) > 0
+      assert best_front != []
       assert length(best_front) <= 15
     end
 

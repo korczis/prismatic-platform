@@ -98,7 +98,7 @@ defmodule Prismatic.LLM.SocietyBridgeTest do
       case SocietyBridge.analyze_and_delegate(llm_response, context) do
         {:ok, task_ids} ->
           # Should identify multiple tasks
-          assert length(task_ids) >= 1
+          assert task_ids != []
 
         {:error, :no_delegatable_tasks} ->
           # Pattern matching might not catch all
@@ -342,7 +342,7 @@ defmodule Prismatic.LLM.SocietyBridgeTest do
       # Internal pattern extraction (tested via delegation)
       case SocietyBridge.analyze_and_delegate(llm_response, context) do
         {:ok, task_ids} ->
-          assert length(task_ids) >= 1
+          assert task_ids != []
 
         {:error, :no_delegatable_tasks} ->
           # Pattern extraction might not catch everything

@@ -101,7 +101,7 @@ defmodule Prismatic.Coherence.OrchestratorTest do
 
       assert {:ok, violations} = Orchestrator.detect_violations(frames)
       assert is_list(violations)
-      assert length(violations) > 0
+      assert violations != []
     end
 
     test "passes options to detector" do

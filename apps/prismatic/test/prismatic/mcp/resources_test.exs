@@ -9,7 +9,7 @@ defmodule Prismatic.MCP.ResourcesTest do
       resources = Resources.list_resources()
 
       assert is_list(resources)
-      assert length(resources) > 0
+      assert resources != []
 
       # Check structure of first resource
       first = List.first(resources)

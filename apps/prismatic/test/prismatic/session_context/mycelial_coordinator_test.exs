@@ -374,7 +374,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinatorTest do
       assert :ok = MycelialCoordinator.update_progress(ctx, 50, "osint_collection")
 
       # Step 5: Simulate agent results (if agents were allocated)
-      if length(agents) > 0 do
+      if agents != [] do
         [agent_id | _] = agents
 
         assert :ok =

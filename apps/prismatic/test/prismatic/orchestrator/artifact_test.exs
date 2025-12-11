@@ -174,7 +174,7 @@ defmodule Prismatic.Orchestrator.ArtifactTest do
       assert :validation_result in types
 
       assert is_list(types)
-      assert length(types) > 0
+      assert types != []
     end
   end
 

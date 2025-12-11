@@ -329,7 +329,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       issues = run_check(GenServerWithoutImpl, code)
 
       # Should not check modules without "use GenServer"
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores modules using other behaviours" do
@@ -349,7 +349,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
 
       issues = run_check(GenServerWithoutImpl, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores Supervisor modules" do
@@ -367,7 +367,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       issues = run_check(GenServerWithoutImpl, code)
 
       # Supervisor's init is not a GenServer callback
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores Agent modules" do
@@ -383,7 +383,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
 
       issues = run_check(GenServerWithoutImpl, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -580,7 +580,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       issues = run_check(GenServerWithoutImpl, code)
 
       # No callbacks defined, should be no issues
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles GenServer with only private helpers" do
@@ -601,7 +601,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       issues = run_check(GenServerWithoutImpl, code)
 
       # Only private functions, no GenServer callbacks
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -680,7 +680,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
 
       issues = run_check(GenServerWithoutImpl, code)
 
-      if length(issues) > 0 do
+      if issues != [] do
         issue = List.first(issues)
         assert issue.message =~ "GenServer callback"
         assert issue.message =~ "init"
@@ -711,7 +711,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
 
       issues = run_check(GenServerWithoutImpl, code)
 
-      if length(issues) > 0 do
+      if issues != [] do
         line_numbers = Enum.map(issues, & &1.line_no)
         # Should point to the actual callback definition lines
         assert Enum.all?(line_numbers, &(&1 > 0))
@@ -736,7 +736,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
 
       issues = run_check(GenServerWithoutImpl, code)
 
-      if length(issues) > 0 do
+      if issues != [] do
         triggers = Enum.map(issues, & &1.trigger)
         callback_names = ["init", "handle_call", "handle_cast", "handle_info"]
         assert Enum.all?(triggers, &(&1 in callback_names))

@@ -240,7 +240,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
 
       assert is_list(history)
       # History should be in reverse order (most recent first)
-      if length(history) > 0 do
+      if history != [] do
         first = hd(history)
         assert Map.has_key?(first, :step)
         assert Map.has_key?(first, :instruction_pointer)

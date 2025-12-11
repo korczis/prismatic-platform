@@ -164,7 +164,7 @@ defmodule IR.ValidatorPropertyTest do
         duplicates = find_duplicate_ids(nodes)
 
         if count > 1 do
-          assert length(duplicates) > 0
+          assert duplicates != []
         end
       end
     end

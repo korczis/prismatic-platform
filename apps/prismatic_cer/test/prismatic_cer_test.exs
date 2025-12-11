@@ -46,7 +46,7 @@ defmodule PrismaticCerTest do
     test "generate_recommendations/2 returns recommendations" do
       recommendations = Calculator.generate_recommendations(:high, [])
       assert is_list(recommendations)
-      assert length(recommendations) > 0
+      assert recommendations != []
     end
 
     test "aggregate_risk/1 calculates statistics" do

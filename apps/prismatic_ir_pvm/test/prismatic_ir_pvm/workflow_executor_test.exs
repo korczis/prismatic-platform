@@ -391,7 +391,7 @@ defmodule PrismaticIrPvm.WorkflowExecutorTest do
 
       # If successful, we should have an execution record
       case result do
-        {:ok, _} -> assert length(executions) > 0
+        {:ok, _} -> assert executions != []
         {:error, _} -> :ok
       end
     end

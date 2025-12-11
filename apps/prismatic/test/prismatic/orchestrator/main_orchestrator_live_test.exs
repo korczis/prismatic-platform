@@ -109,7 +109,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorLiveTest do
       assert result.session.context.analyst == "archer-supreme"
 
       # Job execution validation
-      assert length(jobs) >= 1
+      assert jobs != []
       assert Enum.all?(jobs, &(&1.status == :completed))
 
       # Verify we have different job types
@@ -117,7 +117,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorLiveTest do
       assert :ir_analysis in job_types or :hybrid_execution in job_types
 
       # Artifact validation
-      assert length(artifacts) >= 1
+      assert artifacts != []
 
       assert Enum.all?(artifacts, fn artifact ->
                artifact.type in [:threat_intel, :osint_data, :analysis_result] and
@@ -185,7 +185,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorLiveTest do
 
       # Validate hybrid execution occurred
       hybrid_jobs = Enum.filter(result.jobs, &(&1.type == :hybrid_execution))
-      assert length(hybrid_jobs) >= 1
+      assert hybrid_jobs != []
 
       hybrid_job = List.first(hybrid_jobs)
       assert Map.has_key?(hybrid_job.result, :ir_result)
@@ -205,7 +205,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorLiveTest do
 
       # Validate mycelium pattern was recorded
       pattern_events = Commander.get_pattern_events(commander_state, :investigation_orchestration)
-      assert length(pattern_events) >= 1
+      assert pattern_events != []
 
       IO.puts("✅ ARCHER SUPREME Hybrid IR+PVM+Mycelium: quality #{result.quality_score}")
     end
@@ -294,7 +294,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorLiveTest do
 
       # Validate snapshots were created
       snapshots = SnapshotManager.get_snapshots(original_result.session.id)
-      assert length(snapshots) >= 1
+      assert snapshots != []
 
       # Test replay reconstruction
       {:ok, replayed_result} = replay_from_events(original_result.session.id)

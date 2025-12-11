@@ -192,7 +192,7 @@ defmodule Prismatic.Test.EventCapturePerformanceTest do
         end)
 
       # Verify events are in order (if captured)
-      if length(events) > 0 do
+      if events != [] do
         event_sequences =
           events
           |> Enum.filter(fn {type, _} -> type == :ordered_event end)

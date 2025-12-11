@@ -418,7 +418,7 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
       result = GeneticOptimization.evolve(population, fitness_fn, generations: 5)
 
       assert is_list(result)
-      assert length(result) > 0
+      assert result != []
     end
 
     test "applies crossover operations" do
@@ -534,7 +534,7 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
 
       result = GeneticOptimization.evolve(population, fitness_fn, generations: generations)
 
-      assert length(result) > 0
+      assert result != []
       # Allow growth but not explosion
       assert length(result) <= population_size * 2
     end

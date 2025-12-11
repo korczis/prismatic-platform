@@ -134,7 +134,7 @@ defmodule Prismatic.Social.IntegrationTest do
       categories = Map.keys(stats.by_category)
 
       # Pick first category
-      if length(categories) > 0 do
+      if categories != [] do
         category = hd(categories)
         expected_count = stats.by_category[category]
 
@@ -211,7 +211,7 @@ defmodule Prismatic.Social.IntegrationTest do
       dimensions = Map.keys(stats.by_dimension)
 
       # Pick first dimension
-      if length(dimensions) > 0 do
+      if dimensions != [] do
         dimension = hd(dimensions)
         expected_count = stats.by_dimension[dimension]
 
@@ -275,8 +275,8 @@ defmodule Prismatic.Social.IntegrationTest do
       {:ok, trait_results} = Search.search_traits("", limit: 5)
       {:ok, modality_results} = Search.search_modalities("", limit: 5)
 
-      assert length(trait_results) > 0
-      assert length(modality_results) > 0
+      assert trait_results != []
+      assert modality_results != []
 
       # Verify correct types
       Enum.each(trait_results, fn item -> assert %Trait{} = item end)

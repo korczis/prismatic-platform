@@ -106,7 +106,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
         )
 
       # Verify telemetry events were captured
-      assert length(events) > 0
+      assert events != []
 
       # Verify different component events are present
       event_sources =

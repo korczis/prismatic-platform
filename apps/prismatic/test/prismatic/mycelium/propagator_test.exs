@@ -99,7 +99,7 @@ defmodule Prismatic.Mycelium.PropagatorTest do
 
       assert {:ok, results} = result
       assert is_list(results)
-      assert length(results) >= 1
+      assert results != []
     end
 
     test "propagates multiple patterns efficiently", %{
@@ -409,7 +409,7 @@ defmodule Prismatic.Mycelium.PropagatorTest do
 
       assert {:ok, patterns} = result
       assert is_list(patterns)
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "respects min_confidence option" do

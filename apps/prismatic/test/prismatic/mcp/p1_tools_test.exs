@@ -39,7 +39,7 @@ defmodule Prismatic.MCP.P1ToolsTest do
 
       assert %{adapters: adapters} = result.data
 
-      if length(adapters) > 0 do
+      if adapters != [] do
         adapter = List.first(adapters)
         assert Map.has_key?(adapter, :name)
         assert Map.has_key?(adapter, :type)

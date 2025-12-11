@@ -439,7 +439,7 @@ defmodule PrismaticWeb.ApplicationTest do
     test "telemetry handlers are attached" do
       # Verify telemetry system is initialized
       handlers = :telemetry.list_handlers([])
-      assert length(handlers) > 0
+      assert handlers != []
 
       # PrismaticWeb.Telemetry should attach handlers
       web_handlers =
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.ApplicationTest do
           is_binary(id) and String.contains?(id, "prismatic")
         end)
 
-      assert length(web_handlers) > 0
+      assert web_handlers != []
     end
   end
 

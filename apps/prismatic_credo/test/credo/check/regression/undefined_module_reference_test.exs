@@ -173,7 +173,7 @@ defmodule Credo.Check.Regression.UndefinedModuleReferenceTest do
 
       issues = run_check(UndefinedModuleReference, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores user-defined modules" do
@@ -189,7 +189,7 @@ defmodule Credo.Check.Regression.UndefinedModuleReferenceTest do
       issues = run_check(UndefinedModuleReference, code)
 
       # These won't be flagged unless explicitly in known_undefined
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores local module calls" do
@@ -207,7 +207,7 @@ defmodule Credo.Check.Regression.UndefinedModuleReferenceTest do
 
       issues = run_check(UndefinedModuleReference, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 

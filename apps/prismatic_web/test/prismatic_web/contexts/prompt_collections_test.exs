@@ -171,7 +171,7 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
     test "filters by visibility", %{collection1: collection1} do
       collections = PromptCollections.list_collections(%{visibility: :public})
 
-      assert length(collections) >= 1
+      assert collections != []
       assert hd(collections).id == collection1.id
     end
 
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
 
       results = PromptCollections.search_collections("customer")
 
-      assert length(results) >= 1
+      assert results != []
       assert hd(results).id == collection1.id
     end
 
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
 
       results = PromptCollections.search_collections("support")
 
-      assert length(results) >= 1
+      assert results != []
       assert hd(results).id == collection.id
     end
 
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
 
       results = PromptCollections.search_collections("customer")
 
-      assert length(results) >= 1
+      assert results != []
       assert hd(results).id == collection.id
     end
   end

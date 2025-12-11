@@ -94,7 +94,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
 
         # Should not crash and should contain relevant output
         assert String.contains?(output, "MCP")
-        assert String.length(output) > 0
+        assert String.output != []
       end
     end
 

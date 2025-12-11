@@ -30,7 +30,7 @@ defmodule PVM.ExecutionSupervisorTest do
 
       # Verify supervision tree structure
       children = Supervisor.which_children(supervisor_name)
-      assert length(children) >= 1
+      assert children != []
 
       # Should include RuntimeRegistry as first child
       {child_id, child_pid, _type, _modules} = List.first(children)
@@ -112,7 +112,7 @@ defmodule PVM.ExecutionSupervisorTest do
 
     test "lists child status correctly", %{supervisor_name: supervisor_name} do
       children = ExecutionSupervisor.get_children_status()
-      assert length(children) >= 1
+      assert children != []
 
       # Find RuntimeRegistry child
       registry_child = Enum.find(children, fn child -> child.id == PVM.RuntimeRegistry end)

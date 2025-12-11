@@ -420,7 +420,7 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
 
       # Should still have WarningAggregator
       children = Supervisor.which_children(pid)
-      assert length(children) >= 1
+      assert children != []
 
       # Suppress unused variable warning
       _ = pid

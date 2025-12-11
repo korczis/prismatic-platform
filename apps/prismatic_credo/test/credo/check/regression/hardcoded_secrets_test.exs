@@ -223,7 +223,7 @@ defmodule Credo.Check.Regression.HardcodedSecretsTest do
 
       issues = run_check(HardcodedSecrets, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects secrets after non-comment content on same line" do
@@ -265,7 +265,7 @@ defmodule Credo.Check.Regression.HardcodedSecretsTest do
 
       issues = run_check(HardcodedSecrets, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores configuration placeholders" do
@@ -296,7 +296,7 @@ defmodule Credo.Check.Regression.HardcodedSecretsTest do
       issues = run_check(HardcodedSecrets, code)
 
       # Should detect 0 because comments are skipped
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects test fixtures that look like secrets" do
@@ -311,7 +311,7 @@ defmodule Credo.Check.Regression.HardcodedSecretsTest do
       issues = run_check(HardcodedSecrets, code)
 
       # Should detect at least the Stripe test key
-      assert length(issues) >= 1
+      assert issues != []
     end
   end
 

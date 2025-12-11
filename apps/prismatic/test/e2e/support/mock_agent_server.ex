@@ -422,7 +422,7 @@ defmodule Prismatic.E2ECase.MockAgentServer do
       case result.data do
         %{court_cases: cases, insolvency_records: records}
         when is_list(cases) and is_list(records) ->
-          length(cases) > 0 or length(records) > 0
+          cases != [] or records != []
 
         _ ->
           false

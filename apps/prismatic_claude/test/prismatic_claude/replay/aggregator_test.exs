@@ -174,7 +174,7 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
       bottlenecks = report.bottlenecks
 
       assert is_list(bottlenecks)
-      assert length(bottlenecks) > 0
+      assert bottlenecks != []
 
       bottleneck = hd(bottlenecks)
       assert Map.has_key?(bottleneck, :agent)

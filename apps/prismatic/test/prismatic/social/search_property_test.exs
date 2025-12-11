@@ -244,7 +244,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
         {:ok, modality_results} = Search.search_modalities("", limit: limit)
 
         # Empty query should return results
-        assert length(trait_results) > 0 or length(modality_results) > 0
+        assert trait_results != [] or modality_results != []
       end
     end
 

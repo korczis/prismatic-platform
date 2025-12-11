@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
 
       # Search for "Acme"
       results = CzechLegalCache.search("Acme")
-      assert length(results) >= 1
+      assert results != []
       assert Enum.any?(results, fn e -> e.cache_key == "search:1" end)
     end
 
@@ -519,7 +519,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
 
       # Verify promotion
       entities = CzechLegalCache.list_cached_entities(priority: "warm")
-      assert length(entities) >= 1
+      assert entities != []
     end
 
     test "promotes warm to hot at 100 accesses" do
@@ -530,7 +530,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
 
       # Verify promotion
       entities = CzechLegalCache.list_cached_entities(priority: "hot")
-      assert length(entities) >= 1
+      assert entities != []
     end
 
     test "does not promote entries below threshold" do

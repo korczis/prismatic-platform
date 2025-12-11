@@ -60,7 +60,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
 
       issues = run_check(CircularDependency, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores PrismaticWeb without Prismatic alias" do
@@ -76,7 +76,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
 
       issues = run_check(CircularDependency, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores other modules with similar names" do
@@ -93,7 +93,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
       issues = run_check(CircularDependency, code)
 
       # PrismaticStorage is not in the known circular pair
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -168,7 +168,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
       # Custom list doesn't include Prismatic/PrismaticWeb
       issues = run_check(CircularDependency, code, known_circular: [{"ModuleA", "ModuleB"}])
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "empty known_circular list detects nothing" do
@@ -180,7 +180,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
 
       issues = run_check(CircularDependency, code, known_circular: [])
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -238,7 +238,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
 
       issues = run_check(CircularDependency, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -338,7 +338,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
       issues = run_check(CircularDependency, code)
 
       # Should not crash, returns no issues
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles empty file" do
@@ -346,7 +346,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
 
       issues = run_check(CircularDependency, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles file with only comments" do
@@ -357,7 +357,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
 
       issues = run_check(CircularDependency, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles module with no alias statements" do
@@ -371,7 +371,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
 
       issues = run_check(CircularDependency, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles nested module definitions" do
@@ -490,7 +490,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
       # Web layer depends on domain layer - this is safe
       issues = run_check(CircularDependency, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects known problematic circular dependency" do
@@ -594,7 +594,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
         run_check(CircularDependency, code, known_circular: [{"MyModule", "OtherModule"}])
 
       # Should not match because "Mymodule" != "MyModule"
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "exact module name matching" do
@@ -608,7 +608,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
       issues =
         run_check(CircularDependency, code, known_circular: [{"UserService", "User"}])
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 end

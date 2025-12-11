@@ -30,7 +30,7 @@ defmodule Prismatic.Catch.Processing.OCRTest do
           # If available, should return list of languages
           assert {:ok, languages} = OCR.supported_languages()
           assert is_list(languages)
-          assert length(languages) > 0
+          assert languages != []
       end
     end
   end

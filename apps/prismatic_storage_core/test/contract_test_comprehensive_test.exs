@@ -248,7 +248,7 @@ defmodule PrismaticStorageCore.ContractTestComprehensiveTest do
 
     test "processes empty trait list" do
       traits = []
-      assert length(traits) == 0
+      assert traits == []
     end
 
     test "processes single trait" do
@@ -547,7 +547,7 @@ defmodule PrismaticStorageCore.ContractTestComprehensiveTest do
       assert MockMultiTraitAdapter.normalize_key("UPPERCASE") == "uppercase"
       generated_key = MockMultiTraitAdapter.generate_key()
       assert is_binary(generated_key)
-      assert String.length(generated_key) > 0
+      assert String.generated_key() != []
     end
 
     test "validates trait independence" do

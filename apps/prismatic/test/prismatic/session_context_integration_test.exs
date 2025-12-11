@@ -208,7 +208,7 @@ defmodule Prismatic.SessionContextIntegrationTest do
       assert {:ok, updated} = SessionContext.add_signals(ctx, [signal])
 
       signals = Map.get(updated.detection_state, "signals", [])
-      assert length(signals) > 0
+      assert signals != []
       assert Enum.any?(signals, fn s -> s["id"] == "signal_001" end)
     end
 
@@ -321,7 +321,7 @@ defmodule Prismatic.SessionContextIntegrationTest do
       assert {:ok, updated} = SessionContext.record_pvm_trace(ctx, trace_event)
 
       audit_trail = get_in(updated.ir_state, ["runtime", "audit_trail"]) || []
-      assert length(audit_trail) > 0
+      assert audit_trail != []
     end
   end
 

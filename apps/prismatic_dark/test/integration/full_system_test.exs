@@ -233,7 +233,7 @@ defmodule PrismaticDark.FullSystemTest do
       integration_logs = Enum.filter(logs, fn log ->
         String.contains?(to_string(log.type), "integration")
       end)
-      assert length(integration_logs) >= 1
+      assert integration_logs != []
 
       # Step 5: Final compliance check
       TestUtils.assert_ethical_compliance()
@@ -557,7 +557,7 @@ defmodule PrismaticDark.FullSystemTest do
         String.contains?(to_string(log.type), "audit_trail")
       end)
 
-      assert length(operation_logs) >= 1
+      assert operation_logs != []
 
       # Step 4: Verify educational compliance in audit
       for log <- operation_logs do

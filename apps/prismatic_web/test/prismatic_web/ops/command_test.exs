@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Ops.CommandTest do
 
       assert {:error, errors} = Command.validate_json(invalid_command)
       assert is_list(errors)
-      assert length(errors) > 0
+      assert errors != []
     end
 
     test "rejects command with invalid priority" do

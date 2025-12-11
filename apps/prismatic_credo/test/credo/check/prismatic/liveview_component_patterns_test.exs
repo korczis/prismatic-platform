@@ -22,7 +22,7 @@ defmodule Credo.Check.Prismatic.LiveViewComponentPatternsTest do
       '''
 
       issues = execute_check(source, LiveViewComponentPatterns)
-      assert length(issues) >= 1
+      assert issues != []
       assert Enum.any?(issues, &(&1.message =~ "TailwindCSS"))
     end
 
@@ -75,7 +75,7 @@ defmodule Credo.Check.Prismatic.LiveViewComponentPatternsTest do
       """
 
       issues = execute_check(source, LiveViewComponentPatterns)
-      assert length(issues) >= 1
+      assert issues != []
       assert Enum.any?(issues, &(&1.message =~ "connected?"))
     end
 

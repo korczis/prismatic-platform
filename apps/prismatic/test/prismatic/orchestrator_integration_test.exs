@@ -40,7 +40,7 @@ defmodule Prismatic.OrchestratorIntegrationTest do
 
       # Verify jobs were executed
       assert is_list(jobs)
-      assert length(jobs) > 0
+      assert jobs != []
 
       # All jobs should be completed
       assert Enum.all?(jobs, fn job ->
@@ -49,7 +49,7 @@ defmodule Prismatic.OrchestratorIntegrationTest do
 
       # Verify artifacts were created
       assert is_list(artifacts)
-      assert length(artifacts) > 0
+      assert artifacts != []
 
       # All artifacts should have valid structure
       assert Enum.all?(artifacts, fn artifact ->
@@ -80,8 +80,8 @@ defmodule Prismatic.OrchestratorIntegrationTest do
 
       assert %{session: session, jobs: jobs, artifacts: artifacts} = result
       assert session.status == :completed
-      assert length(jobs) > 0
-      assert length(artifacts) > 0
+      assert jobs != []
+      assert artifacts != []
     end
 
     test "executes hybrid IR + PVM request" do
@@ -106,7 +106,7 @@ defmodule Prismatic.OrchestratorIntegrationTest do
 
       # Should have both IR and PVM artifacts
       artifact_types = Enum.map(artifacts, & &1.type)
-      assert length(artifact_types) > 0
+      assert artifact_types != []
     end
   end
 
@@ -129,7 +129,7 @@ defmodule Prismatic.OrchestratorIntegrationTest do
       # - artifact_created (for each artifact)
       # - job_completed (for each job)
       # - session_completed
-      assert length(events) > 0
+      assert events != []
 
       # Verify session_started event exists
       assert Enum.any?(events, fn event ->

@@ -545,10 +545,10 @@ defmodule Prismatic.Evidence.VaultTest do
         end)
 
       # At least some should succeed
-      assert length(successful_results) > 0
+      assert successful_results != []
 
       # If any succeeded, verify chain integrity
-      if length(successful_results) > 0 do
+      if successful_results != [] do
         assert {:ok, :valid} = Vault.verify_chain(vault)
 
         {:ok, stats} = Vault.get_stats(vault)

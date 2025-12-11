@@ -180,7 +180,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexerTest do
 
       assert {:ok, task_uids} = MeilisearchIndexer.index_batch(documents)
       assert is_list(task_uids)
-      assert length(task_uids) >= 1
+      assert task_uids != []
     end
 
     @tag :skip

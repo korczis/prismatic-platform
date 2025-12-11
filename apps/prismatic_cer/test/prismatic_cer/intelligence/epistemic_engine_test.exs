@@ -600,7 +600,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
       # Should group by category
       if assessment.evidence_contribution_map.total > 0 do
         categories = Map.keys(assessment.evidence_contribution_map.by_category)
-        assert :official_registry in categories or length(categories) >= 1
+        assert :official_registry in categories or categories != []
       end
     end
 

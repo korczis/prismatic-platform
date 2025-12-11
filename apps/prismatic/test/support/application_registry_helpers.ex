@@ -259,14 +259,14 @@ defmodule PrismaticTest.ApplicationRegistryHelpers do
 
     # Register applications
     registered_apps =
-      if length(apps) > 0 do
+      if apps != [] do
         register_test_apps(apps)
       else
         []
       end
 
     # Run initial health check if monitor enabled
-    if start_health_monitor and length(registered_apps) > 0 do
+    if start_health_monitor and registered_apps != [] do
       HealthMonitor.trigger_health_check()
       wait_for_health_check()
     end

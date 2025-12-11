@@ -149,7 +149,7 @@ defmodule PrismaticCrawlerCoreASTHelper do
 
     found_functions = find_extraction_patterns(ast, pattern_fn)
 
-    assert length(found_functions) > 0,
+    assert found_functions != [],
            "Selector function #{expected_function_name}/#{expected_arity || "?"} not found in AST"
 
     found_functions
@@ -171,7 +171,7 @@ defmodule PrismaticCrawlerCoreASTHelper do
       {:ok, ast} ->
         found_selectors = find_extraction_patterns(ast, pattern_fn)
 
-        assert length(found_selectors) > 0,
+        assert found_selectors != [],
                "Selector definition #{selector_name} not found in code"
 
         found_selectors

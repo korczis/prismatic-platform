@@ -276,7 +276,7 @@ defmodule PrismaticWeb.DashboardAnalyticsLivebooksTest do
       common_deps = ["kino", "vega_lite"]
 
       Enum.each(dependency_sets, fn deps ->
-        if length(deps) > 0 do
+        if deps != [] do
           assert Enum.any?(common_deps, &(&1 in deps))
         end
       end)

@@ -152,7 +152,7 @@ defmodule Prismatic.OSINT.InvestigationPropertyTest do
         available = get_sources_for_target_type(params.target.type)
 
         assert is_list(available)
-        assert length(available) > 0
+        assert available != []
       end
     end
 

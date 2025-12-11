@@ -42,7 +42,7 @@ defmodule PrismaticWeb.AgentRegistryControllerTest do
       agents = response["data"]["agents"]
 
       # Check first agent has required fields
-      if length(agents) > 0 do
+      if agents != [] do
         agent = hd(agents)
         assert is_binary(agent["id"])
         assert is_binary(agent["name"])
@@ -151,7 +151,7 @@ defmodule PrismaticWeb.AgentRegistryControllerTest do
       # First get list to find a valid agent ID
       all_agents = AgentRegistry.list_agents()
 
-      if length(all_agents) > 0 do
+      if all_agents != [] do
         test_agent = hd(all_agents)
         conn = get(conn, ~p"/api/agents/#{test_agent.id}")
 

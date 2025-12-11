@@ -199,21 +199,21 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
     test "filters by status", %{completed_run: completed_run} do
       runs = PromptRuns.list_runs(%{status: :completed})
 
-      assert length(runs) >= 1
+      assert runs != []
       assert hd(runs).id == completed_run.id
     end
 
     test "filters by executor_type", %{run2: run2} do
       runs = PromptRuns.list_runs(%{executor_type: "user"})
 
-      assert length(runs) >= 1
+      assert runs != []
       assert hd(runs).id == run2.id
     end
 
     test "filters by prompt_id", %{prompt: prompt, run1: run1} do
       runs = PromptRuns.list_runs(%{prompt_id: prompt.id})
 
-      assert length(runs) >= 1
+      assert runs != []
       run_ids = Enum.map(runs, & &1.id)
       assert run1.id in run_ids
     end
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
       runs = PromptRuns.list_runs(%{}, %{sort_by: :inserted_at, sort_order: :asc})
 
       # Should be sorted by insertion time ascending
-      assert length(runs) >= 1
+      assert runs != []
     end
   end
 
@@ -242,7 +242,7 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
 
       runs = PromptRuns.get_prompt_runs(prompt.id)
 
-      assert length(runs) >= 1
+      assert runs != []
       assert hd(runs).id == run1.id
       assert Enum.all?(runs, &(&1.prompt_id == prompt.id))
     end
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
 
       recent_completed = PromptRuns.get_recent_runs(5, %{status: :completed})
 
-      assert length(recent_completed) >= 1
+      assert recent_completed != []
       assert hd(recent_completed).id == completed_run.id
     end
   end
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
 
       active_runs = PromptRuns.get_active_runs()
 
-      assert length(active_runs) >= 1
+      assert active_runs != []
       assert hd(active_runs).id == running_run.id
       assert Enum.all?(active_runs, &(&1.status == :running))
     end

@@ -95,7 +95,7 @@ defmodule PrismaticWeb.Integration.LandingPerformanceRegressionTest do
           |> String.split(" ")
         end)
         |> List.flatten()
-        |> Enum.filter(fn class -> String.length(class) > 0 end)
+        |> Enum.filter(fn class -> String.class() != [] end)
         |> Enum.uniq()
         |> length()
 

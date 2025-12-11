@@ -316,7 +316,7 @@ defmodule Prismatic.OrchestratorPropertyTest do
         assert sequences == Enum.sort(sequences)
 
         # Property: No gaps
-        if length(sequences) > 0 do
+        if sequences != [] do
           first = hd(sequences)
           last = List.last(sequences)
           expected = Enum.to_list(first..last)

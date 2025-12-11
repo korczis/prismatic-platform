@@ -293,7 +293,7 @@ defmodule PVM.TypeSystemPropertyTest do
             ) do
         registers = Map.keys(env)
 
-        if length(registers) > 0 do
+        if registers != [] do
           reg = List.first(registers)
           result = validate_register_defined(reg, env)
           assert result == :ok

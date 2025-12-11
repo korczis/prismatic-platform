@@ -125,7 +125,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
 
       issues = run_check(EtsWithoutNamedTable, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores multiple :ets.new/2 calls with :named_table" do
@@ -140,7 +140,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
 
       issues = run_check(EtsWithoutNamedTable, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores :ets.new/2 with :named_table in different positions" do
@@ -156,7 +156,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
 
       issues = run_check(EtsWithoutNamedTable, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores :ets.new/2 with :named_table and performance options" do
@@ -171,7 +171,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
 
       issues = run_check(EtsWithoutNamedTable, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -345,7 +345,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
 
       issues = run_check(EtsWithoutNamedTable, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores :ets calls other than :new" do
@@ -362,7 +362,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
 
       issues = run_check(EtsWithoutNamedTable, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores calls to other modules with new function" do
@@ -379,7 +379,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
 
       issues = run_check(EtsWithoutNamedTable, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -511,7 +511,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
 
       issues = run_check(EtsWithoutNamedTable, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 end

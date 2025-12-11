@@ -102,7 +102,7 @@ defmodule Credo.Check.Regression.TodoWithoutTicketTest do
 
       issues = run_check(TodoWithoutTicket, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores TODO with ARCHER ticket format" do
@@ -117,7 +117,7 @@ defmodule Credo.Check.Regression.TodoWithoutTicketTest do
 
       issues = run_check(TodoWithoutTicket, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores TODO with other valid ticket formats" do
@@ -142,7 +142,7 @@ defmodule Credo.Check.Regression.TodoWithoutTicketTest do
 
       issues = run_check(TodoWithoutTicket, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores TODO with ticket and priority" do
@@ -157,7 +157,7 @@ defmodule Credo.Check.Regression.TodoWithoutTicketTest do
 
       issues = run_check(TodoWithoutTicket, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores TODO with ticket and additional metadata" do
@@ -172,7 +172,7 @@ defmodule Credo.Check.Regression.TodoWithoutTicketTest do
 
       issues = run_check(TodoWithoutTicket, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -242,7 +242,7 @@ defmodule Credo.Check.Regression.TodoWithoutTicketTest do
 
       issues = run_check(TodoWithoutTicket, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects TODO in multiline comments" do
@@ -378,7 +378,7 @@ defmodule Credo.Check.Regression.TodoWithoutTicketTest do
       custom_pattern = ~r/TODO\(MYPROJECT-\d+\):/
       issues = run_check(TodoWithoutTicket, code, ticket_pattern: custom_pattern)
 
-      assert length(issues) == 0
+      assert issues == []
 
       # Use default pattern (MYPROJECT still matches [A-Z]+ so this is valid too)
       # Let's use a format that doesn't match the default pattern
@@ -394,7 +394,7 @@ defmodule Credo.Check.Regression.TodoWithoutTicketTest do
       # Custom pattern for lowercase
       custom_pattern2 = ~r/TODO\(my-project-\d+\):/
       issues_custom = run_check(TodoWithoutTicket, code2, ticket_pattern: custom_pattern2)
-      assert length(issues_custom) == 0
+      assert issues_custom == []
 
       # Default pattern should detect lowercase as invalid
       issues_default = run_check(TodoWithoutTicket, code2)

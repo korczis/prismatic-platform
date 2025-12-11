@@ -180,7 +180,7 @@ defmodule PrismaticStorageKuzudb.Integration.RealBackendTest do
 
       # Find shortest path between two entities
       path = find_shortest_path(adapter, "person:suspect_1", "bank:offshore_bank")
-      assert is_list(path) and length(path) > 0
+      assert is_list(path) and path != []
 
       # Calculate network centrality for key entities
       centrality_scores = calculate_centrality(adapter, ["person:suspect_1", "person:suspect_2"])

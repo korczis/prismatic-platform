@@ -935,7 +935,7 @@ defmodule Prismatic.Orchestrator.ReplayEngineTest do
 
       # Should still restore job, but artifacts will be empty
       assert length(jobs) == 1
-      assert length(artifacts) == 0
+      assert artifacts == []
 
       job = hd(jobs)
       assert job.status == :completed
@@ -1068,7 +1068,7 @@ defmodule Prismatic.Orchestrator.ReplayEngineTest do
 
       # Should still restore job, but artifacts will be empty
       assert length(jobs) == 1
-      assert length(artifacts) == 0
+      assert artifacts == []
     end
 
     test "reconstructs PVM metadata correctly" do

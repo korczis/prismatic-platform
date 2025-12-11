@@ -48,7 +48,7 @@ defmodule PrismaticOsintSources.Adapters.EU.EBRTest do
       {:ok, results} = EBR.search_by_name("Skoda Auto")
 
       assert is_list(results)
-      assert length(results) > 0
+      assert results != []
 
       first = List.first(results)
       assert first.company_name

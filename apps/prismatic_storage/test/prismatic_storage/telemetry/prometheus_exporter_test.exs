@@ -135,7 +135,7 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporterTest do
         end)
 
       # Should have some adapter metrics with labels
-      assert length(adapter_lines) > 0
+      assert adapter_lines != []
     end
 
     test "all metric values are numeric" do
@@ -170,15 +170,15 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporterTest do
 
       # Should have help comments
       help_lines = Enum.filter(lines, &String.starts_with?(&1, "# HELP"))
-      assert length(help_lines) > 0
+      assert help_lines != []
 
       # Should have type comments
       type_lines = Enum.filter(lines, &String.starts_with?(&1, "# TYPE"))
-      assert length(type_lines) > 0
+      assert type_lines != []
 
       # Should have metric lines
       metric_lines = Enum.reject(lines, &String.starts_with?(&1, "#"))
-      assert length(metric_lines) > 0
+      assert metric_lines != []
     end
 
     test "metrics are consistent across multiple exports" do

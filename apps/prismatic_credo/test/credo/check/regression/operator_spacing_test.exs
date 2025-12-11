@@ -66,7 +66,7 @@ defmodule Credo.Check.Regression.OperatorSpacingTest do
 
       issues = run_check(OperatorSpacing, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores properly spaced arithmetic" do
@@ -80,7 +80,7 @@ defmodule Credo.Check.Regression.OperatorSpacingTest do
 
       issues = run_check(OperatorSpacing, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores properly spaced comparison" do
@@ -94,7 +94,7 @@ defmodule Credo.Check.Regression.OperatorSpacingTest do
 
       issues = run_check(OperatorSpacing, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores properly formatted expressions" do
@@ -110,7 +110,7 @@ defmodule Credo.Check.Regression.OperatorSpacingTest do
 
       issues = run_check(OperatorSpacing, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -128,7 +128,7 @@ defmodule Credo.Check.Regression.OperatorSpacingTest do
       issues = run_check(OperatorSpacing, code)
 
       # Comments are skipped
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores inline comments" do
@@ -153,7 +153,7 @@ defmodule Credo.Check.Regression.OperatorSpacingTest do
 
       issues = run_check(OperatorSpacing, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles file with no operators" do
@@ -167,7 +167,7 @@ defmodule Credo.Check.Regression.OperatorSpacingTest do
 
       issues = run_check(OperatorSpacing, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles operators in strings" do
@@ -197,7 +197,7 @@ defmodule Credo.Check.Regression.OperatorSpacingTest do
       issues = run_check(OperatorSpacing, code)
 
       # @ is not in the checked operators list
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -245,7 +245,7 @@ defmodule Credo.Check.Regression.OperatorSpacingTest do
 
       issues = run_check(OperatorSpacing, code)
 
-      if length(issues) > 0 do
+      if issues != [] do
         assert Enum.all?(issues, fn issue ->
                  issue.trigger == "operator_spacing"
                end)
@@ -263,7 +263,7 @@ defmodule Credo.Check.Regression.OperatorSpacingTest do
 
       issues = run_check(OperatorSpacing, code)
 
-      if length(issues) > 0 do
+      if issues != [] do
         issue = List.first(issues)
         assert issue.message =~ "Operator"
         assert issue.message =~ "space"

@@ -25,7 +25,7 @@ defmodule Prismatic.Mycelium.MCPIntegrationTest do
 
       # Retrieve patterns
       assert {:ok, patterns} = MCPStorage.retrieve_patterns(:osint, 0.7)
-      assert length(patterns) >= 1
+      assert patterns != []
 
       # Find our pattern
       stored_pattern = Enum.find(patterns, fn p -> p.pattern_id == pattern_id end)

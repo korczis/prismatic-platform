@@ -231,7 +231,7 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
 
       assert {:ok, growth_data} = Analytics.subscription_growth(20)
       assert is_list(growth_data)
-      assert length(growth_data) > 0
+      assert growth_data != []
     end
 
     test "respects days parameter" do

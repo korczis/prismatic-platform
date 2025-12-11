@@ -184,8 +184,8 @@ defmodule Integration.SelfHealingTest do
         String.starts_with?(route.path, "/kernel")
       end)
 
-      assert length(kernel_routes) > 0, "No kernel routes found"
-      assert length(kernel_routes) >= 12, "Expected at least 12 kernel routes"
+      assert kernel_routes != [], "No kernel routes found"
+      assert kernel_routes != []2, "Expected at least 12 kernel routes"
     end
   end
 

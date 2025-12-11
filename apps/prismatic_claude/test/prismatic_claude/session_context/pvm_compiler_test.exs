@@ -134,7 +134,7 @@ defmodule PrismaticClaude.SessionContext.PVMCompilerTest do
       {:ok, order} = PVMCompiler.topological_sort(ir_case)
       assert {:ok, groups} = PVMCompiler.detect_parallel_groups(ir_case, order, parallel: true)
 
-      assert length(groups) > 0
+      assert groups != []
     end
 
     test "returns empty list when parallel: false" do

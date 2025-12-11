@@ -395,7 +395,7 @@ defmodule PrismaticWeb.Contexts.InvestigationsPropertyTest do
               String.contains?(inv.description || "", search_term)
           end)
 
-        assert length(matching_results) > 0
+        assert matching_results != []
       end
     end
   end

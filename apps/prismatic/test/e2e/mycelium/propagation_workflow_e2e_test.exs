@@ -64,14 +64,14 @@ defmodule Prismatic.E2E.Mycelium.PropagationWorkflowTest do
     test "full workflow: discover -> propagate -> verify" do
       # Step 1: Discover patterns
       {:ok, patterns} = Propagator.discover_patterns(:osint, limit: 5)
-      assert length(patterns) > 0
+      assert patterns != []
 
       # Step 2: Propagate to compatible domains
       {:ok, results} = Propagator.propagate_patterns(patterns, [:nabla, :catch])
 
       # Step 3: Verify propagation
       successful = Enum.count(results, fn r -> r.status == :success end)
-      assert successful > 0 or length(results) == 0
+      assert successful > 0 or results == []
 
       # Step 4: Check network health
       {:ok, health} = Commander.get_network_health()
@@ -138,8 +138,8 @@ defmodule Prismatic.E2E.Mycelium.PropagationWorkflowTest do
       {:ok, to_catch} = Propagator.propagate_patterns(nabla_patterns, [:catch])
 
       # Verify cascade completed
-      assert length(to_nabla) >= 1 or length(osint_patterns) == 0
-      assert length(to_catch) >= 1 or length(nabla_patterns) == 0
+      assert to_nabla != [] or osint_patterns == []
+      assert to_catch != [] or nabla_patterns == []
     end
 
     test "parallel propagation workflow" do
@@ -165,7 +165,7 @@ defmodule Prismatic.E2E.Mycelium.PropagationWorkflowTest do
       # Propagate all to societies (coordination hub)
       {:ok, results} = Propagator.propagate_patterns(all_patterns, [:societies])
 
-      assert length(results) > 0 or length(all_patterns) == 0
+      assert results != [] or all_patterns == []
     end
 
     test "iterative refinement workflow" do
@@ -218,7 +218,7 @@ defmodule Prismatic.E2E.Mycelium.PropagationWorkflowTest do
 
       # Verify cross-domain propagation occurred
       target_domains = Enum.map(results, & &1.target_domain) |> Enum.uniq()
-      assert length(target_domains) >= 2 or length(results) == 0
+      assert length(target_domains) >= 2 or results == []
     end
 
     test "bidirectional sync workflow" do
@@ -377,7 +377,7 @@ defmodule Prismatic.E2E.Mycelium.PropagationWorkflowTest do
 
       elapsed = System.monotonic_time(:millisecond) - start_time
 
-      assert length(results) >= 1 or length(patterns) == 0
+      assert results != [] or patterns == []
       # Should complete in < 500ms
       assert elapsed < 500, "High-volume propagation took #{elapsed}ms"
     end

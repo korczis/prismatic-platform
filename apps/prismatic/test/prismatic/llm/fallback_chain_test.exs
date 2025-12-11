@@ -303,7 +303,7 @@ defmodule Prismatic.LLM.FallbackChainTest do
 
         {:error, {:all_providers_failed, errors}} ->
           assert is_list(errors)
-          assert length(errors) > 0
+          assert errors != []
 
         {:error, _reason} ->
           :ok

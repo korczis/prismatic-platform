@@ -115,7 +115,7 @@ defmodule PrismaticDark.SandboxTest do
         String.contains?(domain, "localhost")
       end)
 
-      assert length(educational_domains) > 0
+      assert educational_domains != []
     end
 
     test "network activity is logged" do

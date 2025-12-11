@@ -29,7 +29,7 @@ defmodule PrismaticWeb.Contexts.InvestigationsTest do
     test "list_investigations/1 returns all investigations" do
       {:ok, investigation} = Investigations.create_investigation(@valid_attrs)
       investigations = Investigations.list_investigations()
-      assert length(investigations) >= 1
+      assert investigations != []
       assert Enum.any?(investigations, fn inv -> inv.id == investigation.id end)
     end
 

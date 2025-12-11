@@ -370,7 +370,7 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
       result = MendelIntegration.genetic_evolution(population, fitness_fn, generations: 5)
 
       assert is_list(result)
-      assert length(result) > 0
+      assert result != []
     end
 
     test "applies crossover operations" do
@@ -438,7 +438,7 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
         )
 
       assert is_list(result)
-      assert length(result) > 0
+      assert result != []
     end
   end
 

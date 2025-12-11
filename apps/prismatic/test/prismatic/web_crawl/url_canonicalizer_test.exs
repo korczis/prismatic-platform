@@ -552,7 +552,7 @@ defmodule Prismatic.WebCrawl.UrlCanonicalizerTest do
       assert duration < 1000
 
       # Should produce reasonable results
-      assert length(result) > 0
+      assert result != []
       assert length(result) <= 1000
     end
 

@@ -549,7 +549,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         recent_ops = view.assigns.recent_operations
 
         # Most recent should be the last one sent (highest sequence)
-        if length(recent_ops) > 0 do
+        if recent_ops != [] do
           most_recent = List.first(recent_ops)
           assert String.contains?(most_recent.id, "seq_exec_")
         end
@@ -797,7 +797,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         # Verify chart data structure is properly updated
         updated_metrics = view.assigns.kpi_metrics
 
-        if updated_metrics && length(updated_metrics) > 0 do
+        if updated_metrics && updated_metrics != [] do
           chart_metric = List.first(updated_metrics)
           assert chart_metric.trend_data
           assert is_list(chart_metric.trend_data)

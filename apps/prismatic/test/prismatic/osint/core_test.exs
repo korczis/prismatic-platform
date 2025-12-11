@@ -477,7 +477,7 @@ defmodule Prismatic.OSINT.CoreTest do
 
       # Verify OSINT artifacts
       artifacts = Map.get(ctx.detection_state, "artifacts", [])
-      assert length(artifacts) > 0
+      assert artifacts != []
 
       # Verify detection signals
       signals = SessionContext.get_signals(ctx)

@@ -358,7 +358,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorE2ETest do
 
       # Verify IR analysis job was created
       ir_jobs = Enum.filter(result.jobs, fn job -> job.type == :ir_analysis end)
-      assert length(ir_jobs) >= 1
+      assert ir_jobs != []
 
       # Verify job completed
       for job <- ir_jobs do
@@ -376,7 +376,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorE2ETest do
       pvm_jobs = Enum.filter(result.jobs, fn job -> job.type == :pvm_workflow end)
 
       # PVM jobs may or may not be created depending on job planning
-      if length(pvm_jobs) > 0 do
+      if pvm_jobs != [] do
         for job <- pvm_jobs do
           assert job.status == :completed
         end
@@ -392,7 +392,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorE2ETest do
       # Check for hybrid execution jobs
       hybrid_jobs = Enum.filter(result.jobs, fn job -> job.type == :hybrid_execution end)
 
-      if length(hybrid_jobs) > 0 do
+      if hybrid_jobs != [] do
         for job <- hybrid_jobs do
           assert job.status == :completed
 

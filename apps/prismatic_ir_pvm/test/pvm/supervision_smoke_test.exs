@@ -11,7 +11,7 @@ defmodule PVM.SupervisionSmokeTest do
   test "supervision infrastructure starts successfully" do
     # The ExecutionSupervisor should be started by Application
     children = ExecutionSupervisor.get_children_status()
-    assert length(children) >= 1
+    assert children != []
 
     # Should include RuntimeRegistry
     registry_child = Enum.find(children, fn child -> child.id == PVM.RuntimeRegistry end)

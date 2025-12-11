@@ -89,7 +89,7 @@ defmodule PrismaticCore.ApplicationTest do
       children = Supervisor.which_children(CoreApp.supervisor())
 
       # Should have at least the Registry
-      assert length(children) > 0
+      assert children != []
 
       # Find Registry child - it's registered as PrismaticCore.Registry
       registry_child = Enum.find(children, fn {name, _pid, _type, _modules} ->

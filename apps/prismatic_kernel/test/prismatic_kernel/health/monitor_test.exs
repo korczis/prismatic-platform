@@ -50,10 +50,10 @@ defmodule PrismaticKernel.Health.MonitorTest do
 
       history = Monitor.get_history(5)
       assert is_list(history)
-      assert length(history) >= 1
+      assert history != []
 
       # Check the structure of history items
-      if length(history) > 0 do
+      if history != [] do
         first_item = hd(history)
         assert is_map(first_item)
         assert Map.has_key?(first_item, :status)

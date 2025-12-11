@@ -21,7 +21,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
       issues = run_check(UnsafeMapAccess, code)
 
       # map[key] compiles to Access.get(map, key)
-      assert length(issues) >= 1
+      assert issues != []
     end
 
     test "detects multiple bracket accesses" do
@@ -85,7 +85,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
       issues = run_check(UnsafeMapAccess, code)
 
       # Map.get is safe
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores Map.get/3 with default" do
@@ -99,7 +99,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
 
       issues = run_check(UnsafeMapAccess, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores Map.fetch/2" do
@@ -116,7 +116,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
 
       issues = run_check(UnsafeMapAccess, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores pattern matching" do
@@ -131,7 +131,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
       issues = run_check(UnsafeMapAccess, code)
 
       # Pattern matching is safe
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "ignores Map.fetch!/2" do
@@ -146,7 +146,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
       issues = run_check(UnsafeMapAccess, code)
 
       # Map.fetch! is explicit about raising
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -156,7 +156,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
 
       issues = run_check(UnsafeMapAccess, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles module without map access" do
@@ -170,7 +170,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
 
       issues = run_check(UnsafeMapAccess, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles list access" do
@@ -200,7 +200,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
       issues = run_check(UnsafeMapAccess, code)
 
       # Keyword list access uses Access.get
-      assert length(issues) >= 1
+      assert issues != []
     end
   end
 
@@ -253,7 +253,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
 
       issues = run_check(UnsafeMapAccess, code)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects mixed safe and unsafe access" do
@@ -286,9 +286,9 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
 
       issues = run_check(UnsafeMapAccess, code)
 
-      assert length(issues) >= 1
+      assert issues != []
 
-      if length(issues) > 0 do
+      if issues != [] do
         issue = List.first(issues)
         assert issue.message =~ "Map.get"
         assert issue.message =~ "KeyError"
@@ -310,7 +310,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccessTest do
 
       issues = run_check(UnsafeMapAccess, code)
 
-      if length(issues) > 0 do
+      if issues != [] do
         line_numbers = Enum.map(issues, & &1.line_no)
         assert Enum.all?(line_numbers, &(&1 > 0))
       end

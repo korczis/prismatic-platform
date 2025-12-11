@@ -155,7 +155,7 @@ defmodule PVM.Learning.PatternClassifierTest do
 
       # Should detect performance degradation pattern
       degradation_patterns = Enum.filter(patterns, & &1.pattern_type == :performance_degradation)
-      assert length(degradation_patterns) > 0
+      assert degradation_patterns != []
 
       pattern = List.first(degradation_patterns)
       assert pattern.confidence > 0.7
@@ -175,7 +175,7 @@ defmodule PVM.Learning.PatternClassifierTest do
 
       # Should detect resource utilization pattern
       resource_patterns = Enum.filter(patterns, & &1.pattern_type == :resource_utilization)
-      assert length(resource_patterns) > 0
+      assert resource_patterns != []
 
       pattern = List.first(resource_patterns)
       assert pattern.confidence > 0.5
@@ -194,7 +194,7 @@ defmodule PVM.Learning.PatternClassifierTest do
 
       # Should detect error propagation pattern
       error_patterns = Enum.filter(patterns, & &1.pattern_type == :error_propagation)
-      assert length(error_patterns) > 0
+      assert error_patterns != []
 
       pattern = List.first(error_patterns)
       assert pattern.confidence > 0.3
@@ -211,7 +211,7 @@ defmodule PVM.Learning.PatternClassifierTest do
       # Should return empty patterns or very low confidence
       assert is_list(patterns)
       high_confidence_patterns = Enum.filter(patterns, & &1.confidence > 0.8)
-      assert length(high_confidence_patterns) == 0
+      assert high_confidence_patterns == []
     end
 
     test "handles empty execution data" do
@@ -631,7 +631,7 @@ defmodule PVM.Learning.PatternClassifierTest do
 
       detected_patterns = Enum.filter(patterns, & &1.confidence > 0.6)
 
-      if length(detected_patterns) > 0 do
+      if detected_patterns != [] do
         pattern = List.first(detected_patterns)
 
         # Feature importance should sum to approximately 1.0 and be meaningful
@@ -669,7 +669,7 @@ defmodule PVM.Learning.PatternClassifierTest do
 
         confident_patterns = Enum.filter(patterns, & &1.confidence > 0.6)
 
-        if length(confident_patterns) > 0 do
+        if confident_patterns != [] do
           pattern = List.first(confident_patterns)
           recommendations_text = Enum.join(pattern.recommended_actions, " ") |> String.downcase()
 

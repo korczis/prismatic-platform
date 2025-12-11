@@ -160,7 +160,7 @@ defmodule Credo.Check.Regression.IgnoredReturnValueTest do
       issues = run_check(IgnoredReturnValue, code)
 
       # Safe functions should not trigger
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -177,7 +177,7 @@ defmodule Credo.Check.Regression.IgnoredReturnValueTest do
       issues = run_check(IgnoredReturnValue, code)
 
       # MyApp.Repo.insert is different from Repo.insert
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "handles function calls with complex arguments" do
@@ -287,7 +287,7 @@ defmodule Credo.Check.Regression.IgnoredReturnValueTest do
 
       issues = run_check(IgnoredReturnValue, code, dangerous_functions: [])
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 

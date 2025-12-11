@@ -55,7 +55,7 @@ defmodule PrismaticWeb.SocietiesLiveComprehensiveTest do
 
       # Verify agent was added
       selected = get_assign(view, :selected_agents)
-      assert length(selected) > 0
+      assert selected != []
     end
 
     test "removes agent from selected list", %{conn: conn} do
@@ -118,7 +118,7 @@ defmodule PrismaticWeb.SocietiesLiveComprehensiveTest do
       |> render_change()
 
       agents = get_assign(view, :available_agents)
-      assert length(agents) > 0
+      assert agents != []
     end
   end
 
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.SocietiesLiveComprehensiveTest do
       |> render_click(%{"society_id" => "test", "launch_mode" => "dry"})
 
       audit_timeline = get_assign(view, :audit_timeline)
-      assert length(audit_timeline) > 0
+      assert audit_timeline != []
       assert hd(audit_timeline).action == "society.launch.started"
     end
 
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.SocietiesLiveComprehensiveTest do
       send(view.pid, {:ab_results_update, new_results})
 
       results = get_assign(view, :ab_results)
-      assert length(results) > 0
+      assert results != []
     end
   end
 

@@ -77,7 +77,7 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
 
       invalid_frame = %AgentFrame{id: nil, schema_version: nil}
       {:error, errors} = FrameSchemas.validate_frame(invalid_frame)
-      assert length(errors) > 0
+      assert errors != []
     end
 
     test "generates correct frame key" do
@@ -122,7 +122,7 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
 
       invalid_frame = %CommandFrame{id: nil, mcp_tool: nil}
       {:error, errors} = FrameSchemas.validate_frame(invalid_frame)
-      assert length(errors) > 0
+      assert errors != []
     end
 
     test "generates correct frame key" do
@@ -166,7 +166,7 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
 
       invalid_frame = %MCPServerFrame{id: nil, priority: 0}
       {:error, errors} = FrameSchemas.validate_frame(invalid_frame)
-      assert length(errors) > 0
+      assert errors != []
     end
 
     test "generates correct frame key" do
@@ -302,7 +302,7 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
       }
 
       {:error, errors} = FrameSchemas.validate_frame(invalid_frame)
-      assert length(errors) > 0
+      assert errors != []
     end
 
     test "generates correct frame key" do
@@ -342,7 +342,7 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
 
       invalid_frame = %SignalFrame{id: nil, signal_type: nil}
       {:error, errors} = FrameSchemas.validate_frame(invalid_frame)
-      assert length(errors) > 0
+      assert errors != []
     end
 
     test "generates correct frame key" do

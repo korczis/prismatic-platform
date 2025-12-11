@@ -13,7 +13,7 @@ defmodule PrismaticOsintCzechLegal.CorrelationTest do
       {:ok, correlated} = Correlation.correlate_results(results)
 
       assert is_list(correlated)
-      assert length(correlated) >= 1
+      assert correlated != []
 
       first = List.first(correlated)
       assert first.ico == "12345678"

@@ -180,7 +180,7 @@ defmodule Prismatic.OSINT.InvestigationEndToEndTest do
       progress_values = collect_progress_events(investigation_id, 60_000)
 
       # Verify progress is monotonically increasing (or stays the same)
-      assert length(progress_values) > 0
+      assert progress_values != []
       assert List.last(progress_values) == 100
 
       # Verify progress never decreases

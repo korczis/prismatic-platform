@@ -37,7 +37,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitorTest do
       {:ok, nodes} = NodeHealthMonitor.list_healthy_nodes()
 
       assert is_list(nodes)
-      assert length(nodes) >= 1
+      assert nodes != []
 
       # Current node should be in the list
       current_node_info = Enum.find(nodes, fn n -> n.node == node() end)
@@ -80,7 +80,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitorTest do
       {:ok, nodes} = NodeHealthMonitor.list_all_nodes()
 
       assert is_list(nodes)
-      assert length(nodes) >= 1
+      assert nodes != []
     end
 
     test "includes nodes in all states" do

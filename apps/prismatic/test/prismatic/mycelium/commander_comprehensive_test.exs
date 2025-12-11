@@ -661,7 +661,7 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
     test "all domains have at least one compatible target" do
       Enum.each(@domains, fn domain ->
         targets = Commander.compatible_domains(domain)
-        assert length(targets) > 0, "Domain #{domain} has no compatible targets"
+        assert targets != [], "Domain #{domain} has no compatible targets"
       end)
     end
   end

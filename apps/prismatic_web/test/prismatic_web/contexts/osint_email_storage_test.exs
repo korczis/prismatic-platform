@@ -93,7 +93,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorageTest do
       assert {:ok, high_risk_investigations} =
                OsintEmailStorage.list_investigations(%{risk_level: "high"})
 
-      assert length(high_risk_investigations) >= 1
+      assert high_risk_investigations != []
 
       # Verify all returned investigations have high risk
       Enum.each(high_risk_investigations, fn inv ->
@@ -110,7 +110,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorageTest do
         })
 
       assert {:ok, results} = OsintEmailStorage.search_investigations("search@example.com")
-      assert length(results) >= 1
+      assert results != []
 
       found = Enum.find(results, &(&1.target == "search@example.com"))
       assert found
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorageTest do
         })
 
       assert {:ok, results} = OsintEmailStorage.search_investigations("searchdomain")
-      assert length(results) >= 1
+      assert results != []
     end
 
     test "returns empty list for no matches" do

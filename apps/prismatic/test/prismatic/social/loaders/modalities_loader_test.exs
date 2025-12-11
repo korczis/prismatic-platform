@@ -325,7 +325,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
       {:ok, _stats} = ModalitiesLoader.reload_modalities(:test_mod_integrity)
 
       modalities = Repo.all(Modality)
-      assert length(modalities) > 0
+      assert modalities != []
 
       Enum.each(modalities, fn modality ->
         assert modality.code_id != nil

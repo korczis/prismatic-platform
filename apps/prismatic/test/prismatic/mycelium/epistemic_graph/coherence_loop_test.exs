@@ -275,7 +275,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoopTest do
       {:ok, active_violations} = CoherenceLoop.get_active_violations()
 
       assert is_list(active_violations)
-      assert length(active_violations) > 0
+      assert active_violations != []
 
       # Verify violation structure
       violation = hd(active_violations)
@@ -295,7 +295,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoopTest do
         MemoryStore.insert_node(:belief, %{claim: "Test claim"}, confidence: 0.95, source: :test)
 
       {:ok, violations} = CoherenceLoop.check_coherence()
-      assert length(violations) > 0
+      assert violations != []
 
       violation = hd(violations)
 
@@ -362,7 +362,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoopTest do
       {:ok, violations} = CoherenceLoop.check_coherence()
 
       # Should detect violations and log repair ticket generation
-      assert length(violations) > 0
+      assert violations != []
     end
   end
 

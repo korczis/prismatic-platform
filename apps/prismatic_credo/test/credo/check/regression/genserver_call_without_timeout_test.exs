@@ -35,7 +35,7 @@ defmodule Credo.Check.Regression.GenServerCallWithoutTimeoutTest do
       source = create_source_with_path(code, "lib/my_client.ex")
       issues = GenServerCallWithoutTimeout.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "allows GenServer.call/3 with :infinity timeout" do
@@ -50,7 +50,7 @@ defmodule Credo.Check.Regression.GenServerCallWithoutTimeoutTest do
       source = create_source_with_path(code, "lib/my_client.ex")
       issues = GenServerCallWithoutTimeout.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
 
     test "detects multiple GenServer.call/2 calls" do
@@ -89,7 +89,7 @@ defmodule Credo.Check.Regression.GenServerCallWithoutTimeoutTest do
       source = create_source_with_path(code, "test/my_client_test.exs")
       issues = GenServerCallWithoutTimeout.run(source, exclude_test_files: true)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 
@@ -106,7 +106,7 @@ defmodule Credo.Check.Regression.GenServerCallWithoutTimeoutTest do
       source = create_source_with_path(code, "lib/my_client.ex")
       issues = GenServerCallWithoutTimeout.run(source)
 
-      assert length(issues) == 0
+      assert issues == []
     end
   end
 

@@ -373,7 +373,7 @@ defmodule Prismatic.Graph.EntityGraphTest do
         EntityGraph.find_connections(adapter, center.id, max_hops: 2, entity_types: [:person])
 
       # Should find person:2 through company:1
-      assert length(entities) >= 1
+      assert entities != []
     end
 
     @tag :skip

@@ -465,7 +465,7 @@ defmodule PrismaticDark.SyntheticTest do
             # Verify educational content
             for implication <- person.privacy_implications do
               assert is_binary(implication)
-              assert String.length(implication) > 0
+              assert String.implication != []
             end
           end
 

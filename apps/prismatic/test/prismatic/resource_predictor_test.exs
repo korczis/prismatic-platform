@@ -129,7 +129,7 @@ defmodule Prismatic.ResourcePredictorTest do
             select: m
         )
 
-      assert length(metrics) >= 1
+      assert metrics != []
       metric = List.first(metrics)
       assert metric.metric_value == 42.5
       assert metric.metadata.node == Atom.to_string(node())

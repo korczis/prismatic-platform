@@ -143,10 +143,13 @@ defmodule PrismaticWeb.LLM.Integration.ErrorFlowIntegrationTest do
       # Filter for errors
       errors = Enum.filter(results, fn {_runtime, result} -> match?({:error, _}, result) end)
 
-      if length(errors) > 0 do
+      if errors == [] do
+        # All runtimes healthy, test passes
+        assert true
         # Verify error responses are well-formed
+        # Should be meaningful error, not raw parse error
+      else
         for {runtime, {:error, reason}} <- errors do
-          # Should be meaningful error, not raw parse error
           assert is_atom(reason) or is_binary(reason),
                  "#{runtime}: error must be atom or descriptive string"
 
@@ -155,9 +158,6 @@ defmodule PrismaticWeb.LLM.Integration.ErrorFlowIntegrationTest do
           refute String.contains?(error_string, "Jason"), "#{runtime}: should not leak parser details"
           refute String.contains?(error_string, "Poison"), "#{runtime}: should not leak parser details"
         end
-      else
-        # All runtimes healthy, test passes
-        assert true
       end
     end
 
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.LLM.Integration.ErrorFlowIntegrationTest do
 
           {:error, reason} when is_binary(reason) ->
             # String errors should be descriptive (not empty)
-            assert String.length(reason) > 0, "#{runtime}: error message must not be empty"
+            assert String.reason() != [], "#{runtime}: error message must not be empty"
 
             # Should not contain implementation details like stack traces
             refute String.contains?(reason, "lib/"),
