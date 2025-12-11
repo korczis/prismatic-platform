@@ -177,7 +177,7 @@ Enum.each(queries, fn {question, goal} ->
 
   solutions = PrismaticLogicProlog.find_all(kb, goal, max_depth: 100)
 
-  if length(solutions) > 0 do
+  if solutions != [] do
     animals = Enum.map(solutions, fn %{"X" => {:atom, animal}} -> animal end)
     |> Enum.uniq()
     |> Enum.sort()
@@ -220,7 +220,7 @@ Enum.each(animals, fn animal ->
     )
   end)
 
-  if length(matching) > 0 do
+  if matching != [] do
     labels = Enum.map(matching, fn {_pred, label} -> label end)
     IO.puts("  Classifications: #{Enum.join(labels, ", ")}")
   else
@@ -254,7 +254,7 @@ complex_query = PrismaticLogicProlog.query_all(
 )
 |> Enum.to_list()
 
-if length(complex_query) > 0 do
+if complex_query != [] do
   animals = Enum.map(complex_query, fn %{"X" => {:atom, animal}} -> animal end)
   |> Enum.uniq()
 

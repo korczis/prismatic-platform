@@ -55,7 +55,7 @@ defmodule StandaloneTest do
             File.write!("/tmp/infodeska_response.html", body)
             IO.puts("\n📄 HTML saved to: /tmp/infodeska_response.html")
 
-            if length(table_rows) > 0 do
+            if table_rows != [] do
               IO.puts("✅ Document table detected")
             else
               IO.puts("⚠️  No document table found - check HTML structure")

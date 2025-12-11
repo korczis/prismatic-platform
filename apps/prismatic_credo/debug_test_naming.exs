@@ -46,7 +46,7 @@ result = TestFileNaming.run(
 
 IO.puts("Issues for test/my_module_tests.exs: #{length(result)}")
 
-if length(result) > 0 do
+if result != [] do
   issue = List.first(result)
   IO.puts("Message: #{issue.message}")
   IO.puts("Trigger: #{issue.trigger}")

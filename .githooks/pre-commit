@@ -61,10 +61,24 @@ if [ $? -ne 0 ]; then
 fi
 echo "✅ PHASE 4 COMPLETE: All quality gates passed"
 
+# PHASE 5: GITLAB ISSUE SYNC (ARCHER SUPREME - 2025-12-11)
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🔗 PHASE 5: GITLAB ISSUE SYNC"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+if [ -f "./.githooks/gitlab-issue-enforcer.sh" ]; then
+    ./.githooks/gitlab-issue-enforcer.sh
+    # GitLab sync is non-blocking - failures don't stop commit
+    echo "✅ PHASE 5 COMPLETE: GitLab issue sync processed"
+else
+    echo "⚠️  GitLab enforcer not found, skipping..."
+fi
+echo ""
+
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "🎉 ARCHER SUPREME v5.0 AUTHORIZATION GRANTED"
-echo "🔒 Zero warnings + DX quality + session hygiene + quality gates"
+echo "🔒 Zero warnings + DX quality + session hygiene + quality gates + GitLab sync"
 echo "🔒 ABSOLUTE ENFORCEMENT v6.0 = COMMIT AUTHORIZED"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 exit 0

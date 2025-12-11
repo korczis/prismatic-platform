@@ -57,7 +57,7 @@ Enum.each(test_cases, fn {list1, list2, expected} ->
     max_depth: 100
   )
 
-  if length(solutions) > 0 do
+  if solutions != [] do
     result = hd(solutions)["Result"]
     IO.puts("  append(#{inspect(list1)}, #{inspect(list2)}) = #{inspect(result)}")
     IO.puts("  #{expected}\n")
@@ -180,7 +180,7 @@ Enum.each(test_lists, fn list ->
     max_depth: 100
   )
 
-  if length(solutions) > 0 do
+  if solutions != [] do
     result = hd(solutions)["Reversed"]
     IO.puts("  reverse(#{inspect(list)}) = #{inspect(result)}")
     IO.puts("  Expected: #{inspect(Enum.reverse(list) |> Enum.map(&{:number, &1}))}\n")
@@ -232,7 +232,7 @@ IO.puts("Testing length/2:")
     max_depth: 100
   )
 
-  if length(solutions) > 0 do
+  if solutions != [] do
     result = hd(solutions)["Len"]
     IO.puts("  length(#{inspect(list)}) = #{inspect(result)}")
     IO.puts("  Expected: #{expected_length}\n")
@@ -287,7 +287,7 @@ Enum.each([0, 1, 2, 3], fn n ->
     max_depth: 100
   )
 
-  if length(solutions) > 0 do
+  if solutions != [] do
     result = hd(solutions)["Element"]
     IO.puts("  nth(#{n}, [10,20,30,40]) = #{inspect(result)}")
   end
@@ -334,7 +334,7 @@ Enum.each(test_lists, fn list ->
     max_depth: 100
   )
 
-  if length(solutions) > 0 do
+  if solutions != [] do
     result = hd(solutions)["Last"]
     IO.puts("  last(#{inspect(list)}) = #{inspect(result)}")
     IO.puts("  Expected: #{inspect({:number, List.last(list)})}\n")

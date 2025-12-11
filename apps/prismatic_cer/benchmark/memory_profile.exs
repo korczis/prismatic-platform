@@ -334,7 +334,7 @@ defmodule MemoryProfile do
       end)
       |> Enum.reject(&is_nil/1)
 
-      if length(queue_info) > 0 do
+      if queue_info != [] do
         Logger.info("\nIteration #{iteration} - Processes with queues > 10:")
         Enum.each(queue_info, fn proc ->
           name = proc.name || inspect(proc.pid)

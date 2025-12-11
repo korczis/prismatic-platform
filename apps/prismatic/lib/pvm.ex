@@ -1107,7 +1107,7 @@ defmodule PVM do
     # Basic integrity checks
     analysis_results = Map.get(ir_result, :analysis_results, [])
 
-    if is_list(analysis_results) and length(analysis_results) > 0 do
+    if is_list(analysis_results) and analysis_results != [] do
       :ok
     else
       {:error, :invalid_analysis_results}

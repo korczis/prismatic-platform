@@ -116,7 +116,7 @@ defmodule OsintBatchOperations do
       |> Enum.map(fn {type, reports} -> {type, length(reports)} end)
       |> Enum.sort_by(fn {_type, count} -> count end, :desc)
 
-    if length(type_counts) > 0 do
+    if type_counts != [] do
       IO.puts("Report Types:")
 
       Enum.each(type_counts, fn {type, count} ->

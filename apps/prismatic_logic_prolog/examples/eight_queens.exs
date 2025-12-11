@@ -242,7 +242,7 @@ IO.puts("  Time: #{Float.round(time_ms, 2)}ms")
 IO.puts("  Solutions/second: #{Float.round(length(solutions_8) / (time_ms / 1000), 2)}")
 
 # Show first solution
-if length(solutions_8) > 0 do
+if solutions_8 != [] do
   IO.puts("\nFirst 8-Queens solution:")
   Queens.visualize_board(hd(solutions_8), 8)
 end

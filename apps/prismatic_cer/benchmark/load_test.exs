@@ -430,7 +430,7 @@ defmodule LoadTest do
       |> Enum.join("\n")
 
       # Error analysis
-      error_summary = if length(errors) > 0 do
+      error_summary = if errors != [] do
         error_counts = Enum.reduce(errors, %{}, fn {op, {:error, reason}, _time}, acc ->
           key = {op, reason}
           Map.update(acc, key, 1, &(&1 + 1))

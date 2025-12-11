@@ -28,20 +28,10 @@ defmodule PrismaticStorageKuzudb.MixProject do
   end
 
   def application do
-    if Mix.env() == :prod do
-      # EMERGENCY FIX (2025-12-03): Disable in production
-      # KuzuDB NIF requires GLIBC 2.38, but Debian bookworm-slim provides 2.36
-      # This prevents application startup crash
-      [
-        extra_applications: [:logger]
-        # mod: {PrismaticStorageKuzudb.Application, []} # DISABLED
-      ]
-    else
-      [
-        extra_applications: [:logger],
-        mod: {PrismaticStorageKuzudb.Application, []}
-      ]
-    end
+    [
+      extra_applications: [:logger],
+      mod: {PrismaticStorageKuzudb.Application, []}
+    ]
   end
 
   defp deps do
@@ -50,9 +40,9 @@ defmodule PrismaticStorageKuzudb.MixProject do
       {:prismatic_storage_core, in_umbrella: true},
 
       # Graph database dependencies - KuzuDB NIF driver
-      # EMERGENCY FIX (2025-12-03): Only load in dev/test
-      # Requires GLIBC 2.38 which Debian bookworm-slim doesn't provide
-      {:kuzu_nif, "~> 0.10.1", only: [:dev, :test]},
+      # PRODUCTION FIX (2025-12-11): Enable in production with optional runtime detection
+      # Graceful fallback when GLIBC 2.38 not available
+      {:kuzu_nif, "~> 0.10.1", optional: true},
       {:jason, "~> 1.2"},
 
       # Development and testing

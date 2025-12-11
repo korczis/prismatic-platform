@@ -240,7 +240,7 @@ distance_result = PrismaticLogicProlog.find_all(
   max_depth: 100
 )
 
-if length(distance_result) > 0 do
+if distance_result != [] do
   dist = hd(distance_result)["Dist"]
   IO.puts("   Answer: #{inspect(dist)}")
   IO.puts("   Expected: {:number, 1}\n")

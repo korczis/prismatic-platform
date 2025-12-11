@@ -135,11 +135,32 @@ defmodule Prismatic.Healing.WarningStore do
   end
 
   @doc """
+  Get all warnings with a specific status.
+  """
+  @spec get_warnings_by_status(atom()) :: [runtime_warning()]
+  def get_warnings_by_status(status) when is_atom(status) do
+    list_warnings(status: status, limit: 10_000)
+  end
+
+  @doc """
+  Update the status of a warning by ID.
+  """
+  @spec update_warning_status(String.t(), atom()) :: {:ok, runtime_warning()} | {:error, term()}
+  def update_warning_status(id, new_status) do
+    update_status(id, new_status, %{})
+  end
+
+  @doc """
   Get warning statistics.
   """
-  @spec get_stats() :: map()
+  @spec get_stats() :: {:ok, map()} | {:error, term()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    result = GenServer.call(__MODULE__, :get_stats)
+    {:ok, result}
+  rescue
+    _ -> {:error, :not_running}
+  catch
+    :exit, _ -> {:error, :not_running}
   end
 
   @doc """

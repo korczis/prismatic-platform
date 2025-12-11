@@ -140,7 +140,7 @@ defmodule AIAD.Extractor do
           String.contains?(line, ":") ->
             # Flush any pending array
             acc =
-              if current_key && length(current_array) > 0 do
+              if current_key && current_array != [] do
                 Map.put(acc, current_key, Enum.reverse(current_array))
               else
                 acc
@@ -172,7 +172,7 @@ defmodule AIAD.Extractor do
     {final_acc, last_key, last_array} = result
 
     final_acc =
-      if last_key && length(last_array) > 0 do
+      if last_key && last_array != [] do
         Map.put(final_acc, last_key, Enum.reverse(last_array))
       else
         final_acc

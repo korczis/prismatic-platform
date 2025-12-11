@@ -132,7 +132,7 @@ IO.puts("  🛣️ Route statistics entries: #{length(all_route_stats)}")
 # Test 6: Response time calculations
 IO.puts("\n🕐 Testing Response Time Calculations...")
 
-if length(all_metrics) > 0 do
+if all_metrics != [] do
   durations = Enum.map(all_metrics, fn {_id, metric} -> metric.duration_ms end)
   avg_time = Enum.sum(durations) / length(durations)
   min_time = Enum.min(durations)
@@ -172,7 +172,7 @@ try do
   total_requests = Enum.sum(Enum.map(route_metrics, & &1.total_requests))
 
   avg_response =
-    if length(route_metrics) > 0 do
+    if route_metrics != [] do
       total_response = Enum.sum(Enum.map(route_metrics, & &1.avg_response_time))
       Float.round(total_response / length(route_metrics), 1)
     else

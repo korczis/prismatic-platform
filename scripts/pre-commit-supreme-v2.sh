@@ -176,7 +176,8 @@ echo -e "${BLUE}📈 Quality Debt Points (QDP) Impact:${NC}"
 echo -e "   🔥 Critical violations: ${total_violations} = ${qdp_impact} QDP"
 
 # Decision logic based on violation severity
-critical_threshold=5
+# STRICT MODE: threshold lowered from 5 to 3 for production-grade quality
+critical_threshold=3
 
 if [ "$total_violations" -gt "$critical_threshold" ]; then
     echo ""
