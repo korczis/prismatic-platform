@@ -22,6 +22,17 @@ defmodule PrismaticWeb.LLM.RetryPolicy do
 
   ## Usage
 
+      # With RuntimeAdapter (recommended)
+      RetryPolicy.with_retry(fn ->
+        RuntimeAdapter.send_request(
+          tenant_id: "my_tenant",
+          session_id: "session_123",
+          provider: :openai,
+          prompt: "Hello"
+        )
+      end, max_retries: 3, backoff_base: 200)
+
+      # With generic HTTP calls
       RetryPolicy.with_retry(fn ->
         HTTPClient.post(url, body)
       end, max_retries: 3, backoff_base: 200)
@@ -48,14 +59,26 @@ defmodule PrismaticWeb.LLM.RetryPolicy do
 
   ## Examples
 
-      # Basic retry
+      # Basic retry with RuntimeAdapter
       RetryPolicy.with_retry(fn ->
-        LLM.chat(messages)
+        RuntimeAdapter.send_request(
+          tenant_id: "tenant",
+          session_id: "session",
+          provider: :openai,
+          prompt: "Hello"
+        )
       end)
 
       # Custom configuration
       RetryPolicy.with_retry(
-        fn -> LLM.chat(messages) end,
+        fn ->
+          RuntimeAdapter.send_request(
+            tenant_id: "tenant",
+            session_id: "session",
+            provider: :openai,
+            prompt: "Hello"
+          )
+        end,
         max_retries: 5,
         backoff_base: 200
       )

@@ -50,8 +50,7 @@ defmodule PrismaticWeb.StreamingChannel do
 
   use Phoenix.Channel
 
-  alias Prismatic.LLM.Clients.OpenAI
-  alias Prismatic.LLM.Clients.OpenRouter
+  alias Prismatic.LLM.RuntimeAdapter
 
   require Logger
 
@@ -212,39 +211,56 @@ defmodule PrismaticWeb.StreamingChannel do
 
   # Private functions
 
-  defp execute_stream(channel_pid, stream_ref, provider, model, prompt, temperature, max_tokens) do
-    # Create stream function that sends tokens to channel
-    stream_fun = fn token ->
-      send(channel_pid, {:stream_token, stream_ref, token})
-    end
-
-    opts = [
-      temperature: temperature,
-      max_tokens: max_tokens,
-      stream: stream_fun
-    ]
-
-    result =
+  defp execute_stream(channel_pid, stream_ref, provider, _model, prompt, temperature, max_tokens) do
+    # Convert provider string to atom for RuntimeAdapter
+    provider_atom =
       case provider do
-        "openai" ->
-          OpenAI.run(model, prompt, opts)
-
-        "openrouter" ->
-          OpenRouter.run(model, prompt, opts)
-
-        _ ->
-          # Fallback to OpenAI
-          OpenAI.run(model, prompt, opts)
+        "openai" -> :openai
+        "openrouter" -> :openrouter
+        "anthropic" -> :anthropic
+        "ollama" -> :ollama
+        "lm_studio" -> :lm_studio
+        _ -> :openai
       end
 
-    case result do
-      {:ok, response, usage} ->
-        send(channel_pid, {:stream_complete, stream_ref, response, usage})
+    # Use RuntimeAdapter for proper tracking and orchestration
+    session_id = "streaming_#{inspect(stream_ref)}"
+
+    runtime_opts = [
+      tenant_id: "streaming_channel",
+      session_id: session_id,
+      provider: provider_atom,
+      prompt: prompt,
+      temperature: temperature,
+      max_tokens: max_tokens,
+      tags: %{operation: "channel_stream", channel: true}
+    ]
+
+    # Use streaming request through RuntimeAdapter
+    case RuntimeAdapter.stream_request(runtime_opts) do
+      {:ok, stream} ->
+        # Consume stream and send tokens to channel
+        accumulated_response =
+          stream
+          |> Enum.reduce("", fn chunk, acc ->
+            token = extract_token(chunk)
+            send(channel_pid, {:stream_token, stream_ref, token})
+            acc <> token
+          end)
+
+        usage = %{input_tokens: 0, output_tokens: 0, total_tokens: 0}
+        send(channel_pid, {:stream_complete, stream_ref, accumulated_response, usage})
 
       {:error, reason} ->
         send(channel_pid, {:stream_error, stream_ref, reason})
     end
   end
+
+  # Extract token content from stream chunk
+  defp extract_token(%{content: content}), do: content
+  defp extract_token(chunk) when is_binary(chunk), do: chunk
+  defp extract_token(chunk) when is_map(chunk), do: Map.get(chunk, :content, inspect(chunk))
+  defp extract_token(_), do: ""
 
   defp format_error(reason) when is_binary(reason), do: reason
   defp format_error(reason) when is_atom(reason), do: Atom.to_string(reason)

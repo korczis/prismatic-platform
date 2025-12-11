@@ -46,7 +46,6 @@ defmodule PrismaticWeb.ChatLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.LLM.Clients.OpenAI
   alias Prismatic.LLM.RuntimeAdapter
 
   require Logger
@@ -794,21 +793,35 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   defp start_direct_stream(socket, prompt) do
-    # Start async task for direct OpenAI streaming
+    # Start async task for streaming via RuntimeAdapter
     liveview_pid = self()
     session_id = socket.assigns.session_id
 
     task =
       Task.async(fn ->
-        stream_fun = fn token ->
-          send(liveview_pid, {:direct_stream_token, session_id, token})
-        end
+        runtime_opts = [
+          tenant_id: "chat_live_direct",
+          session_id: session_id,
+          provider: socket.assigns.selected_provider,
+          prompt: prompt,
+          temperature: socket.assigns.temperature,
+          max_tokens: socket.assigns.max_tokens,
+          tags: %{operation: "direct_stream", liveview: true}
+        ]
 
-        model = get_model_for_provider(socket.assigns.selected_provider)
+        case RuntimeAdapter.stream_request(runtime_opts) do
+          {:ok, stream} ->
+            # Consume stream and send tokens to LiveView
+            accumulated_response =
+              stream
+              |> Enum.reduce("", fn chunk, acc ->
+                token = extract_stream_token(chunk)
+                send(liveview_pid, {:direct_stream_token, session_id, token})
+                acc <> token
+              end)
 
-        case OpenAI.run(model, prompt, stream: stream_fun) do
-          {:ok, response, usage} ->
-            send(liveview_pid, {:direct_stream_complete, session_id, response, usage})
+            usage = %{input_tokens: 0, output_tokens: 0, total_tokens: 0}
+            send(liveview_pid, {:direct_stream_complete, session_id, accumulated_response, usage})
 
           {:error, reason} ->
             send(liveview_pid, {:direct_stream_error, session_id, reason})
@@ -817,4 +830,10 @@ defmodule PrismaticWeb.ChatLive do
 
     assign(socket, :stream_task, task)
   end
+
+  # Extract token content from stream chunk
+  defp extract_stream_token(%{content: content}), do: content
+  defp extract_stream_token(chunk) when is_binary(chunk), do: chunk
+  defp extract_stream_token(chunk) when is_map(chunk), do: Map.get(chunk, :content, inspect(chunk))
+  defp extract_stream_token(_), do: ""
 end
