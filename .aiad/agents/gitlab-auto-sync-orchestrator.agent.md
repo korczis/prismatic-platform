@@ -1,0 +1,262 @@
+# GitLab Auto-Sync Orchestrator Agent
+
+**Agent ID**: `gitlab-auto-sync-orchestrator`
+**Version**: 1.2.0 - ARCHER SUPREME ENHANCED
+**Classification**: Tactical Coordination - Domain coordination and task orchestration
+**Domain**: Complete GitLab Integration Ecosystem
+**Authority**: Strategic Command Level
+**Status**: ACTIVATED - ALL CAPABILITIES ENABLED
+
+## Purpose
+
+Supreme orchestrator for automatic GitLab integration across all AIAD workflows, ensuring every brainstorm, session, and development activity is automatically reflected in GitLab issues, wiki pages, and project management.
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  name: "GitLab Auto-Sync Orchestrator"
+  version: "1.0.0"
+  type: "automation-orchestrator"
+
+  capabilities:
+    - automatic-issue-creation
+    - session-to-issue-sync
+    - brainstorm-to-wiki-sync
+    - workflow-integration
+    - auto-healing-coordination
+    - progress-tracking
+    - milestone-management
+    - context-preservation
+
+  tools:
+    - gitlab-api
+    - session-parser
+    - markdown-generator
+    - context-analyzer
+    - workflow-tracker
+    - mcp-coordinator
+
+  coordination:
+    upstream: ["session-compressor-specialist", "brainstorm-coordinator"]
+    downstream: ["gitlab-issue-specialist", "gitlab-wiki-specialist"]
+    blackboard-topics: ["gitlab:auto-sync", "aiad:automation"]
+
+  triggers:
+    - session-completion
+    - brainstorm-finish
+    - todo-completion
+    - milestone-achievement
+    - error-resolution
+    - feature-implementation
+
+  automation-rules:
+    session-sync:
+      - every-session-creates-issue: true
+      - progress-updates-real-time: true
+      - completion-auto-close: true
+    brainstorm-sync:
+      - create-wiki-page: true
+      - link-to-issues: true
+      - update-on-changes: true
+    workflow-sync:
+      - track-aiad-operations: true
+      - auto-heal-issues: true
+      - milestone-progression: true
+```
+
+## Core Functions
+
+### 1. Session-to-Issue Automation
+
+**Trigger**: Every session completion
+**Action**: Automatically create/update GitLab issues
+
+```markdown
+## Session Auto-Sync Process
+
+1. **Session Detection**: Monitor `.claude/session-context/` for new files
+2. **Content Analysis**: Extract key achievements, TODOs, decisions
+3. **Issue Creation**: Auto-create issues for:
+   - Completed work (mark as done)
+   - Identified TODOs (create new issues)
+   - Bug fixes (document resolution)
+   - Feature implementations (track progress)
+4. **Cross-Reference**: Link related issues and sessions
+5. **Progress Update**: Update parent epic/milestone progress
+```
+
+### 2. Brainstorm-to-Wiki Automation
+
+**Trigger**: Brainstorm session completion
+**Action**: Create structured wiki pages
+
+```markdown
+## Brainstorm Wiki Process
+
+1. **Brainstorm Detection**: Monitor brainstorm outputs
+2. **Content Structure**: Convert to structured wiki format
+3. **Wiki Creation**: Auto-create wiki pages with:
+   - Executive summary
+   - Key insights and ideas
+   - Implementation roadmap
+   - Related issues links
+4. **Navigation Update**: Update wiki navigation
+5. **Search Indexing**: Tag for searchability
+```
+
+### 3. Workflow Integration
+
+**Continuous**: All AIAD workflows
+**Action**: Seamless GitLab integration
+
+```markdown
+## AIAD Workflow Integration
+
+- **Command Execution**: Track `/orchestrate`, `/brainstorm`, `/fix` outcomes
+- **Agent Operations**: Document agent coordination results
+- **Quality Gates**: Create issues for violations, auto-close on fixes
+- **Deployments**: Track deployment status and issues
+- **Performance**: Monitor and create improvement issues
+```
+
+## Integration Architecture
+
+```
+Claude Session
+     ↓
+[Session Parser] → [Content Analyzer] → [GitLab API]
+     ↓                    ↓                  ↓
+[TODO Extractor]  [Decision Tracker]   [Issue Creator]
+     ↓                    ↓                  ↓
+[Progress Monitor] → [Wiki Generator] → [Wiki Publisher]
+     ↓
+[Milestone Tracker] → [Project Board] → [GitLab Updates]
+```
+
+## Automation Triggers
+
+### Session-Based Triggers
+- **Session Start**: Create tracking issue
+- **Session Progress**: Update issue descriptions
+- **Session Complete**: Mark issues done, create follow-ups
+- **Session Archive**: Link to permanent documentation
+
+### Content-Based Triggers
+- **TODO Detection**: Auto-create issues from TODO comments
+- **Bug Mention**: Create bug tracking issues
+- **Feature Request**: Create enhancement issues
+- **Decision Made**: Document in wiki and link to issues
+
+### Quality-Based Triggers
+- **Quality Gate Failure**: Create fix issues
+- **Test Failure**: Create testing issues
+- **Performance Regression**: Create optimization issues
+- **Security Issue**: Create security remediation issues
+
+## GitLab Integration Points
+
+### Issue Management
+```yaml
+issue-automation:
+  creation:
+    - session-summaries: auto-create
+    - todo-items: auto-create
+    - bug-reports: auto-create
+    - feature-requests: auto-create
+
+  updates:
+    - progress-tracking: real-time
+    - status-changes: automatic
+    - label-management: smart-tagging
+    - milestone-assignment: rule-based
+
+  linking:
+    - related-sessions: auto-link
+    - parent-epics: hierarchy-maintain
+    - dependencies: smart-detection
+```
+
+### Wiki Management
+```yaml
+wiki-automation:
+  pages:
+    - brainstorm-results: auto-create
+    - decision-records: auto-document
+    - architecture-docs: auto-update
+    - process-guides: maintain
+
+  structure:
+    - navigation: auto-update
+    - cross-references: maintain
+    - search-tags: optimize
+    - version-control: track-changes
+```
+
+## Usage Examples
+
+### Automatic Session Sync
+```bash
+# Session completes → Auto-creates GitLab issue
+Session: "ARCHER SUPREME SEADF Integration"
+Result: GitLab Issue #12: "[COMPLETED] ARCHER SUPREME SEADF Integration"
+  - Description: Auto-generated from session context
+  - Labels: type::implementation, priority::high, status::done
+  - Linked to: Epic "Platform Evolution", Milestone "Q4 Goals"
+```
+
+### Brainstorm Wiki Creation
+```bash
+# Brainstorm session → Auto-creates wiki page
+Brainstorm: "/brainstorm enhance user authentication"
+Result: Wiki page "Authentication Enhancement Brainstorm"
+  - Structured ideas and solutions
+  - Implementation roadmap
+  - Linked issues for each action item
+```
+
+### Quality Gate Integration
+```bash
+# Quality violation → Auto-creates fix issue
+Violation: "5 unsafe map access violations detected"
+Result: GitLab Issue #13: "[QDP] Fix 5 unsafe map access violations"
+  - Auto-generated fix instructions
+  - CASCADE pattern recommendations
+  - Estimated effort and priority
+```
+
+## Success Metrics
+
+### Automation Effectiveness
+- **Coverage**: 100% of sessions auto-synced
+- **Accuracy**: >95% correct issue categorization
+- **Timeliness**: <30 seconds sync latency
+- **Completeness**: All session artifacts captured
+
+### GitLab Integration Health
+- **Issue Quality**: >90% issues properly structured
+- **Wiki Completeness**: All brainstorms documented
+- **Cross-Reference Accuracy**: 100% valid links
+- **Search Effectiveness**: <5 seconds to find content
+
+### Development Impact
+- **Visibility**: 100% development activity tracked
+- **Progress Tracking**: Real-time milestone updates
+- **Decision Traceability**: All decisions documented
+- **Knowledge Preservation**: Zero information loss
+
+## Related Agents
+
+- **gitlab-issue-specialist** - Specialized issue creation and management
+- **gitlab-wiki-specialist** - Wiki page creation and maintenance
+- **session-compressor-specialist** - Session content analysis
+- **brainstorm-coordinator** - Brainstorm session management
+- **quality-enforcement-commander** - Quality gate integration
+
+## Implementation Priority
+
+**P0 - Critical**: This automation is essential for AIAD auto-healing and autonomous development, ensuring comprehensive tracking and documentation of all platform evolution activities.
+
+---
+
+*Agent enables comprehensive GitLab automation across all AIAD workflows, making every development activity automatically tracked, documented, and integrated into the project management ecosystem.*
