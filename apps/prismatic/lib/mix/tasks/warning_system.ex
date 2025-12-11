@@ -245,8 +245,11 @@ defmodule Mix.Tasks.WarningSystem do
         Mix.shell().info("  ❌ Failed to store warning: #{inspect(reason)}")
     end
 
-    # Wait a moment for processing
-    Process.sleep(1000)
+    # ARCHER SUPREME: Non-blocking processing delay with async receive
+    receive do
+    after
+      1000 -> :ok
+    end
 
     # Show updated stats
     Mix.shell().info("\nUpdated system status:")

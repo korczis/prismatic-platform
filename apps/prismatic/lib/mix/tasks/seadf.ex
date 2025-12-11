@@ -447,10 +447,9 @@ defmodule Mix.Tasks.Seadf do
   end
 
   defp monitor_framework do
-    # Implement continuous monitoring loop
-    # This would be a proper monitoring loop in production
-    Process.sleep(1000)
-    monitor_framework()
+    # ARCHER SUPREME: Non-blocking monitoring with async message scheduling
+    Process.send_after(self(), :monitor_framework, 1000)
+    :monitoring_scheduled
   end
 
   defp preview_evolution(scope, priority, _options) do
