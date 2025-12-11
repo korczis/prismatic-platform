@@ -65,6 +65,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
   describe "send_request/1" do
     test "successfully sends request with valid parameters" do
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Hello, world!",
         session_id: "test_session_123"
@@ -79,12 +80,38 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       assert response.content == "Hello! How can I help you?"
       assert response.provider == :ollama
       assert response.session_id == "test_session_123"
+      assert response.tenant_id == "test_tenant"
       assert is_number(response.duration_ms)
       assert is_binary(response.request_id)
+      # Verify metadata is included
+      assert is_map(response.metadata)
+      assert response.metadata.tenant_id == "test_tenant"
+    end
+
+    test "fails with missing tenant_id" do
+      opts = [
+        provider: :ollama,
+        prompt: "Hello, world!",
+        session_id: "test_session_123"
+      ]
+
+      assert {:error, :tenant_id_required} = RuntimeAdapter.send_request(opts)
+    end
+
+    test "fails with empty tenant_id" do
+      opts = [
+        tenant_id: "",
+        provider: :ollama,
+        prompt: "Hello, world!",
+        session_id: "test_session_123"
+      ]
+
+      assert {:error, :tenant_id_required} = RuntimeAdapter.send_request(opts)
     end
 
     test "fails with missing prompt" do
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         session_id: "test_session_123"
       ]
@@ -94,6 +121,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
     test "fails with empty prompt" do
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "",
         session_id: "test_session_123"
@@ -104,6 +132,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
     test "fails with missing session_id" do
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Hello, world!"
       ]
@@ -113,6 +142,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
     test "fails with invalid provider" do
       opts = [
+        tenant_id: "test_tenant",
         provider: :invalid_provider,
         prompt: "Hello, world!",
         session_id: "test_session_123"
@@ -123,6 +153,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
     test "handles LLM provider errors gracefully" do
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Hello, world!",
         session_id: "test_session_123"
@@ -140,6 +171,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       session_id = "new_session_123"
 
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Hello, world!",
         session_id: session_id
@@ -163,6 +195,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       session_id = "existing_session_123"
 
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "First message",
         session_id: session_id
@@ -184,8 +217,9 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       assert session.provider_stats[:ollama] == 2
     end
 
-    test "emits telemetry events" do
+    test "emits telemetry events with metadata" do
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Hello, world!",
         session_id: "telemetry_session_123"
@@ -213,26 +247,50 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
       assert {:ok, _response} = RuntimeAdapter.send_request(opts)
 
-      # Verify telemetry events
+      # Verify telemetry events include tenant_id
       assert_receive {:telemetry, [:prismatic, :runtime_adapter, :request, :start], _, metadata}
       assert metadata.provider == :ollama
+      assert metadata.tenant_id == "test_tenant"
 
       assert_receive {:telemetry, [:prismatic, :runtime_adapter, :request, :stop], measurements,
                       metadata}
 
       assert measurements.duration > 0
       assert metadata.status == :success
+      assert metadata.tenant_id == "test_tenant"
 
       assert_receive {:telemetry, [:prismatic, :runtime_adapter, :session, :created], _, metadata}
       assert metadata.session_id == "telemetry_session_123"
 
       :telemetry.detach("test_runtime_adapter")
     end
+
+    test "includes investigation_id and evidence_ref when provided" do
+      opts = [
+        tenant_id: "test_tenant",
+        provider: :ollama,
+        prompt: "Investigation request",
+        session_id: "test_session_123",
+        investigation_id: "inv_12345",
+        evidence_ref: "evd_67890",
+        tags: %{priority: "high"}
+      ]
+
+      expect(Prismatic.LLM, :chat, fn _prompt, _context, _opts ->
+        {:ok, "Investigation response"}
+      end)
+
+      assert {:ok, response} = RuntimeAdapter.send_request(opts)
+      assert response.metadata.investigation_id == "inv_12345"
+      assert response.metadata.evidence_ref == "evd_67890"
+      assert response.metadata.tags == %{priority: "high"}
+    end
   end
 
   describe "stream_request/1" do
     test "successfully starts streaming request" do
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Write a story",
         session_id: "stream_session_123"
@@ -257,10 +315,24 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       assert hd(chunks).content == "Hello"
       assert hd(chunks).provider == :ollama
       assert hd(chunks).session_id == "stream_session_123"
+      assert hd(chunks).tenant_id == "test_tenant"
+      # Verify metadata is included in chunks
+      assert is_map(hd(chunks).metadata)
+    end
+
+    test "fails streaming with missing tenant_id" do
+      opts = [
+        provider: :ollama,
+        prompt: "Write a story",
+        session_id: "stream_session_123"
+      ]
+
+      assert {:error, :tenant_id_required} = RuntimeAdapter.stream_request(opts)
     end
 
     test "fails streaming with invalid parameters" do
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         session_id: "stream_session_123"
         # Missing prompt
@@ -271,6 +343,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
     test "handles streaming errors" do
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Write a story",
         session_id: "stream_session_123"
@@ -298,6 +371,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       session_id = "list_test_session"
 
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Hello",
         session_id: session_id
@@ -322,6 +396,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
       assert {:ok, _} =
                RuntimeAdapter.send_request(
+                 tenant_id: "test_tenant",
                  provider: :ollama,
                  prompt: "Hello",
                  session_id: "session_ollama"
@@ -329,6 +404,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
       assert {:ok, _} =
                RuntimeAdapter.send_request(
+                 tenant_id: "test_tenant",
                  provider: :openai,
                  prompt: "Hello",
                  session_id: "session_openai"
@@ -369,6 +445,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       # Different providers and sessions
       assert {:ok, _} =
                RuntimeAdapter.send_request(
+                 tenant_id: "test_tenant",
                  provider: :ollama,
                  prompt: "Hello",
                  session_id: "stats_session_1"
@@ -376,6 +453,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
       assert {:ok, _} =
                RuntimeAdapter.send_request(
+                 tenant_id: "test_tenant",
                  provider: :openai,
                  prompt: "Hello",
                  session_id: "stats_session_2"
@@ -383,6 +461,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
       assert {:ok, _} =
                RuntimeAdapter.send_request(
+                 tenant_id: "test_tenant",
                  provider: :ollama,
                  prompt: "Another message",
                  session_id: "stats_session_1"
@@ -412,6 +491,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       # Successful request
       assert {:ok, _} =
                RuntimeAdapter.send_request(
+                 tenant_id: "test_tenant",
                  provider: :ollama,
                  prompt: "Hello",
                  session_id: "success_session"
@@ -420,6 +500,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       # Failed requests
       assert {:error, _} =
                RuntimeAdapter.send_request(
+                 tenant_id: "test_tenant",
                  provider: :openai,
                  prompt: "Hello",
                  session_id: "fail_session_1"
@@ -427,6 +508,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
       assert {:error, _} =
                RuntimeAdapter.send_request(
+                 tenant_id: "test_tenant",
                  provider: :openai,
                  prompt: "Hello",
                  session_id: "fail_session_2"
@@ -449,6 +531,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Hello",
         session_id: session_id
@@ -476,6 +559,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Hello",
         session_id: session_id
@@ -499,7 +583,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
   end
 
   describe "blackboard integration" do
-    test "stores request and response to blackboard when enabled" do
+    test "stores request and response to blackboard when enabled with metadata" do
       session_id = "blackboard_test_session"
 
       # Mock Blackboard.post_frame to capture frames
@@ -519,27 +603,34 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Test blackboard integration",
-        session_id: session_id
+        session_id: session_id,
+        investigation_id: "inv_123"
       ]
 
       assert {:ok, response} = RuntimeAdapter.send_request(opts)
 
-      # Verify request frame was posted
+      # Verify request frame was posted with metadata
       assert_receive {:blackboard_frame, request_frame}
       assert request_frame.type == :data
       assert request_frame.content.prompt == "Test blackboard integration"
       assert request_frame.content.session_id == session_id
       assert request_frame.content.provider == :ollama
+      assert request_frame.content.tenant_id == "test_tenant"
+      assert request_frame.content.investigation_id == "inv_123"
       assert request_frame.source == "runtime_adapter"
+      # Verify runtime_metadata is included in frame metadata
+      assert is_map(request_frame.metadata.runtime_metadata)
 
-      # Verify response frame was posted
+      # Verify response frame was posted with metadata
       assert_receive {:blackboard_frame, response_frame}
       assert response_frame.type == :result
       assert response_frame.content.response == "Blackboard test response"
       assert response_frame.content.session_id == session_id
       assert response_frame.content.provider == :ollama
+      assert response_frame.content.tenant_id == "test_tenant"
       assert is_number(response_frame.content.duration_ms)
     end
 
@@ -556,6 +647,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Test blackboard error handling",
         session_id: session_id
@@ -568,7 +660,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
   end
 
   describe "ui broadcasting" do
-    test "broadcasts to UI when enabled" do
+    test "broadcasts to UI when enabled with metadata" do
       session_id = "broadcast_test_session"
 
       # Subscribe to session updates
@@ -579,6 +671,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Test UI broadcasting",
         session_id: session_id
@@ -586,11 +679,15 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
       assert {:ok, response} = RuntimeAdapter.send_request(opts)
 
-      # Verify UI broadcast message
+      # Verify UI broadcast message includes metadata
       assert_receive {:runtime_response, ^session_id, broadcast_data}
       assert broadcast_data.content == "Broadcast test response"
       assert broadcast_data.provider == :ollama
       assert broadcast_data.session_id == session_id
+      assert broadcast_data.tenant_id == "test_tenant"
+      # Verify runtime_metadata is included
+      assert is_map(broadcast_data.runtime_metadata)
+      assert broadcast_data.runtime_metadata.tenant_id == "test_tenant"
     end
 
     test "subscribe and unsubscribe from sessions" do
@@ -607,6 +704,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Test after unsubscribe",
         session_id: session_id
@@ -633,6 +731,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       opts1 = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "First message",
         session_id: session_id
@@ -649,6 +748,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       opts2 = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Second message",
         session_id: session_id,
@@ -679,6 +779,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       # Send requests to different providers
       assert {:ok, _} =
                RuntimeAdapter.send_request(
+                 tenant_id: "test_tenant",
                  provider: :ollama,
                  prompt: "Fast request",
                  session_id: "#{session_id}_1"
@@ -686,6 +787,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
       assert {:ok, _} =
                RuntimeAdapter.send_request(
+                 tenant_id: "test_tenant",
                  provider: :openai,
                  prompt: "Slow request",
                  session_id: "#{session_id}_2"
@@ -693,6 +795,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
       assert {:ok, _} =
                RuntimeAdapter.send_request(
+                 tenant_id: "test_tenant",
                  provider: :ollama,
                  prompt: "Another fast request",
                  session_id: "#{session_id}_3"
@@ -729,6 +832,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Timeout test",
         session_id: session_id
@@ -757,6 +861,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
         |> Enum.map(fn i ->
           Task.async(fn ->
             RuntimeAdapter.send_request(
+              tenant_id: "test_tenant",
               provider: :ollama,
               prompt: "Concurrent request #{i}",
               session_id: session_id
@@ -810,6 +915,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       opts = [
+        tenant_id: "test_tenant",
         provider: :ollama,
         prompt: "Config test",
         session_id: session_id

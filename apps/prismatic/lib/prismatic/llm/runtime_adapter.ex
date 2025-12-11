@@ -119,6 +119,8 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   require Logger
 
   alias Prismatic.LLM
+  alias Prismatic.LLM.RuntimeMetadata
+  alias Prismatic.LLM.CostTracker
   alias Prismatic.Blackboard
   alias Phoenix.PubSub
 
@@ -171,34 +173,51 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   ## Parameters
 
   - `opts` - Keyword list with:
+    - `:tenant_id` - **Required**. Multi-tenancy identifier for data isolation
+    - `:session_id` - **Required**. Session identifier for replay capability
     - `:provider` - LLM provider (:ollama, :openai, :anthropic, :lm_studio)
     - `:prompt` - User prompt text
-    - `:session_id` - Session identifier
     - `:context` - Optional context map
     - `:model` - Specific model to use
     - `:temperature` - Sampling temperature
     - `:max_tokens` - Maximum response tokens
+    - `:investigation_id` - Optional investigation context reference
+    - `:evidence_ref` - Optional evidence graph linkage
+    - `:tags` - Optional metadata tags map
 
   ## Returns
 
-  - `{:ok, response}` - Successful response with content
+  - `{:ok, response}` - Successful response with content and metadata
   - `{:error, reason}` - Error with descriptive reason
+
+  ## Error Reasons
+
+  - `:tenant_id_required` - Missing or empty tenant_id
+  - `:session_id_required` - Missing or empty session_id
+  - `:invalid_provider` - Unknown provider atom
+  - `:provider_required` - Missing provider
+  - `:prompt_required` - Missing or empty prompt
+  - `:circuit_open` - Circuit breaker is open
 
   ## Examples
 
       {:ok, response} = RuntimeAdapter.send_request(
+        tenant_id: "acme_corp",
         provider: :ollama,
         prompt: "What is the capital of France?",
         session_id: "user_123_session"
       )
 
       {:ok, response} = RuntimeAdapter.send_request(
+        tenant_id: "enterprise_client",
         provider: :openai,
         prompt: "Explain machine learning",
         session_id: "session_456",
         context: %{conversation_id: "conv_789"},
         model: "gpt-4",
-        temperature: 0.7
+        temperature: 0.7,
+        investigation_id: "inv_12345",
+        tags: %{priority: "high"}
       )
   """
   @spec send_request(keyword()) :: {:ok, map()} | {:error, term()}
@@ -213,16 +232,32 @@ defmodule Prismatic.LLM.RuntimeAdapter do
 
   ## Parameters
 
-  Same as `send_request/1` but for streaming responses.
+  - `opts` - Keyword list with:
+    - `:tenant_id` - **Required**. Multi-tenancy identifier for data isolation
+    - `:session_id` - **Required**. Session identifier for replay capability
+    - `:provider` - LLM provider (:ollama, :openai, :anthropic, :lm_studio)
+    - `:prompt` - User prompt text
+    - `:context` - Optional context map
+    - `:model` - Specific model to use
+    - `:temperature` - Sampling temperature
+    - `:max_tokens` - Maximum response tokens
+    - `:investigation_id` - Optional investigation context reference
+    - `:evidence_ref` - Optional evidence graph linkage
+    - `:tags` - Optional metadata tags map
 
   ## Returns
 
-  - `{:ok, stream}` - Stream of response chunks
+  - `{:ok, stream}` - Stream of response chunks with metadata
   - `{:error, reason}` - Error with descriptive reason
+
+  ## Error Reasons
+
+  Same as `send_request/1`
 
   ## Examples
 
       {:ok, stream} = RuntimeAdapter.stream_request(
+        tenant_id: "acme_corp",
         provider: :ollama,
         prompt: "Write a short story",
         session_id: "session_123"
@@ -641,6 +676,13 @@ defmodule Prismatic.LLM.RuntimeAdapter do
       usage = Map.get(response_data, :usage, %{})
       cost = Map.get(response_data, :cost, 0.0)
 
+      # Extract or build runtime metadata
+      runtime_metadata =
+        case Map.get(response_data, :metadata) do
+          %{tenant_id: _} = metadata -> metadata
+          _ -> build_default_metadata(response_data)
+        end
+
       # Store response to Blackboard if enabled
       if state.config.blackboard_enabled and request_id do
         store_response_to_blackboard(
@@ -650,13 +692,14 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           provider,
           duration_ms,
           usage,
-          cost
+          cost,
+          runtime_metadata
         )
       end
 
       # Broadcast to UI if enabled
       if state.config.ui_broadcast_enabled do
-        broadcast_to_ui(session_id, response_data)
+        broadcast_to_ui(session_id, response_data, runtime_metadata)
       end
 
       {:reply, :ok, state}
@@ -674,7 +717,14 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   @impl true
   def handle_call({:broadcast_session_update, session_id, data}, _from, state) do
     if state.config.ui_broadcast_enabled do
-      broadcast_to_ui(session_id, data)
+      # Extract or build runtime metadata for broadcast
+      runtime_metadata =
+        case Map.get(data, :metadata) do
+          %{tenant_id: _} = metadata -> metadata
+          _ -> build_default_metadata(data)
+        end
+
+      broadcast_to_ui(session_id, data, runtime_metadata)
     end
 
     {:reply, :ok, state}
@@ -705,35 +755,60 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     provider = Keyword.get(opts, :provider, state.config.default_provider)
     prompt = Keyword.get(opts, :prompt)
     session_id = Keyword.get(opts, :session_id)
+    tenant_id = Keyword.get(opts, :tenant_id)
     context = Keyword.get(opts, :context, %{})
 
-    # Validate required parameters
-    case validate_request_params(provider, prompt, session_id) do
-      :ok ->
-        execute_send_request(provider, prompt, session_id, context, opts, state)
+    # Build metadata for validation and propagation
+    metadata_opts = %{
+      tenant_id: tenant_id,
+      session_id: session_id,
+      provider: provider,
+      investigation_id: Keyword.get(opts, :investigation_id),
+      evidence_ref: Keyword.get(opts, :evidence_ref),
+      tags: Keyword.get(opts, :tags, %{})
+    }
 
+    # Validate required parameters and build metadata
+    with :ok <- validate_request_params(provider, prompt, session_id, tenant_id),
+         {:ok, metadata} <- RuntimeMetadata.build(metadata_opts) do
+      execute_send_request(provider, prompt, session_id, context, opts, state, metadata)
+    else
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
   end
 
-  defp execute_send_request(provider, prompt, session_id, context, opts, state) do
+  defp execute_send_request(provider, prompt, session_id, context, opts, state, metadata) do
     start_time = System.monotonic_time(:millisecond)
     request_id = generate_request_id()
 
-    # Emit telemetry - request start
+    # Convert metadata to map for telemetry and storage
+    metadata_map = RuntimeMetadata.to_blackboard_map(metadata)
+
+    # Emit telemetry - request start with full metadata
+    model = Keyword.get(opts, :model, "default")
+
     :telemetry.execute(
       [:prismatic, :runtime_adapter, :request, :start],
       %{system_time: System.system_time()},
-      %{provider: provider, session_id: session_id, request_id: request_id}
+      %{
+        provider: provider,
+        model: model,
+        session_id: session_id,
+        request_id: request_id,
+        tenant_id: metadata.tenant_id,
+        investigation_id: metadata.investigation_id,
+        evidence_ref: metadata.evidence_ref,
+        tags: metadata.tags
+      }
     )
 
     # Update or create session
     _session = upsert_session(state.sessions_table, session_id, provider)
 
-    # Store request to Blackboard if enabled
+    # Store request to Blackboard if enabled (with metadata)
     if state.config.blackboard_enabled do
-      store_request_to_blackboard(request_id, prompt, session_id, provider, context)
+      store_request_to_blackboard(request_id, prompt, session_id, provider, context, metadata_map)
     end
 
     # Send request to LLM provider
@@ -746,19 +821,21 @@ defmodule Prismatic.LLM.RuntimeAdapter do
         duration = System.monotonic_time(:millisecond) - start_time
         cost = calculate_cost(provider, usage)
 
-        # Create response structure
+        # Create response structure with metadata
         response_data = %{
           request_id: request_id,
           session_id: session_id,
+          tenant_id: metadata.tenant_id,
           provider: provider,
           content: content,
           usage: usage,
           cost: cost,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-          duration_ms: duration
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          duration_ms: duration,
+          metadata: metadata_map
         }
 
-        # Store response to Blackboard if enabled
+        # Store response to Blackboard if enabled (with metadata)
         if state.config.blackboard_enabled do
           store_response_to_blackboard(
             request_id,
@@ -767,24 +844,44 @@ defmodule Prismatic.LLM.RuntimeAdapter do
             provider,
             duration,
             usage,
-            cost
+            cost,
+            metadata_map
           )
         end
 
-        # Broadcast to UI if enabled
+        # Broadcast to UI if enabled (with metadata)
         if state.config.ui_broadcast_enabled do
-          broadcast_to_ui(session_id, response_data)
+          broadcast_to_ui(session_id, response_data, metadata_map)
         end
+
+        # Track cost for multi-tenant billing
+        model = Keyword.get(opts, :model, "default")
+        track_cost(metadata.tenant_id, provider, model, usage, cost)
 
         # Update statistics
         new_stats = update_provider_stats(state.provider_stats, provider, duration, :success)
         new_circuit_breaker = reset_circuit_breaker_on_success(state.circuit_breaker)
 
-        # Emit telemetry - request stop
+        # Emit telemetry - request stop with full metadata and cost metering
         :telemetry.execute(
           [:prismatic, :runtime_adapter, :request, :stop],
-          %{duration: duration},
-          %{provider: provider, session_id: session_id, request_id: request_id, status: :success}
+          %{
+            duration: duration,
+            prompt_tokens: Map.get(usage, :prompt_tokens, 0),
+            completion_tokens: Map.get(usage, :completion_tokens, 0),
+            total_tokens: Map.get(usage, :prompt_tokens, 0) + Map.get(usage, :completion_tokens, 0),
+            cost: cost
+          },
+          %{
+            provider: provider,
+            model: model,
+            session_id: session_id,
+            request_id: request_id,
+            status: :success,
+            tenant_id: metadata.tenant_id,
+            investigation_id: metadata.investigation_id,
+            evidence_ref: metadata.evidence_ref
+          }
         )
 
         new_state = %{state | provider_stats: new_stats, circuit_breaker: new_circuit_breaker}
@@ -798,11 +895,18 @@ defmodule Prismatic.LLM.RuntimeAdapter do
         new_stats = update_provider_stats(state.provider_stats, provider, duration, :failure)
         new_circuit_breaker = increment_circuit_breaker_failures(state.circuit_breaker)
 
-        # Emit telemetry - request exception
+        # Emit telemetry - request exception with metadata
         :telemetry.execute(
           [:prismatic, :runtime_adapter, :request, :exception],
           %{duration: duration},
-          %{provider: provider, session_id: session_id, request_id: request_id, reason: reason}
+          %{
+            provider: provider,
+            session_id: session_id,
+            request_id: request_id,
+            reason: reason,
+            tenant_id: metadata.tenant_id,
+            investigation_id: metadata.investigation_id
+          }
         )
 
         new_state = %{state | provider_stats: new_stats, circuit_breaker: new_circuit_breaker}
@@ -815,26 +919,41 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     provider = Keyword.get(opts, :provider, state.config.default_provider)
     prompt = Keyword.get(opts, :prompt)
     session_id = Keyword.get(opts, :session_id)
+    tenant_id = Keyword.get(opts, :tenant_id)
     context = Keyword.get(opts, :context, %{})
 
-    case validate_request_params(provider, prompt, session_id) do
-      :ok ->
-        execute_stream_request(provider, prompt, session_id, context, opts, state)
+    # Build metadata for validation and propagation
+    metadata_opts = %{
+      tenant_id: tenant_id,
+      session_id: session_id,
+      provider: provider,
+      investigation_id: Keyword.get(opts, :investigation_id),
+      evidence_ref: Keyword.get(opts, :evidence_ref),
+      tags: Keyword.get(opts, :tags, %{})
+    }
 
+    # Validate required parameters and build metadata
+    with :ok <- validate_request_params(provider, prompt, session_id, tenant_id),
+         {:ok, metadata} <- RuntimeMetadata.build(metadata_opts) do
+      execute_stream_request(provider, prompt, session_id, context, opts, state, metadata)
+    else
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
   end
 
-  defp execute_stream_request(provider, prompt, session_id, context, opts, state) do
+  defp execute_stream_request(provider, prompt, session_id, context, opts, state, metadata) do
     request_id = generate_request_id()
+
+    # Convert metadata to map for storage and broadcasting
+    metadata_map = RuntimeMetadata.to_blackboard_map(metadata)
 
     # Update or create session
     _session = upsert_session(state.sessions_table, session_id, provider)
 
-    # Store request to Blackboard if enabled
+    # Store request to Blackboard if enabled (with metadata)
     if state.config.blackboard_enabled do
-      store_request_to_blackboard(request_id, prompt, session_id, provider, context)
+      store_request_to_blackboard(request_id, prompt, session_id, provider, context, metadata_map)
     end
 
     # Create streaming request
@@ -844,22 +963,23 @@ defmodule Prismatic.LLM.RuntimeAdapter do
 
     case LLM.stream(prompt, context, llm_opts) do
       {:ok, stream} ->
-        # Wrap stream to add broadcasting and telemetry
+        # Wrap stream to add broadcasting and telemetry (with metadata)
         enhanced_stream =
           Stream.map(stream, fn chunk ->
             chunk_data = %{
               request_id: request_id,
               session_id: session_id,
+              tenant_id: metadata.tenant_id,
               provider: provider,
               content: chunk,
-              timestamp:
-                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-              type: :chunk
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+              type: :chunk,
+              metadata: metadata_map
             }
 
-            # Broadcast chunk to UI if enabled
+            # Broadcast chunk to UI if enabled (with metadata)
             if state.config.ui_broadcast_enabled do
-              broadcast_to_ui(session_id, chunk_data)
+              broadcast_to_ui(session_id, chunk_data, metadata_map)
             end
 
             chunk_data
@@ -872,8 +992,10 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     end
   end
 
-  defp validate_request_params(provider, prompt, session_id) do
+  defp validate_request_params(provider, prompt, session_id, tenant_id) do
     cond do
+      is_nil(tenant_id) or tenant_id == "" -> {:error, :tenant_id_required}
+      not is_binary(tenant_id) -> {:error, :tenant_id_must_be_string}
       is_nil(provider) -> {:error, :provider_required}
       is_nil(prompt) or prompt == "" -> {:error, :prompt_required}
       is_nil(session_id) or session_id == "" -> {:error, :session_id_required}
@@ -884,8 +1006,22 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     end
   end
 
+  # Build a default metadata map for backward compatibility with callers
+  # that don't provide full RuntimeMetadata
+  defp build_default_metadata(data) when is_map(data) do
+    %{
+      tenant_id: Map.get(data, :tenant_id, "legacy"),
+      session_id: Map.get(data, :session_id, "unknown"),
+      provider: Map.get(data, :provider, :unknown),
+      investigation_id: Map.get(data, :investigation_id),
+      evidence_ref: Map.get(data, :evidence_ref),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      tags: Map.get(data, :tags, %{legacy: true})
+    }
+  end
+
   defp upsert_session(sessions_table, session_id, provider) do
-    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     case :ets.lookup(sessions_table, session_id) do
       [{^session_id, existing_session}] ->
@@ -923,7 +1059,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     end
   end
 
-  defp store_request_to_blackboard(request_id, prompt, session_id, provider, context) do
+  defp store_request_to_blackboard(request_id, prompt, session_id, provider, context, runtime_metadata) do
     try do
       frame = %{
         id: "request_#{request_id}",
@@ -933,12 +1069,19 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           session_id: session_id,
           provider: provider,
           context: context,
-          type: :llm_request
+          type: :llm_request,
+          # Include full runtime metadata for audit trail
+          tenant_id: runtime_metadata.tenant_id,
+          investigation_id: runtime_metadata.investigation_id,
+          evidence_ref: runtime_metadata.evidence_ref,
+          tags: runtime_metadata.tags
         },
         source: "runtime_adapter",
         metadata: %{
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-          request_id: request_id
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          request_id: request_id,
+          # Full runtime metadata for deterministic replay
+          runtime_metadata: runtime_metadata
         }
       }
 
@@ -947,12 +1090,18 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           :telemetry.execute(
             [:prismatic, :runtime_adapter, :blackboard, :stored],
             %{count: 1},
-            %{type: :request, request_id: request_id}
+            %{
+              type: :request,
+              request_id: request_id,
+              tenant_id: runtime_metadata.tenant_id,
+              session_id: session_id
+            }
           )
 
         {:error, reason} ->
           Logger.warning("Failed to store request to blackboard",
             request_id: request_id,
+            tenant_id: runtime_metadata.tenant_id,
             reason: reason
           )
       end
@@ -960,6 +1109,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
       error ->
         Logger.error("Error storing request to blackboard",
           request_id: request_id,
+          tenant_id: runtime_metadata.tenant_id,
           error: inspect(error)
         )
     end
@@ -972,7 +1122,8 @@ defmodule Prismatic.LLM.RuntimeAdapter do
          provider,
          duration_ms,
          usage,
-         cost
+         cost,
+         runtime_metadata
        ) do
     try do
       frame = %{
@@ -985,17 +1136,24 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           duration_ms: duration_ms,
           usage: usage,
           cost: cost,
-          type: :llm_response
+          type: :llm_response,
+          # Include full runtime metadata for audit trail
+          tenant_id: runtime_metadata.tenant_id,
+          investigation_id: runtime_metadata.investigation_id,
+          evidence_ref: runtime_metadata.evidence_ref,
+          tags: runtime_metadata.tags
         },
         source: "runtime_adapter",
         metadata: %{
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           request_id: request_id,
           performance: %{
             duration_ms: duration_ms,
             token_usage: usage,
             cost: cost
-          }
+          },
+          # Full runtime metadata for deterministic replay
+          runtime_metadata: runtime_metadata
         }
       }
 
@@ -1011,12 +1169,18 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           :telemetry.execute(
             [:prismatic, :runtime_adapter, :blackboard, :stored],
             %{count: 1},
-            %{type: :response, request_id: request_id}
+            %{
+              type: :response,
+              request_id: request_id,
+              tenant_id: runtime_metadata.tenant_id,
+              session_id: session_id
+            }
           )
 
         {:error, reason} ->
           Logger.warning("Failed to store response to blackboard",
             request_id: request_id,
+            tenant_id: runtime_metadata.tenant_id,
             reason: reason
           )
       end
@@ -1024,23 +1188,31 @@ defmodule Prismatic.LLM.RuntimeAdapter do
       error ->
         Logger.error("Error storing response to blackboard",
           request_id: request_id,
+          tenant_id: runtime_metadata.tenant_id,
           error: inspect(error)
         )
     end
   end
 
-  defp broadcast_to_ui(session_id, data) do
+  defp broadcast_to_ui(session_id, data, runtime_metadata) do
     topic = @session_topic_prefix <> session_id
 
-    PubSub.broadcast(Prismatic.PubSub, topic, {:runtime_response, session_id, data})
+    # Include metadata in broadcast for tenant isolation verification
+    broadcast_data = Map.put(data, :runtime_metadata, runtime_metadata)
 
-    # Also broadcast to global topic for monitoring
-    PubSub.broadcast(Prismatic.PubSub, @global_topic, {:runtime_activity, session_id, data})
+    PubSub.broadcast(Prismatic.PubSub, topic, {:runtime_response, session_id, broadcast_data})
+
+    # Also broadcast to global topic for monitoring (with tenant context)
+    PubSub.broadcast(Prismatic.PubSub, @global_topic, {:runtime_activity, session_id, broadcast_data})
 
     :telemetry.execute(
       [:prismatic, :runtime_adapter, :ui, :broadcast],
       %{count: 1},
-      %{session_id: session_id, topic: topic}
+      %{
+        session_id: session_id,
+        topic: topic,
+        tenant_id: runtime_metadata.tenant_id
+      }
     )
   end
 
@@ -1227,5 +1399,25 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           0.0
       end
     end
+  end
+
+  # Track cost in CostTracker for multi-tenant billing
+  defp track_cost(tenant_id, provider, model, usage, cost) do
+    # Only track if CostTracker is running
+    if Process.whereis(CostTracker) do
+      prompt_tokens = if is_map(usage), do: Map.get(usage, :prompt_tokens, 0), else: 0
+      completion_tokens = if is_map(usage), do: Map.get(usage, :completion_tokens, 0), else: 0
+
+      CostTracker.increment(tenant_id, provider, model, %{
+        prompt_tokens: prompt_tokens,
+        completion_tokens: completion_tokens,
+        cost: cost
+      })
+    end
+  rescue
+    # Don't fail the request if cost tracking fails
+    error ->
+      Logger.warning("Failed to track cost: #{inspect(error)}")
+      :ok
   end
 end

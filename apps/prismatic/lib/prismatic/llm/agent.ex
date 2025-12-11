@@ -156,7 +156,7 @@ defmodule Prismatic.LLM.Agent do
 
   require Logger
 
-  alias Prismatic.LLM
+  alias Prismatic.LLM.RuntimeAdapter
 
   @typedoc "Agent process identifier"
   @type agent :: pid() | atom()
@@ -307,10 +307,36 @@ defmodule Prismatic.LLM.Agent do
         # Add current user message
         messages = messages ++ [updated_message]
 
-        # Call LLM
+        # Call LLM via RuntimeAdapter for proper tracking
         llm_opts = build_llm_opts(updated_state.config, opts)
 
-        result = LLM.chat_with_messages(messages, llm_opts)
+        # Build prompt from messages for RuntimeAdapter
+        prompt = messages_to_prompt(messages)
+        agent_session_id = "agent_#{updated_state.agent_id}_#{conversation_id}"
+
+        runtime_opts = [
+          tenant_id: Map.get(updated_state.config, :tenant_id, "agent_system"),
+          session_id: agent_session_id,
+          provider: Keyword.get(llm_opts, :provider),
+          model: Keyword.get(llm_opts, :model),
+          prompt: prompt,
+          temperature: Keyword.get(llm_opts, :temperature, 0.7),
+          max_tokens: Keyword.get(llm_opts, :max_tokens),
+          context: %{
+            conversation_id: conversation_id,
+            agent_id: updated_state.agent_id,
+            messages: messages
+          },
+          tags: %{operation: "agent_chat", agent_id: updated_state.agent_id}
+        ]
+
+        result =
+          case RuntimeAdapter.send_request(runtime_opts) do
+            {:ok, %{content: content}} -> {:ok, content}
+            {:ok, response} when is_binary(response) -> {:ok, response}
+            {:ok, response} when is_map(response) -> {:ok, Map.get(response, :content, inspect(response))}
+            error -> error
+          end
 
         duration = System.monotonic_time(:millisecond) - start_time
 
@@ -400,10 +426,30 @@ defmodule Prismatic.LLM.Agent do
 
         messages = messages ++ [updated_message]
 
-        # Call LLM stream
+        # Call LLM stream via RuntimeAdapter for proper tracking
         llm_opts = build_llm_opts(updated_state.config, opts)
 
-        case LLM.stream_with_messages(messages, llm_opts) do
+        # Build prompt from messages for RuntimeAdapter
+        prompt = messages_to_prompt(messages)
+        agent_session_id = "agent_#{updated_state.agent_id}_#{conversation_id}"
+
+        runtime_opts = [
+          tenant_id: Map.get(updated_state.config, :tenant_id, "agent_system"),
+          session_id: agent_session_id,
+          provider: Keyword.get(llm_opts, :provider),
+          model: Keyword.get(llm_opts, :model),
+          prompt: prompt,
+          temperature: Keyword.get(llm_opts, :temperature, 0.7),
+          max_tokens: Keyword.get(llm_opts, :max_tokens),
+          context: %{
+            conversation_id: conversation_id,
+            agent_id: updated_state.agent_id,
+            messages: messages
+          },
+          tags: %{operation: "agent_stream", agent_id: updated_state.agent_id}
+        ]
+
+        case RuntimeAdapter.stream_request(runtime_opts) do
           {:ok, stream} ->
             {:reply, {:ok, stream}, updated_state}
 
@@ -579,6 +625,22 @@ defmodule Prismatic.LLM.Agent do
 
     Keyword.merge(base_opts, optional_opts) |> Keyword.merge(opts)
   end
+
+  # Convert messages list to a single prompt string for RuntimeAdapter
+  defp messages_to_prompt(messages) do
+    messages
+    |> Enum.map(fn msg ->
+      role = Map.get(msg, :role, :user)
+      content = Map.get(msg, :content, "")
+      "#{format_role(role)}: #{content}"
+    end)
+    |> Enum.join("\n\n")
+  end
+
+  defp format_role(:system), do: "System"
+  defp format_role(:user), do: "User"
+  defp format_role(:assistant), do: "Assistant"
+  defp format_role(other), do: to_string(other)
 
   defp maybe_add_opt(opts, key, config) do
     case Map.get(config, key) do
