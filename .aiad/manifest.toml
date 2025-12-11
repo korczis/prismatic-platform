@@ -3,7 +3,7 @@
 
 [project]
 name = "Prismatic Platform"
-description = "Unified, trait-based storage platform with living AIAD ecosystem (257 agents, 101 AIAD commands + 69 legacy commands, 9 AIAD workflows + 43 legacy workflows, 14 prompts, 11/13 perfect quality domains)"
+description = "Unified, trait-based storage platform with living AIAD ecosystem (258 agents, 102 AIAD commands + 69 legacy commands, 10 AIAD workflows + 43 legacy workflows, 14 prompts, 11/13 perfect quality domains)"
 repository = "https://github.com/prismatic/prismatic-platform"
 
 version = "2.0.0"
@@ -809,6 +809,151 @@ file_hardened = "[:prismatic, :cascade, :file, :hardened]"
 safety_verified = "[:prismatic, :cascade, :safety, :verified]"
 pattern_propagated = "[:prismatic, :cascade, :pattern, :propagated]"
 session_completed = "[:prismatic, :cascade, :session, :completed]"
+
+# Session Compression Integration (NEW - 2025-12-11)
+[tools.session_compression]
+name = "Session Context Compression"
+version = "1.0.0"
+description = "Advanced session context compression with pattern detection, knowledge extraction, and cross-session intelligence"
+category = "session-management"
+enabled = true
+
+# Session Compression Core Capabilities
+capabilities = [
+  "session.compress",            # Compress individual sessions
+  "session.compress_batch",      # Batch compression with parallel processing
+  "session.compress_auto",       # Auto-level selection based on analysis
+  "session.pattern_detect",      # Cross-session pattern detection
+  "session.knowledge_extract",   # Knowledge graph integration
+  "session.restore_validate",    # Restoration capability validation
+  "session.intelligence_only",   # Intelligence extraction without compression
+  "session.archive_prepare"      # Archive preparation for old sessions
+]
+
+# Session Compression Levels
+[tools.session_compression.levels]
+light = { ratio = 2.0, retention = 95.0, use_case = "recent_sessions" }
+medium = { ratio = 5.0, retention = 90.0, use_case = "standard_archival" }
+heavy = { ratio = 10.0, retention = 85.0, use_case = "older_sessions" }
+extreme = { ratio = 20.0, retention = 80.0, use_case = "maximum_compression" }
+intelligence = { ratio = 8.0, retention = 92.0, use_case = "pattern_preserving" }
+
+# Session Compression Quality Gates
+[tools.session_compression.quality]
+enabled = true
+minimum_retention = 85.0              # Minimum information retention percentage
+max_processing_time_ms = 2000         # Maximum processing time per session
+compression_ratio_tolerance = 15.0    # Acceptable deviation from target ratio (%)
+restoration_integrity = 100.0         # 100% restoration capability required
+pattern_detection_accuracy = 90.0     # Minimum pattern detection accuracy
+
+# Session Compression Auto-Level Selection
+[tools.session_compression.auto_selection]
+enabled = true
+age_weight = 0.30
+knowledge_value_weight = 0.25
+reference_count_weight = 0.20
+content_density_weight = 0.25
+
+# Auto-level rules by session age
+[tools.session_compression.auto_selection.rules]
+days_7 = "light"
+days_30 = "medium"
+days_60 = "heavy"
+days_90 = "extreme"
+high_knowledge_value = "intelligence"
+
+# Session Compression Pattern Detection
+[tools.session_compression.pattern_detection]
+enabled = true
+pattern_types = [
+  "success_patterns",
+  "quality_debt_patterns",
+  "agent_deployment_patterns",
+  "technical_achievement_patterns",
+  "decision_patterns"
+]
+min_confidence = 0.7
+deduplicate_against_library = true
+
+# Session Compression Knowledge Integration
+[tools.session_compression.knowledge_integration]
+enabled = true
+targets = [
+  "knowledge_graph",
+  "pattern_library",
+  "decision_registry",
+  "achievement_catalog"
+]
+
+# Session Compression Performance
+[tools.session_compression.performance]
+parallel_batch = true
+max_workers = 4
+streaming_threshold_mb = 5
+
+# Session Compression Storage
+[tools.session_compression.storage]
+compressed_output = ".claude/compressed/sessions/"
+reports_output = ".claude/reports/session-compression/"
+patterns_output = ".claude/pattern-library/extracted/"
+archive_output = ".claude/archive/sessions/"
+
+# Session Compression CLI Integration
+[tools.session_compression.cli]
+tasks = [
+  "mix session.compress",
+  "mix session.compress_batch",
+  "mix session.intelligence",
+  "mix session.patterns",
+  "mix session.archive"
+]
+
+# Session Compression Agents
+[tools.session_compression.agents]
+primary = "session-compressor-specialist.agent.md"
+support = [
+  "compressor.agent.md",
+  "context-preservation-specialist.agent.md",
+  "pattern-quality-analyst.agent.md"
+]
+
+# Session Compression Commands
+[tools.session_compression.commands]
+enabled = true
+command_file = ".aiad/commands/session-compress.cmd.md"
+integration = "unified-orchestrator"
+
+# Session Compression Pipeline
+[tools.session_compression.pipeline]
+enabled = true
+pipeline_file = ".aiad/pipelines/session-compression.pipe.md"
+schedule = "0 3 * * *"  # Daily at 3 AM UTC
+automatic = true
+
+# Session Compression Integration Points
+[tools.session_compression.integration]
+mcp_blackboard = true
+mycelial_network = true
+unified_orchestrator = true
+quality_gates = true
+context_preservation = true
+
+# Session Compression Telemetry Events
+[tools.session_compression.telemetry_events]
+compression_started = "[:prismatic, :session_compressor, :compression, :started]"
+compression_completed = "[:prismatic, :session_compressor, :compression, :completed]"
+pattern_detected = "[:prismatic, :session_compressor, :pattern, :detected]"
+knowledge_integrated = "[:prismatic, :session_compressor, :knowledge, :integrated]"
+restoration_validated = "[:prismatic, :session_compressor, :restoration, :validated]"
+
+# Session Compression Session Origin
+[tools.session_compression.session]
+created = "2025-12-11"
+mission = "ARCHER SUPREME - Session Compressor AIAD Integration"
+classification = "COSMIC_CLEARANCE"
+authority = "SESSION_INTELLIGENCE"
+description = "Complete AIAD ecosystem integration for session compression with pattern detection, knowledge extraction, and cross-session intelligence"
 
 # Czech Legal Intelligence Integration (NEW - 2025-11-30)
 [tools.czech_legal_intelligence]
@@ -1670,12 +1815,13 @@ agents = [
   "workflow-orchestration-specialist.agent.md"
 ]
 
-# Session Management Agents (6)
+# Session Management Agents (7)
 [agents_registry.session_management]
 agents = [
   "multiuser-coordination-commander.agent.md",
   "session-context-coordinator.agent.md",
   "session-context-synthesizer.agent.md",
+  "session-compressor-specialist.agent.md",
   "sequential-coordinator.agent.md",
   "commit-orchestrator.agent.md",
   "mcp-evolution-coordinator.agent.md"
@@ -1719,7 +1865,7 @@ agents = [
 
 # Agent Registry Statistics
 [agents_registry.statistics]
-total_agents = 257
+total_agents = 258
 categories = 26
 supreme_command = 5
 aiad_infrastructure = 14
@@ -1743,7 +1889,7 @@ financial_intelligence = 12
 risk_compliance = 10
 identity_verification = 6
 cross_domain_orchestration = 8
-session_management = 6
+session_management = 7
 chatgpt_integration = 5
 societies_coordination = 4
 rc1_release = 3
@@ -1829,7 +1975,7 @@ source_directory = ".claude/workflows/"
 target_directory = ".aiad/workflows/"
 migration_status = "in_progress"
 
-# AIAD Workflows (9)
+# AIAD Workflows (10)
 [workflows_registry.aiad]
 workflows = [
   "cascade-quality-improvement.workflow.md",
@@ -1840,7 +1986,8 @@ workflows = [
   "multi-agent-coordination-protocol.md",
   "mycelial-propagation.workflow.md",
   "network-healing.workflow.md",
-  "quality_gates_playwright_integration.workflow.md"
+  "quality_gates_playwright_integration.workflow.md",
+  "session-compression.pipe.md"
 ]
 
 # Legacy Workflows (43)
@@ -1852,10 +1999,10 @@ priority = "P2"
 
 # Workflows Statistics
 [workflows_registry.statistics]
-total_workflows = 52
-aiad_format = 9
+total_workflows = 53
+aiad_format = 10
 legacy_format = 43
-migration_percentage = 17.3
+migration_percentage = 18.9
 target_percentage = 100.0
 # ============================================================================
 # SCRIPTS REGISTRY (358 scripts)
