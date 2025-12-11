@@ -38,6 +38,12 @@ defmodule Mix.Tasks.AutoTodoEngine do
 
   @shortdoc "Autonomous TODO evolution engine with self-improvement"
 
+  # Memory-safe risk level parsing with whitelist (no dynamic atom creation)
+  defp parse_risk_level("low"), do: :low
+  defp parse_risk_level("medium"), do: :medium
+  defp parse_risk_level("high"), do: :high
+  defp parse_risk_level(_), do: :medium
+
   @impl Mix.Task
   def run(args) do
     {opts, _, _} = OptionParser.parse(args,
@@ -102,7 +108,7 @@ defmodule Mix.Tasks.AutoTodoEngine do
   # Autonomous elimination strategy creation
   defp create_elimination_plan(analysis, opts) do
     target_count = opts[:target] || calculate_optimal_target(analysis)
-    risk_level = String.to_atom(opts[:risk_level] || "medium")
+    risk_level = parse_risk_level(opts[:risk_level] || "medium")
 
     %{
       target_eliminations: target_count,

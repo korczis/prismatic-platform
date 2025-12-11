@@ -31,6 +31,8 @@ defmodule Prismatic.SEADF.Scanner do
   require Logger
 
   alias Prismatic.Mycelium.Commander
+  alias Prismatic.SEADF.Pipeline
+  alias Prismatic.SEADF.Reporter
 
   @scan_interval_default :timer.minutes(30)
 

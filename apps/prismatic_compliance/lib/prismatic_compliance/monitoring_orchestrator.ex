@@ -235,6 +235,14 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
     GenServer.call(server, {:get_insights, opts})
   end
 
+  def get_insights(server, period_start, period_end) when is_pid(server) do
+    opts = [
+      period_start: period_start,
+      period_end: period_end
+    ]
+    GenServer.call(server, {:get_insights, opts})
+  end
+
   @doc """
   Forces immediate evaluation of all workflows.
   """

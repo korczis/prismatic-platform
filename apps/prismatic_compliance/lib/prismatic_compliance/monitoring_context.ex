@@ -541,7 +541,9 @@ defmodule PrismaticCompliance.MonitoringContext do
   defp calculate_overall_status(adapter_results) do
     # Overall status is the worst status of any adapter
     # Priority order: :unhealthy > :degraded > :healthy
-    statuses = Enum.map(adapter_results, fn {_id, result} -> result.status end)
+    statuses = Enum.map(adapter_results, fn {_id, result} ->
+      Map.get(result, :status, :unhealthy)  # Treat malformed responses as unhealthy
+    end)
 
     cond do
       :unhealthy in statuses -> :unhealthy
@@ -552,7 +554,9 @@ defmodule PrismaticCompliance.MonitoringContext do
 
   defp build_status_summary(adapter_results) do
     counts = Enum.reduce(adapter_results, %{healthy: 0, degraded: 0, unhealthy: 0}, fn
-      {_id, %{status: status}}, acc -> Map.update!(acc, status, &(&1 + 1))
+      {_id, result}, acc ->
+        status = Map.get(result, :status, :unhealthy)  # Treat malformed responses as unhealthy
+        Map.update!(acc, status, &(&1 + 1))
     end)
 
     %{

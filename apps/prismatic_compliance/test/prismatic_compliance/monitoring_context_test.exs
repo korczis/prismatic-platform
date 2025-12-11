@@ -47,60 +47,78 @@ defmodule PrismaticCompliance.MonitoringContextTest do
     end
   end
 
+  # Test adapter modules (defined at top level for proper availability)
+  defmodule TestHealthAdapter do
+    @behaviour MonitoringContext.HealthAdapter
+
+    @impl true
+    def check_health(_opts) do
+      {:ok, %{
+        status: :healthy,
+        response_time_ms: 10,
+        details: %{test_adapter: true}
+      }}
+    end
+
+    @impl true
+    def adapter_name, do: "Test Adapter"
+
+    @impl true
+    def adapter_priority, do: 10
+  end
+
+  defmodule FailingHealthAdapter do
+    @behaviour MonitoringContext.HealthAdapter
+
+    @impl true
+    def check_health(_opts) do
+      {:error, :simulated_failure}
+    end
+
+    @impl true
+    def adapter_name, do: "Failing Adapter"
+
+    @impl true
+    def adapter_priority, do: 20
+  end
+
+  defmodule SlowHealthAdapter do
+    @behaviour MonitoringContext.HealthAdapter
+
+    @impl true
+    def check_health(_opts) do
+      Process.sleep(100)
+      {:ok, %{
+        status: :degraded,
+        response_time_ms: 100,
+        details: %{slow: true}
+      }}
+    end
+
+    @impl true
+    def adapter_name, do: "Slow Adapter"
+
+    @impl true
+    def adapter_priority, do: 30
+  end
+
+  defmodule BadAdapter do
+    @behaviour MonitoringContext.HealthAdapter
+
+    @impl true
+    def check_health(_opts) do
+      # Return malformed response
+      {:ok, %{missing_required_fields: true}}
+    end
+
+    @impl true
+    def adapter_name, do: "Bad Adapter"
+
+    @impl true
+    def adapter_priority, do: 99
+  end
+
   describe "HealthAdapter registration and management" do
-    defmodule TestHealthAdapter do
-      @behaviour MonitoringContext.HealthAdapter
-
-      @impl true
-      def check_health(_opts) do
-        {:ok, %{
-          status: :healthy,
-          response_time_ms: 10,
-          details: %{test_adapter: true}
-        }}
-      end
-
-      @impl true
-      def adapter_name, do: "Test Adapter"
-
-      @impl true
-      def adapter_priority, do: 10
-    end
-
-    defmodule FailingHealthAdapter do
-      @behaviour MonitoringContext.HealthAdapter
-
-      @impl true
-      def check_health(_opts) do
-        {:error, :simulated_failure}
-      end
-
-      @impl true
-      def adapter_name, do: "Failing Adapter"
-
-      @impl true
-      def adapter_priority, do: 20
-    end
-
-    defmodule SlowHealthAdapter do
-      @behaviour MonitoringContext.HealthAdapter
-
-      @impl true
-      def check_health(_opts) do
-        Process.sleep(100)
-        {:ok, %{
-          status: :degraded,
-          response_time_ms: 100,
-          details: %{slow: true}
-        }}
-      end
-
-      @impl true
-      def adapter_name, do: "Slow Adapter"
-
-      @impl true
-      def adapter_priority, do: 30
-    end
 
     test "registers valid health adapter", %{monitoring_context: ctx} do
       assert :ok = MonitoringContext.register_adapter(ctx, :test_adapter, TestHealthAdapter)
@@ -385,28 +403,13 @@ defmodule PrismaticCompliance.MonitoringContextTest do
       GenServer.stop(ctx)
 
       # Calls should fail gracefully (not crash)
-      assert_raise RuntimeError, fn ->
+      # When calling a dead GenServer, it exits rather than returning an error
+      catch_exit do
         MonitoringContext.get_health(ctx)
       end
     end
 
     test "handles malformed adapter responses", %{monitoring_context: ctx} do
-      defmodule BadAdapter do
-        @behaviour MonitoringContext.HealthAdapter
-
-        @impl true
-        def check_health(_opts) do
-          # Return malformed response
-          {:ok, %{missing_required_fields: true}}
-        end
-
-        @impl true
-        def adapter_name, do: "Bad Adapter"
-
-        @impl true
-        def adapter_priority, do: 99
-      end
-
       :ok = MonitoringContext.register_adapter(ctx, :bad_adapter, BadAdapter)
 
       # Should handle gracefully and mark as unhealthy

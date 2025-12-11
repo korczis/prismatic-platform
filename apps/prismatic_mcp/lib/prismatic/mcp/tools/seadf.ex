@@ -42,6 +42,13 @@ defmodule Prismatic.MCP.Tools.SEADF do
   # Note: SEADF modules are in the prismatic app and may not be available at compile time.
   # We use runtime function calls via safe_call/3 to avoid compile-time dependency issues.
 
+  # Memory-safe priority parsing with whitelist
+  defp parse_priority("critical"), do: :critical
+  defp parse_priority("high"), do: :high
+  defp parse_priority("normal"), do: :normal
+  defp parse_priority("low"), do: :low
+  defp parse_priority(_), do: :normal
+
   # Tool definitions with JSON Schema specifications
 
   @tools [
@@ -345,7 +352,7 @@ defmodule Prismatic.MCP.Tools.SEADF do
 
   def handle_tool_call("seadf_evolve", args) do
     scope = Map.get(args, "scope", "ecosystem")
-    priority = String.to_atom(Map.get(args, "priority", "normal"))
+    priority = parse_priority(Map.get(args, "priority", "normal"))
     force = Map.get(args, "force", false)
     auto_approve = Map.get(args, "auto_approve", false)
     background = Map.get(args, "background", false)
@@ -387,7 +394,7 @@ defmodule Prismatic.MCP.Tools.SEADF do
 
   def handle_tool_call("seadf_heal", args) do
     scope = Map.get(args, "scope", "quality_guardian")
-    priority = String.to_atom(Map.get(args, "priority", "normal"))
+    priority = parse_priority(Map.get(args, "priority", "normal"))
     force = Map.get(args, "force", false)
     target_violations = Map.get(args, "target_violations", [])
 
