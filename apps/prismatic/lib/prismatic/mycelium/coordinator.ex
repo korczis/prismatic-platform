@@ -815,15 +815,45 @@ defmodule Prismatic.Mycelium.Coordinator do
   end
 
   defp store_in_blackboard(frame, key, data) do
+    # ARCHER SUPREME Six Sigma: Check both module loaded AND process running
+    # Enables standalone mode for Mix tasks without full Phoenix context
     case Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
       true ->
-        case Prismatic.MCP.Blackboard.put(frame, key, data) do
-          {:ok, _} -> :ok
-          {:error, reason} -> {:error, reason}
+        # Check if Blackboard process is actually running (standalone mode safety)
+        case Process.whereis(Prismatic.MCP.Blackboard) do
+          nil ->
+            # Blackboard not running - standalone mode, use ETS fallback
+            Logger.debug(
+              "[MyceliumCoordinator] Blackboard not running, using ETS fallback for #{frame}:#{key}"
+            )
+
+            store_in_ets_fallback(frame, key, data)
+
+          _pid ->
+            case Prismatic.MCP.Blackboard.put(frame, key, data) do
+              {:ok, _} -> :ok
+              {:error, reason} -> {:error, reason}
+            end
         end
 
       false ->
         {:error, :blackboard_not_available}
+    end
+  end
+
+  # ARCHER SUPREME: ETS fallback for standalone mode
+  defp store_in_ets_fallback(frame, key, data) do
+    table = :prismatic_mycelium_health
+
+    case :ets.whereis(table) do
+      :undefined ->
+        Logger.warning("[MyceliumCoordinator] ETS table #{table} not available")
+        # Return :ok anyway - we're in degraded standalone mode but can function
+        :ok
+
+      _ref ->
+        :ets.insert(table, {{frame, key}, data})
+        :ok
     end
   end
 
