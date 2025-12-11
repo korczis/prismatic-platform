@@ -193,35 +193,41 @@ defmodule Mix.Tasks.Mycelial.Propagate do
 
     if opts[:dry_run] do
       show_propagation_plan(propagation_plan)
-      return
-    end
+    else
+      # Step 5: Safety verification
+      should_proceed =
+        if opts[:force] do
+          true
+        else
+          safety_check = verify_propagation_safety(propagation_plan)
 
-    # Step 5: Safety verification
-    unless opts[:force] do
-      safety_check = verify_propagation_safety(propagation_plan)
-      if not safety_check.safe do
-        Mix.shell().error("🚨 Safety check failed: #{safety_check.reason}")
-        unless confirm_proceed() do
-          Mix.shell().info("❌ Propagation cancelled")
-          return
+          if not safety_check.safe do
+            Mix.shell().error("🚨 Safety check failed: #{safety_check.reason}")
+            confirm_proceed()
+          else
+            true
+          end
         end
+
+      if should_proceed do
+        # Step 6: Execute propagation
+        propagation_id = generate_propagation_id(pattern_type)
+        results = execute_propagation_plan(propagation_plan, propagation_id, opts)
+
+        # Step 7: Verify results
+        verification = verify_propagation_results(results, opts[:strict])
+
+        # Step 8: Generate report
+        generate_propagation_report(pattern_type, propagation_plan, results, verification)
+
+        # Step 9: Store rollback info
+        store_rollback_info(propagation_id, propagation_plan, results)
+
+        display_propagation_summary(pattern_type, results, verification)
+      else
+        Mix.shell().info("❌ Propagation cancelled")
       end
     end
-
-    # Step 6: Execute propagation
-    propagation_id = generate_propagation_id(pattern_type)
-    results = execute_propagation_plan(propagation_plan, propagation_id, opts)
-
-    # Step 7: Verify results
-    verification = verify_propagation_results(results, opts[:strict])
-
-    # Step 8: Generate report
-    generate_propagation_report(pattern_type, propagation_plan, results, verification)
-
-    # Step 9: Store rollback info
-    store_rollback_info(propagation_id, propagation_plan, results)
-
-    display_propagation_summary(pattern_type, results, verification)
   end
 
   defp collect_source_files(source_patterns) do
