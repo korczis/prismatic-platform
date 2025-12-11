@@ -349,7 +349,11 @@ if Code.ensure_loaded?(Benchee) do
 
     # Force garbage collection before memory tests
     :erlang.garbage_collect()
-    Process.sleep(100)
+    # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+    receive do
+    after
+      100 -> :gc_complete
+    end
 
     # Memory-intensive operations
     # 100KB content

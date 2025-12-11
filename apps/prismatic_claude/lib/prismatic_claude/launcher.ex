@@ -356,7 +356,7 @@ defmodule PrismaticClaude.Launcher do
       end)
 
     avg_duration_ms =
-      if length(completed_runs) > 0 do
+      if completed_runs != [] do
         total_duration =
           completed_runs
           |> Enum.map(fn {_run_id, metadata} ->

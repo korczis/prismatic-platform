@@ -440,7 +440,7 @@ defmodule Mix.Tasks.Context.Benchmark do
         |> Enum.filter(&String.ends_with?(&1, "-session.md"))
         |> Enum.take(samples)
 
-        if length(session_files) == 0 do
+        if session_files == [] do
           Mix.shell().error("No session files found to benchmark")
           exit({:shutdown, 1})
         end
@@ -502,7 +502,7 @@ defmodule Mix.Tasks.Context.Benchmark do
         # Summary
         successful = Enum.filter(results, &(&1.status == :ok))
 
-        if length(successful) > 0 do
+        if successful != [] do
           avg_ratio = Enum.reduce(successful, 0, &(&1.ratio + &2)) / length(successful)
           avg_time = Enum.reduce(successful, 0, &(&1.time_ms + &2)) / length(successful)
           total_original = Enum.reduce(successful, 0, &(&1.original_size + &2))

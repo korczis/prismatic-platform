@@ -512,7 +512,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
       </div>
       
     <!-- Recent Runs -->
-      <%= if length(@recent_runs) > 0 do %>
+      <%= if @recent_runs != [] do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Runs</h2>
           <div class="space-y-2">

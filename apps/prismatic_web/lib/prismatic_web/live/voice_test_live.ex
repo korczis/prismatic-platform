@@ -189,7 +189,7 @@ defmodule PrismaticWeb.VoiceTestLive do
               <% end %>
             </div>
 
-            <%= if length(@transcriptions) > 0 do %>
+            <%= if @transcriptions != [] do %>
               <button
                 phx-click="clear_transcriptions"
                 class="w-full px-4 py-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-medium rounded-lg transition-colors duration-200"
@@ -281,14 +281,14 @@ defmodule PrismaticWeb.VoiceTestLive do
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
               Transcriptions
-              <%= if length(@transcriptions) > 0 do %>
+              <%= if @transcriptions != [] do %>
                 <span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">
                   ({length(@transcriptions)} results)
                 </span>
               <% end %>
             </h2>
 
-            <%= if length(@transcriptions) == 0 do %>
+            <%= if @transcriptions == [] do %>
               <div class="text-center py-12">
                 <svg
                   class="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600 mb-4"

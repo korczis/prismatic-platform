@@ -364,7 +364,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Alerts Section -->
-        <%= if length(@alerts) > 0 do %>
+        <%= if @alerts != [] do %>
           <div class="mb-6 space-y-3">
             <%= for alert <- @alerts do %>
               <div class={"border rounded-lg p-4 #{get_alert_color(alert.level)}"}>
@@ -577,7 +577,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
               </div>
             </div>
             <div class="p-6">
-              <%= if length(@recent_operations) > 0 do %>
+              <%= if @recent_operations != [] do %>
                 <div class="space-y-3">
                   <%= for operation <- Enum.take(@recent_operations, 5) do %>
                     <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">

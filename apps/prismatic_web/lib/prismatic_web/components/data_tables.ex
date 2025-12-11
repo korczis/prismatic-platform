@@ -72,7 +72,7 @@ defmodule PrismaticWeb.Components.DataTables do
       @class
     ]}>
       <!-- Table Header -->
-      <%= if @title || @description || @searchable || length(@actions) > 0 do %>
+      <%= if @title || @description || @searchable || @actions != [] do %>
         <div class="p-6 border-b border-gray-200 dark:border-gray-700">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
             <div>
@@ -118,7 +118,7 @@ defmodule PrismaticWeb.Components.DataTables do
               <.export_dropdown table_id={@id} />
               
     <!-- Bulk Actions -->
-              <%= if @selectable && length(@actions) > 0 do %>
+              <%= if @selectable && @actions != [] do %>
                 <.bulk_actions_dropdown actions={@actions} table_id={@id} />
               <% end %>
             </div>

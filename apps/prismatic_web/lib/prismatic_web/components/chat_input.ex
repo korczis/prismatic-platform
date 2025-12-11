@@ -175,7 +175,7 @@ defmodule PrismaticWeb.Components.ChatInput do
       <% end %>
       
     <!-- File attachments -->
-      <%= if length(@files) > 0 do %>
+      <%= if @files != [] do %>
         <div class="flex flex-wrap gap-2">
           <%= for file <- @files do %>
             <div class="flex items-center space-x-2 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-3 py-1 rounded-full text-sm">

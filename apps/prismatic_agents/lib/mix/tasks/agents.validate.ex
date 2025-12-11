@@ -109,7 +109,7 @@ defmodule Mix.Tasks.Agents.Validate do
     if result.valid do
       Mix.shell().info("✅ Valid")
 
-      if length(result.warnings) > 0 do
+      if result.warnings != [] do
         Mix.shell().info("\n⚠️  Warnings:")
 
         Enum.each(result.warnings, fn warning ->
@@ -163,7 +163,7 @@ defmodule Mix.Tasks.Agents.Validate do
       not result.valid ->
         System.halt(1)
 
-      Map.get(opts, :strict) and length(result.warnings) > 0 ->
+      Map.get(opts, :strict) and result.warnings != [] ->
         Mix.shell().error("\n❌ Failed (strict mode): File has warnings")
         System.halt(1)
 

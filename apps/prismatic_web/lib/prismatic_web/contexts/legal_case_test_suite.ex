@@ -1031,7 +1031,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
     %{
       total_evidence: length(evidence_list),
       likely_admissible: admissible_count,
-      admissibility_ratio: if(length(evidence_list) > 0, do: admissible_count / length(evidence_list) * 100, else: 0)
+      admissibility_ratio: if(evidence_list == [], do: 0, else: admissible_count / length(evidence_list) * 100)
     }
   end
 
@@ -1238,10 +1238,10 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       end)
 
     average_alignment =
-      if length(alignment_scores) > 0 do
-        Enum.sum(alignment_scores) / length(alignment_scores)
-      else
+      if alignment_scores == [] do
         0
+      else
+        Enum.sum(alignment_scores) / length(alignment_scores)
       end
 
     %{
@@ -1722,10 +1722,10 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
     ]
 
     specific_recommendations =
-      if length(low_quality_evidence) > 0 do
-        ["Posílit nebo nahradit slabé důkazy kvalitnějšími alternativami"]
-      else
+      if low_quality_evidence == [] do
         []
+      else
+        ["Posílit nebo nahradit slabé důkazy kvalitnějšími alternativami"]
       end
 
     base_recommendations ++ specific_recommendations
@@ -1739,11 +1739,11 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       successful_outcomes: Enum.count(outcomes, &(&1 == "odsouzení" or &1 == "vyhověno")),
       unsuccessful_outcomes: Enum.count(outcomes, &(&1 == "zproštění" or &1 == "zamítnuto")),
       success_rate:
-        if(length(similar_cases) > 0,
-          do:
+        if(Enum.empty?(similar_cases),
+          do: 0,
+          else:
             Enum.count(outcomes, &(&1 == "odsouzení" or &1 == "vyhověno")) / length(similar_cases) *
-              100,
-          else: 0
+              100
         )
     }
   end
@@ -1752,15 +1752,15 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
     successful_cases =
       Enum.filter(similar_cases, &(&1.outcome == "odsouzení" or &1.outcome == "vyhověno"))
 
-    if length(successful_cases) > 0 do
+    if successful_cases == [] do
+      ["Nedostatek dat o úspěšných případech"]
+    else
       [
         "Kvalitní finanční dokumentace",
         "Spolehliví svědci",
         "Odborné znalecké posudky",
         "Detailní právní analýza"
       ]
-    else
-      ["Nedostatek dat o úspěšných případech"]
     end
   end
 
@@ -1768,15 +1768,15 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
     unsuccessful_cases =
       Enum.filter(similar_cases, &(&1.outcome == "zproštění" or &1.outcome == "zamítnuto"))
 
-    if length(unsuccessful_cases) > 0 do
+    if unsuccessful_cases == [] do
+      ["Nedostatek dat o neúspěšných případech"]
+    else
       [
         "Nedostatečné prokázání úmyslu",
         "Slabá důkazní základna",
         "Procesní chyby",
         "Nezaložené právní argumenty"
       ]
-    else
-      ["Nedostatek dat o neúspěšných případech"]
     end
   end
 

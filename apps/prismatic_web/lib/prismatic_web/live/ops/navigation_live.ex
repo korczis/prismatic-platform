@@ -203,7 +203,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
           <!-- Sidebar -->
           <div class="lg:col-span-1">
             <!-- Favorites -->
-            <%= if length(@favorites) > 0 do %>
+            <%= if @favorites != [] do %>
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-4">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                   Favorites
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
                 Recent
               </h2>
               <div class="space-y-2">
-                <%= if length(@recent_operations) == 0 do %>
+                <%= if @recent_operations == [] do %>
                   <p class="text-sm text-gray-500 dark:text-gray-400">
                     No recent operations
                   </p>

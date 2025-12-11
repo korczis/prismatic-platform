@@ -918,11 +918,11 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
       Enum.group_by(prompts, fn {prompt_id, _content, _category, _subcategory} ->
         parts = String.split(prompt_id, "_")
 
-        if length(parts) >= 1 do
+        if parts == [] do
+          "unknown"
+        else
           [country | _rest] = parts
           country
-        else
-          "unknown"
         end
       end)
 

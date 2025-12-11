@@ -421,8 +421,12 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     Logger.info("Executing deep diagnostic analysis for category: #{category}")
 
     try do
+      # ARCHER SUPREME FIX: Use receive/after instead of blocking :timer.sleep
       # Safe: UI feedback simulation for deep analysis user experience
-      :timer.sleep(3000)
+      receive do
+      after
+        3000 -> :analysis_complete
+      end
 
       # Generate deep analysis results based on category
       analysis_results =
@@ -678,7 +682,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
             </div>
           <% end %>
 
-          <%= if length(@diagnostic_results) == 0 do %>
+          <%= if @diagnostic_results == [] do %>
             <div class="text-center py-12 bg-white rounded-lg shadow-md border border-gray-200">
               <.icon
                 name="hero-clipboard-document-check"

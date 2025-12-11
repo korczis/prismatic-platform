@@ -444,7 +444,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapter do
   @spec add_fallback_models(map(), map()) :: map()
   defp add_fallback_models(request, params) do
     case Map.get(params, :fallback_models) do
-      models when is_list(models) and length(models) > 0 ->
+      models when is_list(models) and models != [] ->
         Map.put(request, :models, [request.model | models])
 
       _ ->

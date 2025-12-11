@@ -311,7 +311,7 @@ defmodule PVM.PhoenixHealthDashboard do
     # Detect and record alerts
     {new_alerts, new_alert_history} = detect_alerts(state, health_status)
 
-    if length(new_alerts) > 0 do
+    if new_alerts != [] do
       Enum.each(new_alerts, fn alert ->
         Logger.warning("PHOENIX HEALTH ALERT: #{alert.message}")
       end)

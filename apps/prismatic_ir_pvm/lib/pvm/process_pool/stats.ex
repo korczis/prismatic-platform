@@ -308,7 +308,7 @@ defmodule PVM.ProcessPool.Stats do
       0
     end
 
-    avg_batch_size = if length(stats.batch_sizes) > 0 do
+    avg_batch_size = if stats.batch_sizes != [] do
       Enum.sum(stats.batch_sizes) / length(stats.batch_sizes)
     else
       1

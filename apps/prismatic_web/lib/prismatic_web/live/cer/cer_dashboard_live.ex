@@ -2104,7 +2104,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
           
     <!-- Findings -->
-          <%= if length(@screening.findings) > 0 do %>
+          <%= if @screening.findings != [] do %>
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-3">
                 {if @locale == "cs", do: "Nálezy", else: "Findings"}
@@ -2627,7 +2627,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           
     <!-- Legal Issues -->
           <% legal_issues = safe_legal_issues(@vetting) %>
-          <%= if length(legal_issues) > 0 do %>
+          <%= if legal_issues != [] do %>
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-3">
                 {if @locale == "cs", do: "Právní problémy", else: "Legal Issues"}
@@ -2679,7 +2679,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           
     <!-- Beneficial Owners -->
           <% beneficial_owners = safe_beneficial_owners(@vetting) %>
-          <%= if length(beneficial_owners) > 0 do %>
+          <%= if beneficial_owners != [] do %>
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-3">
                 {if @locale == "cs", do: "Skuteční vlastníci", else: "Beneficial Owners"}

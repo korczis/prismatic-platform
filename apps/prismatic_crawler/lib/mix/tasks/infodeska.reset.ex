@@ -235,7 +235,7 @@ defmodule Mix.Tasks.Infodeska.Reset do
       |> then(fn files -> if Map.get(state.state, :incremental_state), do: files ++ ["incremental"], else: files end)
       |> then(fn files -> if Map.get(state.state, :temp_files, 0) > 0, do: files ++ ["#{Map.get(state.state, :temp_files)} temp files"], else: files end)
 
-    if length(state_files) > 0 do
+    if state_files != [] do
       IO.puts("   State: #{Enum.join(state_files, ", ")}")
     else
       IO.puts("   State: Clean")

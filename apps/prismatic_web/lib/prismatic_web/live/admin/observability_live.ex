@@ -165,7 +165,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
 
     event_rate_data =
       case all_metrics.throughput.history do
-        history when is_list(history) and length(history) > 0 ->
+        history when is_list(history) and history != [] ->
           # Extract last 30 data points
           recent_history = Enum.take(history, -30)
 

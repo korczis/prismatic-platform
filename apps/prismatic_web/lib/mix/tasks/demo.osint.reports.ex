@@ -328,10 +328,16 @@ defmodule Mix.Tasks.Demo.OsintReports do
     # Get some reports to export
     reports = OsintPersistent.list_reports(limit: 2)
 
-    if length(reports) > 0 do
-      report_ids = Enum.map(reports, fn r -> r.id end)
+    if reports == [] do
+      IO.puts("  ⚠️  No reports available for export demo")
 
       # Demo JSON export
+
+      # Demo CSV export
+
+      # Demo single report export
+    else
+      report_ids = Enum.map(reports, fn r -> r.id end)
       IO.puts("📄 Exporting reports as JSON...")
 
       case OsintPersistent.export_reports(report_ids, "json") do
@@ -345,7 +351,6 @@ defmodule Mix.Tasks.Demo.OsintReports do
           IO.puts("  ❌ JSON export failed: #{reason}")
       end
 
-      # Demo CSV export
       IO.puts("📊 Exporting reports as CSV...")
 
       case OsintPersistent.export_reports(report_ids, "csv") do
@@ -359,8 +364,7 @@ defmodule Mix.Tasks.Demo.OsintReports do
           IO.puts("  ❌ CSV export failed: #{reason}")
       end
 
-      # Demo single report export
-      if length(reports) > 0 do
+      if reports != [] do
         sample_report = List.first(reports)
         IO.puts("📋 Exporting single report: #{sample_report.metadata.title}")
 
@@ -373,8 +377,6 @@ defmodule Mix.Tasks.Demo.OsintReports do
             IO.puts("  ❌ Single report export failed: #{reason}")
         end
       end
-    else
-      IO.puts("  ⚠️  No reports available for export demo")
     end
 
     IO.puts("")

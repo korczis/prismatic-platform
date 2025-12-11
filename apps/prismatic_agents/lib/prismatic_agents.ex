@@ -594,7 +594,7 @@ defmodule PrismaticAgents do
   ## Examples
 
       iex> {:ok, agents} = PrismaticAgents.list_agents()
-      iex> length(agents) > 0
+      iex> agents != []
       true
 
   """

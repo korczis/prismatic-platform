@@ -287,8 +287,13 @@ defmodule PrismaticDark.Ethics.ConstraintMonitor do
     # Trigger system shutdown for critical violations
     # This would integrate with application shutdown mechanism
     spawn(fn ->
-      Process.sleep(1000)  # Give logging time to complete
-      Logger.error("🚨 SYSTEM SHUTDOWN DUE TO CRITICAL ETHICAL VIOLATION")
+      # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+      receive do
+      after
+        1000 -> :logging_complete  # Give logging time to complete
+      end
+
+      Logger.error("SYSTEM SHUTDOWN DUE TO CRITICAL ETHICAL VIOLATION")
       System.halt(1)
     end)
 

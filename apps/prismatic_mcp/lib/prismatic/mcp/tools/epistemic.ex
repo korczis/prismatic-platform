@@ -724,7 +724,7 @@ defmodule Prismatic.MCP.Tools.Epistemic do
     end)
 
     # Broadcast if contradictions found
-    if length(contradictions) > 0 do
+    if contradictions != [] do
       :ok = broadcast_contradiction_detected(contradictions)
     end
 

@@ -492,7 +492,7 @@ defmodule PVM.ExecutionSupervisor do
       end)
       |> Enum.sum()
 
-    avg_operations = if length(runtime_ets_processes) > 0 do
+    avg_operations = if runtime_ets_processes != [] do
       div(total_operations, length(runtime_ets_processes))
     else
       0

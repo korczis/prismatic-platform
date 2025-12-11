@@ -493,7 +493,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           <.search_result_item result={result} />
         <% end %>
 
-        <%= if length(@results) == 0 do %>
+        <%= if @results == [] do %>
           <div class="text-center py-12">
             <.icon name="hero-magnifying-glass" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
             <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">

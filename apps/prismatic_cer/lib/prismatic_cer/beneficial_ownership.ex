@@ -282,7 +282,7 @@ defmodule PrismaticCer.BeneficialOwnership do
       },
       ownership_chain: build_ownership_chain(direct_owners, indirect_owners, include_indirect),
       ultimate_owners: ultimate_owners,
-      cross_border: length(countries) > 1,
+      cross_border: Enum.count(countries) > 1,
       countries_involved: Enum.sort(Enum.uniq(countries)),
       share_capital: Map.get(ownership_info, :share_capital) || Map.get(ownership_info, "share_capital"),
       verified: true,
@@ -305,14 +305,14 @@ defmodule PrismaticCer.BeneficialOwnership do
     chain = []
 
     # Level 1: Direct owners
-    chain = if length(direct_owners) > 0 do
+    chain = if direct_owners != [] do
       [%{level: 1, owners: format_owners_for_chain(direct_owners)} | chain]
     else
       chain
     end
 
     # Additional levels: Indirect owners (grouped by via_company)
-    if include_indirect and length(indirect_owners) > 0 do
+    if include_indirect and indirect_owners != [] do
       grouped = Enum.group_by(indirect_owners, &Map.get(&1, :via_company))
 
       levels = Enum.map(grouped, fn {via_company, owners} ->
@@ -891,7 +891,7 @@ defmodule PrismaticCer.BeneficialOwnership do
     Enum.sort_by(normalized, & (&1.ownership_percentage || 0.0), &>=/2)
   end
 
-  defp normalize_ownership_percentages(owners) when is_list(owners) and length(owners) == 0 do
+  defp normalize_ownership_percentages([]) do
     []
   end
 
@@ -903,13 +903,13 @@ defmodule PrismaticCer.BeneficialOwnership do
 
     cond do
       # No percentages - can't normalize
-      length(percentages) == 0 ->
+      percentages == [] ->
         owners
 
       # Multiple owners all have 100% - this is impossible, reset all to nil
       # Single owner with 100% is valid for s.r.o. companies
-      length(percentages) == length(owners) and length(owners) > 1 and Enum.all?(percentages, &(&1 == 100.0)) ->
-        Logger.warning("Detected impossible ownership: all #{length(owners)} owners have 100%. Setting to nil.")
+      Enum.count(percentages) == Enum.count(owners) and Enum.count(owners) > 1 and Enum.all?(percentages, &(&1 == 100.0)) ->
+        Logger.warning("Detected impossible ownership: all #{Enum.count(owners)} owners have 100%. Setting to nil.")
         Enum.map(owners, fn owner ->
           %{owner | ownership_percentage: nil}
         end)
@@ -1000,7 +1000,7 @@ defmodule PrismaticCer.BeneficialOwnership do
       name: base.name,  # Use original name from highest priority source
       ownership_percentage: ownership_percentage,
       role: base.role,
-      verified: length(sources) >= 2 or :justice in sources,
+      verified: Enum.count(sources) >= 2 or :justice in sources,
       sources: sources,
       confidence: confidence
     }
@@ -1012,16 +1012,16 @@ defmodule PrismaticCer.BeneficialOwnership do
       :tax_authority in sources -> :high
 
       # High confidence: Justice.cz confirms OR all sources agree
-      :justice in sources and length(sources) >= 2 -> :high
+      :justice in sources and Enum.count(sources) >= 2 -> :high
 
       # High confidence: ISIR deep parsing with court verification
-      :isir_deep in sources and length(sources) >= 2 -> :high
+      :isir_deep in sources and Enum.count(sources) >= 2 -> :high
 
       # High confidence: 3 sources agree
-      length(sources) >= 3 -> :high
+      Enum.count(sources) >= 3 -> :high
 
       # Medium confidence: 2 sources agree
-      length(sources) == 2 -> :medium
+      Enum.count(sources) == 2 -> :medium
 
       # Medium confidence: Justice.cz alone with ownership data
       :justice in sources and ownership_percentage != nil -> :medium
@@ -1038,7 +1038,7 @@ defmodule PrismaticCer.BeneficialOwnership do
     has_tax_authority = :tax_authority in verification_sources
     has_justice = :justice in verification_sources
     has_isir_deep = :isir_deep in verification_sources
-    source_count = length(verification_sources)
+    source_count = Enum.count(verification_sources)
 
     # Check if we have ownership percentages
     has_percentages = Enum.any?(merged_owners, & &1.ownership_percentage != nil)
@@ -1205,7 +1205,7 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp add_nominee_risk_assessment(ownership_result, ico, source_results) do
     # Only assess if we have beneficial owners
     case Map.get(ownership_result, :beneficial_owners) do
-      owners when is_list(owners) and length(owners) > 0 ->
+      [_ | _] = owners ->
         # Get company data for assessment
         company_data = build_company_data_for_assessment(ico, source_results)
 

@@ -288,7 +288,7 @@ defmodule PrismaticClaude.Replay.Aggregator do
 
     # Calculate percentiles
     {min_duration, max_duration, p50, p95, p99} =
-      if length(durations) > 0 do
+      if durations != [] do
         min_d = Enum.min(durations)
         max_d = Enum.max(durations)
         p50_d = Enum.at(durations, div(length(durations), 2))
@@ -345,7 +345,7 @@ defmodule PrismaticClaude.Replay.Aggregator do
         |> Enum.count(fn run -> run.status == :failed end)
 
       success_rate =
-        if length(agent_runs) > 0 do
+        if agent_runs != [] do
           successful_runs / length(agent_runs)
         else
           0.0
@@ -366,7 +366,7 @@ defmodule PrismaticClaude.Replay.Aggregator do
         |> Enum.sort()
 
       {avg_latency, p95_latency} =
-        if length(latencies) > 0 do
+        if latencies != [] do
           avg = div(Enum.sum(latencies), length(latencies))
           p95 = Enum.at(latencies, div(length(latencies) * 95, 100))
           {avg, p95}
@@ -487,7 +487,7 @@ defmodule PrismaticClaude.Replay.Aggregator do
       |> Enum.filter(fn b -> b.impact == :high end)
 
     recommendations =
-      if length(high_impact_bottlenecks) > 0 do
+      if high_impact_bottlenecks != [] do
         bottleneck = Enum.at(high_impact_bottlenecks, 0)
 
         potential_improvement =

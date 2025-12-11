@@ -162,7 +162,11 @@ defmodule Mix.Tasks.Cer.Benchmark do
     Enum.each(benchmarks, fn {name, file} ->
       Mix.shell().info("\n#{IO.ANSI.cyan()}=== #{name} ==#{IO.ANSI.reset()}")
       run_benchmark_file(file, opts)
-      Process.sleep(1000)  # Brief pause between benchmarks
+      # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+      receive do
+      after
+        1000 -> :benchmark_pause  # Brief pause between benchmarks
+      end
     end)
   end
 

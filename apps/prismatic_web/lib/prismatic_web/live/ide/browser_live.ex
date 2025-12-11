@@ -153,7 +153,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
       )
 
     case Repo.all(query) do
-      societies when is_list(societies) and length(societies) > 0 ->
+      societies when is_list(societies) and societies != [] ->
         Enum.map(societies, fn society ->
           %{
             id: society.id,
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
 
     # Get all versions for this prompt slug
     case PromptLibrary.get_versions_by_slug(prompt_slug) do
-      {:ok, versions} when is_list(versions) and length(versions) > 0 ->
+      {:ok, versions} when is_list(versions) and versions != [] ->
         # Transform to tree node format, sorted by version descending
         versions
         |> Enum.sort_by(& &1.version, {:desc, Version})

@@ -111,7 +111,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
       end)
       |> Enum.reject(&is_nil/1)
 
-    if length(feature_tensors) > 0 do
+    if feature_tensors != [] do
       batch_tensor = Nx.stack(feature_tensors)
 
       case predict_with_model(batch_tensor, params) do

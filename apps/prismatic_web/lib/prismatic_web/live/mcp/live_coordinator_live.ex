@@ -397,8 +397,8 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
     api_only = api_tools |> MapSet.difference(ui_tools) |> MapSet.to_list()
 
     inconsistencies = []
-    inconsistencies = if length(ui_only) > 0, do: [{:ui_only, ui_only} | inconsistencies], else: inconsistencies
-    inconsistencies = if length(api_only) > 0, do: [{:api_only, api_only} | inconsistencies], else: inconsistencies
+    inconsistencies = if ui_only == [], do: inconsistencies, else: [{:ui_only, ui_only} | inconsistencies]
+    inconsistencies = if api_only == [], do: inconsistencies, else: [{:api_only, api_only} | inconsistencies]
 
     inconsistencies
   end
@@ -655,7 +655,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       </div>
       
     <!-- Configuration Errors (if any) -->
-      <%= if length(@config_errors) > 0 do %>
+      <%= if @config_errors != [] do %>
         <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
           <h3 class="text-lg font-semibold text-red-800 dark:text-red-200 mb-3">
             Configuration Errors

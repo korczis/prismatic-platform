@@ -156,7 +156,7 @@ defmodule Darwinization.IR.VariantGenerator do
     # Reverse to maintain generation order
     variants = Enum.reverse(variants)
 
-    if length(variants) == 0 do
+    if variants == [] do
       {:error, :no_valid_variants_generated}
     else
       Logger.info("Generated #{length(variants)}/#{opts[:count]} valid variants")
@@ -290,7 +290,7 @@ defmodule Darwinization.IR.VariantGenerator do
 
       new_state = :rand.export_seed()
 
-      if success and length(applied_mutations) > 0 do
+      if success and applied_mutations != [] do
         # Create variant result
         variant = %{
           ir_case: final_case,

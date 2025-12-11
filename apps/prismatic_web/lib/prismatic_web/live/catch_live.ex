@@ -1083,12 +1083,12 @@ defmodule PrismaticWeb.CatchLive do
     cloud_providers = Enum.filter(providers, fn {_key, info} -> info.type == :cloud && info.status == :healthy end)
 
     cond do
-      length(local_providers) > 0 ->
+      local_providers != [] ->
         {provider_key, provider_info} = List.first(local_providers)
         first_model = List.first(provider_info.models)
         {provider_key, first_model}
 
-      length(cloud_providers) > 0 ->
+      cloud_providers != [] ->
         {provider_key, provider_info} = List.first(cloud_providers)
         first_model = List.first(provider_info.models)
         {provider_key, first_model}

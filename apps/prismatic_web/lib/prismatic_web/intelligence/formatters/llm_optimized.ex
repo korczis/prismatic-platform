@@ -238,10 +238,10 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
       |> Enum.map(fn category ->
         files = Map.get(intelligence.categories, category, [])
 
-        if length(files) > 0 do
-          build_category_detailed_section(category, files, %{detailed: true, max_files: 10})
-        else
+        if files == [] do
           ""
+        else
+          build_category_detailed_section(category, files, %{detailed: true, max_files: 10})
         end
       end)
       |> Enum.reject(&(&1 == ""))

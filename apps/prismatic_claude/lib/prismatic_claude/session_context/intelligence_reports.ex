@@ -392,7 +392,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
       platform_health: health,
       session_analytics: sessions,
       agent_count: length(agents),
-      top_agent: if(length(agents) > 0, do: List.first(agents).agent_id, else: nil),
+      top_agent: if(agents != [], do: List.first(agents).agent_id, else: nil),
       quality_debt: debt,
       anomaly_count: 0
     }

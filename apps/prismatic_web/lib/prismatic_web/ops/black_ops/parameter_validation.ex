@@ -112,7 +112,8 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   defp validate_all_parameters(schema, params) do
     results =
       Enum.map(schema, fn {param_name, param_spec} ->
-        value = Map.get(params, param_name, param_spec[:default])
+        default_value = Map.get(param_spec, :default)
+        value = Map.get(params, param_name, default_value)
         validate_parameter(param_name, param_spec, value)
       end)
 

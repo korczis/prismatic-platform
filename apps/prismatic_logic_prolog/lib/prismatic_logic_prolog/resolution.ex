@@ -13,7 +13,7 @@ defmodule PrismaticLogicProlog.Resolution do
       iex> goal = {:compound, :parent, [{:atom, :tom}, {:var, "X"}]}
       iex> stream = Resolution.resolve(kb, [goal], %{})
       iex> solutions = Enum.take(stream, 10)
-      iex> length(solutions) > 0
+      iex> solutions != []
       true
   """
 

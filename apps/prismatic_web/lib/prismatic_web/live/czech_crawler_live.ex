@@ -458,11 +458,11 @@ defmodule PrismaticWeb.CzechCrawlerLive do
     rate_data = Map.values(dashboard_data.rate_limiting)
 
     {available, max} =
-      if length(rate_data) > 0 do
+      if rate_data == [] do
+        {100, 100}
+      else
         first_source = List.first(rate_data)
         {first_source.available_tokens, first_source.max_tokens}
-      else
-        {100, 100}
       end
 
     used = max - available

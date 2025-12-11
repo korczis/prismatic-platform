@@ -273,7 +273,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
               </div>
             </div>
             <div
-              :if={length(@crawler_pipeline.recent_jobs) == 0}
+              :if={@crawler_pipeline.recent_jobs == []}
               class="text-center text-gray-400 py-4"
             >
               No recent jobs

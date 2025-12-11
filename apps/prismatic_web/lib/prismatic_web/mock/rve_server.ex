@@ -240,7 +240,11 @@ defmodule PrismaticWeb.Mock.RVEServer.TestInjectHandler do
 
     # Simulate delay if requested
     if delay > 0 do
-      :timer.sleep(delay)
+      # ARCHER SUPREME FIX: Use receive/after instead of blocking :timer.sleep
+      receive do
+      after
+        delay -> :delay_complete
+      end
     end
 
     response =

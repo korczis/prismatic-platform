@@ -107,7 +107,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator do
       iex> {:ok, ir_case} = IRGenerator.from_markdown(markdown)
       iex> ir_case.version
       "1.0.0"
-      iex> length(ir_case.nodes) > 0
+      iex> ir_case.nodes != []
       true
 
       iex> {:ok, ir_case} = IRGenerator.from_markdown(markdown, case_id: "custom-001")
@@ -159,7 +159,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator do
 
       iex> {:ok, summary, _meta} = Compressor.compress(original_markdown)
       iex> {:ok, ir_case} = IRGenerator.from_summary(summary)
-      iex> length(ir_case.nodes) > 0
+      iex> ir_case.nodes != []
       true
   """
   @spec from_summary(String.t(), generation_options()) :: ir_generation_result()
@@ -187,7 +187,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator do
 
       iex> sections = %{"objective" => "Test", "actions" => ["Action 1"]}
       iex> {:ok, ir_case} = IRGenerator.from_sections(sections)
-      iex> length(ir_case.nodes) > 0
+      iex> ir_case.nodes != []
       true
   """
   @spec from_sections(map(), generation_options()) :: ir_generation_result()

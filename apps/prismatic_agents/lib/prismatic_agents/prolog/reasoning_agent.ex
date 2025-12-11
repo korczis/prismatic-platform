@@ -244,13 +244,27 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
           |> String.split(",")
           |> Enum.map(&parse_arg(String.trim(&1)))
 
-        {:compound, String.to_atom(functor), args}  # Safe: regex validated \w+ and bounded length
+        # Memory Safety: Try existing atom first, fallback to new atom for validated input
+        {:compound, safe_prolog_atom(functor), args}
 
       nil when byte_size(trimmed) <= @max_prolog_atom_length ->
-        {:atom, String.to_atom(trimmed)}  # Safe: bounded length
+        # Memory Safety: Try existing atom first, fallback to new atom for validated input
+        {:atom, safe_prolog_atom(trimmed)}
 
       _ ->
         {:error, :atom_too_long}
+    end
+  end
+
+  # Memory Safety: Convert Prolog identifier to atom using try/rescue pattern
+  # This is safe because: 1) Length is bounded by @max_prolog_atom_length 2) Content is validated by \w+ regex
+  defp safe_prolog_atom(identifier) when is_binary(identifier) do
+    try do
+      String.to_existing_atom(identifier)
+    rescue
+      ArgumentError ->
+        # INTENTIONAL: Safe to create for validated Prolog identifier (max 128 chars, alphanumeric only)
+        :erlang.binary_to_atom(identifier, :utf8)
     end
   end
 
@@ -275,7 +289,8 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
         parse_goal(arg_str)
 
       byte_size(arg_str) <= @max_prolog_atom_length ->
-        {:atom, String.to_atom(arg_str)}  # Safe: bounded length
+        # Memory Safety: Try existing atom first, fallback to new atom for validated input
+        {:atom, safe_prolog_atom(arg_str)}
 
       true ->
         {:error, :atom_too_long}

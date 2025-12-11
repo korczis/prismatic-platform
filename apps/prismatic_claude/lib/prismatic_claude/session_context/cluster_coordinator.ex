@@ -687,7 +687,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
       length(topology.unhealthy_nodes) > length(topology.followers) ->
         :critical
 
-      length(topology.unhealthy_nodes) > 0 ->
+      topology.unhealthy_nodes != [] ->
         :degraded
 
       true ->

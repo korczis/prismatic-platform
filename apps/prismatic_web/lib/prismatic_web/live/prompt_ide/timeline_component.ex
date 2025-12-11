@@ -109,7 +109,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
       </div>
 
       <%!-- Timeline Content --%>
-      <%= if length(@paginated_executions) > 0 do %>
+      <%= if @paginated_executions != [] do %>
         <div class="timeline-content flex-1 overflow-x-auto p-4">
           <div class="timeline-track relative">
             <%!-- Timeline Line --%>

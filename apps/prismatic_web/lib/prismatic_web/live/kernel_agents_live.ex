@@ -288,7 +288,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
             </h3>
           </div>
 
-          <div :if={@filtered_agents && length(@filtered_agents) > 0} class="overflow-hidden">
+          <div :if={@filtered_agents && @filtered_agents != []} class="overflow-hidden">
             <div class="overflow-x-auto">
               <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead class="bg-gray-50 dark:bg-gray-700">
@@ -368,7 +368,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
           </div>
           
     <!-- Empty State -->
-          <div :if={!@filtered_agents || length(@filtered_agents) == 0} class="text-center py-12">
+          <div :if={!@filtered_agents || @filtered_agents == []} class="text-center py-12">
             <.icon name="users" class="w-16 h-16 text-gray-400 mx-auto mb-4" />
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
               No Agents Found

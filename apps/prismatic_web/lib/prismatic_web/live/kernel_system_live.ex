@@ -195,7 +195,7 @@ defmodule PrismaticWeb.KernelSystemLive do
                 icon="key"
               />
 
-              <div :if={length(@metrics.distribution.node_list) > 0} class="mt-4">
+              <div :if={@metrics.distribution.node_list != []} class="mt-4">
                 <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
                   Connected Nodes
                 </h4>

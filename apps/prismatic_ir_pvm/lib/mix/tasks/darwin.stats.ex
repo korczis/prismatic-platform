@@ -262,8 +262,8 @@ defmodule Mix.Tasks.Darwin.Stats do
         %{
           samples: total_samples,
           overall_success_rate: (if total_samples > 0, do: total_successes / total_samples, else: 0.0),
-          avg_latency: (if length(latencies) > 0, do: Enum.sum(latencies) / length(latencies), else: 0.0),
-          avg_cost: (if length(costs) > 0, do: Enum.sum(costs) / length(costs), else: 0.0)
+          avg_latency: (if latencies != [], do: Enum.sum(latencies) / length(latencies), else: 0.0),
+          avg_cost: (if costs != [], do: Enum.sum(costs) / length(costs), else: 0.0)
         }
       end
     end
@@ -291,7 +291,7 @@ defmodule Mix.Tasks.Darwin.Stats do
       |> Enum.filter(& &1 != nil)
 
       total_samples = Enum.sum(Enum.map(stats_list, & &1.sample_count))
-      avg_fitness = if length(stats_list) > 0 do
+      avg_fitness = if stats_list != [] do
         Enum.sum(Enum.map(stats_list, & &1.fitness_score)) / length(stats_list)
       else
         0.0

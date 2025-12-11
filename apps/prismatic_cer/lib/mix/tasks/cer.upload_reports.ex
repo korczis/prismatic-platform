@@ -68,7 +68,7 @@ defmodule Mix.Tasks.Cer.UploadReports do
       length(args) == 1 ->
         {:specific, hd(args), opts}
 
-      length(args) == 0 ->
+      args == [] ->
         {:latest, opts}
 
       true ->

@@ -555,7 +555,7 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
       end
 
     # Report violations
-    if length(violations) > 0 do
+    if violations != [] do
       Logger.warning("Performance threshold violations detected:")
       Enum.each(violations, fn {component, metric, actual, threshold} ->
         Logger.warning("  #{component} #{metric}: #{actual} (threshold: #{threshold})")

@@ -224,11 +224,11 @@ defmodule PrismaticWeb.API.EvolutionView do
   end
 
   defp calculate_average_adaptation(propagations) do
-    if length(propagations) > 0 do
+    if propagations == [] do
+      0
+    else
       total_score = Enum.sum(Enum.map(propagations, & &1.adaptation_score))
       total_score / length(propagations)
-    else
-      0
     end
   end
 
@@ -269,20 +269,20 @@ defmodule PrismaticWeb.API.EvolutionView do
   end
 
   defp calculate_session_success_rate(sessions) do
-    if length(sessions) > 0 do
+    if sessions == [] do
+      0
+    else
       success_count = Enum.count(sessions, fn session -> session.status == :success end)
       success_count / length(sessions) * 100
-    else
-      0
     end
   end
 
   defp calculate_average_duration(sessions) do
-    if length(sessions) > 0 do
+    if sessions == [] do
+      0
+    else
       total_duration = Enum.sum(Enum.map(sessions, & &1.duration_ms))
       div(total_duration, length(sessions))
-    else
-      0
     end
   end
 

@@ -106,7 +106,9 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
       |> Enum.filter(fn {_id, metric} -> metric.timestamp > last_minute end)
       |> Enum.map(fn {_id, metric} -> metric.duration_ms end)
 
-    if length(recent_metrics) > 0 do
+    if recent_metrics == [] do
+      %{avg: 0, p95: 0, min: 0, max: 0}
+    else
       avg = Enum.sum(recent_metrics) / length(recent_metrics)
       sorted = Enum.sort(recent_metrics)
       p95_index = round(length(sorted) * 0.95) - 1
@@ -118,8 +120,6 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
         min: Enum.min(recent_metrics),
         max: Enum.max(recent_metrics)
       }
-    else
-      %{avg: 0, p95: 0, min: 0, max: 0}
     end
   end
 
@@ -179,11 +179,11 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
   # Helper functions for template
   @spec avg_response_time(term()) :: term()
   def avg_response_time(route_metrics) do
-    if length(route_metrics) > 0 do
+    if route_metrics == [] do
+      0.0
+    else
       total = Enum.sum(Enum.map(route_metrics, & &1.avg_response_time))
       Float.round(total / length(route_metrics), 1)
-    else
-      0.0
     end
   end
 

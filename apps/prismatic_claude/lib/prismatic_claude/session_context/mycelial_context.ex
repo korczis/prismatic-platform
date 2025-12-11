@@ -584,7 +584,7 @@ defmodule PrismaticClaude.SessionContext.MycelialContext do
     patterns = []
 
     # Decision patterns
-    patterns = if length(sections.decisions) > 0 do
+    patterns = if sections.decisions != [] do
       decision_pattern = %{
         type: :decision_pattern,
         domain: :context,
@@ -598,7 +598,7 @@ defmodule PrismaticClaude.SessionContext.MycelialContext do
     end
 
     # File modification patterns
-    patterns = if length(sections.files) > 0 do
+    patterns = if sections.files != [] do
       file_pattern = %{
         type: :file_pattern,
         domain: :context,

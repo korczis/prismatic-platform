@@ -280,7 +280,7 @@ if is_prod do
   config :prismatic, Prismatic.Issues.Adapters.GitLab,
     enabled: System.get_env("GITLAB_ENABLED", "true") == "true",
     token: System.get_env("GITLAB_TOKEN"),
-    project_id: System.get_env("GITLAB_PROJECT_ID") || "prismatic/platform",
+    project_id: System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform",
     api_base: System.get_env("GITLAB_API_BASE") || "https://gitlab.com/api/v4",
     auto_sync: System.get_env("GITLAB_AUTO_SYNC", "true") == "true",
     sync_interval_ms: String.to_integer(System.get_env("GITLAB_SYNC_INTERVAL") || "300000"),
@@ -305,7 +305,7 @@ if is_prod do
     external_systems: [
       gitlab: [
         enabled: System.get_env("GITLAB_ENABLED", "true") == "true",
-        project_id: System.get_env("GITLAB_PROJECT_ID") || "prismatic/platform",
+        project_id: System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform",
         token: System.get_env("GITLAB_TOKEN")
       ]
     ],

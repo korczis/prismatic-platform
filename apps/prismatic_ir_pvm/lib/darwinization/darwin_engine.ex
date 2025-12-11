@@ -784,7 +784,7 @@ defmodule Darwinization.DarwinEngine do
     |> Enum.map(fn {_id, stats} -> stats.sample_count end)
     |> Enum.sum()
 
-    avg_fitness = if length(stats_list) > 0 do
+    avg_fitness = if stats_list != [] do
       total_fitness = stats_list
       |> Enum.map(fn {_id, stats} -> stats.fitness_score end)
       |> Enum.sum()

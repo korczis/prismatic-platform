@@ -63,7 +63,7 @@ defmodule PrismaticAgents.Health.Monitor do
     %{
       status: Map.get(health, :overall_status),
       unhealthy_agents: Map.get(health, :unhealthy_agent_ids),
-      degraded_agents: Map.get(health[:log_context], :degraded_agents, []),
+      degraded_agents: Map.get(Map.get(health, :log_context, %{}), :degraded_agents, []),
       last_health_check: Map.get(health, :last_health_check),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
@@ -462,7 +462,7 @@ defmodule PrismaticAgents.Health.Monitor do
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       total_agents: length(all_agents),
       total_tasks: total_tasks,
-      average_tasks: if(length(all_agents) > 0, do: total_tasks / length(all_agents), else: 0)
+      average_tasks: if(all_agents != [], do: total_tasks / length(all_agents), else: 0)
     }
   end
 

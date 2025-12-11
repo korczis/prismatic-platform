@@ -98,7 +98,7 @@ defmodule PrismaticOsintCore.Behaviours.Provider do
 
         test "returns findings for valid subject", %{state: state} do
           assert {:ok, findings} = MyProvider.run("test subject", state)
-          assert length(findings) > 0
+          assert findings != []
         end
       end
   """

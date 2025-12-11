@@ -562,12 +562,12 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
     IO.puts("   Valid until: #{auth_data["valid_until"]}")
     IO.puts("   Document: #{auth_data["authorization_document"]}")
 
-    if auth_data["scope_limitations"] && length(auth_data["scope_limitations"]) > 0 do
+    if auth_data["scope_limitations"] && auth_data["scope_limitations"] != [] do
       IO.puts("   Scope limitations:")
       Enum.each(auth_data["scope_limitations"], &IO.puts("     • #{&1}"))
     end
 
-    if auth_data["data_access_permissions"] && length(auth_data["data_access_permissions"]) > 0 do
+    if auth_data["data_access_permissions"] && auth_data["data_access_permissions"] != [] do
       IO.puts("   Data access permissions:")
       Enum.each(auth_data["data_access_permissions"], &IO.puts("     • #{&1}"))
     end

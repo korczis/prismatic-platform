@@ -329,7 +329,7 @@ defmodule PVM.Tracer do
     total_duration = Enum.reduce(steps_with_duration, 0, fn step, acc -> acc + step.duration_ms end)
 
     avg_duration =
-      if length(steps_with_duration) > 0 do
+      if steps_with_duration != [] do
         div(total_duration, length(steps_with_duration))
       else
         0

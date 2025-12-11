@@ -239,7 +239,7 @@ defmodule Prismatic.MCP.Cache do
       :ets.delete(@table_name, key)
     end)
 
-    if length(expired) > 0 do
+    if expired != [] do
       Logger.debug("Cleaned up #{length(expired)} expired cache entries")
     end
 

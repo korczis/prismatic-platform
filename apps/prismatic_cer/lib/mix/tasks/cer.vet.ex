@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Cer.Vet do
       Keyword.get(opts, :file) ->
         run_batch_vetting(Keyword.get(opts, :file), opts)
 
-      length(args) >= 1 ->
+      args != [] ->
         ico = List.first(args)
         run_single_vetting(ico, opts)
 

@@ -78,7 +78,7 @@ defmodule Mix.Tasks.ValidateRoutes do
     end
 
     # Exit with error if requested and there are issues
-    if fail_on_missing and (length(invalid) > 0 or length(commented) > 0) do
+    if fail_on_missing and (invalid != [] or commented != []) do
       Mix.shell().error("\n❌ Route validation failed")
       exit({:shutdown, 1})
     end
@@ -221,7 +221,7 @@ defmodule Mix.Tasks.ValidateRoutes do
     Mix.shell().info("  ❌ Invalid:       #{length(invalid)}")
     Mix.shell().info("  ⚠️  Commented:    #{length(commented)}")
 
-    if length(invalid) > 0 do
+    if invalid != [] do
       Mix.shell().info("\n❌ Invalid Routes (not found in router):")
 
       Enum.each(invalid, fn route ->
@@ -237,7 +237,7 @@ defmodule Mix.Tasks.ValidateRoutes do
       end)
     end
 
-    if length(commented) > 0 do
+    if commented != [] do
       Mix.shell().info("\n⚠️  Commented Routes (disabled):")
 
       Enum.each(commented, fn route ->
@@ -249,7 +249,7 @@ defmodule Mix.Tasks.ValidateRoutes do
       end)
     end
 
-    if verbose and length(valid) > 0 do
+    if verbose and valid != [] do
       Mix.shell().info("\n✅ Valid Routes by Category:")
 
       valid
@@ -301,7 +301,7 @@ defmodule Mix.Tasks.ValidateRoutes do
       Mix.shell().error("  Invalid: #{length(invalid)}")
       Mix.shell().error("  Commented: #{length(commented)}")
 
-      if length(invalid) > 0 do
+      if invalid != [] do
         Mix.shell().error("\nInvalid routes:")
 
         Enum.each(invalid, fn route ->

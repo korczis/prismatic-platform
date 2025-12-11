@@ -231,7 +231,7 @@ defmodule PrismaticCzechCourts.Telemetry do
 
   defp calculate_avg_duration(key) do
     case :ets.lookup(@ets_table, key) do
-      [{^key, durations}] when is_list(durations) and length(durations) > 0 ->
+      [{^key, durations}] when is_list(durations) and durations != [] ->
         Enum.sum(durations) / length(durations)
 
       [] ->

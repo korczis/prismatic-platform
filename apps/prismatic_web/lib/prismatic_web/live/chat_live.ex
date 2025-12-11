@@ -378,7 +378,7 @@ defmodule PrismaticWeb.ChatLive do
     partial_content = Map.get(params, "partial_content", socket.assigns.streaming_response)
 
     socket =
-      if partial_content && String.length(partial_content) > 0 do
+      if partial_content && partial_content != [] do
         assistant_message =
           create_assistant_message(
             partial_content <> " [interrupted]",

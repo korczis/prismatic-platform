@@ -119,12 +119,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
       {:ok, %{status: 200, body: body}} ->
         case parse_response(body) do
           {:ok, data} ->
-            {:ok, %{
-              total: Map.get(data, "total", 0),
-              page: page,
-              page_size: limit,
-              results: Map.get(data, "results", [])
-            }}
+            {:ok,
+             %{
+               total: Map.get(data, "total", 0),
+               page: page,
+               page_size: limit,
+               results: Map.get(data, "results", [])
+             }}
 
           error ->
             error
@@ -193,11 +194,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
       {:ok, %{status: 200, body: body}} ->
         case parse_response(body) do
           {:ok, data} ->
-            {:ok, %{
-              total: Map.get(data, "total", 0),
-              page: page,
-              results: Map.get(data, "results", [])
-            }}
+            {:ok,
+             %{
+               total: Map.get(data, "total", 0),
+               page: page,
+               results: Map.get(data, "results", [])
+             }}
 
           error ->
             error
@@ -240,7 +242,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
 
     # Search criminal records dataset
     query = "ico:#{ico}"
-    url = "#{@base_url}/datasety/rejstrik-trestu-pravnickych-osob/hledat?dotaz=#{URI.encode(query)}"
+
+    url =
+      "#{@base_url}/datasety/rejstrik-trestu-pravnickych-osob/hledat?dotaz=#{URI.encode(query)}"
 
     case http_get(url) do
       {:ok, %{status: 200, body: body}} ->
@@ -249,12 +253,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
             records = Map.get(data, "results", [])
             parsed_records = Enum.map(records, &parse_criminal_record/1)
 
-            {:ok, %{
-              has_records: length(records) > 0,
-              records: parsed_records,
-              total: length(records),
-              checked_at: DateTime.utc_now()
-            }}
+            {:ok,
+             %{
+               has_records: records != [],
+               records: parsed_records,
+               total: length(records),
+               checked_at: DateTime.utc_now()
+             }}
 
           {:error, reason} ->
             {:error, {:parse_error, reason}}
@@ -287,7 +292,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
          {:ok, subsidies} <- search_subsidies(ico, limit: 10),
          {:ok, politicians} <- get_politician_connections(ico),
          {:ok, criminal_records} <- get_criminal_records(ico) do
-
       profile = %{
         company: company,
         contracts: contracts,
@@ -302,15 +306,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
     else
       {:error, :company_not_found} ->
         # Company not in Hlídač státu database - not an error for CER
-        {:ok, %{
-          company: nil,
-          contracts: %{total: 0, results: []},
-          subsidies: %{total: 0, results: []},
-          political_connections: [],
-          criminal_records: %{has_records: false, records: [], total: 0},
-          risk_assessment: %{level: :minimal, reasons: ["No data in Hlídač státu"]},
-          fetched_at: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           company: nil,
+           contracts: %{total: 0, results: []},
+           subsidies: %{total: 0, results: []},
+           political_connections: [],
+           criminal_records: %{has_records: false, records: [], total: 0},
+           risk_assessment: %{level: :minimal, reasons: ["No data in Hlídač státu"]},
+           fetched_at: DateTime.utc_now()
+         }}
 
       error ->
         error
@@ -396,59 +401,76 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
 
   defp parse_criminal_record(record) when is_map(record) do
     # Parse criminal conviction date
-    conviction_date = case Map.get(record, "datumPravniMoci") do
-      date_str when is_binary(date_str) ->
-        case Date.from_iso8601(String.slice(date_str, 0, 10)) do
-          {:ok, date} -> date
-          _ -> nil
-        end
-      _ -> nil
-    end
-
-    # Parse offenses
-    offenses = record
-    |> Map.get("paragrafy", [])
-    |> Enum.map(fn offense ->
-      %{
-        code: "§#{Map.get(offense, "zakon", %{}) |> Map.get("paragrafCislo")}",
-        intent: Map.get(offense, "zavineni"),
-        description: Map.get(offense, "zakonPopis")
-      }
-    end)
-
-    # Parse penalties and bans
-    penalties = record
-    |> Map.get("tresty", [])
-    |> Enum.map(fn penalty ->
-      case Map.get(penalty, "druh") do
-        "PT_PO" ->  # Financial penalty
-          amount = penalty
-          |> Map.get("vymery", [])
-          |> Enum.find(fn v -> Map.get(v, "polozkaZkratka") == "POCDENSAZ" end)
-          |> then(fn v -> if v, do: String.to_integer(Map.get(v, "hodnota", "0")), else: 0 end)
-
-          rate = penalty
-          |> Map.get("vymery", [])
-          |> Enum.find(fn v -> Map.get(v, "polozkaZkratka") == "DENSAZ" end)
-          |> then(fn v -> if v, do: String.to_integer(Map.get(v, "hodnota", "0")), else: 0 end)
-
-          %{type: "financial_penalty", amount_czk: amount * rate, paid: true}
-
-        "ZPVZUVS" ->  # Public procurement ban
-          years = penalty
-          |> Map.get("vymery", [])
-          |> Enum.find(fn v -> Map.get(v, "polozkaZkratka") == "POCROK" end)
-          |> then(fn v -> if v, do: String.to_integer(Map.get(v, "hodnota", "0")), else: 0 end)
-
-          %{type: "public_procurement_ban", duration_years: years}
-
-        "UR_PO" ->  # Public announcement
-          %{type: "public_announcement", description: "Verdict publication in national press"}
+    conviction_date =
+      case Map.get(record, "datumPravniMoci") do
+        date_str when is_binary(date_str) ->
+          case Date.from_iso8601(String.slice(date_str, 0, 10)) do
+            {:ok, date} -> date
+            _ -> nil
+          end
 
         _ ->
-          %{type: "other", description: Map.get(penalty, "druhText")}
+          nil
       end
-    end)
+
+    # Parse offenses
+    offenses =
+      record
+      |> Map.get("paragrafy", [])
+      |> Enum.map(fn offense ->
+        %{
+          code: "§#{Map.get(offense, "zakon", %{}) |> Map.get("paragrafCislo")}",
+          intent: Map.get(offense, "zavineni"),
+          description: Map.get(offense, "zakonPopis")
+        }
+      end)
+
+    # Parse penalties and bans
+    penalties =
+      record
+      |> Map.get("tresty", [])
+      |> Enum.map(fn penalty ->
+        case Map.get(penalty, "druh") do
+          # Financial penalty
+          "PT_PO" ->
+            amount =
+              penalty
+              |> Map.get("vymery", [])
+              |> Enum.find(fn v -> Map.get(v, "polozkaZkratka") == "POCDENSAZ" end)
+              |> then(fn v ->
+                if v, do: String.to_integer(Map.get(v, "hodnota", "0")), else: 0
+              end)
+
+            rate =
+              penalty
+              |> Map.get("vymery", [])
+              |> Enum.find(fn v -> Map.get(v, "polozkaZkratka") == "DENSAZ" end)
+              |> then(fn v ->
+                if v, do: String.to_integer(Map.get(v, "hodnota", "0")), else: 0
+              end)
+
+            %{type: "financial_penalty", amount_czk: amount * rate, paid: true}
+
+          # Public procurement ban
+          "ZPVZUVS" ->
+            years =
+              penalty
+              |> Map.get("vymery", [])
+              |> Enum.find(fn v -> Map.get(v, "polozkaZkratka") == "POCROK" end)
+              |> then(fn v ->
+                if v, do: String.to_integer(Map.get(v, "hodnota", "0")), else: 0
+              end)
+
+            %{type: "public_procurement_ban", duration_years: years}
+
+          # Public announcement
+          "UR_PO" ->
+            %{type: "public_announcement", description: "Verdict publication in national press"}
+
+          _ ->
+            %{type: "other", description: Map.get(penalty, "druhText")}
+        end
+      end)
 
     %{
       id: Map.get(record, "id"),
@@ -491,9 +513,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
 
     reasons = []
     reasons = if has_criminal_record, do: ["⚠️ CRIMINAL CONVICTION FOUND" | reasons], else: reasons
-    reasons = if politician_count > 0, do: ["#{politician_count} political connections found" | reasons], else: reasons
-    reasons = if contract_count > 50, do: ["#{contract_count} public contracts" | reasons], else: reasons
-    reasons = if subsidy_count > 10, do: ["#{subsidy_count} subsidies received" | reasons], else: reasons
+
+    reasons =
+      if politician_count > 0,
+        do: ["#{politician_count} political connections found" | reasons],
+        else: reasons
+
+    reasons =
+      if contract_count > 50, do: ["#{contract_count} public contracts" | reasons], else: reasons
+
+    reasons =
+      if subsidy_count > 10, do: ["#{subsidy_count} subsidies received" | reasons], else: reasons
 
     %{
       level: risk_level,
@@ -505,5 +535,4 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
       criminal_record_count: Map.get(criminal_records, :total, 0)
     }
   end
-
 end

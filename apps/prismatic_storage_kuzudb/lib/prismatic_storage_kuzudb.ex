@@ -136,6 +136,7 @@ defmodule PrismaticStorageKuzudb do
   - `:max_connections` - Maximum concurrent connections (default: 10)
   - `:serializer` - JSON serializer module (default: Jason)
   - `:auto_create_tables` - Automatically create tables if missing (default: true)
+  - `:fallback_mode` - Use file-based fallback if KuzuNif not available (default: false)
 
   ## Examples
 
@@ -158,21 +159,37 @@ defmodule PrismaticStorageKuzudb do
     # Ensure database directory exists
     File.mkdir_p!(config.db_path)
 
-    # Create KuzuDB database and connection using kuzu_nif driver
-    database = KuzuNif.create_database(config.db_path)
-    connection = KuzuNif.create_connection(database)
+    # Runtime detection of KuzuNif availability
+    {database, connection, fallback_mode} = case Code.ensure_loaded(KuzuNif) do
+      {:module, KuzuNif} ->
+        try do
+          # Attempt to create KuzuDB database and connection
+          db = KuzuNif.create_database(config.db_path)
+          conn = KuzuNif.create_connection(db)
+          {db, conn, false}
+        rescue
+          _ ->
+            # KuzuNif loaded but runtime error (e.g., GLIBC issue)
+            {:fallback, nil, true}
+        end
+
+      {:error, _} ->
+        # KuzuNif not available at all
+        {:fallback, nil, true}
+    end
 
     adapter = %__MODULE__{
       adapter_id: adapter_id,
       database: database,
       connection: connection,
-      config: config,
+      config: Map.put(config, :fallback_mode, fallback_mode),
       metrics: %{
         operations: 0,
         queries: 0,
         transactions: 0,
         errors: 0,
-        graph_operations: 0
+        graph_operations: 0,
+        fallback_operations: if(fallback_mode, do: 0, else: nil)
       },
       transaction_state: %{
         in_transaction: false,
@@ -183,7 +200,11 @@ defmodule PrismaticStorageKuzudb do
     }
 
     # Initialize schema for key-value storage
-    initialize_schema(adapter)
+    if fallback_mode do
+      initialize_fallback_schema(adapter)
+    else
+      initialize_schema(adapter)
+    end
   end
 
   # Initialize the KuzuDB schema for key-value storage
@@ -220,6 +241,18 @@ defmodule PrismaticStorageKuzudb do
 
   defp initialize_schema(adapter), do: adapter
 
+  # Initialize fallback schema using file-based storage
+  defp initialize_fallback_schema(%__MODULE__{config: config} = adapter) do
+    fallback_file = Path.join(config.db_path, "fallback_data.json")
+
+    # Create empty JSON file if it doesn't exist
+    unless File.exists?(fallback_file) do
+      File.write!(fallback_file, Jason.encode!(%{}))
+    end
+
+    %{adapter | schema_initialized: true}
+  end
+
   @doc """
   Retrieves multiple values in batch.
 
@@ -247,7 +280,13 @@ defmodule PrismaticStorageKuzudb do
   Returns `{:ok, value}` if found, `{:error, :not_found}` otherwise.
   """
   @spec get(t(), key(), opts()) :: {:ok, value()} | {:error, :not_found | term()}
-  def get(%__MODULE__{connection: conn, config: config} = adapter, key, opts \\ []) do
+  def get(adapter, key, opts \\ [])
+
+  def get(%__MODULE__{config: %{fallback_mode: true}} = adapter, key, _opts) do
+    fallback_get(adapter, key)
+  end
+
+  def get(%__MODULE__{connection: conn, config: config} = adapter, key, opts) do
     _timeout = Keyword.get(opts, :timeout, config.timeout)
 
     # Escape single quotes in key for Cypher query
@@ -302,7 +341,13 @@ defmodule PrismaticStorageKuzudb do
   Stores a node value with the given key.
   """
   @spec put(t(), key(), value(), opts()) :: :ok | {:error, term()}
-  def put(%__MODULE__{connection: conn, config: config} = adapter, key, value, opts \\ []) do
+  def put(adapter, key, value, opts \\ [])
+
+  def put(%__MODULE__{config: %{fallback_mode: true}} = adapter, key, value, _opts) do
+    fallback_put(adapter, key, value)
+  end
+
+  def put(%__MODULE__{connection: conn, config: config} = adapter, key, value, opts) do
     _timeout = Keyword.get(opts, :timeout, config.timeout)
     serialized_value = serialize_value(value, config.serializer)
     now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
@@ -352,7 +397,13 @@ defmodule PrismaticStorageKuzudb do
   Deletes a node value by its key.
   """
   @spec delete(t(), key(), opts()) :: :ok | {:error, term()}
-  def delete(%__MODULE__{connection: conn, config: config} = adapter, key, opts \\ []) do
+  def delete(adapter, key, opts \\ [])
+
+  def delete(%__MODULE__{config: %{fallback_mode: true}} = adapter, key, _opts) do
+    fallback_delete(adapter, key)
+  end
+
+  def delete(%__MODULE__{connection: conn, config: config} = adapter, key, opts) do
     _timeout = Keyword.get(opts, :timeout, config.timeout)
 
     # Escape single quotes in key for Cypher query
@@ -783,6 +834,96 @@ defmodule PrismaticStorageKuzudb do
       end
 
     Process.put({:metrics, id}, updated)
+  end
+
+  # Fallback implementations using file-based storage
+
+  defp fallback_get(%__MODULE__{config: config} = adapter, key) do
+    fallback_file = Path.join(config.db_path, "fallback_data.json")
+
+    try do
+      case File.read(fallback_file) do
+        {:ok, content} ->
+          data = Jason.decode!(content)
+          case Map.get(data, key) do
+            nil ->
+              update_metrics(adapter, :miss)
+              {:error, :not_found}
+
+            value ->
+              update_metrics(adapter, :hit)
+              {:ok, value}
+          end
+
+        {:error, _} ->
+          update_metrics(adapter, :error)
+          {:error, :not_found}
+      end
+    rescue
+      _ ->
+        update_metrics(adapter, :error)
+        {:error, :read_error}
+    end
+  end
+
+  defp fallback_put(%__MODULE__{config: config} = adapter, key, value) do
+    fallback_file = Path.join(config.db_path, "fallback_data.json")
+
+    try do
+      # Read existing data
+      data = case File.read(fallback_file) do
+        {:ok, content} -> Jason.decode!(content)
+        {:error, _} -> %{}
+      end
+
+      # Update data
+      updated_data = Map.put(data, key, value)
+
+      # Write back to file
+      case File.write(fallback_file, Jason.encode!(updated_data)) do
+        :ok ->
+          update_metrics(adapter, :operation)
+          :ok
+
+        {:error, reason} ->
+          update_metrics(adapter, :error)
+          {:error, reason}
+      end
+    rescue
+      error ->
+        update_metrics(adapter, :error)
+        {:error, error}
+    end
+  end
+
+  defp fallback_delete(%__MODULE__{config: config} = adapter, key) do
+    fallback_file = Path.join(config.db_path, "fallback_data.json")
+
+    try do
+      # Read existing data
+      data = case File.read(fallback_file) do
+        {:ok, content} -> Jason.decode!(content)
+        {:error, _} -> %{}
+      end
+
+      # Remove key
+      updated_data = Map.delete(data, key)
+
+      # Write back to file
+      case File.write(fallback_file, Jason.encode!(updated_data)) do
+        :ok ->
+          update_metrics(adapter, :operation)
+          :ok
+
+        {:error, reason} ->
+          update_metrics(adapter, :error)
+          {:error, reason}
+      end
+    rescue
+      error ->
+        update_metrics(adapter, :error)
+        {:error, error}
+    end
   end
 
   # Removed unused clause: defp update_metrics(nil, _metric_type), do: :ok

@@ -582,7 +582,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
       %{
         type: :recurring,
         description: "Recurring instruction pattern in session #{session_id}: #{inspect(pattern)}",
-        frequency: (if length(windows) > 0, do: count / length(windows), else: 0.0),
+        frequency: (if windows != [], do: count / length(windows), else: 0.0),
         impact: determine_pattern_impact(count, length(executions)),
         first_seen: executions |> Enum.map(& &1.start_time) |> Enum.min(),
         last_seen: executions |> Enum.map(& &1.end_time) |> Enum.max(),
@@ -614,7 +614,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
 
         anomalies = Enum.filter(executions, & &1.duration_ms > threshold)
 
-        if length(anomalies) > 0 do
+        if anomalies != [] do
           [%{
             type: :anomaly,
             description: "Performance anomalies detected: #{length(anomalies)} executions significantly slower than average",
@@ -679,7 +679,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   defp detect_failure_patterns(executions, _state) do
     failures = Enum.filter(executions, & &1.result != :success)
 
-    if length(failures) > 0 do
+    if failures != [] do
       failure_rate = length(failures) / length(executions)
 
       if failure_rate > 0.1 do  # More than 10% failure rate

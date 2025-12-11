@@ -111,7 +111,7 @@ defmodule Mix.Tasks.Pvm.Estimate do
     # Check for failures
     failures = Enum.filter(results, fn r -> r.status == :error end)
 
-    if length(failures) > 0 do
+    if failures != [] do
       System.halt(1)
     end
   end
@@ -376,7 +376,7 @@ defmodule Mix.Tasks.Pvm.Estimate do
   defp output_summary(results) do
     successful = Enum.filter(results, fn r -> r.status in [:ok, :budget_exceeded] end)
 
-    if length(successful) > 0 do
+    if successful != [] do
       total_time = Enum.sum(Enum.map(successful, fn r -> r.estimate.time_ms end))
       total_cost = Enum.sum(Enum.map(successful, fn r -> r.estimate.financial_usd end))
       total_api = Enum.sum(Enum.map(successful, fn r -> r.estimate.api_calls end))

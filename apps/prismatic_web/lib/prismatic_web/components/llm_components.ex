@@ -300,7 +300,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
                 </div>
               <% end %>
 
-              <%= if @message.tool_calls && length(@message.tool_calls) > 0 do %>
+              <%= if @message.tool_calls && @message.tool_calls != [] do %>
                 <div class="mt-2 space-y-2">
                   <%= for tool_call <- @message.tool_calls do %>
                     <div class="bg-gray-100 dark:bg-gray-700 rounded p-2 text-xs">
@@ -556,7 +556,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
         <% end %>
 
-        <%= if length(@search_results) == 0 do %>
+        <%= if @search_results == [] do %>
           <div class="text-center text-gray-500 dark:text-gray-400 py-8">
             <.icon name="hero-magnifying-glass" class="w-12 h-12 mx-auto mb-4 opacity-50" />
             <p class="text-sm">Search conversations and prompts</p>

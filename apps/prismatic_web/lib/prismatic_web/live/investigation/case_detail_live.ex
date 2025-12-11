@@ -280,7 +280,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
                 </div>
               </dl>
 
-              <%= if @case.tags && length(@case.tags) > 0 do %>
+              <%= if @case.tags && @case.tags != [] do %>
                 <div class="mt-4">
                   <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
                     Tags

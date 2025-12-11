@@ -1000,7 +1000,7 @@ defmodule PrismaticWeb.Ops do
     :erlang.system_flag(:scheduler_wall_time, true)
 
     case :erlang.statistics(:scheduler_wall_time) do
-      scheduler_times when is_list(scheduler_times) and length(scheduler_times) > 0 ->
+      scheduler_times when is_list(scheduler_times) and scheduler_times != [] ->
         # Calculate average utilization across all schedulers
         utilizations =
           Enum.map(scheduler_times, fn {_id, active, total} ->

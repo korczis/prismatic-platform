@@ -320,7 +320,7 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
 
     # Method 2: Comparative market analysis
     cma_valuation =
-      if length(comparable_properties) > 0 do
+      if comparable_properties != [] do
         calculate_cma_valuation(property_data, comparable_properties)
       else
         base_valuation
@@ -331,7 +331,7 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
 
     # Weighted average of methods
     estimated_value =
-      if length(comparable_properties) > 0 do
+      if comparable_properties != [] do
         # CMA available: 40% base, 50% CMA, 10% trend
         base_valuation * 0.4 + cma_valuation * 0.5 + trend_adjusted_valuation * 0.1
       else
@@ -475,7 +475,7 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
     methods = [:base_price_model, :location_premium]
 
     methods =
-      if length(comparable_properties) > 0 do
+      if comparable_properties != [] do
         [:comparative_analysis | methods]
       else
         methods
@@ -523,7 +523,11 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
   end
 
   defp calculate_total_area(property) do
-    building_area = property[:buildings] |> List.first() |> Map.get(:built_up_area_sqm, 100)
+    buildings = Map.get(property, :buildings, [])
+    building_area = buildings |> List.first() |> case do
+      nil -> 100
+      building -> Map.get(building, :built_up_area_sqm, 100)
+    end
     building_area
   end
 

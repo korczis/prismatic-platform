@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
               </h3>
             </div>
             <div class="p-6">
-              <%= if length(@active_operations) == 0 do %>
+              <%= if @active_operations == [] do %>
                 <div class="text-center py-8">
                   <.icon name="hero-check-circle" class="h-12 w-12 text-gray-400 mx-auto mb-3" />
                   <p class="text-sm text-gray-500 dark:text-gray-400">

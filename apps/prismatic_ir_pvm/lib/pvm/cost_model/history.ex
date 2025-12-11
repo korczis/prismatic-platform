@@ -302,7 +302,7 @@ defmodule PVM.CostModel.History do
       |> Enum.map(fn {op, stats} -> {op, stats.accuracy_avg} end)
       |> Enum.into(%{})
 
-    overall = if length(all_stats) > 0 do
+    overall = if all_stats != [] do
       Enum.sum(Enum.map(all_stats, fn {_, s} -> s.accuracy_avg end)) / length(all_stats)
     else
       1.0

@@ -552,7 +552,7 @@ defmodule Darwinization.Mendel.GeneticIREngine do
 
         # Generate variants from best existing
         generated =
-          if length(existing_genomes) > 0 do
+          if existing_genomes != [] do
             base_genome = Enum.max_by(existing_genomes, & &1.fitness, fn -> hd(existing_genomes) end)
             generate_variants(base_genome, needed)
           else

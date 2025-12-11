@@ -220,7 +220,7 @@ defmodule PrismaticCrawler.MeilisearchIndexJob do
     end
 
     # Add text chunks if available
-    if length(chunks) > 0 do
+    if chunks != [] do
       Map.merge(enhanced_document, %{
         chunk_count: length(chunks),
         chunk_texts: Enum.map(chunks, & &1["text"]),  # Searchable chunk texts

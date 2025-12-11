@@ -365,21 +365,21 @@ defmodule Mix.Tasks.Cer.Audit do
     sections = []
 
     # Beneficial owners (for supplier vetting)
-    sections = if Map.has_key?(result, :beneficial_owners) and length(result.beneficial_owners || []) > 0 do
+    sections = if Map.has_key?(result, :beneficial_owners) and (result.beneficial_owners || []) != [] do
       [render_beneficial_owners(result.beneficial_owners) | sections]
     else
       sections
     end
 
     # Legal issues
-    sections = if Map.has_key?(result, :legal_issues) and length(result.legal_issues || []) > 0 do
+    sections = if Map.has_key?(result, :legal_issues) and (result.legal_issues || []) != [] do
       [render_legal_issues(result.legal_issues) | sections]
     else
       sections
     end
 
     # Employee findings
-    sections = if Map.has_key?(result, :findings) and length(result.findings || []) > 0 do
+    sections = if Map.has_key?(result, :findings) and (result.findings || []) != [] do
       [render_employee_findings(result.findings) | sections]
     else
       sections

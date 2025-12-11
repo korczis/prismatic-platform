@@ -288,7 +288,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                 <span class="text-gray-900 dark:text-white">{log.message}</span>
               </div>
 
-              <div :if={length(@investigation_state.logs) == 0} class="text-gray-500 dark:text-gray-400 text-center py-4">
+              <div :if={@investigation_state.logs == []} class="text-gray-500 dark:text-gray-400 text-center py-4">
                 No activity yet. Start investigation to begin.
               </div>
             </div>
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">AI Recommendations</h3>
           </div>
 
-          <div :if={length(@investigation_state.recommendations) > 0} class="space-y-3">
+          <div :if={@investigation_state.recommendations != []} class="space-y-3">
             <div
               :for={rec <- Enum.take(@investigation_state.recommendations, 3)}
               class="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800"
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           </div>
 
           <div
-            :if={length(@investigation_state.recommendations) == 0}
+            :if={@investigation_state.recommendations == []}
             class="text-center py-8 text-gray-500 dark:text-gray-400"
           >
             <.icon name="hero-light-bulb" class="h-8 w-8 mx-auto mb-2 opacity-50" />
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           
     <!-- Entity Cards -->
           <div class="p-4">
-            <div :if={length(@investigation_state.entities) > 0} class="grid gap-4">
+            <div :if={@investigation_state.entities != []} class="grid gap-4">
               <div
                 :for={entity <- @investigation_state.entities}
                 class={[
@@ -462,7 +462,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
               </div>
             </div>
 
-            <div :if={length(@investigation_state.entities) == 0} class="text-center py-12">
+            <div :if={@investigation_state.entities == []} class="text-center py-12">
               <.icon name="hero-user-group" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
               <p class="text-gray-500 dark:text-gray-400">No entities discovered yet.</p>
               <p class="text-sm text-gray-400 dark:text-gray-500">Start investigation to discover entities.</p>
@@ -604,7 +604,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Collected Artifacts</h3>
       </div>
 
-      <div :if={length(@investigation_state.artifacts) > 0} class="divide-y divide-gray-200 dark:divide-gray-700">
+      <div :if={@investigation_state.artifacts != []} class="divide-y divide-gray-200 dark:divide-gray-700">
         <div :for={artifact <- @investigation_state.artifacts} class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50">
           <div class="flex items-start justify-between">
             <div class="flex-1">
@@ -654,7 +654,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
         </div>
       </div>
 
-      <div :if={length(@investigation_state.artifacts) == 0} class="text-center py-12">
+      <div :if={@investigation_state.artifacts == []} class="text-center py-12">
         <.icon name="hero-document-text" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
         <p class="text-gray-500 dark:text-gray-400">No artifacts collected yet.</p>
         <p class="text-sm text-gray-400 dark:text-gray-500">Start investigation to collect data.</p>
@@ -697,7 +697,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           </div>
         </div>
 
-        <div :if={length(@investigation_state.logs) == 0} class="text-center py-8 text-gray-500 dark:text-gray-400">
+        <div :if={@investigation_state.logs == []} class="text-center py-8 text-gray-500 dark:text-gray-400">
           <p>No logs yet. Start investigation to see live activity.</p>
         </div>
       </div>

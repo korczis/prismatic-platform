@@ -472,7 +472,7 @@ defmodule PrismaticAgents.Coordination.ConsensusBuilder do
       |> Enum.map(fn op -> extract_key_concepts(op.opinion) end)
       |> find_common_concepts()
 
-    if length(common_elements) > 0 do
+    if common_elements != [] do
       synthesized_opinion = synthesize_opinion(common_elements, conflict.opinions)
 
       # Create synthetic consensus opinion
@@ -620,7 +620,7 @@ defmodule PrismaticAgents.Coordination.ConsensusBuilder do
           op2 <- cluster2,
           do: opinion_similarity(op1.opinion, op2.opinion)
 
-    if length(similarities) > 0 do
+    if similarities != [] do
       Enum.sum(similarities) / length(similarities)
     else
       0.0

@@ -87,7 +87,7 @@ defmodule PrismaticClaude.SessionContext.PVMCompiler do
 
       iex> {:ok, ir_case} = IRGenerator.from_markdown(session_markdown)
       iex> {:ok, program} = PVMCompiler.compile(ir_case)
-      iex> length(program.instructions) > 0
+      iex> program.instructions != []
       true
 
       iex> {:ok, program} = PVMCompiler.compile(ir_case, optimize: false)
@@ -212,7 +212,7 @@ defmodule PrismaticClaude.SessionContext.PVMCompiler do
   ## Examples
 
       iex> {:ok, groups} = PVMCompiler.detect_parallel_groups(ir_case, order)
-      iex> length(groups) > 0
+      iex> groups != []
       true
   """
   @spec detect_parallel_groups(IR.Case.t(), [String.t()], compilation_options()) ::

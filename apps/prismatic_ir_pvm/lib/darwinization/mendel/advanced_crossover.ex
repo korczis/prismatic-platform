@@ -659,7 +659,7 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
       subtree = get_subtree(ir_case, node.id)
       {node.id, Enum.take(subtree, max_size)}
     end)
-    |> Enum.filter(fn {_, subtree} -> length(subtree) > 0 end)
+    |> Enum.filter(fn {_, subtree} -> subtree != [] end)
   end
 
   defp get_root_nodes(ir_case) do

@@ -427,7 +427,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         <% end %>
         
     <!-- Recent Investigations -->
-        <%= if !@investigation_running and length(@recent_investigations) > 0 do %>
+        <%= if !@investigation_running and @recent_investigations != [] do %>
           <div class="mt-12">
             <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               Recent Investigations
@@ -534,7 +534,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
       <% end %>
       
     <!-- Timeline -->
-      <%= if length(@timeline_events) > 0 do %>
+      <%= if @timeline_events != [] do %>
         <div>
           <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
             Investigation Timeline
@@ -628,7 +628,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         <% end %>
         
     <!-- Unique Findings -->
-        <%= if Map.has_key?(@results, :unique_findings) and length(@results.unique_findings) > 0 do %>
+        <%= if Map.has_key?(@results, :unique_findings) and @results.unique_findings != [] do %>
           <div>
             <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
               Source-Specific Findings

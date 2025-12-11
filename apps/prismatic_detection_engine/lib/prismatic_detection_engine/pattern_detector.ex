@@ -1407,7 +1407,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
           |> Enum.uniq()
           |> Enum.reject(fn c -> c == node_community end)
 
-        if length(connected_communities) > 0 do
+        if connected_communities != [] do
           # Calculate betweenness approximation
           betweenness = length(connected_communities) / max(map_size(communities), 1)
 
@@ -1923,7 +1923,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
             |> Enum.map(fn [t1, t2] -> DateTime.diff(t2, t1, :second) end)
             |> Enum.filter(&(&1 > 0))
 
-          if length(intervals) > 0 do
+          if intervals != [] do
             mean_interval = safe_mean(intervals)
             std_dev = safe_std_dev(intervals, mean_interval)
 
@@ -2615,7 +2615,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
       end
       |> Enum.reject(&is_nil/1)
 
-    if length(path_lengths) > 0 do
+    if path_lengths != [] do
       Float.round(safe_mean(path_lengths), 2)
     else
       0.0

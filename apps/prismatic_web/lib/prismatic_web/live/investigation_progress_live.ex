@@ -509,7 +509,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
     ~H"""
     <div class="space-y-3">
       <%= if active_agents = get_active_agents(@run) do %>
-        <%= if length(active_agents) > 0 do %>
+        <%= if active_agents != [] do %>
           <%= for agent <- active_agents do %>
             <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
               <div class="flex items-center">
@@ -532,7 +532,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
       
     <!-- Completed agents -->
       <%= if completed_agents = get_completed_agents(@run) do %>
-        <%= if length(completed_agents) > 0 do %>
+        <%= if completed_agents != [] do %>
           <div class="border-t border-gray-200 dark:border-gray-600 pt-3 mt-3">
             <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Completed</h4>
             <%= for agent <- completed_agents do %>
@@ -600,7 +600,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
   defp render_activity_feed(assigns) do
     ~H"""
     <div class="border border-gray-200 dark:border-gray-700 rounded-lg max-h-64 overflow-y-auto">
-      <%= if length(@activity_feed) > 0 do %>
+      <%= if @activity_feed != [] do %>
         <div class="divide-y divide-gray-200 dark:divide-gray-700">
           <%= for event <- @activity_feed do %>
             <div class="p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">

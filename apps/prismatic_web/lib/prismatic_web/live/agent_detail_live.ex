@@ -248,7 +248,7 @@ defmodule PrismaticWeb.AgentDetailLive do
         <% end %>
         
     <!-- Capabilities -->
-        <%= if @agent.capabilities && length(@agent.capabilities) > 0 do %>
+        <%= if @agent.capabilities && @agent.capabilities != [] do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               Core Capabilities
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.AgentDetailLive do
         <% end %>
         
     <!-- Primary Sources -->
-        <%= if @agent.primary_sources && length(@agent.primary_sources) > 0 do %>
+        <%= if @agent.primary_sources && @agent.primary_sources != [] do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Primary Sources</h3>
             <div class="space-y-2">
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.AgentDetailLive do
                 {@agent.authority_level || @agent.clearance_level || "Standard"}
               </dd>
             </div>
-            <%= if @agent.languages && length(@agent.languages) > 0 do %>
+            <%= if @agent.languages && @agent.languages != [] do %>
               <div>
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Languages</dt>
                 <dd class="text-sm text-gray-900 dark:text-white">
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.AgentDetailLive do
         </div>
         
     <!-- Success Metrics -->
-        <%= if @agent.success_metrics && length(@agent.success_metrics) > 0 do %>
+        <%= if @agent.success_metrics && @agent.success_metrics != [] do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Success Metrics</h3>
             <div class="space-y-2">
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.AgentDetailLive do
       
     <!-- Messages -->
       <div class="flex-1 overflow-y-auto p-6 space-y-4">
-        <%= if length(@messages) == 0 do %>
+        <%= if @messages == [] do %>
           <div class="text-center text-gray-500 dark:text-gray-400">
             <.icon name="hero-chat-bubble-left-right" class="w-12 h-12 mx-auto mb-2 opacity-50" />
             <p>Start a conversation with {@agent.name}</p>

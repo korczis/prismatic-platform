@@ -340,7 +340,7 @@ defmodule PrismaticAgents.Schema.Validator do
   defp print_errors(results) do
     invalid = Enum.filter(results, &(not &1.valid))
 
-    if length(invalid) > 0 do
+    if invalid != [] do
       IO.puts("❌ Files with Errors:\n")
 
       Enum.each(invalid, fn result ->
@@ -356,9 +356,9 @@ defmodule PrismaticAgents.Schema.Validator do
   end
 
   defp print_warnings(results) do
-    with_warnings = Enum.filter(results, &(length(&1.warnings) > 0))
+    with_warnings = Enum.filter(results, &(&1.warnings != []))
 
-    if length(with_warnings) > 0 do
+    if with_warnings != [] do
       IO.puts("⚠️  Warnings:\n")
 
       Enum.each(with_warnings, fn result ->

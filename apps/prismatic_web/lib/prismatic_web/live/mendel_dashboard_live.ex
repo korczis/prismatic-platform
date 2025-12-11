@@ -390,7 +390,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
         </div>
         
     <!-- Recommendations -->
-        <%= if length(@health_data.recommendations) > 0 do %>
+        <%= if @health_data.recommendations != [] do %>
           <div class="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900 rounded-md">
             <div class="text-sm text-yellow-800 dark:text-yellow-200">
               <div class="font-medium">Recommendations:</div>
@@ -883,7 +883,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
         </div>
         
     <!-- Recent Alerts -->
-        <%= if length(@telemetry_data.active_alerts) > 0 do %>
+        <%= if @telemetry_data.active_alerts != [] do %>
           <div class="space-y-2">
             <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Recent Alerts</div>
             <%= for alert <- Enum.take(@telemetry_data.active_alerts, 3) do %>

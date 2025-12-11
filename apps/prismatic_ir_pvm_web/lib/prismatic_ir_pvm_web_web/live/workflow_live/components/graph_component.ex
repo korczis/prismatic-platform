@@ -50,14 +50,14 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
               <dd class="text-gray-900 dark:text-white">{@selected_node["op"]}</dd>
             <% end %>
 
-            <%= if @selected_node["inputs"] && length(@selected_node["inputs"]) > 0 do %>
+            <%= if @selected_node["inputs"] && @selected_node["inputs"] != [] do %>
               <dt class="font-medium text-gray-500 dark:text-gray-400">Inputs:</dt>
               <dd class="text-gray-900 dark:text-white">
                 {Enum.join(@selected_node["inputs"], ", ")}
               </dd>
             <% end %>
 
-            <%= if @selected_node["outputs"] && length(@selected_node["outputs"]) > 0 do %>
+            <%= if @selected_node["outputs"] && @selected_node["outputs"] != [] do %>
               <dt class="font-medium text-gray-500 dark:text-gray-400">Outputs:</dt>
               <dd class="text-gray-900 dark:text-white">
                 {Enum.join(@selected_node["outputs"], ", ")}

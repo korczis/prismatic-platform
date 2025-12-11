@@ -2784,7 +2784,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       events
       |> Enum.map(fn e -> Map.get(severity_scores, e.severity, 1) end)
       |> then(fn scores ->
-        if length(scores) > 0, do: Enum.sum(scores) / length(scores), else: 1
+        if scores != [], do: Enum.sum(scores) / length(scores), else: 1
       end)
 
     cond do
@@ -2893,7 +2893,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
         process_events = Enum.filter(events, &(&1.event_type == :process_creation))
         techniques = identify_execution_techniques(process_events)
 
-        if length(techniques) > 0 do
+        if techniques != [] do
           [
             %{
               phase: "Execution",
@@ -3070,7 +3070,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     behaviors = Map.get(results, :behaviors, [])
 
     # If behaviors already extracted from sandbox, use them
-    if is_list(behaviors) and length(behaviors) > 0 do
+    if is_list(behaviors) and behaviors != [] do
       Enum.map(behaviors, fn behavior ->
         %{
           behavior: Map.get(behavior, :behavior, "Unknown behavior"),
@@ -3500,7 +3500,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
       suspicious_reasons = identify_connection_suspicion(destination, port, log)
 
-      if length(suspicious_reasons) > 0 do
+      if suspicious_reasons != [] do
         [
           %{
             source: source,

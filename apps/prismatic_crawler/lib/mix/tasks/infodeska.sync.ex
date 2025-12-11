@@ -227,14 +227,14 @@ defmodule Mix.Tasks.Infodeska.Sync do
   defp print_dry_run_details(sync_plan) do
     IO.puts("\n📋 Dry Run Details:")
 
-    if length(sync_plan.new) > 0 do
+    if sync_plan.new != [] do
       IO.puts("\n   New Documents to Index:")
       Enum.each(sync_plan.new, fn doc ->
         IO.puts("     • #{doc["court_name"]} - #{doc["case_number"]}")
       end)
     end
 
-    if length(sync_plan.force) > 0 and length(sync_plan.force) != length(sync_plan.new) do
+    if sync_plan.force != [] and length(sync_plan.force) != length(sync_plan.new) do
       IO.puts("\n   Force Reindex:")
       Enum.each(sync_plan.force, fn doc ->
         IO.puts("     • #{doc["court_name"]} - #{doc["case_number"]}")

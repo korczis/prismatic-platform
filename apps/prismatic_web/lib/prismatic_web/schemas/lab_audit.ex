@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   defp validate_action(changeset) do
     action = get_field(changeset, :action)
 
-    if action && String.length(action) > 0 do
+    if action && action != [] do
       changeset
     else
       add_error(changeset, :action, "cannot be blank")

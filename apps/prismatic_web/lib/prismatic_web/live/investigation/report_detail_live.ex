@@ -373,7 +373,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
               </div>
 
               <% mitigation_list = get_mitigation(@report.risk_assessment) %>
-              <%= if length(mitigation_list) > 0 do %>
+              <%= if mitigation_list != [] do %>
                 <div>
                   <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
                     Recommended Mitigation
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         <% end %>
         
     <!-- Evidence Grid -->
-        <%= if @report.evidence && length(@report.evidence) > 0 do %>
+        <%= if @report.evidence && @report.evidence != [] do %>
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 mb-6">
             <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
               Evidence
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         <% end %>
         
     <!-- Sources List -->
-        <%= if @report.sources && length(@report.sources) > 0 do %>
+        <%= if @report.sources && @report.sources != [] do %>
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 mb-6">
             <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
               Sources
@@ -494,7 +494,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         
     <!-- Recommendations -->
         <% recommendations = get_recommendations(@report) %>
-        <%= if length(recommendations) > 0 do %>
+        <%= if recommendations != [] do %>
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
             <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
               Recommendations

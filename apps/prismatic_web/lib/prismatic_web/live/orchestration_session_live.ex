@@ -490,7 +490,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
           </p>
         </div>
 
-        <%= if @jobs && length(@jobs) > 0 do %>
+        <%= if @jobs && @jobs != [] do %>
           <ul role="list" class="divide-y divide-gray-200 dark:divide-gray-700">
             <%= for job <- @jobs do %>
               <li
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
           </p>
         </div>
 
-        <%= if @artifacts && length(@artifacts) > 0 do %>
+        <%= if @artifacts && @artifacts != [] do %>
           <ul role="list" class="divide-y divide-gray-200 dark:divide-gray-700">
             <%= for artifact <- @artifacts do %>
               <li

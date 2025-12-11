@@ -138,7 +138,7 @@ defmodule PrismaticKernel.Health.Diagnostics do
 
       {status, score, recommendations} =
         cond do
-          audit_exit_code != 0 and length(vulnerabilities) > 0 ->
+          audit_exit_code != 0 and vulnerabilities != [] ->
             {"critical", 20.0, %{
               action: "Update vulnerable dependencies immediately",
               command: "mix deps.update --all"

@@ -160,7 +160,7 @@ defmodule Mix.Tasks.Cer.Show do
 
     # Beneficial owners
     if beneficial_owners = result["beneficial_owners"] do
-      if length(beneficial_owners) > 0 do
+      if beneficial_owners != [] do
         Mix.shell().info("━━━ Beneficial Owners ━━━")
 
         Enum.each(beneficial_owners, fn owner ->

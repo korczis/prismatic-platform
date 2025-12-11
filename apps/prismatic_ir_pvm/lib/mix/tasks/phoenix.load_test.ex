@@ -666,7 +666,7 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
     success_rate = successful_ops / max(total_ops, 1)
 
     durations = Enum.map(results, & &1.duration_us) |> Enum.filter(&(&1 > 0))
-    avg_duration = if length(durations) > 0, do: Enum.sum(durations) / length(durations), else: 0
+    avg_duration = if durations != [], do: Enum.sum(durations) / length(durations), else: 0
 
     success = success_rate >= 0.90  # Allow 10% failure during spike
 

@@ -424,7 +424,7 @@ defmodule PrismaticCer.Reporting do
           <tr><th>Oblast</th><th>Stav</th><th>Poznamky</th></tr>
           <tr>
             <td>Insolvenční rejstrik (ISIR)</td>
-            <td>#{if length(data.vetting_results.legal_issues) == 0, do: "Zadne nalezy", else: "Nalezeny zaznamy"}</td>
+            <td>#{if data.vetting_results.legal_issues == [], do: "Zadne nalezy", else: "Nalezeny zaznamy"}</td>
             <td>#{length(Enum.filter(data.vetting_results.legal_issues, &(&1.type == :insolvency)))} zaznam(u)</td>
           </tr>
           <tr>

@@ -109,12 +109,19 @@ defmodule PrismaticWeb.GoogleDorksLive do
   def handle_event("export_results", %{"format" => format}, socket) do
     Logger.info("Exporting search results in format: #{format}")
 
-    if length(socket.assigns.search_results) > 0 do
+    if socket.assigns.search_results == [] do
+      {:noreply, put_flash(socket, :error, "No results to export")}
+
+      # Generate export content based on format
+
+      # Generate filename with timestamp
+
+      # Trigger download via JavaScript push_event
+    else
       try do
         results = socket.assigns.search_results
         query = socket.assigns.current_query
 
-        # Generate export content based on format
         {content, mime_type, extension} =
           case format do
             "csv" -> generate_csv_export(results, query)
@@ -123,13 +130,11 @@ defmodule PrismaticWeb.GoogleDorksLive do
             _ -> generate_json_export(results, query)
           end
 
-        # Generate filename with timestamp
         timestamp =
           DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601() |> String.replace(~r/[:\-]/, "")
 
         filename = "google-dorks-export-#{timestamp}.#{extension}"
 
-        # Trigger download via JavaScript push_event
         socket =
           socket
           |> put_flash(:info, "Exported #{length(results)} results as #{String.upcase(format)}")
@@ -146,8 +151,6 @@ defmodule PrismaticWeb.GoogleDorksLive do
           Logger.error("Export failed: #{inspect(error)}")
           {:noreply, put_flash(socket, :error, "Export failed: #{inspect(error)}")}
       end
-    else
-      {:noreply, put_flash(socket, :error, "No results to export")}
     end
   end
 

@@ -1085,7 +1085,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
           </div>
           
     <!-- Active Alerts -->
-          <%= if length(@active_alerts) > 0 do %>
+          <%= if @active_alerts != [] do %>
             <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-4">
               <h3 class="text-sm font-medium text-red-900 dark:text-red-200 mb-2">Active Alerts</h3>
               <div class="space-y-2">

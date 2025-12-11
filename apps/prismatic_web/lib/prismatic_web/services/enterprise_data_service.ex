@@ -463,14 +463,14 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       |> Enum.map(&(&1.avg_score || &1.risk_score))
       |> Enum.filter(& &1)
 
-    if length(scores) > 0 do
+    if scores == [] do
+      0
+    else
       scores
       |> Enum.reduce(Decimal.new(0), &Decimal.add/2)
       |> Decimal.div(length(scores))
       |> Decimal.to_float()
       |> Float.round(1)
-    else
-      0
     end
   end
 

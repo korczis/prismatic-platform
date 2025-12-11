@@ -209,9 +209,9 @@ defmodule PrismaticWeb.OsintRelationshipsLive do
       total_edges: length(edges),
       relationship_types: edges |> Enum.map(& &1.type) |> Enum.uniq() |> length(),
       avg_confidence:
-        if(length(edges) > 0,
-          do: edges |> Enum.map(& &1.confidence) |> Enum.sum() |> Kernel./(length(edges)),
-          else: 0
+        if(edges == [],
+          do: 0,
+          else: edges |> Enum.map(& &1.confidence) |> Enum.sum() |> Kernel./(length(edges))
         )
     }
   end

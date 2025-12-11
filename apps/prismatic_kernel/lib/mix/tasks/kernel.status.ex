@@ -129,7 +129,7 @@ defmodule Mix.Tasks.Kernel.Status do
       Mix.shell().info("  Last Check: #{timestamp}")
       Mix.shell().info("  Duration: #{health_status.duration_ms}ms")
 
-      if length(health_status.checks) > 0 do
+      if health_status.checks != [] do
         Mix.shell().info("\n  Component Health:")
         Enum.each(health_status.checks, fn check ->
           status_color = colorize_status(String.upcase(check.status))

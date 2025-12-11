@@ -875,7 +875,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
                 <pre class="mt-1 text-sm bg-gray-100 dark:bg-gray-700 p-3 rounded-md overflow-auto max-h-64"><%= Jason.encode!(@frame.slots, pretty: true) %></pre>
               </div>
 
-              <%= if @frame.tags && length(@frame.tags) > 0 do %>
+              <%= if @frame.tags && @frame.tags != [] do %>
                 <div>
                   <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">
                     Tags

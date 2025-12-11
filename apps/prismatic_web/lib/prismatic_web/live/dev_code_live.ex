@@ -353,7 +353,7 @@ defmodule PrismaticWeb.DevCodeLive do
     <!-- Active Tasks -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Active Tasks</h3>
-          <%= if length(@active_tasks) == 0 do %>
+          <%= if @active_tasks == [] do %>
             <p class="text-sm text-gray-500 dark:text-gray-400 italic">No active tasks</p>
           <% else %>
             <div class="space-y-3">
@@ -465,7 +465,7 @@ defmodule PrismaticWeb.DevCodeLive do
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent DevCode Frames</h3>
 
-          <%= if length(@recent_frames) == 0 do %>
+          <%= if @recent_frames == [] do %>
             <p class="text-sm text-gray-500 dark:text-gray-400 italic">No frames available</p>
           <% else %>
             <div class="space-y-4">
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.DevCodeLive do
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
       <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Completed Tasks</h3>
 
-      <%= if length(@completed_tasks) == 0 do %>
+      <%= if @completed_tasks == [] do %>
         <p class="text-sm text-gray-500 dark:text-gray-400 italic">No completed tasks</p>
       <% else %>
         <div class="overflow-x-auto">

@@ -136,6 +136,15 @@ Unified interface to multiple LLM providers (OpenAI, Claude, DeepSeek) with sess
 
 **Entry Point**: `Prismatic.Claude.SessionContext.query_engine/2`.
 
+##### Gemini Agent Integration
+The Prismatic Platform also integrates with Google's Gemini models, providing an alternative reasoning engine with a focus on Python-centric tasks.
+
+- **Role**: Specialist in Python scripting, data analysis, and providing alternative solutions.
+- **Integration**: Fully integrated into the **Universal Workflow Definition System (UWDS)**, allowing for seamless session handoffs between Claude and Gemini.
+- **Activation**: Activated via a handoff from the Claude agent. For detailed instructions, see `.aiad/providers/gemini/HANDOFF_INSTRUCTIONS.md`.
+
+This dual-agent approach allows the platform to leverage the strengths of different models for different tasks, enhancing overall problem-solving capabilities.
+
 #### 6. OSINT Intelligence Platforms (`prismatic_osint_*`)
 Specialized intelligence gathering across 5 domains: social media, Czech legal, EU institutions, business/financial, sources aggregation.
 
@@ -185,6 +194,7 @@ User Request
 | Anthropic API | Claude models | Production |
 | Fly.io | Container deployment | Production |
 | GitLab CI/CD | Pipeline automation | Production |
+| GitLab Issues | Bidirectional issue sync | Production |
 
 ### Development Entry Points
 
@@ -722,6 +732,43 @@ For severe issues:
 just emergency      # Runs comprehensive diagnostics
 just doctor         # Health check with recommendations
 ```
+
+### GitLab Issue Tracking Integration
+
+**Automatic bidirectional issue sync with GitLab** (ARCHER SUPREME - 2025-12-11)
+
+#### Quick Start
+```bash
+# Sync issues to GitLab
+mix issues sync gitlab
+
+# Preview sync (dry-run)
+mix issues sync gitlab --dry-run
+
+# Check AutoSync status
+mix issues status
+```
+
+#### Configuration (`.envrc.local`)
+```bash
+export GITLAB_TOKEN="glpat-xxx"
+export GITLAB_PROJECT_ID="korczis/prismatic-platform"
+export GITLAB_ENABLED="true"
+export GITLAB_AUTO_SYNC="true"
+```
+
+#### Features
+- **Pre-commit sync**: Phase 5 of pre-commit hook
+- **AutoSync GenServer**: Background sync every 5 minutes
+- **Event-driven**: Syncs on issue completion
+- **Label mapping**: Internal → GitLab scoped labels
+- **State translation**: 8-state → open/closed
+
+#### Agent
+`gitlab-issue-sync-specialist` - Domain expertise agent for GitLab integration
+
+#### Documentation
+See `docs/GITLAB_ISSUE_TRACKING.md` for complete guide.
 
 ---
 

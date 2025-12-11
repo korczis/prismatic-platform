@@ -602,7 +602,7 @@ defmodule PrismaticWeb.Intelligence.CrawlerMonitor do
       end
 
     # Default recommendation
-    if length(recommendations) == 0 do
+    if recommendations == [] do
       ["System performing optimally - continue monitoring for potential improvements"]
     else
       recommendations

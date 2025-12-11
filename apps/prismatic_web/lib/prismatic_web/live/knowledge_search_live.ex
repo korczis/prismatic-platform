@@ -557,7 +557,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
               {@result.excerpt}
             </p>
           <% end %>
-          <%= if Map.get(@result, :tags) && length(@result.tags) > 0 do %>
+          <%= if Map.get(@result, :tags) && @result.tags != [] do %>
             <div class="flex flex-wrap gap-2 mt-3">
               <%= for tag <- Enum.take(@result.tags, 3) do %>
                 <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">

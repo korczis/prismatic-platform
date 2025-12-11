@@ -120,7 +120,7 @@ defmodule Mix.Tasks.Cer.Screen do
       Keyword.get(opts, :file) ->
         run_batch_screening(Keyword.get(opts, :file), opts)
 
-      length(args) >= 1 ->
+      args != [] ->
         name = Enum.join(args, " ")
         run_single_screening(name, opts)
 

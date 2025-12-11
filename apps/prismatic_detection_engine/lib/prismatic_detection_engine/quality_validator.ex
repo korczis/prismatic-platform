@@ -859,7 +859,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
       |> Enum.filter(fn {_source, score} -> score < 0.7 end)
       |> Enum.map(fn {source, _score} -> source end)
 
-    if length(low_scoring_sources) > 0 do
+    if low_scoring_sources != [] do
       ["Improve data collection for sources: #{Enum.join(low_scoring_sources, ", ")}"]
     else
       ["Data completeness is satisfactory"]
@@ -1099,7 +1099,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
       |> Enum.map(& &1.timeliness_score)
       |> Enum.reject(&is_nil/1)
 
-    if length(scores) > 0 do
+    if scores != [] do
       Enum.sum(scores) / length(scores)
     else
       0.0

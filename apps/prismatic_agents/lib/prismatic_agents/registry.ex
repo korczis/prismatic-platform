@@ -388,7 +388,7 @@ defmodule PrismaticAgents.Registry do
       active_tasks: active_tasks,
       completed_tasks: completed_tasks,
       average_tasks_per_agent:
-        if(length(agents) > 0,
+        if(agents != [],
           do: total_tasks / length(agents),
           else: 0
         )

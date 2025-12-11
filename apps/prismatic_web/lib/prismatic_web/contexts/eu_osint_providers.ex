@@ -859,20 +859,20 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
   end
 
   defp calculate_avg_response_time(providers) do
-    if length(providers) > 0 do
+    if providers == [] do
+      0.0
+    else
       total = Enum.sum(Enum.map(providers, & &1.response_time_ms))
       Float.round(total / length(providers), 1)
-    else
-      0.0
     end
   end
 
   defp calculate_success_rate(providers) do
-    if length(providers) > 0 do
+    if providers == [] do
+      0.0
+    else
       total = Enum.sum(Enum.map(providers, & &1.success_rate))
       Float.round(total / length(providers), 1)
-    else
-      0.0
     end
   end
 

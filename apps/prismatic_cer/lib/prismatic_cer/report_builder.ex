@@ -419,7 +419,7 @@ defmodule PrismaticCer.ReportBuilder do
     insolvency_issues = Enum.filter(legal_issues, &(&1.type == :insolvency))
 
     %{
-      has_insolvency: length(insolvency_issues) > 0,
+      has_insolvency: insolvency_issues != [],
       active_proceedings: Enum.count(insolvency_issues, &(&1.status in ["active", "AKTIVNI", :active])),
       proceedings: insolvency_issues
     }

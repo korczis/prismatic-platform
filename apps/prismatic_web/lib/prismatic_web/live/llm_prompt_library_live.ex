@@ -731,7 +731,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
         ["category_id = \"#{socket.assigns.selected_category}\"" | filters]
       end
 
-    filter_string = if length(filters) > 0, do: Enum.join(filters, " AND ")
+    filter_string = if filters != [], do: Enum.join(filters, " AND ")
 
     %{
       q: socket.assigns.search_query,

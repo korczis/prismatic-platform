@@ -255,7 +255,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
 
     # Find all keys matching the pattern
     case PrismaticWeb.Redis.command(["KEYS", pattern]) do
-      {:ok, keys} when is_list(keys) and length(keys) > 0 ->
+      {:ok, keys} when is_list(keys) and keys != [] ->
         # Delete all matching keys in a single pipeline for efficiency
         delete_commands = Enum.map(keys, fn key -> ["DEL", key] end)
 

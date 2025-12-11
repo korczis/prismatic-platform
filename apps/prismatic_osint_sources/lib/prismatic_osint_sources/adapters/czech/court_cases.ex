@@ -344,7 +344,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
     confidence_adjustments = [
       if(case_data.case_number && case_data.case_number != "", do: 0.2, else: 0.0),
       if(case_data.filing_date, do: 0.05, else: 0.0),
-      if(case_data.parties && length(case_data.parties) > 0, do: 0.05, else: 0.0)
+      if(case_data.parties && case_data.parties != [], do: 0.05, else: 0.0)
     ]
 
     (base_confidence + Enum.sum(confidence_adjustments))

@@ -138,7 +138,11 @@ defmodule Mix.Tasks.Pvm.Benchmark do
         save_continuous_results({timestamp, results}, output_file)
       end
 
-      :timer.sleep(interval * 1000)
+      # ARCHER SUPREME FIX: Use receive/after instead of blocking :timer.sleep
+      receive do
+      after
+        interval * 1000 -> :benchmark_interval
+      end
     end)
     |> Stream.run()
   end

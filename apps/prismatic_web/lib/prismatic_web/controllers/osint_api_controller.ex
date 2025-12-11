@@ -517,7 +517,7 @@ defmodule PrismaticWeb.OsintApiController do
   end
 
   defp validate_target_for_type(target, "phone") do
-    if String.length(target) >= 10 do
+    if String.length(target) > 3 do
       :ok
     else
       {:error, "Phone number too short"}

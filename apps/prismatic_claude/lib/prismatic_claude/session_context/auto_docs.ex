@@ -430,7 +430,7 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
     adr_number = "ADR-#{:rand.uniform(9999) |> Integer.to_string() |> String.pad_leading(4, "0")}"
 
     adr_template = """
-    # #{adr_number}: #{decision_data[:title]}
+    # #{adr_number}: #{Map.get(decision_data, :title, "Untitled Decision")}
 
     **Date**: #{Date.to_iso8601(date)}
     **Status**: #{format_status(status)}
@@ -446,15 +446,15 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
 
     ## Alternatives Considered
 
-    #{format_alternatives(decision_data[:alternatives])}
+    #{format_alternatives(Map.get(decision_data, :alternatives))}
 
     ## Consequences
 
-    #{format_consequences(decision_data[:consequences])}
+    #{format_consequences(Map.get(decision_data, :consequences))}
 
     ## Related Decisions
 
-    #{format_related_decisions(decision_data[:related])}
+    #{format_related_decisions(Map.get(decision_data, :related))}
 
     ---
 

@@ -718,7 +718,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
         Map.delete(acc, session_id)
       end)
 
-    if length(expired_sessions) > 0 do
+    if expired_sessions != [] do
       Logger.info("[AIAssistant.AgentCoordinator] Cleaned up #{length(expired_sessions)} expired sessions")
 
       :telemetry.execute(

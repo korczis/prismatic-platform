@@ -210,13 +210,13 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
 
     # Add caching optimization
     optimizations =
-      if length(optimizations) > 0 do
+      if optimizations == [] do
+        optimizations
+      else
         [
           {:enable_caching, "Enable result caching for frequently analyzed domains"}
           | optimizations
         ]
-      else
-        optimizations
       end
 
     optimizations

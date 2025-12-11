@@ -1456,6 +1456,15 @@ defmodule PrismaticWeb.Router do
       post "/chat/post", MCPChatController, :chat_post
     end
 
+    # AIAD API routes - AI-Assisted Development operations
+    scope "/aiad", API do
+      # Plan generation and validation
+      post "/plan_from_conversation", AiadController, :plan_from_conversation
+      post "/validate_plan", AiadController, :validate_plan
+      get "/plans/:plan_id", AiadController, :get_plan
+      get "/health", AiadController, :health
+    end
+
     # SOCIETIES API routes - Agent society management
     scope "/societies" do
       get "/", SocietiesApiController, :index

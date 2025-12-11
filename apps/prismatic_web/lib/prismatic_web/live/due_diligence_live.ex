@@ -749,7 +749,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
         </div>
 
         <%!-- Empty state --%>
-        <%= if length(@findings) == 0 && @status != :loading do %>
+        <%= if @findings == [] && @status != :loading do %>
           <div class="p-12 text-center bg-white dark:bg-gray-800 rounded-lg shadow">
             <%= if @status == :running do %>
               <svg
@@ -833,7 +833,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
           <div>
             <p class="text-sm text-gray-500 dark:text-gray-400">Avg Confidence</p>
             <p class="text-2xl font-bold text-gray-900 dark:text-white">
-              <%= if length(@category_findings) > 0 do %>
+              <%= if @category_findings != [] do %>
                 <% avg_confidence =
                   (@category_findings |> Enum.map(& &1.confidence) |> Enum.sum()) /
                     length(@category_findings) * 100 %>
@@ -870,7 +870,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
           Findings
         </h3>
 
-        <%= if length(@category_findings) > 0 do %>
+        <%= if @category_findings != [] do %>
           <div class="space-y-4">
             <%= for finding <- @category_findings do %>
               {render_finding_card(assigns, finding)}

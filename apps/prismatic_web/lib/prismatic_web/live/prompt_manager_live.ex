@@ -1040,7 +1040,7 @@ defmodule PrismaticWeb.PromptManagerLive do
     <div class="space-y-6">
       <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Version History</h2>
 
-      <%= if length(@versions) > 0 do %>
+      <%= if @versions != [] do %>
         <div class="space-y-2">
           <%= for version <- @versions do %>
             <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">

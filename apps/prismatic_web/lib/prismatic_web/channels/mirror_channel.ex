@@ -240,8 +240,12 @@ defmodule PrismaticWeb.MirrorChannel do
 
     if total_delay > 0 do
       Logger.debug("Mirror: Applying chaos delay #{total_delay}ms")
+      # ARCHER SUPREME FIX: Use receive/after instead of blocking :timer.sleep
       # Safe: Chaos engineering delay simulation for testing resilience
-      :timer.sleep(total_delay)
+      receive do
+      after
+        total_delay -> :chaos_delay_complete
+      end
     end
   end
 

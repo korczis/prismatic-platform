@@ -257,7 +257,7 @@ defmodule Darwinization.FitnessSample do
   end
 
   defp validate_lineage_id(lineage_id) when is_binary(lineage_id) do
-    if String.length(lineage_id) > 0 do
+    if lineage_id != "" do
       :ok
     else
       {:error, :invalid_lineage_id}
@@ -266,7 +266,7 @@ defmodule Darwinization.FitnessSample do
   defp validate_lineage_id(_), do: {:error, :invalid_lineage_id}
 
   defp validate_task_type(task_type) when is_binary(task_type) do
-    if String.length(task_type) > 0 and Regex.match?(~r/^[a-z_]+$/, task_type) do
+    if task_type != "" and Regex.match?(~r/^[a-z_]+$/, task_type) do
       :ok
     else
       {:error, :invalid_task_type}

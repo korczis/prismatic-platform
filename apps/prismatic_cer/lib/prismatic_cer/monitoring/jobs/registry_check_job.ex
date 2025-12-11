@@ -74,14 +74,14 @@ defmodule PrismaticCer.Monitoring.Jobs.RegistryCheckJob do
   # ============================================================================
 
   defp process_changes(entity_id, monitor_id, config, state, changes) do
-    if length(changes) > 0 do
+    if changes != [] do
       Logger.info("Detected #{length(changes)} changes for #{entity_id}")
 
       # Filter changes by severity threshold
       threshold = Map.get(config, :alert_threshold, :medium)
       significant_changes = filter_by_threshold(changes, threshold)
 
-      if length(significant_changes) > 0 do
+      if significant_changes != [] do
         # Create alerts for significant changes
         create_alerts(entity_id, monitor_id, config, significant_changes)
 

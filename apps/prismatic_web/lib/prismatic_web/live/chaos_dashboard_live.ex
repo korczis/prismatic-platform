@@ -300,7 +300,15 @@ defmodule PrismaticWeb.ChaosDashboardLive do
     scores = socket.assigns.recent_scores
 
     stats =
-      if length(scores) > 0 do
+      if scores == [] do
+        %{
+          mean: 0,
+          median: 0,
+          std_dev: 0,
+          percentile_95: 0,
+          grade_distribution: %{excellent: 0, good: 0, acceptable: 0, poor: 0, critical: 0}
+        }
+      else
         aggregate = ResilienceScore.aggregate(scores)
 
         %{
@@ -309,14 +317,6 @@ defmodule PrismaticWeb.ChaosDashboardLive do
           std_dev: aggregate.std_dev,
           percentile_95: aggregate.percentile_95,
           grade_distribution: aggregate.grade_distribution
-        }
-      else
-        %{
-          mean: 0,
-          median: 0,
-          std_dev: 0,
-          percentile_95: 0,
-          grade_distribution: %{excellent: 0, good: 0, acceptable: 0, poor: 0, critical: 0}
         }
       end
 

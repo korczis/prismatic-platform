@@ -221,7 +221,7 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
       {:ok, proceedings} ->
         {:ok,
          %{
-           has_proceedings: length(proceedings) > 0,
+           has_proceedings: proceedings != [],
            proceedings:
              Enum.map(proceedings, fn p ->
                %{

@@ -472,7 +472,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
     # Check if we have queue and available slots
     run_queue = Map.get(session, :run_queue, [])
 
-    if available_slots > 0 && length(run_queue) > 0 do
+    if available_slots > 0 && run_queue != [] do
       # Start next batch of runs
       {runs_to_start, remaining_queue} = Enum.split(run_queue, available_slots)
 

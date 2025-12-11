@@ -179,7 +179,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
       state.buckets
       |> Enum.filter(fn {_session_id, bucket} ->
         recent_hour = filter_recent(bucket.hour, now, 3600)
-        length(recent_hour) > 0
+        recent_hour != []
       end)
       |> Map.new()
 

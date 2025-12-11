@@ -949,7 +949,7 @@ defmodule PrismaticClaude.Mendel do
   defp select_genes(gene_type, _fitness_data) do
     genes = get_genes_by_type(gene_type)
 
-    if length(genes) > 0 do
+    if genes != [] do
       # Sort by fitness
       sorted_genes = Enum.sort_by(genes, &(&1.fitness_score), :desc)
 
@@ -1089,7 +1089,7 @@ defmodule PrismaticClaude.Mendel do
       :ets.match(@fitness_history, {pattern, :"$1"})
       |> List.flatten()
 
-    if length(fitness_entries) > 0 do
+    if fitness_entries != [] do
       scores = Enum.map(fitness_entries, &(&1.fitness_score))
       %{
         avg_fitness: Enum.sum(scores) / length(scores),
@@ -1110,7 +1110,7 @@ defmodule PrismaticClaude.Mendel do
   end
 
   defp calculate_average_fitness(genes) do
-    if length(genes) > 0 do
+    if genes != [] do
       fitness_scores = Enum.map(genes, &(&1.fitness_score || 0.5))
       Enum.sum(fitness_scores) / length(fitness_scores)
     else
@@ -1243,7 +1243,7 @@ defmodule PrismaticClaude.Mendel do
     all_genes = Enum.flat_map(@gene_types, &get_genes_by_type/1)
     fitness_scores = Enum.map(all_genes, &(&1.fitness_score || 0.5))
 
-    if length(fitness_scores) > 0 do
+    if fitness_scores != [] do
       %{
         avg_fitness: Enum.sum(fitness_scores) / length(fitness_scores),
         min_fitness: Enum.min(fitness_scores),

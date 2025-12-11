@@ -199,7 +199,7 @@ defmodule PrismaticCer.NomineeRisk do
       # Future: handle {:found, firm_info} when API is implemented
     end
 
-    is_legal_professional = length(evidence) > 0
+    is_legal_professional = evidence != []
 
     {:ok, is_legal_professional, evidence}
   end

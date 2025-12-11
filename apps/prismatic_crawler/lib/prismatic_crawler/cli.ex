@@ -222,7 +222,7 @@ defmodule PrismaticCrawler.CLI do
         IO.puts("   📝 Description: #{description}#{if String.length(company.description) > 100, do: "...", else: ""}")
       end
 
-      if company.preview_data.tags && length(company.preview_data.tags) > 0 do
+      if company.preview_data.tags && company.preview_data.tags != [] do
         IO.puts("   🏷️  Tags: #{Enum.join(company.preview_data.tags, ", ")}")
       end
 
@@ -245,7 +245,7 @@ defmodule PrismaticCrawler.CLI do
       |> Enum.sort_by(fn {_loc, count} -> count end, :desc)
       |> Enum.take(5)
 
-    if length(locations) > 0 do
+    if locations != [] do
       IO.puts("  📍 Top locations:")
       Enum.each(locations, fn {location, count} ->
         IO.puts("    #{location}: #{count} companies")
@@ -258,7 +258,7 @@ defmodule PrismaticCrawler.CLI do
       |> Enum.map(&(&1.preview_data.rating))
       |> Enum.filter(& &1)
 
-    if length(ratings) > 0 do
+    if ratings != [] do
       avg_rating = Enum.sum(ratings) / length(ratings) |> Float.round(2)
       IO.puts("  ⭐ Average rating: #{avg_rating} (#{length(ratings)} rated companies)")
     end
@@ -407,7 +407,7 @@ defmodule PrismaticCrawler.CLI do
         <p><strong>Rating:</strong> #{company.preview_data.rating || "Not rated"}</p>
       </div>
       #{if company.description, do: "<p>#{escape_html(company.description)}</p>", else: ""}
-      #{if company.preview_data.tags && length(company.preview_data.tags) > 0, do: "<div class=\"tags\"><strong>Tags:</strong> #{Enum.join(company.preview_data.tags, ", ")}</div>", else: ""}
+      #{if company.preview_data.tags && company.preview_data.tags != [], do: "<div class=\"tags\"><strong>Tags:</strong> #{Enum.join(company.preview_data.tags, ", ")}</div>", else: ""}
       <p class="meta"><a href="#{company.url}">View Original</a></p>
     </div>
     """

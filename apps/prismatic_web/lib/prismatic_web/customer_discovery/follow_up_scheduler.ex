@@ -396,7 +396,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
         )
       )
 
-    if length(due_follow_ups) > 0 do
+    if due_follow_ups != [] do
       Logger.info("Processing due follow-ups", count: length(due_follow_ups))
 
       Enum.each(due_follow_ups, &execute_follow_up/1)

@@ -343,7 +343,7 @@ defmodule PrismaticCore.Schema.LLM.Memory do
       case embedding do
         nil -> []
         list when is_list(list) ->
-          if Enum.all?(list, &is_float/1) and length(list) > 0 do
+          if Enum.all?(list, &is_float/1) and list != [] do
             []
           else
             [embedding: "must be a non-empty list of floats"]

@@ -422,7 +422,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
         </div>
         
     <!-- Recent Applications -->
-        <%= if length(@registry.applications) > 0 do %>
+        <%= if @registry.applications != [] do %>
           <div>
             <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
               Recent Applications
@@ -644,7 +644,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
         </span>
       </div>
 
-      <%= if length(@events) > 0 do %>
+      <%= if @events != [] do %>
         <div class="space-y-2 max-h-96 overflow-y-auto">
           <%= for event <- @events do %>
             <div class="flex items-start space-x-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">

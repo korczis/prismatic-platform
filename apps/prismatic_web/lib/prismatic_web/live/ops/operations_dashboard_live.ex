@@ -506,7 +506,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           </h3>
           <span class={[
             "px-3 py-1 text-xs font-medium rounded-full",
-            if(length(@incidents) > 0,
+            if(@incidents != [],
               do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
               else: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
             )
@@ -1315,7 +1315,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
   # Mock operations for incidents
   defp acknowledge_incident(_user, incident_id) do
-    if is_binary(incident_id) and String.length(incident_id) > 0 do
+    if is_binary(incident_id) and incident_id != [] do
       {:ok, %{id: incident_id, status: :acknowledged}}
     else
       {:error, :invalid_incident_id}
@@ -1329,7 +1329,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   defp escalate_incident(_user, incident_id) do
-    if is_binary(incident_id) and String.length(incident_id) > 0 do
+    if is_binary(incident_id) and incident_id != [] do
       {:ok, %{id: incident_id, status: :escalated}}
     else
       {:error, :invalid_incident_id}
@@ -1343,7 +1343,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   defp resolve_incident(_user, incident_id) do
-    if is_binary(incident_id) and String.length(incident_id) > 0 do
+    if is_binary(incident_id) and incident_id != [] do
       {:ok, %{id: incident_id, status: :resolved}}
     else
       {:error, :invalid_incident_id}

@@ -46,7 +46,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeProducer do
   def handle_demand(demand, state) when state.status == :ready do
     {events, new_state} = take_events(demand, state)
 
-    if length(events) > 0 do
+    if events != [] do
       Logger.info("Producing #{length(events)} court events (#{new_state.processed_count}/#{new_state.total_count})")
     end
 

@@ -851,7 +851,7 @@ defmodule Darwinization.Mendel.NeuralMutation do
     # Use VariantGenerator for random mutation with proper mutation spec format
     ir_case = genome.ir_case
     # Select a random node as target for mutation
-    target_node = if length(ir_case.nodes) > 0 do
+    target_node = if ir_case.nodes != [] do
       Enum.random(ir_case.nodes) |> Map.get(:id)
     else
       nil

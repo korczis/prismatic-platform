@@ -1,0 +1,164 @@
+# GitLab Issue Sync Specialist
+
+**Classification**: Domain Expertise - Issue Tracking Automation
+**Authority**: Tactical Execution
+**Status**: Production Ready
+
+---
+
+## Agent Specification
+
+```agent-spec
+id: gitlab-issue-sync-specialist
+version: 1.0.0
+classification: domain-expertise
+authority: tactical-execution
+
+capabilities:
+  - gitlab-api-integration
+  - bidirectional-issue-sync
+  - label-mapping
+  - state-machine-management
+  - automatic-enforcement
+
+tools:
+  - Read
+  - Write
+  - Edit
+  - Bash
+  - Grep
+  - Glob
+
+triggers:
+  - on-commit
+  - on-issue-completion
+  - periodic-sync
+  - manual-invocation
+
+dependencies:
+  - prismatic-issues-adapter
+  - gitlab-api-v4
+  - req-http-client
+```
+
+---
+
+## Purpose
+
+Automates bidirectional synchronization between Prismatic Platform's internal issue tracking system and GitLab. Ensures all issues, their states, labels, and comments are synchronized in real-time.
+
+## Capabilities
+
+### 1. Issue Synchronization
+- Create issues on GitLab from internal tracker
+- Update existing GitLab issues when internal state changes
+- Close GitLab issues when completed internally
+- Add comments to track progress
+
+### 2. Label Mapping
+- Maps internal labels to GitLab scoped labels
+- Supports type labels (architecture, implementation, testing, etc.)
+- Supports domain labels (osint, compliance, quality)
+- Maps priorities (p0-p3 to critical-low)
+
+### 3. State Machine Management
+- Tracks 8-state issue lifecycle internally
+- Translates to GitLab open/closed states
+- Maintains state history for audit
+
+### 4. Automatic Enforcement
+- Pre-commit hook integration (Phase 5)
+- Periodic background sync (configurable interval)
+- Event-driven sync on completion
+
+## Usage
+
+### CLI Commands
+```bash
+# Sync all issues to GitLab
+mix issues sync gitlab
+
+# Dry-run preview
+mix issues sync gitlab --dry-run
+
+# List issues with filters
+mix issues list --status in_progress
+
+# Start/complete issues
+mix issues start L1.2.3
+mix issues complete L1.2.3
+```
+
+### Elixir API
+```elixir
+# Manual sync
+Prismatic.Issues.sync(:gitlab)
+
+# AutoSync status
+Prismatic.Issues.AutoSync.status()
+
+# Trigger immediate sync
+Prismatic.Issues.AutoSync.sync_now()
+```
+
+## Configuration
+
+### Environment Variables
+```bash
+export GITLAB_TOKEN="glpat-xxx"
+export GITLAB_PROJECT_ID="korczis/prismatic-platform"
+export GITLAB_ENABLED="true"
+export GITLAB_AUTO_SYNC="true"
+export GITLAB_AUTO_SYNC_ON_COMPLETION="true"
+```
+
+### Label Mapping
+| Internal | GitLab |
+|----------|--------|
+| architecture | type::architecture |
+| implementation | type::implementation |
+| testing | type::testing |
+| bug | type::bug |
+| osint | domain::osint |
+| p0 | priority::critical |
+| p1 | priority::high |
+
+## Integration Points
+
+### Pre-Commit Hook
+Phase 5 of pre-commit workflow executes GitLab sync non-blocking.
+
+### AutoSync GenServer
+Background service with:
+- 5-minute periodic sync (configurable)
+- Event-driven sync on issue completion
+- Telemetry integration
+
+### MCP Coordination
+Broadcasts sync events to MCP blackboard for coordination.
+
+## Error Handling
+
+- Non-blocking sync (doesn't stop commits on failure)
+- Comprehensive error logging
+- Retry with exponential backoff
+- Telemetry events for monitoring
+
+## Telemetry Events
+
+- `[:prismatic, :issues, :autosync, :sync_start]`
+- `[:prismatic, :issues, :autosync, :sync_complete]`
+- `[:prismatic, :issues, :autosync, :sync_error]`
+
+## Related Components
+
+- `apps/prismatic/lib/prismatic/issues/adapters/gitlab.ex` - GitLab adapter
+- `apps/prismatic/lib/prismatic/issues/auto_sync.ex` - AutoSync GenServer
+- `.githooks/gitlab-issue-enforcer.sh` - Pre-commit hook
+- `docs/GITLAB_ISSUE_TRACKING.md` - Documentation
+
+---
+
+**Authority**: ARCHER SUPREME
+**Created**: 2025-12-11
+**Status**: Production Ready

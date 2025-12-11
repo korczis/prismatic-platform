@@ -682,15 +682,15 @@ defmodule PrismaticStorageRedis do
           result
 
         {:error, reason} ->
-          # Fall back to simulation if Redis unavailable
-          Logger.debug("[PrismaticStorageRedis] Redis unavailable, using simulation: #{inspect(reason)}")
-          simulate_redis_command(command)
+          # ZERO TOLERANCE: Return proper error instead of simulation
+          Logger.warning("[PrismaticStorageRedis] Redis unavailable: #{inspect(reason)}")
+          {:error, {:redis_unavailable, reason}}
       end
     rescue
       error ->
-        # Fall back to simulation on any error
-        Logger.debug("[PrismaticStorageRedis] Redis error, using simulation: #{inspect(error)}")
-        simulate_redis_command(command)
+        # ZERO TOLERANCE: Return proper error instead of simulation
+        Logger.warning("[PrismaticStorageRedis] Redis error: #{inspect(error)}")
+        {:error, {:redis_error, error}}
     end
   end
 
@@ -708,21 +708,9 @@ defmodule PrismaticStorageRedis do
     end
   end
 
-  # Simulation fallback for when Redis is unavailable
-  defp simulate_redis_command(["PING"]), do: {:ok, "PONG"}
-  defp simulate_redis_command(["INFO" | _]), do: {:ok, "# Server\r\nredis_version:7.0.0\r\n"}
-  defp simulate_redis_command(["GET", key]) when is_binary(key), do: {:ok, nil}
-  defp simulate_redis_command(["SET", key, _value]) when is_binary(key), do: {:ok, "OK"}
-  defp simulate_redis_command(["DEL" | keys]) when is_list(keys), do: {:ok, 0}
-  defp simulate_redis_command(["DBSIZE"]), do: {:ok, 0}
-  defp simulate_redis_command(["SCAN", cursor | _]) when is_binary(cursor), do: {:ok, ["0", []]}
-  defp simulate_redis_command(["EXISTS", key]) when is_binary(key), do: {:ok, 0}
-  defp simulate_redis_command(["INCR", key]) when is_binary(key), do: {:ok, 1}
-  # Handle malformed commands with errors
-  defp simulate_redis_command([]), do: {:error, :empty_command}
-  defp simulate_redis_command([cmd | _]) when not is_binary(cmd), do: {:error, :invalid_command_type}
-  # Default fallback for unknown but valid commands
-  defp simulate_redis_command(_), do: {:ok, nil}
+  # ALL SIMULATION FUNCTIONS ELIMINATED - ZERO TOLERANCE POLICY ENFORCED
+  # Redis adapter now returns proper errors when Redis is unavailable
+  # This ensures no fake data is returned and proper error handling is enforced
 
   defp generate_adapter_id, do: "redis_#{System.unique_integer([:positive])}"
 

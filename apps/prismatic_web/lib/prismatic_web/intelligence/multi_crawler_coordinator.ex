@@ -212,11 +212,11 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
       |> Enum.filter(fn {_id, metrics} -> metrics.load_score > @load_balance_threshold end)
       |> Enum.map(fn {id, metrics} -> {id, metrics.load_score} end)
 
-    if length(imbalances) > 0 do
+    if imbalances == [] do
+      state
+    else
       Logger.info("[MultiCrawlerCoordinator] Detected load imbalances: #{inspect(imbalances)}")
       perform_load_rebalancing(state, :automatic)
-    else
-      state
     end
   end
 

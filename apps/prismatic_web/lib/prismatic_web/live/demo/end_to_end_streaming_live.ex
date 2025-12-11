@@ -439,10 +439,10 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
   defp calculate_average_quality(tasks) do
     qualities = Enum.map(tasks, &Map.get(&1, :quality_score, 0.5))
 
-    if length(qualities) > 0 do
-      Enum.sum(qualities) / length(qualities)
-    else
+    if qualities == [] do
       0.5
+    else
+      Enum.sum(qualities) / length(qualities)
     end
   end
 

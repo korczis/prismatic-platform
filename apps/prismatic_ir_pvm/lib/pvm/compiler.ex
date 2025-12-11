@@ -305,7 +305,7 @@ defmodule PVM.Compiler do
     # Add guard compilation if guards present
     instructions = [base_instruction]
 
-    if node.guards && length(node.guards) > 0 do
+    if node.guards && node.guards != [] do
       # Prepend guard checks before main instruction
       guard_instructions = compile_guards(node, index, registers)
       guard_instructions ++ instructions

@@ -301,10 +301,10 @@ defmodule PrismaticWeb.Intelligence.Formatters.JSON do
     recommendations = []
 
     recommendations =
-      if length(sensitive_files) > 0 do
-        ["Review and secure sensitive files before sharing exports" | recommendations]
-      else
+      if sensitive_files == [] do
         recommendations
+      else
+        ["Review and secure sensitive files before sharing exports" | recommendations]
       end
 
     recommendations =

@@ -945,9 +945,10 @@ defmodule PrismaticWeb.API.CerController do
   defp validate_upload_params(params) do
     required_fields = ["case_id", "audit_type", "html_report", "metadata"]
 
-    missing_fields = Enum.filter(required_fields, fn field ->
-      is_nil(params[field]) || params[field] == ""
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        is_nil(params[field]) || params[field] == ""
+      end)
 
     if Enum.empty?(missing_fields) do
       {:ok, normalize_upload_params(params)}
@@ -972,5 +973,6 @@ defmodule PrismaticWeb.API.CerController do
   defp normalize_audit_type("supplier_vetting"), do: :supplier_vetting
   defp normalize_audit_type("employee_screening"), do: :employee_screening
   defp normalize_audit_type(type) when is_atom(type), do: type
-  defp normalize_audit_type(_), do: :supplier_vetting  # Default
+  # Default
+  defp normalize_audit_type(_), do: :supplier_vetting
 end

@@ -342,7 +342,7 @@ defmodule PrismaticWeb.OsintReportsLive do
       </div>
       
     <!-- Pagination -->
-      <%= if length(@reports) > 0 do %>
+      <%= if @reports != [] do %>
         <div class="mt-6 flex items-center justify-between">
           <div class="text-sm text-gray-700 dark:text-gray-300">
             Showing {(@page - 1) * @per_page + 1} to {min(@page * @per_page, length(@reports))} of {length(@reports)} results
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.OsintReportsLive do
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
               Key Findings
             </h2>
-            <%= if @report.findings && length(@report.findings) > 0 do %>
+            <%= if @report.findings && @report.findings != [] do %>
               <div class="space-y-4">
                 <%= for finding <- @report.findings do %>
                   <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.OsintReportsLive do
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
               Data Sources
             </h2>
-            <%= if @report.sources && length(@report.sources) > 0 do %>
+            <%= if @report.sources && @report.sources != [] do %>
               <div class="space-y-2">
                 <%= for source <- @report.sources do %>
                   <div class="flex items-center text-sm">

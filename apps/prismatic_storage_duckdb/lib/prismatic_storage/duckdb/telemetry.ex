@@ -257,7 +257,7 @@ defmodule PrismaticStorage.DuckDB.Telemetry do
             Map.merge(metadata, %{
               success: true,
               result_count: length(results),
-              has_results: length(results) > 0
+              has_results: results != []
             })
 
           {:error, reason} ->

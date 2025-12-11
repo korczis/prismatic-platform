@@ -221,7 +221,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrate do
     try do
       # Try to get MCP status - if it works, integration is valid
       case PrismaticClaude.McpAutoLoader.get_loaded_servers() do
-        servers when is_list(servers) and length(servers) > 0 -> :ok
+        servers when is_list(servers) and servers != [] -> :ok
         _ -> {:error, :no_mcp_servers_loaded}
       end
     rescue
@@ -386,7 +386,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrate do
     test_files = Path.wildcard("apps/*/test/**/*mcp*performance*test.exs") ++
                  Path.wildcard("test/**/*mcp*performance*test.exs")
 
-    has_performance_tests = length(test_files) > 0 or
+    has_performance_tests = test_files != [] or
       Enum.any?(Path.wildcard("apps/*/test/**/*test.exs"), fn file ->
         case File.read(file) do
           {:ok, content} -> String.contains?(content, "Benchee") and String.contains?(content, "mcp")

@@ -418,7 +418,7 @@ defmodule PrismaticWeb.Metrics.Collector do
       end)
 
     total_count = Enum.sum(Enum.map(all_recent_measurements, & &1.count))
-    requests_per_second = if length(all_recent_measurements) > 0, do: total_count / 60, else: 0.0
+    requests_per_second = if all_recent_measurements == [], do: 0.0, else: total_count / 60
 
     %{
       current: Float.round(requests_per_second, 2),

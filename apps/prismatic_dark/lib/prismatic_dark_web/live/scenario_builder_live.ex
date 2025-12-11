@@ -307,7 +307,7 @@ defmodule PrismaticDarkWeb.ScenarioBuilderLive do
       errors
     end
 
-    errors = if length(scenario.privacy_implications) < 1 do
+    errors = if scenario.privacy_implications == [] do
       Map.put(errors, :privacy_implications, "At least 1 privacy implication required")
     else
       errors
@@ -319,7 +319,7 @@ defmodule PrismaticDarkWeb.ScenarioBuilderLive do
   defp validate_data_settings(scenario) do
     errors = %{}
 
-    errors = if length(scenario.data_components) < 1 do
+    errors = if scenario.data_components == [] do
       Map.put(errors, :data_components, "At least 1 data component must be selected")
     else
       errors

@@ -103,9 +103,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
     conflicts = socket.assigns.conflicts
     merged = socket.assigns.merged
 
-    if length(conflicts) > 0 do
-      {:noreply, put_flash(socket, :error, "Cannot apply diff with conflicts")}
-    else
+    if conflicts == [] do
       if merged do
         # Update current to merged state
         {:noreply,
@@ -117,6 +115,8 @@ defmodule PrismaticWeb.ClaudeImportLive do
       else
         {:noreply, put_flash(socket, :warning, "No diff to apply")}
       end
+    else
+      {:noreply, put_flash(socket, :error, "Cannot apply diff with conflicts")}
     end
   end
 

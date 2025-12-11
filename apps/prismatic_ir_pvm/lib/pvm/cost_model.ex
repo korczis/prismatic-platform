@@ -469,7 +469,7 @@ defmodule PVM.CostModel do
   end
 
   defp apply_parallelism_discount(%Estimate{} = estimate, %Program{parallel_groups: groups}) do
-    if length(groups) > 0 do
+    if groups != [] do
       # Parallel execution reduces time (but not other costs)
       # Assume ~60% efficiency for parallel groups
       parallel_factor = 0.6 + 0.4 / max(length(groups), 1)
@@ -502,7 +502,7 @@ defmodule PVM.CostModel do
   end
 
   defp calculate_program_confidence(estimates) do
-    if length(estimates) > 0 do
+    if estimates != [] do
       avg_confidence = Enum.sum(Enum.map(estimates, & &1.confidence)) / length(estimates)
       # Program confidence is average * penalty for more instructions
       penalty = 1.0 - min(length(estimates) * 0.005, 0.3)

@@ -285,7 +285,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
       end
 
     # Emit telemetry for alert monitoring
-    if length(alerts) > 0 do
+    if alerts != [] do
       :telemetry.execute(
         [:prismatic_web, :ops, :alerts_active],
         %{count: length(alerts), timestamp: System.system_time()},

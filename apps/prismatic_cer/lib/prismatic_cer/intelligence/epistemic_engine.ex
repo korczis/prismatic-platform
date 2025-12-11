@@ -436,7 +436,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
     missing_categories = all_categories -- checked_categories
 
     factors =
-      if length(missing_categories) > 0 do
+      if missing_categories != [] do
         [
           %{
             factor_type: :missing_source_category,
@@ -455,7 +455,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
     low_confidence_nodes = Enum.filter(nodes, &(&1.confidence < 0.7))
 
     factors =
-      if length(low_confidence_nodes) > 0 do
+      if low_confidence_nodes != [] do
         [
           %{
             factor_type: :low_confidence_evidence,

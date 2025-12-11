@@ -537,7 +537,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       </div>
       
     <!-- Enhanced Alerts -->
-      <%= if length(@alerts) > 0 do %>
+      <%= if @alerts != [] do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
           <div class="space-y-3">
             <%= for alert <- Enum.take(@alerts, 3) do %>
@@ -731,7 +731,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       </div>
       
     <!-- Active Healing Operations -->
-      <%= if length(@active_healing_operations) > 0 do %>
+      <%= if @active_healing_operations != [] do %>
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
             🔄 Active Healing Operations

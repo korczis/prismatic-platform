@@ -1217,7 +1217,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       message_count == 0 -> :germination
       message_count < 3 -> :growth
       message_count < 10 -> :maturation
-      length(thread.spores) > 0 -> :spore_formation
+      thread.spores != [] -> :spore_formation
       true -> :dormant
     end
   end

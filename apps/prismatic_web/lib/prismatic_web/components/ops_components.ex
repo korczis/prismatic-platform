@@ -72,7 +72,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
         </div>
         
     <!-- Tags -->
-        <%= if @operation.tags && length(@operation.tags) > 0 do %>
+        <%= if @operation.tags && @operation.tags != [] do %>
           <div class="flex flex-wrap gap-1 mt-3">
             <%= for tag <- Enum.take(@operation.tags, 3) do %>
               <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">

@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   defp validate_participants(changeset) do
     validate_change(changeset, :participants, fn :participants, participants ->
       case participants do
-        participants when is_list(participants) and length(participants) > 0 ->
+        participants when is_list(participants) and participants != [] ->
           invalid_participants = Enum.reject(participants, &(is_binary(&1) and String.length(&1) > 0))
           if Enum.empty?(invalid_participants), do: [], else: [participants: "contains invalid participant IDs"]
 
@@ -471,17 +471,17 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @spec calculate_consensus_score(term()) :: term()
   def calculate_consensus_score(%__MODULE__{} = collaboration) do
     score =
-      if length(collaboration.decisions) > 0 do
+      if collaboration.decisions == [] do
+        # Neutral score for new collaborations
+        0.5
         # Simple consensus calculation - could be enhanced with more sophisticated algorithms
+      else
         unanimous_decisions =
           Enum.count(collaboration.decisions, fn decision ->
             Map.get(decision, "unanimous", false)
           end)
 
         unanimous_decisions / length(collaboration.decisions)
-      else
-        # Neutral score for new collaborations
-        0.5
       end
 
     collaboration

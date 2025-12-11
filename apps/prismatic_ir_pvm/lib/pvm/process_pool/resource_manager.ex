@@ -455,7 +455,7 @@ defmodule PVM.ProcessPool.ResourceManager do
 
   defp calculate_avg_acquisition_times(acquisition_times) do
     Enum.map(acquisition_times, fn {resource_type, times} ->
-      avg_time = if length(times) > 0 do
+      avg_time = if times != [] do
         Enum.sum(times) / length(times)
       else
         0

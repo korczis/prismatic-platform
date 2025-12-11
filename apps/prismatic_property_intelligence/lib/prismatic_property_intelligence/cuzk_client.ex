@@ -595,7 +595,7 @@ defmodule PrismaticPropertyIntelligence.CUZKClient do
 
     Enum.reduce_while(selectors, [], fn selector, _acc ->
       rows = Floki.find(document, selector)
-      if length(rows) > 0 do
+      if rows != [] do
         {:halt, rows}
       else
         {:cont, []}

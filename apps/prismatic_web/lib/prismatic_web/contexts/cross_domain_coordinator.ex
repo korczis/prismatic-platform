@@ -441,7 +441,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       type: :legal_case_updated,
       canonical_id: canonical_id,
       case_type: Map.get(case_data, :type),
-      intelligence_correlated: length(intelligence_correlation) > 0,
+      intelligence_correlated: intelligence_correlation != [],
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
@@ -450,7 +450,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     %{
       canonical_id: canonical_id,
       backends_updated: backends_updated,
-      intelligence_correlated: length(intelligence_correlation) > 0,
+      intelligence_correlated: intelligence_correlation != [],
       correlations: intelligence_correlation
     }
   end

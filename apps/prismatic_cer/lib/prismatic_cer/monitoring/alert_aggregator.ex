@@ -446,7 +446,7 @@ defmodule PrismaticCer.Monitoring.AlertAggregator do
   defp flush_entity_alerts(state, entity_id) do
     alerts = Map.get(state.pending, entity_id, [])
 
-    if length(alerts) > 0 do
+    if alerts != [] do
       config = Map.get(state.entity_config, entity_id, %{})
       webhook_url = Map.get(config, :webhook_url)
 
@@ -512,7 +512,7 @@ defmodule PrismaticCer.Monitoring.AlertAggregator do
       |> Enum.map(fn {entity_id, timestamps} ->
         {entity_id, Enum.filter(timestamps, &(&1 > one_hour_ago))}
       end)
-      |> Enum.filter(fn {_id, ts} -> length(ts) > 0 end)
+      |> Enum.filter(fn {_id, ts} -> ts != [] end)
       |> Map.new()
 
     %{state | seen_fingerprints: new_fingerprints, rate_limits: new_rate_limits}

@@ -922,7 +922,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         />
         
     <!-- Empty State with accessibility -->
-        <%= if length(@filtered_agents) == 0 do %>
+        <%= if @filtered_agents == [] do %>
           <div
             class="text-center py-12 px-4"
             role="status"
@@ -1119,7 +1119,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
       <% end %>
       
     <!-- Capabilities -->
-      <%= if @agent.capabilities && length(@agent.capabilities) > 0 do %>
+      <%= if @agent.capabilities && @agent.capabilities != [] do %>
         <section aria-labelledby="capabilities-heading">
           <h2
             id="capabilities-heading"
@@ -1152,7 +1152,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
       <% end %>
       
     <!-- Primary Sources -->
-      <%= if @agent.primary_sources && length(@agent.primary_sources) > 0 do %>
+      <%= if @agent.primary_sources && @agent.primary_sources != [] do %>
         <div>
           <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Primary Sources</h4>
           <ul class="space-y-2">
@@ -1167,7 +1167,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
       <% end %>
       
     <!-- Success Metrics -->
-      <%= if @agent.success_metrics && length(@agent.success_metrics) > 0 do %>
+      <%= if @agent.success_metrics && @agent.success_metrics != [] do %>
         <div>
           <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Success Metrics</h4>
           <ul class="space-y-2">
@@ -1187,7 +1187,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           Additional Information
         </h4>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <%= if @agent.languages && length(@agent.languages) > 0 do %>
+          <%= if @agent.languages && @agent.languages != [] do %>
             <div>
               <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Languages:</span>
               <span class="ml-2 text-sm text-gray-900 dark:text-white">
@@ -1222,7 +1222,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </div>
             <% end %>
 
-            <%= if @agent.manages && length(@agent.manages) > 0 do %>
+            <%= if @agent.manages && @agent.manages != [] do %>
               <div>
                 <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-2">
                   Manages:
@@ -1260,7 +1260,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </div>
             <% end %>
 
-            <%= if @agent.peers && length(@agent.peers) > 0 do %>
+            <%= if @agent.peers && @agent.peers != [] do %>
               <div>
                 <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-2">
                   Peers:
@@ -1630,7 +1630,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </td>
               <!-- Capabilities -->
               <td class="px-4 py-4">
-                <%= if agent.capabilities && length(agent.capabilities) > 0 do %>
+                <%= if agent.capabilities && agent.capabilities != [] do %>
                   <div class="flex flex-wrap gap-1 max-w-xs">
                     <%= for capability <- Enum.take(agent.capabilities, 3) do %>
                       <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
@@ -1649,7 +1649,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </td>
               <!-- Languages -->
               <td class="px-4 py-4">
-                <%= if agent.languages && length(agent.languages) > 0 do %>
+                <%= if agent.languages && agent.languages != [] do %>
                   <div class="flex flex-wrap gap-1">
                     <%= for language <- Enum.take(agent.languages, 2) do %>
                       <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
@@ -1668,7 +1668,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </td>
               <!-- Primary Sources -->
               <td class="px-4 py-4">
-                <%= if agent.primary_sources && length(agent.primary_sources) > 0 do %>
+                <%= if agent.primary_sources && agent.primary_sources != [] do %>
                   <div class="flex flex-wrap gap-1 max-w-xs">
                     <%= for source <- Enum.take(agent.primary_sources, 2) do %>
                       <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
@@ -1778,7 +1778,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </div>
           
     <!-- Capabilities Preview -->
-          <%= if agent.capabilities && length(agent.capabilities) > 0 do %>
+          <%= if agent.capabilities && agent.capabilities != [] do %>
             <div class="mb-4">
               <div class="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
                 Key Capabilities
@@ -1801,7 +1801,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
     <!-- Languages and Authority -->
           <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
             <div>
-              <%= if agent.languages && length(agent.languages) > 0 do %>
+              <%= if agent.languages && agent.languages != [] do %>
                 Languages: {Enum.join(agent.languages, ", ")}
               <% end %>
             </div>

@@ -584,7 +584,7 @@ defmodule PrismaticWeb.KernelAdrLive do
                     <span>Created: {format_timestamp(adr.created_at)}</span>
                     <span>•</span>
                     <span>Author: {adr.author}</span>
-                    <%= if length(adr.related_operations) > 0 do %>
+                    <%= if adr.related_operations != [] do %>
                       <span>•</span>
                       <span>{length(adr.related_operations)} related operations</span>
                     <% end %>
@@ -603,7 +603,7 @@ defmodule PrismaticWeb.KernelAdrLive do
             </div>
           <% end %>
 
-          <%= if length(@adrs) == 0 do %>
+          <%= if @adrs == [] do %>
             <div class="text-center py-12 bg-white rounded-lg shadow-md border border-gray-200">
               <.icon name="hero-document-text" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
               <h3 class="text-sm font-medium text-gray-900 mb-2">No ADRs found</h3>

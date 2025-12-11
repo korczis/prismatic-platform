@@ -379,7 +379,7 @@ defmodule Mix.Tasks.Knowledge.Export do
       end
 
     params_section =
-      if length(parameters) > 0 do
+      if parameters != [] do
         """
         ## Parameters
 
@@ -429,7 +429,7 @@ defmodule Mix.Tasks.Knowledge.Export do
       end
 
     steps_section =
-      if length(steps) > 0 do
+      if steps != [] do
         """
         ## Steps
 
@@ -469,7 +469,7 @@ defmodule Mix.Tasks.Knowledge.Export do
     content = Map.get(doc, "content")
 
     tags_section =
-      if length(tags) > 0 do
+      if tags != [] do
         "**Tags**: #{Enum.join(tags, ", ")}\n\n"
       else
         ""

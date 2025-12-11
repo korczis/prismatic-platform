@@ -575,7 +575,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
               </h3>
             </div>
 
-            <%= if length(@operations) > 0 do %>
+            <%= if @operations != [] do %>
               <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">
                   <thead class="bg-gray-50">

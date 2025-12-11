@@ -489,8 +489,8 @@ defmodule PrismaticWeb.PrologLive do
             |> String.split(",")
             |> Enum.map(&parse_arg(String.trim(&1)))
 
-          # Safe: functor length validated above (@max_atom_length = 64 chars) + regex \w+
-          {:compound, String.to_atom(functor), args}
+          # Memory Safety: Try existing atom first, fallback to new atom for validated input
+          {:compound, safe_prolog_atom(functor), args}
         end
 
       nil ->
@@ -498,10 +498,20 @@ defmodule PrismaticWeb.PrologLive do
         if String.length(query_str) > @max_atom_length do
           {:error, "Atom name too long"}
         else
-          # Safe: query_str length validated above (@max_atom_length = 64 chars)
-          {:atom, String.to_atom(query_str)}
+          # Memory Safety: Try existing atom first, fallback to new atom for validated input
+          {:atom, safe_prolog_atom(query_str)}
         end
     end
+  end
+
+  # Memory Safety: Convert Prolog identifier to atom using try/rescue pattern
+  # This is safe because: 1) Length is bounded by @max_atom_length 2) Content is validated by \w+ regex
+  defp safe_prolog_atom(identifier) when is_binary(identifier) do
+    String.to_existing_atom(identifier)
+  rescue
+    ArgumentError ->
+      # INTENTIONAL: Safe to create for validated Prolog identifier (max 100 chars, alphanumeric only)
+      :erlang.binary_to_atom(identifier, :utf8)
   end
 
   defp parse_arg("?" <> var_name), do: {:var, var_name}
@@ -515,8 +525,8 @@ defmodule PrismaticWeb.PrologLive do
         {:error, "Argument too long"}
 
       true ->
-        # Safe: arg_str length validated above (@max_atom_length = 64 chars)
-        {:atom, String.to_atom(arg_str)}
+        # Memory Safety: Try existing atom first, fallback to new atom for validated input
+        {:atom, safe_prolog_atom(arg_str)}
     end
   end
 

@@ -205,7 +205,7 @@ defmodule PrismaticCer.Monitoring.Worker do
         {alerts, new_state} = process_changes(changes, state, current_state)
 
         # Send webhook notifications if configured
-        if length(alerts) > 0 and state.config.webhook_url do
+        if alerts != [] and state.config.webhook_url do
           send_webhook_notifications(state.config.webhook_url, alerts)
         end
 

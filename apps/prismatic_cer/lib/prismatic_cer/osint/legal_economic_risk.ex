@@ -834,7 +834,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
     cond do
       critical_count > 0 -> 0.8
       high_count > 0 -> 0.5
-      length(connections) > 0 -> 0.3
+      connections != [] -> 0.3
       true -> 0.0
     end
   end

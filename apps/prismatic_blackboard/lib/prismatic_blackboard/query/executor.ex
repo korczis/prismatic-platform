@@ -446,7 +446,7 @@ defmodule PrismaticBlackboard.Query.Executor do
       |> Enum.map(&get_field_value(&1, field))
       |> Enum.filter(&is_number/1)
 
-    if length(values) > 0 do
+    if values != [] do
       Enum.sum(values) / length(values)
     else
       0.0

@@ -228,10 +228,10 @@ defmodule PrismaticWeb.SocietiesLive do
     with {:ok, diff} <- load_diff_content(diff_id) do
       conflicts = detect_conflicts_in_diff(diff)
 
-      if length(conflicts) > 0 do
-        {:ok, %{diff: diff, conflicts: conflicts}}
-      else
+      if conflicts == [] do
         {:error, :no_conflicts}
+      else
+        {:ok, %{diff: diff, conflicts: conflicts}}
       end
     end
   end

@@ -391,12 +391,12 @@ defmodule PrismaticWeb.CerResultsLive do
     # Try different possible keys (metadata first, then json_report)
     risk_level =
       metadata["risk_level"] ||
-      metadata[:risk_level] ||
-      get_in(metadata, ["result", "risk_level"]) ||
-      get_in(metadata, [:result, :risk_level]) ||
-      get_in(json_report, ["result", "risk_level"]) ||
-      get_in(json_report, [:result, :risk_level]) ||
-      "unknown"
+        metadata[:risk_level] ||
+        get_in(metadata, ["result", "risk_level"]) ||
+        get_in(metadata, [:result, :risk_level]) ||
+        get_in(json_report, ["result", "risk_level"]) ||
+        get_in(json_report, [:result, :risk_level]) ||
+        "unknown"
 
     # Convert atom to string if needed
     if is_atom(risk_level), do: Atom.to_string(risk_level), else: risk_level

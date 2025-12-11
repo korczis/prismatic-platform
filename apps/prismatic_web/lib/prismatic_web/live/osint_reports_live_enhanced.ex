@@ -495,7 +495,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
       </div>
       
     <!-- Bulk Actions -->
-      <%= if length(@selected_reports) > 0 do %>
+      <%= if @selected_reports != [] do %>
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-4">
           <div class="bg-indigo-50 dark:bg-indigo-900 border border-indigo-200 dark:border-indigo-700 rounded-lg p-4">
             <div class="flex items-center justify-between">
@@ -545,11 +545,11 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                       type="checkbox"
                       phx-click="select_all"
                       phx-value-selected={
-                        if length(@selected_reports) == length(@reports) and length(@reports) > 0,
+                        if length(@selected_reports) == length(@reports) and @reports != [],
                           do: "false",
                           else: "true"
                       }
-                      checked={length(@selected_reports) == length(@reports) and length(@reports) > 0}
+                      checked={length(@selected_reports) == length(@reports) and @reports != []}
                       class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
                     />
                   </th>

@@ -14,7 +14,22 @@ defmodule PrismaticWeb.HomeLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, page_title: "Prismatic - AI-Powered OSINT Intelligence Platform")}
+    socket =
+      assign(socket,
+        page_title: "Prismatic - AI-Powered OSINT Intelligence Platform",
+        stats: fetch_stats()
+      )
+
+    {:ok, socket}
+  end
+
+  defp fetch_stats do
+    %{
+      ai_agents: 233,
+      slash_commands: 70,
+      umbrella_apps: 43,
+      elixir_files: 6000
+    }
   end
 
   @impl true
@@ -315,7 +330,7 @@ defmodule PrismaticWeb.HomeLive do
           <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div class="p-6">
               <div class="text-4xl md:text-5xl font-bold text-blue-600 dark:text-blue-400 mb-2">
-                233
+                {@stats.ai_agents}
               </div>
               <div class="text-gray-600 dark:text-gray-400 font-medium">
                 AI Agentu
@@ -324,7 +339,7 @@ defmodule PrismaticWeb.HomeLive do
 
             <div class="p-6 border-l border-gray-200 dark:border-gray-700">
               <div class="text-4xl md:text-5xl font-bold text-purple-600 dark:text-purple-400 mb-2">
-                70+
+                {@stats.slash_commands}+
               </div>
               <div class="text-gray-600 dark:text-gray-400 font-medium">
                 Slash Commands
@@ -333,7 +348,7 @@ defmodule PrismaticWeb.HomeLive do
 
             <div class="p-6 border-l border-gray-200 dark:border-gray-700">
               <div class="text-4xl md:text-5xl font-bold text-green-600 dark:text-green-400 mb-2">
-                43
+                {@stats.umbrella_apps}
               </div>
               <div class="text-gray-600 dark:text-gray-400 font-medium">
                 Umbrella Apps
@@ -342,7 +357,7 @@ defmodule PrismaticWeb.HomeLive do
 
             <div class="p-6 border-l border-gray-200 dark:border-gray-700">
               <div class="text-4xl md:text-5xl font-bold text-orange-600 dark:text-orange-400 mb-2">
-                6K+
+                {@stats.elixir_files |> Integer.to_string() |> String.slice(0, 1)}K+
               </div>
               <div class="text-gray-600 dark:text-gray-400 font-medium">
                 Elixir Files
@@ -352,8 +367,30 @@ defmodule PrismaticWeb.HomeLive do
         </div>
       </section>
       
-    <!-- Use Cases Section -->
+    <!-- Charts Section -->
       <section class="py-16 md:py-24 bg-gray-50 dark:bg-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+              Platform Analytics
+            </h2>
+            <p class="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+              Real-time insights into platform usage and performance.
+            </p>
+          </div>
+          <div
+            id="chart-container"
+            class="bg-white dark:bg-gray-700 rounded-xl p-8 shadow-sm"
+            phx-hook="Chart"
+            data-chart-data={Jason.encode!(@stats)}
+          >
+            <canvas id="myChart"></canvas>
+          </div>
+        </div>
+      </section>
+      
+    <!-- Use Cases Section -->
+      <section class="py-16 md:py-24 bg-white dark:bg-gray-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-16">
             <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">

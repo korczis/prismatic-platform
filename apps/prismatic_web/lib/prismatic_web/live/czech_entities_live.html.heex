@@ -158,12 +158,12 @@
             <div class="flex items-start justify-between">
               <div class="flex-1">
                 <div class="flex items-center gap-2 mb-2">
-                  <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{entity_type_color(String.to_atom(entity.meta["data_classification"] || "all"))}"}>
+                  <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{entity_type_color(safe_data_classification_atom(entity.meta["data_classification"]))}"}>
                     <.icon
-                      name={entity_type_icon(String.to_atom(entity.meta["data_classification"] || "all"))}
+                      name={entity_type_icon(safe_data_classification_atom(entity.meta["data_classification"]))}
                       class="w-3 h-3 mr-1"
                     />
-                    {entity_type_display(String.to_atom(entity.meta["data_classification"] || "all"))}
+                    {entity_type_display(safe_data_classification_atom(entity.meta["data_classification"]))}
                   </span>
                   <span class="text-xs text-gray-500 dark:text-gray-400">
                     {Calendar.strftime(entity.inserted_at, "%Y-%m-%d %H:%M")}
@@ -255,12 +255,12 @@
         <div class="p-6 space-y-6">
           <!-- Entity Type Badge -->
           <div>
-            <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{entity_type_color(String.to_atom(@selected_entity.meta["data_classification"] || "all"))}"}>
+            <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{entity_type_color(safe_data_classification_atom(@selected_entity.meta["data_classification"]))}"}>
               <.icon
-                name={entity_type_icon(String.to_atom(@selected_entity.meta["data_classification"] || "all"))}
+                name={entity_type_icon(safe_data_classification_atom(@selected_entity.meta["data_classification"]))}
                 class="w-4 h-4 mr-2"
               />
-              {entity_type_display(String.to_atom(@selected_entity.meta["data_classification"] || "all"))}
+              {entity_type_display(safe_data_classification_atom(@selected_entity.meta["data_classification"]))}
             </span>
           </div>
           

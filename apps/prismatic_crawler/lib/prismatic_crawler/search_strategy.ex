@@ -214,7 +214,7 @@ defmodule PrismaticCrawler.SearchStrategy do
     location_components = Enum.filter(components, &(&1.type == :location))
 
     person_location_strategies =
-      if length(person_components) > 0 and length(location_components) > 0 do
+      if person_components != [] and location_components != [] do
         person_location_query =
           (Enum.map(person_components, & &1.text) ++ Enum.map(location_components, & &1.text))
           |> Enum.join(" ")
@@ -233,7 +233,7 @@ defmodule PrismaticCrawler.SearchStrategy do
     business_components = Enum.filter(components, &(&1.type == :business))
 
     business_location_strategies =
-      if length(business_components) > 0 and length(location_components) > 0 do
+      if business_components != [] and location_components != [] do
         business_location_query =
           (Enum.map(business_components, & &1.text) ++ Enum.map(location_components, & &1.text))
           |> Enum.join(" ")

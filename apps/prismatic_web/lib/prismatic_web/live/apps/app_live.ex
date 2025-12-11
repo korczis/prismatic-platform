@@ -385,7 +385,7 @@ defmodule PrismaticWeb.Apps.AppLive do
               </div>
               
     <!-- Tags -->
-              <%= if @app.tags && length(@app.tags) > 0 do %>
+              <%= if @app.tags && @app.tags != [] do %>
                 <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
                   <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                     <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Tags</h2>

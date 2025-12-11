@@ -83,7 +83,7 @@ defmodule Mix.Tasks.Security.Setup do
 
   defp verify_admin_user do
     case PrismaticWeb.Accounts.list_users_with_roles() do
-      users when is_list(users) and length(users) > 0 ->
+      users when is_list(users) and users != [] ->
         # Check if any user has admin role (role_bindings may be struct or tuple)
         admin_count =
           Enum.count(users, fn user ->

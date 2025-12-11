@@ -630,7 +630,7 @@ defmodule PVM.Scheduler.Adaptive do
     # Calculate real performance metrics from execution history
     execution_entries = :queue.to_list(state.execution_history)
 
-    average_latency_ms = if length(execution_entries) > 0 do
+    average_latency_ms = if execution_entries != [] do
       total_latency = Enum.reduce(execution_entries, 0, fn entry, acc ->
         acc + Map.get(entry, :latency_ms, 0)
       end)

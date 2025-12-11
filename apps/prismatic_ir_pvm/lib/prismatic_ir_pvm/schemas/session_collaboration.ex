@@ -206,7 +206,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   defp validate_participants(changeset) do
     validate_change(changeset, :participants, fn :participants, participants ->
       case participants do
-        participants when is_list(participants) and length(participants) > 0 ->
+        participants when is_list(participants) and participants != [] ->
           invalid = Enum.reject(participants, &(is_binary(&1) and String.length(&1) > 0))
           if Enum.empty?(invalid), do: [], else: [participants: "contains invalid participant IDs"]
 

@@ -302,7 +302,7 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
   defp calculate_avg_response_times(response_times) do
     response_times
     |> Enum.map(fn {resource, times} ->
-      avg_time = if length(times) > 0 do
+      avg_time = if times != [] do
         Enum.sum(times) / length(times)
       else
         0

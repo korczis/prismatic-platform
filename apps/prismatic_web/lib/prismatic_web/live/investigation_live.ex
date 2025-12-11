@@ -807,7 +807,7 @@ defmodule PrismaticWeb.InvestigationLive do
             </div>
           </div>
 
-          <%= if length(@anomalies) > 0 do %>
+          <%= if @anomalies != [] do %>
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
                 🚨 Detected Anomalies

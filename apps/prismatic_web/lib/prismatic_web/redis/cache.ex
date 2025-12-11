@@ -430,7 +430,7 @@ defmodule PrismaticWeb.Redis.Cache do
 
   defp scan_and_delete(pattern, cursor \\ "0", deleted \\ 0) do
     case Redis.command(["SCAN", cursor, "MATCH", pattern, "COUNT", "100"]) do
-      {:ok, [next_cursor, keys]} when is_list(keys) and length(keys) > 0 ->
+      {:ok, [next_cursor, keys]} when is_list(keys) and keys != [] ->
         # Delete found keys
         {:ok, count} = Redis.command(["DEL" | keys])
 

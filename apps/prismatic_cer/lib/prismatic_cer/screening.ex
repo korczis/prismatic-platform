@@ -226,7 +226,7 @@ defmodule PrismaticCer.Screening do
     successful = Enum.filter(results, &match?({:ok, _}, &1)) |> Enum.map(&elem(&1, 1))
     failed = Enum.filter(results, &match?({:error, _, _}, &1))
 
-    if length(failed) > 0 do
+    if failed != [] do
       Logger.warning("Batch screening: #{length(successful)} successful, #{length(failed)} failed")
     end
 

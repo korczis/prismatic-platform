@@ -303,13 +303,13 @@ defmodule PrismaticCore.Auth.RateLimiter do
     # Get current requests in window
     current_requests = get_requests_in_window(state.rate_limit_table, key, current_time, window_ms)
 
-    if length(current_requests) >= max_requests do
+    if Enum.count(current_requests) >= max_requests do
       # Rate limited - calculate retry after
       # Handle edge case: if current_requests is empty (max_requests = 0), use full window
-      oldest_request = if length(current_requests) > 0, do: Enum.min(current_requests), else: current_time
+      oldest_request = if current_requests != [], do: Enum.min(current_requests), else: current_time
       retry_after_ms = max(0, window_ms - (current_time - oldest_request))
 
-      Logger.debug("Rate limit exceeded for #{key}: #{length(current_requests)}/#{max_requests}")
+      Logger.debug("Rate limit exceeded for #{key}: #{Enum.count(current_requests)}/#{max_requests}")
       {:reply, {:error, :rate_limited, retry_after_ms}, state}
     else
       # Add current request timestamp
@@ -318,7 +318,7 @@ defmodule PrismaticCore.Auth.RateLimiter do
       # Track for cleanup
       :ets.insert(state.cleanup_table, {key, current_time + window_ms})
 
-      Logger.debug("Rate limit check passed for #{key}: #{length(current_requests) + 1}/#{max_requests}")
+      Logger.debug("Rate limit check passed for #{key}: #{Enum.count(current_requests) + 1}/#{max_requests}")
       {:reply, :ok, state}
     end
   end
@@ -334,11 +334,11 @@ defmodule PrismaticCore.Auth.RateLimiter do
     key = rate_limit_key(identifier, category)
     current_requests = get_requests_in_window(state.rate_limit_table, key, current_time, window_ms)
 
-    oldest_request = if length(current_requests) > 0, do: Enum.min(current_requests), else: current_time
+    oldest_request = if current_requests != [], do: Enum.min(current_requests), else: current_time
     reset_at = oldest_request + window_ms
 
     status = %{
-      requests: length(current_requests),
+      requests: Enum.count(current_requests),
       window_ms: window_ms,
       max_requests: max_requests,
       reset_at: reset_at
@@ -418,8 +418,8 @@ defmodule PrismaticCore.Auth.RateLimiter do
       :ets.match_delete(state.cleanup_table, {key, :_})
     end)
 
-    if length(expired_entries) > 0 do
-      Logger.debug("Cleaned up #{length(expired_entries)} expired rate limit entries")
+    if expired_entries != [] do
+      Logger.debug("Cleaned up #{Enum.count(expired_entries)} expired rate limit entries")
     end
 
     # Schedule next cleanup

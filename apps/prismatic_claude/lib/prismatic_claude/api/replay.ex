@@ -431,7 +431,7 @@ defmodule PrismaticClaude.API.Replay do
     error_penalty = if replay.error, do: -0.3, else: 0.0
 
     # MCP switches suggest intelligent routing
-    mcp_bonus = if length(replay.mcp_switches) > 0, do: 0.1, else: 0.0
+    mcp_bonus = if replay.mcp_switches != [], do: 0.1, else: 0.0
 
     quality = base_quality + speed_bonus + output_bonus + error_penalty + mcp_bonus
     max(0.0, min(1.0, quality))
@@ -572,7 +572,7 @@ defmodule PrismaticClaude.API.Replay do
         end
       end)
 
-    if length(content_lengths) > 0 do
+    if content_lengths != [] do
       %{
         avg_chunk_size: Enum.sum(content_lengths) / length(content_lengths),
         max_chunk_size: Enum.max(content_lengths),
@@ -607,7 +607,7 @@ defmodule PrismaticClaude.API.Replay do
     base_value = 0.5
 
     # Novel patterns have higher learning value
-    novelty_bonus = if length(replay.mcp_switches) > 0, do: 0.2, else: 0.0
+    novelty_bonus = if replay.mcp_switches != [], do: 0.2, else: 0.0
 
     # Successful completions are valuable
     success_bonus = if replay.status == :completed, do: 0.2, else: 0.0

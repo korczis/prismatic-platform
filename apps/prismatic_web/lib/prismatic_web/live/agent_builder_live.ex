@@ -534,7 +534,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
           
     <!-- Validation Errors -->
           <div
-            :if={length(@validation_errors) > 0}
+            :if={@validation_errors != []}
             class="mt-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg"
           >
             <h3 class="text-sm font-medium text-red-800 dark:text-red-200 mb-2">
@@ -581,7 +581,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
 
             <button
               phx-click="deploy_agent"
-              disabled={@loading or length(@validation_errors) > 0}
+              disabled={@loading or @validation_errors != []}
               class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <%= if @loading do %>

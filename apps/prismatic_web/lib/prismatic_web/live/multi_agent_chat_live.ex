@@ -274,7 +274,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
           <% end %>
         </div>
 
-        <%= if @selected_society && length(@agents) > 0 do %>
+        <%= if @selected_society && @agents != [] do %>
           <!-- Chat Interface -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
             <!-- Messages Area -->

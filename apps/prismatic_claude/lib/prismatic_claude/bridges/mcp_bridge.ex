@@ -548,7 +548,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       end
     end)
 
-    if length(failed) > 0 do
+    if failed != [] do
       Logger.warning("MCP Bridge: Failed to connect to #{length(failed)} tools: #{inspect(failed)}")
     end
 

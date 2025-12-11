@@ -627,8 +627,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
            started: length(type_events),
            completed: completed,
            failed: failed,
-           success_rate:
-             if(length(type_events) > 0, do: Float.round(completed / length(type_events) * 100, 2), else: 0.0)
+           success_rate: if(type_events == [], do: 0.0, else: Float.round(completed / length(type_events) * 100, 2))
          }}
       end)
 
@@ -666,7 +665,7 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
            max_duration_ms: Enum.max(durations, fn -> 0 end),
            min_duration_ms: Enum.min(durations, fn -> 0 end),
            success_rate:
-             if(length(agent_events) > 0, do: Float.round(success_count / length(agent_events) * 100, 2), else: 0.0)
+             if(agent_events == [], do: 0.0, else: Float.round(success_count / length(agent_events) * 100, 2))
          }}
       end)
 

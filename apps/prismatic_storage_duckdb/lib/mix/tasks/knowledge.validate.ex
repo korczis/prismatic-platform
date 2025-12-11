@@ -116,7 +116,7 @@ defmodule Mix.Tasks.Knowledge.Validate do
         missing_tables =
           Enum.filter(required_tables, fn table -> table not in table_names end)
 
-        if length(missing_tables) > 0 do
+        if missing_tables != [] do
           if verbose,
             do: IO.puts("   ✗ Missing tables: #{Enum.join(missing_tables, ", ")}")
 

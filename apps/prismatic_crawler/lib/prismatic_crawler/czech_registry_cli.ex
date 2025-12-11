@@ -604,7 +604,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   defp display_intelligence_insights_summary(insights) do
     return_if_nil(insights)
 
-    if length(insights) > 0 do
+    if insights != [] do
       IO.puts("""
 
       ══════════════════════════════════════════════════════════════
@@ -627,7 +627,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   defp display_recommendations_summary(recommendations) do
     return_if_nil(recommendations)
 
-    if length(recommendations) > 0 do
+    if recommendations != [] do
       IO.puts("""
 
       ══════════════════════════════════════════════════════════════
@@ -640,7 +640,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
       medium_priority = Enum.filter(recommendations, &(Map.get(&1, :priority) == :medium))
       low_priority = Enum.filter(recommendations, &(Map.get(&1, :priority) == :low))
 
-      if length(high_priority) > 0 do
+      if high_priority != [] do
         IO.puts("🔴 HIGH PRIORITY:")
 
         Enum.each(high_priority, fn rec ->
@@ -654,7 +654,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
         IO.puts("")
       end
 
-      if length(medium_priority) > 0 do
+      if medium_priority != [] do
         IO.puts("🟡 MEDIUM PRIORITY:")
 
         Enum.each(medium_priority, fn rec ->
@@ -664,7 +664,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
         IO.puts("")
       end
 
-      if length(low_priority) > 0 do
+      if low_priority != [] do
         IO.puts("🟢 LOW PRIORITY:")
 
         Enum.each(low_priority, fn rec ->

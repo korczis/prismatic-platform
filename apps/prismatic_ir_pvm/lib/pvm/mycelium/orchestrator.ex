@@ -432,7 +432,7 @@ defmodule PVM.Mycelium.Orchestrator do
           end
         end)
 
-      if length(agents) > 0 do
+      if agents != [] do
         # Track resource allocation
         track_mycelium_resource(exec_id, :agents, length(agents), %{
           coordination_id: coordination_id,

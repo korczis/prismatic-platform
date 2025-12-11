@@ -50,7 +50,7 @@ defmodule Mix.Tasks.Mcp.Config do
       Keyword.get(opts, :disable) ->
         disable_server(Keyword.get(opts, :disable))
 
-      Keyword.get(opts, :set_priority) && length(positional) > 0 ->
+      Keyword.get(opts, :set_priority) && positional != [] ->
         set_priority(Keyword.get(opts, :set_priority), List.first(positional))
 
       true ->

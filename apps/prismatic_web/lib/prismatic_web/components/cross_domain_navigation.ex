@@ -243,7 +243,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
     assigns = assign(assigns, :suggestions, suggestions)
 
     ~H"""
-    <%= if length(@suggestions) > 0 do %>
+    <%= if @suggestions != [] do %>
       <div class="p-4 border-b border-gray-100 dark:border-gray-800">
         <div class="flex items-center space-x-2 mb-3">
           <.icon name="hero-light-bulb" class="w-4 h-4 text-amber-500" />

@@ -227,7 +227,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
               </div>
             </div>
 
-            <div :if={length(@metrics.ets.tables) == 0} class="text-center py-8">
+            <div :if={@metrics.ets.tables == []} class="text-center py-8">
               <.icon name="table-cells" class="w-12 h-12 text-gray-400 mx-auto mb-2" />
               <p class="text-gray-500 dark:text-gray-400">No ETS tables found</p>
             </div>

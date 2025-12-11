@@ -162,14 +162,14 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzer do
   Analyze trend patterns and provide insights
   """
   def analyze_patterns(history) do
-    if length(history) >= 10 do
+    if history == [] do
+      %{}
+    else
       %{
         volatility: calculate_volatility(history),
         trend_strength: calculate_trend_strength(history),
         recent_acceleration: detect_acceleration(history)
       }
-    else
-      %{}
     end
   end
 

@@ -86,7 +86,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
 
       iex> sections = %{"objective" => "Test", "actions" => ["Create file"]}
       iex> {:ok, nodes, edges} = GraphBuilder.build(sections)
-      iex> length(nodes) > 0
+      iex> nodes != []
       true
   """
   @spec build(session_sections(), keyword()) :: build_result()
@@ -114,7 +114,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
 
       iex> sections = %{"objective" => "Test objective"}
       iex> {:ok, contexts} = GraphBuilder.extract_node_contexts(sections)
-      iex> length(contexts) > 0
+      iex> contexts != []
       true
   """
   @spec extract_node_contexts(session_sections()) :: {:ok, [node_context()]} | {:error, term()}

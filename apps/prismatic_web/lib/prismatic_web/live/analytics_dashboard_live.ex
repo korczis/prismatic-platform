@@ -679,7 +679,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             {length(@agents)}
           </div>
           <div class="mt-2 text-sm text-blue-600 dark:text-blue-400">
-            Avg performance: {if(length(@agents) > 0,
+            Avg performance: {if(@agents != [],
               do: Float.round(Enum.reduce(@agents, 0, fn a, acc -> acc + a.performance_score end) / length(@agents), 1),
               else: 0
             )}
@@ -704,7 +704,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             {length(@anomalies)}
           </div>
           <div class="mt-2 text-sm text-red-600 dark:text-red-400">
-            {if(length(@anomalies) > 0, do: "Action required", else: "All clear")}
+            {if(@anomalies != [], do: "Action required", else: "All clear")}
           </div>
         </div>
       </div>

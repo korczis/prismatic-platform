@@ -102,7 +102,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
         </div>
         
     <!-- Tags -->
-        <%= if @app.tags && length(@app.tags) > 0 do %>
+        <%= if @app.tags && @app.tags != [] do %>
           <div class="mb-4">
             <div class="flex flex-wrap gap-1">
               <%= for tag <- Enum.take(@app.tags, 3) do %>

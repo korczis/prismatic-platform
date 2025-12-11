@@ -330,7 +330,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                   />
                 </div>
 
-                <%= if length(@search_results) > 0 do %>
+                <%= if @search_results != [] do %>
                   <div class="max-h-96 overflow-y-auto">
                     <%= for {category, operations} <- group_operations_by_category(@search_results) do %>
                       <div class="p-2">
@@ -427,7 +427,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                   </span>
                 </h3>
 
-                <%= if length(@favorite_operations) > 0 do %>
+                <%= if @favorite_operations != [] do %>
                   <div class="space-y-2" phx-hook="FavoritesManager" id="favorites-list">
                     <%= for {operation_id, index} <- Enum.with_index(@favorite_operations) do %>
                       <% operation = get_operation_by_id(operation_id) %>
@@ -485,7 +485,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                   Recent Operations
                 </h3>
 
-                <%= if length(@recent_operations) > 0 do %>
+                <%= if @recent_operations != [] do %>
                   <div class="space-y-3">
                     <%= for execution <- Enum.take(@recent_operations, 10) do %>
                       <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">

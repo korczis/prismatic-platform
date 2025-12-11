@@ -876,7 +876,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   defp parse_insolvency_response(body, identifier) do
     # Parse insolvency register response
     case Jason.decode(body) do
-      {:ok, %{"upadci" => proceedings}} when is_list(proceedings) and length(proceedings) > 0 ->
+      {:ok, %{"upadci" => proceedings}} when is_list(proceedings) and proceedings != [] ->
         %{
           identifier: identifier,
           status: :insolvency_found,

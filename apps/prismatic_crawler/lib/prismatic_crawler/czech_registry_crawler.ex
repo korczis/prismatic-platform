@@ -1359,7 +1359,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
     # Check for insolvency proceedings
     insolvency_results = get_in(all_results, [:isir, :results]) || []
-    critical = if length(insolvency_results) > 0 do
+    critical = if insolvency_results != [] do
       ["Insolvency proceedings identified" | critical]
     else
       critical
@@ -1554,7 +1554,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     %{
       full_ownership: Enum.count(shares, &(&1 == 1.0)),
       partial_ownership: Enum.count(shares, &(&1 < 1.0)),
-      average_share: (if length(shares) > 0, do: Enum.sum(shares) / length(shares), else: 0)
+      average_share: (if shares != [], do: Enum.sum(shares) / length(shares), else: 0)
     }
   end
 
@@ -1650,7 +1650,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     total_cases = length(court_results) + length(insolvency_results)
 
     risk_level = cond do
-      length(insolvency_results) > 0 -> :high
+      insolvency_results != [] -> :high
       total_cases > 3 -> :medium
       total_cases > 0 -> :low
       true -> :minimal
@@ -1666,7 +1666,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp identify_legal_risk_factors(court_results, insolvency_results) do
     factors = []
 
-    factors = if length(insolvency_results) > 0 do
+    factors = if insolvency_results != [] do
       ["History of insolvency proceedings" | factors]
     else
       factors
@@ -1759,7 +1759,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     factors = []
 
     insolvency_results = get_in(all_results, [:isir, :results]) || []
-    factors = if length(insolvency_results) > 0 do
+    factors = if insolvency_results != [] do
       ["Historical insolvency proceedings" | factors]
     else
       factors
@@ -1897,7 +1897,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       String.contains?(case_type, "rozvod") or String.contains?(case_type, "divorce")
     end)
 
-    if length(divorce_cases) > 0 do
+    if divorce_cases != [] do
       %{
         confirmed_divorces: length(divorce_cases),
         divorce_years: Enum.map(divorce_cases, fn case ->
@@ -1955,7 +1955,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp assess_professional_standing(professional_results) do
-    if length(professional_results) > 0 do
+    if professional_results != [] do
       %{
         standing: :professional_credentials_identified,
         credential_count: length(professional_results),
@@ -2013,7 +2013,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp analyze_statistical_compliance(statistical_results) do
     %{
       statistical_records: length(statistical_results),
-      assessment: if length(statistical_results) > 0 do
+      assessment: if statistical_results != [] do
         "Statistical office records found"
       else
         "No statistical office records identified"

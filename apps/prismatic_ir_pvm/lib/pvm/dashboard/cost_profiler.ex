@@ -1489,7 +1489,7 @@ defmodule PVM.Dashboard.CostProfiler do
     window_start = DateTime.add(DateTime.utc_now(), -state.config.analysis_window_hours, :hour)
     records = get_records_in_window(state.cost_table, window_start, DateTime.utc_now())
 
-    score = if length(records) > 0 do
+    score = if records != [] do
       avg_variance = Enum.sum(Enum.map(records, & abs(&1.variance.percentage))) / length(records)
       variance_penalty = min(avg_variance * 0.2, 20) # Lose up to 20 points for high variance
 

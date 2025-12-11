@@ -304,7 +304,7 @@ defmodule PrismaticWeb.FlowbiteController do
 
     # Test cache by getting summary size
     summary = FlowbiteKnowledge.get_summary()
-    cache_ready = String.length(summary) > 0
+    cache_ready = match?({:ok, _}, summary)
 
     json(conn, %{
       status: "healthy",

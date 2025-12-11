@@ -958,7 +958,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
           "ml-#{@level * 4}"
         ]}
       >
-        <%= if @node.children && length(@node.children) > 0 do %>
+        <%= if @node.children && @node.children != [] do %>
           <button
             phx-click="expand_node"
             phx-value-node_id={@node.id}

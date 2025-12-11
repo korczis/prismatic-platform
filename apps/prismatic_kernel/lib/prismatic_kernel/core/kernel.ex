@@ -758,7 +758,7 @@ defmodule PrismaticKernel.Core.Kernel do
     # Verify that changes were successfully applied
     # Check file modifications, line counts, etc.
     case application_result do
-      %{files_modified: files} when is_list(files) and length(files) > 0 ->
+      %{files_modified: files} when is_list(files) and files != [] ->
         {:ok, %{files_modified: length(files), status: :applied}}
       _ ->
         {:ok, %{files_modified: 0, status: :no_changes}}

@@ -456,7 +456,7 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinator do
       |> MapSet.size()
 
     capability_ratio =
-      if length(query.requirements) > 0 do
+      if query.requirements != [] do
         capability_overlap / length(query.requirements)
       else
         0.5
@@ -711,7 +711,7 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinator do
 
     # Phase 1: Sequential consultation with priority agents
     phase1_result =
-      if length(priority_agents) > 0 do
+      if priority_agents != [] do
         execute_sequential_consultation(priority_agents, query, div(timeout, 2))
       else
         {:ok, []}
@@ -724,7 +724,7 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinator do
         enriched_query = enrich_query_with_context(query, context)
 
         phase2_result =
-          if length(regular_agents) > 0 do
+          if regular_agents != [] do
             execute_parallel_consultation(regular_agents, enriched_query, div(timeout, 2))
           else
             {:ok, []}
@@ -922,7 +922,7 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinator do
       |> Enum.take(5)
       |> Enum.join(", ")
 
-    if String.length(enhancements) > 0 do
+    if enhancements != "" do
       "#{base} (considering: #{enhancements})"
     else
       base

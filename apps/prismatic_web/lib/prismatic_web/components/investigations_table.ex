@@ -110,7 +110,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
             </div>
             
     <!-- Bulk Actions (shown when items selected) -->
-            <%= if length(@selected_ids) > 0 do %>
+            <%= if @selected_ids != [] do %>
               <div class="flex gap-2">
                 <button
                   type="button"
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 <input
                   type="checkbox"
                   phx-click={@on_select_all}
-                  checked={length(@selected_ids) == length(@investigations) && length(@investigations) > 0}
+                  checked={length(@selected_ids) == length(@investigations) && @investigations != []}
                   class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                 />
               </th>
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
             </tr>
           </thead>
           <tbody>
-            <%= if length(@investigations) == 0 do %>
+            <%= if @investigations == [] do %>
               <tr>
                 <td colspan="9" class="px-6 py-12 text-center">
                   <div class="flex flex-col items-center">

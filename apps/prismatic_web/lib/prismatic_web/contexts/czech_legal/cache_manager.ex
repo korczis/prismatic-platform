@@ -703,7 +703,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     if is_nil(conn) do
       {:error, :redis_connection_failed}
     else
-      if is_binary(cache_key) and String.length(cache_key) > 0 do
+      if is_binary(cache_key) and cache_key != [] do
         # Return miss for now (placeholder for actual Redis implementation)
         {:ok, nil}
       else
@@ -723,7 +723,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
       is_nil(conn) ->
         {:error, :redis_connection_failed}
 
-      not is_binary(cache_key) or String.length(cache_key) == 0 ->
+      not is_binary(cache_key) or cache_key == "" ->
         {:error, :invalid_cache_key}
 
       not is_integer(ttl_seconds) or ttl_seconds <= 0 ->

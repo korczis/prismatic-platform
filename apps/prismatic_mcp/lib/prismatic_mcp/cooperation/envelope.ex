@@ -141,7 +141,7 @@ defmodule PrismaticMcp.Cooperation.Envelope do
     required_keys = [:steps]
 
     with :ok <- validate_required_keys(payload, required_keys) do
-      if is_list(payload.steps) and length(payload.steps) > 0 do
+      if is_list(payload.steps) and payload.steps != [] do
         :ok
       else
         {:error, :invalid_steps}

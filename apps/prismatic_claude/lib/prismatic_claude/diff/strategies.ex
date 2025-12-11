@@ -226,8 +226,8 @@ defmodule PrismaticClaude.Diff.Strategies do
       # Update batch status
       final_status =
         cond do
-          length(failed_entries) > 0 -> :failed
-          length(skipped_entries) > 0 -> :completed_with_skips
+          failed_entries != [] -> :failed
+          skipped_entries != [] -> :completed_with_skips
           true -> :completed
         end
 
@@ -952,7 +952,7 @@ defmodule PrismaticClaude.Diff.Strategies do
 
     Enum.filter(potential_deps, fn dep ->
       # Would check if file exists in actual implementation
-      String.length(dep) > 0
+      dep != []
     end)
   end
 
@@ -1041,7 +1041,7 @@ defmodule PrismaticClaude.Diff.Strategies do
           rollback_completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
-        if length(failed) > 0 do
+        if failed != [] do
           Logger.warning("Rollback partially completed: #{length(restored)} restored, #{length(failed)} failed")
         else
           Logger.info("Rollback completed successfully: #{length(restored)} files restored")

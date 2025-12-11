@@ -480,7 +480,7 @@ defmodule PrismaticClaude.Societies.Audit do
     # Validate that events have proper user attribution
     missing_user = Enum.count(events, fn event ->
       user = event["user"] || ""
-      String.length(user) == 0 || user == "unknown"
+      user == "" || user == "unknown"
     end)
 
     total_events = length(events)

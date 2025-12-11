@@ -600,7 +600,7 @@ defmodule PrismaticClaude.Energy do
       else
         # Fallback calculation
         total_consumed = total_consumed(state.component_allocation)
-        if length(state.consumption_history) > 0 do
+        if state.consumption_history != [] do
           total_consumed / length(state.consumption_history)
         else
           0.0

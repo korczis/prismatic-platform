@@ -944,7 +944,7 @@ defmodule PrismaticClaude.Blackboard do
   defp analyze_evolution_patterns do
     patterns = search_patterns(:evolution_trend)
 
-    if length(patterns) > 0 do
+    if patterns != [] do
       fitness_trend = patterns |> Enum.map(&(&1.fitness_improvement)) |> calculate_trend()
       diversity_trend = patterns |> Enum.map(&(&1.genetic_diversity)) |> calculate_trend()
 

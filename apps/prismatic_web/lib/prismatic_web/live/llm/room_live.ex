@@ -584,7 +584,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
           </div>
           
     <!-- Typing Indicators -->
-          <%= if length(@typing_users) > 0 do %>
+          <%= if @typing_users != [] do %>
             <div class="flex items-center space-x-2 text-sm text-gray-400 italic">
               <div class="flex space-x-1">
                 <div

@@ -212,7 +212,7 @@ defmodule PrismaticWeb.LlmHubLive do
 
   # Helper: Select first society if none selected
   defp maybe_select_first_society(socket) do
-    if socket.assigns.current_society == nil and length(socket.assigns.societies) > 0 do
+    if socket.assigns.current_society == nil and socket.assigns.societies != [] do
       [first_society | _] = socket.assigns.societies
       agents = load_agents_for_society(first_society.id)
 
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.LlmHubLive do
 
   # Helper: Select first agent if none selected
   defp maybe_select_first_agent(socket) do
-    if socket.assigns.current_agent == nil and length(socket.assigns.agents) > 0 do
+    if socket.assigns.current_agent == nil and socket.assigns.agents != [] do
       [first_agent | _] = socket.assigns.agents
       conversations = load_conversations_for_agent(first_agent.id)
 
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.LlmHubLive do
 
   # Helper: Select first conversation if none selected
   defp maybe_select_first_conversation(socket) do
-    if socket.assigns.current_conversation == nil and length(socket.assigns.conversations) > 0 do
+    if socket.assigns.current_conversation == nil and socket.assigns.conversations != [] do
       [first_conversation | _] = socket.assigns.conversations
       load_conversation(socket, first_conversation.id)
     else

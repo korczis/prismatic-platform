@@ -27,6 +27,9 @@ defmodule PrismaticWeb.CzechEntitiesLive do
   @entity_types [:legal, :corporate, :financial, :real_estate]
   @per_page 20
 
+  # Memory Safety: Whitelist of valid data classification atoms
+  @valid_data_classifications ~w(legal corporate financial real_estate all)a
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -225,4 +228,21 @@ defmodule PrismaticWeb.CzechEntitiesLive do
   defp total_pages(total_count, per_page \\ @per_page) do
     ceil(total_count / per_page)
   end
+
+  # Memory Safety: Convert data classification string to atom using whitelist
+  # This prevents atom table exhaustion from untrusted input
+  @spec safe_data_classification_atom(String.t() | nil) :: atom()
+  def safe_data_classification_atom(nil), do: :all
+  def safe_data_classification_atom(""), do: :all
+
+  def safe_data_classification_atom(classification) when is_binary(classification) do
+    case Enum.find(@valid_data_classifications, fn atom ->
+           Atom.to_string(atom) == classification
+         end) do
+      nil -> :all
+      atom -> atom
+    end
+  end
+
+  def safe_data_classification_atom(_), do: :all
 end

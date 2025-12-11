@@ -397,20 +397,20 @@ defmodule PrismaticWeb.RevenueEngine.ConversionOptimizer do
   end
 
   defp calculate_trial_usage_score(trials) do
-    if length(trials) > 0 do
+    if trials == [] do
+      0.0
+    else
       # This would calculate based on actual usage metrics
       0.67
-    else
-      0.0
     end
   end
 
   defp predict_trial_conversion_rate(trials) do
-    if length(trials) > 0 do
+    if trials == [] do
+      0.0
+    else
       # This would use ML models to predict conversion rate
       22.5
-    else
-      0.0
     end
   end
 end

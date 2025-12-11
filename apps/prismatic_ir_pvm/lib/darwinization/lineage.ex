@@ -245,7 +245,7 @@ defmodule Darwinization.Lineage do
   defp validate_version_format(_), do: {:error, :invalid_version_format}
 
   defp validate_task_type_format(task_type) when is_binary(task_type) do
-    if String.length(task_type) > 0 and Regex.match?(~r/^[a-z_]+$/, task_type) do
+    if task_type != "" and Regex.match?(~r/^[a-z_]+$/, task_type) do
       :ok
     else
       {:error, :invalid_task_type_format}
@@ -275,7 +275,7 @@ defmodule Darwinization.Lineage do
   defp validate_ir_case(ir_case_ref) when is_binary(ir_case_ref) do
     # For file path references, we'd need to load and validate
     # For now, just check it's a non-empty string
-    if String.length(ir_case_ref) > 0 do
+    if ir_case_ref != "" do
       :ok
     else
       {:error, :invalid_ir_case_ref}

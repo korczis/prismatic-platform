@@ -208,8 +208,8 @@ defmodule PrismaticWeb.AgentRegistryController do
       success_metrics: agent.success_metrics || [],
       metadata: %{
         file_path: Path.relative_to_cwd(agent.file_path || ""),
-        has_capabilities: length(agent.capabilities || []) > 0,
-        has_sources: length(agent.primary_sources || []) > 0,
+        has_capabilities: (agent.capabilities || []) != [],
+        has_sources: (agent.primary_sources || []) != [],
         multilingual: length(agent.languages || []) > 1
       }
     }

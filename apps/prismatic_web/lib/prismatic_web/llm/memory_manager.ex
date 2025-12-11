@@ -1182,7 +1182,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       :ets.delete(state.short_term_memories, key)
     end)
 
-    if length(expired_keys) > 0 do
+    if expired_keys != [] do
       Logger.info("Cleaned up #{length(expired_keys)} expired memories")
     end
 

@@ -779,7 +779,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     socket =
       socket
       |> assign(:search_suggestions, suggestions)
-      |> assign(:show_suggestions, length(suggestions) > 0)
+      |> assign(:show_suggestions, suggestions != [])
 
     {:noreply, socket}
   end

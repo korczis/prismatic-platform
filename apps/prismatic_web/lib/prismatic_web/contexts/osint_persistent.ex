@@ -687,11 +687,11 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   end
 
   defp calculate_average_completion(reports) do
-    if length(reports) > 0 do
+    if reports == [] do
+      0.0
+    else
       total = Enum.sum(Enum.map(reports, fn r -> r.status.completion_percentage end))
       total / length(reports)
-    else
-      0.0
     end
   end
 

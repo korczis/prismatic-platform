@@ -132,7 +132,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
           <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white mb-4">
             Audit Trail
           </h3>
-          <%= if @execution.audit_trail && length(@execution.audit_trail) > 0 do %>
+          <%= if @execution.audit_trail && @execution.audit_trail != [] do %>
             <div class="flow-root">
               <ul role="list" class="-mb-8">
                 <%= for {event, idx} <- Enum.with_index(@execution.audit_trail) do %>

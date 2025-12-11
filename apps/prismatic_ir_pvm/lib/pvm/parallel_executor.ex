@@ -733,7 +733,7 @@ defmodule PVM.ParallelExecutor do
 
   @spec calculate_parallel_efficiency(execution_state()) :: float()
   defp calculate_parallel_efficiency(state) do
-    if length(state.parallel_groups) > 0 do
+    if state.parallel_groups != [] do
       total_instructions = MapSet.size(state.completed_instructions) + map_size(state.failed_instructions)
       ideal_sequential_groups = total_instructions
       actual_groups = length(state.parallel_groups)
