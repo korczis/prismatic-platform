@@ -1054,7 +1054,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
       end)
 
     average_confidence =
-      if length(confidences) > 0 do
+      if confidences != [] do
         Enum.sum(confidences) / length(confidences)
       else
         0.0

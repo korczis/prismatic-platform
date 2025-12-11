@@ -502,7 +502,7 @@ defmodule Prismatic.Agents.Eliminator do
     policy = input["POLICY"]
 
     {decisions, logs} =
-      if policy["require_author_confirmation"] && length(conflicts) > 0 do
+      if policy["require_author_confirmation"] && conflicts != [] do
         # In production, emit AUTHOR_REQUEST and wait for AUTHOR_RESPONSE
         waiting_log =
           log("CLARIFY", "INFO", "Awaiting author response", %{
@@ -629,7 +629,7 @@ defmodule Prismatic.Agents.Eliminator do
         "overview" => %{
           "claims" => length(claims),
           "conflicts" => length(conflicts),
-          "severity_max" => if(length(conflicts) > 0, do: "high", else: nil)
+          "severity_max" => if(conflicts != [], do: "high", else: nil)
         },
         "conflicts" => conflicts,
         "unblocked_by" => [],

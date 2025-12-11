@@ -801,7 +801,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
       case_record ->
         agents = Map.get(@agent_pools, case_record.identifier_type, [])
 
-        if length(agents) > 0 do
+        if agents != [] do
           {:ok, agents}
         else
           {:error, :no_agents_available}

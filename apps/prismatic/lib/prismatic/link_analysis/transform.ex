@@ -885,7 +885,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
       reachable_distances = Enum.reject(distances, &(&1 == :infinity))
 
       closeness =
-        if length(reachable_distances) > 0 do
+        if reachable_distances != [] do
           avg_distance = Enum.sum(reachable_distances) / length(reachable_distances)
           1.0 / avg_distance
         else
@@ -1052,7 +1052,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
         # Find most common label among neighbors
         neighbors = Map.get(adjacency, node_id, [])
 
-        if length(neighbors) > 0 do
+        if neighbors != [] do
           neighbor_labels =
             Enum.map(neighbors, fn neighbor_id ->
               Map.get(acc, neighbor_id)

@@ -617,7 +617,7 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
           |> Enum.reject(&is_nil/1)
       end
 
-    if length(patterns_to_propagate) > 0 do
+    if patterns_to_propagate != [] do
       propagate_to_mycelial_network(patterns_to_propagate)
 
       result = %{
@@ -638,7 +638,7 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
       try do
         patterns = perform_targeted_emergence_detection(domains, detection_params, state)
 
-        if length(patterns) > 0 do
+        if patterns != [] do
           GenServer.cast(self(), {:emergence_patterns_detected, patterns})
         end
       rescue
@@ -672,7 +672,7 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
       try do
         patterns = perform_full_emergence_scan(state)
 
-        if length(patterns) > 0 do
+        if patterns != [] do
           Logger.info("Emergence detection cycle completed", patterns_detected: length(patterns))
 
           # Send detected patterns back to orchestrator
@@ -911,7 +911,7 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
   end
 
   defp calculate_avg_fitness(patterns) do
-    if length(patterns) > 0 do
+    if patterns != [] do
       total_fitness =
         Enum.reduce(patterns, 0.0, fn pattern, acc ->
           acc + Map.get(pattern, :fitness_score, 0.0)
@@ -1673,7 +1673,7 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
         pattern.strength >= 0.7 and pattern.novelty >= 0.7
       end)
 
-    if length(high_value_patterns) > 0 do
+    if high_value_patterns != [] do
       Logger.info(
         "Propagating #{length(high_value_patterns)} emergence patterns to mycelial network"
       )

@@ -150,7 +150,11 @@ defmodule Prismatic.Performance.Patterns.NonBlockingRetry do
         # This keeps the caller process responsive during the delay
         task =
           Task.async(fn ->
-            :timer.sleep(delay)
+            # ARCHER SUPREME FIX: Use receive/after for Task-isolated delay
+            receive do
+            after
+              delay -> :retry_delay_complete
+            end
 
             execute_with_retry_impl(
               operation,

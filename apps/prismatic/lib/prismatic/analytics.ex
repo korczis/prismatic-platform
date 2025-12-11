@@ -591,11 +591,11 @@ defmodule Prismatic.Analytics do
       # Determine primary pattern from strongest trait
       # SAFETY: Keep as strings to prevent memory exhaustion from database slugs
       primary_pattern =
-        if length(traits) > 0 do
+        if Enum.empty?(traits) do
+          "unknown"
+        else
           strongest = Enum.max_by(traits, & &1.strength, fn -> nil end)
           strongest && strongest.trait.slug
-        else
-          "unknown"
         end
 
       # Determine secondary pattern from second strongest
@@ -610,10 +610,10 @@ defmodule Prismatic.Analytics do
 
       # Pattern strength based on average trait strength
       pattern_strength =
-        if length(traits) > 0 do
-          Enum.map(traits, & &1.strength) |> Enum.sum() |> Kernel./(length(traits))
-        else
+        if Enum.empty?(traits) do
           0.0
+        else
+          Enum.map(traits, & &1.strength) |> Enum.sum() |> Kernel./(length(traits))
         end
 
       # Pattern consistency based on trait stability
@@ -758,7 +758,7 @@ defmodule Prismatic.Analytics do
                 end)
 
               # Average response time in seconds
-              if length(deltas) > 0 do
+              if deltas != [] do
                 Enum.sum(deltas) / length(deltas)
               else
                 120

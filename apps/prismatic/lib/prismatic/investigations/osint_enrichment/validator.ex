@@ -848,7 +848,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   defp validate_relationship_targets(entity) do
     relationships = Map.get(entity, :relationships, [])
 
-    if is_list(relationships) and length(relationships) > 0 do
+    if is_list(relationships) and relationships != [] do
       invalid_refs =
         relationships
         |> Enum.with_index()

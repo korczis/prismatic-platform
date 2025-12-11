@@ -410,8 +410,8 @@ defmodule Prismatic.ErrorLedger.Event do
       connected_nodes = [node() | Node.list()]
 
       case Enum.find(connected_nodes, fn n ->
-        Atom.to_string(n) == node_string
-      end) do
+             Atom.to_string(n) == node_string
+           end) do
         nil -> {:error, :unknown_node}
         atom -> {:ok, atom}
       end

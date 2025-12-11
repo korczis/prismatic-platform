@@ -133,7 +133,7 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
       {:ok, %{status: 200, body: html}} ->
         extracted = extract_text_from_html(html)
 
-        if String.length(extracted) > 0 do
+        if extracted != "" do
           {:ok, extracted}
         else
           {:error, :no_text_extracted}
@@ -261,7 +261,7 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
 
   defp index_for_rag(evidence_id, extracted_text) do
     # Only index if text is meaningful
-    if String.length(extracted_text) >= 10 do
+    if extracted_text != "" and byte_size(extracted_text) > 0 do
       RAG.index_evidence(evidence_id, extracted_text)
     else
       Logger.warning("Skipping RAG indexing for evidence #{evidence_id} (text too short)")

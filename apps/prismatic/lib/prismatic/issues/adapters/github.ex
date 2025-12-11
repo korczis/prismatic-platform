@@ -87,7 +87,9 @@ defmodule Prismatic.Issues.Adapters.GitHub do
         {:error, error}, acc -> %{acc | errors: [error | acc.errors]}
       end)
 
-    Logger.info("[GitHub] Sync complete: #{results.created} created, #{results.updated} updated, #{results.closed} closed")
+    Logger.info(
+      "[GitHub] Sync complete: #{results.created} created, #{results.updated} updated, #{results.closed} closed"
+    )
 
     {:ok, results}
   end
@@ -105,11 +107,12 @@ defmodule Prismatic.Issues.Adapters.GitHub do
 
         Logger.info("[GitHub] Created issue ##{github_number}: #{issue.title}")
 
-        {:ok, %{
-          external_id: to_string(github_number),
-          external_url: github_url,
-          external_system: :github
-        }}
+        {:ok,
+         %{
+           external_id: to_string(github_number),
+           external_url: github_url,
+           external_system: :github
+         }}
 
       {:ok, %{status: status, body: body}} ->
         Logger.error("[GitHub] Failed to create issue: #{status} - #{inspect(body)}")
@@ -132,7 +135,11 @@ defmodule Prismatic.Issues.Adapters.GitHub do
       github_number ->
         body = build_update_body(issue, config)
 
-        case http_patch("/repos/#{config.owner}/#{config.repo}/issues/#{github_number}", body, config) do
+        case http_patch(
+               "/repos/#{config.owner}/#{config.repo}/issues/#{github_number}",
+               body,
+               config
+             ) do
           {:ok, %{status: 200, body: response}} ->
             Logger.info("[GitHub] Updated issue ##{github_number}")
             {:ok, response}
@@ -158,7 +165,11 @@ defmodule Prismatic.Issues.Adapters.GitHub do
       github_number ->
         body = %{state: "closed"}
 
-        case http_patch("/repos/#{config.owner}/#{config.repo}/issues/#{github_number}", body, config) do
+        case http_patch(
+               "/repos/#{config.owner}/#{config.repo}/issues/#{github_number}",
+               body,
+               config
+             ) do
           {:ok, %{status: 200}} ->
             Logger.info("[GitHub] Closed issue ##{github_number}")
             {:ok, :closed}
@@ -183,7 +194,11 @@ defmodule Prismatic.Issues.Adapters.GitHub do
       github_number ->
         body = %{body: comment}
 
-        case http_post("/repos/#{config.owner}/#{config.repo}/issues/#{github_number}/comments", body, config) do
+        case http_post(
+               "/repos/#{config.owner}/#{config.repo}/issues/#{github_number}/comments",
+               body,
+               config
+             ) do
           {:ok, %{status: 201, body: response}} ->
             Logger.info("[GitHub] Added comment to issue ##{github_number}")
             {:ok, response}
@@ -223,7 +238,10 @@ defmodule Prismatic.Issues.Adapters.GitHub do
     state = Keyword.get(opts, :state, "open")
     per_page = Keyword.get(opts, :per_page, 100)
 
-    case http_get("/repos/#{config.owner}/#{config.repo}/issues?state=#{state}&per_page=#{per_page}", config) do
+    case http_get(
+           "/repos/#{config.owner}/#{config.repo}/issues?state=#{state}&per_page=#{per_page}",
+           config
+         ) do
       {:ok, %{status: 200, body: github_issues}} ->
         issues = Enum.map(github_issues, &parse_github_issue(&1, config))
         {:ok, issues}
@@ -323,8 +341,12 @@ defmodule Prismatic.Issues.Adapters.GitHub do
 
   defp build_metadata_section(issue) do
     case issue.metadata do
-      nil -> ""
-      %{} = meta when map_size(meta) == 0 -> ""
+      nil ->
+        ""
+
+      %{} = meta when map_size(meta) == 0 ->
+        ""
+
       meta ->
         """
 

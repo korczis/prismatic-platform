@@ -241,7 +241,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
          {:ok, _} <- assert_facts_to_engine(custom_state.prolog_engine, prolog_facts),
          {:ok, contradictions} <- detect_contradictions(custom_state.prolog_engine) do
       updated_custom_state =
-        if length(contradictions) > 0 do
+        if contradictions != [] do
           %{
             custom_state
             | contradiction_count: custom_state.contradiction_count + length(contradictions)
@@ -683,14 +683,14 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
       %{
         step: 2,
         description: "Results analyzed for consistency",
-        status: if(length(results) > 0, do: "success", else: "no_results")
+        status: if(results != [], do: "success", else: "no_results")
       }
     ]
   end
 
   defp calculate_inference_confidence(results) do
     # Simple confidence based on number of successful inferences
-    if length(results) > 0, do: 0.8, else: 0.2
+    if results != [], do: 0.8, else: 0.2
   end
 
   ## Utility Functions

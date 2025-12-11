@@ -358,7 +358,7 @@ defmodule Prismatic.PVM.Engine do
       iex> {:ok, engine} = Engine.run(engine)
       iex> engine.status
       :completed
-      iex> length(engine.artifacts) > 0
+      iex> engine.artifacts != []
       true
 
   """

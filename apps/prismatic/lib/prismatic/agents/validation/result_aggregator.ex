@@ -240,7 +240,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
               validation_summary: result.validation_summary,
               agent_contributions: result.agent_contributions,
               conflicts: conflicts,
-              conflict_resolution: if(length(conflicts) > 0, do: :required, else: :none),
+              conflict_resolution: if(conflicts != [], do: :required, else: :none),
               aggregation_metadata: %{
                 aggregation_time_ms: aggregation_time,
                 agent_count: map_size(aggregator.agent_results),

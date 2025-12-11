@@ -290,6 +290,7 @@ defmodule Prismatic.Issues.Tracker do
         final_state =
           if Keyword.get(opts, :auto_start, false) and created_issues != [] do
             first = List.first(created_issues)
+
             case do_transition(first.id, :start, new_state) do
               {:ok, _issue, updated} -> updated
               _ -> new_state
@@ -298,7 +299,9 @@ defmodule Prismatic.Issues.Tracker do
             new_state
           end
 
-        emit_telemetry(:batch_created, %{count: length(created_issues)}, %{source: Keyword.get(opts, :source, "text")})
+        emit_telemetry(:batch_created, %{count: length(created_issues)}, %{
+          source: Keyword.get(opts, :source, "text")
+        })
 
         {:reply, {:ok, created_issues}, final_state}
 
@@ -580,6 +583,7 @@ defmodule Prismatic.Issues.Tracker do
             :ets.insert(@ets_table, {transitioned.id, transitioned})
 
             broadcast({:issue_transitioned, transitioned, from_status, to_status})
+
             emit_telemetry(:transitioned, %{}, %{
               issue_id: issue_id,
               from: from_status,

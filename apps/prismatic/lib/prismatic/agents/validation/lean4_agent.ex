@@ -679,7 +679,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
     failed_count = length(results) - verified_count
 
     overall_status = if failed_count == 0, do: :all_verified, else: :partial_verification
-    confidence = if length(results) > 0, do: verified_count / length(results), else: 1.0
+    confidence = if results != [], do: verified_count / length(results), else: 1.0
 
     verification_results = %{
       overall_status: overall_status,

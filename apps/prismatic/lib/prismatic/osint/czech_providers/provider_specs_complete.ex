@@ -839,7 +839,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderSpecsComplete do
   end
 
   defp calculate_avg_quality(providers) do
-    if length(providers) > 0 do
+    if not Enum.empty?(providers) do
       total_quality = providers |> Enum.map(& &1.quality_score) |> Enum.sum()
       total_quality / length(providers)
     else
@@ -862,7 +862,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderSpecsComplete do
       api_providers: api_providers,
       web_providers: web_providers,
       api_percentage:
-        if(length(providers) > 0, do: api_providers / length(providers) * 100, else: 0)
+        if(not Enum.empty?(providers), do: api_providers / length(providers) * 100, else: 0)
     }
   end
 end

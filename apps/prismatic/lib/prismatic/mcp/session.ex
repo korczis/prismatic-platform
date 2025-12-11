@@ -406,7 +406,7 @@ defmodule Prismatic.MCP.Session do
     new_sessions = Map.merge(Map.new(active_sessions), updated_expired)
 
     # Log expired sessions
-    if length(expired_sessions) > 0 do
+    if expired_sessions != [] do
       Logger.info("[MCP.Session] Marked #{length(expired_sessions)} sessions as expired")
 
       Enum.each(expired_sessions, fn {id, _session} ->

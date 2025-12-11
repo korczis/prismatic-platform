@@ -417,7 +417,11 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
   defp fetch_ares_data(ico) do
     # Rate limit using Task.async with delay
     Task.async(fn ->
-      :timer.sleep(@rate_limit_delay)
+      # ARCHER SUPREME FIX: Use receive/after instead of blocking :timer.sleep
+      receive do
+      after
+        @rate_limit_delay -> :rate_limited
+      end
 
       case AresClient.get_by_ico(ico) do
         {:ok, data} -> {:ok, data}
@@ -435,7 +439,11 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
   defp fetch_justice_commercial(ico) do
     # Rate limit using Task.async with delay
     Task.async(fn ->
-      :timer.sleep(@rate_limit_delay)
+      # ARCHER SUPREME FIX: Use receive/after instead of blocking :timer.sleep
+      receive do
+      after
+        @rate_limit_delay -> :rate_limited
+      end
 
       case JusticeClient.get_commercial_details(ico) do
         {:ok, data} -> {:ok, data}
@@ -450,11 +458,15 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
   defp fetch_justice_insolvency(ico) do
     # Rate limit using Task.async with delay
     Task.async(fn ->
-      :timer.sleep(@rate_limit_delay)
+      # ARCHER SUPREME FIX: Use receive/after instead of blocking :timer.sleep
+      receive do
+      after
+        @rate_limit_delay -> :rate_limited
+      end
 
       # Search by ICO or company name
       case JusticeClient.search_insolvency(ico) do
-        {:ok, results} -> {:ok, %{records: results, has_records: length(results) > 0}}
+        {:ok, results} -> {:ok, %{records: results, has_records: results != []}}
         {:error, _} -> {:ok, %{records: [], has_records: false}}
       end
     end)
@@ -737,7 +749,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     factors = []
 
     factors =
-      if length(breaches) > 0,
+      if breaches != [],
         do: ["Found in #{length(breaches)} breach(es)" | factors],
         else: factors
 
@@ -840,7 +852,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
   defp check_mx_records(domain) do
     case :inet_res.lookup(String.to_charlist(domain), :in, :mx) do
       [] -> false
-      records when is_list(records) -> length(records) > 0
+      records when is_list(records) -> true
     end
   rescue
     _ -> false
@@ -915,7 +927,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
 
       case :inet_res.lookup(String.to_charlist(dkim_domain), :in, :txt) do
         [] -> false
-        records when is_list(records) -> length(records) > 0
+        records when is_list(records) -> true
       end
     end)
   rescue

@@ -46,10 +46,14 @@ defmodule Prismatic.Issues.Adapters.Linear do
 
   # Priority mapping (Linear uses 0-4, 0 = no priority, 1 = urgent, 4 = low)
   @priority_mapping %{
-    p0: 1,  # Urgent
-    p1: 2,  # High
-    p2: 3,  # Medium
-    p3: 4   # Low
+    # Urgent
+    p0: 1,
+    # High
+    p1: 2,
+    # Medium
+    p2: 3,
+    # Low
+    p3: 4
   }
 
   @impl true
@@ -66,7 +70,9 @@ defmodule Prismatic.Issues.Adapters.Linear do
         {:error, error}, acc -> %{acc | errors: [error | acc.errors]}
       end)
 
-    Logger.info("[Linear] Sync complete: #{results.created} created, #{results.updated} updated, #{results.closed} closed")
+    Logger.info(
+      "[Linear] Sync complete: #{results.created} created, #{results.updated} updated, #{results.closed} closed"
+    )
 
     {:ok, results}
   end
@@ -102,12 +108,13 @@ defmodule Prismatic.Issues.Adapters.Linear do
       {:ok, %{"data" => %{"issueCreate" => %{"success" => true, "issue" => linear_issue}}}} ->
         Logger.info("[Linear] Created issue #{linear_issue["identifier"]}: #{issue.title}")
 
-        {:ok, %{
-          external_id: linear_issue["id"],
-          external_url: linear_issue["url"],
-          external_system: :linear,
-          metadata: %{identifier: linear_issue["identifier"]}
-        }}
+        {:ok,
+         %{
+           external_id: linear_issue["id"],
+           external_url: linear_issue["url"],
+           external_system: :linear,
+           metadata: %{identifier: linear_issue["identifier"]}
+         }}
 
       {:ok, %{"errors" => errors}} ->
         Logger.error("[Linear] Failed to create issue: #{inspect(errors)}")
@@ -485,10 +492,14 @@ defmodule Prismatic.Issues.Adapters.Linear do
     |> Enum.filter(&(&1 != nil))
   end
 
-  defp parse_priority(1), do: :p0  # Urgent
-  defp parse_priority(2), do: :p1  # High
-  defp parse_priority(3), do: :p2  # Medium
-  defp parse_priority(4), do: :p3  # Low
+  # Urgent
+  defp parse_priority(1), do: :p0
+  # High
+  defp parse_priority(2), do: :p1
+  # Medium
+  defp parse_priority(3), do: :p2
+  # Low
+  defp parse_priority(4), do: :p3
   defp parse_priority(_), do: :p2
 
   defp get_config(opts) do

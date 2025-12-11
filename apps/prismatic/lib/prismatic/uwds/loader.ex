@@ -202,6 +202,9 @@ defmodule Prismatic.UWDS.Loader do
   @doc """
   Lists all available providers.
   """
+  # Memory Safety: Whitelist of valid UWDS providers to prevent atom table exhaustion
+  @valid_uwds_providers ~w(claude gemini zed anthropic openai ollama)a
+
   @spec list_providers() :: {:ok, [atom()]} | {:error, term()}
   def list_providers do
     case File.ls(@providers_path) do
@@ -209,12 +212,29 @@ defmodule Prismatic.UWDS.Loader do
         providers =
           dirs
           |> Enum.filter(&File.dir?(Path.join(@providers_path, &1)))
-          |> Enum.map(&String.to_atom/1)
+          |> Enum.map(&safe_provider_atom/1)
+          |> Enum.reject(&is_nil/1)
 
         {:ok, providers}
 
       {:error, reason} ->
         {:error, reason}
+    end
+  end
+
+  # Memory Safety: Convert provider string to atom using whitelist
+  defp safe_provider_atom(provider_name) when is_binary(provider_name) do
+    case Enum.find(@valid_uwds_providers, fn atom -> Atom.to_string(atom) == provider_name end) do
+      nil ->
+        # Unknown provider - try to_existing_atom first for safety
+        try do
+          String.to_existing_atom(provider_name)
+        rescue
+          ArgumentError -> nil
+        end
+
+      atom ->
+        atom
     end
   end
 

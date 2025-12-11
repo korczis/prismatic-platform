@@ -70,18 +70,19 @@ defmodule Prismatic.Agents.Coordinator do
     stage = Map.get(context, :stage, %{})
     execution_context = Map.get(context, :context, %{})
 
-    {:ok, %{
-      agent_id: agent_id,
-      stage_id: Map.get(stage, :id, "unknown"),
-      status: :completed,
-      result: %{
-        processed: true,
-        context_keys: Map.keys(execution_context)
-      },
-      executed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-      duration_ms: :rand.uniform(100) + 10,
-      message: "Agent executed (stub implementation)"
-    }}
+    {:ok,
+     %{
+       agent_id: agent_id,
+       stage_id: Map.get(stage, :id, "unknown"),
+       status: :completed,
+       result: %{
+         processed: true,
+         context_keys: Map.keys(execution_context)
+       },
+       executed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+       duration_ms: :rand.uniform(100) + 10,
+       message: "Agent executed (stub implementation)"
+     }}
   end
 
   def execute(agent_id, _context, _opts) when is_binary(agent_id) do

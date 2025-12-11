@@ -328,7 +328,7 @@ defmodule Prismatic.Mycelium.StreamlinedFlow do
     # Collect all raw data from flow
     raw_data_list = Enum.to_list(flow)
 
-    if length(raw_data_list) == 0 do
+    if raw_data_list == [] do
       {:error, :no_data}
     else
       # Use batch propagation for efficiency

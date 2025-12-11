@@ -77,7 +77,7 @@ defmodule Prismatic.LLM.SocietyBridge do
 
     task_ids = Enum.map(successful_tasks, fn {:ok, task_id} -> task_id end)
 
-    if length(task_ids) > 0 do
+    if task_ids != [] do
       # Record delegation event in Blackboard (if available)
       call_blackboard(:record_agent_trace, [
         "llm_society_bridge",
@@ -488,7 +488,7 @@ defmodule Prismatic.LLM.SocietyBridge do
       end
 
     base_score =
-      if length(pattern_matches) > 0 do
+      if pattern_matches != [] do
         Enum.sum(pattern_matches) / length(pattern_matches)
       else
         0.0

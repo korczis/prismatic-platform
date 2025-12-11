@@ -201,7 +201,7 @@ defmodule Prismatic.Mycelium.PatternStreamingPropagator do
       |> Enum.filter(&match?({:ok, _}, &1))
       |> Enum.map(fn {:ok, pattern} -> pattern end)
 
-    if length(encoded_patterns) == 0 do
+    if encoded_patterns == [] do
       {:error, :no_valid_patterns}
     else
       # Build batch events
@@ -323,7 +323,7 @@ defmodule Prismatic.Mycelium.PatternStreamingPropagator do
           Enum.filter(custom_targets, &(&1 in @domains))
       end
 
-    if length(targets) > 0 do
+    if targets != [] do
       {:ok, targets}
     else
       {:error, :no_compatible_domains}

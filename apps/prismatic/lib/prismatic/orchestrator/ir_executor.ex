@@ -793,7 +793,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
     target = Map.get(payload, :target)
 
     cond do
-      target != nil and String.length(target) == 0 ->
+      target != nil and target == "" ->
         {:error, {:invalid_field_value, :target, "cannot be empty"}}
 
       true ->

@@ -215,7 +215,7 @@ defmodule Prismatic.MA.DataCollector do
     flags = []
 
     flags =
-      if length(legal.insolvencies) > 0 do
+      if legal.insolvencies != [] do
         ["Active or past insolvency proceedings (#{length(legal.insolvencies)})" | flags]
       else
         flags
@@ -229,7 +229,7 @@ defmodule Prismatic.MA.DataCollector do
       end
 
     flags =
-      if length(legal.enforcement) > 0 do
+      if legal.enforcement != [] do
         ["Enforcement proceedings found (#{length(legal.enforcement)})" | flags]
       else
         flags

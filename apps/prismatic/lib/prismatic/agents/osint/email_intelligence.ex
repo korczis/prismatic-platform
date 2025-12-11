@@ -257,7 +257,7 @@ defmodule Prismatic.Agents.Osint.EmailIntelligence do
   defp check_mx_records(domain) do
     case :inet_res.lookup(String.to_charlist(domain), :in, :mx) do
       [] -> false
-      records when is_list(records) -> length(records) > 0
+      records when is_list(records) -> true
     end
   rescue
     _ -> false
@@ -291,7 +291,7 @@ defmodule Prismatic.Agents.Osint.EmailIntelligence do
 
       case :inet_res.lookup(String.to_charlist(dkim_domain), :in, :txt) do
         [] -> false
-        records when is_list(records) -> length(records) > 0
+        records when is_list(records) -> true
       end
     end)
   rescue

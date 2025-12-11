@@ -281,7 +281,7 @@ defmodule Prismatic.Performance.PerformanceMonitor do
          %{
            executions: length(executions),
            avg_duration:
-             if(length(durations) > 0,
+             if(durations != [],
                do: trunc(Enum.sum(durations) / length(durations)),
                else: 0
              ),

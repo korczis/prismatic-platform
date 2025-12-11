@@ -568,7 +568,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
         not Map.has_key?(opts, field)
       end)
 
-    if length(missing) > 0 do
+    if missing != [] do
       {:error, {:missing_fields, missing}}
     else
       :ok
@@ -665,13 +665,13 @@ defmodule Prismatic.Mycelium.AgentSociety do
 
     # Prioritize preferred agents
     candidate_agents =
-      if length(preferred_agents) > 0 do
+      if preferred_agents != [] do
         preferred =
           Enum.filter(candidate_agents, fn agent ->
             agent.agent_id in preferred_agents
           end)
 
-        if length(preferred) > 0, do: preferred, else: candidate_agents
+        if preferred != [], do: preferred, else: candidate_agents
       else
         candidate_agents
       end
@@ -742,14 +742,14 @@ defmodule Prismatic.Mycelium.AgentSociety do
       |> Map.new()
 
     average_load =
-      if length(agents) > 0 do
+      if agents != [] do
         Enum.sum(Enum.map(agents, & &1.load)) / length(agents)
       else
         0.0
       end
 
     average_health =
-      if length(agents) > 0 do
+      if agents != [] do
         Enum.sum(Enum.map(agents, & &1.health)) / length(agents)
       else
         0.0

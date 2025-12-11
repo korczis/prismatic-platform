@@ -81,7 +81,8 @@ defmodule Prismatic.Issues.Webhook do
     timeout: 5_000
   }
 
-  @type event_type :: :created | :updated | :transitioned | :completed | :blocked | :sync_completed
+  @type event_type ::
+          :created | :updated | :transitioned | :completed | :blocked | :sync_completed
 
   # Client API
 
@@ -303,6 +304,7 @@ defmodule Prismatic.Issues.Webhook do
           after
             config.retry_delay * attempt -> :ok
           end
+
           send_with_retry(url, payload, config, attempt + 1)
         else
           {:error, {:http_error, status, body}}
@@ -317,6 +319,7 @@ defmodule Prismatic.Issues.Webhook do
           after
             config.retry_delay * attempt -> :ok
           end
+
           send_with_retry(url, payload, config, attempt + 1)
         else
           {:error, reason}

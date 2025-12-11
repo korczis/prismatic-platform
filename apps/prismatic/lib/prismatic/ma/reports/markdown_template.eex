@@ -16,7 +16,7 @@
 **Overall Risk Level:** <%= String.upcase(to_string(@risk.risk_level)) %>
 **Composite Risk Score:** <%= @risk.composite %>/100
 
-<%= if length(@red_flags) > 0 do %>
+<%= if @red_flags != [] do %>
 ### 🔴 Red Flags
 
 <%= for flag <- @red_flags do %>
@@ -34,7 +34,7 @@
 - **IČO:** <%= @subject.ico %>
 - **Legal Form:** <%= @subject.legal_form || "N/A" %>
 - **Address:** <%= @subject.address || "N/A" %>
-- **NACE:** <%= if length(@subject.nace) > 0, do: Enum.join(@subject.nace, ", "), else: "N/A" %>
+- **NACE:** <%= if @subject.nace != [], do: Enum.join(@subject.nace, ", "), else: "N/A" %>
 
 ### Registration
 
@@ -43,7 +43,7 @@
 - **File Number:** <%= @subject.registration.file_number || "N/A" %>
 - **Registered Since:** <%= if @subject.registration.since, do: Date.to_string(@subject.registration.since), else: "N/A" %>
 
-<%= if length(@subject.officers) > 0 do %>
+<%= if @subject.officers != [] do %>
 ### Statutory Bodies
 
 | Name | Role | Since |
@@ -52,7 +52,7 @@
 <% end %>
 <% end %>
 
-<%= if length(@subject.owners) > 0 do %>
+<%= if @subject.owners != [] do %>
 ### Ownership Structure
 
 | Owner | Share |
@@ -67,7 +67,7 @@
 
 ### Insolvency Proceedings
 
-<%= if length(@legal.insolvencies) > 0 do %>
+<%= if @legal.insolvencies != [] do %>
 **Found <%= length(@legal.insolvencies) %> insolvency record(s)**
 
 <%= for insolv <- Enum.take(@legal.insolvencies, 5) do %>
@@ -81,7 +81,7 @@ No insolvency proceedings found.
 
 ### Court Cases
 
-<%= if length(@legal.cases) > 0 do %>
+<%= if @legal.cases != [] do %>
 **Found <%= length(@legal.cases) %> court case(s)**
 
 <%= for court_case <- Enum.take(@legal.cases, 10) do %>
@@ -99,7 +99,7 @@ No court cases found.
 
 ### Enforcement Proceedings
 
-<%= if length(@legal.enforcement) > 0 do %>
+<%= if @legal.enforcement != [] do %>
 **Found <%= length(@legal.enforcement) %> enforcement proceeding(s)**
 
 <%= for enforcement <- Enum.take(@legal.enforcement, 5) do %>
@@ -166,7 +166,7 @@ No enforcement proceedings found.
 **ASSESSMENT PENDING:** Insufficient data for conclusive risk assessment.
 <% end %>
 
-<%= if length(@red_flags) > 0 do %>
+<%= if @red_flags != [] do %>
 ### Key Action Items
 
 <%= for flag <- @red_flags do %>

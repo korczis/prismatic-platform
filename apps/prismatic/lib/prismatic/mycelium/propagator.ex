@@ -145,7 +145,7 @@ defmodule Prismatic.Mycelium.Propagator do
         target_domains
       end
 
-    if length(valid_targets) == 0 do
+    if valid_targets == [] do
       {:error, :no_valid_targets}
     else
       results =

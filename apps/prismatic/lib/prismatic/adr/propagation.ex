@@ -149,7 +149,7 @@ defmodule Prismatic.ADR.Propagation do
   defp find_target_domains(adr, :similar_workloads) do
     # Query KuzuDB for domains with similar workload patterns
     # For now, return OSINT and CATCH (high-performance domains)
-    if adr.modules && length(adr.modules) > 0 do
+    if adr.modules && adr.modules != [] do
       [:osint, :catch]
     else
       []
@@ -175,7 +175,7 @@ defmodule Prismatic.ADR.Propagation do
     agent_ids = adr.agent_ids || []
     command_ids = adr.command_ids || []
 
-    if length(agent_ids) > 0 or length(command_ids) > 0 do
+    if agent_ids != [] or command_ids != [] do
       # For now, propagate AI/ML decisions to all domains
       @domains
     else
@@ -483,7 +483,7 @@ defmodule Prismatic.ADR.Propagation do
       end)
       |> Enum.reject(&is_nil/1)
 
-    if length(completion_times) > 0 do
+    if completion_times != [] do
       Enum.sum(completion_times) / length(completion_times)
     else
       # Default estimate when no historical data available

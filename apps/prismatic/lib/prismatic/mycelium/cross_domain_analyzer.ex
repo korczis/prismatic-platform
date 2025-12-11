@@ -367,7 +367,7 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
     osint_events = filter_events_by_domain(events, :osint)
 
     # Check if IR complexity correlates with OSINT signal volume
-    if length(ir_events) >= 10 and length(osint_events) >= 10 do
+    if ir_events != [] and osint_events != [] do
       # Calculate correlation (simplified for MVP)
       ir_complexities = extract_ir_complexities(ir_events)
       osint_volumes = extract_signal_volumes(osint_events)

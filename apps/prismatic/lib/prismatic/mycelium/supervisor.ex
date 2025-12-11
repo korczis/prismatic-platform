@@ -236,8 +236,8 @@ defmodule Prismatic.Mycelium.Supervisor do
     warnings = Enum.filter(results, fn {status, _} -> status == :warning end)
 
     cond do
-      length(errors) > 0 -> {:error, errors}
-      length(warnings) > 0 -> {:warning, warnings}
+      errors != [] -> {:error, errors}
+      warnings != [] -> {:warning, warnings}
       true -> :ok
     end
   end

@@ -785,7 +785,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
         # For numbers, take average
         values = Enum.map(conflicts, & &1.value) |> Enum.filter(&is_number/1)
 
-        if length(values) > 0 do
+        if values != [] do
           avg = Enum.sum(values) / length(values)
           %{value: Float.round(avg, 1), resolution_method: :averaged}
         else

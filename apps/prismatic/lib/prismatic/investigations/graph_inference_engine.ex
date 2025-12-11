@@ -803,7 +803,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
       |> Enum.map(&elem(&1, 0))
 
     high_degree_rec =
-      if length(high_degree_nodes) > 0 do
+      if high_degree_nodes != [] do
         [
           %{
             type: :investigate_hubs,

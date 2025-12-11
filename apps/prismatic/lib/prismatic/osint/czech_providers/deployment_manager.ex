@@ -706,7 +706,7 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
       # Last 24 hours
       recent_quality_scores = QualityScorer.get_recent_quality_metrics(24 * 60)
 
-      if length(recent_quality_scores) == 0 do
+      if recent_quality_scores == [] do
         %{status: :unknown, reason: :no_recent_data}
       else
         avg_quality = Enum.sum(recent_quality_scores) / length(recent_quality_scores)
@@ -861,7 +861,7 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
     # Last 60 minutes
     recent_scores = QualityScorer.get_recent_quality_metrics(60)
 
-    if length(recent_scores) > 0 do
+    if recent_scores != [] do
       %{
         average_quality: Enum.sum(recent_scores) / length(recent_scores),
         min_quality: Enum.min(recent_scores),
@@ -2210,7 +2210,7 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
     # Last 5 minutes
     recent_scores = QualityScorer.get_recent_quality_metrics(5)
 
-    if length(recent_scores) > 0 do
+    if recent_scores != [] do
       avg_quality = Enum.sum(recent_scores) / length(recent_scores)
 
       if avg_quality >= 0.8 do

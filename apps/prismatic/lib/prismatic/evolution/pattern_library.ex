@@ -106,7 +106,7 @@ defmodule Prismatic.Evolution.PatternLibrary do
       |> Enum.filter(fn {pattern_id, _, _} -> String.starts_with?(pattern_id, pattern_prefix) end)
       |> Enum.map(fn {_, stats, _} -> stats.success end)
 
-    if length(matching_stats) > 0 do
+    if matching_stats != [] do
       successful_count = matching_stats |> Enum.count(& &1)
       successful_count / length(matching_stats)
     else

@@ -886,7 +886,7 @@ defmodule Prismatic.HtmlExtract.Extractor do
     %{
       min: Enum.min(densities, fn -> 0 end),
       max: Enum.max(densities, fn -> 0 end),
-      avg: if(length(densities) > 0, do: Enum.sum(densities) / length(densities), else: 0)
+      avg: if(densities != [], do: Enum.sum(densities) / length(densities), else: 0)
     }
   end
 

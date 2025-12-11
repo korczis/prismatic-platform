@@ -262,7 +262,7 @@ defmodule Prismatic.Orchestrator.ArtifactInvariants do
       recommended_fields = [:description, :confidence_score, :source]
       missing_fields = Enum.reject(recommended_fields, &Map.has_key?(artifact_data, &1))
 
-      if length(missing_fields) > 0 do
+      if missing_fields != [] do
         {:error,
          [
            %{

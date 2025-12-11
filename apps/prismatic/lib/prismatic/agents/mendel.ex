@@ -531,7 +531,7 @@ defmodule Prismatic.Agents.Mendel do
       end
     end)
 
-    if length(changes) > 0 do
+    if changes != [] do
       Logger.info("🧬 Mendel: Applied #{length(changes)} configuration changes")
       publish_config_change_event(changes)
     end

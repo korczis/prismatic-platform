@@ -336,7 +336,7 @@ defmodule Prismatic.Rollback.DrillReporter do
     rto_violations = Enum.filter(results, fn r -> r.duration_ms > max_time end)
 
     recommendations =
-      if length(rto_violations) > 0 do
+      if rto_violations != [] do
         [
           "**CRITICAL:** #{length(rto_violations)} scenario(s) exceeded RTO. Optimize rollback procedures for: #{Enum.map_join(rto_violations, ", ", & &1.scenario)}"
           | recommendations
@@ -349,7 +349,7 @@ defmodule Prismatic.Rollback.DrillReporter do
     health_issues = Enum.filter(results, fn r -> r.health_status != :healthy end)
 
     recommendations =
-      if length(health_issues) > 0 do
+      if health_issues != [] do
         [
           "**WARNING:** #{length(health_issues)} scenario(s) ended with non-healthy status. Investigate health check failures."
           | recommendations
@@ -363,7 +363,7 @@ defmodule Prismatic.Rollback.DrillReporter do
       Enum.filter(results, fn r -> !r.state_verification.success end)
 
     recommendations =
-      if length(verification_failures) > 0 do
+      if verification_failures != [] do
         [
           "**CRITICAL:** #{length(verification_failures)} scenario(s) failed state verification. Data integrity issues detected."
           | recommendations
@@ -570,7 +570,7 @@ defmodule Prismatic.Rollback.DrillReporter do
 
   defp list_discrepancies(results) do
     results
-    |> Enum.filter(fn r -> length(r.state_verification.discrepancies || []) > 0 end)
+    |> Enum.filter(fn r -> (r.state_verification.discrepancies || []) != [] end)
     |> Enum.map_join("\n\n", fn result ->
       discrepancies = result.state_verification.discrepancies
 

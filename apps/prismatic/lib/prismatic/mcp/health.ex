@@ -490,7 +490,7 @@ defmodule Prismatic.MCP.Health do
       |> Enum.reject(&is_nil/1)
 
     avg_response_time =
-      if length(response_times) > 0 do
+      if response_times != [] do
         (Enum.sum(response_times) / length(response_times)) |> Float.round(2)
       else
         0.0

@@ -440,7 +440,7 @@ defmodule Prismatic.Scoring do
   # Content quality scoring (simple heuristics)
   defp content_quality_score(%{text: text}) when is_binary(text) do
     cond do
-      String.length(text) == 0 -> 0.0
+      text == "" -> 0.0
       String.contains?(text, ["Error", "Failed", "Exception"]) -> 40.0
       String.length(text) < 20 -> 60.0
       true -> 100.0

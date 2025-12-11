@@ -264,10 +264,10 @@ defmodule Prismatic.Investigations.OsintEnrichment.Pipeline do
       not is_map(raw_data) ->
         {:error, {:validation, :raw_data_not_map}}
 
-      not is_binary(case_id) or String.length(case_id) == 0 ->
+      not is_binary(case_id) or case_id == "" ->
         {:error, {:validation, :invalid_case_id}}
 
-      not is_binary(source) or String.length(source) == 0 ->
+      not is_binary(source) or source == "" ->
         {:error, {:validation, :invalid_source}}
 
       map_size(raw_data) == 0 ->

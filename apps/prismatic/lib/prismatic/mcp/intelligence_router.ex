@@ -661,7 +661,7 @@ defmodule Prismatic.MCP.IntelligenceRouter do
         String.contains?(content, keyword)
       end)
 
-    if length(keywords) > 0 do
+    if keywords != [] do
       matching_keywords / length(keywords)
     else
       0.0
@@ -734,7 +734,7 @@ defmodule Prismatic.MCP.IntelligenceRouter do
     case Map.get(@classification_patterns, classification.type) do
       %{domains: pattern_domains} ->
         # Get handlers that support the required domains
-        relevant_domains = if length(domains) > 0, do: domains, else: pattern_domains
+        relevant_domains = if domains != [], do: domains, else: pattern_domains
 
         Map.keys(@handler_profiles)
         |> Enum.filter(fn handler ->

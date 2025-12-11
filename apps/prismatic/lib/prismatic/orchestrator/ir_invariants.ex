@@ -262,7 +262,7 @@ defmodule Prismatic.Orchestrator.IRInvariants do
             missing_refs
           end
 
-        if length(missing_refs) > 0 do
+        if missing_refs != [] do
           [
             %{
               type: :invalid_edge_references,
@@ -299,7 +299,7 @@ defmodule Prismatic.Orchestrator.IRInvariants do
     output_nodes = Enum.filter(nodes, &(Map.get(&1, :type) == :output))
 
     violations =
-      if length(input_nodes) == 0 do
+      if input_nodes == [] do
         [
           %{
             type: :missing_input_nodes,
@@ -315,7 +315,7 @@ defmodule Prismatic.Orchestrator.IRInvariants do
       end
 
     violations =
-      if length(output_nodes) == 0 do
+      if output_nodes == [] do
         [
           %{
             type: :missing_output_nodes,

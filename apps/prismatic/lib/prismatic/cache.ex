@@ -364,7 +364,7 @@ defmodule Prismatic.Cache do
     pattern = build_namespaced_key(namespace, "*")
 
     case scan_keys(pattern) do
-      {:ok, keys} when is_list(keys) and length(keys) > 0 ->
+      {:ok, keys} when is_list(keys) and keys != [] ->
         case Redis.command(["DEL" | keys]) do
           {:ok, count} -> {:ok, count}
           {:error, reason} -> {:error, reason}

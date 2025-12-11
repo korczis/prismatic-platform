@@ -320,6 +320,7 @@ defmodule Prismatic.Evolution do
 
     # Handle Credo timeout case
     credo_status = Map.get(result.analysis.credo, :status, :unknown)
+
     if credo_status == :timeout do
       IO.puts("   Credo: analysis timed out")
     else
@@ -350,7 +351,7 @@ defmodule Prismatic.Evolution do
 
     IO.puts("")
 
-    if length(result.analysis.recommendations) > 0 do
+    if result.analysis.recommendations != [] do
       IO.puts("💡 Recommendations:")
 
       Enum.each(Enum.take(result.analysis.recommendations, 3), fn rec ->

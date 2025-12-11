@@ -130,7 +130,7 @@ defmodule Prismatic.Genetics.DiversityAnalyzer do
       |> Enum.flat_map(fn ind -> Map.keys(ind.traits) end)
       |> Enum.uniq()
 
-    if length(all_traits) == 0 do
+    if all_traits == [] do
       0.5
     else
       trait_variances =

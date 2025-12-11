@@ -58,7 +58,8 @@ defmodule Prismatic.Issues.Issue do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
-  @type status :: :created | :todo | :in_progress | :blocked | :ready | :review | :done | :cancelled
+  @type status ::
+          :created | :todo | :in_progress | :blocked | :ready | :review | :done | :cancelled
   @type priority :: :p0 | :p1 | :p2 | :p3
   @type label :: atom()
 
@@ -91,14 +92,14 @@ defmodule Prismatic.Issues.Issue do
 
   # Valid state transitions
   @transitions %{
-    created: [:todo],
-    todo: [:in_progress, :blocked, :cancelled],
-    in_progress: [:review, :blocked, :done, :cancelled],
-    blocked: [:ready, :cancelled],
-    ready: [:in_progress, :cancelled],
-    review: [:done, :in_progress, :cancelled],
+    created: ~w(todo)a,
+    todo: ~w(in_progress blocked cancelled)a,
+    in_progress: ~w(review blocked done cancelled)a,
+    blocked: ~w(ready cancelled)a,
+    ready: ~w(in_progress cancelled)a,
+    review: ~w(done in_progress cancelled)a,
     done: [],
-    cancelled: [:todo]
+    cancelled: ~w(todo)a
   }
 
   # Events that trigger transitions
@@ -162,9 +163,11 @@ defmodule Prismatic.Issues.Issue do
     field :hierarchical_id, :string
     field :title, :string
     field :description, :string
+
     field :status, Ecto.Enum,
       values: [:created, :todo, :in_progress, :blocked, :ready, :review, :done, :cancelled],
       default: :created
+
     field :priority, Ecto.Enum, values: [:p0, :p1, :p2, :p3], default: :p2
     field :labels, {:array, Ecto.Enum}, values: @standard_labels, default: []
     field :parent_id, :binary_id
@@ -227,7 +230,7 @@ defmodule Prismatic.Issues.Issue do
       :started_at,
       :completed_at
     ])
-    |> validate_required([:title])
+    |> validate_required(~w(title)a)
     |> validate_length(:title, min: 3, max: 500)
     |> validate_number(:progress_percent, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
     |> validate_number(:estimated_minutes, greater_than: 0)
@@ -395,18 +398,23 @@ defmodule Prismatic.Issues.Issue do
     |> DateTime.add(est * 60, :second)
   end
 
-  def estimate_completion(%Issue{estimated_minutes: est, started_at: started, actual_minutes: actual}, similar_issues) do
+  def estimate_completion(
+        %Issue{estimated_minutes: est, started_at: started, actual_minutes: actual},
+        similar_issues
+      ) do
     # Calculate velocity adjustment from similar completed issues
     velocity =
       similar_issues
-      |> Enum.filter(&(&1.status == :done and &1.estimated_minutes != nil and &1.actual_minutes != nil))
+      |> Enum.filter(
+        &(&1.status == :done and &1.estimated_minutes != nil and &1.actual_minutes != nil)
+      )
       |> Enum.map(fn issue -> issue.actual_minutes / issue.estimated_minutes end)
       |> case do
         [] -> 1.0
         velocities -> Enum.sum(velocities) / length(velocities)
       end
 
-    remaining_minutes = max(0, (est * velocity) - (actual || 0))
+    remaining_minutes = max(0, est * velocity - (actual || 0))
 
     started
     |> DateTime.add(round(remaining_minutes * 60), :second)
@@ -441,14 +449,18 @@ defmodule Prismatic.Issues.Issue do
 
   defp validate_hierarchical_id(changeset) do
     case get_field(changeset, :hierarchical_id) do
-      nil -> changeset
+      nil ->
+        changeset
+
       id when is_binary(id) ->
         if valid_hierarchical_id?(id) do
           changeset
         else
           add_error(changeset, :hierarchical_id, "must match format L1.2.3")
         end
-      _ -> changeset
+
+      _ ->
+        changeset
     end
   end
 end

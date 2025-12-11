@@ -669,7 +669,7 @@ defmodule Prismatic.Orchestrator.JobInvariants do
         dependencies = Map.get(job, :dependencies, [])
         invalid_deps = Enum.reject(dependencies, &MapSet.member?(job_ids, &1))
 
-        if length(invalid_deps) > 0 do
+        if invalid_deps != [] do
           [
             %{
               type: :invalid_dependency_reference,

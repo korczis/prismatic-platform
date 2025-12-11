@@ -781,7 +781,7 @@ defmodule Prismatic.Investigations do
     # Extract potential usernames
     evidence =
       case Map.get(data, "potential_usernames") || Map.get(data, :potential_usernames) do
-        usernames when is_list(usernames) and length(usernames) > 0 ->
+        usernames when is_list(usernames) and usernames != [] ->
           [
             %{
               "type" => "usernames",
@@ -838,7 +838,7 @@ defmodule Prismatic.Investigations do
     # Extract search suggestions
     evidence =
       case Map.get(data, "search_suggestions") || Map.get(data, :search_suggestions) do
-        suggestions when is_list(suggestions) and length(suggestions) > 0 ->
+        suggestions when is_list(suggestions) and suggestions != [] ->
           [
             %{
               "type" => "search_suggestions",
@@ -964,7 +964,7 @@ defmodule Prismatic.Investigations do
         profiles =
           Map.get(data, "social_profile_searches") || Map.get(data, :social_profile_searches)
 
-        is_list(profiles) and length(profiles) > 0
+        is_list(profiles) and profiles != []
       end)
 
     recommendations =
@@ -985,7 +985,7 @@ defmodule Prismatic.Investigations do
       Enum.any?(ir_results, fn r ->
         data = r.data || %{}
         usernames = Map.get(data, "potential_usernames") || Map.get(data, :potential_usernames)
-        is_list(usernames) and length(usernames) > 0
+        is_list(usernames) and usernames != []
       end)
 
     recommendations =

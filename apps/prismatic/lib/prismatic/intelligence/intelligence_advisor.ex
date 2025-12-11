@@ -641,7 +641,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
       knowledge_graph.communities
       |> Enum.filter(fn community -> Enum.member?(community.members, entity_id) end)
 
-    if length(communities) > 0 and hd(communities).cohesion > 0.8 do
+    if communities != [] and hd(communities).cohesion > 0.8 do
       community = hd(communities)
 
       [

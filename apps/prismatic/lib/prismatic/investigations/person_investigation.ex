@@ -651,7 +651,7 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     case risk_level do
       :minimal -> true
       :low -> true
-      :medium -> length(legal_history) == 0
+      :medium -> legal_history == []
       :high -> false
       :critical -> false
     end
@@ -678,8 +678,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
 
   defp calculate_overall_confidence(person_data, companies, legal_history) do
     person_confidence = person_data.confidence
-    company_confidence = if length(companies) > 0, do: 0.8, else: 0.0
-    legal_confidence = if length(legal_history) > 0, do: 0.9, else: 0.5
+    company_confidence = if companies != [], do: 0.8, else: 0.0
+    legal_confidence = if legal_history != [], do: 0.9, else: 0.5
 
     (person_confidence + company_confidence + legal_confidence) / 3
   end

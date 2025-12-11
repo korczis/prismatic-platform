@@ -816,7 +816,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     case search_insolvency_registry(identifier) do
       {:ok, results} ->
         %{
-          has_insolvency: length(results) > 0,
+          has_insolvency: results != [],
           active_cases: filter_active_cases(results),
           total_cases: length(results)
         }
@@ -830,7 +830,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     case JusticeClient.search_court_decisions(identifier) do
       {:ok, results} ->
         %{
-          has_proceedings: length(results) > 0,
+          has_proceedings: results != [],
           recent_cases: filter_recent_cases(results),
           total_cases: length(results)
         }
@@ -860,7 +860,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
           |> Enum.reject(&is_nil/1)
 
         %{
-          has_liens: length(liens) > 0,
+          has_liens: liens != [],
           liens: liens,
           properties_checked: length(properties)
         }

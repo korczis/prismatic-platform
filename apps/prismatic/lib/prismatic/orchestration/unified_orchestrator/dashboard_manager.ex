@@ -86,7 +86,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.DashboardManager do
           intelligence_gathered: true,
           requirements_defined: map_size(plan.requirements) > 0,
           solution_designed: map_size(plan.solution) > 0,
-          risks_assessed: length(plan.risks) > 0
+          risks_assessed: plan.risks != []
         }
     end
   end

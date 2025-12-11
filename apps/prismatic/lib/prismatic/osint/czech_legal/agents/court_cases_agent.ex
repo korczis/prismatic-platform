@@ -428,9 +428,9 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
 
     # Increase confidence based on data completeness
     cases_bonus = if data.total_cases > 0, do: 0.15, else: 0.0
-    civil_bonus = if length(data.civil) > 0, do: 0.05, else: 0.0
-    criminal_bonus = if length(data.criminal) > 0, do: 0.05, else: 0.0
-    admin_bonus = if length(data.administrative) > 0, do: 0.05, else: 0.0
+    civil_bonus = if data.civil != [], do: 0.05, else: 0.0
+    criminal_bonus = if data.criminal != [], do: 0.05, else: 0.0
+    admin_bonus = if data.administrative != [], do: 0.05, else: 0.0
 
     min(1.0, base_confidence + cases_bonus + civil_bonus + criminal_bonus + admin_bonus)
   end

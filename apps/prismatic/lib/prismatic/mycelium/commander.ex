@@ -819,7 +819,7 @@ defmodule Prismatic.Mycelium.Commander do
       end
 
     # Randomly include some issues for demonstration
-    if length(base_issues) == 0 and :rand.uniform(10) > 7 do
+    if base_issues == [] and :rand.uniform(10) > 7 do
       [
         %{
           type: :minor_latency,

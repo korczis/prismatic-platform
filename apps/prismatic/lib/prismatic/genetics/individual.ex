@@ -79,11 +79,11 @@ defmodule Prismatic.Genetics.Individual do
       chromosomes: chromosomes,
       generation: generation,
       parent_ids: parent_ids,
-      lineage: if(length(parent_ids) > 0, do: parent_ids, else: []),
+      lineage: if(parent_ids != [], do: parent_ids, else: []),
       created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    if calculate_fitness and length(chromosomes) > 0 do
+    if calculate_fitness and chromosomes != [] do
       calculate_fitness(base_individual)
     else
       base_individual

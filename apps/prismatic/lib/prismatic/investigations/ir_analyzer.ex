@@ -473,7 +473,7 @@ defmodule Prismatic.Investigations.IRAnalyzer do
             | factors
           ]
 
-        breaches when is_list(breaches) and length(breaches) > 0 ->
+        breaches when is_list(breaches) and breaches != [] ->
           [
             %{
               factor: "email_breach",
@@ -495,7 +495,7 @@ defmodule Prismatic.Investigations.IRAnalyzer do
         nil ->
           factors
 
-        warnings when is_list(warnings) and length(warnings) > 0 ->
+        warnings when is_list(warnings) and warnings != [] ->
           Enum.reduce(warnings, factors, fn warning, acc ->
             [
               %{
@@ -840,14 +840,14 @@ defmodule Prismatic.Investigations.IRAnalyzer do
 
     # Check for low correlation confidence
     avg_correlation_confidence =
-      if length(correlations) > 0 do
+      if correlations != [] do
         correlations |> Enum.map(& &1.confidence) |> Enum.sum() |> Kernel./(length(correlations))
       else
         0.0
       end
 
     flags =
-      if avg_correlation_confidence < 0.5 and length(correlations) > 0 do
+      if avg_correlation_confidence < 0.5 and correlations != [] do
         ["weak_correlations" | flags]
       else
         flags
@@ -882,7 +882,7 @@ defmodule Prismatic.Investigations.IRAnalyzer do
 
     # Bonus for correlations
     correlation_confidence =
-      if length(correlations) > 0 do
+      if correlations != [] do
         avg =
           correlations
           |> Enum.map(& &1.confidence)
@@ -953,7 +953,7 @@ defmodule Prismatic.Investigations.IRAnalyzer do
     final_risk = risk || generate_fallback_risk_analysis()
     final_identity = identity || generate_fallback_identity_analysis()
 
-    if length(errors) > 0 do
+    if errors != [] do
       Logger.warning("Some analyses had errors: #{inspect(errors)}")
     end
 
@@ -996,7 +996,7 @@ defmodule Prismatic.Investigations.IRAnalyzer do
 
   @spec calculate_analysis_confidence([IRResult.t()]) :: float()
   defp calculate_analysis_confidence(osint_results) do
-    if length(osint_results) > 0 do
+    if osint_results != [] do
       avg_confidence =
         osint_results
         |> Enum.map(&(&1.confidence || 0.0))

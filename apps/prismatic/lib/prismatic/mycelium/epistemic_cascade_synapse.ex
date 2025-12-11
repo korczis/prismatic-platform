@@ -724,7 +724,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapse do
 
     # Amplify resonating insights
     amplified_state =
-      if length(resonance_patterns) > 0 do
+      if resonance_patterns != [] do
         amplify_resonating_insights(state, resonance_patterns)
       else
         state
@@ -844,7 +844,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapse do
   ## Private Implementation - Metrics & Utilities
 
   defp calculate_retention_score(successful_propagations, target_domains) do
-    if length(target_domains) == 0 do
+    if target_domains == [] do
       0.0
     else
       success_rate = length(successful_propagations) / length(target_domains)
@@ -858,7 +858,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapse do
       state.metrics
       |> Map.update!(:total_cascades, &(&1 + 1))
       |> Map.update!(:successful_cascades, fn count ->
-        if length(cascade_result.reached_domains) > 0, do: count + 1, else: count
+        if cascade_result.reached_domains != [], do: count + 1, else: count
       end)
       |> Map.update!(:total_propagation_time_ms, &(&1 + propagation_time))
       |> Map.update!(:total_retention_score, &(&1 + cascade_result.retention_score))

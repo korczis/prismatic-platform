@@ -695,7 +695,7 @@ defmodule Prismatic.MCP.UniversalCoordinator do
         DateTime.compare(transaction.started_at, cutoff_time) == :lt
       end)
 
-    if length(expired_transactions) > 0 do
+    if expired_transactions != [] do
       Logger.warning("Cleaning up expired transactions", count: length(expired_transactions))
 
       expired_ids = Enum.map(expired_transactions, fn {id, _} -> id end)
@@ -715,7 +715,7 @@ defmodule Prismatic.MCP.UniversalCoordinator do
       try do
         correlations = auto_discover_correlations(state)
 
-        if length(correlations) > 0 do
+        if correlations != [] do
           Logger.info("Auto-discovered cross-domain correlations", count: length(correlations))
 
           # Emit telemetry for discovered correlations
@@ -960,7 +960,7 @@ defmodule Prismatic.MCP.UniversalCoordinator do
       # Check if all operations succeeded
       failed_operations = Enum.filter(prepared_results, &match?({:error, _}, &1))
 
-      if length(failed_operations) > 0 do
+      if failed_operations != [] do
         # Rollback any successful operations (simplified)
         Logger.warning("Transaction rollback required", failed_count: length(failed_operations))
         {:error, {:transaction_failed, failed_operations}}
@@ -1353,7 +1353,7 @@ defmodule Prismatic.MCP.UniversalCoordinator do
 
     # Execute propagation via MycelialNetwork
     propagation_results =
-      if length(patterns) > 0 do
+      if patterns != [] do
         Enum.map(patterns, fn pattern ->
           pattern_name = Map.get(pattern, :name, "pattern_#{System.unique_integer()}")
 

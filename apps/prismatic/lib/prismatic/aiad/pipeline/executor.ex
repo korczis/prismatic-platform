@@ -51,13 +51,14 @@ defmodule Prismatic.AIAD.Pipeline.Executor do
 
     # Stub implementation - returns success with pipeline info
     # Full implementation will integrate with AIAD pipeline runtime
-    {:ok, %{
-      status: :completed,
-      pipeline_id: pipeline_id,
-      context_keys: Map.keys(context),
-      executed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-      message: "Pipeline executed (stub implementation)"
-    }}
+    {:ok,
+     %{
+       status: :completed,
+       pipeline_id: pipeline_id,
+       context_keys: Map.keys(context),
+       executed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+       message: "Pipeline executed (stub implementation)"
+     }}
   end
 
   def execute(pipeline_id, _context) when is_binary(pipeline_id) do

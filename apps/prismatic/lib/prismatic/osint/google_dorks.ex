@@ -244,4 +244,59 @@ defmodule Prismatic.OSINT.GoogleDorks do
     |> Ecto.Changeset.change(popularity_score: google_dork.popularity_score + 1)
     |> Repo.update()
   end
+
+  @doc """
+  Interpolates variables into a Google Dork query template.
+
+  ## Examples
+
+      iex> interpolate_query("site:{{domain}}", %{"domain" => "example.com"}, [%{"name" => "domain"}])
+      "site:example.com"
+
+  """
+  @spec interpolate_query(String.t(), map(), list()) :: String.t()
+  def interpolate_query(template, variables, variable_definitions \\ []) do
+    # Process all variables in one pass to handle both regular and negated patterns
+    Enum.reduce(variable_definitions, template, fn var_def, acc ->
+      name = var_def["name"]
+      value = Map.get(variables, name, var_def["default"] || "")
+
+      # Replace both {{var}} and -{{var}} patterns
+      # For negated patterns, add parentheses around the value
+      acc
+      |> String.replace("-{{#{name}}}", "-(#{value})")
+      |> String.replace("{{#{name}}}", to_string(value))
+    end)
+  end
+
+  @doc """
+  Validates variables against their specifications.
+
+  ## Examples
+
+      iex> validate_variables([%{"name" => "domain", "required" => true}], %{"domain" => "example.com"})
+      :ok
+
+  """
+  @spec validate_variables(list(), map()) :: :ok | {:error, String.t()}
+  def validate_variables(variable_specs, variables) do
+    Enum.reduce_while(variable_specs, :ok, fn var_spec, _acc ->
+      name = var_spec["name"]
+      value = Map.get(variables, name)
+
+      cond do
+        var_spec["required"] && is_nil(value) ->
+          {:halt, {:error, "Required variable #{name} is missing"}}
+
+        !is_nil(value) && Map.has_key?(var_spec, "validation") ->
+          case Regex.match?(~r/#{var_spec["validation"]}/, to_string(value)) do
+            true -> {:cont, :ok}
+            false -> {:halt, {:error, "Invalid format for #{name}"}}
+          end
+
+        true ->
+          {:cont, :ok}
+      end
+    end)
+  end
 end

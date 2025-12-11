@@ -665,7 +665,7 @@ defmodule Prismatic.Mendel.Health do
       end)
 
     recommendations =
-      if length(open_breakers) > 0 do
+      if open_breakers != [] do
         components = Enum.map(open_breakers, fn {component, _} -> component end)
 
         [
@@ -683,7 +683,7 @@ defmodule Prismatic.Mendel.Health do
       end)
 
     recommendations =
-      if length(unhealthy_subsystems) > 0 do
+      if unhealthy_subsystems != [] do
         subsystems = Enum.map(unhealthy_subsystems, fn {name, _} -> Atom.to_string(name) end)
 
         [

@@ -81,7 +81,7 @@ defmodule Prismatic.Orchestrator.PVMInvariants do
       [] ->
         program = Map.get(pvm_data, :program, [])
 
-        if is_list(program) and length(program) > 0 do
+        if is_list(program) and program != [] do
           :ok
         else
           {:error,
@@ -227,7 +227,7 @@ defmodule Prismatic.Orchestrator.PVMInvariants do
       |> Kernel.--(reachable_instructions)
 
     violations =
-      if length(unreachable) > 0 do
+      if unreachable != [] do
         [
           %{
             type: :unreachable_code,
@@ -388,7 +388,7 @@ defmodule Prismatic.Orchestrator.PVMInvariants do
         opcode in [:random, :time, :io_read]
       end)
 
-    if length(non_deterministic) == 0 do
+    if non_deterministic == [] do
       :ok
     else
       indices = Enum.map(non_deterministic, fn {_instruction, index} -> index end)

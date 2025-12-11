@@ -244,7 +244,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
       Enum.reduce(recent_metrics, 0, fn m, acc -> acc + (m.duration_ms || 0) end)
 
     avg_latency_ms =
-      if length(recent_metrics) > 0 do
+      if recent_metrics != [] do
         trunc(total_duration_ms / length(recent_metrics))
       else
         0

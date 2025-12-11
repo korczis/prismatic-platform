@@ -134,7 +134,7 @@ defmodule Prismatic.AgentCoordination.Workflow do
       |> Enum.take(workflow.config.max_concurrent_tasks)
 
     updated_workflow =
-      if length(next_tasks) > 0 do
+      if next_tasks != [] do
         %{
           workflow
           | running_tasks: workflow.running_tasks ++ Enum.map(next_tasks, & &1.id),

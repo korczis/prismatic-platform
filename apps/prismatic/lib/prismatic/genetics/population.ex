@@ -78,7 +78,7 @@ defmodule Prismatic.Genetics.Population do
       created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    if calculate_stats and length(individuals) > 0 do
+    if calculate_stats and individuals != [] do
       calculate_statistics(base_population)
     else
       base_population
@@ -275,9 +275,9 @@ defmodule Prismatic.Genetics.Population do
     ages = Enum.map(individuals, & &1.age)
 
     %{
-      min_age: if(length(ages) > 0, do: Enum.min(ages), else: 0),
-      max_age: if(length(ages) > 0, do: Enum.max(ages), else: 0),
-      avg_age: if(length(ages) > 0, do: Enum.sum(ages) / length(ages), else: 0),
+      min_age: if(ages != [], do: Enum.min(ages), else: 0),
+      max_age: if(ages != [], do: Enum.max(ages), else: 0),
+      avg_age: if(ages != [], do: Enum.sum(ages) / length(ages), else: 0),
       age_std: calculate_age_std(ages)
     }
   end

@@ -346,7 +346,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
         risks_after_count
       end
 
-    if length(risks_after_inactive) == 0 do
+    if risks_after_inactive == [] do
       "No significant network risks identified"
     else
       Enum.join(risks_after_inactive, ", ")
@@ -354,7 +354,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
   end
 
   defp format_legal_intelligence_section(person_report) do
-    if length(person_report.legal_history) > 0 do
+    if person_report.legal_history != [] do
       """
 
       ===============================================================================
@@ -424,7 +424,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
         analysis_after_enforcement
       end
 
-    if length(analysis_after_court) == 0 do
+    if analysis_after_court == [] do
       "[CLEAR] Legal records appear to be procedural/administrative in nature"
     else
       Enum.map(analysis_after_court, &("• " <> &1)) |> Enum.join("\n")

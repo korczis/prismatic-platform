@@ -103,7 +103,8 @@ defmodule Prismatic.Issues.PipelineIntegration do
   @doc """
   Handles issue transition and triggers appropriate pipeline.
   """
-  @spec handle_transition(Issue.t(), atom(), atom()) :: {:ok, map()} | {:error, term()} | :no_pipeline
+  @spec handle_transition(Issue.t(), atom(), atom()) ::
+          {:ok, map()} | {:error, term()} | :no_pipeline
   def handle_transition(issue, from_status, to_status) do
     GenServer.call(__MODULE__, {:handle_transition, issue, from_status, to_status}, 30_000)
   end
@@ -221,9 +222,10 @@ defmodule Prismatic.Issues.PipelineIntegration do
         Map.get(state.triggers, {:any, to_status})
 
     if pipeline_id do
-      context = build_context(issue, %{
-        transition: %{from: from_status, to: to_status}
-      })
+      context =
+        build_context(issue, %{
+          transition: %{from: from_status, to: to_status}
+        })
 
       result = do_execute_pipeline(pipeline_id, context)
 
@@ -239,7 +241,9 @@ defmodule Prismatic.Issues.PipelineIntegration do
       new_history =
         Map.update(state.history, issue.id, [history_entry], &[history_entry | &1])
 
-      broadcast({:transition_pipeline_executed, issue.id, from_status, to_status, pipeline_id, result})
+      broadcast(
+        {:transition_pipeline_executed, issue.id, from_status, to_status, pipeline_id, result}
+      )
 
       {:reply, {:ok, result}, %{state | history: new_history}}
     else
@@ -314,7 +318,10 @@ defmodule Prismatic.Issues.PipelineIntegration do
             {:ok, result}
 
           {:error, reason} ->
-            Logger.error("[PipelineIntegration] Pipeline #{pipeline_id} failed: #{inspect(reason)}")
+            Logger.error(
+              "[PipelineIntegration] Pipeline #{pipeline_id} failed: #{inspect(reason)}"
+            )
+
             {:error, reason}
         end
 
@@ -350,11 +357,12 @@ defmodule Prismatic.Issues.PipelineIntegration do
 
     case results do
       {:ok, stage_results} ->
-        {:ok, %{
-          pipeline_id: pipeline_def.id,
-          stages_executed: length(stage_results),
-          results: Enum.reverse(stage_results)
-        }}
+        {:ok,
+         %{
+           pipeline_id: pipeline_def.id,
+           stages_executed: length(stage_results),
+           results: Enum.reverse(stage_results)
+         }}
 
       {:error, reason} ->
         {:error, reason}
@@ -385,12 +393,13 @@ defmodule Prismatic.Issues.PipelineIntegration do
       })
     else
       # Simulate agent execution
-      {:ok, %{
-        stage_id: stage.id,
-        agent_id: agent_id,
-        status: :simulated,
-        context_keys: Map.keys(context)
-      }}
+      {:ok,
+       %{
+         stage_id: stage.id,
+         agent_id: agent_id,
+         status: :simulated,
+         context_keys: Map.keys(context)
+       }}
     end
   end
 

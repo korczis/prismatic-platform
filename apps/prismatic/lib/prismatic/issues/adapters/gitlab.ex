@@ -66,7 +66,9 @@ defmodule Prismatic.Issues.Adapters.GitLab do
         {:error, error}, acc -> %{acc | errors: [error | acc.errors]}
       end)
 
-    Logger.info("[GitLab] Sync complete: #{results.created} created, #{results.updated} updated, #{results.closed} closed")
+    Logger.info(
+      "[GitLab] Sync complete: #{results.created} created, #{results.updated} updated, #{results.closed} closed"
+    )
 
     {:ok, results}
   end
@@ -85,11 +87,12 @@ defmodule Prismatic.Issues.Adapters.GitLab do
 
         Logger.info("[GitLab] Created issue ##{gitlab_iid}: #{issue.title}")
 
-        {:ok, %{
-          external_id: to_string(gitlab_iid),
-          external_url: gitlab_url,
-          external_system: :gitlab
-        }}
+        {:ok,
+         %{
+           external_id: to_string(gitlab_iid),
+           external_url: gitlab_url,
+           external_system: :gitlab
+         }}
 
       {:ok, %{status: status, body: body}} ->
         Logger.error("[GitLab] Failed to create issue: #{status} - #{inspect(body)}")
@@ -317,7 +320,8 @@ defmodule Prismatic.Issues.Adapters.GitLab do
     case issue.assignee do
       nil -> body
       "" -> body
-      _assignee -> body  # Would need to look up GitLab user ID
+      # Would need to look up GitLab user ID
+      _assignee -> body
     end
   end
 

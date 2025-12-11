@@ -391,7 +391,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
     # Check for anomalies and suspicious patterns
     anomaly_count =
       Enum.count(declarations, fn d ->
-        length(d.anomaly_flags || []) > 0
+        (d.anomaly_flags || []) != []
       end)
 
     case anomaly_count do
@@ -425,7 +425,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   defp identify_risk_factors(profile) do
     []
     |> maybe_add_risk_factor(
-      length(profile.court_involvements) > 0,
+      profile.court_involvements != [],
       "Active or past court case involvement"
     )
     |> maybe_add_risk_factor(
@@ -433,7 +433,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
       "Extensive business connections requiring deeper investigation"
     )
     |> maybe_add_risk_factor(
-      Enum.any?(profile.financial_declarations, fn d -> length(d.anomaly_flags) > 0 end),
+      Enum.any?(profile.financial_declarations, fn d -> d.anomaly_flags != [] end),
       "Financial declaration anomalies detected"
     )
   end
@@ -444,7 +444,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   defp generate_recommendations(profile) do
     []
     |> maybe_add_recommendation(
-      length(profile.court_involvements) > 0,
+      profile.court_involvements != [],
       "Conduct detailed review of court case involvement and outcomes"
     )
     |> maybe_add_recommendation(

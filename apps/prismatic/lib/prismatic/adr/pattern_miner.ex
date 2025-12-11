@@ -220,7 +220,7 @@ defmodule Prismatic.ADR.PatternMiner do
       end)
       |> Enum.reject(&is_nil/1)
 
-    if length(decision_times) > 0 do
+    if decision_times != [] do
       Enum.sum(decision_times) / length(decision_times)
     else
       0.0
@@ -555,7 +555,7 @@ defmodule Prismatic.ADR.PatternMiner do
       end)
       |> Enum.reject(&is_nil/1)
 
-    if length(timelines) > 0 do
+    if timelines != [] do
       Enum.sum(timelines) / length(timelines)
     else
       0.0
@@ -585,7 +585,7 @@ defmodule Prismatic.ADR.PatternMiner do
         end
       end)
 
-    if length(alternatives_counts) > 0 do
+    if alternatives_counts != [] do
       Enum.sum(alternatives_counts) / length(alternatives_counts)
     else
       0.0

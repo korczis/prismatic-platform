@@ -775,7 +775,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
       end)
 
     suggestions =
-      if length(high_dep_jobs) > 0 do
+      if high_dep_jobs != [] do
         [
           %{
             type: :simplify_dependencies,
@@ -795,7 +795,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
     redundant_deps = find_redundant_dependencies(jobs)
 
     suggestions =
-      if length(redundant_deps) > 0 do
+      if redundant_deps != [] do
         [
           %{
             type: :remove_redundant_dependencies,
@@ -826,7 +826,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
       |> Enum.filter(fn {_type, count} -> count > 5 end)
 
     suggestions =
-      if length(job_type_counts) > 0 do
+      if job_type_counts != [] do
         {type, count} = hd(job_type_counts)
 
         [
@@ -867,7 +867,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
   @spec chunk_consecutive_jobs([Job.t()]) :: [[Job.t()]]
   defp chunk_consecutive_jobs(jobs) do
     jobs
-    |> Enum.chunk_by(fn job -> length(job.dependencies || []) > 0 end)
+    |> Enum.chunk_by(fn job -> (job.dependencies || []) != [] end)
     |> Enum.filter(fn chunk -> length(chunk) > 2 end)
   end
 

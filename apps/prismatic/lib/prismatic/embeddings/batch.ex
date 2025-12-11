@@ -218,7 +218,7 @@ defmodule Prismatic.Embeddings.Batch do
       dead_letters: length(new_dead_letters)
     })
 
-    if length(failed) > 0 do
+    if failed != [] do
       Logger.warning(
         "[Embeddings.Batch] Batch #{batch_id} completed with #{length(failed)} failures"
       )

@@ -77,7 +77,7 @@ defmodule Prismatic.Genetics.FitnessEvaluator do
   defp calculate_fitness(%Individual{chromosomes: chromosomes, traits: traits}, domain, weights) do
     # Base fitness from chromosomes
     chromosome_fitness =
-      if length(chromosomes) > 0 do
+      if chromosomes != [] do
         Enum.sum(Enum.map(chromosomes, & &1.fitness)) / length(chromosomes)
       else
         0.5
@@ -113,7 +113,7 @@ defmodule Prismatic.Genetics.FitnessEvaluator do
         is_number(v) and v >= 0 and v <= 1
       end)
 
-    if length(numeric_values) > 0 do
+    if numeric_values != [] do
       Enum.sum(numeric_values) / length(numeric_values)
     else
       0.5

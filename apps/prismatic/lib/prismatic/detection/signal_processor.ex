@@ -986,7 +986,7 @@ defmodule Prismatic.Detection.SignalProcessor do
     vowels = String.replace(domain_without_tld, ~r/[^aeiou]/, "")
 
     consonant_ratio =
-      if String.length(domain_without_tld) > 0 do
+      if domain_without_tld != "" do
         String.length(consonants) / String.length(domain_without_tld)
       else
         0.0

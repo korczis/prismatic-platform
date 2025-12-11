@@ -62,7 +62,7 @@ defmodule Prismatic.Intelligence.UsageExample do
 
     success_correlations = Map.get(patterns, :success_correlation, [])
 
-    if length(success_correlations) > 0 do
+    if success_correlations != [] do
       evidence = hd(hd(success_correlations).evidence)
       IO.puts("\nSuccess Rates by Investigation Type:")
 
@@ -179,7 +179,7 @@ defmodule Prismatic.Intelligence.UsageExample do
         IO.puts("    Temporal proximity: #{Float.round(corr.temporal_proximity_hours, 1)} hours")
       end
 
-      if length(corr.evidence) > 0 do
+      if corr.evidence != [] do
         IO.puts("    Evidence: #{length(corr.evidence)} items")
       end
     end)
@@ -294,7 +294,7 @@ defmodule Prismatic.Intelligence.UsageExample do
     IO.puts("Overall Risk: #{advisory.risk_assessment.overall_risk}")
     IO.puts("Risk Score: #{Float.round(advisory.risk_assessment.risk_score, 2)}")
 
-    if length(advisory.risk_assessment.risk_factors) > 0 do
+    if advisory.risk_assessment.risk_factors != [] do
       IO.puts("\nRisk Factors:")
 
       advisory.risk_assessment.risk_factors
@@ -358,7 +358,7 @@ defmodule Prismatic.Intelligence.UsageExample do
 
     IO.puts("\n--- Bottlenecks Detected ---")
 
-    if length(optimization.bottlenecks) > 0 do
+    if optimization.bottlenecks != [] do
       optimization.bottlenecks
       |> Enum.each(fn bottleneck ->
         IO.puts("  Phase: #{bottleneck.phase}")
@@ -378,7 +378,7 @@ defmodule Prismatic.Intelligence.UsageExample do
       IO.puts("    Implementation: #{rec.implementation}\n")
     end)
 
-    if length(optimization.priority_actions) > 0 do
+    if optimization.priority_actions != [] do
       IO.puts("--- Priority Actions ---")
 
       optimization.priority_actions

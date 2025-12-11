@@ -347,7 +347,14 @@ defmodule Prismatic.Application do
            [
              self_healing_enabled: true,
              logger_backend_enabled: true
-           ]}
+           ]},
+
+          # GITLAB ISSUE AUTO-SYNC: Automatic bidirectional GitLab synchronization (ARCHER SUPREME - 2025-12-11)
+          # - Periodic background sync (configurable interval, default 5 min)
+          # - Event-driven sync on issue completion
+          # - Telemetry integration for monitoring sync operations
+          # - Controlled via GITLAB_ENABLED, GITLAB_AUTO_SYNC, GITLAB_AUTO_SYNC_ON_COMPLETION env vars
+          Prismatic.Issues.AutoSync
         ]
 
     # Start periodic cleanup for chat sessions (commented out for MCP demo)

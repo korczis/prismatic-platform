@@ -214,12 +214,12 @@ defmodule Prismatic.ADR.ADR do
     score = score + if adr.title && String.length(adr.title) >= 10, do: 10, else: 0
     score = score + if adr.summary && String.length(adr.summary) >= 50, do: 15, else: 0
     score = score + if adr.content && String.length(adr.content) >= 500, do: 20, else: 0
-    score = score + if adr.authors && length(adr.authors) > 0, do: 5, else: 0
-    score = score + if adr.reviewers && length(adr.reviewers) > 0, do: 5, else: 0
+    score = score + if adr.authors && adr.authors != [], do: 5, else: 0
+    score = score + if adr.reviewers && adr.reviewers != [], do: 5, else: 0
     score = score + if adr.decision_date, do: 10, else: 0
-    score = score + if adr.affected_modules && length(adr.affected_modules) > 0, do: 10, else: 0
+    score = score + if adr.affected_modules && adr.affected_modules != [], do: 10, else: 0
     score = score + if adr.code_impact_score, do: 10, else: 0
-    score = score + if adr.tags && length(adr.tags) > 0, do: 5, else: 0
+    score = score + if adr.tags && adr.tags != [], do: 5, else: 0
     score = score + if adr.metadata && map_size(adr.metadata) > 0, do: 10, else: 0
 
     score

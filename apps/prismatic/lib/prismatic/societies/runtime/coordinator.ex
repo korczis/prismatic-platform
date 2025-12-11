@@ -502,7 +502,7 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
     _health_status = %{
       coordinator_healthy: true,
       channels_connected: length(state.channels),
-      blackboard_connected: length(state.blackboard_subscriptions) > 0,
+      blackboard_connected: state.blackboard_subscriptions != [],
       active_investigations: MapSet.size(state.active_investigations),
       last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }

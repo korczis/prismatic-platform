@@ -457,7 +457,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
   end
 
   defp format_quality_metrics(patterns) do
-    if length(patterns) > 0 do
+    if patterns != [] do
       quality_scores = Enum.map(patterns, & &1.quality_score)
 
       %{
@@ -495,7 +495,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
     effective_patterns = Enum.filter(patterns, &(&1.success_rate > 0.8))
 
     recommendations =
-      if length(effective_patterns) > 0 do
+      if effective_patterns != [] do
         top_strategy =
           effective_patterns
           |> Enum.max_by(& &1.success_rate)

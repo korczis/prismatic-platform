@@ -212,7 +212,7 @@ defmodule Prismatic.Agents.Osint.RiskAssessment do
       dkim_domain = "#{selector}._domainkey.#{domain}"
 
       case :inet_res.lookup(String.to_charlist(dkim_domain), :in, :txt) do
-        records when is_list(records) -> length(records) > 0
+        records when is_list(records) -> records != []
         _ -> false
       end
     end)

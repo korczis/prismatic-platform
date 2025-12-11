@@ -336,9 +336,9 @@ defmodule Prismatic.Orchestrator.DAGFlow do
        %{
          job: job,
          # Root jobs ready immediately
-         dependencies_met: length(job.dependencies) == 0,
+         dependencies_met: job.dependencies == [],
          ready_at:
-           if(length(job.dependencies) == 0,
+           if(job.dependencies == [],
              do: DateTime.utc_now() |> DateTime.truncate(:second),
              else: nil
            ),
@@ -352,7 +352,7 @@ defmodule Prismatic.Orchestrator.DAGFlow do
 
   @spec job_dependencies_satisfied?(Job.t(), %{String.t() => job_state()}) :: boolean()
   defp job_dependencies_satisfied?(job, job_states) do
-    if length(job.dependencies) == 0 do
+    if job.dependencies == [] do
       # Root job, always ready
       true
     else
@@ -577,7 +577,7 @@ defmodule Prismatic.Orchestrator.DAGFlow do
           start_times = Enum.map(jobs_with_timing, & &1.started_at) |> Enum.reject(&is_nil/1)
           end_times = Enum.map(jobs_with_timing, & &1.completed_at) |> Enum.reject(&is_nil/1)
 
-          if length(start_times) > 0 and length(end_times) > 0 do
+          if start_times != [] and end_times != [] do
             earliest = Enum.min(start_times, DateTime)
             latest = Enum.max(end_times, DateTime)
             duration_seconds = DateTime.diff(latest, earliest, :second)

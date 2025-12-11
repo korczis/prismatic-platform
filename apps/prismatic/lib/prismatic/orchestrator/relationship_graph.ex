@@ -160,7 +160,7 @@ defmodule Prismatic.Orchestrator.RelationshipGraph do
               rel.target_id == target_id and (is_nil(type) or rel.type == type)
             end)
 
-          if length(removed) > 0 do
+          if removed != [] do
             updated_artifact = %{source | relationships: remaining}
 
             case ArtifactStore.store(updated_artifact) do

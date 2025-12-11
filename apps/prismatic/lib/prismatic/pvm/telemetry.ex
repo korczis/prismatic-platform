@@ -813,7 +813,7 @@ defmodule Prismatic.PVM.Telemetry do
 
       {:ok, updated_engine} ->
         # Record register accesses for this step
-        if length(updated_engine.artifacts) > 0 do
+        if updated_engine.artifacts != [] do
           latest_artifact = List.last(updated_engine.artifacts)
 
           if latest_artifact.output_register do

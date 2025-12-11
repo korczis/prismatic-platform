@@ -68,15 +68,16 @@ defmodule Prismatic.AIAD.Loader do
         |> Enum.map(&String.capitalize/1)
         |> Enum.join(" ")
 
-      {:ok, %{
-        id: pipeline_id,
-        name: pipeline_name,
-        stages: default_stages_for(pipeline_id),
-        metadata: %{
-          loaded_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-          source: :stub
-        }
-      }}
+      {:ok,
+       %{
+         id: pipeline_id,
+         name: pipeline_name,
+         stages: default_stages_for(pipeline_id),
+         metadata: %{
+           loaded_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+           source: :stub
+         }
+       }}
     else
       {:error, :not_found}
     end
@@ -102,12 +103,13 @@ defmodule Prismatic.AIAD.Loader do
   def load_agent(agent_id) when is_binary(agent_id) do
     Logger.debug("[AIAD.Loader] Loading agent: #{agent_id}")
 
-    {:ok, %{
-      id: agent_id,
-      name: agent_id |> String.replace("-", " ") |> String.capitalize(),
-      capabilities: [],
-      metadata: %{source: :stub}
-    }}
+    {:ok,
+     %{
+       id: agent_id,
+       name: agent_id |> String.replace("-", " ") |> String.capitalize(),
+       capabilities: [],
+       metadata: %{source: :stub}
+     }}
   end
 
   def load_agent(_), do: {:error, {:invalid_id, "Agent ID must be a string"}}

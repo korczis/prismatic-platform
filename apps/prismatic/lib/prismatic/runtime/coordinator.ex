@@ -710,7 +710,7 @@ defmodule Prismatic.Runtime.Coordinator do
 
     # Calculate percentiles
     {p50, p95, p99} =
-      if length(latencies) > 0 do
+      if latencies != [] do
         {
           percentile(latencies, 0.50),
           percentile(latencies, 0.95),

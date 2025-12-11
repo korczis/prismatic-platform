@@ -289,7 +289,7 @@ defmodule Prismatic.Modalities.Heatmap do
         |> Enum.map(fn mod_id -> Map.get(state, mod_id, 0.0) end)
 
       avg_activation =
-        if length(values) > 0 do
+        if values != [] do
           Enum.sum(values) / length(values)
         else
           0.0

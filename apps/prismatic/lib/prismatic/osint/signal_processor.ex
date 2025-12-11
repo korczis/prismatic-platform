@@ -368,7 +368,7 @@ defmodule Prismatic.OSINT.SignalProcessor do
       # Add correlations as new signals (optional - for advanced analysis)
       correlation_signals = build_correlation_signals(correlations)
 
-      if length(correlation_signals) > 0 do
+      if correlation_signals != [] do
         {:ok, _updated_ctx} = SessionContext.add_signals(ctx, correlation_signals)
       end
 

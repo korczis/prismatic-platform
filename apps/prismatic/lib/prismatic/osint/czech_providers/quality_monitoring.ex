@@ -453,7 +453,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
 
         # Calculate quality metrics
         quality_metrics =
-          if length(sample_data) > 0 do
+          if sample_data != [] do
             overall_scores =
               for data_sample <- sample_data do
                 QualityScorer.score_data(data_sample, provider_id: provider_id)
@@ -496,12 +496,12 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
     summary = %{
       total_providers: length(providers),
       average_quality:
-        if(length(quality_scores) > 0,
+        if(quality_scores != [],
           do: Enum.sum(quality_scores) / length(quality_scores),
           else: 0
         ),
-      min_quality: if(length(quality_scores) > 0, do: Enum.min(quality_scores), else: 0),
-      max_quality: if(length(quality_scores) > 0, do: Enum.max(quality_scores), else: 0),
+      min_quality: if(quality_scores != [], do: Enum.min(quality_scores), else: 0),
+      max_quality: if(quality_scores != [], do: Enum.max(quality_scores), else: 0),
       providers_above_threshold: Enum.count(quality_scores, &(&1 >= @quality_thresholds.warning)),
       providers_critical: Enum.count(quality_scores, &(&1 < @quality_thresholds.critical))
     }
@@ -528,7 +528,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   end
 
   defp aggregate_quality_scores(quality_scores) do
-    if length(quality_scores) > 0 do
+    if quality_scores != [] do
       overall_scores = Enum.map(quality_scores, & &1.overall)
 
       # Aggregate quality dimensions
@@ -977,7 +977,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
 
     # Calculate overall system trend
     overall_trend =
-      if length(historical_data) > 0 do
+      if historical_data != [] do
         overall_data_points =
           historical_data
           |> Enum.map(fn {timestamp, _provider_id, quality} -> {timestamp, quality} end)

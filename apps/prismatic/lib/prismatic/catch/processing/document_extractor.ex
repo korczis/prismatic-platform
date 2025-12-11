@@ -510,7 +510,7 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
         |> String.trim()
 
       # Validate we extracted meaningful content
-      if String.length(extracted_text) > 0 do
+      if extracted_text != "" do
         {:ok, extracted_text}
       else
         Logger.warning("RTF extraction resulted in empty text")

@@ -386,7 +386,7 @@ defmodule Prismatic.Evolution.MycelialNetwork do
         Map.get(prop, :status) in [:success, :partial]
       end)
 
-    if length(propagations) > 0 do
+    if propagations != [] do
       success_count / length(propagations) * 100
     else
       0.0
@@ -473,7 +473,7 @@ defmodule Prismatic.Evolution.MycelialNetwork do
       end
 
     recommendations =
-      if length(recommendations) == 0 do
+      if recommendations == [] do
         ["Maintain current network health", "Monitor for emerging patterns"]
       else
         recommendations

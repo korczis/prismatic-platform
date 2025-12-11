@@ -353,7 +353,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
     base_confidence = 0.7
 
     # Increase confidence based on data completeness
-    proceedings_bonus = if length(data.proceedings) > 0, do: 0.15, else: 0.0
+    proceedings_bonus = if data.proceedings != [], do: 0.15, else: 0.0
     active_bonus = if data.active_count > 0, do: 0.1, else: 0.0
     debt_bonus = if data.total_debt > 0, do: 0.05, else: 0.0
 

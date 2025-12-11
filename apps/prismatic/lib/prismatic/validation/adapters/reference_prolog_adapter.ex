@@ -220,7 +220,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter do
     # Check for explicit contradictions
     # Example: company(X, active) and company(X, inactive)
     facts
-    |> Enum.filter(fn {_predicate, args} -> length(args) > 0 end)
+    |> Enum.filter(fn {_predicate, args} -> args != [] end)
     |> Enum.group_by(fn {predicate, [arg | _]} -> {predicate, arg} end)
     |> Enum.filter(fn {_key, group} -> length(group) > 1 end)
     |> Enum.flat_map(fn {{predicate, arg}, group} ->

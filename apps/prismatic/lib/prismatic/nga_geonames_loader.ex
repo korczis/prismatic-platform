@@ -242,7 +242,7 @@ defmodule Prismatic.NGAGeonamesLoader do
     |> Flow.on_trigger(fn acc ->
       # Insert remaining records
       {loaded, failed, failed_records} =
-        if length(acc.batch) > 0 do
+        if acc.batch != [] do
           insert_batch(acc.batch)
         else
           {0, 0, []}

@@ -164,7 +164,7 @@ defmodule Prismatic.Reasoning.InductiveReasoner do
     common_keys = MapSet.to_list(key_intersection)
 
     value_similarity =
-      if length(common_keys) > 0 do
+      if common_keys != [] do
         Enum.reduce(common_keys, 0.0, fn key, acc ->
           val1 = Map.get(content1, key)
           val2 = Map.get(content2, key)

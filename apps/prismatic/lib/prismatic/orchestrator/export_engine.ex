@@ -126,7 +126,7 @@ defmodule Prismatic.Orchestrator.ExportEngine do
       **Created**: #{format_datetime(artifact.created_at)}
 
       #{if artifact.parent_id, do: "**Parent**: `#{artifact.parent_id}`\n", else: ""}
-      #{if length(artifact.tags) > 0, do: "**Tags**: #{Enum.join(artifact.tags, ", ")}\n", else: ""}
+      #{if artifact.tags != [], do: "**Tags**: #{Enum.join(artifact.tags, ", ")}\n", else: ""}
 
       ## Data
 
@@ -135,7 +135,7 @@ defmodule Prismatic.Orchestrator.ExportEngine do
       ```
 
       #{if include_metadata, do: render_metadata_section(artifact.metadata), else: ""}
-      #{if length(artifact.relationships) > 0, do: render_relationships_section(artifact.relationships), else: ""}
+      #{if artifact.relationships != [], do: render_relationships_section(artifact.relationships), else: ""}
       """
 
       {:ok, markdown}
@@ -184,7 +184,7 @@ defmodule Prismatic.Orchestrator.ExportEngine do
                       <span><strong>Version:</strong> #{artifact.version}</span>
                       <span><strong>Created:</strong> #{format_datetime(artifact.created_at)}</span>
                   </div>
-                  #{if length(artifact.tags) > 0, do: "<div class=\"meta\"><strong>Tags:</strong> #{Enum.map(artifact.tags, &"<span class=\"tag\">#{&1}</span>") |> Enum.join("")}</div>", else: ""}
+                  #{if artifact.tags != [], do: "<div class=\"meta\"><strong>Tags:</strong> #{Enum.map(artifact.tags, &"<span class=\"tag\">#{&1}</span>") |> Enum.join("")}</div>", else: ""}
               </div>
 
               <div class="section">
@@ -193,7 +193,7 @@ defmodule Prismatic.Orchestrator.ExportEngine do
               </div>
 
               #{if include_metadata, do: render_html_metadata_section(artifact.metadata), else: ""}
-              #{if length(artifact.relationships) > 0, do: render_html_relationships_section(artifact.relationships), else: ""}
+              #{if artifact.relationships != [], do: render_html_relationships_section(artifact.relationships), else: ""}
           </div>
       </body>
       </html>

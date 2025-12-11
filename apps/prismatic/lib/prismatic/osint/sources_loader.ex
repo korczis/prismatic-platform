@@ -691,7 +691,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
             load_category_sources(country_code, category)
           end)
 
-        if show_progress && length(sources) > 0 do
+        if show_progress && sources != [] do
           Logger.info("[OSINT Sources] Loaded #{length(sources)} sources from #{country_code}")
         end
 

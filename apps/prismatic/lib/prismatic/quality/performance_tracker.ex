@@ -428,7 +428,7 @@ defmodule Prismatic.Quality.PerformanceTracker do
         |> Enum.map(&get_avg_us/1)
         |> Enum.filter(&(&1 > 0))
         |> then(fn vals ->
-          if length(vals) > 0, do: Enum.sum(vals) / length(vals), else: 0
+          if vals != [], do: Enum.sum(vals) / length(vals), else: 0
         end)
 
       {key, avg}

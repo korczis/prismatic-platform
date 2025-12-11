@@ -483,7 +483,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
 
     # Calculate success rate and update weights accordingly
     # Minimum outcomes for statistical relevance
-    if length(recent_outcomes) >= 10 do
+    if recent_outcomes != [] do
       # Update weights for each domain this pattern appears in
       recent_outcomes
       |> Enum.group_by(& &1.domain)

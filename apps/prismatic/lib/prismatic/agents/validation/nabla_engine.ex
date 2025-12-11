@@ -910,7 +910,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
 
     # Apply conflict resolution
     resolved_sources =
-      if length(conflicts) > 0 do
+      if conflicts != [] do
         resolve_confidence_conflicts(confidence_sources, conflicts, conflict_resolution)
       else
         confidence_sources
@@ -1035,7 +1035,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   end
 
   defp calculate_overall_confidence(individual_scores) do
-    if length(individual_scores) > 0 do
+    if individual_scores != [] do
       total =
         Enum.reduce(individual_scores, 0.0, fn score, acc ->
           acc + score.confidence
@@ -1093,7 +1093,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   end
 
   defp calculate_weighted_average_confidence(confidence_scores) do
-    if length(confidence_scores) > 0 do
+    if confidence_scores != [] do
       total =
         Enum.reduce(confidence_scores, 0.0, fn score, acc ->
           acc + score.confidence
@@ -1200,7 +1200,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
 
   defp combine_belief_functions(belief_functions) do
     # Simplified Dempster's rule of combination
-    if length(belief_functions) > 0 do
+    if belief_functions != [] do
       combined =
         Enum.reduce(belief_functions, %{belief: 0.0, plausibility: 0.0, uncertainty: 1.0}, fn bf,
                                                                                               acc ->
@@ -1229,7 +1229,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   end
 
   defp calculate_dempster_shafer_aggregation(confidence_scores) do
-    if length(confidence_scores) > 0 do
+    if confidence_scores != [] do
       total_belief =
         Enum.reduce(confidence_scores, 0.0, fn score, acc ->
           acc + score.belief
@@ -1287,7 +1287,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   # Uncertainty quantification functions
   defp calculate_aleatory_uncertainty(findings) do
     # Aleatory uncertainty - inherent randomness
-    if length(findings) > 0 do
+    if findings != [] do
       confidences = Enum.map(findings, fn f -> Map.get(f, :confidence, 0.5) end)
       variance = calculate_variance(confidences)
       :math.sqrt(variance)
@@ -1301,7 +1301,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     evidence_counts = Enum.map(findings, fn f -> length(Map.get(f, :evidence, [])) end)
 
     avg_evidence =
-      if length(evidence_counts) > 0 do
+      if evidence_counts != [] do
         Enum.sum(evidence_counts) / length(evidence_counts)
       else
         0.0
@@ -1323,7 +1323,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     # Simplified: based on source reliability
     source_reliabilities = Enum.map(findings, fn f -> assess_source_reliability(f) end)
 
-    if length(source_reliabilities) > 0 do
+    if source_reliabilities != [] do
       avg_reliability = Enum.sum(source_reliabilities) / length(source_reliabilities)
       1.0 - avg_reliability
     else
@@ -1412,7 +1412,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   defp calculate_calibration_score(confidence_scores, bins) do
     # Calculate calibration score using reliability diagram
     # Simplified implementation
-    if length(confidence_scores) > 0 do
+    if confidence_scores != [] do
       # Group by confidence bins
       bin_size = 1.0 / bins
 
@@ -1445,7 +1445,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
 
   defp calculate_overconfidence_bias(confidence_scores) do
     # Calculate overconfidence bias
-    if length(confidence_scores) > 0 do
+    if confidence_scores != [] do
       total_bias =
         Enum.reduce(confidence_scores, 0.0, fn score, acc ->
           actual = if Map.get(score, :actual_outcome, false), do: 1.0, else: 0.0
@@ -1462,7 +1462,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
 
   defp calculate_underconfidence_bias(confidence_scores) do
     # Calculate underconfidence bias
-    if length(confidence_scores) > 0 do
+    if confidence_scores != [] do
       total_bias =
         Enum.reduce(confidence_scores, 0.0, fn score, acc ->
           actual = if Map.get(score, :actual_outcome, false), do: 1.0, else: 0.0
@@ -1480,7 +1480,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   defp calculate_reliability_index(confidence_scores, bootstrap_samples) do
     # Calculate reliability index using bootstrap sampling
     # Simplified implementation
-    if length(confidence_scores) > 0 do
+    if confidence_scores != [] do
       # Calculate base reliability
       correct_predictions =
         Enum.count(confidence_scores, fn score ->
@@ -1507,7 +1507,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
 
   defp calculate_brier_score(confidence_scores) do
     # Calculate Brier score (lower is better)
-    if length(confidence_scores) > 0 do
+    if confidence_scores != [] do
       total_score =
         Enum.reduce(confidence_scores, 0.0, fn score, acc ->
           actual = if Map.get(score, :actual_outcome, false), do: 1.0, else: 0.0

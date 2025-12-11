@@ -1449,7 +1449,7 @@ defmodule Prismatic.Cognition do
 
     # Calculate performance from trait strengths (if available)
     performance_score =
-      if length(trait_events) > 0 do
+      if trait_events != [] do
         trait_events
         |> Enum.map(& &1.event_data.strength)
         |> Enum.reject(&is_nil/1)

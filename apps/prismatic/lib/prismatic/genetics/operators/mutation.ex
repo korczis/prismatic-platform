@@ -61,11 +61,11 @@ defmodule Prismatic.Genetics.Operators.Mutation do
   # Private functions
 
   defp apply_mutation(%Individual{chromosomes: chromosomes} = individual, _opts) do
-    if length(chromosomes) > 0 do
+    if chromosomes != [] do
       chromo_index = :rand.uniform(length(chromosomes)) - 1
       chromosome = Enum.at(chromosomes, chromo_index)
 
-      if length(chromosome.genes) > 0 do
+      if chromosome.genes != [] do
         gene_index = :rand.uniform(length(chromosome.genes)) - 1
         mutated_chromosome = point_mutate(chromosome, gene_index)
         new_chromosomes = List.replace_at(chromosomes, chromo_index, mutated_chromosome)

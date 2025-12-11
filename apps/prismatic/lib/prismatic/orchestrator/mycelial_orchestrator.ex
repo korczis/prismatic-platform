@@ -659,7 +659,7 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
   end
 
   defp assess_artifact_quality(artifacts) do
-    if length(artifacts) == 0 do
+    if artifacts == [] do
       0.0
     else
       total_confidence = Enum.sum(Enum.map(artifacts, &(&1.confidence_score || 0.5)))

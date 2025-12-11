@@ -1110,7 +1110,7 @@ defmodule Prismatic.MCP.ConnectionPool do
     latencies = state.metrics.latencies
 
     {avg_latency, p99_latency} =
-      if length(latencies) > 0 do
+      if latencies != [] do
         sorted = Enum.sort(latencies)
         avg = Enum.sum(latencies) / length(latencies)
         p99_index = min(trunc(length(sorted) * 0.99), length(sorted) - 1)

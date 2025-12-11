@@ -460,7 +460,7 @@ defmodule Prismatic.Mycelium.Emergence do
     try do
       routing_events = Enum.filter(observations, &(&1.type == :routing or &1.type == :pathway))
 
-      if length(routing_events) > 0 do
+      if routing_events != [] do
         optimization_count =
           Enum.count(routing_events, fn event ->
             Map.get(event.data || %{}, :optimization, false)
@@ -527,7 +527,7 @@ defmodule Prismatic.Mycelium.Emergence do
       topology_events =
         Enum.filter(observations, &(&1.type == :topology or &1.type == :connection))
 
-      if length(topology_events) > 0 do
+      if topology_events != [] do
         adaptations =
           Enum.count(topology_events, fn event ->
             Map.get(event.data || %{}, :adaptation, false)
@@ -562,7 +562,7 @@ defmodule Prismatic.Mycelium.Emergence do
       failure_events = Enum.filter(observations, &(&1.type == :failure or &1.type == :recovery))
       recoveries = Enum.filter(failure_events, &Map.get(&1.data || %{}, :recovery, false))
 
-      if length(recoveries) > 0 do
+      if recoveries != [] do
         successful_recoveries =
           Enum.count(recoveries, fn event ->
             Map.get(event.data || %{}, :success, false)

@@ -27,7 +27,7 @@ defmodule Prismatic.Coherence.Detector do
       ...>   Frame.new(:analysis, :features, %{temperature: -50})
       ...> ]
       iex> {:ok, violations} = Detector.detect(frames)
-      iex> length(violations) > 0
+      iex> violations != []
       true
 
       iex> frames = [Frame.new(:user_input, :raw, %{valid: true})]
@@ -244,7 +244,7 @@ defmodule Prismatic.Coherence.Detector do
       ...>     meta: %{created_at: old_time, version: 1, source: "test", provenance: %{}}}
       ...> ]
       iex> {:ok, violations} = Detector.detect_temporal_inconsistencies(frames, 3600)
-      iex> length(violations) > 0
+      iex> violations != []
       true
   """
   @spec detect_temporal_inconsistencies([Frame.t()], pos_integer()) :: {:ok, [violation()]}
@@ -296,7 +296,7 @@ defmodule Prismatic.Coherence.Detector do
       ...>   Frame.new(:analysis, :raw, %{confidence: 1.5}) # Invalid confidence
       ...> ]
       iex> {:ok, violations} = Detector.detect_logic_violations(frames)
-      iex> length(violations) > 0
+      iex> violations != []
       true
   """
   @spec detect_logic_violations([Frame.t()]) :: {:ok, [violation()]}
@@ -613,7 +613,7 @@ defmodule Prismatic.Coherence.Detector do
       },
       %{
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        has_violations: length(violations) > 0
+        has_violations: violations != []
       }
     )
 

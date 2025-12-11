@@ -271,7 +271,7 @@ defmodule Prismatic.LlmPvm.Compiler do
     steps = get_in(ir_json, ["plan", "steps"]) || get_in(ir_json, ["workflow", "steps"]) || []
 
     # If we have step data, use it for accurate expansion calculation
-    if length(steps) > 0 do
+    if steps != [] do
       # Each step in IR represents an expanded macro
       # Estimate tokens for each step's full expansion
       step_tokens =

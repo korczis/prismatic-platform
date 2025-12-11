@@ -715,7 +715,7 @@ defmodule Prismatic.Mycelium.Coordinator do
             Map.get(change, :spontaneous, false)
           end)
 
-        if length(organization_events) > 0 do
+        if organization_events != [] do
           # Calculate organization coherence
           coherence_scores =
             Enum.map(organization_events, fn event ->

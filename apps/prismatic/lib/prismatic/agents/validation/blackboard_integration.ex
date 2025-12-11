@@ -269,7 +269,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
 
         correlations = detect_evidence_correlations(updated_knowledge_base, result_data)
 
-        if length(correlations) > 0 do
+        if correlations != [] do
           post_evidence_correlations(correlations)
         end
 
@@ -369,7 +369,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
         existing_evidence = extract_evidence_from_result(knowledge_entry.result)
         overlapping_evidence = find_overlapping_evidence(new_evidence, existing_evidence)
 
-        if length(overlapping_evidence) > 0 do
+        if overlapping_evidence != [] do
           [
             %{
               agent_id: agent_id,

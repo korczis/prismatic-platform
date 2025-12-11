@@ -122,7 +122,7 @@ defmodule Prismatic.Genetics.Gene do
   """
   @spec mutate(t(), atom()) :: t()
   def mutate(%__MODULE__{} = gene, :point) do
-    if length(gene.sequence) > 0 do
+    if gene.sequence != [] do
       index = :rand.uniform(length(gene.sequence)) - 1
       new_value = generate_random_value_for_domain(gene.domain)
       mutate_at(gene, index, new_value)

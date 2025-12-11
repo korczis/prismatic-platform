@@ -716,7 +716,7 @@ defmodule Prismatic.KnowledgeLoader do
       speed: state.speed,
       paused: state.paused,
       progress:
-        if length(state.events) > 0 do
+        if state.events != [] do
           state.current_position / length(state.events)
         else
           0.0

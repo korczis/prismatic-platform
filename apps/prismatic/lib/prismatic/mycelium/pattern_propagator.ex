@@ -473,7 +473,7 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     latency = System.monotonic_time(:millisecond) - start_time
 
     # Emit network_stress signal if issues detected
-    if length(issues) > 0 do
+    if issues != [] do
       emit_signal(:network_stress, :moderate, %{
         issues_detected: length(issues),
         issues: issues,
@@ -483,7 +483,7 @@ defmodule Prismatic.Mycelium.PatternPropagator do
 
     # Update propagation state
     new_prop_state = %{
-      status: if(failed == 0 and length(issues) == 0, do: :complete, else: :partial),
+      status: if(failed == 0 and issues == [], do: :complete, else: :partial),
       count: successful,
       failed: failed,
       issues: issues,
@@ -498,7 +498,7 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     overall_health =
       cond do
         failed > 0 -> :unhealthy
-        length(issues) > 0 -> :degraded
+        issues != [] -> :degraded
         true -> :healthy
       end
 

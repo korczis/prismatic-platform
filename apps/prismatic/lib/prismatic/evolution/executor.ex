@@ -196,7 +196,7 @@ defmodule Prismatic.Evolution.Executor do
     health_pct = Float.round(analysis.overall_health * 100, 1)
 
     compilation_warnings =
-      if length(analysis.compilation.details) > 0 do
+      if analysis.compilation.details != [] do
         "\n### Sample Warnings\n\n```\n#{Enum.join(analysis.compilation.details, "\n")}\n```\n"
       else
         ""

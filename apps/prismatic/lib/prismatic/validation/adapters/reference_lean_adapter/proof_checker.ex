@@ -67,7 +67,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.ProofChecker do
 
   defp validate_tactic({_name, args, _type_expr}, {:intro, []}, _axioms) do
     # intro tactic: introduces variables
-    if length(args) > 0 do
+    if args != [] do
       {:ok, []}
     else
       {:error, "intro tactic requires arguments"}

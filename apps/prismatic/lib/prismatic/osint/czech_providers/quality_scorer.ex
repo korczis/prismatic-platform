@@ -348,7 +348,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
     historical_scores = get_historical_scores(provider_id, days)
 
     avg_quality =
-      if length(historical_scores) > 0 do
+      if historical_scores != [] do
         Enum.sum(historical_scores) / length(historical_scores)
       else
         # Default neutral score
@@ -356,7 +356,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
       end
 
     quality_trend =
-      if include_trends and length(historical_scores) >= 10 do
+      if include_trends and historical_scores != [] do
         calculate_trend(historical_scores)
       else
         :stable
@@ -518,7 +518,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
       end)
 
     required_score =
-      if length(required_fields) > 0 do
+      if required_fields != [] do
         required_present / length(required_fields)
       else
         1.0
@@ -526,7 +526,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
 
     # Bonus for optional fields (max 10% improvement)
     optional_bonus =
-      if length(optional_fields) > 0 do
+      if optional_fields != [] do
         min(0.1, optional_present / length(optional_fields) * 0.1)
       else
         0.0
@@ -1050,9 +1050,9 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
 
     %{
       struct_required_ratio:
-        if(length(required_fields) > 0, do: required_present / length(required_fields), else: 1.0),
+        if(required_fields != [], do: required_present / length(required_fields), else: 1.0),
       struct_optional_ratio:
-        if(length(optional_fields) > 0, do: optional_present / length(optional_fields), else: 1.0),
+        if(optional_fields != [], do: optional_present / length(optional_fields), else: 1.0),
       struct_total_fields: map_size(data)
     }
   end
@@ -1102,7 +1102,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
     # Calculate freshness based on update frequency
     last_scores = Map.get(provider, :last_quality_scores, [])
 
-    if length(last_scores) > 0 do
+    if last_scores != [] do
       Enum.sum(last_scores) / length(last_scores)
     else
       0.7

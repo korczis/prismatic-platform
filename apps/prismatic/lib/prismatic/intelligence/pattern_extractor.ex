@@ -379,7 +379,7 @@ defmodule Prismatic.Intelligence.PatternExtractor do
         successful_count: length(successful),
         failed_count: length(failed),
         overall_success_rate:
-          if(length(session_contexts) > 0,
+          if(session_contexts != [],
             do: length(successful) / length(session_contexts),
             else: 0.0
           )
@@ -941,7 +941,7 @@ defmodule Prismatic.Intelligence.PatternExtractor do
   defp success_rate(workflows) do
     success_count = Enum.count(workflows, fn w -> w.success end)
 
-    if length(workflows) > 0,
+    if workflows != [],
       do: success_count / length(workflows),
       else: 0.0
   end

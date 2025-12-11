@@ -588,7 +588,7 @@ defmodule Prismatic.SignalBlackboard do
       :critical in severities -> :critical
       :high in severities -> :high
       :medium in severities -> :medium
-      length(signals) > 0 -> :low
+      signals != [] -> :low
       true -> :low
     end
   end

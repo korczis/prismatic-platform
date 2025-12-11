@@ -456,7 +456,7 @@ defmodule Prismatic.OSINT.CzechProviders.DataValidator do
           ]
       end
 
-    {length(issues) == 0, issues}
+    {issues == [], issues}
   end
 
   defp validate_semantics(data, :property_data, _provider_id) do
@@ -521,7 +521,7 @@ defmodule Prismatic.OSINT.CzechProviders.DataValidator do
           ]
       end
 
-    {length(issues) == 0, issues}
+    {issues == [], issues}
   end
 
   defp validate_semantics(_data, _data_type, _provider_id) do
@@ -556,7 +556,7 @@ defmodule Prismatic.OSINT.CzechProviders.DataValidator do
         end
       end)
 
-    if length(required_fields) > 0 do
+    if required_fields != [] do
       present_required =
         required_fields
         |> Enum.filter(fn field -> field in present_fields end)

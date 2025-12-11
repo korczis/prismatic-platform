@@ -252,7 +252,7 @@ defmodule Prismatic.Consciousness.RecursionGuards do
       |> Enum.filter(fn {_id, data} -> data.age_ms < @validation_timeout end)
 
     max_chain_length =
-      if length(active_chains) > 0 do
+      if active_chains != [] do
         active_chains
         |> Enum.map(fn {_id, data} -> data.length end)
         |> Enum.max()

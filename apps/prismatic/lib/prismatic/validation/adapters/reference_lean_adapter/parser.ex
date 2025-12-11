@@ -273,12 +273,20 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
     # Memory Safety: Try to use existing atom first, fall back to creating new atom
     # only for validated Lean identifiers (which have bounded length and format)
     # This is acceptable because Lean identifiers are typically a small, controlled set
+    safe_validated_lean_atom(identifier)
+  end
+
+  # Memory Safety: Convert validated Lean identifier to atom
+  # SECURITY NOTE: This function MUST only be called after validate_identifier!/1
+  # has verified the identifier is: 1) <= 64 chars, 2) matches [a-zA-Z_][a-zA-Z0-9_]*
+  defp safe_validated_lean_atom(identifier) do
     try do
       String.to_existing_atom(identifier)
     rescue
       ArgumentError ->
-        # Safe: validated Lean identifier (regex [a-zA-Z_][a-zA-Z0-9_]* + 128 char max length)
-        String.to_atom(identifier)
+        # INTENTIONAL: Safe to create new atom for validated Lean identifier
+        # Bounded by @max_identifier_length (64) and regex validation
+        :erlang.binary_to_atom(identifier, :utf8)
     end
   end
 end

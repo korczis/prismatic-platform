@@ -68,7 +68,9 @@ defmodule Prismatic.Issues.Adapters.Jira do
         {:error, error}, acc -> %{acc | errors: [error | acc.errors]}
       end)
 
-    Logger.info("[Jira] Sync complete: #{results.created} created, #{results.updated} updated, #{results.closed} closed")
+    Logger.info(
+      "[Jira] Sync complete: #{results.created} created, #{results.updated} updated, #{results.closed} closed"
+    )
 
     {:ok, results}
   end
@@ -86,12 +88,13 @@ defmodule Prismatic.Issues.Adapters.Jira do
 
         Logger.info("[Jira] Created issue #{jira_key}: #{issue.title}")
 
-        {:ok, %{
-          external_id: jira_key,
-          external_url: "#{config.base_url}/browse/#{jira_key}",
-          external_system: :jira,
-          metadata: %{jira_id: jira_id}
-        }}
+        {:ok,
+         %{
+           external_id: jira_key,
+           external_url: "#{config.base_url}/browse/#{jira_key}",
+           external_system: :jira,
+           metadata: %{jira_id: jira_id}
+         }}
 
       {:ok, %{status: status, body: body}} ->
         Logger.error("[Jira] Failed to create issue: #{status} - #{inspect(body)}")
@@ -382,16 +385,19 @@ defmodule Prismatic.Issues.Adapters.Jira do
   end
 
   defp parse_description(nil), do: nil
+
   defp parse_description(%{"content" => content}) when is_list(content) do
     content
     |> Enum.flat_map(&extract_text/1)
     |> Enum.join("\n")
   end
+
   defp parse_description(_), do: nil
 
   defp extract_text(%{"type" => "paragraph", "content" => content}) do
     Enum.flat_map(content, &extract_text/1)
   end
+
   defp extract_text(%{"type" => "text", "text" => text}), do: [text]
   defp extract_text(_), do: []
 

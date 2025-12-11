@@ -387,7 +387,7 @@ defmodule Prismatic.Orchestrator.SessionInvariants do
     missing_recommended = Enum.reject(recommended_fields, &Map.has_key?(session_data, &1))
 
     # Only warn about missing recommended fields in strict mode
-    if Keyword.get(opts, :strict, true) and length(missing_recommended) > 0 do
+    if Keyword.get(opts, :strict, true) and missing_recommended != [] do
       {:error,
        [
          %{

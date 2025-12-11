@@ -241,7 +241,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
     Task.start(fn ->
       case check_coherence() do
         {:ok, violations} ->
-          if length(violations) > 0 do
+          if violations != [] do
             Logger.debug("[CoherenceLoop] Found #{length(violations)} coherence violations")
           end
 
@@ -284,7 +284,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
         # Generate repair tickets for new violations
         new_violations = filter_new_violations(violations, state.active_violations)
 
-        if length(new_violations) > 0 do
+        if new_violations != [] do
           generate_repair_tickets(new_violations)
           Logger.info("[CoherenceLoop] Generated #{length(new_violations)} repair tickets")
         end
