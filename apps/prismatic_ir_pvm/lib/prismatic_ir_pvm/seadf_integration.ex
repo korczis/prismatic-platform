@@ -84,13 +84,13 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   def generate_evolution_ir(evolution_results) do
     ir_params = %{
       type: "seadf_evolution",
-      scope: evolution_results.scope || "ecosystem",
+      scope: Map.get(evolution_results, :scope, "ecosystem"),
       data: evolution_results,
       template: "seadf_evolution_analysis",
       priority: @investigation_priority,
       metadata: %{
         generated_by: "seadf_integration",
-        evolution_cycle_id: evolution_results.cycle_id,
+        evolution_cycle_id: Map.get(evolution_results, :cycle_id),
         timestamp: DateTime.utc_now()
       }
     }
@@ -152,11 +152,11 @@ defmodule PrismaticIrPvm.SeadfIntegration do
     investigation_spec = %{
       target: subsystem,
       type: "subsystem_investigation",
-      scope: investigation_params[:scope] || :comprehensive,
-      depth: investigation_params[:depth] || :standard,
-      include_patterns: investigation_params[:include_patterns] || true,
-      include_performance: investigation_params[:include_performance] || true,
-      include_quality: investigation_params[:include_quality] || true
+      scope: Map.get(investigation_params, :scope, :comprehensive),
+      depth: Map.get(investigation_params, :depth, :standard),
+      include_patterns: Map.get(investigation_params, :include_patterns, true),
+      include_performance: Map.get(investigation_params, :include_performance, true),
+      include_quality: Map.get(investigation_params, :include_quality, true)
     }
 
     # Generate investigation IR
@@ -192,10 +192,10 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   def generate_cross_domain_ir(patterns, analysis_params \\ %{}) do
     cross_domain_spec = %{
       patterns: patterns,
-      domains: analysis_params[:domains] || extract_domains_from_patterns(patterns),
-      confidence_threshold: analysis_params[:confidence_threshold] || 0.7,
-      include_implementation_plan: analysis_params[:include_implementation_plan] || true,
-      include_risk_assessment: analysis_params[:include_risk_assessment] || true
+      domains: Map.get(analysis_params, :domains, extract_domains_from_patterns(patterns)),
+      confidence_threshold: Map.get(analysis_params, :confidence_threshold, 0.7),
+      include_implementation_plan: Map.get(analysis_params, :include_implementation_plan, true),
+      include_risk_assessment: Map.get(analysis_params, :include_risk_assessment, true)
     }
 
     ir_params = %{
@@ -238,11 +238,11 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   def create_quality_investigation(quality_data) do
     investigation_workflow = %{
       type: "quality_deep_dive",
-      target_violations: quality_data.violations || [],
-      quality_score: quality_data.score || 100,
-      historical_trends: quality_data.trends || [],
-      scope: quality_data.scope || "ecosystem",
-      investigation_depth: quality_data.depth || :comprehensive
+      target_violations: Map.get(quality_data, :violations, []),
+      quality_score: Map.get(quality_data, :score, 100),
+      historical_trends: Map.get(quality_data, :trends, []),
+      scope: Map.get(quality_data, :scope, "ecosystem"),
+      investigation_depth: Map.get(quality_data, :depth, :comprehensive)
     }
 
     workflow_steps = [
@@ -289,12 +289,12 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   @spec generate_autonomous_reporting_ir(map()) :: {:ok, map()} | {:error, term()}
   def generate_autonomous_reporting_ir(reporting_data) do
     report_spec = %{
-      report_type: reporting_data.type || "comprehensive",
-      scope: reporting_data.scope || "ecosystem",
-      time_range: reporting_data.time_range || "24h",
-      include_metrics: reporting_data.include_metrics || true,
-      include_recommendations: reporting_data.include_recommendations || true,
-      include_trends: reporting_data.include_trends || true
+      report_type: Map.get(reporting_data, :type, "comprehensive"),
+      scope: Map.get(reporting_data, :scope, "ecosystem"),
+      time_range: Map.get(reporting_data, :time_range, "24h"),
+      include_metrics: Map.get(reporting_data, :include_metrics, true),
+      include_recommendations: Map.get(reporting_data, :include_recommendations, true),
+      include_trends: Map.get(reporting_data, :include_trends, true)
     }
 
     ir_params = %{
@@ -394,14 +394,14 @@ defmodule PrismaticIrPvm.SeadfIntegration do
 
   defp has_actionable_recommendations?(ir_report) do
     # Check if IR contains actionable recommendations
-    recommendations = ir_report[:recommendations] || []
-    Enum.any?(recommendations, fn rec -> rec[:actionable] == true end)
+    recommendations = Map.get(ir_report, :recommendations, [])
+    Enum.any?(recommendations, fn rec -> Map.get(rec, :actionable) == true end)
   end
 
   defp create_implementation_workflow(ir_report) do
     # Create follow-up PVM workflow for implementing recommendations
-    recommendations = ir_report[:recommendations] || []
-    actionable = Enum.filter(recommendations, fn rec -> rec[:actionable] == true end)
+    recommendations = Map.get(ir_report, :recommendations, [])
+    actionable = Enum.filter(recommendations, fn rec -> Map.get(rec, :actionable) == true end)
 
     workflow_params = %{
       type: "recommendation_implementation",
@@ -466,14 +466,14 @@ defmodule PrismaticIrPvm.SeadfIntegration do
 
   defp extract_domains_from_patterns(patterns) do
     patterns
-    |> Enum.map(fn pattern -> pattern[:domain] end)
+    |> Enum.map(fn pattern -> Map.get(pattern, :domain) end)
     |> Enum.uniq()
     |> Enum.filter(& &1)
   end
 
   defp filter_high_confidence_patterns(patterns) do
     Enum.filter(patterns, fn pattern ->
-      confidence = pattern[:confidence] || 0.0
+      confidence = Map.get(pattern, :confidence, 0.0)
       confidence >= 0.8
     end)
   end

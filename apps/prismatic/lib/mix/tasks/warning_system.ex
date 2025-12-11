@@ -70,11 +70,11 @@ defmodule Mix.Tasks.WarningSystem do
     Mix.shell().info("─────────────────────────────────────────────────────────────")
 
     components = [
-      {"Warning Supervisor", status[:supervisor]},
-      {"Warning Store", status[:store]},
-      {"Warning Aggregator", status[:aggregator]},
-      {"Health Integration", status[:health_integration]},
-      {"Logger Backend", status[:logger_backend]}
+      {"Warning Supervisor", Map.get(status, :supervisor)},
+      {"Warning Store", Map.get(status, :store)},
+      {"Warning Aggregator", Map.get(status, :aggregator)},
+      {"Health Integration", Map.get(status, :health_integration)},
+      {"Logger Backend", Map.get(status, :logger_backend)}
     ]
 
     Enum.each(components, fn {name, component_status} ->
@@ -116,38 +116,38 @@ defmodule Mix.Tasks.WarningSystem do
   end
 
   defp display_aggregator_stats(stats) do
-    Mix.shell().info("  Total warnings captured: #{stats[:total_warnings] || 0}")
+    Mix.shell().info("  Total warnings captured: #{Map.get(stats, :total_warnings, 0)}")
     Mix.shell().info("  Warnings by category:")
 
-    by_category = stats[:warnings_by_category] || %{}
+    by_category = Map.get(stats, :warnings_by_category, %{})
 
     Enum.each(by_category, fn {category, count} ->
       Mix.shell().info("    • #{category}: #{count}")
     end)
 
-    Mix.shell().info("  Self-healing triggers: #{stats[:self_healing_triggers] || 0}")
-    Mix.shell().info("  Last cleanup: #{format_timestamp(stats[:last_cleanup])}")
+    Mix.shell().info("  Self-healing triggers: #{Map.get(stats, :self_healing_triggers, 0)}")
+    Mix.shell().info("  Last cleanup: #{format_timestamp(Map.get(stats, :last_cleanup))}")
   end
 
   defp display_store_stats(stats) do
-    Mix.shell().info("  Total stored warnings: #{stats[:total] || 0}")
-    Mix.shell().info("  Fixable warnings: #{stats[:fixable] || 0}")
-    Mix.shell().info("  Fixed today: #{stats[:fixed_today] || 0}")
+    Mix.shell().info("  Total stored warnings: #{Map.get(stats, :total, 0)}")
+    Mix.shell().info("  Fixable warnings: #{Map.get(stats, :fixable, 0)}")
+    Mix.shell().info("  Fixed today: #{Map.get(stats, :fixed_today, 0)}")
 
     # Status breakdown
-    if stats[:by_status] do
+    if Map.get(stats, :by_status) do
       Mix.shell().info("  By status:")
 
-      Enum.each(stats.by_status, fn {status, count} ->
+      Enum.each(Map.get(stats, :by_status, %{}), fn {status, count} ->
         Mix.shell().info("    • #{status}: #{count}")
       end)
     end
 
     # Category breakdown
-    if stats[:by_category] do
+    if Map.get(stats, :by_category) do
       Mix.shell().info("  By category:")
 
-      Enum.each(stats.by_category, fn {category, count} ->
+      Enum.each(Map.get(stats, :by_category, %{}), fn {category, count} ->
         Mix.shell().info("    • #{category}: #{count}")
       end)
     end

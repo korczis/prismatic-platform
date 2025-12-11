@@ -93,8 +93,8 @@ defmodule Mix.Tasks.Warnings do
 
         Quick Stats:
           Total warnings:     #{stats.total}
-          New (unfixed):      #{stats.by_status[:new] || 0}
-          Fixed:              #{stats.by_status[:fixed] || 0}
+          New (unfixed):      #{Map.get(stats.by_status, :new, 0)}
+          Fixed:              #{Map.get(stats.by_status, :fixed, 0)}
           Auto-fixable:       #{count_auto_fixable()}
 
         Use 'mix warnings.stats' for detailed statistics.
