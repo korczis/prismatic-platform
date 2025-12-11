@@ -1,13 +1,18 @@
 #!/bin/bash
-# ARCHER SUPREME Pre-Commit Hook v3.0
-# Zero Warnings + Quality Gates + Comprehensive Prevention
+# ARCHER SUPREME Pre-Commit Hook v5.0
+# Zero Warnings + DX Quality + Session Hygiene + Comprehensive Prevention
+# Classification: COSMIC CLEARANCE - ABSOLUTE ENFORCEMENT v6.0
+# Authority: PLAT-103 Session Compressor Enforcement
 
-echo "🛡️  ARCHER SUPREME PRE-COMMIT v3.0"
+echo "🛡️  ARCHER SUPREME PRE-COMMIT v5.0"
 echo "🔒 Classification: COSMIC CLEARANCE"
+echo "🎯 Enforcement: ABSOLUTE ENFORCEMENT v6.0"
 echo ""
 
-# PHASE 1: ZERO WARNINGS ENFORCEMENT (NEW - HIGHEST PRIORITY)
+# PHASE 1: ZERO WARNINGS ENFORCEMENT (HIGHEST PRIORITY)
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "🚨 PHASE 1: ZERO WARNINGS ENFORCEMENT"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 ./.githooks/zero-warnings-enforcer.sh
 if [ $? -ne 0 ]; then
     echo "❌ COMMIT BLOCKED: Fix compilation warnings first"
@@ -16,16 +21,50 @@ fi
 echo "✅ PHASE 1 COMPLETE: Zero warnings confirmed"
 echo ""
 
-# PHASE 2: EXISTING COMPREHENSIVE PREVENTION
-echo "🚨 PHASE 2: COMPREHENSIVE QUALITY GATES"
+# PHASE 2: DX QUALITY ENFORCEMENT
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🎯 PHASE 2: DX QUALITY ENFORCEMENT"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+./.githooks/dx-quality-enforcer.sh
+if [ $? -ne 0 ]; then
+    echo "❌ COMMIT BLOCKED: DX quality violations detected"
+    exit 1
+fi
+echo "✅ PHASE 2 COMPLETE: DX quality standards met"
+echo ""
+
+# PHASE 3: SESSION HYGIENE ENFORCEMENT (NEW - PLAT-103)
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🗜️  PHASE 3: SESSION HYGIENE ENFORCEMENT"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+# Check if session hygiene enforcer exists
+if [ -f "./.githooks/session-hygiene-enforcer.sh" ]; then
+    # Run in warning mode (not strict) - compression is advisory in pre-commit
+    ./.githooks/session-hygiene-enforcer.sh
+    # Note: Session hygiene runs in warning mode to not block commits
+    # Large sessions trigger warnings but auto-compression happens via /evolve
+    echo "✅ PHASE 3 COMPLETE: Session hygiene checked"
+else
+    echo "⚠️  Session hygiene enforcer not found, skipping..."
+fi
+echo ""
+
+# PHASE 4: COMPREHENSIVE PATTERN PREVENTION
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🔍 PHASE 4: COMPREHENSIVE QUALITY GATES"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 ./scripts/pre-commit-supreme-v2.sh
 if [ $? -ne 0 ]; then
     echo "❌ COMMIT BLOCKED: Quality gates failed"
     exit 1
 fi
-echo "✅ PHASE 2 COMPLETE: All quality gates passed"
+echo "✅ PHASE 4 COMPLETE: All quality gates passed"
 
 echo ""
-echo "🎉 ARCHER SUPREME AUTHORIZATION GRANTED"
-echo "🔒 Zero warnings + quality gates passed - commit authorized"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🎉 ARCHER SUPREME v5.0 AUTHORIZATION GRANTED"
+echo "🔒 Zero warnings + DX quality + session hygiene + quality gates"
+echo "🔒 ABSOLUTE ENFORCEMENT v6.0 = COMMIT AUTHORIZED"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 exit 0

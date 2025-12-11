@@ -142,40 +142,60 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
 
   @spec extract_decisions(String.t()) :: [String.t()]
   defp extract_decisions(markdown) do
-    # Look for decisions section
+    # Look for decisions section first
     decisions = extract_list_items(markdown, ~r/##\s*(Decisions|Key Decisions)/i)
 
     # Also look for decision patterns in text
     inline_decisions = Regex.scan(~r/\*\*Decision\*\*:?\s*(.+)$/im, markdown)
     |> Enum.map(fn [_, decision] -> String.trim(decision) end)
 
-    (decisions ++ inline_decisions)
+    # Deduplicate by normalizing (removing **Decision**: prefix if present)
+    all_decisions = (decisions ++ inline_decisions)
+    |> Enum.map(fn d ->
+      d
+      |> String.replace(~r/^\*\*Decision\*\*:?\s*/i, "")
+      |> String.trim()
+    end)
+    |> Enum.reject(&(&1 == ""))
     |> Enum.uniq()
+
+    all_decisions
   end
 
   @spec extract_files(String.t()) :: [String.t()]
   defp extract_files(markdown) do
-    # Look for files section
+    # Look for files section - this is the primary source
     files_section = extract_list_items(markdown, ~r/##\s*(Files?\s+(Modified|Changed|Created)|Modified Files|Changed Files)/i)
 
-    # Look for file paths in text
-    file_patterns = [
-      ~r/`([a-zA-Z0-9_\-\/\.]+\.exs?)`/,
-      ~r/`([a-zA-Z0-9_\-\/\.]+\.md)`/,
-      ~r/`([a-zA-Z0-9_\-\/\.]+\.json)`/,
-      ~r/(?:Created|Modified|Updated|Changed):\s*`?([a-zA-Z0-9_\-\/\.]+\.exs?)`?/i,
-      ~r/(?:apps\/[a-zA-Z0-9_\-\/]+\.exs?)/
-    ]
-
-    inline_files = Enum.flat_map(file_patterns, fn pattern ->
-      Regex.scan(pattern, markdown)
-      |> Enum.map(fn
-        [_, file] -> String.trim(file)
-        [file] -> String.trim(file)
-      end)
+    # Normalize file paths from section (remove backticks if present)
+    normalized_section = Enum.map(files_section, fn f ->
+      f
+      |> String.replace(~r/^`|`$/, "")
+      |> String.trim()
     end)
 
-    (files_section ++ inline_files)
+    # Only look for inline files if no files section found
+    inline_files = if Enum.empty?(normalized_section) do
+      file_patterns = [
+        ~r/`([a-zA-Z0-9_\-\/\.]+\.exs?)`/,
+        ~r/`([a-zA-Z0-9_\-\/\.]+\.md)`/,
+        ~r/`([a-zA-Z0-9_\-\/\.]+\.json)`/,
+        ~r/(?:Created|Modified|Updated|Changed):\s*`?([a-zA-Z0-9_\-\/\.]+\.exs?)`?/i,
+        ~r/(?:apps\/[a-zA-Z0-9_\-\/]+\.exs?)/
+      ]
+
+      Enum.flat_map(file_patterns, fn pattern ->
+        Regex.scan(pattern, markdown)
+        |> Enum.map(fn
+          [_, file] -> String.trim(file)
+          [file] -> String.trim(file)
+        end)
+      end)
+    else
+      []
+    end
+
+    (normalized_section ++ inline_files)
     |> Enum.uniq()
     |> Enum.filter(&valid_file_path?/1)
   end
@@ -227,10 +247,14 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
       _ -> metrics
     end
 
-    # Extract TODO count
-    metrics = case Regex.run(~r/TODOs?:?\s*(\d+)/i, markdown) do
+    # Extract TODO count (various formats: "TODO Count: 13", "TODOs: 13", "TODO: 13")
+    metrics = case Regex.run(~r/TODO\s*Count:?\s*(\d+)/i, markdown) do
       [_, count] -> Map.put(metrics, :todo_count, String.to_integer(count))
-      _ -> metrics
+      _ ->
+        case Regex.run(~r/TODOs?:?\s*(\d+)/i, markdown) do
+          [_, count] -> Map.put(metrics, :todo_count, String.to_integer(count))
+          _ -> metrics
+        end
     end
 
     # Extract Credo violations
