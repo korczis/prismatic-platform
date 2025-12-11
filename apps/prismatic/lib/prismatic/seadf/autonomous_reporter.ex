@@ -34,21 +34,13 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   use GenServer
   require Logger
 
-  alias Prismatic.SEADF.{Scanner, QualityGuardian, KnowledgeSync, CrossDomainInnovator}
+  alias Prismatic.SEADF.{Scanner, QualityGuardian, KnowledgeSync, CrossDomainInnovator, Pipeline}
 
   @reporting_interval :timer.minutes(15) # Regular reporting cycle
   @executive_report_interval :timer.hours(4) # Executive summary frequency
   @documentation_sync_interval :timer.minutes(5) # Doc sync frequency
 
   # Report classifications
-  @report_types [
-    :executive_summary,
-    :technical_deep_dive,
-    :performance_analytics,
-    :innovation_discovery,
-    :safety_analysis,
-    :real_time_status
-  ]
 
   # Documentation targets for automatic updates
   @documentation_targets [
@@ -621,7 +613,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   end
 
   defp get_pipeline_status do
-    case Pipeline.get_pipeline_status() do
+    case Pipeline.get_status() do
       status when is_map(status) -> Map.put(status, :health, :healthy)
       {:error, reason} -> %{health: :error, error: reason}
     end
@@ -876,7 +868,6 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     trend = case quality.trend do
       :improving -> :improving
       :stable -> :stable
-      :declining -> :declining
       _ -> if current_score > 90.0, do: :stable, else: :improving
     end
 
@@ -952,9 +943,9 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   defp compile_critical_metrics(platform, quality) when is_map(platform) and is_map(quality) do
     %{
       status: "All systems operational",
-      quality_score: quality[:current_score] || 0.0,
-      total_apps: platform[:total_apps] || 0,
-      total_loc: platform[:total_loc] || 0,
+      quality_score: Map.get(quality, :current_score, 0.0),
+      total_apps: Map.get(platform, :total_apps, 0),
+      total_loc: Map.get(platform, :total_loc, 0),
       compilation_status: get_compilation_status(),
       test_status: get_test_status(),
       automation_efficiency: calculate_automation_efficiency([])
@@ -967,7 +958,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     priorities = []
 
     # Add priority based on quality score
-    priorities = if quality[:current_score] && quality[:current_score] < 90.0 do
+    current_score = Map.get(quality, :current_score)
+    priorities = if current_score && current_score < 90.0 do
       ["Improve quality score to 90+" | priorities]
     else
       priorities
@@ -1037,8 +1029,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
     %{
       performance_summary: "Optimal",
-      cpu_utilization: snapshot[:cpu_usage] || "low",
-      memory_utilization: snapshot[:memory_usage] || "optimal",
+      cpu_utilization: Map.get(snapshot, :cpu_usage, "low"),
+      memory_utilization: Map.get(snapshot, :memory_usage, "optimal"),
       system_load: "nominal",
       response_times: "sub-millisecond",
       throughput: "high",
@@ -1165,7 +1157,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     # Generate recommendations for specific subsystem
     _base_recommendations = []
 
-    recommendations = case status[:health] do
+    recommendations = case Map.get(status, :health) do
       :healthy -> ["Maintain current optimization level", "Monitor for performance trends"]
       :degraded -> ["Investigate performance bottlenecks", "Review error logs"]
       :critical -> ["Immediate attention required", "Implement emergency fixes"]
@@ -1500,23 +1492,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   end
 
   # Helper functions for quality analysis
-  defp extract_quality_score(output) do
-    case Regex.run(~r/QUALITY SCORE:\s*(\d+)\/100/, output) do
-      [_, score] -> String.to_integer(score) |> Kernel./(1) |> Float.round(1)
-      _ -> 0.0
-    end
-  end
 
-  defp determine_quality_trend(current_score) do
-    # Simple trend analysis - could be enhanced with historical data
-    cond do
-      current_score >= 95.0 -> :excellent
-      current_score >= 85.0 -> :improving
-      current_score >= 70.0 -> :stable
-      current_score >= 50.0 -> :declining
-      true -> :critical
-    end
-  end
 
   defp document_discovered_pattern(_pattern, _timestamp), do: :ok
 

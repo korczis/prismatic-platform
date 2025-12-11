@@ -697,7 +697,7 @@ defmodule Prismatic.SEADF.QualityGuardian do
     ]
 
     results = Enum.map(commands, fn cmd ->
-      case System.cmd(List.first(cmd), List.drop(cmd, 1), stderr_to_stdout: true) do
+      case System.cmd(List.first(cmd), Enum.drop(cmd, 1), stderr_to_stdout: true) do
         {_output, 0} -> :ok
         {output, _} -> {:error, output}
       end
@@ -725,7 +725,9 @@ defmodule Prismatic.SEADF.QualityGuardian do
     }
 
     try do
-      AutonomousEngine.trigger_evolution_analysis(escalation_data)
+      # Note: trigger_evolution_analysis/0 doesn't take arguments, log the escalation data instead
+      Logger.info("[SEADF.QualityGuardian] Escalation data: #{inspect(escalation_data)}")
+      AutonomousEngine.trigger_evolution_analysis()
     rescue
       error ->
         Logger.error("[SEADF.QualityGuardian] Escalation failed: #{inspect(error)}")

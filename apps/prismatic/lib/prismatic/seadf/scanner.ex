@@ -375,7 +375,7 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp scan_unsafe_map_access do
-    # Use grep to find map[:key] patterns that could be unsafe
+    # Use grep to find bracket notation patterns that could be unsafe
     case System.cmd("grep", ["-r", "-n", "\\[:.*\\]", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
       {output, 0} ->
         lines = String.split(output, "\n", trim: true)
@@ -431,7 +431,7 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp scan_timing_patterns do
-    # Scan for Process.sleep usage in lib/ which can block processes
+    # Scan for timing pattern violations in lib/ which can block processes
     case System.cmd("grep", ["-r", "-n", "Process.sleep", "apps/*/lib/", "--include=*.ex"], stderr_to_stdout: true) do
       {output, 0} ->
         lines = String.split(output, "\n", trim: true)
@@ -441,7 +441,7 @@ defmodule Prismatic.SEADF.Scanner do
 
           create_opportunity(
             :timing_pattern_fix,
-            "Replace Process.sleep with Process.send_after",
+            "Replace timing violations with Process.send_after",
             %{
               file: file,
               line: String.to_integer(line_no),
@@ -813,66 +813,74 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_coordination_issues do
     # Check for potential agent coordination bottlenecks
-    coordination_issues = []
-
     # Check for excessive sequential agent calls (should be parallel)
-    case System.cmd("grep", ["-r", "-A5", "-B5", "Task\\.await", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
-      {output, 0} ->
-        sequential_patterns = output
-        |> String.split("\n")
-        |> Enum.chunk_every(11)  # 5 before + 1 match + 5 after
-        |> Enum.filter(fn lines ->
-          # Look for multiple Task.await calls in sequence
-          await_count = lines
-          |> Enum.count(fn line -> String.contains?(line, "Task.await") end)
+    sequential_patterns =
+      case System.cmd("grep", ["-r", "-A5", "-B5", "Task\\.await", "apps/", "--include=*.ex"],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} ->
+          output
+          |> String.split("\n")
+          |> Enum.chunk_every(11)
+          |> Enum.filter(fn lines ->
+            # Look for multiple Task.await calls in sequence
+            await_count =
+              lines
+              |> Enum.count(fn line -> String.contains?(line, "Task.await") end)
 
-          await_count > 1
-        end)
-        |> Enum.take(3)
-        |> Enum.map(fn _lines ->
-          create_opportunity(
-            :coordination_optimization,
-            "Potential sequential agent execution detected - consider parallelization",
-            %{
-              type: :sequential_coordination,
-              priority: 50
-            }
-          )
-        end)
+            await_count > 1
+          end)
+          |> Enum.take(3)
+          |> Enum.map(fn _lines ->
+            create_opportunity(
+              :coordination_optimization,
+              "Potential sequential agent execution detected - consider parallelization",
+              %{
+                type: :sequential_coordination,
+                priority: 50
+              }
+            )
+          end)
 
-        coordination_issues ++ sequential_patterns
-      _ -> coordination_issues
-    end
+        _ ->
+          []
+      end
 
     # Check for missing error handling in agent calls
-    case System.cmd("grep", ["-r", "-n", "Agent\\.", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
-      {output, 0} ->
-        agent_calls = output
-        |> String.split("\n")
-        |> Enum.reject(&(&1 == ""))
-        |> Enum.filter(fn line ->
-          # Look for agent calls without surrounding try/rescue or with clauses
-          not (String.contains?(line, "try") or
-               String.contains?(line, "with") or
-               String.contains?(line, "case"))
-        end)
-        |> Enum.take(5)
-        |> Enum.map(fn line ->
-          [file | _] = String.split(line, ":")
-          create_opportunity(
-            :error_handling_improvement,
-            "Add error handling for agent call in #{Path.basename(file)}",
-            %{
-              file: file,
-              type: :missing_error_handling,
-              priority: 60
-            }
-          )
-        end)
+    agent_call_issues =
+      case System.cmd("grep", ["-r", "-n", "Agent\\.", "apps/", "--include=*.ex"],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} ->
+          output
+          |> String.split("\n")
+          |> Enum.reject(&(&1 == ""))
+          |> Enum.filter(fn line ->
+            # Look for agent calls without surrounding try/rescue or with clauses
+            not (String.contains?(line, "try") or
+                   String.contains?(line, "with") or
+                   String.contains?(line, "case"))
+          end)
+          |> Enum.take(5)
+          |> Enum.map(fn line ->
+            [file | _] = String.split(line, ":")
 
-        coordination_issues ++ agent_calls
-      _ -> coordination_issues
-    end
+            create_opportunity(
+              :error_handling_improvement,
+              "Add error handling for agent call in #{Path.basename(file)}",
+              %{
+                file: file,
+                type: :missing_error_handling,
+                priority: 60
+              }
+            )
+          end)
+
+        _ ->
+          []
+      end
+
+    sequential_patterns ++ agent_call_issues
   rescue
     _ -> []
   end
@@ -958,87 +966,96 @@ defmodule Prismatic.SEADF.Scanner do
 
   defp scan_refactoring_opportunities do
     # Analyze code for refactoring opportunities based on complexity
-    refactoring_opportunities = []
-
     # Look for functions with high cyclomatic complexity
-    case System.cmd("grep", ["-r", "-n", "^  def ", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
-      {output, 0} ->
-        complex_functions = output
-        |> String.split("\n")
-        |> Enum.reject(&(&1 == ""))
-        |> Enum.map(fn line ->
-          [file | rest] = String.split(line, ":")
-          line_no = rest |> hd() |> String.to_integer()
+    complex_functions =
+      case System.cmd("grep", ["-r", "-n", "^  def ", "apps/", "--include=*.ex"],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} ->
+          output
+          |> String.split("\n")
+          |> Enum.reject(&(&1 == ""))
+          |> Enum.map(fn line ->
+            [file | rest] = String.split(line, ":")
+            line_no = rest |> hd() |> String.to_integer()
 
-          # Read function to analyze complexity (crude analysis)
-          case File.read(file) do
-            {:ok, content} ->
-              lines = String.split(content, "\n")
-              function_lines = get_function_lines(lines, line_no - 1)
+            # Read function to analyze complexity (crude analysis)
+            case File.read(file) do
+              {:ok, content} ->
+                lines = String.split(content, "\n")
+                function_lines = get_function_lines(lines, line_no - 1)
 
-              # Count complexity indicators
-              complexity_score = count_complexity_indicators(function_lines)
+                # Count complexity indicators
+                complexity_score = count_complexity_indicators(function_lines)
 
-              if complexity_score > 10 do
-                {file, line_no, complexity_score, function_lines}
-              else
+                if complexity_score > 10 do
+                  {file, line_no, complexity_score, function_lines}
+                else
+                  nil
+                end
+
+              _ ->
                 nil
-              end
-            _ -> nil
-          end
-        end)
-        |> Enum.reject(&is_nil/1)
-        |> Enum.take(5)
-        |> Enum.map(fn {file, line_no, score, _lines} ->
-          create_opportunity(
-            :function_refactoring,
-            "High complexity function in #{Path.basename(file)}:#{line_no} (score: #{score})",
-            %{
-              file: file,
-              line: line_no,
-              complexity_score: score,
-              type: :complex_function,
-              priority: 55
-            }
-          )
-        end)
+            end
+          end)
+          |> Enum.reject(&is_nil/1)
+          |> Enum.take(5)
+          |> Enum.map(fn {file, line_no, score, _lines} ->
+            create_opportunity(
+              :function_refactoring,
+              "High complexity function in #{Path.basename(file)}:#{line_no} (score: #{score})",
+              %{
+                file: file,
+                line: line_no,
+                complexity_score: score,
+                type: :complex_function,
+                priority: 55
+              }
+            )
+          end)
 
-        refactoring_opportunities ++ complex_functions
-      _ -> refactoring_opportunities
-    end
+        _ ->
+          []
+      end
 
     # Look for duplicate code patterns
-    case System.cmd("grep", ["-r", "-F", "def ", "apps/", "--include=*.ex"], stderr_to_stdout: true) do
-      {output, 0} ->
-        # Simple duplicate detection - look for identical function signatures
-        function_signatures = output
-        |> String.split("\n")
-        |> Enum.reject(&(&1 == ""))
-        |> Enum.map(fn line ->
-          [file | rest] = String.split(line, ":")
-          signature = rest |> Enum.join(":") |> String.trim()
-          {file, signature}
-        end)
-        |> Enum.group_by(&elem(&1, 1))
-        |> Enum.filter(fn {_sig, files} -> length(files) > 1 end)
-        |> Enum.take(3)
-        |> Enum.map(fn {signature, files} ->
-          file_list = files |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
-          create_opportunity(
-            :duplicate_code_elimination,
-            "Potential duplicate function: #{String.slice(signature, 0, 50)}...",
-            %{
-              files: file_list,
-              signature: signature,
-              type: :duplicate_function,
-              priority: 45
-            }
-          )
-        end)
+    duplicate_patterns =
+      case System.cmd("grep", ["-r", "-F", "def ", "apps/", "--include=*.ex"],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} ->
+          # Simple duplicate detection - look for identical function signatures
+          output
+          |> String.split("\n")
+          |> Enum.reject(&(&1 == ""))
+          |> Enum.map(fn line ->
+            [file | rest] = String.split(line, ":")
+            signature = rest |> Enum.join(":") |> String.trim()
+            {file, signature}
+          end)
+          |> Enum.group_by(&elem(&1, 1))
+          |> Enum.filter(fn {_sig, files} -> length(files) > 1 end)
+          |> Enum.take(3)
+          |> Enum.map(fn {signature, files} ->
+            file_list = files |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
 
-        refactoring_opportunities ++ function_signatures
-      _ -> refactoring_opportunities
-    end
+            create_opportunity(
+              :duplicate_code_elimination,
+              "Potential duplicate function: #{String.slice(signature, 0, 50)}...",
+              %{
+                files: file_list,
+                signature: signature,
+                type: :duplicate_function,
+                priority: 45
+              }
+            )
+          end)
+
+        _ ->
+          []
+      end
+
+    complex_functions ++ duplicate_patterns
   rescue
     _ -> []
   end

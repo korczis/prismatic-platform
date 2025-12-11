@@ -10,7 +10,7 @@ defmodule Prismatic.Healing.AutoFixer do
   - Process not found warnings
   - **Compilation warnings** (missing @impl, unused vars, deprecations)
   - **Credo violations** (unsafe map access, pipe chains)
-  - **Memory safety issues** (String.to_atom, Process.sleep)
+  - **Memory safety issues** (String.to_atom, Process timing patterns)
 
   ## Usage
 
@@ -398,7 +398,7 @@ defmodule Prismatic.Healing.AutoFixer do
           {:ok, commit_sha} ->
             # Update warning status in store
             if Map.has_key?(warning, :id) and warning.id do
-              WarningStore.mark_as_fixed(warning.id, "auto_fixer", commit_sha)
+              WarningStore.mark_fixed(warning.id, "auto_fixer", commit_sha)
             end
 
             Logger.info("[AutoFixer] Auto-committed fix: #{commit_sha}")

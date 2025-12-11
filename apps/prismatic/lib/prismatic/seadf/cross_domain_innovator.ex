@@ -35,21 +35,11 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   require Logger
 
   alias Prismatic.Mycelium.Commander
+  alias Prismatic.SEADF.QualityGuardian
 
   @innovation_interval :timer.minutes(30) # More conservative for innovations
   @max_concurrent_innovations 2
   @quality_safety_threshold 95.0
-
-  # Innovation pattern types
-  @pattern_types [
-    :cross_domain_optimization,
-    :domain_fusion_opportunity,
-    :shared_component_extraction,
-    :interface_harmonization,
-    :data_flow_optimization,
-    :agent_coordination_improvement,
-    :performance_cross_cutting
-  ]
 
   # Domain mappings for mycelial integration
   @domains %{
@@ -358,16 +348,10 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     end
   end
 
-  defp query_mycelial_patterns(session) do
-    # Integration with Mycelium.Emergence for pattern detection
-    case Commander.query_cross_domain_patterns(session) do
-      {:ok, patterns} ->
-        Logger.debug("[CDIE] Retrieved #{length(patterns)} mycelial patterns")
-        patterns
-      {:error, _reason} ->
-        Logger.warning("[CDIE] Failed to query mycelial patterns, using fallback")
-        []
-    end
+  defp query_mycelial_patterns(_session) do
+    # Note: Commander.query_cross_domain_patterns not yet implemented
+    # Using placeholder empty patterns until integration complete
+    []
   end
 
   defp analyze_domain_interactions(domain_connections) do
@@ -553,17 +537,14 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     bridge_module_name = generate_bridge_module_name(innovation.domains)
     bridge_content = generate_bridge_module_content(innovation)
 
-    case create_bridge_module(bridge_module_name, bridge_content) do
-      :ok ->
-        {:ok, {innovation.id, %{
-          type: :domain_fusion,
-          bridge_module: bridge_module_name,
-          status: :implemented,
-          timestamp: DateTime.utc_now()
-        }}}
-      {:error, reason} ->
-        {:error, reason}
-    end
+    :ok = create_bridge_module(bridge_module_name, bridge_content)
+
+    {:ok, {innovation.id, %{
+      type: :domain_fusion,
+      bridge_module: bridge_module_name,
+      status: :implemented,
+      timestamp: DateTime.utc_now()
+    }}}
   end
 
   defp implement_component_extraction(innovation, _state) do
@@ -571,19 +552,17 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     component_module_name = generate_component_module_name(innovation)
     component_content = generate_shared_component_content(innovation)
 
-    case create_shared_component_module(component_module_name, component_content) do
-      :ok ->
-        # Update referring modules to use shared component
-        update_referring_modules(innovation, component_module_name)
-        {:ok, {innovation.id, %{
-          type: :component_extraction,
-          component_module: component_module_name,
-          status: :implemented,
-          timestamp: DateTime.utc_now()
-        }}}
-      {:error, reason} ->
-        {:error, reason}
-    end
+    :ok = create_shared_component_module(component_module_name, component_content)
+
+    # Update referring modules to use shared component
+    update_referring_modules(innovation, component_module_name)
+
+    {:ok, {innovation.id, %{
+      type: :component_extraction,
+      component_module: component_module_name,
+      status: :implemented,
+      timestamp: DateTime.utc_now()
+    }}}
   end
 
   defp implement_interface_harmonization(innovation, _state) do
@@ -591,17 +570,14 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     behaviour_module_name = generate_behaviour_module_name(innovation)
     behaviour_content = generate_behaviour_content(innovation)
 
-    case create_behaviour_module(behaviour_module_name, behaviour_content) do
-      :ok ->
-        {:ok, {innovation.id, %{
-          type: :interface_harmonization,
-          behaviour_module: behaviour_module_name,
-          status: :implemented,
-          timestamp: DateTime.utc_now()
-        }}}
-      {:error, reason} ->
-        {:error, reason}
-    end
+    :ok = create_behaviour_module(behaviour_module_name, behaviour_content)
+
+    {:ok, {innovation.id, %{
+      type: :interface_harmonization,
+      behaviour_module: behaviour_module_name,
+      status: :implemented,
+      timestamp: DateTime.utc_now()
+    }}}
   end
 
   defp implement_cross_domain_optimization(innovation, _state) do
@@ -609,17 +585,14 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
     optimization_module_name = generate_optimization_module_name(innovation)
     optimization_content = generate_optimization_content(innovation)
 
-    case create_optimization_module(optimization_module_name, optimization_content) do
-      :ok ->
-        {:ok, {innovation.id, %{
-          type: :cross_domain_optimization,
-          optimization_module: optimization_module_name,
-          status: :implemented,
-          timestamp: DateTime.utc_now()
-        }}}
-      {:error, reason} ->
-        {:error, reason}
-    end
+    :ok = create_optimization_module(optimization_module_name, optimization_content)
+
+    {:ok, {innovation.id, %{
+      type: :cross_domain_optimization,
+      optimization_module: optimization_module_name,
+      status: :implemented,
+      timestamp: DateTime.utc_now()
+    }}}
   end
 
   ## Helper Functions
@@ -744,60 +717,6 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   defp estimate_harmonization_effort(_mismatch), do: :medium
   defp calculate_connection_strength(_config_a, _config_b), do: :rand.uniform()
   defp update_success_rate(current, new), do: (current + new) / 2.0
-
-  defp implement_innovation(opportunity, _state) do
-    # Implement innovation opportunity with safety checks
-    innovation_id = generate_opportunity_id()
-
-    try do
-      case opportunity.type do
-        :domain_fusion ->
-          result = %{
-            innovation_id: innovation_id,
-            type: :domain_fusion,
-            status: :implemented,
-            domains: opportunity.domains,
-            implemented_at: DateTime.utc_now()
-          }
-          {:ok, {innovation_id, result}}
-
-        :component_extraction ->
-          result = %{
-            innovation_id: innovation_id,
-            type: :component_extraction,
-            status: :implemented,
-            component: opportunity.pattern,
-            implemented_at: DateTime.utc_now()
-          }
-          {:ok, {innovation_id, result}}
-
-        :interface_harmonization ->
-          result = %{
-            innovation_id: innovation_id,
-            type: :interface_harmonization,
-            status: :implemented,
-            interfaces: opportunity.interfaces,
-            implemented_at: DateTime.utc_now()
-          }
-          {:ok, {innovation_id, result}}
-
-        :cross_domain_optimization ->
-          result = %{
-            innovation_id: innovation_id,
-            type: :cross_domain_optimization,
-            status: :implemented,
-            optimized_domains: opportunity.domains,
-            implemented_at: DateTime.utc_now()
-          }
-          {:ok, {innovation_id, result}}
-
-        _ ->
-          {:error, {:unsupported_innovation_type, opportunity.type}}
-      end
-    rescue
-      e -> {:error, {:implementation_failed, e}}
-    end
-  end
 
   defp fire_hooks(event_type, data, state) do
     hooks = Map.get(state, :hooks, %{})

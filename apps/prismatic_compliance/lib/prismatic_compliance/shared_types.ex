@@ -15,6 +15,58 @@ defmodule PrismaticCompliance.SharedTypes do
   @type incident_severity :: :low | :medium | :high | :critical
   @type incident_priority :: :p1 | :p2 | :p3 | :p4
 
+  # Compatibility aliases for IncidentContext
+  @type incident_state :: :open | :investigating | :resolved | :closed
+
+  defmodule IncidentState do
+    @moduledoc "Valid incident states"
+    @type t :: :open | :investigating | :resolved | :closed
+  end
+
+  defmodule IncidentSeverity do
+    @moduledoc "Valid incident severity levels"
+    @type t :: :critical | :high | :medium | :low | :info
+  end
+
+  defmodule IncidentAction do
+    @moduledoc "Represents an action taken on an incident (timeline entry)"
+    @type t :: %__MODULE__{
+      id: String.t(),
+      action_type: :created | :state_changed | :assigned | :note_added | :resolved | :escalated,
+      description: String.t(),
+      performed_by: String.t(),
+      performed_at: DateTime.t(),
+      metadata: map()
+    }
+
+    @enforce_keys [:id, :action_type, :description, :performed_by, :performed_at]
+    defstruct [:id, :action_type, :description, :performed_by, :performed_at, metadata: %{}]
+  end
+
+  defmodule Incident do
+    @moduledoc "Represents a compliance monitoring incident"
+    @type t :: %__MODULE__{
+      id: String.t(),
+      title: String.t(),
+      description: String.t(),
+      severity: IncidentSeverity.t(),
+      source: String.t(),
+      source_data: map(),
+      state: IncidentState.t(),
+      assignee: String.t() | nil,
+      created_at: DateTime.t(),
+      updated_at: DateTime.t(),
+      resolved_at: DateTime.t() | nil,
+      actions: [IncidentAction.t()]
+    }
+
+    @enforce_keys [:id, :title, :severity, :source, :state, :created_at, :updated_at]
+    defstruct [
+      :id, :title, :description, :severity, :source, :source_data, :state,
+      :assignee, :created_at, :updated_at, :resolved_at, actions: []
+    ]
+  end
+
   @type risk_status :: :draft | :identified | :assessed | :mitigating | :monitored | :closed | :accepted
   @type risk_level :: :very_low | :low | :medium | :high | :very_high | :extreme
   @type risk_category :: :operational | :financial | :reputational | :legal | :regulatory | :strategic | :technical

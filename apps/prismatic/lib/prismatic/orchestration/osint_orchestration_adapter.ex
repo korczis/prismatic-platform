@@ -1505,8 +1505,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   # Helper functions for business intelligence
 
   defp format_business_legal_form(nil), do: nil
-  defp format_business_legal_form(%{name: name}), do: name
   defp format_business_legal_form(%{code: code, name: name}), do: "#{name} (#{code})"
+  defp format_business_legal_form(%{name: name}), do: name
   defp format_business_legal_form(form) when is_binary(form), do: form
   defp format_business_legal_form(_), do: nil
 

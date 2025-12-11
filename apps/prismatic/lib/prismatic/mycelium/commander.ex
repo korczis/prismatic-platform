@@ -257,6 +257,27 @@ defmodule Prismatic.Mycelium.Commander do
   end
 
   @doc """
+  Starts a cross-domain session for coordinated operations across multiple domains.
+
+  ## Examples
+
+      {:ok, session_id} = Commander.start_cross_domain_session()
+
+  ## Returns
+
+  A tuple with:
+  - `{:ok, session_id}` - Session ID for cross-domain coordination
+  - `{:error, reason}` - Error if session could not be started
+
+  """
+  @spec start_cross_domain_session() :: {:ok, String.t()} | {:error, term()}
+  def start_cross_domain_session do
+    GenServer.call(__MODULE__, :start_cross_domain_session, 10_000)
+  rescue
+    _ -> {:error, :commander_not_available}
+  end
+
+  @doc """
   Returns compatible target domains for a given source domain.
   """
   @spec compatible_domains(atom()) :: [atom()]
@@ -563,6 +584,15 @@ defmodule Prismatic.Mycelium.Commander do
     }
 
     {:reply, {:ok, status_result}, state}
+  end
+
+  @impl true
+  def handle_call(:start_cross_domain_session, _from, state) do
+    session_id = "session-#{System.unique_integer([:positive])}-#{:rand.uniform(10_000)}"
+
+    Logger.info("[MyceliumCommander] Started cross-domain session: #{session_id}")
+
+    {:reply, {:ok, session_id}, state}
   end
 
   @impl true
