@@ -226,6 +226,8 @@ defmodule PrismaticWeb.Router do
       layout: {PrismaticWeb.Layouts, :app},
       on_mount: [PrismaticWeb.SocialMetaHook] do
       live "/cer", CerDashboardLive, :index
+      live "/cer/results", CerResultsLive, :index
+      live "/cer/results/:id", CerResultsLive, :show
     end
 
     # Golden Path Investigation - Customer-facing investigation flow (ALPINE REGIME)

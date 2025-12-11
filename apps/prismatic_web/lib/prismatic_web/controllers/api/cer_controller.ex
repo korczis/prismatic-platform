@@ -20,6 +20,8 @@ defmodule PrismaticWeb.API.CerController do
   """
   use PrismaticWeb, :controller
 
+  require Logger
+
   action_fallback PrismaticWeb.API.FallbackController
 
   @doc """
@@ -875,6 +877,10 @@ defmodule PrismaticWeb.API.CerController do
   def upload_report(conn, params) do
     with {:ok, upload_params} <- validate_upload_params(params),
          {:ok, report} <- PrismaticCer.Reports.create_report(upload_params) do
+      # ARCHER SUPREME FIX: Also add uploaded report to ETS cache
+      # so it appears in ALL dashboard tabs (overview, vetting, screening)
+      cache_uploaded_report(report)
+
       conn
       |> put_status(:created)
       |> json(%{
@@ -885,6 +891,54 @@ defmodule PrismaticWeb.API.CerController do
       })
     end
   end
+
+  # Cache uploaded report in ETS so it appears in dashboard tabs
+  defp cache_uploaded_report(report) do
+    # Convert Report struct to vetting format for dashboard display
+    vetting_result = convert_report_to_cache_format(report)
+
+    # Store using same cache keys as PrismaticCer.Vetting
+    # Key pattern: "id:#{case_id}" for lookup by ID
+    PrismaticCer.Cache.put(:cer_vetting, "id:#{report.case_id}", vetting_result, ttl: :timer.hours(24))
+
+    # Also store by ICO for lookups: "vetting:#{ico}:comprehensive"
+    if report.ico do
+      PrismaticCer.Cache.put(:cer_vetting, "vetting:#{report.ico}:comprehensive", vetting_result, ttl: :timer.hours(24))
+    end
+
+    Logger.info("Cached uploaded report #{report.case_id} (ICO: #{report.ico}) for dashboard display")
+  end
+
+  # Convert database Report to cache vetting format
+  defp convert_report_to_cache_format(report) do
+    metadata = report.metadata || %{}
+
+    # Extract nested result data from JSON structure
+    result = get_in(metadata, ["result"]) || metadata
+
+    %{
+      id: report.case_id,
+      ico: report.ico || "N/A",
+      company_name: result["company_name"] || get_in(metadata, ["company_name"]) || "N/A",
+      vetted_at: report.inserted_at,
+      inserted_at: report.inserted_at,
+      depth: report.depth || :comprehensive,
+      risk_score: result["risk_score"] || get_in(metadata, ["risk_score"]) || 0.0,
+      risk_level: parse_risk_level(result["risk_level"] || get_in(metadata, ["risk_level"])),
+      compliant: result["compliant"] || get_in(metadata, ["compliant"]) || false,
+      source: :uploaded,
+      audit_type: report.audit_type,
+      metadata: metadata
+    }
+  end
+
+  # Safely parse risk level string to atom
+  defp parse_risk_level("minimal"), do: :minimal
+  defp parse_risk_level("low"), do: :low
+  defp parse_risk_level("medium"), do: :medium
+  defp parse_risk_level("high"), do: :high
+  defp parse_risk_level("critical"), do: :critical
+  defp parse_risk_level(_), do: :unknown
 
   # Private validation for upload endpoint
 

@@ -203,6 +203,13 @@ if is_prod do
   m3_config_path = Path.join(__DIR__, "m3_production.exs")
 
   # ============================================================================
+  # OSINT SOURCES API KEYS CONFIGURATION
+  # ============================================================================
+  # Hlídač státu (Czech State Watchdog) - Public contracts and transparency data
+  config :prismatic_osint_sources,
+    hlidac_statu_api_key: System.get_env("HLIDAC_STATU_API_KEY")
+
+  # ============================================================================
   # PRISMATIC IR/PVM REPO CONFIGURATION
   # ============================================================================
   # PrismaticIrPvm shares the same database as the main repos

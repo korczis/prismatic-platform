@@ -1086,12 +1086,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
         if total_share_value > 0 and share_capital != nil and not Decimal.eq?(share_capital, 0) do
           Float.round(total_share_value / Decimal.to_float(share_capital) * 100, 2)
         else
-          # ARCHER SUPREME v3.0: When share_capital is nil/zero but we have shares, assume 100% ownership
-          # This handles cases like HOPAX where share_capital isn't properly extracted
-          if total_share_value > 0 do
-            100.0
-          else
-            Map.get(primary_owner, :ownership_pct) || 0.0
+          # ARCHER SUPREME v4.0: Prefer already-extracted ownership_pct from source data
+          # Only fallback to calculation if ownership_pct is nil
+          existing_pct = Map.get(primary_owner, :ownership_pct)
+
+          cond do
+            existing_pct != nil ->
+              # Use the percentage from source data (Justice.cz, OR, etc.)
+              existing_pct
+
+            total_share_value > 0 ->
+              # FALLBACK: When share_capital is nil/zero but we have shares, assume 100%
+              # This handles edge cases where share_capital isn't extracted
+              100.0
+
+            true ->
+              0.0
           end
         end
 
