@@ -1,81 +1,83 @@
-defmodule PrismaticWeb.LLM.Providers.OpenRouterBenchmarks do
-  @moduledoc """
-  Comprehensive performance benchmarks for OpenRouter adapter.
+# Only compile this module when Benchee is available (dev/test environments)
+if Code.ensure_loaded?(Benchee) do
+  defmodule PrismaticWeb.LLM.Providers.OpenRouterBenchmarks do
+    @moduledoc """
+    Comprehensive performance benchmarks for OpenRouter adapter.
 
-  This module provides extensive benchmarking capabilities for the OpenRouter
-  adapter, measuring performance across various dimensions:
+    This module provides extensive benchmarking capabilities for the OpenRouter
+    adapter, measuring performance across various dimensions:
 
-  - Token estimation performance across different model families
-  - Message validation performance with varying message sizes
-  - Configuration loading and validation performance
-  - Memory usage patterns under different workloads
-  - Concurrent request handling capabilities
-  - Error handling performance overhead
+    - Token estimation performance across different model families
+    - Message validation performance with varying message sizes
+    - Configuration loading and validation performance
+    - Memory usage patterns under different workloads
+    - Concurrent request handling capabilities
+    - Error handling performance overhead
 
-  Note: Benchee dependency is required for these functions to work.
-  Functions will return error tuples if Benchee is not available.
+    Note: Benchee dependency is required for these functions to work.
+    This module is only compiled when Benchee is available (dev/test environments).
 
-  ## Usage
+    ## Usage
 
-  Run all benchmarks:
-  ```bash
-  mix run -e "PrismaticWeb.LLM.Providers.OpenRouterBenchmarks.run_all()"
-  ```
+    Run all benchmarks:
+    ```bash
+    mix run -e "PrismaticWeb.LLM.Providers.OpenRouterBenchmarks.run_all()"
+    ```
 
-  Run specific benchmark suites:
-  ```bash
-  # Token estimation performance
-  mix run -e "PrismaticWeb.LLM.Providers.OpenRouterBenchmarks.benchmark_token_estimation()"
+    Run specific benchmark suites:
+    ```bash
+    # Token estimation performance
+    mix run -e "PrismaticWeb.LLM.Providers.OpenRouterBenchmarks.benchmark_token_estimation()"
 
-  # Message validation performance
-  mix run -e "PrismaticWeb.LLM.Providers.OpenRouterBenchmarks.benchmark_message_validation()"
+    # Message validation performance
+    mix run -e "PrismaticWeb.LLM.Providers.OpenRouterBenchmarks.benchmark_message_validation()"
 
-  # Configuration performance
-  mix run -e "PrismaticWeb.LLM.Providers.OpenRouterBenchmarks.benchmark_configuration()"
-  ```
+    # Configuration performance
+    mix run -e "PrismaticWeb.LLM.Providers.OpenRouterBenchmarks.benchmark_configuration()"
+    ```
 
-  ## Benchmark Categories
+    ## Benchmark Categories
 
-  ### 1. Token Estimation Benchmarks
-  - Performance across different model families (OpenAI, Anthropic, Google, Meta)
-  - Scaling behavior with message count and content length
-  - Memory efficiency of estimation algorithms
+    ### 1. Token Estimation Benchmarks
+    - Performance across different model families (OpenAI, Anthropic, Google, Meta)
+    - Scaling behavior with message count and content length
+    - Memory efficiency of estimation algorithms
 
-  ### 2. Message Validation Benchmarks
-  - Validation performance for different message sizes
-  - Batch validation performance
-  - Error case handling performance
+    ### 2. Message Validation Benchmarks
+    - Validation performance for different message sizes
+    - Batch validation performance
+    - Error case handling performance
 
-  ### 3. Configuration Benchmarks
-  - Configuration loading from different sources
-  - Validation performance for various config sizes
-  - Cache hit/miss performance
+    ### 3. Configuration Benchmarks
+    - Configuration loading from different sources
+    - Validation performance for various config sizes
+    - Cache hit/miss performance
 
-  ### 4. Memory Usage Benchmarks
-  - Memory allocation patterns during operation
-  - Garbage collection impact
-  - Memory efficiency under concurrent load
+    ### 4. Memory Usage Benchmarks
+    - Memory allocation patterns during operation
+    - Garbage collection impact
+    - Memory efficiency under concurrent load
 
-  ### 5. Error Handling Benchmarks
-  - Error detection and classification performance
-  - Error response generation overhead
-  - Recovery mechanism performance
+    ### 5. Error Handling Benchmarks
+    - Error detection and classification performance
+    - Error response generation overhead
+    - Recovery mechanism performance
 
-  ## Performance Targets
+    ## Performance Targets
 
-  Based on production requirements and comparison with other LLM adapters:
+    Based on production requirements and comparison with other LLM adapters:
 
-  - **Token Estimation**: <1ms for messages up to 1000 tokens
-  - **Message Validation**: <0.1ms per message (up to 10KB content)
-  - **Configuration Loading**: <5ms cold start, <0.1ms cached
-  - **Memory Overhead**: <1MB baseline, <100KB per concurrent request
-  - **Error Handling**: <10% overhead compared to success path
-  """
+    - **Token Estimation**: <1ms for messages up to 1000 tokens
+    - **Message Validation**: <0.1ms per message (up to 10KB content)
+    - **Configuration Loading**: <5ms cold start, <0.1ms cached
+    - **Memory Overhead**: <1MB baseline, <100KB per concurrent request
+    - **Error Handling**: <10% overhead compared to success path
+    """
 
-  alias Benchee.Formatters.Console
-  alias Benchee.Formatters.HTML
-  alias PrismaticWeb.LLM.Providers.Behaviour
-  alias PrismaticWeb.LLM.Providers.OpenRouterAdapter
+    alias Benchee.Formatters.Console
+    alias Benchee.Formatters.HTML
+    alias PrismaticWeb.LLM.Providers.Behaviour
+    alias PrismaticWeb.LLM.Providers.OpenRouterAdapter
 
   @doc """
   Run all benchmark suites with comprehensive reporting.
@@ -617,4 +619,5 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterBenchmarks do
       end
     end)
   end
+end
 end
