@@ -200,7 +200,7 @@ defmodule Mix.Tasks.Quality.Gates do
   defp check_dialyzer do
     try do
       {output, _status} =
-        System.cmd("timeout", ["300", "mix", "dialyzer", "--ignore-exit-status"],
+        System.cmd("sh", ["-c", "mix dialyzer --ignore-exit-status 2>&1"],
           stderr_to_stdout: true
         )
 
@@ -224,7 +224,9 @@ defmodule Mix.Tasks.Quality.Gates do
           {:ok, warnings}
       end
     rescue
-      _ -> {:error, "Dialyzer check failed"}
+      e ->
+        IO.puts("DEBUG: Dialyzer exception: #{inspect(e)}")
+        {:error, "Dialyzer check failed"}
     end
   end
 

@@ -175,22 +175,15 @@
   # EXACT COMPARE - Specific files with defensive code patterns
   # These are case/cond branches that Dialyzer knows can't match but are
   # intentional for code coverage or defensive programming
+  # [REMOVED NON-EXISTENT FILES: injection_coordinator.ex, lir/validator.ex, orchestration/job.ex]
   # ==========================================================================
-  ~r"lib/aiad/injection_coordinator.ex.*",
-  ~r"lib/lir/validator.ex.*",
-  ~r"lib/prismatic/orchestration/job.ex.*",
 
   # ==========================================================================
   # HEALTH CHECK PATTERNS - Czech legal client status comparisons
   # These defensive patterns check all possible return values from health checks
+  # [REMOVED NON-EXISTENT FILES: cuzk.ex, info_soud.ex, justice_cz.ex, dag_renderer.ex,
+  #  czech_registry_client.ex, prismatic_ir_pvm/application.ex, nabla_domain_adapter.ex]
   # ==========================================================================
-  ~r"lib/prismatic_web/czech_legal/clients/cuzk.ex.*",
-  ~r"lib/prismatic_web/czech_legal/clients/info_soud.ex.*",
-  ~r"lib/prismatic_web/czech_legal/clients/justice_cz.ex.*",
-  ~r"lib/prismatic/orchestrator/dag_renderer.ex.*",
-  ~r"lib/prismatic/registries/czech_registry_client.ex.*",
-  ~r"lib/prismatic_ir_pvm/application.ex.*",
-  ~r"lib/prismatic_patterns/adapters/nabla_domain_adapter.ex.*",
   ~r"lib/prismatic_web/czech_legal/clients/.*",
   ~r"lib/prismatic_web/ops/black_ops/.*",
   ~r"lib/prismatic_web/live/case_detail_live.ex.*",
@@ -204,15 +197,7 @@
 
   # ==========================================================================
   # REVENUE ENGINE - Mock/stub implementations with constant return values
-  # These trigger exact_compare warnings because mock functions return fixed values
+  # [REMOVED NON-EXISTENT FILES: conversion_optimizer.ex, predictive_analytics.ex]
   # ==========================================================================
-  ~r"lib/prismatic_web/revenue_engine/conversion_optimizer.ex.*exact_compare",
-  ~r"lib/prismatic_web/revenue_engine/predictive_analytics.ex.*exact_compare",
-  {"lib/prismatic_web/revenue_engine/conversion_optimizer.ex", :warn_matching},
-  {"lib/prismatic_web/revenue_engine/predictive_analytics.ex", :warn_matching},
-
-  # Exact line ignores for revenue engine mock functions
-  {"lib/prismatic_web/revenue_engine/conversion_optimizer.ex:368", :warn_matching, {:exact_compare, [:_, :":=:=", :_]}},
-  {"lib/prismatic_web/revenue_engine/predictive_analytics.ex:466", :warn_matching, {:exact_compare, [:_, :==, :_]}},
 ]
 
