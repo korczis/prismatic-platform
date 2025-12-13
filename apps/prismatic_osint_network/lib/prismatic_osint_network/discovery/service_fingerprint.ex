@@ -170,7 +170,9 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprint do
   Detect technologies used by a web service.
   """
   @spec detect_technologies(String.t() | [String.t()], keyword()) :: {:ok, map()} | {:error, term()}
-  def detect_technologies(hosts, opts \\ []) when is_list(hosts) do
+  def detect_technologies(hosts, opts \\ [])
+
+  def detect_technologies(hosts, opts) when is_list(hosts) do
     results =
       hosts
       |> Task.async_stream(
@@ -441,7 +443,7 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprint do
     end
   end
 
-  defp calculate_confidence(pattern, header_type) do
+  defp calculate_confidence(_pattern, header_type) do
     base_confidence = 0.7
 
     modifier = case header_type do
@@ -530,7 +532,7 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprint do
 
   # Private Functions - Security Analysis
 
-  defp analyze_tls(host, port) do
+  defp analyze_tls(_host, _port) do
     # In production, this would perform actual TLS analysis
     %{
       version: "TLS 1.3",

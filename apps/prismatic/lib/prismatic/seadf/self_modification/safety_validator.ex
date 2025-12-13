@@ -680,7 +680,7 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
       module_name = extract_module_name(source) || "GeneratedModule"
 
       # Generate safety proof
-      case ProofGenerator.generate_agent_safety(module_name, properties: [:no_deadlock, :memory_safety]) do
+      case Prismatic.Formal.ProofGenerator.generate_agent_safety(module_name, properties: [:no_deadlock, :memory_safety]) do
         {:ok, proof} ->
           {:ok, proof}
 
@@ -756,13 +756,13 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
       proofs = Enum.map(properties, fn property ->
         case property do
           :memory_safety ->
-            ProofGenerator.generate_quality_invariant(:memory_safety)
+            Prismatic.Formal.ProofGenerator.generate_quality_invariant(:memory_safety)
 
           :timing_safety ->
-            ProofGenerator.generate_quality_invariant(:timing_safety)
+            Prismatic.Formal.ProofGenerator.generate_quality_invariant(:timing_safety)
 
           :no_deadlock ->
-            ProofGenerator.generate_agent_safety(module_name, properties: [:no_deadlock])
+            Prismatic.Formal.ProofGenerator.generate_agent_safety(module_name, properties: [:no_deadlock])
 
           _ ->
             {:ok, %{type: :placeholder, property: property}}

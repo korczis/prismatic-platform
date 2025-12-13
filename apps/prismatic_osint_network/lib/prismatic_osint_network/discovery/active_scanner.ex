@@ -99,7 +99,9 @@ defmodule PrismaticOsintNetwork.Discovery.ActiveScanner do
     * `:stealth` - Use SYN scanning if true (default: false)
   """
   @spec scan_ports([String.t()] | String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  def scan_ports(hosts, opts \\ []) when is_list(hosts) do
+  def scan_ports(hosts, opts \\ [])
+
+  def scan_ports(hosts, opts) when is_list(hosts) do
     ports = Keyword.get(opts, :ports, @common_tcp_ports)
     scan_type = Keyword.get(opts, :scan_type, :tcp)
     timeout = Keyword.get(opts, :timeout, 1000)
@@ -128,7 +130,9 @@ defmodule PrismaticOsintNetwork.Discovery.ActiveScanner do
   Analyze security headers of web services.
   """
   @spec analyze_security_headers([String.t()] | String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  def analyze_security_headers(hosts, opts \\ []) when is_list(hosts) do
+  def analyze_security_headers(hosts, opts \\ [])
+
+  def analyze_security_headers(hosts, opts) when is_list(hosts) do
     results = hosts
     |> Task.async_stream(
       fn host -> {host, check_host_security_headers(host, opts)} end,
@@ -153,7 +157,9 @@ defmodule PrismaticOsintNetwork.Discovery.ActiveScanner do
   Detect vulnerabilities based on service versions.
   """
   @spec detect_vulnerabilities([String.t()] | String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  def detect_vulnerabilities(hosts, opts \\ []) when is_list(hosts) do
+  def detect_vulnerabilities(hosts, opts \\ [])
+
+  def detect_vulnerabilities(hosts, opts) when is_list(hosts) do
     scan_depth = Keyword.get(opts, :depth, :standard)
 
     vulnerabilities = hosts
@@ -180,7 +186,9 @@ defmodule PrismaticOsintNetwork.Discovery.ActiveScanner do
   Perform OS fingerprinting on target hosts.
   """
   @spec fingerprint_os([String.t()] | String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  def fingerprint_os(hosts, opts \\ []) when is_list(hosts) do
+  def fingerprint_os(hosts, opts \\ [])
+
+  def fingerprint_os(hosts, opts) when is_list(hosts) do
     results = hosts
     |> Task.async_stream(
       fn host -> {host, detect_os(host, opts)} end,

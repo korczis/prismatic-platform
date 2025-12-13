@@ -247,7 +247,9 @@ defmodule PrismaticOsintNetwork.Discovery.CloudDetector do
   Detect CDN usage and endpoints.
   """
   @spec detect_cdn_usage(String.t() | [String.t()], keyword()) :: {:ok, [cdn_endpoint()]} | {:error, term()}
-  def detect_cdn_usage(hosts, opts \\ []) when is_list(hosts) do
+  def detect_cdn_usage(hosts, opts \\ [])
+
+  def detect_cdn_usage(hosts, opts) when is_list(hosts) do
     cdn_endpoints =
       hosts
       |> Task.async_stream(

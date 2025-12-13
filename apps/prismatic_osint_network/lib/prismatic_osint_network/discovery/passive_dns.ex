@@ -76,7 +76,7 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDNS do
   """
   @spec enumerate_subdomains(String.t(), keyword()) :: {:ok, [String.t()]} | {:error, term()}
   def enumerate_subdomains(domain, opts \\ []) do
-    sources = Keyword.get(opts, :sources, [:all])
+    _sources = Keyword.get(opts, :sources, [:all])
 
     tasks = [
       Task.async(fn -> ct_log_enumeration(domain, opts) end),
@@ -330,7 +330,7 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDNS do
 
   defp query_passive_dns_db(domain, days_back) do
     # Simulate historical DNS records
-    since = Date.utc_today() |> Date.add(-days_back)
+    _since = Date.utc_today() |> Date.add(-days_back)
 
     records = [
       %{
@@ -469,7 +469,7 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDNS do
     {:ok, whois_data}
   end
 
-  defp parse_whois_data(raw_data) do
+  defp parse_whois_data(_raw_data) do
     # Simple parsing simulation
     %{
       registrar: "Example Registrar, Inc.",
@@ -484,7 +484,7 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDNS do
     }
   end
 
-  defp find_associated_by_whois(whois_data, _opts) do
+  defp find_associated_by_whois(_whois_data, _opts) do
     # In production, search for domains with same registrant info
     ["related1.com", "related2.com"]
   end
@@ -510,7 +510,7 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDNS do
     ]
   end
 
-  defp search_with_dorks(engine, domain, dorks, _opts) do
+  defp search_with_dorks(_engine, _domain, _dorks, _opts) do
     # Simulate search results
     %{
       urls: [
@@ -556,22 +556,22 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDNS do
     end
   end
 
-  defp correlate_by_whois(domain) do
+  defp correlate_by_whois(_domain) do
     # Find domains with same registrant
     {:ok, ["sister-site.com", "related-brand.com"]}
   end
 
-  defp correlate_by_nameservers(domain) do
+  defp correlate_by_nameservers(_domain) do
     # Find domains using same nameservers
     {:ok, ["same-ns-site.com"]}
   end
 
-  defp correlate_by_mx_records(domain) do
+  defp correlate_by_mx_records(_domain) do
     # Find domains with same mail servers
     {:ok, ["same-mx-domain.com"]}
   end
 
-  defp correlate_by_ssl_certificates(domain) do
+  defp correlate_by_ssl_certificates(_domain) do
     # Find domains in same SSL certificates
     {:ok, ["shared-cert-site.com"]}
   end

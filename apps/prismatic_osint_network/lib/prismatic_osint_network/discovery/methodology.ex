@@ -212,7 +212,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
     end
   end
 
-  defp run_passive_discovery(target, opts, state) do
+  defp run_passive_discovery(target, _opts, state) do
     tasks = [
       Task.async(fn -> PassiveDNS.enumerate_subdomains(target) end),
       Task.async(fn -> PassiveDNS.certificate_transparency_search(target) end),
@@ -240,7 +240,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
     end
   end
 
-  defp run_active_discovery(target, passive_results, opts, state) do
+  defp run_active_discovery(_target, passive_results, _opts, state) do
     hosts = extract_hosts(passive_results)
 
     tasks = [
@@ -260,7 +260,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
     }}
   end
 
-  defp identify_services(passive_results, active_results, _state) do
+  defp identify_services(_passive_results, active_results, _state) do
     services =
       active_results
       |> Map.get(:port_scan, %{})
@@ -302,7 +302,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
 
   # Passive DNS Operations
 
-  defp execute_passive_dns(domain, opts, state) do
+  defp execute_passive_dns(domain, opts, _state) do
     sources = Keyword.get(opts, :sources, [:all])
 
     results = %{
@@ -427,7 +427,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
   defp determine_exposure_level(score) when score >= 40, do: :medium
   defp determine_exposure_level(_score), do: :low
 
-  defp generate_recommendations(discovery_result, exposure_level) do
+  defp generate_recommendations(_discovery_result, exposure_level) do
     base_recommendations = [
       "Implement regular attack surface monitoring",
       "Configure security headers on all web services",
