@@ -82,8 +82,6 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   alias Prismatic.SEADF.SelfModification.CodeGenerator
   alias Prismatic.SEADF.SelfModification.TestGenerator
   alias Prismatic.Autonomous.DevelopmentEngine.RequirementParser
-  alias Prismatic.Autonomous.DevelopmentEngine.EvolutionEngine
-  alias Prismatic.Autonomous.DevelopmentEngine.LearningMemory
 
   # Configuration
   @generation_timeout 120_000
@@ -456,7 +454,7 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
 
     defp detect_module_type(text) do
       @module_type_keywords
-      |> Enum.find({:pure_module, []}, fn {type, keywords} ->
+      |> Enum.find({:pure_module, []}, fn {_type, keywords} ->
         Enum.any?(keywords, &String.contains?(text, &1))
       end)
       |> elem(0)
@@ -483,7 +481,7 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   # Code Generation
   # ============================================================================
 
-  defp assess_quality_risks(requirement, state) do
+  defp assess_quality_risks(requirement, _state) do
     try do
       case QualityProphet.assess_risk(%{
              module: "Generated.#{Macro.camelize(to_string(requirement.module_type))}",
@@ -1168,7 +1166,7 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
     %{state | metrics: new_metrics, generation_history: new_history}
   end
 
-  defp update_running_average(current_avg, new_value, count) when count == 0 do
+  defp update_running_average(_current_avg, new_value, count) when count == 0 do
     new_value
   end
 

@@ -402,7 +402,7 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
     end, [], @ets_table)
   end
 
-  defp search_memories(query, state) do
+  defp search_memories(_query, state) do
     short_term = Map.values(state.short_term_memory)
     long_term = Map.values(state.long_term_memory)
 

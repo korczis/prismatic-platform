@@ -77,16 +77,10 @@ defmodule Mix.Tasks.Aiad.Index do
       parallel: true
     ]
 
-    case run_professional_indexer(indexer_opts) do
-      {:ok, summary} ->
-        display_summary(summary)
-        Mix.shell().info("")
-        Mix.shell().info("Indexing complete!")
-
-      {:error, reason} ->
-        Mix.shell().error("Indexing failed: #{inspect(reason)}")
-        exit({:shutdown, 1})
-    end
+    {:ok, summary} = run_professional_indexer(indexer_opts)
+    display_summary(summary)
+    Mix.shell().info("")
+    Mix.shell().info("Indexing complete!")
   end
 
   defp run_indexer(entity_types, opts) do

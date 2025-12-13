@@ -10,10 +10,6 @@ defmodule PrismaticWeb.MA.MADashboardLive do
   """
   use PrismaticWeb, :live_view
 
-  alias PrismaticPresales.MA.Deal
-  alias PrismaticPresales.MA.ValuationEngine
-  alias PrismaticPresales.MA.RiskEngine
-
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do

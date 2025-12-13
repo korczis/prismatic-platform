@@ -756,7 +756,7 @@ defmodule Mix.Tasks.Mycelialize do
     do: type |> Atom.to_string() |> String.replace("_", " ") |> String.capitalize()
 
   @spec broadcast_mycelial_event(String.t(), String.t(), map()) :: :ok | {:error, String.t()}
-  defp broadcast_mycelial_event(action, scope, metadata \\ %{}) do
+  defp broadcast_mycelial_event(action, scope, metadata) do
     topic = "mycelium:#{action}:#{scope}"
 
     event = %{
