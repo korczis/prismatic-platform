@@ -735,16 +735,9 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
         {:ok, Map.put(data, :storage_metadata, %{cache_source: :ets, cache_hit: true})}
 
       :miss ->
-        # Level 2: Ecto (persistent)
-        case get_from_ecto(email) do
-          {:ok, data} ->
-            # Populate ETS for next hit
-            cache_to_ets(email, data)
-            {:ok, Map.put(data, :storage_metadata, %{cache_source: :ecto, cache_hit: true})}
-
-          :miss ->
-            :miss
-        end
+        # Level 2: Ecto (persistent) - get_from_ecto always returns :miss (stub implementation)
+        :miss = get_from_ecto(email)
+        :miss
     end
   end
 
