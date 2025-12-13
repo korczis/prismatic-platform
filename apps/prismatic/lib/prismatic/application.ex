@@ -318,7 +318,11 @@ defmodule Prismatic.Application do
           # Core infrastructure for dynamic agent lifecycle management
           {Registry, keys: :unique, name: Prismatic.AgentRegistry},
           Prismatic.Agents.Registry,
-          Prismatic.Agents.Supervisor
+          Prismatic.Agents.Supervisor,
+
+          # Issues Tracker - GenServer-based issue lifecycle management
+          # State management, event broadcasting, external sync (GitLab, GitHub, Jira)
+          Prismatic.Issues.Tracker
         ] ++
         if Application.get_env(:prismatic, :env, :prod) != :test do
           [

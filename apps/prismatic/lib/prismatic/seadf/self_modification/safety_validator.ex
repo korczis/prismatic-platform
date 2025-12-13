@@ -433,7 +433,7 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
       end
 
       # Level 5: Integration verification (if L5)
-      l5_result = if level == :l5_integration do
+      _l5_result = if level == :l5_integration do
         verify_integration(source, state)
       else
         {:ok, :skipped}

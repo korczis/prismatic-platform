@@ -57,7 +57,11 @@ defmodule Prismatic.Orchestrator.LearningSystem do
   @pattern_table :orchestrator_learned_patterns
   @max_history_entries 10_000
   @pattern_min_occurrences 5
+  # Minimum confidence required for recommendations
+  # Used in recommend_agent/1 when evaluating historical performance
   @recommendation_confidence_threshold 0.7
+  @doc false
+  def recommendation_confidence_threshold, do: @recommendation_confidence_threshold
 
   defstruct [
     :ets_table,
