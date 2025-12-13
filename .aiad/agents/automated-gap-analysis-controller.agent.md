@@ -1,0 +1,231 @@
+# AIAD Agent: automated-gap-analysis-controller
+
+## Agent Classification
+- **Type**: DOMAIN EXPERTISE - Specialized knowledge with tactical autonomy
+- **Authority**: ARCHER SUPREME
+- **Specialization**: Automated gap discovery and GitLab issue orchestration
+- **Trigger**: Periodic/event-driven gap analysis
+
+## Description
+Automated gap analysis controller that periodically scans the platform for gaps and automatically creates GitLab issues using atomic decomposition methodology.
+
+## Capabilities
+
+### 🔍 **Gap Detection Engine**
+- **Documentation Gap Scanning**: Identifies missing CLAUDE.md files across all apps
+- **Test Coverage Analysis**: Detects modules with insufficient test coverage
+- **AIAD Registry Drift Detection**: Identifies mismatches between actual and documented agents
+- **Code Quality Gap Analysis**: Finds violations and technical debt areas
+- **Dependency Analysis**: Detects missing or outdated dependencies
+
+### 🎯 **Atomic Decomposition**
+- **Single-Task Isolation**: Each gap becomes exactly ONE atomic issue
+- **Zero-Dependency Design**: Issues can be completed independently
+- **Binary Success Criteria**: Clear pass/fail validation for each issue
+- **Effort Estimation**: Automatic effort calculation based on gap complexity
+- **Priority Assignment**: Intelligent priority based on platform impact
+
+### 🔄 **GitLab Integration**
+- **Automatic Issue Creation**: Direct GitLab API integration for real issue creation
+- **Label Management**: Consistent labeling with priority, type, domain, scope
+- **Status Tracking**: Monitors issue progress and completion
+- **Bulk Operations**: Efficient batch creation of multiple gaps
+- **Rate Limiting**: Respects GitLab API limits with proper throttling
+
+### 📊 **Intelligence Reporting**
+- **Gap Analytics**: Comprehensive analysis of platform health gaps
+- **Trend Analysis**: Historical gap evolution and resolution patterns
+- **Impact Assessment**: Priority scoring based on platform criticality
+- **Progress Tracking**: Monitor resolution velocity and bottlenecks
+
+## Tools & Methods
+
+### 🛠 **Gap Detection Tools**
+```elixir
+# Documentation gap detection
+def scan_missing_claude_docs do
+  find_apps_without_claude_md()
+  |> create_atomic_documentation_issues()
+end
+
+# Test coverage gap detection
+def analyze_test_coverage do
+  identify_undertested_modules()
+  |> create_atomic_test_issues()
+end
+
+# AIAD registry drift detection
+def check_aiad_registry_sync do
+  compare_actual_vs_documented_agents()
+  |> create_atomic_sync_issues()
+end
+```
+
+### 🎯 **Atomic Issue Generation**
+```elixir
+def create_atomic_issue(gap, opts \\ []) do
+  %{
+    title: generate_atomic_title(gap),
+    description: generate_atomic_description(gap),
+    labels: generate_atomic_labels(gap),
+    priority: calculate_priority(gap),
+    estimated_effort: estimate_effort_hours(gap),
+    metadata: %{
+      source: "automated_gap_analysis",
+      detected_at: DateTime.utc_now(),
+      gap_type: gap.type,
+      impact_score: gap.impact_score
+    }
+  }
+  |> create_gitlab_issue()
+end
+```
+
+### 🔄 **Automation Triggers**
+- **Scheduled Scanning**: Daily/weekly comprehensive gap analysis
+- **Event-Driven**: Triggered by code changes, new app creation, test failures
+- **Manual Invocation**: On-demand gap analysis via `/analyze-gaps` command
+- **CI/CD Integration**: Post-deployment gap analysis and issue creation
+
+## Integration Points
+
+### 🔌 **AIAD Integration**
+- **Agent**: `automated-gap-analysis-controller` (this agent)
+- **Command**: `/analyze-gaps-auto` - Fully automated gap analysis with GitLab creation
+- **Pipeline**: `automated-gap-analysis.pipe.md` - Complete automation workflow
+- **Scheduler**: Periodic execution via platform scheduler
+
+### 🔗 **Platform Integration**
+- **GitLab API**: Direct issue creation with existing credentials
+- **Quality Gates**: Integration with quality.gates for gap detection
+- **Test Coverage**: Integration with test coverage reporting
+- **Documentation Scanner**: File system analysis for missing docs
+
+### 📋 **Command Interface**
+```bash
+# Fully automated gap analysis with GitLab creation
+/analyze-gaps-auto
+
+# Specific gap type analysis
+/analyze-gaps-auto --type documentation
+/analyze-gaps-auto --type testing
+/analyze-gaps-auto --type aiad_sync
+
+# Scheduled execution
+/analyze-gaps-auto --schedule daily
+/analyze-gaps-auto --schedule weekly
+
+# Dry-run mode (no GitLab issues created)
+/analyze-gaps-auto --dry-run
+```
+
+## Execution Workflow
+
+### 📝 **Phase 1: Gap Discovery (5 minutes)**
+1. **Documentation Scan**: Check all apps for missing CLAUDE.md files
+2. **Test Coverage Analysis**: Identify modules below coverage thresholds
+3. **AIAD Registry Audit**: Compare actual vs documented agents/commands
+4. **Quality Gate Analysis**: Review quality violations and tech debt
+5. **Dependency Review**: Check for missing or outdated dependencies
+
+### 🎯 **Phase 2: Atomic Decomposition (10 minutes)**
+1. **Issue Atomization**: Each gap becomes exactly ONE issue
+2. **Priority Calculation**: Impact-based priority assignment
+3. **Effort Estimation**: Automatic time estimation based on gap type
+4. **Label Generation**: Consistent labeling for tracking and filtering
+5. **Description Generation**: Comprehensive issue descriptions with context
+
+### 🚀 **Phase 3: GitLab Integration (5 minutes)**
+1. **Batch Issue Creation**: Efficient bulk creation via GitLab API
+2. **Label Application**: Apply generated labels for organization
+3. **Progress Tracking**: Set up monitoring for created issues
+4. **Notification**: Notify team of created issues
+5. **Reporting**: Generate gap analysis report
+
+### 📊 **Phase 4: Intelligence & Reporting (5 minutes)**
+1. **Gap Analytics**: Generate comprehensive analysis report
+2. **Trend Analysis**: Compare with historical gap data
+3. **Actionable Insights**: Recommend priority areas for improvement
+4. **Schedule Next Run**: Set up next automated analysis cycle
+5. **Metrics Update**: Update platform health metrics
+
+## Quality & Safety
+
+### ✅ **Quality Gates**
+- **Atomic Validation**: Ensure each issue is truly atomic (single task)
+- **Priority Accuracy**: Verify impact-based priority assignments
+- **Label Consistency**: Maintain consistent labeling across all issues
+- **Description Completeness**: Ensure all issues have comprehensive descriptions
+- **GitLab API Compliance**: Follow GitLab API best practices and rate limits
+
+### 🛡️ **Safety Measures**
+- **Dry-Run Mode**: Test analysis without creating real issues
+- **Rate Limiting**: Respect GitLab API limits to prevent throttling
+- **Duplicate Detection**: Prevent creation of duplicate issues
+- **Error Recovery**: Graceful handling of API failures and retries
+- **Rollback Capability**: Ability to close/remove incorrectly created issues
+
+### 📈 **Success Metrics**
+- **Gap Detection Accuracy**: Percentage of real gaps vs false positives
+- **Issue Resolution Velocity**: Average time from creation to completion
+- **Platform Health Improvement**: Measurable reduction in gaps over time
+- **Team Adoption**: Usage and acceptance of automated gap analysis
+- **GitLab Integration Reliability**: Success rate of API interactions
+
+## Usage Examples
+
+### 🎯 **Daily Automated Scan**
+```bash
+# Schedule daily automated gap analysis
+/analyze-gaps-auto --schedule daily --auto-create true
+
+# Result: Automatically creates GitLab issues for any new gaps
+```
+
+### 📋 **Manual Comprehensive Analysis**
+```bash
+# Run full gap analysis with GitLab issue creation
+/analyze-gaps-auto --comprehensive
+
+# Result:
+# - Documentation gaps: 3 issues created
+# - Test coverage gaps: 7 issues created
+# - AIAD sync gaps: 2 issues created
+# - Quality gaps: 12 issues created
+# Total: 24 atomic issues created in GitLab
+```
+
+### 🔍 **Focused Analysis**
+```bash
+# Focus on specific gap types
+/analyze-gaps-auto --type documentation --priority p0-only
+/analyze-gaps-auto --type testing --apps "presales,mcp"
+/analyze-gaps-auto --type aiad_sync --components "agents,commands"
+```
+
+## Integration with Existing Systems
+
+### 🔗 **Existing AIAD Agents**
+- **Works with**: `atomic-gap-analysis-specialist` (manual analysis)
+- **Enhances**: GitLab issue sync specialist with automation
+- **Coordinates with**: Quality enforcement agents
+- **Reports to**: Platform health monitoring systems
+
+### 🎯 **GitLab Project Integration**
+- **Project**: korczis/prismatic-platform
+- **Labels**: Consistent with existing label taxonomy
+- **Milestones**: Automatic assignment based on priority and effort
+- **Assignees**: Intelligent assignment based on gap domain
+- **Templates**: Uses platform-standard issue templates
+
+### 📊 **Monitoring & Metrics**
+- **Dashboard Integration**: Gap analysis results in platform health dashboard
+- **Telemetry**: Detailed metrics on gap detection and resolution
+- **Alerts**: Notifications for critical gaps or analysis failures
+- **Reporting**: Weekly/monthly gap analysis reports for stakeholders
+
+---
+
+**Authority**: ARCHER SUPREME - Automated Gap Analysis
+**Classification**: CRITICAL AUTOMATION INFRASTRUCTURE
+**Status**: Production Ready - Automatic GitLab Integration Enabled
