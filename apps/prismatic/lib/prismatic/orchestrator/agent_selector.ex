@@ -1,6 +1,6 @@
 defmodule Prismatic.Orchestrator.AgentSelector do
   @moduledoc """
-  Dynamic agent selection system with 5 selection strategies.
+  Dynamic agent selection system with 6 selection strategies including ML-enhanced learning.
 
   Implements intelligent agent selection for workflow steps based on:
   - Static assignment (fixed agent ID)
@@ -8,6 +8,7 @@ defmodule Prismatic.Orchestrator.AgentSelector do
   - Capability matching (required capabilities)
   - Priority-based load balancing
   - Conditional selection (runtime evaluation)
+  - **Learning-enhanced selection** (ML-powered historical analysis) ✨ NEW
 
   ## Selection Strategies
 
@@ -49,12 +50,30 @@ defmodule Prismatic.Orchestrator.AgentSelector do
       }
       {:ok, agent_id} = AgentSelector.select_agent(selector, %{identifier_type: :email})
 
+  ### 6. Learning-Enhanced Selection (NEW) ✨
+  ML-powered selection based on historical execution performance analysis.
+  Integrates with `Prismatic.Orchestrator.LearningSystem` for predictive agent selection.
+
+      selector = %{
+        strategy: :learned,
+        task_type: :email_analysis,
+        fallback: %{strategy: :pattern, pattern: "email-*"}
+      }
+      {:ok, agent_id} = AgentSelector.select_agent(selector, %{identifier_type: :email})
+
+  **Features**:
+  - Analyzes execution history to identify best-performing agents
+  - Provides confidence scores for recommendations
+  - Supports fallback strategies when confidence is low
+  - Continuously learns from new execution outcomes
+
   ## Integration
 
   - Queries agent registry for available agents
   - Checks agent health and availability
   - Supports fallback agents
   - Emits telemetry for selection decisions
+  - **Integrates with LearningSystem for ML-enhanced selection**
 
   ## Performance
 
@@ -62,6 +81,7 @@ defmodule Prismatic.Orchestrator.AgentSelector do
   - Capability matching: O(n*m) where n = agents, m = capabilities
   - Priority selection: O(n log n) for sorting by load
   - Static/conditional: O(1) lookup
+  - **Learning-enhanced: O(1) with pre-computed recommendations**
   """
 
   require Logger
@@ -192,9 +212,65 @@ defmodule Prismatic.Orchestrator.AgentSelector do
     end
   end
 
+  def select_agent(%{strategy: :learned} = selector, context) do
+    # Learning-enhanced selection - uses historical execution data
+    Logger.debug("Learning-enhanced agent selection", context: context)
+
+    task_type = Map.get(selector, :task_type) || Map.get(context, :task_type)
+    fallback_strategy = Map.get(selector, :fallback)
+
+    # Merge task type into context for learning system
+    enhanced_context = Map.put(context, :task_type, task_type)
+
+    case Prismatic.Orchestrator.LearningSystem.recommend_agent(enhanced_context) do
+      {:ok, %{agent_id: agent_id, confidence: confidence}} when confidence >= 0.7 ->
+        Logger.info("Agent selected by learning system",
+          agent_id: agent_id,
+          confidence: confidence,
+          task_type: task_type
+        )
+
+        {:ok, agent_id}
+
+      {:ok, %{confidence: confidence}} when confidence < 0.7 ->
+        Logger.debug("Learning confidence too low, using fallback",
+          confidence: confidence,
+          fallback: fallback_strategy
+        )
+
+        apply_fallback_strategy(fallback_strategy, context)
+
+      {:error, :insufficient_data} ->
+        Logger.debug("Insufficient learning data, using fallback",
+          fallback: fallback_strategy
+        )
+
+        apply_fallback_strategy(fallback_strategy, context)
+
+      {:error, reason} ->
+        Logger.warning("Learning system error, using fallback",
+          reason: reason,
+          fallback: fallback_strategy
+        )
+
+        apply_fallback_strategy(fallback_strategy, context)
+    end
+  end
+
   def select_agent(selector, _context) do
     Logger.error("Invalid agent selector", selector: selector)
     {:error, :invalid_selector}
+  end
+
+  # === Learning System Fallback ===
+
+  @spec apply_fallback_strategy(map() | nil, context()) :: {:ok, String.t()} | {:error, term()}
+  defp apply_fallback_strategy(nil, _context) do
+    {:error, :no_fallback_configured}
+  end
+
+  defp apply_fallback_strategy(fallback, context) when is_map(fallback) do
+    select_agent(fallback, context)
   end
 
   # === Pattern Matching Implementation ===

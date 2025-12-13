@@ -64,7 +64,8 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
     Workflow,
     WorkflowStep,
     AgentSelector,
-    EventStreamingAdapter
+    EventStreamingAdapter,
+    Job
   }
 
   @ets_table :workflow_engine_state
@@ -485,9 +486,24 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
           %{step_id: step.id, agent_id: agent_id}
         )
 
-        # Execute step via StepRunner (TODO(PLAT-13028): integrate with real StepRunner [priority:medium])
-        # For now, simulate execution
-        result = %{status: :completed, output: %{agent_id: agent_id, data: "simulated"}}
+        # Execute step via StepRunner
+        step_job = build_step_job(workflow_id, step, agent_id)
+
+        result =
+          case Prismatic.Orchestrator.StepRunner.execute_job(step_job, workflow, timeout: 30_000) do
+            {:ok, job_result} ->
+              # Record execution for learning system
+              record_execution_for_learning(workflow_id, step, agent_id, :success, job_result)
+              %{status: :completed, output: job_result}
+
+            {:error, :timeout} ->
+              record_execution_for_learning(workflow_id, step, agent_id, :timeout, nil)
+              %{status: :timeout, output: nil, error: :timeout}
+
+            {:error, reason} ->
+              record_execution_for_learning(workflow_id, step, agent_id, :failure, reason)
+              %{status: :failed, output: nil, error: reason}
+          end
 
         # Emit step completed event
         EventStreamingAdapter.write_event(
@@ -563,6 +579,75 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
   end
 
   # === Helper Functions ===
+
+  @spec build_step_job(String.t(), WorkflowStep.t(), String.t()) :: Job.t()
+  defp build_step_job(workflow_id, step, agent_id) do
+    %Job{
+      id: "job_#{workflow_id}_#{step.id}_#{System.unique_integer([:positive])}",
+      session_id: workflow_id,
+      type: determine_job_type(step),
+      status: :pending,
+      seq: 1,
+      payload: %{
+        step_id: step.id,
+        step_name: step.name,
+        agent_id: agent_id,
+        config: Map.get(step, :config, %{})
+      },
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+  end
+
+  @spec determine_job_type(WorkflowStep.t()) :: atom()
+  defp determine_job_type(step) do
+    case Map.get(step, :type, :generic) do
+      :ir_analysis -> :ir_analysis
+      :pvm_workflow -> :pvm_workflow
+      :blackboard -> :blackboard_operation
+      _ -> :ir_analysis
+    end
+  end
+
+  @spec record_execution_for_learning(String.t(), WorkflowStep.t(), String.t(), atom(), term()) ::
+          :ok
+  defp record_execution_for_learning(workflow_id, step, agent_id, outcome, result) do
+    # Record execution for the learning system
+    execution_record = %{
+      session_id: workflow_id,
+      agent_id: agent_id,
+      task_type: step.name |> String.to_atom(),
+      outcome: outcome,
+      duration_ms: calculate_step_duration(step),
+      context: %{
+        step_id: step.id,
+        step_type: Map.get(step, :type, :generic)
+      },
+      metadata: %{
+        result: result,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+    }
+
+    # Non-blocking call to learning system
+    Task.start(fn ->
+      try do
+        Prismatic.Orchestrator.LearningSystem.record_execution(execution_record)
+      rescue
+        _ -> :ok
+      end
+    end)
+
+    :ok
+  end
+
+  @spec calculate_step_duration(WorkflowStep.t()) :: non_neg_integer()
+  defp calculate_step_duration(step) do
+    case {Map.get(step, :started_at), Map.get(step, :completed_at)} do
+      {nil, _} -> 0
+      {_, nil} -> 0
+      {started, completed} -> DateTime.diff(completed, started, :millisecond)
+    end
+  end
 
   @spec initialize_metrics() :: map()
   defp initialize_metrics do
