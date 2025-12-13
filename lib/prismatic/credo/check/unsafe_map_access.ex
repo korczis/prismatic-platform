@@ -1,6 +1,9 @@
 defmodule Prismatic.Credo.Check.UnsafeMapAccess do
   @moduledoc """
-  Custom Credo check that detects unsafe map bracket access patterns.
+  Custom code quality check that detects unsafe map bracket access patterns.
+
+  This module provides analysis for detecting potentially unsafe map access
+  patterns in Elixir code that could lead to nil pointer issues.
 
   ## Problem
 
@@ -41,30 +44,31 @@ defmodule Prismatic.Credo.Check.UnsafeMapAccess do
   opts[:timeout]
   ```
 
-  ## Configuration
-
-      {Prismatic.Credo.Check.UnsafeMapAccess,
-       [
-         priority: :normal,
-         safe_variable_patterns: ~w(assigns params opts socket conn context meta config options),
-         exclude_paths: ["test/", "priv/"]
-       ]}
-
   Based on session analysis: 163+ violations identified across 100+ sessions.
   CASCADE pattern: `map[:key]` → `Map.get(map, :key)` achieves 60.7% automation.
   """
 
-  use Credo.Check,
-    base_priority: :normal,
-    category: :warning,
-    explanations: [
-      check: """
-      Unsafe map bracket access `map[:key]` can return `nil` unexpectedly.
+  @doc """
+  Analyzes source code for unsafe map access patterns.
 
-      Use `Map.get(map, :key)` or `Map.get(map, :key, default)` for safer access.
-      Phoenix-related patterns (assigns, params, opts, etc.) are excluded.
-      """
-    ]
+  ## Parameters
+  - `source_content` - String content of the source file
+  - `opts` - Options including safe_variable_patterns and exclude_paths
+
+  ## Returns
+  List of issues found in the source code.
+  """
+  def analyze(source_content, opts \\ []) do
+    safe_patterns = Keyword.get(opts, :safe_variable_patterns, @safe_variable_patterns)
+    exclude_paths = Keyword.get(opts, :exclude_paths, ["test/", "priv/"])
+    filename = Keyword.get(opts, :filename, "")
+
+    if excluded?(filename, exclude_paths) do
+      []
+    else
+      analyze_content(source_content, safe_patterns)
+    end
+  end
 
   @safe_variable_patterns ~w(
     assigns params opts options socket conn context meta config
@@ -72,19 +76,14 @@ defmodule Prismatic.Credo.Check.UnsafeMapAccess do
     headers query_params path_params body_params
   )
 
-  @impl true
-  def run(%SourceFile{} = source_file, params) do
-    issue_meta = IssueMeta.for(source_file, params)
-    safe_patterns = Params.get(params, :safe_variable_patterns, @safe_variable_patterns)
-    exclude_paths = Params.get(params, :exclude_paths, ["test/", "priv/"])
+  defp analyze_content(source_content, safe_patterns) do
+    case Code.string_to_quoted(source_content) do
+      {:ok, ast} ->
+        {_ast, issues} = walk_ast(ast, [], safe_patterns)
+        Enum.reverse(issues)
 
-    # Skip excluded paths
-    filename = source_file.filename
-
-    if excluded?(filename, exclude_paths) do
-      []
-    else
-      Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta, safe_patterns))
+      {:error, _} ->
+        []
     end
   end
 
@@ -94,22 +93,32 @@ defmodule Prismatic.Credo.Check.UnsafeMapAccess do
     end)
   end
 
+  # Walk the AST and collect issues
+  defp walk_ast(ast, issues, safe_patterns) do
+    {_ast, final_issues} = Macro.prewalk(ast, issues, fn node, acc ->
+      case find_unsafe_access(node, safe_patterns) do
+        {:issue, line, variable} ->
+          issue = create_issue(line, variable)
+          {node, [issue | acc]}
+
+        :safe ->
+          {node, acc}
+      end
+    end)
+
+    {ast, final_issues}
+  end
+
   # Match bracket access: variable[:key]
-  defp traverse(
-         {:access, meta, [variable, _key]} = ast,
-         issues,
-         issue_meta,
-         safe_patterns
-       ) do
+  defp find_unsafe_access({:access, meta, [variable, _key]}, safe_patterns) do
     if safe_access?(variable, safe_patterns) do
-      {ast, issues}
+      :safe
     else
-      issue = issue_for(issue_meta, meta[:line], variable)
-      {ast, [issue | issues]}
+      {:issue, meta[:line] || 1, variable}
     end
   end
 
-  defp traverse(ast, issues, _issue_meta, _safe_patterns), do: {ast, issues}
+  defp find_unsafe_access(_ast, _safe_patterns), do: :safe
 
   # Check if the variable name matches safe patterns
   defp safe_access?({:., _, [{var_name, _, _}, :assigns]}, _patterns)
@@ -128,16 +137,15 @@ defmodule Prismatic.Credo.Check.UnsafeMapAccess do
 
   defp safe_access?(_, _safe_patterns), do: false
 
-  defp issue_for(issue_meta, line_no, variable) do
+  defp create_issue(line_no, variable) do
     var_name = extract_variable_name(variable)
 
-    format_issue(
-      issue_meta,
-      message:
-        "Unsafe map access `#{var_name}[:key]` - consider using `Map.get(#{var_name}, :key)` for safer access",
+    %{
+      message: "Unsafe map access `#{var_name}[:key]` - consider using `Map.get(#{var_name}, :key)` for safer access",
       trigger: "#{var_name}[:key]",
-      line_no: line_no
-    )
+      line: line_no,
+      severity: :warning
+    }
   end
 
   defp extract_variable_name({name, _, _}) when is_atom(name), do: Atom.to_string(name)
