@@ -388,15 +388,16 @@ defmodule Mix.Tasks.Quality.Gates do
   defp check_dialyzer do
     Mix.shell().info("   Running Dialyzer static type analysis...")
 
-    # Run Dialyzer with limited timeout to prevent hanging
-    result =
-      Mix.Shell.cmd("timeout 300 mix dialyzer --ignore-exit-status 2>&1",
-                   stderr_to_stdout: true)
+    # Run Dialyzer with ignore-exit-status (timeout handled by mix dialyzer itself)
+    result = Mix.Shell.cmd("mix dialyzer --ignore-exit-status 2>&1")
 
     case result do
       {output, _exit_code} ->
         # Parse the "Total errors: X, Skipped: Y" line to get actual remaining violations
         remaining_violations = parse_dialyzer_remaining(output)
+
+        # Debug output
+        IO.puts("DEBUG: Dialyzer remaining_violations = #{inspect(remaining_violations)}")
 
         case remaining_violations do
           0 ->
@@ -411,6 +412,8 @@ defmodule Mix.Tasks.Quality.Gates do
               output
               |> String.split("\n")
               |> Enum.filter(&String.contains?(&1, "warning:"))
+
+            IO.puts("DEBUG: Could not parse remaining violations, fallback to warning lines (#{length(warning_lines)})")
 
             if Enum.empty?(warning_lines) do
               {:pass, %{output: output}}
