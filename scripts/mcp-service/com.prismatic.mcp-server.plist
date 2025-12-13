@@ -9,9 +9,7 @@
     <!-- Program and arguments -->
     <key>ProgramArguments</key>
     <array>
-        <string>/bin/bash</string>
-        <string>-c</string>
-        <string>cd /Users/korczis/dev/prismatic-platform && source .envrc.local 2>/dev/null; PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" /Users/korczis/.asdf/shims/mix phx.server</string>
+        <string>/Users/korczis/dev/prismatic-platform/scripts/mcp-service/prismatic-mcp-launcher.sh</string>
     </array>
 
     <!-- Working directory -->
@@ -55,9 +53,9 @@
         <true/>
     </dict>
 
-    <!-- Throttle interval (seconds between restarts) -->
+    <!-- Throttle interval (seconds between restarts) - set to 60s to allow compilation -->
     <key>ThrottleInterval</key>
-    <integer>10</integer>
+    <integer>60</integer>
 
     <!-- Start interval (check every N seconds) -->
     <key>StartInterval</key>
