@@ -335,13 +335,8 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
 
   @impl true
   def handle_call({:parallel_execute, task_spec, opts}, _from, state) do
-    case do_parallel_execute(task_spec, opts, state) do
-      {:ok, results, new_state} ->
-        {:reply, {:ok, results}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:ok, results, new_state} = do_parallel_execute(task_spec, opts, state)
+    {:reply, {:ok, results}, new_state}
   end
 
   @impl true
@@ -352,13 +347,8 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
 
   @impl true
   def handle_call({:prepare_handoff, source, target, context}, _from, state) do
-    case do_prepare_handoff(source, target, context, state) do
-      {:ok, handoff, new_state} ->
-        {:reply, {:ok, handoff}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:ok, handoff, new_state} = do_prepare_handoff(source, target, context, state)
+    {:reply, {:ok, handoff}, new_state}
   end
 
   @impl true
