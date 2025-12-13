@@ -329,9 +329,6 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
 
       {:ok, violations} when is_list(violations) ->
         {:reply, {:ok, violations}, state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
     end
   end
 
@@ -349,13 +346,8 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
 
   @impl true
   def handle_call({:verify_compliance, code, opts}, _from, state) do
-    case do_verify_compliance(code, opts, state) do
-      {:ok, report} ->
-        {:reply, {:ok, report}, state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:ok, report} = do_verify_compliance(code, opts, state)
+    {:reply, {:ok, report}, state}
   end
 
   @impl true
@@ -597,18 +589,18 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
   end
 
   defp check_type_safety(source, violations, warnings, _state) do
-    new_warnings = warnings
-
     # Check for functions without specs
-    if not String.contains?(source, "@spec") and String.contains?(source, "def ") do
-      new_warnings = [%{
+    updated_warnings = if not String.contains?(source, "@spec") and String.contains?(source, "def ") do
+      [%{
         type: :missing_typespec,
         message: "Functions without @spec annotations",
         location: nil
-      } | new_warnings]
+      } | warnings]
+    else
+      warnings
     end
 
-    {violations, new_warnings}
+    {violations, updated_warnings}
   end
 
   defp check_concurrency_safety(source, violations, warnings, state) do
@@ -634,25 +626,25 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
   end
 
   defp check_resource_safety(source, violations, warnings, _state) do
-    new_violations = violations
-
     # Check for files opened without proper cleanup
-    if String.contains?(source, "File.open") and
+    updated_violations = if String.contains?(source, "File.open") and
        not String.contains?(source, "File.close") and
        not String.contains?(source, "with {:ok, file}") do
-      new_violations = [%{
+      [%{
         type: :resource_safety,
         severity: :medium,
         location: find_first_occurrence(source, "File.open"),
         message: "File opened without guaranteed cleanup",
         suggestion: "Use File.open!/2 with a function or ensure File.close/1 in after clause"
-      } | new_violations]
+      } | violations]
+    else
+      violations
     end
 
-    {new_violations, warnings}
+    {updated_violations, warnings}
   end
 
-  defp check_undefined_variables(source, violations) do
+  defp check_undefined_variables(_source, violations) do
     # Simplified check - would need full AST analysis for complete implementation
     violations
   end
@@ -672,7 +664,7 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
     end
   end
 
-  defp check_pattern_matching(source, violations) do
+  defp check_pattern_matching(_source, violations) do
     # Check for potential pattern match failures
     violations
   end
