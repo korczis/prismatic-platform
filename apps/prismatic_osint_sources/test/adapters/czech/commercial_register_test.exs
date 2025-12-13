@@ -1,5 +1,5 @@
 defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
-  use ExUnit.Case, async: true
+use ExUnit.Case, async: true
   alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
 
   # Mock rate limiter for testing

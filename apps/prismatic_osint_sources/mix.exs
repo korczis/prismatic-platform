@@ -46,6 +46,8 @@ defmodule PrismaticOsintSources.MixProject do
 
       # Testing dependencies
       {:stream_data, "~> 1.1", only: [:test, :dev]},
+      {:exvcr, "~> 0.13.0"},
+      {:httpoison, "~> 2.2"},
 
       # Documentation generation
       {:ex_doc, "~> 0.31", only: :dev, runtime: false}

@@ -62,44 +62,47 @@ defmodule PrismaticOsintCore.RateLimiter.Broadway do
   # Broadway Callbacks
   # =============================================================================
 
-  @impl true
+  @doc """
+  Start the Broadway pipeline with the given options.
+  """
   def start_link(opts) do
     Broadway.start_link(__MODULE__, opts)
   end
 
-  @impl true
+  @impl Broadway
   def handle_message(_processor, message, context) do
-    %{rate_limiter: rate_limiter} = context
+    rate_limiter = Map.get(context, :rate_limiter)
 
-    case RateLimiter.check_rate_limit(rate_limiter) do
+    case check_rate_limit(rate_limiter) do
       {:ok, :allowed} ->
         # Process the message
         case process_message(message.data, context) do
           {:ok, result} ->
-            message
-            |> Broadway.Message.put_data(result)
-            |> Broadway.Message.ack()
+            # Return message with updated data - Broadway handles ack automatically
+            Broadway.Message.put_data(message, result)
 
           {:error, reason} ->
             Logger.warning("Message processing failed: #{inspect(reason)}")
-            Broadway.Message.fail(message, reason)
+            # Mark message as failed - Broadway handles failure automatically
+            Broadway.Message.failed(message, reason)
         end
 
       {:error, :rate_limited} ->
         # Delay and requeue
-        delay = RateLimiter.backoff_delay(context.rate_limiter_config)
+        rate_limiter_config = Map.get(context, :rate_limiter_config, %{})
+        delay = calculate_backoff_delay(rate_limiter_config)
         Process.send_after(self(), {:requeue, message}, delay)
 
-        # Don't ack the message yet
+        # Return message without modification - will be reprocessed
         message
     end
   end
 
-  @impl true
+  @impl Broadway
   def handle_batch(_batcher, messages, _batch_info, context) do
-    %{rate_limiter: rate_limiter} = context
+    rate_limiter = Map.get(context, :rate_limiter)
 
-    case RateLimiter.check_rate_limit(rate_limiter) do
+    case check_rate_limit(rate_limiter) do
       {:ok, :allowed} ->
         # Process batch
         case process_batch(messages, context) do
@@ -107,25 +110,37 @@ defmodule PrismaticOsintCore.RateLimiter.Broadway do
             messages
             |> Enum.zip(results)
             |> Enum.map(fn {message, result} ->
-              message
-              |> Broadway.Message.put_data(result)
-              |> Broadway.Message.ack()
+              # Return message with updated data - Broadway handles ack automatically
+              Broadway.Message.put_data(message, result)
             end)
 
           {:error, reason} ->
             Logger.error("Batch processing failed: #{inspect(reason)}")
-            Enum.map(messages, &Broadway.Message.fail(&1, reason))
+            # Mark all messages as failed
+            Enum.map(messages, &Broadway.Message.failed(&1, reason))
         end
 
       {:error, :rate_limited} ->
         # Delay entire batch
-        delay = RateLimiter.backoff_delay(context.rate_limiter_config)
+        rate_limiter_config = Map.get(context, :rate_limiter_config, %{})
+        delay = calculate_backoff_delay(rate_limiter_config)
         Process.send_after(self(), {:requeue_batch, messages}, delay)
         messages
     end
   end
 
-  @impl true
+  # Helper function to check rate limit
+  defp check_rate_limit(nil), do: {:ok, :allowed}
+  defp check_rate_limit(rate_limiter), do: RateLimiter.check_rate_limit(rate_limiter)
+
+  # Helper function to calculate backoff delay
+  defp calculate_backoff_delay(config) do
+    base_delay = Map.get(config, :base_delay, 1000)
+    max_delay = Map.get(config, :max_delay, 30_000)
+    min(base_delay, max_delay)
+  end
+
+  @impl Broadway
   def handle_failed(messages, context) do
     Logger.warning("Failed to process #{length(messages)} messages")
 

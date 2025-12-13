@@ -515,9 +515,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     max_demand = Keyword.get(opts, :max_demand, 50)
     stages = Keyword.get(opts, :stages, System.schedulers_online())
 
-    coordinator
-    |> Flow.from_stage(max_demand: max_demand)
-    |> Flow.partition(stages: stages)
+    Flow.from_stages([coordinator], max_demand: max_demand, stages: stages)
   end
 
   # =============================================================================

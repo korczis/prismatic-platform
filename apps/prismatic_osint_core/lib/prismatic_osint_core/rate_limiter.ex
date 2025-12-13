@@ -210,9 +210,9 @@ defmodule PrismaticOsintCore.RateLimiter do
   @doc """
   Create Broadway producer for rate-limited streaming.
   """
-  @spec start_broadway(keyword()) :: {:ok, pid()} | {:error, term()}
-  def start_broadway(opts) do
-    Broadway.start_link(opts)
+  @spec start_broadway(module(), keyword()) :: {:ok, pid()} | {:error, term()}
+  def start_broadway(module, opts) do
+    Broadway.start_link(module, opts)
   end
 
   @doc """
