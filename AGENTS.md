@@ -772,6 +772,119 @@ See `docs/GITLAB_ISSUE_TRACKING.md` for complete guide.
 
 ---
 
+### 🚨 MANDATORY GitLab Session Tracking (COSMIC CLEARANCE)
+
+**CRITICAL**: Every Claude Code session MUST have a GitLab issue with automatic progress tracking. **NO BYPASS FLAGS ALLOWED**.
+
+#### Enforcement Overview
+
+**ABSOLUTE ENFORCEMENT**: This system is mandatory and cannot be bypassed by any flags, options, or user preferences.
+
+- ✅ **Every session**: Automatic GitLab issue creation
+- ✅ **Real-time tracking**: Progress comments added automatically
+- ✅ **Complete lifecycle**: Start → Progress → Milestones → Completion
+- ❌ **No bypass**: Cannot be disabled or avoided
+- ❌ **No opt-out**: Always active for every session
+
+#### Automatic Operation
+
+```bash
+# Session start (AUTOMATIC - no user interaction)
+# → GitLab issue created automatically
+# → Session tracking activated
+# → Real-time progress comments begin
+
+# Every action (AUTOMATIC)
+# → Progress calculated and commented to GitLab issue
+# → Files modified tracked
+# → Milestones detected and documented
+
+# Session end (AUTOMATIC)
+# → Final summary added to GitLab issue
+# → Issue automatically closed
+# → Session context linked to GitLab
+```
+
+#### Manual Controls
+
+```bash
+# Check current session status
+/session-track status
+
+# Force GitLab synchronization
+/session-track force-sync --verbose
+
+# Emergency recovery (if tracking fails)
+/session-track emergency-recovery
+
+# Validate tracking integrity
+/session-track validate
+```
+
+#### AIAD Integration
+
+**Components**:
+- **Agent**: `session-gitlab-enforcer` (mandatory enforcement)
+- **Pipeline**: `mandatory-session-tracking` (4-phase lifecycle)
+- **Command**: `/session-track` (manual controls only)
+- **Hooks**: Automatic Claude Code integration
+
+**Elixir Implementation**:
+```elixir
+# Core modules (automatically activated)
+Prismatic.Session.GitLabEnforcer      # Issue creation & management
+Prismatic.Session.MandatoryTracker    # GenServer for session tracking
+Prismatic.Session.ProgressCalculator  # Real-time progress metrics
+Prismatic.Session.LifecycleHooks      # Claude Code integration hooks
+```
+
+#### Configuration (MANDATORY)
+
+**Environment Variables** (required):
+```bash
+export GITLAB_TOKEN="glpat-xxx"                    # Required for API access
+export GITLAB_PROJECT_ID="korczis/prismatic-platform"  # Target project
+```
+
+**AIAD Manifest**:
+- **Tool**: `tools.mandatory_session_tracking`
+- **Authority**: `COSMIC_CLEARANCE`
+- **Bypass Allowed**: `false` (hard-coded)
+- **Enforcement Level**: `ABSOLUTE`
+
+#### Quality Requirements
+
+- **100% Session Coverage**: Every session must have GitLab issue
+- **100% Real-time Sync**: All actions must be tracked immediately
+- **100% Completion Rate**: All sessions must complete full lifecycle
+- **99.9% API Availability**: GitLab API must be accessible
+
+#### Failure Handling
+
+**If GitLab API unavailable**:
+- Session is **BLOCKED** until API access restored
+- Automatic retry (5 attempts with exponential backoff)
+- Emergency escalation for extended outages
+- Manual recovery procedures available
+
+**If tracking corruption**:
+- Emergency recovery automatically activated
+- Session state reconstructed from available data
+- GitLab issue recovery or re-creation
+- Complete audit trail maintained
+
+#### Documentation
+
+- **AIAD Agent**: `.aiad/agents/session-gitlab-enforcer.agent.md`
+- **AIAD Pipeline**: `.aiad/pipelines/mandatory-session-tracking.pipe.md`
+- **AIAD Command**: `.aiad/commands/session-track.cmd.md`
+- **Protocol**: `.claude/protocols/MANDATORY-GITLAB-TRACKING.md`
+- **Implementation**: `apps/prismatic/lib/prismatic/session/` modules
+
+**⚠️ CRITICAL**: This system enforces **ZERO TOLERANCE** for sessions without GitLab tracking. There are no exceptions, bypass flags, or opt-out mechanisms.
+
+---
+
 **Generated**: 2025-11-27  
 **Platform Version**: 0.3.0  
 **Quality Score**: 98/100 (Target: 100/100)  

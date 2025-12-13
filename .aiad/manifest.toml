@@ -2611,3 +2611,115 @@ mission = "Presales Tooling Extraction & Integration"
 classification = "BUSINESS_INTELLIGENCE"
 authority = "MYCELIAL_PROPAGATION"
 description = "AI-powered presales intelligence engine with opportunity scoring, competitive analysis, and pricing strategy"
+
+# Mandatory Session Tracking (COSMIC CLEARANCE - NO BYPASS)
+[tools.mandatory_session_tracking]
+name = "Mandatory GitLab Session Tracking"
+version = "1.0.0"
+description = "MANDATORY enforcement of GitLab issue creation and lifecycle management for EVERY Claude Code session without exception"
+classification = "CRITICAL_INFRASTRUCTURE"
+authority = "COSMIC_CLEARANCE"
+category = "session_management"
+enabled = true
+mandatory = true
+bypass_allowed = false
+
+# Core Capabilities
+capabilities = [
+  "session.detect",           # Automatic session detection
+  "session.create_issue",     # Mandatory GitLab issue creation
+  "session.track_progress",   # Real-time progress tracking
+  "session.milestone",        # Milestone achievement tracking
+  "session.complete",         # Session completion and cleanup
+  "session.emergency"         # Emergency recovery procedures
+]
+
+# Enforcement Configuration (ABSOLUTE)
+[tools.mandatory_session_tracking.enforcement]
+level = "ABSOLUTE"
+bypass_flags = []               # No bypass options allowed
+failure_handling = "BLOCK_SESSION"
+retry_attempts = 5
+mandatory_issue_creation = true
+allow_session_without_issue = false  # NEVER
+
+# GitLab Integration
+[tools.mandatory_session_tracking.gitlab]
+api_url = "https://gitlab.com/api/v4"
+project_id = "korczis/prismatic-platform"
+token_env = "GITLAB_TOKEN"
+mandatory_labels = ["session-tracking", "mandatory", "automated", "archer-supreme"]
+
+# Progress Tracking Configuration
+[tools.mandatory_session_tracking.tracking]
+real_time_comments = true
+progress_metrics = true
+file_tracking = true
+quality_integration = true
+milestone_detection = true
+health_monitoring = true
+emergency_recovery = true
+
+# Session Lifecycle Phases
+[tools.mandatory_session_tracking.phases]
+session_detection = { timeout_ms = 30000, mandatory = true }
+progress_tracking = { timeout_ms = "continuous", mandatory = true }
+milestone_tracking = { timeout_ms = "event_driven", mandatory = true }
+completion_documentation = { timeout_ms = 60000, mandatory = true }
+
+# Agent and Pipeline Configuration
+[tools.mandatory_session_tracking.agents]
+primary = "session-gitlab-enforcer.agent.md"
+support = []
+
+[tools.mandatory_session_tracking.pipelines]
+lifecycle = "mandatory-session-tracking.pipe.md"
+
+# Elixir Implementation
+[tools.mandatory_session_tracking.implementation]
+modules = [
+  "Prismatic.Session.GitLabEnforcer",
+  "Prismatic.Session.MandatoryTracker",
+  "Prismatic.Session.ProgressCalculator",
+  "Prismatic.Session.LifecycleHooks"
+]
+genserver = "Prismatic.Session.MandatoryTracker"
+ets_table = "mandatory_session_tracking"
+
+# Integration Points
+[tools.mandatory_session_tracking.integration]
+claude_code_hooks = true
+aiad_ecosystem = true
+quality_gates = true
+session_context = true
+mcp_blackboard = false  # Not required for core functionality
+
+# Quality Requirements
+[tools.mandatory_session_tracking.quality]
+session_coverage = 100      # 100% session coverage required
+sync_rate = 100            # 100% real-time sync rate required
+completion_rate = 100      # 100% session completion required
+data_integrity = 100       # 100% session-issue association integrity
+api_availability = 99.9    # 99.9% GitLab API availability required
+
+# Safety Mechanisms
+[tools.mandatory_session_tracking.safety]
+health_monitoring = true
+automatic_retry = true
+escalation_on_failure = true
+error_recovery = true
+audit_trail = true
+
+# Session Management Files
+[tools.mandatory_session_tracking.files]
+enforcer = "apps/prismatic/lib/prismatic/session/gitlab_enforcer.ex"
+tracker = "apps/prismatic/lib/prismatic/session/mandatory_tracker.ex"
+calculator = "apps/prismatic/lib/prismatic/session/progress_calculator.ex"
+hooks = "apps/prismatic/lib/prismatic/session/lifecycle_hooks.ex"
+
+# Documentation Integration
+[tools.mandatory_session_tracking.documentation]
+claude_md_integration = true
+agents_md_integration = true
+protocol_documentation = ".claude/protocols/MANDATORY-GITLAB-TRACKING.md"
+template_updates = ".claude/templates/session-context-gitlab.md"
