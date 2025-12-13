@@ -543,7 +543,7 @@ defmodule Mix.Tasks.Issues do
     )
   end
 
-  defp print_issue_line(issue, use_color \\ false) do
+  defp print_issue_line(issue, use_color) do
     progress = "#{issue.progress_percent}%"
     time = "#{issue.actual_minutes || 0}/#{issue.estimated_minutes || "?"}min"
     id = issue.hierarchical_id || String.slice(issue.id, 0, 8)
