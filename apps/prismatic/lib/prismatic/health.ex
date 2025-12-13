@@ -215,7 +215,9 @@ defmodule Prismatic.Health do
   # KuzuDB health check
   defp check_kuzu(timeout) do
     # Check if KuzuNif module exists (the actual driver module)
-    if Code.ensure_loaded?(KuzuNif) do
+    kuzu_module = Module.concat([:KuzuNif])
+
+    if Code.ensure_loaded?(kuzu_module) do
       try do
         # Use default development database path
         db_path =
@@ -231,7 +233,7 @@ defmodule Prismatic.Health do
         # Execute simple health check query with timeout
         case Task.await(
                Task.async(fn ->
-                 KuzuNif.run_query(absolute_db_path, "RETURN 1 AS health_check;")
+                 apply(kuzu_module, :run_query, [absolute_db_path, "RETURN 1 AS health_check;"])
                end),
                timeout
              ) do

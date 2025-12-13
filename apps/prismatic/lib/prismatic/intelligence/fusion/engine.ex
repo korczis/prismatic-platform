@@ -72,7 +72,7 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
   require Logger
 
   alias Prismatic.Neural.PatternEngine
-  # alias Prismatic.Mycelium.Hypergraph.Engine, as: HypergraphEngine  # Reserved for future hypergraph integration
+  # alias Prismatic.Mycelium.Hypergraph.Engine, as: HypergraphEngine # Unused alias - commented out
 
   # Configuration
   @ets_table :fusion_intelligence

@@ -78,7 +78,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   use GenServer
   require Logger
 
-  # alias Prismatic.Mycelium.Hypergraph.TemporalMemory  # Reserved for future temporal tracking
+  # alias Prismatic.Mycelium.Hypergraph.TemporalMemory # Unused alias - commented out
 
   # ETS tables
   @nodes_table :hypergraph_nodes

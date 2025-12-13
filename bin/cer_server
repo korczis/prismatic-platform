@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# ============================================================================
+# CER LOCAL SERVER - Local CER Backend for Mac Development
+# ============================================================================
+#
+# Purpose: Start minimal CER backend services for local analysis
+# Usage: ./bin/cer_server
+# Requirements: PostgreSQL running, Elixir/Erlang installed
+#
+# This script starts ONLY the CER backend components needed for analysis:
+# - CER business logic (apps/prismatic_cer)
+# - OSINT sources (Czech registries)
+# - Storage layer (ETS + PostgreSQL)
+# - NO web frontend, NO LiveView
+#
+# ============================================================================
+
+set -euo pipefail
+
+CER_ENV="${CER_ENV:-dev}"
+POSTGRES_URL="${POSTGRES_URL:-postgres://postgres:postgres@localhost/prismatic_cer_dev}"
+
+echo "🏹 ARCHER SUPREME: Starting CER Local Server"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Environment: $CER_ENV"
+echo "Database: $POSTGRES_URL"
+echo ""
+
+# Check prerequisites
+echo "🔍 Checking prerequisites..."
+
+# Check PostgreSQL
+if ! pg_isready -d "$POSTGRES_URL" >/dev/null 2>&1; then
+    echo "❌ PostgreSQL not available at: $POSTGRES_URL"
+    echo "💡 Start PostgreSQL: brew services start postgresql"
+    echo "💡 Create database: createdb prismatic_cer_dev"
+    exit 1
+fi
+echo "✅ PostgreSQL ready"
+
+# Check Elixir
+if ! command -v elixir >/dev/null 2>&1; then
+    echo "❌ Elixir not found"
+    echo "💡 Install: brew install elixir"
+    exit 1
+fi
+echo "✅ Elixir available: $(elixir --version | head -1)"
+
+echo ""
+echo "🚀 Starting CER backend services..."
+
+# Set environment for CER-only mode
+export MIX_ENV="$CER_ENV"
+export DATABASE_URL="$POSTGRES_URL"
+export CER_LOCAL_MODE="true"
+export PHX_SERVER="false"  # Disable Phoenix web server
+
+# Start CER backend with minimal OTP applications
+echo ""
+echo "🏹 CER Local Backend Starting..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+echo "To use CER interactively, start with: iex -S mix"
+echo "Then run commands like:"
+echo "  PrismaticCer.vet_supplier(\"12345678\")"
+echo "  PrismaticCer.screen_employee(%{name: \"Jan Novak\"})"
+echo ""
+echo "Starting backend services..."
+echo ""
+
+# Use mix run without IEx for background server mode
+# This allows running without interactive terminal
+exec mix run --no-halt --no-deps-check

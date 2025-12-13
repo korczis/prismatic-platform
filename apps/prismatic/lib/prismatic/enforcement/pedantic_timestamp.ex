@@ -17,10 +17,11 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
 
   require Logger
   alias Prismatic.Timestamp
+  # alias Prismatic.Session.TimestampEnforcer # Unused alias - commented out
 
   @enforcement_level :cosmic_clearance
   @precision_requirement :millisecond
-  # @violation_tolerance 0  # Reserved for strict enforcement mode
+  # @violation_tolerance 0 # Unused attribute - commented out
 
   # Directories under pedantic enforcement
   @enforced_directories [

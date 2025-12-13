@@ -1,0 +1,34 @@
+bin/prismatic_platform eval "
+IO.puts(\"=== ARCHER SUPREME: v4.0 PRODUCTION TEST ===\\n\")
+ico = \"60779713\"
+IO.puts(\"Testing v4.0 commercial register extraction for HOPAX (ICO #{ico})...\")
+case PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_details(ico) do
+  {:ok, details} ->
+    other_facts = Map.get(details, :other_facts, \"\")
+    IO.puts(\"\\nother_facts extracted: #{String.length(other_facts)} characters\")
+    if String.length(other_facts) > 0 do
+      IO.puts(\"✅ v4.0 EXTRACTION SUCCESS!\")
+      IO.puts(\"Content: \\\"#{String.slice(other_facts, 0, 400)}...\\\"\")
+      patterns = [
+        {~r/na\\s+zakladě\\s+rozsudku/i, \"based on court ruling\"},
+        {~r/rozsudku.*krajsky.*soud/i, \"ruling regional court\"},
+        {~r/krajsky.*soud.*ostrav/i, \"regional court ostrava\"},
+        {~r/soud.*zakaz.*dotac/i, \"court ban subsidies\"},
+        {~r/zakaz.*prijmat.*dotac/i, \"ban receive subsidies\"},
+        {~r/10.*let.*zakaz/i, \"10 years ban\"}
+      ]
+      matches = Enum.count(patterns, fn {pattern, _} -> Regex.match?(pattern, other_facts) end)
+      IO.puts(\"\\nCourt patterns matched: #{matches}/#{length(patterns)}\")
+      if matches >= 3 do
+        IO.puts(\"🎉 COURT DETECTION: SUCCESS - v4.0 working!\")
+      else
+        IO.puts(\"❌ COURT DETECTION: FAILED - patterns not matching\")
+      end
+    else
+      IO.puts(\"❌ v4.0 EXTRACTION FAILED: other_facts still empty!\")
+    end
+  {:error, error} ->
+    IO.puts(\"❌ EXTRACTION ERROR: #{inspect(error)}\")
+end
+IO.puts(\"\\n=== v4.0 TEST COMPLETE ===\")
+"
