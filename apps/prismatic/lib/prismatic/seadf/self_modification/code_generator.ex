@@ -68,8 +68,8 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   use GenServer
   require Logger
 
-  alias Prismatic.Formal.ProofGenerator
-  alias Prismatic.SEADF.SelfModification.SafetyValidator
+  # alias Prismatic.Formal.ProofGenerator  # Reserved for formal verification integration
+  # alias Prismatic.SEADF.SelfModification.SafetyValidator  # Reserved for safety validation
 
   # Configuration
   @ets_table :code_generation_cache

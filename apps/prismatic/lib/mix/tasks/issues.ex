@@ -99,6 +99,13 @@ defmodule Mix.Tasks.Issues do
           source: :string,
           system: :string,
           assignee: :string,
+          milestone: :string,
+          due_before: :string,
+          due_after: :string,
+          search: :string,
+          order_by: :string,
+          sort: :string,
+          color: :boolean,
           dry_run: :boolean,
           auto_start: :boolean,
           skip_review: :boolean,
@@ -110,7 +117,10 @@ defmodule Mix.Tasks.Issues do
           l: :labels,
           m: :mode,
           f: :format,
-          v: :verbose
+          v: :verbose,
+          c: :color,
+          o: :order_by,
+          q: :search
         ]
       )
 
@@ -190,6 +200,7 @@ defmodule Mix.Tasks.Issues do
 
   defp list(opts) do
     filters = build_filters(opts)
+    use_color = Keyword.get(opts, :color, true)
 
     issues = Tracker.list_issues(filters)
 
@@ -203,11 +214,16 @@ defmodule Mix.Tasks.Issues do
       issues
       |> Enum.group_by(& &1.status)
       |> Enum.each(fn {status, status_issues} ->
-        Mix.shell().info("#{status_emoji(status)} #{status} (#{length(status_issues)})")
+        status_header = if use_color do
+          colorize("#{status_emoji(status)} #{status} (#{length(status_issues)})", status_color(status))
+        else
+          "#{status_emoji(status)} #{status} (#{length(status_issues)})"
+        end
+        Mix.shell().info(status_header)
 
         status_issues
         |> Enum.sort_by(& &1.hierarchical_id)
-        |> Enum.each(&print_issue_line/1)
+        |> Enum.each(&print_issue_line(&1, use_color))
 
         Mix.shell().info("")
       end)
@@ -527,14 +543,41 @@ defmodule Mix.Tasks.Issues do
     )
   end
 
-  defp print_issue_line(issue) do
+  defp print_issue_line(issue, use_color \\ false) do
     progress = "#{issue.progress_percent}%"
     time = "#{issue.actual_minutes || 0}/#{issue.estimated_minutes || "?"}min"
+    id = issue.hierarchical_id || String.slice(issue.id, 0, 8)
+    title = String.slice(issue.title, 0, 40)
 
-    Mix.shell().info(
-      "    #{issue.hierarchical_id || String.slice(issue.id, 0, 8)} │ #{String.slice(issue.title, 0, 40)} │ #{progress} │ #{time}"
-    )
+    line = if use_color do
+      priority_col = priority_color(issue.priority)
+      id_colored = colorize(id, priority_col)
+      "    #{id_colored} │ #{title} │ #{progress} │ #{time}"
+    else
+      "    #{id} │ #{title} │ #{progress} │ #{time}"
+    end
+
+    Mix.shell().info(line)
   end
+
+  # Color helper functions
+  defp colorize(text, color) do
+    IO.ANSI.format([color, text, :reset]) |> IO.iodata_to_binary()
+  end
+
+  defp status_color(:todo), do: :white
+  defp status_color(:in_progress), do: :cyan
+  defp status_color(:blocked), do: :red
+  defp status_color(:review), do: :yellow
+  defp status_color(:done), do: :green
+  defp status_color(:cancelled), do: :light_black
+  defp status_color(_), do: :white
+
+  defp priority_color(:p0), do: :red
+  defp priority_color(:p1), do: :yellow
+  defp priority_color(:p2), do: :cyan
+  defp priority_color(:p3), do: :green
+  defp priority_color(_), do: :white
 
   defp print_text_report(stats, issues) do
     Mix.shell().info("")

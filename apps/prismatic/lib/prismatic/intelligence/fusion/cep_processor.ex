@@ -236,7 +236,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   # ============================================================================
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     processor_id = "cep-processor-#{:rand.uniform(100_000)}"
 
     state = %__MODULE__{

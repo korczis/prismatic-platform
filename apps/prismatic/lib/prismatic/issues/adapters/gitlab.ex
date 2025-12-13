@@ -44,13 +44,94 @@ defmodule Prismatic.Issues.Adapters.GitLab do
 
   @api_base "https://gitlab.com/api/v4"
 
-  # Priority to GitLab label mapping
+  # Priority to GitLab label mapping with colors
   @priority_labels %{
     p0: "priority::critical",
     p1: "priority::high",
     p2: "priority::medium",
     p3: "priority::low"
   }
+
+  # Priority colors for CLI output (ANSI compatible)
+  @priority_colors %{
+    p0: :red,
+    p1: :yellow,
+    p2: :cyan,
+    p3: :green
+  }
+
+  # Status colors for CLI output
+  @status_colors %{
+    todo: :white,
+    in_progress: :cyan,
+    blocked: :red,
+    review: :yellow,
+    done: :green,
+    cancelled: :light_black
+  }
+
+  # Label type colors
+  @label_type_colors %{
+    "type::bug" => :red,
+    "type::feature" => :green,
+    "type::enhancement" => :cyan,
+    "type::documentation" => :blue,
+    "type::architecture" => :magenta,
+    "type::testing" => :yellow,
+    "domain::" => :light_blue
+  }
+
+  @doc """
+  Get ANSI color for priority level.
+  """
+  def priority_color(priority) do
+    Map.get(@priority_colors, priority, :white)
+  end
+
+  @doc """
+  Get ANSI color for status.
+  """
+  def status_color(status) do
+    Map.get(@status_colors, status, :white)
+  end
+
+  @doc """
+  Get ANSI color for a label.
+  """
+  def label_color(label) when is_binary(label) do
+    cond do
+      String.starts_with?(label, "priority::") -> :yellow
+      String.starts_with?(label, "status::") -> :cyan
+      String.starts_with?(label, "type::") ->
+        Map.get(@label_type_colors, label, :magenta)
+      String.starts_with?(label, "domain::") -> :light_blue
+      true -> :white
+    end
+  end
+  def label_color(_), do: :white
+
+  @doc """
+  Format issue for colored CLI output.
+  """
+  def format_issue_colored(issue) do
+    priority_col = priority_color(issue.priority)
+    status_col = status_color(issue.status)
+
+    %{
+      id: issue.external_id || issue.id,
+      title: issue.title,
+      priority: {issue.priority, priority_col},
+      status: {issue.status, status_col},
+      labels: Enum.map(issue.labels || [], fn l ->
+        label_str = if is_atom(l), do: Atom.to_string(l), else: l
+        {label_str, label_color(label_str)}
+      end),
+      estimated: issue.estimated_minutes,
+      actual: issue.actual_minutes,
+      due_date: issue.due_date,
+      milestone: issue.milestone
+    }
+  end
 
   @impl true
   def sync(issues, opts \\ []) when is_list(issues) do
@@ -207,11 +288,10 @@ defmodule Prismatic.Issues.Adapters.GitLab do
   @impl true
   def list_remote(opts \\ []) do
     config = get_config(opts)
-    state = Keyword.get(opts, :state, "opened")
-    per_page = Keyword.get(opts, :per_page, 100)
     project_id = URI.encode_www_form(config.project_id)
+    query_params = build_query_params(opts)
 
-    case http_get("/projects/#{project_id}/issues?state=#{state}&per_page=#{per_page}", config) do
+    case http_get("/projects/#{project_id}/issues?#{query_params}", config) do
       {:ok, %{status: 200, body: gitlab_issues}} ->
         issues = Enum.map(gitlab_issues, &parse_gitlab_issue/1)
         {:ok, issues}
@@ -221,6 +301,128 @@ defmodule Prismatic.Issues.Adapters.GitLab do
 
       {:error, reason} ->
         {:error, reason}
+    end
+  end
+
+  @doc """
+  List comments (notes) for a GitLab issue.
+
+  ## Options
+    - `:sort` - Sort order: "asc" or "desc" (default: "desc")
+    - `:per_page` - Results per page (default: 100)
+
+  ## Examples
+
+      {:ok, comments} = GitLab.list_comments(issue)
+  """
+  def list_comments(issue, opts \\ []) do
+    config = get_config(opts)
+
+    case issue.external_id do
+      nil ->
+        {:error, :no_external_id}
+
+      gitlab_iid ->
+        project_id = URI.encode_www_form(config.project_id)
+        sort = Keyword.get(opts, :sort, "desc")
+        per_page = Keyword.get(opts, :per_page, 100)
+
+        path = "/projects/#{project_id}/issues/#{gitlab_iid}/notes?sort=#{sort}&per_page=#{per_page}"
+
+        case http_get(path, config) do
+          {:ok, %{status: 200, body: notes}} ->
+            comments = Enum.map(notes, &parse_comment/1)
+            {:ok, comments}
+
+          {:ok, %{status: status, body: body}} ->
+            {:error, {:api_error, status, body}}
+
+          {:error, reason} ->
+            {:error, reason}
+        end
+    end
+  end
+
+  @doc """
+  List milestones for the configured GitLab project.
+
+  ## Options
+    - `:state` - Filter by state: "active", "closed", "all" (default: "active")
+    - `:per_page` - Results per page (default: 100)
+
+  ## Examples
+
+      {:ok, milestones} = GitLab.list_milestones()
+  """
+  def list_milestones(opts \\ []) do
+    config = get_config(opts)
+    project_id = URI.encode_www_form(config.project_id)
+    state = Keyword.get(opts, :state, "active")
+    per_page = Keyword.get(opts, :per_page, 100)
+
+    path = "/projects/#{project_id}/milestones?state=#{state}&per_page=#{per_page}"
+
+    case http_get(path, config) do
+      {:ok, %{status: 200, body: milestones}} ->
+        parsed = Enum.map(milestones, &parse_milestone_full/1)
+        {:ok, parsed}
+
+      {:ok, %{status: status, body: body}} ->
+        {:error, {:api_error, status, body}}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp parse_comment(note) do
+    %{
+      id: Map.get(note, "id"),
+      body: Map.get(note, "body"),
+      author: Map.get(note, "author", %{}) |> Map.get("username"),
+      created_at: Map.get(note, "created_at"),
+      updated_at: Map.get(note, "updated_at"),
+      system: Map.get(note, "system", false)
+    }
+  end
+
+  defp parse_milestone_full(milestone) do
+    %{
+      id: Map.get(milestone, "id"),
+      iid: Map.get(milestone, "iid"),
+      title: Map.get(milestone, "title"),
+      description: Map.get(milestone, "description"),
+      state: Map.get(milestone, "state"),
+      due_date: parse_due_date(Map.get(milestone, "due_date")),
+      start_date: parse_due_date(Map.get(milestone, "start_date")),
+      web_url: Map.get(milestone, "web_url")
+    }
+  end
+
+  defp build_query_params(opts) do
+    params = [
+      {"state", Keyword.get(opts, :state, "opened")},
+      {"per_page", Keyword.get(opts, :per_page, 100)}
+    ]
+
+    # Add optional filters
+    params = add_optional_param(params, :milestone, opts)
+    params = add_optional_param(params, :assignee_username, opts)
+    params = add_optional_param(params, :labels, opts)
+    params = add_optional_param(params, :search, opts)
+    params = add_optional_param(params, :order_by, opts)
+    params = add_optional_param(params, :sort, opts)
+
+    params
+    |> Enum.filter(fn {_, v} -> v != nil end)
+    |> Enum.map(fn {k, v} -> "#{k}=#{URI.encode_www_form(to_string(v))}" end)
+    |> Enum.join("&")
+  end
+
+  defp add_optional_param(params, key, opts) do
+    case Keyword.get(opts, key) do
+      nil -> params
+      value -> [{to_string(key), value} | params]
     end
   end
 
@@ -262,6 +464,9 @@ defmodule Prismatic.Issues.Adapters.GitLab do
       labels: Enum.join(labels, ",")
     }
     |> maybe_add_assignee(issue)
+    |> maybe_add_time_estimate(issue)
+    |> maybe_add_milestone(issue, config)
+    |> maybe_add_due_date(issue)
   end
 
   defp build_update_body(issue, config) do
@@ -325,10 +530,46 @@ defmodule Prismatic.Issues.Adapters.GitLab do
     end
   end
 
+  defp maybe_add_time_estimate(body, issue) do
+    case issue.estimated_minutes do
+      nil -> body
+      0 -> body
+      minutes when is_integer(minutes) ->
+        # GitLab expects time in seconds
+        Map.put(body, :time_estimate, minutes * 60)
+      _ -> body
+    end
+  end
+
+  defp maybe_add_milestone(body, issue, config) do
+    milestone_mapping = Map.get(config, :milestone_mapping, %{})
+
+    case Map.get(issue, :milestone) do
+      nil -> body
+      milestone ->
+        case Map.get(milestone_mapping, milestone) do
+          nil -> body
+          milestone_id -> Map.put(body, :milestone_id, milestone_id)
+        end
+    end
+  end
+
+  defp maybe_add_due_date(body, issue) do
+    case Map.get(issue, :due_date) do
+      nil -> body
+      %Date{} = date -> Map.put(body, :due_date, Date.to_iso8601(date))
+      date_string when is_binary(date_string) -> Map.put(body, :due_date, date_string)
+      _ -> body
+    end
+  end
+
   defp state_event_for(status) when status in [:done, :cancelled], do: "close"
   defp state_event_for(_), do: "reopen"
 
   defp parse_gitlab_issue(gitlab_issue) do
+    time_stats = Map.get(gitlab_issue, "time_stats", %{})
+    milestone = Map.get(gitlab_issue, "milestone")
+
     %{
       external_id: to_string(Map.get(gitlab_issue, "iid")),
       external_url: Map.get(gitlab_issue, "web_url"),
@@ -337,13 +578,54 @@ defmodule Prismatic.Issues.Adapters.GitLab do
       description: Map.get(gitlab_issue, "description"),
       status: parse_state(Map.get(gitlab_issue, "state")),
       labels: parse_labels(Map.get(gitlab_issue, "labels", [])),
+      estimated_minutes: parse_time_estimate(time_stats),
+      actual_minutes: parse_time_spent(time_stats),
+      due_date: parse_due_date(Map.get(gitlab_issue, "due_date")),
+      milestone: parse_milestone(milestone),
       metadata: %{
         gitlab_id: Map.get(gitlab_issue, "id"),
         created_at: Map.get(gitlab_issue, "created_at"),
-        updated_at: Map.get(gitlab_issue, "updated_at")
+        updated_at: Map.get(gitlab_issue, "updated_at"),
+        milestone_id: milestone && Map.get(milestone, "id"),
+        milestone_title: milestone && Map.get(milestone, "title"),
+        user_notes_count: Map.get(gitlab_issue, "user_notes_count", 0)
       }
     }
   end
+
+  defp parse_time_estimate(time_stats) do
+    case Map.get(time_stats, "time_estimate") do
+      nil -> nil
+      0 -> nil
+      seconds when is_integer(seconds) -> div(seconds, 60)
+      _ -> nil
+    end
+  end
+
+  defp parse_time_spent(time_stats) do
+    case Map.get(time_stats, "total_time_spent") do
+      nil -> nil
+      0 -> nil
+      seconds when is_integer(seconds) -> div(seconds, 60)
+      _ -> nil
+    end
+  end
+
+  defp parse_due_date(nil), do: nil
+  defp parse_due_date(""), do: nil
+  defp parse_due_date(date_string) when is_binary(date_string) do
+    case Date.from_iso8601(date_string) do
+      {:ok, date} -> date
+      _ -> nil
+    end
+  end
+  defp parse_due_date(_), do: nil
+
+  defp parse_milestone(nil), do: nil
+  defp parse_milestone(milestone) when is_map(milestone) do
+    Map.get(milestone, "title")
+  end
+  defp parse_milestone(_), do: nil
 
   defp parse_title(title) do
     case Regex.run(~r/^\[L[\d.]+\]\s*(.+)$/, title) do

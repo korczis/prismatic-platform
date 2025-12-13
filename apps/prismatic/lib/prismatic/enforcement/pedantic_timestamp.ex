@@ -20,7 +20,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
 
   @enforcement_level :cosmic_clearance
   @precision_requirement :millisecond
-  @violation_tolerance 0
+  # @violation_tolerance 0  # Reserved for strict enforcement mode
 
   # Directories under pedantic enforcement
   @enforced_directories [
@@ -358,7 +358,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     end)
   end
 
-  defp scan_format_violations(content) do
+  defp scan_format_violations(_content) do
     # Find timestamps that don't follow ISO8601 format
     # This is more complex and would need specific patterns
     # For now, focus on the most common violations
@@ -432,7 +432,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     }
   end
 
-  defp validate_enforcement_success(fix_results) do
+  defp validate_enforcement_success(_fix_results) do
     # Re-scan to verify all violations were fixed
     post_fix_scan = execute_platform_scan([])
 

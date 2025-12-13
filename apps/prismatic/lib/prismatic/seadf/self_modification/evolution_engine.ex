@@ -417,7 +417,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
       # Generate agent code using CodeGenerator
       agent_spec = build_agent_spec(domain, capabilities, template)
 
-      case CodeGenerator.generate_agent(agent_spec, domain: domain, capabilities: capabilities) do
+      case Prismatic.SEADF.SelfModification.CodeGenerator.generate_agent(agent_spec, domain: domain, capabilities: capabilities) do
         {:ok, generated} ->
           # Validate if requested
           validated = if Keyword.get(opts, :validate, true) do
@@ -489,7 +489,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   end
 
   defp validate_agent(generated) do
-    case SafetyValidator.validate(generated, level: :l3_safety) do
+    case Prismatic.SEADF.SelfModification.SafetyValidator.validate(generated, level: :l3_safety) do
       {:ok, result} when result.status == :passed ->
         {:ok, generated}
 
@@ -830,7 +830,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   # Private Implementation - Specialization
   # ============================================================================
 
-  defp do_specialize(agent_id, domain, opts, state) do
+  defp do_specialize(agent_id, domain, _opts, state) do
     case Map.get(state.population, agent_id) do
       nil ->
         {:error, :agent_not_found}

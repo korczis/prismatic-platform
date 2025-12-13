@@ -593,7 +593,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   # ============================================================================
 
   defp detect_interaction_patterns(interactions, min_occurrences) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    _now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Group by interaction type and agent combinations
     interactions

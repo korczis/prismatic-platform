@@ -521,7 +521,7 @@ defmodule Prismatic.Collective.SwarmCoordinator do
     {swarm, Enum.reverse(history)}
   end
 
-  defp run_optimization_loop(swarm, remaining, target, config, history)
+  defp run_optimization_loop(swarm, _remaining, target, _config, history)
        when not is_nil(target) and swarm.global_best_fitness >= target do
     {swarm, Enum.reverse(history)}
   end
@@ -757,7 +757,7 @@ defmodule Prismatic.Collective.SwarmCoordinator do
     pheromones = initialize_pheromones(graph)
 
     # Run ACO iterations
-    {final_pheromones, best_path, best_cost, history} = run_aco_iterations(
+    {_final_pheromones, best_path, best_cost, history} = run_aco_iterations(
       graph,
       pheromones,
       num_ants,

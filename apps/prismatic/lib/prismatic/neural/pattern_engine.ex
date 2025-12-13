@@ -64,7 +64,7 @@ defmodule Prismatic.Neural.PatternEngine do
   use GenServer
   require Logger
 
-  alias Prismatic.Neural.PatternMemory
+  # alias Prismatic.Neural.PatternMemory  # Reserved for future pattern memory integration
   alias Prismatic.MCP.Blackboard
 
   # Configuration
