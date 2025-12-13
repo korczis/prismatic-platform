@@ -69,7 +69,7 @@ defmodule Prismatic.Session.ProgressCalculator do
     base + action_percentage
   end
 
-  defp calculate_action_bonus(action, metadata) do
+  defp calculate_action_bonus(action, _metadata) do
     case action do
       # High-value actions
       "Code Generation" -> 8
@@ -167,7 +167,7 @@ defmodule Prismatic.Session.ProgressCalculator do
     end
   end
 
-  defp generate_progress_notes(action, metadata) do
+  defp generate_progress_notes(_action, metadata) do
     notes = []
 
     # Add error information

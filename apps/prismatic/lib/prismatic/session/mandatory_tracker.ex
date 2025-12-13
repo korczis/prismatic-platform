@@ -213,7 +213,7 @@ defmodule Prismatic.Session.MandatoryTracker do
       Logger.warning("[MandatoryTracker] Session #{state.session_id} inactive for #{time_since_activity} minutes")
 
       # Add inactivity comment to GitLab issue
-      inactivity_comment = """
+      _inactivity_comment = """
       ## ⚠️ Session Inactivity Alert
 
       **Session ID**: `#{state.session_id}`
@@ -241,7 +241,7 @@ defmodule Prismatic.Session.MandatoryTracker do
 
     # If not normal termination, add emergency comment
     if reason != :normal do
-      emergency_comment = """
+      _emergency_comment = """
       ## 🚨 Session Tracking Terminated
 
       **Session ID**: `#{state.session_id}`

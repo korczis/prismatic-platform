@@ -15,7 +15,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
   use PrismaticWeb, :live_view
 
-  import Plug.CSRFProtection, only: [get_csrf_token: 0]
+  # CSRF token available via Phoenix.Component.csrf_token/0 in templates
 
   alias Phoenix.PubSub
   alias Prismatic.Investigations
@@ -761,8 +761,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   </div>
                   <div class="flex items-center gap-3">
                     <!-- PDF Export Form -->
-                    <form action="/investigate/export/pdf" method="post" target="_blank" class="inline">
-                      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+                    <.form :let={_f} for={%{}} action="/investigate/export/pdf" method="post" target="_blank" class="inline">
                       <input type="hidden" name="result" value={Jason.encode!(@result)} />
                       <button
                         type="submit"
@@ -778,7 +777,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                         </svg>
                         Export PDF
                       </button>
-                    </form>
+                    </.form>
                     <button
                       phx-click="new_investigation"
                       class="inline-flex items-center px-4 py-2 bg-white text-indigo-600 font-medium rounded-xl hover:bg-indigo-50 transition-colors"
