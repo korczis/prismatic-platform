@@ -55,7 +55,7 @@ defmodule Prismatic.Session.MandatoryTracker do
         {:ok, pid, session_id}
 
       {:error, {:already_started, pid}} ->
-        Logger.warn("[MandatoryTracker] Session #{session_id} already being tracked")
+        Logger.warning("[MandatoryTracker] Session #{session_id} already being tracked")
         {:ok, pid, session_id}
 
       {:error, reason} ->
@@ -210,7 +210,7 @@ defmodule Prismatic.Session.MandatoryTracker do
     time_since_activity = DateTime.diff(DateTime.utc_now(), state.last_activity, :minute)
 
     if time_since_activity > 30 do
-      Logger.warn("[MandatoryTracker] Session #{state.session_id} inactive for #{time_since_activity} minutes")
+      Logger.warning("[MandatoryTracker] Session #{state.session_id} inactive for #{time_since_activity} minutes")
 
       # Add inactivity comment to GitLab issue
       inactivity_comment = """

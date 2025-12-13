@@ -57,7 +57,7 @@ defmodule Prismatic.Session.LifecycleHooks do
         :ok
 
       {:error, reason} ->
-        Logger.warn("[LifecycleHooks] Failed to track action: #{inspect(reason)}")
+        Logger.warning("[LifecycleHooks] Failed to track action: #{inspect(reason)}")
         # Don't block session for tracking failures, but log for investigation
         :error
     end
@@ -117,7 +117,7 @@ defmodule Prismatic.Session.LifecycleHooks do
         {:ok, status}
 
       {:error, reason} ->
-        Logger.warn("[LifecycleHooks] No tracking found for session #{session_id}: #{reason}")
+        Logger.warning("[LifecycleHooks] No tracking found for session #{session_id}: #{reason}")
         {:error, reason}
     end
   end
@@ -126,7 +126,7 @@ defmodule Prismatic.Session.LifecycleHooks do
   Emergency session recovery (in case of tracking failures)
   """
   def emergency_session_recovery(session_id, recovery_data) do
-    Logger.warn("[LifecycleHooks] Emergency recovery initiated for session #{session_id}")
+    Logger.warning("[LifecycleHooks] Emergency recovery initiated for session #{session_id}")
 
     # Create emergency session data
     emergency_data = %{
