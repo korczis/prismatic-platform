@@ -63,7 +63,7 @@ if File.dir?(bridge_path) do
   end
 end
 
-# Load doctor.ex last (depends on bridge modules)
+# Load doctor.ex (depends on bridge modules)
 doctor_path = Path.join(lib_path, "doctor.ex")
 if File.exists?(doctor_path) do
   try do
@@ -73,20 +73,43 @@ if File.exists?(doctor_path) do
   end
 end
 
+# Load professional indexer last (depends on all other modules)
+professional_path = Path.join(lib_path, "indexer_professional.ex")
+if File.exists?(professional_path) do
+  try do
+    Code.require_file(professional_path)
+  rescue
+    e ->
+      IO.puts(:stderr, "Warning: Could not load professional indexer: #{inspect(e)}")
+  end
+end
+
 defmodule AIAD.CLI do
   @moduledoc """
-  Enhanced command-line interface for AIAD ecosystem.
+  Professional-grade command-line interface for AIAD ecosystem.
 
-  ARCHER SUPREME Evolution - Enhanced Tooling
-  Version: 2.0.0
+  ARCHER SUPREME Professional Tooling Enhancement
+  Version: 3.0.0
+
+  Features:
+  - Comprehensive entity indexing
+  - Cross-reference generation and validation
+  - Quality scoring and validation
+  - Professional error handling and reporting
   """
 
-  @version "2.0.0"
+  @version "3.0.0"
 
   def main(args) do
     case args do
-      # Indexing commands
+      # Professional indexing commands
       ["index"] ->
+        index_professional()
+
+      ["index", "--professional"] ->
+        index_professional(verbose: true)
+
+      ["index", "--legacy"] ->
         index_all()
 
       ["index", "agents"] ->
@@ -98,8 +121,40 @@ defmodule AIAD.CLI do
       ["index", "pipelines"] ->
         index_pipelines()
 
+      ["index", "workflows"] ->
+        index_workflows()
+
       ["index", "--dry-run"] ->
-        index_all(dry_run: true)
+        index_professional(dry_run: true)
+
+      # Cross-reference commands
+      ["xref"] ->
+        generate_cross_references()
+
+      ["xref", "--verbose"] ->
+        generate_cross_references(verbose: true)
+
+      ["cross-references"] ->
+        generate_cross_references()
+
+      # Quality and validation commands
+      ["quality"] ->
+        show_quality()
+
+      ["quality", "--detailed"] ->
+        show_quality(detailed: true)
+
+      ["validate"] ->
+        validate_all()
+
+      ["validate", "--strict"] ->
+        validate_strict()
+
+      ["validate", "agents"] ->
+        validate_agents()
+
+      ["validate", "commands"] ->
+        validate_commands()
 
       # Health and diagnostics
       ["doctor"] ->
@@ -114,16 +169,6 @@ defmodule AIAD.CLI do
 
       ["stats", "--detailed"] ->
         show_stats(detailed: true)
-
-      # Validation
-      ["validate"] ->
-        validate_all()
-
-      ["validate", "agents"] ->
-        validate_agents()
-
-      ["validate", "commands"] ->
-        validate_commands()
 
       # Search
       ["search" | query_parts] ->
@@ -154,7 +199,218 @@ defmodule AIAD.CLI do
   end
 
   # ============================================================================
-  # INDEXING COMMANDS
+  # PROFESSIONAL INDEXING COMMANDS
+  # ============================================================================
+
+  defp index_professional(opts \\ []) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+    verbose = Keyword.get(opts, :verbose, false)
+
+    IO.puts("AIAD Professional Indexer v#{@version}")
+    IO.puts(String.duplicate("=", 60))
+    IO.puts("")
+
+    if dry_run do
+      IO.puts("[DRY RUN] No files will be written")
+      IO.puts("")
+    end
+
+    IO.puts("Indexing AIAD ecosystem with professional-grade processing...")
+    IO.puts("")
+
+    # Try to use professional indexer if available
+    if Code.ensure_loaded?(AIAD.IndexerProfessional) do
+      case AIAD.IndexerProfessional.index_all(dry_run: dry_run, verbose: verbose) do
+        {:ok, summary} ->
+          display_professional_summary(summary)
+
+        {:error, reason} ->
+          IO.puts(:stderr, "Professional indexing failed: #{inspect(reason)}")
+          IO.puts("")
+          IO.puts("Falling back to standard indexer...")
+          index_all(opts)
+      end
+    else
+      IO.puts("Professional indexer not available, using standard indexer...")
+      IO.puts("")
+      index_all(opts)
+    end
+  end
+
+  defp display_professional_summary(summary) do
+    counts = summary.counts
+
+    IO.puts("Entity Counts:")
+    IO.puts("  Agents:    #{counts.agents}")
+    IO.puts("  Commands:  #{counts.commands}")
+    IO.puts("  Pipelines: #{counts.pipelines}")
+    IO.puts("  Workflows: #{counts.workflows}")
+    IO.puts("  Prompts:   #{counts.prompts}")
+    IO.puts("")
+
+    total = counts.agents + counts.commands + counts.pipelines + counts.workflows + counts.prompts
+    IO.puts("  TOTAL:     #{total}")
+    IO.puts("")
+
+    IO.puts(String.duplicate("-", 60))
+    IO.puts("")
+
+    # Cross-references
+    xref = summary.cross_references
+    IO.puts("Cross-References:")
+    IO.puts("  Total references:  #{xref.total}")
+    if xref.orphan_commands > 0 do
+      IO.puts(:stderr, "  Orphan commands:   #{xref.orphan_commands} (WARNING)")
+    else
+      IO.puts("  Orphan commands:   0 (OK)")
+    end
+    IO.puts("")
+
+    # Validation
+    validation = summary.validation
+    IO.puts("Validation:")
+    IO.puts("  Status:        #{validation.status}")
+    IO.puts("  Total issues:  #{validation.total_issues}")
+    IO.puts("")
+
+    # Quality score
+    IO.puts("Quality Score: #{summary.quality_score}/100")
+    IO.puts("")
+
+    IO.puts(String.duplicate("-", 60))
+    IO.puts("Duration: #{summary.duration_ms}ms")
+    IO.puts("")
+
+    if summary.quality_score >= 90 do
+      IO.puts("Status: EXCELLENT")
+    else
+      if summary.quality_score >= 70 do
+        IO.puts("Status: GOOD")
+      else
+        IO.puts(:stderr, "Status: NEEDS IMPROVEMENT")
+      end
+    end
+  end
+
+  defp generate_cross_references(opts \\ []) do
+    verbose = Keyword.get(opts, :verbose, false)
+
+    IO.puts("AIAD Cross-Reference Generator v#{@version}")
+    IO.puts(String.duplicate("=", 60))
+    IO.puts("")
+
+    if Code.ensure_loaded?(AIAD.IndexerProfessional) do
+      case AIAD.IndexerProfessional.generate_cross_references() do
+        {:ok, xrefs} ->
+          IO.puts("Cross-references generated successfully!")
+          IO.puts("")
+
+          stats = Map.get(xrefs, :statistics, %{})
+          IO.puts("Statistics:")
+          IO.puts("  Total references:        #{stats[:total_cross_references] || 0}")
+          IO.puts("  Commands with agents:    #{stats[:commands_with_agents] || 0}")
+          IO.puts("  Pipelines with agents:   #{stats[:pipelines_with_agents] || 0}")
+          IO.puts("  Workflows with refs:     #{stats[:workflows_with_references] || 0}")
+          IO.puts("")
+
+          orphans = Map.get(xrefs, :orphan_commands, [])
+          if length(orphans) > 0 do
+            IO.puts(:stderr, "WARNING: #{length(orphans)} orphan command(s) found:")
+            for orphan <- orphans do
+              IO.puts(:stderr, "  - #{orphan.command} -> #{orphan.missing_agent}")
+            end
+            IO.puts("")
+          else
+            IO.puts("No orphan commands found.")
+          end
+
+          if verbose do
+            IO.puts("")
+            IO.puts("Command -> Agent Mappings:")
+            IO.puts(String.duplicate("-", 60))
+            for {cmd, agent} <- Map.get(xrefs, :command_to_agent, %{}) do
+              IO.puts("  /#{cmd} -> #{agent}")
+            end
+          end
+
+        {:error, reason} ->
+          IO.puts(:stderr, "Failed to generate cross-references: #{inspect(reason)}")
+          System.halt(1)
+      end
+    else
+      IO.puts(:stderr, "Professional indexer not available")
+      System.halt(1)
+    end
+  end
+
+  defp show_quality(opts \\ []) do
+    detailed = Keyword.get(opts, :detailed, false)
+
+    IO.puts("AIAD Quality Report v#{@version}")
+    IO.puts(String.duplicate("=", 60))
+    IO.puts("")
+
+    if Code.ensure_loaded?(AIAD.IndexerProfessional) do
+      case AIAD.IndexerProfessional.generate_statistics() do
+        {:ok, stats} ->
+          counts = stats.counts
+          quality = stats.quality_metrics
+
+          IO.puts("Entity Counts:")
+          IO.puts("  Agents:    #{counts.agents}")
+          IO.puts("  Commands:  #{counts.commands}")
+          IO.puts("  Pipelines: #{counts.pipelines}")
+          IO.puts("  Workflows: #{counts.workflows}")
+          IO.puts("  Prompts:   #{counts.prompts}")
+          IO.puts("  -------------------------")
+          IO.puts("  Total:     #{counts.total}")
+          IO.puts("")
+
+          IO.puts("Quality Metrics:")
+          IO.puts("  Version coverage:     #{quality.version_coverage}%")
+          IO.puts("  Description coverage: #{quality.description_coverage}%")
+          IO.puts("")
+
+          if detailed do
+            IO.puts("Domain Distribution:")
+            IO.puts(String.duplicate("-", 60))
+            for {domain, count} <- stats.by_domain do
+              bar = String.duplicate("#", min(count, 40))
+              IO.puts("  #{String.pad_trailing(to_string(domain), 15)} #{String.pad_leading(to_string(count), 4)} #{bar}")
+            end
+            IO.puts("")
+          end
+
+        {:error, reason} ->
+          IO.puts(:stderr, "Failed to generate statistics: #{inspect(reason)}")
+          System.halt(1)
+      end
+    else
+      IO.puts(:stderr, "Professional indexer not available")
+      System.halt(1)
+    end
+  end
+
+  defp index_workflows do
+    IO.puts("Indexing workflows...")
+
+    if Code.ensure_loaded?(AIAD.IndexerProfessional) do
+      case AIAD.IndexerProfessional.index_entity_type(:workflows) do
+        {:ok, specs} ->
+          IO.puts("Indexed #{length(specs)} workflow(s)")
+
+        {:error, reason} ->
+          IO.puts(:stderr, "Indexing failed: #{inspect(reason)}")
+          System.halt(1)
+      end
+    else
+      IO.puts(:stderr, "Professional indexer not available")
+      System.halt(1)
+    end
+  end
+
+  # ============================================================================
+  # LEGACY INDEXING COMMANDS
   # ============================================================================
 
   defp index_all(opts \\ []) do
@@ -410,6 +666,48 @@ defmodule AIAD.CLI do
     end
   end
 
+  defp validate_strict do
+    IO.puts("AIAD Strict Validation v#{@version}")
+    IO.puts(String.duplicate("=", 60))
+    IO.puts("")
+    IO.puts("Running strict validation with cross-reference checks...")
+    IO.puts("")
+
+    if Code.ensure_loaded?(AIAD.IndexerProfessional) do
+      case AIAD.IndexerProfessional.validate_ecosystem() do
+        {:ok, validation} ->
+          IO.puts("Validation Status: #{validation.status}")
+          IO.puts("")
+
+          if validation.total_issues > 0 do
+            IO.puts(:stderr, "Found #{validation.total_issues} issue(s):")
+            IO.puts("")
+
+            for issue <- validation.issues || [] do
+              severity = issue[:severity] || :warning
+              message = issue[:message] || "Unknown issue"
+              IO.puts(:stderr, "  [#{String.upcase(to_string(severity))}] #{message}")
+            end
+
+            System.halt(1)
+          else
+            IO.puts("All validations passed!")
+            IO.puts("")
+            IO.puts("Cross-reference integrity: OK")
+            IO.puts("Spec completeness: OK")
+            IO.puts("File existence: OK")
+          end
+
+        {:error, reason} ->
+          IO.puts(:stderr, "Validation failed: #{inspect(reason)}")
+          System.halt(1)
+      end
+    else
+      IO.puts("Professional indexer not available, falling back to basic validation...")
+      validate_all()
+    end
+  end
+
   defp validate_agents do
     IO.puts("Validating agents...")
     {:ok, agents} = AIAD.Indexer.index_agents(dry_run: true)
@@ -526,31 +824,51 @@ defmodule AIAD.CLI do
     IO.puts("AIAD CLI version #{@version}")
     IO.puts("AIAD Standard version 1.0.0")
     IO.puts("")
-    IO.puts("ARCHER SUPREME Evolution - Enhanced Tooling")
+    IO.puts("ARCHER SUPREME Professional Tooling Enhancement")
+    IO.puts("")
+    IO.puts("Professional Features:")
+    IO.puts("  - Comprehensive entity indexing (agents, commands, pipelines, workflows, prompts)")
+    IO.puts("  - Automated cross-reference generation and validation")
+    IO.puts("  - Quality scoring and validation pipeline")
+    IO.puts("  - Enterprise-grade error handling and reporting")
   end
 
   defp show_help do
     IO.puts("""
     AIAD - AI-Assisted Development CLI v#{@version}
+    ARCHER SUPREME Professional Tooling Enhancement
 
     USAGE:
       aiad <command> [options]
 
-    INDEXING:
-      index                 Index all entities (agents, commands, pipelines)
-      index agents          Index agents only
-      index commands        Index commands only
-      index pipelines       Index pipelines only
+    PROFESSIONAL INDEXING (Recommended):
+      index                 Professional index with cross-refs and validation
+      index --professional  Professional index with verbose output
       index --dry-run       Preview indexing without writing files
+      index workflows       Index workflows only (professional)
+      quality               Show quality report
+      quality --detailed    Show detailed quality with domain distribution
+
+    CROSS-REFERENCES:
+      xref                  Generate cross-references between entities
+      xref --verbose        Generate with detailed mappings
+      cross-references      Alias for xref
+
+    LEGACY INDEXING:
+      index --legacy        Use legacy indexer (basic)
+      index agents          Index agents only (legacy)
+      index commands        Index commands only (legacy)
+      index pipelines       Index pipelines only (legacy)
 
     DIAGNOSTICS:
       doctor                Run health checks
       doctor --verbose      Run health checks with detailed output
-      stats                 Show entity statistics
+      stats                 Show entity statistics (legacy)
       stats --detailed      Show detailed statistics with entity list
 
     VALIDATION:
       validate              Validate all entities
+      validate --strict     Strict validation with cross-ref checks
       validate agents       Validate agents only
       validate commands     Validate commands only
 
