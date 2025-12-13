@@ -77,8 +77,9 @@ defmodule Prismatic.Mycelium.Bootstrap do
          :ok <- ensure_event_writer(),
          :ok <- ensure_event_producer(),
          :ok <- ensure_coordinator(),
-         :ok <- ensure_telemetry_handlers() do
-      Logger.info("[MyceliumBootstrap] Standalone mode initialized successfully")
+         :ok <- ensure_telemetry_handlers(),
+         :ok <- ensure_mcp_integration() do
+      Logger.info("[MyceliumBootstrap] Standalone mode initialized successfully with MCP integration")
       :ok
     else
       {:error, reason} = error ->
@@ -115,8 +116,24 @@ defmodule Prismatic.Mycelium.Bootstrap do
       event_producer: process_status(EventProducer),
       coordinator: process_status(Coordinator),
       telemetry_handlers: telemetry_handler_status(),
-      ets_tables: ets_table_status()
+      ets_tables: ets_table_status(),
+      mcp_integration: mcp_status()
     }
+  end
+
+  @doc """
+  Returns bootstrap status in the format expected by StartupValidator.
+
+  This function provides compatibility with the StartupValidator module
+  for consistent status reporting across the platform.
+  """
+  @spec get_status() :: {:ok, map()} | {:error, term()}
+  def get_status do
+    try do
+      {:ok, status()}
+    rescue
+      e -> {:error, e}
+    end
   end
 
   @doc """
@@ -395,5 +412,86 @@ defmodule Prismatic.Mycelium.Bootstrap do
     end
 
     :ok
+  end
+
+  # ============================================================================
+  # MCP Integration (Gap 4)
+  # ============================================================================
+
+  @spec ensure_mcp_integration() :: :ok | {:error, term()}
+  defp ensure_mcp_integration do
+    # Validate MCP health endpoint is accessible
+    case validate_mcp_health() do
+      :ok ->
+        Logger.info("[MyceliumBootstrap] MCP integration validated successfully")
+        # Initialize mycelium-MCP coordination
+        initialize_mcp_coordination()
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("[MyceliumBootstrap] MCP integration degraded: #{inspect(reason)}")
+        # Don't fail bootstrap for MCP issues - allow degraded operation
+        :ok
+    end
+  end
+
+  @spec validate_mcp_health() :: :ok | {:error, term()}
+  defp validate_mcp_health do
+    case :httpc.request(:get, {'http://localhost:4000/api/mcp/health', []}, [{:timeout, 5000}], []) do
+      {:ok, {{_, 200, _}, _headers, body}} ->
+        case Jason.decode(body) do
+          {:ok, %{"status" => "healthy"}} -> :ok
+          {:ok, response} -> {:error, {:degraded, response}}
+          {:error, reason} -> {:error, {:decode_failed, reason}}
+        end
+      {:ok, {{_, status, _}, _, _}} -> {:error, {:http_error, status}}
+      {:error, reason} -> {:error, {:connection_failed, reason}}
+    end
+  end
+
+  @spec initialize_mcp_coordination() :: :ok
+  defp initialize_mcp_coordination do
+    # Broadcast bootstrap completion to MCP network
+    try do
+      :httpc.request(
+        :post,
+        {'http://localhost:4000/api/mcp/exec',
+         [{'Content-Type', 'application/json'}],
+         'application/json',
+         Jason.encode!(%{
+           tool: "blackboard.broadcast",
+           args: %{
+             topic: "mycelium:bootstrap:complete",
+             message: %{
+               timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+               standalone_mode: standalone_mode?(),
+               process_status: %{
+                 event_writer: process_status(EventWriter),
+                 event_producer: process_status(EventProducer),
+                 coordinator: process_status(Coordinator)
+               }
+             }
+           }
+         })},
+        [{:timeout, 5000}],
+        []
+      )
+    rescue
+      _e ->
+        Logger.debug("[MyceliumBootstrap] MCP coordination broadcast failed (non-critical)")
+    end
+
+    :ok
+  end
+
+  @spec mcp_status() :: map()
+  defp mcp_status do
+    case validate_mcp_health() do
+      :ok ->
+        %{health: :healthy, last_check: DateTime.utc_now()}
+
+      {:error, reason} ->
+        %{health: :degraded, error: reason, last_check: DateTime.utc_now()}
+    end
   end
 end
