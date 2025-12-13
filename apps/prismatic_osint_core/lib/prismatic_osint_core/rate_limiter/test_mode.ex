@@ -263,11 +263,13 @@ defmodule PrismaticOsintCore.RateLimiter.TestMode do
   # GenServer Implementation
   # =============================================================================
 
+  @impl GenServer
   def init(_opts) do
     ensure_ets_table()
     {:ok, %{}}
   end
 
+  @impl GenServer
   def handle_info(:end_recovery_period, state) do
     config = get_config()
 

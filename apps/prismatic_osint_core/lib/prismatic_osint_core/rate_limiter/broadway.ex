@@ -172,6 +172,7 @@ defmodule PrismaticOsintCore.RateLimiter.Broadway do
       GenStage.start_link(__MODULE__, opts, name: __MODULE__)
     end
 
+    @impl GenStage
     def init(opts) do
       source = Keyword.fetch!(opts, :source)
       rate_limit_config = Keyword.get(opts, :rate_limit, [])
@@ -189,6 +190,7 @@ defmodule PrismaticOsintCore.RateLimiter.Broadway do
       {:producer, state}
     end
 
+    @impl GenStage
     def handle_demand(incoming_demand, state) do
       new_demand = state.demand + incoming_demand
 
@@ -209,6 +211,7 @@ defmodule PrismaticOsintCore.RateLimiter.Broadway do
       end
     end
 
+    @impl GenStage
     def handle_info(:retry_demand, state) do
       # Retry handling demand
       case handle_demand(0, state) do
@@ -217,6 +220,7 @@ defmodule PrismaticOsintCore.RateLimiter.Broadway do
       end
     end
 
+    @impl GenStage
     def handle_info({:new_message, data}, state) do
       message = %Broadway.Message{
         data: data,

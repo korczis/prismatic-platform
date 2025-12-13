@@ -264,6 +264,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       GenStage.start_link(__MODULE__, config)
     end
 
+    @impl GenStage
     def init(config) do
       # Subscribe to all producers
       subscriptions = config.producers
@@ -281,6 +282,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       {:consumer, state, subscribe_to: subscriptions}
     end
 
+    @impl GenStage
     def handle_events(events, _from, state) do
       # Process events
       results = Enum.map(events, fn event ->
@@ -310,6 +312,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       {:noreply, [], new_state}
     end
 
+    @impl GenStage
     def handle_call(:get_metrics, _from, state) do
       metrics = %{
         processed: state.processed,
@@ -337,6 +340,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
   # Coordinator GenStage Implementation
   # =============================================================================
 
+  @impl GenStage
   def init(opts) do
     sources = Keyword.get(opts, :sources, [])
     consumers = Keyword.get(opts, :consumers, [])
@@ -373,11 +377,13 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     {:producer_consumer, state}
   end
 
+  @impl GenStage
   def handle_demand(_demand, state) do
     # For coordinator, just pass through
     {:noreply, [], state}
   end
 
+  @impl GenStage
   def handle_cast({:process_items, items}, state) do
     # Group items by source type and send to appropriate producers
     grouped = Enum.group_by(items, fn item ->
@@ -395,6 +401,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     {:noreply, [], state}
   end
 
+  @impl GenStage
   def handle_cast({:add_consumer, consumer_config}, state) do
     config = Map.put(consumer_config, :producers, Map.values(state.producers))
 
@@ -410,6 +417,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     end
   end
 
+  @impl GenStage
   def handle_cast({:remove_consumer, consumer_pid}, state) do
     if consumer_pid in state.consumers do
       GenStage.stop(consumer_pid)
@@ -421,6 +429,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     end
   end
 
+  @impl GenStage
   def handle_call(:get_status, _from, state) do
     # Collect metrics from producers and consumers
     producer_metrics = collect_producer_metrics(state.producers)
@@ -439,6 +448,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     {:reply, status, state}
   end
 
+  @impl GenStage
   def handle_info(:collect_metrics, state) do
     # Collect and emit aggregate metrics
     _producer_metrics = collect_producer_metrics(state.producers)

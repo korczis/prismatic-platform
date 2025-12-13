@@ -362,13 +362,13 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     or_data = get_source_data(results, :commercial_register)
 
     %{
-      name: ares_data[:name] || or_data[:name],
-      legal_form: ares_data[:legal_form] || or_data[:legal_form],
-      address: ares_data[:address] || or_data[:address],
+      name: Map.get(ares_data, :name) || Map.get(or_data, :name),
+      legal_form: Map.get(ares_data, :legal_form) || Map.get(or_data, :legal_form),
+      address: Map.get(ares_data, :address) || Map.get(or_data, :address),
       status: determine_company_status(ares_data, or_data),
-      founded_date: ares_data[:founded_date] || or_data[:founded_date],
-      dic: ares_data[:dic],
-      nace_codes: ares_data[:nace_codes] || []
+      founded_date: Map.get(ares_data, :founded_date) || Map.get(or_data, :founded_date),
+      dic: Map.get(ares_data, :dic),
+      nace_codes: Map.get(ares_data, :nace_codes, [])
     }
   end
 
@@ -376,11 +376,11 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     or_data = get_source_data(results, :commercial_register)
 
     %{
-      registry_court: or_data[:registry_court],
-      file_number: or_data[:file_number],
-      registration_date: or_data[:registration_date],
-      share_capital: or_data[:share_capital],
-      shares: or_data[:shares] || []
+      registry_court: Map.get(or_data, :registry_court),
+      file_number: Map.get(or_data, :file_number),
+      registration_date: Map.get(or_data, :registration_date),
+      share_capital: Map.get(or_data, :share_capital),
+      shares: Map.get(or_data, :shares, [])
     }
   end
 
@@ -456,7 +456,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   end
 
   defp determine_company_status(ares_data, or_data) do
-    status = ares_data[:status] || or_data[:status]
+    status = Map.get(ares_data, :status) || Map.get(or_data, :status)
 
     cond do
       status in ["aktivní", "active", "AKTIVNI"] -> :active
@@ -602,10 +602,10 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     basic_info = get_source_data(results, :ares)
 
     events =
-      if basic_info[:founded_date] do
+      if Map.get(basic_info, :founded_date) do
         [
           %{
-            date: basic_info[:founded_date],
+            date: Map.get(basic_info, :founded_date),
             type: :registration,
             description: "Company founded",
             source: :ares
@@ -620,12 +620,12 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     events =
       extract_insolvency(results)
       |> Enum.reduce(events, fn insolvency, acc ->
-        if insolvency[:date] do
+        if Map.get(insolvency, :date) do
           [
             %{
-              date: insolvency[:date],
+              date: Map.get(insolvency, :date),
               type: :insolvency,
-              description: "Insolvency proceeding: #{insolvency[:type]}",
+              description: "Insolvency proceeding: #{Map.get(insolvency, :type)}",
               source: :isir
             }
             | acc
@@ -639,12 +639,12 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     events =
       extract_court_cases(results)
       |> Enum.reduce(events, fn court_case, acc ->
-        if court_case[:date] do
+        if Map.get(court_case, :date) do
           [
             %{
-              date: court_case[:date],
+              date: Map.get(court_case, :date),
               type: :court_case,
-              description: "Court case: #{court_case[:case_number]}",
+              description: "Court case: #{Map.get(court_case, :case_number)}",
               source: :court_cases
             }
             | acc
@@ -746,9 +746,9 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     ares_item = Enum.find(items, fn i -> i.source == :ares end)
     or_item = Enum.find(items, fn i -> i.source == :commercial_register end)
 
-    (ares_item && ares_item[:name]) ||
-      (or_item && or_item[:name]) ||
-      (List.first(items) && List.first(items)[:name])
+    (ares_item && Map.get(ares_item, :name)) ||
+      (or_item && Map.get(or_item, :name)) ||
+      (List.first(items) && Map.get(List.first(items), :name))
   end
 
   defp calculate_correlation_strength(items) do
@@ -898,11 +898,11 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
 
         # Create statutory body relationships
         Enum.each(profile.statutory_bodies, fn person ->
-          person_id = "person:#{normalize_person_name(person[:name] || "unknown")}"
+          person_id = "person:#{normalize_person_name(Map.get(person, :name, "unknown"))}"
 
           PrismaticStorageKuzudb.put(adapter, person_id, %{
-            name: person[:name],
-            role: person[:role]
+            name: Map.get(person, :name),
+            role: Map.get(person, :role)
           })
 
           PrismaticStorageKuzudb.create_relationship(
@@ -910,17 +910,17 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
             person_id,
             "STATUTORY_BODY_OF",
             "company:#{ico}",
-            role: person[:role]
+            role: Map.get(person, :role)
           )
         end)
 
         # Create shareholder relationships
         Enum.each(profile.ownership.shareholders || [], fn shareholder ->
           shareholder_id =
-            if shareholder[:ico] do
-              "company:#{shareholder[:ico]}"
+            if Map.get(shareholder, :ico) do
+              "company:#{Map.get(shareholder, :ico)}"
             else
-              "person:#{normalize_person_name(shareholder[:name] || "unknown")}"
+              "person:#{normalize_person_name(Map.get(shareholder, :name, "unknown"))}"
             end
 
           PrismaticStorageKuzudb.create_relationship(
@@ -928,7 +928,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
             shareholder_id,
             "OWNS",
             "company:#{ico}",
-            share: shareholder[:share]
+            share: Map.get(shareholder, :share)
           )
         end)
 
@@ -953,7 +953,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
           insolvency_count: profile.risk_assessment.insolvency_count,
           execution_count: profile.risk_assessment.execution_count,
           court_case_count: profile.risk_assessment.court_case_count,
-          statutory_bodies: Enum.map(profile.statutory_bodies, & &1[:name]) |> Enum.join(", "),
+          statutory_bodies: Enum.map(profile.statutory_bodies, &Map.get(&1, :name)) |> Enum.join(", "),
           collected_at: DateTime.to_iso8601(profile.timestamp),
           searchable_text: build_searchable_text(profile)
         }
@@ -974,7 +974,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
       profile.basic_info.legal_form
     ]
 
-    statutory_names = Enum.map(profile.statutory_bodies, & &1[:name])
+    statutory_names = Enum.map(profile.statutory_bodies, &Map.get(&1, :name))
 
     (parts ++ statutory_names)
     |> Enum.filter(&(&1 != nil))
@@ -1031,7 +1031,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
         _ -> []
       end
     end)
-    |> Enum.uniq_by(& &1[:id])
+    |> Enum.uniq_by(&Map.get(&1, :id))
   end
 
   defp extract_graph_edges(results) do
@@ -1128,7 +1128,8 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
 
     source_limits =
       Enum.map(sources, fn module ->
-        module_name = module |> Module.split() |> List.last() |> String.to_atom()
+        # Module names are already atoms, safe to convert
+        module_name = module |> Module.split() |> List.last() |> String.to_existing_atom()
 
         limit_info =
           if Code.ensure_loaded?(module) && function_exported?(module, :rate_limit_info, 0) do

@@ -238,6 +238,7 @@ defmodule PrismaticOsintCore.RateLimiter do
   # GenServer Implementation
   # =============================================================================
 
+  @impl GenServer
   def init(opts) do
     source = Keyword.fetch!(opts, :source)
 
@@ -265,6 +266,7 @@ defmodule PrismaticOsintCore.RateLimiter do
     {:ok, state}
   end
 
+  @impl GenServer
   def handle_call({:execute, fun}, _from, state) do
     case handle_request(state) do
       {:ok, _new_state} ->
@@ -288,6 +290,7 @@ defmodule PrismaticOsintCore.RateLimiter do
     end
   end
 
+  @impl GenServer
   def handle_call(:check_rate_limit, _from, state) do
     case handle_request(state) do
       {:ok, new_state} ->
@@ -298,6 +301,7 @@ defmodule PrismaticOsintCore.RateLimiter do
     end
   end
 
+  @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
       source: state.config.source,
@@ -310,6 +314,7 @@ defmodule PrismaticOsintCore.RateLimiter do
     {:reply, status, state}
   end
 
+  @impl GenServer
   def handle_info(:reset_window, state) do
     new_state = %{
       state

@@ -331,6 +331,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
       GenServer.start_link(__MODULE__, opts, name: name)
     end
 
+    @impl GenServer
     def init(opts) do
       limit = Keyword.get(opts, :limit, 100)
       period = Keyword.get(opts, :period, 60_000)
@@ -345,6 +346,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
       {:ok, state}
     end
 
+    @impl GenServer
     def handle_call(:check_rate_limit, _from, state) do
       now = System.monotonic_time(:millisecond)
 
@@ -363,6 +365,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
       end
     end
 
+    @impl GenServer
     def handle_call({:execute, fun}, from, state) do
       case handle_call(:check_rate_limit, from, state) do
         {:reply, {:ok, :allowed}, new_state} ->
@@ -383,6 +386,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
       end
     end
 
+    @impl GenServer
     def handle_call(:get_status, _from, state) do
       status = %{
         limit: state.limit,
