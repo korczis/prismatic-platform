@@ -2,84 +2,189 @@
 
 Full presales analysis pipeline - orchestrates all presales agents for comprehensive opportunity evaluation.
 
+**ENFORCED**: All data saved to `data/presales/` folder.
+
 ## Usage
 
 ```bash
-/presales <opportunity-name> [options]
+/presales <target> [analysis-type] [options]
 ```
+
+## Parameters
+
+| Parameter | Description | Default |
+|-----------|-------------|---------|
+| `target` | Company name, domain, or opportunity identifier | Required |
+| `analysis-type` | `due-diligence`, `competitive`, `opportunity`, `pricing`, `full` | `due-diligence` |
 
 ## Options
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--depth` | Analysis depth: `full` or `quick` | `full` |
+| `--depth` | Analysis depth: `comprehensive`, `standard`, `quick` | `standard` |
 | `--focus` | Focus area: `technical`, `competitive`, `pricing`, `all` | `all` |
-| `--output` | Output format: `md`, `pdf`, `html` | `md` |
+| `--format` | Output format: `markdown`, `json`, `yaml` | `markdown` |
 | `--case-dir` | Custom case directory | Auto-generated |
 
 ## Examples
 
 ```bash
-# Full analysis of new opportunity
-/presales "Fintech Portal Enhancement"
+# Due diligence on a company
+/presales RB2B due-diligence
 
-# Quick assessment only
-/presales "Mobile App Project" --depth quick
+# Competitive analysis
+/presales "MarTech Sector" competitive --depth comprehensive
 
-# Focus on technical fit
-/presales "AI Integration" --focus technical
+# Opportunity scoring
+/presales "Fintech Platform" opportunity
 
-# Generate PDF proposal
-/presales "Enterprise CRM" --output pdf
+# Full presales package
+/presales "Enterprise Client" full
+
+# Quick pricing analysis
+/presales "SaaS Project" pricing --depth quick
 ```
+
+## Analysis Types
+
+### Due Diligence (`due-diligence`)
+- Company overview and structure
+- Financial analysis (revenue, ARR, valuation)
+- Technology assessment and fit scoring
+- Competitive landscape mapping
+- Risk assessment
+- Strategic recommendations
+
+### Competitive Analysis (`competitive`)
+- Market research and trends
+- Competitor profiling
+- Positioning analysis
+- Win theme development
+- Pricing intelligence
+
+### Opportunity Scoring (`opportunity`)
+- Technical fit score (30%)
+- Domain experience score (25%)
+- Revenue potential (20%)
+- Strategic value (15%)
+- Win probability (10%)
+- Recommendation: STRONG PURSUE / PURSUE / CONDITIONAL / PASS
+
+### Pricing Strategy (`pricing`)
+- Market positioning
+- Competitor pricing
+- Value proposition
+- Pricing models
+- Discount strategy
+
+### Full Analysis (`full`)
+- All analysis types combined
+- Complete presales package
 
 ## Workflow
 
-1. **Intake**: Parse opportunity information
-2. **Case Creation**: Create structured case directory
+1. **Intake**: Parse target and analysis type
+2. **Case Creation**: Create structured case in `data/presales/cases/`
 3. **Initial Assessment**: Invoke opportunity-analyzer
 4. **Technical Assessment**: Invoke technical-assessor (parallel)
 5. **Competitive Research**: Invoke competitor-researcher (parallel)
 6. **Pricing Strategy**: Invoke pricing-strategist
-7. **Proposal Generation**: Invoke proposal-writer
-8. **Quality Validation**: Validate all outputs
+7. **Report Generation**: Generate comprehensive report
+8. **Save to Data Folder**: ENFORCED save to `data/presales/investigations/`
 9. **Summary**: Generate analysis summary
 
-## Output
+## Data Storage (ENFORCED)
 
-Creates complete case structure in `cases/YYYY/QX/{case-slug}/`:
-- `README.md` - Case overview
-- `_metadata.yaml` - Structured metadata
-- `02-analysis/` - Assessment files
-- `03-research/` - Competitive intelligence
-- `04-pricing/` - Pricing strategy
-- `05-proposals/` - Client deliverables
+All outputs saved to `data/presales/`:
+
+```
+data/presales/
+├── cases/                              # Active presales cases
+│   └── {YYYY}/{QX}/{case-slug}/
+│       ├── README.md
+│       ├── _metadata.yaml
+│       ├── 01-inputs/
+│       ├── 02-analysis/
+│       ├── 03-research/
+│       ├── 04-pricing/
+│       ├── 05-proposals/
+│       ├── 06-communications/
+│       ├── 07-contracts/
+│       └── 08-outcome/
+└── investigations/                     # Due diligence reports
+    └── {timestamp}-{type}-{target}.md
+```
+
+## Elixir Integration
+
+```elixir
+# Score an opportunity
+PrismaticPresales.score_opportunity(%{
+  client_size: :sme,
+  industry: :fintech,
+  budget_range: 200_000,
+  timeline_weeks: 24
+})
+
+# Save investigation (ENFORCED to data/presales/)
+PrismaticPresales.CaseManager.save_investigation(
+  "target-name",
+  report_content,
+  type: :due_diligence
+)
+
+# List investigations
+PrismaticPresales.CaseManager.list_investigations()
+```
 
 ```yaml
 command-spec:
   id: presales
-  version: 1.0.0
-  agent: presales-coordinator
+  version: 2.0.0
+  agent: presales-intelligence-commander
   classification: P0-MANDATORY
+
   parameters:
-    - name: opportunity-name
+    - name: target
       type: string
       required: true
-      description: Name or description of the opportunity
+      description: Company name, domain, or opportunity identifier
+      position: 1
+
+    - name: analysis-type
+      type: enum
+      values: [due-diligence, competitive, opportunity, pricing, full]
+      default: due-diligence
+      position: 2
+
     - name: depth
       type: enum
-      values: [full, quick]
-      default: full
-    - name: focus
+      values: [comprehensive, standard, quick]
+      default: standard
+      flag: --depth
+
+    - name: format
       type: enum
-      values: [technical, competitive, pricing, all]
-      default: all
-    - name: output
-      type: enum
-      values: [md, pdf, html]
-      default: md
+      values: [markdown, json, yaml]
+      default: markdown
+      flag: --format
+
+  enforcement:
+    data_storage: "data/presales/"
+    auto_save: true
+    gitlab_sync: true
+
+  integration:
+    elixir_module: PrismaticPresales
+    genservers:
+      - PrismaticPresales.OpportunityScorer
+      - PrismaticPresales.CompetitiveIntelligence
+      - PrismaticPresales.CaseManager
+      - PrismaticPresales.PricingEngine
+
   outputs:
-    - case-directory
-    - analysis-summary
-    - proposal-draft
+    - type: investigation
+      location: "data/presales/investigations/{timestamp}-{type}-{target}.md"
+    - type: case
+      location: "data/presales/cases/{year}/{quarter}/{case-slug}/"
 ```
