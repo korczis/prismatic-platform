@@ -792,7 +792,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   # Private Functions - Search & Export
   # ============================================================================
 
-  defp matches_query?(workflow, "") when is_binary(""), do: true
+  defp matches_query?(_workflow, "") when is_binary(""), do: true
 
   defp matches_query?(workflow, query) do
     name = String.downcase(workflow.name || "")

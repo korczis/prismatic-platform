@@ -78,7 +78,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   @contribution_types [:agent, :workflow, :plugin, :documentation, :bugfix]
 
   # Contribution states
-  @states [:draft, :submitted, :in_review, :approved, :rejected, :published]
+  # @states [:draft, :submitted, :in_review, :approved, :rejected, :published] # TODO: Implement state validation
 
   # Licenses
   @supported_licenses [:mit, :apache2, :gpl3, :bsd3, :mpl2, :unlicense, :proprietary]

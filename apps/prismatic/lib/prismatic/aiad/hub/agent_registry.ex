@@ -523,7 +523,7 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
   # Private Implementation - Update
   # ============================================================================
 
-  defp do_update(agent_id, updates, opts, state) do
+  defp do_update(agent_id, updates, _opts, state) do
     case Map.get(state.agents, agent_id) do
       nil ->
         {:error, :not_found}

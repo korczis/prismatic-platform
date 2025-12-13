@@ -17,7 +17,6 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
 
   require Logger
   alias Prismatic.Timestamp
-  alias Prismatic.Session.TimestampEnforcer
 
   @enforcement_level :cosmic_clearance
   @precision_requirement :millisecond
