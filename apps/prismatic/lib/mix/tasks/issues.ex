@@ -58,7 +58,35 @@ defmodule Mix.Tasks.Issues do
   @impl true
   def run(args) do
     # Start application dependencies
-    {:ok, _} = Application.ensure_all_started(:prismatic)
+    # Handle potential OTP 28 runtime_tools issue gracefully
+    case Application.ensure_all_started(:prismatic) do
+      {:ok, _} -> :ok
+      {:error, {:runtime_tools, _reason}} ->
+        # runtime_tools may fail on OTP 28.1, continue without it
+        Mix.shell().info("⚠️  runtime_tools unavailable, continuing...")
+        # Start essential deps manually
+        Application.ensure_all_started(:logger)
+        Application.ensure_all_started(:jason)
+        Application.ensure_all_started(:req)
+      {:error, reason} ->
+        Mix.shell().error("Failed to start application: #{inspect(reason)}")
+        System.halt(1)
+    end
+
+    # Ensure Issues.Tracker is started if not already running
+    case Process.whereis(Prismatic.Issues.Tracker) do
+      nil ->
+        Mix.shell().info("🔄 Starting Issues.Tracker...")
+        case Prismatic.Issues.Tracker.start_link() do
+          {:ok, _pid} -> Mix.shell().info("✅ Issues.Tracker started successfully")
+          {:error, {:already_started, _pid}} -> :ok
+          {:error, reason} ->
+            Mix.shell().error("❌ Failed to start Issues.Tracker: #{inspect(reason)}")
+            System.halt(1)
+        end
+      _pid ->
+        Mix.shell().info("✅ Issues.Tracker already running")
+    end
 
     {opts, args, _invalid} =
       OptionParser.parse(args,

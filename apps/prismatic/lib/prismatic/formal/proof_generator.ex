@@ -866,7 +866,7 @@ defmodule Prismatic.Formal.ProofGenerator do
   defp generate_termination_lean4(function_spec, ranking_function) do
     function_name = Map.get(function_spec, :name, "unknown")
     params = Map.get(function_spec, :params, [])
-    body_desc = Map.get(function_spec, :body, "computation")
+    _body_desc = Map.get(function_spec, :body, "computation")
 
     param_str = params
     |> Enum.map(fn {name, type} -> "(#{name} : #{type})" end)

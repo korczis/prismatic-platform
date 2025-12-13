@@ -81,7 +81,8 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   # Configuration
   @default_window_ms 60_000
   @max_patterns 1_000
-  @max_pending_states 10_000
+  # Reserved for future use in state management
+  # @max_pending_states 10_000
   @cleanup_interval_ms 30_000
 
   defstruct [

@@ -268,9 +268,10 @@ if is_prod do
   config :stripity_stripe,
     api_key: System.get_env("STRIPE_SECRET_KEY")
 
-  if File.exists?(m3_config_path) do
-    import_config "m3_production.exs"
-  end
+  # NOTE: import_config is not allowed in runtime.exs
+  # if File.exists?(m3_config_path) do
+  #   import_config "m3_production.exs"
+  # end
 
   # Issues system configuration
   config :prismatic, Prismatic.Issues,

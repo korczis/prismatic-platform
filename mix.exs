@@ -123,6 +123,8 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # Mocking for tests
       {:mock, "~> 0.3.8", only: :test},
+      {:exvcr, "~> 0.13.0"},
+      {:httpoison, "~> 2.2"},
 
       # ✨ NEW: Real backend integration testing (ARCHER SUPREME)
       # Docker containers for real backends
