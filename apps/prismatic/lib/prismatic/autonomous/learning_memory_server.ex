@@ -255,8 +255,8 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
   def handle_call({:import_patterns, data}, _from, state) do
     try do
       new_state = %{state |
-        long_term_memory: Map.merge(state.long_term_memory, data[:long_term_memory] || %{}),
-        semantic_rules: (data[:semantic_rules] || []) ++ state.semantic_rules
+        long_term_memory: Map.merge(state.long_term_memory, Map.get(data, :long_term_memory, %{})),
+        semantic_rules: Map.get(data, :semantic_rules, []) ++ state.semantic_rules
       }
 
       # Rebuild ETS cache
@@ -300,13 +300,13 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
     pattern = %{
       id: pattern_id,
       type: type,
-      requirement_type: pattern_data[:requirement_type],
-      capabilities: pattern_data[:capabilities] || [],
-      code_pattern: pattern_data[:code_pattern],
-      fitness: pattern_data[:fitness] || 0.0,
+      requirement_type: Map.get(pattern_data, :requirement_type),
+      capabilities: Map.get(pattern_data, :capabilities, []),
+      code_pattern: Map.get(pattern_data, :code_pattern),
+      fitness: Map.get(pattern_data, :fitness, 0.0),
       created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       access_count: 0,
-      metadata: pattern_data[:metadata] || %{}
+      metadata: Map.get(pattern_data, :metadata, %{})
     }
 
     # Store in short-term memory
@@ -391,7 +391,7 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
 
   defp recall_from_cache(query) do
     # Build match spec for ETS lookup
-    requirement_type = query[:requirement_type]
+    requirement_type = Map.get(query, :requirement_type)
 
     :ets.foldl(fn {_id, pattern}, acc ->
       if pattern.requirement_type == requirement_type do
@@ -411,11 +411,11 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
   end
 
   defp matches_query?(pattern, query) do
-    requirement_match = is_nil(query[:requirement_type]) or
-                        pattern.requirement_type == query[:requirement_type]
+    requirement_match = is_nil(Map.get(query, :requirement_type)) or
+                        pattern.requirement_type == Map.get(query, :requirement_type)
 
-    capabilities_match = is_nil(query[:capabilities]) or
-                         Enum.all?(query[:capabilities], &(&1 in pattern.capabilities))
+    capabilities_match = is_nil(Map.get(query, :capabilities)) or
+                         Enum.all?(Map.get(query, :capabilities, []), &(&1 in pattern.capabilities))
 
     requirement_match and capabilities_match
   end

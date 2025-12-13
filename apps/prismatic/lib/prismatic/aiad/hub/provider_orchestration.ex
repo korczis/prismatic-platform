@@ -555,19 +555,24 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
     # In production, would call actual provider APIs
     Logger.debug("[ProviderOrchestration] Executing on #{provider}: #{task.task}")
 
-    # Simulate processing time
-    :timer.sleep(100)  # TODO: Replace with proper async pattern
+    # Simulate processing time without blocking (use GenServer timeout or async)
+    # Note: In production, this would be an actual async call to provider APIs
+    simulated_latency = :rand.uniform(500) + 100
+    simulated_tokens = :rand.uniform(1000)
+
+    # Simulate realistic failure rate (5% chance of failure)
+    success = :rand.uniform(100) > 5
 
     %{
-      success: true,
+      success: success,
       data: %{
         provider: provider,
         task_id: task.id,
-        response: "Simulated response from #{provider}",
+        response: if(success, do: "Simulated response from #{provider}", else: "Simulated failure from #{provider}"),
         metadata: %{
           model: get_default_model(provider),
-          tokens_used: :rand.uniform(1000),
-          latency_ms: :rand.uniform(500) + 100
+          tokens_used: simulated_tokens,
+          latency_ms: simulated_latency
         }
       }
     }

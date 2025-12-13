@@ -361,8 +361,8 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
     crossover_point = :rand.uniform(5)
 
     new_code = case crossover_point do
-      1 -> %{parent1.code | quality_score: parent2.code[:quality_score] || parent1.code[:quality_score]}
-      2 -> %{parent1.code | metadata: Map.merge(parent1.code[:metadata] || %{}, parent2.code[:metadata] || %{})}
+      1 -> %{parent1.code | quality_score: Map.get(parent2.code, :quality_score) || Map.get(parent1.code, :quality_score)}
+      2 -> %{parent1.code | metadata: Map.merge(Map.get(parent1.code, :metadata, %{}), Map.get(parent2.code, :metadata, %{}))}
       _ -> parent1.code
     end
 
@@ -407,30 +407,30 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
   end
 
   defp apply_mutation(:improve_quality_score, code) do
-    current = code[:quality_score] || 70.0
+    current = Map.get(code, :quality_score, 70.0)
     improvement = :rand.uniform() * 5
     %{code | quality_score: min(100.0, current + improvement)}
   end
 
   defp apply_mutation(:add_optimization, code) do
-    metadata = code[:metadata] || %{}
+    metadata = Map.get(code, :metadata, %{})
     %{code | metadata: Map.put(metadata, :optimized, true)}
   end
 
   defp apply_mutation(:refactor_structure, code) do
     # Simulate structural improvement
-    current = code[:quality_score] || 70.0
+    current = Map.get(code, :quality_score, 70.0)
     improvement = :rand.uniform() * 3
     %{code | quality_score: min(100.0, current + improvement)}
   end
 
   defp apply_mutation(:enhance_documentation, code) do
-    metadata = code[:metadata] || %{}
+    metadata = Map.get(code, :metadata, %{})
     %{code | metadata: Map.put(metadata, :documented, true)}
   end
 
   defp apply_mutation(:add_error_handling, code) do
-    metadata = code[:metadata] || %{}
+    metadata = Map.get(code, :metadata, %{})
     %{code | metadata: Map.put(metadata, :error_handling, :comprehensive)}
   end
 
@@ -452,8 +452,8 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
 
   defp calculate_fitness(code) do
     # Multi-objective fitness function
-    quality_score = (code[:quality_score] || 70.0) / 100.0
-    test_pass_rate = (code[:test_pass_rate] || 0.8)
+    quality_score = Map.get(code, :quality_score, 70.0) / 100.0
+    test_pass_rate = Map.get(code, :test_pass_rate, 0.8)
     performance_score = calculate_performance_score(code)
     complexity_penalty = calculate_complexity_penalty(code)
 
@@ -468,7 +468,7 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
 
   defp calculate_performance_score(code) do
     # Estimate performance based on code characteristics
-    metadata = code[:metadata] || %{}
+    metadata = Map.get(code, :metadata, %{})
 
     base_score = 0.7
 
@@ -481,7 +481,7 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
 
   defp calculate_complexity_penalty(code) do
     # Penalize overly complex code
-    source_length = String.length(code[:source_code] || "")
+    source_length = String.length(Map.get(code, :source_code, ""))
 
     cond do
       source_length > 5000 -> 0.3

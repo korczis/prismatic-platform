@@ -634,7 +634,16 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
         next_event = Enum.at(parts, length(prefix))
 
         if next_event do
-          {String.to_atom(next_event), seq}
+          # Use String.to_existing_atom for memory safety (avoid atom table exhaustion)
+          # Fall back to keeping as string if atom doesn't exist
+          atom_event =
+            try do
+              String.to_existing_atom(next_event)
+            rescue
+              ArgumentError -> next_event
+            end
+
+          {atom_event, seq}
         else
           nil
         end
