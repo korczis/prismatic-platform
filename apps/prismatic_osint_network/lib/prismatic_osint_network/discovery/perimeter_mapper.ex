@@ -20,9 +20,7 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapper do
   alias PrismaticOsintNetwork.Discovery.{
     Methodology,
     PassiveDNS,
-    ServiceFingerprint,
-    CloudDetector,
-    ActiveScanner
+    CloudDetector
   }
 
   @type perimeter_map :: %{
@@ -915,7 +913,10 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapper do
       ["host", host.hostname, "Ports: #{Enum.join(host.open_ports, ",")}"]
     end)
 
-    CSV.encode([headers | rows]) |> Enum.join()
+    # CSV module not available - return simple format
+    [headers | rows]
+    |> Enum.map(&Enum.join(&1, ","))
+    |> Enum.join("\n")
   end
 
   defp export_map_format(perimeter_map, :graphviz) do

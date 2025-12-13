@@ -409,7 +409,7 @@ defmodule PrismaticOsintNetwork.Discovery.CloudDetector do
 
   # Private Functions - Storage Discovery
 
-  defp maybe_check_storage(_domain, assets, false), do: {:ok, []}
+  defp maybe_check_storage(_domain, _assets, false), do: {:ok, []}
 
   defp maybe_check_storage(domain, assets, true) do
     storage_assets = assets
@@ -668,22 +668,22 @@ defmodule PrismaticOsintNetwork.Discovery.CloudDetector do
   defp ip_in_range?(ip, cidr) do
     # Simplified - in production use proper CIDR matching
     [network, _bits] = String.split(cidr, "/")
-    String.starts_with?(ip, String.slice(network, 0..-3))
+    String.starts_with?(ip, String.slice(network, 0..-4//1))
   end
 
-  defp http_accessible?(url) do
+  defp http_accessible?(_url) do
     # In production, make actual HTTP request
     # For now, simulate
     :rand.uniform() > 0.3
   end
 
-  defp check_public_access(url) do
+  defp check_public_access(_url) do
     # In production, check if bucket allows public listing
     # For now, simulate
     :rand.uniform() > 0.7
   end
 
-  defp fetch_headers(host) do
+  defp fetch_headers(_host) do
     # In production, make HTTP request and get headers
     # For now, return simulated headers
     {:ok, %{
