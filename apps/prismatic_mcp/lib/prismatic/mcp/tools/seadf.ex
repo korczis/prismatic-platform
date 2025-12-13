@@ -314,6 +314,104 @@ defmodule Prismatic.MCP.Tools.SEADF do
         },
         required: []
       }
+    },
+    # Level 3 Deep Self-Healing MCP Tools (ARCHER SUPREME Phase 2)
+    %{
+      name: "level3_status",
+      description: "Get Level 3 Deep Self-Healing system status",
+      inputSchema: %{
+        type: "object",
+        properties: %{
+          include_predictions: %{
+            type: "boolean",
+            description: "Include quality degradation predictions"
+          },
+          include_history: %{
+            type: "boolean",
+            description: "Include healing history"
+          },
+          history_limit: %{
+            type: "integer",
+            minimum: 1,
+            maximum: 100,
+            description: "Maximum history entries to return"
+          }
+        },
+        required: []
+      }
+    },
+    %{
+      name: "level3_healing_cycle",
+      description: "Trigger Level 3 self-healing cycle",
+      inputSchema: %{
+        type: "object",
+        properties: %{
+          force: %{
+            type: "boolean",
+            description: "Force healing even if circuit breaker is open"
+          }
+        },
+        required: []
+      }
+    },
+    %{
+      name: "level3_autonomous_mode",
+      description: "Control Level 3 autonomous healing mode",
+      inputSchema: %{
+        type: "object",
+        properties: %{
+          enabled: %{
+            type: "boolean",
+            description: "Enable or disable autonomous mode"
+          }
+        },
+        required: ["enabled"]
+      }
+    },
+    %{
+      name: "level3_set_level",
+      description: "Set the healing level (1-5)",
+      inputSchema: %{
+        type: "object",
+        properties: %{
+          level: %{
+            type: "string",
+            enum: ["reactive", "proactive", "predictive", "autonomous", "evolutionary"],
+            description: "Target healing level"
+          }
+        },
+        required: ["level"]
+      }
+    },
+    %{
+      name: "level3_predictions",
+      description: "Get quality degradation predictions",
+      inputSchema: %{
+        type: "object",
+        properties: %{
+          min_probability: %{
+            type: "number",
+            minimum: 0.0,
+            maximum: 1.0,
+            description: "Minimum probability threshold for predictions"
+          }
+        },
+        required: []
+      }
+    },
+    %{
+      name: "level3_reset_circuit_breaker",
+      description: "Reset Level 3 circuit breaker (use with caution)",
+      inputSchema: %{
+        type: "object",
+        properties: %{
+          confirm: %{
+            type: "boolean",
+            description: "Confirm circuit breaker reset"
+          }
+        },
+        required: ["confirm"]
+      }
     }
   ]
 
@@ -701,6 +799,239 @@ defmodule Prismatic.MCP.Tools.SEADF do
          }
        ]
      }}
+  end
+
+  # Level 3 Deep Self-Healing Tool Handlers (ARCHER SUPREME Phase 2)
+
+  def handle_tool_call("level3_status", args) do
+    include_predictions = Map.get(args, "include_predictions", false)
+    include_history = Map.get(args, "include_history", false)
+    history_limit = Map.get(args, "history_limit", 20)
+
+    case safe_call(Prismatic.SEADF.Level3SelfHealing, :get_status, []) do
+      {:ok, status} ->
+        # Enhance with predictions if requested
+        status =
+          if include_predictions do
+            case safe_call(Prismatic.SEADF.Level3SelfHealing, :get_predictions, []) do
+              {:ok, predictions} -> Map.put(status, :predictions, predictions)
+              _ -> status
+            end
+          else
+            status
+          end
+
+        # Enhance with history if requested
+        status =
+          if include_history do
+            case safe_call(Prismatic.SEADF.Level3SelfHealing, :get_healing_history, [[limit: history_limit]]) do
+              {:ok, history} -> Map.put(status, :healing_history, history)
+              _ -> status
+            end
+          else
+            status
+          end
+
+        # Broadcast to blackboard
+        Blackboard.put("seadf", "level3:status", status)
+        Blackboard.put("seadf", "level3:status_time", DateTime.utc_now() |> DateTime.to_iso8601())
+
+        {:ok,
+         %{
+           content: [
+             %{
+               type: "text",
+               text: "Level 3 Deep Self-Healing Status Retrieved",
+               data: status
+             }
+           ]
+         }}
+
+      {:error, reason} ->
+        {:error,
+         %{
+           type: "status_error",
+           message: "Failed to get Level 3 status",
+           details: reason
+         }}
+    end
+  end
+
+  def handle_tool_call("level3_healing_cycle", args) do
+    force = Map.get(args, "force", false)
+
+    # If force, reset circuit breaker first
+    if force do
+      safe_call(Prismatic.SEADF.Level3SelfHealing, :reset_circuit_breaker, [])
+    end
+
+    case safe_call(Prismatic.SEADF.Level3SelfHealing, :trigger_healing_cycle, []) do
+      {:ok, result} ->
+        Blackboard.put("seadf", "level3:last_healing", result)
+        Blackboard.put("seadf", "level3:last_healing_time", DateTime.utc_now() |> DateTime.to_iso8601())
+
+        {:ok,
+         %{
+           content: [
+             %{
+               type: "text",
+               text: "Level 3 Healing Cycle Completed",
+               data: result
+             }
+           ]
+         }}
+
+      {:error, reason} ->
+        {:error,
+         %{
+           type: "healing_error",
+           message: "Healing cycle failed",
+           details: reason
+         }}
+    end
+  end
+
+  def handle_tool_call("level3_autonomous_mode", args) do
+    enabled = Map.get(args, "enabled", false)
+
+    result =
+      if enabled do
+        safe_call(Prismatic.SEADF.Level3SelfHealing, :enable_autonomous_mode, [])
+      else
+        safe_call(Prismatic.SEADF.Level3SelfHealing, :disable_autonomous_mode, [])
+      end
+
+    case result do
+      :ok ->
+        Blackboard.put("seadf", "level3:autonomous_mode", enabled)
+
+        {:ok,
+         %{
+           content: [
+             %{
+               type: "text",
+               text: "Level 3 Autonomous Mode #{if enabled, do: "Enabled", else: "Disabled"}",
+               data: %{autonomous_mode: enabled}
+             }
+           ]
+         }}
+
+      {:error, reason} ->
+        {:error,
+         %{
+           type: "mode_error",
+           message: "Failed to change autonomous mode",
+           details: reason
+         }}
+    end
+  end
+
+  def handle_tool_call("level3_set_level", args) do
+    level_string = Map.get(args, "level", "predictive")
+    level = String.to_existing_atom(level_string)
+
+    case safe_call(Prismatic.SEADF.Level3SelfHealing, :set_healing_level, [level]) do
+      :ok ->
+        Blackboard.put("seadf", "level3:healing_level", level)
+
+        {:ok,
+         %{
+           content: [
+             %{
+               type: "text",
+               text: "Level 3 Healing Level Set to #{level}",
+               data: %{healing_level: level}
+             }
+           ]
+         }}
+
+      {:error, reason} ->
+        {:error,
+         %{
+           type: "level_error",
+           message: "Failed to set healing level",
+           details: reason
+         }}
+    end
+  rescue
+    ArgumentError ->
+      {:error,
+       %{
+         type: "invalid_level",
+         message: "Invalid healing level: #{args["level"]}",
+         valid_levels: ["reactive", "proactive", "predictive", "autonomous", "evolutionary"]
+       }}
+  end
+
+  def handle_tool_call("level3_predictions", args) do
+    min_probability = Map.get(args, "min_probability", 0.0)
+
+    case safe_call(Prismatic.SEADF.Level3SelfHealing, :get_predictions, []) do
+      {:ok, predictions} ->
+        filtered_predictions =
+          Enum.filter(predictions, fn p ->
+            Map.get(p, :probability, 0) >= min_probability
+          end)
+
+        {:ok,
+         %{
+           content: [
+             %{
+               type: "text",
+               text: "Level 3 Predictions Retrieved",
+               data: %{
+                 predictions: filtered_predictions,
+                 count: length(filtered_predictions),
+                 min_probability: min_probability
+               }
+             }
+           ]
+         }}
+
+      {:error, reason} ->
+        {:error,
+         %{
+           type: "prediction_error",
+           message: "Failed to get predictions",
+           details: reason
+         }}
+    end
+  end
+
+  def handle_tool_call("level3_reset_circuit_breaker", args) do
+    confirm = Map.get(args, "confirm", false)
+
+    if not confirm do
+      {:error,
+       %{
+         type: "confirmation_required",
+         message: "Circuit breaker reset requires confirmation. Set confirm: true to proceed."
+       }}
+    else
+      case safe_call(Prismatic.SEADF.Level3SelfHealing, :reset_circuit_breaker, []) do
+        :ok ->
+          Blackboard.put("seadf", "level3:circuit_breaker_reset", DateTime.utc_now() |> DateTime.to_iso8601())
+
+          {:ok,
+           %{
+             content: [
+               %{
+                 type: "text",
+                 text: "Level 3 Circuit Breaker Reset Successfully",
+                 data: %{reset_at: DateTime.utc_now()}
+               }
+             ]
+           }}
+
+        {:error, reason} ->
+          {:error,
+           %{
+             type: "reset_error",
+             message: "Failed to reset circuit breaker",
+             details: reason
+           }}
+      end
+    end
   end
 
   def handle_tool_call(tool_name, _args) do

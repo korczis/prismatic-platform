@@ -979,8 +979,8 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
         setup: "{:ok, pid} = #{module_name}.start_link([])",
         assertions: [
           "send(pid, :unexpected_message)",
-          "# Should not crash",
-          "Process.sleep(100)",
+          "# Should not crash - use :timer.sleep for test code only",
+          ":timer.sleep(100)",
           "assert Process.alive?(pid)"
         ],
         tags: [:contract, :robustness],
