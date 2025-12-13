@@ -329,8 +329,12 @@ defmodule PrismaticOsintNetwork.Discovery.CloudDetector do
     assets = subdomains
     |> Enum.map(fn subdomain ->
       case identify_cloud_provider(subdomain) do
-        {:ok, provider} when provider in providers ->
-          build_cloud_asset(subdomain, provider)
+        {:ok, provider} ->
+          if provider in providers do
+            build_cloud_asset(subdomain, provider)
+          else
+            nil
+          end
         _ ->
           nil
       end

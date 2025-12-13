@@ -995,12 +995,22 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapper do
     end
   end
 
-  defp get_subdomains(discovery, domain) do
+  defp get_subdomains(discovery, _domain) do
     get_in(discovery, [:passive_findings, :subdomains]) || []
   end
 
-  defp get_dns_records(discovery, _domain) do
+  defp get_dns_records(_discovery, _domain) do
     []  # Would extract from discovery data
+  end
+
+  defp calculate_total_assets(discovery_data) do
+    primary = discovery_data.primary_discovery
+    hosts = primary[:services] || []
+    subdomains = get_in(primary, [:passive_findings, :subdomains]) || []
+    certificates = get_in(primary, [:passive_findings, :certificates]) || []
+    associated = discovery_data[:associated_domains] || []
+
+    length(hosts) + length(subdomains) + length(certificates) + length(associated)
   end
 
   defp get_registrar(discovery, _domain) do

@@ -510,7 +510,7 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDNS do
     ]
   end
 
-  defp search_with_dorks(_engine, _domain, _dorks, _opts) do
+  defp search_with_dorks(_engine, domain, _dorks, _opts) do
     # Simulate search results
     %{
       urls: [

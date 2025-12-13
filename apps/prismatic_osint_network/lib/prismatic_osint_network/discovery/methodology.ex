@@ -240,7 +240,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
     end
   end
 
-  defp run_active_discovery(_target, passive_results, _opts, state) do
+  defp run_active_discovery(_target, passive_results, opts, state) do
     hosts = extract_hosts(passive_results)
 
     tasks = [
