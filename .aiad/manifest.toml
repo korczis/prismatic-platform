@@ -2483,3 +2483,131 @@ mission = "ARCHER SUPREME - Scripts Ecosystem Evolution"
 classification = "COSMIC_CLEARANCE"
 authority = "MYCELIAL_PROPAGATION"
 description = "Complete scripts infrastructure evolution with AIAD integration for maximum DX impact"
+
+# ============================================================================
+# PRESALES INTELLIGENCE ENGINE (NEW - 2025-12-13)
+# Authority: Presales Tooling Extraction & Integration
+# ============================================================================
+
+[tools.presales]
+name = "Presales Intelligence Engine"
+version = "1.0.0"
+description = "AI-powered presales analysis, opportunity scoring, competitive intelligence, and pricing strategy"
+category = "business_intelligence"
+enabled = true
+
+# Presales Core Capabilities
+capabilities = [
+  "presales.analyze",           # Comprehensive opportunity analysis
+  "presales.score",             # ML-based opportunity scoring
+  "presales.research",          # Competitive intelligence research
+  "presales.assess",            # Technical feasibility assessment
+  "presales.price",             # Pricing strategy generation
+  "presales.propose",           # Proposal writing assistance
+  "presales.case",              # Case management operations
+  "presales.dashboard"          # Real-time presales dashboard
+]
+
+# Presales Agent Ecosystem (8 agents)
+[tools.presales.agents]
+coordinator = "presales/presales-coordinator.agent.md"
+specialists = [
+  "presales/opportunity-analyzer.agent.md",
+  "presales/competitor-researcher.agent.md",
+  "presales/pricing-strategist.agent.md",
+  "presales/technical-assessor.agent.md",
+  "presales/proposal-writer.agent.md",
+  "presales/knowledge-evolution.agent.md",
+  "presales/session-manager.agent.md"
+]
+total_agents = 8
+
+# Presales Commands (7 commands)
+[tools.presales.commands]
+enabled = true
+commands = [
+  "presales.cmd.md",
+  "presales-analyze.cmd.md",
+  "presales-research.cmd.md",
+  "presales-assess.cmd.md",
+  "presales-price.cmd.md",
+  "presales-propose.cmd.md",
+  "presales-case.cmd.md"
+]
+integration = "unified-orchestrator"
+
+# Presales UWDS Workflows
+[tools.presales.workflows]
+enabled = true
+workflows = [
+  "presales-full-analysis.uwds.yaml"
+]
+
+# Presales Knowledge Chunks
+[tools.presales.knowledge_chunks]
+enabled = true
+chunks = [
+  "presales-core-rules.chunk.yaml",
+  "presales-pricing-models.chunk.yaml"
+]
+
+# Presales Quality Gates
+[tools.presales.quality]
+enabled = true
+opportunity_score_accuracy = 0.85
+competitive_intel_freshness_hours = 24
+pricing_margin_minimum = 0.15
+proposal_quality_threshold = 0.80
+
+# Presales Elixir Implementation
+[tools.presales.implementation]
+app = "prismatic_presales"
+modules = [
+  "PrismaticPresales",
+  "PrismaticPresales.Application",
+  "PrismaticPresales.OpportunityScorer",
+  "PrismaticPresales.CompetitiveIntelligence",
+  "PrismaticPresales.CaseManager",
+  "PrismaticPresales.PricingEngine"
+]
+loc_added = 1200
+
+# Presales GenServer Configuration
+[tools.presales.genservers]
+opportunity_scorer = { timeout_ms = 30000, pool_size = 2 }
+competitive_intelligence = { timeout_ms = 60000, pool_size = 1 }
+case_manager = { timeout_ms = 300000, pool_size = 1 }
+pricing_engine = { timeout_ms = 60000, pool_size = 1 }
+
+# Presales Integration Points
+[tools.presales.integration]
+mcp_blackboard = true
+ir_pvm_pipeline = true
+osint_engines = true
+knowledge_base = true
+quality_gates = true
+
+# Presales Performance Targets
+[tools.presales.performance]
+opportunity_analysis_time_max_ms = 30000
+competitive_research_time_max_ms = 60000
+pricing_generation_time_max_ms = 15000
+case_creation_time_max_ms = 5000
+
+# Presales CLI Integration
+[tools.presales.cli]
+tasks = [
+  "mix presales.analyze",
+  "mix presales.score",
+  "mix presales.research",
+  "mix presales.case",
+  "mix presales.price"
+]
+
+# Presales Session Origin
+[tools.presales.session]
+created = "2025-12-13"
+mission = "Presales Tooling Extraction & Integration"
+classification = "BUSINESS_INTELLIGENCE"
+authority = "MYCELIAL_PROPAGATION"
+description = "AI-powered presales intelligence engine with opportunity scoring, competitive analysis, and pricing strategy"
