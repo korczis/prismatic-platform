@@ -769,9 +769,9 @@ defmodule Mix.Tasks.Mycelialize do
 
     case :httpc.request(
       :post,
-      {'http://localhost:4000/api/mcp/exec',
-       [{'Content-Type', 'application/json'}],
-       'application/json',
+      {~c"http://localhost:4000/api/mcp/exec",
+       [{~c"Content-Type", ~c"application/json"}],
+       ~c"application/json",
        Jason.encode!(%{
          tool: "blackboard.broadcast",
          args: %{
@@ -794,7 +794,7 @@ defmodule Mix.Tasks.Mycelialize do
 
   @spec verify_mcp_health() :: :ok | {:error, String.t()}
   defp verify_mcp_health() do
-    case :httpc.request(:get, {'http://localhost:4000/api/mcp/health', []}, [{:timeout, 5000}], []) do
+    case :httpc.request(:get, {~c"http://localhost:4000/api/mcp/health", []}, [{:timeout, 5000}], []) do
       {:ok, {{_, 200, _}, _headers, body}} ->
         case Jason.decode(body) do
           {:ok, %{"status" => "healthy"}} ->
