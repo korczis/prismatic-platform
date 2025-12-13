@@ -370,7 +370,7 @@ defmodule PrismaticPresales.OpportunityScorer do
     }
   end
 
-  defp get_feature_importance(features) do
+  defp get_feature_importance(_features) do
     %{
       client_size: 0.08,
       industry: 0.12,
