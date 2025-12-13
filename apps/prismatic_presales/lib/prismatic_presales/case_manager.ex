@@ -24,7 +24,11 @@ defmodule PrismaticPresales.CaseManager do
   use GenServer
   require Logger
 
-  @cases_dir "cases"
+  # ENFORCED: All presales cases MUST be saved to data/ folder
+  # This ensures persistent storage and separation from code
+  @data_root "data/presales"
+  @cases_dir "data/presales/cases"
+  @investigations_dir "data/presales/investigations"
   @subdirs [
     "01-inputs",
     "02-analysis",
@@ -120,11 +124,56 @@ defmodule PrismaticPresales.CaseManager do
     GenServer.call(__MODULE__, {:close, case_id, opts})
   end
 
+  @doc """
+  Save an investigation/due diligence report to the data folder.
+
+  ENFORCED: All investigations are saved to data/presales/investigations/
+
+  ## Parameters
+
+  - `target` - Investigation target name (e.g., "rb2b", "company-name")
+  - `report` - The report content (string or map)
+  - `opts` - Options:
+    - `:type` - :due_diligence, :competitive, :market_research (default: :due_diligence)
+    - `:format` - :markdown, :json, :yaml (default: :markdown)
+
+  ## Returns
+
+  `{:ok, file_path}` on success
+  """
+  @spec save_investigation(String.t(), String.t() | map(), keyword()) :: {:ok, String.t()} | {:error, term()}
+  def save_investigation(target, report, opts \\ []) do
+    GenServer.call(__MODULE__, {:save_investigation, target, report, opts})
+  end
+
+  @doc """
+  List all saved investigations.
+  """
+  @spec list_investigations(keyword()) :: {:ok, list(map())} | {:error, term()}
+  def list_investigations(opts \\ []) do
+    GenServer.call(__MODULE__, {:list_investigations, opts})
+  end
+
+  @doc """
+  Get the data directory path (for external use).
+  """
+  @spec get_data_path() :: String.t()
+  def get_data_path, do: @data_root
+
+  @doc """
+  Get the investigations directory path.
+  """
+  @spec get_investigations_path() :: String.t()
+  def get_investigations_path, do: @investigations_dir
+
   # Server callbacks
 
   @impl true
   def init(_opts) do
     Logger.info("Starting Presales Case Manager")
+
+    # ENFORCED: Ensure data directories exist
+    ensure_data_directories!()
 
     state = %__MODULE__{
       cases_index: %{},
@@ -135,6 +184,36 @@ defmodule PrismaticPresales.CaseManager do
     state = load_cases_index(state)
 
     {:ok, state}
+  end
+
+  # ENFORCED: Data directory initialization
+  defp ensure_data_directories! do
+    Logger.info("Ensuring presales data directories exist at: #{@data_root}")
+
+    # Create all required directories
+    [@data_root, @cases_dir, @investigations_dir]
+    |> Enum.each(fn dir ->
+      case File.mkdir_p(dir) do
+        :ok ->
+          Logger.debug("Directory ensured: #{dir}")
+
+        {:error, reason} ->
+          Logger.error("Failed to create directory #{dir}: #{inspect(reason)}")
+          raise "Cannot create required data directory: #{dir}"
+      end
+    end)
+
+    # Write .gitkeep files to ensure directories are tracked
+    [@cases_dir, @investigations_dir]
+    |> Enum.each(fn dir ->
+      gitkeep = Path.join(dir, ".gitkeep")
+
+      unless File.exists?(gitkeep) do
+        File.write!(gitkeep, "# Keep this directory in git\n")
+      end
+    end)
+
+    :ok
   end
 
   @impl true
@@ -231,6 +310,48 @@ defmodule PrismaticPresales.CaseManager do
 
         new_index = Map.put(state.cases_index, case_id, updated_metadata)
         {:reply, {:ok, updated_metadata}, %{state | cases_index: new_index}}
+    end
+  end
+
+  @impl true
+  def handle_call({:save_investigation, target, report, opts}, _from, state) do
+    case do_save_investigation(target, report, opts) do
+      {:ok, file_path} ->
+        Logger.info("Investigation saved: #{file_path}")
+        {:reply, {:ok, file_path}, state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:list_investigations, _opts}, _from, state) do
+    case File.ls(@investigations_dir) do
+      {:ok, files} ->
+        investigations =
+          files
+          |> Enum.filter(&(not String.starts_with?(&1, ".")))
+          |> Enum.map(fn file ->
+            path = Path.join(@investigations_dir, file)
+            stat = File.stat!(path)
+
+            %{
+              name: file,
+              path: path,
+              size: stat.size,
+              modified_at: stat.mtime
+            }
+          end)
+          |> Enum.sort_by(& &1.modified_at, {:desc, NaiveDateTime})
+
+        {:reply, {:ok, investigations}, state}
+
+      {:error, :enoent} ->
+        {:reply, {:ok, []}, state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
     end
   end
 
@@ -427,5 +548,88 @@ defmodule PrismaticPresales.CaseManager do
     year = Integer.to_string(now.year)
     quarter = "Q#{div(now.month - 1, 3) + 1}"
     {year, quarter}
+  end
+
+  # ENFORCED: Save investigation to data/presales/investigations/
+  defp do_save_investigation(target, report, opts) do
+    type = Keyword.get(opts, :type, :due_diligence)
+    format = Keyword.get(opts, :format, :markdown)
+
+    # Generate filename with timestamp
+    timestamp = DateTime.utc_now() |> DateTime.to_iso8601(:basic) |> String.replace(~r/[:\-]/, "")
+    slug = slugify(target)
+    type_prefix = type |> Atom.to_string() |> String.replace("_", "-")
+
+    extension =
+      case format do
+        :markdown -> "md"
+        :json -> "json"
+        :yaml -> "yaml"
+        _ -> "md"
+      end
+
+    filename = "#{timestamp}-#{type_prefix}-#{slug}.#{extension}"
+    file_path = Path.join(@investigations_dir, filename)
+
+    # Convert report to string if needed
+    content =
+      case {report, format} do
+        {report, :json} when is_map(report) ->
+          Jason.encode!(report, pretty: true)
+
+        {report, :yaml} when is_map(report) ->
+          # Simple YAML serialization
+          report
+          |> Enum.map(fn {k, v} -> "#{k}: #{inspect(v)}" end)
+          |> Enum.join("\n")
+
+        {report, _} when is_binary(report) ->
+          report
+
+        {report, _} when is_map(report) ->
+          # Convert map to markdown
+          """
+          # Investigation Report: #{target}
+
+          **Generated**: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+          **Type**: #{type}
+
+          #{map_to_markdown(report)}
+          """
+
+        _ ->
+          inspect(report)
+      end
+
+    # Write the file
+    case File.write(file_path, content) do
+      :ok ->
+        Logger.info("ENFORCED: Investigation saved to data folder: #{file_path}")
+        {:ok, file_path}
+
+      {:error, reason} ->
+        Logger.error("Failed to save investigation: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp map_to_markdown(map) when is_map(map) do
+    map
+    |> Enum.map(fn {k, v} ->
+      key = k |> to_string() |> String.replace("_", " ") |> String.capitalize()
+
+      case v do
+        v when is_map(v) ->
+          "## #{key}\n\n#{map_to_markdown(v)}"
+
+        v when is_list(v) ->
+          items = Enum.map(v, &"- #{inspect(&1)}") |> Enum.join("\n")
+          "## #{key}\n\n#{items}"
+
+        _ ->
+          "**#{key}**: #{inspect(v)}"
+      end
+    end)
+    |> Enum.join("\n\n")
   end
 end
