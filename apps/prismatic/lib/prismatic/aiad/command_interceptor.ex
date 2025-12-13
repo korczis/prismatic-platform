@@ -10,7 +10,6 @@ defmodule Prismatic.AIAD.CommandInterceptor do
   """
 
   alias Prismatic.GitLab.BrutalEnforcer
-  alias Prismatic.AIAD
 
   require Logger
 

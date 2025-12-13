@@ -11,7 +11,6 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
   """
 
   alias Prismatic.Issues
-  alias Prismatic.Issues.Issue
   alias Prismatic.Issues.Adapters.GitLab
 
   require Logger
@@ -99,16 +98,12 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
 
     case wait_for_issue_creation(operation_id, timeout) do
       {:ok, issue} ->
-        Logger.info("[BrutalEnforcer] Operation #{operation_id} unblocked - issue ##{issue.external_id}")
+        Logger.info("[BrutalEnforcer] Operation #{operation_id} unblocked - issue ##{Map.get(issue, :external_id, "unknown")}")
         {:ok, issue}
 
-      {:timeout} ->
+      :timeout ->
         Logger.error("[BrutalEnforcer] TIMEOUT: Operation #{operation_id} blocked - issue creation failed")
         {:error, :enforcement_timeout}
-
-      {:error, reason} ->
-        Logger.error("[BrutalEnforcer] Operation #{operation_id} PERMANENTLY BLOCKED: #{inspect(reason)}")
-        {:error, reason}
     end
   end
 
@@ -364,7 +359,9 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
     case GitLab.create(issue) do
       {:ok, external_info} ->
         # Update local issue with GitLab ID
-        Issues.update_issue(issue.id, %{external_id: external_info.iid})
+        # Use Map.get for safe access since external_info is a map
+        external_id = Map.get(external_info, :iid) || Map.get(external_info, "iid")
+        Issues.update_issue(issue.id, %{external_id: external_id})
 
       error ->
         Logger.error("[BrutalEnforcer] GitLab sync failed: #{inspect(error)}")
@@ -400,11 +397,16 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
     {:error, :enforcement_failed}
   end
 
+  @spec wait_for_issue_creation(String.t(), non_neg_integer()) :: {:ok, map()} | :timeout
   defp wait_for_issue_creation(operation_id, timeout) do
     # This would integrate with a proper tracking system
-    # For now, simulate the blocking behavior
-    :timer.sleep(1000)  # Simulate processing time
-    {:ok, %{external_id: "auto-created", title: "Auto-created for #{operation_id}"}}
+    # For now, simulate the blocking behavior with timeout check
+    if timeout > 0 do
+      Process.sleep(min(1000, timeout))  # Simulate processing time
+      {:ok, %{external_id: "auto-created", title: "Auto-created for #{operation_id}"}}
+    else
+      :timeout
+    end
   end
 
   defp create_gitlab_milestone(title) do
@@ -450,18 +452,18 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
     end
   end
 
-  defp find_related_issues(operation_context) do
+  defp find_related_issues(_operation_context) do
     # This would search existing issues for potential matches
     # Based on keywords, labels, recent activity, etc.
     {:error, :no_matches}
   end
 
-  defp select_best_issue_match(issues, context) when is_list(issues) do
+  defp select_best_issue_match(issues, _context) when is_list(issues) do
     # AI-powered matching algorithm would go here
     {:error, :no_clear_match}
   end
 
-  defp update_issue_with_operation(issue, operation_context) do
+  defp update_issue_with_operation(issue, _operation_context) do
     # Link the operation to existing issue
     {:ok, issue}
   end

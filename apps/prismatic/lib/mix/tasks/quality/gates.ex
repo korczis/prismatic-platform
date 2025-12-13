@@ -215,11 +215,22 @@ defmodule Mix.Tasks.Quality.Gates do
           {:ok, count}
 
         _ ->
-          # Fallback: count "warning:" lines if no Total line found
+          # Fallback: count ONLY actual Dialyzer warnings from our code
+          # Dialyzer warnings have format: "lib/path/file.ex:line: warning_type"
+          # or "apps/app_name/lib/path/file.ex:line: warning_type"
+          # Exclude dependency compilation warnings (don't have line numbers after .ex)
           warnings =
             output
             |> String.split("\n")
-            |> Enum.count(&String.contains?(&1, "warning:"))
+            |> Enum.count(fn line ->
+              # Only count lines that are actual Dialyzer warnings from our apps
+              String.contains?(line, "warning:") and
+                (String.match?(line, ~r/apps\/[^\/]+\/lib\/.*\.ex:\d+:/) or
+                   String.match?(line, ~r/lib\/[^\/]+\/.*\.ex:\d+:/)) and
+                # Exclude dependency paths (deps/, _build/)
+                not String.contains?(line, "deps/") and
+                not String.contains?(line, "_build/")
+            end)
 
           {:ok, warnings}
       end
