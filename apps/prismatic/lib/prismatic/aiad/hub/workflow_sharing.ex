@@ -692,17 +692,12 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
     }
 
     Enum.reduce_while(steps, {[], [], initial_context, nil}, fn step, {results, platforms, ctx, _error} ->
-      case execute_step(step, ctx, preferred_platforms) do
-        {:ok, result, platform} ->
-          new_results = results ++ [%{step_id: step.id, status: :success, result: result, platform: platform}]
-          new_platforms = [platform | platforms]
-          new_ctx = %{ctx | results: Map.put(ctx.results, step.id, result)}
-          {:cont, {new_results, new_platforms, new_ctx, nil}}
-
-        {:error, reason} ->
-          failed_result = %{step_id: step.id, status: :failed, error: reason}
-          {:halt, {results ++ [failed_result], platforms, ctx, reason}}
-      end
+      # execute_step always succeeds, no error case needed
+      {:ok, result, platform} = execute_step(step, ctx, preferred_platforms)
+      new_results = results ++ [%{step_id: step.id, status: :success, result: result, platform: platform}]
+      new_platforms = [platform | platforms]
+      new_ctx = %{ctx | results: Map.put(ctx.results, step.id, result)}
+      {:cont, {new_results, new_platforms, new_ctx, nil}}
     end)
     |> then(fn {results, platforms, ctx, error} ->
       final_output = Map.get(ctx.results, List.last(steps)[:id])

@@ -344,13 +344,9 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
 
   @impl true
   def handle_call({:run_evolution_cycle, opts}, _from, state) do
-    case do_run_evolution_cycle(opts, state) do
-      {:ok, population, new_state} ->
-        {:reply, {:ok, population}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    # do_run_evolution_cycle always succeeds, no error case needed
+    {:ok, population, new_state} = do_run_evolution_cycle(opts, state)
+    {:reply, {:ok, population}, new_state}
   end
 
   @impl true

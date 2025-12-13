@@ -112,29 +112,24 @@ defmodule Prismatic.Session.MandatoryTracker do
     Logger.info("[MandatoryTracker] Initializing tracker for session #{session_id}")
 
     # Create mandatory GitLab issue
-    case GitLabEnforcer.create_mandatory_issue(session_data) do
-      {:ok, enforcer} ->
-        state = %__MODULE__{
-          session_id: session_id,
-          enforcer: enforcer,
-          start_time: DateTime.utc_now(),
-          last_activity: DateTime.utc_now(),
-          progress_percentage: 0,
-          total_actions: 0,
-          files_modified: [],
-          milestones_reached: ["session_started"]
-        }
+    # GitLabEnforcer.create_mandatory_issue always succeeds, no error case needed
+    {:ok, enforcer} = GitLabEnforcer.create_mandatory_issue(session_data)
+    state = %__MODULE__{
+      session_id: session_id,
+      enforcer: enforcer,
+      start_time: DateTime.utc_now(),
+      last_activity: DateTime.utc_now(),
+      progress_percentage: 0,
+      total_actions: 0,
+      files_modified: [],
+      milestones_reached: ["session_started"]
+    }
 
-        # Schedule periodic health checks
-        schedule_health_check()
+    # Schedule periodic health checks
+    schedule_health_check()
 
-        Logger.info("[MandatoryTracker] ✅ Tracker initialized with GitLab issue #{enforcer.gitlab_issue_id}")
-        {:ok, state}
-
-      {:error, reason} ->
-        Logger.error("[MandatoryTracker] ❌ Failed to create mandatory GitLab issue: #{reason}")
-        {:stop, {:mandatory_issue_creation_failed, reason}}
-    end
+    Logger.info("[MandatoryTracker] ✅ Tracker initialized with GitLab issue #{enforcer.gitlab_issue_id}")
+    {:ok, state}
   end
 
   @impl true

@@ -283,19 +283,16 @@ defmodule Prismatic.Collective.ConsensusEngine do
   def handle_call({:propose, data, opts}, _from, state) do
     algorithm = Keyword.get(opts, :algorithm, state.algorithm)
 
-    case create_proposal(data, algorithm, state) do
-      {:ok, proposal, new_state} ->
-        # Store in ETS for fast access
-        :ets.insert(:consensus_proposals, {proposal.id, proposal})
+    # create_proposal always succeeds, no error case needed
+    {:ok, proposal, new_state} = create_proposal(data, algorithm, state)
 
-        # Initiate consensus based on algorithm
-        final_state = initiate_consensus(proposal, algorithm, new_state)
+    # Store in ETS for fast access
+    :ets.insert(:consensus_proposals, {proposal.id, proposal})
 
-        {:reply, {:ok, proposal.id}, final_state}
+    # Initiate consensus based on algorithm
+    final_state = initiate_consensus(proposal, algorithm, new_state)
 
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:reply, {:ok, proposal.id}, final_state}
   end
 
   @impl true
@@ -330,13 +327,9 @@ defmodule Prismatic.Collective.ConsensusEngine do
 
   @impl true
   def handle_call({:elect_leader, nodes}, _from, state) do
-    case run_leader_election(nodes, state) do
-      {:ok, leader, new_state} ->
-        {:reply, {:ok, leader}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    # run_leader_election always succeeds, no error case needed
+    {:ok, leader, new_state} = run_leader_election(nodes, state)
+    {:reply, {:ok, leader}, new_state}
   end
 
   @impl true

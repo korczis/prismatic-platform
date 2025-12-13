@@ -291,13 +291,9 @@ defmodule Prismatic.Collective.SwarmCoordinator do
 
   @impl true
   def handle_call({:initialize, type, config}, _from, state) do
-    case do_initialize_swarm(type, config, state) do
-      {:ok, swarm, new_state} ->
-        {:reply, {:ok, swarm}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    # do_initialize_swarm always succeeds, no error case needed
+    {:ok, swarm, new_state} = do_initialize_swarm(type, config, state)
+    {:reply, {:ok, swarm}, new_state}
   end
 
   @impl true
@@ -326,24 +322,16 @@ defmodule Prismatic.Collective.SwarmCoordinator do
 
   @impl true
   def handle_call({:bee_colony_optimize, config}, _from, state) do
-    case do_bee_colony_optimize(config, state) do
-      {:ok, result, new_state} ->
-        {:reply, {:ok, result}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    # do_bee_colony_optimize always succeeds, no error case needed
+    {:ok, result, new_state} = do_bee_colony_optimize(config, state)
+    {:reply, {:ok, result}, new_state}
   end
 
   @impl true
   def handle_call({:ant_colony_optimize, config}, _from, state) do
-    case do_ant_colony_optimize(config, state) do
-      {:ok, result, new_state} ->
-        {:reply, {:ok, result}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    # do_ant_colony_optimize always succeeds, no error case needed
+    {:ok, result, new_state} = do_ant_colony_optimize(config, state)
+    {:reply, {:ok, result}, new_state}
   end
 
   @impl true

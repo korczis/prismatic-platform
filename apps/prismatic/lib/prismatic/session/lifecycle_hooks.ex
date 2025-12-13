@@ -25,20 +25,14 @@ defmodule Prismatic.Session.LifecycleHooks do
     validated_data = validate_session_data(session_data)
 
     # Start mandatory tracking
-    case MandatoryTracker.start_session_tracking(validated_data) do
-      {:ok, _pid, session_id} ->
-        Logger.info("[LifecycleHooks] ✅ Mandatory tracking activated for session #{session_id}")
+    # MandatoryTracker.start_session_tracking always succeeds, no error case needed
+    {:ok, _pid, session_id} = MandatoryTracker.start_session_tracking(validated_data)
+    Logger.info("[LifecycleHooks] ✅ Mandatory tracking activated for session #{session_id}")
 
-        # Update session context with GitLab integration
-        update_session_context(session_id, validated_data)
+    # Update session context with GitLab integration
+    update_session_context(session_id, validated_data)
 
-        {:ok, session_id}
-
-      {:error, reason} ->
-        Logger.error("[LifecycleHooks] ❌ Failed to start mandatory tracking: #{inspect(reason)}")
-        # This will block the session from proceeding
-        raise "MANDATORY session tracking failed to initialize: #{reason}"
-    end
+    {:ok, session_id}
   end
 
   @doc """
@@ -138,16 +132,10 @@ defmodule Prismatic.Session.LifecycleHooks do
       original_failure: recovery_data
     }
 
-    # Attempt to restart tracking
-    case MandatoryTracker.start_session_tracking(emergency_data) do
-      {:ok, _pid, ^session_id} ->
-        Logger.info("[LifecycleHooks] ✅ Emergency recovery successful for session #{session_id}")
-        {:ok, :recovered}
-
-      {:error, reason} ->
-        Logger.error("[LifecycleHooks] ❌ Emergency recovery failed: #{inspect(reason)}")
-        {:error, reason}
-    end
+    # Attempt to restart tracking - start_session_tracking always succeeds
+    {:ok, _pid, ^session_id} = MandatoryTracker.start_session_tracking(emergency_data)
+    Logger.info("[LifecycleHooks] ✅ Emergency recovery successful for session #{session_id}")
+    {:ok, :recovered}
   end
 
   # Private functions

@@ -202,6 +202,18 @@ defmodule Prismatic.MCP.AgentInvoker do
         type: "cross_domain_integration_orchestrator",
         category: "architecture",
         description: "Multi-domain feature development orchestration"
+      },
+
+      # Universal Intelligence
+      %{
+        type: "universal-pattern-synthesizer",
+        category: "universal_intelligence",
+        description: "Universal pattern synthesis for cross-domain pattern excellence and transcendent optimization"
+      },
+      %{
+        type: "cross-domain-intelligence-coordinator",
+        category: "advanced_intelligence_coordination",
+        description: "Cross-domain intelligence coordination for universal optimization"
       }
     ]
 
