@@ -409,7 +409,7 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       Enum.each(inputs, fn num ->
         result = format_test_number(num)
         assert is_binary(result)
-        assert String.result() != []
+        assert result != ""
       end)
     end
   end
@@ -1176,7 +1176,7 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       Enum.each(values, fn value ->
         result = format_test_number(value)
         assert is_binary(result)
-        assert String.result() != []
+        assert result != ""
       end)
     end
 

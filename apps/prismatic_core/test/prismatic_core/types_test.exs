@@ -230,7 +230,7 @@ defmodule PrismaticCore.TypesTest do
       result = Types.to_string_safe(large_list)
 
       assert is_binary(result)
-      assert String.result != []
+      assert result != ""
     end
 
     test "error with conflicting context keys" do
