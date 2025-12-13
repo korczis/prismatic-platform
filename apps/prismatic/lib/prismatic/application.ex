@@ -178,7 +178,17 @@ defmodule Prismatic.Application do
           Prismatic.Societies.RepairQueue,
           Prismatic.Societies.RepairSociety,
           Prismatic.Mycelium.EpistemicGraph.CoherenceLoop,
-          Prismatic.Mycelium.EpistemicGraph.TemporalDecay
+          Prismatic.Mycelium.EpistemicGraph.TemporalDecay,
+
+          # MYCELIUM STARTUP VALIDATOR: Gap 3 MCP-Mycelium Integration
+          # Validates mycelium infrastructure during application startup
+          # Ensures service startup validates mycelium readiness before proceeding
+          Prismatic.Mycelium.StartupValidator,
+
+          # MYCELIUM MCP COORDINATOR: Gap 5 MCP-Mycelium Integration
+          # Bidirectional coordination engine for MCP ↔ Mycelium communication
+          # Provides adaptive responses and cross-domain intelligence flow
+          Prismatic.Mycelium.MCPCoordinator
         ] ++
         if Application.get_env(:prismatic, :env, :prod) != :test do
           [
