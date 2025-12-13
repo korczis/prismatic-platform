@@ -342,9 +342,26 @@ defmodule PrismaticClaude.SessionContext.IRGenerator do
         date -> date
       end
 
-    # Generate sequential ID based on date
-    sequence = :erlang.unique_integer([:positive, :monotonic]) |> rem(1000)
-    "session-ir-#{date_str}-#{String.pad_leading("#{sequence}", 3, "0")}"
+    # Generate deterministic content-addressable ID based on content hash
+    content_data = %{
+      date: Map.get(sections, "date"),
+      mission: Map.get(sections, "mission"),
+      agent: Map.get(sections, "agent"),
+      status: Map.get(sections, "status"),
+      # Include key sections for content-based hashing
+      achievements: Map.get(sections, "achievements", []),
+      deliverables: Map.get(sections, "deliverables", []),
+      files_modified: Map.get(sections, "files_modified", [])
+    }
+
+    content_hash =
+      content_data
+      |> :erlang.term_to_binary()
+      |> :crypto.hash(:sha256)
+      |> Base.encode16(case: :lower)
+      |> String.slice(0..7)  # Use first 8 characters for brevity
+
+    "session-ir-#{date_str}-#{content_hash}"
   end
 
   @spec generate_scenario(map()) :: String.t()

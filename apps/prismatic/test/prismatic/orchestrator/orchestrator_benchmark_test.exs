@@ -51,8 +51,20 @@ defmodule Prismatic.Orchestrator.OrchestratorBenchmarkTest do
     {:ok, start_time: System.monotonic_time(:millisecond)}
   end
 
+  # Generate deterministic benchmark ID for reproducible tests
+  defp deterministic_benchmark_id(iteration) do
+    data = %{iteration: iteration, context: "orchestrator_benchmark"}
+
+    data
+    |> :erlang.term_to_binary()
+    |> :crypto.hash(:sha256)
+    |> Base.encode16(case: :lower)
+    |> String.slice(0..7)
+  end
+
   defp unique_session_id(prefix \\ "bench") do
-    "#{prefix}-#{System.unique_integer([:positive, :monotonic])}"
+    timestamp = System.system_time(:microsecond)
+    "#{prefix}-#{deterministic_benchmark_id(timestamp)}"
   end
 
   defp calculate_percentile(times, percentile) when is_list(times) do
@@ -558,7 +570,7 @@ defmodule Prismatic.Orchestrator.OrchestratorBenchmarkTest do
 
       times =
         for i <- 1..50 do
-          case_id = "bench-case-#{i}-#{System.unique_integer([:positive])}"
+          case_id = "bench-case-#{i}-#{deterministic_benchmark_id(i)}"
           metadata = %{benchmark: true, iteration: i}
 
           start = System.monotonic_time(:microsecond)

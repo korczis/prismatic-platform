@@ -38,6 +38,17 @@ defmodule IR.IntegrationBench do
 
   # === Benchmark Helpers ===
 
+  # Generate deterministic test ID based on content for reproducible benchmarks
+  defp deterministic_test_id(scenario, node_count) do
+    data = %{scenario: scenario, node_count: node_count}
+
+    data
+    |> :erlang.term_to_binary()
+    |> :crypto.hash(:sha256)
+    |> Base.encode16(case: :lower)
+    |> String.slice(0..7)
+  end
+
   defp benchmark(name, func) do
     # Warmup
     func.()
@@ -83,7 +94,7 @@ defmodule IR.IntegrationBench do
     end
 
     %Case{
-      case_id: "bench-linear-#{node_count}-#{:erlang.unique_integer([:positive])}",
+      case_id: "bench-linear-#{node_count}-#{deterministic_test_id("linear", node_count)}",
       version: "1.0.0",
       pilot_scenario: "performance_benchmark",
       created_at: DateTime.utc_now(),
@@ -159,7 +170,7 @@ defmodule IR.IntegrationBench do
     end
 
     %Case{
-      case_id: "bench-complex-#{node_count}-#{:erlang.unique_integer([:positive])}",
+      case_id: "bench-complex-#{node_count}-#{deterministic_test_id("complex", node_count)}",
       version: "1.0.0",
       pilot_scenario: "complex_benchmark",
       created_at: DateTime.utc_now(),

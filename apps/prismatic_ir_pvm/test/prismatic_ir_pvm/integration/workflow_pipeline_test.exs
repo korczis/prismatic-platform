@@ -16,6 +16,17 @@ defmodule PrismaticIrPvm.Integration.WorkflowPipelineTest do
   alias PrismaticIrPvm.Stores.{CaseStore, ProgramStore, ExecutionStore}
   alias PrismaticIrPvm.Schemas.{IRCase, PVMProgram, Execution}
 
+  # Generate deterministic workflow ID for reproducible tests
+  defp deterministic_workflow_id(tenant_id, user_id) do
+    data = %{tenant: tenant_id, user: user_id, context: "test_workflow"}
+
+    data
+    |> :erlang.term_to_binary()
+    |> :crypto.hash(:sha256)
+    |> Base.encode16(case: :lower)
+    |> String.slice(0..7)
+  end
+
   describe "complete workflow pipeline: creation → compilation → execution" do
     setup do
       # Create tenant and user for test isolation
@@ -484,7 +495,7 @@ defmodule PrismaticIrPvm.Integration.WorkflowPipelineTest do
   # Helper functions
 
   defp build_minimal_workflow_attrs(tenant, user, case_id \\ nil) do
-    case_id = case_id || "test-workflow-#{System.unique_integer([:positive])}"
+    case_id = case_id || "test-workflow-#{deterministic_workflow_id(tenant.id, user.id)}"
 
     %{
       case_id: case_id,
