@@ -68,8 +68,9 @@ defmodule Darwinization.Mendel.Island.Evolution do
   use GenServer
   require Logger
 
-  alias Darwinization.Mendel.GeneticIREngine
-  alias Darwinization.Mendel.Island.Migration
+  # Reserved for future integration
+  # alias Darwinization.Mendel.GeneticIREngine
+  # alias Darwinization.Mendel.Island.Migration
 
   # Default configuration
   @default_config %{

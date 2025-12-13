@@ -264,7 +264,7 @@ defmodule PrismaticPresales.CompetitiveIntelligence do
     end
   end
 
-  defp generate_positioning(competitors) do
+  defp generate_positioning(_competitors) do
     %{
       key_differentiators: [
         "Deep Elixir/Phoenix expertise",

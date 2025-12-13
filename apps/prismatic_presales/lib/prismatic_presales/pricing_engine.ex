@@ -128,7 +128,7 @@ defmodule PrismaticPresales.PricingEngine do
 
   # Private functions
 
-  defp do_generate_strategy(_case_id, opts, state) do
+  defp do_generate_strategy(case_id, opts, state) do
     pricing_model = Keyword.get(opts, :model, :auto)
     margin_target = Keyword.get(opts, :margin, :standard)
     include_competitive = Keyword.get(opts, :competitive, true)
@@ -176,7 +176,7 @@ defmodule PrismaticPresales.PricingEngine do
     negotiation = generate_negotiation_guidelines(pricing_options, cost_analysis)
 
     %{
-      case_id: _case_id,
+      case_id: case_id,
       pricing_model: selected_model,
       cost_analysis: cost_analysis,
       pricing_options: pricing_options,
@@ -338,7 +338,7 @@ defmodule PrismaticPresales.PricingEngine do
     }
   end
 
-  defp generate_negotiation_guidelines(pricing_options, cost_analysis) do
+  defp generate_negotiation_guidelines(_pricing_options, cost_analysis) do
     min_price = round(cost_analysis.total_cost * 1.15)  # 15% minimum margin
 
     %{
