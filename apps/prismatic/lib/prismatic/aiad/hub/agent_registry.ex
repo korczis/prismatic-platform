@@ -1033,7 +1033,7 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
     str
     |> String.downcase()
     |> String.replace(~r/[^a-z0-9_]/, "_")
-    |> String.to_atom()
+    |> String.to_existing_atom()
   rescue
     _ -> :unknown
   end

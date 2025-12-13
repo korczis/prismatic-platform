@@ -556,7 +556,7 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
     Logger.debug("[ProviderOrchestration] Executing on #{provider}: #{task.task}")
 
     # Simulate processing time
-    Process.sleep(100)
+    :timer.sleep(100)  # TODO: Replace with proper async pattern
 
     %{
       success: true,

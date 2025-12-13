@@ -132,7 +132,8 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       GenStage.start_link(__MODULE__, source_config, name: source_name(source_config.name))
     end
 
-    def init(source_config) do
+      @impl GenStage
+  def init(source_config) do
       # Start rate limiter for this source
       {:ok, rate_limiter} = RateLimiter.start_link([source: source_config.name] ++ Map.to_list(source_config.rate_limit))
 
@@ -151,6 +152,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       {:producer, state}
     end
 
+    @impl GenStage
     def handle_demand(incoming_demand, state) do
       new_demand = state.demand + incoming_demand
 
@@ -180,6 +182,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       end
     end
 
+    @impl GenStage
     def handle_cast({:add_to_buffer, items}, state) when is_list(items) do
       # Add items to buffer
       new_buffer = Enum.reduce(items, state.buffer, fn item, buffer ->
@@ -201,11 +204,13 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       end
     end
 
+    @impl GenStage
     def handle_info(:retry_production, state) do
       # Retry production after rate limit backoff
       handle_demand(0, state)
     end
 
+    @impl GenStage
     def handle_call(:get_metrics, _from, state) do
       {:reply, state.metrics, state}
     end

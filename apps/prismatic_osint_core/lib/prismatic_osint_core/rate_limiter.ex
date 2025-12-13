@@ -66,7 +66,8 @@ defmodule PrismaticOsintCore.RateLimiter do
           GenStage.start_link(__MODULE__, opts, name: __MODULE__)
         end
 
-        def init(opts) do
+          @impl GenServer
+  def init(opts) do
           rate_limiter = RateLimiter.new(opts[:rate_limit] || [])
           {:producer, %{rate_limiter: rate_limiter, pending: []}}
         end

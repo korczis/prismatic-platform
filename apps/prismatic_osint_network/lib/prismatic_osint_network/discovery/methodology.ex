@@ -39,8 +39,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
     PassiveDNS,
     ActiveScanner,
     ServiceFingerprint,
-    CloudDetector,
-    PerimeterMapper
+    CloudDetector
   }
 
   # Discovery configuration

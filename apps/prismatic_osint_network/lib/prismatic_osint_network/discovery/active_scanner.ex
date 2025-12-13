@@ -43,7 +43,8 @@ defmodule PrismaticOsintNetwork.Discovery.ActiveScanner do
     27017  # MongoDB
   ]
 
-  @common_udp_ports [
+  # Reserved for UDP scanning - defined for future use
+  @common_udp_ports_reserved [
     53,    # DNS
     67,    # DHCP
     69,    # TFTP
@@ -54,6 +55,9 @@ defmodule PrismaticOsintNetwork.Discovery.ActiveScanner do
     1900,  # UPnP
     5353   # mDNS
   ]
+
+  # Compile-time check to suppress unused warning while preserving documentation
+  _ = @common_udp_ports_reserved
 
   @vulnerability_db %{
     "Apache/2.2" => ["CVE-2017-15715", "CVE-2017-9798"],

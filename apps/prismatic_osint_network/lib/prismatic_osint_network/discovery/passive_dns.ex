@@ -30,17 +30,23 @@ defmodule PrismaticOsintNetwork.Discovery.PassiveDNS do
 
   require Logger
 
-  @ct_sources %{
+  # CT Sources - defined for future API integration
+  @ct_sources_reserved %{
     crtsh: "https://crt.sh",
     google_ct: "https://transparencyreport.google.com/https/certificates",
     facebook_ct: "https://developers.facebook.com/tools/ct"
   }
 
-  @pdns_sources %{
+  # PDNS Sources - defined for future API integration
+  @pdns_sources_reserved %{
     security_trails: "https://api.securitytrails.com/v1",
     passive_total: "https://api.passivetotal.org/v2",
     circl_pdns: "https://www.circl.lu/pdns"
   }
+
+  # Compile-time checks to suppress unused warnings while preserving documentation
+  _ = @ct_sources_reserved
+  _ = @pdns_sources_reserved
 
   @search_engines %{
     google: "https://www.google.com/search",

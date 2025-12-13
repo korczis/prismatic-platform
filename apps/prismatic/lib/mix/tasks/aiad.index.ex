@@ -85,7 +85,7 @@ defmodule Mix.Tasks.Aiad.Index do
 
   defp run_indexer(entity_types, opts) do
     for entity_type <- entity_types do
-      type = String.to_atom(entity_type)
+      type = String.to_existing_atom(entity_type)
       Mix.shell().info("Indexing #{entity_type}...")
 
       case run_entity_indexer(type, opts) do

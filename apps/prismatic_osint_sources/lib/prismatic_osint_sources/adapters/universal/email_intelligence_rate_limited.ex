@@ -48,9 +48,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
   @source_name "email_intelligence"
-
-  # Define the atom at compile time to ensure it exists for String.to_existing_atom/1
-  @rate_limiter_atom :email_intelligence_rate_limiter
+  @rate_limiter_name :email_intelligence_universal_rate_limiter
 
   # Note: Configuration handled directly in SimpleRateLimiter for simplicity
 
@@ -60,7 +58,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
 
   def start_link(opts \\ []) do
     # Start our simple test rate limiter
-    name = @rate_limiter_atom
+    name = @rate_limiter_name
     case __MODULE__.SimpleRateLimiter.start_link([name: name] ++ opts) do
       {:ok, pid} -> {:ok, pid}
       {:error, {:already_started, pid}} -> {:ok, pid}
@@ -90,7 +88,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
 
   @impl true
   def health_check do
-    case Process.whereis(@rate_limiter_atom) do
+    case Process.whereis(@rate_limiter_name) do
       nil ->
         # Rate limiter not running, check underlying service
         EmailIntelligence.health_check()
@@ -106,7 +104,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
 
   @impl true
   def rate_limit_info do
-    case Process.whereis(@rate_limiter_atom) do
+    case Process.whereis(@rate_limiter_name) do
       nil ->
         %{
           source: @source_name,
@@ -207,7 +205,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
 
   defp execute_with_rate_limit(fun) when is_function(fun, 0) do
     # Look up the rate limiter process by source name
-    case Process.whereis(@rate_limiter_atom) do
+    case Process.whereis(@rate_limiter_name) do
       nil ->
         # Rate limiter not started, execute without rate limiting
         fun.()
@@ -291,7 +289,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   """
   @spec get_comprehensive_status() :: map()
   def get_comprehensive_status do
-    rate_limiter_status = case Process.whereis(@rate_limiter_atom) do
+    rate_limiter_status = case Process.whereis(@rate_limiter_name) do
       nil -> %{status: :unavailable}
       pid ->
         try do
@@ -310,7 +308,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   end
 
   defp get_uptime do
-    case Process.whereis(@rate_limiter_atom) do
+    case Process.whereis(@rate_limiter_name) do
       nil -> 0
       _pid ->
         start_time = System.system_time(:millisecond) - 5000  # Fake uptime for now
@@ -415,7 +413,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   Stop test instance.
   """
   def stop_test_instance do
-    case Process.whereis(@rate_limiter_atom) do
+    case Process.whereis(@rate_limiter_name) do
       nil -> :ok
       pid -> GenServer.stop(pid)
     end
