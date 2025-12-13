@@ -2794,6 +2794,7 @@ enabled = true
 
 # M&A Specialized Agents
 agents = [
+  "ma-enforcement-commander.agent.md",  # ECHO SQUAD - Automatic enforcement
   "ma-deal-manager.agent.md",
   "ma-financial-analyst.agent.md",
   "ma-tech-assessor.agent.md",
@@ -2804,6 +2805,7 @@ agents = [
 
 # M&A Commands
 commands = [
+  "ma-enforce.cmd.md",             # ECHO SQUAD - Enforcement command
   "ma-create-deal.cmd.md",
   "ma-start-dd.cmd.md",
   "ma-generate-report.cmd.md"
@@ -2859,3 +2861,67 @@ target_year1_revenue = 2_500_000         # USD
 target_enterprise_clients = 10
 pricing_model = "tiered"                 # SMB: $10K, Mid-Market: $50K, Enterprise: $150K+
 customer_satisfaction_target = 0.95      # 95% satisfaction rating
+
+# M&A Enforcement Configuration (ECHO SQUAD - 2025-12-13)
+[tools.ma.enforcement]
+enabled = true
+enforcement_level = "recommended"        # advisory, recommended, mandatory
+auto_detection = true
+auto_routing = true
+auto_workflow_activation = true
+quality_gate_enforcement = true
+compliance_monitoring = true
+
+# M&A Enforcement Policy
+[tools.ma.enforcement.policy]
+policy_file = ".aiad/policies/ma-enforcement.md"
+classification = "MANDATORY"
+bypass_allowed = false
+effective_date = "2025-12-13"
+
+# M&A Detection Configuration
+[tools.ma.enforcement.detection]
+minimum_confidence = 50                  # 50% confidence to trigger detection
+high_confidence_threshold = 70           # 70%+ for automatic routing
+mandatory_threshold = 80                 # 80%+ for mandatory enforcement
+primary_keyword_weight = 40              # Points per primary keyword
+secondary_keyword_weight = 20            # Points per secondary keyword
+tertiary_keyword_weight = 10             # Points per tertiary keyword
+
+# M&A Quality Gates
+[tools.ma.enforcement.quality_gates]
+minimum_score = 80                       # 80/100 minimum for approval
+target_score = 90                        # 90/100 target for excellence
+domain_weights = { financial = 0.30, technical = 0.25, market = 0.20, risk = 0.15, integration = 0.10 }
+enforce_completeness = true
+block_on_violations = true
+
+# M&A MCP Tools (34 tools across 6 agents)
+[tools.ma.mcp_tools]
+total_tools = 34
+auto_register = true
+tool_categories = [
+  "deal_management",        # 6 tools
+  "financial_analysis",     # 6 tools
+  "technology_assessment",  # 5 tools
+  "market_intelligence",    # 6 tools
+  "risk_assessment",        # 6 tools
+  "integration_planning"    # 6 tools
+]
+
+# M&A Automation Scripts
+[tools.ma.automation]
+scripts = [
+  "scripts/ma/detect-ma-context.sh",
+  "scripts/ma/route-to-ma-agents.sh",
+  "scripts/ma/setup-ma-platform.sh"
+]
+setup_time_target = 300                  # <5 minutes setup (seconds)
+
+# M&A Compliance Metrics
+[tools.ma.compliance_metrics]
+auto_detection_rate_target = 0.95        # 95% detection accuracy
+routing_precision_target = 0.98          # 98% routing precision
+quality_score_average_target = 85        # 85/100 average quality
+time_to_first_insight_target = 24        # <24 hours (hours)
+deliverable_completeness_target = 1.0    # 100% completeness
