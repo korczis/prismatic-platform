@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
     :telemetry.attach(
       "billing-webhook-handler",
       [:prismatic_web, :billing, :webhook, :processed],
-      &handle_webhook_event/4,
+      &__MODULE__.handle_webhook_event/4,
       nil
     )
 
@@ -97,7 +97,7 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
     Logger.info("Billing telemetry handlers attached")
   end
 
-  defp handle_webhook_event(event_name, measurements, metadata, _config) do
+  def handle_webhook_event(event_name, measurements, metadata, _config) do
     Logger.debug("Webhook event",
       event: event_name,
       duration_ms: measurements.duration,
@@ -108,7 +108,8 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
     # Future: Send to monitoring system
   end
 
-  defp handle_email_event(event_name, _measurements, metadata, _config) do
+  @doc false
+  def handle_email_event(event_name, _measurements, metadata, _config) do
     Logger.debug("Email event",
       event: event_name,
       email_type: Map.get(metadata, :email_type),
@@ -116,7 +117,8 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
     )
   end
 
-  defp handle_subscription_event(event_name, _measurements, metadata, _config) do
+  @doc false
+  def handle_subscription_event(event_name, _measurements, metadata, _config) do
     Logger.debug("Subscription event",
       event: event_name,
       subscription_id: Map.get(metadata, :subscription_id),

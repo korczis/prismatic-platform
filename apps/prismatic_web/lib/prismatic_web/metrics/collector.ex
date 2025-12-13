@@ -342,12 +342,12 @@ defmodule PrismaticWeb.Metrics.Collector do
     :telemetry.attach_many(
       "metrics-collector",
       events,
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
   end
 
-  defp handle_telemetry_event([:prismatic_web, :request, :duration], measurements, metadata, _config) do
+  def handle_telemetry_event([:prismatic_web, :request, :duration], measurements, metadata, _config) do
     operation = "#{metadata.method} #{metadata.path}"
     record_latency(operation, measurements.duration, metadata)
     record_throughput("http_requests", 1, metadata)
@@ -357,15 +357,15 @@ defmodule PrismaticWeb.Metrics.Collector do
     end
   end
 
-  defp handle_telemetry_event([:observability, :latency, :measured], measurements, metadata, _config) do
+  def handle_telemetry_event([:observability, :latency, :measured], measurements, metadata, _config) do
     record_latency(metadata.operation, measurements.duration, metadata)
   end
 
-  defp handle_telemetry_event([:observability, :throughput, :measured], measurements, metadata, _config) do
+  def handle_telemetry_event([:observability, :throughput, :measured], measurements, metadata, _config) do
     record_throughput(metadata.operation, measurements.count, metadata)
   end
 
-  defp handle_telemetry_event([:observability, :error_rate, :measured], measurements, metadata, _config) do
+  def handle_telemetry_event([:observability, :error_rate, :measured], measurements, metadata, _config) do
     if measurements.error_rate > 0 do
       record_error(metadata.operation, "high_error_rate", Map.put(metadata, :error_rate, measurements.error_rate))
     end

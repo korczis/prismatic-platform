@@ -194,7 +194,12 @@ defmodule PrismaticWeb.Router do
     live_session :landing,
       root_layout: {PrismaticWeb.Layouts, :landing},
       on_mount: [PrismaticWeb.SocialMetaHook] do
-      live "/", HomeLive, :index
+      live "/", Labs.IndexLive, :index
+      live "/home", HomeLive, :index
+      live "/labs", Labs.IndexLive, :index
+      live "/labs/new", Labs.NewLive, :new
+      live "/labs/:id", Labs.ShowLive, :show
+      live "/labs/:id/sessions", Labs.SessionsLive, :sessions
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
       # Enhanced Alpine-Mycelial Framework 2.0 Landing Page
@@ -947,11 +952,7 @@ defmodule PrismaticWeb.Router do
     # live "/mirror", SystemMirrorLive, :index
     live "/system/mirror", SystemMirrorLive, :index
 
-    # CONCEPT LABS - Experimental cognitive model development
-    live "/labs", Labs.IndexLive, :index
-    live "/labs/new", Labs.NewLive, :new
-    live "/labs/:id", Labs.ShowLive, :show
-    live "/labs/:id/sessions", Labs.SessionsLive, :sessions
+    # CONCEPT LABS - Moved to public scope (see line ~199)
 
     # APPS CATALOG - Production application registry
     live "/apps", Apps.AppsLive, :index

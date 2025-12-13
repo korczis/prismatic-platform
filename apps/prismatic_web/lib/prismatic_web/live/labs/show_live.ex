@@ -97,134 +97,301 @@ defmodule PrismaticWeb.Labs.ShowLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <!-- Breadcrumbs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
-          current_page={:labs}
-          current_path={"/labs/#{@lab_id}"}
-          page_title={"Lab: #{@lab_id}"}
-        /> --%>
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900" data-test="labs-show-live">
+      <!-- Lab Header -->
+      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center">
+              <.link
+                navigate="/labs"
+                class="mr-4 p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              >
+                <.icon name="hero-arrow-left" class="w-5 h-5" />
+              </.link>
+              <div class="flex items-center">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mr-4">
+                  <.icon name="hero-beaker" class="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                    {@lab_data.name}
+                  </h1>
+                  <div class="flex items-center mt-1 space-x-3">
+                    <span class="text-sm text-gray-500 dark:text-gray-400">
+                      {@lab_data.domain}
+                    </span>
+                    <span class="text-gray-300 dark:text-gray-600">|</span>
+                    <.lab_status_indicator status={@lab_data.status} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center space-x-3">
+              <button
+                phx-click="refresh_data"
+                class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-4 py-2.5 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700 inline-flex items-center"
+              >
+                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
+              </button>
+              <.link
+                navigate={~p"/labs/#{@lab_id}/sessions"}
+                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 inline-flex items-center"
+              >
+                <.icon name="hero-play" class="w-4 h-4 mr-2" /> Sessions
+              </.link>
+            </div>
+          </div>
+        </div>
       </div>
-      
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title={"🧪 Lab: #{@lab_data.name}"}
-          subtitle={"#{@lab_data.domain} • #{@lab_data.status |> to_string() |> String.capitalize()}"}
-        />
-      </div>
-      
-    <!-- Main Content -->
-      <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+
+      <!-- Main Content -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @loading do %>
-          <.loading_spinner />
+          <.loading_skeleton />
         <% else %>
-          <.overview_content {assigns} />
+          <!-- Stats Overview -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+            <.lab_metric_card
+              title="Status"
+              value={@lab_data.status |> to_string() |> String.capitalize()}
+              icon="hero-signal"
+              color="green"
+            />
+            <.lab_metric_card
+              title="Running Experiments"
+              value={@running_experiments_count}
+              icon="hero-beaker"
+              color="blue"
+            />
+            <.lab_metric_card
+              title="Total Experiments"
+              value={@total_experiments}
+              icon="hero-chart-bar"
+              color="purple"
+            />
+            <.lab_metric_card
+              title="Success Rate"
+              value={"#{@success_rate}%"}
+              icon="hero-check-circle"
+              color="amber"
+            />
+          </div>
+
+          <!-- Resource Utilization -->
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+              Resource Utilization
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <.resource_gauge label="CPU Usage" value={@resource_usage.cpu} color="blue" />
+              <.resource_gauge label="Memory Usage" value={@resource_usage.memory} color="green" />
+              <.resource_gauge label="Storage Usage" value={@resource_usage.storage} color="purple" />
+            </div>
+          </div>
+
+          <!-- Running Experiments -->
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                Running Experiments
+              </h3>
+              <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">
+                {length(@running_experiments)} active
+              </span>
+            </div>
+            <div class="p-6">
+              <%= if Enum.empty?(@running_experiments) do %>
+                <div class="text-center py-12">
+                  <.icon name="hero-beaker" class="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500" />
+                  <p class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No running experiments</p>
+                  <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    Start a new experiment to begin cognitive model development
+                  </p>
+                  <.link
+                    navigate={~p"/labs/#{@lab_id}/sessions"}
+                    class="mt-6 inline-flex items-center text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                  >
+                    <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Experiment
+                  </.link>
+                </div>
+              <% else %>
+                <div class="space-y-4">
+                  <%= for experiment <- @running_experiments do %>
+                    <.experiment_card experiment={experiment} />
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          </div>
         <% end %>
       </div>
     </div>
     """
   end
 
-  # Content Components
+  defp lab_status_indicator(assigns) do
+    {bg_class, text_class, dot_class} = status_classes(assigns.status)
 
-  defp overview_content(assigns) do
+    assigns =
+      assigns
+      |> assign(:bg_class, bg_class)
+      |> assign(:text_class, text_class)
+      |> assign(:dot_class, dot_class)
+
     ~H"""
-    <div class="space-y-6">
-      <!-- Lab Information -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
-          Lab Information
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <.lab_stat_card
-            title="Status"
-            value={@lab_data.status |> to_string() |> String.capitalize()}
-            icon="🟢"
-            color="green"
-          />
-          <.lab_stat_card
-            title="Running Experiments"
-            value={@running_experiments_count}
-            icon="🔬"
-            color="blue"
-          />
-          <.lab_stat_card
-            title="Total Experiments"
-            value={@total_experiments}
-            icon="📊"
-            color="purple"
-          />
-          <.lab_stat_card
-            title="Success Rate"
-            value={"#{@success_rate}%"}
-            icon="✅"
-            color="yellow"
-          />
+    <span class={["inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium", @bg_class, @text_class]}>
+      <span class={["w-1.5 h-1.5 rounded-full mr-1.5", @dot_class]}></span>
+      {@status |> to_string() |> String.capitalize()}
+    </span>
+    """
+  end
+
+  defp status_classes(:active), do: {"bg-green-100 dark:bg-green-900/30", "text-green-800 dark:text-green-300", "bg-green-500"}
+  defp status_classes(:draft), do: {"bg-yellow-100 dark:bg-yellow-900/30", "text-yellow-800 dark:text-yellow-300", "bg-yellow-500"}
+  defp status_classes(:deprecated), do: {"bg-red-100 dark:bg-red-900/30", "text-red-800 dark:text-red-300", "bg-red-500"}
+  defp status_classes(_), do: {"bg-gray-100 dark:bg-gray-700", "text-gray-800 dark:text-gray-300", "bg-gray-500"}
+
+  defp lab_metric_card(assigns) do
+    color_classes = %{
+      "blue" => "text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30",
+      "green" => "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30",
+      "purple" => "text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/30",
+      "amber" => "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
+    }
+
+    assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["blue"]))
+
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-5 hover:shadow-lg transition-shadow duration-200">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</p>
+          <p class="mt-2 text-2xl font-bold text-gray-900 dark:text-white">{@value}</p>
+        </div>
+        <div class={["p-3 rounded-xl", @color_class]}>
+          <.icon name={@icon} class="w-6 h-6" />
         </div>
       </div>
-      
-    <!-- Resource Utilization -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
-          Resource Utilization
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="text-center">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-              {@resource_usage.cpu}%
-            </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">CPU Usage</div>
-          </div>
-          <div class="text-center">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-              {@resource_usage.memory}%
-            </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Memory Usage</div>
-          </div>
-          <div class="text-center">
-            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
-              {@resource_usage.storage}%
-            </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Storage Usage</div>
-          </div>
+    </div>
+    """
+  end
+
+  defp resource_gauge(assigns) do
+    color_classes = %{
+      "blue" => "bg-blue-600 dark:bg-blue-500",
+      "green" => "bg-green-600 dark:bg-green-500",
+      "purple" => "bg-purple-600 dark:bg-purple-500"
+    }
+
+    assigns = assign(assigns, :bar_class, Map.get(color_classes, assigns.color, "bg-blue-600"))
+
+    ~H"""
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{@label}</span>
+        <span class="text-lg font-bold text-gray-900 dark:text-white">{@value}%</span>
+      </div>
+      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+        <div class={[@bar_class, "h-3 rounded-full transition-all duration-500"]} style={"width: #{@value}%"}></div>
+      </div>
+    </div>
+    """
+  end
+
+  defp experiment_card(assigns) do
+    ~H"""
+    <div class="bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h4 class="text-base font-semibold text-gray-900 dark:text-white">
+            {@experiment.name}
+          </h4>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            Type: {@experiment.type}
+          </p>
+        </div>
+        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 rounded-full dark:bg-blue-900 dark:text-blue-300 uppercase">
+          {@experiment.status |> to_string()}
+        </span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mb-3">
+        <div class="flex items-center justify-between text-sm mb-1.5">
+          <span class="text-gray-600 dark:text-gray-400">Progress</span>
+          <span class="font-semibold text-gray-900 dark:text-white">{@experiment.progress}%</span>
+        </div>
+        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+          <div
+            class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500"
+            style={"width: #{@experiment.progress}%"}
+          ></div>
         </div>
       </div>
-      
-    <!-- Running Experiments -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
-          Running Experiments
-        </h3>
-        <%= if Enum.empty?(@running_experiments) do %>
-          <div class="text-center py-8">
-            <div class="text-gray-500 dark:text-gray-400">
-              <p class="text-lg mb-2">No running experiments</p>
-              <p class="text-sm">Start a new experiment to begin cognitive model development</p>
-            </div>
-          </div>
-        <% else %>
-          <div class="space-y-4">
-            <%= for experiment <- @running_experiments do %>
-              <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <h5 class="text-sm font-medium text-gray-900 dark:text-white">
-                      {experiment.name}
-                    </h5>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">
-                      Type: {experiment.type} • Progress: {experiment.progress}%
-                    </p>
-                  </div>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
-                    {experiment.status |> to_string() |> String.upcase()}
-                  </span>
-                </div>
+
+      <!-- Meta Info -->
+      <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+        <span>Started: {format_time(@experiment.started_at)}</span>
+        <span>ETA: {format_eta(@experiment.estimated_duration, @experiment.progress)}</span>
+      </div>
+    </div>
+    """
+  end
+
+  defp loading_skeleton(assigns) do
+    ~H"""
+    <div class="animate-pulse space-y-8">
+      <!-- Stats Grid Skeleton -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <%= for _i <- 1..4 do %>
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-5">
+            <div class="flex items-center justify-between">
+              <div class="space-y-3">
+                <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
+                <div class="h-8 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
               </div>
-            <% end %>
+              <div class="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
+            </div>
           </div>
         <% end %>
+      </div>
+
+      <!-- Resource Card Skeleton -->
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-6">
+        <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-6"></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <%= for _i <- 1..3 do %>
+            <div class="space-y-2">
+              <div class="flex justify-between">
+                <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24"></div>
+                <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-12"></div>
+              </div>
+              <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Experiments Card Skeleton -->
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded w-48"></div>
+        </div>
+        <div class="p-6 space-y-4">
+          <%= for _i <- 1..2 do %>
+            <div class="bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+              <div class="flex justify-between mb-4">
+                <div class="space-y-2">
+                  <div class="h-5 bg-gray-200 dark:bg-gray-700 rounded w-48"></div>
+                  <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32"></div>
+                </div>
+                <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded-full w-16"></div>
+              </div>
+              <div class="h-2.5 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
+            </div>
+          <% end %>
+        </div>
       </div>
     </div>
     """
@@ -247,7 +414,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
       id: socket.assigns.lab_id,
       name: "Advanced OSINT Cognitive Model",
       description: "Experimental lab for developing advanced OSINT analysis capabilities",
-      domain: "osint",
+      domain: "OSINT & Intelligence",
       model_type: "transformer",
       priority: "high",
       status: :active,
@@ -306,48 +473,25 @@ defmodule PrismaticWeb.Labs.ShowLive do
     assign(socket, :running_experiments, updated_experiments)
   end
 
-  # Component Functions
+  defp format_time(datetime) do
+    diff = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), datetime, :second)
 
-  defp lab_stat_card(assigns) do
-    ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
-      <div class="p-5">
-        <div class="flex items-center">
-          <div class="flex-shrink-0">
-            <span class="text-2xl">{@icon}</span>
-          </div>
-          <div class="ml-5 w-0 flex-1">
-            <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                {@title}
-              </dt>
-              <dd class={[
-                "text-lg font-medium",
-                case @color do
-                  "green" -> "text-green-600 dark:text-green-400"
-                  "blue" -> "text-blue-600 dark:text-blue-400"
-                  "purple" -> "text-purple-600 dark:text-purple-400"
-                  "yellow" -> "text-yellow-600 dark:text-yellow-400"
-                  "red" -> "text-red-600 dark:text-red-400"
-                  _ -> "text-gray-900 dark:text-white"
-                end
-              ]}>
-                {@value}
-              </dd>
-            </dl>
-          </div>
-        </div>
-      </div>
-    </div>
-    """
+    cond do
+      diff < 60 -> "#{diff}s ago"
+      diff < 3600 -> "#{div(diff, 60)}m ago"
+      diff < 86_400 -> "#{div(diff, 3600)}h ago"
+      true -> Calendar.strftime(datetime, "%b %d, %H:%M")
+    end
   end
 
-  # Loading Spinner
-  defp loading_spinner(assigns) do
-    ~H"""
-    <div class="flex justify-center items-center h-64">
-      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-    </div>
-    """
+  defp format_eta(estimated_duration, progress) do
+    remaining = estimated_duration * (100 - progress) / 100
+    minutes = div(trunc(remaining), 60)
+
+    cond do
+      minutes < 1 -> "< 1m"
+      minutes < 60 -> "#{minutes}m"
+      true -> "#{div(minutes, 60)}h #{rem(minutes, 60)}m"
+    end
   end
 end

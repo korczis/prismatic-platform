@@ -289,26 +289,26 @@ defmodule PrismaticWeb.Alerts.Engine do
     :telemetry.attach_many(
       "alert-engine",
       events,
-      &handle_telemetry_event/4,
+      &__MODULE__.handle_telemetry_event/4,
       nil
     )
   end
 
-  defp handle_telemetry_event([:observability, :threshold, :violated], measurements, metadata, _config) do
+  def handle_telemetry_event([:observability, :threshold, :violated], measurements, metadata, _config) do
     send(
       self(),
       {:threshold_violation, metadata.metric_name, measurements.threshold, measurements.actual_value, metadata}
     )
   end
 
-  defp handle_telemetry_event([:observability, :circuit_breaker, :state_change], _measurements, metadata, _config) do
+  def handle_telemetry_event([:observability, :circuit_breaker, :state_change], _measurements, metadata, _config) do
     if metadata.new_state == "open" do
       # Circuit breaker opened - trigger alert
       send(self(), {:threshold_violation, "circuit_breaker_open", 0, 1, metadata})
     end
   end
 
-  defp handle_telemetry_event([:observability, :health, :status_change], _measurements, metadata, _config) do
+  def handle_telemetry_event([:observability, :health, :status_change], _measurements, metadata, _config) do
     if metadata.new_status in ["unhealthy", "critical"] do
       # Health status degraded - trigger alert
       send(self(), {:threshold_violation, "health_status", 0, 1, metadata})
