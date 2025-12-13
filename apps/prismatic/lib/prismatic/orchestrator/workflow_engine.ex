@@ -615,7 +615,13 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
     execution_record = %{
       session_id: workflow_id,
       agent_id: agent_id,
-      task_type: step.name |> String.to_atom(),
+      # Use String.to_existing_atom for memory safety, fallback to generic task type
+      task_type:
+        try do
+          step.name |> String.to_existing_atom()
+        rescue
+          ArgumentError -> :generic_task
+        end,
       outcome: outcome,
       duration_ms: calculate_step_duration(step),
       context: %{

@@ -101,7 +101,12 @@ defmodule Prismatic.SEADF.Application do
       {Prismatic.SEADF.Scanner, config},
       {Prismatic.SEADF.Pipeline, config},
       {Prismatic.SEADF.KnowledgeSync, config},
-      {Prismatic.SEADF.CrossDomainInnovator, config}
+      {Prismatic.SEADF.CrossDomainInnovator, config},
+
+      # Level 3 Deep Self-Healing Infrastructure (ARCHER SUPREME Phase 2)
+      {Prismatic.SEADF.Level3SelfHealing, config},
+      {Prismatic.SEADF.FileWatcher, config},
+      {Prismatic.SEADF.EnhancedHealingCoordinator, config}
 
       # TODO: Future subsystems (not yet implemented)
       # {Prismatic.SEADF.MycelialEvolution, config},
@@ -355,14 +360,18 @@ defmodule Prismatic.SEADF.Application do
   defp get_ecosystem_status do
     %{
       status: :active,
-      message: "SEADF Framework operational",
+      message: "SEADF Framework operational with Level 3 Deep Self-Healing",
       subsystems: %{
         scanner: get_subsystem_health(:scanner),
         pipeline: get_subsystem_health(:pipeline),
         quality_guardian: get_subsystem_health(:quality_guardian),
         knowledge_sync: get_subsystem_health(:knowledge_sync),
         cross_domain_innovator: get_subsystem_health(:cross_domain_innovator),
-        autonomous_reporter: get_subsystem_health(:autonomous_reporter)
+        autonomous_reporter: get_subsystem_health(:autonomous_reporter),
+        # Level 3 Deep Self-Healing Infrastructure
+        level3_self_healing: get_subsystem_health(:level3_self_healing),
+        file_watcher: get_subsystem_health(:file_watcher),
+        enhanced_healing_coordinator: get_subsystem_health(:enhanced_healing_coordinator)
       },
       health_score: calculate_overall_health(),
       uptime: get_uptime(),
@@ -418,6 +427,12 @@ defmodule Prismatic.SEADF.Application do
       :cross_domain_innovator -> Prismatic.SEADF.CrossDomainInnovator
       :reporter -> Prismatic.SEADF.AutonomousReporter
       :autonomous_reporter -> Prismatic.SEADF.AutonomousReporter
+      # Level 3 Deep Self-Healing Infrastructure
+      :level3_self_healing -> Prismatic.SEADF.Level3SelfHealing
+      :level3 -> Prismatic.SEADF.Level3SelfHealing
+      :file_watcher -> Prismatic.SEADF.FileWatcher
+      :enhanced_healing -> Prismatic.SEADF.EnhancedHealingCoordinator
+      :enhanced_healing_coordinator -> Prismatic.SEADF.EnhancedHealingCoordinator
       _ -> nil
     end
   end
@@ -429,7 +444,11 @@ defmodule Prismatic.SEADF.Application do
       :quality_guardian,
       :knowledge_sync,
       :cross_domain_innovator,
-      :autonomous_reporter
+      :autonomous_reporter,
+      # Level 3 Deep Self-Healing Infrastructure
+      :level3_self_healing,
+      :file_watcher,
+      :enhanced_healing_coordinator
     ]
 
     healthy_count =

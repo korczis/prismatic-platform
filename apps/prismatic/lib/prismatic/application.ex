@@ -379,7 +379,16 @@ defmodule Prismatic.Application do
           # - Event-driven sync on issue completion
           # - Telemetry integration for monitoring sync operations
           # - Controlled via GITLAB_ENABLED, GITLAB_AUTO_SYNC, GITLAB_AUTO_SYNC_ON_COMPLETION env vars
-          Prismatic.Issues.AutoSync
+          Prismatic.Issues.AutoSync,
+
+          # ABSOLUTE ENFORCEMENT v7.0 - "TOHLE SE JIZ NESMI NIKDY STAT"
+          # Comprehensive regression prevention system that ensures:
+          # 1. Migration errors NEVER block startup
+          # 2. MCP server failures NEVER cascade
+          # 3. Telemetry handlers NEVER block execution
+          # 4. Quality regressions are detected and auto-healed
+          # Components: MigrationGuard, MCPProtector, TelemetryGuardian, HotReloadCoordinator
+          Prismatic.Enforcement.Supervisor
         ]
 
     # Start periodic cleanup for chat sessions (commented out for MCP demo)

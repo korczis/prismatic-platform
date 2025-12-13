@@ -129,8 +129,8 @@ defmodule Prismatic.Chaos.Supervisor do
       :ok
 
       # All chaos operations now blocked
-      iex> Prismatic.Chaos.Safety.validate_execution(:process_kill, "target", %{})
-      {:error, {:emergency_stop_active, stopped_at: ~U[...]}}
+      # Prismatic.Chaos.Safety.validate_execution(:process_kill, "target", %{})
+      # => {:error, {:emergency_stop_active, stopped_at: ~U[2025-01-01 00:00:00Z]}}
   """
   @spec emergency_stop() :: :ok | {:error, term()}
   def emergency_stop do
