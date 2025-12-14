@@ -2,8 +2,9 @@
 
 **Workflow ID**: `mycelial-propagation`
 **Domain**: Pattern Propagation
-**Version**: 1.0.0
+**Version**: 2.0.0
 **Created**: 2025-11-27
+**Updated**: 2025-12-14
 
 ## Workflow Specification
 
@@ -11,14 +12,16 @@
 workflow-spec:
   id: "mycelial-propagation"
   name: "Mycelial Pattern Propagation"
-  version: "1.0.0"
-  description: "End-to-end workflow for discovering, adapting, and propagating successful patterns across mycelial network domains"
+  version: "2.0.0"
+  description: "High-velocity end-to-end workflow for discovering, adapting, and propagating successful patterns across mycelial network domains with genetic optimization"
 
   triggers:
     - "/mycelialize propagate"
+    - "/evolve ecosystem"
     - "pattern_discovery_event"
     - "scheduled_propagation"
     - "coordinator_delegation"
+    - "genetic_optimization_cycle"
 
   agents:
     primary: "mycelial-network-coordinator"
@@ -26,43 +29,66 @@ workflow-spec:
       - "pattern-propagator-specialist"
       - "pattern-quality-analyst"
       - "network-health-monitor"
+      - "cross-domain-integration-orchestrator"
+      - "genetics-commander"
 
   phases:
     - id: "initialization"
       name: "Initialization"
       duration: "5s"
       agents: ["mycelial-network-coordinator"]
+      velocity_target: 2.5
 
     - id: "discovery"
       name: "Pattern Discovery"
       duration: "30s"
       agents: ["pattern-propagator-specialist"]
+      parallel_streams: 4
 
     - id: "quality_validation"
       name: "Quality Validation"
       duration: "20s"
       agents: ["pattern-quality-analyst"]
+      gates: ["confidence", "regression", "fitness"]
+
+    - id: "genetic_optimization"
+      name: "Genetic Optimization"
+      duration: "25s"
+      agents: ["genetics-commander"]
+      operations: ["selection", "crossover", "mutation"]
 
     - id: "adaptation"
       name: "Pattern Adaptation"
       duration: "30s"
-      agents: ["pattern-propagator-specialist"]
+      agents: ["pattern-propagator-specialist", "cross-domain-integration-orchestrator"]
+      target_domains: ["osint", "nabla", "catch", "societies"]
 
     - id: "propagation"
       name: "Pattern Propagation"
       duration: "60s"
       agents: ["pattern-propagator-specialist"]
+      velocity: 500000
+      generation: 2
 
     - id: "verification"
       name: "Verification"
       duration: "15s"
       agents: ["network-health-monitor"]
+      kpi_validation: true
 
   quality_gates:
     - "minimum_pattern_confidence >= 0.7"
     - "propagation_success_rate >= 0.9"
     - "no_regressions_introduced"
     - "network_health_maintained"
+    - "velocity >= 2.3"
+    - "fitness_improvement >= 0.05"
+
+  performance_targets:
+    propagation_velocity: 2.5
+    coordination_efficiency: 0.95
+    cross_domain_accuracy: 0.96
+    command_latency_ms: 300
 ```
 
 ## Workflow Phases

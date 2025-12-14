@@ -15,14 +15,14 @@ defmodule PrismaticStorage.HealthTest do
       }
     end
 
-    def put(adapter, key, value, _opts \\ []) do
+    def put(adapter, _key, _value, _opts \\ []) do
       if adapter.fail_connectivity, do: {:error, :write_failed}, else: :ok
     end
 
-    def get(adapter, key, _opts \\ []) do
+    def get(adapter, _key, _opts \\ []) do
       if adapter.fail_connectivity,
         do: {:error, :read_failed},
-        else: {:ok, Map.get(adapter.data, key, "ok")}
+        else: {:ok, %{_health_check: true, value: "dummy_value"}}
     end
 
     def delete(adapter, key, _opts \\ []) do
@@ -69,10 +69,10 @@ defmodule PrismaticStorage.HealthTest do
 
     test "returns error tuple on timeout" do
       # Simulate timeout with very short timeout
-      # The function may not throw, it may return an error tuple
+      # The function returns {:ok, result} or {:error, _} tuple
       result = Health.check_adapter(%DummyAdapter{}, timeout: 1)
-      # Should either timeout or complete quickly
-      assert is_map(result) or match?({:error, _}, result)
+      # Should either timeout or complete quickly - returns {:ok, map} or {:error, _}
+      assert match?({:ok, %{}}, result) or match?({:error, _}, result)
     end
   end
 

@@ -1,11 +1,12 @@
 # OSINT Investigation Workflow
 
 **Workflow Name**: OSINT Investigation
-**Version**: 2.0.0
+**Version**: 2.1.0
 **Classification**: Intelligence Operations
 **Domain**: Multi-Source Intelligence Collection
 **Authority**: European OSINT Supreme Coordinator
 **Created**: 2025-12-11
+**Updated**: 2025-12-14
 **Source**: Migrated from .claude/workflows/osint-investigation-workflow.md
 
 ## Workflow Specification
@@ -94,6 +95,21 @@ workflow-spec:
     collection_success: ">=98%"
     intelligence_accuracy: ">=99%"
     cross_validation: ">=95%"
+
+  mycelial_integration:
+    enabled: true
+    pattern_dna: "OSINT_INVESTIGATION_V2"
+    generation: 2
+    propagation_targets:
+      - societies: "intelligence_patterns"
+      - nabla: "cognitive_analysis"
+      - catch: "evidence_collection"
+    receives_from:
+      - societies: "governance_decisions"
+      - nabla: "cognitive_enhancement"
+      - catch: "validation_protocols"
+    velocity_target: 2.5
+    cross_domain_accuracy: ">96%"
 ```
 
 ## Overview

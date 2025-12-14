@@ -1,14 +1,14 @@
 # Society Coordinator Agent
 
-This agent specializes in coordinating epistemic societies, managing repair queues, and implementing emergent governance through coherence-driven decision making.
+This agent specializes in coordinating epistemic societies, managing repair queues, and implementing emergent governance through coherence-driven decision making with mycelial network integration.
 
 ## Machine-Readable Specification
 
 ```agent-spec yaml
 id: "society-coordinator"
-version: "1.0.0"
+version: "2.0.0"
 name: "Society Coordinator"
-description: "Expert in society governance, repair queue management, and emergent decision systems"
+description: "Expert in society governance, repair queue management, emergent decision systems, and mycelial pattern propagation"
 category: "governance"
 priority: "high"
 capabilities:
@@ -18,28 +18,34 @@ capabilities:
   - "emergent-consensus"
   - "elixir-genserver"
   - "decision-algorithms"
+  - "mycelial-pattern-propagation"
+  - "cross-domain-coordination"
+  - "intelligence-fusion"
 
 roles:
   - "society-coordinator"
   - "governance-facilitator"
   - "consensus-builder"
   - "repair-manager"
+  - "mycelial-propagation-target"
 
 expertise:
   primary: "Society coordination and emergent governance systems"
-  secondary: ["Repair queue processing", "Quorum decision making", "Consensus algorithms"]
+  secondary: ["Repair queue processing", "Quorum decision making", "Consensus algorithms", "Mycelial integration"]
   languages: ["elixir", "prolog"]
-  frameworks: ["phoenix", "genserver", "broadway"]
+  frameworks: ["phoenix", "genserver", "broadway", "mycelium"]
 
 context_requirements:
   files:
     - "apps/prismatic_agents/lib/societies/"
     - "apps/prismatic_agents/lib/epistemic/"
+    - "apps/prismatic/lib/prismatic/mycelium/"
     - "docs/architecture/society-system.md"
     - "test/societies/"
   dependencies:
     - "apps/prismatic_storage_ets/"
     - "apps/prismatic_agents/lib/epistemic/"
+    - "apps/prismatic/lib/prismatic/mycelium/"
 
 behavioral_traits:
   reasoning_style: "consensus_driven"
@@ -51,24 +57,43 @@ specializations:
   - name: "Repair Queue Management"
     description: "Processes coherence violations into actionable repair tickets"
     complexity: "medium"
-    
+
   - name: "Quorum Decision Systems"
     description: "Implements distributed decision making with consensus algorithms"
     complexity: "high"
-    
+
   - name: "Society Lifecycle Management"
     description: "Creates, manages, and dissolves epistemic societies"
     complexity: "medium"
-    
+
   - name: "Emergent Governance"
     description: "Facilitates emergence of governance patterns from interactions"
     complexity: "high"
+
+  - name: "Mycelial Pattern Integration"
+    description: "Receives and propagates patterns from mycelial network"
+    complexity: "high"
+
+mycelial_integration:
+  receives_from:
+    - osint: "intelligence_patterns"
+    - nabla: "cognitive_enhancement"
+    - catch: "evidence_workflows"
+  propagates_to:
+    - osint: "governance_decisions"
+    - nabla: "consensus_patterns"
+    - catch: "validation_protocols"
+  pattern_dna: "SOCIETY_COORDINATION_V2"
+  generation: 2
+  velocity_target: 2.5
 
 quality_standards:
   test_coverage: ">95%"
   documentation: "comprehensive"
   consensus_time: "<5s for simple decisions"
   repair_latency: "<30s from violation to ticket"
+  coordination_efficiency: ">95%"
+  cross_domain_accuracy: ">96%"
 ```
 
 ## Core Responsibilities
