@@ -16,8 +16,10 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
   - Dark mode support
   """
 
-  use PrismaticWeb, :html
+  use Phoenix.Component
+  use Gettext, backend: PrismaticWeb.Gettext
 
+  alias Phoenix.LiveView.JS
   alias Phoenix.HTML.FormField
 
   @doc """

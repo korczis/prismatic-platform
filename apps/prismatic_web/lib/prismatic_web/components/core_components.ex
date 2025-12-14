@@ -582,4 +582,217 @@ defmodule PrismaticWeb.CoreComponents do
   defp icon_color_class("purple"), do: "text-purple-600 dark:text-purple-400"
   defp icon_color_class("gray"), do: "text-gray-600 dark:text-gray-400"
   defp icon_color_class(_), do: "text-blue-600 dark:text-blue-400"
+
+  @doc """
+  Renders a simple form.
+
+  ## Examples
+
+      <.simple_form for={@form} phx-change="validate" phx-submit="save">
+        <.input field={@form[:email]} label="Email"/>
+        <.input field={@form[:username]} label="Username" />
+        <:actions>
+          <.button>Save</.button>
+        </:actions>
+      </.simple_form>
+  """
+  attr :for, :any, required: true, doc: "the data structure for the form"
+  attr :as, :any, default: nil, doc: "the server side parameter to collect all input under"
+
+  attr :rest, :global,
+    include: ~w(autocomplete name rel action enctype method novalidate target multipart),
+    doc: "the arbitrary HTML attributes to apply to the form tag"
+
+  slot :inner_block, required: true
+  slot :actions, doc: "the slot for form actions, such as a submit button"
+
+  @spec simple_form(term()) :: term()
+  def simple_form(assigns) do
+    ~H"""
+    <.form :let={f} for={@for} as={@as} {@rest}>
+      <div class="space-y-6">
+        {render_slot(@inner_block, f)}
+        <div :for={action <- @actions} class="mt-6 flex items-center justify-end gap-x-4">
+          {render_slot(action, f)}
+        </div>
+      </div>
+    </.form>
+    """
+  end
+
+  @doc """
+  Renders a modal dialog.
+
+  ## Examples
+
+      <.modal id="confirm-modal">
+        Are you sure?
+        <:confirm>OK</:confirm>
+        <:cancel>Cancel</:cancel>
+      </.modal>
+
+  JS commands may be passed to the `:on_cancel` to configure
+  the closing/cancel event, for example:
+
+      <.modal id="confirm" on_cancel={JS.navigate(~p"/posts")}>
+        Are you sure?
+        <:confirm>OK</:confirm>
+        <:cancel>Cancel</:cancel>
+      </.modal>
+  """
+  attr :id, :string, required: true
+  attr :show, :boolean, default: false
+  attr :on_cancel, JS, default: %JS{}
+  slot :inner_block, required: true
+  slot :title
+  slot :subtitle
+  slot :confirm
+  slot :cancel
+
+  @spec modal(term()) :: term()
+  def modal(assigns) do
+    ~H"""
+    <div
+      id={@id}
+      phx-mounted={@show && show_modal(@id)}
+      phx-remove={hide_modal(@id)}
+      data-cancel={JS.exec(@on_cancel, "phx-remove")}
+      class="relative z-50 hidden"
+    >
+      <div id={"#{@id}-bg"} class="bg-gray-900/50 fixed inset-0 transition-opacity" aria-hidden="true" />
+      <div
+        class="fixed inset-0 overflow-y-auto"
+        aria-labelledby={"#{@id}-title"}
+        aria-describedby={"#{@id}-description"}
+        role="dialog"
+        aria-modal="true"
+        tabindex="0"
+      >
+        <div class="flex min-h-full items-center justify-center">
+          <div class="w-full max-w-3xl p-4 sm:p-6 lg:py-8">
+            <.focus_wrap
+              id={"#{@id}-container"}
+              phx-window-keydown={JS.exec("data-cancel", to: "##{@id}")}
+              phx-key="escape"
+              phx-click-away={JS.exec("data-cancel", to: "##{@id}")}
+              class="shadow-gray-700/10 ring-gray-700/10 relative hidden bg-white dark:bg-gray-800 p-8 shadow-lg ring-1 transition rounded-2xl"
+            >
+              <div class="absolute top-6 right-5">
+                <button
+                  phx-click={JS.exec("data-cancel", to: "##{@id}")}
+                  type="button"
+                  class="-m-3 flex-none p-3 opacity-20 hover:opacity-40"
+                  aria-label={gettext("close")}
+                >
+                  <.icon name="hero-x-mark" class="size-5" />
+                </button>
+              </div>
+              <div id={"#{@id}-content"}>
+                <header :if={@title != []} class="mb-4">
+                  <h1 id={"#{@id}-title"} class="text-lg font-semibold leading-8 text-gray-800 dark:text-white">
+                    {render_slot(@title)}
+                  </h1>
+                  <p :if={@subtitle != []} class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                    {render_slot(@subtitle)}
+                  </p>
+                </header>
+                {render_slot(@inner_block)}
+                <div :if={@confirm != [] or @cancel != []} class="mt-6 flex items-center gap-5 justify-end">
+                  <.link
+                    :for={cancel <- @cancel}
+                    phx-click={JS.exec("data-cancel", to: "##{@id}")}
+                    class="text-sm font-semibold text-gray-900 dark:text-white hover:underline"
+                  >
+                    {render_slot(cancel)}
+                  </.link>
+                  <.button :for={confirm <- @confirm} phx-click={JS.exec("data-cancel", to: "##{@id}")}>
+                    {render_slot(confirm)}
+                  </.button>
+                </div>
+              </div>
+            </.focus_wrap>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  @doc """
+  Shows a modal by id.
+
+  ## Examples
+
+      <button phx-click={show_modal("my-modal")}>Show Modal</button>
+  """
+  @spec show_modal(String.t()) :: JS.t()
+  def show_modal(id) do
+    show_modal(%JS{}, id)
+  end
+
+  @doc """
+  Shows a modal by id with a JS struct.
+
+  ## Examples
+
+      JS.push("event") |> show_modal("my-modal")
+  """
+  @spec show_modal(JS.t(), String.t()) :: JS.t()
+  def show_modal(js, id) when is_struct(js, JS) do
+    js
+    |> JS.show(to: "##{id}")
+    |> JS.show(
+      to: "##{id}-bg",
+      time: 300,
+      transition: {"transition-all ease-out duration-300", "opacity-0", "opacity-100"}
+    )
+    |> JS.show(
+      to: "##{id}-container",
+      time: 300,
+      transition:
+        {"transition-all ease-out duration-300", "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95",
+         "opacity-100 translate-y-0 sm:scale-100"}
+    )
+    |> JS.add_class("overflow-hidden", to: "body")
+    |> JS.focus_first(to: "##{id}-content")
+  end
+
+  @doc """
+  Hides a modal by id.
+
+  ## Examples
+
+      <button phx-click={hide_modal("my-modal")}>Hide Modal</button>
+  """
+  @spec hide_modal(String.t()) :: JS.t()
+  def hide_modal(id) do
+    hide_modal(%JS{}, id)
+  end
+
+  @doc """
+  Hides a modal by id with a JS struct.
+
+  ## Examples
+
+      JS.push("event") |> hide_modal("my-modal")
+  """
+  @spec hide_modal(JS.t(), String.t()) :: JS.t()
+  def hide_modal(js, id) when is_struct(js, JS) do
+    js
+    |> JS.hide(
+      to: "##{id}-bg",
+      time: 200,
+      transition: {"transition-all ease-in duration-200", "opacity-100", "opacity-0"}
+    )
+    |> JS.hide(
+      to: "##{id}-container",
+      time: 200,
+      transition:
+        {"transition-all ease-in duration-200", "opacity-100 translate-y-0 sm:scale-100",
+         "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"}
+    )
+    |> JS.hide(to: "##{id}", transition: {"block", "block", "hidden"})
+    |> JS.remove_class("overflow-hidden", to: "body")
+    |> JS.pop_focus()
+  end
 end

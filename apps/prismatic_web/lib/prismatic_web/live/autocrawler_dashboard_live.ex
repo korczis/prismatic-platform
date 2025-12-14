@@ -31,6 +31,21 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   @update_interval 2_000  # Update every 2 seconds
 
+  # Memory Safety CASCADE: Safe atom conversion whitelists
+  @action_whitelist %{
+    "pause" => :pause,
+    "resume" => :resume,
+    "abort" => :abort,
+    "restart" => :restart
+  }
+
+  @priority_whitelist %{
+    "low" => :low,
+    "normal" => :normal,
+    "high" => :high,
+    "critical" => :critical
+  }
+
   ## LiveView Implementation
 
   @impl true
@@ -77,12 +92,18 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   @impl true
   def handle_event("control_run", %{"run_id" => run_id, "action" => action}, socket) do
-    case control_crawl_run(run_id, String.to_atom(action)) do
-      :ok ->
-        {:noreply, put_flash(socket, :info, "Run #{action} successful")}
+    # Memory Safety CASCADE: Use whitelist lookup instead of String.to_atom
+    case Map.get(@action_whitelist, action) do
+      nil ->
+        {:noreply, put_flash(socket, :error, "Invalid action: #{action}")}
+      action_atom ->
+        case control_crawl_run(run_id, action_atom) do
+          :ok ->
+            {:noreply, put_flash(socket, :info, "Run #{action} successful")}
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Run #{action} failed: #{reason}")}
+          {:error, reason} ->
+            {:noreply, put_flash(socket, :error, "Run #{action} failed: #{reason}")}
+        end
     end
   end
 
@@ -759,7 +780,8 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
       query: query,
       max_pages: String.to_integer(config["max_pages"] || "1000"),
       max_depth: String.to_integer(config["max_depth"] || "5"),
-      priority: String.to_atom(config["priority"] || "normal")
+      # Memory Safety CASCADE: Use whitelist lookup instead of String.to_atom
+      priority: Map.get(@priority_whitelist, config["priority"], :normal)
     }
 
     Orchestrator.start_run(crawl_config)

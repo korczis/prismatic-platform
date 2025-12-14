@@ -109,6 +109,10 @@ defmodule Prismatic.MixProject do
       {:horde, "~> 0.9.0"},
       {:libcluster, "~> 3.4"},
 
+      # ML dependencies
+      {:nx, "~> 0.7"},
+      {:axon, "~> 0.6"},
+
       # Development and testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
       {:stream_data, "~> 1.1", only: [:test, :dev]}

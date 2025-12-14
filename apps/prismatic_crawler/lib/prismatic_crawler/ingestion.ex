@@ -89,16 +89,13 @@ defmodule PrismaticCrawler.Ingestion do
   @doc """
   Gets the status of an ingestion job.
 
+  Returns `{:ok, job}` with the job status if found, or `{:error, :not_found}` if
+  the job does not exist.
+
   ## Examples
 
-      iex> PrismaticCrawler.Ingestion.get_status("job_123")
-      {:ok, %{
-        id: "job_123",
-        url: "https://example.com",
-        status: :completed,
-        stage: :store,
-        result: %{stored_id: "doc_456"}
-      }}
+      iex> PrismaticCrawler.Ingestion.get_status("nonexistent_job")
+      {:error, :not_found}
 
   """
   @spec get_status(job_id()) :: {:ok, job()} | {:error, :not_found}
@@ -109,13 +106,14 @@ defmodule PrismaticCrawler.Ingestion do
   @doc """
   Lists all pending ingestion jobs.
 
+  Returns a list of job maps with pending or processing status.
+  Each job contains `:id`, `:url`, and `:status` keys.
+
   ## Examples
 
+      # Returns empty list when no jobs are pending
       iex> PrismaticCrawler.Ingestion.list_pending()
-      [
-        %{id: "job_1", url: "https://example.com", status: :pending},
-        %{id: "job_2", url: "https://test.com", status: :processing}
-      ]
+      []
 
   """
   @spec list_pending() :: [job()]
@@ -129,7 +127,7 @@ defmodule PrismaticCrawler.Ingestion do
   ## Examples
 
       iex> PrismaticCrawler.Ingestion.list_by_status(:completed)
-      [%{id: "job_1", status: :completed, ...}]
+      [%{id: "job_1", status: :completed}]
 
   """
   @spec list_by_status(job_status()) :: [job()]
@@ -341,10 +339,20 @@ defmodule PrismaticCrawler.Ingestion do
   defp execute_pipeline(job_id, url, opts) do
     case PipelineOrchestrator.execute(url, opts) do
       {:ok, result} ->
-        send(__MODULE__, {:pipeline_complete, job_id, result})
+        case Process.whereis(__MODULE__) do
+          pid when is_pid(pid) ->
+            send(pid, {:pipeline_complete, job_id, result})
+          nil ->
+            Logger.warning("Ingestion process not running, cannot deliver pipeline_complete")
+        end
 
       {:error, error} ->
-        send(__MODULE__, {:pipeline_failed, job_id, error})
+        case Process.whereis(__MODULE__) do
+          pid when is_pid(pid) ->
+            send(pid, {:pipeline_failed, job_id, error})
+          nil ->
+            Logger.warning("Ingestion process not running, cannot deliver pipeline_failed")
+        end
     end
   end
 end

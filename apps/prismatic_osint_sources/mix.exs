@@ -44,6 +44,10 @@ defmodule PrismaticOsintSources.MixProject do
       {:req, "~> 0.5"},
       {:floki, "~> 0.38.0"},
 
+      # ML dependencies
+      {:axon, "~> 0.6"},
+      {:nx, "~> 0.7"},
+
       # Testing dependencies
       {:stream_data, "~> 1.1", only: [:test, :dev]},
       {:exvcr, "~> 0.13.0"},
