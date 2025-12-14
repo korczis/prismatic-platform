@@ -29,7 +29,7 @@ defmodule SocialTestSupport.MixProject do
       {:mox, "~> 1.0"},
 
       # Property-based testing
-      {:stream_data, "~> 1.0", only: :test},
+      {:stream_data, "~> 1.1", only: [:test, :dev]},
 
       # All social apps for testing
       {:social_core, in_umbrella: true},
