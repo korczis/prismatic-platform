@@ -844,7 +844,7 @@ defmodule PrismaticWeb.RouteTestGenerators do
   """
   @spec valid_slug?(String.t()) :: boolean()
   def valid_slug?(slug) when is_binary(slug) do
-    String.match?(slug, ~r/^[a-z0-9-]+$/) and String.slug() != []
+    String.match?(slug, ~r/^[a-z0-9-]+$/) and slug != ""
   end
 
   def valid_slug?(_), do: false

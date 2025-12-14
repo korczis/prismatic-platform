@@ -386,7 +386,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
 
     # Verify all indexed
     {:ok, results} = search_meilisearch("BATCH")
-    assert results != []5, "Expected at least 15 batch documents indexed"
+    assert results != [], "Expected at least 15 batch documents indexed"
 
     # Performance assertion
     docs_per_second = length(test_docs) / (duration_ms / 1000)

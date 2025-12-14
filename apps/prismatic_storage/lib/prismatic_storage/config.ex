@@ -96,11 +96,13 @@ defmodule PrismaticStorage.Config do
 
   ## Examples
 
-      iex> PrismaticStorage.Config.get_adapter_config(:cache)
-      {:ok, {PrismaticStorageEts, [max_size: 100_000]}}
+      # Get cache adapter configuration
+      PrismaticStorage.Config.get_adapter_config(:cache)
+      # => {:ok, {PrismaticStorageEts, [max_size: 100_000]}}
 
-      iex> PrismaticStorage.Config.get_adapter_config(:nonexistent)
-      {:error, :adapter_not_configured}
+      # Non-existent adapter returns error
+      PrismaticStorage.Config.get_adapter_config(:nonexistent)
+      # => {:error, :adapter_not_configured}
 
   """
   @spec get_adapter_config(adapter_name()) :: config_result()

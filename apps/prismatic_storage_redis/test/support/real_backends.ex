@@ -120,7 +120,9 @@ defmodule PrismaticStorage.Test.RealBackends do
         alias Testcontainers.Container
         alias Testcontainers.RedisContainer
 
-        config = [
+        # Redis container configuration
+        # Note: config unused - RedisContainer.new() uses defaults
+        _config = [
           image: "redis:7-alpine",
           environment: %{},
           wait_strategy: [:port]

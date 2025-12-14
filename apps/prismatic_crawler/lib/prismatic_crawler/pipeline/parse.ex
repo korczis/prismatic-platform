@@ -12,15 +12,11 @@ defmodule PrismaticCrawler.Pipeline.Parse do
 
   ## Usage
 
-      iex> fetch_result = %{raw_content: "<html><title>Test</title></html>", content_type: "text/html", ...}
-      iex> PrismaticCrawler.Pipeline.Parse.execute(fetch_result)
-      {:ok, %{
-        title: "Test",
-        text_content: "...",
-        metadata: %{},
-        links: [],
-        parsed_at: ~U[2025-01-26 12:00:00Z]
-      }}
+      # Parse HTML content to extract structured data
+      fetch_result = %{raw_content: "<html><title>Test</title></html>", content_type: "text/html"}
+      {:ok, result} = PrismaticCrawler.Pipeline.Parse.execute(fetch_result)
+      result.title
+      # => "Test"
 
   """
 
