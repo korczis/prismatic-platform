@@ -110,10 +110,11 @@ defmodule PrismaticCrawler.LLMValidator do
 
   ## Examples
 
-      iex> data = %{company_name: "ACME", ico: nil}
-      iex> schema = %{company_name: "Company", ico: "IČO"}
-      iex> LLMValidator.validate_and_enrich(data, schema)
-      {:ok, %{validated_data: %{company_name: "ACME", ico: "12345678"}, ...}}
+      # Validate and optionally enrich incomplete data
+      data = %{company_name: "ACME", ico: nil}
+      schema = %{company_name: "Company", ico: "IČO"}
+      {:ok, result} = LLMValidator.validate_and_enrich(data, schema)
+      # result contains validated_data with enriched fields
 
   ## Returns
 
