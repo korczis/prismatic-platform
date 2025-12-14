@@ -146,8 +146,8 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
       {:ok, nodes} ->
         artifacts = nodes
         |> Enum.filter(fn node ->
-          node.content[:subtype] == :content_artifact and
-          node.content[:platform] == platform
+          Map.get(node.content, :subtype) == :content_artifact and
+          Map.get(node.content, :platform) == platform
         end)
         |> Enum.map(&node_to_artifact/1)
 
@@ -172,8 +172,8 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
       {:ok, nodes} ->
         artifacts = nodes
         |> Enum.filter(fn node ->
-          node.content[:subtype] == :content_artifact and
-          node.content[:content_type] == content_type
+          Map.get(node.content, :subtype) == :content_artifact and
+          Map.get(node.content, :content_type) == content_type
         end)
         |> Enum.map(&node_to_artifact/1)
 
@@ -429,38 +429,38 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
 
   defp node_to_artifact(%Node{} = node) do
     %{
-      id: node.context[:id] || node.id,
-      platform: node.content[:platform],
-      content_type: node.content[:content_type],
-      raw_content: node.content[:raw_content],
-      url: node.content[:url],
-      hash: node.content[:hash],
-      observed_at: node.context[:timestamp],
-      metadata: node.content[:metadata]
+      id: Map.get(node.context, :id) || node.id,
+      platform: Map.get(node.content, :platform),
+      content_type: Map.get(node.content, :content_type),
+      raw_content: Map.get(node.content, :raw_content),
+      url: Map.get(node.content, :url),
+      hash: Map.get(node.content, :hash),
+      observed_at: Map.get(node.context, :timestamp),
+      metadata: Map.get(node.content, :metadata)
     }
   end
   defp node_to_artifact(_), do: nil
 
   defp node_to_metadata(%Node{} = node) do
     %{
-      id: node.context[:id] || node.id,
-      attribute_type: node.content[:attribute_type],
-      attribute_key: node.content[:attribute_key],
-      attribute_value: node.content[:attribute_value],
-      verified: node.content[:verified],
-      verification_source: node.content[:verification_source]
+      id: Map.get(node.context, :id) || node.id,
+      attribute_type: Map.get(node.content, :attribute_type),
+      attribute_key: Map.get(node.content, :attribute_key),
+      attribute_value: Map.get(node.content, :attribute_value),
+      verified: Map.get(node.content, :verified),
+      verification_source: Map.get(node.content, :verification_source)
     }
   end
   defp node_to_metadata(_), do: nil
 
   defp node_to_signal(%Node{} = node) do
     %{
-      id: node.context[:id] || node.id,
-      signal_type: node.content[:signal_type],
-      signal_pattern: node.content[:signal_pattern],
-      signal_strength: node.content[:signal_strength],
-      potential_meanings: node.content[:potential_meanings],
-      requires_interpretation: node.content[:requires_interpretation]
+      id: Map.get(node.context, :id) || node.id,
+      signal_type: Map.get(node.content, :signal_type),
+      signal_pattern: Map.get(node.content, :signal_pattern),
+      signal_strength: Map.get(node.content, :signal_strength),
+      potential_meanings: Map.get(node.content, :potential_meanings),
+      requires_interpretation: Map.get(node.content, :requires_interpretation)
     }
   end
   defp node_to_signal(_), do: nil
@@ -489,7 +489,7 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
         _ -> []
       end
     end)
-    |> Enum.uniq_by(fn edge -> {edge[:from], edge[:to], edge[:relation]} end)
+    |> Enum.uniq_by(fn edge -> {Map.get(edge, :from), Map.get(edge, :to), Map.get(edge, :relation)} end)
   end
 
   defp edge_to_map(%Edge{} = edge) do

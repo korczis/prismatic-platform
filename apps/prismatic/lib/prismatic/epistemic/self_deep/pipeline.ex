@@ -725,7 +725,10 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
           reputation: format_reputation_hypotheses(validation_result.validated),
           role: format_role_hypotheses(validation_result.validated)
         },
-        counterfactuals: if(include_counterfactuals, do: extract_counterfactuals(validation_result.validated), else: nil),
+        counterfactuals:
+          if(include_counterfactuals,
+            do: extract_counterfactuals(validation_result.validated),
+            else: nil),
         confidence_summary: generate_confidence_summary(validation_result.validated),
         observer_perspectives: generate_observer_perspectives(validation_result.validated),
         weak_signals: format_weak_signals(evidence_graph.signals),
@@ -930,8 +933,9 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       high < 0.5
     end)
 
-    warnings = if length(low_confidence) > 0 do
-      ["WARNING: #{length(low_confidence)} hypotheses have low confidence ranges" | warnings]
+    low_confidence_count = length(low_confidence)
+    warnings = if low_confidence_count > 0 do
+      ["WARNING: #{low_confidence_count} hypotheses have low confidence ranges" | warnings]
     else
       warnings
     end
@@ -942,8 +946,9 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       Enum.empty?(conditions)
     end)
 
-    warnings = if length(missing_counterfactuals) > 0 do
-      ["WARNING: #{length(missing_counterfactuals)} hypotheses lack counterfactual conditions" | warnings]
+    missing_count = length(missing_counterfactuals)
+    warnings = if missing_count > 0 do
+      ["WARNING: #{missing_count} hypotheses lack counterfactual conditions" | warnings]
     else
       warnings
     end
