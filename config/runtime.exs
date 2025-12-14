@@ -316,3 +316,8 @@ if is_prod do
       quality: "domain::quality"
     }
 end
+# Add PrismaticDark endpoint configuration if needed
+if is_prod do
+  config :prismatic_dark, PrismaticDarkWeb.Endpoint,
+    http: [:inet6, port: String.to_integer(System.get_env("PORT") || "4000")]
+end

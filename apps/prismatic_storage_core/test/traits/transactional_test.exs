@@ -207,8 +207,8 @@ defmodule PrismaticStorageCore.Traits.TransactionalTest do
         TestTransactionAdapter.transaction(
           adapter,
           fn tx ->
-            {:ok, tx} = TestTransactionAdapter.put(tx, "key1", "value1")
-            {:ok, tx} = TestTransactionAdapter.put(tx, "key2", "value2")
+            {:ok, _tx} = TestTransactionAdapter.put(tx, "key1", "value1")
+            {:ok, _tx} = TestTransactionAdapter.put(tx, "key2", "value2")
             "transaction_successful"
           end,
           []
@@ -509,8 +509,8 @@ defmodule PrismaticStorageCore.Traits.TransactionalTest do
         TestTransactionAdapter.transaction(
           adapter,
           fn tx ->
-            {:ok, tx} = TestTransactionAdapter.put(tx, "key1", "value1")
-            {:ok, tx} = TestTransactionAdapter.put(tx, "key2", "value2")
+            {:ok, _tx} = TestTransactionAdapter.put(tx, "key1", "value1")
+            {:ok, _tx} = TestTransactionAdapter.put(tx, "key2", "value2")
             # Simulate error
             raise "operation failed"
           end,

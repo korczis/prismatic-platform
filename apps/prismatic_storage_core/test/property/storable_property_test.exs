@@ -89,7 +89,7 @@ defmodule PrismaticStorageCore.Property.StorablePropertyTest do
 
     property "generated keys are non-empty when string" do
       check all(
-              key <- string(:alphanumeric, min_length: 1, max_length: 100),
+              _key <- string(:alphanumeric, min_length: 1, max_length: 100),
               max_runs: 100
             ) do
         assert String.key() != []
@@ -238,7 +238,7 @@ defmodule PrismaticStorageCore.Property.StorablePropertyTest do
 
     property "clear removes all keys" do
       check all(batch <- storage_batch(min_size: 5, max_size: 20), max_runs: 50) do
-        state = simulate_batch_put(batch)
+        _state = simulate_batch_put(batch)
         cleared_state = %{}
 
         keys = Enum.map(batch, fn {k, _v} -> k end)
