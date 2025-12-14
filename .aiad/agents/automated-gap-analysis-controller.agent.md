@@ -6,6 +6,32 @@
 - **Specialization**: Automated gap discovery and GitLab issue orchestration
 - **Trigger**: Periodic/event-driven gap analysis
 
+## Agent Specification
+
+```agent-spec yaml
+agent-spec:
+  id: "automated-gap-analysis-controller"
+  version: "1.0.0"
+  name: "Automated Gap Analysis Controller"
+  type: "automation_controller"
+  category: "quality"
+  priority: P1
+
+  capabilities:
+    - Gap detection
+    - Atomic decomposition
+    - GitLab integration
+    - Intelligence reporting
+
+  tools:
+    - Read
+    - Write
+    - Grep
+    - Glob
+    - WebFetch
+    - Bash
+```
+
 ## Description
 Automated gap analysis controller that periodically scans the platform for gaps and automatically creates GitLab issues using atomic decomposition methodology.
 

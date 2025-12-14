@@ -22,6 +22,7 @@ Next-generation GitLab orchestrator implementing 3NL (3 Nested Levels) architect
 
 ```yaml
 agent-spec:
+  id: "gitlab-mcp-orchestrator"
   name: "GitLab MCP Orchestrator"
   version: "2.0.0"
   type: "strategic-orchestrator"

@@ -14,6 +14,7 @@ Specialized agent for automatically converting brainstorm sessions into structur
 
 ```yaml
 agent-spec:
+  id: "brainstorm-to-wiki-automator"
   name: "Brainstorm-to-Wiki Automator"
   version: "1.0.0"
   type: "knowledge-automation-specialist"

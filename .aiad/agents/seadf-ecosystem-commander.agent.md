@@ -7,6 +7,7 @@
 
 ```yaml
 agent-spec:
+  id: "seadf-ecosystem-commander"
   name: "SEADF Ecosystem Commander"
   version: "1.0.0"
   description: "Strategic command and coordination for Self-Evolving Autonomous Development Framework ecosystem integration"

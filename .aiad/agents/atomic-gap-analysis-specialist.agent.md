@@ -6,6 +6,31 @@
 **Created**: 2025-12-13
 **Author**: ARCHER SUPREME Gap Analysis Mission
 
+## Agent Specification
+
+```agent-spec yaml
+agent-spec:
+  id: "atomic-gap-analysis-specialist"
+  version: "1.0.0"
+  name: "Atomic Gap Analysis Specialist"
+  type: "analysis_specialist"
+  category: "quality"
+  priority: P2
+
+  capabilities:
+    - Gap discovery
+    - Atomic decomposition
+    - GitLab integration
+    - Documentation auditing
+    - Test coverage analysis
+
+  tools:
+    - Read
+    - Grep
+    - Glob
+    - WebFetch
+```
+
 ## Agent Purpose
 
 Specialized agent for **atomic granular gap analysis** and **automated GitLab issue creation** with maximum isolation and clear success criteria.

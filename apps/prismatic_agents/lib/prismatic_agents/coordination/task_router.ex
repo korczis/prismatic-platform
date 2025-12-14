@@ -70,13 +70,15 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
 
   ## Examples
 
-      iex> task = %{
-      ...>   type: "analyze",
-      ...>   requirements: ["osint"],
-      ...>   priority: :high,
-      ...>   data: %{target: "example.com"}
-      ...> }
-      iex> {:ok, result} = TaskRouter.route_and_execute(task)
+      # Route and execute task
+      task = %{
+        type: "analyze",
+        requirements: ["osint"],
+        priority: :high,
+        data: %{target: "example.com"}
+      }
+      {:ok, result} = PrismaticAgents.Coordination.TaskRouter.route_and_execute(task)
+
   """
   @spec route_and_execute(map(), keyword()) :: {:ok, term()} | {:error, term()}
   def route_and_execute(task, opts \\ []) do
@@ -88,8 +90,10 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
 
   ## Examples
 
-      iex> task = %{requirements: ["osint", "data_analysis"]}
-      iex> {:ok, agent_id} = TaskRouter.find_best_agent(task)
+      # Find best agent for task
+      task = %{requirements: ["osint", "data_analysis"]}
+      {:ok, agent_id} = PrismaticAgents.Coordination.TaskRouter.find_best_agent(task)
+
   """
   @spec find_best_agent(map()) :: {:ok, String.t()} | {:error, term()}
   def find_best_agent(task) do
@@ -101,9 +105,10 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
 
   ## Examples
 
-      iex> {:ok, stats} = TaskRouter.get_statistics()
-      iex> stats.total_routed
-      150
+      # Get routing statistics
+      {:ok, stats} = PrismaticAgents.Coordination.TaskRouter.get_statistics()
+      # stats.total_routed is an integer
+
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do

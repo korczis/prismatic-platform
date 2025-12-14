@@ -14,6 +14,7 @@ Specialized agent for automatically converting Claude session context into struc
 
 ```yaml
 agent-spec:
+  id: "session-to-issue-automator"
   name: "Session-to-Issue Automator"
   version: "1.0.0"
   type: "automation-specialist"

@@ -15,6 +15,7 @@ Supreme orchestrator for automatic GitLab integration across all AIAD workflows,
 
 ```yaml
 agent-spec:
+  id: "gitlab-auto-sync-orchestrator"
   name: "GitLab Auto-Sync Orchestrator"
   version: "1.0.0"
   type: "automation-orchestrator"

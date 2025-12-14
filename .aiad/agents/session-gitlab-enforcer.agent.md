@@ -6,6 +6,32 @@
 - **Specialization**: Mandatory GitLab session tracking and lifecycle management
 - **Trigger**: EVERY Claude Code session start (non-optional)
 
+## Agent Specification
+
+```agent-spec yaml
+agent-spec:
+  id: "session-gitlab-enforcer"
+  name: "Session GitLab Enforcer"
+  version: "1.0.0"
+  type: "infrastructure_enforcer"
+  category: "integration"
+  priority: P0
+  authority: "COSMIC_CLEARANCE"
+
+  capabilities:
+    - Session detection
+    - Issue creation
+    - Progress tracking
+    - Lifecycle management
+    - Status synchronization
+
+  tools:
+    - Read
+    - Write
+    - Bash
+    - WebFetch
+```
+
 ## Description
 **MANDATORY SESSION GITLAB TRACKING ENFORCER** that creates, tracks, and manages GitLab issues for EVERY Claude Code session with automatic progress tracking, step-by-step commenting, and complete lifecycle management.
 

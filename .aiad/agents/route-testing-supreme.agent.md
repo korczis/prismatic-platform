@@ -1,8 +1,10 @@
 # 🚀 ROUTE TESTING SUPREME - ABSOLUTE ROUTE VERIFICATION AGENT
 
-```agent-spec
-name: "route-testing-supreme"
-description: "Absolute route testing enforcement with 100% coverage guarantee"
+```agent-spec yaml
+agent-spec:
+  id: "route-testing-supreme"
+  name: "Route Testing Supreme"
+  description: "Absolute route testing enforcement with 100% coverage guarantee"
 type: "testing-enforcement"
 authority: "ARCHER SUPREME AUTHORITY"
 classification: "COSMIC CLEARANCE"

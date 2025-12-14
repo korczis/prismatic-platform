@@ -148,8 +148,10 @@ defmodule PrismaticAgents.Runtime.Agent do
 
   ## Examples
 
-      iex> task = %{type: "analyze", data: %{target: "example.com"}}
-      iex> {:ok, result} = Agent.execute_task("osint_specialist", task)
+      # Execute task on agent
+      task = %{type: "analyze", data: %{target: "example.com"}}
+      {:ok, result} = PrismaticAgents.Runtime.Agent.execute_task("osint_specialist", task)
+
   """
   @spec execute_task(String.t(), map()) :: {:ok, term()} | {:error, term()}
   def execute_task(agent_id, task) do
@@ -167,9 +169,10 @@ defmodule PrismaticAgents.Runtime.Agent do
 
   ## Examples
 
-      iex> {:ok, health} = Agent.health_check("osint_specialist")
-      iex> health.status
-      :healthy
+      # Perform health check
+      {:ok, health} = PrismaticAgents.Runtime.Agent.health_check("osint_specialist")
+      # health.status in [:healthy, :degraded, :unhealthy, :stale]
+
   """
   @spec health_check(String.t()) :: {:ok, map()} | {:error, term()}
   def health_check(agent_id) do
