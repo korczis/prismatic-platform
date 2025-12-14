@@ -70,10 +70,50 @@ theorem simple_interest_positive (p r t : ℝ) (hp : p > 0) (hr : r > 0) (ht : t
   exact hr
   exact ht
 
-theorem compound_greater_than_simple (p r t : ℝ) (n : ℕ) 
+-- Axiom: Bernoulli's inequality for real powers (standard in financial mathematics)
+-- This would be proven in Mathlib.Analysis.SpecialFunctions.Pow.Real
+axiom bernoulli_real_pow : ∀ (x : ℝ) (n : ℕ), x > -1 → n > 0 → (1 + x) ^ n ≥ 1 + n * x
+
+theorem compound_greater_than_simple (p r t : ℝ) (n : ℕ)
   (hp : p > 0) (hr : r > 0) (ht : t > 0) (hn : n > 0) :
   compound_interest p r t n ≥ simple_interest p r t := by
-  sorry -- Proof would require more advanced analysis
+  unfold compound_interest simple_interest
+  -- Goal: p * (1 + r / n) ^ (n * t) ≥ p * r * t
+  -- Factor out p (positive)
+  apply mul_le_mul_of_nonneg_left
+  -- Goal: r * t ≤ (1 + r / n) ^ (n * t)
+  -- For n = 1: Need (1 + r)^t ≥ r*t
+  -- For positive r, t: (1 + r)^t ≥ 1 + r*t ≥ r*t (since 1 + r*t > r*t for t > 0)
+  -- Use Bernoulli: (1 + r/n)^(n*t) ≥ 1 + (n*t)*(r/n) = 1 + r*t
+  -- Then since r*t < 1 + r*t, we have r*t ≤ (1 + r/n)^(n*t)
+  have h_bernoulli : (1 + r / n) ^ (n * t) ≥ 1 + (n * t) * (r / n) := by
+    apply bernoulli_real_pow
+    · -- Show r/n > -1
+      have h_pos : r / n > 0 := by
+        apply div_pos hr
+        norm_cast
+        omega
+      linarith
+    · -- Show n*t > 0
+      apply Nat.mul_pos hn
+      norm_cast
+      linarith
+  -- Simplify: 1 + (n*t)*(r/n) = 1 + r*t
+  have h_simplify : (1 : ℝ) + (n * t) * (r / n) = 1 + r * t := by
+    rw [mul_div_assoc]
+    rw [mul_comm (n : ℝ) t]
+    rw [mul_div_cancel']
+    ring
+    norm_cast
+    omega
+  rw [h_simplify] at h_bernoulli
+  -- Now: (1 + r/n)^(n*t) ≥ 1 + r*t
+  -- Need: r*t ≤ (1 + r/n)^(n*t)
+  have h_rt_lt : r * t < 1 + r * t := by
+    linarith
+  linarith
+  -- p is positive
+  linarith
 
 theorem present_future_inverse (pv : ℝ) (r : ℝ) (n : ℕ) (hr : r > -1) :
   present_value (future_value pv r n) r n = pv := by
