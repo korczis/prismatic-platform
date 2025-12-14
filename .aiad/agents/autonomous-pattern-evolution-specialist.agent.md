@@ -10,7 +10,9 @@
 
 ```yaml
 agent-spec:
-  id: "autonomous-pattern-evolution-specialist"
+  id: "autonomous-pattern-evolution-specialist.v1"
+  aliases:
+    - "autonomous-pattern-evolution-specialist"
   name: "Autonomous Pattern Evolution Specialist"
   description: "Meta-intelligence agent that discovers, codifies, and evolves successful patterns from autonomous development cycles"
   version: "1.0.0"

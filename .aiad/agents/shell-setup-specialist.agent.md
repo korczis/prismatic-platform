@@ -5,7 +5,9 @@ Intelligent shell environment configuration and developer productivity optimizat
 ## Machine-Readable Specification
 
 ```agent-spec yaml
-id: "shell-setup-specialist"
+id: "shell-setup-specialist.v1"
+aliases:
+  - "shell-setup-specialist"
 version: "1.0.0"
 name: "Shell Setup Specialist"
 description: "Expert agent for shell environment configuration, dotfile management, and developer productivity optimization"
