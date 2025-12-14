@@ -112,27 +112,24 @@ defmodule PrismaticStorage.Test.RealBackends do
   end
 
   defp try_docker_redis do
-    # Check if Testcontainers is available
-    if Code.ensure_loaded?(Testcontainers.RedisContainer) do
+    # Check if Testcontainers is available at runtime
+    # Using apply/3 to avoid compile-time module resolution
+    if Code.ensure_loaded?(Testcontainers.RedisContainer) and
+       Code.ensure_loaded?(Testcontainers.Container) do
       Logger.info("[RealBackends] Attempting Docker Redis via Testcontainers...")
 
       try do
-        alias Testcontainers.Container
-        alias Testcontainers.RedisContainer
+        # Use apply to avoid compile-time warning about undefined modules
+        container_result =
+          Testcontainers.RedisContainer
+          |> apply(:new, [])
+          |> then(fn container -> apply(Testcontainers.Container, :start, [container]) end)
 
-        # Redis container configuration
-        # Note: config unused - RedisContainer.new() uses defaults
-        _config = [
-          image: "redis:7-alpine",
-          environment: %{},
-          wait_strategy: [:port]
-        ]
-
-        case RedisContainer.new() |> Container.start() do
+        case container_result do
           {:ok, container} ->
             connection_params = [
-              host: Container.host(container),
-              port: Container.mapped_port(container, 6379),
+              host: apply(Testcontainers.Container, :host, [container]),
+              port: apply(Testcontainers.Container, :mapped_port, [container, 6379]),
               database: 0
             ]
 
