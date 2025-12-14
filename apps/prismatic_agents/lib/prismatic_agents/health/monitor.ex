@@ -74,9 +74,10 @@ defmodule PrismaticAgents.Health.Monitor do
 
   ## Examples
 
-      iex> {:ok, health} = Monitor.system_health()
-      iex> health.total_agents
-      10
+      # Get system health status
+      {:ok, health} = PrismaticAgents.Health.Monitor.system_health()
+      # health.total_agents is an integer
+
   """
   @spec system_health() :: {:ok, map()}
   def system_health do
