@@ -77,7 +77,7 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
   end
 
   def get_coordination_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   def trigger_manual_response(pattern_key, custom_metadata \\ %{}) do

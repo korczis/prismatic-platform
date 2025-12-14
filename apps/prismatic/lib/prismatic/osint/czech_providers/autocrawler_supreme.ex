@@ -194,7 +194,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   """
   @spec get_ml_insights() :: {:ok, map()} | {:error, term()}
   def get_ml_insights do
-    GenServer.call(__MODULE__, :get_ml_insights)
+    GenServer.call(__MODULE__, :get_ml_insights, 10_000)
   end
 
   @doc """
@@ -218,7 +218,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   """
   @spec health_status() :: {:ok, map()} | {:error, term()}
   def health_status do
-    GenServer.call(__MODULE__, :health_status)
+    GenServer.call(__MODULE__, :health_status, 5_000)
   end
 
   @doc """

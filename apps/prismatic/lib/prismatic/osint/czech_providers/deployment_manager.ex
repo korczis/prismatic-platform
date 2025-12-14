@@ -79,7 +79,7 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
   Get current deployment status and health metrics.
   """
   def get_deployment_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """

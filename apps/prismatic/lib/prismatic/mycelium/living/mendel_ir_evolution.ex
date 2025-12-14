@@ -95,7 +95,7 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
   """
   @spec get_evolution_stats() :: map()
   def get_evolution_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   # === GenServer Callbacks ===

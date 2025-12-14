@@ -161,7 +161,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   """
   @spec get_evolution_stats() :: map()
   def get_evolution_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   """
   @spec introspect() :: {:ok, map()} | {:error, term()}
   def introspect do
-    GenServer.call(__MODULE__, :introspect)
+    GenServer.call(__MODULE__, :introspect, 10_000)
   end
 
   @doc """

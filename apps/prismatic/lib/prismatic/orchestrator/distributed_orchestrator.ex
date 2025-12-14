@@ -212,7 +212,7 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
   """
   @spec list_nodes() :: {:ok, [map()]}
   def list_nodes do
-    GenServer.call({:global, __MODULE__}, :list_nodes)
+    GenServer.call({:global, __MODULE__}, :list_nodes, 5_000)
   end
 
   @doc """
@@ -224,7 +224,7 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
   """
   @spec metrics() :: {:ok, map()}
   def metrics do
-    GenServer.call({:global, __MODULE__}, :metrics)
+    GenServer.call({:global, __MODULE__}, :metrics, 5_000)
   end
 
   # === GenServer Callbacks ===

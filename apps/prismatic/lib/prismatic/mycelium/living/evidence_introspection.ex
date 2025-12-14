@@ -73,7 +73,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   """
   @spec introspect_evidence_system() :: {:ok, map()} | {:error, term()}
   def introspect_evidence_system do
-    GenServer.call(__MODULE__, :introspect_system)
+    GenServer.call(__MODULE__, :introspect_system, 10_000)
   end
 
   @doc """
@@ -97,7 +97,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   """
   @spec get_evidence_health() :: map()
   def get_evidence_health do
-    GenServer.call(__MODULE__, :get_health)
+    GenServer.call(__MODULE__, :get_health, 5_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   """
   @spec analyze_evidence_patterns() :: {:ok, map()} | {:error, term()}
   def analyze_evidence_patterns do
-    GenServer.call(__MODULE__, :analyze_patterns)
+    GenServer.call(__MODULE__, :analyze_patterns, 10_000)
   end
 
   @doc """

@@ -252,7 +252,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   Get current evolution status and metrics.
   """
   def get_evolution_status do
-    GenServer.call(__MODULE__, :get_evolution_status)
+    GenServer.call(__MODULE__, :get_evolution_status, 5_000)
   end
 
   @doc """
@@ -266,7 +266,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   Get performance insights and recommendations.
   """
   def get_performance_insights do
-    GenServer.call(__MODULE__, :get_performance_insights)
+    GenServer.call(__MODULE__, :get_performance_insights, 10_000)
   end
 
   @doc """
