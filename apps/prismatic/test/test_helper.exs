@@ -1,7 +1,31 @@
-# Configure ExUnit first (before starting app)
-# E2E tests are excluded by default - run with: mix test --include e2e
+# Test configuration for AutoCrawler validation suite
+# ARCHER SUPREME Step 11: Real-world validation suite
+
+# Configure ExUnit for comprehensive testing
+ExUnit.configure(
+  exclude: [:skip],
+  include: [:integration, :performance, :validation],
+  max_failures: 10,
+  timeout: 300_000,  # 5 minutes for long-running tests
+  trace: false,
+  formatters: [
+    ExUnit.CLIFormatter,
+    ExUnit.JUnitFormatter
+  ]
+)
+
+# Start ExUnit first
 ExUnit.start()
-ExUnit.configure(exclude: [:e2e], timeout: 60_000)
+
+# Configure test environment
+Application.put_env(:prismatic, :test_mode, true)
+Application.put_env(:prismatic, :autocrawler, [
+  max_concurrent_fetchers: 5,
+  default_rate_limit: 10,
+  circuit_breaker_enabled: true,
+  ml_models_enabled: true,
+  evidence_tracking: true
+])
 
 # TEST ENVIRONMENT SETUP
 # Start :prismatic application with env: :test configuration
@@ -63,6 +87,155 @@ end
 
 # Load test support modules
 Code.require_file("test/support/llm_test_config.exs", File.cwd!())
+
+# Helper functions for AutoCrawler test suite
+defmodule AutoCrawlerTestHelpers do
+  @moduledoc """
+  Helper functions for AutoCrawler test suite
+  """
+
+  def start_test_server(port \\ 4001) do
+    # Start simple HTTP server for testing
+    {:ok, _} = Plug.Cowboy.http(
+      TestServer,
+      [],
+      port: port
+    )
+  end
+
+  def stop_test_server do
+    Plug.Cowboy.shutdown(TestServer.HTTP)
+  end
+
+  def generate_test_html(content_type \\ :article) do
+    case content_type do
+      :article ->
+        """
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Test Article</title>
+          <meta name="description" content="Test article for AutoCrawler validation">
+        </head>
+        <body>
+          <article>
+            <h1>Test Article Title</h1>
+            <p>This is test content for AutoCrawler validation.</p>
+            <p>Multiple paragraphs for better feature extraction.</p>
+          </article>
+        </body>
+        </html>
+        """
+
+      :product ->
+        """
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Test Product</title>
+        </head>
+        <body>
+          <div class="product">
+            <h1>Test Product Name</h1>
+            <div class="price">$99.99</div>
+            <div class="description">Product description here</div>
+            <button>Add to Cart</button>
+          </div>
+        </body>
+        </html>
+        """
+
+      :search ->
+        """
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Search Results</title>
+        </head>
+        <body>
+          <form>
+            <input type="search" name="q">
+            <button type="submit">Search</button>
+          </form>
+          <div class="results">
+            <a href="/result1">Result 1</a>
+            <a href="/result2">Result 2</a>
+          </div>
+        </body>
+        </html>
+        """
+    end
+  end
+
+  def cleanup_test_data do
+    # Clean up any test data
+    try do
+      :ets.delete_all_objects(:autocrawler_runs)
+      :ets.delete_all_objects(:autocrawler_evidence)
+    rescue
+      _ -> :ok  # Tables might not exist
+    end
+  end
+
+  def wait_for_process(process_name, timeout \\ 5000) do
+    end_time = System.monotonic_time(:millisecond) + timeout
+    wait_for_process_loop(process_name, end_time)
+  end
+
+  defp wait_for_process_loop(process_name, end_time) do
+    if System.monotonic_time(:millisecond) > end_time do
+      {:error, :timeout}
+    else
+      case Process.whereis(process_name) do
+        nil ->
+          :timer.sleep(100)
+          wait_for_process_loop(process_name, end_time)
+        pid when is_pid(pid) ->
+          {:ok, pid}
+      end
+    end
+  end
+end
+
+# Test server for controlled testing
+defmodule TestServer do
+  use Plug.Router
+
+  plug Plug.Logger
+  plug :match
+  plug :dispatch
+
+  get "/" do
+    send_resp(conn, 200, AutoCrawlerTestHelpers.generate_test_html(:article))
+  end
+
+  get "/product" do
+    send_resp(conn, 200, AutoCrawlerTestHelpers.generate_test_html(:product))
+  end
+
+  get "/search" do
+    send_resp(conn, 200, AutoCrawlerTestHelpers.generate_test_html(:search))
+  end
+
+  get "/slow" do
+    :timer.sleep(2000)
+    send_resp(conn, 200, "Slow response")
+  end
+
+  get "/error" do
+    send_resp(conn, 500, "Internal Server Error")
+  end
+
+  get "/json" do
+    conn
+    |> put_resp_content_type("application/json")
+    |> send_resp(200, ~s({"message": "test data", "timestamp": "#{DateTime.utc_now()}"}))
+  end
+
+  match _ do
+    send_resp(conn, 404, "Not Found")
+  end
+end
 
 # Test helper module for database management
 defmodule PrismaticTest.DatabaseHelpers do
