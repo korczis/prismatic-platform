@@ -448,6 +448,43 @@ defmodule Prismatic.Umbrella.MixProject do
         "test.integration",
         "test.contract",
         "test.property"
+      ],
+
+      # 🏆 ARCHER SUPREME - ABSOLUTE ROUTE TESTING ENFORCEMENT
+      "test.routes.comprehensive": [
+        "route.testing.supreme.discover",
+        "route.testing.supreme.analyze",
+        "route.testing.supreme.generate --missing-tests",
+        "route.testing.supreme.verify --comprehensive"
+      ],
+
+      "route.testing.supreme.discover": ["run -e RouteTestingSupreme.Discovery.discover()"],
+      "route.testing.supreme.analyze": ["run -e RouteTestingSupreme.Analysis.analyze()"],
+      "route.testing.supreme.generate": ["run -e RouteTestingSupreme.Generator.generate_missing_tests()"],
+      "route.testing.supreme.verify": [
+        "test --include=route_testing",
+        "test.routes.performance",
+        "test.routes.security",
+        "test.routes.coverage"
+      ],
+
+      "test.routes.performance": ["run -e RouteTestingSupreme.Performance.benchmark_all()"],
+      "test.routes.security": ["run -e RouteTestingSupreme.Security.scan_all()"],
+      "test.routes.coverage": ["run -e RouteTestingSupreme.Coverage.verify_minimum(95)"],
+
+      # Session-end protocol - MANDATORY before ending any session
+      "session.end.verify": [
+        "compile --warnings-as-errors",
+        "credo --strict",
+        "test.routes.comprehensive",
+        "route.testing.supreme.session_report"
+      ],
+
+      "route.testing.supreme.session_report": ["run -e RouteTestingSupreme.Reporting.session_complete()"],
+
+      # 🛡️ ENFORCEMENT HOOKS - Automatic route testing integration
+      "enforce.routes": [
+        "session.end.verify"
       ]
     ]
   end

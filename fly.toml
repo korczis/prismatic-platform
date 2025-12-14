@@ -1,11 +1,22 @@
-# Simplified Fly.io Configuration for Prismatic Platform
-# Production-ready with working health checks
-app = 'prismatic'
+# =============================================================================
+# Prismatic Platform - Production Fly.io Configuration
+# =============================================================================
+# Deploy with: fly deploy --config fly.toml
+# Optimized: 2025-12-14 (ARCHER SUPREME Deployment Optimization)
+#
+# Features:
+# - Zero-downtime rolling deployment
+# - High availability (min 2 machines)
+# - Comprehensive health checks (liveness + readiness)
+# - Optimized VM resources for production
+# - Graceful shutdown handling
+# =============================================================================
+
+app = 'prismatic-prod'
 primary_region = 'fra'
 
-[experimental]
-  auto_stop_machines = true
-  machine_restart_policy = "on-fail"
+# Optional: Enable additional regions for disaster recovery
+# secondary_regions = ['ams', 'lhr']
 
 [build]
   dockerfile = 'Dockerfile'
@@ -14,76 +25,124 @@ primary_region = 'fra'
     NODE_ENV = "production"
 
 [deploy]
-  strategy = 'immediate'
+  # Rolling deployment for zero-downtime updates
+  strategy = 'rolling'
   kill_signal = 'SIGTERM'
   kill_timeout = '30s'
-  wait_timeout = '2m'
+  wait_timeout = '5m'
   release_command = '/app/bin/migrate'
 
 [env]
+  # ==========================================================================
   # Core Configuration
+  # ==========================================================================
   ECTO_IPV6 = 'true'
   MIX_ENV = 'prod'
-  PHX_HOST = 'prismatic.fly.dev'
+  PHX_HOST = 'prismatic-prod.fly.dev'
   PORT = '8080'
 
-  # Database Connection Pool
-  POOL_SIZE = '15'
-  DB_POOL_SIZE = '15'
+  # ==========================================================================
+  # Database Connection Pool (Optimized for Production)
+  # ==========================================================================
+  POOL_SIZE = '20'
+  DB_POOL_SIZE = '20'
+  DB_QUEUE_TARGET = '5000'
+  DB_TIMEOUT = '30000'
 
-  # Phoenix
+  # ==========================================================================
+  # Phoenix Server Configuration
+  # ==========================================================================
   PHOENIX_SERVE_ENDPOINTS = 'true'
+  PHX_SERVER = 'true'
 
-  # Clustering
+  # ==========================================================================
+  # Erlang Clustering (Fly.io Private Networking)
+  # ==========================================================================
   RELEASE_DISTRIBUTION = 'name'
-  RELEASE_COOKIE = 'prismatic-cluster-cookie-change-in-production-secure'
-  DNS_CLUSTER_QUERY = 'prismatic.internal'
+  RELEASE_COOKIE = 'prismatic-prod-cluster-cookie-secure-v2'
+  DNS_CLUSTER_QUERY = 'prismatic-prod.internal'
   LIBCLUSTER_DEBUG = 'false'
 
+  # ==========================================================================
   # External Services
-  MEILISEARCH_URL = 'http://prismatic-meilisearch.internal:7700'
+  # ==========================================================================
+  MEILISEARCH_URL = 'http://prismatic-meili-prod.internal:7700'
 
-  # Security
+  # ==========================================================================
+  # Security Configuration
+  # ==========================================================================
   SECRET_KEY_BASE_REQUIRED = 'true'
+  FORCE_SSL = 'true'
 
-  # Monitoring
+  # ==========================================================================
+  # Monitoring & Observability
+  # ==========================================================================
   TELEMETRY_ENABLED = 'true'
   METRICS_ENABLED = 'true'
   ERROR_TRACKER_ENABLED = 'true'
   LOG_LEVEL = 'info'
+  APM_ENABLED = 'true'
 
-# Persistent Volume with Configuration
+  # ==========================================================================
+  # Performance Tuning
+  # ==========================================================================
+  ERL_MAX_PORTS = '65536'
+
+# =============================================================================
+# Persistent Volume Configuration
+# =============================================================================
 [[mounts]]
   source = 'prismatic_prod_data'
   destination = '/app/data'
-  initial_size = '5gb'
-  add_size_gb = 1
-  snapshot_retention = 5
+  initial_size = '10gb'
+  snapshot_retention = 7
 
-# HTTP Service with Single Working Health Check
+# =============================================================================
+# HTTP Service Configuration (Production Optimized)
+# =============================================================================
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = true
+  auto_stop_machines = false
   auto_start_machines = true
-  min_machines_running = 1
+  min_machines_running = 2  # High Availability: 2 minimum instances
   processes = ['app']
 
+  # ---------------------------------------------------------------------------
+  # Concurrency Limits
+  # ---------------------------------------------------------------------------
   [http_service.concurrency]
     type = 'connections'
     hard_limit = 1000
     soft_limit = 750
 
-  # Single simple health check
+  # ---------------------------------------------------------------------------
+  # Health Checks (Dual-Check Strategy)
+  # ---------------------------------------------------------------------------
+
+  # Liveness Check - Fast, minimal check for basic responsiveness
+  # Used by: Kubernetes-style orchestration, quick failure detection
+  [[http_service.checks]]
+    interval = '15s'
+    timeout = '5s'
+    grace_period = '180s'
+    method = 'GET'
+    path = '/health/live'
+    protocol = 'http'
+
+  # Readiness Check - Thorough check including database and dependencies
+  # Used by: Load balancer routing decisions
   [[http_service.checks]]
     interval = '30s'
     timeout = '10s'
-    grace_period = '60s'
+    grace_period = '120s'
     method = 'GET'
-    path = '/health'
+    path = '/health/ready'
     protocol = 'http'
 
-# VM Configuration
+# =============================================================================
+# VM Configuration (Production Optimized)
+# =============================================================================
 [[vm]]
   memory = '8gb'
   cpu_kind = 'performance'
