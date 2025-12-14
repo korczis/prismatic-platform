@@ -595,7 +595,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
         Retrying in #{delay}ms...
         """)
 
-        # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+        # ARCHER SUPREME FIX: Use receive/after instead of blocking sleep
         receive do
           :retry_now ->
             check_meilisearch_health(adapter, attempts - 1, delay * 2)
@@ -623,7 +623,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
         Retrying in #{delay}ms...
         """)
 
-        # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+        # ARCHER SUPREME FIX: Use receive/after instead of blocking sleep
         receive do
           :retry_now ->
             check_meilisearch_health(adapter, attempts - 1, delay * 2)

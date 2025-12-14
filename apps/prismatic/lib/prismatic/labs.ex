@@ -692,7 +692,12 @@ defmodule Prismatic.Labs do
         }
 
         send(subscriber_pid, {:visitor_event, event})
-        Process.sleep(500 + :rand.uniform(1500))
+
+        # ARCHER SUPREME FIX: Use receive/after instead of blocking sleep
+        receive do
+        after
+          500 + :rand.uniform(1500) -> :ok
+        end
       end
     end)
   end
