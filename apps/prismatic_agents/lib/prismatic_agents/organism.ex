@@ -303,7 +303,7 @@ defmodule PrismaticAgents.Organism do
   end
 
   @spec evaluate_distributed_coherence(t()) :: float()
-  defp evaluate_distributed_coherence(state) do
+  defp evaluate_distributed_coherence(_state) do
     # Measure how well this organism contributes to ecosystem coherence
     ecosystem_health = PrismaticAgents.Ecosystem.DistributedRegistry.ecosystem_health()
 

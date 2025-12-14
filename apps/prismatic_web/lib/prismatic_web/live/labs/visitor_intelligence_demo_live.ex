@@ -40,15 +40,6 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
     handle_tracker_ready_with_fingerprint(visitor_id, fingerprint, socket)
   end
 
-  defp handle_tracker_ready_with_fingerprint(visitor_id, fingerprint, socket) do
-    {:noreply,
-     socket
-     |> assign(:tracker_loaded, true)
-     |> assign(:visitor_id, visitor_id)
-     |> assign(:fingerprint, fingerprint)}
-  end
-
-  @impl true
   def handle_event("tracker_ready", %{"visitorId" => visitor_id}, socket) do
     handle_tracker_ready_without_fingerprint(visitor_id, socket)
   end
@@ -57,21 +48,13 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
     handle_tracker_ready_without_fingerprint(visitor_id, socket)
   end
 
-  defp handle_tracker_ready_without_fingerprint(visitor_id, socket) do
-    {:noreply,
-     socket
-     |> assign(:tracker_loaded, true)
-     |> assign(:visitor_id, visitor_id)}
+  # Handle case when only fingerprint is provided (error case)
+  def handle_event("tracker_ready", %{"fingerprint" => _fingerprint}, socket) do
+    {:noreply, socket |> assign(:tracker_loaded, true)}
   end
 
   def handle_event("event_sent", _params, socket) do
     {:noreply, assign(socket, :events_sent, socket.assigns.events_sent + 1)}
-  end
-
-  @impl true
-  # Handle case when only fingerprint is provided (error case)
-  def handle_event("tracker_ready", %{"fingerprint" => _fingerprint}, socket) do
-    {:noreply, socket |> assign(:tracker_loaded, true)}
   end
 
   def handle_event("send_test_event", _params, socket) do
@@ -94,6 +77,22 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
     end)
 
     {:noreply, assign(socket, :events_sent, socket.assigns.events_sent + 1)}
+  end
+
+  # Helper functions for tracker_ready event handling
+  defp handle_tracker_ready_with_fingerprint(visitor_id, fingerprint, socket) do
+    {:noreply,
+     socket
+     |> assign(:tracker_loaded, true)
+     |> assign(:visitor_id, visitor_id)
+     |> assign(:fingerprint, fingerprint)}
+  end
+
+  defp handle_tracker_ready_without_fingerprint(visitor_id, socket) do
+    {:noreply,
+     socket
+     |> assign(:tracker_loaded, true)
+     |> assign(:visitor_id, visitor_id)}
   end
 
   @impl true

@@ -127,6 +127,7 @@ defmodule Mix.Tasks.Neuroevolve.Convert do
       |> Enum.reduce(0, fn agent_path, count ->
         agent_name = Path.basename(agent_path, ".agent.md")
 
+        # process_agent only returns {:ok, :converted} or {:ok, :already_converted}
         case process_agent(agent_path, agent_name, dry_run, verbose) do
           {:ok, :converted} ->
             Mix.shell().info("  ✅ #{agent_name}")
@@ -134,10 +135,6 @@ defmodule Mix.Tasks.Neuroevolve.Convert do
 
           {:ok, :already_converted} ->
             if verbose, do: Mix.shell().info("  ⏭️  #{agent_name} (already converted)")
-            count
-
-          {:error, reason} ->
-            Mix.shell().error("  ❌ #{agent_name}: #{reason}")
             count
         end
       end)

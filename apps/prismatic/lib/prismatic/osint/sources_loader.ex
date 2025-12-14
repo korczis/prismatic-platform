@@ -658,12 +658,6 @@ defmodule Prismatic.OSINT.SourcesLoader do
     end
   end
 
-  # Legacy function - kept for backward compatibility
-  # @doc false
-  defp load_sources_from_filesystem(show_progress) do
-    load_sources_from_filesystem_optimized(show_progress, true)
-  end
-
   # ARCHER SUPREME OPTIMIZATION: Unified Stream/Enum loader with mode selection
   defp load_sources_from_filesystem_optimized(show_progress, stream_mode) do
     if show_progress do
@@ -739,12 +733,6 @@ defmodule Prismatic.OSINT.SourcesLoader do
     end
   end
 
-  # Original function kept for backward compatibility
-  # @doc false
-  defp load_category_sources(country_code, category_dir) do
-    load_category_sources_stream(country_code, category_dir) |> Enum.to_list()
-  end
-
   # ARCHER SUPREME OPTIMIZATION: Stream-based category sources loading
   defp load_category_sources_stream(country_code, category_dir) do
     category_path = Path.join([@sources_dir, country_code, category_dir])
@@ -760,12 +748,6 @@ defmodule Prismatic.OSINT.SourcesLoader do
       {:error, _reason} ->
         []
     end
-  end
-
-  # Original function kept for backward compatibility
-  # @doc false
-  defp load_subcategory_sources(country_code, category_dir, subcategory_dir) do
-    load_subcategory_sources_stream(country_code, category_dir, subcategory_dir) |> Enum.to_list()
   end
 
   # ARCHER SUPREME OPTIMIZATION: Stream-based subcategory sources loading

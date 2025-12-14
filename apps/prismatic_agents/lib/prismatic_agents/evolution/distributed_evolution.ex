@@ -145,40 +145,28 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
   def handle_call(:evolve_migration, _from, state) do
     Logger.info("Triggering evolution through migration")
 
-    result =
-      case perform_evolution_migration() do
-        {:ok, migrated_count} ->
-          new_metrics = %{
-            state.metrics
-            | total_migrated: state.metrics.total_migrated + migrated_count
-          }
+    # perform_evolution_migration always returns {:ok, count}
+    {:ok, migrated_count} = perform_evolution_migration()
 
-          new_state = %{
-            state
-            | last_migration: DateTime.utc_now(),
-              metrics: new_metrics
-          }
+    new_metrics = %{
+      state.metrics
+      | total_migrated: state.metrics.total_migrated + migrated_count
+    }
 
-          evolution_result = %{
-            eliminated: 0,
-            migrated: migrated_count,
-            mutations: 0,
-            hybrids_created: 0
-          }
+    new_state = %{
+      state
+      | last_migration: DateTime.utc_now(),
+        metrics: new_metrics
+    }
 
-          {:ok, evolution_result, new_state}
+    evolution_result = %{
+      eliminated: 0,
+      migrated: migrated_count,
+      mutations: 0,
+      hybrids_created: 0
+    }
 
-        {:error, reason} ->
-          {{:error, reason}, state}
-      end
-
-    case result do
-      {:ok, evolution_result, new_state} ->
-        {:reply, {:ok, evolution_result}, new_state}
-
-      {{:error, reason}, state} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:reply, {:ok, evolution_result}, new_state}
   end
 
   @impl true
@@ -249,13 +237,9 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
     if should_trigger_migration?(ecosystem_distribution) do
       Logger.info("Triggering automatic ecosystem rebalancing")
 
-      case PrismaticAgents.Ecosystem.DistributedSupervisor.rebalance_ecosystem() do
-        {:ok, result} ->
-          Logger.info("Ecosystem rebalanced: #{result.migrations} migrations")
-
-        {:error, reason} ->
-          Logger.error("Ecosystem rebalancing failed: #{inspect(reason)}")
-      end
+      # rebalance_ecosystem always returns {:ok, result}
+      {:ok, result} = PrismaticAgents.Ecosystem.DistributedSupervisor.rebalance_ecosystem()
+      Logger.info("Ecosystem rebalanced: #{result.migrations} migrations")
     end
 
     schedule_migration_check()
@@ -579,7 +563,7 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
   end
 
   @spec start_hybrid_organism(map(), node()) :: {:ok, String.t()} | {:error, term()}
-  defp start_hybrid_organism(hybrid_spec, target_node) do
+  defp start_hybrid_organism(hybrid_spec, _target_node) do
     case PrismaticAgents.Ecosystem.DistributedSupervisor.start_organism(hybrid_spec) do
       {:ok, _pid} -> {:ok, hybrid_spec.id}
       error -> error

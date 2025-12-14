@@ -375,32 +375,8 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
   defp get_last_activity([]), do: nil
   defp get_last_activity([latest | _]), do: latest.timestamp
 
-  defp apply_filters(entries, nil, nil), do: entries
-
-  defp apply_filters(entries, namespace_filter, nil) when namespace_filter != nil do
-    Enum.filter(entries, &(&1.namespace == namespace_filter))
-  end
-
-  defp apply_filters(entries, nil, key_pattern) when key_pattern != nil do
-    pattern = key_pattern |> String.replace("*", ".*") |> then(&("^" <> &1 <> "$"))
-
-    case Regex.compile(pattern) do
-      {:ok, regex} ->
-        Enum.filter(entries, &Regex.match?(regex, &1.key))
-
-      {:error, _} ->
-        entries
-    end
-  end
-
-  defp apply_filters(entries, namespace_filter, key_pattern) do
-    entries
-    |> apply_filters(namespace_filter, nil)
-    |> apply_filters(nil, key_pattern)
-  end
-
   # Helper for :ets.foldl filtering
-  defp passes_filters?(entry, nil, nil), do: true
+  defp passes_filters?(_entry, nil, nil), do: true
   defp passes_filters?(entry, namespace_filter, nil), do: entry.namespace == namespace_filter
   defp passes_filters?(entry, nil, key_pattern) do
     pattern = key_pattern |> String.replace("*", ".*") |> then(&("^" <> &1 <> "$"))

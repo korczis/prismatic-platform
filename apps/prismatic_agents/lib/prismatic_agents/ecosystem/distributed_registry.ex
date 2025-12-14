@@ -269,9 +269,11 @@ defmodule PrismaticAgents.Ecosystem.DistributedRegistry do
     fitness_variance = calculate_variance(fitness_scores)
 
     # Lower variance = higher coherence
-    case fitness_variance do
-      0.0 -> 1.0
-      variance -> 1.0 / (1.0 + variance)
+    # Note: Using comparison instead of pattern matching to avoid OTP 27+ float matching issues
+    if fitness_variance == 0.0 do
+      1.0
+    else
+      1.0 / (1.0 + fitness_variance)
     end
   end
 

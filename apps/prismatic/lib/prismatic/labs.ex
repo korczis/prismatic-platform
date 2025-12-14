@@ -530,9 +530,11 @@ defmodule Prismatic.Labs do
 
   defp get_visitor_stats_from_context do
     # Try to get real stats from PrismaticVisitorIntelligence.Context
+    # Using apply/3 to avoid compile-time module resolution
+    module = Module.concat([PrismaticVisitorIntelligence, Context])
     try do
-      if Code.ensure_loaded?(PrismaticVisitorIntelligence.Context) do
-        case PrismaticVisitorIntelligence.Context.get_dashboard_stats() do
+      if Code.ensure_loaded?(module) and function_exported?(module, :get_dashboard_stats, 0) do
+        case apply(module, :get_dashboard_stats, []) do
           {:ok, stats} -> transform_context_stats(stats)
           _ -> generate_real_stats()
         end
@@ -599,17 +601,20 @@ defmodule Prismatic.Labs do
 
   defp enrich_ip_address(ip_address) do
     # Try to use real enrichment from PrismaticVisitorIntelligence
+    # Using Module.concat and apply/3 to avoid compile-time module resolution
+    module = Module.concat([PrismaticVisitorIntelligence, Enrichment, IPIntelligence])
     try do
-      if Code.ensure_loaded?(PrismaticVisitorIntelligence.Enrichment.IPIntelligence) do
-        case PrismaticVisitorIntelligence.Enrichment.IPIntelligence.enrich(ip_address) do
+      if Code.ensure_loaded?(module) and function_exported?(module, :lookup, 1) do
+        # Use lookup function
+        case apply(module, :lookup, [ip_address]) do
           {:ok, enrichment} ->
             %{
               country: Map.get(enrichment, :country_code, "Unknown"),
               city: Map.get(enrichment, :city, "Unknown"),
-              company: Map.get(enrichment, :org_name, "Unknown"),
+              company: Map.get(enrichment, :org, "Unknown"),
               industry: Map.get(enrichment, :industry, nil),
-              risk_score: Map.get(enrichment, :risk_score, 0.0),
-              is_bot: Map.get(enrichment, :is_bot, false),
+              risk_score: if(Map.get(enrichment, :is_datacenter, false), do: 0.7, else: 0.2),
+              is_bot: Map.get(enrichment, :is_proxy, false) or Map.get(enrichment, :is_datacenter, false),
               isp: Map.get(enrichment, :isp, nil),
               asn: Map.get(enrichment, :asn, nil)
             }
@@ -654,9 +659,11 @@ defmodule Prismatic.Labs do
 
   defp get_sessions_for_ip(ip_address) do
     # Try to get real sessions from Context
+    # Using Module.concat and apply/3 to avoid compile-time module resolution
+    module = Module.concat([PrismaticVisitorIntelligence, Context])
     try do
-      if Code.ensure_loaded?(PrismaticVisitorIntelligence.Context) do
-        case PrismaticVisitorIntelligence.Context.get_sessions_by_ip(ip_address) do
+      if Code.ensure_loaded?(module) and function_exported?(module, :get_sessions_by_ip, 1) do
+        case apply(module, :get_sessions_by_ip, [ip_address]) do
           {:ok, sessions} -> Enum.take(sessions, 10)
           _ -> []
         end

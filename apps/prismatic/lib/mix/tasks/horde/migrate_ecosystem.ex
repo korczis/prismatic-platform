@@ -98,15 +98,10 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
       |> Enum.reduce(%{success_count: 0, errors: []}, fn phase, acc ->
         Mix.shell().info("\n🔄 Executing #{phase}...")
 
-        case execute_migration_phase(phase, cluster_nodes, ecosystem_state, dry_run, verbose) do
-          {:ok, result} ->
-            Mix.shell().info("  ✅ #{phase}: #{result.summary}")
-            %{acc | success_count: acc.success_count + 1}
-
-          {:error, error} ->
-            Mix.shell().error("  ❌ #{phase}: #{error}")
-            %{acc | errors: [error | acc.errors]}
-        end
+        # execute_migration_phase always returns {:ok, result}
+        {:ok, result} = execute_migration_phase(phase, cluster_nodes, ecosystem_state, dry_run, verbose)
+        Mix.shell().info("  ✅ #{phase}: #{result.summary}")
+        %{acc | success_count: acc.success_count + 1}
       end)
 
     # Summary
@@ -206,7 +201,7 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
   end
 
   # Phase 4: Specialist Migration - L3-L4 knowledge producers
-  defp execute_migration_phase(:specialist_migration, cluster_nodes, ecosystem_state, dry_run, verbose) do
+  defp execute_migration_phase(:specialist_migration, cluster_nodes, ecosystem_state, dry_run, _verbose) do
     specialist_organisms = filter_organisms_by_level(ecosystem_state, [3, 4])
 
     if dry_run do
@@ -233,7 +228,7 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
   end
 
   # Phase 5: Utility Migration - L5 decomposers
-  defp execute_migration_phase(:utility_migration, cluster_nodes, ecosystem_state, dry_run, verbose) do
+  defp execute_migration_phase(:utility_migration, cluster_nodes, ecosystem_state, dry_run, _verbose) do
     utility_organisms = filter_organisms_by_level(ecosystem_state, [5])
 
     if dry_run do
@@ -256,7 +251,7 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
   end
 
   # Phase 6: Optimization - Ecosystem optimization
-  defp execute_migration_phase(:optimization, cluster_nodes, ecosystem_state, dry_run, verbose) do
+  defp execute_migration_phase(:optimization, cluster_nodes, _ecosystem_state, dry_run, verbose) do
     if dry_run do
       Mix.shell().info("  [DRY RUN] Would optimize distributed ecosystem")
       {:ok, %{summary: "Optimization planned"}}
@@ -383,14 +378,9 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
     end
   end
 
-  defp select_optimal_specialist_node(organism, cluster_nodes) do
+  defp select_optimal_specialist_node(_organism, cluster_nodes) do
     # Would analyze organism requirements and node capabilities
     Enum.random(cluster_nodes)
-  end
-
-  defp select_optimal_node(_organism, distribution_strategy) do
-    # Select optimal node based on distribution strategy
-    Map.get(distribution_strategy, :target_node, Node.self())
   end
 
   defp parse_phase(nil), do: nil
@@ -462,7 +452,7 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
     }
   end
 
-  defp execute_rollback(dry_run, verbose) do
+  defp execute_rollback(dry_run, _verbose) do
     Mix.shell().info("🔄 Rolling back to local OTP supervision...")
 
     if dry_run do

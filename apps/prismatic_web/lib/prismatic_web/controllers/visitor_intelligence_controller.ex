@@ -814,9 +814,22 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
 
   defp persist_event_to_db(event) do
     # Integration with PrismaticVisitorIntelligence if available
+    # Uses get_or_create_session to update session with event data
     if Code.ensure_loaded?(PrismaticVisitorIntelligence.Context) do
       try do
-        PrismaticVisitorIntelligence.Context.create_event(event)
+        case PrismaticVisitorIntelligence.Context.get_or_create_session(%{
+          session_id: event[:session_id],
+          ip_address: event[:ip_address],
+          user_agent: event[:user_agent]
+        }) do
+          {:ok, session} ->
+            # Update session with event
+            PrismaticVisitorIntelligence.Context.update_session(session, %{
+              page_url: event[:page_url],
+              event_type: event[:event_type]
+            })
+          _ -> :ok
+        end
       rescue
         _ -> :ok
       end
@@ -824,10 +837,15 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   end
 
   defp persist_fingerprint_to_db(fingerprint) do
-    # Integration with PrismaticVisitorIntelligence if available
+    # Fingerprint data is stored as part of session metadata
+    # using get_or_create_session with fingerprint in attrs
     if Code.ensure_loaded?(PrismaticVisitorIntelligence.Context) do
       try do
-        PrismaticVisitorIntelligence.Context.create_fingerprint(fingerprint)
+        PrismaticVisitorIntelligence.Context.get_or_create_session(%{
+          session_id: fingerprint[:session_id],
+          visitor_fingerprint: fingerprint[:hash],
+          ip_address: fingerprint[:ip_address]
+        })
       rescue
         _ -> :ok
       end
