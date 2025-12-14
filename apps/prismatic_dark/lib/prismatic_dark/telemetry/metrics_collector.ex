@@ -10,7 +10,7 @@ defmodule PrismaticDark.Telemetry.MetricsCollector do
   end
 
   def get_current_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @impl true

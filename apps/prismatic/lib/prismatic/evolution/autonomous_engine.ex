@@ -141,7 +141,7 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   Get current system health and evolution recommendations.
   """
   def get_evolution_recommendations do
-    GenServer.call(__MODULE__, :get_evolution_recommendations)
+    GenServer.call(__MODULE__, :get_evolution_recommendations, 10_000)
   end
 
   @doc """
@@ -155,7 +155,7 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   Get autonomous engine status and statistics.
   """
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """

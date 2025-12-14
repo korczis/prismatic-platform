@@ -276,7 +276,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -284,7 +284,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 5_000)
   end
 
   # ============================================================================

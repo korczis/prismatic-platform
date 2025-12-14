@@ -257,7 +257,7 @@ defmodule Prismatic.Formal.ProofGenerator do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   # ============================================================================

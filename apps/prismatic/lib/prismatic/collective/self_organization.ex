@@ -254,7 +254,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec get_topology() :: {:ok, map()}
   def get_topology do
-    GenServer.call(__MODULE__, :get_topology)
+    GenServer.call(__MODULE__, :get_topology, 5_000)
   end
 
   @doc """
@@ -262,7 +262,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -270,7 +270,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 5_000)
   end
 
   # ============================================================================

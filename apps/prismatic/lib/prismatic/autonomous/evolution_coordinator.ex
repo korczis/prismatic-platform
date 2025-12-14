@@ -107,7 +107,7 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
   """
   @spec get_best() :: {:ok, individual() | nil}
   def get_best do
-    GenServer.call(__MODULE__, :get_best)
+    GenServer.call(__MODULE__, :get_best, 5_000)
   end
 
   @doc """
@@ -123,7 +123,7 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 5_000)
   end
 
   # ============================================================================

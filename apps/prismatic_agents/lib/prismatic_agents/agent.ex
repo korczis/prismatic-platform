@@ -82,7 +82,7 @@ defmodule PrismaticAgents.Agent do
       """
       @spec coordinate(term(), term()) :: term()
       def coordinate(agent_id, request) do
-        GenServer.call(via_tuple(agent_id), {:coordinate, request})
+        GenServer.call(via_tuple(agent_id), {:coordinate, request}, 10_000)
       end
 
       @doc """
@@ -90,7 +90,7 @@ defmodule PrismaticAgents.Agent do
       """
       @spec get_state(term()) :: {:ok, term()} | {:error, term()}
       def get_state(agent_id) do
-        GenServer.call(via_tuple(agent_id), :get_state)
+        GenServer.call(via_tuple(agent_id), :get_state, 5_000)
       end
 
       @doc """
@@ -98,7 +98,7 @@ defmodule PrismaticAgents.Agent do
       """
       @spec get_metrics(term()) :: {:ok, term()} | {:error, term()}
       def get_metrics(agent_id) do
-        GenServer.call(via_tuple(agent_id), :get_metrics)
+        GenServer.call(via_tuple(agent_id), :get_metrics, 5_000)
       end
 
       # Server Callbacks

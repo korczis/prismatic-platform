@@ -229,7 +229,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   """
   @spec get_entropy() :: {:ok, float()}
   def get_entropy do
-    GenServer.call(__MODULE__, :get_entropy)
+    GenServer.call(__MODULE__, :get_entropy, 5_000)
   end
 
   @doc """
@@ -237,7 +237,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   """
   @spec get_steering_vectors() :: {:ok, list(steering_vector())}
   def get_steering_vectors do
-    GenServer.call(__MODULE__, :get_steering_vectors)
+    GenServer.call(__MODULE__, :get_steering_vectors, 5_000)
   end
 
   @doc """
@@ -253,7 +253,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -261,7 +261,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 5_000)
   end
 
   # ============================================================================

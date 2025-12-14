@@ -30,10 +30,9 @@ defmodule Prismatic.GitLab.BoundedCoordinator do
   @doc """
   Execute a GenServer call with bounded timeout and circuit breaker protection.
 
-  Replaces:
-    GenServer.call(server, request, :infinity)
-  With:
-    BoundedCoordinator.safe_call(server, request, opts)
+  Replaces unbounded GenServer.call with safe bounded call.
+  Instead of: `GenServer.call(server, request)` (or infinite timeout)
+  Use: `BoundedCoordinator.safe_call(server, request, opts)`
   """
   def safe_call(server, request, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
@@ -46,7 +45,7 @@ defmodule Prismatic.GitLab.BoundedCoordinator do
   Get circuit breaker status for monitoring.
   """
   def get_circuit_status do
-    GenServer.call(__MODULE__, :get_circuit_status)
+    GenServer.call(__MODULE__, :get_circuit_status, 5_000)
   end
 
   # GenServer Implementation

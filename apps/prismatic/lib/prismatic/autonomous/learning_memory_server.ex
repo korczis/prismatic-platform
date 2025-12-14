@@ -134,7 +134,7 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
   """
   @spec get_insights() :: {:ok, [insight()]}
   def get_insights do
-    GenServer.call(__MODULE__, :get_insights)
+    GenServer.call(__MODULE__, :get_insights, 5_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -150,7 +150,7 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
   """
   @spec export_patterns() :: {:ok, map()}
   def export_patterns do
-    GenServer.call(__MODULE__, :export_patterns)
+    GenServer.call(__MODULE__, :export_patterns, 5_000)
   end
 
   @doc """

@@ -10,7 +10,7 @@ defmodule PrismaticDark.Telemetry.EducationalAnalytics do
   end
 
   def get_analytics do
-    GenServer.call(__MODULE__, :get_analytics)
+    GenServer.call(__MODULE__, :get_analytics, 5_000)
   end
 
   @impl true

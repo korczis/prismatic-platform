@@ -191,7 +191,7 @@ defmodule Prismatic.Collective.ConsensusEngine do
   """
   @spec get_leader() :: {:ok, node_id()} | {:error, :no_leader}
   def get_leader do
-    GenServer.call(__MODULE__, :get_leader)
+    GenServer.call(__MODULE__, :get_leader, 5_000)
   end
 
   @doc """
@@ -223,7 +223,7 @@ defmodule Prismatic.Collective.ConsensusEngine do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -231,7 +231,7 @@ defmodule Prismatic.Collective.ConsensusEngine do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 5_000)
   end
 
   # ============================================================================
