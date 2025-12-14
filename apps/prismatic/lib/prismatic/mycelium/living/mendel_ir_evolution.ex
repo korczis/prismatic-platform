@@ -278,13 +278,13 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
     # Get historical executions for similar params
     history = Map.get(execution_history, gene.instruction_type, [])
 
-    if length(history) > 0 do
+    if !Enum.empty?(history) do
       # Find executions with similar parameters
       similar = Enum.filter(history, fn exec ->
         param_similarity(exec.params, gene.parameters) > 0.7
       end)
 
-      if length(similar) > 0 do
+      if !Enum.empty?(similar) do
         # Average fitness of similar executions
         Enum.sum(Enum.map(similar, & &1.fitness)) / length(similar)
       else
@@ -403,7 +403,7 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
     params = gene.parameters
     keys = Map.keys(params)
 
-    if length(keys) > 0 do
+    if !Enum.empty?(keys) do
       key_to_mutate = Enum.random(keys)
       current_value = Map.get(params, key_to_mutate)
 

@@ -742,7 +742,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       # Second message should include first in context
       expect(Prismatic.LLM, :chat, fn prompt, context, _opts ->
         # Should have conversation history
-        assert length(context.history) > 0
+        assert !Enum.empty?(context.history)
 
         {:ok, "Second response"}
       end)

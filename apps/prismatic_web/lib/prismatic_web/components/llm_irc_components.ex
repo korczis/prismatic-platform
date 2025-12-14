@@ -622,7 +622,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
                 "text-xs",
                 character_count_class(@value, @max_length)
               ]}>
-                {String.length(@value)}/{@max_length}
+                {String.length(@value) > 0}/{@max_length}
               </span>
             <% end %>
           </div>

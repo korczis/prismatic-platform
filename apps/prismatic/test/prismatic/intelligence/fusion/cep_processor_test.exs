@@ -172,14 +172,15 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
       })
 
       # Process events in sequence
-      event1 = %{source_type: :osint, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      event1 = %{source_type: :osint, data: %{}, timestamp: now}
       {:ok, matches1} = CEPProcessor.process_event(event1)
 
       # First event shouldn't complete the sequence
       assert matches1 == []
 
       # Second event should complete it
-      event2 = %{source_type: :metrics, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
+      event2 = %{source_type: :metrics, data: %{}, timestamp: now}
       {:ok, matches2} = CEPProcessor.process_event(event2)
 
       assert length(matches2) == 1
@@ -199,13 +200,18 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
       })
 
       # Start sequence
-      CEPProcessor.process_event(%{source_type: :osint, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      CEPProcessor.process_event(%{source_type: :osint, data: %{}, timestamp: now})
 
       # Interrupt with different type
-      CEPProcessor.process_event(%{source_type: :api, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+      CEPProcessor.process_event(%{source_type: :api, data: %{}, timestamp: now})
 
       # Try to complete - should not match
-      {:ok, matches} = CEPProcessor.process_event(%{source_type: :metrics, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+      {:ok, matches} = CEPProcessor.process_event(%{
+        source_type: :metrics,
+        data: %{},
+        timestamp: now
+      })
 
       # Sequence was reset, so no match
       assert matches == []
@@ -226,9 +232,14 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
       })
 
       # Process events in any order
-      CEPProcessor.process_event(%{source_type: :metrics, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
-      CEPProcessor.process_event(%{source_type: :osint, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
-      {:ok, matches} = CEPProcessor.process_event(%{source_type: :api, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      CEPProcessor.process_event(%{source_type: :metrics, data: %{}, timestamp: now})
+      CEPProcessor.process_event(%{source_type: :osint, data: %{}, timestamp: now})
+      {:ok, matches} = CEPProcessor.process_event(%{
+        source_type: :api,
+        data: %{},
+        timestamp: now
+      })
 
       assert length(matches) == 1
       assert hd(matches).pattern_name == "all_three"
@@ -246,8 +257,13 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
       })
 
       # Metrics first, then OSINT
-      CEPProcessor.process_event(%{source_type: :metrics, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
-      {:ok, matches} = CEPProcessor.process_event(%{source_type: :osint, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      CEPProcessor.process_event(%{source_type: :metrics, data: %{}, timestamp: now})
+      {:ok, matches} = CEPProcessor.process_event(%{
+        source_type: :osint,
+        data: %{},
+        timestamp: now
+      })
 
       assert length(matches) == 1
     end
@@ -265,9 +281,10 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
         window_ms: 5_000
       })
 
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
       events = [
-        %{source_type: :osint, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)},
-        %{source_type: :metrics, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
+        %{source_type: :osint, data: %{}, timestamp: now},
+        %{source_type: :metrics, data: %{}, timestamp: now}
       ]
 
       {:ok, matches} = CEPProcessor.process_events(events)
@@ -380,3 +397,5 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
     end
   end
 end
+
+

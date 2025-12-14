@@ -171,10 +171,10 @@ defmodule Prismatic.Investigations.PhaseExecutorTest do
       assert String.contains?(report.summary, "2 analytical assessments")
 
       # Verify sections created
-      assert length(report.sections) > 0
+      assert !Enum.empty?(report.sections)
 
       # Verify sources extracted
-      assert length(report.sources) > 0
+      assert !Enum.empty?(report.sources)
     end
   end
 

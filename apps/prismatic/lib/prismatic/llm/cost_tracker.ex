@@ -812,7 +812,7 @@ defmodule Prismatic.LLM.CostTracker do
 
   defp load_from_redis(state) do
     case Redis.command(["KEYS", "cost_tracker:*"]) do
-      {:ok, keys} when is_list(keys) and length(keys) > 0 ->
+      {:ok, keys} when is_list(keys) and keys != [] ->
         Enum.each(keys, fn key ->
           case Redis.command(["GET", key]) do
             {:ok, data} when is_binary(data) ->
@@ -1046,3 +1046,5 @@ defmodule Prismatic.LLM.CostTracker do
     )
   end
 end
+
+

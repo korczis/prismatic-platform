@@ -120,7 +120,7 @@ defmodule Prismatic.Autonomous.EvolutionCoordinatorTest do
 
       {:ok, stats} = EvolutionCoordinator.get_stats()
 
-      assert length(stats.fitness_history) > 0
+      assert !Enum.empty?(stats.fitness_history)
       assert Enum.all?(stats.fitness_history, &is_map/1)
     end
 

@@ -87,7 +87,7 @@ defmodule Prismatic.Evidence.IngestorTest do
       assert {:ok, nodes, relations} = AresIngestor.to_evidence_nodes(raw_data, metadata)
 
       # Should have at least one company node
-      assert length(nodes) >= 1
+      assert !Enum.empty?(nodes)
       company_node = Enum.find(nodes, &(&1.type == :company))
 
       assert company_node != nil
@@ -254,7 +254,7 @@ defmodule Prismatic.Evidence.IngestorTest do
 
       assert result.graph != nil
       assert length(result.nodes) == 1
-      assert length(result.relations) == 0
+      assert Enum.empty?(result.relations)
 
       # Node should be in graph
       company_node = hd(result.nodes)

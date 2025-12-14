@@ -198,7 +198,7 @@ defmodule PrismaticIrPvm.WorkflowExecutorTest do
 
       execution = result.execution
       assert is_list(execution.audit_trail)
-      assert length(execution.audit_trail) > 0
+      assert !Enum.empty?(execution.audit_trail)
 
       # Verify audit trail structure
       first_event = hd(execution.audit_trail)

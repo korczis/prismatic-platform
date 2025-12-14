@@ -335,7 +335,7 @@ defmodule Prismatic.Orchestrator.E2EWorkflowExecutionTest do
       assert job.dependencies == []
 
       # VALIDATION 3: Artifact Created
-      assert length(final_state.artifacts) >= 1
+      assert !Enum.empty?(final_state.artifacts)
       artifact = hd(final_state.artifacts)
       assert artifact.job_id == job.id
 
@@ -383,7 +383,7 @@ defmodule Prismatic.Orchestrator.E2EWorkflowExecutionTest do
       assert job.payload.workflow == :investigation_workflow
 
       # VALIDATION 3: Workflow Artifact
-      assert length(final_state.artifacts) >= 1
+      assert !Enum.empty?(final_state.artifacts)
     end
   end
 

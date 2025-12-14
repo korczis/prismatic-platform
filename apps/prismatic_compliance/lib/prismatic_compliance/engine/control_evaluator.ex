@@ -276,7 +276,7 @@ defmodule PrismaticCompliance.Engine.ControlEvaluator do
       |> Enum.filter(&(&1.confidence < 0.7))
 
     gaps =
-      if length(low_confidence) > 0 and length(matching_evidence) > 0 do
+      if !Enum.empty?(low_confidence) and !Enum.empty?(matching_evidence) do
         pct = round(length(low_confidence) / length(matching_evidence) * 100)
         ["#{pct}% of matching evidence has low confidence (<0.7)" | gaps]
       else
@@ -288,7 +288,7 @@ defmodule PrismaticCompliance.Engine.ControlEvaluator do
     missing_types = control.evidence_types -- found_types
 
     gaps =
-      if length(missing_types) > 0 and length(control.evidence_types) > 0 do
+      if !Enum.empty?(missing_types) and !Enum.empty?(control.evidence_types) do
         types_str = Enum.join(missing_types, ", ")
         ["Missing evidence types: #{types_str}" | gaps]
       else

@@ -500,7 +500,7 @@ defmodule PrismaticOsintSources.Telemetry.ORAdapterTelemetry do
           end
         end)
 
-      if length(values) > 0 do
+      if !Enum.empty?(values) do
         sorted = Enum.sort(values)
         count = length(sorted)
 
@@ -597,7 +597,7 @@ defmodule PrismaticOsintSources.Telemetry.ORAdapterTelemetry do
     }
   end
 
-  defp percentile(sorted_list, p) when is_list(sorted_list) and length(sorted_list) > 0 do
+  defp percentile(sorted_list, p) when is_list(sorted_list) and sorted_list != [] do
     count = length(sorted_list)
     index = max(0, round(count * p / 100) - 1)
     Enum.at(sorted_list, index)

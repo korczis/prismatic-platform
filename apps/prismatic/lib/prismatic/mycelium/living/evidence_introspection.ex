@@ -567,7 +567,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   end
 
   defp maybe_add_pattern_suggestion(areas, state) do
-    if length(state.pattern_history) < 100 do
+    if Enum.empty?(state.pattern_history) do
       ["Collect more patterns for better predictions" | areas]
     else
       areas

@@ -219,7 +219,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapterIntegrationTest do
       # Should fail with proof error
       assert result.status == :failed
       assert result.details.proof_valid == false
-      assert length(result.details.proof_errors) > 0
+      assert !Enum.empty?(result.details.proof_errors)
       assert result.confidence < 1.0
     end
 
@@ -258,8 +258,8 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapterIntegrationTest do
       assert result.status == :failed
       assert result.details.type_correct == false
       assert result.details.proof_valid == false
-      assert length(result.details.type_errors) > 0
-      assert length(result.details.proof_errors) > 0
+      assert !Enum.empty?(result.details.type_errors)
+      assert !Enum.empty?(result.details.proof_errors)
 
       # Confidence should be significantly reduced
       assert result.confidence < 0.5

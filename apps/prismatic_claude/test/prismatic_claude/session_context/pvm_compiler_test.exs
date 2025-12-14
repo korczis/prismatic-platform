@@ -12,7 +12,7 @@ defmodule PrismaticClaude.SessionContext.PVMCompilerTest do
       assert {:ok, %Program{} = program} = PVMCompiler.compile(ir_case)
       assert program.version == "1.0.0"
       assert program.source_ir_id == ir_case.case_id
-      assert length(program.instructions) > 0
+      assert !Enum.empty?(program.instructions)
       assert is_map(program.registers)
       assert is_list(program.parallel_groups)
     end
@@ -59,7 +59,7 @@ defmodule PrismaticClaude.SessionContext.PVMCompilerTest do
       ir_case = build_session_ir_with_parallel_actions()
 
       assert {:ok, program} = PVMCompiler.compile(ir_case, parallel: true)
-      assert length(program.parallel_groups) > 0
+      assert !Enum.empty?(program.parallel_groups)
     end
 
     test "skips parallel detection when parallel: false" do

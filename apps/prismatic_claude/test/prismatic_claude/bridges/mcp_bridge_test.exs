@@ -1146,3 +1146,5 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     end
   end
 end
+
+

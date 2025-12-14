@@ -158,7 +158,7 @@ defmodule Prismatic.Issues.AutoSync do
 
   @impl true
   def handle_info(:debounced_sync, state) do
-    if state.enabled and length(state.pending_syncs) > 0 do
+    if state.enabled and !Enum.empty?(state.pending_syncs) do
       Logger.info("[AutoSync] Processing #{length(state.pending_syncs)} pending syncs")
       {_result, new_state} = perform_sync(state)
       {:noreply, %{new_state | pending_syncs: []}}

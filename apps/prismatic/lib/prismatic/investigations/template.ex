@@ -281,21 +281,22 @@ defmodule Prismatic.Investigations.Template do
   end
 
   defp create_or_update_from_config(config) do
-    slug = config["slug"] || slugify(config["name"])
+    name = Map.get(config, "name")
+    slug = Map.get(config, "slug", slugify(name))
 
     attrs = %{
-      name: config["name"],
+      name: name,
       slug: slug,
-      category: config["category"],
-      description: config["description"],
-      duration_hours: config["duration_hours"],
-      data_sources: config["data_sources"] || [],
-      report_sections: config["report_sections"] || [],
-      workflow_config: config["workflow"] || %{},
-      pricing_config: config["pricing"] || %{},
-      metadata: config["metadata"] || %{},
-      version: config["version"] || "1.0.0",
-      active: config["active"] || true
+      category: Map.get(config, "category"),
+      description: Map.get(config, "description"),
+      duration_hours: Map.get(config, "duration_hours"),
+      data_sources: Map.get(config, "data_sources", []),
+      report_sections: Map.get(config, "report_sections", []),
+      workflow_config: Map.get(config, "workflow", %{}),
+      pricing_config: Map.get(config, "pricing", %{}),
+      metadata: Map.get(config, "metadata", %{}),
+      version: Map.get(config, "version", "1.0.0"),
+      active: Map.get(config, "active", true)
     }
 
     case Repo.get_by(__MODULE__, slug: slug) do

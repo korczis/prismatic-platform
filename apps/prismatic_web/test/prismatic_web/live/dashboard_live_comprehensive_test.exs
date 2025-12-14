@@ -274,7 +274,7 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveTest do
       assert html =~ "Top Performers"
 
       # If adapters exist, should show rankings
-      if length(view.assigns.adapters) > 0 do
+      if !Enum.empty?(view.assigns.adapters) do
         assert html =~ "ops/s"
       end
     end

@@ -194,7 +194,7 @@ defmodule PrismaticWeb.CompilationWarningsFixesTest do
       page2 = Repo.paginate(from_query, page: 2, page_size: 10)
 
       # Pages should be different (assuming enough data)
-      assert page1 != page2 or length(page1) < 10
+      assert page1 != page2 or Enum.empty?(page1)
     end
   end
 

@@ -34,7 +34,7 @@ defmodule Prismatic.Investigations.PersonInvestigationTest do
       assert is_integer(metadata.duration_ms)
       assert metadata.duration_ms > 0
       assert is_list(metadata.sources_queried)
-      assert length(metadata.sources_queried) >= 1
+      assert !Enum.empty?(metadata.sources_queried)
       assert is_integer(metadata.queries_executed)
       assert is_integer(metadata.data_points_found)
       assert is_float(metadata.confidence_score)
@@ -75,7 +75,7 @@ defmodule Prismatic.Investigations.PersonInvestigationTest do
       assert report.investigation_metadata.sources_queried |> length() >= 2
 
       # Should have more thorough analysis
-      if length(report.companies) > 0 do
+      if !Enum.empty?(report.companies) do
         # Verify company enrichment
         company = List.first(report.companies)
         assert Map.has_key?(company, :ico)

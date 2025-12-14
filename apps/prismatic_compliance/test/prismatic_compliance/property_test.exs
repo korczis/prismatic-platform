@@ -266,7 +266,7 @@ defmodule PrismaticCompliance.PropertyTest do
       check all framework <- framework_generator() do
         {:ok, framework_def} = PrismaticCompliance.load_framework(framework)
 
-        assert length(framework_def.requirements) > 0
+        assert !Enum.empty?(framework_def.requirements)
       end
     end
 
@@ -275,7 +275,7 @@ defmodule PrismaticCompliance.PropertyTest do
         {:ok, framework_def} = PrismaticCompliance.load_framework(framework)
 
         assert Enum.all?(framework_def.requirements, fn req ->
-          length(req.controls) > 0
+          !Enum.empty?(req.controls)
         end)
       end
     end

@@ -206,7 +206,7 @@ defmodule PrismaticStorageCore.CanonicalTest do
       content = "This is important business content with multiple keywords for analysis"
       tags = Canonical.generate_semantic_tags(content)
 
-      assert length(tags.keywords) > 0
+      assert !Enum.empty?(tags.keywords)
       # Should filter words > 3 characters
       assert Enum.all?(tags.keywords, fn kw -> String.length(kw) > 3 end)
     end
@@ -357,7 +357,7 @@ defmodule PrismaticStorageCore.CanonicalTest do
       assert %{utc: %DateTime{}} = updated_at
       assert version_info.version == 1
       assert semantic_tags.categories == categories
-      assert length(semantic_tags.keywords) > 0
+      assert !Enum.empty?(semantic_tags.keywords)
     end
 
     test "versioning workflow across multiple updates" do

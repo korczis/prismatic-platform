@@ -98,7 +98,15 @@ defmodule LLM.IRGenerator do
 
       case llm_client.generate(prompt) do
         {:ok, llm_output} ->
-          handle_llm_output(llm_output, workflow_description, llm_client, opts, metrics, iteration, remaining_iterations)
+          handle_llm_output(
+            llm_output,
+            workflow_description,
+            llm_client,
+            opts,
+            metrics,
+            iteration,
+            remaining_iterations
+          )
 
         {:error, llm_error} ->
           {:error, "LLM generation failed: #{llm_error}", finalize_metrics(metrics, false)}
@@ -121,13 +129,37 @@ defmodule LLM.IRGenerator do
     end
   end
 
-  defp handle_llm_output(llm_output, workflow_description, llm_client, opts, metrics, iteration, remaining_iterations) do
+  defp handle_llm_output(
+         llm_output,
+         workflow_description,
+         llm_client,
+         opts,
+         metrics,
+         iteration,
+         remaining_iterations
+       ) do
     case parse_ir_from_json(llm_output) do
       {:ok, ir_case} ->
-        handle_parsed_ir(ir_case, workflow_description, llm_client, opts, metrics, iteration, remaining_iterations)
+        handle_parsed_ir(
+          ir_case,
+          workflow_description,
+          llm_client,
+          opts,
+          metrics,
+          iteration,
+          remaining_iterations
+        )
 
       {:error, parse_error} ->
-        handle_parse_error(parse_error, workflow_description, llm_client, opts, metrics, iteration, remaining_iterations)
+        handle_parse_error(
+          parse_error,
+          workflow_description,
+          llm_client,
+          opts,
+          metrics,
+          iteration,
+          remaining_iterations
+        )
     end
   end
 

@@ -668,7 +668,7 @@ defmodule Prismatic.SignalBlackboardTest do
 
       assert intelligence.threat_level == :critical
       assert is_list(intelligence.recommendations)
-      assert length(intelligence.recommendations) > 0
+      assert !Enum.empty?(intelligence.recommendations)
 
       # Should include recommendations based on labels
       recommendations = intelligence.recommendations

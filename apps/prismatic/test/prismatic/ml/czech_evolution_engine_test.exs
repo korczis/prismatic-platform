@@ -25,7 +25,7 @@ defmodule Prismatic.ML.CzechEvolutionEngineTest do
     test "includes optimization recommendations" do
       {:ok, insights} = CzechEvolutionEngine.get_performance_insights()
 
-      assert length(insights.optimization_recommendations) > 0
+      assert !Enum.empty?(insights.optimization_recommendations)
 
       [first_rec | _] = insights.optimization_recommendations
       assert Map.has_key?(first_rec, :type)
@@ -70,7 +70,7 @@ defmodule Prismatic.ML.CzechEvolutionEngineTest do
       {:ok, status} = CzechEvolutionEngine.get_evolution_status()
 
       assert is_list(status.adaptations)
-      assert length(status.adaptations) > 0
+      assert !Enum.empty?(status.adaptations)
 
       Enum.each(status.adaptations, fn adaptation ->
         assert is_binary(adaptation)

@@ -197,7 +197,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
         demand: remaining_demand
       }
 
-      if length(events) > 0 do
+      if !Enum.empty?(events) do
         {:noreply, events, new_state}
       else
         {:noreply, [], new_state}

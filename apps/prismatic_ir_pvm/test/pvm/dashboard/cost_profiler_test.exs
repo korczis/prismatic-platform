@@ -969,7 +969,7 @@ defmodule PVM.Dashboard.CostProfilerTest do
       # Verify dashboard
       {:ok, dashboard} = CostProfiler.get_dashboard_data(pid)
       assert dashboard.health_score > 0
-      assert length(dashboard.top_cost_drivers) > 0
+      assert !Enum.empty?(dashboard.top_cost_drivers)
 
       # LLM should be top cost driver
       top_driver = hd(dashboard.top_cost_drivers)

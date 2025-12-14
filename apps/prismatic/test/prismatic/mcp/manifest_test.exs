@@ -46,7 +46,7 @@ defmodule Prismatic.MCP.ManifestTest do
     test "capabilities list is not empty" do
       system_info = Manifest.generate_system_info()
 
-      assert length(system_info.capabilities) > 0
+      assert !Enum.empty?(system_info.capabilities)
       assert "multi_agent_coordination" in system_info.capabilities
       assert "blackboard_pattern" in system_info.capabilities
     end

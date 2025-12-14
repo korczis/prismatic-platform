@@ -1108,7 +1108,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
   defp check_dns_resolution do
     # Quick DNS check
     case :inet_res.lookup(~c"google.com", :in, :a) do
-      addresses when is_list(addresses) and length(addresses) > 0 -> :ok
+      addresses when is_list(addresses) and addresses != [] -> :ok
       _ -> {:error, :dns_unavailable}
     end
   rescue

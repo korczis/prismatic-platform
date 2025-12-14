@@ -285,7 +285,7 @@ defmodule Prismatic.Integration.Mycelium.CrossDomainPropagationTest do
       case result do
         {:ok, propagation_result} ->
           assert propagation_result.source_domain == :osint
-          assert length(propagation_result.target_domains) >= 1
+          assert !Enum.empty?(propagation_result.target_domains)
 
         {:error, :event_writer_not_running} ->
           :ok

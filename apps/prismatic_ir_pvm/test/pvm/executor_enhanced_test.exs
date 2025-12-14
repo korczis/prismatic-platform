@@ -213,7 +213,7 @@ defmodule PVM.ExecutorEnhancedTest do
 
       # Verify comprehensive execution
       trace = Tracer.get_trace(runtime)
-      assert length(trace.steps) > 0
+      assert !Enum.empty?(trace.steps)
 
       # Verify all steps completed
       stats = Tracer.calculate_trace_stats(trace)

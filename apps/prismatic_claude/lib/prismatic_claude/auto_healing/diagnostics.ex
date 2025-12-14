@@ -1660,3 +1660,5 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     recommendations
   end
 end
+
+

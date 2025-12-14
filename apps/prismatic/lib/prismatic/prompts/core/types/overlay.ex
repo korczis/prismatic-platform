@@ -33,21 +33,21 @@ defmodule Prismatic.Prompts.Core.Types.Overlay do
     errors = []
 
     errors =
-      if String.length(overlay.id || "") < 1 do
+      if String.length(overlay.id || "") == 0 do
         ["ID cannot be empty" | errors]
       else
         errors
       end
 
     errors =
-      if String.length(overlay.name || "") < 1 do
+      if String.length(overlay.name || "") == 0 do
         ["Name cannot be empty" | errors]
       else
         errors
       end
 
     errors =
-      if String.length(overlay.base_prompt_id || "") < 1 do
+      if String.length(overlay.base_prompt_id || "") == 0 do
         ["Base prompt ID cannot be empty" | errors]
       else
         errors

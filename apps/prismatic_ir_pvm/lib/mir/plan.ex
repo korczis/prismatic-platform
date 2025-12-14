@@ -245,7 +245,7 @@ defmodule MIR.Plan do
 
   # Private validation functions
 
-  defp validate_phases(phases, errors) when is_list(phases) and length(phases) > 0 do
+  defp validate_phases(phases, errors) when is_list(phases) and phases != [] do
     phase_ids = Enum.map(phases, & &1.id)
     duplicate_ids = phase_ids -- Enum.uniq(phase_ids)
 
@@ -259,7 +259,7 @@ defmodule MIR.Plan do
   defp validate_phases(_, errors), do: ["At least one phase is required" | errors]
 
   defp validate_operations(operations, phases, errors)
-       when is_list(operations) and length(operations) > 0 do
+       when is_list(operations) and operations != [] do
     phase_ids = Enum.map(phases, & &1.id) |> MapSet.new()
 
     Enum.reduce(operations, errors, fn op, acc ->

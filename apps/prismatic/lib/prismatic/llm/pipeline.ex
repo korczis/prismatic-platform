@@ -846,7 +846,7 @@ defmodule Prismatic.LLM.Pipeline do
     words = String.split(text)
     sentences = String.split(text, ~r/[.!?]/)
 
-    if Enum.count(sentences) > 0 and Enum.count(words) > 0 do
+    if !Enum.empty?(sentences) and !Enum.empty?(words) do
       avg_words_per_sentence = Enum.count(words) / Enum.count(sentences)
       avg_chars_per_word = String.length(text) / Enum.count(words)
 

@@ -30,7 +30,7 @@ defmodule Prismatic.Genetics.DiversityAnalyzer do
 
   """
   @spec analyze(Population.t()) :: {:ok, map()} | {:error, term()}
-  def analyze(%Population{individuals: individuals}) when length(individuals) == 0 do
+  def analyze(%Population{individuals: individuals}) when individuals == [] do
     {:ok,
      %{
        genotypic_diversity: 0.0,
@@ -68,7 +68,7 @@ defmodule Prismatic.Genetics.DiversityAnalyzer do
 
   """
   @spec shannon_index(Population.t()) :: float()
-  def shannon_index(%Population{individuals: individuals}) when length(individuals) == 0, do: 0.0
+  def shannon_index(%Population{individuals: individuals}) when individuals == [], do: 0.0
 
   def shannon_index(%Population{individuals: individuals}) do
     fitness_values = Enum.map(individuals, & &1.fitness)

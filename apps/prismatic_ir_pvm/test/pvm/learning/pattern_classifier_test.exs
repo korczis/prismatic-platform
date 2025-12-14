@@ -161,7 +161,7 @@ defmodule PVM.Learning.PatternClassifierTest do
       assert pattern.confidence > 0.7
       assert pattern.predicted_impact in [:medium, :high, :critical]
       assert is_list(pattern.recommended_actions)
-      assert length(pattern.recommended_actions) > 0
+      assert !Enum.empty?(pattern.recommended_actions)
     end
 
     test "classifies resource utilization patterns" do
@@ -678,7 +678,7 @@ defmodule PVM.Learning.PatternClassifierTest do
             String.contains?(recommendations_text, keyword)
           end)
 
-          assert keyword_found or length(pattern.recommended_actions) > 0,
+          assert keyword_found or !Enum.empty?(pattern.recommended_actions),
                  "No relevant recommendations for pattern: #{pattern.pattern_type}"
         end
       end)

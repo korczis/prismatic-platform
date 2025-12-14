@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
 
   defp format_risk_list(_), do: []
 
-  defp calculate_overall_risk_score(risks) when is_list(risks) and length(risks) > 0 do
+  defp calculate_overall_risk_score(risks) when is_list(risks) and risks != [] do
     total_score =
       risks
       |> Enum.map(& &1.risk_score)

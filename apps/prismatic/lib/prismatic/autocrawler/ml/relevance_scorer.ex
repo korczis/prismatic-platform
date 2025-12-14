@@ -568,7 +568,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
 
   @spec calculate_keyword_density(map(), [String.t()]) :: float()
   defp calculate_keyword_density(text_features, keywords) do
-    if length(keywords) == 0 or text_features.word_count == 0 do
+    if Enum.empty?(keywords) or text_features.word_count == 0 do
       0.0
     else
       # Simplified keyword density calculation
@@ -742,7 +742,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
     end
 
     # Keyword presence estimation
-    keyword_presence = if length(query_context.keywords) > 0 do
+    keyword_presence = if !Enum.empty?(query_context.keywords) do
       0.4  # Simplified estimation
     else
       0.2

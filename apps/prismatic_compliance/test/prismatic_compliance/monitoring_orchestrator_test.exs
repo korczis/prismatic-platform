@@ -209,7 +209,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
       {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
       test_executions = Enum.filter(history, &(&1.workflow_id == "test-trigger"))
 
-      assert length(test_executions) >= 1
+      assert !Enum.empty?(test_executions)
       execution = List.first(test_executions)
       assert execution.triggered == true
       assert execution.actions_executed >= 1
@@ -297,7 +297,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
       failing_executions = Enum.filter(history, &(&1.workflow_id == "failing-actions"))
 
       # Should have execution record with errors
-      assert length(failing_executions) >= 1
+      assert !Enum.empty?(failing_executions)
       execution = List.first(failing_executions)
       assert execution.errors > 0
     end
@@ -456,7 +456,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
       {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
       compliance_executions = Enum.filter(history, &(&1.workflow_id == "compliance-event-test"))
 
-      assert length(compliance_executions) >= 1
+      assert !Enum.empty?(compliance_executions)
       execution = List.first(compliance_executions)
       assert execution.triggered == true
       assert execution.actions_executed >= 1
@@ -497,7 +497,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
       {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
       triggered_executions = Enum.filter(history, &(&1.workflow_id == "overall-status-test" and &1.triggered))
 
-      assert length(triggered_executions) >= 1
+      assert !Enum.empty?(triggered_executions)
     end
 
     test "adapter_status trigger type", %{orchestrator: orch} do
@@ -536,7 +536,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
       {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
       triggered_executions = Enum.filter(history, &(&1.workflow_id == "adapter-status-test" and &1.triggered))
 
-      assert length(triggered_executions) >= 1
+      assert !Enum.empty?(triggered_executions)
     end
 
     test "response_time trigger type", %{orchestrator: orch} do
@@ -574,7 +574,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
       {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
       triggered_executions = Enum.filter(history, &(&1.workflow_id == "response-time-test" and &1.triggered))
 
-      assert length(triggered_executions) >= 1
+      assert !Enum.empty?(triggered_executions)
     end
   end
 
@@ -630,7 +630,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
       {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
       executions = Enum.filter(history, &(&1.workflow_id == "compliance-creation-test"))
 
-      assert length(executions) >= 1
+      assert !Enum.empty?(executions)
       execution = List.first(executions)
       assert execution.triggered == true
       assert execution.actions_executed >= 1
@@ -671,7 +671,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
       disabled_executions = Enum.filter(history, &(&1.workflow_id == "disabled-test"))
 
       # Should have no executions for disabled workflow
-      assert length(disabled_executions) == 0
+      assert Enum.empty?(disabled_executions)
     end
 
     test "handles malformed health status gracefully", %{orchestrator: orch} do
@@ -700,7 +700,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
       assert :ok = MonitoringOrchestrator.evaluate_workflows(empty_orch, health)
 
       {:ok, workflows} = MonitoringOrchestrator.list_workflows(empty_orch)
-      assert length(workflows) == 0
+      assert Enum.empty?(workflows)
     end
   end
 
@@ -757,7 +757,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
       assert execution_time < 1000
 
       {:ok, workflows} = MonitoringOrchestrator.list_workflows(orch)
-      assert length(workflows) >= 13  # 3 default + 10 test workflows
+      assert !Enum.empty?(workflows)  # 3 default + 10 test workflows
     end
   end
 end

@@ -1053,7 +1053,8 @@ defmodule PrismaticClaude.Blackboard do
     recent_errors = count_recent_errors()
     high_entropy_tasks =
       get_memories(:nutrient_entry, :last_hour)
-      |> Enum.count(fn {_key, entry} -> (entry.entropy || 0) > 0.7 end)
+      |> Enum.filter(fn {_key, entry} -> (entry.entropy || 0) > 0.7 end)
+      |> length()
 
     stress = (recent_errors * 0.1) + (high_entropy_tasks * 0.02)
     min(stress, 1.0)

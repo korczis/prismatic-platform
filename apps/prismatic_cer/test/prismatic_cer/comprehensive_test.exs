@@ -257,7 +257,7 @@ defmodule PrismaticCer.ComprehensiveTest do
       assert is_list(assessment.recommendations)
 
       if assessment.level in [:high, :critical] do
-        assert length(assessment.recommendations) > 0
+        assert !Enum.empty?(assessment.recommendations)
       end
     end
 
@@ -320,7 +320,7 @@ defmodule PrismaticCer.ComprehensiveTest do
       assert {:ok, status} = PrismaticCer.get_compliance_status(entity_id)
 
       if not status.compliant do
-        assert length(status.issues) > 0
+        assert !Enum.empty?(status.issues)
 
         Enum.each(status.issues, fn issue ->
           assert issue[:type]

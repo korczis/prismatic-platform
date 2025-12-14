@@ -192,8 +192,8 @@ defmodule Prismatic.Mycelium.StartupValidator do
     end)
 
     cond do
-      length(errors) > 0 -> :degraded
-      length(warnings) > 0 -> :partial
+      !Enum.empty?(errors) -> :degraded
+      !Enum.empty?(warnings) -> :partial
       true -> :healthy
     end
   end

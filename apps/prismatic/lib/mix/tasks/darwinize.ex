@@ -781,7 +781,7 @@ defmodule Mix.Tasks.Darwinize do
       {"Mutations Applied", result.best_genome.mutations_applied}
     ])
 
-    if config.detailed and length(result.trajectory) > 0 do
+    if config.detailed and !Enum.empty?(result.trajectory) do
       UI.newline()
       UI.section_header("Evolution Trajectory")
 

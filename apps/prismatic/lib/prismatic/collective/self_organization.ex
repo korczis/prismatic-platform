@@ -708,7 +708,7 @@ defmodule Prismatic.Collective.SelfOrganization do
     # Check for imbalance and rebalance if needed
     {overloaded, underloaded} = identify_imbalanced_agents(state.agents, state.config.load_threshold)
 
-    if length(overloaded) > 0 or length(underloaded) > 0 do
+    if !Enum.empty?(overloaded) or !Enum.empty?(underloaded) do
       Logger.debug("[SelfOrganization] Periodic rebalance: #{length(overloaded)} overloaded, #{length(underloaded)} underloaded")
     end
 
@@ -735,7 +735,7 @@ defmodule Prismatic.Collective.SelfOrganization do
         Map.put(acc, agent_id, updated)
       end)
 
-    if length(stale_agents) > 0 do
+    if !Enum.empty?(stale_agents) do
       Logger.warning("[SelfOrganization] #{length(stale_agents)} agents marked unhealthy")
     end
 
@@ -942,3 +942,5 @@ defmodule Prismatic.Collective.SelfOrganization do
     Process.send_after(self(), :health_check_periodic, interval_ms)
   end
 end
+
+

@@ -202,7 +202,7 @@ defmodule PrismaticWeb.LLM.Client.AdapterContractTest do
           case adapter.init([]) do
             {:ok, state} ->
               case adapter.models(state) do
-                {:ok, models} when length(models) > 0 -> hd(models)
+                {:ok, models} when is_list(models) and models != [] -> hd(models)
                 _ -> nil
               end
 

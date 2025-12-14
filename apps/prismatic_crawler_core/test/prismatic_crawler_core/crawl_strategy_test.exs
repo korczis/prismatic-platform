@@ -53,7 +53,7 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
 
       # All URLs should be processed up to max_urls limit
       assert MapSet.size(state.visited) >= 1
-      assert length(state.artifacts) >= 1
+      assert !Enum.empty?(state.artifacts)
     end
 
     test "custom extract_links function is used" do
@@ -113,7 +113,7 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
 
       # Should use stack structure (verified by implementation using list as stack)
       assert MapSet.size(state.visited) >= 1
-      assert length(state.artifacts) >= 1
+      assert !Enum.empty?(state.artifacts)
     end
 
     test "respects depth and URL limits" do

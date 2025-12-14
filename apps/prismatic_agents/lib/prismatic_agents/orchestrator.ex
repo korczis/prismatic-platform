@@ -365,7 +365,7 @@ defmodule PrismaticAgents.Orchestrator do
       dependencies: Map.get(opts, :dependencies) || [],
       fallback_strategy: Map.get(opts, :fallback_strategy, :retry),
       state: :queued,
-      created_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       started_at: nil,
       completed_at: nil,
       from: from,
@@ -488,7 +488,7 @@ defmodule PrismaticAgents.Orchestrator do
       society: society,
       dependencies: dependencies,
       steps: %{},
-      created_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       state: :active
     }
 
@@ -542,7 +542,7 @@ defmodule PrismaticAgents.Orchestrator do
               id: step_id,
               agent_spec: agent_spec,
               input: input,
-              created_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+              created_at: DateTime.utc_now() |> DateTime.truncate(:second),
               state: :queued
             }
 

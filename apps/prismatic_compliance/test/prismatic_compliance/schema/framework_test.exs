@@ -58,7 +58,7 @@ defmodule PrismaticCompliance.Schema.FrameworkTest do
       assert framework.id == :nis2
       assert framework.name == "NIS2 Directive"
       assert is_list(framework.requirements)
-      assert length(framework.requirements) > 0
+      assert !Enum.empty?(framework.requirements)
     end
 
     test "loads ZKB framework" do
@@ -116,7 +116,7 @@ defmodule PrismaticCompliance.Schema.FrameworkTest do
       Enum.each(groups, fn {category, reqs} ->
         assert is_binary(category)
         assert is_list(reqs)
-        assert length(reqs) > 0
+        assert !Enum.empty?(reqs)
       end)
     end
   end

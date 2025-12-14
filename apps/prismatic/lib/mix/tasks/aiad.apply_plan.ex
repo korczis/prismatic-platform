@@ -286,7 +286,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
     |> Enum.each(fn {intent, idx} ->
       Mix.shell().info("  #{idx}. #{intent.type}: #{intent.description}")
 
-      if intent.target_files && length(intent.target_files) > 0 do
+      if intent.target_files && !Enum.empty?(intent.target_files) do
         Mix.shell().info("     Files: #{Enum.join(intent.target_files, ", ")}")
       end
     end)
@@ -635,7 +635,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
   end
 
   defp step_create_tests(context) do
-    if length(context.plan.tests) == 0 do
+    if Enum.empty?(context.plan.tests) do
       Mix.shell().info("📝 No tests specified in plan")
       context
     else

@@ -86,7 +86,7 @@ defmodule PrismaticIrPvm.Schemas.PVMProgram do
   end
 
   @spec validate_instructions_map(any()) :: :ok | {:error, String.t()}
-  defp validate_instructions_map(instructions) when is_list(instructions) and length(instructions) > 0 do
+  defp validate_instructions_map(instructions) when is_list(instructions) and instructions != [] do
     :ok
   end
 

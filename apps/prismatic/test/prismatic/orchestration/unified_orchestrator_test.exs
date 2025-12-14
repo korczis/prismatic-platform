@@ -267,7 +267,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestratorTest do
 
       assert {:ok, plan} = StrategicPlanner.plan(analysis)
 
-      assert length(plan.risks) > 0
+      assert !Enum.empty?(plan.risks)
       assert Enum.any?(plan.risks, &(&1.type == :critical))
     end
   end
@@ -290,7 +290,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestratorTest do
       assert {:ok, plan} = TacticalPlanner.plan(analysis, strategic_plan)
 
       assert is_list(plan.tasks)
-      assert length(plan.tasks) > 0
+      assert !Enum.empty?(plan.tasks)
       assert is_map(plan.assignments)
       assert is_list(plan.sequence)
       assert is_list(plan.qa_gates)
@@ -309,15 +309,15 @@ defmodule Prismatic.Orchestration.UnifiedOrchestratorTest do
       assert {:ok, plan} = TacticalPlanner.plan(analysis, strategic_plan)
 
       # Alpha squad should have storage tasks
-      assert length(plan.assignments.alpha_squad) > 0
+      assert !Enum.empty?(plan.assignments.alpha_squad)
       assert Enum.all?(plan.assignments.alpha_squad, &(&1.domain in [:storage, :backend]))
 
       # Bravo squad should have web tasks
-      assert length(plan.assignments.bravo_squad) > 0
+      assert !Enum.empty?(plan.assignments.bravo_squad)
       assert Enum.all?(plan.assignments.bravo_squad, &(&1.domain == :web))
 
       # Charlie squad should have OSINT tasks
-      assert length(plan.assignments.charlie_squad) > 0
+      assert !Enum.empty?(plan.assignments.charlie_squad)
       assert Enum.all?(plan.assignments.charlie_squad, &(&1.domain == :osint))
     end
 
@@ -327,7 +327,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestratorTest do
 
       assert {:ok, plan} = TacticalPlanner.plan(analysis, strategic_plan)
 
-      assert length(plan.sequence) > 0
+      assert !Enum.empty?(plan.sequence)
       assert Enum.all?(plan.sequence, &(&1.phase >= 1))
       assert Enum.all?(plan.sequence, &is_list(&1.tasks))
     end

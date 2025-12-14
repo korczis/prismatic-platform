@@ -225,7 +225,7 @@ defmodule Prismatic.PVM.EngineTest do
 
       assert completed.status == :completed
       assert completed.step_count > 0
-      assert length(completed.artifacts) > 0
+      assert !Enum.empty?(completed.artifacts)
     end
 
     test "executes RETURN and completes" do
@@ -269,7 +269,7 @@ defmodule Prismatic.PVM.EngineTest do
       {:ok, engine} = Engine.new(program, "test-session")
       {:ok, completed} = Engine.run(engine)
 
-      assert length(completed.artifacts) > 0
+      assert !Enum.empty?(completed.artifacts)
 
       Enum.each(completed.artifacts, fn artifact ->
         assert Map.has_key?(artifact, :id)

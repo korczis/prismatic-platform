@@ -127,7 +127,7 @@ defmodule Prismatic.CrossDomain.Workflow.Step do
   end
 
   defp validate_agent_requirements(errors, %{type: :agent, agent_requirements: reqs})
-       when is_list(reqs) and length(reqs) == 0 do
+       when is_list(reqs) and reqs == [] do
     ["agent step requires non-empty agent_requirements" | errors]
   end
 

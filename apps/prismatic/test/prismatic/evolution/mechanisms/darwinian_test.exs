@@ -77,7 +77,7 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
       assert {:ok, evolved, new_state} = Darwinian.evolve(population, state)
 
       # Population should survive and reproduce
-      assert length(evolved) > 0
+      assert !Enum.empty?(evolved)
       assert new_state.generation == 1
     end
 
@@ -357,7 +357,7 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
 
       # Some individuals may radiate to new niches
       niches = Enum.map(evolved, & &1.niche) |> Enum.uniq()
-      assert length(niches) >= 1
+      assert !Enum.empty?(niches)
     end
   end
 

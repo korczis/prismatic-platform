@@ -417,13 +417,13 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
   defp find_files_containing_term(_files, _term), do: []
   defp calculate_term_frequencies(_files), do: %{}
 
-  defp calculate_average_file_size(files) when length(files) > 0 do
+  defp calculate_average_file_size(files) when is_list(files) and files != [] do
     files |> Enum.map(& &1.size_bytes) |> Enum.sum() |> div(length(files))
   end
 
   defp calculate_average_file_size(_files), do: 0
 
-  defp calculate_median_file_size(files) when length(files) > 0 do
+  defp calculate_median_file_size(files) when is_list(files) and files != [] do
     files |> Enum.map(& &1.size_bytes) |> Enum.sort() |> calculate_median()
   end
 

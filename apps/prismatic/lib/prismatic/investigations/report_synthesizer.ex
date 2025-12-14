@@ -496,7 +496,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
 
   @spec get_source_reliability(String.t()) :: atom()
   defp get_source_reliability(source_type) do
-    Map.get(@source_reliability, source_type, @source_reliability["default"])
+    Map.get(@source_reliability, source_type, Map.get(@source_reliability, "default"))
   end
 
   @spec reliability_score(atom()) :: integer()
@@ -554,11 +554,11 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
   defp aggregate_risk_analysis([primary | _rest]) do
     data = primary.data || %{}
 
-    level = data["risk_level"] || calculate_risk_level(data["risk_score"] || 0.5)
-    score = data["risk_score"] || 0.5
+    level = Map.get(data, "risk_level") || calculate_risk_level(Map.get(data, "risk_score", 0.5))
+    score = Map.get(data, "risk_score", 0.5)
 
     factors =
-      (data["risk_factors"] || [])
+      (Map.get(data, "risk_factors", []))
       |> Enum.map(fn
         %{"factor" => f} -> f
         f when is_binary(f) -> f
@@ -566,7 +566,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
       end)
 
     mitigation =
-      (data["mitigation_strategies"] || data["mitigation"] || [])
+      (Map.get(data, "mitigation_strategies") || Map.get(data, "mitigation", []))
       |> Enum.map(fn
         %{"action" => a} -> a
         a when is_binary(a) -> a
@@ -630,10 +630,10 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
   @spec evidence_from_result(IRResult.t()) :: map()
   defp evidence_from_result(result) do
     %{
-      type: result.data["type"] || "evidence",
+      type: Map.get(result.data, "type", "evidence"),
       source: result.agent_id,
-      severity: result.data["severity"] || "medium",
-      description: result.data["description"] || "Evidence artifact",
+      severity: Map.get(result.data, "severity", "medium"),
+      description: Map.get(result.data, "description", "Evidence artifact"),
       confidence: result.confidence,
       data: result.data,
       timestamp: format_timestamp(result.timestamp)
@@ -851,7 +851,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
 
     content =
       if breach_count > 0 do
-        breach_names = breaches |> Enum.take(5) |> Enum.map_join(", ", &(&1["name"] || "Unknown"))
+        breach_names = breaches |> Enum.take(5) |> Enum.map_join(", ", &(Map.get(&1, "name", "Unknown")))
 
         """
         Email intelligence analysis identified #{breach_count} data breach exposure(s).

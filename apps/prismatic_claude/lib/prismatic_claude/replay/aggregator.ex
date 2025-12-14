@@ -117,7 +117,7 @@ defmodule PrismaticClaude.Replay.Aggregator do
     - {:error, reason} - Comparison failed
   """
   @spec compare_runs([run_id()]) :: {:ok, comparison()} | {:error, term()}
-  def compare_runs(run_ids) when is_list(run_ids) and length(run_ids) > 0 do
+  def compare_runs(run_ids) when is_list(run_ids) and run_ids != [] do
     Logger.info("Comparing #{length(run_ids)} runs")
 
     comparison = %{

@@ -677,7 +677,7 @@ defmodule Prismatic.SEADF.Reporter do
       total_innovations: length(innovations),
       total_impact: total_impact,
       average_impact:
-        if(length(innovations) > 0, do: total_impact / length(innovations), else: 0.0),
+        if(!Enum.empty?(innovations), do: total_impact / length(innovations), else: 0.0),
       high_impact_count: Enum.count(innovations, &(Map.get(&1, :impact_score, 0.0) > 8.0))
     }
   end
@@ -689,7 +689,7 @@ defmodule Prismatic.SEADF.Reporter do
       total_patterns: length(patterns),
       reusable_patterns: length(reusable_patterns),
       reusability_percentage:
-        if(length(patterns) > 0,
+        if(!Enum.empty?(patterns),
           do: length(reusable_patterns) / length(patterns) * 100.0,
           else: 0.0
         )
@@ -822,7 +822,7 @@ defmodule Prismatic.SEADF.Reporter do
           else: recs
       end)
 
-    if length(recommendations) == 0 do
+    if Enum.empty?(recommendations) do
       ["Platform quality is excellent - continue monitoring"]
     else
       recommendations
@@ -898,7 +898,7 @@ defmodule Prismatic.SEADF.Reporter do
   defp generate_sync_recommendations(sync_results) do
     errors = Map.get(sync_results, :errors, [])
 
-    if length(errors) > 0 do
+    if !Enum.empty?(errors) do
       ["Resolve #{length(errors)} sync errors", "Investigate sync target connectivity"]
     else
       ["Knowledge sync is healthy", "Continue regular synchronization"]

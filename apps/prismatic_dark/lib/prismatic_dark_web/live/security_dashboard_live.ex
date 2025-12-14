@@ -207,7 +207,7 @@ defmodule PrismaticDarkWeb.SecurityDashboardLive do
     }
   end
 
-  defp determine_alert_trend(alerts) when length(alerts) < 10, do: :stable
+  defp determine_alert_trend(alerts) when alerts == [], do: :stable
   defp determine_alert_trend(alerts) do
     {recent, older} = Enum.split(alerts, 5)
 

@@ -232,7 +232,7 @@ defmodule PVM.DependencyAnalyzerTest do
       assert {:ok, dag} = DependencyAnalyzer.analyze(instructions)
 
       # Critical path length should be reasonable
-      assert length(dag.critical_path) > 0
+      assert !Enum.empty?(dag.critical_path)
     end
   end
 

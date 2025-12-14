@@ -161,7 +161,7 @@ defmodule Prismatic.Session.GitLabEnforcer do
     **Action**: #{action}
     **Status**: #{progress.status || :in_progress}
 
-    #{if progress.files_modified && length(progress.files_modified) > 0 do
+    #{if progress.files_modified && !Enum.empty?(progress.files_modified) do
       "**Files Modified**: #{Enum.join(progress.files_modified, ", ")}"
     else
       ""
@@ -195,7 +195,7 @@ defmodule Prismatic.Session.GitLabEnforcer do
     #{summary.description || "Session completed successfully"}
 
     ## Deliverables
-    #{if summary.deliverables && length(summary.deliverables) > 0 do
+    #{if summary.deliverables && !Enum.empty?(summary.deliverables) do
       summary.deliverables
       |> Enum.map(&"- #{&1}")
       |> Enum.join("\n")
@@ -209,7 +209,7 @@ defmodule Prismatic.Session.GitLabEnforcer do
     - **Quality Gates**: #{summary.quality_status || "Not checked"}
 
     ## Next Steps
-    #{if summary.next_steps && length(summary.next_steps) > 0 do
+    #{if summary.next_steps && !Enum.empty?(summary.next_steps) do
       summary.next_steps
       |> Enum.map(&"- #{&1}")
       |> Enum.join("\n")

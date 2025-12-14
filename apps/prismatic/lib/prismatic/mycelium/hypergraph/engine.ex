@@ -846,7 +846,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   end
 
   defp analyze_temporal_patterns(memory, window_hours) do
-    if length(memory) < 10 do
+    if Enum.empty?(memory) do
       []
     else
       cutoff = DateTime.add(

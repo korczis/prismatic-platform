@@ -471,7 +471,7 @@ defmodule Prismatic.Formal.TrinityBridge do
       solutions = PrismaticLogicProlog.find_all(state.prolog_kb, parsed_query, max_depth: 100)
 
       {:ok, %{
-        inference_successful: length(solutions) > 0,
+        inference_successful: !Enum.empty?(solutions),
         solution_count: length(solutions),
         solutions: solutions,
         query_executed: query,

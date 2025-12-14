@@ -126,7 +126,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorE2ETest do
 
       # Verify jobs executed
       assert is_list(dispatch_result.jobs)
-      assert length(dispatch_result.jobs) >= 1
+      assert !Enum.empty?(dispatch_result.jobs)
 
       # Verify artifacts collected
       assert is_list(dispatch_result.artifacts)
@@ -212,7 +212,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorE2ETest do
 
       # Verify jobs for Czech business investigation
       assert is_list(dispatch_result.jobs)
-      assert length(dispatch_result.jobs) >= 1
+      assert !Enum.empty?(dispatch_result.jobs)
 
       # Verify duration captured
       assert dispatch_result.duration_ms > 0
@@ -225,7 +225,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorE2ETest do
       {:ok, result} = MainOrchestrator.dispatch(input)
 
       # Urgent priority should create at least 2 jobs
-      assert length(result.jobs) >= 1
+      assert !Enum.empty?(result.jobs)
       assert is_map(result.session)
     end
   end
@@ -248,7 +248,7 @@ defmodule Prismatic.Orchestrator.MainOrchestratorE2ETest do
       assert is_list(dispatch_result.jobs)
 
       # Verify at least one job executed
-      assert length(dispatch_result.jobs) >= 1
+      assert !Enum.empty?(dispatch_result.jobs)
 
       # Verify timing captured
       assert dispatch_result.duration_ms > 0

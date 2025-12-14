@@ -66,7 +66,7 @@ defmodule PrismaticCer.BeneficialOwnershipIntegrationTest do
       assert DateTime.compare(result.fetched_at, DateTime.utc_now()) == :lt
 
       # ŠKODA AUTO should have ownership data
-      assert length(result.beneficial_owners) > 0
+      assert !Enum.empty?(result.beneficial_owners)
 
       # Check metadata
       assert result.metadata.ico == ico
@@ -105,7 +105,7 @@ defmodule PrismaticCer.BeneficialOwnershipIntegrationTest do
       assert result.verified in [true, false]
 
       # Complex structures should still get some data
-      assert length(result.verification_sources) > 0
+      assert !Enum.empty?(result.verification_sources)
     end
 
     @tag timeout: 30_000
@@ -165,7 +165,7 @@ defmodule PrismaticCer.BeneficialOwnershipIntegrationTest do
           assert true
 
         {:ok, data} ->
-          assert data.beneficial_owners == [] or length(data.beneficial_owners) == 0
+          assert data.beneficial_owners == [] or Enum.empty?(data.beneficial_owners)
           assert data.verified == false or data.confidence == :low
       end
     end
@@ -207,7 +207,7 @@ defmodule PrismaticCer.BeneficialOwnershipIntegrationTest do
 
       assert {:ok, result} = BeneficialOwnership.verify(ico, cache: false)
 
-      if length(result.beneficial_owners) > 0 do
+      if !Enum.empty?(result.beneficial_owners) do
         owner = List.first(result.beneficial_owners)
 
         # Check required fields

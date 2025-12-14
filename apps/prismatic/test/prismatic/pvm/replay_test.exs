@@ -89,7 +89,7 @@ defmodule Prismatic.PVM.ReplayTest do
       {:ok, comparison} = Replay.compare_runs(artifacts1, artifacts2)
 
       assert comparison.identical == false
-      assert length(comparison.differences) > 0
+      assert !Enum.empty?(comparison.differences)
     end
 
     test "detects missing artifacts in first set" do

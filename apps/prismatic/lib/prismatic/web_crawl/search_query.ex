@@ -219,7 +219,7 @@ defmodule Prismatic.WebCrawl.SearchQuery do
   """
   @spec filter_by_tags(t(), [String.t()], keyword()) :: t()
   def filter_by_tags(%__MODULE__{} = query, tags, opts \\ [])
-      when is_list(tags) and length(tags) > 0 do
+      when is_list(tags) and tags != [] do
     match_mode = Keyword.get(opts, :match, :any)
 
     filter =

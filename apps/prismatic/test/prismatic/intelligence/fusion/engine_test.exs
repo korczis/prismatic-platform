@@ -284,14 +284,14 @@ defmodule Prismatic.Intelligence.Fusion.EngineTest do
       assert {:ok, correlations} = Engine.correlate()
 
       # Should find at least one correlation
-      assert length(correlations) >= 1
+      assert !Enum.empty?(correlations)
 
       # Check correlation properties
       correlation = Enum.find(correlations, fn c ->
         String.contains?(c.id, correlation_id) or length(c.sources) >= 2
       end)
 
-      assert correlation != nil or length(correlations) > 0
+      assert correlation != nil or !Enum.empty?(correlations)
     end
 
     test "handles events without correlation_id" do

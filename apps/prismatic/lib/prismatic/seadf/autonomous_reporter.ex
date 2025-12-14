@@ -1049,7 +1049,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       end
 
     # Default priorities if everything is healthy
-    if length(priorities) == 0 do
+    if Enum.empty?(priorities) do
       [
         "Continue autonomous evolution",
         "Expand cross-domain integration",
@@ -1706,13 +1706,13 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     incidents = Map.get(state, :safety_incident_log, [])
 
     recommendations =
-      if length(incidents) > 0 do
+      if !Enum.empty?(incidents) do
         ["Review and address #{length(incidents)} recent safety incidents" | recommendations]
       else
         recommendations
       end
 
-    if length(recommendations) == 0 do
+    if Enum.empty?(recommendations) do
       ["Maintain current safety posture", "Continue automated monitoring"]
     else
       Enum.take(recommendations, 5)

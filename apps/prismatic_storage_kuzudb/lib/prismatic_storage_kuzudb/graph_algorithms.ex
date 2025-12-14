@@ -975,11 +975,11 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
     case PrismaticStorageKuzudb.query(adapter, cypher_query, timeout: timeout, params: %{}) do
       {:ok, [result | _]} when is_map(result) ->
         stats = %{
-          node_count: result["node_count"] || 0,
-          edge_count: result["edge_count"] || 0,
-          density: (result["density"] || 0) / 100.0,
-          avg_degree: result["avg_degree"] || 0.0,
-          max_degree: result["max_degree"] || 0
+          node_count: Map.get(result, "node_count", 0),
+          edge_count: Map.get(result, "edge_count", 0),
+          density: Map.get(result, "density", 0) / 100.0,
+          avg_degree: Map.get(result, "avg_degree", 0.0),
+          max_degree: Map.get(result, "max_degree", 0)
         }
 
         {:ok, stats}

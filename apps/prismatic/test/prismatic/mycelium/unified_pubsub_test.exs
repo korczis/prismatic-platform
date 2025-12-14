@@ -272,7 +272,7 @@ defmodule Prismatic.Mycelium.UnifiedPubSub.MigrationTest do
 
       assert Map.has_key?(plan, :phases)
       assert is_list(plan.phases)
-      assert length(plan.phases) > 0
+      assert !Enum.empty?(plan.phases)
     end
 
     test "includes risk assessment" do

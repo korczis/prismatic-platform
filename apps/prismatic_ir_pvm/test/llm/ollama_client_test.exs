@@ -83,9 +83,9 @@ defmodule LLM.OllamaClientTest do
 
       # Verify each category has models
       assert is_list(models.best_quality)
-      assert length(models.best_quality) > 0
+      assert !Enum.empty?(models.best_quality)
       assert is_list(models.balanced)
-      assert length(models.balanced) > 0
+      assert !Enum.empty?(models.balanced)
     end
 
     test "recommended models are strings" do
@@ -347,7 +347,7 @@ defmodule LLM.OllamaClientTest do
         assert is_list(models[category]),
                "Category #{inspect(category)} should be a list"
 
-        assert length(models[category]) > 0,
+        assert !Enum.empty?(models[category]),
                "Category #{inspect(category)} should not be empty"
       end
     end

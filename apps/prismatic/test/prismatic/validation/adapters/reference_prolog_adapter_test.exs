@@ -55,7 +55,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapterTest do
 
       assert result.status == :failed
       assert result.details.logical_consistency == false
-      assert length(result.details.contradictions) > 0
+      assert !Enum.empty?(result.details.contradictions)
       assert result.confidence < 1.0
     end
   end

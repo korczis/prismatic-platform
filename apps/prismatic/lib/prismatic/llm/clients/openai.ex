@@ -397,14 +397,14 @@ defmodule Prismatic.LLM.Clients.OpenAI do
   end
 
   defp extract_usage(data, state) do
-    case data["usage"] do
+    case Map.get(data, "usage") do
       %{} = usage ->
         %{
           state
           | usage: %{
-              input_tokens: usage["prompt_tokens"] || state.usage.input_tokens,
-              output_tokens: usage["completion_tokens"] || state.usage.output_tokens,
-              total_tokens: usage["total_tokens"] || state.usage.total_tokens
+              input_tokens: Map.get(usage, "prompt_tokens", state.usage.input_tokens),
+              output_tokens: Map.get(usage, "completion_tokens", state.usage.output_tokens),
+              total_tokens: Map.get(usage, "total_tokens", state.usage.total_tokens)
             }
         }
 
@@ -414,7 +414,7 @@ defmodule Prismatic.LLM.Clients.OpenAI do
   end
 
   defp extract_error(data, state) do
-    case data["error"] do
+    case Map.get(data, "error") do
       %{"message" => message} ->
         Logger.error("OpenAI SSE: API error in stream: #{message}")
         %{state | error: {:api_error, message}}

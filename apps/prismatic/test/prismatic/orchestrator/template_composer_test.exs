@@ -91,7 +91,7 @@ defmodule Prismatic.Orchestrator.TemplateComposerTest do
       assert aggregation_job.type == :ir_execution
 
       # Aggregation job should depend on leaf jobs from all templates
-      assert length(aggregation_job.dependencies) > 0
+      assert !Enum.empty?(aggregation_job.dependencies)
     end
 
     test "works without aggregation", %{session: session} do

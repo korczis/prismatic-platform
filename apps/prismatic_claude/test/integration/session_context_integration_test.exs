@@ -85,7 +85,7 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       assert is_map(ir)
       assert Map.has_key?(ir, :nodes)
       assert Map.has_key?(ir, :edges)
-      assert length(ir.nodes) > 0
+      assert !Enum.empty?(ir.nodes)
 
       # Store IR
       :ok = Storage.store_ir(session.id, ir)
@@ -93,7 +93,7 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       # Step 4: Compile to PVM
       {:ok, pvm_program} = PVMCompiler.compile(ir)
       assert is_struct(pvm_program)
-      assert length(pvm_program.instructions) > 0
+      assert !Enum.empty?(pvm_program.instructions)
 
       # Store PVM
       :ok = PVMStorage.store(session.id, pvm_program)

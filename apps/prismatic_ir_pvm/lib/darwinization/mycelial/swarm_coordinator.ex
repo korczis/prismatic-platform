@@ -1003,7 +1003,7 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
     end
   end
 
-  defp converged?(history, _threshold) when length(history) < 10, do: false
+  defp converged?(history, _threshold) when history == [], do: false
 
   defp converged?(history, threshold) do
     recent = Enum.take(history, 10)

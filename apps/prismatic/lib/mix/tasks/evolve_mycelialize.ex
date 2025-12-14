@@ -249,7 +249,7 @@ defmodule Mix.Tasks.EvolveMycelialize do
     # Recommendations
     recommendations = Map.get(synthesis, :recommendations, [])
 
-    if length(recommendations) > 0 and verbose do
+    if !Enum.empty?(recommendations) and verbose do
       Mix.shell().info("Recommendations:")
 
       Enum.each(recommendations, fn rec ->

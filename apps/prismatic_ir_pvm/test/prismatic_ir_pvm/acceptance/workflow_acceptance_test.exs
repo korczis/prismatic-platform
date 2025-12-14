@@ -200,7 +200,7 @@ defmodule PrismaticIrPvm.Acceptance.WorkflowAcceptanceTest do
       assert result.execution.started_by == alice.id
 
       # Verify execution has audit trail
-      assert length(result.execution.audit_trail) > 0
+      assert !Enum.empty?(result.execution.audit_trail)
 
       # Verify execution duration was tracked (can be 0 for very fast mock executions)
       assert is_integer(result.duration_ms)
@@ -568,7 +568,7 @@ defmodule PrismaticIrPvm.Acceptance.WorkflowAcceptanceTest do
 
       # Verify execution has audit trail for animation
       assert is_list(execution.audit_trail)
-      assert length(execution.audit_trail) > 0
+      assert !Enum.empty?(execution.audit_trail)
 
       # Audit trail should have timestamps for animation timing
       for event <- execution.audit_trail do

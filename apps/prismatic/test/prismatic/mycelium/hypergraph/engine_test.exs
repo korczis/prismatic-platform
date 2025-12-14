@@ -160,7 +160,7 @@ defmodule Prismatic.Mycelium.Hypergraph.EngineTest do
       {:ok, patterns} = Engine.find_patterns(hub)
 
       hub_patterns = Enum.filter(patterns, &(&1.type == :hub))
-      assert length(hub_patterns) >= 1
+      assert !Enum.empty?(hub_patterns)
     end
 
     test "finds bridge pattern" do
@@ -174,7 +174,7 @@ defmodule Prismatic.Mycelium.Hypergraph.EngineTest do
       {:ok, patterns} = Engine.find_patterns(bridge)
 
       bridge_patterns = Enum.filter(patterns, &(&1.type == :bridge))
-      assert length(bridge_patterns) >= 1
+      assert !Enum.empty?(bridge_patterns)
     end
 
     test "respects min_confidence" do
@@ -203,7 +203,7 @@ defmodule Prismatic.Mycelium.Hypergraph.EngineTest do
       {:ok, patterns} = Engine.detect_higher_order_patterns(min_confidence: 0.4)
 
       star_patterns = Enum.filter(patterns, &(&1.type == :star))
-      assert length(star_patterns) >= 1
+      assert !Enum.empty?(star_patterns)
     end
 
     test "returns empty for sparse graph" do

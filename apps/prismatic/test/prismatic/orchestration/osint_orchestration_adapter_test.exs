@@ -397,7 +397,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapterTest do
       case result do
         {:ok, export} ->
           assert is_list(export.ir_results)
-          assert length(export.ir_results) == 0
+          assert Enum.empty?(export.ir_results)
 
         {:error, _reason} ->
           :ok
@@ -429,7 +429,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapterTest do
       case result do
         {:ok, jobs} ->
           assert is_list(jobs)
-          assert length(jobs) >= 1
+          assert !Enum.empty?(jobs)
 
         {:error, _reason} ->
           # YAML parsing may fail with specific format requirements

@@ -293,27 +293,27 @@ defmodule Prismatic.OSINT.CzechLegal.AlertTest do
 
       # Verify query structure
       assert query.from.source == {"czech_alerts", Alert}
-      assert length(query.wheres) > 0
-      assert length(query.order_bys) > 0
+      assert !Enum.empty?(query.wheres)
+      assert !Enum.empty?(query.order_bys)
     end
 
     test "by_priority/1 builds query for specific priority" do
       query = Alert.by_priority(:high)
       assert %Ecto.Query{} = query
-      assert length(query.wheres) > 0
+      assert !Enum.empty?(query.wheres)
     end
 
     test "fired_alerts/0 builds query for fired alerts" do
       query = Alert.fired_alerts()
       assert %Ecto.Query{} = query
-      assert length(query.wheres) > 0
+      assert !Enum.empty?(query.wheres)
     end
 
     test "for_investigation/1 builds query for investigation alerts" do
       investigation_id = "123e4567-e89b-12d3-a456-426614174000"
       query = Alert.for_investigation(investigation_id)
       assert %Ecto.Query{} = query
-      assert length(query.wheres) > 0
+      assert !Enum.empty?(query.wheres)
     end
   end
 

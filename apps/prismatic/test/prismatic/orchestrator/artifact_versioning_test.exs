@@ -126,7 +126,7 @@ defmodule Prismatic.Orchestrator.ArtifactVersioningTest do
 
       assert diff.version_change == {"1.0.0", "1.0.0"}
       # Either added or modified fields should be present
-      assert length(diff.data_changes.added) > 0 or length(diff.data_changes.modified) > 0
+      assert !Enum.empty?(diff.data_changes.added) or !Enum.empty?(diff.data_changes.modified)
     end
 
     test "returns error for incompatible artifacts" do

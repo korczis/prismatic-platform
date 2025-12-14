@@ -493,8 +493,8 @@ defmodule Prismatic.Orchestrator.IntegrationDAGReplayTest do
       assert {:ok, final_state} = DAGScheduler.execute(state, fail_fast: false)
 
       # Verify some jobs completed despite failure
-      assert length(final_state.completed_jobs) > 0
-      assert length(final_state.errors) > 0
+      assert !Enum.empty?(final_state.completed_jobs)
+      assert !Enum.empty?(final_state.errors)
 
       # Independent jobs should still complete
       completed_job_ids = MapSet.new(final_state.completed_jobs, & &1.id)
@@ -520,7 +520,7 @@ defmodule Prismatic.Orchestrator.IntegrationDAGReplayTest do
 
       # Verify replay completed
       assert replay_result.session.id == session.id
-      assert length(replay_result.jobs) > 0
+      assert !Enum.empty?(replay_result.jobs)
     end
 
     test "state consistency maintained after job failure", %{session: session} do

@@ -127,7 +127,7 @@ defmodule Prismatic.E2E.InvestigationLifecycleTest do
       assert report.summary =~ scenario.identifier
       assert Enum.count(report.sections) >= 3
       assert Enum.count(report.sources) >= 3
-      assert Enum.count(report.evidence) >= 1
+      assert !Enum.empty?(report.evidence)
       assert report.risk_assessment.overall_risk in ["low", "medium", "high", "critical"]
 
       # PHASE 8: Complete Run

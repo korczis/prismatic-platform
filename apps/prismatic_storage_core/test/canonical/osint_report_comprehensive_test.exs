@@ -437,9 +437,9 @@ defmodule PrismaticStorageCore.Canonical.OsintReportComprehensiveTest do
         updated_at: now
       }
 
-      assert String.length(finding.id) == 10000
-      assert String.length(finding.title) == 10000
-      assert String.length(finding.description) == 10000
+      assert String.length(finding.id) > 0 == 10000
+      assert String.length(finding.title) > 0 == 10000
+      assert String.length(finding.description) > 0 == 10000
     end
 
     test "source_info with unicode characters" do
@@ -645,8 +645,8 @@ defmodule PrismaticStorageCore.Canonical.OsintReportComprehensiveTest do
         collection_method: "m"
       }
 
-      assert String.length(minimal_source.type) == 1
-      assert String.length(minimal_source.name) == 1
+      assert String.length(minimal_source.type) > 0 == 1
+      assert String.length(minimal_source.name) > 0 == 1
       assert minimal_source.confidence == 0.0
     end
 

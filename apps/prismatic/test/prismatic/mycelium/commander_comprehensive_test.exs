@@ -785,7 +785,7 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
       {:ok, result} = Commander.propagate(@domains, dry_run: true)
 
       assert result.patterns_discovered > 0
-      assert length(result.pattern_flows) > 0
+      assert !Enum.empty?(result.pattern_flows)
     end
 
     test "healing improves or maintains health" do

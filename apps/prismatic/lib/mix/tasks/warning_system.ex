@@ -366,7 +366,7 @@ defmodule Mix.Tasks.WarningSystem do
     fixable_warnings = WarningStore.get_fixable_warnings()
     Mix.shell().info("FIXABLE WARNINGS: #{length(fixable_warnings)}")
 
-    if length(fixable_warnings) > 0 do
+    if !Enum.empty?(fixable_warnings) do
       Mix.shell().info("Run 'mix warnings.fix --auto-commit' to fix them automatically")
     end
   end

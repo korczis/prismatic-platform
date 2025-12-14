@@ -152,7 +152,7 @@ defmodule Prismatic.Orchestrator.TemplateComposer do
       ...>   {:osint_company, %{ico: "12345678"}}
       ...> ]
       iex> {:ok, jobs} = TemplateComposer.compose_parallel(session, specs)
-      iex> jobs != []2
+      iex> jobs != []
       true
   """
   @spec compose_parallel(Session.t(), [template_spec()], composition_options()) ::

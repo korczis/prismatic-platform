@@ -800,7 +800,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   end
 
   defp detect_trend_patterns(events) do
-    if length(events) < 10 do
+    if Enum.empty?(events) do
       []
     else
       # Split events into time buckets and check for trend

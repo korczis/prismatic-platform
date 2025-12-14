@@ -672,8 +672,8 @@ defmodule Mix.Tasks.Quality.Gates do
     else
       # Get all session files
       sessions = Path.wildcard(Path.join(session_dir, "*.md"))
-                 |> Enum.reject(&String.contains?(&1, "/archive/"))
-                 |> Enum.reject(&String.contains?(&1, "/compressed/"))
+                 |> Enum.reject(&(String.contains?(&1, "/archive/") ||
+                                  String.contains?(&1, "/compressed/")))
 
       # Analyze sessions
       session_stats =

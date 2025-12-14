@@ -442,7 +442,7 @@ defmodule Prismatic.HtmlExtract.ExtractorTest do
       assert {:ok, result} = Extractor.extract_content(html, min_text_length: 200)
 
       # Should still extract content if total meets minimum
-      assert String.length(result.content) >= 200
+      assert String.length(result.content) > 0 >= 200
     end
   end
 
@@ -718,7 +718,7 @@ defmodule Prismatic.HtmlExtract.ExtractorTest do
 
       assert is_binary(result.summary)
       assert String.length(result.summary) > 20
-      assert String.length(result.summary) < String.length(result.content)
+      assert String.length(result.summary) > 0 < String.length(result.content) > 0
     end
 
     test "handles content too short for summary" do

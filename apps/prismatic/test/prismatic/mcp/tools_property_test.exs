@@ -353,7 +353,7 @@ defmodule Prismatic.MCP.ToolsPropertyTest do
 
         Enum.each(registry, fn tool ->
           assert String.length(tool.description) > 0
-          assert String.length(tool.description) < 200
+          assert String.length(tool.description) > 0 < 200
         end)
       end
     end
@@ -392,7 +392,7 @@ defmodule Prismatic.MCP.ToolsPropertyTest do
 
           # Required fields are non-empty for most tools
           if tool.category != "exec" do
-            assert length(schema.required) > 0
+            assert !Enum.empty?(schema.required)
           end
         end)
       end

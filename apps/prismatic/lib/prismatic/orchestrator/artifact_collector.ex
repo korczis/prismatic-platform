@@ -1246,7 +1246,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
     end
   end
 
-  defp calculate_median(numbers) when is_list(numbers) and length(numbers) > 0 do
+  defp calculate_median(numbers) when is_list(numbers) and numbers != [] do
     sorted = Enum.sort(numbers)
     len = length(sorted)
 

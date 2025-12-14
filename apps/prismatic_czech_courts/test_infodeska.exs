@@ -26,7 +26,7 @@ case PrismaticCzechCourts.fetch_court_bulletin(test_subjkod) do
     IO.puts("  - Documents found: #{length(bulletin.documents)}")
     IO.puts("  - Fetched at: #{bulletin.metadata.fetched_at}")
 
-    if length(bulletin.documents) > 0 do
+    if !Enum.empty?(bulletin.documents) do
       IO.puts("\nFirst 3 documents:")
       bulletin.documents
       |> Enum.take(3)

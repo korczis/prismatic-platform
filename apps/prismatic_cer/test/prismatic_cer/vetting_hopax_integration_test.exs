@@ -61,7 +61,7 @@ defmodule PrismaticCer.VettingHopaxIntegrationTest do
 
           # Legal issues assertions
           assert is_list(result.legal_issues)
-          assert length(result.legal_issues) >= 1,
+          assert !Enum.empty?(result.legal_issues),
             "Expected at least 1 legal issue, found #{length(result.legal_issues)}"
 
           # Check for court ruling in legal issues
@@ -130,7 +130,7 @@ defmodule PrismaticCer.VettingHopaxIntegrationTest do
           String.contains?(String.downcase(issue.description || ""), "soud")
         end)
 
-        if length(court_issues) > 0 do
+        if !Enum.empty?(court_issues) do
           # With court issues, risk should be elevated
           assert result.risk_score >= 0.50,
             "Court issues should elevate risk score above 0.50"

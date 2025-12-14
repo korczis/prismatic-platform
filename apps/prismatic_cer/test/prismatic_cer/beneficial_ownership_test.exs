@@ -45,7 +45,7 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
       assert :ares in result.verification_sources
 
       # Verify beneficial owners
-      assert length(result.beneficial_owners) > 0
+      assert !Enum.empty?(result.beneficial_owners)
       owner = List.first(result.beneficial_owners)
       assert owner.name =~ "Jan"
       assert owner.verified == true

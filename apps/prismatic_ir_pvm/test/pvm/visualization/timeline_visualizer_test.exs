@@ -113,7 +113,7 @@ defmodule PVM.Visualization.TimelineVisualizerTest do
         |> Enum.sum()
 
       assert total_events == 5
-      assert length(timeline_data.timeline_segments) > 0
+      assert !Enum.empty?(timeline_data.timeline_segments)
     end
 
     test "retrieves specific timeline segment" do

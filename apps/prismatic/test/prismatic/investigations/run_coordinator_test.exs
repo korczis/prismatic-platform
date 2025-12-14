@@ -526,7 +526,7 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
       # Error should be tracked
       {:ok, status} = RunCoordinator.get_run_status(pid)
-      assert length(status.errors) > 0
+      assert !Enum.empty?(status.errors)
     end
   end
 

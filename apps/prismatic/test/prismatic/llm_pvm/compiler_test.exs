@@ -51,7 +51,7 @@ defmodule Prismatic.LlmPvm.CompilerTest do
 
       assert is_list(result.macro_expansions)
 
-      if result.success and length(result.macro_expansions) > 0 do
+      if result.success and !Enum.empty?(result.macro_expansions) do
         expansion = hd(result.macro_expansions)
         assert is_map(expansion)
         assert Map.has_key?(expansion, :macro)
@@ -63,7 +63,7 @@ defmodule Prismatic.LlmPvm.CompilerTest do
       result = Compiler.compile("")
 
       assert result.success == false
-      assert length(result.errors) > 0
+      assert !Enum.empty?(result.errors)
       assert Enum.any?(result.errors, &String.contains?(&1, "empty"))
     end
 
@@ -71,7 +71,7 @@ defmodule Prismatic.LlmPvm.CompilerTest do
       result = Compiler.compile("   \n\t  ")
 
       assert result.success == false
-      assert length(result.errors) > 0
+      assert !Enum.empty?(result.errors)
     end
 
     test "handles very long input" do
@@ -270,7 +270,7 @@ defmodule Prismatic.LlmPvm.CompilerTest do
 
         assert is_map(result)
         # Real example should compile successfully
-        assert result.success == true or length(result.errors) > 0
+        assert result.success == true or !Enum.empty?(result.errors)
       else
         # Skip if example file doesn't exist
         :ok

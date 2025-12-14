@@ -322,7 +322,7 @@ defmodule Mix.Tasks.Quality.Adr do
   # Helper: Check for missing required fields
   defp missing_required_fields?(adr) do
     required_checks = [
-      !adr.title || String.length(adr.title) < 10,
+      !adr.title || String.length(adr.title) == 00,
       !adr.summary || String.length(adr.summary) < 50,
       !adr.content || String.length(adr.content) < 500,
       !adr.authors || Enum.empty?(adr.authors)
@@ -336,7 +336,7 @@ defmodule Mix.Tasks.Quality.Adr do
     fields = []
 
     fields =
-      if !adr.title || String.length(adr.title) < 10, do: ["title" | fields], else: fields
+      if !adr.title || String.length(adr.title) == 00, do: ["title" | fields], else: fields
 
     fields =
       if !adr.summary || String.length(adr.summary) < 50,

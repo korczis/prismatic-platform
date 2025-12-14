@@ -201,7 +201,7 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
       # Initial state: 0% complete (0/3 agents)
       {:ok, metadata} = BlackboardPublisher.get_metadata(inv_id)
       assert length(metadata.agents_pending) == 3
-      assert length(metadata.agents_complete) == 0
+      assert Enum.empty?(metadata.agents_complete)
 
       # Complete first agent: 33% complete (1/3 agents)
       BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", %{})

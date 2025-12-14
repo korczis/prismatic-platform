@@ -441,7 +441,7 @@ defmodule Prismatic.Mycelium.KuzuStoreTest do
 
       assert length(subgraph.nodes) == 2
       # Should have the edge B1 -> B2
-      assert length(subgraph.edges) >= 1
+      assert !Enum.empty?(subgraph.edges)
     end
 
     test "excludes edges when requested" do

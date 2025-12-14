@@ -84,7 +84,7 @@ defmodule PrismaticWeb.CerDashboardOverviewVettingsTest do
       # Before fix: socket.assigns.vettings was []
       # After fix: socket.assigns.vettings contains database records
       assert is_list(socket.assigns.vettings)
-      assert length(socket.assigns.vettings) > 0, "Vettings list should not be empty when database has records"
+      assert !Enum.empty?(socket.assigns.vettings), "Vettings list should not be empty when database has records"
     end
 
     @tag :regression

@@ -407,7 +407,7 @@ defmodule PrismaticIrPvm.Performance.WorkflowPerformanceTest do
       time_ms = time_microseconds / 1000
 
       assert is_map(result)
-      assert length(result.cases) > 0
+      assert !Enum.empty?(result.cases)
 
       # Should complete within 200ms even with 50 workflows
       assert time_ms < 200, "Paginated query took #{time_ms}ms, target is <200ms"

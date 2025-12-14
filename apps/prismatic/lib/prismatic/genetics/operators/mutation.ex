@@ -83,7 +83,7 @@ defmodule Prismatic.Genetics.Operators.Mutation do
     end
   end
 
-  defp mutate_gene(%Gene{sequence: sequence} = gene) when length(sequence) > 0 do
+  defp mutate_gene(%Gene{sequence: sequence} = gene) when is_list(sequence) and sequence != [] do
     index = :rand.uniform(length(sequence)) - 1
     current_value = Enum.at(sequence, index)
     new_value = mutate_value(current_value)

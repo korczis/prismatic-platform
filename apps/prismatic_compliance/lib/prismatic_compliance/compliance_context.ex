@@ -60,13 +60,16 @@ defmodule PrismaticCompliance.ComplianceContext do
   end
 
   @doc "Updates assessment status with transition tracking."
-  @spec update_assessment_status(server, assessment_id, atom(), map()) :: {:ok, ComplianceAssessment.t()} | {:error, term()}
-  def update_assessment_status(server, assessment_id, new_status, transition_opts) when is_pid(server) or is_atom(server) do
+  @spec update_assessment_status(server, assessment_id, atom(), map()) ::
+          {:ok, ComplianceAssessment.t()} | {:error, term()}
+  def update_assessment_status(server, assessment_id, new_status, transition_opts)
+      when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:update_assessment_status, assessment_id, new_status, transition_opts}, 10_000)
   end
 
   @doc "Performs automated compliance assessment against a framework."
-  @spec assess_compliance(server, assessment_id, [map()], keyword()) :: {:ok, ComplianceAssessment.t()} | {:error, term()}
+  @spec assess_compliance(server, assessment_id, [map()], keyword()) ::
+          {:ok, ComplianceAssessment.t()} | {:error, term()}
   def assess_compliance(server, assessment_id, ir_results, opts \\ []) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:assess_compliance, assessment_id, ir_results, opts}, 30_000)
   end
@@ -96,8 +99,10 @@ defmodule PrismaticCompliance.ComplianceContext do
   end
 
   @doc "Links a finding to an incident."
-  @spec link_finding_to_incident(server, assessment_id, finding_id, String.t(), map()) :: {:ok, ComplianceFinding.t()} | {:error, term()}
-  def link_finding_to_incident(server, assessment_id, finding_id, incident_id, link_opts \\ %{}) when is_pid(server) or is_atom(server) do
+  @spec link_finding_to_incident(server, assessment_id, finding_id, String.t(), map()) ::
+          {:ok, ComplianceFinding.t()} | {:error, term()}
+  def link_finding_to_incident(server, assessment_id, finding_id, incident_id, link_opts \\ %{})
+      when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:link_finding_to_incident, assessment_id, finding_id, incident_id, link_opts}, 5_000)
   end
 

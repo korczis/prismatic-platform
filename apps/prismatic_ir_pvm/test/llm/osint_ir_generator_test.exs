@@ -23,8 +23,8 @@ defmodule LLM.OsintIRGeneratorTest do
       assert %Case{} = ir_case
       assert ir_case.case_id =~ "osint_email_"
       assert ir_case.pilot_scenario =~ "test@example.com"
-      assert length(ir_case.nodes) > 0
-      assert length(ir_case.edges) > 0
+      assert !Enum.empty?(ir_case.nodes)
+      assert !Enum.empty?(ir_case.edges)
     end
 
     test "includes all required fetch nodes" do

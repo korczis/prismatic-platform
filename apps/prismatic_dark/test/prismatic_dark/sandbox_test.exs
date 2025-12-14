@@ -243,7 +243,7 @@ defmodule PrismaticDark.SandboxTest do
       protocols = Sandbox.get_emergency_protocols()
 
       assert is_list(protocols.procedures)
-      assert length(protocols.procedures) > 0
+      assert !Enum.empty?(protocols.procedures)
 
       for procedure <- protocols.procedures do
         assert is_binary(procedure.name)

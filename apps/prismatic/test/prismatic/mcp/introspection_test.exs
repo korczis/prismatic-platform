@@ -129,7 +129,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
 
       assert analysis.module == :lists
       assert is_list(analysis.functions)
-      assert length(analysis.functions) > 0
+      assert !Enum.empty?(analysis.functions)
     end
 
     test "extracts module version and size" do

@@ -178,7 +178,7 @@ defmodule PrismaticCer.Vetting2LevelComprehensiveTest do
       assert Map.has_key?(result, :beneficial_owners)
       assert is_list(result.beneficial_owners)
 
-      if length(result.beneficial_owners) > 0 do
+      if !Enum.empty?(result.beneficial_owners) do
         owner = hd(result.beneficial_owners)
         assert Map.has_key?(owner, :name)
         assert Map.has_key?(owner, :share)

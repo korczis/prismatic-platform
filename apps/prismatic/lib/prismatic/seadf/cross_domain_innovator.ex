@@ -487,7 +487,7 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
       |> Map.merge(state.active_innovations)
 
     success_rate =
-      if length(innovations) > 0 do
+      if !Enum.empty?(innovations) do
         length(successes) / length(innovations) * 100.0
       else
         100.0
@@ -518,7 +518,7 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
         innovation_history: new_history
     }
 
-    if length(failures) > 0 do
+    if !Enum.empty?(failures) do
       Logger.warning("[CDIE] #{length(failures)} innovations failed implementation")
       {:ok, update_circuit_breaker_failure(updated_state)}
     else

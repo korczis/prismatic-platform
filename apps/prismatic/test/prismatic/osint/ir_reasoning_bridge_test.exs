@@ -292,7 +292,7 @@ defmodule Prismatic.OSINT.IRReasoningBridgeTest do
         })
 
       # all_signals should include at least the initial signal
-      assert length(result.all_signals) >= 1
+      assert !Enum.empty?(result.all_signals)
       assert Enum.any?(result.all_signals, fn sig -> sig.id == initial_signal.id end)
     end
   end

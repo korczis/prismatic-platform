@@ -692,8 +692,7 @@ defmodule Prismatic.OSINT.SourceNormalizer do
       Map.get(source, :official_url),
       Map.get(source, :api_url)
     ]
-    |> Enum.reject(&is_nil/1)
-    |> Enum.reject(&(&1 == ""))
+    |> Enum.reject(&(is_nil(&1) || &1 == ""))
   end
 
   defp merge_metadata(sources) do

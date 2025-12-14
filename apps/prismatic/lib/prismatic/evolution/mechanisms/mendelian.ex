@@ -199,7 +199,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mendelian do
     {:ok,
      %{
        patterns_propagated: length(successful),
-       success_rate: if(length(population) > 0, do: length(successful) / length(population), else: 0),
+       success_rate: if(!Enum.empty?(population), do: length(successful) / length(population), else: 0),
        target_domains: [:genetic_pool],
        duration_ms: 0
      }}

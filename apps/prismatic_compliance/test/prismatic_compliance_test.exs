@@ -25,7 +25,7 @@ defmodule PrismaticComplianceTest do
       assert framework.id == :nis2
       assert framework.name == "NIS2 Directive"
       assert is_list(framework.requirements)
-      assert length(framework.requirements) > 0
+      assert !Enum.empty?(framework.requirements)
     end
 
     test "loads ZKB framework successfully" do
@@ -152,7 +152,7 @@ defmodule PrismaticComplianceTest do
 
       assert {:error, errors} = PrismaticCompliance.validate_ir_results(invalid_results)
       assert is_list(errors)
-      assert length(errors) > 0
+      assert !Enum.empty?(errors)
     end
 
     test "returns error for non-list input" do
@@ -197,7 +197,7 @@ defmodule PrismaticComplianceTest do
 
       categories = framework.requirements |> Enum.map(& &1.category) |> Enum.uniq()
 
-      assert length(categories) > 0
+      assert !Enum.empty?(categories)
     end
 
     test "ZKB has expected requirement categories" do
@@ -205,7 +205,7 @@ defmodule PrismaticComplianceTest do
 
       categories = framework.requirements |> Enum.map(& &1.category) |> Enum.uniq()
 
-      assert length(categories) > 0
+      assert !Enum.empty?(categories)
     end
 
     test "frameworks have unique requirement IDs" do

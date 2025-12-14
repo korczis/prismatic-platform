@@ -373,7 +373,7 @@ defmodule PrismaticMCP.ProtocolMessagePropertyTest do
         response = create_tool_response(text)
 
         assert is_list(response.result.content)
-        assert length(response.result.content) >= 1
+        assert !Enum.empty?(response.result.content)
       end
     end
   end

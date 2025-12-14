@@ -272,7 +272,7 @@ defmodule Prismatic.Detection.UniversalTest do
       # Should create detection_state
       assert is_map(updated_context.detection_state)
       assert is_list(updated_context.detection_state["signals"])
-      assert length(updated_context.detection_state["signals"]) >= 1
+      assert !Enum.empty?(updated_context.detection_state["signals"])
     end
 
     test "supports detection options in session context" do
@@ -809,7 +809,7 @@ defmodule Prismatic.Detection.UniversalTest do
 
       # Check we have comprehensive OSINT data
       assert aggregation.total_signals >= 2
-      assert length(aggregation.categories) >= 1
+      assert !Enum.empty?(aggregation.categories)
 
       # This demonstrates OSINT pipeline integration:
       # Case → Multiple Detections → Signal Correlation → Aggregated Intelligence

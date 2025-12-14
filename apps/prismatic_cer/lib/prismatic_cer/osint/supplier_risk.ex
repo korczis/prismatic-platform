@@ -868,3 +868,5 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     "supplier_risk:#{String.downcase(name) |> String.replace(" ", "_")}:#{Date.to_iso8601(birth_date)}"
   end
 end
+
+

@@ -144,7 +144,7 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
       assert_valid_report_structure(report)
       # Should have low confidence for nonexistent person
       assert report.person.confidence <= 0.5
-      assert length(report.companies) == 0
+      assert Enum.empty?(report.companies)
     end
   end
 
@@ -161,7 +161,7 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
         )
 
       # Empty profile should have minimal risk
-      if length(report.companies) == 0 and length(report.legal_history) == 0 do
+      if Enum.empty?(report.companies) and Enum.empty?(report.legal_history) do
         assert report.risk_assessment.level in [:minimal, :low]
         assert report.risk_assessment.compliance_status == true
       end
@@ -201,7 +201,7 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
     test "recommendations are provided for all risk levels" do
       {:ok, report} = PersonInvestigation.investigate("Jan Novák", 1985)
 
-      assert length(report.risk_assessment.recommendations) > 0
+      assert !Enum.empty?(report.risk_assessment.recommendations)
 
       for rec <- report.risk_assessment.recommendations do
         assert is_binary(rec)
@@ -396,7 +396,7 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
     test "handles zero max_companies" do
       {:ok, report} = PersonInvestigation.investigate("Jan Novák", 1985, max_companies: 0)
 
-      assert length(report.companies) == 0
+      assert Enum.empty?(report.companies)
     end
   end
 

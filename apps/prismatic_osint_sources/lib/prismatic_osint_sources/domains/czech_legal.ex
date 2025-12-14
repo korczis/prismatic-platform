@@ -488,7 +488,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     insolvency = extract_insolvency(results)
 
     {score, factors} =
-      if length(insolvency) > 0 do
+      if !Enum.empty?(insolvency) do
         active =
           Enum.any?(insolvency, fn i ->
             Map.get(i, :status) in ["aktivní", "active", "PROBÍHÁ"]
@@ -509,7 +509,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     executions = extract_executions(results)
 
     {score, factors} =
-      if length(executions) > 0 do
+      if !Enum.empty?(executions) do
         active =
           Enum.any?(executions, fn e ->
             Map.get(e, :status) in ["aktivní", "active", "PROBÍHÁ"]

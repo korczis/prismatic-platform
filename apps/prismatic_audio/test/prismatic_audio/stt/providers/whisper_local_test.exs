@@ -58,9 +58,9 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalTest do
       assert status.status == :pending
       assert status.phase == 8
       assert is_list(status.requirements)
-      assert length(status.requirements) > 0
+      assert !Enum.empty?(status.requirements)
       assert is_list(status.alternatives)
-      assert length(status.alternatives) > 0
+      assert !Enum.empty?(status.alternatives)
       assert is_list(status.benefits_when_complete)
     end
   end

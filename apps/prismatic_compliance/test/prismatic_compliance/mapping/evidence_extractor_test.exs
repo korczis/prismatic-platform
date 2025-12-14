@@ -12,7 +12,7 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractorTest do
       assert {:ok, evidence} = EvidenceExtractor.extract(ir_results)
 
       assert is_list(evidence)
-      assert length(evidence) > 0
+      assert !Enum.empty?(evidence)
       assert Enum.all?(evidence, &match?(%Evidence{}, &1))
     end
 
@@ -34,7 +34,7 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractorTest do
 
       # Should include low confidence items
       low_conf = Enum.filter(evidence, &(&1.confidence < 0.7))
-      assert length(low_conf) > 0
+      assert !Enum.empty?(low_conf)
     end
 
     test "filters by evidence types" do

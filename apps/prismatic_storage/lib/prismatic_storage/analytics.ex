@@ -639,7 +639,7 @@ defmodule PrismaticStorage.Analytics do
     end
   end
 
-  defp calculate_average(data) when length(data) > 0 do
+  defp calculate_average(data) when is_list(data) and data != [] do
     sum = Enum.sum(for %{value: value} <- data, do: value)
     Float.round(sum / length(data), 2)
   end

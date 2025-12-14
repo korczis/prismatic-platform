@@ -413,7 +413,7 @@ defmodule Prismatic.Quality.PerformanceTracker do
   end
 
   @spec calculate_baseline_averages([map()]) :: map()
-  defp calculate_baseline_averages(entries) when length(entries) == 0, do: %{}
+  defp calculate_baseline_averages(entries) when entries == [], do: %{}
 
   defp calculate_baseline_averages(entries) do
     entries

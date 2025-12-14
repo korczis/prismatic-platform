@@ -717,7 +717,7 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
       {:ok, final_state} = DAGScheduler.execute(state)
 
       # Should have created at least one artifact
-      assert length(final_state.artifacts) > 0
+      assert !Enum.empty?(final_state.artifacts)
 
       # Verify artifacts are valid
       for artifact <- final_state.artifacts do

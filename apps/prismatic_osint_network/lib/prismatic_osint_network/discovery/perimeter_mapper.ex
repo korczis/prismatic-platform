@@ -1070,7 +1070,7 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapper do
       "Address #{zone.exposure_level} risk in #{zone.zone_id} zone"
     end)
 
-    critical_recommendations = if length(critical_findings) > 0 do
+    critical_recommendations = if !Enum.empty?(critical_findings) do
       ["URGENT: Address #{length(critical_findings)} critical findings immediately"]
     else
       []

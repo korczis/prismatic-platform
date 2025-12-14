@@ -338,7 +338,7 @@ defmodule Prismatic.PVM.ProgramGeneratorTest do
 
       # Verify program was generated successfully
       assert is_map(program)
-      assert length(program["instructions"]) > 0
+      assert !Enum.empty?(program["instructions"])
       assert List.last(program["instructions"])["opcode"] == "RETURN"
     end
   end

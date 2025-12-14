@@ -260,7 +260,7 @@ defmodule Prismatic.Formal.TrinityBridgeTest do
 
       assert {:ok, result} = TrinityBridge.lean4_prove(pid, theorems, context)
       assert is_map(result)
-      assert length(result.proofs_generated) > 0
+      assert !Enum.empty?(result.proofs_generated)
     end
 
     test "lean4_prove/3 with unknown theorem", %{pid: pid} do
@@ -399,7 +399,7 @@ defmodule Prismatic.Formal.TrinityBridgeTest do
 
       {:ok, solutions} = PrismaticLogicProlog.query(kb, {:parent, [:tom, {:var, "X"}]})
       solutions_list = Enum.to_list(solutions)
-      assert length(solutions_list) > 0
+      assert !Enum.empty?(solutions_list)
 
       GenServer.stop(kb)
     end

@@ -182,7 +182,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSourcesTest do
       # Google should have proper DNS records
       dns = domain_intel.dns
       assert is_list(dns.nameservers)
-      assert length(dns.nameservers) > 0
+      assert !Enum.empty?(dns.nameservers)
       assert dns.has_spf == true
     end
 

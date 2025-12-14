@@ -244,7 +244,7 @@ defmodule Prismatic.Orchestrator.JobDistributor do
   - `{:ok, node}` - Selected node
   """
   @spec select_round_robin([node_info()]) :: {:ok, node_name()}
-  def select_round_robin(nodes) when is_list(nodes) and length(nodes) > 0 do
+  def select_round_robin(nodes) when is_list(nodes) and nodes != [] do
     # Get or initialize round-robin state
     table = ensure_ets_table()
     current_index = :ets.lookup_element(table, :round_robin_index, 2, 0)

@@ -25,8 +25,8 @@ defmodule Prismatic.IR.IntegrationTest do
       # Verify normalization
       assert String.starts_with?(normalized.case_id, "ir-case-")
       assert normalized.session_id == "investigation-session-123"
-      assert length(normalized.entities) > 0
-      assert length(normalized.tasks) > 0
+      assert !Enum.empty?(normalized.entities)
+      assert !Enum.empty?(normalized.tasks)
       assert is_list(normalized.hypotheses)
       assert is_map(normalized.invariants)
       assert %DateTime{} = normalized.normalized_at
@@ -81,14 +81,14 @@ defmodule Prismatic.IR.IntegrationTest do
       # Verify IRCase structure
       assert is_binary(ir_case.case_id)
       assert ir_case.session_id == "czech-business-session"
-      assert length(ir_case.entities) > 0
+      assert !Enum.empty?(ir_case.entities)
 
       # Step 2: Normalize IRCase
       assert {:ok, normalized} = IR.normalize(ir_case)
 
       # Verify normalized IR
       assert normalized.session_id == "czech-business-session"
-      assert length(normalized.entities) > 0
+      assert !Enum.empty?(normalized.entities)
 
       # Step 3: Validate
       assert {:ok, validated} = IR.validate(normalized)

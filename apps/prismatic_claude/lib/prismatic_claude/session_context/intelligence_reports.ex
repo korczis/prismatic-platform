@@ -532,7 +532,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
     end
   end
 
-  defp calculate_avg_performance(agents) when length(agents) > 0 do
+  defp calculate_avg_performance(agents) when is_list(agents) and agents != [] do
     total = Enum.reduce(agents, 0, fn agent, acc -> acc + agent.performance_score end)
     Float.round(total / length(agents), 1)
   end

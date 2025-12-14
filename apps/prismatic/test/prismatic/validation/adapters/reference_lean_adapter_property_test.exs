@@ -255,7 +255,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapterPropertyTest do
       result = TypeChecker.check_theorem(parsed)
 
       assert result.valid == false
-      assert length(result.errors) > 0
+      assert !Enum.empty?(result.errors)
       assert Enum.any?(result.errors, &String.contains?(&1, "Unbound variable"))
     end
   end

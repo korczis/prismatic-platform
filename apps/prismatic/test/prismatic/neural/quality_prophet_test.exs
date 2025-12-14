@@ -88,7 +88,7 @@ defmodule Prismatic.Neural.QualityProphetTest do
       {:ok, assessment} = QualityProphet.assess_risk(change_spec)
 
       assert is_list(assessment.recommendations)
-      assert length(assessment.recommendations) > 0
+      assert !Enum.empty?(assessment.recommendations)
     end
   end
 

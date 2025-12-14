@@ -192,7 +192,7 @@ defmodule Prismatic.OSINT.SourceNormalizerTest do
       ]
 
       result = SourceNormalizer.merge_duplicate_sources(sources)
-      assert length(result.aliases) > 0
+      assert !Enum.empty?(result.aliases)
     end
   end
 

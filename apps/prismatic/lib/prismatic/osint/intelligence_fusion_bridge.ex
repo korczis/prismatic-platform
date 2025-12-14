@@ -476,7 +476,7 @@ defmodule Prismatic.OSINT.IntelligenceFusionBridge do
 
   defp map_identifier_to_categories(_unknown), do: [:general]
 
-  defp calculate_avg_quality(sources) when is_list(sources) and length(sources) > 0 do
+  defp calculate_avg_quality(sources) when is_list(sources) and sources != [] do
     total_quality =
       sources
       |> Enum.map(&Map.get(&1, :quality_score, 0.0))

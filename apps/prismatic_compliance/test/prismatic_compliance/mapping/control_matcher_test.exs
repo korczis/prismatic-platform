@@ -235,7 +235,7 @@ defmodule PrismaticCompliance.Mapping.ControlMatcherTest do
       compliant = Enum.filter(findings, &(&1.status == :compliant))
 
       Enum.each(compliant, fn finding ->
-        assert length(finding.supporting_evidence) > 0
+        assert !Enum.empty?(finding.supporting_evidence)
       end)
     end
 
@@ -243,7 +243,7 @@ defmodule PrismaticCompliance.Mapping.ControlMatcherTest do
       non_compliant = Enum.filter(findings, &(&1.status == :non_compliant))
 
       Enum.each(non_compliant, fn finding ->
-        assert length(finding.gaps) > 0 or length(finding.recommendations) > 0
+        assert !Enum.empty?(finding.gaps) or !Enum.empty?(finding.recommendations)
       end)
     end
 

@@ -92,7 +92,7 @@ defmodule Prismatic.PVM.OptimizerTest do
 
       assert optimized.metadata.optimized == true
       assert is_list(optimized.instructions)
-      assert length(optimized.instructions) > 0
+      assert !Enum.empty?(optimized.instructions)
     end
 
     test "removes dead code" do

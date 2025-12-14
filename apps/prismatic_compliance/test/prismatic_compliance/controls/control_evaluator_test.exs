@@ -21,8 +21,8 @@ defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
         )
 
       assert assessment.framework.id == :nis2
-      assert length(assessment.findings) > 0
-      assert length(assessment.evidence) > 0
+      assert !Enum.empty?(assessment.findings)
+      assert !Enum.empty?(assessment.evidence)
 
       # Should have non-zero compliance score for compliant data
       # The exact score depends on how well mock data matches NIS2 requirements
@@ -38,7 +38,7 @@ defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
         )
 
       assert assessment.framework.id == :zkb
-      assert length(assessment.findings) > 0
+      assert !Enum.empty?(assessment.findings)
 
       # Should produce findings (score depends on data match)
       score = PrismaticCompliance.Assessment.compliance_score(assessment)
@@ -53,7 +53,7 @@ defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
         )
 
       # Should have findings but all as not_assessed
-      assert length(assessment.findings) > 0
+      assert !Enum.empty?(assessment.findings)
       assert Enum.all?(assessment.findings, &(&1.status == :not_assessed))
     end
   end
@@ -90,8 +90,8 @@ defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
       {:ok, result} = IncidentReporting.evaluate(evidence)
 
       assert result.status in [:partial, :non_compliant]
-      assert length(result.gaps) > 0
-      assert length(result.recommendations) > 0
+      assert !Enum.empty?(result.gaps)
+      assert !Enum.empty?(result.recommendations)
     end
 
     test "handles empty evidence" do
@@ -106,7 +106,7 @@ defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
 
       assert control.id == "NIS2-IR-SYSTEM-001"
       assert control.name == "Incident Reporting System"
-      assert length(control.evidence_types) > 0
+      assert !Enum.empty?(control.evidence_types)
     end
   end
 
@@ -125,8 +125,8 @@ defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
       {:ok, result} = ContinuousMonitoring.evaluate(evidence)
 
       # Should identify specific gaps
-      assert length(result.gaps) > 0
-      assert length(result.recommendations) > 0
+      assert !Enum.empty?(result.gaps)
+      assert !Enum.empty?(result.recommendations)
     end
 
     test "evaluates SIEM presence" do
@@ -154,7 +154,7 @@ defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
 
       # Should identify gaps in critical asset documentation
       if result.status != :compliant do
-        assert length(result.gaps) > 0
+        assert !Enum.empty?(result.gaps)
       end
     end
 
@@ -182,7 +182,7 @@ defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
 
       # Should identify gaps when retention is low
       # The specific gap depends on what's missing in the evidence
-      assert length(result.gaps) > 0 or result.status == :partial or result.status == :non_compliant
+      assert !Enum.empty?(result.gaps) or result.status == :partial or result.status == :non_compliant
     end
 
     test "checks SIEM integration" do
@@ -263,7 +263,7 @@ defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
         # Check required_evidence_types
         types = control.required_evidence_types()
         assert is_list(types)
-        assert length(types) > 0
+        assert !Enum.empty?(types)
       end
     end
   end

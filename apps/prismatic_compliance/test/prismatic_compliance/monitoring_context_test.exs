@@ -274,7 +274,7 @@ defmodule PrismaticCompliance.MonitoringContextTest do
       {:ok, old_history} = MonitoringContext.get_health_history(ctx, hours: 48)
 
       # Recent history should include our check
-      assert length(recent_history) >= 1
+      assert !Enum.empty?(recent_history)
       # Longer history should include same or more entries
       assert length(old_history) >= length(recent_history)
     end
@@ -420,3 +420,5 @@ defmodule PrismaticCompliance.MonitoringContextTest do
     end
   end
 end
+
+

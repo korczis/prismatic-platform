@@ -407,7 +407,7 @@ defmodule Mix.Tasks.OsintMvp.Coordinate do
     |> Enum.join("\n")
   end
 
-  defp format_criteria(criteria) when is_list(criteria) and length(criteria) > 0 do
+  defp format_criteria(criteria) when is_list(criteria) and criteria != [] do
     criteria
     |> Enum.map(fn c ->
       "\n    - #{c.squad}: #{c.requirement} (#{c.status})"

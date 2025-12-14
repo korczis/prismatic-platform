@@ -438,7 +438,7 @@ defmodule PrismaticTest.KuzudbHelpers do
     """
 
     case execute_query(conn, query) do
-      {:ok, results} when is_list(results) and length(results) > 0 ->
+      {:ok, results} when is_list(results) and results != [] ->
         :ok
 
       {:ok, []} ->

@@ -399,7 +399,7 @@ defmodule Prismatic.MCP.Tools.SessionHygiene do
       |> Enum.sort_by(& &1["size_bytes"], :desc)
 
     total_bytes = Enum.sum(Enum.map(session_details, & &1["size_bytes"]))
-    avg_size = if length(sessions) > 0, do: div(total_bytes, length(sessions)), else: 0
+    avg_size = if !Enum.empty?(sessions), do: div(total_bytes, length(sessions)), else: 0
 
     archive_count = count_archive_files()
     compressed_count = count_compressed_files()
@@ -733,8 +733,8 @@ defmodule Prismatic.MCP.Tools.SessionHygiene do
   defp list_session_files do
     if File.dir?(@session_dir) do
       Path.wildcard(Path.join(@session_dir, "*.md"))
-      |> Enum.reject(&String.contains?(&1, "/archive/"))
-      |> Enum.reject(&String.contains?(&1, "/compressed/"))
+      |> Enum.reject(&(String.contains?(&1, "/archive/") ||
+                       String.contains?(&1, "/compressed/")))
     else
       []
     end

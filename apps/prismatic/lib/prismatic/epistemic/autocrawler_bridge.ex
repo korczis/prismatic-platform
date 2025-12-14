@@ -100,7 +100,7 @@ defmodule Prismatic.Epistemic.AutocrawlerBridge do
     # Feed successful extractions to ML engine for pattern learning
     # This is a stub for integration with AutoCrawler ML
 
-    if length(result.assertions) > 0 do
+    if !Enum.empty?(result.assertions) do
       Logger.debug("[AutocrawlerBridge] Feeding #{length(result.assertions)} assertions to ML engine")
 
       # Future: Call ML pattern learner

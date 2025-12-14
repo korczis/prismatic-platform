@@ -299,7 +299,7 @@ defmodule HIR.Workflow do
     end
   end
 
-  defp validate_inputs(inputs, errors) when is_list(inputs) and length(inputs) > 0 do
+  defp validate_inputs(inputs, errors) when is_list(inputs) and inputs != [] do
     Enum.reduce(inputs, errors, fn input, acc ->
       cond do
         not is_map(input) ->
@@ -319,7 +319,7 @@ defmodule HIR.Workflow do
 
   defp validate_inputs(_, errors), do: ["At least one input is required" | errors]
 
-  defp validate_outputs(outputs, errors) when is_list(outputs) and length(outputs) > 0 do
+  defp validate_outputs(outputs, errors) when is_list(outputs) and outputs != [] do
     Enum.reduce(outputs, errors, fn output, acc ->
       cond do
         not is_map(output) ->

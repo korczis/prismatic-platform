@@ -146,7 +146,7 @@ defmodule Prismatic.Chaos.ResilienceScore do
   Returns mean, median, standard deviation, and percentiles.
   """
   @spec aggregate([score()]) :: map()
-  def aggregate(scores) when is_list(scores) and length(scores) > 0 do
+  def aggregate(scores) when is_list(scores) and scores != [] do
     sorted = Enum.sort(scores)
     count = length(scores)
 

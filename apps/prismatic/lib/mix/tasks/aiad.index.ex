@@ -187,7 +187,11 @@ defmodule Mix.Tasks.Aiad.Index do
       %{
         source: file,
         basename: Path.basename(file),
-        id: Path.basename(file, Path.extname(file)) |> String.replace_suffix(".agent", "") |> String.replace_suffix(".cmd", "") |> String.replace_suffix(".pipe", "") |> String.replace_suffix(".workflow", "")
+        id: Path.basename(file, Path.extname(file))
+        |> String.replace_suffix(".agent", "")
+        |> String.replace_suffix(".cmd", "")
+        |> String.replace_suffix(".pipe", "")
+        |> String.replace_suffix(".workflow", "")
       }
     end)
   end

@@ -314,7 +314,7 @@ defmodule PrismaticWeb.LiveViewStatePropertyTest do
 
     property "form errors are accessible" do
       check all(changeset <- form_changeset(), max_runs: 50) do
-        if length(changeset.errors) > 0 do
+        if !Enum.empty?(changeset.errors) do
           errors = get_form_errors(changeset)
           assert length(errors) == length(changeset.errors)
         end

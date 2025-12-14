@@ -164,8 +164,8 @@ defmodule Darwinization.Mendel.AdvancedCrossoverTest do
       assert %IRCase{} = child2.ir_case
 
       # Verify reasonable node counts (within expected range)
-      assert length(child1.ir_case.nodes) > 0
-      assert length(child2.ir_case.nodes) > 0
+      assert !Enum.empty?(child1.ir_case.nodes)
+      assert !Enum.empty?(child2.ir_case.nodes)
     end
 
     test "respects preserve_roots option", %{complex_parent1: p1, complex_parent2: p2} do
@@ -554,8 +554,8 @@ defmodule Darwinization.Mendel.AdvancedCrossoverTest do
         assert child1.lineage_id != child2.lineage_id
 
         # Children should have nodes (genetic material preserved)
-        assert length(child1.ir_case.nodes) > 0
-        assert length(child2.ir_case.nodes) > 0
+        assert !Enum.empty?(child1.ir_case.nodes)
+        assert !Enum.empty?(child2.ir_case.nodes)
       end
     end
 

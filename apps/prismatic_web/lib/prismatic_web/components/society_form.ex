@@ -386,7 +386,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
   defp society_status_text(%{"status" => "error"}), do: "Error"
   defp society_status_text(_), do: "Ready"
 
-  defp launch_button_class(selected_agents) when length(selected_agents) > 0 do
+  defp launch_button_class(selected_agents) when is_list(selected_agents) and selected_agents != [] do
     "bg-blue-700 hover:bg-blue-800 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
   end
 

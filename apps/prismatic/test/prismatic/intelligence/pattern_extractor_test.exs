@@ -88,7 +88,7 @@ defmodule Prismatic.Intelligence.PatternExtractorTest do
       {:ok, workflow} =
         PatternExtractor.extract_investigation_workflow(session, include_sources: true)
 
-      assert length(workflow.sources_used) > 0
+      assert !Enum.empty?(workflow.sources_used)
     end
   end
 
@@ -110,7 +110,7 @@ defmodule Prismatic.Intelligence.PatternExtractorTest do
       {:ok, network} = PatternExtractor.build_entity_network(sessions)
 
       # Should have at least one relationship between co-occurring entities
-      assert length(network.relationships) > 0
+      assert !Enum.empty?(network.relationships)
     end
 
     test "detects entity communities" do
@@ -119,7 +119,7 @@ defmodule Prismatic.Intelligence.PatternExtractorTest do
       {:ok, network} = PatternExtractor.build_entity_network(sessions)
 
       # Should detect at least one community
-      assert length(network.communities) > 0
+      assert !Enum.empty?(network.communities)
     end
 
     test "filters relationships by threshold" do
@@ -170,7 +170,7 @@ defmodule Prismatic.Intelligence.PatternExtractorTest do
 
       {:ok, correlations} = PatternExtractor.extract_success_correlations(failed)
 
-      assert length(correlations.failure_modes) > 0
+      assert !Enum.empty?(correlations.failure_modes)
 
       # Should categorize failure modes
       mode_types = Enum.map(correlations.failure_modes, fn mode -> mode.mode end)

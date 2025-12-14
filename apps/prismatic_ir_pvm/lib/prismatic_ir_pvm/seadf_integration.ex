@@ -217,7 +217,7 @@ defmodule PrismaticIrPvm.SeadfIntegration do
         # Create implementation workflow for high-confidence patterns
         high_confidence_patterns = filter_high_confidence_patterns(patterns)
 
-        if length(high_confidence_patterns) > 0 do
+        if !Enum.empty?(high_confidence_patterns) do
           create_pattern_implementation_workflow(high_confidence_patterns, ir_report)
         end
 

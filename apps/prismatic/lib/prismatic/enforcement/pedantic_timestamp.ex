@@ -502,3 +502,5 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     "COMMIT BLOCKED: #{summary}. Fix timestamp precision before committing."
   end
 end
+
+

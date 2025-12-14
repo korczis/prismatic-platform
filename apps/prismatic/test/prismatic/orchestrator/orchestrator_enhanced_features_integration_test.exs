@@ -105,7 +105,7 @@ defmodule Prismatic.Orchestrator.EnhancedFeaturesIntegrationTest do
       {:ok, validation} = PlanValidator.validate_plan([job1])
 
       assert validation.valid == false
-      assert length(validation.errors) > 0
+      assert !Enum.empty?(validation.errors)
 
       error = hd(validation.errors)
       assert error.type == :missing_dependencies

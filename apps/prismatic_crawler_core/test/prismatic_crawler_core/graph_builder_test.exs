@@ -130,7 +130,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
 
       # Should create both entities and relationship
       assert map_size(graph.entities) >= 1
-      assert length(graph.relationships) >= 1
+      assert !Enum.empty?(graph.relationships)
 
       employment_rels = Enum.filter(graph.relationships, &(&1.type == :works_at))
 

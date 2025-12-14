@@ -516,7 +516,7 @@ defmodule Prismatic.Neural.QualityProphet do
       end
 
     factors =
-      if length(history) > 0 do
+      if !Enum.empty?(history) do
         recent_count = Enum.count(history, fn v ->
           v.type == violation_type and
             DateTime.diff(DateTime.utc_now(), v.occurred_at, :day) < 7

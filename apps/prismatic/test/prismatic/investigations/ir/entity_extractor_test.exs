@@ -10,7 +10,7 @@ defmodule Prismatic.Investigations.IR.EntityExtractorTest do
 
       {:ok, result} = EntityExtractor.extract_entities(text, fallback: :regex)
 
-      assert length(result.entities) > 0
+      assert !Enum.empty?(result.entities)
       email_entity = Enum.find(result.entities, &(&1.type == "email"))
       assert email_entity != nil
       assert email_entity.value == "john.doe@example.com"
@@ -129,7 +129,7 @@ defmodule Prismatic.Investigations.IR.EntityExtractorTest do
 
       assert result.fallback_used == true
       assert result.provider == nil
-      assert length(result.entities) > 0
+      assert !Enum.empty?(result.entities)
     end
 
     test "extracts email addresses with regex" do
@@ -210,7 +210,7 @@ defmodule Prismatic.Investigations.IR.EntityExtractorTest do
       assert result.confidence <= 1.0
 
       # Confidence should be average of entity confidences
-      if length(result.entities) > 0 do
+      if !Enum.empty?(result.entities) do
         avg_confidence =
           Enum.reduce(result.entities, 0.0, fn entity, acc -> acc + entity.confidence end) /
             length(result.entities)

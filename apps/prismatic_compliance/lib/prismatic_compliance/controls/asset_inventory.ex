@@ -356,7 +356,7 @@ defmodule PrismaticCompliance.Controls.AssetInventory do
 
         cond do
           length(recent_evidence) >= length(maintenance_indicators) -> 1.0
-          length(recent_evidence) > 0 -> 0.7
+          !Enum.empty?(recent_evidence) -> 0.7
           true -> 0.4
         end
       end

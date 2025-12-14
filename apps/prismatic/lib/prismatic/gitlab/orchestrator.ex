@@ -240,7 +240,7 @@ defmodule Prismatic.GitLab.Orchestrator do
     total_synced = Enum.sum(Enum.map(sync_results, fn {:ok, count} -> count end))
     errors = Enum.filter(sync_results, fn {status, _} -> status == :error end)
 
-    if length(errors) == 0 do
+    if Enum.empty?(errors) do
       update_sync_metrics(state, total_synced)
       {:reply, {:ok, %{synced: total_synced, batches: length(batches)}}, state}
     else

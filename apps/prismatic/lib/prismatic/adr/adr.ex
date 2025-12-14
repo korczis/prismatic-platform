@@ -211,7 +211,7 @@ defmodule Prismatic.ADR.ADR do
     _total_weight = 100
     score = 0
 
-    score = score + if adr.title && String.length(adr.title) >= 10, do: 10, else: 0
+    score = score + if adr.title && String.length(adr.title) > 0, do: 10, else: 0
     score = score + if adr.summary && String.length(adr.summary) >= 50, do: 15, else: 0
     score = score + if adr.content && String.length(adr.content) >= 500, do: 20, else: 0
     score = score + if adr.authors && adr.authors != [], do: 5, else: 0

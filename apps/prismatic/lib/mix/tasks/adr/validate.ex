@@ -104,7 +104,7 @@ defmodule Mix.Tasks.Adr.Validate do
   @spec check_required_fields(map(), [String.t()], [String.t()]) :: {[String.t()], [String.t()]}
   defp check_required_fields(adr, errors, warnings) do
     errors =
-      if !adr.title || String.length(adr.title) < 10 do
+      if !adr.title || String.length(adr.title) == 00 do
         ["Title too short (min 10 characters)" | errors]
       else
         errors

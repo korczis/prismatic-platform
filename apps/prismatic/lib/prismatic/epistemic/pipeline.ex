@@ -144,7 +144,7 @@ defmodule Prismatic.Epistemic.Pipeline do
           )
 
         assertions =
-          if length(a_records) > 0 do
+          if !Enum.empty?(a_records) do
             [
               Assertion.new(:domain_resolves_to_ip, entity, hd(a_records), :dns_resolver, artifact.content_hash,
                 extraction_path: "A record"

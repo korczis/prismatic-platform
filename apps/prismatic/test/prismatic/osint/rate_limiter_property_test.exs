@@ -390,7 +390,7 @@ defmodule Prismatic.OSINT.RateLimiterPropertyTest do
         pruned = prune_window(window, base_time)
 
         # All old timestamps should be removed
-        assert length(pruned.timestamps) == 0
+        assert Enum.empty?(pruned.timestamps)
       end
     end
 

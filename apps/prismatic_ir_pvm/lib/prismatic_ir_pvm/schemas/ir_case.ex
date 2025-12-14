@@ -109,7 +109,7 @@ defmodule PrismaticIrPvm.Schemas.IRCase do
   end
 
   @spec validate_nodes(any()) :: :ok | {:error, String.t()}
-  defp validate_nodes(nodes) when is_list(nodes) and length(nodes) > 0, do: :ok
+  defp validate_nodes(nodes) when is_list(nodes) and nodes != [], do: :ok
   defp validate_nodes(_), do: {:error, "must be a non-empty list"}
 
   @spec validate_edges(any()) :: :ok | {:error, String.t()}

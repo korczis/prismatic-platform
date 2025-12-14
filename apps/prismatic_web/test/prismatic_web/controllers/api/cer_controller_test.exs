@@ -141,7 +141,7 @@ defmodule PrismaticWeb.API.CerControllerTest do
 
       assert is_list(response["findings"])
 
-      if length(response["findings"]) > 0 do
+      if !Enum.empty?(response["findings"]) do
         finding = hd(response["findings"])
         assert is_map(finding)
         assert Map.has_key?(finding, "source") or Map.has_key?(finding, "type")
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.API.CerControllerTest do
       assert is_list(response["sources_checked"])
 
       # Should check at least some sources
-      assert length(response["sources_checked"]) > 0
+      assert !Enum.empty?(response["sources_checked"])
     end
   end
 
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.API.CerControllerTest do
       if response["beneficial_owners"] do
         assert is_list(response["beneficial_owners"])
 
-        if length(response["beneficial_owners"]) > 0 do
+        if !Enum.empty?(response["beneficial_owners"]) do
           owner = hd(response["beneficial_owners"])
           assert is_map(owner)
         end
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.API.CerControllerTest do
       if response["factors"] do
         assert is_list(response["factors"])
 
-        if length(response["factors"]) > 0 do
+        if !Enum.empty?(response["factors"]) do
           factor = hd(response["factors"])
           assert factor["name"]
           assert is_number(factor["score"])

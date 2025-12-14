@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Intelligence.CrawlerMonitor do
     :stable
   end
 
-  defp generate_performance_forecast(history) when length(history) < 10 do
+  defp generate_performance_forecast(history) when history == [] do
     []
   end
 

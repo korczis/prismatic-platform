@@ -256,7 +256,7 @@ defmodule PrismaticCer.VettingCourtRulingTest do
         factor.weight >= 0.70
       end)
 
-      assert length(high_risk_factors) >= 1
+      assert !Enum.empty?(high_risk_factors)
     end
   end
 

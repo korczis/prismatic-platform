@@ -749,7 +749,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
         rejected_count >= config.required_reviews ->
           :rejected
 
-        length(new_reviews) > 0 ->
+        !Enum.empty?(new_reviews) ->
           :in_review
 
         true ->
@@ -780,7 +780,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
     %{
       license_valid: contribution.license in @supported_licenses,
       has_description: not is_nil(contribution.description) and contribution.description != "",
-      has_tags: length(contribution.tags) > 0,
+      has_tags: !Enum.empty?(contribution.tags),
       content_valid: is_map(contribution.content) and map_size(contribution.content) > 0,
       name_valid: is_binary(contribution.name) and String.length(contribution.name) >= 3,
       security_scan: :passed,

@@ -335,7 +335,7 @@ defmodule Prismatic.ReferenceData.Loaders.NgaGeonamesLoader do
     |> parse_columns(line_number)
   end
 
-  defp parse_columns(columns, line_number) when length(columns) >= 19 do
+  defp parse_columns(columns, line_number) when is_list(columns) and columns != [] do
     try do
       record = %{
         feature_id: parse_integer(columns, :feature_id),

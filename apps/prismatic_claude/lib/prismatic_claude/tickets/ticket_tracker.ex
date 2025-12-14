@@ -322,7 +322,8 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
     with {:ok, ticket} <- get_ticket(ticket_id, state),
          {:ok, updated_content} <- mark_ticket_complete(ticket, opts) do
       write_ticket(ticket_id, updated_content)
-      {:ok, %{ticket | status: :complete, last_updated: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}}
+      updated_time = DateTime.utc_now() |> DateTime.truncate(:second)
+      {:ok, %{ticket | status: :complete, last_updated: updated_time}}
     end
   end
 

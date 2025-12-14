@@ -47,7 +47,7 @@ defmodule Prismatic.SessionContextDetectionTest do
       # Verify database persistence
       ctx_from_db = Repo.get!(SessionContext, updated_ctx.id)
       assert is_map(ctx_from_db.detection_state)
-      assert length(ctx_from_db.detection_state["signals"]) >= 1
+      assert !Enum.empty?(ctx_from_db.detection_state["signals"])
     end
 
     test "runs detection for domain investigation" do
@@ -124,7 +124,7 @@ defmodule Prismatic.SessionContextDetectionTest do
 
       # Verify existing data is preserved and new signals added
       assert updated_ctx.detection_state["custom_data"] == "preserved"
-      assert length(updated_ctx.detection_state["signals"]) >= 1
+      assert !Enum.empty?(updated_ctx.detection_state["signals"])
     end
 
     test "handles detection errors gracefully" do

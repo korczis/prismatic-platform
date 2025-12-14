@@ -253,7 +253,7 @@ defmodule PrismaticCer.Schema.VettingResultDataPreservationTest do
     @tag :regression
     test "comprehensive vetting result has data for modal display" do
       # This test validates the data structure expected by the modal template
-      # Modal checks: if length(@vetting.beneficial_owners) > 0
+      # Modal checks: if !Enum.empty?(@vetting.beneficial_owners)
 
       beneficial_owners = [
         %{name: "UBO Person", share: 51.0, type: "ubo", nationality: "CZ"}
@@ -282,7 +282,7 @@ defmodule PrismaticCer.Schema.VettingResultDataPreservationTest do
       restored = VettingResult.to_result(db_record)
 
       # This is exactly what the modal template checks
-      assert length(restored.beneficial_owners) > 0,
+      assert !Enum.empty?(restored.beneficial_owners),
              "REGRESSION: Modal will not display because beneficial_owners is empty!"
     end
   end

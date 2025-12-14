@@ -78,7 +78,7 @@ defmodule Prismatic.Pipeline.DetectionPipelineTest do
       pvm_runtime = SessionContext.get_pvm_runtime(reloaded_ctx)
 
       assert is_list(pvm_runtime["audit_trail"])
-      assert length(pvm_runtime["audit_trail"]) > 0
+      assert !Enum.empty?(pvm_runtime["audit_trail"])
     end
 
     test "marks reasoning as complete", %{ctx: ctx} do

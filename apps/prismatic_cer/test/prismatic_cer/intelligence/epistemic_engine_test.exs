@@ -39,7 +39,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
       assert assessment.epistemic_score > 0
       assert is_atom(assessment.risk_level)
       assert is_boolean(assessment.compliant)
-      assert length(assessment.evidence_nodes) >= 1
+      assert !Enum.empty?(assessment.evidence_nodes)
     end
 
     test "assesses multiple findings from different sources" do
@@ -76,7 +76,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
       {:ok, assessment} = EpistemicEngine.assess(findings)
 
       assert is_list(assessment.reasoning_path)
-      assert length(assessment.reasoning_path) >= 1
+      assert !Enum.empty?(assessment.reasoning_path)
 
       first_step = hd(assessment.reasoning_path)
       assert Map.has_key?(first_step, :step_number)
@@ -365,7 +365,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
 
       assert is_list(audit.evidence_nodes)
       # Nodes should be converted to maps with string keys for JSON
-      if length(audit.evidence_nodes) > 0 do
+      if !Enum.empty?(audit.evidence_nodes) do
         first_node = hd(audit.evidence_nodes)
         assert is_map(first_node)
         assert is_binary(first_node.source)

@@ -77,7 +77,7 @@ defmodule PrismaticTooling.ContextTest do
       {:ok, validation} = Context.validate_session(incomplete_session)
 
       assert validation.valid == false
-      assert length(validation.issues) > 0
+      assert !Enum.empty?(validation.issues)
       assert Enum.any?(validation.issues, &String.contains?(&1, "missing"))
     end
 

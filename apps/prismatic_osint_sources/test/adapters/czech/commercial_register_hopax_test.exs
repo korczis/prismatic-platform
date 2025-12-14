@@ -197,7 +197,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
     test "search by ICO finds HOPAX company" do
       case CommercialRegister.search(@hopax_ico, search_type: :ico) do
         {:ok, results} when is_list(results) ->
-          assert length(results) > 0
+          assert !Enum.empty?(results)
 
           first_result = List.first(results)
           assert first_result.data.ico == @hopax_ico
@@ -234,7 +234,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
               String.contains?(String.downcase(other_facts), String.downcase(pattern))
             end)
 
-            assert length(court_patterns_found) > 0,
+            assert !Enum.empty?(court_patterns_found),
               "Expected court patterns not found in: #{other_facts}"
           else
             Logger.warning("No other_facts extracted - may need HTML structure update")
@@ -252,7 +252,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
     test "beneficial owners extraction for HOPAX" do
       case CommercialRegister.get_beneficial_owners(@hopax_ico) do
         {:ok, owners} when is_list(owners) ->
-          assert length(owners) > 0
+          assert !Enum.empty?(owners)
 
           # Check owner structure
           first_owner = List.first(owners)

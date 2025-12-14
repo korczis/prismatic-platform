@@ -65,7 +65,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
       end
 
       metrics = GenServer.call(collector, :get_latency_metrics)
-      assert length(metrics.history) > 0
+      assert !Enum.empty?(metrics.history)
       assert Enum.all?(metrics.history, &(is_map(&1) and Map.has_key?(&1, :timestamp)))
     end
   end
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
 
       metrics = GenServer.call(collector, :get_error_metrics)
       assert metrics.total >= 1
-      assert length(metrics.breakdown) > 0
+      assert !Enum.empty?(metrics.breakdown)
     end
 
     test "calculates error rate correctly", %{collector: collector} do

@@ -266,8 +266,8 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
       duration = System.convert_time_unit(end_time - start_time, :native, :millisecond)
 
       # Verify window function results
-      assert length(window_results.revenue_rankings) > 0
-      assert length(window_results.cumulative_revenue) > 0
+      assert !Enum.empty?(window_results.revenue_rankings)
+      assert !Enum.empty?(window_results.cumulative_revenue)
       assert Map.has_key?(List.first(window_results.period_over_period), :growth_rate)
 
       # Performance assertion for complex analytical queries
@@ -422,9 +422,9 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
       duration = System.convert_time_unit(end_time - start_time, :native, :millisecond)
 
       # Verify OLAP results
-      assert length(olap_results.region_breakdown) > 0
+      assert !Enum.empty?(olap_results.region_breakdown)
       assert Map.has_key?(olap_results.quarterly_summary, :total_revenue)
-      assert length(olap_results.product_slice) > 0
+      assert !Enum.empty?(olap_results.product_slice)
 
       # Performance assertion for OLAP operations
       assert duration < 10_000, "OLAP operations too slow: #{duration}ms"

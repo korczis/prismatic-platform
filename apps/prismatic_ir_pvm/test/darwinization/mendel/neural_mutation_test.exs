@@ -223,7 +223,7 @@ defmodule Darwinization.Mendel.NeuralMutationTest do
           assert Map.has_key?(mutated, :id)
           assert Map.has_key?(mutated, :ir_case)
           assert is_list(mutated.ir_case.nodes)
-          assert length(mutated.ir_case.nodes) >= 1
+          assert !Enum.empty?(mutated.ir_case.nodes)
         after
           GenServer.stop(pid, :normal, 1000)
         end

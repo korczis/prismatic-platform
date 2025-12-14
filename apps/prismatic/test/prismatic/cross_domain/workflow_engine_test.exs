@@ -222,7 +222,7 @@ defmodule Prismatic.CrossDomain.WorkflowEngineTest do
       assert "step-1" in final_result.completed_steps
       assert "step-2" in final_result.completed_steps
       assert "step-3" in final_result.completed_steps
-      assert length(final_result.failed_steps) == 0
+      assert Enum.empty?(final_result.failed_steps)
     end
 
     test "executes parallel steps concurrently", %{workflow_id: workflow_id} do
@@ -383,7 +383,7 @@ defmodule Prismatic.CrossDomain.WorkflowEngineTest do
       assert_receive {:workflow_event, :workflow_completed, final_result}, 3000
 
       assert is_list(final_result.completed_steps)
-      assert length(final_result.completed_steps) > 0
+      assert !Enum.empty?(final_result.completed_steps)
       assert final_result.failed_steps == []
       assert is_integer(final_result.duration_ms)
       assert final_result.duration_ms > 0

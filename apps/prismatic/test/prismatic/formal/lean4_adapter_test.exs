@@ -126,7 +126,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
       assert is_list(theorems)
 
       # Each theorem should have proper structure
-      if length(theorems) > 0 do
+      if !Enum.empty?(theorems) do
         theorem = List.first(theorems)
         assert Map.has_key?(theorem, :name)
         assert Map.has_key?(theorem, :library)

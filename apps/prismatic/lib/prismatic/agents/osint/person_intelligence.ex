@@ -109,7 +109,7 @@ defmodule Prismatic.Agents.Osint.PersonIntelligence do
   @spec valid_name?(String.t()) :: boolean()
   defp valid_name?(name) do
     # At least 2 characters, contains letters
-    String.length(String.trim(name)) >= 2 and
+    String.length(String.trim(name) > 0) >= 2 and
       Regex.match?(~r/\p{L}/u, name)
   end
 

@@ -364,3 +364,4 @@ defmodule Prismatic.Session.TimestampEnforcer do
     end
   end
 end
+

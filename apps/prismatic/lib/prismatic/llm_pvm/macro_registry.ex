@@ -204,7 +204,7 @@ defmodule Prismatic.LlmPvm.MacroRegistry do
   def get_suggestions(partial) when is_binary(partial) do
     normalized_partial = String.upcase(String.trim(partial))
 
-    if String.length(normalized_partial) < 1 do
+    if String.length(normalized_partial) == 0 do
       []
     else
       get_all_macros()

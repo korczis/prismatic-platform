@@ -164,7 +164,7 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher.UnitTest do
 
       {:ok, metadata} = BlackboardPublisher.get_metadata(inv_id)
       # Should have created new atom
-      assert length(metadata.agents_complete) > 0
+      assert !Enum.empty?(metadata.agents_complete)
     end
   end
 

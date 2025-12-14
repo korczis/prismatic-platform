@@ -186,7 +186,7 @@ defmodule PrismaticCrawler.IngestionTest do
       }
 
       assert {:ok, result} = Parse.execute(fetch_result, extract_links: true)
-      assert length(result.links) > 0
+      assert !Enum.empty?(result.links)
     end
   end
 
@@ -226,7 +226,7 @@ defmodule PrismaticCrawler.IngestionTest do
       }
 
       assert {:ok, result} = Summarize.execute(parse_result, extract_entities: true)
-      assert length(result.key_points) > 0
+      assert !Enum.empty?(result.key_points)
     end
 
     test "execute/1 detects sentiment" do

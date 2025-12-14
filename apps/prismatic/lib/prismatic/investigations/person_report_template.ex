@@ -287,7 +287,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     "• #{status}"
   end
 
-  defp format_companies_summary(companies) when length(companies) == 0 do
+  defp format_companies_summary(companies) when companies == [] do
     "No business entities found in Czech registries."
   end
 
@@ -313,7 +313,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     company_list <> additional_info
   end
 
-  defp analyze_business_network(companies) when length(companies) == 0 do
+  defp analyze_business_network(companies) when companies == [] do
     "No business network activity detected in Czech registries."
   end
 
@@ -434,7 +434,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
   defp format_date(nil), do: "Unknown"
   defp format_date(date), do: Date.to_string(date)
 
-  defp format_risk_factors(factors) when length(factors) == 0 do
+  defp format_risk_factors(factors) when factors == [] do
     "• [CLEAR] No significant risk factors identified"
   end
 

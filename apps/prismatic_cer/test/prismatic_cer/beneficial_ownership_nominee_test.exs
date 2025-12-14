@@ -83,7 +83,7 @@ defmodule PrismaticCer.BeneficialOwnershipNomineeTest do
       assert Map.has_key?(result, :cross_border)
 
       # Cross-border structures often have higher nominee risk
-      if result.ultimate_owners != nil and length(result.ultimate_owners) > 0 do
+      if result.ultimate_owners != nil and !Enum.empty?(result.ultimate_owners) do
         assert is_list(result.ultimate_owners)
 
         Enum.each(result.ultimate_owners, fn owner ->

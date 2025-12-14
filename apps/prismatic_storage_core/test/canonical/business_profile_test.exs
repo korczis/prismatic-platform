@@ -327,7 +327,7 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfileTest do
       {:ok, profile} = BusinessProfile.new(%{business_name: "Test Corp"})
 
       assert is_list(profile.sources)
-      assert length(profile.sources) >= 1
+      assert !Enum.empty?(profile.sources)
 
       [source | _] = profile.sources
       assert is_map(source)

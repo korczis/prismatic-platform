@@ -561,7 +561,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
     params = gene.parameters
     keys = Map.keys(params)
 
-    if length(keys) > 0 do
+    if !Enum.empty?(keys) do
       key_to_mutate = Enum.random(keys)
       current_value = Map.get(params, key_to_mutate)
       mutated_value = mutate_value(current_value)
@@ -675,7 +675,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
 
   defp calculate_velocity_score(_milestone, state) do
     # Based on historical evolution fitness
-    if length(state.fitness_history) > 0 do
+    if !Enum.empty?(state.fitness_history) do
       recent = Enum.take(state.fitness_history, 5)
       Enum.sum(recent) / length(recent)
     else
@@ -806,7 +806,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   end
 
   defp analyze_reasoning_consistency(patterns) do
-    if length(patterns) > 0 do
+    if !Enum.empty?(patterns) do
       strengths = Enum.map(patterns, & &1.pattern_strength)
       Enum.sum(strengths) / length(strengths)
     else
@@ -835,7 +835,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
       recent = Enum.take(state.fitness_history, 5)
       older = Enum.drop(state.fitness_history, 5) |> Enum.take(5)
 
-      if length(older) > 0 do
+      if !Enum.empty?(older) do
         recent_avg = Enum.sum(recent) / length(recent)
         older_avg = Enum.sum(older) / length(older)
         max(0.0, min(1.0, (recent_avg - older_avg + 1) / 2))

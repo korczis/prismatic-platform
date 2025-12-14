@@ -173,7 +173,7 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
           # Workflow state should be consistent
           assert is_list(status.completed_steps)
           assert is_list(status.failed_steps)
-          assert length(status.completed_steps) + length(status.failed_steps) > 0
+          assert length(status.completed_steps) + !Enum.empty?(status.failed_steps)
 
         {:error, :not_found} ->
           # Workflow already terminated - acceptable

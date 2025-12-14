@@ -129,7 +129,7 @@ defmodule Prismatic.Quantum.OptimizerTest do
 
       {:ok, result} = Optimizer.anneal(:agent_assignment, data, iterations: 100)
 
-      assert length(result.convergence_history) > 0
+      assert !Enum.empty?(result.convergence_history)
     end
   end
 
@@ -170,7 +170,7 @@ defmodule Prismatic.Quantum.OptimizerTest do
       {:ok, result} = Optimizer.grover_search(search_space, oracle)
 
       # Should find at least some multiples of 7
-      if is_list(result.solution) and length(result.solution) > 0 do
+      if is_list(result.solution) and !Enum.empty?(result.solution) do
         assert Enum.all?(result.solution, oracle)
       end
     end
@@ -372,7 +372,7 @@ defmodule Prismatic.Quantum.OptimizerTest do
 
       {:ok, result} = Optimizer.grover_search(configurations, oracle)
 
-      if length(result.solution) > 0 do
+      if !Enum.empty?(result.solution) do
         assert Enum.all?(result.solution, oracle)
       end
     end

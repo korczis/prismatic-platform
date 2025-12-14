@@ -132,7 +132,7 @@ defmodule Prismatic.Integration.Mycelium.NetworkHealingTest do
 
       # In dry run mode, no issues should be marked as healed
       healed_count = Enum.count(result.issues_detected, & &1.healed)
-      assert healed_count == 0 or length(result.issues_detected) == 0
+      assert healed_count == 0 or Enum.empty?(result.issues_detected)
     end
   end
 
@@ -151,7 +151,7 @@ defmodule Prismatic.Integration.Mycelium.NetworkHealingTest do
 
       # Health should improve or stay same (if no issues)
       assert result.health_after >= result.health_before or
-               length(result.issues_detected) == 0
+               Enum.empty?(result.issues_detected)
     end
 
     test "health values are bounded" do

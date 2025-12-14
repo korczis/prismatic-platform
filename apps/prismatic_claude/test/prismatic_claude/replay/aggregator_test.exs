@@ -234,7 +234,7 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
           # Both completed - success rate is 100%, might not have success rate recommendation
           # But should have some recommendation
           assert is_list(report.recommendations)
-          assert length(report.recommendations) > 0
+          assert !Enum.empty?(report.recommendations)
       end
     end
 

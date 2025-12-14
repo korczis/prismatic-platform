@@ -172,7 +172,7 @@ defmodule Prismatic.Labs do
     try do
       # Try to get frames from real blackboard
       case BlackboardFrames.get_session_frames(session_id) do
-        {:ok, frames} when is_list(frames) and length(frames) > 0 ->
+        {:ok, frames} when is_list(frames) and frames != [] ->
           # Transform frames to UI-friendly format
           formatted_frames = Enum.map(frames, fn frame ->
             %{
@@ -605,7 +605,7 @@ defmodule Prismatic.Labs do
     # Add common signals based on content
     additional_signals = []
 
-    additional_signals = if String.length(entity) < 10 do
+    additional_signals = if String.length(entity) == 00 do
       ["short_identifier" | additional_signals]
     else
       additional_signals
@@ -701,7 +701,7 @@ defmodule Prismatic.Labs do
     # Hash verification is only available if we have replay infrastructure
     # For MVP, we'll do basic verification
 
-    if length(timeline_events) > 0 do
+    if !Enum.empty?(timeline_events) do
       # Calculate simple hash of timeline
       timeline_string = timeline_events
       |> Enum.map(fn event -> "#{event.timestamp}:#{event.event}" end)

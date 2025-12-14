@@ -170,7 +170,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
 
         case add_documents(index_name, [meilisearch_doc], opts) do
           {:ok, task} ->
-            {:ok, task["taskUid"] || task["uid"]}
+            {:ok, Map.get(task, "taskUid") || Map.get(task, "uid")}
 
           {:error, reason} = error ->
             Logger.error(
@@ -223,7 +223,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
 
         case add_documents(index_name, [meilisearch_doc], opts) do
           {:ok, task} ->
-            {:ok, task["taskUid"] || task["uid"]}
+            {:ok, Map.get(task, "taskUid") || Map.get(task, "uid")}
 
           {:error, reason} = error ->
             Logger.error("Failed to index document #{document.id}: #{inspect(reason)}")
@@ -311,7 +311,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
 
             case add_documents(index_name, meilisearch_docs, opts) do
               {:ok, task} ->
-                task_uid = task["taskUid"] || task["uid"]
+                task_uid = Map.get(task, "taskUid") || Map.get(task, "uid")
                 {:cont, [task_uid | acc]}
 
               {:error, reason} = error ->

@@ -105,7 +105,7 @@ defmodule Prismatic.Mycelium.CommanderTest do
 
       assert {:ok, propagation_result} = result
       targets = Enum.map(propagation_result.pattern_flows, & &1.target)
-      assert :nabla in targets or length(propagation_result.pattern_flows) == 0
+      assert :nabla in targets or Enum.empty?(propagation_result.pattern_flows)
     end
 
     test "propagates from multiple source domains" do
@@ -371,7 +371,7 @@ defmodule Prismatic.Mycelium.CommanderTest do
     test "healing improves network health" do
       {:ok, result} = Commander.heal_network()
 
-      assert result.health_after >= result.health_before or length(result.issues_detected) == 0
+      assert result.health_after >= result.health_before or Enum.empty?(result.issues_detected)
     end
   end
 

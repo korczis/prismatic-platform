@@ -76,7 +76,7 @@ defmodule PrismaticIrPvm.MyceliumPropertyTest do
 
         # Capabilities validation
         assert is_list(task_spec.capabilities)
-        assert length(task_spec.capabilities) > 0
+        assert !Enum.empty?(task_spec.capabilities)
 
         # Priority validation
         valid_priorities = [:low, :normal, :high, :urgent, :critical]

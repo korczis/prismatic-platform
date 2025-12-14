@@ -219,7 +219,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp alert_section(assigns) do
     ~H"""
-    <div :if={length(@alerts) > 0} class="mb-6">
+    <div :if={!Enum.empty?(@alerts)} class="mb-6">
       <div class="rounded-md bg-yellow-50 p-4">
         <div class="flex">
           <div class="flex-shrink-0">
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
       </div>
 
       <!-- Empty State -->
-      <div :if={length(@runs) == 0} class="col-span-full">
+      <div :if={Enum.empty?(@runs)} class="col-span-full">
         <div class="text-center py-12">
           <.icon name="hero-rectangle-stack" class="mx-auto h-12 w-12 text-gray-400" />
           <h3 class="mt-2 text-sm font-medium text-gray-900">No active crawl runs</h3>
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   ## Helper Functions
 
-  defp run_status_icon(assigns = %{status: status}) do
+  defp run_status_icon(%{status: status} = assigns) do
     assigns = assign(assigns, :icon_class, run_status_icon_class(status))
 
     ~H"""

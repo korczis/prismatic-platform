@@ -114,7 +114,7 @@ defmodule Prismatic.Orchestration.WorkflowIntegrationTest do
       if File.exists?(workflow_path) do
         assert {:ok, workflow} = DSL.parse_file(workflow_path)
         assert workflow.name == "quality_debt_cleanup"
-        assert length(workflow.jobs) > 0
+        assert !Enum.empty?(workflow.jobs)
 
         # Validate workflow
         assert :ok = DSL.validate(workflow)

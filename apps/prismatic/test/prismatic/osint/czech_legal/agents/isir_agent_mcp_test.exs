@@ -146,7 +146,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgentMCPTest do
     defp calculate_test_confidence(data) do
       base_confidence = 0.7
 
-      proceedings_bonus = if length(data.proceedings) > 0, do: 0.15, else: 0.0
+      proceedings_bonus = if !Enum.empty?(data.proceedings), do: 0.15, else: 0.0
       debt_bonus = if data.total_debt > 0, do: 0.1, else: 0.0
       # Data is always fresh from API
       freshness_bonus = 0.05

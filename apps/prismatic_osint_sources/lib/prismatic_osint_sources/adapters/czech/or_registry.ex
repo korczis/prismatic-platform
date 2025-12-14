@@ -1126,7 +1126,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
     # Adjust based on data quality
     quality_scores = Enum.map(data, &Map.get(&1, :quality_score, 0.5))
-    avg_quality = if length(quality_scores) > 0, do: Enum.sum(quality_scores) / length(quality_scores), else: 0.5
+    avg_quality = if !Enum.empty?(quality_scores), do: Enum.sum(quality_scores) / length(quality_scores), else: 0.5
 
     # High quality data can be cached longer
     quality_multiplier = 0.5 + avg_quality
@@ -1448,7 +1448,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   end
 
   defp calculate_extraction_confidence(shareholders) do
-    if length(shareholders) == 0 do
+    if Enum.empty?(shareholders) do
       0.0
     else
       # Calculate confidence based on completeness
@@ -1670,7 +1670,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
       total_patterns: length(pattern_data),
       successful_patterns: successful_patterns,
       failed_patterns: length(pattern_data) - successful_patterns,
-      learning_rate: if(length(pattern_data) > 0, do: successful_patterns / length(pattern_data), else: 0.0),
+      learning_rate: if(!Enum.empty?(pattern_data), do: successful_patterns / length(pattern_data), else: 0.0),
       evolution_generation: state.evolution_generation
     }
   end
@@ -1696,7 +1696,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
       |> Enum.filter(fn {_key, data} -> is_map(data) && Map.has_key?(data, :quality_score) end)
       |> Enum.map(fn {_key, data} -> Map.get(data, :quality_score) end)
 
-    if length(quality_scores) > 0 do
+    if !Enum.empty?(quality_scores) do
       %{
         avg_quality_score: Enum.sum(quality_scores) / length(quality_scores) |> Float.round(3),
         min_quality_score: Enum.min(quality_scores),

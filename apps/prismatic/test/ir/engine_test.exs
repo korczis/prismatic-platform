@@ -486,7 +486,7 @@ defmodule IR.EngineTest do
       {:ok, result} = IR.Engine.run(payload, context)
 
       assert is_list(result.recommendations)
-      assert length(result.recommendations) >= 1
+      assert !Enum.empty?(result.recommendations)
 
       # Should have IOC blocking recommendation
       has_ioc_recommendation =
@@ -508,7 +508,7 @@ defmodule IR.EngineTest do
       {:ok, result} = IR.Engine.run(payload, context)
 
       assert is_list(result.recommendations)
-      assert length(result.recommendations) >= 1
+      assert !Enum.empty?(result.recommendations)
     end
   end
 
@@ -593,7 +593,7 @@ defmodule IR.EngineTest do
       {:ok, result} = IR.Engine.run(payload, context)
 
       assert is_list(result.analysis_results)
-      assert length(result.analysis_results) > 0
+      assert !Enum.empty?(result.analysis_results)
 
       # Each artifact should have type, data, importance, timestamp
       Enum.each(result.analysis_results, fn artifact ->

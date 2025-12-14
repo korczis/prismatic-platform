@@ -648,7 +648,7 @@ defmodule Prismatic.Search.IntegrationTest do
           end
 
           case Service.search("mcp_blackboard", unique_term, user_context) do
-            {:ok, results} when length(results) > 0 ->
+            {:ok, results} when is_list(results) and results != [] ->
               search_time = System.monotonic_time(:millisecond)
               latency = search_time - publish_time
 

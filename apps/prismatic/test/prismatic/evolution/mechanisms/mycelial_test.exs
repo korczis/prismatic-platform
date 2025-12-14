@@ -64,7 +64,7 @@ defmodule Prismatic.Evolution.Mechanisms.MycelialTest do
       assert {:ok, evolved, _new_state} = Mycelial.evolve(population, state)
 
       # Evolved population should have some individuals
-      assert length(evolved) > 0
+      assert !Enum.empty?(evolved)
       # At least some patterns should have been processed
       assert is_list(evolved)
     end

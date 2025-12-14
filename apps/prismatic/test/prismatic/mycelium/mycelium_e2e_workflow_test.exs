@@ -328,7 +328,7 @@ defmodule Prismatic.Mycelium.MyceliumE2EWorkflowTest do
       {:ok, heal_result} = Commander.heal_network(dry_run: true)
 
       # Dry run should detect but not heal
-      if length(heal_result.issues_detected) > 0 do
+      if !Enum.empty?(heal_result.issues_detected) do
         # In dry run, issues may not be marked as healed
         assert is_list(heal_result.issues_detected)
       end

@@ -729,8 +729,8 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
 
   defp analyze_compatibility(from_v, to_v) do
     is_major_bump = to_v.major > from_v.major
-    has_breaking = length(to_v.breaking_changes) > 0
-    has_deprecations = length(to_v.deprecations) > 0
+    has_breaking = !Enum.empty?(to_v.breaking_changes)
+    has_deprecations = !Enum.empty?(to_v.deprecations)
 
     %{
       compatible: not is_major_bump and not has_breaking,

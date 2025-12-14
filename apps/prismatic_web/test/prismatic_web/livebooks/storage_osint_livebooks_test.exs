@@ -282,7 +282,7 @@ defmodule PrismaticWeb.StorageOsintLivebooksTest do
       Enum.each(parsed_livebooks, fn livebook ->
         sections = livebook.sections
         assert Enum.any?(sections, &String.contains?(&1, "Setup"))
-        assert length(livebook.code_cells) > 0
+        assert !Enum.empty?(livebook.code_cells)
       end)
     end
   end
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.StorageOsintLivebooksTest do
 
       # All OSINT livebooks should have investigation-related sections
       Enum.each(parsed_livebooks, fn livebook ->
-        assert length(livebook.code_cells) > 0
+        assert !Enum.empty?(livebook.code_cells)
         assert livebook.valid
       end)
     end

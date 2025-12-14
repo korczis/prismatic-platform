@@ -86,7 +86,7 @@ defmodule PrismaticCrawler.LLMValidatorTest do
       {:ok, result} = LLMValidator.validate_and_enrich(data, schema, enable_enrichment: true)
 
       # Should have enriched missing fields
-      assert length(result.validation_report.fields_enriched) > 0
+      assert !Enum.empty?(result.validation_report.fields_enriched)
       assert result.validated_data.company_name == "ACME Corp s.r.o."
       # LLM might have enriched these fields
       # assert result.validated_data.ico != nil
@@ -204,7 +204,7 @@ defmodule PrismaticCrawler.LLMValidatorTest do
         LLMValidator.validate_and_enrich(data, schema, enable_enrichment: false)
 
       # Should identify anomalies
-      assert length(result.validation_report.anomalies) > 0
+      assert !Enum.empty?(result.validation_report.anomalies)
     end
   end
 

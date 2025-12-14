@@ -237,7 +237,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.ParserTest do
       """
 
       assert {:ok, sections} = Parser.parse(content)
-      assert length(sections.actions) >= 1
+      assert !Enum.empty?(sections.actions)
     end
   end
 
@@ -363,7 +363,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.ParserTest do
       """
 
       assert {:ok, sections} = Parser.parse(content)
-      assert length(sections.files) >= 1
+      assert !Enum.empty?(sections.files)
     end
 
     test "extracts various file extensions" do

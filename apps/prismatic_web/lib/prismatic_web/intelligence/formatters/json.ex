@@ -193,14 +193,14 @@ defmodule PrismaticWeb.Intelligence.Formatters.JSON do
     end
   end
 
-  defp calculate_average_file_size(files) when length(files) > 0 do
+  defp calculate_average_file_size(files) when is_list(files) and files != [] do
     total_size = files |> Enum.map(& &1.size_bytes) |> Enum.sum()
     Float.round(total_size / length(files), 2)
   end
 
   defp calculate_average_file_size(_files), do: 0
 
-  defp get_latest_modification(files) when length(files) > 0 do
+  defp get_latest_modification(files) when is_list(files) and files != [] do
     files
     |> Enum.map(& &1.modified_at)
     |> Enum.max(DateTime)
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.JSON do
     }
   end
 
-  defp find_oldest_file(files) when length(files) > 0 do
+  defp find_oldest_file(files) when is_list(files) and files != [] do
     oldest = Enum.min_by(files, & &1.modified_at, DateTime)
 
     %{
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.JSON do
 
   defp find_oldest_file(_files), do: nil
 
-  defp find_newest_file(files) when length(files) > 0 do
+  defp find_newest_file(files) when is_list(files) and files != [] do
     newest = Enum.max_by(files, & &1.modified_at, DateTime)
 
     %{

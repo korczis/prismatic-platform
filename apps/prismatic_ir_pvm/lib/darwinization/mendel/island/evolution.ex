@@ -807,7 +807,7 @@ defmodule Darwinization.Mendel.Island.Evolution do
       Enum.reduce(state.topology_graph, 0, fn {source_id, target_ids}, count ->
         source_island = Map.get(state.islands, source_id)
 
-        if source_island && length(source_island.population) > 0 do
+        if source_island && !Enum.empty?(source_island.population) do
           # Select migrants
           migrants = select_migrants(source_island, migration_count, selection)
 

@@ -394,7 +394,7 @@ defmodule Darwinization.Mycelial.SwarmCoordinatorTest do
         )
 
       {:ok, intelligence} = GenServer.call(coordinator, :get_collective_intelligence, 10_000)
-      assert length(intelligence.convergence_history) > 0
+      assert !Enum.empty?(intelligence.convergence_history)
     end
   end
 
@@ -647,7 +647,7 @@ defmodule Darwinization.Mycelial.SwarmCoordinatorTest do
       )
 
       {:ok, intelligence} = GenServer.call(coordinator, :get_collective_intelligence, 10_000)
-      assert length(intelligence.convergence_history) > 0
+      assert !Enum.empty?(intelligence.convergence_history)
     end
 
     test "continues until max iterations if not converged", %{coordinator: coordinator} do

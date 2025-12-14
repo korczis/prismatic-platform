@@ -109,7 +109,7 @@ defmodule PrismaticWeb.LLM.OllamaIntegrationTest do
           assert is_map(response)
           assert Map.has_key?(response, "choices")
           assert is_list(response["choices"])
-          assert length(response["choices"]) > 0
+          assert !Enum.empty?(response["choices"])
 
           [first_choice | _] = response["choices"]
           content = get_in(first_choice, ["message", "content"])

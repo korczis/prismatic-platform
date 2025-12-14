@@ -91,7 +91,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
       assert is_list(profile.sources_queried)
 
       # ČEZ is a major company, should have data from multiple sources
-      assert length(profile.sources_queried) >= 1
+      assert !Enum.empty?(profile.sources_queried)
     end
 
     @tag :integration
@@ -153,7 +153,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
       assert is_list(results.results)
 
       # Should find results across multiple sources
-      if length(results.results) > 0 do
+      if !Enum.empty?(results.results) do
         first_result = hd(results.results)
         assert Map.has_key?(first_result, :source)
         assert Map.has_key?(first_result, :ico) or Map.has_key?(first_result, :name)
@@ -182,7 +182,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
       {:ok, results} = CzechLegal.search_all("xyznonexistent12345", limit: 5)
 
       assert is_map(results)
-      assert results.results == [] or length(results.results) == 0
+      assert results.results == [] or Enum.empty?(results.results)
     end
   end
 
@@ -433,7 +433,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
 
       assert is_list(timeline)
 
-      if length(timeline) > 0 do
+      if !Enum.empty?(timeline) do
         # Events should be chronologically ordered
         dates = Enum.map(timeline, fn event ->
           event[:date] || event[:timestamp]
@@ -452,7 +452,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
     test "timeline includes events from multiple sources" do
       {:ok, timeline} = CzechLegal.get_company_timeline(@real_ico_skoda)
 
-      if length(timeline) > 0 do
+      if !Enum.empty?(timeline) do
         sources = timeline
         |> Enum.map(fn event -> event[:source] end)
         |> Enum.uniq()

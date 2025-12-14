@@ -221,7 +221,7 @@ defmodule Prismatic.Session.LifecycleHooks do
 
     ### Deliverables
 
-    #{if summary.deliverables && length(summary.deliverables) > 0 do
+    #{if summary.deliverables && !Enum.empty?(summary.deliverables) do
       Enum.map_join(summary.deliverables, "\n", &"- #{&1}")
     else
       "No specific deliverables documented"
@@ -235,7 +235,7 @@ defmodule Prismatic.Session.LifecycleHooks do
 
     ### Next Steps
 
-    #{if summary.next_steps && length(summary.next_steps) > 0 do
+    #{if summary.next_steps && !Enum.empty?(summary.next_steps) do
       Enum.map_join(summary.next_steps, "\n", &"- #{&1}")
     else
       "No specific next steps documented"

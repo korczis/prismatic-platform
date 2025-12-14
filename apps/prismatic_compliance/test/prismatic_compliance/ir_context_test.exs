@@ -42,7 +42,7 @@ defmodule PrismaticCompliance.IRContextTest do
       assert {:ok, completed_investigations} =
         InMemoryImplementation.list_investigations(ctx, %{status: :completed})
 
-      assert length(completed_investigations) >= 1
+      assert !Enum.empty?(completed_investigations)
       assert Enum.all?(completed_investigations, &(&1.status == :completed))
     end
 
@@ -50,7 +50,7 @@ defmodule PrismaticCompliance.IRContextTest do
       assert {:ok, person_investigations} =
         InMemoryImplementation.list_investigations(ctx, %{type: :person_investigation})
 
-      assert length(person_investigations) >= 1
+      assert !Enum.empty?(person_investigations)
       assert Enum.all?(person_investigations, &(&1.type == :person_investigation))
     end
 
@@ -141,7 +141,7 @@ defmodule PrismaticCompliance.IRContextTest do
       john_results = Enum.filter(results, fn result ->
         String.contains?(result.investigation.target, "john")
       end)
-      assert length(john_results) >= 1
+      assert !Enum.empty?(john_results)
     end
 
     test "search_investigations/2 with structured query", %{ir_context: ctx} do
@@ -153,7 +153,7 @@ defmodule PrismaticCompliance.IRContextTest do
         inv = result.investigation
         inv.type == :person_investigation and inv.status == :completed
       end)
-      assert length(matching_results) >= 1
+      assert !Enum.empty?(matching_results)
     end
   end
 

@@ -1221,7 +1221,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
-  def calculate_ownership_percentages(owners, _share_capital) when length(owners) > 0 do
+  def calculate_ownership_percentages(owners, _share_capital) when is_list(owners) and owners != [] do
     total_value = Enum.reduce(owners, 0, &(Map.get(&1, :share_value, 0) + &2))
 
     if total_value > 0 do

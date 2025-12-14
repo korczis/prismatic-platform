@@ -495,7 +495,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   defp validate_ico(_), do: {:error, :invalid_ico}
 
   defp validate_bulk_queries(queries) when is_list(queries) do
-    if length(queries) > 0 and length(queries) <= @max_bulk_queries do
+    if !Enum.empty?(queries) and length(queries) <= @max_bulk_queries do
       validated =
         queries
         |> Enum.map(&validate_query/1)
@@ -662,7 +662,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     successes = Enum.filter(results, &match?({:ok, _}, &1)) |> Enum.map(fn {:ok, r} -> r end)
     errors = Enum.filter(results, &match?({:error, _}, &1))
 
-    if length(errors) == 0 do
+    if Enum.empty?(errors) do
       {:ok, format_bulk_results(successes, options)}
     else
       {:ok, %{
@@ -875,7 +875,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       query_type: detect_query_type(query),
       strategy: strategy,
       results_count: length(results),
-      success: length(results) > 0,
+      success: !Enum.empty?(results),
       response_time: 1000 # Would be measured
     })
   end
@@ -892,7 +892,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   # Helper calculations
   defp calculate_avg_confidence(results) do
-    if length(results) > 0 do
+    if !Enum.empty?(results) do
       total_confidence = Enum.sum(Enum.map(results, & &1.confidence))
       Float.round(total_confidence / length(results), 2)
     else

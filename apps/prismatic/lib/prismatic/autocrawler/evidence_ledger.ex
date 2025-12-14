@@ -669,7 +669,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
 
   @spec assess_chain_quality([evidence_object()]) :: map()
   defp assess_chain_quality(chain_evidence) do
-    if length(chain_evidence) == 0 do
+    if Enum.empty?(chain_evidence) do
       %{overall_quality: 0.0}
     else
       avg_confidence = chain_evidence

@@ -430,7 +430,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
       receive do
         {:workflow_event, :workflow_completed, final_result} ->
           # Verify all phases completed
-          assert length(final_result.completed_steps) > 0
+          assert !Enum.empty?(final_result.completed_steps)
 
         {:workflow_event, :workflow_failed, _} ->
           # Expected if storage adapter not initialized

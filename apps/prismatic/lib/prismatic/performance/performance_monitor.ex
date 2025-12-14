@@ -315,7 +315,7 @@ defmodule Prismatic.Performance.PerformanceMonitor do
     }
   end
 
-  defp calculate_percentile(values, percentile) when is_list(values) and length(values) > 0 do
+  defp calculate_percentile(values, percentile) when is_list(values) and values != [] do
     sorted = Enum.sort(values)
     index = trunc(length(sorted) * percentile / 100)
     Enum.at(sorted, index, 0)

@@ -528,7 +528,7 @@ defmodule Prismatic.WebCrawl.MicroCrawlerTest do
       assert String.contains?(primary_page.content, "main content")
       assert primary_page.word_count > 0
       assert is_list(primary_page.links)
-      assert length(primary_page.links) > 0
+      assert !Enum.empty?(primary_page.links)
       assert is_list(primary_page.images)
       assert is_map(primary_page.metadata)
     end

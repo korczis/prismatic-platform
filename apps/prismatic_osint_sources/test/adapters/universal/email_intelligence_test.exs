@@ -204,7 +204,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceTest do
       # Gmail has MX records
       assert result.mx_records == true
       assert is_list(result.mx_hosts)
-      assert length(result.mx_hosts) > 0
+      assert !Enum.empty?(result.mx_hosts)
 
       # Should include google mail servers
       hosts_str = Enum.join(result.mx_hosts, " ")
@@ -319,7 +319,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceTest do
       {:ok, corporate_details} = EmailIntelligence.get_details("longusername@acme-corp.com")
 
       # Corporate with long username gets mock breaches
-      if length(corporate_details.breaches) > 0 do
+      if !Enum.empty?(corporate_details.breaches) do
         assert corporate_details.risk_score > 0.0
       end
     end

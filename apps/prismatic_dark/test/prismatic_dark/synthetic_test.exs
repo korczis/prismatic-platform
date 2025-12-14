@@ -84,7 +84,7 @@ defmodule PrismaticDark.SyntheticTest do
           {:ok, dataset} ->
             assert dataset.dataset_info.scenario == scenario
             assert is_list(dataset.learning_objectives)
-            assert length(dataset.learning_objectives) > 0
+            assert !Enum.empty?(dataset.learning_objectives)
 
           {:error, _reason} ->
             # Some scenarios may not be fully implemented yet
@@ -457,10 +457,10 @@ defmodule PrismaticDark.SyntheticTest do
         {:ok, persons} ->
           for person <- persons do
             assert is_list(person.privacy_implications)
-            assert length(person.privacy_implications) > 0
+            assert !Enum.empty?(person.privacy_implications)
 
             assert is_list(person.countermeasures)
-            assert length(person.countermeasures) > 0
+            assert !Enum.empty?(person.countermeasures)
 
             # Verify educational content
             for implication <- person.privacy_implications do

@@ -308,7 +308,7 @@ defmodule Prismatic.Formal.PrologLean4KuzuDBIntegrationTest do
         ]
 
         found_core = Enum.filter(core_theorems, fn t -> t in theorems end)
-        assert length(found_core) > 0, "Should find at least some core theorems"
+        assert !Enum.empty?(found_core), "Should find at least some core theorems"
       else
         :ok
       end

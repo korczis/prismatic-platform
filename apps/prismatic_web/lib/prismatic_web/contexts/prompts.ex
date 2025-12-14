@@ -540,7 +540,7 @@ defmodule PrismaticWeb.Contexts.Prompts do
     )
   end
 
-  defp apply_filter(query, :tags, tags) when is_list(tags) and length(tags) > 0 do
+  defp apply_filter(query, :tags, tags) when is_list(tags) and tags != [] do
     from(p in query, where: fragment("? && ?", p.tags, ^tags))
   end
 

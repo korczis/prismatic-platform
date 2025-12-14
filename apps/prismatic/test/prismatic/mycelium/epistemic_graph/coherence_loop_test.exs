@@ -408,7 +408,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoopTest do
                  ) == :gt
 
           # Should have detected violations
-          assert length(updated_metrics.active_violations) > 0
+          assert !Enum.empty?(updated_metrics.active_violations)
       after
         40_000 -> flunk("Coherence loop processing did not complete within 40 seconds")
       end

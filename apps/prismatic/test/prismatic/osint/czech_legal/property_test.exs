@@ -93,7 +93,7 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
       assert metadata.status == :in_progress
 
       # Invariant 5: Agents pending is non-empty
-      assert length(metadata.agents_pending) > 0
+      assert !Enum.empty?(metadata.agents_pending)
 
       # Invariant 6: Agents complete is empty initially
       assert metadata.agents_complete == []

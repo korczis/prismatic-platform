@@ -497,7 +497,7 @@ defmodule Prismatic.Mycelium.PropagatorTest do
       stats = Propagator.stats()
 
       assert is_list(stats.adaptation_types)
-      assert length(stats.adaptation_types) > 0
+      assert !Enum.empty?(stats.adaptation_types)
       # All types should be unique
       assert stats.adaptation_types == Enum.uniq(stats.adaptation_types)
     end

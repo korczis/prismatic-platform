@@ -54,7 +54,7 @@ defmodule PrismaticCer.ReportingAPITest do
       assert Map.has_key?(result, :total)
 
       assert result.total >= 1
-      assert length(result.results) >= 1
+      assert !Enum.empty?(result.results)
 
       # Verify our test report is in the list
       report_ids = Enum.map(result.results, & &1.id)

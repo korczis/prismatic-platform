@@ -2581,7 +2581,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   defp calculate_network_density(_), do: 0.0
 
   defp calculate_network_diameter(%{nodes: nodes, edges: edges})
-       when length(nodes) > 1 and length(edges) > 0 do
+       when length(nodes) > 1 and edges != [] do
     adjacency = build_adjacency_map(edges)
     node_ids = Enum.map(nodes, &extract_node_id/1)
 
@@ -2601,7 +2601,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   defp calculate_network_diameter(_), do: 0
 
   defp calculate_average_path_length(%{nodes: nodes, edges: edges})
-       when length(nodes) > 1 and length(edges) > 0 do
+       when length(nodes) > 1 and edges != [] do
     adjacency = build_adjacency_map(edges)
     node_ids = Enum.map(nodes, &extract_node_id/1)
 
@@ -2625,7 +2625,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   defp calculate_average_path_length(_), do: 0.0
 
   defp calculate_shortest_paths(%{nodes: nodes, edges: edges})
-       when length(nodes) > 0 and length(edges) > 0 do
+       when is_list(nodes) and nodes != [] and edges != [] do
     adjacency = build_adjacency_map(edges)
     node_ids = Enum.map(nodes, &extract_node_id/1)
 

@@ -425,7 +425,7 @@ defmodule PrismaticCer.BeneficialOwnershipEBRTest do
       )
 
       # Should handle gracefully
-      assert result.beneficial_owners == [] or length(result.beneficial_owners) == 0
+      assert result.beneficial_owners == [] or Enum.empty?(result.beneficial_owners)
     end
   end
 

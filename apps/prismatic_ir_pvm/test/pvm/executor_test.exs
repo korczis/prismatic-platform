@@ -83,7 +83,7 @@ defmodule PVM.ExecutorTest do
       assert stats.failed_instructions == 0
 
       # Verify audit trail
-      assert length(runtime.audit_trail) > 0
+      assert !Enum.empty?(runtime.audit_trail)
     end
 
     test "handles errors gracefully" do

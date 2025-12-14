@@ -1007,7 +1007,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   end
 
   defp calculate_success_rate(results) do
-    if length(results) == 0 do
+    if Enum.empty?(results) do
       0.0
     else
       successful = Enum.count(results, fn result ->
@@ -1019,7 +1019,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   end
 
   defp calculate_avg_quality(results) do
-    if length(results) == 0 do
+    if Enum.empty?(results) do
       0.0
     else
       total_quality = Enum.reduce(results, 0.0, fn result, acc ->
@@ -1095,7 +1095,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   defp generate_performance_insights(state) do
     recent_performance = Enum.take(state.performance_history, 100)
 
-    if length(recent_performance) > 0 do
+    if !Enum.empty?(recent_performance) do
       avg_duration = recent_performance
         |> Enum.map(&Map.get(&1, :duration_ms, 0))
         |> Enum.sum()
@@ -1122,7 +1122,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   end
 
   defp calculate_performance_trend(recent_performance) do
-    if length(recent_performance) < 10 do
+    if Enum.empty?(recent_performance) do
       :insufficient_data
     else
       # Simple trend calculation based on recent vs older performance
@@ -1392,7 +1392,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   end
 
   defp calculate_avg_duration(data) do
-    if length(data) == 0 do
+    if Enum.empty?(data) do
       0
     else
       total = Enum.reduce(data, 0, fn item, acc ->
@@ -1403,7 +1403,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   end
 
   defp calculate_success_rate_from_data(data) do
-    if length(data) == 0 do
+    if Enum.empty?(data) do
       0.0
     else
       successful = Enum.count(data, fn item ->

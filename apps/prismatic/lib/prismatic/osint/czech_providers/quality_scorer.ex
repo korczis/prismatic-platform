@@ -857,7 +857,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
     |> Enum.map(fn score -> max(0.0, min(1.0, score)) end)
   end
 
-  defp calculate_trend(scores) when length(scores) >= 10 do
+  defp calculate_trend(scores) when is_list(scores) and scores != [] do
     # Simple linear trend calculation
     indexed_scores = scores |> Enum.with_index()
 

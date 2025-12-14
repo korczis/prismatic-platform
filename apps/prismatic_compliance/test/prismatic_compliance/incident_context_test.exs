@@ -313,7 +313,7 @@ defmodule PrismaticCompliance.IncidentContextTest do
       assert length(page2) == 2
 
       assert {:ok, page3} = IncidentContext.list_incidents(ctx, limit: 2, offset: 4)
-      assert length(page3) == 0  # No more incidents
+      assert Enum.empty?(page3)  # No more incidents
     end
 
     test "applies multiple filters", %{incident_context: ctx} do
@@ -387,7 +387,7 @@ defmodule PrismaticCompliance.IncidentContextTest do
         created_after: one_hour_later,
         created_before: DateTime.add(now, 2, :hour)
       )
-      assert length(not_found) == 0
+      assert Enum.empty?(not_found)
     end
   end
 

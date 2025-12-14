@@ -180,7 +180,7 @@ defmodule LLM.IRGeneratorTestTest do
 
       # Verify program structure
       assert program.source_ir_id == ir_case.case_id
-      assert length(program.instructions) > 0
+      assert !Enum.empty?(program.instructions)
       assert program.registers != %{}
     end
 
@@ -475,7 +475,7 @@ defmodule LLM.IRGeneratorTestTest do
 
       assert reason == "Max iterations reached without valid IR"
       assert metrics.iterations == 2
-      assert length(metrics.validation_errors) > 0
+      assert !Enum.empty?(metrics.validation_errors)
 
       # Check that validation errors contain JSON parsing error
       first_error = List.first(metrics.validation_errors) |> List.first()
@@ -496,7 +496,7 @@ defmodule LLM.IRGeneratorTestTest do
                IRGenerator.generate(workflow, llm_client: TestMalformedIRClient, max_iterations: 2)
 
       assert metrics.iterations == 2
-      assert length(metrics.validation_errors) > 0
+      assert !Enum.empty?(metrics.validation_errors)
     end
 
     test "handles validation errors with refinement loop" do

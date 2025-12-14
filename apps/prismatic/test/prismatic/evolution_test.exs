@@ -286,7 +286,7 @@ defmodule Prismatic.EvolutionTest do
       for _i <- 1..10 do
         assert {:ok, health} = Evolution.get_ecosystem_health()
         assert is_list(health.recommendations)
-        assert length(health.recommendations) > 0
+        assert !Enum.empty?(health.recommendations)
 
         Enum.each(health.recommendations, fn recommendation ->
           assert is_binary(recommendation)

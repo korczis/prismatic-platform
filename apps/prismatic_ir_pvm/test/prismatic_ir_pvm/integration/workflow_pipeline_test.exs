@@ -141,7 +141,7 @@ defmodule PrismaticIrPvm.Integration.WorkflowPipelineTest do
       assert String.starts_with?(program.program_id, workflow.case_id <> "_v")
       assert program.compiler_version == "1.0.0"
       assert is_list(program.instructions)
-      assert length(program.instructions) > 0
+      assert !Enum.empty?(program.instructions)
 
       # Verify IR case association
       assert program.ir_case_id == workflow.id
@@ -167,7 +167,7 @@ defmodule PrismaticIrPvm.Integration.WorkflowPipelineTest do
 
       # Verify audit trail
       assert is_list(execution.audit_trail)
-      assert length(execution.audit_trail) > 0
+      assert !Enum.empty?(execution.audit_trail)
 
       # Step 5: Verify database persistence across entire pipeline
       # Reload workflow from database
@@ -412,8 +412,8 @@ defmodule PrismaticIrPvm.Integration.WorkflowPipelineTest do
       tenant1_workflows = Workflows.list_workflows(tenant1.id)
       tenant2_workflows = Workflows.list_workflows(tenant2.id)
 
-      assert length(tenant1_workflows.cases) >= 1
-      assert length(tenant2_workflows.cases) >= 1
+      assert !Enum.empty?(tenant1_workflows.cases)
+      assert !Enum.empty?(tenant2_workflows.cases)
       assert Enum.all?(tenant1_workflows.cases, &(&1.tenant_id == tenant1.id))
       assert Enum.all?(tenant2_workflows.cases, &(&1.tenant_id == tenant2.id))
 

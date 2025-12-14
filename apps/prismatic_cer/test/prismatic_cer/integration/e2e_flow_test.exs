@@ -66,7 +66,7 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
           assert screening.risk_level in [:minimal, :low, :medium, :high, :critical]
 
           # Step 6: Verify sources were checked
-          assert length(screening.sources_checked) > 0
+          assert !Enum.empty?(screening.sources_checked)
           assert :isir in screening.sources_checked or :court_cases in screening.sources_checked
 
           # Step 7: Verify can generate report for this screening

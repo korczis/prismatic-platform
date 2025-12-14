@@ -114,7 +114,7 @@ defmodule Integration.MCPIRPVMBlackboardE2ETest do
     test "MCP tool execution - OSINT stubs" do
       assert {:ok, result} = MCPClientAdapter.call_tool("brave_search", %{query: "test query"})
       assert result.stub == true
-      assert length(result.results) > 0
+      assert !Enum.empty?(result.results)
 
       assert {:ok, result} = MCPClientAdapter.call_tool("haveibeenpwned", %{email: "test@example.com"})
       assert result.stub == true
@@ -132,7 +132,7 @@ defmodule Integration.MCPIRPVMBlackboardE2ETest do
 
     test "list available tools" do
       assert {:ok, tools} = MCPClientAdapter.list_available_tools()
-      assert length(tools) > 0
+      assert !Enum.empty?(tools)
 
       tool_names = Enum.map(tools, & &1.name)
       assert "brave_search" in tool_names
@@ -166,8 +166,8 @@ defmodule Integration.MCPIRPVMBlackboardE2ETest do
       assert {:ok, mir} = UnifiedPipeline.compile_to_mir(workflow)
       assert %Plan{} = mir
       assert mir.strategy == :comprehensive
-      assert length(mir.operations) > 0
-      assert length(mir.phases) > 0
+      assert !Enum.empty?(mir.operations)
+      assert !Enum.empty?(mir.phases)
     end
 
     test "compile MIR to LIR" do
@@ -182,7 +182,7 @@ defmodule Integration.MCPIRPVMBlackboardE2ETest do
       assert {:ok, lir} = UnifiedPipeline.compile_to_lir(mir)
 
       assert %Case{} = lir
-      assert length(lir.nodes) > 0
+      assert !Enum.empty?(lir.nodes)
       assert is_list(lir.edges)
     end
 
@@ -201,7 +201,7 @@ defmodule Integration.MCPIRPVMBlackboardE2ETest do
       case UnifiedPipeline.compile_to_pvm(lir) do
         {:ok, pvm} ->
           assert %PVM.Program{} = pvm
-          assert length(pvm.instructions) > 0
+          assert !Enum.empty?(pvm.instructions)
 
         {:error, {:lir_compilation, _reason}} ->
           # Some complex workflows may fail validation

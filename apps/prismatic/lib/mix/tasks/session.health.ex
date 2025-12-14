@@ -319,8 +319,8 @@ defmodule Mix.Tasks.Session.Health do
   defp list_session_files do
     if File.dir?(@session_dir) do
       Path.wildcard(Path.join(@session_dir, "*.md"))
-      |> Enum.reject(&String.contains?(&1, "/archive/"))
-      |> Enum.reject(&String.contains?(&1, "/compressed/"))
+      |> Enum.reject(&(String.contains?(&1, "/archive/") ||
+                       String.contains?(&1, "/compressed/")))
     else
       []
     end

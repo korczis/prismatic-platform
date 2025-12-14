@@ -804,7 +804,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
 
   defp validate_offspring(offspring) do
     # Simplified validation
-    if length(offspring.capabilities) > 0 do
+    if !Enum.empty?(offspring.capabilities) do
       {:ok, offspring}
     else
       {:error, :no_capabilities_inherited}
@@ -1063,3 +1063,5 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     "crossbreed-#{timestamp}-#{random}"
   end
 end
+
+

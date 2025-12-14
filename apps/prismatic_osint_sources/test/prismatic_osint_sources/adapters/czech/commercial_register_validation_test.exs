@@ -80,7 +80,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
       fixture = find_fixture("45274649")
 
       assert {:ok, results} = CommercialRegister.search_by_ico("45274649")
-      assert length(results) >= 1
+      assert !Enum.empty?(results)
 
       first_result = List.first(results)
       assert first_result.data.ico == "45274649"
@@ -94,7 +94,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
       fixture = find_fixture("00177041")
 
       assert {:ok, results} = CommercialRegister.search_by_ico("00177041")
-      assert length(results) >= 1
+      assert !Enum.empty?(results)
 
       first_result = List.first(results)
       assert first_result.data.ico == "00177041"
@@ -108,7 +108,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
       fixture = find_fixture("45534306")
 
       assert {:ok, results} = CommercialRegister.search_by_ico("45534306")
-      assert length(results) >= 1
+      assert !Enum.empty?(results)
 
       first_result = List.first(results)
       assert first_result.data.ico == "45534306"
@@ -120,7 +120,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
       fixture = find_fixture("60193336")
 
       assert {:ok, results} = CommercialRegister.search_by_ico("60193336")
-      assert length(results) >= 1
+      assert !Enum.empty?(results)
 
       first_result = List.first(results)
       assert first_result.data.ico == "60193336"
@@ -132,7 +132,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
       fixture = find_fixture("00002739")
 
       assert {:ok, results} = CommercialRegister.search_by_ico("00002739")
-      assert length(results) >= 1
+      assert !Enum.empty?(results)
 
       first_result = List.first(results)
       assert first_result.data.ico == "00002739"
@@ -154,7 +154,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
           # HOPAX should have single owner
           if fixture.expected_owner_count == 1 do
             # May have additional executives listed
-            assert length(owners) >= 1
+            assert !Enum.empty?(owners)
           end
 
           # Verify owner structure
@@ -295,7 +295,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
 
           # Foreign ownership should show parent company
           if fixture.expected_owner_count == 1 do
-            assert length(owners) >= 1
+            assert !Enum.empty?(owners)
           end
 
           log_ownership_result(fixture, owners)
@@ -368,7 +368,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
       fixture = find_fixture("27116697")
 
       assert {:ok, results} = CommercialRegister.search_by_ico("27116697")
-      assert length(results) >= 1
+      assert !Enum.empty?(results)
 
       first_result = List.first(results)
       assert first_result.data.ico == "27116697"
@@ -380,7 +380,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
       fixture = find_fixture("00030724")
 
       assert {:ok, results} = CommercialRegister.search_by_ico("00030724")
-      assert length(results) >= 1
+      assert !Enum.empty?(results)
 
       first_result = List.first(results)
       assert first_result.data.ico == "00030724"
@@ -402,7 +402,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
       fixture = find_fixture("26060981")
 
       assert {:ok, results} = CommercialRegister.search_by_ico("26060981")
-      assert length(results) >= 1
+      assert !Enum.empty?(results)
 
       first_result = List.first(results)
       assert first_result.data.ico == "26060981"
@@ -415,7 +415,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
 
       assert {:ok, results} = CommercialRegister.search_by_ico("45244782")
 
-      if length(results) >= 1 do
+      if !Enum.empty?(results) do
         first_result = List.first(results)
         assert first_result.data.ico == "45244782"
         log_validation_result(fixture, first_result)
@@ -428,7 +428,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
       fixture = find_fixture("08685380")
 
       assert {:ok, results} = CommercialRegister.search_by_ico("08685380")
-      assert length(results) >= 1
+      assert !Enum.empty?(results)
 
       first_result = List.first(results)
       assert first_result.data.ico == "08685380"
@@ -444,7 +444,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
       fixture = find_fixture("64610632")
 
       case CommercialRegister.search_by_ico("64610632") do
-        {:ok, results} when length(results) >= 1 ->
+        {:ok, results} when is_list(results) and results != [] ->
           first_result = List.first(results)
           assert first_result.data.ico == "64610632"
 
@@ -472,7 +472,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
       fixture = find_fixture("25147846")
 
       case CommercialRegister.search_by_ico("25147846") do
-        {:ok, results} when length(results) >= 1 ->
+        {:ok, results} when is_list(results) and results != [] ->
           first_result = List.first(results)
           assert first_result.data.ico == "25147846"
           log_validation_result(fixture, first_result)
@@ -621,7 +621,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
     test "validates ownership data structure completeness" do
       # Test against known single-owner company
       case CommercialRegister.get_beneficial_owners("28433203") do
-        {:ok, owners} when is_list(owners) and length(owners) > 0 ->
+        {:ok, owners} when is_list(owners) and !Enum.empty?(owners) ->
           first_owner = List.first(owners)
 
           # Verify required fields exist

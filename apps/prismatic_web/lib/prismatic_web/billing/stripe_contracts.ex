@@ -481,7 +481,7 @@ defmodule PrismaticWeb.Billing.StripeContracts do
       String.length(key) > 255 ->
         {:error, :too_long}
 
-      String.length(key) < 10 ->
+      String.length(key) == 00 ->
         {:error, :too_short}
 
       not String.contains?(key, "::") ->

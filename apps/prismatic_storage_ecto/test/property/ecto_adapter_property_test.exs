@@ -480,3 +480,5 @@ defmodule PrismaticStorageEcto.AdapterPropertyTest do
     elapsed > 0
   end
 end
+
+

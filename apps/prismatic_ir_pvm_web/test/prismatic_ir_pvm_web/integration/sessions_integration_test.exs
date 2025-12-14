@@ -327,7 +327,7 @@ defmodule PrismaticIrPvmWeb.Integration.SessionsIntegrationTest do
           assert is_map(osint_output.processing_metadata)
 
           # OSINT-specific validations
-          assert length(osint_output.analysis_results) > 0
+          assert !Enum.empty?(osint_output.analysis_results)
           assert osint_output.confidence_score > 0.0
 
           {:ok, completed_job} = Job.complete(running_job, osint_output)

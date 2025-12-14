@@ -1006,7 +1006,9 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp generate_evidence_storage_key(item) do
     # Generate unique key based on content hash and timestamp
-    timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix(:millisecond)
+    timestamp = DateTime.truncate(DateTime.utc_now()
+    |> DateTime.truncate(:second), :second)
+    |> DateTime.to_unix(:millisecond)
     content_hash = calculate_content_hash(item.content || "")
     tool = item.tool || "unknown"
 
@@ -1065,7 +1067,9 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp generate_evidence_id do
     # Generate unique evidence ID
-    timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix(:microsecond)
+    timestamp = DateTime.truncate(DateTime.utc_now()
+    |> DateTime.truncate(:second), :second)
+    |> DateTime.to_unix(:microsecond)
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "evidence_#{timestamp}_#{random}"
   end

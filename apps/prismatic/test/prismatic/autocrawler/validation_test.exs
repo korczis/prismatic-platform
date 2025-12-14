@@ -110,7 +110,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
       # Verify compliance monitoring
       compliance_violations = Task.await(compliance_monitor, 5000)
-      assert length(compliance_violations) == 0,
+      assert Enum.empty?(compliance_violations),
              "Compliance violations detected: #{inspect(compliance_violations)}"
 
       # Validate results
@@ -132,7 +132,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
       # Verify evidence chain for legal compliance
       evidence_entries = EvidenceLedger.get_evidence_chain(run_id)
-      assert length(evidence_entries) > 0, "No evidence recorded for compliance audit"
+      assert !Enum.empty?(evidence_entries), "No evidence recorded for compliance audit"
 
       compliance_evidence = Enum.filter(evidence_entries, fn entry ->
         entry.evidence_type in [:source, :processing, :decision]
@@ -178,7 +178,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
                "No patterns discovered for domain: #{domain}"
 
         patterns = domain_patterns[domain]
-        assert length(patterns) > 0,
+        assert !Enum.empty?(patterns),
                "Empty patterns for domain: #{domain}"
       end
 
@@ -192,7 +192,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       # Validate cross-domain rules
       if scenario.cross_domain_rules do
         cross_domain_rules = get_cross_domain_rules(scenario.domains)
-        assert length(cross_domain_rules) > 0,
+        assert !Enum.empty?(cross_domain_rules),
                "No cross-domain rules induced"
 
         for rule <- cross_domain_rules do
@@ -208,7 +208,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
         for domain <- scenario.domains do
           domain_entries = domain_evidence[domain] || []
-          assert length(domain_entries) > 0,
+          assert !Enum.empty?(domain_entries),
                  "No evidence for domain: #{domain}"
         end
       end
@@ -403,7 +403,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
               entry.evidence_type == :error
             end)
 
-            assert length(error_evidence) > 0,
+            assert !Enum.empty?(error_evidence),
                    "No error evidence recorded"
           end
 
@@ -449,7 +449,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
       # Verify complete audit trail
       evidence_entries = EvidenceLedger.get_evidence_chain(run_id)
-      assert length(evidence_entries) > 0, "No audit trail generated"
+      assert !Enum.empty?(evidence_entries), "No audit trail generated"
 
       # Verify audit trail completeness
       required_evidence_types = [:source, :processing, :decision, :quality]
@@ -459,7 +459,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
           entry.evidence_type == evidence_type
         end)
 
-        assert length(matching_entries) > 0,
+        assert !Enum.empty?(matching_entries),
                "Missing evidence type in audit trail: #{evidence_type}"
       end
 
@@ -789,7 +789,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
   end
 
   defp calculate_quality_metrics(samples) do
-    if length(samples) == 0 do
+    if Enum.empty?(samples) do
       %{
         feature_completeness: 0.0,
         parsing_success_rate: 0.0,
@@ -800,7 +800,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       total_errors = List.last(samples).parsing_errors
 
       all_scores = samples |> Enum.flat_map(& &1.classification_scores)
-      avg_confidence = if length(all_scores) > 0, do: Enum.sum(all_scores) / length(all_scores), else: 0.0
+      avg_confidence = if !Enum.empty?(all_scores), do: Enum.sum(all_scores) / length(all_scores), else: 0.0
 
       avg_completeness = samples |> Enum.map(& &1.feature_completeness) |> Enum.sum() / length(samples)
 
@@ -898,7 +898,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
     end)
 
     # Verify each processing entry has corresponding source
-    source_attribution = if length(processing_entries) > 0 do
+    source_attribution = if !Enum.empty?(processing_entries) do
       attributed_count = Enum.count(processing_entries, fn proc_entry ->
         Enum.any?(source_entries, fn src_entry ->
           # Check if processing entry references source
@@ -912,7 +912,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
     end
 
     %{
-      complete_chain: length(source_entries) > 0 and length(processing_entries) > 0,
+      complete_chain: !Enum.empty?(source_entries) and !Enum.empty?(processing_entries),
       source_attribution: source_attribution
     }
   end
@@ -940,7 +940,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
         :data_lineage -> verify_data_lineage(evidence_entries).complete_chain
         :integrity_verification -> Enum.all?(evidence_entries, &verify_evidence_integrity/1)
         :access_control -> true  # Assume access control is properly implemented
-        :audit_trail -> length(evidence_entries) > 0
+        :audit_trail -> !Enum.empty?(evidence_entries)
       end
     end)
 

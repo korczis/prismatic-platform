@@ -352,8 +352,8 @@ defmodule Prismatic.OrchestratorIntegrationTest do
       # Session should track counts (though these are incremented during execution,
       # the final counts might not match due to implementation details)
       assert result.session.id
-      assert length(result.jobs) > 0
-      assert length(result.artifacts) > 0
+      assert !Enum.empty?(result.jobs)
+      assert !Enum.empty?(result.artifacts)
     end
   end
 end

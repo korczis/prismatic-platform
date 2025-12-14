@@ -37,8 +37,8 @@ defmodule Prismatic.IR.Test do
       # Verify structure
       assert is_binary(normalized.case_id)
       assert normalized.session_id == "session-456"
-      assert length(normalized.entities) > 0
-      assert length(normalized.tasks) > 0
+      assert !Enum.empty?(normalized.entities)
+      assert !Enum.empty?(normalized.tasks)
     end
 
     test "generates deterministic case_id from content" do

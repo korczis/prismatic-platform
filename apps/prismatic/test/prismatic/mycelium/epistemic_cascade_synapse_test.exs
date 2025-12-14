@@ -53,7 +53,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapseTest do
       assert is_binary(result.insight_id)
       assert result.source_domain == :osint
       assert is_list(result.target_domains)
-      assert length(result.target_domains) >= 1
+      assert !Enum.empty?(result.target_domains)
       assert result.propagation_time_ms >= 0
       assert result.retention_score >= 0.0 and result.retention_score <= 1.0
       assert is_boolean(result.amplification_triggered)
@@ -70,7 +70,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapseTest do
       {:ok, result} = EpistemicCascadeSynapse.cascade_knowledge(insight_data)
 
       assert result.source_domain == :nabla
-      assert length(result.target_domains) >= 1
+      assert !Enum.empty?(result.target_domains)
     end
 
     test "cascades CATCH insight to compatible domains" do
@@ -83,7 +83,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapseTest do
       {:ok, result} = EpistemicCascadeSynapse.cascade_knowledge(insight_data)
 
       assert result.source_domain == :catch
-      assert length(result.target_domains) >= 1
+      assert !Enum.empty?(result.target_domains)
     end
 
     test "cascades Societies insight to all domains" do
@@ -97,7 +97,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapseTest do
 
       assert result.source_domain == :societies
       # Societies should reach many domains
-      assert length(result.target_domains) >= 1
+      assert !Enum.empty?(result.target_domains)
     end
 
     test "includes required metadata in result" do
@@ -485,7 +485,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapseTest do
       {:ok, result} = EpistemicCascadeSynapse.cascade_knowledge(complex_insight)
 
       assert result.source_domain == :nabla
-      assert length(result.target_domains) >= 1
+      assert !Enum.empty?(result.target_domains)
     end
 
     test "handles string insight content" do

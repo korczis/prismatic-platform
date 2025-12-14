@@ -56,7 +56,7 @@ defmodule PrismaticClaude.SessionContext.IRGeneratorTest do
       assert ir_case.metadata.status == "✅ COMPLETE"
 
       # Verify nodes created
-      assert length(ir_case.nodes) > 0
+      assert !Enum.empty?(ir_case.nodes)
 
       # Should have session_start and session_end nodes
       assert Enum.any?(ir_case.nodes, &(&1.id == "session_start"))
@@ -78,7 +78,7 @@ defmodule PrismaticClaude.SessionContext.IRGeneratorTest do
       assert length(quality_nodes) == 3
 
       # Verify edges created
-      assert length(ir_case.edges) > 0
+      assert !Enum.empty?(ir_case.edges)
 
       # Edges should connect consecutive nodes
       assert Enum.all?(ir_case.edges, fn edge ->
@@ -86,7 +86,7 @@ defmodule PrismaticClaude.SessionContext.IRGeneratorTest do
       end)
 
       # Verify outputs
-      assert length(ir_case.outputs) > 0
+      assert !Enum.empty?(ir_case.outputs)
       assert Enum.all?(ir_case.outputs, &(&1.from == "session_end"))
     end
 
@@ -255,7 +255,7 @@ defmodule PrismaticClaude.SessionContext.IRGeneratorTest do
       assert Enum.any?(ir_case.nodes, &String.starts_with?(&1.id, "objective_"))
 
       # Should have edges connecting them
-      assert length(ir_case.edges) > 0
+      assert !Enum.empty?(ir_case.edges)
     end
 
     test "validates generated IR by default" do
@@ -415,8 +415,8 @@ defmodule PrismaticClaude.SessionContext.IRGeneratorTest do
       # Each should be valid IR.Case
       Enum.each(ir_cases, fn ir_case ->
         assert is_struct(ir_case, IR.Case)
-        assert length(ir_case.nodes) > 0
-        assert length(ir_case.edges) > 0
+        assert !Enum.empty?(ir_case.nodes)
+        assert !Enum.empty?(ir_case.edges)
       end)
     end
 

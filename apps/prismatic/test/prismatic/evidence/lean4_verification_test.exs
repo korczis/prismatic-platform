@@ -161,7 +161,7 @@ defmodule Prismatic.Evidence.Lean4VerificationTest do
       # Export proofs
       {:ok, files} = Lean4Verification.export_verification_proofs(output_dir)
 
-      assert length(files) >= 1
+      assert !Enum.empty?(files)
       assert Enum.any?(files, &String.ends_with?(&1, ".lean"))
       assert Enum.any?(files, &String.contains?(&1, "EvidenceRefComplete.lean"))
 

@@ -294,7 +294,7 @@ defmodule Prismatic.Evolution.Mechanisms.MendelianTest do
       assert {:ok, result} = Engine.run_cycle(Mendelian, population)
 
       assert is_list(result.population)
-      assert length(result.population) > 0
+      assert !Enum.empty?(result.population)
     end
 
     test "runs multiple generations with fitness improvement" do

@@ -440,7 +440,7 @@ defmodule Prismatic.Formal.Lean4Adapter do
       imported_modules: imports,
       last_modified: last_modified,
       content_lines: length(lines),
-      content_size: String.length(content)
+      content_size: String.length(content) > 0
     }
   end
 

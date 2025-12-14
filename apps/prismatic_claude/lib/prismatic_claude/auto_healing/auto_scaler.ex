@@ -1354,3 +1354,5 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     Logger.debug("[AutoScaler] Scaling event broadcast: #{event.resource}")
   end
 end
+
+

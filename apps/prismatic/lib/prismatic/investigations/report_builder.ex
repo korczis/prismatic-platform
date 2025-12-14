@@ -465,7 +465,7 @@ defmodule Prismatic.Investigations.ReportBuilder do
       |> Enum.map(fn result ->
         %{
           type: "evidence",
-          description: result.data["description"] || "Evidence item",
+          description: Map.get(result.data, "description", "Evidence item"),
           confidence: result.confidence,
           source: result.agent_id,
           data: result.data

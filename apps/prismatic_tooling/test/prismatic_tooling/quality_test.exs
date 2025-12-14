@@ -63,7 +63,7 @@ defmodule PrismaticTooling.QualityTest do
       {:ok, result} = Quality.check_memory_safety()
 
       # If violations exist, verify structure
-      if length(result.violations) > 0 do
+      if !Enum.empty?(result.violations) do
         violation = hd(result.violations)
         assert Map.has_key?(violation, :file)
         assert Map.has_key?(violation, :line)

@@ -835,7 +835,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       end)
 
     %{
-      success_rate: if(length(patterns) > 0, do: successful / length(patterns) * 100, else: 0),
+      success_rate: if(!Enum.empty?(patterns), do: successful / length(patterns) * 100, else: 0),
       total_applications: length(patterns),
       successful_applications: successful
     }

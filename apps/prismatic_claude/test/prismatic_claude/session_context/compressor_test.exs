@@ -409,7 +409,7 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
       assert summarized_length <= original_length
 
       # Actions should still exist
-      assert length(summarized.actions) > 0
+      assert !Enum.empty?(summarized.actions)
     end
 
     test "preserves action count", %{sections: sections} do
@@ -509,9 +509,9 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
 
       # Verify critical sections exist
       assert compressed_sections.title != ""
-      assert length(compressed_sections.decisions) > 0
-      assert length(compressed_sections.files) > 0
-      assert length(compressed_sections.tickets) > 0
+      assert !Enum.empty?(compressed_sections.decisions)
+      assert !Enum.empty?(compressed_sections.files)
+      assert !Enum.empty?(compressed_sections.tickets)
 
       # Verify metadata is populated
       assert metadata.decisions_count > 0

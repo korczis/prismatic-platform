@@ -687,3 +687,5 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   defp time_range_to_hours(:last_30d), do: 24 * 30
   defp time_range_to_hours(:last_90d), do: 24 * 90
 end
+
+

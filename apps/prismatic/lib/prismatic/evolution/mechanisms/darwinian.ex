@@ -208,7 +208,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
     {:ok,
      %{
        patterns_propagated: length(well_adapted),
-       success_rate: if(length(population) > 0, do: length(well_adapted) / length(population), else: 0),
+       success_rate: if(!Enum.empty?(population), do: length(well_adapted) / length(population), else: 0),
        target_domains: get_active_niches(state),
        duration_ms: 0
      }}
@@ -303,7 +303,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
       # Population collapsed
       metrics[:active_niches] == 0 -> true
       # Fitness plateau
-      length(history) >= 10 and fitness_plateau?(history) -> true
+      !Enum.empty?(history) and fitness_plateau?(history) -> true
       # High fitness achieved
       metrics.best_fitness > 0.98 -> true
       true -> false
@@ -584,7 +584,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
   defp fitness_plateau?(history) do
     recent = Enum.take(history, 10)
 
-    if length(recent) >= 10 do
+    if !Enum.empty?(recent) do
       max_fitness = Enum.max(recent)
       min_fitness = Enum.min(recent)
       max_fitness - min_fitness < 0.01

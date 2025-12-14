@@ -313,7 +313,7 @@ defmodule OsintBatchOperations do
     - **Progress:** #{report.progress}%
     - **Created:** #{DateTime.to_string(report.created_at)}
     #{if report.completed_at, do: "- **Completed:** #{DateTime.to_string(report.completed_at)}\n", else: ""}
-    #{if length(report.findings) > 0, do: "\n**Findings:**\n#{Enum.map_join(report.findings, "\n", &"- #{&1}")}\n", else: ""}
+    #{if !Enum.empty?(report.findings), do: "\n**Findings:**\n#{Enum.map_join(report.findings, "\n", &"- #{&1}")}\n", else: ""}
     """
   end
 end

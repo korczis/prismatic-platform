@@ -681,8 +681,8 @@ defmodule PVM.Learning.ExecutionAnalyzerTest do
       # Generate comprehensive report
       {:ok, report} = ExecutionAnalyzer.get_analysis_report(pid)
       assert report.performance_metrics.total_executions == 25
-      assert length(report.patterns_detected) > 0
-      assert length(report.recommendations) > 0
+      assert !Enum.empty?(report.patterns_detected)
+      assert !Enum.empty?(report.recommendations)
       assert is_float(report.summary.overall_health_score)
 
       # Verify stats tracking

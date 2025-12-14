@@ -166,7 +166,7 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
           # Validate investigation metadata
           assert is_binary(report.investigation_metadata.investigation_id)
           assert report.investigation_metadata.duration_ms > 0
-          assert length(report.investigation_metadata.sources_queried) >= 1
+          assert !Enum.empty?(report.investigation_metadata.sources_queried)
 
           # Validate risk assessment
           assert report.risk_assessment.level in [:minimal, :low, :medium, :high, :critical]
@@ -239,7 +239,7 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
         {:ok, report} ->
           # Should complete with low/zero confidence
           assert report.person.confidence <= 0.5
-          assert length(report.companies) == 0
+          assert Enum.empty?(report.companies)
 
         {:error, _reason} ->
           # Also acceptable

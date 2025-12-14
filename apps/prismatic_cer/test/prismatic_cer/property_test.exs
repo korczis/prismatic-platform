@@ -212,7 +212,7 @@ defmodule PrismaticCer.PropertyTest do
       forall entity_id <- string_generator() do
         {:ok, assessment} = PrismaticCer.assess_risk(entity_id, :supplier)
 
-        if assessment.factors && length(assessment.factors) > 0 do
+        if assessment.factors && !Enum.empty?(assessment.factors) do
           total_weight = assessment.factors
           |> Enum.map(& &1.weight)
           |> Enum.sum()

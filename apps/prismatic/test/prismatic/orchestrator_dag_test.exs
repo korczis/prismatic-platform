@@ -451,7 +451,7 @@ defmodule Prismatic.OrchestratorDAGTest do
       {:ok, final_state} = DAGScheduler.execute(state, fail_fast: false)
 
       # Job 2 should complete even if job 1 fails
-      assert length(final_state.completed_jobs) >= 1
+      assert !Enum.empty?(final_state.completed_jobs)
     end
   end
 

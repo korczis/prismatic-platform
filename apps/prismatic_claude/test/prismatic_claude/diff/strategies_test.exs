@@ -320,7 +320,7 @@ defmodule PrismaticClaude.Diff.StrategiesTest do
       {:ok, preview} = Strategies.preview_batch_diff(batch_id)
 
       # Get first conflict
-      if length(preview.conflicts) > 0 do
+      if !Enum.empty?(preview.conflicts) do
         conflict = hd(preview.conflicts)
         {:ok, details} = Strategies.get_conflict_details(batch_id, conflict.id)
 
@@ -343,7 +343,7 @@ defmodule PrismaticClaude.Diff.StrategiesTest do
       {:ok, batch_id} = Strategies.create_batch_diff("test_society", "session_123", diff_entries)
       {:ok, preview} = Strategies.preview_batch_diff(batch_id)
 
-      if length(preview.conflicts) > 0 do
+      if !Enum.empty?(preview.conflicts) do
         conflict = hd(preview.conflicts)
         {:ok, details} = Strategies.get_conflict_details(batch_id, conflict.id)
 
@@ -461,12 +461,12 @@ defmodule PrismaticClaude.Diff.StrategiesTest do
       {:ok, batch_id} = Strategies.create_batch_diff("test_society", "session_123", diff_entries)
       {:ok, preview} = Strategies.preview_batch_diff(batch_id)
 
-      if length(preview.conflicts) > 0 do
+      if !Enum.empty?(preview.conflicts) do
         conflict = hd(preview.conflicts)
         {:ok, details} = Strategies.get_conflict_details(batch_id, conflict.id)
 
         assert details.resolution_options != nil
-        assert length(details.resolution_options) > 0
+        assert !Enum.empty?(details.resolution_options)
       end
     end
 
@@ -484,7 +484,7 @@ defmodule PrismaticClaude.Diff.StrategiesTest do
       {:ok, batch_id} = Strategies.create_batch_diff("test_society", "session_123", diff_entries)
       {:ok, preview} = Strategies.preview_batch_diff(batch_id)
 
-      if length(preview.conflicts) > 0 do
+      if !Enum.empty?(preview.conflicts) do
         conflict = hd(preview.conflicts)
 
         conflict_resolutions = %{

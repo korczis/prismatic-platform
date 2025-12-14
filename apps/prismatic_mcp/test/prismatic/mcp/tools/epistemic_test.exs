@@ -1347,7 +1347,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       # Verify all agents have beliefs tracked
       Enum.each(evidence_agents, fn %{agent: agent} ->
         {:ok, agent_beliefs} = Blackboard.get("agent_beliefs", agent)
-        assert length(agent_beliefs.value.beliefs) >= 1
+        assert !Enum.empty?(agent_beliefs.value.beliefs)
       end)
     end
 

@@ -413,7 +413,7 @@ defmodule PrismaticKernel.Core.KernelVerificationPipelineTest do
   # Test versions of the helper functions (EXACTLY matching actual implementation)
   defp verify_changes_applied_test(_operation_id, application_result) do
     case application_result do
-      %{files_modified: files} when is_list(files) and length(files) > 0 ->
+      %{files_modified: files} when is_list(files) and !Enum.empty?(files) ->
         {:ok, %{files_modified: length(files), status: :applied}}
       _ ->
         {:ok, %{files_modified: 0, status: :no_changes}}

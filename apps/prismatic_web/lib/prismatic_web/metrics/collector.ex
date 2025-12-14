@@ -472,7 +472,7 @@ defmodule PrismaticWeb.Metrics.Collector do
     }
   end
 
-  defp percentile(sorted_list, percentile) when is_list(sorted_list) and length(sorted_list) > 0 do
+  defp percentile(sorted_list, percentile) when is_list(sorted_list) and sorted_list != [] do
     index = max(0, round(length(sorted_list) * percentile / 100) - 1)
     Enum.at(sorted_list, index, 0)
   end

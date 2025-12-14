@@ -51,7 +51,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapterTest do
 
       assert result.status == :failed
       assert result.details.proof_valid == false
-      assert length(result.details.proof_errors) > 0
+      assert !Enum.empty?(result.details.proof_errors)
     end
   end
 

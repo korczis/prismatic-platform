@@ -545,7 +545,7 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
 
       # Should use default tiers
       assert is_list(optimized.memory_tiers)
-      assert length(optimized.memory_tiers) > 0
+      assert !Enum.empty?(optimized.memory_tiers)
     end
   end
 

@@ -870,7 +870,7 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   @spec calculate_overall_confidence([map()], [extraction_rule()]) :: float()
   defp calculate_overall_confidence([], _rules), do: 0.0
   defp calculate_overall_confidence(extractions, rules) do
-    if length(extractions) > 0 do
+    if !Enum.empty?(extractions) do
       avg_extraction_confidence = extractions
         |> Enum.map(& &1.confidence)
         |> Enum.sum()
@@ -969,7 +969,7 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   defp calculate_profile_quality_metrics(profile) do
     recent_history = profile.learning_history |> Enum.take(20)
 
-    if length(recent_history) > 0 do
+    if !Enum.empty?(recent_history) do
       avg_patterns_learned = recent_history
         |> Enum.map(& &1.patterns_learned)
         |> Enum.sum()

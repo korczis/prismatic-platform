@@ -132,7 +132,7 @@ defmodule Prismatic.Blackboard.PersistenceTest do
       # Verify result structure
       assert result.frame_id == frame.id
       assert is_integer(result.duration_ms)
-      assert length(result.adapters) > 0
+      assert !Enum.empty?(result.adapters)
 
       # Verify each adapter received the write (with retry for async)
       Enum.each(adapters, fn {_name, adapter} ->

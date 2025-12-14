@@ -673,7 +673,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
     end
   end
 
-  defp calculate_average_load(load_history) when length(load_history) > 0 do
+  defp calculate_average_load(load_history) when is_list(load_history) and load_history != [] do
     Float.round(Enum.sum(load_history) / length(load_history) * 100, 1)
   end
 

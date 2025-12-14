@@ -127,7 +127,7 @@ defmodule PrismaticCompliance.IntegrationTest do
       assert {:ok, findings} = PrismaticCompliance.list_findings("list-inv", :nis2)
 
       assert is_list(findings)
-      assert length(findings) > 0
+      assert !Enum.empty?(findings)
       assert Enum.all?(findings, &is_struct(&1, PrismaticCompliance.Schema.Finding))
     end
 

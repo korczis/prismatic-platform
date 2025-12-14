@@ -46,7 +46,7 @@ defmodule Prismatic.Orchestrator.DAGFlowTest do
       assert length(final_state.completed_jobs) == 2
       # Each job creates at least 1 artifact
       assert length(final_state.artifacts) >= 2
-      assert length(final_state.errors) == 0
+      assert Enum.empty?(final_state.errors)
 
       # Verify job completion
       completed_job_ids = MapSet.new(final_state.completed_jobs, & &1.id)
@@ -89,7 +89,7 @@ defmodule Prismatic.Orchestrator.DAGFlowTest do
       # Independent jobs (job1, job2) should complete
       # Dependent job (job3) is filtered in current streaming implementation
       assert length(final_state.completed_jobs) == 2
-      assert length(final_state.errors) == 0
+      assert Enum.empty?(final_state.errors)
 
       # Verify only independent jobs completed
       completed_job_ids = MapSet.new(final_state.completed_jobs, & &1.id)
@@ -166,7 +166,7 @@ defmodule Prismatic.Orchestrator.DAGFlowTest do
         )
 
       assert length(final_state.completed_jobs) == 1
-      assert length(final_state.errors) == 0
+      assert Enum.empty?(final_state.errors)
     end
   end
 
@@ -191,7 +191,7 @@ defmodule Prismatic.Orchestrator.DAGFlowTest do
       {:ok, final_state} = DAGScheduler.execute(state, use_flow: true, max_concurrency: 4)
 
       assert length(final_state.completed_jobs) == 1
-      assert length(final_state.errors) == 0
+      assert Enum.empty?(final_state.errors)
 
       # Verify job was completed
       [completed_job] = final_state.completed_jobs

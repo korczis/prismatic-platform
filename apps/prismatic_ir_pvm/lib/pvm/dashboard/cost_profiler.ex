@@ -1409,7 +1409,7 @@ defmodule PVM.Dashboard.CostProfiler do
       window_start = DateTime.add(DateTime.utc_now(), -window_hours, :hour)
       records = get_records_in_window(state.cost_table, window_start, DateTime.utc_now())
 
-      if length(records) < 10 do
+      if Enum.empty?(records) do
         %{
           forecast_available: false,
           reason: "Insufficient data for forecasting (need at least 10 records)"

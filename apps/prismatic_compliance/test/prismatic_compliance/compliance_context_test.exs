@@ -308,13 +308,21 @@ defmodule PrismaticCompliance.ComplianceContextTest do
     end
 
     test "filters assessments by investigation_id", %{context: context} do
-      {:ok, _} = ComplianceContext.create_assessment(context, %{framework_id: :nis2, assessor: "a1", investigation_id: "inv-123"})
-      {:ok, _} = ComplianceContext.create_assessment(context, %{framework_id: :nis2, assessor: "a2", investigation_id: "inv-456"})
+      {:ok, _} = ComplianceContext.create_assessment(context, %{
+        framework_id: :nis2,
+        assessor: "a1",
+        investigation_id: "inv-123"
+      })
+      {:ok, _} = ComplianceContext.create_assessment(context, %{
+        framework_id: :nis2,
+        assessor: "a2",
+        investigation_id: "inv-456"
+      })
 
       {:ok, inv_assessments} = ComplianceContext.list_assessments(context, investigation_id: "inv-123")
       # Filter might not be working yet, just check we get results
       assert is_list(inv_assessments)
-      assert length(inv_assessments) >= 1
+      assert !Enum.empty?(inv_assessments)
     end
 
     test "sorts assessments by created_at descending", %{context: context} do
@@ -670,3 +678,5 @@ defmodule PrismaticCompliance.ComplianceContextTest do
     end
   end
 end
+
+

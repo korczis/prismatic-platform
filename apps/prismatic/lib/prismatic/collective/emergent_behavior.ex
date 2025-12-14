@@ -641,7 +641,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
       numeric_values = Enum.filter(values, &is_number/1)
 
       avg =
-        if length(numeric_values) > 0 do
+        if !Enum.empty?(numeric_values) do
           Enum.sum(numeric_values) / length(numeric_values)
         else
           0

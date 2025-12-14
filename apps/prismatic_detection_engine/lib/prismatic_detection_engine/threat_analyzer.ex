@@ -1019,7 +1019,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       has_password_file_access?(behavioral_data)
     ]
 
-    if Enum.count(credential_indicators, & &1) >= 1 do
+    if Enum.any?(credential_indicators) do
       %{
         pattern_type: :credential_theft,
         confidence: calculate_credential_confidence(credential_indicators),

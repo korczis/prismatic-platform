@@ -620,7 +620,7 @@ defmodule Prismatic.ADR.Triggers do
   end
 
   defp send_email_notification(recipients, adr)
-       when is_list(recipients) and length(recipients) > 0 do
+       when is_list(recipients) and recipients != [] do
     # Use Prismatic.Mailer to send ADR notification emails
     # Email includes ADR number, title, category, impact, and link to view
     email_content = """

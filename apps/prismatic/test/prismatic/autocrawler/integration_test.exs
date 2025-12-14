@@ -97,7 +97,7 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
 
       # Step 5: Verify evidence chain integrity
       evidence_entries = EvidenceLedger.get_evidence_chain(run_id)
-      assert length(evidence_entries) > 0
+      assert !Enum.empty?(evidence_entries)
 
       for entry <- evidence_entries do
         assert verify_evidence_integrity(entry)
@@ -229,7 +229,7 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
       # Verify cluster quality
       for cluster <- clusters do
         assert cluster.similarity >= 0.7  # High intra-cluster similarity
-        assert length(cluster.members) >= 1
+        assert !Enum.empty?(cluster.members)
       end
 
       Logger.info("✅ Template clustering: #{length(clusters)} clusters identified")
@@ -248,7 +248,7 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
 
       # Get evidence chain
       evidence_entries = EvidenceLedger.get_evidence_chain(run_id)
-      assert length(evidence_entries) > 0
+      assert !Enum.empty?(evidence_entries)
 
       # Verify all entries are valid
       for entry <- evidence_entries do
@@ -282,7 +282,7 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
 
       # Validate rule quality
       rules = Prismatic.AutoCrawler.RuleInduction.get_site_profile("httpbin.org")
-      assert length(rules.extraction_patterns) > 0
+      assert !Enum.empty?(rules.extraction_patterns)
 
       for pattern <- rules.extraction_patterns do
         assert pattern.confidence >= 0.5

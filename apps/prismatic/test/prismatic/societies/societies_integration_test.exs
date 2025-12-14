@@ -203,7 +203,7 @@ defmodule Prismatic.Societies.IntegrationTest do
       assert run.run_number == 1
       assert run.duration_ms
       assert run.completed_at
-      assert length(run.execution_log) > 0
+      assert !Enum.empty?(run.execution_log)
 
       # Verify artifacts in database
       artifacts = Repo.all(Ecto.Query.from(a in SocietyArtifact, where: a.run_id == ^run.id))

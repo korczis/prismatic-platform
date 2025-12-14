@@ -47,7 +47,7 @@ defmodule Prismatic.Orchestration.Canonical.OrchestratorTest do
       # Verify Plan
       assert plan.plan_id =~ ~r/^plan-/
       assert plan.case_id == ir_case.case_id
-      assert length(plan.jobs) >= 1
+      assert !Enum.empty?(plan.jobs)
 
       # Verify artifacts (may be empty for MVP)
       assert is_list(artifacts)

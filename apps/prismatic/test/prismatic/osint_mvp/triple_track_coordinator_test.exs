@@ -233,7 +233,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinatorTest do
 
       {:ok, state} = TripleTrackCoordinator.get_coordination_state()
 
-      assert length(state.dependencies) > 0
+      assert !Enum.empty?(state.dependencies)
       assert Enum.any?(state.dependencies, &(&1.from_squad == "delta"))
     end
   end
@@ -287,7 +287,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinatorTest do
       assert Map.has_key?(state.progress, :bravo)
       assert Map.has_key?(state.progress, :delta)
       assert length(state.gates) == 4
-      assert length(state.dependencies) > 0
+      assert !Enum.empty?(state.dependencies)
       assert Map.has_key?(state, :retrieved_at)
     end
 

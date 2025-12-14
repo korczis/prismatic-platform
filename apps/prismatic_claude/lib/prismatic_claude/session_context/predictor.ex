@@ -289,7 +289,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
         end
       end)
 
-    if length(dataset.features) < 10 do
+    if Enum.empty?(dataset.features) do
       {:error, "Insufficient training data (minimum 10 samples required)"}
     else
       {:ok, dataset}

@@ -86,7 +86,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
   end
 
   def handle_info(:update_trends, socket) do
-    if length(socket.assigns.qdp_history) >= 10 do
+    if !Enum.empty?(socket.assigns.qdp_history) do
       trend_forecast = TrendAnalyzer.analyze_trend(socket.assigns.qdp_history)
       socket = assign(socket, :trend_forecast, trend_forecast)
       {:noreply, socket}

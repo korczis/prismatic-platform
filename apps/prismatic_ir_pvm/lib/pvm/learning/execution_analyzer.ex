@@ -597,7 +597,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   end
 
   defp detect_performance_anomalies(executions, state) do
-    if length(executions) < 10 do
+    if Enum.empty?(executions) do
       []
     else
       durations = Enum.map(executions, & &1.duration_ms)
@@ -981,3 +981,5 @@ defmodule PVM.Learning.ExecutionAnalyzer do
     end
   end
 end
+
+

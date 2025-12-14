@@ -173,7 +173,7 @@ defmodule PrismaticWeb.RouteTestGenerators do
     :alphanumeric
     |> StreamData.string(min_length: 3, max_length: 20)
     |> StreamData.map(&String.downcase/1)
-    |> StreamData.filter(&(String.length(&1) >= 1))
+    |> StreamData.filter(&(String.length(&1) > 0))
   end
 
   @doc """
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.RouteTestGenerators do
   ## Examples
 
       check all token <- bearer_token_generator() do
-        assert String.length(token) >= 20
+        assert String.length(token) > 0 >= 20
       end
   """
   @spec bearer_token_generator() :: StreamData.t(String.t())
@@ -510,7 +510,7 @@ defmodule PrismaticWeb.RouteTestGenerators do
   ## Examples
 
       check all sig <- webhook_signature_generator() do
-        assert String.length(sig) == 64  # SHA256 hex
+        assert String.length(sig) > 0 == 64  # SHA256 hex
       end
   """
   @spec webhook_signature_generator() :: StreamData.t(String.t())

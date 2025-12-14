@@ -1165,7 +1165,7 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
       issues
     end
 
-    issues = if length(test_spec.tests) == 0 do
+    issues = if Enum.empty?(test_spec.tests) do
       ["No tests generated" | issues]
     else
       issues

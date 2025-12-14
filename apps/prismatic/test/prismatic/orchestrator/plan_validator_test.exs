@@ -36,7 +36,7 @@ defmodule Prismatic.Orchestrator.PlanValidatorTest do
       {:ok, validation} = PlanValidator.validate_plan([job1, job2])
 
       assert validation.valid == false
-      assert length(validation.errors) > 0
+      assert !Enum.empty?(validation.errors)
 
       cycle_error = Enum.find(validation.errors, fn e -> e.type == :cycle_detected end)
       assert cycle_error != nil
@@ -49,7 +49,7 @@ defmodule Prismatic.Orchestrator.PlanValidatorTest do
       {:ok, validation} = PlanValidator.validate_plan([job1])
 
       assert validation.valid == false
-      assert length(validation.errors) > 0
+      assert !Enum.empty?(validation.errors)
 
       missing_dep_error =
         Enum.find(validation.errors, fn e ->
