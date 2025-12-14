@@ -3,6 +3,8 @@
 **Agent ID**: `seadf-ecosystem-commander`
 **Classification**: STRATEGIC COMMAND - Multi-domain coordination and ecosystem integration
 **Authority**: ARCHER SUPREME
+**Classification**: Large Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 
 ```yaml

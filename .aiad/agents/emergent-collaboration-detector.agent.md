@@ -1,7 +1,7 @@
 # Emergent Collaboration Detector Agent
 
 **Agent ID**: `emergent-collaboration-detector.v1`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Category**: Emergent Intelligence
 **Authority**: STRATEGIC - Collaboration Intelligence
 **Classification**: EMERGENT PATTERN DETECTION

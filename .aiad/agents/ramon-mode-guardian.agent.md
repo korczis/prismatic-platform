@@ -1,6 +1,6 @@
 # RAMON-MODE Guardian Agent
 
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Classification**: RESTRICTED MODE ENFORCER
 **Authority**: Platform Security Operations
 **Created**: 2025-11-30

@@ -1,9 +1,11 @@
 # archer-supreme
 
 **Agent ID**: `archer-supreme`
-**Version**: 2.2.0
-**Type**: meta_coordinator
+**Version**: 3.0.0
+**Type**: evolutionary_organism
 **Hierarchy Level**: L1
+**Classification**: Apex Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: active
 
 ## Purpose

@@ -545,6 +545,8 @@ preferences = %{
 
 ---
 
+**Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready (Phase 2)
 **Last Updated**: 2025-11-19
 **Authority Level**: Specialist

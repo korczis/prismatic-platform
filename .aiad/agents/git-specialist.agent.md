@@ -287,5 +287,7 @@ Related commands: `/commit`
 
 - **Created**: 2025-11-13
 - **Wave**: 2 (Development Excellence Layer)
-- **Status**: Production Ready
+- **Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Production Ready
 - **Last Updated**: 2025-11-13

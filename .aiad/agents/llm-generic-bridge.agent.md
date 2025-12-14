@@ -452,6 +452,8 @@ platform_request = %{
 - **Category**: LLM
 - **Authority**: Strategic
 - **Priority**: P1 (Critical for platform-agnostic design)
-- **Status**: Production Ready
+- **Classification**: Decomposer
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Production Ready
 - **Platforms**: Universal (Claude Code, Zed, Aide, Cursor, VSCode, Generic)
 - **Last Updated**: 2025-11-19

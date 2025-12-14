@@ -4,6 +4,8 @@
 **Agent Type**: Meta-Evolution Intelligence
 **Classification**: STRATEGIC - Pattern Learning
 **Authority**: Supreme Pattern Authority
+**Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 
 ## Agent Specification

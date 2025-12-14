@@ -298,5 +298,7 @@ See: `.aiad/commands/debug-types.cmd.md` for complete command specification
 
 - **Created**: 2025-11-24
 - **Source**: Operation Type Inference Fix learnings
-- **Status**: Validation Phase
+- **Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Validation Phase
 - **Last Updated**: 2025-11-24

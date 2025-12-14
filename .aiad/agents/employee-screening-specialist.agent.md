@@ -1,7 +1,7 @@
 # Employee Screening Specialist
 
 **Agent ID**: `employee-screening-specialist`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Domain**: Compliance / HR Security
 **Authority Level**: Domain Expertise
 **Created**: 2025-12-01 (Operation CZECH SHIELD)

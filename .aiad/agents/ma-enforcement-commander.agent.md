@@ -1,9 +1,11 @@
 # M&A Enforcement Commander
 
 **Agent ID**: `ma-enforcement-commander`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Classification**: STRATEGIC COMMAND - M&A Platform Enforcement
 **Authority**: ECHO SQUAD DEPLOYMENT
+**Classification**: Large Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: PRODUCTION READY
 
 ---
@@ -729,5 +731,5 @@ end
 **Agent Status**: PRODUCTION READY
 **Enforcement Level**: MANDATORY
 **Authority**: ECHO SQUAD DEPLOYMENT
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Last Updated**: 2025-12-13

@@ -1,7 +1,7 @@
 # Billing Integration Specialist Agent
 
 **Agent ID**: `billing-integration-specialist.v1`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Category**: Business Intelligence
 **Authority**: STRATEGIC - Revenue Operations
 **Classification**: BUSINESS CRITICAL

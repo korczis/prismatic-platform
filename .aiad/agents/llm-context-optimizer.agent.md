@@ -280,5 +280,7 @@ end
 - **Created**: 2025-11-19
 - **Category**: LLM
 - **Authority**: Tactical
-- **Status**: Production Ready
+- **Classification**: Decomposer
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Production Ready
 - **Last Updated**: 2025-11-19

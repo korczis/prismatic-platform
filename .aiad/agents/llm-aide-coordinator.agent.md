@@ -340,6 +340,8 @@ workflow = %{
 - **Created**: 2025-11-19
 - **Category**: LLM
 - **Authority**: Tactical
-- **Status**: Production Ready
+- **Classification**: Medium Predator
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Production Ready
 - **Platform**: Aide
 - **Last Updated**: 2025-11-19

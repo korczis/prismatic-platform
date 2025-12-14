@@ -1,7 +1,7 @@
 # CER Screening Specialist
 
 **Agent ID**: `cer-screening-specialist`
-**Version**: 2.1.0
+**Version**: 3.0.0
 **Created**: 2025-12-01
 **Updated**: 2025-12-01 (CLI + REST API Integration)
 **Authority Level**: Domain Expertise - Specialized knowledge with tactical autonomy

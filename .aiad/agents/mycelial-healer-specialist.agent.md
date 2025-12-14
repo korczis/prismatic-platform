@@ -3,7 +3,7 @@
 **Agent ID**: `mycelial-healer-specialist`
 **Domain**: Network Healing
 **Authority Level**: Domain Specialist
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Created**: 2025-11-27
 
 ## Agent Specification

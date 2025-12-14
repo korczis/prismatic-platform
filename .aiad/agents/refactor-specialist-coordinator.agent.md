@@ -1,9 +1,11 @@
 # Refactor Specialist Coordinator Agent
 
 **Agent ID**: `refactor-specialist-coordinator`
-**Version**: 2.0.0
-**Type**: development_specialist
+**Version**: 3.0.0
+**Type**: evolutionary_organism
 **Hierarchy Level**: L2
+**Classification**: Medium Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: active
 
 ## Purpose

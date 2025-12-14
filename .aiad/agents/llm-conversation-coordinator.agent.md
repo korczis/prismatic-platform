@@ -541,7 +541,9 @@ Related agents in the LLM category:
 - **Created**: 2025-11-19
 - **Category**: LLM
 - **Authority**: Tactical
-- **Status**: Production Ready
+- **Classification**: Medium Predator
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Production Ready
 - **Mycelial Integration**: Complete (3 propagation functions)
 - **RouterV2 Integration**: Complete (task affinity)
 - **Memory Integration**: Complete (4 tiers)

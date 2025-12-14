@@ -1,9 +1,11 @@
 # OpenRouter LLM Specialist Agent
 
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Category**: llm-operations
 **Priority**: high
 **Authority**: LLM Provider Operations
+**Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 
 ---

@@ -159,6 +159,8 @@ Specialized agent for propagating proven OSINT source adapter patterns (mycelial
 ## Propagation Targets
 
 ### Priority 1: Czech Legal Domain (BRAVO Squad)
+**Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Ready for aggregation
 **Clients**: 4 (ISIR, Commercial Register, Court Cases, Executors)
 **Next**: Create `prismatic_osint_czech_legal` domain layer

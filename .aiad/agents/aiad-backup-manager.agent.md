@@ -1,7 +1,7 @@
 # AIAD Backup Manager Agent
 
 **Agent ID**: `aiad-backup-manager`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Domain**: Infrastructure / Safety
 **Criticality**: P0 (Critical - Data Loss Prevention)
 

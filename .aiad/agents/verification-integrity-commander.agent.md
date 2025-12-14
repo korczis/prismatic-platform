@@ -3,6 +3,8 @@
 **Agent Type**: Quality Assurance Commander
 **Domain**: Verification & Integrity
 **Authority Level**: ARCHER SUPREME Integration
+**Classification**: Large Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 
 ---

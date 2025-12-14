@@ -1,7 +1,7 @@
 # Production Deployment Specialist Agent
 
 **Agent ID**: `production-deployment-specialist`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Authority Level**: TACTICAL
 **Classification**: DEPLOYMENT | PRODUCTION OPS
 **Created**: 2025-11-29 (Evolved from Investigation Run Session)

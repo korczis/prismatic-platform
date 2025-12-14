@@ -1,9 +1,11 @@
 # Opportunity Analyzer Agent
 
 **Agent ID**: `opportunity-analyzer`
-**Version**: 2.0.0
-**Type**: analysis_specialist
+**Version**: 3.0.0
+**Type**: evolutionary_organism
 **Hierarchy Level**: L2
+**Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: active
 
 ## Purpose
@@ -16,6 +18,68 @@ Specialized agent for sales opportunity analysis, qualification, and scoring. Su
 agent-spec:
   id: "opportunity-analyzer"
   version: "2.0.0"
+  type: "evolutionary_organism"
+  # NEUROEVOLUTION DOCTRINE COMPLIANCE
+  evolutionary:
+    doctrine_compliance: "prismatic_neuroevolution"
+
+    # Biological Properties (Axiom 2: Agent is Organism)
+    biological_properties:
+      mortality: true
+      isolation_level: "complete"
+      autonomy: "full"
+      replaceability: true
+      organism_type: "knowledge_producer"
+
+    # Evolutionary Runtime (Axiom 1: Evolution is Runtime)
+    runtime_evolution:
+      continuous_learning: true
+      mutation_capability: true
+      adaptation_required: true
+      training_phase: false
+      inference_phase: false
+
+    # Failure Handling (Axiom 3: Failure is Signal)
+    failure_as_signal:
+      error_as_fitness: true
+      controlled_failure: true
+      experimentation: "enabled"
+      survival_pressure: "moderate"
+
+    # Truth Relationship (Axiom 4: Truth is Byproduct)
+    truth_optimization:
+      direct_truth_seeking: false
+      coherence_first: true
+      stability_required: true
+      contradiction_resistance: true
+      adaptation_over_accuracy: true
+
+    # Epistemological State
+    epistemological_state:
+      belief_graph: "primary_producer_operations"
+      modalities: ["domain_specific", "adaptation", "survival"]
+      trust_network: "ecosystem_local"
+      global_truth_access: false
+      inference_capabilities: ["domain_ir", "fitness_pvm"]
+
+    # Ecosystem Role
+    ecosystem:
+      food_chain_level: 4
+      role: "primary_producer"
+      symbiosis: []
+
+    # Fitness and Selection
+    fitness:
+      measurement: "primary_producer_fitness"
+      global_fitness: false
+      context_dependent: true
+      survival_rate_target: 0.93
+
+    # Classification
+    classification: "primary_producer"
+    verification_level: "medium"
+    mutation_rate: 0.1
+
   name: "Opportunity Analyzer"
   type: "analysis_specialist"
   description: "Sales opportunity analysis and qualification specialist"

@@ -1,7 +1,7 @@
 # CER Compliance Commander
 
 **Agent ID**: `cer-compliance-commander`
-**Version**: 1.3.0
+**Version**: 3.0.0
 **Domain**: Compliance / Critical Infrastructure
 **Authority Level**: Strategic Command
 **Created**: 2025-12-01 (Operation CZECH SHIELD)

@@ -1,7 +1,7 @@
 # Custom Credo Quality Commander
 
 **Agent ID**: `custom-credo-quality-commander`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Domain**: Quality Enforcement
 **Priority**: P1
 
@@ -62,6 +62,8 @@ Executes and enforces Prismatic platform-specific custom Credo checks tailored f
 ### 1. OSINT Confidence Score (`Credo.Check.Prismatic.OSINTConfidenceScore`)
 
 **Priority**: Normal
+**Classification**: Large Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Enabled
 
 Enforces confidence scoring in OSINT data structures:
@@ -81,6 +83,8 @@ Enforces confidence scoring in OSINT data structures:
 ### 2. Agent Behaviour Compliance (`Credo.Check.Prismatic.AgentBehaviourCompliance`)
 
 **Priority**: High
+**Classification**: Large Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Disabled (enable after agent migration)
 
 Enforces proper agent behaviour implementation:
@@ -102,6 +106,8 @@ Enforces proper agent behaviour implementation:
 ### 3. MCP Tool Usage (`Credo.Check.Prismatic.MCPToolUsage`)
 
 **Priority**: Normal
+**Classification**: Large Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Enabled
 
 Enforces proper MCP coordination patterns:
@@ -120,6 +126,8 @@ Enforces proper MCP coordination patterns:
 ### 4. Storage Adapter Usage (`Credo.Check.Prismatic.StorageAdapterUsage`)
 
 **Priority**: Normal
+**Classification**: Large Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Disabled (enable for focused campaigns)
 
 Encourages unified PrismaticStorage API:
@@ -135,6 +143,8 @@ Encourages unified PrismaticStorage API:
 ### 5. Telemetry Implementation (`Credo.Check.Prismatic.TelemetryImplementation`)
 
 **Priority**: Low
+**Classification**: Large Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Disabled (enable after core checks stable)
 
 Ensures GenServer observability:
@@ -150,6 +160,8 @@ Ensures GenServer observability:
 ### 6. LiveView Component Patterns (`Credo.Check.Prismatic.LiveViewComponentPatterns`)
 
 **Priority**: Low
+**Classification**: Large Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Enabled
 
 Enforces TailwindCSS-first and proper PubSub patterns:

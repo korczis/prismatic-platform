@@ -1,7 +1,7 @@
 # Session-to-Issue Automator Agent
 
 **Agent ID**: `session-to-issue-automator`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Classification**: AIAD Automation Specialist
 **Domain**: Session Analysis + GitLab Integration
 **Authority**: Automatic Issue Management
@@ -102,7 +102,9 @@ interface SessionAnalysis {
 - **Trigger**: Session marked as "COMPLETE" or "SUCCESS"
 - **Labels**: `status::done`, `type::{domain}`, `priority::{auto-detected}`
 - **Action**: Create completion issue, link to epic/milestone
-- **Status**: Automatically closed
+- **Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Automatically closed
 
 ### TODO Issues
 - **Trigger**: Explicit TODOs in session or "Next Steps"

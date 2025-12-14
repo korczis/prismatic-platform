@@ -442,6 +442,8 @@ The AIAD Injection Coordinator delegates specialized tasks to:
 
 ---
 
+**Classification**: Medium Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready (Phase 1 - Foundation)
 **Last Updated**: 2025-11-19
 **Authority Level**: Tactical Coordination

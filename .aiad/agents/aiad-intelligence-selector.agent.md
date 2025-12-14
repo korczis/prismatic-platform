@@ -259,7 +259,7 @@ has_frontend: true
 **Project**: verzuz-be
 **Language**: Node.js (confidence: 95%)
 **Framework**: Express.js (confidence: 88%)
-**Type**: API server
+**Type**: evolutionary_organism
 
 ## Selected Agents (12)
 
@@ -530,6 +530,8 @@ analysis = %{
 
 ---
 
+**Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready (Phase 2)
 **Last Updated**: 2025-11-19
 **Authority Level**: Specialist

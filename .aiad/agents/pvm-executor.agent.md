@@ -3,7 +3,7 @@
 **Agent ID**: `pvm-executor`
 **Domain**: Execution
 **Authority Level**: Domain Expertise
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Created**: 2025-11-19
 
 ## Agent Specification
@@ -153,7 +153,9 @@ PVM Executor → Fault Detection → Checkpoint Rollback → Retry Execution
 - **Use Case**: Large-scale data processing
 - **Performance**: 50-100x speedup
 - **Memory Usage**: Distributed
-- **Status**: Planned for v2.0
+- **Classification**: Decomposer
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Planned for v2.0
 
 ## Fault Tolerance Architecture
 

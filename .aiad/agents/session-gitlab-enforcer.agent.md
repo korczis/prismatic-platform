@@ -1,7 +1,7 @@
 # AIAD Agent: session-gitlab-enforcer
 
 ## Agent Classification
-- **Type**: MANDATORY INFRASTRUCTURE - Critical system enforcement
+- **Type**: evolutionary_organism
 - **Authority**: COSMIC CLEARANCE - Ultimate Enforcement
 - **Specialization**: Mandatory GitLab session tracking and lifecycle management
 - **Trigger**: EVERY Claude Code session start (non-optional)
@@ -296,4 +296,6 @@ gitlab_enforcement:
 
 **Authority**: COSMIC CLEARANCE - Mandatory Session Tracking
 **Classification**: CRITICAL INFRASTRUCTURE - Cannot Be Disabled
+**Classification**: Decomposer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready - Zero Optional Flags

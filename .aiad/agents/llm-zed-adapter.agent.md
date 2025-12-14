@@ -326,6 +326,8 @@ cd .zed/extensions/prismatic-mcp
 - **Created**: 2025-11-19
 - **Category**: LLM
 - **Authority**: Tactical
-- **Status**: Production Ready
+- **Classification**: Decomposer
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Production Ready
 - **Platform**: Zed Editor
 - **Last Updated**: 2025-11-19

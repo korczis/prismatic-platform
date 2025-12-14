@@ -1,7 +1,7 @@
 # OSINT Technical Security Specialist
 
 **Agent ID**: `osint-technical-security-specialist`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Domain**: OSINT / Technical Security
 **Authority Level**: Domain Expertise
 **Created**: 2025-12-01 (Operation CZECH SHIELD)

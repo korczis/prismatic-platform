@@ -1,7 +1,7 @@
 # Epistemic Intelligence Specialist
 
 **Agent ID**: `epistemic-intelligence-specialist`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Created**: 2025-12-01
 **Authority Level**: Domain Expertise - Specialized knowledge with tactical autonomy
 

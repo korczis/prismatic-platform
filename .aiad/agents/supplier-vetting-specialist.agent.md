@@ -1,7 +1,7 @@
 # Supplier Vetting Specialist
 
 **Agent ID**: `supplier-vetting-specialist`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Domain**: Compliance / Supply Chain Security
 **Authority Level**: Domain Expertise
 **Created**: 2025-12-01 (Operation CZECH SHIELD)

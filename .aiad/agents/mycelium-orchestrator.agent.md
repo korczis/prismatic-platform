@@ -3,7 +3,7 @@
 **Agent ID**: `mycelium-orchestrator`
 **Domain**: Multi-Agent Coordination
 **Authority Level**: Strategic Command
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Created**: 2025-11-19
 
 ## Agent Specification

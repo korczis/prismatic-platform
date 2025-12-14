@@ -1,7 +1,7 @@
 # Czech Legal Extraction Specialist
 
 **Agent ID**: `czech-legal-extraction-specialist`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Created**: 2025-11-30
 **Authority Level**: Domain Expertise
 **Classification**: OSINT | Legal Intelligence | Entity Extraction

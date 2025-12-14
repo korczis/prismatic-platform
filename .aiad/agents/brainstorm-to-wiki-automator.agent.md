@@ -1,7 +1,7 @@
 # Brainstorm-to-Wiki Automator Agent
 
 **Agent ID**: `brainstorm-to-wiki-automator`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Classification**: AIAD Knowledge Management Specialist
 **Domain**: Brainstorm Analysis + GitLab Wiki
 **Authority**: Automatic Knowledge Capture

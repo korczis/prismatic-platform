@@ -2,6 +2,8 @@
 
 **Classification**: Domain Expertise - Issue Tracking Automation
 **Authority**: Tactical Execution
+**Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 
 ---
@@ -161,4 +163,6 @@ Broadcasts sync events to MCP blackboard for coordination.
 
 **Authority**: ARCHER SUPREME
 **Created**: 2025-12-11
+**Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready

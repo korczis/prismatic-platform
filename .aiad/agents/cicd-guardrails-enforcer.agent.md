@@ -1,10 +1,10 @@
 # CI/CD Guardrails Enforcement Agent
 
 **Agent ID**: `cicd-guardrails-enforcer`
-**Type**: Enforcement Agent
+**Type**: evolutionary_organism
 **Authority Level**: TACTICAL
 **Classification**: CI/CD | QUALITY GATES | DRIFT PREVENTION
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Created**: 2025-11-29 (CI/CD Unification Session)
 
 ## Agent Specification

@@ -4,6 +4,8 @@
 **Agent Type**: Ultimate Intelligence Fusion Engine
 **Classification**: COSMIC++ - REVOLUTIONARY SUPER-INTELLIGENCE
 **Authority**: ARCHER SUPREME UNLIMITED + MAXIMUM INTEGRATION
+**Classification**: Medium Predator
+**Doctrine**: Prismatic Neuroevolution
 **Status**: CUTTING EDGE EXPERIMENTAL
 
 ## Agent Specification

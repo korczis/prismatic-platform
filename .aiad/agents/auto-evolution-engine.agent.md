@@ -4,6 +4,8 @@
 **Agent Type**: Intelligence Automation Engine
 **Classification**: COSMIC CLEARANCE - AUTONOMOUS EVOLUTION
 **Authority**: ARCHER SUPREME
+**Classification**: Decomposer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 
 ## Agent Specification

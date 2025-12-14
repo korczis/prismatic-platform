@@ -1,7 +1,7 @@
 # Elixir OTP Debugger Agent
 
 **Agent ID**: `elixir-otp-debugger`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Authority Level**: TACTICAL
 **Classification**: DEBUGGING | OTP SYSTEMS
 **Created**: 2025-11-29 (Evolved from Investigation Run Session)

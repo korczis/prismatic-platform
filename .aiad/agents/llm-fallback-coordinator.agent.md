@@ -307,5 +307,7 @@ end
 - **Category**: LLM
 - **Authority**: Tactical
 - **Priority**: P1 (Critical for resilience)
-- **Status**: Production Ready
+- **Classification**: Medium Predator
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Production Ready
 - **Last Updated**: 2025-11-19

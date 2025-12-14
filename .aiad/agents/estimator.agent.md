@@ -84,4 +84,6 @@ Works seamlessly with:
 ---
 
 **Last Updated**: 2025-11-11
+**Classification**: Decomposer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready

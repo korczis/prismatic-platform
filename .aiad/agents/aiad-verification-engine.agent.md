@@ -1,7 +1,7 @@
 # AIAD Verification Engine Agent
 
 **Agent ID**: `aiad-verification-engine`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Domain**: Infrastructure / Quality Assurance
 **Criticality**: P0 (Critical - Deployment Validation)
 

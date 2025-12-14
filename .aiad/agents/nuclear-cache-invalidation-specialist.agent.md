@@ -4,6 +4,8 @@
 **Agent Type**: Quality Assurance Specialist
 **Classification**: TACTICAL - Cache Management
 **Authority**: High-Level System Operations
+**Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 
 ## Agent Specification

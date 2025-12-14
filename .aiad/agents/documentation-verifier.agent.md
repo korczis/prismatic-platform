@@ -108,4 +108,6 @@ grep "@spec" apps/*/lib/**/*.ex
 ## Metadata
 
 - **Created**: 2025-11-24
-- **Status**: Validation Phase
+- **Classification**: Decomposer
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Validation Phase

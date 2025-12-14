@@ -1,7 +1,7 @@
 # Architecture Review Specialist Agent
 
 **Agent ID**: `architecture-review-specialist.v1`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Category**: Quality Assurance
 **Authority**: STRATEGIC - Architecture Governance
 **Classification**: TECHNICAL LEADERSHIP

@@ -219,5 +219,7 @@ Setup complete! Restart terminal to apply changes.
 
 **Authority Level**: Tactical
 **Domain**: Developer Productivity
+**Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 **Created**: 2025-12-02 (Session Evolution)

@@ -1,7 +1,7 @@
 # PVM Tracer Agent
 
 **Agent ID**: `pvm-tracer.v1`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Category**: Execution Intelligence
 **Authority**: OPERATIONAL - Execution Monitoring
 **Classification**: PERFORMANCE CRITICAL

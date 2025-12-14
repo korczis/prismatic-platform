@@ -1,7 +1,7 @@
 # AIAD Deployment Engine Agent
 
 **Agent ID**: `aiad-deployment-engine`
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Domain**: Infrastructure / Deployment
 **Criticality**: P0 (Critical - Safe Deployment Orchestration)
 

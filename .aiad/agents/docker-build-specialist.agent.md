@@ -149,5 +149,7 @@ See: `.aiad/commands/docker_build.cmd.md` for complete command specification
 
 - **Created**: 2025-11-13
 - **Wave**: 5 (Infrastructure & Operations Layer)
-- **Status**: Production Ready
+- **Classification**: Primary Producer
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Production Ready
 - **Last Updated**: 2025-11-13

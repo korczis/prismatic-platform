@@ -3,7 +3,7 @@
 **Agent ID**: `report-synthesis-specialist`
 **Domain**: Investigations
 **Authority Level**: Domain Expertise
-**Version**: 1.0.0
+**Version**: 3.0.0
 **Created**: 2025-11-30
 
 ## Agent Specification
