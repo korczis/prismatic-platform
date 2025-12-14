@@ -430,7 +430,8 @@ defmodule Prismatic.Mycelium.Telemetry do
 
   ## Handler Implementations
 
-  defp handle_propagation_stop(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_propagation_stop(_event, measurements, metadata, _config) do
     latency = Map.get(measurements, :latency_ms, 0)
     successful = Map.get(measurements, :successful, 0)
     failed = Map.get(measurements, :failed, 0)
@@ -441,14 +442,16 @@ defmodule Prismatic.Mycelium.Telemetry do
     )
   end
 
-  defp handle_propagation_exception(_event, _measurements, metadata, _config) do
+  @doc false
+  def handle_propagation_exception(_event, _measurements, metadata, _config) do
     Logger.error(
       "[Mycelium.Telemetry] Propagation exception: pattern=#{Map.get(metadata, :pattern_type)}, " <>
         "error=#{inspect(Map.get(metadata, :exception))}"
     )
   end
 
-  defp handle_emergence_detected(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_emergence_detected(_event, measurements, metadata, _config) do
     confidence = Map.get(measurements, :confidence, 0.0)
 
     Logger.info(
@@ -457,7 +460,8 @@ defmodule Prismatic.Mycelium.Telemetry do
     )
   end
 
-  defp handle_sync_stop(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_sync_stop(_event, measurements, metadata, _config) do
     latency = Map.get(measurements, :latency_ms, 0)
 
     Logger.info(
@@ -466,29 +470,34 @@ defmodule Prismatic.Mycelium.Telemetry do
     )
   end
 
-  defp handle_sync_conflict(_event, _measurements, metadata, _config) do
+  @doc false
+  def handle_sync_conflict(_event, _measurements, metadata, _config) do
     Logger.warning(
       "[Mycelium.Telemetry] Sync conflict: pattern=#{Map.get(metadata, :pattern_type)}, " <>
         "editor=#{Map.get(metadata, :editor)}"
     )
   end
 
-  defp handle_health_check(_event, _measurements, metadata, _config) do
+  @doc false
+  def handle_health_check(_event, _measurements, metadata, _config) do
     Logger.debug("[Mycelium.Telemetry] Health check: overall=#{Map.get(metadata, :overall)}")
   end
 
-  defp handle_health_degraded(_event, _measurements, metadata, _config) do
+  @doc false
+  def handle_health_degraded(_event, _measurements, metadata, _config) do
     Logger.warning(
       "[Mycelium.Telemetry] Health degraded: component=#{Map.get(metadata, :component)}, " <>
         "reason=#{inspect(Map.get(metadata, :reason))}"
     )
   end
 
-  defp handle_editor_connected(_event, _measurements, metadata, _config) do
+  @doc false
+  def handle_editor_connected(_event, _measurements, metadata, _config) do
     Logger.info("[Mycelium.Telemetry] Editor connected: #{Map.get(metadata, :editor)}")
   end
 
-  defp handle_editor_disconnected(_event, _measurements, metadata, _config) do
+  @doc false
+  def handle_editor_disconnected(_event, _measurements, metadata, _config) do
     Logger.info(
       "[Mycelium.Telemetry] Editor disconnected: #{Map.get(metadata, :editor)}, reason=#{inspect(Map.get(metadata, :reason))}"
     )

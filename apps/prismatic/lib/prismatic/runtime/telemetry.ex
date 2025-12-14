@@ -304,7 +304,8 @@ defmodule Prismatic.Runtime.Telemetry do
 
   ## Telemetry Handlers
 
-  defp handle_heartbeat(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_heartbeat(_event, measurements, metadata, _config) do
     Logger.debug(
       "[Telemetry] Heartbeat: " <>
         "inflight=#{measurements.inflight} " <>
@@ -318,7 +319,8 @@ defmodule Prismatic.Runtime.Telemetry do
     send_to_statsd(measurements, metadata)
   end
 
-  defp handle_adapter_call(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_adapter_call(_event, measurements, metadata, _config) do
     Logger.debug(
       "[Telemetry] Adapter call: " <>
         "#{metadata.event_type}:#{metadata.event_name} " <>
@@ -327,7 +329,8 @@ defmodule Prismatic.Runtime.Telemetry do
     )
   end
 
-  defp handle_performance(_event, measurements, _metadata, _config) do
+  @doc false
+  def handle_performance(_event, measurements, _metadata, _config) do
     Logger.debug(
       "[Telemetry] Performance: " <>
         "latency=#{System.convert_time_unit(measurements.latency, :native, :millisecond)}ms " <>

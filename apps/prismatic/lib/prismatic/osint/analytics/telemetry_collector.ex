@@ -231,7 +231,8 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
 
   ## Event Handlers
 
-  defp handle_investigation_event(event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_investigation_event(event_name, measurements, metadata, _config) do
     case event_name do
       [:prismatic, :osint, :core, :investigation, :initialized] ->
         MetricsStore.store_investigation_metric(%{
@@ -284,7 +285,8 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
     end
   end
 
-  defp handle_signal_processing_event(event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_signal_processing_event(event_name, measurements, metadata, _config) do
     case event_name do
       [:prismatic, :osint, :signal_processor, :signal_processing, :completed] ->
         MetricsStore.store_signal_processing_metric(%{
@@ -319,7 +321,8 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
     end
   end
 
-  defp handle_coordination_event(event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_coordination_event(event_name, measurements, metadata, _config) do
     case event_name do
       [:prismatic, :session_context, :mycelial_coordinator, :investigation, :started] ->
         MetricsStore.store_coordination_metric(%{

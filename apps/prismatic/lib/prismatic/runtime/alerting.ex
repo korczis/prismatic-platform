@@ -555,12 +555,13 @@ defmodule Prismatic.Runtime.Alerting do
 
   ## Telemetry Handler
 
-  defp handle_health_changed(
-         [:prismatic, :runtime, :coordinator, :health_changed],
-         _measurements,
-         metadata,
-         _config
-       ) do
+  @doc false
+  def handle_health_changed(
+        [:prismatic, :runtime, :coordinator, :health_changed],
+        _measurements,
+        metadata,
+        _config
+      ) do
     old_health = metadata.old_health
     new_health = metadata.new_health
 

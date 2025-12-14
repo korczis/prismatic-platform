@@ -262,7 +262,8 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
     end)
   end
 
-  defp handle_telemetry_event(event_name, measurements, metadata, %{adapter_pid: pid}) do
+  @doc false
+  def handle_telemetry_event(event_name, measurements, metadata, %{adapter_pid: pid}) do
     send(pid, {:telemetry_event, event_name, measurements, metadata})
   end
 

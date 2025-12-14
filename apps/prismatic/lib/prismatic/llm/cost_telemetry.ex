@@ -231,7 +231,8 @@ defmodule Prismatic.LLM.CostTelemetry do
 
   ## Telemetry Handlers
 
-  defp handle_increment(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_increment(_event, measurements, metadata, _config) do
     Logger.debug(
       "[CostTelemetry] Increment: " <>
         "tenant=#{metadata.tenant_id} " <>
@@ -242,7 +243,8 @@ defmodule Prismatic.LLM.CostTelemetry do
     )
   end
 
-  defp handle_quota_check(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_quota_check(_event, measurements, metadata, _config) do
     Logger.debug(
       "[CostTelemetry] Quota check: " <>
         "tenant=#{metadata.tenant_id} " <>
@@ -252,7 +254,8 @@ defmodule Prismatic.LLM.CostTelemetry do
     )
   end
 
-  defp handle_quota_warning(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_quota_warning(_event, measurements, metadata, _config) do
     Logger.warning(
       "[CostTelemetry] QUOTA WARNING: " <>
         "tenant=#{metadata.tenant_id} " <>
@@ -262,7 +265,8 @@ defmodule Prismatic.LLM.CostTelemetry do
     )
   end
 
-  defp handle_quota_exceeded(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_quota_exceeded(_event, measurements, metadata, _config) do
     Logger.error(
       "[CostTelemetry] QUOTA EXCEEDED: " <>
         "tenant=#{metadata.tenant_id} " <>
@@ -275,7 +279,8 @@ defmodule Prismatic.LLM.CostTelemetry do
     # send_slack_notification(metadata.tenant_id, metadata.metric)
   end
 
-  defp handle_request_stop(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_request_stop(_event, measurements, metadata, _config) do
     Logger.debug(
       "[CostTelemetry] Request complete: " <>
         "tenant=#{metadata.tenant_id} " <>

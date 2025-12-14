@@ -116,7 +116,8 @@ defmodule PrismaticAgents.Application do
     Logger.info("Telemetry handlers attached for agent system")
   end
 
-  defp handle_telemetry_event(event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event(event_name, measurements, metadata, _config) do
     # Log telemetry events (can be extended for metrics collection)
     Logger.debug(
       "Telemetry event: #{inspect(event_name)} | " <>

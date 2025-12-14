@@ -260,7 +260,8 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
     end)
   end
 
-  defp handle_telemetry_event(event_name, measurements, metadata, %{reporter_pid: pid}) do
+  @doc false
+  def handle_telemetry_event(event_name, measurements, metadata, %{reporter_pid: pid}) do
     send(pid, {:telemetry_event, event_name, measurements, metadata})
   end
 

@@ -347,7 +347,8 @@ defmodule Prismatic.Performance.PerformanceMonitor do
     Logger.debug("Attached telemetry handlers for performance monitoring")
   end
 
-  defp handle_telemetry_event(
+  @doc false
+  def handle_telemetry_event(
          [:prismatic, :performance, :investigation, :complete],
          measurements,
          metadata,
@@ -361,7 +362,7 @@ defmodule Prismatic.Performance.PerformanceMonitor do
     })
   end
 
-  defp handle_telemetry_event(
+  def handle_telemetry_event(
          [:prismatic, :performance, :agent, :complete],
          measurements,
          metadata,
@@ -373,7 +374,7 @@ defmodule Prismatic.Performance.PerformanceMonitor do
     })
   end
 
-  defp handle_telemetry_event(
+  def handle_telemetry_event(
          [:prismatic, :performance, :query, :execute],
          measurements,
          _metadata,
@@ -383,7 +384,7 @@ defmodule Prismatic.Performance.PerformanceMonitor do
     Logger.debug("Query executed in #{Map.get(measurements, :duration)}ms")
   end
 
-  defp handle_telemetry_event(_event, _measurements, _metadata, _config) do
+  def handle_telemetry_event(_event, _measurements, _metadata, _config) do
     :ok
   end
 

@@ -711,7 +711,8 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     )
   end
 
-  defp handle_telemetry_event([:prismatic_web, :cross_domain_pubsub | _], measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event([:prismatic_web, :cross_domain_pubsub | _], measurements, metadata, _config) do
     # Process telemetry data for monitoring systems
     Logger.debug("CrossDomainPubSub telemetry: #{inspect(measurements)} - #{inspect(metadata)}")
   end
