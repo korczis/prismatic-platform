@@ -65,7 +65,7 @@ defmodule PrismaticVisitorIntelligence.MixProject do
       # Testing
       {:ex_machina, "~> 2.7", only: :test},
       {:mox, "~> 1.1", only: :test},
-      {:stream_data, "~> 0.6", only: [:dev, :test]},
+      {:stream_data, "~> 1.1", only: [:dev, :test]},
 
       # Benchmarking
       {:benchee, "~> 1.3", only: [:dev, :test]}
