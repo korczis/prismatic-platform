@@ -133,7 +133,9 @@ defmodule PrismaticAgents.Runtime.Loader do
 
   ## Examples
 
-      iex> {:ok, count} = Loader.reload_all_agents()
+      # Reload all agents
+      {:ok, count} = PrismaticAgents.Runtime.Loader.reload_all_agents()
+
   """
   @spec reload_all_agents() :: {:ok, non_neg_integer()} | {:error, term()}
   def reload_all_agents do
