@@ -5,6 +5,8 @@ defmodule Prismatic.CLI.UI do
   Provides consistent branding, panels, progress bars, status indicators,
   and formatting utilities for all CLI mix tasks.
 
+  Uses `Prismatic.CLI.Theme` for centralized styling configuration.
+
   ## Features
 
     * ASCII art branding headers
@@ -35,133 +37,12 @@ defmodule Prismatic.CLI.UI do
       UI.status(:healthy, "GeneticIREngine")
   """
 
-  # ============================================================================
-  # ANSI Color Palette
-  # ============================================================================
+  alias Prismatic.CLI.Theme
 
-  @colors %{
-    # Primary colors
-    primary: IO.ANSI.cyan(),
-    secondary: IO.ANSI.magenta(),
-    accent: IO.ANSI.yellow(),
-
-    # Status colors
-    success: IO.ANSI.green(),
-    warning: IO.ANSI.yellow(),
-    error: IO.ANSI.red(),
-    info: IO.ANSI.blue(),
-
-    # UI elements
-    border: IO.ANSI.cyan(),
-    header: IO.ANSI.magenta(),
-    label: IO.ANSI.blue(),
-    value: IO.ANSI.white(),
-    dim: IO.ANSI.light_black(),
-
-    # Reset
-    reset: IO.ANSI.reset()
-  }
-
-  # ============================================================================
-  # Box Drawing Characters
-  # ============================================================================
-
-  @box %{
-    # Single line box
-    top_left: "┌",
-    top_right: "┐",
-    bottom_left: "└",
-    bottom_right: "┘",
-    horizontal: "─",
-    vertical: "│",
-    t_down: "┬",
-    t_up: "┴",
-    t_right: "├",
-    t_left: "┤",
-    cross: "┼",
-
-    # Double line box
-    d_top_left: "╔",
-    d_top_right: "╗",
-    d_bottom_left: "╚",
-    d_bottom_right: "╝",
-    d_horizontal: "═",
-    d_vertical: "║",
-
-    # Progress bar
-    progress_full: "█",
-    progress_partial: "▓",
-    progress_empty: "░"
-  }
-
-  # ============================================================================
-  # ASCII Art Logos
-  # ============================================================================
-
-  @darwin_logo """
-  ╔══════════════════════════════════════════════════════════════════════════╗
-  ║  ██████╗  █████╗ ██████╗ ██╗    ██╗██╗███╗   ██╗██╗███████╗███████╗    ║
-  ║  ██╔══██╗██╔══██╗██╔══██╗██║    ██║██║████╗  ██║██║╚══███╔╝██╔════╝    ║
-  ║  ██║  ██║███████║██████╔╝██║ █╗ ██║██║██╔██╗ ██║██║  ███╔╝ █████╗      ║
-  ║  ██║  ██║██╔══██║██╔══██╗██║███╗██║██║██║╚██╗██║██║ ███╔╝  ██╔══╝      ║
-  ║  ██████╔╝██║  ██║██║  ██║╚███╔███╔╝██║██║ ╚████║██║███████╗███████╗    ║
-  ║  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚══╝╚══╝ ╚═╝╚═╝  ╚═══╝╚═╝╚══════╝╚══════╝    ║
-  ╠══════════════════════════════════════════════════════════════════════════╣
-  ║  PRISMATIC PLATFORM • Natural Selection Engine • IR/PVM Optimization     ║
-  ╚══════════════════════════════════════════════════════════════════════════╝
-  """
-
-  @mendel_logo """
-  ╔══════════════════════════════════════════════════════════════════════════╗
-  ║  ███╗   ███╗███████╗███╗   ██╗██████╗ ███████╗██╗     ██╗███████╗███████╗║
-  ║  ████╗ ████║██╔════╝████╗  ██║██╔══██╗██╔════╝██║     ██║╚══███╔╝██╔════╝║
-  ║  ██╔████╔██║█████╗  ██╔██╗ ██║██║  ██║█████╗  ██║     ██║  ███╔╝ █████╗  ║
-  ║  ██║╚██╔╝██║██╔══╝  ██║╚██╗██║██║  ██║██╔══╝  ██║     ██║ ███╔╝  ██╔══╝  ║
-  ║  ██║ ╚═╝ ██║███████╗██║ ╚████║██████╔╝███████╗███████╗██║███████╗███████╗║
-  ║  ╚═╝     ╚═╝╚══════╝╚═╝  ╚═══╝╚═════╝ ╚══════╝╚══════╝╚═╝╚══════╝╚══════╝║
-  ╠══════════════════════════════════════════════════════════════════════════╣
-  ║  PRISMATIC PLATFORM • Genetic Algorithm Engine • Evolutionary Computing  ║
-  ╚══════════════════════════════════════════════════════════════════════════╝
-  """
-
-  @prismatic_logo """
-  ╔══════════════════════════════════════════════════════════════════════════╗
-  ║  ██████╗ ██████╗ ██╗███████╗███╗   ███╗ █████╗ ████████╗██╗ ██████╗     ║
-  ║  ██╔══██╗██╔══██╗██║██╔════╝████╗ ████║██╔══██╗╚══██╔══╝██║██╔════╝     ║
-  ║  ██████╔╝██████╔╝██║███████╗██╔████╔██║███████║   ██║   ██║██║          ║
-  ║  ██╔═══╝ ██╔══██╗██║╚════██║██║╚██╔╝██║██╔══██║   ██║   ██║██║          ║
-  ║  ██║     ██║  ██║██║███████║██║ ╚═╝ ██║██║  ██║   ██║   ██║╚██████╗     ║
-  ║  ╚═╝     ╚═╝  ╚═╝╚═╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝     ║
-  ╠══════════════════════════════════════════════════════════════════════════╣
-  ║  INTELLIGENCE PLATFORM • Multi-Domain OSINT • Advanced Analytics         ║
-  ╚══════════════════════════════════════════════════════════════════════════╝
-  """
-
-  @mycelium_logo """
-  ╔══════════════════════════════════════════════════════════════════════════╗
-  ║  ███╗   ███╗██╗   ██╗ ██████╗███████╗██╗     ██╗██╗   ██╗███╗   ███╗    ║
-  ║  ████╗ ████║╚██╗ ██╔╝██╔════╝██╔════╝██║     ██║██║   ██║████╗ ████║    ║
-  ║  ██╔████╔██║ ╚████╔╝ ██║     █████╗  ██║     ██║██║   ██║██╔████╔██║    ║
-  ║  ██║╚██╔╝██║  ╚██╔╝  ██║     ██╔══╝  ██║     ██║██║   ██║██║╚██╔╝██║    ║
-  ║  ██║ ╚═╝ ██║   ██║   ╚██████╗███████╗███████╗██║╚██████╔╝██║ ╚═╝ ██║    ║
-  ║  ╚═╝     ╚═╝   ╚═╝    ╚═════╝╚══════╝╚══════╝╚═╝ ╚═════╝ ╚═╝     ╚═╝    ║
-  ╠══════════════════════════════════════════════════════════════════════════╣
-  ║  PRISMATIC PLATFORM • Mycelial Network • Pattern Propagation Engine      ║
-  ╚══════════════════════════════════════════════════════════════════════════╝
-  """
-
-  @evolve_logo """
-  ╔══════════════════════════════════════════════════════════════════════════╗
-  ║  ███████╗██╗   ██╗ ██████╗ ██╗    ██╗   ██╗███████╗                      ║
-  ║  ██╔════╝██║   ██║██╔═══██╗██║    ██║   ██║██╔════╝                      ║
-  ║  █████╗  ██║   ██║██║   ██║██║    ██║   ██║█████╗                        ║
-  ║  ██╔══╝  ╚██╗ ██╔╝██║   ██║██║    ╚██╗ ██╔╝██╔══╝                        ║
-  ║  ███████╗ ╚████╔╝ ╚██████╔╝███████╗╚████╔╝ ███████╗                      ║
-  ║  ╚══════╝  ╚═══╝   ╚═════╝ ╚══════╝ ╚═══╝  ╚══════╝                      ║
-  ╠══════════════════════════════════════════════════════════════════════════╣
-  ║  PRISMATIC PLATFORM • Six Sigma Quality • Living AIAD Ecosystem          ║
-  ╚══════════════════════════════════════════════════════════════════════════╝
-  """
+  # Delegate to Theme module for colors and box characters
+  defp color(key), do: Theme.color(key)
+  defp box(key), do: Theme.box(key)
+  defp logo(key), do: Theme.logo(key)
 
   # ============================================================================
   # Public API - Headers
@@ -174,6 +55,8 @@ defmodule Prismatic.CLI.UI do
 
     * `:darwin` - Darwin evolution logo
     * `:mendel` - Mendel genetics logo
+    * `:mycelium` - Mycelium network logo
+    * `:evolve` - Evolve quality logo
     * `:prismatic` - Generic Prismatic logo
 
   ## Example
@@ -182,18 +65,10 @@ defmodule Prismatic.CLI.UI do
   """
   @spec header(String.t(), atom()) :: :ok
   def header(title, logo_type \\ :prismatic) do
-    logo = case logo_type do
-      :darwin -> @darwin_logo
-      :mendel -> @mendel_logo
-      :mycelium -> @mycelium_logo
-      :evolve -> @evolve_logo
-      _ -> @prismatic_logo
-    end
-
     IO.puts("")
-    IO.puts(@colors.primary <> logo <> @colors.reset)
+    IO.puts(color(:primary) <> logo(logo_type) <> color(:reset))
     IO.puts("")
-    IO.puts(@colors.header <> center_text("[ #{title} ]", 76) <> @colors.reset)
+    IO.puts(color(:header) <> center_text("[ #{title} ]", 76) <> color(:reset))
     IO.puts("")
     :ok
   end
@@ -208,14 +83,14 @@ defmodule Prismatic.CLI.UI do
   @spec section_header(String.t()) :: :ok
   def section_header(title) do
     width = 76
-    line = String.duplicate(@box.d_horizontal, width)
+    line = String.duplicate(box(:d_horizontal), width)
 
     IO.puts("")
-    IO.puts(@colors.border <> @box.d_top_left <> line <> @box.d_top_right <> @colors.reset)
-    IO.puts(@colors.border <> @box.d_vertical <> @colors.reset <>
-            @colors.header <> center_text(title, width) <> @colors.reset <>
-            @colors.border <> @box.d_vertical <> @colors.reset)
-    IO.puts(@colors.border <> @box.d_bottom_left <> line <> @box.d_bottom_right <> @colors.reset)
+    IO.puts(color(:border) <> box(:d_top_left) <> line <> box(:d_top_right) <> color(:reset))
+    IO.puts(color(:border) <> box(:d_vertical) <> color(:reset) <>
+            color(:header) <> center_text(title, width) <> color(:reset) <>
+            color(:border) <> box(:d_vertical) <> color(:reset))
+    IO.puts(color(:border) <> box(:d_bottom_left) <> line <> box(:d_bottom_right) <> color(:reset))
     :ok
   end
 
@@ -251,13 +126,13 @@ defmodule Prismatic.CLI.UI do
     right_pad = width - title_len - left_pad
 
     IO.puts("")
-    IO.puts(@colors.border <>
-            @box.top_left <>
-            String.duplicate(@box.horizontal, left_pad) <>
-            @colors.header <> title_str <> @colors.border <>
-            String.duplicate(@box.horizontal, right_pad) <>
-            @box.top_right <>
-            @colors.reset)
+    IO.puts(color(:border) <>
+            box(:top_left) <>
+            String.duplicate(box(:horizontal), left_pad) <>
+            color(:header) <> title_str <> color(:border) <>
+            String.duplicate(box(:horizontal), right_pad) <>
+            box(:top_right) <>
+            color(:reset))
 
     # Content rows
     Enum.each(items, fn {label, value} ->
@@ -265,19 +140,19 @@ defmodule Prismatic.CLI.UI do
       value_str = format_value(value)
       content = "  " <> label_str <> " " <> value_str
 
-      IO.puts(@colors.border <> @box.vertical <> @colors.reset <>
-              @colors.label <> "  #{label_str}" <> @colors.reset <>
-              @colors.value <> " #{value_str}" <> @colors.reset <>
+      IO.puts(color(:border) <> box(:vertical) <> color(:reset) <>
+              color(:label) <> "  #{label_str}" <> color(:reset) <>
+              color(:value) <> " #{value_str}" <> color(:reset) <>
               String.duplicate(" ", max(0, content_width - String.length(content))) <>
-              @colors.border <> @box.vertical <> @colors.reset)
+              color(:border) <> box(:vertical) <> color(:reset))
     end)
 
     # Bottom border
-    IO.puts(@colors.border <>
-            @box.bottom_left <>
-            String.duplicate(@box.horizontal, width) <>
-            @box.bottom_right <>
-            @colors.reset)
+    IO.puts(color(:border) <>
+            box(:bottom_left) <>
+            String.duplicate(box(:horizontal), width) <>
+            box(:bottom_right) <>
+            color(:reset))
     :ok
   end
 
@@ -291,10 +166,10 @@ defmodule Prismatic.CLI.UI do
   @spec info_box(String.t(), atom()) :: :ok
   def info_box(message, type \\ :info) do
     color = case type do
-      :success -> @colors.success
-      :warning -> @colors.warning
-      :error -> @colors.error
-      _ -> @colors.info
+      :success -> color(:success)
+      :warning -> color(:warning)
+      :error -> color(:error)
+      _ -> color(:info)
     end
 
     icon = case type do
@@ -308,9 +183,9 @@ defmodule Prismatic.CLI.UI do
     padding = String.duplicate(" ", 2)
 
     IO.puts("")
-    IO.puts(color <> @box.top_left <> String.duplicate(@box.horizontal, width) <> @box.top_right <> @colors.reset)
-    IO.puts(color <> @box.vertical <> padding <> icon <> " " <> message <> padding <> @box.vertical <> @colors.reset)
-    IO.puts(color <> @box.bottom_left <> String.duplicate(@box.horizontal, width) <> @box.bottom_right <> @colors.reset)
+    IO.puts(color <> box(:top_left) <> String.duplicate(box(:horizontal), width) <> box(:top_right) <> color(:reset))
+    IO.puts(color <> box(:vertical) <> padding <> icon <> " " <> message <> padding <> box(:vertical) <> color(:reset))
+    IO.puts(color <> box(:bottom_left) <> String.duplicate(box(:horizontal), width) <> box(:bottom_right) <> color(:reset))
     :ok
   end
 
@@ -332,23 +207,23 @@ defmodule Prismatic.CLI.UI do
     filled = round(percentage / 100 * bar_width)
     empty = bar_width - filled
 
-    bar = String.duplicate(@box.progress_full, filled) <>
-          String.duplicate(@box.progress_empty, empty)
+    bar = String.duplicate(box(:progress_full), filled) <>
+          String.duplicate(box(:progress_empty), empty)
 
     color = cond do
-      percentage >= 90 -> @colors.success
-      percentage >= 50 -> @colors.accent
-      true -> @colors.primary
+      percentage >= 90 -> color(:success)
+      percentage >= 50 -> color(:accent)
+      true -> color(:primary)
     end
 
     label_str = if label != "", do: " #{label}: ", else: " "
 
     IO.puts(
-      @colors.label <> label_str <> @colors.reset <>
-      @colors.dim <> "[" <> @colors.reset <>
-      color <> bar <> @colors.reset <>
-      @colors.dim <> "]" <> @colors.reset <>
-      color <> " #{percentage}%" <> @colors.reset
+      color(:label) <> label_str <> color(:reset) <>
+      color(:dim) <> "[" <> color(:reset) <>
+      color <> bar <> color(:reset) <>
+      color(:dim) <> "]" <> color(:reset) <>
+      color <> " #{percentage}%" <> color(:reset)
     )
     :ok
   end
@@ -367,8 +242,8 @@ defmodule Prismatic.CLI.UI do
     filled = round(value * bar_width)
     empty = bar_width - filled
 
-    bar = String.duplicate(@box.progress_full, filled) <>
-          String.duplicate(@box.progress_empty, empty)
+    bar = String.duplicate(box(:progress_full), filled) <>
+          String.duplicate(box(:progress_empty), empty)
 
     "[#{bar}] #{percentage}%"
   end
@@ -387,19 +262,19 @@ defmodule Prismatic.CLI.UI do
   @spec status(atom(), String.t()) :: :ok
   def status(state, name) do
     {icon, color, label} = case state do
-      :healthy -> {"[OK]", @colors.success, "HEALTHY"}
-      :running -> {"[>>]", @colors.success, "RUNNING"}
-      :degraded -> {"[!]", @colors.warning, "DEGRADED"}
-      :warning -> {"[!]", @colors.warning, "WARNING"}
-      :offline -> {"[X]", @colors.error, "OFFLINE"}
-      :error -> {"[X]", @colors.error, "ERROR"}
-      :not_started -> {"[.]", @colors.dim, "NOT STARTED"}
-      _ -> {"[?]", @colors.dim, "UNKNOWN"}
+      :healthy -> {"[OK]", color(:success), "HEALTHY"}
+      :running -> {"[>>]", color(:success), "RUNNING"}
+      :degraded -> {"[!]", color(:warning), "DEGRADED"}
+      :warning -> {"[!]", color(:warning), "WARNING"}
+      :offline -> {"[X]", color(:error), "OFFLINE"}
+      :error -> {"[X]", color(:error), "ERROR"}
+      :not_started -> {"[.]", color(:dim), "NOT STARTED"}
+      _ -> {"[?]", color(:dim), "UNKNOWN"}
     end
 
     IO.puts(
-      @colors.label <> "  #{String.pad_trailing(name <> ":", 25)}" <> @colors.reset <>
-      color <> icon <> " " <> label <> @colors.reset
+      color(:label) <> "  #{String.pad_trailing(name <> ":", 25)}" <> color(:reset) <>
+      color <> icon <> " " <> label <> color(:reset)
     )
     :ok
   end
@@ -436,41 +311,41 @@ defmodule Prismatic.CLI.UI do
     total_width = Enum.sum(col_widths) + (length(col_widths) * 3) + 1
 
     # Top border
-    IO.puts(@colors.border <> @box.top_left <>
-            String.duplicate(@box.horizontal, total_width) <>
-            @box.top_right <> @colors.reset)
+    IO.puts(color(:border) <> box(:top_left) <>
+            String.duplicate(box(:horizontal), total_width) <>
+            box(:top_right) <> color(:reset))
 
     # Header row
     header_str = headers
     |> Enum.with_index()
     |> Enum.map(fn {h, i} -> String.pad_trailing(to_string(h), Enum.at(col_widths, i)) end)
-    |> Enum.join(" " <> @colors.dim <> "|" <> @colors.reset <> " ")
+    |> Enum.join(" " <> color(:dim) <> "|" <> color(:reset) <> " ")
 
-    IO.puts(@colors.border <> @box.vertical <> @colors.reset <>
-            " " <> @colors.header <> header_str <> @colors.reset <> " " <>
-            @colors.border <> @box.vertical <> @colors.reset)
+    IO.puts(color(:border) <> box(:vertical) <> color(:reset) <>
+            " " <> color(:header) <> header_str <> color(:reset) <> " " <>
+            color(:border) <> box(:vertical) <> color(:reset))
 
     # Separator
-    IO.puts(@colors.border <> @box.t_right <>
-            String.duplicate(@box.horizontal, total_width) <>
-            @box.t_left <> @colors.reset)
+    IO.puts(color(:border) <> box(:t_right) <>
+            String.duplicate(box(:horizontal), total_width) <>
+            box(:t_left) <> color(:reset))
 
     # Data rows
     Enum.each(rows, fn row ->
       row_str = row
       |> Enum.with_index()
       |> Enum.map(fn {cell, i} -> String.pad_trailing(to_string(cell), Enum.at(col_widths, i)) end)
-      |> Enum.join(" " <> @colors.dim <> "|" <> @colors.reset <> " ")
+      |> Enum.join(" " <> color(:dim) <> "|" <> color(:reset) <> " ")
 
-      IO.puts(@colors.border <> @box.vertical <> @colors.reset <>
-              " " <> @colors.value <> row_str <> @colors.reset <> " " <>
-              @colors.border <> @box.vertical <> @colors.reset)
+      IO.puts(color(:border) <> box(:vertical) <> color(:reset) <>
+              " " <> color(:value) <> row_str <> color(:reset) <> " " <>
+              color(:border) <> box(:vertical) <> color(:reset))
     end)
 
     # Bottom border
-    IO.puts(@colors.border <> @box.bottom_left <>
-            String.duplicate(@box.horizontal, total_width) <>
-            @box.bottom_right <> @colors.reset)
+    IO.puts(color(:border) <> box(:bottom_left) <>
+            String.duplicate(box(:horizontal), total_width) <>
+            box(:bottom_right) <> color(:reset))
     :ok
   end
 
@@ -507,13 +382,13 @@ defmodule Prismatic.CLI.UI do
     padding = width - String.length(left_content) - String.length(right_content)
 
     IO.puts("")
-    IO.puts(@colors.dim <> String.duplicate(@box.horizontal, 78) <> @colors.reset)
+    IO.puts(color(:dim) <> String.duplicate(box(:horizontal), 78) <> color(:reset))
     IO.puts(
-      @colors.primary <> left_content <> @colors.reset <>
+      color(:primary) <> left_content <> color(:reset) <>
       String.duplicate(" ", max(0, padding)) <>
-      @colors.dim <> right_content <> @colors.reset
+      color(:dim) <> right_content <> color(:reset)
     )
-    IO.puts(@colors.dim <> String.duplicate(@box.horizontal, 78) <> @colors.reset)
+    IO.puts(color(:dim) <> String.duplicate(box(:horizontal), 78) <> color(:reset))
     :ok
   end
 
@@ -526,8 +401,8 @@ defmodule Prismatic.CLI.UI do
   """
   @spec info(String.t(), any()) :: :ok
   def info(label, value) do
-    IO.puts(@colors.label <> "#{label}:" <> @colors.reset <> " " <>
-            @colors.value <> format_value(value) <> @colors.reset)
+    IO.puts(color(:label) <> "#{label}:" <> color(:reset) <> " " <>
+            color(:value) <> format_value(value) <> color(:reset))
     :ok
   end
 
@@ -536,7 +411,7 @@ defmodule Prismatic.CLI.UI do
   """
   @spec success(String.t()) :: :ok
   def success(message) do
-    IO.puts(@colors.success <> "[OK] " <> message <> @colors.reset)
+    IO.puts(color(:success) <> "[OK] " <> message <> color(:reset))
     :ok
   end
 
@@ -545,7 +420,7 @@ defmodule Prismatic.CLI.UI do
   """
   @spec warning(String.t()) :: :ok
   def warning(message) do
-    IO.puts(@colors.warning <> "[!] " <> message <> @colors.reset)
+    IO.puts(color(:warning) <> "[!] " <> message <> color(:reset))
     :ok
   end
 
@@ -554,7 +429,7 @@ defmodule Prismatic.CLI.UI do
   """
   @spec error(String.t()) :: :ok
   def error(message) do
-    IO.puts(@colors.error <> "[X] " <> message <> @colors.reset)
+    IO.puts(color(:error) <> "[X] " <> message <> color(:reset))
     :ok
   end
 
@@ -563,7 +438,7 @@ defmodule Prismatic.CLI.UI do
   """
   @spec dim(String.t()) :: :ok
   def dim(message) do
-    IO.puts(@colors.dim <> message <> @colors.reset)
+    IO.puts(color(:dim) <> message <> color(:reset))
     :ok
   end
 
@@ -581,7 +456,7 @@ defmodule Prismatic.CLI.UI do
   """
   @spec divider() :: :ok
   def divider do
-    IO.puts(@colors.dim <> String.duplicate(@box.horizontal, 60) <> @colors.reset)
+    IO.puts(color(:dim) <> String.duplicate(box(:horizontal), 60) <> color(:reset))
     :ok
   end
 
@@ -595,13 +470,13 @@ defmodule Prismatic.CLI.UI do
   @spec format_fitness(float()) :: String.t()
   def format_fitness(value) when is_float(value) do
     color = cond do
-      value >= 0.9 -> @colors.success
-      value >= 0.7 -> @colors.accent
-      value >= 0.5 -> @colors.warning
-      true -> @colors.error
+      value >= 0.9 -> color(:success)
+      value >= 0.7 -> color(:accent)
+      value >= 0.5 -> color(:warning)
+      true -> color(:error)
     end
     rounded = Float.round(value, 4) |> to_string()
-    color <> rounded <> @colors.reset
+    color <> rounded <> color(:reset)
   end
   def format_fitness(value), do: to_string(value)
 
@@ -611,9 +486,9 @@ defmodule Prismatic.CLI.UI do
   @spec format_change(float()) :: String.t()
   def format_change(value) when is_float(value) do
     sign = if value >= 0, do: "+", else: ""
-    color = if value >= 0, do: @colors.success, else: @colors.error
+    color = if value >= 0, do: color(:success), else: color(:error)
     rounded = Float.round(value, 1) |> to_string()
-    color <> sign <> rounded <> "%" <> @colors.reset
+    color <> sign <> rounded <> "%" <> color(:reset)
   end
   def format_change(value), do: to_string(value)
 
@@ -642,17 +517,17 @@ defmodule Prismatic.CLI.UI do
   @spec format_state(atom()) :: String.t()
   def format_state(state) do
     {icon, color} = case state do
-      :healthy -> {"[OK]", @colors.success}
-      :running -> {"[>>]", @colors.success}
-      :degraded -> {"[!]", @colors.warning}
-      :warning -> {"[!]", @colors.warning}
-      :offline -> {"[X]", @colors.error}
-      :error -> {"[X]", @colors.error}
-      :not_started -> {"[.]", @colors.dim}
-      _ -> {"[?]", @colors.dim}
+      :healthy -> {"[OK]", color(:success)}
+      :running -> {"[>>]", color(:success)}
+      :degraded -> {"[!]", color(:warning)}
+      :warning -> {"[!]", color(:warning)}
+      :offline -> {"[X]", color(:error)}
+      :error -> {"[X]", color(:error)}
+      :not_started -> {"[.]", color(:dim)}
+      _ -> {"[?]", color(:dim)}
     end
 
-    color <> icon <> @colors.reset
+    color <> icon <> color(:reset)
   end
 
   # ============================================================================
