@@ -252,11 +252,13 @@ defmodule Prismatic.Evolution.Behaviour do
 
       @impl Prismatic.Evolution.Behaviour
       def converged?(metrics, state) do
-        threshold = get_in(state, [:config, :convergence_threshold]) || 0.001
+        _threshold = get_in(state, [:config, :convergence_threshold]) || 0.001
+        config = Map.get(state, :config, %{})
+        max_generations = Map.get(config, :max_generations, 100)
 
         case metrics.convergence_status do
           :converged -> true
-          :stalled -> metrics.generation >= (state[:config][:max_generations] || 100)
+          :stalled -> metrics.generation >= max_generations
           :progressing -> false
         end
       end

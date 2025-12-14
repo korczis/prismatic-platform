@@ -406,7 +406,7 @@ defmodule Mix.Tasks.SessionContext.Compress do
       Mix.shell().info("  Total archives: #{length(archives)}")
       Mix.shell().info("  Total size: #{format_size(archive_size)}")
 
-      if !Enum.empty?(archives) do
+      if length(archives) > 0 do
         avg_size = div(archive_size, length(archives))
         Mix.shell().info("  Average size: #{format_size(avg_size)}")
       end
@@ -463,7 +463,8 @@ defmodule Mix.Tasks.SessionContext.Compress do
     files
     |> Enum.reject(fn file ->
       filename = Path.basename(file.path)
-      filename in excluded ||
+
+      filename in excluded or
         Enum.any?(config.exclude_patterns, fn pattern ->
           String.match?(filename, ~r/#{pattern}/)
         end)

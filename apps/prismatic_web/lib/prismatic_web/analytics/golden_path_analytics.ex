@@ -520,11 +520,30 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
     event_count = :ets.info(@table_events, :size)
 
     if event_count > @max_events do
-      events = :ets.tab2list(@table_events)
-      sorted = Enum.sort_by(events, fn {{timestamp, _}, _} -> timestamp end)
-      to_delete = Enum.take(sorted, event_count - @max_events)
+      # Find oldest events to delete without materializing full table
+      delete_count = event_count - @max_events
 
-      Enum.each(to_delete, fn {key, _} ->
+      # Collect oldest events efficiently
+      oldest_events = :ets.foldl(
+        fn {{timestamp, _} = key, _value}, acc ->
+          if length(acc) < delete_count do
+            # Keep list sorted by timestamp (oldest first)
+            Enum.take(Enum.sort([{timestamp, key} | acc], :asc), delete_count)
+          else
+            # Check if this event is older than the newest in our collection
+            {newest_timestamp, _} = List.last(acc)
+            if timestamp < newest_timestamp do
+              acc |> List.delete_at(-1) |> then(&[{timestamp, key} | &1]) |> Enum.sort(:asc)
+            else
+              acc
+            end
+          end
+        end,
+        [],
+        @table_events
+      )
+
+      Enum.each(oldest_events, fn {_timestamp, key} ->
         :ets.delete(@table_events, key)
       end)
     end
@@ -695,27 +714,44 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
   defp get_session_analytics(timeframe) do
     _events = get_events_in_timeframe(timeframe)
 
-    # Active sessions
-    sessions = :ets.tab2list(@table_sessions)
+    # Efficiently analyze sessions without materializing full table
     cutoff = DateTime.add(DateTime.utc_now(), -div(@session_timeout_ms, 1000), :second)
 
-    active_sessions =
-      Enum.filter(sessions, fn {_id, session} ->
-        DateTime.after?(session.last_activity, cutoff)
-      end)
+    {active_count, total_count, session_durations} = :ets.foldl(
+      fn {_id, session}, {active_count, total_count, durations} ->
+        duration = DateTime.diff(session.last_activity, session.started_at, :second)
+        is_active = DateTime.after?(session.last_activity, cutoff)
 
-    # Session duration analysis
-    session_durations =
-      Enum.map(sessions, fn {_id, session} ->
-        DateTime.diff(session.last_activity, session.started_at, :second)
-      end)
+        {
+          if(is_active, do: active_count + 1, else: active_count),
+          total_count + 1,
+          [duration | durations]
+        }
+      end,
+      {0, 0, []},
+      @table_sessions
+    )
 
     %{
-      active_sessions: length(active_sessions),
-      total_sessions: length(sessions),
+      active_sessions: active_count,
+      total_sessions: total_count,
       average_session_duration_seconds: round(calculate_average(session_durations)),
-      average_activities_per_session: calculate_average(Enum.map(sessions, fn {_id, s} -> s.activity_count end))
+      average_activities_per_session: calculate_average_activity_count()
     }
+  end
+
+  defp calculate_average_activity_count do
+    :ets.foldl(
+      fn {_id, session}, {sum, count} ->
+        {sum + session.activity_count, count + 1}
+      end,
+      {0, 0},
+      @table_sessions
+    )
+    |> case do
+      {_, 0} -> 0.0
+      {sum, count} -> sum / count
+    end
   end
 
   defp calculate_conversion_funnel(timeframe) do

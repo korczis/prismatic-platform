@@ -114,9 +114,17 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
       _tab ->
         entries =
           table_name
-          |> :ets.tab2list()
-          |> Enum.map(&format_entry/1)
-          |> apply_filters(namespace_filter, key_pattern)
+          |> :ets.foldl(
+            fn entry, acc ->
+              formatted = format_entry(entry)
+              if passes_filters?(formatted, namespace_filter, key_pattern) do
+                [formatted | acc]
+              else
+                acc
+              end
+            end,
+            []
+          )
           |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
           |> Enum.take(limit)
 
@@ -389,5 +397,19 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
     entries
     |> apply_filters(namespace_filter, nil)
     |> apply_filters(nil, key_pattern)
+  end
+
+  # Helper for :ets.foldl filtering
+  defp passes_filters?(entry, nil, nil), do: true
+  defp passes_filters?(entry, namespace_filter, nil), do: entry.namespace == namespace_filter
+  defp passes_filters?(entry, nil, key_pattern) do
+    pattern = key_pattern |> String.replace("*", ".*") |> then(&("^" <> &1 <> "$"))
+    case Regex.compile(pattern) do
+      {:ok, regex} -> Regex.match?(regex, entry.key)
+      {:error, _} -> true
+    end
+  end
+  defp passes_filters?(entry, namespace_filter, key_pattern) do
+    passes_filters?(entry, namespace_filter, nil) and passes_filters?(entry, nil, key_pattern)
   end
 end

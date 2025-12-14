@@ -606,11 +606,15 @@ defmodule Prismatic.Evidence.Node do
   defp safe_string_to_atom(string) do
     # ARCHER SUPREME: Only allow existing atoms for memory safety
     # If string is not in whitelist and atom doesn't exist, raise error
-    try do
-      String.to_existing_atom(string)
-    rescue
-      ArgumentError ->
-        raise ArgumentError, "Unsafe atom creation attempt: #{inspect(string)} - add to @valid_atom_strings if needed"
+    case safe_to_existing_atom(string) do
+      {:ok, atom} -> atom
+      :error -> raise ArgumentError, "Unsafe atom creation attempt: #{inspect(string)} - add to @valid_atom_strings if needed"
     end
+  end
+
+  defp safe_to_existing_atom(string) do
+    {:ok, String.to_existing_atom(string)}
+  rescue
+    ArgumentError -> :error
   end
 end

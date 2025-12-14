@@ -83,7 +83,7 @@ defmodule PrismaticAgents.Telemetry.MetricsCollector do
   """
   @spec get_agent_metrics(agent_id()) :: {:ok, map()} | {:error, :not_found}
   def get_agent_metrics(agent_id) do
-    GenServer.call(__MODULE__, {:get_agent_metrics, agent_id})
+    GenServer.call(__MODULE__, {:get_agent_metrics, agent_id}, 5_000)
   end
 
   @doc """
@@ -104,7 +104,7 @@ defmodule PrismaticAgents.Telemetry.MetricsCollector do
   """
   @spec get_system_metrics() :: {:ok, map()}
   def get_system_metrics do
-    GenServer.call(__MODULE__, :get_system_metrics)
+    GenServer.call(__MODULE__, :get_system_metrics, 5_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule PrismaticAgents.Telemetry.MetricsCollector do
   """
   @spec get_percentiles(agent_id()) :: {:ok, map()} | {:error, :not_found | :no_data}
   def get_percentiles(agent_id) do
-    GenServer.call(__MODULE__, {:get_percentiles, agent_id})
+    GenServer.call(__MODULE__, {:get_percentiles, agent_id}, 5_000)
   end
 
   @doc """
@@ -138,7 +138,7 @@ defmodule PrismaticAgents.Telemetry.MetricsCollector do
   """
   @spec get_global_percentiles() :: {:ok, map()}
   def get_global_percentiles do
-    GenServer.call(__MODULE__, :get_global_percentiles)
+    GenServer.call(__MODULE__, :get_global_percentiles, 5_000)
   end
 
   @doc """
@@ -157,7 +157,7 @@ defmodule PrismaticAgents.Telemetry.MetricsCollector do
   """
   @spec get_resource_usage() :: {:ok, map()}
   def get_resource_usage do
-    GenServer.call(__MODULE__, :get_resource_usage)
+    GenServer.call(__MODULE__, :get_resource_usage, 5_000)
   end
 
   @doc """
@@ -170,7 +170,7 @@ defmodule PrismaticAgents.Telemetry.MetricsCollector do
   """
   @spec list_agent_metrics(keyword()) :: {:ok, [map()]}
   def list_agent_metrics(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_agent_metrics, opts})
+    GenServer.call(__MODULE__, {:list_agent_metrics, opts}, 5_000)
   end
 
   @doc """
@@ -183,7 +183,7 @@ defmodule PrismaticAgents.Telemetry.MetricsCollector do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 5_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule PrismaticAgents.Telemetry.MetricsCollector do
   """
   @spec dashboard_summary() :: {:ok, map()}
   def dashboard_summary do
-    GenServer.call(__MODULE__, :dashboard_summary)
+    GenServer.call(__MODULE__, :dashboard_summary, 5_000)
   end
 
   # Server Callbacks
@@ -555,9 +555,11 @@ defmodule PrismaticAgents.Telemetry.MetricsCollector do
     }
   end
 
-  defp calculate_percentiles(durations) when is_list(durations) and length(durations) > 0 do
+  defp calculate_percentiles([]), do: %{min: 0.0, max: 0.0, p50: 0.0, p75: 0.0, p90: 0.0, p95: 0.0, p99: 0.0}
+
+  defp calculate_percentiles(durations) when is_list(durations) do
     sorted = Enum.sort(durations)
-    count = length(sorted)
+    count = Enum.count(sorted)
 
     %{
       min: List.first(sorted) |> to_float(),
@@ -583,17 +585,18 @@ defmodule PrismaticAgents.Telemetry.MetricsCollector do
 
   defp collect_resource_usage do
     memory = :erlang.memory()
+    ets_tables = :ets.all()
 
     %{
-      memory_mb: Float.round(memory[:total] / 1_048_576, 2),
-      memory_processes_mb: Float.round(memory[:processes] / 1_048_576, 2),
-      memory_binary_mb: Float.round(memory[:binary] / 1_048_576, 2),
-      memory_ets_mb: Float.round(memory[:ets] / 1_048_576, 2),
+      memory_mb: Float.round(Keyword.get(memory, :total, 0) / 1_048_576, 2),
+      memory_processes_mb: Float.round(Keyword.get(memory, :processes, 0) / 1_048_576, 2),
+      memory_binary_mb: Float.round(Keyword.get(memory, :binary, 0) / 1_048_576, 2),
+      memory_ets_mb: Float.round(Keyword.get(memory, :ets, 0) / 1_048_576, 2),
       process_count: :erlang.system_info(:process_count),
       process_limit: :erlang.system_info(:process_limit),
       atom_count: :erlang.system_info(:atom_count),
       atom_limit: :erlang.system_info(:atom_limit),
-      ets_tables: length(:ets.all()),
+      ets_tables: Enum.count(ets_tables),
       port_count: :erlang.system_info(:port_count),
       port_limit: :erlang.system_info(:port_limit),
       run_queue: :erlang.statistics(:run_queue)

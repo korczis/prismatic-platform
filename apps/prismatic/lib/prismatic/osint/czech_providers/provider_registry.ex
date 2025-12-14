@@ -361,9 +361,13 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
           providers =
             provider_ids
             |> Enum.map(&get_provider_with_metrics/1)
-            |> Enum.reject(&is_nil/1)
-            |> filter_by_quality(min_quality)
-            |> maybe_exclude_circuit_open(exclude_circuit_open)
+            # ARCHER SUPREME OPTIMIZATION: Merge three-stage filtering into single pass
+            |> Enum.filter(fn provider ->
+              # Single-pass filtering: non-nil, quality, and circuit breaker status
+              not is_nil(provider) and
+                QualityScorer.calculate_quality(provider) >= min_quality and
+                (not exclude_circuit_open or provider.metrics.circuit_breaker_status != :open)
+            end)
             |> sort_providers(sort_by)
             |> Enum.take(limit)
 
@@ -390,9 +394,13 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
           providers =
             provider_ids
             |> Enum.map(&get_provider_with_metrics/1)
-            |> Enum.reject(&is_nil/1)
-            |> filter_by_quality(min_quality)
-            |> filter_by_latency(max_latency_ms)
+            # ARCHER SUPREME OPTIMIZATION: Merge three-stage filtering into single pass
+            |> Enum.filter(fn provider ->
+              # Single-pass filtering: non-nil, quality, and latency requirements
+              not is_nil(provider) and
+                QualityScorer.calculate_quality(provider) >= min_quality and
+                provider.metrics.avg_latency_ms <= max_latency_ms
+            end)
             |> sort_providers(:quality)
 
           {:ok, providers}
@@ -598,26 +606,8 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
     end
   end
 
-  defp filter_by_quality(providers, min_quality) do
-    Enum.filter(providers, fn provider ->
-      quality_score = QualityScorer.calculate_quality(provider)
-      quality_score >= min_quality
-    end)
-  end
-
-  defp maybe_exclude_circuit_open(providers, false), do: providers
-
-  defp maybe_exclude_circuit_open(providers, true) do
-    Enum.reject(providers, fn provider ->
-      provider.metrics.circuit_breaker_status == :open
-    end)
-  end
-
-  defp filter_by_latency(providers, max_latency_ms) do
-    Enum.filter(providers, fn provider ->
-      provider.metrics.avg_latency_ms <= max_latency_ms
-    end)
-  end
+  # ARCHER SUPREME OPTIMIZATION: Removed filter_by_quality/2, maybe_exclude_circuit_open/2,
+  # and filter_by_latency/2 helper functions - replaced with single-pass Enum.filter for efficiency
 
   defp sort_providers(providers, :quality) do
     Enum.sort_by(providers, &QualityScorer.calculate_quality/1, :desc)
@@ -717,13 +707,12 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
         providers =
           provider_ids
           |> Enum.map(&get_provider_with_metrics/1)
-          |> Enum.reject(fn provider ->
-            # Exclude nil providers and those with open circuit breakers
-            is_nil(provider) or provider.metrics.circuit_breaker_status == :open
-          end)
+          # ARCHER SUPREME OPTIMIZATION: Merge sequential Enum.reject + Enum.filter
           |> Enum.filter(fn provider ->
-            # Filter by minimum quality score
-            QualityScorer.calculate_quality(provider) >= min_quality
+            # Single-pass filtering: exclude nil providers, open circuit breakers, and low quality
+            not is_nil(provider) and
+              provider.metrics.circuit_breaker_status != :open and
+              QualityScorer.calculate_quality(provider) >= min_quality
           end)
           |> Enum.sort_by(&calculate_provider_ranking_score/1, :desc)
           # Take top 5 providers for failover chain

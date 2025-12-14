@@ -578,16 +578,17 @@ defmodule PrismaticAgents.Telemetry do
 
   defp collect_resource_usage do
     memory = :erlang.memory()
+    ets_tables = :ets.all()
 
     %{
-      memory_mb: Float.round(memory[:total] / 1_048_576, 2),
-      memory_processes_mb: Float.round(memory[:processes] / 1_048_576, 2),
-      memory_binary_mb: Float.round(memory[:binary] / 1_048_576, 2),
-      memory_ets_mb: Float.round(memory[:ets] / 1_048_576, 2),
+      memory_mb: Float.round(Keyword.get(memory, :total, 0) / 1_048_576, 2),
+      memory_processes_mb: Float.round(Keyword.get(memory, :processes, 0) / 1_048_576, 2),
+      memory_binary_mb: Float.round(Keyword.get(memory, :binary, 0) / 1_048_576, 2),
+      memory_ets_mb: Float.round(Keyword.get(memory, :ets, 0) / 1_048_576, 2),
       process_count: :erlang.system_info(:process_count),
       process_limit: :erlang.system_info(:process_limit),
       atom_count: :erlang.system_info(:atom_count),
-      ets_tables: length(:ets.all()),
+      ets_tables: Enum.count(ets_tables),
       port_count: :erlang.system_info(:port_count),
       run_queue: :erlang.statistics(:run_queue)
     }

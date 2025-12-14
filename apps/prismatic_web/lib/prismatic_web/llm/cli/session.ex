@@ -21,6 +21,7 @@ defmodule PrismaticWeb.LLM.CLI.Session do
 
   use GenServer
 
+  alias PrismaticWeb.LLM.CLI.BackendAdapter
   alias PrismaticWeb.LLM.CLI.Commands
   alias PrismaticWeb.LLM.CLI.Streamer
 
@@ -150,20 +151,17 @@ defmodule PrismaticWeb.LLM.CLI.Session do
   defp init_messages(_), do: []
 
   defp detect_backend(:auto) do
-    # Try backends in priority order
-    backends = [:ollama, :lmstudio, :openrouter]
-
-    Enum.find_value(backends, fn backend ->
-      case check_backend_health(backend) do
-        {:ok, info} -> Map.put(info, :name, backend)
-        _ -> nil
-      end
-    end) || %{name: :none, status: :unavailable, error: "No backend available"}
+    # Delegate to BackendAdapter for auto-detection
+    case BackendAdapter.detect_available_backend() do
+      {:ok, info} -> info
+      {:error, :no_backend_available} -> %{name: :none, status: :unavailable, error: "No backend available"}
+    end
   end
 
   defp detect_backend(backend) when backend in [:ollama, :lmstudio, :openrouter] do
-    case check_backend_health(backend) do
-      {:ok, info} -> Map.put(info, :name, backend)
+    # Delegate to BackendAdapter for health check
+    case BackendAdapter.health_check(backend) do
+      {:ok, info} -> info
       {:error, reason} -> %{name: backend, status: :error, error: reason}
     end
   end
@@ -171,64 +169,6 @@ defmodule PrismaticWeb.LLM.CLI.Session do
   defp detect_backend(backend) do
     %{name: backend, status: :unknown}
   end
-
-  defp check_backend_health(:ollama) do
-    host = System.get_env("OLLAMA_HOST", "http://127.0.0.1:11434")
-
-    case Req.get("#{host}/v1/models", receive_timeout: 5_000) do
-      {:ok, %{status: 200, body: body}} ->
-        models = extract_models(body)
-        {:ok, %{status: :healthy, host: host, models: models}}
-
-      {:ok, %{status: status}} ->
-        {:error, "HTTP #{status}"}
-
-      {:error, %{reason: reason}} ->
-        {:error, reason}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  rescue
-    _ -> {:error, :connection_failed}
-  end
-
-  defp check_backend_health(:lmstudio) do
-    host = System.get_env("LMSTUDIO_HOST", "http://127.0.0.1:1234")
-
-    case Req.get("#{host}/v1/models", receive_timeout: 5_000) do
-      {:ok, %{status: 200, body: body}} ->
-        models = extract_models(body)
-        {:ok, %{status: :healthy, host: host, models: models}}
-
-      {:ok, %{status: status}} ->
-        {:error, "HTTP #{status}"}
-
-      {:error, %{reason: reason}} ->
-        {:error, reason}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  rescue
-    _ -> {:error, :connection_failed}
-  end
-
-  defp check_backend_health(:openrouter) do
-    api_key = System.get_env("OPENROUTER_API_KEY")
-
-    if api_key do
-      {:ok, %{status: :configured, host: "https://openrouter.ai/api/v1"}}
-    else
-      {:error, "OPENROUTER_API_KEY not set"}
-    end
-  end
-
-  defp extract_models(%{"data" => models}) when is_list(models) do
-    Enum.map(models, & &1["id"])
-  end
-
-  defp extract_models(_), do: []
 
   defp display_backend_status(%{name: :none, error: error}) do
     IO.puts("  #{IO.ANSI.red()}#{IO.ANSI.bright()}! #{IO.ANSI.reset()}#{IO.ANSI.red()}#{error}#{IO.ANSI.reset()}")

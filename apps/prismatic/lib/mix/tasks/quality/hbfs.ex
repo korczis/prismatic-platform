@@ -164,8 +164,9 @@ defmodule Mix.Tasks.Quality.Hbfs do
     # 4. IO.inspect without label
     io_inspect_violations =
       find_pattern_in_lib("IO\\.inspect\\([^,]+\\)$")
-      |> Enum.reject(&(String.contains?(&1, "test/") ||
-                       String.contains?(&1, "label:")))
+      |> Enum.reject(fn line ->
+        String.contains?(line, "test/") or String.contains?(line, "label:")
+      end)
 
     %{
       string_to_atom: length(string_to_atom_violations),
@@ -432,12 +433,13 @@ defmodule Mix.Tasks.Quality.Hbfs do
 
   defp find_pattern_in_lib(pattern) do
     Path.wildcard("apps/*/lib/**/*.ex")
-    # Exclude deps, quality detection code, performance pattern library, and support/scheduler
-    |> Enum.reject(&(String.contains?(&1, "/deps/") ||
-                     String.contains?(&1, "/quality/") ||
-                     String.contains?(&1, "/credo/") ||
-                     String.contains?(&1, "/performance/patterns/") ||
-                     String.contains?(&1, "/support/scheduler")))
+    |> Enum.reject(fn path ->
+      String.contains?(path, "/deps/") or
+        String.contains?(path, "/quality/") or
+        String.contains?(path, "/credo/") or
+        String.contains?(path, "/performance/patterns/") or
+        String.contains?(path, "/support/scheduler")
+    end)
     |> Enum.flat_map(fn file ->
       try do
         content = File.read!(file)

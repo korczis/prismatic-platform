@@ -28,11 +28,17 @@ defmodule PrismaticWeb.Labs.IndexLive do
     replay: %{loading: false, result: nil, error: nil},
     meilisearch: %{loading: false, result: nil, error: nil},
     system_health: %{loading: false, result: nil, error: nil},
-    audit_trail: %{loading: false, result: nil, error: nil}
+    audit_trail: %{loading: false, result: nil, error: nil},
+    visitor_intelligence: %{loading: false, result: nil, error: nil, streaming: false}
   }
 
   @impl true
   def mount(_params, _session, socket) do
+    # Subscribe to visitor intelligence events for real-time updates
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "visitor_intelligence")
+    end
+
     # Load initial quota data on mount
     socket =
       socket
@@ -40,6 +46,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
       |> assign(:current_page, :labs)
       |> assign(:tiles, @tile_states)
       |> assign(:stats, get_real_stats())
+      |> assign(:visitor_connections, get_visitor_connections())
+      |> assign(:recent_visitors, [])
       |> assign_async(:initial_quota, fn -> load_initial_quota() end)
 
     {:ok, socket}
@@ -165,6 +173,46 @@ defmodule PrismaticWeb.Labs.IndexLive do
 
     send(self(), :execute_audit_trail)
     {:noreply, socket}
+  end
+
+  def handle_event("visitor_intelligence_stats", _params, socket) do
+    socket =
+      socket
+      |> update(:tiles, &put_in(&1, [:visitor_intelligence, :loading], true))
+      |> update(:tiles, &put_in(&1, [:visitor_intelligence, :error], nil))
+
+    send(self(), :execute_visitor_intelligence_stats)
+    {:noreply, socket}
+  end
+
+  def handle_event("visitor_intelligence_stream", _params, socket) do
+    socket =
+      socket
+      |> update(:tiles, &put_in(&1, [:visitor_intelligence, :streaming], true))
+      |> update(:tiles, &put_in(&1, [:visitor_intelligence, :error], nil))
+
+    send(self(), :execute_visitor_intelligence_stream)
+    {:noreply, socket}
+  end
+
+  def handle_event("visitor_intelligence_stop_stream", _params, socket) do
+    socket = update(socket, :tiles, &put_in(&1, [:visitor_intelligence, :streaming], false))
+    {:noreply, socket}
+  end
+
+  def handle_event("visitor_intelligence_lookup", %{"ip_address" => ip}, socket) do
+    if String.trim(ip) == "" do
+      socket = put_flash(socket, :error, "Please enter an IP address")
+      {:noreply, socket}
+    else
+      socket =
+        socket
+        |> update(:tiles, &put_in(&1, [:visitor_intelligence, :loading], true))
+        |> update(:tiles, &put_in(&1, [:visitor_intelligence, :error], nil))
+
+      send(self(), {:execute_visitor_intelligence_lookup, ip})
+      {:noreply, socket}
+    end
   end
 
   @impl true
@@ -303,6 +351,99 @@ defmodule PrismaticWeb.Labs.IndexLive do
     end
   end
 
+  def handle_info(:execute_visitor_intelligence_stats, socket) do
+    case Labs.visitor_intelligence_stats() do
+      {:ok, result} ->
+        socket = update(socket, :tiles, &put_in(&1, [:visitor_intelligence], %{
+          loading: false,
+          result: result,
+          error: nil,
+          streaming: socket.assigns.tiles.visitor_intelligence.streaming
+        }))
+        {:noreply, socket}
+
+      {:error, error} ->
+        socket =
+          socket
+          |> update(:tiles, &put_in(&1, [:visitor_intelligence], %{
+            loading: false,
+            result: nil,
+            error: error,
+            streaming: false
+          }))
+          |> put_flash(:error, "Visitor intelligence stats failed: #{error}")
+        {:noreply, socket}
+    end
+  end
+
+  def handle_info(:execute_visitor_intelligence_stream, socket) do
+    # Start streaming real-time visitor events
+    case Labs.start_visitor_stream(self()) do
+      :ok ->
+        {:noreply, socket}
+
+      {:error, error} ->
+        socket =
+          socket
+          |> update(:tiles, &put_in(&1, [:visitor_intelligence, :streaming], false))
+          |> put_flash(:error, "Failed to start visitor stream: #{error}")
+        {:noreply, socket}
+    end
+  end
+
+  def handle_info({:visitor_event, event}, socket) do
+    # Update recent visitors list (for tile display)
+    recent_visitors =
+      [event | socket.assigns.recent_visitors]
+      |> Enum.take(10)
+
+    # Refresh connection count
+    visitor_connections = get_visitor_connections()
+
+    socket =
+      socket
+      |> assign(:recent_visitors, recent_visitors)
+      |> assign(:visitor_connections, visitor_connections)
+
+    # Also update streaming tile if active
+    socket =
+      if socket.assigns.tiles.visitor_intelligence.streaming do
+        current_result = socket.assigns.tiles.visitor_intelligence.result || %{events: [], stats: %{}}
+        updated_events = [event | (current_result[:events] || [])] |> Enum.take(20)
+        updated_result = Map.put(current_result, :events, updated_events)
+        update(socket, :tiles, &put_in(&1, [:visitor_intelligence, :result], updated_result))
+      else
+        socket
+      end
+
+    {:noreply, socket}
+  end
+
+  def handle_info({:execute_visitor_intelligence_lookup, ip}, socket) do
+    case Labs.visitor_intelligence_lookup(ip) do
+      {:ok, result} ->
+        socket = update(socket, :tiles, &put_in(&1, [:visitor_intelligence], %{
+          loading: false,
+          result: result,
+          error: nil,
+          streaming: socket.assigns.tiles.visitor_intelligence.streaming
+        }))
+        {:noreply, socket}
+
+      {:error, error} ->
+        socket =
+          socket
+          |> update(:tiles, &put_in(&1, [:visitor_intelligence], %{
+            loading: false,
+            result: nil,
+            error: error,
+            streaming: false
+          }))
+          |> put_flash(:error, "Visitor lookup failed: #{error}")
+        {:noreply, socket}
+    end
+  end
+
   @impl true
   @spec render(term()) :: term()
   def render(assigns) do
@@ -421,6 +562,13 @@ defmodule PrismaticWeb.Labs.IndexLive do
 
           <!-- Tile I: Audit Trail -->
           <.tile_audit_trail tile_state={@tiles.audit_trail} />
+
+          <!-- Tile J: Visitor Intelligence -->
+          <.tile_visitor_intelligence
+            tile_state={@tiles.visitor_intelligence}
+            visitor_connections={@visitor_connections}
+            recent_visitors={@recent_visitors}
+          />
         </div>
       </div>
 
@@ -498,6 +646,25 @@ defmodule PrismaticWeb.Labs.IndexLive do
     case Labs.tenant_quota_check() do
       {:ok, result} -> {:ok, %{initial_quota: result}}
       {:error, _} -> {:ok, %{initial_quota: %{users_used: 0, users_max: 100, cases_used: 0, cases_max: 1000, storage_used_mb: 0, storage_max_mb: 5000}}}
+    end
+  end
+
+  defp get_visitor_connections do
+    # Try to get connection count from ETS table
+    try do
+      case :ets.whereis(:visitor_connections) do
+        :undefined -> %{count: 0, visitors: []}
+        _tid ->
+          visitors = :ets.tab2list(:visitor_connections)
+          %{
+            count: length(visitors),
+            visitors: Enum.map(visitors, fn {visitor_id, data} ->
+              Map.put(data, :visitor_id, visitor_id)
+            end)
+          }
+      end
+    rescue
+      _ -> %{count: 0, visitors: []}
     end
   end
 
@@ -1324,6 +1491,227 @@ defmodule PrismaticWeb.Labs.IndexLive do
       <!-- Error State -->
       <%= if @tile_state.error do %>
         <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
+          <p class="text-sm text-red-600 dark:text-red-400"><%= @tile_state.error %></p>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  # Tile J: Visitor Intelligence - Real-time visitor tracking with Phoenix Channel
+  defp tile_visitor_intelligence(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-200">
+      <!-- Tile Header with Live Connection Count -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center">
+          <div class="relative">
+            <div class="w-10 h-10 bg-cyan-100 dark:bg-cyan-900/30 rounded-lg flex items-center justify-center">
+              <.icon name="hero-user-group" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
+            </div>
+            <!-- Live connection indicator -->
+            <%= if @visitor_connections.count > 0 do %>
+              <span class="absolute -top-1 -right-1 flex h-4 w-4">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-4 w-4 bg-green-500 text-[10px] font-bold text-white items-center justify-center">
+                  <%= @visitor_connections.count %>
+                </span>
+              </span>
+            <% end %>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Visitor Intelligence</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              <%= if @visitor_connections.count > 0 do %>
+                <span class="text-green-600 dark:text-green-400"><%= @visitor_connections.count %> connected</span>
+              <% else %>
+                Real-time tracking
+              <% end %>
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <%= if @tile_state.streaming do %>
+            <span class="flex items-center text-xs text-green-600 dark:text-green-400">
+              <span class="w-2 h-2 bg-green-500 rounded-full mr-1 animate-pulse"></span>
+              LIVE
+            </span>
+            <button
+              phx-click="visitor_intelligence_stop_stream"
+              class="p-2 text-red-400 hover:text-red-600 dark:hover:text-red-300 transition-colors rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 focus:outline-none focus:ring-2 focus:ring-red-500"
+            >
+              <.icon name="hero-stop" class="w-4 h-4" />
+            </button>
+          <% else %>
+            <button
+              phx-click="visitor_intelligence_stream"
+              class="p-2 text-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors rounded-lg hover:bg-cyan-50 dark:hover:bg-cyan-900/30 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              disabled={@tile_state.loading}
+            >
+              <.icon name="hero-play" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
+            </button>
+          <% end %>
+          <button
+            phx-click="visitor_intelligence_stats"
+            class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            disabled={@tile_state.loading}
+          >
+            <.icon name="hero-arrow-path" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
+          </button>
+        </div>
+      </div>
+
+      <!-- Open Demo Button -->
+      <div class="mb-4">
+        <a
+          href="/labs/visitor-intelligence/demo"
+          target="_blank"
+          class="w-full inline-flex justify-center items-center px-4 py-2 border-2 border-cyan-500 text-sm font-medium rounded-lg text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-900/30 hover:bg-cyan-100 dark:hover:bg-cyan-900/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 transition-colors"
+        >
+          <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4 mr-2" />
+          Open Demo in New Window
+        </a>
+      </div>
+
+      <!-- Live Connections Panel -->
+      <%= if @visitor_connections.count > 0 do %>
+        <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-3 mb-4 border border-green-200 dark:border-green-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-green-700 dark:text-green-300 flex items-center">
+              <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
+              Live Connections
+            </span>
+            <span class="text-xs text-green-600 dark:text-green-400">
+              <%= @visitor_connections.count %> active
+            </span>
+          </div>
+          <div class="space-y-1 max-h-24 overflow-y-auto">
+            <%= for visitor <- Enum.take(@visitor_connections.visitors, 5) do %>
+              <.link
+                navigate={"/labs/visitor-intelligence/detail/#{visitor.visitor_id}"}
+                class="flex items-center justify-between text-xs p-1.5 rounded hover:bg-green-100 dark:hover:bg-green-900/40 transition-colors cursor-pointer"
+              >
+                <span class="font-mono text-green-800 dark:text-green-200 truncate max-w-[120px]">
+                  <%= String.slice(visitor.visitor_id || "unknown", 0, 16) %>...
+                </span>
+                <span class="text-green-600 dark:text-green-400">
+                  <.icon name="hero-chevron-right" class="w-3 h-3" />
+                </span>
+              </.link>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Recent Events (from PubSub) -->
+      <%= if length(@recent_visitors) > 0 do %>
+        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Recent Events</span>
+            <span class="text-xs text-gray-500 dark:text-gray-400">
+              <%= length(@recent_visitors) %> events
+            </span>
+          </div>
+          <div class="space-y-1 max-h-32 overflow-y-auto">
+            <%= for event <- Enum.take(@recent_visitors, 5) do %>
+              <div class="text-xs border-l-2 border-cyan-400 pl-2 py-1">
+                <div class="flex justify-between items-start">
+                  <.link
+                    navigate={"/labs/visitor-intelligence/detail/#{event[:visitor_id] || event.visitor_id}"}
+                    class="font-medium text-cyan-600 dark:text-cyan-400 hover:underline"
+                  >
+                    <%= event[:type] || event.type || "event" %>
+                  </.link>
+                  <span class="text-gray-500 dark:text-gray-400">
+                    <%= if event[:timestamp] || event.timestamp do %>
+                      <%= Calendar.strftime(event[:timestamp] || event.timestamp, "%H:%M:%S") %>
+                    <% else %>
+                      now
+                    <% end %>
+                  </span>
+                </div>
+                <p class="text-gray-600 dark:text-gray-300 truncate">
+                  <%= String.slice(event[:visitor_id] || event.visitor_id || "unknown", 0, 20) %>...
+                </p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Stats or Lookup Results -->
+      <%= if @tile_state.result do %>
+        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+          <!-- Stats Summary -->
+          <%= if @tile_state.result[:stats] do %>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="text-center">
+                <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Sessions</div>
+                <div class="text-lg font-bold text-cyan-600 dark:text-cyan-400">
+                  <%= @tile_state.result.stats[:active_sessions] || 0 %>
+                </div>
+              </div>
+              <div class="text-center">
+                <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Companies</div>
+                <div class="text-lg font-bold text-cyan-600 dark:text-cyan-400">
+                  <%= @tile_state.result.stats[:companies_identified] || 0 %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <!-- IP Lookup Result -->
+          <%= if @tile_state.result[:lookup] do %>
+            <div class="space-y-2">
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-300">IP</span>
+                <span class="text-sm font-medium text-gray-900 dark:text-white font-mono">
+                  <%= @tile_state.result.lookup[:ip_address] %>
+                </span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-300">Company</span>
+                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                  <%= @tile_state.result.lookup[:company] || "Unknown" %>
+                </span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-300">Risk</span>
+                <span class={[
+                  "text-sm font-bold",
+                  cond do
+                    (@tile_state.result.lookup[:risk_score] || 0) < 0.3 -> "text-green-600 dark:text-green-400"
+                    (@tile_state.result.lookup[:risk_score] || 0) < 0.6 -> "text-yellow-600 dark:text-yellow-400"
+                    true -> "text-red-600 dark:text-red-400"
+                  end
+                ]}>
+                  <%= Float.round((@tile_state.result.lookup[:risk_score] || 0) * 100, 1) %>%
+                </span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <%= if @visitor_connections.count == 0 && length(@recent_visitors) == 0 do %>
+          <div class="text-center py-4">
+            <%= if @tile_state.loading do %>
+              <svg class="animate-spin mx-auto h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Loading...</p>
+            <% else %>
+              <p class="text-sm text-gray-500 dark:text-gray-400">
+                Open demo to start tracking visitors
+              </p>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <!-- Error State -->
+      <%= if @tile_state.error do %>
+        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-3 mt-3">
           <p class="text-sm text-red-600 dark:text-red-400"><%= @tile_state.error %></p>
         </div>
       <% end %>

@@ -77,7 +77,8 @@ defmodule PrismaticWeb.LLM.CLI.Streamer do
   defp stream_request(url, body, extra_headers) do
     # Use Req with into: :self to handle streaming
     parent = self()
-    collected_content = :ets.new(:stream_content, [:set, :private])
+    # Use :public so Task process can access the ETS table
+    collected_content = :ets.new(:stream_content, [:set, :public])
     :ets.insert(collected_content, {:content, ""})
 
     headers = [{"Content-Type", "application/json"} | extra_headers]

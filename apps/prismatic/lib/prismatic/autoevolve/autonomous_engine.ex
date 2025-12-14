@@ -506,7 +506,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     """
 
     # Call orchestrate agent to create plan
-    case Prismatic.Agents.Memory.get_agent("orchestrate") do
+    case Prismatic.Agents.Registry.get_agent("orchestrate") do
       {:ok, orchestrate_agent} ->
         plan_result = orchestrate_agent.execute(plan_prompt, %{
           mode: :autonomous,

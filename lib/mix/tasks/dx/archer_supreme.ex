@@ -187,7 +187,13 @@ defmodule Mix.Tasks.Dx.ArcherSupreme do
       genserver_timeout_risks: genserver_timeout_risks,
       process_sleep_violations: process_sleep_violations,
       quality_score: quality_status.score,
-      total_qdp: calculate_total_qdp(unsafe_map_count, undefined_function_risks, genserver_timeout_risks, process_sleep_violations)
+      total_qdp:
+        calculate_total_qdp(
+          unsafe_map_count,
+          undefined_function_risks,
+          genserver_timeout_risks,
+          process_sleep_violations
+        )
     }
 
     Mix.shell().info("✅ Analysis complete")
@@ -663,4 +669,3 @@ defmodule Mix.Tasks.Dx.ArcherSupreme do
     Mix.shell().info("")
   end
 end
-

@@ -3824,5 +3824,300 @@ Hooks.PrintReport = {
   }
 };
 
+// ============================================================================
+// VISITOR INTELLIGENCE TRACKER HOOK - ARCHER SUPREME HARDENED
+// ============================================================================
+//
+// Production-grade hook with:
+// - Race condition protection (multiple retry strategies)
+// - Reconnection resilience (automatic data resync)
+// - Graceful degradation (fallback mechanisms)
+// - Comprehensive error handling
+// - Event deduplication
+// - Memory leak prevention
+// ============================================================================
+
+Hooks.VisitorTrackerHook = {
+  // Track internal state
+  _initialized: false,
+  _dataSent: false,
+  _retryCount: 0,
+  _maxRetries: 5,
+  _retryIntervals: [100, 250, 500, 1000, 2000], // Progressive backoff
+  _eventListeners: [],
+  _timeouts: [],
+
+  mounted() {
+    try {
+      // Store reference for external access
+      this.el._phxHook = this;
+      this._initialized = true;
+      this._dataSent = false;
+      this._retryCount = 0;
+
+      // Setup event listener with cleanup tracking
+      this._trackerReadyHandler = (e) => {
+        if (e && e.detail) {
+          this.trackerReady(e.detail.visitorId, e.detail.fingerprint);
+        }
+      };
+      this.el.addEventListener('tracker-ready', this._trackerReadyHandler);
+      this._eventListeners.push(['tracker-ready', this._trackerReadyHandler]);
+
+      // Setup global event listener for late-loading tracker scripts
+      this._globalTrackerHandler = (e) => {
+        if (e && e.detail && this._initialized && !this._dataSent) {
+          this.trackerReady(e.detail.visitorId, e.detail.fingerprint);
+        }
+      };
+      window.addEventListener('prismatic-tracker-ready', this._globalTrackerHandler);
+      this._eventListeners.push(['prismatic-tracker-ready', this._globalTrackerHandler, window]);
+
+      // Start progressive data check with backoff
+      this.startDataCheckSequence();
+
+      console.log('[VisitorTrackerHook] Mounted - race condition protection active');
+    } catch (error) {
+      console.error('[VisitorTrackerHook] Mount error:', error);
+      // Attempt recovery
+      this.attemptRecovery();
+    }
+  },
+
+  // Handle LiveView reconnection - critical for SPA navigation
+  reconnected() {
+    console.log('[VisitorTrackerHook] Reconnected - resyncing data');
+    this._dataSent = false; // Allow resend on reconnect
+    this._retryCount = 0;
+    this.startDataCheckSequence();
+  },
+
+  // Progressive data check with exponential backoff
+  startDataCheckSequence() {
+    this.clearPendingTimeouts();
+    this._retryCount = 0;
+    this.scheduleDataCheck();
+  },
+
+  scheduleDataCheck() {
+    if (!this._initialized || this._dataSent) return;
+    if (this._retryCount >= this._maxRetries) {
+      console.warn('[VisitorTrackerHook] Max retries reached - tracker may not be loaded');
+      return;
+    }
+
+    const delay = this._retryIntervals[Math.min(this._retryCount, this._retryIntervals.length - 1)];
+    const timeoutId = setTimeout(() => {
+      this.checkAndSendData();
+    }, delay);
+    this._timeouts.push(timeoutId);
+    this._retryCount++;
+  },
+
+  // Clear all pending timeouts to prevent memory leaks
+  clearPendingTimeouts() {
+    this._timeouts.forEach(id => clearTimeout(id));
+    this._timeouts = [];
+  },
+
+  // Check for visitor data and send to LiveView
+  checkAndSendData() {
+    if (!this._initialized || this._dataSent) return;
+
+    try {
+      // Check multiple data sources (redundancy)
+      const visitorData = this.getVisitorData();
+
+      if (visitorData && visitorData.visitorId) {
+        this.trackerReady(visitorData.visitorId, visitorData.fingerprint);
+      } else {
+        // Schedule next retry
+        this.scheduleDataCheck();
+      }
+    } catch (error) {
+      console.error('[VisitorTrackerHook] Data check error:', error);
+      this.scheduleDataCheck();
+    }
+  },
+
+  // Get visitor data from multiple sources (resilient)
+  getVisitorData() {
+    // Priority 1: Global __visitorData object
+    if (window.__visitorData && window.__visitorData.visitorId) {
+      return window.__visitorData;
+    }
+
+    // Priority 2: PrismaticVisitorTracker global
+    if (window.PrismaticVisitorTracker && typeof window.PrismaticVisitorTracker.getVisitorId === 'function') {
+      try {
+        const visitorId = window.PrismaticVisitorTracker.getVisitorId();
+        const fingerprint = window.PrismaticVisitorTracker.getFingerprint?.();
+        if (visitorId) {
+          return { visitorId, fingerprint, sessionId: window.PrismaticVisitorTracker.getSessionId?.() };
+        }
+      } catch (e) {
+        // Silently continue to next source
+      }
+    }
+
+    // Priority 3: LocalStorage fallback
+    try {
+      const storedVisitorId = localStorage.getItem('pvi_visitor_id');
+      if (storedVisitorId) {
+        return {
+          visitorId: storedVisitorId,
+          fingerprint: null,
+          sessionId: sessionStorage.getItem('pvi_session_id')
+        };
+      }
+    } catch (e) {
+      // Storage access blocked
+    }
+
+    // Priority 4: Data attributes on element
+    const dataVisitorId = this.el.dataset?.visitorId;
+    if (dataVisitorId) {
+      return { visitorId: dataVisitorId, fingerprint: null };
+    }
+
+    return null;
+  },
+
+  // Called when tracker is ready with data (deduplicated)
+  trackerReady(visitorId, fingerprint) {
+    if (!this._initialized) {
+      console.warn('[VisitorTrackerHook] trackerReady called but hook not initialized');
+      return;
+    }
+
+    if (!visitorId) {
+      console.warn('[VisitorTrackerHook] trackerReady called with empty visitorId');
+      return;
+    }
+
+    // Prevent duplicate sends
+    if (this._dataSent && this._lastVisitorId === visitorId) {
+      console.log('[VisitorTrackerHook] Data already sent for this visitor, skipping');
+      return;
+    }
+
+    try {
+      this.pushEvent('tracker_ready', {
+        visitor_id: visitorId,
+        fingerprint: this.sanitizeFingerprint(fingerprint)
+      });
+
+      this._dataSent = true;
+      this._lastVisitorId = visitorId;
+      this.clearPendingTimeouts();
+
+      console.log('[VisitorTrackerHook] Tracker data sent to LiveView:', visitorId.substring(0, 20) + '...');
+    } catch (error) {
+      console.error('[VisitorTrackerHook] Failed to push event:', error);
+      this._dataSent = false; // Allow retry
+    }
+  },
+
+  // Sanitize fingerprint data before sending
+  sanitizeFingerprint(fingerprint) {
+    if (!fingerprint) return null;
+
+    try {
+      // Ensure it's a plain object and remove any circular references
+      const sanitized = JSON.parse(JSON.stringify(fingerprint));
+
+      // Validate expected structure
+      return {
+        hash: sanitized.hash || null,
+        entropy: typeof sanitized.entropy === 'number' ? sanitized.entropy : 0,
+        components: typeof sanitized.components === 'object' ? sanitized.components : {}
+      };
+    } catch (e) {
+      console.warn('[VisitorTrackerHook] Could not sanitize fingerprint:', e);
+      return null;
+    }
+  },
+
+  // Send test event with error handling
+  sendTestEvent() {
+    const visitorData = this.getVisitorData();
+    if (!visitorData || !visitorData.visitorId) {
+      console.warn('[VisitorTrackerHook] Cannot send test event - no visitor data');
+      return Promise.resolve(false);
+    }
+
+    const event = {
+      visitor_id: visitorData.visitorId,
+      session_id: visitorData.sessionId || 'unknown',
+      event_type: 'test_click',
+      timestamp: new Date().toISOString()
+    };
+
+    return fetch('/api/v1/visitor-intelligence/beacon', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(event)
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return response.json();
+    })
+    .then(data => {
+      if (this._initialized) {
+        this.pushEvent('event_sent', {});
+      }
+      return true;
+    })
+    .catch(error => {
+      console.error('[VisitorTrackerHook] Test event failed:', error);
+      return false;
+    });
+  },
+
+  // Attempt recovery from errors
+  attemptRecovery() {
+    console.log('[VisitorTrackerHook] Attempting recovery...');
+    this._initialized = true;
+    this._dataSent = false;
+    this._retryCount = 0;
+
+    // Delay recovery to allow DOM to stabilize
+    setTimeout(() => {
+      if (this.el && this.el._phxHook === this) {
+        this.startDataCheckSequence();
+      }
+    }, 100);
+  },
+
+  // Cleanup on destroy - prevent memory leaks
+  destroyed() {
+    console.log('[VisitorTrackerHook] Destroyed - cleaning up');
+    this._initialized = false;
+
+    // Clear all timeouts
+    this.clearPendingTimeouts();
+
+    // Remove all event listeners
+    this._eventListeners.forEach(([event, handler, target]) => {
+      const el = target || this.el;
+      if (el && typeof el.removeEventListener === 'function') {
+        try {
+          el.removeEventListener(event, handler);
+        } catch (e) {
+          // Ignore cleanup errors
+        }
+      }
+    });
+    this._eventListeners = [];
+
+    // Clear hook reference
+    if (this.el && this.el._phxHook === this) {
+      this.el._phxHook = null;
+    }
+  }
+};
+
 export { ChartUtils };
 export default Hooks;

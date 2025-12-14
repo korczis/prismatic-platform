@@ -814,7 +814,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       # Setup family tree
-      for i <- 1..10, j <- (i*10)..(i*10+5) do
+      for i <- 1..10, j <- (i * 10)..(i * 10 + 5) do
         PrismaticLogicProlog.assert(kb, {:compound, :parent, [{:atom, String.to_atom("p#{i}")}, {:atom, String.to_atom("c#{j}")}]})
       end
 

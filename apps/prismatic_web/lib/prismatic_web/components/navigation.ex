@@ -229,6 +229,12 @@ defmodule PrismaticWeb.Components.Navigation do
                 label: "OSINT Analytics",
                 href: "/admin/osint-analytics",
                 description: "Real-time operational metrics dashboard"
+              },
+              %{
+                label: "Visitor Intelligence",
+                href: "/visitor-intelligence",
+                description: "B2B visitor identification and analytics",
+                badge: "NEW"
               }
             ]}
           />
@@ -1535,7 +1541,13 @@ defmodule PrismaticWeb.Components.Navigation do
           label="Czech Crawler"
           current_page={@current_page}
         />
-        
+        <.quick_nav_link
+          href="/visitor-intelligence"
+          icon="👥"
+          label="Visitors"
+          current_page={@current_page}
+        />
+
     <!-- AI & Automation -->
         <.quick_nav_link href="/llm" icon="🤖" label="AI Hub" current_page={@current_page} />
         <.quick_nav_link
@@ -1660,6 +1672,7 @@ defmodule PrismaticWeb.Components.Navigation do
       {:blackboard, "/blackboard"} -> true
       {:kernel, "/kernel"} -> true
       {:settings, "/settings/system"} -> true
+      {:visitor_intelligence, "/visitor-intelligence"} -> true
       _ -> false
     end
   end

@@ -24,6 +24,19 @@ defmodule PrismaticWeb.Endpoint do
     ],
     longpoll: false
 
+  # Visitor Intelligence socket (anonymous tracking)
+  socket "/socket/visitor", PrismaticWeb.VisitorSocket,
+    websocket: [
+      timeout: 60_000,
+      transport_log: false,
+      compress: true,
+      connect_info: [:peer_data, :x_headers]
+    ],
+    longpoll: [
+      window_ms: 10_000,
+      pubsub_timeout_ms: 2_000
+    ]
+
   # Optimized WebSocket configuration for enterprise scale
   # NOTE: check_origin disabled temporarily to diagnose production issues
   # Will use :conn-based check_origin once host config is verified

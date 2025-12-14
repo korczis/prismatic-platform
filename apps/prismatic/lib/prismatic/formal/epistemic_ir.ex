@@ -508,4 +508,162 @@ defmodule Prismatic.Formal.EpistemicIR do
     |> String.replace(~r/_+/, "_")
     |> String.trim("_")
   end
+
+  # ============================================================================
+  # CONVERSION FUNCTIONS (Required by VerdictSchema)
+  # ============================================================================
+
+  @doc """
+  Converts an Autoevolve result to Epistemic IR evidence.
+  """
+  @spec from_autoevolve_result(map()) :: t()
+  def from_autoevolve_result(result) when is_map(result) do
+    %EpistemicIR{
+      id: generate_ir_id(),
+      type: :evidence,
+      status: determine_status_from_result(result),
+      confidence: Map.get(result, :confidence, 0.5),
+      content: %{
+        source_type: :autoevolve,
+        data: result
+      },
+      provenance: :epistemic_engine,
+      context: Map.get(result, :context, %{}),
+      dependencies: [],
+      metadata: Map.get(result, :metadata, %{}),
+      timestamp: DateTime.utc_now(),
+      version: @current_version
+    }
+  end
+
+  @doc """
+  Converts an OSINT result to Epistemic IR evidence.
+  """
+  @spec from_osint_result(map()) :: t()
+  def from_osint_result(result) when is_map(result) do
+    %EpistemicIR{
+      id: generate_ir_id(),
+      type: :evidence,
+      status: determine_status_from_result(result),
+      confidence: Map.get(result, :confidence, 0.5),
+      content: %{
+        source_type: :osint,
+        data: result
+      },
+      provenance: :epistemic_engine,
+      context: Map.get(result, :context, %{}),
+      dependencies: [],
+      metadata: Map.get(result, :metadata, %{}),
+      timestamp: DateTime.utc_now(),
+      version: @current_version
+    }
+  end
+
+  @doc """
+  Converts a UI interaction result to Epistemic IR evidence.
+  """
+  @spec from_ui_result(map()) :: t()
+  def from_ui_result(result) when is_map(result) do
+    %EpistemicIR{
+      id: generate_ir_id(),
+      type: :evidence,
+      status: determine_status_from_result(result),
+      confidence: Map.get(result, :confidence, 0.5),
+      content: %{
+        source_type: :ui_interaction,
+        data: result
+      },
+      provenance: :epistemic_engine,
+      context: Map.get(result, :context, %{}),
+      dependencies: [],
+      metadata: Map.get(result, :metadata, %{}),
+      timestamp: DateTime.utc_now(),
+      version: @current_version
+    }
+  end
+
+  @doc """
+  Converts an LLM reasoning result to Epistemic IR evidence.
+  """
+  @spec from_llm_result(map()) :: t()
+  def from_llm_result(result) when is_map(result) do
+    %EpistemicIR{
+      id: generate_ir_id(),
+      type: :evidence,
+      status: determine_status_from_result(result),
+      confidence: Map.get(result, :confidence, 0.5),
+      content: %{
+        source_type: :llm_reasoning,
+        data: result
+      },
+      provenance: :epistemic_engine,
+      context: Map.get(result, :context, %{}),
+      dependencies: [],
+      metadata: Map.get(result, :metadata, %{}),
+      timestamp: DateTime.utc_now(),
+      version: @current_version
+    }
+  end
+
+  @doc """
+  Converts an Epistemic IR struct to a map for serialization.
+  """
+  @spec to_map(t()) :: map()
+  def to_map(%EpistemicIR{} = ir) do
+    %{
+      id: ir.id,
+      type: ir.type,
+      status: ir.status,
+      confidence: ir.confidence,
+      content: ir.content,
+      provenance: ir.provenance,
+      context: ir.context,
+      dependencies: ir.dependencies,
+      metadata: ir.metadata,
+      timestamp: ir.timestamp && DateTime.to_iso8601(ir.timestamp),
+      version: ir.version
+    }
+  end
+
+  @doc """
+  Creates an Epistemic IR struct from a map.
+  """
+  @spec from_map(map()) :: t()
+  def from_map(map) when is_map(map) do
+    %EpistemicIR{
+      id: Map.get(map, :id) || Map.get(map, "id"),
+      type: parse_atom(Map.get(map, :type) || Map.get(map, "type")),
+      status: parse_atom(Map.get(map, :status) || Map.get(map, "status")),
+      confidence: Map.get(map, :confidence) || Map.get(map, "confidence") || 0.5,
+      content: Map.get(map, :content) || Map.get(map, "content") || %{},
+      provenance: parse_atom(Map.get(map, :provenance) || Map.get(map, "provenance")),
+      context: Map.get(map, :context) || Map.get(map, "context") || %{},
+      dependencies: Map.get(map, :dependencies) || Map.get(map, "dependencies") || [],
+      metadata: Map.get(map, :metadata) || Map.get(map, "metadata") || %{},
+      timestamp: parse_timestamp(Map.get(map, :timestamp) || Map.get(map, "timestamp")),
+      version: Map.get(map, :version) || Map.get(map, "version") || @current_version
+    }
+  end
+
+  defp determine_status_from_result(result) do
+    case Map.get(result, :status) do
+      :success -> :validated
+      :failure -> :refuted
+      :pending -> :pending
+      _ -> :unknown
+    end
+  end
+
+  defp parse_atom(nil), do: nil
+  defp parse_atom(atom) when is_atom(atom), do: atom
+  defp parse_atom(string) when is_binary(string), do: String.to_existing_atom(string)
+
+  defp parse_timestamp(nil), do: DateTime.utc_now()
+  defp parse_timestamp(%DateTime{} = dt), do: dt
+  defp parse_timestamp(string) when is_binary(string) do
+    case DateTime.from_iso8601(string) do
+      {:ok, dt, _} -> dt
+      _ -> DateTime.utc_now()
+    end
+  end
 end

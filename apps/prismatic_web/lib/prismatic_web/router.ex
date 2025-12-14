@@ -200,6 +200,9 @@ defmodule PrismaticWeb.Router do
       live "/labs/new", Labs.NewLive, :new
       live "/labs/:id", Labs.ShowLive, :show
       live "/labs/:id/sessions", Labs.SessionsLive, :sessions
+      # Visitor Intelligence Demo - Opens in new window from Labs tile
+      live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
+      live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
       # Enhanced Alpine-Mycelial Framework 2.0 Landing Page
@@ -345,6 +348,10 @@ defmodule PrismaticWeb.Router do
 
     # Golden Path Analytics - Business Intelligence for Investigation Feature
     live "/analytics/golden-path", GoldenPathAnalyticsLive, :index
+
+    # B2B Visitor Intelligence Dashboard - Real-time visitor identification and analytics
+    live "/visitor-intelligence", VisitorIntelligenceLive, :index
+    live "/visitor-intelligence/:session_id", VisitorIntelligenceLive, :show
 
     # CER Compliance Dashboard - Critical Entity Resilience (Law 266/2025, Law 264/2025)
     live "/cer/dashboard", CerDashboardLive, :index
@@ -1016,6 +1023,28 @@ defmodule PrismaticWeb.Router do
     pipe_through :webhook
 
     post "/stripe", WebhookController, :handle_event
+  end
+
+  # Visitor Intelligence API routes (public - no authentication for tracking)
+  scope "/api/v1/visitor-intelligence", PrismaticWeb do
+    pipe_through :api
+
+    # Tracker script serving
+    get "/tracker.js", VisitorIntelligenceController, :tracker_script
+
+    # Event collection endpoints
+    post "/beacon", VisitorIntelligenceController, :beacon
+    get "/beacon/pixel", VisitorIntelligenceController, :pixel
+    post "/events", VisitorIntelligenceController, :events
+    post "/heartbeat", VisitorIntelligenceController, :heartbeat
+
+    # Fingerprint storage
+    post "/fingerprint", VisitorIntelligenceController, :fingerprint
+
+    # Session and stats
+    get "/session/:visitor_id", VisitorIntelligenceController, :session
+    get "/fingerprints/:visitor_id", VisitorIntelligenceController, :fingerprints
+    get "/stats", VisitorIntelligenceController, :stats
   end
 
   # Public API routes (no authentication required)

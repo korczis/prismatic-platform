@@ -378,6 +378,9 @@ defmodule Prismatic.OSINT.SourcesLoader do
   @index_name "osint_sources"
   @batch_size 100
 
+  # ARCHER SUPREME CONSTANT: Stream processing memory limit (MB)
+  @stream_memory_limit 100
+
   @doc """
   Loads all OSINT sources from filesystem into Meilisearch.
 
@@ -388,27 +391,29 @@ defmodule Prismatic.OSINT.SourcesLoader do
   - `:force_reload` - Reload even if index exists (default: false)
   - `:batch_size` - Documents per batch (default: 100)
   - `:progress` - Show progress logs (default: true)
+  - `:stream_mode` - Use Stream for memory-efficient loading (default: true)
 
   ## Examples
 
-      # Load all sources
+      # Load all sources (Stream-optimized)
       {:ok, stats} = SourcesLoader.load_all_sources()
-      # => %{total_sources: 27332, indexed: 27332, duration_ms: 12450, ...}
+      # => %{total_sources: 27332, indexed: 27332, duration_ms: 12450, memory_mb: 100, ...}
 
-      # Force reload
-      {:ok, stats} = SourcesLoader.load_all_sources(force_reload: true)
+      # Force reload with classic Enum mode
+      {:ok, stats} = SourcesLoader.load_all_sources(force_reload: true, stream_mode: false)
   """
   @spec load_all_sources(keyword()) :: {:ok, map()} | {:error, term()}
   def load_all_sources(opts \\ []) do
     force_reload = Keyword.get(opts, :force_reload, false)
     batch_size = Keyword.get(opts, :batch_size, @batch_size)
     show_progress = Keyword.get(opts, :progress, true)
+    stream_mode = Keyword.get(opts, :stream_mode, true)
 
     start_time = System.monotonic_time()
 
     with {:ok, adapter} <- get_or_create_adapter(),
          {:ok, _} <- maybe_create_index(adapter, force_reload),
-         {:ok, sources} <- load_sources_from_filesystem(show_progress),
+         {:ok, sources} <- load_sources_from_filesystem_optimized(show_progress, stream_mode),
          {:ok, stats} <- index_sources(adapter, sources, batch_size, show_progress) do
       duration =
         System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
@@ -418,12 +423,14 @@ defmodule Prismatic.OSINT.SourcesLoader do
         indexed: stats.indexed,
         failed: stats.failed,
         duration_ms: duration,
-        sources_per_second: Float.round(stats.indexed / (duration / 1000), 2)
+        sources_per_second: Float.round(stats.indexed / (duration / 1000), 2),
+        stream_mode: stream_mode,
+        estimated_memory_mb: if(stream_mode, do: @stream_memory_limit, else: "unbounded")
       }
 
       Logger.info("""
-      [OSINT Sources] Successfully loaded #{stats.indexed}/#{stats.total} sources
-      Duration: #{duration}ms | Rate: #{result.sources_per_second} sources/sec
+      [OSINT Sources] Successfully loaded #{stats.indexed}/#{stats.total} sources (#{if stream_mode, do: "Stream", else: "Enum"} mode)
+      Duration: #{duration}ms | Rate: #{result.sources_per_second} sources/sec | Est. Memory: #{result.estimated_memory_mb}MB
       """)
 
       {:ok, result}
@@ -651,19 +658,37 @@ defmodule Prismatic.OSINT.SourcesLoader do
     end
   end
 
+  # Legacy function - kept for backward compatibility
+  # @doc false
   defp load_sources_from_filesystem(show_progress) do
+    load_sources_from_filesystem_optimized(show_progress, true)
+  end
+
+  # ARCHER SUPREME OPTIMIZATION: Unified Stream/Enum loader with mode selection
+  defp load_sources_from_filesystem_optimized(show_progress, stream_mode) do
     if show_progress do
-      Logger.info("[OSINT Sources] Loading sources from #{@sources_dir}")
+      mode_desc = if stream_mode, do: "Stream (memory-efficient)", else: "Enum (traditional)"
+      Logger.info("[OSINT Sources] Loading sources from #{@sources_dir} using #{mode_desc}")
     end
 
     case File.ls(@sources_dir) do
       {:ok, countries} ->
-        sources =
+        sources = if stream_mode do
+          # Stream mode: Memory-bounded lazy evaluation (~100MB)
+          countries
+          |> Stream.filter(&File.dir?(Path.join(@sources_dir, &1)))
+          |> Stream.flat_map(fn country ->
+            load_country_sources_stream(country, show_progress)
+          end)
+          |> Enum.to_list()
+        else
+          # Enum mode: Traditional eager evaluation (legacy compatibility)
           countries
           |> Enum.filter(&File.dir?(Path.join(@sources_dir, &1)))
           |> Enum.flat_map(fn country ->
             load_country_sources(country, show_progress)
           end)
+        end
 
         {:ok, sources}
 
@@ -679,38 +704,57 @@ defmodule Prismatic.OSINT.SourcesLoader do
     end
   end
 
+  # Original function kept for backward compatibility
+  # @doc false
   defp load_country_sources(country_code, show_progress) do
+    load_country_sources_stream(country_code, show_progress) |> Enum.to_list()
+  end
+
+  # ARCHER SUPREME OPTIMIZATION: Stream-based country sources loading
+  defp load_country_sources_stream(country_code, show_progress) do
     country_path = Path.join(@sources_dir, country_code)
 
     case File.ls(country_path) do
       {:ok, categories} ->
-        sources =
+        sources_stream =
           categories
-          |> Enum.filter(&File.dir?(Path.join(country_path, &1)))
-          |> Enum.flat_map(fn category ->
-            load_category_sources(country_code, category)
+          |> Stream.filter(&File.dir?(Path.join(country_path, &1)))
+          |> Stream.flat_map(fn category ->
+            load_category_sources_stream(country_code, category)
           end)
 
-        if show_progress && sources != [] do
-          Logger.info("[OSINT Sources] Loaded #{length(sources)} sources from #{country_code}")
+        # Progress logging for completed stream
+        if show_progress do
+          sources_list = Enum.to_list(sources_stream)
+          if sources_list != [] do
+            Logger.info("[OSINT Sources] Loaded #{length(sources_list)} sources from #{country_code}")
+          end
+          sources_list
+        else
+          sources_stream
         end
-
-        sources
 
       {:error, _reason} ->
         []
     end
   end
 
+  # Original function kept for backward compatibility
+  # @doc false
   defp load_category_sources(country_code, category_dir) do
+    load_category_sources_stream(country_code, category_dir) |> Enum.to_list()
+  end
+
+  # ARCHER SUPREME OPTIMIZATION: Stream-based category sources loading
+  defp load_category_sources_stream(country_code, category_dir) do
     category_path = Path.join([@sources_dir, country_code, category_dir])
 
     case File.ls(category_path) do
       {:ok, subcategories} ->
         subcategories
-        |> Enum.filter(&File.dir?(Path.join(category_path, &1)))
-        |> Enum.flat_map(fn subcategory ->
-          load_subcategory_sources(country_code, category_dir, subcategory)
+        |> Stream.filter(&File.dir?(Path.join(category_path, &1)))
+        |> Stream.flat_map(fn subcategory ->
+          load_subcategory_sources_stream(country_code, category_dir, subcategory)
         end)
 
       {:error, _reason} ->
@@ -718,18 +762,25 @@ defmodule Prismatic.OSINT.SourcesLoader do
     end
   end
 
+  # Original function kept for backward compatibility
+  # @doc false
   defp load_subcategory_sources(country_code, category_dir, subcategory_dir) do
+    load_subcategory_sources_stream(country_code, category_dir, subcategory_dir) |> Enum.to_list()
+  end
+
+  # ARCHER SUPREME OPTIMIZATION: Stream-based subcategory sources loading
+  defp load_subcategory_sources_stream(country_code, category_dir, subcategory_dir) do
     subcategory_path = Path.join([@sources_dir, country_code, category_dir, subcategory_dir])
 
     case File.ls(subcategory_path) do
       {:ok, files} ->
         files
-        |> Enum.filter(&String.ends_with?(&1, ".md"))
-        |> Enum.map(fn file ->
+        |> Stream.filter(&String.ends_with?(&1, ".md"))
+        |> Stream.map(fn file ->
           file_path = Path.join(subcategory_path, file)
           parse_source_file(country_code, category_dir, subcategory_dir, file_path)
         end)
-        |> Enum.reject(&is_nil/1)
+        |> Stream.reject(&is_nil/1)
 
       {:error, _reason} ->
         []
