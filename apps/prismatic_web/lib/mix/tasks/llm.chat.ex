@@ -68,28 +68,12 @@ defmodule Mix.Tasks.Llm.Chat do
   use Mix.Task
 
   alias PrismaticWeb.LLM.CLI.Session
-
-  @switches [
-    backend: :string,
-    model: :string,
-    system: :string,
-    temperature: :float,
-    stream: :boolean,
-    help: :boolean
-  ]
-
-  @aliases [
-    b: :backend,
-    m: :model,
-    s: :system,
-    t: :temperature,
-    h: :help
-  ]
+  alias PrismaticWeb.LLM.CLI.TaskHelpers
 
   @impl Mix.Task
   @spec run(list()) :: :ok
   def run(args) do
-    {opts, _remaining, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
+    {opts, _remaining, _invalid} = TaskHelpers.parse_args(args)
 
     if opts[:help] do
       Mix.Task.run("help", ["llm.chat"])
@@ -99,10 +83,10 @@ defmodule Mix.Tasks.Llm.Chat do
       Mix.Task.run("app.start")
 
       # Parse options with defaults
-      config = build_config(opts)
+      config = TaskHelpers.build_config(opts)
 
       # Display welcome screen
-      display_welcome(config)
+      TaskHelpers.display_welcome(config)
 
       # Start interactive session
       case Session.start(config) do
@@ -117,67 +101,4 @@ defmodule Mix.Tasks.Llm.Chat do
 
     :ok
   end
-
-  defp build_config(opts) do
-    %{
-      backend: determine_backend(opts[:backend]),
-      model: opts[:model] || get_default_model(opts[:backend]),
-      system_prompt: opts[:system] || default_system_prompt(),
-      temperature: opts[:temperature] || 0.7,
-      stream: Keyword.get(opts, :stream, true)
-    }
-  end
-
-  defp determine_backend(nil) do
-    case System.get_env("LLM_BACKEND") do
-      "ollama" -> :ollama
-      "lmstudio" -> :lmstudio
-      "openrouter" -> :openrouter
-      _ -> :auto
-    end
-  end
-
-  defp determine_backend("ollama"), do: :ollama
-  defp determine_backend("lmstudio"), do: :lmstudio
-  defp determine_backend("openrouter"), do: :openrouter
-  defp determine_backend("auto"), do: :auto
-  defp determine_backend(_), do: :auto
-
-  defp get_default_model(backend) do
-    case backend do
-      "ollama" -> System.get_env("OLLAMA_MODEL")
-      "lmstudio" -> System.get_env("LMSTUDIO_MODEL")
-      "openrouter" -> System.get_env("OPENROUTER_MODEL", "meta-llama/llama-3.1-8b-instruct")
-      _ -> nil
-    end
-  end
-
-  defp default_system_prompt do
-    """
-    You are a helpful AI assistant. Be concise and direct in your responses.
-    When asked about code, provide practical examples.
-    """
-  end
-
-  defp display_welcome(config) do
-    IO.puts("")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}╔══════════════════════════════════════════════════════════════╗#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}  #{IO.ANSI.magenta()}#{IO.ANSI.bright()}Prismatic LLM Chat#{IO.ANSI.reset()}                                        #{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}  Interactive CLI for local and cloud LLM backends            #{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}╚══════════════════════════════════════════════════════════════╝#{IO.ANSI.reset()}")
-    IO.puts("")
-    IO.puts("  #{IO.ANSI.yellow()}Backend:#{IO.ANSI.reset()} #{format_backend(config.backend)}")
-    IO.puts("  #{IO.ANSI.yellow()}Model:#{IO.ANSI.reset()}   #{config.model || "auto-detect"}")
-    IO.puts("  #{IO.ANSI.yellow()}Stream:#{IO.ANSI.reset()}  #{if config.stream, do: "enabled", else: "disabled"}")
-    IO.puts("")
-    IO.puts("  Type #{IO.ANSI.green()}/help#{IO.ANSI.reset()} for commands, #{IO.ANSI.green()}/quit#{IO.ANSI.reset()} to exit")
-    IO.puts("  #{IO.ANSI.faint()}Press Ctrl+C twice to force exit#{IO.ANSI.reset()}")
-    IO.puts("")
-  end
-
-  defp format_backend(:auto), do: "#{IO.ANSI.blue()}auto#{IO.ANSI.reset()} (will detect first available)"
-  defp format_backend(:ollama), do: "#{IO.ANSI.green()}Ollama#{IO.ANSI.reset()}"
-  defp format_backend(:lmstudio), do: "#{IO.ANSI.green()}LM Studio#{IO.ANSI.reset()}"
-  defp format_backend(:openrouter), do: "#{IO.ANSI.green()}OpenRouter#{IO.ANSI.reset()}"
-  defp format_backend(other), do: "#{other}"
 end
