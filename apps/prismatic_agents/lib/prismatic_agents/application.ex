@@ -8,7 +8,7 @@ defmodule PrismaticAgents.Application do
   - PubSub for agent coordination (unique name to avoid conflicts)
   - Capability Discovery & Routing system (35x flexibility)
   - Health Monitor GenServer
-  - Telemetry event handlers
+  - Telemetry event handlers and MetricsCollector
 
   ## Supervision Tree
 
@@ -17,7 +17,8 @@ defmodule PrismaticAgents.Application do
   ├── Registry (PrismaticAgents.Registry)
   ├── DynamicSupervisor (PrismaticAgents.DynamicSupervisor)
   ├── Phoenix.PubSub (PrismaticAgents.PubSub)
-  ├── Capability.Supervisor (NEW - Agent Marketplace)
+  ├── Telemetry.MetricsCollector (Metrics aggregation)
+  ├── Capability.Supervisor (Agent Marketplace)
   │   ├── Capability.Registry
   │   └── Capability.Router
   ├── Mycelium (Mycelial network coordination)
@@ -48,6 +49,9 @@ defmodule PrismaticAgents.Application do
       # PubSub for agent coordination with UNIQUE name to avoid conflicts
       {Phoenix.PubSub, name: PrismaticAgents.PubSub},
 
+      # Telemetry MetricsCollector (must start before components emit events)
+      PrismaticAgents.Telemetry.MetricsCollector,
+
       # Capability Discovery & Routing system (ARCHER SUPREME - 35x flexibility)
       # Enables dynamic agent marketplace with <1 hour setup for new agents
       PrismaticAgents.Capability.Supervisor,
@@ -68,7 +72,7 @@ defmodule PrismaticAgents.Application do
       # MCP-Agent Coordinator (ARCHER SUPREME Full Integration)
       PrismaticAgents.McpCoordinator,
 
-      # Telemetry setup
+      # Telemetry handlers setup (after MetricsCollector is running)
       {Task, fn -> setup_telemetry() end}
     ]
 
@@ -93,16 +97,13 @@ defmodule PrismaticAgents.Application do
   end
 
   defp setup_telemetry do
-    # Attach telemetry handlers for agent events
+    # Attach the comprehensive telemetry handler
+    PrismaticAgents.Telemetry.Handler.attach()
+
+    # Attach legacy telemetry handlers for capability system
     :telemetry.attach_many(
-      "prismatic-agents-telemetry",
+      "prismatic-agents-capability-telemetry",
       [
-        [:prismatic_agents, :agent, :started],
-        [:prismatic_agents, :agent, :stopped],
-        [:prismatic_agents, :task, :executed],
-        [:prismatic_agents, :task, :failed],
-        [:prismatic_agents, :heartbeat],
-        [:prismatic_agents, :health_check],
         # Capability system telemetry
         [:prismatic_agents, :capability_registry, :started],
         [:prismatic_agents, :capability_registry, :agent_registered],

@@ -11,14 +11,20 @@ defmodule PrismaticAgents.Telemetry do
   ### Agent Lifecycle Events
   - `[:prismatic_agents, :agent, :started]` - Agent initialization complete
   - `[:prismatic_agents, :agent, :stopped]` - Agent shutdown
+  - `[:prismatic_agents, :agent, :registered]` - Agent registered in Registry
+  - `[:prismatic_agents, :agent, :unregistered]` - Agent unregistered
 
   ### Task Execution Events
   - `[:prismatic_agents, :task, :start]` - Task execution begins
   - `[:prismatic_agents, :task, :stop]` - Task execution completes
-  - `[:prismatic_agents, :task, :exception]` - Task execution failed
+  - `[:prismatic_agents, :task, :executed]` - Task completed successfully
+  - `[:prismatic_agents, :task, :failed]` - Task execution failed
+  - `[:prismatic_agents, :task, :exception]` - Task raised an exception
 
   ### Performance Events
   - `[:prismatic_agents, :metrics, :collected]` - Performance metrics gathered
+  - `[:prismatic_agents, :heartbeat]` - Agent heartbeat received
+  - `[:prismatic_agents, :health_check]` - Health check performed
 
   ## Usage
 
@@ -34,16 +40,30 @@ defmodule PrismaticAgents.Telemetry do
       # Record task completion
       Telemetry.task_completed("agent-id", duration_ms, :success)
 
+      # Get execution percentiles
+      {:ok, percentiles} = Telemetry.get_percentiles("agent-id")
+
+      # Get resource usage
+      {:ok, resources} = Telemetry.get_resource_usage()
+
   ## Metrics
 
   This module tracks:
   - Agent count (active, idle, busy)
-  - Task execution duration (p50, p95, p99)
+  - Task execution duration (p50, p75, p90, p95, p99)
   - Task success/failure rates
-  - Resource utilization per agent
+  - Resource utilization (memory, processes, ETS tables)
+  - Per-agent and system-wide performance metrics
+
+  ## Related Modules
+
+  - `PrismaticAgents.Telemetry.Handler` - Event handler attachment
+  - `PrismaticAgents.Telemetry.MetricsCollector` - Metrics aggregation
   """
 
   require Logger
+
+  alias PrismaticAgents.Telemetry.MetricsCollector
 
   @type agent_id :: String.t() | atom()
   @type duration :: non_neg_integer()
@@ -350,6 +370,197 @@ defmodule PrismaticAgents.Telemetry do
     }
   end
 
+  ## Enhanced Metrics (via MetricsCollector)
+
+  @doc """
+  Gets execution time percentiles for a specific agent.
+
+  Returns percentiles (p50, p75, p90, p95, p99) along with min/max values.
+  Requires the MetricsCollector to be running.
+
+  ## Examples
+
+      iex> Telemetry.get_percentiles("osint-specialist")
+      {:ok, %{
+        p50: 1234.5,
+        p75: 2345.6,
+        p90: 3456.7,
+        p95: 4567.8,
+        p99: 5678.9,
+        min: 100.0,
+        max: 10000.0
+      }}
+  """
+  @spec get_percentiles(agent_id()) :: {:ok, map()} | {:error, term()}
+  def get_percentiles(agent_id) do
+    normalized_id = normalize_agent_id(agent_id)
+
+    if Process.whereis(MetricsCollector) do
+      MetricsCollector.get_percentiles(normalized_id)
+    else
+      {:error, :collector_not_running}
+    end
+  end
+
+  @doc """
+  Gets system-wide execution time percentiles.
+
+  Aggregates all task durations across agents.
+
+  ## Examples
+
+      iex> Telemetry.get_global_percentiles()
+      {:ok, %{p50: 1000.0, p95: 5000.0, p99: 10000.0}}
+  """
+  @spec get_global_percentiles() :: {:ok, map()} | {:error, term()}
+  def get_global_percentiles do
+    if Process.whereis(MetricsCollector) do
+      MetricsCollector.get_global_percentiles()
+    else
+      {:error, :collector_not_running}
+    end
+  end
+
+  @doc """
+  Gets resource usage metrics.
+
+  Returns current memory usage, process counts, and other system resources.
+
+  ## Examples
+
+      iex> Telemetry.get_resource_usage()
+      {:ok, %{
+        memory_mb: 512.5,
+        process_count: 1523,
+        atom_count: 45678,
+        ets_tables: 23,
+        port_count: 45
+      }}
+  """
+  @spec get_resource_usage() :: {:ok, map()}
+  def get_resource_usage do
+    if Process.whereis(MetricsCollector) do
+      MetricsCollector.get_resource_usage()
+    else
+      # Fallback to direct collection if collector not running
+      {:ok, collect_resource_usage()}
+    end
+  end
+
+  @doc """
+  Gets a comprehensive dashboard summary.
+
+  Combines system metrics, top agents, resource usage, and percentiles.
+
+  ## Examples
+
+      iex> Telemetry.dashboard_summary()
+      {:ok, %{
+        system: %{total_agents: 105, ...},
+        top_agents: [...],
+        resource_usage: %{...},
+        percentiles: %{p50: ..., p95: ..., p99: ...}
+      }}
+  """
+  @spec dashboard_summary() :: {:ok, map()}
+  def dashboard_summary do
+    if Process.whereis(MetricsCollector) do
+      MetricsCollector.dashboard_summary()
+    else
+      # Fallback to basic summary
+      {:ok,
+       %{
+         system: get_system_metrics(),
+         top_agents: [],
+         resource_usage: collect_resource_usage(),
+         percentiles: %{p50: 0.0, p75: 0.0, p90: 0.0, p95: 0.0, p99: 0.0, min: 0.0, max: 0.0},
+         generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+       }}
+    end
+  end
+
+  @doc """
+  Lists all agent metrics, sorted by execution count.
+
+  ## Options
+
+  - `:limit` - Maximum number of agents to return (default: 100)
+  - `:sort_by` - Field to sort by (default: `:execution_count`)
+  - `:order` - Sort order `:asc` or `:desc` (default: `:desc`)
+
+  ## Examples
+
+      iex> Telemetry.list_agent_metrics(limit: 10)
+      {:ok, [%{agent_id: "agent1", execution_count: 100, ...}]}
+  """
+  @spec list_agent_metrics(keyword()) :: {:ok, [map()]}
+  def list_agent_metrics(opts \\ []) do
+    if Process.whereis(MetricsCollector) do
+      MetricsCollector.list_agent_metrics(opts)
+    else
+      # Fallback: get from Registry
+      {:ok, agents} = PrismaticAgents.Registry.list_all_agents()
+
+      limit = Keyword.get(opts, :limit, 100)
+
+      metrics =
+        agents
+        |> Enum.map(fn agent ->
+          %{
+            agent_id: agent.id,
+            execution_count: Map.get(agent, :task_count, 0),
+            success_rate: calculate_success_rate(agent),
+            avg_duration_ms: 0.0,
+            last_execution_at: Map.get(agent, :last_heartbeat)
+          }
+        end)
+        |> Enum.sort_by(& &1.execution_count, :desc)
+        |> Enum.take(limit)
+
+      {:ok, metrics}
+    end
+  end
+
+  @doc """
+  Gets enhanced agent metrics from the MetricsCollector.
+
+  Includes percentile data and more detailed execution history.
+
+  ## Examples
+
+      iex> Telemetry.get_enhanced_metrics("osint-specialist")
+      {:ok, %{
+        agent_id: "osint-specialist",
+        execution_count: 42,
+        success_rate: 0.952,
+        percentiles: %{p50: ..., p95: ..., p99: ...}
+      }}
+  """
+  @spec get_enhanced_metrics(agent_id()) :: {:ok, map()} | {:error, term()}
+  def get_enhanced_metrics(agent_id) do
+    normalized_id = normalize_agent_id(agent_id)
+
+    if Process.whereis(MetricsCollector) do
+      case MetricsCollector.get_agent_metrics(normalized_id) do
+        {:ok, metrics} ->
+          # Add percentiles if available
+          percentiles =
+            case MetricsCollector.get_percentiles(normalized_id) do
+              {:ok, p} -> p
+              _ -> nil
+            end
+
+          {:ok, Map.put(metrics, :percentiles, percentiles)}
+
+        error ->
+          error
+      end
+    else
+      # Fallback to basic metrics
+      {:ok, get_agent_metrics(agent_id)}
+    end
+  end
+
   ## Private Functions
 
   @spec normalize_agent_id(agent_id()) :: String.t()
@@ -363,5 +574,33 @@ defmodule PrismaticAgents.Telemetry do
 
   defp normalize_agent_id(agent_id) do
     inspect(agent_id)
+  end
+
+  defp collect_resource_usage do
+    memory = :erlang.memory()
+
+    %{
+      memory_mb: Float.round(memory[:total] / 1_048_576, 2),
+      memory_processes_mb: Float.round(memory[:processes] / 1_048_576, 2),
+      memory_binary_mb: Float.round(memory[:binary] / 1_048_576, 2),
+      memory_ets_mb: Float.round(memory[:ets] / 1_048_576, 2),
+      process_count: :erlang.system_info(:process_count),
+      process_limit: :erlang.system_info(:process_limit),
+      atom_count: :erlang.system_info(:atom_count),
+      ets_tables: length(:ets.all()),
+      port_count: :erlang.system_info(:port_count),
+      run_queue: :erlang.statistics(:run_queue)
+    }
+  end
+
+  defp calculate_success_rate(agent) do
+    task_count = Map.get(agent, :task_count, 0)
+    success_count = Map.get(agent, :success_count, task_count)
+
+    if task_count > 0 do
+      Float.round(success_count / task_count, 3)
+    else
+      1.0
+    end
   end
 end
