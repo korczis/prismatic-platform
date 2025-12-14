@@ -7,12 +7,12 @@ defmodule Prismatic.Performance.Patterns.TokenBucketRateLimiter do
 
   ## Performance Characteristics
 
-  **Sleep-Based Rate Limiting** (Blocking):
+  **Sleep-Based Rate Limiting** (Blocking - BAD EXAMPLE):
   ```elixir
   @spec rate_limited_request() :: term()
   def rate_limited_request do
     if rate_limit_exceeded?() do
-      Process.sleep(rate_limit_delay_ms())  # Block process
+      Process.sleep(rate_limit_delay_ms())  # ❌ BAD: Block process
       rate_limited_request()  # Retry
     else
       make_request()

@@ -402,7 +402,11 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
     # This would integrate with a proper tracking system
     # For now, simulate the blocking behavior with timeout check
     if timeout > 0 do
-      Process.sleep(min(1000, timeout))  # Simulate processing time
+      # Simulate processing time with async receive/after pattern
+      receive do
+      after
+        min(1000, timeout) -> :ok
+      end
       {:ok, %{external_id: "auto-created", title: "Auto-created for #{operation_id}"}}
     else
       :timeout

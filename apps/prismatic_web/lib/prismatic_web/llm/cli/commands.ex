@@ -231,7 +231,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
           {:ok, data} ->
             messages =
               Enum.map(data["messages"] || [], fn msg ->
-                %{role: String.to_atom(msg["role"]), content: msg["content"]}
+                %{role: safe_role_atom(msg["role"]), content: msg["content"]}
               end)
 
             new_config =
@@ -262,6 +262,24 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
         {:continue, state}
     end
   end
+
+  # Safe role atom conversion for LLM messages
+  @valid_roles [:system, :user, :assistant, :tool]
+
+  defp safe_role_atom(nil), do: :user
+  defp safe_role_atom(role_str) when is_binary(role_str) do
+    try do
+      atom_role = String.to_existing_atom(role_str)
+      if atom_role in @valid_roles do
+        atom_role
+      else
+        :user  # Default to :user for unknown roles
+      end
+    rescue
+      ArgumentError -> :user  # Default to :user for non-existent atoms
+    end
+  end
+  defp safe_role_atom(_), do: :user
 
   defp handle_config(state) do
     IO.puts("\n  #{IO.ANSI.yellow()}Current Configuration#{IO.ANSI.reset()}\n")

@@ -300,9 +300,11 @@ defmodule Prismatic.Umbrella.MixProject do
       # Usage: mix check.precommit
       # Note: Using `credo --mute-exit-status` to report issues without blocking
       # For strict checks, use mix check.strict
+      # ARCHER SUPREME: Coverage enforcement added to pre-commit
       "check.precommit": [
         "format --check-formatted",
         "compile --warnings-as-errors --force",
+        "coverage.enforce --check-only",
         "credo --mute-exit-status"
       ],
 
