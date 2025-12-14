@@ -1,0 +1,690 @@
+defmodule PrismaticVisitorIntelligence.Context do
+  @moduledoc """
+  Context module for Visitor Intelligence.
+
+  Provides the full API for visitor intelligence operations:
+  - Session management
+  - Company profiles
+  - Visitor analytics
+  - Search and filtering
+  - Data export (GDPR)
+  - Relationship graphs
+  """
+
+  require Logger
+
+  alias PrismaticVisitorIntelligence.{Cache, Telemetry}
+  alias PrismaticVisitorIntelligence.Schemas.{
+    VisitorSession,
+    CompanyProfile
+  }
+  alias PrismaticVisitorIntelligence.Scoring.{EngagementScorer, IntentAnalyzer}
+  alias PrismaticVisitorIntelligence.Enrichment.{
+    IPIntelligence,
+    CompanyLookup,
+    GeoIntelligence
+  }
+
+  @cache_table :visitor_sessions
+  @company_cache :visitor_company_profiles
+  @enrichment_cache :visitor_enrichment_cache
+
+  # Session Management
+
+  @doc """
+  Get or create a visitor session.
+
+  ## Examples
+
+      {:ok, session} = Context.get_or_create_session(%{
+        session_id: "sess_abc123",
+        visitor_fingerprint: "fp_xyz",
+        ip_address: "203.0.113.42"
+      })
+
+  """
+  @spec get_or_create_session(map()) :: {:ok, VisitorSession.t()} | {:error, term()}
+  def get_or_create_session(attrs) do
+    session_id = attrs[:session_id] || generate_session_id()
+    cache_key = "session:#{session_id}"
+
+    case Cache.get(@cache_table, cache_key) do
+      {:ok, session} ->
+        {:ok, session}
+
+      {:error, :not_found} ->
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        session = %VisitorSession{
+          id: Ecto.UUID.generate(),
+          session_id: session_id,
+          ip_address: attrs[:ip_address],
+          user_agent: attrs[:user_agent],
+          user_agent_parsed: parse_user_agent(attrs[:user_agent]),
+          first_seen_at: now,
+          last_seen_at: now,
+          page_views: 0,
+          unique_pages: 0,
+          total_time_seconds: 0,
+          engagement_score: 0.0,
+          intent_score: 0.0,
+          status: :active,
+          referrer_domain: attrs[:referrer_domain],
+          entry_page: attrs[:entry_page],
+          metadata: %{
+            fingerprint: attrs[:visitor_fingerprint] || generate_fingerprint(attrs),
+            is_bot: detect_bot(attrs[:user_agent]),
+            device_type: detect_device_type(attrs[:user_agent]),
+            pages_visited: []
+          }
+        }
+
+        Cache.put(@cache_table, cache_key, session, ttl: :timer.hours(24))
+        {:ok, session}
+    end
+  end
+
+  defp parse_user_agent(nil), do: %{}
+  defp parse_user_agent(user_agent) do
+    %{
+      raw: user_agent,
+      is_bot: detect_bot(user_agent),
+      device_type: detect_device_type(user_agent)
+    }
+  end
+
+  @doc """
+  Update session with new event data.
+  """
+  @spec update_session(VisitorSession.t(), map()) :: {:ok, VisitorSession.t()}
+  def update_session(%VisitorSession{} = session, event_data) do
+    # Calculate scores
+    engagement_score = EngagementScorer.calculate(event_data)
+    intent_score = IntentAnalyzer.calculate(event_data)
+
+    # Update pages_visited in metadata
+    pages_visited = get_in(session.metadata || %{}, [:pages_visited]) || []
+    updated_pages = [event_data[:page_url] | pages_visited] |> Enum.uniq() |> Enum.take(100)
+    updated_metadata = Map.put(session.metadata || %{}, :pages_visited, updated_pages)
+
+    updated_session = %{session |
+      last_seen_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      page_views: session.page_views + 1,
+      unique_pages: length(updated_pages),
+      engagement_score: engagement_score,
+      intent_score: intent_score,
+      exit_page: event_data[:page_url],
+      metadata: updated_metadata
+    }
+
+    # Update cache
+    cache_key = "session:#{session.session_id}"
+    Cache.put(@cache_table, cache_key, updated_session, ttl: :timer.hours(24))
+
+    # Emit telemetry
+    Telemetry.emit_score(:engagement, engagement_score)
+    Telemetry.emit_score(:intent, intent_score)
+
+    {:ok, updated_session}
+  end
+
+  @doc """
+  Get session by ID.
+  """
+  @spec get_session(String.t()) :: {:ok, VisitorSession.t()} | {:error, :not_found}
+  def get_session(session_id) do
+    cache_key = "session:#{session_id}"
+    Cache.get(@cache_table, cache_key)
+  end
+
+  @doc """
+  List active sessions.
+  """
+  @spec list_active_sessions(keyword()) :: [VisitorSession.t()]
+  def list_active_sessions(opts \\ []) do
+    limit = Keyword.get(opts, :limit, 100)
+    min_engagement = Keyword.get(opts, :min_engagement, 0.0)
+
+    # Get from cache (in production, would query database)
+    :ets.tab2list(@cache_table)
+    |> Enum.map(fn {_key, session} -> session end)
+    |> Enum.filter(fn session ->
+      is_struct(session, VisitorSession) and session.engagement_score >= min_engagement
+    end)
+    |> Enum.sort_by(& &1.last_seen_at, {:desc, DateTime})
+    |> Enum.take(limit)
+  end
+
+  # Visitor Intelligence
+
+  @doc """
+  Get comprehensive visitor intelligence for a session.
+  """
+  @spec get_visitor_intelligence(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_visitor_intelligence(session_id) do
+    with {:ok, session} <- get_session(session_id) do
+      # Get enrichment data
+      enrichment = get_enrichment(session.ip_address)
+
+      # Get company profile if identified
+      company = if session.company_profile_id do
+        case get_company_profile(session.company_profile_id) do
+          {:ok, profile} -> profile
+          _ -> nil
+        end
+      end
+
+      # Extract metadata fields
+      metadata = session.metadata || %{}
+
+      intel = %{
+        session_id: session_id,
+        visitor: %{
+          fingerprint: Map.get(metadata, :fingerprint),
+          ip_address: session.ip_address,
+          user_agent: session.user_agent,
+          device_type: Map.get(metadata, :device_type, "unknown"),
+          is_bot: Map.get(metadata, :is_bot, false),
+          first_seen: session.first_seen_at,
+          last_seen: session.last_seen_at,
+          page_views: session.page_views,
+          pages_visited: Map.get(metadata, :pages_visited, [])
+        },
+        company: company,
+        enrichment: enrichment,
+        intent_score: session.intent_score,
+        engagement_score: session.engagement_score,
+        intent_classification: IntentAnalyzer.classify_intent(session.intent_score),
+        recommended_actions: IntentAnalyzer.recommended_actions(session.intent_score),
+        geo: enrichment[:geo]
+      }
+
+      {:ok, intel}
+    end
+  end
+
+  # Company Profiles
+
+  @doc """
+  Get or create company profile.
+  """
+  @spec get_or_create_company(map()) :: {:ok, CompanyProfile.t()} | {:error, term()}
+  def get_or_create_company(attrs) do
+    domain = attrs[:domain]
+    cache_key = "company:#{domain}"
+
+    case Cache.get(@company_cache, cache_key) do
+      {:ok, company} ->
+        {:ok, company}
+
+      {:error, :not_found} ->
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        company = %CompanyProfile{
+          id: Ecto.UUID.generate(),
+          company_id: CompanyProfile.generate_company_id(domain),
+          domain: domain,
+          name: attrs[:name] || domain,
+          industry: attrs[:industry],
+          employee_count: attrs[:employee_count],
+          revenue_range: attrs[:revenue_range],
+          technologies: attrs[:technologies] || [],
+          lead_score: calculate_lead_score(attrs),
+          metadata: %{
+            first_seen: now,
+            last_seen: now,
+            total_sessions: 1
+          }
+        }
+
+        Cache.put(@company_cache, cache_key, company, ttl: :timer.hours(168))
+        {:ok, company}
+    end
+  end
+
+  @doc """
+  Get company profile by ID or domain.
+  """
+  @spec get_company_profile(String.t()) :: {:ok, CompanyProfile.t()} | {:error, :not_found}
+  def get_company_profile(id_or_domain) do
+    # Try by domain first
+    cache_key = "company:#{id_or_domain}"
+    case Cache.get(@company_cache, cache_key) do
+      {:ok, company} -> {:ok, company}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  List visitors by company.
+  """
+  @spec list_visitors_by_company(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  def list_visitors_by_company(company_id, opts \\ []) do
+    limit = Keyword.get(opts, :limit, 100)
+
+    # Get all sessions associated with this company
+    sessions = :ets.tab2list(@cache_table)
+      |> Enum.map(fn {_key, session} -> session end)
+      |> Enum.filter(fn session ->
+        is_struct(session, VisitorSession) and session.company_profile_id == company_id
+      end)
+      |> Enum.sort_by(& &1.last_seen_at, {:desc, DateTime})
+      |> Enum.take(limit)
+      |> Enum.map(&session_to_visitor_summary/1)
+
+    {:ok, sessions}
+  end
+
+  # Analytics
+
+  @doc """
+  Get real-time analytics.
+  """
+  @spec get_realtime_analytics(keyword()) :: {:ok, map()}
+  def get_realtime_analytics(opts \\ []) do
+    time_window = Keyword.get(opts, :time_window, :timer.minutes(30))
+    cutoff = DateTime.add(DateTime.utc_now(), -div(time_window, 1000), :second)
+
+    sessions = list_active_sessions(limit: 10000)
+
+    active_sessions = Enum.filter(sessions, fn s ->
+      DateTime.compare(s.last_seen_at, cutoff) == :gt
+    end)
+
+    analytics = %{
+      active_visitors: length(active_sessions),
+      total_sessions: length(sessions),
+      avg_engagement_score: calculate_avg(sessions, :engagement_score),
+      avg_intent_score: calculate_avg(sessions, :intent_score),
+      high_intent_visitors: Enum.count(active_sessions, & &1.intent_score >= 0.6),
+      companies_identified: count_unique_companies(sessions),
+      top_pages: get_top_pages(sessions),
+      traffic_sources: get_traffic_sources(sessions),
+      device_breakdown: get_device_breakdown(sessions),
+      intent_distribution: get_intent_distribution(sessions)
+    }
+
+    {:ok, analytics}
+  end
+
+  # Search
+
+  @doc """
+  Search visitors using full-text search.
+  """
+  @spec search_visitors(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  def search_visitors(query, opts \\ []) do
+    limit = Keyword.get(opts, :limit, 50)
+
+    # Simple search implementation (in production, use Meilisearch)
+    sessions = list_active_sessions(limit: 1000)
+
+    results = sessions
+      |> Enum.filter(fn session ->
+        metadata = session.metadata || %{}
+        pages_visited = Map.get(metadata, :pages_visited, [])
+        searchable = "#{session.ip_address} #{session.user_agent} #{Enum.join(pages_visited, " ")}"
+        String.contains?(String.downcase(searchable), String.downcase(query))
+      end)
+      |> Enum.take(limit)
+      |> Enum.map(&session_to_visitor_summary/1)
+
+    {:ok, results}
+  end
+
+  # Graph Queries
+
+  @doc """
+  Get visitor relationship graph.
+  """
+  @spec get_visitor_relationship_graph(String.t()) :: {:ok, map()} | {:error, term()}
+  def get_visitor_relationship_graph(visitor_id) do
+    # Get visitor session
+    case get_session(visitor_id) do
+      {:ok, session} ->
+        # Extract fingerprint from metadata
+        metadata = session.metadata || %{}
+        fingerprint = Map.get(metadata, :fingerprint)
+
+        # Build relationship graph
+        graph = %{
+          visitor: %{
+            id: fingerprint,
+            ip: session.ip_address,
+            sessions: 1
+          },
+          company: if(session.company_profile_id, do: %{id: session.company_profile_id}, else: nil),
+          related_visitors: find_related_visitors(session),
+          connection_strength: 0.75
+        }
+
+        {:ok, graph}
+
+      error ->
+        error
+    end
+  end
+
+  # Data Export (GDPR)
+
+  @doc """
+  Export company data for GDPR compliance.
+  """
+  @spec export_data(String.t(), keyword()) :: {:ok, binary()} | {:error, term()}
+  def export_data(company_id, opts \\ []) do
+    format = Keyword.get(opts, :format, :json)
+
+    with {:ok, company} <- get_company_profile(company_id),
+         {:ok, visitors} <- list_visitors_by_company(company_id) do
+      export = %{
+        company: company,
+        visitors: visitors,
+        exported_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+        format_version: "1.0"
+      }
+
+      case format do
+        :json -> {:ok, Jason.encode!(export)}
+        :csv -> {:ok, export_to_csv(export)}
+        _ -> {:error, :unsupported_format}
+      end
+    end
+  end
+
+  @doc """
+  Delete visitor data (GDPR right to erasure).
+  """
+  @spec delete_visitor(String.t()) :: :ok | {:error, term()}
+  def delete_visitor(visitor_id) do
+    # Delete from cache
+    cache_key = "session:#{visitor_id}"
+    Cache.delete(@cache_table, cache_key)
+
+    # Delete enrichment data
+    enrichment_key = "enrichment:#{visitor_id}"
+    Cache.delete(@enrichment_cache, enrichment_key)
+
+    Logger.info("[Context] Deleted visitor data: #{visitor_id}")
+    :ok
+  end
+
+  # Enrichment
+
+  @doc """
+  Get enrichment data for an IP address.
+  """
+  @spec get_enrichment(String.t()) :: map()
+  def get_enrichment(ip_address) do
+    cache_key = "enrichment:#{ip_address}"
+
+    case Cache.get(@enrichment_cache, cache_key) do
+      {:ok, enrichment} ->
+        enrichment
+
+      {:error, :not_found} ->
+        # Perform enrichment
+        enrichment = perform_enrichment(ip_address)
+        Cache.put(@enrichment_cache, cache_key, enrichment, ttl: :timer.hours(24))
+        enrichment
+    end
+  end
+
+  # Private Functions
+
+  defp generate_session_id do
+    "sess_" <> Base.encode32(:crypto.strong_rand_bytes(12), padding: false, case: :lower)
+  end
+
+  defp generate_fingerprint(%{ip_address: ip, user_agent: ua}) do
+    hash = :crypto.hash(:sha256, "#{ip}:#{ua}")
+    "fp_" <> Base.encode16(binary_part(hash, 0, 12), case: :lower)
+  end
+
+  defp generate_fingerprint(_) do
+    "fp_" <> Base.encode32(:crypto.strong_rand_bytes(12), padding: false, case: :lower)
+  end
+
+  defp detect_bot(nil), do: false
+  defp detect_bot(user_agent) do
+    bot_patterns = ~w(bot spider crawler scrapy googlebot bingbot)
+    ua_lower = String.downcase(user_agent)
+    Enum.any?(bot_patterns, &String.contains?(ua_lower, &1))
+  end
+
+  defp detect_device_type(nil), do: "unknown"
+  defp detect_device_type(user_agent) do
+    ua_lower = String.downcase(user_agent)
+    cond do
+      String.contains?(ua_lower, ["iphone", "android", "mobile"]) -> "mobile"
+      String.contains?(ua_lower, ["ipad", "tablet"]) -> "tablet"
+      true -> "desktop"
+    end
+  end
+
+  defp calculate_lead_score(attrs) do
+    base_score = 0.3
+
+    score = base_score
+    |> add_score_if(attrs[:employee_count] && attrs[:employee_count] > 50, 0.2)
+    |> add_score_if(attrs[:industry] in ["technology", "finance", "healthcare"], 0.15)
+    |> add_score_if(not is_nil(attrs[:revenue_range]), 0.1)
+    |> add_score_if(length(attrs[:technologies] || []) > 3, 0.1)
+
+    Float.round(min(1.0, score), 2)
+  end
+
+  defp add_score_if(score, true, amount), do: score + amount
+  defp add_score_if(score, false, _amount), do: score
+  defp add_score_if(score, nil, _amount), do: score
+
+  defp session_to_visitor_summary(session) do
+    metadata = session.metadata || %{}
+    %{
+      session_id: session.session_id,
+      fingerprint: Map.get(metadata, :fingerprint),
+      ip_address: session.ip_address,
+      device_type: Map.get(metadata, :device_type, "unknown"),
+      first_seen: session.first_seen_at,
+      last_seen: session.last_seen_at,
+      page_views: session.page_views,
+      engagement_score: session.engagement_score,
+      intent_score: session.intent_score,
+      intent_level: IntentAnalyzer.classify_intent(session.intent_score)
+    }
+  end
+
+  defp calculate_avg([], _field), do: 0.0
+  defp calculate_avg(sessions, field) do
+    total = Enum.reduce(sessions, 0.0, fn s, acc -> acc + Map.get(s, field, 0.0) end)
+    Float.round(total / length(sessions), 3)
+  end
+
+  defp count_unique_companies(sessions) do
+    sessions
+    |> Enum.map(& &1.company_profile_id)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.uniq()
+    |> length()
+  end
+
+  defp get_top_pages(sessions) do
+    sessions
+    |> Enum.flat_map(fn s ->
+      metadata = s.metadata || %{}
+      Map.get(metadata, :pages_visited, [])
+    end)
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_page, count} -> count end, :desc)
+    |> Enum.take(10)
+    |> Map.new()
+  end
+
+  defp get_traffic_sources(sessions) do
+    sessions
+    |> Enum.map(& &1.referrer_domain)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_source, count} -> count end, :desc)
+    |> Enum.take(10)
+    |> Map.new()
+  end
+
+  defp get_device_breakdown(sessions) do
+    sessions
+    |> Enum.map(fn s ->
+      metadata = s.metadata || %{}
+      Map.get(metadata, :device_type, "unknown")
+    end)
+    |> Enum.frequencies()
+  end
+
+  defp get_intent_distribution(sessions) do
+    sessions
+    |> Enum.map(fn s -> IntentAnalyzer.classify_intent(s.intent_score) end)
+    |> Enum.frequencies()
+  end
+
+  defp find_related_visitors(session) do
+    # Find visitors from same company or similar patterns
+    if session.company_profile_id do
+      case list_visitors_by_company(session.company_profile_id, limit: 5) do
+        {:ok, visitors} -> Enum.reject(visitors, & &1.session_id == session.session_id)
+        _ -> []
+      end
+    else
+      []
+    end
+  end
+
+  defp perform_enrichment(ip_address) do
+    # Parallel enrichment
+    tasks = [
+      Task.async(fn -> {:ip, IPIntelligence.lookup(ip_address)} end),
+      Task.async(fn -> {:company, CompanyLookup.lookup(ip_address)} end),
+      Task.async(fn -> {:geo, GeoIntelligence.lookup(ip_address)} end)
+    ]
+
+    results = Task.await_many(tasks, 10_000)
+
+    Enum.reduce(results, %{}, fn
+      {:ip, {:ok, data}}, acc -> Map.put(acc, :ip, data)
+      {:company, {:ok, data}}, acc -> Map.put(acc, :company, data)
+      {:geo, {:ok, data}}, acc -> Map.put(acc, :geo, data)
+      _, acc -> acc
+    end)
+  end
+
+  defp export_to_csv(export) do
+    headers = "session_id,fingerprint,ip_address,device_type,page_views,engagement_score,intent_score\n"
+
+    rows = Enum.map(export.visitors, fn v ->
+      "#{v.session_id},#{v.fingerprint},#{v.ip_address},#{v.device_type},#{v.page_views},#{v.engagement_score},#{v.intent_score}"
+    end)
+    |> Enum.join("\n")
+
+    headers <> rows
+  end
+
+  # Dashboard API for Labs Integration
+
+  @doc """
+  Get dashboard statistics for visitor intelligence.
+
+  Returns real-time stats from ETS cache tables.
+
+  ## Examples
+
+      {:ok, stats} = Context.get_dashboard_stats()
+      # => %{active_sessions: 47, companies_identified: 12, ...}
+
+  """
+  @spec get_dashboard_stats() :: {:ok, map()} | {:error, term()}
+  def get_dashboard_stats do
+    try do
+      sessions = get_all_sessions_from_cache()
+      companies = get_all_companies_from_cache()
+
+      active_sessions = Enum.count(sessions, & &1.status == :active)
+      high_intent = Enum.count(sessions, & &1.intent_score >= 0.6)
+      total_page_views = sessions |> Enum.map(& &1.page_views) |> Enum.sum()
+      bot_count = sessions |> Enum.count(fn s ->
+        metadata = s.metadata || %{}
+        Map.get(metadata, :is_bot, false)
+      end)
+
+      # Calculate events per minute (approximation from recent sessions)
+      recent_sessions = sessions
+        |> Enum.filter(fn s ->
+          DateTime.diff(DateTime.utc_now(), s.last_seen_at, :minute) < 5
+        end)
+      events_per_minute = if length(recent_sessions) > 0 do
+        (recent_sessions |> Enum.map(& &1.page_views) |> Enum.sum()) / 5.0
+      else
+        0.0
+      end
+
+      stats = %{
+        active_sessions: active_sessions,
+        companies_identified: length(companies),
+        high_intent_visitors: high_intent,
+        events_per_minute: Float.round(events_per_minute, 1),
+        total_page_views: total_page_views,
+        bot_percentage: if(length(sessions) > 0, do: Float.round(bot_count / length(sessions) * 100, 1), else: 0.0),
+        total_sessions: length(sessions),
+        average_engagement: if(length(sessions) > 0,
+          do: Float.round(Enum.sum(Enum.map(sessions, & &1.engagement_score)) / length(sessions), 2),
+          else: 0.0
+        )
+      }
+
+      {:ok, stats}
+    rescue
+      e ->
+        Logger.error("[Context] get_dashboard_stats failed: #{inspect(e)}")
+        {:error, "Failed to get dashboard stats: #{Exception.message(e)}"}
+    end
+  end
+
+  @doc """
+  Get all sessions for a specific IP address.
+
+  ## Examples
+
+      {:ok, sessions} = Context.get_sessions_by_ip("192.168.1.1")
+
+  """
+  @spec get_sessions_by_ip(String.t()) :: {:ok, [VisitorSession.t()]} | {:error, term()}
+  def get_sessions_by_ip(ip_address) when is_binary(ip_address) do
+    try do
+      sessions = get_all_sessions_from_cache()
+        |> Enum.filter(& &1.ip_address == ip_address)
+        |> Enum.sort_by(& &1.last_seen_at, {:desc, DateTime})
+
+      {:ok, sessions}
+    rescue
+      e ->
+        Logger.error("[Context] get_sessions_by_ip failed: #{inspect(e)}")
+        {:error, "Failed to get sessions: #{Exception.message(e)}"}
+    end
+  end
+
+  defp get_all_sessions_from_cache do
+    if :ets.whereis(@cache_table) != :undefined do
+      @cache_table
+      |> :ets.tab2list()
+      |> Enum.map(fn {_key, value} -> value end)
+      |> Enum.filter(&is_struct(&1, VisitorSession))
+    else
+      []
+    end
+  end
+
+  defp get_all_companies_from_cache do
+    if :ets.whereis(@company_cache) != :undefined do
+      @company_cache
+      |> :ets.tab2list()
+      |> Enum.map(fn {_key, value} -> value end)
+      |> Enum.filter(&is_struct(&1, CompanyProfile))
+    else
+      []
+    end
+  end
+end
