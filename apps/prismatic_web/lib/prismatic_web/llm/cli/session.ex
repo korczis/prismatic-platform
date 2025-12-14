@@ -53,7 +53,8 @@ defmodule PrismaticWeb.LLM.CLI.Session do
   def run_loop do
     case read_input() do
       {:ok, input} ->
-        case GenServer.call(__MODULE__, {:process_input, input}, :infinity) do
+        # Use 5 minute timeout for LLM responses (they can be slow)
+        case GenServer.call(__MODULE__, {:process_input, input}, 300_000) do
           :continue -> run_loop()
           :quit -> IO.puts("\n#{IO.ANSI.cyan()}Goodbye!#{IO.ANSI.reset()}\n")
         end
@@ -192,7 +193,8 @@ defmodule PrismaticWeb.LLM.CLI.Session do
   end
 
   defp display_backend_status(%{name: name, status: :error, error: error}) do
-    IO.puts("  #{IO.ANSI.red()}#{IO.ANSI.bright()}✗ #{IO.ANSI.reset()}#{format_backend_name(name)}: #{error}")
+    error_message = format_error(error)
+    IO.puts("  #{IO.ANSI.red()}#{IO.ANSI.bright()}✗ #{IO.ANSI.reset()}#{format_backend_name(name)}: #{error_message}")
     IO.puts("")
   end
 
@@ -205,6 +207,12 @@ defmodule PrismaticWeb.LLM.CLI.Session do
   defp format_backend_name(:lmstudio), do: "LM Studio"
   defp format_backend_name(:openrouter), do: "OpenRouter"
   defp format_backend_name(other), do: to_string(other)
+
+  defp format_error(%Req.TransportError{reason: reason}), do: "connection #{reason}"
+  defp format_error(%{message: message}) when is_binary(message), do: message
+  defp format_error(error) when is_binary(error), do: error
+  defp format_error(error) when is_atom(error), do: to_string(error)
+  defp format_error(error), do: inspect(error)
 
   defp process_user_message(input, state) do
     # Add user message to history

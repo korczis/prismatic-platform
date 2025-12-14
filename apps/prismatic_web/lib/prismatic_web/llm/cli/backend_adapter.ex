@@ -94,6 +94,13 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapter do
     e ->
       Logger.error("BackendAdapter.chat error: #{inspect(e)}")
       {:error, e}
+  catch
+    :exit, {:noproc, _} ->
+      {:error, :runtime_adapter_not_running}
+
+    :exit, reason ->
+      Logger.error("BackendAdapter.chat exit: #{inspect(reason)}")
+      {:error, {:exit, reason}}
   end
 
   @doc """
@@ -143,6 +150,13 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapter do
     e ->
       Logger.error("BackendAdapter.stream error: #{inspect(e)}")
       {:error, e}
+  catch
+    :exit, {:noproc, _} ->
+      {:error, :runtime_adapter_not_running}
+
+    :exit, reason ->
+      Logger.error("BackendAdapter.stream exit: #{inspect(reason)}")
+      {:error, {:exit, reason}}
   end
 
   @doc """
