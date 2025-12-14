@@ -1,10 +1,10 @@
 # Health Compliance Report
 
-## Audit Q4
+## CLI Health
 
-**Compliance:** Full
+**Compliance:** Partial
 
 ## Notes
 
-- Checked
-- Passed
+- Note1
+- Note2

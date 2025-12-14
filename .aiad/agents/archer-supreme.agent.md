@@ -15,6 +15,8 @@ Impossible mission execution with supreme tactical authority and legendary confi
 ```agent-spec yaml
 agent-spec:
   id: "archer-supreme"
+  aliases:
+    - "archer-supreme.v1"
   version: "2.2.0"
   name: "archer-supreme"
   type: "meta_coordinator"

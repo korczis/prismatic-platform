@@ -7,7 +7,10 @@ The Quality Enforcement Commander ensures ABSOLUTE compliance with AIAD quality 
 ## Machine-Readable Specification
 
 ```agent-spec yaml
-id: "quality-enforcement-commander.v2"
+id: "quality-enforcement-commander.v1"
+aliases:
+  - "quality-enforcement-commander.v2"
+  - "quality-enforcement-commander"
 version: "2.0.0"
 roles: ["quality_enforcement", "progressive_elimination", "regression_testing", "parallel_squad_coordination"]
 entrypoint: "pipelines/quality-enforcement.pipe.md#progressive_elimination"

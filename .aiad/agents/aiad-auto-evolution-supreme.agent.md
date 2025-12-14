@@ -18,7 +18,10 @@ dependencies:
 ---
 
 ```agent-spec yaml
-id: "aiad-auto-evolution-supreme.v2"
+id: "aiad-auto-evolution-supreme.v1"
+aliases:
+  - "aiad-auto-evolution-supreme.v2"
+  - "aiad-auto-evolution-supreme"
 version: "2.0.0"
 roles: ["evolution", "optimization", "self-improvement", "pattern-learning"]
 entrypoint: "pipelines/evolution.pipe.md#main"
