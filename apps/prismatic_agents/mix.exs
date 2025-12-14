@@ -54,11 +54,14 @@ defmodule PrismaticAgents.MixProject do
       {:flow, "~> 1.2"},
       {:phoenix_pubsub, "~> 2.1"},
       {:nimble_options, "~> 1.0"},
+      # Horde for distributed ecosystem
+      {:horde, "~> 0.9.0"},
+      {:libcluster, "~> 3.3"},
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:excoveralls, "~> 0.18", only: :test},
-      {:stream_data, "~> 1.0", only: :test},
+      {:stream_data, "~> 1.1", only: [:test, :dev]},
       {:meck, "~> 0.9.2", only: :test}
     ]
   end

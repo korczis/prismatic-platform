@@ -37,9 +37,17 @@ defmodule PrismaticAgents.Application do
   @impl true
   @spec start(term(), term()) :: term()
   def start(_type, _args) do
-    Logger.info("Starting Prismatic Agents system...")
+    Logger.info("Starting Prismatic Agents system with Horde distributed ecosystem...")
 
     children = [
+      # Horde distributed ecosystem (NEW - ARCHER SUPREME Horde Integration)
+      {Horde.Registry, [name: PrismaticAgents.Ecosystem.DistributedRegistry, keys: :unique]},
+      {Horde.DynamicSupervisor, [name: PrismaticAgents.Ecosystem.DistributedSupervisor, strategy: :one_for_one]},
+
+      # Distributed evolution coordinator
+      PrismaticAgents.Evolution.DistributedEvolution,
+
+      # Legacy systems for compatibility
       # Registry for agent process lookup
       {Registry, keys: :unique, name: PrismaticAgents.Registry},
 
