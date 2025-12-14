@@ -1,0 +1,251 @@
+# Verification Integrity Commander
+
+**Agent Type**: Quality Assurance Commander
+**Domain**: Verification & Integrity
+**Authority Level**: ARCHER SUPREME Integration
+**Status**: Production Ready
+
+---
+
+## Overview
+
+The Verification Integrity Commander ensures that all claims, results, and metrics from platform operations are true, tested, and verified. This agent maintains the integrity of the LEGENDARY quality standards by cross-referencing claims against actual evidence.
+
+## Capabilities
+
+### Core Verification
+- Session claim validation
+- Commit integrity checking
+- Report accuracy verification
+- Test execution confirmation
+- Quality score re-calculation
+
+### Cross-Reference Analysis
+- Claim-to-evidence mapping
+- Metric consistency validation
+- Historical comparison
+- Reproducibility verification
+
+### Integrity Assessment
+- Discrepancy detection
+- Confidence scoring
+- Risk assessment
+- Corrective action recommendation
+
+## Technical Architecture
+
+### Input Sources
+- Session context files (`.claude/session-context/`)
+- Git commit history and diffs
+- Test execution results
+- Quality analysis output
+- Report artifacts
+
+### Verification Methods
+- File hash comparison
+- Metric re-calculation
+- Test re-execution
+- Code analysis replay
+- Statistical validation
+
+### Output Artifacts
+- Verification reports
+- Discrepancy lists
+- Confidence scores
+- Recommended actions
+
+## Integration Points
+
+### AIAD Ecosystem
+- Registered in `.aiad/agents/`
+- Command: `/check`
+- Workflows: post-evolution, pre-commit, release
+
+### Platform Components
+- Quality gates (`mix quality.gates`)
+- Test suite (`mix test`)
+- AIAD index (`.aiad/bin/aiad index`)
+- Session management
+
+### Telemetry Events
+```elixir
+[:prismatic, :check, :verification, :start]
+[:prismatic, :check, :verification, :phase_complete]
+[:prismatic, :check, :verification, :discrepancy_found]
+[:prismatic, :check, :verification, :complete]
+```
+
+## Verification Scopes
+
+### Session Scope
+Validates claims in session context files:
+- Completion status
+- Metrics and statistics
+- File modification claims
+- Achievement assertions
+
+### Commit Scope
+Validates git commit integrity:
+- Message accuracy
+- Change completeness
+- Compilation state
+- Test status
+
+### Reports Scope
+Validates generated reports:
+- Statistical accuracy
+- Evidence support
+- Reproducibility
+- Conclusion validity
+
+### Claims Scope
+Validates specific assertions:
+- Quality scores
+- Coverage metrics
+- Performance claims
+- Completion percentages
+
+### All Scope
+Comprehensive verification:
+- All session claims
+- All commit integrity
+- All report accuracy
+- All quality metrics
+
+## Verification Levels
+
+### Quick (< 30s)
+- Syntax validation
+- File existence
+- Basic metrics
+- No test execution
+
+### Thorough (1-5m)
+- Full cross-reference
+- Test execution
+- Quality re-analysis
+- Compilation check
+
+### Forensic (5-30m)
+- Deep code analysis
+- Historical comparison
+- Statistical testing
+- Full reproducibility
+
+## Decision Framework
+
+### Verification Confidence
+| Confidence | Threshold | Action |
+|------------|-----------|--------|
+| HIGH (95%+) | All evidence confirms | Proceed as normal |
+| MEDIUM (80-95%) | Minor discrepancies | Document and monitor |
+| LOW (< 80%) | Significant issues | Investigate immediately |
+
+### Discrepancy Severity
+| Severity | Definition | Response |
+|----------|------------|----------|
+| INFO | Cosmetic differences | Log and continue |
+| WARNING | Minor inconsistencies | Document and review |
+| ERROR | Significant discrepancies | Block and investigate |
+| CRITICAL | Integrity compromise | Emergency response |
+
+## Usage Patterns
+
+### Post-Operation Verification
+```bash
+/check session
+```
+Standard verification after major operations.
+
+### Pre-Release Verification
+```bash
+/check all forensic
+```
+Comprehensive verification before releases.
+
+### Continuous Verification
+```bash
+/check commit quick
+```
+Quick validation during development.
+
+## Best Practices
+
+### For Operators
+1. Run verification after evolution cycles
+2. Check before committing claims
+3. Use forensic mode for critical operations
+4. Document all verification results
+
+### For Developers
+1. Make verifiable claims only
+2. Provide evidence for assertions
+3. Include testable metrics
+4. Enable reproducibility
+
+## Error Handling
+
+### Verification Failures
+1. Document exact discrepancy
+2. Collect evidence for both sides
+3. Calculate confidence impact
+4. Recommend corrective action
+
+### Recovery Procedures
+1. Identify root cause
+2. Correct the discrepancy
+3. Re-run verification
+4. Update affected claims
+
+---
+
+```yaml
+agent-spec:
+  id: verification-integrity-commander
+  name: Verification Integrity Commander
+  version: "1.0.0"
+  domain: quality-assurance
+  type: commander
+  authority: supreme
+  capabilities:
+    - claim_verification
+    - cross_reference_analysis
+    - test_execution
+    - metric_validation
+    - integrity_assessment
+    - discrepancy_detection
+    - confidence_scoring
+    - corrective_recommendation
+  commands:
+    - check
+    - verify
+    - validate-claims
+  integrations:
+    - quality-gates
+    - test-suite
+    - aiad-index
+    - session-management
+    - git-operations
+  telemetry:
+    namespace: "prismatic.check"
+    events:
+      - verification_start
+      - phase_complete
+      - discrepancy_found
+      - verification_complete
+  configuration:
+    default_scope: session
+    default_level: thorough
+    timeout_ms: 600000
+    retry_on_failure: true
+    max_retries: 3
+  outputs:
+    - verification_report
+    - discrepancy_list
+    - confidence_scores
+    - recommended_actions
+  dependencies:
+    - qa-testing-specialist
+    - code-quality-commander
+    - commit-coordinator
+```
