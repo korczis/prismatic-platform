@@ -497,6 +497,46 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   end
 
   # ============================================================================
+  # VALIDATION HELPERS
+  # ============================================================================
+
+  @valid_types [:epistemic_claim_verification, :autonomous_implementation,
+                :osint_assessment, :ui_interaction, :llm_reasoning]
+
+  @valid_decisions [:accept, :reject, :undecidable, :escalate]
+
+  @spec validate_type(String.t() | nil) :: {:ok, verdict_type()} | {:error, term()}
+  defp validate_type(nil), do: {:error, :missing_type}
+  defp validate_type(type_str) when is_binary(type_str) do
+    try do
+      atom_type = String.to_existing_atom(type_str)
+      if atom_type in @valid_types do
+        {:ok, atom_type}
+      else
+        {:error, {:invalid_type, type_str}}
+      end
+    rescue
+      ArgumentError -> {:error, {:unknown_type, type_str}}
+    end
+  end
+  defp validate_type(type), do: {:error, {:invalid_type_format, type}}
+
+  @spec validate_decision(String.t() | nil) :: {:ok, decision()} | {:error, term()}
+  defp validate_decision(nil), do: {:error, :missing_decision}
+  defp validate_decision(decision_str) when is_binary(decision_str) do
+    try do
+      atom_decision = String.to_existing_atom(decision_str)
+      if atom_decision in @valid_decisions do
+        {:ok, atom_decision}
+      else
+        {:error, {:invalid_decision, decision_str}}
+      end
+    rescue
+      ArgumentError -> {:error, {:unknown_decision, decision_str}}
+    end
+  end
+  defp validate_decision(decision), do: {:error, {:invalid_decision_format, decision}}
+
   # VERDICT SERIALIZATION API
   # ============================================================================
 
@@ -534,12 +574,14 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   @spec from_json(String.t()) :: {:ok, t()} | {:error, term()}
   def from_json(json_string) when is_binary(json_string) do
     with {:ok, json_map} <- Jason.decode(json_string),
-         {:ok, timestamp} <- DateTime.from_iso8601(json_map["timestamp"]) do
+         {:ok, timestamp} <- DateTime.from_iso8601(json_map["timestamp"]),
+         {:ok, type} <- validate_type(json_map["type"]),
+         {:ok, decision} <- validate_decision(json_map["decision"]) do
 
       verdict = %__MODULE__{
         id: json_map["id"],
-        type: String.to_atom(json_map["type"]),
-        decision: String.to_atom(json_map["decision"]),
+        type: type,
+        decision: decision,
         confidence: json_map["confidence"],
         claim: json_map["claim"],
         sources: json_map["sources"],
