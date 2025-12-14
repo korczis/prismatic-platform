@@ -332,7 +332,7 @@ defmodule Mix.Tasks.Darwinize do
       mutation_rate: config.mutation_rate,
       crossover_rate: config.crossover_rate,
       tournament_size: 3,
-      selection_strategy: String.to_atom(config.selection),
+      selection_strategy: String.to_existing_atom(config.selection),
       crossover_strategy: :uniform,
       fitness_weights: %{
         success_rate: 0.4,
@@ -639,7 +639,7 @@ defmodule Mix.Tasks.Darwinize do
           islands: config.islands,
           population_per_island: config.population,
           migration_rate: config.migration_rate,
-          topology: String.to_atom(config.topology)
+          topology: String.to_existing_atom(config.topology)
         )
 
       pid ->
@@ -1030,10 +1030,16 @@ defmodule Mix.Tasks.Darwinize do
     if string in @valid_scopes do
       String.to_existing_atom(string)
     else
-      String.to_atom(string)
+      # For safety, only allow known strings to become atoms
+      # This prevents memory leaks from unbounded atom creation
+      Logger.warning("Attempting to convert unknown string to atom: #{inspect(string)}")
+      String.to_existing_atom(string)
     end
   rescue
-    _ -> String.to_atom(string)
+    ArgumentError ->
+      # Atom doesn't exist, return as string to prevent memory leak
+      Logger.warning("Atom does not exist for string: #{inspect(string)}, returning string")
+      string
   end
 
   defp safe_to_atom(atom) when is_atom(atom), do: atom

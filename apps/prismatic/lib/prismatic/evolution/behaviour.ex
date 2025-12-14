@@ -262,7 +262,11 @@ defmodule Prismatic.Evolution.Behaviour do
       end
 
       @impl Prismatic.Evolution.Behaviour
-      def mechanism_name, do: __MODULE__ |> Module.split() |> List.last() |> String.to_atom()
+      def mechanism_name do
+        # Return the module's last part as atom - already exists as module is loaded
+        # Example: Prismatic.Evolution.GeneticAlgorithm -> :GeneticAlgorithm
+        __MODULE__ |> Module.split() |> List.last() |> String.to_existing_atom()
+      end
 
       @impl Prismatic.Evolution.Behaviour
       def default_config do

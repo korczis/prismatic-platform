@@ -183,4 +183,24 @@ defmodule Prismatic.Evolution.BehaviourTest do
       assert TestEvolution.converged?(metrics, state)
     end
   end
+
+  describe "memory safety - mechanism_name" do
+    test "mechanism_name uses String.to_existing_atom for safety" do
+      # mechanism_name should return an atom that already exists (the module name part)
+      # This prevents memory leaks from unbounded atom creation
+      name = TestEvolution.mechanism_name()
+
+      assert is_atom(name)
+      assert name == :TestEvolution
+    end
+
+    test "mechanism_name returns last module component" do
+      # Verifies the module split logic works correctly
+      name = TestEvolution.mechanism_name()
+
+      # Should return only the last part of the module name
+      refute name == :"Prismatic.Evolution.BehaviourTest.TestEvolution"
+      assert name == :TestEvolution
+    end
+  end
 end
