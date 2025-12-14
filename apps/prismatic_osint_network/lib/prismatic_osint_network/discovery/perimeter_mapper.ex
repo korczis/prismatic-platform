@@ -1006,10 +1006,10 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapper do
 
   defp calculate_total_assets(discovery_data) do
     primary = discovery_data.primary_discovery
-    hosts = primary[:services] || []
+    hosts = Map.get(primary, :services, [])
     subdomains = get_in(primary, [:passive_findings, :subdomains]) || []
     certificates = get_in(primary, [:passive_findings, :certificates]) || []
-    associated = discovery_data[:associated_domains] || []
+    associated = Map.get(discovery_data, :associated_domains, [])
 
     length(hosts) + length(subdomains) + length(certificates) + length(associated)
   end

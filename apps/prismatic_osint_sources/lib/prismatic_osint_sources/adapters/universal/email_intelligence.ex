@@ -836,13 +836,13 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
         end)
 
         # Create company relationship if corporate
-        if intelligence.professional[:company] do
+        if Map.get(intelligence.professional, :company) do
           company_id = "company:#{intelligence.professional.domain}"
 
           PrismaticStorageKuzudb.put(adapter, company_id, %{
             name: intelligence.professional.company,
             domain: intelligence.professional.domain,
-            industry: intelligence.professional[:industry]
+            industry: Map.get(intelligence.professional, :industry)
           })
 
           PrismaticStorageKuzudb.create_relationship(
@@ -873,8 +873,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
           breach_count: length(intelligence.breaches),
           social_platforms:
             Enum.map(intelligence.social_profiles, & &1.platform) |> Enum.join(", "),
-          company: intelligence.professional[:company],
-          industry: intelligence.professional[:industry],
+          company: Map.get(intelligence.professional, :company),
+          industry: Map.get(intelligence.professional, :industry),
           collected_at: DateTime.to_iso8601(intelligence.timestamp),
           searchable_text: build_searchable_text(email, intelligence)
         }
@@ -891,8 +891,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
     parts = [
       email,
       intelligence.domain_info.domain,
-      intelligence.professional[:company],
-      intelligence.professional[:industry]
+      Map.get(intelligence.professional, :company),
+      Map.get(intelligence.professional, :industry)
     ]
 
     breach_names = Enum.map(intelligence.breaches, & &1.name)
@@ -1050,7 +1050,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
         _ -> []
       end
     end)
-    |> Enum.uniq_by(& &1[:id])
+    |> Enum.uniq_by(&Map.get(&1, :id))
   end
 
   defp extract_edges(results) do

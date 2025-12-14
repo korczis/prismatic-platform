@@ -551,8 +551,8 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprint do
 
     %{
       headers: security_headers,
-      tls_version: tls_info[:version],
-      cipher_suites: tls_info[:cipher_suites] || [],
+      tls_version: Map.get(tls_info, :version),
+      cipher_suites: Map.get(tls_info, :cipher_suites, []),
       vulnerabilities: vulnerabilities,
       misconfigurations: misconfigurations
     }

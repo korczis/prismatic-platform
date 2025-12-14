@@ -128,14 +128,24 @@ defmodule PrismaticCrawler.LLMExtractor do
 
   ## Examples
 
-      iex> html = "<div class='company'>ACME Corp</div>"
-      iex> schema = %{company_name: "Extract the company name"}
-      iex> LLMExtractor.extract_with_llm(html, schema)
+  When LLM is available (production):
+
+      LLMExtractor.extract_with_llm(html, schema)
       {:ok, %{
         data: %{company_name: "ACME Corp"},
         confidence: 0.95,
         method: :llm,
         fallback_used: false
+      }}
+
+  When LLM is unavailable (test/CI environment), falls back to CSS extraction:
+
+      LLMExtractor.extract_with_llm(html, schema)
+      {:ok, %{
+        data: %{},
+        confidence: 0.7,
+        method: :css,
+        fallback_used: true
       }}
 
   ## Returns
