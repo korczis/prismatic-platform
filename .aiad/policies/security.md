@@ -32,6 +32,21 @@ This policy defines security standards for AIAD operations.
 - Use secure secret storage (e.g., vault)
 - Rotate secrets regularly
 
+## Shell Escaping (CRITICAL)
+
+**See**: `shell-escaping-enforcement.md` for detailed policy.
+
+**Quick Reference** - GitLab API:
+```bash
+# ✅ CORRECT
+curl -s -H "Private-Token: $GITLAB_TOKEN" "https://gitlab.com/api/v4/..."
+
+# ❌ FORBIDDEN - causes 401 errors
+curl -s -H "PRIVATE-TOKEN: $(printenv GITLAB_TOKEN)" ...
+```
+
+**Enforcement**: ABSOLUTE - violations block commits
+
 ## Incident Response
 
 - Log security-relevant events
