@@ -98,7 +98,7 @@ defmodule Prismatic.Orchestration.ArtifactTest do
     end
 
     test "orders artifacts by timestamp descending" do
-      {:ok, artifact1} = Artifact.emit("session-1", nil, :test1, %{})
+      {:ok, _artifact1} = Artifact.emit("session-1", nil, :test1, %{})
       # Ensure different timestamps
       {:ok, artifact2} = Artifact.emit("session-1", nil, :test2, %{})
 
@@ -262,7 +262,7 @@ defmodule Prismatic.Orchestration.ArtifactTest do
   describe "invariants" do
     test "enforces required fields" do
       assert_raise ArgumentError, fn ->
-        %Artifact{}
+        struct!(Artifact, %{})
       end
     end
 
