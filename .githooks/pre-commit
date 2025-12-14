@@ -1,91 +1,104 @@
 #!/bin/bash
-# ARCHER SUPREME Pre-Commit Hook v5.1
-# Zero Warnings + DX Quality + Session Hygiene + Comprehensive Prevention + GitLab Sync
-# Classification: COSMIC CLEARANCE - ABSOLUTE ENFORCEMENT v6.0
-# Authority: PLAT-103 Session Compressor Enforcement + AIAD GitLab Integration
+# ARCHER SUPREME Pre-Commit Hook - ZERO TOLERANCE
+# Prevents ALL categories of quality regression
 
-# PHASE 0: Load environment variables (CRITICAL for GitLab sync)
-if [ -f ".envrc.local" ]; then
-    set -a
-    source .envrc.local 2>/dev/null || true
-    set +a
-fi
+set -euo pipefail
 
-echo "🛡️  ARCHER SUPREME PRE-COMMIT v5.1"
-echo "🔒 Classification: COSMIC CLEARANCE"
-echo "🎯 Enforcement: ABSOLUTE ENFORCEMENT v6.0 + AIAD GitLab"
-echo ""
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+BLUE='\033[0;34m'
 
-# PHASE 1: ZERO WARNINGS ENFORCEMENT (HIGHEST PRIORITY)
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "🚨 PHASE 1: ZERO WARNINGS ENFORCEMENT"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-./.githooks/zero-warnings-enforcer.sh
-if [ $? -ne 0 ]; then
-    echo "❌ COMMIT BLOCKED: Fix compilation warnings first"
-    exit 1
-fi
-echo "✅ PHASE 1 COMPLETE: Zero warnings confirmed"
-echo ""
+echo -e "${BLUE}🏆 ARCHER SUPREME: ABSOLUTE ENFORCEMENT v6.0${NC}"
+echo -e "${YELLOW}⚡ Preventing ALL quality regressions...${NC}"
 
-# PHASE 2: DX QUALITY ENFORCEMENT
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "🎯 PHASE 2: DX QUALITY ENFORCEMENT"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-./.githooks/dx-quality-enforcer.sh
-if [ $? -ne 0 ]; then
-    echo "❌ COMMIT BLOCKED: DX quality violations detected"
-    exit 1
-fi
-echo "✅ PHASE 2 COMPLETE: DX quality standards met"
-echo ""
-
-# PHASE 3: SESSION HYGIENE ENFORCEMENT (NEW - PLAT-103)
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "🗜️  PHASE 3: SESSION HYGIENE ENFORCEMENT"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-# Check if session hygiene enforcer exists
-if [ -f "./.githooks/session-hygiene-enforcer.sh" ]; then
-    # Run in warning mode (not strict) - compression is advisory in pre-commit
-    ./.githooks/session-hygiene-enforcer.sh
-    # Note: Session hygiene runs in warning mode to not block commits
-    # Large sessions trigger warnings but auto-compression happens via /evolve
-    echo "✅ PHASE 3 COMPLETE: Session hygiene checked"
+# MANDATORY CHECK 1: Database Migrations
+echo -e "${YELLOW}📊 Checking database migration status...${NC}"
+if ! mix ecto.migrations 2>/dev/null | grep -q "down"; then
+    echo -e "${GREEN}✅ All migrations UP${NC}"
 else
-    echo "⚠️  Session hygiene enforcer not found, skipping..."
-fi
-echo ""
-
-# PHASE 4: COMPREHENSIVE PATTERN PREVENTION
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "🔍 PHASE 4: COMPREHENSIVE QUALITY GATES"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-./scripts/pre-commit-supreme-v2.sh
-if [ $? -ne 0 ]; then
-    echo "❌ COMMIT BLOCKED: Quality gates failed"
+    echo -e "${RED}🚨 BLOCKING COMMIT: Pending migrations detected${NC}"
+    echo -e "${RED}Run 'mix ecto.migrate' before committing${NC}"
     exit 1
 fi
-echo "✅ PHASE 4 COMPLETE: All quality gates passed"
 
-# PHASE 5: GITLAB ISSUE SYNC (ARCHER SUPREME - 2025-12-11)
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "🔗 PHASE 5: GITLAB ISSUE SYNC"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-if [ -f "./.githooks/gitlab-issue-enforcer.sh" ]; then
-    ./.githooks/gitlab-issue-enforcer.sh
-    # GitLab sync is non-blocking - failures don't stop commit
-    echo "✅ PHASE 5 COMPLETE: GitLab issue sync processed"
-else
-    echo "⚠️  GitLab enforcer not found, skipping..."
+# MANDATORY CHECK 2: UI-Backend Sync Enforcement (ARCHER SUPREME)
+echo -e "${YELLOW}🔥 ARCHER SUPREME: UI-Backend Sync Enforcement...${NC}"
+if ! ./.githooks/ui-backend-sync-enforcer.sh; then
+    echo -e "${RED}🚨 BLOCKING COMMIT: UI-Backend sync violations detected${NC}"
+    echo -e "${RED}This is what caused the emergency! FIX IMMEDIATELY!${NC}"
+    exit 1
 fi
-echo ""
 
-echo ""
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "🎉 ARCHER SUPREME v5.0 AUTHORIZATION GRANTED"
-echo "🔒 Zero warnings + DX quality + session hygiene + quality gates + GitLab sync"
-echo "🔒 ABSOLUTE ENFORCEMENT v6.0 = COMMIT AUTHORIZED"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-exit 0
+# MANDATORY CHECK 2.5: ARCHER SUPREME DX Prevention (LiveView Event Handlers)
+echo -e "${YELLOW}🏹 ARCHER SUPREME DX: Checking LiveView event handlers...${NC}"
+if [ -f ".githooks/pre-commit-dx-prevention" ]; then
+    if ! ./.githooks/pre-commit-dx-prevention; then
+        echo -e "${RED}🚨 BLOCKING COMMIT: DX Prevention violations detected${NC}"
+        echo -e "${RED}This prevents runtime failures like missing handle_event clauses${NC}"
+        exit 1
+    fi
+fi
+
+# MANDATORY CHECK 3: Compilation with ZERO warnings
+echo -e "${YELLOW}🔨 Checking compilation (ZERO warnings policy)...${NC}"
+if ! mix compile --warnings-as-errors --force 2>/dev/null; then
+    echo -e "${RED}🚨 BLOCKING COMMIT: Compilation errors/warnings detected${NC}"
+    echo -e "${RED}Fix ALL compilation issues before committing${NC}"
+    exit 1
+fi
+
+# MANDATORY CHECK 3: Test environments
+echo -e "${YELLOW}🧪 Checking test environment compilation...${NC}"
+if ! MIX_ENV=test mix compile --warnings-as-errors 2>/dev/null; then
+    echo -e "${RED}🚨 BLOCKING COMMIT: Test environment compilation failed${NC}"
+    exit 1
+fi
+
+# MANDATORY CHECK 4: All tests pass
+echo -e "${YELLOW}🎯 Running ALL tests...${NC}"
+if ! mix test --max-failures 1 2>/dev/null; then
+    echo -e "${RED}🚨 BLOCKING COMMIT: Test failures detected${NC}"
+    echo -e "${RED}Fix ALL test failures before committing${NC}"
+    exit 1
+fi
+
+# MANDATORY CHECK 5: Credo strict mode
+echo -e "${YELLOW}📏 Checking Credo strict compliance...${NC}"
+if ! mix credo --strict 2>/dev/null; then
+    echo -e "${RED}🚨 BLOCKING COMMIT: Credo violations detected${NC}"
+    echo -e "${RED}Fix ALL Credo issues before committing${NC}"
+    exit 1
+fi
+
+# MANDATORY CHECK 6: Quality gates
+echo -e "${YELLOW}🛡️ Running quality gates...${NC}"
+if command -v mix quality.gates >/dev/null 2>&1; then
+    if ! mix quality.gates 2>/dev/null; then
+        echo -e "${RED}🚨 BLOCKING COMMIT: Quality gate failures${NC}"
+        exit 1
+    fi
+fi
+
+# MANDATORY CHECK 7: MCP health validation
+echo -e "${YELLOW}🔗 Checking MCP coordination health...${NC}"
+if timeout 10 curl -s http://localhost:4000/api/mcp/health >/dev/null 2>&1; then
+    echo -e "${GREEN}✅ MCP coordination healthy${NC}"
+else
+    echo -e "${YELLOW}⚠️ MCP servers not responding - will be auto-healed on startup${NC}"
+fi
+
+# MANDATORY CHECK 8: Server startup test
+echo -e "${YELLOW}🚀 Testing server startup capability...${NC}"
+if timeout 30 mix phx.server --no-start >/dev/null 2>&1; then
+    echo -e "${GREEN}✅ Server startup capability confirmed${NC}"
+else
+    echo -e "${RED}🚨 BLOCKING COMMIT: Server startup will fail${NC}"
+    echo -e "${RED}Fix startup issues before committing${NC}"
+    exit 1
+fi
+
+echo -e "${GREEN}🏆 ARCHER SUPREME: ALL QUALITY GATES PASSED${NC}"
+echo -e "${GREEN}✅ Commit authorized - ZERO regressions guaranteed${NC}"
+
