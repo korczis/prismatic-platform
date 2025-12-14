@@ -1,7 +1,7 @@
 # /test - Command Specification
 
 **Command**: `/test`
-**Agent**: `unknown`
+**Agent**: `test-specialist`
 **Category**: intelligence
 **Priority**: normal
 

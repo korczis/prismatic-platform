@@ -1,7 +1,7 @@
 # /validate - Command Specification
 
 **Command**: `/validate`
-**Agent**: `unknown`
+**Agent**: `quality-gate-enforcer`
 **Category**: deployment
 **Priority**: normal
 

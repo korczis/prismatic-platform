@@ -1,7 +1,7 @@
 # /web-crawler - Command Specification
 
 **Command**: `/web-crawler`
-**Agent**: `unknown`
+**Agent**: `osint-technical-security-specialist`
 **Category**: general
 **Priority**: normal
 

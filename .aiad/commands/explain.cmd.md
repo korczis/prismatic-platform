@@ -1,7 +1,7 @@
 # /explain - Command Specification
 
 **Command**: `/explain`
-**Agent**: `unknown`
+**Agent**: `explain-specialist`
 **Category**: intelligence
 **Priority**: normal
 

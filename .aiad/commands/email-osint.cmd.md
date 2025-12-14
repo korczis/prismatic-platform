@@ -1,7 +1,7 @@
 # /email-osint - Command Specification
 
 **Command**: `/email-osint`
-**Agent**: `unknown`
+**Agent**: `email-intelligence-specialist`
 **Category**: intelligence
 **Priority**: high
 

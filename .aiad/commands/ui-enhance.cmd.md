@@ -1,7 +1,7 @@
 # /ui-enhance - Command Specification
 
 **Command**: `/ui-enhance`
-**Agent**: `unknown`
+**Agent**: `ui-flowbite-specialist`
 **Category**: general
 **Priority**: normal
 

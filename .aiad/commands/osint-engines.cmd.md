@@ -1,7 +1,7 @@
 # /osint-engines - Command Specification
 
 **Command**: `/osint-engines`
-**Agent**: `unknown`
+**Agent**: `osint-engines-specialist`
 **Category**: intelligence
 **Priority**: high
 

@@ -1,7 +1,7 @@
 # /security-audit - Command Specification
 
 **Command**: `/security-audit`
-**Agent**: `unknown`
+**Agent**: `security-operations-specialist`
 **Category**: intelligence
 **Priority**: normal
 

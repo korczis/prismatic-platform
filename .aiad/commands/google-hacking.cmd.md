@@ -1,7 +1,7 @@
 # /google-hacking - Command Specification
 
 **Command**: `/google-hacking`
-**Agent**: `unknown`
+**Agent**: `osint-intelligence-operative`
 **Category**: intelligence
 **Priority**: high
 

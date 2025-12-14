@@ -1,7 +1,7 @@
 # /falcon-strike - Command Specification
 
 **Command**: `/falcon-strike`
-**Agent**: `unknown`
+**Agent**: `falcon-strike-specialist`
 **Category**: intelligence
 **Priority**: normal
 

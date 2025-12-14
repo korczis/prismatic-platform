@@ -1,7 +1,7 @@
 # /perf-profile - Command Specification
 
 **Command**: `/perf-profile`
-**Agent**: `unknown`
+**Agent**: `performance-monitoring-specialist`
 **Category**: intelligence
 **Priority**: normal
 

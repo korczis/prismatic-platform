@@ -1,7 +1,7 @@
 # /fix - Command Specification
 
 **Command**: `/fix`
-**Agent**: `unknown`
+**Agent**: `fix-specialist`
 **Category**: intelligence
 **Priority**: normal
 

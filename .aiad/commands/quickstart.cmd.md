@@ -1,7 +1,7 @@
 # /quickstart - Command Specification
 
 **Command**: `/quickstart`
-**Agent**: `unknown`
+**Agent**: `quickstart-specialist`
 **Category**: intelligence
 **Priority**: normal
 

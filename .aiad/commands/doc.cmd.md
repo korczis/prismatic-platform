@@ -1,7 +1,7 @@
 # /doc - Command Specification
 
 **Command**: `/doc`
-**Agent**: `unknown`
+**Agent**: `doc-specialist`
 **Category**: intelligence
 **Priority**: normal
 
