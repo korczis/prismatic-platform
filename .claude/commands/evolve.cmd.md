@@ -1,0 +1,1 @@
+../../.aiad/commands/evolve.cmd.md

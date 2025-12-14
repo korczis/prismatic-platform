@@ -1,10 +1,10 @@
 # /evolve - Self-Evolving AIAD Ecosystem Intelligence
 
 **Command**: `/evolve`
-**Version**: 3.0.0 (META-EVOLUTION BREAKTHROUGH)
-**Authority**: SUPREME + SELF-RECURSIVE
-**Updated**: 2025-12-03 (Self-Evolution Capability Achieved)
-**Classification**: LIVING INTELLIGENCE | META-EVOLUTION | SELF-RECURSIVE OPTIMIZATION
+**Version**: 4.0.0 (EVOLUTION FRAMEWORK ORCHESTRATION)
+**Authority**: SUPREME + SELF-RECURSIVE + EVOLUTION COORDINATION
+**Updated**: 2025-12-14 (Evolution Framework Integration)
+**Classification**: LIVING INTELLIGENCE | META-EVOLUTION | EVOLUTION ORCHESTRATION
 
 ## Command Specification
 
@@ -13,7 +13,7 @@ command-spec:
   name: evolve
   description: "Self-evolving AIAD ecosystem intelligence with recursive optimization and meta-learning"
   authority: supreme
-  version: "3.0.0"
+  version: "4.0.0"
   classification: ["meta-evolution", "self-recursive", "living-intelligence"]
 
   meta_capabilities:
@@ -27,8 +27,8 @@ command-spec:
       type: enum
       required: false
       default: "intelligent"
-      values: ["intelligent", "self-evolve", "meta-analyze", "recursive", "full", "analyze", "quick", "execute"]
-      description: "Evolution mode with AI-powered intelligence selection"
+      values: ["intelligent", "self-evolve", "meta-analyze", "recursive", "full", "analyze", "quick", "execute", "mycelialize", "mendelize", "darwinize", "orchestrate"]
+      description: "Evolution mode with AI-powered intelligence selection and evolution mechanism orchestration"
 
     - name: scope
       type: array
@@ -140,7 +140,71 @@ command-spec:
       - improve_coordination_protocols
       - amplify_collective_intelligence
 
-## Revolutionary Features (v3.0.0)
+## Evolution Framework Integration (v4.0.0)
+
+### 1. Evolution Mechanism Orchestration
+
+The `/evolve` command now orchestrates three specialized evolution mechanisms through the abstract evolution framework:
+
+```elixir
+defmodule Prismatic.Evolution.Orchestrator do
+  @doc "Orchestrate multiple evolution mechanisms"
+  def orchestrate_evolution(mode, scope, opts) do
+    case mode do
+      "mycelialize" ->
+        Prismatic.Evolution.Mechanisms.Mycelial.evolve(scope, opts)
+
+      "mendelize" ->
+        Prismatic.Evolution.Mechanisms.Mendelian.evolve(scope, opts)
+
+      "darwinize" ->
+        Prismatic.Evolution.Mechanisms.Darwinian.evolve(scope, opts)
+
+      "orchestrate" ->
+        # Run all mechanisms in parallel
+        run_parallel_evolution([
+          {:mycelial, scope, opts},
+          {:mendelian, scope, opts},
+          {:darwinian, scope, opts}
+        ])
+
+      _ ->
+        # Default intelligent evolution with mechanism selection
+        select_optimal_mechanism(scope, opts)
+    end
+  end
+
+  defp run_parallel_evolution(mechanisms) do
+    mechanisms
+    |> Task.async_stream(fn {type, scope, opts} ->
+      case type do
+        :mycelial -> Prismatic.Evolution.Mechanisms.Mycelial.evolve(scope, opts)
+        :mendelian -> Prismatic.Evolution.Mechanisms.Mendelian.evolve(scope, opts)
+        :darwinian -> Prismatic.Evolution.Mechanisms.Darwinian.evolve(scope, opts)
+      end
+    end, timeout: 300_000, max_concurrency: 3)
+    |> Enum.to_list()
+    |> synthesize_results()
+  end
+end
+```
+
+### 2. Evolution Framework Usage
+
+```bash
+# Use specific evolution mechanisms
+/evolve --mode mycelialize --scope platform --generations 5
+/evolve --mode mendelize --scope quality-patterns --generations 10
+/evolve --mode darwinize --scope production --environment production
+
+# Orchestrate all mechanisms in parallel
+/evolve --mode orchestrate --scope ecosystem --detailed
+
+# Intelligent mechanism selection (default)
+/evolve --scope platform  # AI selects optimal mechanism
+```
+
+## Revolutionary Features (v4.0.0)
 
 ### 1. Self-Evolution Engine
 
@@ -279,6 +343,44 @@ apply_learned_optimizations "$HIGH_IMPACT_PATTERNS" --validate --measure-impact
 
 # Recursive improvement based on learning
 recursive_optimize_based_on_learning --depth 3 --intelligence-amplification
+```
+
+## Evolution Orchestration Usage (v4.0.0)
+
+### Mechanism-Specific Evolution
+```bash
+# Mycelial network evolution (pattern propagation)
+/evolve --mode mycelialize --scope platform --bidirectional --discover-emergence
+
+# Mendelian genetic evolution (inheritance & crossover)
+/evolve --mode mendelize --scope quality-patterns --crossover-rate 0.8 --mutation-rate 0.1
+
+# Darwinian natural selection (survival of fittest)
+/evolve --mode darwinize --scope production --environment production --selection-pressure 0.4
+```
+
+### Multi-Mechanism Orchestration
+```bash
+# Run all mechanisms in parallel for maximum evolution
+/evolve --mode orchestrate --scope ecosystem --detailed
+
+# AI-powered mechanism selection based on context
+/evolve --scope platform --intelligence-amplification true  # Auto-selects best mechanism
+
+# Hierarchical evolution: Mycelial → Mendelian → Darwinian
+/evolve --mode intelligent --recursive-depth 3 --meta-level 2
+```
+
+### Framework Integration Examples
+```bash
+# Quality-focused evolution using Mendelian genetics
+/evolve --mode mendelize --scope quality-patterns --fitness-threshold 0.95
+
+# Network health using Mycelial propagation
+/evolve --mode mycelialize --scope platform --network health-optimization
+
+# Production optimization using Darwinian selection
+/evolve --mode darwinize --scope production --environment production --survival-rate 0.5
 ```
 
 ## Revolutionary Usage Examples

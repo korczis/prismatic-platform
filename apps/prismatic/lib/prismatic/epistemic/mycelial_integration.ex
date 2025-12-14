@@ -24,7 +24,8 @@ defmodule Prismatic.Epistemic.MycelialIntegration do
 
   require Logger
 
-  alias Prismatic.Epistemic.{SourceSpec, Assertion, ConflictDetector, Entity}
+  alias Prismatic.Epistemic.{SourceSpec, Assertion, ConflictDetector}
+  # Reserved for future use: alias Prismatic.Epistemic.Entity
 
   @mycelial_namespace :epistemic_pipeline
 

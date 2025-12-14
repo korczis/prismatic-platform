@@ -1,10 +1,10 @@
 # /mycelialize - Mycelial Pattern Propagation Command
 
 **Command**: `/mycelialize`
-**Version**: 1.0.0
-**Authority**: STRATEGIC OPERATIONAL
-**Classification**: EVOLUTIONARY OPERATIONAL | PATTERN PROPAGATION
-**Created**: 2025-11-27 (ALPHA SQUAD STEROIDS MODE)
+**Version**: 2.0.0 (EVOLUTION FRAMEWORK INTEGRATION)
+**Authority**: SUPREME EVOLUTION
+**Classification**: NETWORK EVOLUTION | PATTERN PROPAGATION | ORGANIC INTELLIGENCE
+**Updated**: 2025-12-14 (ARCHER SUPREME Enhancement)
 
 ## Command Specification
 
@@ -26,8 +26,8 @@ command-spec:
       position: 1
       required: true
       type: enum
-      values: ["propagate", "analyze", "connect", "heal", "evolve", "status"]
-      description: "Mycelial network action to perform"
+      values: ["propagate", "adapt", "discover", "network", "analyze", "status"]
+      description: "Mycelial network evolution action to perform"
 
     - name: scope
       position: 2
@@ -48,11 +48,23 @@ command-spec:
       default: false
       description: "Activate emergence detection algorithms"
 
-    - name: "--generation"
+    - name: "--generations"
       type: integer
       required: false
-      default: 1
-      description: "Evolutionary generation for pattern evolution"
+      default: 3
+      description: "Number of evolution generations to run"
+
+    - name: "--population-size"
+      type: integer
+      required: false
+      default: 20
+      description: "Population size for evolution"
+
+    - name: "--fitness-threshold"
+      type: float
+      required: false
+      default: 0.8
+      description: "Minimum fitness threshold for propagation"
 
     - name: "--detailed"
       type: boolean
@@ -73,10 +85,12 @@ command-spec:
       description: "Preview operations without executing"
 
   metadata:
-    category: "orchestration"
-    priority: "high"
-    source: ".claude/commands/mycelialize.md"
-    aiad_version: "1.0.0"
+    category: "evolution"
+    priority: "supreme"
+    source: ".claude/commands/mycelialize.cmd.md"
+    aiad_version: "2.0.0"
+    evolution_framework: "prismatic.evolution"
+    evolution_mechanism: "Prismatic.Evolution.Mechanisms.Mycelial"
 ```
 
 ## Overview
@@ -91,54 +105,54 @@ command-spec:
 
 Central command for mycelial network operations enabling biological-inspired pattern propagation, emergent behavior detection, and cross-domain coordination across the Prismatic ecosystem.
 
-## Actions
+## Evolution Actions (Framework Integration v2.0)
 
 ### propagate
-Spread successful patterns across the ecosystem domains.
+Run mycelial network propagation evolution cycles using the abstract evolution framework.
 
 ```bash
-/mycelialize propagate quality-patterns --scope platform
-/mycelialize propagate osint-success --scope nabla,catch --bidirectional
+/mycelialize propagate --scope platform --generations 5 --population-size 50
+/mycelialize propagate quality-patterns --fitness-threshold 0.9 --bidirectional
+```
+
+### adapt
+Adapt patterns to local network conditions using evolutionary pressure.
+
+```bash
+/mycelialize adapt osint-patterns --scope nabla,catch --generations 3
+/mycelialize adapt --discover-emergence --detailed
+```
+
+### discover
+Discover emergent network behaviors through evolutionary analysis.
+
+```bash
+/mycelialize discover --scope ecosystem --generations 10 --async
+/mycelialize discover network-topology --fitness-threshold 0.85
+```
+
+### network
+Analyze and optimize network topology using evolutionary algorithms.
+
+```bash
+/mycelialize network --scope platform --generations 7
+/mycelialize network health-optimization --detailed --dry-run
 ```
 
 ### analyze
-Discover emergent patterns in the codebase and agent network.
+Comprehensive evolutionary analysis of mycelial network patterns.
 
 ```bash
-/mycelialize analyze --discover-emergence
-/mycelialize analyze osint-domain --detailed
-```
-
-### connect
-Establish mycelial network connections between domains.
-
-```bash
-/mycelialize connect storage web --bidirectional
-/mycelialize connect osint nabla catch
-```
-
-### heal
-Repair broken pattern connections and optimize network health.
-
-```bash
-/mycelialize heal broken-links
-/mycelialize heal network-topology --dry-run
-```
-
-### evolve
-Trigger evolutionary pattern improvements across generations.
-
-```bash
-/mycelialize evolve --generation 3
-/mycelialize evolve osint-patterns --scope platform
+/mycelialize analyze --scope all --discover-emergence --detailed
+/mycelialize analyze propagation-effectiveness --generations 5
 ```
 
 ### status
-Show mycelial network health and topology.
+Show mycelial network status with evolutionary metrics.
 
 ```bash
 /mycelialize status
-/mycelialize status --detailed
+/mycelialize status --detailed --scope ecosystem
 ```
 
 ## Command Workflow

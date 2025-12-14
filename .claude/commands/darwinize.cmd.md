@@ -1,10 +1,10 @@
 # /darwinize - Darwinian Evolution Command
 
 **Command**: `/darwinize`
-**Version**: 1.0.0
-**Authority**: DARWINIAN EVOLUTION OPERATIONAL
-**Classification**: EVOLUTIONARY OPTIMIZATION | NATURAL SELECTION | IR/PVM INTEGRATION
-**Created**: 2025-12-14 (ARCHER SUPREME EVOLUTIONARY ENGINEERING)
+**Version**: 2.0.0 (EVOLUTION FRAMEWORK INTEGRATION)
+**Authority**: SUPREME EVOLUTION
+**Classification**: NATURAL SELECTION | ADAPTATION | ENVIRONMENTAL PRESSURE
+**Updated**: 2025-12-14 (ARCHER SUPREME Enhancement)
 
 ## Command Specification
 
@@ -12,7 +12,7 @@
 command-spec:
   id: "darwinize"
   name: "/darwinize"
-  version: "1.0.0"
+  version: "2.0.0"
   agent: "darwinian-evolution-coordinator"
 
   invocation:
@@ -132,7 +132,9 @@ command-spec:
     category: "evolutionary-computation"
     priority: "critical"
     source: ".claude/commands/darwinize.cmd.md"
-    aiad_version: "1.0.0"
+    aiad_version: "2.0.0"
+    evolution_framework: "prismatic.evolution"
+    evolution_mechanism: "Prismatic.Evolution.Mechanisms.Darwinian"
 ```
 
 ## Overview

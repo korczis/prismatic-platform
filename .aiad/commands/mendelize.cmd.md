@@ -1,10 +1,10 @@
 # /mendelize - Mendelian Genetic Algorithm Command
 
 **Command**: `/mendelize`
-**Version**: 1.0.0
-**Authority**: GENETIC ALGORITHM OPERATIONAL
-**Classification**: EVOLUTIONARY COMPUTATION | GENETIC OPTIMIZATION
-**Created**: 2025-12-08 (ARCHER SUPREME GENETIC ENGINEERING)
+**Version**: 2.0.0 (EVOLUTION FRAMEWORK INTEGRATION)
+**Authority**: SUPREME EVOLUTION
+**Classification**: GENETIC EVOLUTION | INHERITANCE PATTERNS | ADAPTIVE MUTATION
+**Updated**: 2025-12-14 (ARCHER SUPREME Enhancement)
 
 ## Command Specification
 
@@ -94,7 +94,9 @@ command-spec:
     category: "genetic-algorithms"
     priority: "high"
     source: ".aiad/commands/mendelize.cmd.md"
-    aiad_version: "1.0.0"
+    aiad_version: "2.0.0"
+    evolution_framework: "prismatic.evolution"
+    evolution_mechanism: "Prismatic.Evolution.Mechanisms.Mendelian"
 ```
 
 ## Overview
