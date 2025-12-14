@@ -623,7 +623,8 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
   end
 
   # Telemetry event handler
-  defp handle_telemetry_event([:prismatic_storage_duckdb, :query, :stop], measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event([:prismatic_storage_duckdb, :query, :stop], measurements, metadata, _config) do
     query_data = %{
       sql: metadata.sql,
       query_type: metadata.query_type,
@@ -634,15 +635,15 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
     send(self(), {:telemetry_query, query_data})
   end
 
-  defp handle_telemetry_event([:prismatic_storage_duckdb, :health, :check], _measurements, metadata, _config) do
+  def handle_telemetry_event([:prismatic_storage_duckdb, :health, :check], _measurements, metadata, _config) do
     send(self(), {:telemetry_health, metadata})
   end
 
-  defp handle_telemetry_event([:prismatic_storage_duckdb, :performance, :degraded], _measurements, metadata, _config) do
+  def handle_telemetry_event([:prismatic_storage_duckdb, :performance, :degraded], _measurements, metadata, _config) do
     send(self(), {:telemetry_alert, metadata})
   end
 
-  defp handle_telemetry_event(
+  def handle_telemetry_event(
          [:prismatic_storage_duckdb, :error, :threshold_exceeded],
          _measurements,
          metadata,
@@ -651,7 +652,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
     send(self(), {:telemetry_alert, metadata})
   end
 
-  defp handle_telemetry_event(_event, _measurements, _metadata, _config) do
+  def handle_telemetry_event(_event, _measurements, _metadata, _config) do
     :ok
   end
 end
