@@ -70,7 +70,7 @@ defmodule PrismaticWeb.LLM.CLI.StreamerTest do
 
   describe "module structure" do
     test "module is defined and has required functions" do
-      assert function_exported?(Streamer, :stream_response, 3)
+      assert function_exported?(PrismaticWeb.LLM.CLI.Streamer, :stream_response, 3)
     end
 
     test "accepts messages list with various roles" do

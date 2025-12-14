@@ -80,7 +80,9 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapterTest do
       System.put_env("OLLAMA_HOST", "http://localhost:#{bypass.port}")
 
       Bypass.expect_once(bypass, "GET", "/v1/models", fn conn ->
-        Plug.Conn.resp(conn, 200, ~s({"data":[{"id":"llama3.1:8b"},{"id":"mistral:7b"}]}))
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, ~s({"data":[{"id":"llama3.1:8b"},{"id":"mistral:7b"}]}))
       end)
 
       {:ok, info} = BackendAdapter.health_check(:ollama)
@@ -95,7 +97,9 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapterTest do
       System.put_env("LMSTUDIO_HOST", "http://localhost:#{bypass.port}")
 
       Bypass.expect_once(bypass, "GET", "/v1/models", fn conn ->
-        Plug.Conn.resp(conn, 200, ~s({"data":[{"id":"local-model"}]}))
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, ~s({"data":[{"id":"local-model"}]}))
       end)
 
       {:ok, info} = BackendAdapter.health_check(:lmstudio)
@@ -148,7 +152,9 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapterTest do
       System.delete_env("OPENROUTER_API_KEY")
 
       Bypass.expect_once(bypass, "GET", "/v1/models", fn conn ->
-        Plug.Conn.resp(conn, 200, ~s({"data":[{"id":"llama3.1:8b"}]}))
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, ~s({"data":[{"id":"llama3.1:8b"}]}))
       end)
 
       {:ok, info} = BackendAdapter.detect_available_backend()
@@ -170,7 +176,9 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapterTest do
       System.put_env("OLLAMA_HOST", "http://localhost:#{bypass.port}")
 
       Bypass.expect_once(bypass, "GET", "/v1/models", fn conn ->
-        Plug.Conn.resp(conn, 200, ~s({"data":[{"id":"llama3.1:8b"},{"id":"codellama:7b"}]}))
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, ~s({"data":[{"id":"llama3.1:8b"},{"id":"codellama:7b"}]}))
       end)
 
       {:ok, models} = BackendAdapter.list_models(:ollama)
