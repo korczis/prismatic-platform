@@ -308,7 +308,8 @@ defmodule Prismatic.Mycelium.Bootstrap do
   # Telemetry Handlers
   # ============================================================================
 
-  defp handle_propagation_start(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_propagation_start(_event, measurements, metadata, _config) do
     scope = Map.get(metadata, :scope)
     pattern_count = Map.get(measurements, :pattern_count, 0)
 
@@ -317,7 +318,8 @@ defmodule Prismatic.Mycelium.Bootstrap do
     )
   end
 
-  defp handle_propagation_stop(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_propagation_stop(_event, measurements, metadata, _config) do
     duration = Map.get(measurements, :duration, 0)
     duration_ms = div(duration, 1_000_000)
     scope = Map.get(metadata, :scope)
@@ -329,7 +331,8 @@ defmodule Prismatic.Mycelium.Bootstrap do
     )
   end
 
-  defp handle_evolution_complete(_event, measurements, metadata, _config) do
+  @doc false
+  def handle_evolution_complete(_event, measurements, metadata, _config) do
     generation = Map.get(metadata, :generation)
     fitness_delta = Map.get(measurements, :fitness_delta, 0)
 
@@ -339,7 +342,8 @@ defmodule Prismatic.Mycelium.Bootstrap do
     )
   end
 
-  defp handle_health_check(_event, measurements, _metadata, _config) do
+  @doc false
+  def handle_health_check(_event, measurements, _metadata, _config) do
     health_pct = Map.get(measurements, :health_percentage, 0)
 
     if health_pct < 90 do

@@ -108,8 +108,8 @@ defmodule Prismatic.GitLab.Orchestrator do
   def create_session_issue(session_data) do
     operation_context = %{
       type: :session_track,
-      session_id: session_data[:id] || generate_session_id(),
-      description: session_data[:description] || "Claude Code Session",
+      session_id: Map.get(session_data, :id) || generate_session_id(),
+      description: Map.get(session_data, :description, "Claude Code Session"),
       context: sanitize_session_context(session_data),
       requested_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
@@ -512,7 +512,7 @@ defmodule Prismatic.GitLab.Orchestrator do
     timestamp = DateTime.utc_now() |> DateTime.to_date() |> Date.to_string()
 
     %{
-      title: "[Session] #{timestamp}: #{operation_context[:description] || "Claude Code Session"}",
+      title: "[Session] #{timestamp}: #{Map.get(operation_context, :description, "Claude Code Session")}",
       description: """
       # Claude Code Session Tracking
 
@@ -521,7 +521,7 @@ defmodule Prismatic.GitLab.Orchestrator do
       **Type**: MCP-Orchestrated Session (ARCHER SUPREME)
 
       ## Initial Context
-      #{operation_context.context[:initial_context] || "No initial context provided"}
+      #{Map.get(operation_context.context, :initial_context, "No initial context provided")}
 
       ## Progress Tracking
       This issue is automatically updated via GitLab Orchestrator.
@@ -535,14 +535,16 @@ defmodule Prismatic.GitLab.Orchestrator do
   end
 
   defp format_progress_comment(action, progress) do
+    notes = Map.get(progress, :notes)
+
     """
     ## Progress Update: #{action}
 
     **Time**: #{DateTime.utc_now() |> DateTime.to_iso8601()}
-    **Progress**: #{progress[:percentage] || 0}% complete
-    **Status**: #{progress[:status] || :in_progress}
+    **Progress**: #{Map.get(progress, :percentage, 0)}% complete
+    **Status**: #{Map.get(progress, :status, :in_progress)}
 
-    #{if progress[:notes], do: "**Notes**: #{progress[:notes]}", else: ""}
+    #{if notes, do: "**Notes**: #{notes}", else: ""}
 
     ---
     *Updated via GitLab Orchestrator - MCP Coordination*

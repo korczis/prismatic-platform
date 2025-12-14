@@ -350,7 +350,8 @@ defmodule Prismatic.Evolution.Coordination do
     Logger.debug("🔗 Evolution telemetry initialized")
   end
 
-  defp handle_telemetry_event(event, measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event(event, measurements, metadata, _config) do
     Logger.debug("📊 Evolution telemetry: #{inspect(event)} - #{inspect(measurements)}")
 
     # Emit to platform telemetry system

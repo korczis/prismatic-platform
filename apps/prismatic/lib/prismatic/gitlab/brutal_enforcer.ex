@@ -175,11 +175,11 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
       |> Enum.map(&create_emergency_issue/1)
       |> Enum.group_by(fn {status, _} -> status end)
 
-    Logger.info("[BrutalEnforcer] Emergency complete: #{length(results[:ok] || [])} recovered")
+    Logger.info("[BrutalEnforcer] Emergency complete: #{length(Map.get(results, :ok, []))} recovered")
 
     %{
-      recovered: length(results[:ok] || []),
-      failed: length(results[:error] || []),
+      recovered: length(Map.get(results, :ok, [])),
+      failed: length(Map.get(results, :error, [])),
       total: length(orphaned_operations)
     }
   end
@@ -187,7 +187,7 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
   # Private functions
 
   defp build_issue_data(operation_type, context, metadata) do
-    operation_config = @operation_types[operation_type] || @operation_types[:emergency]
+    operation_config = Map.get(@operation_types, operation_type) || Map.get(@operation_types, :emergency)
 
     title = generate_issue_title(operation_type, context)
     description = generate_issue_description(operation_type, context, metadata)

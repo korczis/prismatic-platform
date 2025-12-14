@@ -108,7 +108,7 @@ defmodule Mix.Tasks.Aiad.Index do
     pipelines = index_directory(Path.join(base_path, "pipelines"), "*.pipe.md", :pipeline, opts)
     workflows = index_directory(Path.join(base_path, "workflows"), "*.workflow.md", :workflow, opts)
     prompts = index_directory(Path.join(claude_path, "prompts"), "*.md", :prompt, opts)
-              |> Enum.reject(fn e -> Path.basename(e[:source] || "") == "README.md" end)
+              |> Enum.reject(fn e -> Path.basename(Map.get(e, :source, "")) == "README.md" end)
 
     entities = %{
       agents: agents,
@@ -145,8 +145,8 @@ defmodule Mix.Tasks.Aiad.Index do
         orphan_commands: length(Map.get(xrefs, :orphan_commands, []))
       },
       validation: %{
-        status: validation[:status],
-        total_issues: validation[:total_issues] || 0
+        status: Map.get(validation, :status),
+        total_issues: Map.get(validation, :total_issues, 0)
       },
       quality_score: calculate_quality_score(validation),
       generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
@@ -193,28 +193,28 @@ defmodule Mix.Tasks.Aiad.Index do
   end
 
   defp generate_cross_references(entities) do
-    commands = entities[:commands] || []
+    commands = Map.get(entities, :commands, [])
 
     # Simple cross-reference: count commands that have agent references in filename
-    agent_ids = (entities[:agents] || []) |> Enum.map(fn a -> a[:id] end) |> MapSet.new()
+    agent_ids = Map.get(entities, :agents, []) |> Enum.map(fn a -> Map.get(a, :id) end) |> MapSet.new()
 
     orphans = commands
     |> Enum.filter(fn cmd ->
-      cmd_id = cmd[:id]
+      cmd_id = Map.get(cmd, :id)
       # Simple heuristic: command is orphan if we can't find matching agent
       not MapSet.member?(agent_ids, cmd_id) and
       not MapSet.member?(agent_ids, "#{cmd_id}-specialist") and
       not MapSet.member?(agent_ids, "#{cmd_id}-commander")
     end)
-    |> Enum.map(fn cmd -> cmd[:id] end)
+    |> Enum.map(fn cmd -> Map.get(cmd, :id) end)
 
     %{
       total: length(commands),
       orphan_commands: orphans,
       statistics: %{
         commands_with_agents: length(commands) - length(orphans),
-        pipelines_with_agents: length(entities[:pipelines] || []),
-        workflows_with_references: length(entities[:workflows] || [])
+        pipelines_with_agents: length(Map.get(entities, :pipelines, [])),
+        workflows_with_references: length(Map.get(entities, :workflows, []))
       }
     }
   end
@@ -255,14 +255,14 @@ defmodule Mix.Tasks.Aiad.Index do
   end
 
   defp display_summary(summary) do
-    counts = summary[:counts]
+    counts = Map.get(summary, :counts, %{})
 
     Mix.shell().info("Entity Counts:")
-    Mix.shell().info("  Agents:    #{counts[:agents]}")
-    Mix.shell().info("  Commands:  #{counts[:commands]}")
-    Mix.shell().info("  Pipelines: #{counts[:pipelines]}")
-    Mix.shell().info("  Workflows: #{counts[:workflows]}")
-    Mix.shell().info("  Prompts:   #{counts[:prompts]}")
+    Mix.shell().info("  Agents:    #{Map.get(counts, :agents, 0)}")
+    Mix.shell().info("  Commands:  #{Map.get(counts, :commands, 0)}")
+    Mix.shell().info("  Pipelines: #{Map.get(counts, :pipelines, 0)}")
+    Mix.shell().info("  Workflows: #{Map.get(counts, :workflows, 0)}")
+    Mix.shell().info("  Prompts:   #{Map.get(counts, :prompts, 0)}")
     Mix.shell().info("")
 
     total = Enum.sum(Map.values(counts))
@@ -271,25 +271,25 @@ defmodule Mix.Tasks.Aiad.Index do
     Mix.shell().info("-" |> String.duplicate(60))
     Mix.shell().info("")
 
-    xref = summary[:cross_references]
+    xref = Map.get(summary, :cross_references, %{})
     Mix.shell().info("Cross-References:")
-    Mix.shell().info("  Total:           #{xref[:total]}")
+    Mix.shell().info("  Total:           #{Map.get(xref, :total, 0)}")
 
-    if xref[:orphan_commands] > 0 do
-      Mix.shell().error("  Orphan commands: #{xref[:orphan_commands]} (WARNING)")
+    if Map.get(xref, :orphan_commands, 0) > 0 do
+      Mix.shell().error("  Orphan commands: #{Map.get(xref, :orphan_commands, 0)} (WARNING)")
     else
       Mix.shell().info("  Orphan commands: 0 (OK)")
     end
 
     Mix.shell().info("")
 
-    validation = summary[:validation]
+    validation = Map.get(summary, :validation, %{})
     Mix.shell().info("Validation:")
-    Mix.shell().info("  Status:       #{validation[:status]}")
-    Mix.shell().info("  Total issues: #{validation[:total_issues]}")
+    Mix.shell().info("  Status:       #{Map.get(validation, :status)}")
+    Mix.shell().info("  Total issues: #{Map.get(validation, :total_issues, 0)}")
     Mix.shell().info("")
 
-    Mix.shell().info("Quality Score: #{summary[:quality_score]}/100")
+    Mix.shell().info("Quality Score: #{Map.get(summary, :quality_score, 0)}/100")
   end
 
   defp show_help do

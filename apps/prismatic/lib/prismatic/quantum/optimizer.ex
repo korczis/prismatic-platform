@@ -529,7 +529,7 @@ defmodule Prismatic.Quantum.Optimizer do
     # Generate neighbor with quantum-inspired mutation
     mutation_strength = temperature * 0.1
 
-    case problem[:type] do
+    case Map.get(problem, :type) do
       :agent_assignment ->
         mutate_agent_assignment(solution, mutation_strength)
 
@@ -890,7 +890,7 @@ defmodule Prismatic.Quantum.Optimizer do
   # ============================================================================
 
   defp initialize_solution(problem) do
-    case problem[:type] do
+    case Map.get(problem, :type) do
       :agent_assignment ->
         agents = Map.get(problem, :agents, [])
         tasks = Map.get(problem, :tasks, [])
@@ -917,7 +917,7 @@ defmodule Prismatic.Quantum.Optimizer do
   end
 
   defp calculate_energy(solution, problem) do
-    case problem[:type] do
+    case Map.get(problem, :type) do
       :agent_assignment ->
         calculate_assignment_energy(solution, problem)
 
@@ -987,7 +987,7 @@ defmodule Prismatic.Quantum.Optimizer do
   defp calculate_generic_energy(_, _), do: 0.0
 
   defp get_num_variables(problem) do
-    case problem[:type] do
+    case Map.get(problem, :type) do
       :agent_assignment ->
         length(Map.get(problem, :agents, []))
 

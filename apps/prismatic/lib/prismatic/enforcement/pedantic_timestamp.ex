@@ -417,7 +417,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
   end
 
   defp execute_violation_fixes(violations) do
-    grouped_by_file = Enum.group_by(violations, & &1[:file])
+    grouped_by_file = Enum.group_by(violations, &Map.get(&1, :file))
 
     results = Enum.map(grouped_by_file, fn {filepath, file_violations} ->
       Logger.info("[PedanticTimestamp] 🔧 Fixing #{length(file_violations)} violations in #{filepath}")
@@ -492,7 +492,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
   end
 
   defp summarize_violations(violations) do
-    violation_types = Enum.group_by(violations, & &1[:type])
+    violation_types = Enum.group_by(violations, &Map.get(&1, :type))
 
     summary = Enum.map(violation_types, fn {type, type_violations} ->
       "#{length(type_violations)} #{type} violations"

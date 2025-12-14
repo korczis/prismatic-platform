@@ -95,8 +95,8 @@ defmodule Prismatic.GitLab.SecureSessionStore do
         # Store with TTL
         entry = %{
           session_id: session_id,
-          gitlab_iid: gitlab_data[:gitlab_iid],
-          gitlab_url: sanitize_url(gitlab_data[:gitlab_url]),
+          gitlab_iid: Map.get(gitlab_data, :gitlab_iid),
+          gitlab_url: sanitize_url(Map.get(gitlab_data, :gitlab_url)),
           created_at: DateTime.utc_now() |> DateTime.truncate(:second),
           expires_at: DateTime.add(DateTime.utc_now(), @session_ttl, :millisecond)
         }

@@ -1158,8 +1158,9 @@ defmodule Prismatic.Genetics.Commander do
     end
   end
 
+  @doc false
   @spec handle_telemetry_event(list(atom()), map(), map(), term()) :: :ok
-  defp handle_telemetry_event(event, measurements, metadata, _config) do
+  def handle_telemetry_event(event, measurements, metadata, _config) do
     Logger.debug("Genetics telemetry event",
       event: event,
       measurements: measurements,

@@ -350,17 +350,18 @@ defmodule Prismatic.ResourcePredictor do
     )
   end
 
-  defp handle_telemetry_event([:vm, :memory], measurements, _metadata, _config) do
+  @doc false
+  def handle_telemetry_event([:vm, :memory], measurements, _metadata, _config) do
     total_memory = measurements.total / 1_024 / 1_024
     record_metric(:memory_usage, total_memory)
   end
 
-  defp handle_telemetry_event([:vm, :system_counts], measurements, _metadata, _config) do
+  def handle_telemetry_event([:vm, :system_counts], measurements, _metadata, _config) do
     process_count = measurements.process_count
     record_metric(:process_count, process_count * 1.0)
   end
 
-  defp handle_telemetry_event(
+  def handle_telemetry_event(
          [:prismatic, :investigations, :run, :complete],
          _measurements,
          _metadata,

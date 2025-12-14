@@ -175,7 +175,8 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     )
   end
 
-  defp handle_telemetry_event(event_name, measurements, metadata, pid) do
+  @doc false
+  def handle_telemetry_event(event_name, measurements, metadata, pid) do
     send(pid, {:telemetry_event, event_name, measurements, metadata})
   end
 

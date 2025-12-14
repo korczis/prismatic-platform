@@ -252,7 +252,8 @@ defmodule Prismatic.Issues.AutoSync do
     )
   end
 
-  defp handle_issue_completed_event(_event, _measurements, metadata, _config) do
+  @doc false
+  def handle_issue_completed_event(_event, _measurements, metadata, _config) do
     if Process.whereis(__MODULE__) do
       issue_id = Map.get(metadata, :issue_id, "unknown")
       notify_issue_completed(issue_id)

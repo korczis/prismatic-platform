@@ -352,11 +352,12 @@ defmodule Prismatic.QueryPagination.Metrics do
   end
 
   # ============================================================================
-  # Private Functions - Telemetry Handler
+  # Telemetry Handler (must be public for :telemetry.attach)
   # ============================================================================
 
+  @doc false
   @spec handle_event(list(), map(), map(), term()) :: :ok
-  defp handle_event(event, measurements, metadata, _config) do
+  def handle_event(event, measurements, metadata, _config) do
     case event do
       [:prismatic, :query_pagination, :page_fetch] ->
         log_page_fetch(measurements, metadata)

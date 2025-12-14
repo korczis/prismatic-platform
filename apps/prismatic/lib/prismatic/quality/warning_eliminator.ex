@@ -187,9 +187,9 @@ defmodule Prismatic.Quality.WarningEliminator do
     by_type = Enum.group_by(warnings, & &1.type)
 
     lines
-    |> fix_unused_variables(by_type[:unused_variable] || [])
-    |> fix_unused_aliases(by_type[:unused_alias] || [])
-    |> fix_unused_attributes(by_type[:unused_attribute] || [])
+    |> fix_unused_variables(Map.get(by_type, :unused_variable, []))
+    |> fix_unused_aliases(Map.get(by_type, :unused_alias, []))
+    |> fix_unused_attributes(Map.get(by_type, :unused_attribute, []))
   end
 
   defp fix_unused_variables(lines, warnings) do

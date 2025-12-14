@@ -475,7 +475,7 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
       test_spec = %{
         id: generate_test_id(),
         category: :property,
-        module_name: "#{function_spec[:module] || "Generated"}",
+        module_name: "#{Map.get(function_spec, :module, "Generated")}",
         test_module_name: "#{function_name}_property_test",
         tests: property_tests,
         source_code: source_code,
@@ -1037,9 +1037,11 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   defp generate_regression_variant(bug_spec, :exact) do
     reproduction = Map.get(bug_spec, :reproduction_steps, [])
 
+    bug_id = Map.get(bug_spec, :id)
+
     [
       %{
-        name: "test exact reproduction of #{bug_spec[:id]}",
+        name: "test exact reproduction of #{bug_id}",
         description: "Exact reproduction of the bug scenario",
         setup: nil,
         assertions: [
@@ -1056,9 +1058,11 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   end
 
   defp generate_regression_variant(bug_spec, :boundary) do
+    bug_id = Map.get(bug_spec, :id)
+
     [
       %{
-        name: "test boundary conditions for #{bug_spec[:id]}",
+        name: "test boundary conditions for #{bug_id}",
         description: "Tests boundary conditions around the bug",
         setup: nil,
         assertions: [
@@ -1076,9 +1080,11 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   end
 
   defp generate_regression_variant(bug_spec, :stress) do
+    bug_id = Map.get(bug_spec, :id)
+
     [
       %{
-        name: "test stress conditions for #{bug_spec[:id]}",
+        name: "test stress conditions for #{bug_id}",
         description: "Tests under stress to ensure bug doesn't reappear",
         setup: nil,
         assertions: [
