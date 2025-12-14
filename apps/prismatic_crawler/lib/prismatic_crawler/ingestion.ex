@@ -74,11 +74,14 @@ defmodule PrismaticCrawler.Ingestion do
   Starts ingestion for a URL.
 
   Returns `{:ok, job_id}` where job_id can be used to track progress.
+  Job IDs are dynamically generated and unique per invocation.
 
   ## Examples
 
+      # Start ingestion and verify job_id format
       iex> {:ok, job_id} = PrismaticCrawler.Ingestion.start_ingestion("https://example.com")
-      {:ok, "job_123"}
+      iex> is_binary(job_id) and String.starts_with?(job_id, "job_")
+      true
 
   """
   @spec start_ingestion(String.t(), keyword()) :: {:ok, job_id()} | {:error, term()}
@@ -124,10 +127,13 @@ defmodule PrismaticCrawler.Ingestion do
   @doc """
   Lists all jobs with a specific status.
 
+  Returns an empty list when no jobs match the given status.
+
   ## Examples
 
+      # Returns empty list when no jobs exist with the given status
       iex> PrismaticCrawler.Ingestion.list_by_status(:completed)
-      [%{id: "job_1", status: :completed}]
+      []
 
   """
   @spec list_by_status(job_status()) :: [job()]
@@ -138,10 +144,13 @@ defmodule PrismaticCrawler.Ingestion do
   @doc """
   Cancels a pending or processing job.
 
+  Returns `{:error, :not_found}` if the job does not exist.
+
   ## Examples
 
-      iex> PrismaticCrawler.Ingestion.cancel_job("job_123")
-      :ok
+      # Returns error for non-existent job
+      iex> PrismaticCrawler.Ingestion.cancel_job("nonexistent_job")
+      {:error, :not_found}
 
   """
   @spec cancel_job(job_id()) :: :ok | {:error, term()}

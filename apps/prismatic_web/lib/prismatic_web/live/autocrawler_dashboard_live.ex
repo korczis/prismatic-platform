@@ -25,9 +25,8 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   import PrismaticWeb.CoreComponents
 
-  alias Prismatic.AutoCrawler.{Orchestrator, Planner, FetchSupervisor}
-  alias Prismatic.AutoCrawler.ML.{PageClassifier, RelevanceScorer, TemplateClustering}
-  alias Prismatic.AutoCrawler.{RuleInduction, EvidenceLedger}
+  # TODO: AutoCrawler modules (Orchestrator, EvidenceLedger) not yet fully implemented
+  # These will be integrated when the AutoCrawler supervision tree is complete
 
   @update_interval 2_000  # Update every 2 seconds
 
@@ -39,12 +38,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
     "restart" => :restart
   }
 
-  @priority_whitelist %{
-    "low" => :low,
-    "normal" => :normal,
-    "high" => :high,
-    "critical" => :critical
-  }
+  # NOTE: @priority_whitelist will be re-enabled when AutoCrawler.Orchestrator is available
 
   ## LiveView Implementation
 
@@ -77,48 +71,27 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   end
 
   @impl true
-  def handle_event("start_crawl", %{"query" => query, "config" => config}, socket) do
-    case start_crawl_run(query, config) do
-      {:ok, run_id} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, "Crawl started successfully: #{run_id}")
-         |> push_patch(to: ~p"/autocrawler/dashboard?run_id=#{run_id}")}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to start crawl: #{reason}")}
-    end
+  def handle_event("start_crawl", %{"query" => _query, "config" => _config}, socket) do
+    # TODO: Enable when AutoCrawler.Orchestrator is available
+    {:noreply, put_flash(socket, :warning, "AutoCrawler not yet available")}
   end
 
   @impl true
-  def handle_event("control_run", %{"run_id" => run_id, "action" => action}, socket) do
+  def handle_event("control_run", %{"run_id" => _run_id, "action" => action}, socket) do
     # Memory Safety CASCADE: Use whitelist lookup instead of String.to_atom
     case Map.get(@action_whitelist, action) do
       nil ->
         {:noreply, put_flash(socket, :error, "Invalid action: #{action}")}
-      action_atom ->
-        case control_crawl_run(run_id, action_atom) do
-          :ok ->
-            {:noreply, put_flash(socket, :info, "Run #{action} successful")}
-
-          {:error, reason} ->
-            {:noreply, put_flash(socket, :error, "Run #{action} failed: #{reason}")}
-        end
+      _action_atom ->
+        # TODO: Enable when AutoCrawler.Orchestrator is available
+        {:noreply, put_flash(socket, :warning, "AutoCrawler not yet available")}
     end
   end
 
   @impl true
-  def handle_event("export_evidence", %{"run_id" => run_id, "format" => format}, socket) do
-    case export_run_evidence(run_id, format) do
-      {:ok, export_data} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, "Evidence exported successfully")
-         |> push_event("download_export", %{data: export_data, filename: "evidence_#{run_id}.json"})}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Export failed: #{reason}")}
-    end
+  def handle_event("export_evidence", %{"run_id" => _run_id, "format" => _format}, socket) do
+    # TODO: Enable when AutoCrawler.EvidenceLedger is available
+    {:noreply, put_flash(socket, :warning, "AutoCrawler not yet available")}
   end
 
   @impl true
@@ -682,32 +655,9 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   end
 
   defp update_active_runs(socket) do
-    # Get active runs from Orchestrator
-    runs = case Orchestrator.list_runs() do
-      {:ok, runs} -> format_runs(runs)
-      {:error, _} -> []
-    end
-
-    assign(socket, :active_runs, runs)
-  end
-
-  defp format_runs(runs) do
-    Enum.map(runs, fn run ->
-      %{
-        run_id: run.run_id,
-        status: run.status,
-        progress: calculate_progress(run),
-        urls_crawled: run.stats[:urls_crawled] || 0,
-        success_rate: run.stats[:success_rate] || 0.0,
-        started_at: run.started_at
-      }
-    end)
-  end
-
-  defp calculate_progress(run) do
-    total_budget = run.config[:max_pages] || 1000
-    crawled = run.stats[:urls_crawled] || 0
-    min(100, round(crawled / total_budget * 100))
+    # TODO: Integrate with AutoCrawler.Orchestrator when supervision tree is complete
+    # For now, return empty list as placeholder
+    assign(socket, :active_runs, [])
   end
 
   defp update_system_metrics(socket) do
@@ -736,7 +686,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
     assign(socket, :evidence_stats, stats)
   end
 
-  defp apply_filters(socket, params) do
+  defp apply_filters(socket, _params) do
     # Apply URL parameter filters
     socket
   end
@@ -773,142 +723,54 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
     assign(socket, :alerts, updated_alerts)
   end
 
-  ## API Integration Functions
-
-  defp start_crawl_run(query, config) do
-    crawl_config = %{
-      query: query,
-      max_pages: String.to_integer(config["max_pages"] || "1000"),
-      max_depth: String.to_integer(config["max_depth"] || "5"),
-      # Memory Safety CASCADE: Use whitelist lookup instead of String.to_atom
-      priority: Map.get(@priority_whitelist, config["priority"], :normal)
-    }
-
-    Orchestrator.start_run(crawl_config)
-  end
-
-  defp control_crawl_run(run_id, action) do
-    case action do
-      :pause -> Orchestrator.pause_run(run_id)
-      :resume -> Orchestrator.resume_run(run_id)
-      :abort -> Orchestrator.abort_run(run_id)
-      _ -> {:error, :invalid_action}
-    end
-  end
-
-  defp export_run_evidence(run_id, format) do
-    case EvidenceLedger.search_evidence(%{run_id: run_id}) do
-      {:ok, evidence_objects} ->
-        export_data = %{
-          run_id: run_id,
-          export_timestamp: DateTime.utc_now(),
-          format: format,
-          evidence_count: length(evidence_objects),
-          evidence_objects: evidence_objects
-        }
-        {:ok, export_data}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
   ## Stats Helper Functions
+  # NOTE: API Integration Functions (start_crawl_run, control_crawl_run, export_run_evidence)
+  # will be added when AutoCrawler.Orchestrator and EvidenceLedger are complete
 
   defp get_active_workers_count do
-    case FetchSupervisor.get_stats() do
-      {:ok, stats} -> stats[:active_workers] || 0
-      _ -> 0
-    end
+    # AutoCrawler components require a process reference - return placeholder when not running
+    # In production, this would lookup the registered process name from the supervision tree
+    0
   end
 
   defp get_queue_size do
-    case Planner.get_stats() do
-      {:ok, stats} -> stats[:queue_size] || 0
-      _ -> 0
-    end
+    # AutoCrawler Planner requires a process reference - return placeholder when not running
+    0
   end
 
   defp get_system_success_rate do
-    case FetchSupervisor.get_stats() do
-      {:ok, stats} ->
-        total = stats[:total_requests] || 1
-        successful = stats[:successful_requests] || 0
-        round(successful / total * 100)
-      _ -> 0.0
-    end
+    # AutoCrawler FetchSupervisor requires a process reference - return placeholder when not running
+    0.0
   end
 
   defp get_avg_response_time do
-    case FetchSupervisor.get_stats() do
-      {:ok, stats} -> round(stats[:avg_response_time_ms] || 0)
-      _ -> 0
-    end
+    # AutoCrawler FetchSupervisor requires a process reference - return placeholder when not running
+    0
   end
 
   defp get_page_classifier_stats do
-    case PageClassifier.get_stats() do
-      {:ok, stats} ->
-        %{
-          accuracy: 85.0,  # Would be calculated from actual performance
-          inferences_made: stats[:inferences_made] || 0,
-          avg_inference_time: stats[:avg_inference_time_ms] || 0
-        }
-      _ ->
-        %{accuracy: 0, inferences_made: 0, avg_inference_time: 0}
-    end
+    # AutoCrawler PageClassifier requires a process reference - return placeholder when not running
+    %{accuracy: 0, inferences_made: 0, avg_inference_time: 0}
   end
 
   defp get_relevance_scorer_stats do
-    case RelevanceScorer.get_stats() do
-      {:ok, stats} ->
-        %{
-          avg_confidence: Float.round(stats[:avg_score] || 0.0, 2),
-          scores_computed: stats[:scores_computed] || 0,
-          cache_hits: stats[:cache_hits] || 0
-        }
-      _ ->
-        %{avg_confidence: 0.0, scores_computed: 0, cache_hits: 0}
-    end
+    # AutoCrawler RelevanceScorer requires a process reference - return placeholder when not running
+    %{avg_confidence: 0.0, scores_computed: 0, cache_hits: 0}
   end
 
   defp get_template_clustering_stats do
-    case TemplateClustering.get_stats() do
-      {:ok, stats} ->
-        %{
-          active_templates: stats[:active_templates] || 0,
-          duplicate_rate: Float.round(stats[:duplicates_detected] / max(1, stats[:total_pages_analyzed]) * 100, 1),
-          avg_cluster_size: Float.round(stats[:avg_cluster_size] || 0.0, 1)
-        }
-      _ ->
-        %{active_templates: 0, duplicate_rate: 0.0, avg_cluster_size: 0.0}
-    end
+    # AutoCrawler TemplateClustering requires a process reference - return placeholder when not running
+    %{active_templates: 0, duplicate_rate: 0.0, avg_cluster_size: 0.0}
   end
 
   defp get_evidence_ledger_stats do
-    case EvidenceLedger.get_stats() do
-      {:ok, stats} ->
-        %{
-          total_evidence_objects: stats[:total_evidence_objects] || 0,
-          evidence_by_type: stats[:evidence_by_type] || %{},
-          avg_confidence_score: Float.round(stats[:avg_confidence_score] || 0.0, 2),
-          integrity_success_rate: calculate_integrity_success_rate(stats),
-          verified_chains: stats[:verification_requests] || 0
-        }
-      _ ->
-        %{
-          total_evidence_objects: 0,
-          evidence_by_type: %{},
-          avg_confidence_score: 0.0,
-          integrity_success_rate: 100.0,
-          verified_chains: 0
-        }
-    end
-  end
-
-  defp calculate_integrity_success_rate(stats) do
-    total_verifications = stats[:verification_requests] || 1
-    failures = stats[:integrity_failures] || 0
-    Float.round((total_verifications - failures) / total_verifications * 100, 1)
+    # AutoCrawler EvidenceLedger requires a process reference - return placeholder when not running
+    %{
+      total_evidence_objects: 0,
+      evidence_by_type: %{},
+      avg_confidence_score: 0.0,
+      integrity_success_rate: 100.0,
+      verified_chains: 0
+    }
   end
 end

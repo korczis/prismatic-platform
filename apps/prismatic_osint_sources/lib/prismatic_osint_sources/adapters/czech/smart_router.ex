@@ -52,10 +52,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
   require Logger
 
-  alias PrismaticOsintCore.Infrastructure.RateLimiter
+  # alias PrismaticOsintCore.Infrastructure.RateLimiter
   alias PrismaticOsintSources.Adapters.Czech
 
-  @source_name "czech_smart_router"
+  # @source_name "czech_smart_router"
 
   # Registry modules mapping
   @registries %{
@@ -79,11 +79,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
   # ML configuration
   @performance_learning_window :timer.hours(24)
-  @cache_ttl :timer.minutes(30)
+  # @cache_ttl :timer.minutes(30)
   @min_samples_for_learning 50
 
   # Routing strategies
-  @routing_strategies [:intelligent, :comprehensive, :fastest, :most_reliable, :parallel]
+  # @routing_strategies [:intelligent, :comprehensive, :fastest, :most_reliable, :parallel]
 
   ## GenServer Implementation
 
@@ -144,7 +144,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
   @impl PrismaticOsintCore.Behaviours.Source
   def get_details(source_id, opts \\ []) do
-    strategy = Keyword.get(opts, :strategy, :intelligent)
+    _strategy = Keyword.get(opts, :strategy, :intelligent)
 
     with {:ok, best_source} <- recommend_source(source_id, query_type: :detail),
          {:ok, details} <- apply_source_function(best_source, :get_details, [source_id, opts]) do
@@ -156,7 +156,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
       {:ok, details}
     else
-      {:error, reason} = error ->
+      {:error, reason} = _error ->
         try_fallback_for_details(source_id, opts, reason)
     end
   end
@@ -532,7 +532,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     primary_module = Map.get(@registries, primary_source)
 
     case apply(primary_module, :search, [query, opts]) do
-      {:ok, results} when length(results) > 0 ->
+      {:ok, results} when results != [] ->
         {:ok, results}
 
       {:ok, []} ->
@@ -572,7 +572,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     module = Map.get(@registries, source)
 
     case apply(module, :search, [query, opts]) do
-      {:ok, results} when length(results) > 0 ->
+      {:ok, results} when results != [] ->
         Logger.info("Fallback source #{source} succeeded for query: #{query}")
         {:ok, results}
 
@@ -665,7 +665,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     }
   end
 
-  defp calculate_data_consistency(validation_results) do
+  defp calculate_data_consistency(_validation_results) do
     # Placeholder - would implement detailed consistency checking
     0.85
   end
