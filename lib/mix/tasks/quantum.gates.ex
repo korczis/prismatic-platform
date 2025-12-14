@@ -725,40 +725,42 @@ defmodule Mix.Tasks.Quantum.Gates do
     Mix.shell().info("   📊 Overall Score: #{analysis.overall_score}/100")
     Mix.shell().info("")
 
-    if analysis.overall_score >= 95 do
-      Mix.shell().info("✨ QUANTUM EXCELLENCE ACHIEVED")
-      Mix.shell().info("   Platform quality meets quantum standards")
-      Mix.shell().info("   All quality gates operating at maximum efficiency")
-    elsif analysis.overall_score >= 85 do
-      Mix.shell().info("⭐ EXCELLENT QUALITY MAINTAINED")
-      Mix.shell().info("   Platform quality exceeds industry standards")
-      Mix.shell().info("   Minor optimizations available for quantum level")
-    elsif analysis.overall_score >= 75 do
-      Mix.shell().info("✅ GOOD QUALITY ACHIEVED")
-      Mix.shell().info("   Platform quality meets professional standards")
-      Mix.shell().info("   Optimization opportunities identified")
-    else
-      Mix.shell().error("⚠️ QUALITY IMPROVEMENT REQUIRED")
-      Mix.shell().error("   Platform quality below acceptable thresholds")
-      Mix.shell().error("   Immediate attention required")
+    cond do
+      analysis.overall_score >= 95 ->
+        Mix.shell().info("✨ QUANTUM EXCELLENCE ACHIEVED")
+        Mix.shell().info("   Platform quality meets quantum standards")
+        Mix.shell().info("   All quality gates operating at maximum efficiency")
+      analysis.overall_score >= 85 ->
+        Mix.shell().info("⭐ EXCELLENT QUALITY MAINTAINED")
+        Mix.shell().info("   Platform quality exceeds industry standards")
+        Mix.shell().info("   Minor optimizations available for quantum level")
+      analysis.overall_score >= 75 ->
+        Mix.shell().info("✅ GOOD QUALITY ACHIEVED")
+        Mix.shell().info("   Platform quality meets professional standards")
+        Mix.shell().info("   Optimization opportunities identified")
+      true ->
+        Mix.shell().error("⚠️ QUALITY IMPROVEMENT REQUIRED")
+        Mix.shell().error("   Platform quality below acceptable thresholds")
+        Mix.shell().error("   Immediate attention required")
     end
     Mix.shell().info("")
   end
 
   defp determine_final_status(analysis, config) do
-    if analysis.overall_score >= 95 do
-      Mix.shell().info("🏆 ARCHER SUPREME QUANTUM QUALITY GATES - LEGENDARY SUCCESS")
-      Mix.shell().info("   Quantum-level platform quality achieved")
-    elsif analysis.overall_score >= 85 do
-      Mix.shell().info("✅ ARCHER SUPREME QUANTUM QUALITY GATES - SUCCESS")
-      Mix.shell().info("   Excellent platform quality maintained")
-    else
-      Mix.shell().error("⚠️ ARCHER SUPREME QUANTUM QUALITY GATES - IMPROVEMENT NEEDED")
-      Mix.shell().error("   Quality enhancement required before production")
+    cond do
+      analysis.overall_score >= 95 ->
+        Mix.shell().info("🏆 ARCHER SUPREME QUANTUM QUALITY GATES - LEGENDARY SUCCESS")
+        Mix.shell().info("   Quantum-level platform quality achieved")
+      analysis.overall_score >= 85 ->
+        Mix.shell().info("✅ ARCHER SUPREME QUANTUM QUALITY GATES - SUCCESS")
+        Mix.shell().info("   Excellent platform quality maintained")
+      true ->
+        Mix.shell().error("⚠️ ARCHER SUPREME QUANTUM QUALITY GATES - IMPROVEMENT NEEDED")
+        Mix.shell().error("   Quality enhancement required before production")
 
-      if config.enforce_absolute do
-        System.halt(1)
-      end
+        if config.enforce_absolute do
+          System.halt(1)
+        end
     end
   end
 

@@ -8,7 +8,7 @@ defmodule Prismatic.MCP.ClaudeClientUnitTest do
       tools = ClaudeClient.tool_definitions()
 
       assert is_list(tools)
-      assert tools != []4
+      assert length(tools) >= 14
 
       # Verify basic structure
       Enum.each(tools, fn tool ->

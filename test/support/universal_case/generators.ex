@@ -201,15 +201,16 @@ defmodule Prismatic.UniversalCase.Generators do
       _ -> :metadata
     end
 
-    %{
+    base_map = %{
       id: Keyword.get(opts, :id, unique_id("result")),
       run_id: run_id,
       agent_id: Keyword.get(opts, :agent_id, "test_agent"),
       result_type: result_type,
-      field_name => data,
       confidence_score: Keyword.get(opts, :confidence_score, :rand.uniform()),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
+
+    Map.put(base_map, field_name, data)
   end
 
   @doc """

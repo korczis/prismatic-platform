@@ -257,7 +257,7 @@ defmodule Prismatic.MCP.PerformanceTest do
       # Execute high load
       tasks = Enum.map(1..50, fn task_id ->  # 50 concurrent workers
         Task.async(fn ->
-          Enum.each(1..(operation_count // 50), fn i ->
+          Enum.each(1..div(operation_count, 50), fn i ->
             key = "stress_#{task_id}_#{i}"
             Blackboard.put(blackboard_pid, key, "stress_value")
             Blackboard.get(blackboard_pid, key)

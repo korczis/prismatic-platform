@@ -537,12 +537,10 @@ defmodule Mix.Tasks.Mycelial.Propagate do
   end
 
   defp determine_overall_status(adapter_results) do
-    if Enum.all?(adapter_results, &(&1.status == :success)) do
-      :success
-    elsif Enum.any?(adapter_results, &(&1.status == :error)) do
-      :error
-    else
-      :partial
+    cond do
+      Enum.all?(adapter_results, &(&1.status == :success)) -> :success
+      Enum.any?(adapter_results, &(&1.status == :error)) -> :error
+      true -> :partial
     end
   end
 

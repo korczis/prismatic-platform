@@ -217,16 +217,17 @@ defmodule Prismatic.MycelialTestCase.Helpers do
   defp do_wait_for_signals(count, deadline) do
     signals = get_injected_signals()
 
-    if length(signals) >= count do
-      :ok
-    elsif System.monotonic_time(:millisecond) < deadline do
-      # ARCHER SUPREME: Non-blocking signal polling
-      receive do
-      after
-        50 -> do_wait_for_signals(count, deadline)
-      end
-    else
-      {:error, :timeout}
+    cond do
+      length(signals) >= count ->
+        :ok
+      System.monotonic_time(:millisecond) < deadline ->
+        # ARCHER SUPREME: Non-blocking signal polling
+        receive do
+        after
+          50 -> do_wait_for_signals(count, deadline)
+        end
+      true ->
+        {:error, :timeout}
     end
   end
 

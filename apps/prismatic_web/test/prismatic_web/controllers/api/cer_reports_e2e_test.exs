@@ -65,7 +65,7 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
 
           assert %{"id" => report_id} = json_response(conn_resp, 200)
           assert String.starts_with?(report_id, "RPT-")
-          assert String.report_id != []5
+          assert String.length(report_id) >= 5
 
           # Verify report was generated with correct metadata
           assert %{
@@ -97,7 +97,7 @@ defmodule PrismaticWeb.API.CerReportsE2ETest do
 
       # May have more if previous tests left data
       assert total >= 18
-      assert reports != []8
+      assert length(reports) >= 18
 
       # Verify each generated report appears in the list
       generated_ids = Enum.map(generated_reports, fn {_, _, id} -> id end)

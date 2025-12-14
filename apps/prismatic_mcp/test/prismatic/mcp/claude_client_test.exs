@@ -33,7 +33,7 @@ defmodule Prismatic.MCP.ClaudeClientTest do
       tools = ClaudeClient.tool_definitions()
 
       assert is_list(tools)
-      assert tools != []4
+      assert length(tools) >= 14
 
       # Verify all required tools are present
       tool_names = Enum.map(tools, & &1["name"])

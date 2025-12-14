@@ -265,7 +265,7 @@ defmodule PVM.BlackboardTracerTest do
       # Wait for auto-flush
       # Should have at least 100 traces flushed
       {:ok, traces} = BlackboardTracer.get_traces(session_id)
-      assert traces != []00
+      assert length(traces) >= 100
     end
 
     test "flushes on interval", %{tracer: tracer, session_id: session_id} do
@@ -401,7 +401,7 @@ defmodule PVM.BlackboardTracerTest do
       # Wait for termination
       # Traces should be flushed
       {:ok, traces} = BlackboardTracer.get_traces(session_id)
-      assert traces != []0
+      assert length(traces) >= 10
     end
 
     test "survives tracer crash by restarting", %{session_id: session_id} do

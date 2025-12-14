@@ -617,25 +617,26 @@ defmodule Mix.Tasks.Velocity.Boost do
     end
   end
 
-  defp announce_velocity_achievement(final, config) do
+  defp announce_velocity_achievement(final, _config) do
     Mix.shell().info("")
 
-    if final.velocity_multiplier >= 10 do
-      Mix.shell().info("🏆 ARCHER SUPREME VELOCITY BOOST - LEGENDARY SUCCESS!")
-      Mix.shell().info("   🌟 QUANTUM-LEVEL velocity enhancement achieved")
-      Mix.shell().info("   🚀 Development speed increased by #{Float.round(final.velocity_multiplier, 1)}×")
-      Mix.shell().info("   💫 Platform reaches COSMIC development velocity")
-    elsif final.velocity_multiplier >= 5 do
-      Mix.shell().info("⭐ ARCHER SUPREME VELOCITY BOOST - STELLAR SUCCESS!")
-      Mix.shell().info("   🚀 Exceptional velocity enhancement achieved")
-      Mix.shell().info("   ⚡ Development speed increased by #{Float.round(final.velocity_multiplier, 1)}×")
-    elsif final.velocity_multiplier >= 2 do
-      Mix.shell().info("✅ ARCHER SUPREME VELOCITY BOOST - SUCCESS!")
-      Mix.shell().info("   🏎️ Significant velocity improvement achieved")
-      Mix.shell().info("   📈 Development speed increased by #{Float.round(final.velocity_multiplier, 1)}×")
-    else
-      Mix.shell().info("⚡ ARCHER SUPREME VELOCITY BOOST - BASELINE ENHANCED")
-      Mix.shell().info("   📊 Platform optimized for current configuration")
+    cond do
+      final.velocity_multiplier >= 10 ->
+        Mix.shell().info("🏆 ARCHER SUPREME VELOCITY BOOST - LEGENDARY SUCCESS!")
+        Mix.shell().info("   🌟 QUANTUM-LEVEL velocity enhancement achieved")
+        Mix.shell().info("   🚀 Development speed increased by #{Float.round(final.velocity_multiplier, 1)}×")
+        Mix.shell().info("   💫 Platform reaches COSMIC development velocity")
+      final.velocity_multiplier >= 5 ->
+        Mix.shell().info("⭐ ARCHER SUPREME VELOCITY BOOST - STELLAR SUCCESS!")
+        Mix.shell().info("   🚀 Exceptional velocity enhancement achieved")
+        Mix.shell().info("   ⚡ Development speed increased by #{Float.round(final.velocity_multiplier, 1)}×")
+      final.velocity_multiplier >= 2 ->
+        Mix.shell().info("✅ ARCHER SUPREME VELOCITY BOOST - SUCCESS!")
+        Mix.shell().info("   🏎️ Significant velocity improvement achieved")
+        Mix.shell().info("   📈 Development speed increased by #{Float.round(final.velocity_multiplier, 1)}×")
+      true ->
+        Mix.shell().info("⚡ ARCHER SUPREME VELOCITY BOOST - BASELINE ENHANCED")
+        Mix.shell().info("   📊 Platform optimized for current configuration")
     end
 
     Mix.shell().info("")

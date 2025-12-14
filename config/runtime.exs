@@ -200,7 +200,7 @@ if is_prod do
   # ============================================================================
   # Import M3 production configuration if available
   # Includes: WebFetch, MicroCrawler, HtmlExtract, Meilisearch, WebDocument, SearchQuery
-  m3_config_path = Path.join(__DIR__, "m3_production.exs")
+  _m3_config_path = Path.join(__DIR__, "m3_production.exs")
 
   # ============================================================================
   # OSINT SOURCES API KEYS CONFIGURATION

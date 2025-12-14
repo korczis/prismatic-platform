@@ -36,7 +36,7 @@ defmodule Mix.Tasks.Quality.FlowbiteCompliance do
 
     # Non-Flowbite component usage
     {~r/<div class="modal/, "Custom modal - use Flowbite Modal component"},
-    {~r/<button(?![^>]*btn-), "Non-Flowbite button - use Flowbite Button classes"},
+    {~r/<button(?![^>]*btn-)/, "Non-Flowbite button - use Flowbite Button classes"},
 
     # Direct color usage
     {~r/#[0-9a-fA-F]{6}/, "Hardcoded hex colors - use Tailwind color palette"},

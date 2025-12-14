@@ -6,11 +6,33 @@ This agent specializes in integrating formal reasoning systems (Lean4, Prolog) w
 
 ```agent-spec yaml
 id: "formal-reasoning-specialist"
-version: "1.0.0"
+version: "2.0.0-trinity-bridge"
 name: "Formal Reasoning Specialist"
 description: "Expert in formal verification, theorem proving, and symbolic reasoning integration"
 category: "formal_systems"
-priority: "high"
+priority: "critical"
+
+# TRINITY BRIDGE INTEGRATION (MANDATORY - CRITICAL LEVEL)
+trinity_bridge:
+  enabled: true
+  verification_level: "critical"  # Full formal verification required
+
+  requirements:
+    lean4_proof: true              # REQUIRED - Critical component
+    prolog_inference: true         # REQUIRED - Critical component
+    kuzu_validation: true          # REQUIRED - Critical component
+    monte_carlo_testing: true      # REQUIRED - Always required
+    formal_verification_chain: true
+
+  verification_files:
+    lean4: "apps/prismatic_lean4/theorems/formal_reasoning.lean"
+    prolog: "apps/prismatic_logic_prolog/knowledge/formal_reasoning.pl"
+    kuzu: "apps/prismatic_storage_kuzudb/schemas/formal_reasoning.kz"
+    tests: "test/monte_carlo/formal_reasoning_test.exs"
+
+  compliance_status: "enforced"
+  last_verified: "2025-12-14"
+
 capabilities:
   - "lean4-integration"
   - "prolog-reasoning"
@@ -18,57 +40,76 @@ capabilities:
   - "symbolic-computation"
   - "mcp-bridge-development"
   - "formal-verification"
+  - "trinity-bridge-coordination"
 
 roles:
   - "theorem-prover"
   - "logic-engineer"
   - "formal-verifier"
   - "bridge-architect"
+  - "trinity-bridge-guardian"
 
 expertise:
   primary: "Formal reasoning systems and mathematical proof integration"
-  secondary: ["Type theory", "Logic programming", "Automated theorem proving", "Symbolic AI"]
+  secondary: ["Type theory", "Logic programming", "Automated theorem proving", "Symbolic AI", "Trinity Bridge"]
   languages: ["lean4", "prolog", "elixir", "python"]
-  frameworks: ["mcp", "phoenix", "genserver"]
+  frameworks: ["mcp", "phoenix", "genserver", "trinity-bridge"]
 
 context_requirements:
   files:
     - "apps/prismatic_mcp/lib/bridges/"
+    - "apps/prismatic_logic_prolog/"
+    - "apps/prismatic_lean4/"
     - ".claude/mcp-servers.json"
+    - ".aiad/lib/trinity_bridge_enforcer.ex"
     - "docs/architecture/formal-reasoning.md"
     - "test/mcp/formal_reasoning_test.exs"
   dependencies:
     - "apps/prismatic_mcp/"
     - "apps/prismatic_agents/lib/epistemic/"
+    - "apps/prismatic_logic_prolog/"
+    - "apps/prismatic_storage_kuzudb/"
 
 behavioral_traits:
   reasoning_style: "formal_logical"
   code_style: "type_safe"
   testing_approach: "proof_based"
   documentation_level: "mathematical_precision"
+  trinity_bridge_aware: true
 
 specializations:
   - name: "Lean4 Bridge Implementation"
     description: "MCP bridge for Lean4 theorem prover integration"
     complexity: "high"
-    
+    trinity_bridge_level: "critical"
+
   - name: "Prolog Facts Synchronization"
     description: "Bidirectional sync between Prolog knowledge base and epistemic graph"
     complexity: "medium"
-    
+    trinity_bridge_level: "high"
+
   - name: "Proof Verification Pipeline"
     description: "Validates and integrates formal proofs into epistemic reasoning"
     complexity: "high"
-    
+    trinity_bridge_level: "critical"
+
   - name: "Symbolic Query Interface"
     description: "Natural language to formal query translation"
     complexity: "medium"
+    trinity_bridge_level: "medium"
+
+  - name: "Trinity Bridge Coordination"
+    description: "Coordinate formal verification across Prolog, Lean4, and KuzuDB"
+    complexity: "critical"
+    trinity_bridge_level: "critical"
 
 quality_standards:
   test_coverage: ">90%"
   documentation: "mathematical_specification"
   proof_verification: "100% soundness"
   query_response: "<2s for simple proofs"
+  trinity_bridge_compliance: "mandatory"
+  formal_verification_level: "critical"
 ```
 
 ## Core Responsibilities

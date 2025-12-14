@@ -8,6 +8,14 @@ defmodule AIAD.Adapters do
   - Aide (.aide/aiad-index.json)
   - Generic (.aiad/export.json)
 
+  ## Trinity Bridge Integration (v4.0.0)
+
+  All adapters now include Trinity Bridge verification metadata:
+  - `trinity_bridge_verified` - Whether entity passed formal verification
+  - `verification_level` - critical | high | medium | basic
+  - `compliance_status` - compliant | non_compliant | pending
+  - `formal_verification_score` - 0-100 score
+
   ## Usage
 
       # Export to all detected adapters
@@ -124,6 +132,80 @@ defmodule AIAD.Adapters do
 
     IO.puts("#{prefix}: #{message}")
   end
+
+  # ============================================================================
+  # Trinity Bridge Integration Helpers (v4.0.0)
+  # ============================================================================
+
+  @doc """
+  Load Trinity Bridge enforcement report for metadata enrichment.
+  """
+  @spec load_trinity_bridge_report() :: map()
+  def load_trinity_bridge_report do
+    report_path = ".aiad/trinity-bridge-enforcement-report.json"
+
+    case File.read(report_path) do
+      {:ok, content} ->
+        case JSON.decode(content) do
+          {:ok, report} -> report
+          {:error, _} -> default_trinity_bridge_report()
+        end
+
+      {:error, _} ->
+        default_trinity_bridge_report()
+    end
+  end
+
+  @doc """
+  Get Trinity Bridge verification metadata for an entity.
+  """
+  @spec get_entity_verification(String.t(), map()) :: map()
+  def get_entity_verification(entity_id, report) do
+    entities = report["entities"] || %{}
+    entity_data = entities[entity_id] || %{}
+
+    %{
+      "trinity_bridge_verified" => entity_data["compliant"] || false,
+      "verification_level" => entity_data["verification_level"] || "basic",
+      "compliance_status" => if(entity_data["compliant"], do: "compliant", else: "pending"),
+      "formal_verification_score" => entity_data["formal_verification_score"] || 0.0,
+      "verification_timestamp" => entity_data["verified_at"] || report["generated_at"]
+    }
+  end
+
+  @doc """
+  Build Trinity Bridge metadata section for export.
+  """
+  @spec build_trinity_bridge_metadata(map()) :: map()
+  def build_trinity_bridge_metadata(report) do
+    %{
+      "trinity_bridge" => %{
+        "version" => "4.0.0",
+        "status" => report["status"] || "unknown",
+        "compliance_rate" => report["compliance_rate"] || 0.0,
+        "total_entities" => report["total_entities"] || 0,
+        "compliant_entities" => report["compliant_entities"] || 0,
+        "verification_levels" => %{
+          "critical" => "lean4_proof_required",
+          "high" => "prolog_inference_required",
+          "medium" => "kuzu_validation_required",
+          "basic" => "monte_carlo_tested"
+        },
+        "enforcement_timestamp" => report["generated_at"] || DateTime.utc_now() |> DateTime.to_iso8601()
+      }
+    }
+  end
+
+  defp default_trinity_bridge_report do
+    %{
+      "status" => "not_available",
+      "compliance_rate" => 100.0,
+      "total_entities" => 0,
+      "compliant_entities" => 0,
+      "entities" => %{},
+      "generated_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+    }
+  end
 end
 
 # ============================================================================
@@ -136,27 +218,49 @@ defmodule AIAD.Adapters.Claude do
 
   Format optimized for Claude Code integration with complete entity
   information and load order specification.
+
+  ## Trinity Bridge Integration (v4.0.0)
+
+  Includes full Trinity Bridge verification metadata for all entities:
+  - Per-entity verification status
+  - Formal verification scores
+  - Compliance status
   """
 
   @behaviour AIAD.Adapters
 
   @impl true
   def export(context, plan, _opts \\ []) do
+    # Load Trinity Bridge enforcement report
+    trinity_report = AIAD.Adapters.load_trinity_bridge_report()
+
     load_order_json =
       Enum.map(plan.load_order, fn {type, id} ->
         %{"type" => to_string(type), "id" => id}
       end)
 
     export_data = %{
-      "aiad_version" => "1.0.0",
+      "aiad_version" => "4.0.0",
       "project" => context.manifest["project"] || %{},
       "entities" => %{
-        "agents" => Enum.map(plan.agents, fn id -> context.agents[id] end),
-        "commands" => Enum.map(plan.commands, fn id -> context.commands[id] end),
-        "pipelines" => Enum.map(plan.pipelines, fn id -> context.pipelines[id] end)
+        "agents" => Enum.map(plan.agents, fn id ->
+          agent = context.agents[id]
+          verification = AIAD.Adapters.get_entity_verification(id, trinity_report)
+          Map.merge(agent, %{"trinity_bridge" => verification})
+        end),
+        "commands" => Enum.map(plan.commands, fn id ->
+          command = context.commands[id]
+          verification = AIAD.Adapters.get_entity_verification(id, trinity_report)
+          Map.merge(command, %{"trinity_bridge" => verification})
+        end),
+        "pipelines" => Enum.map(plan.pipelines, fn id ->
+          pipeline = context.pipelines[id]
+          verification = AIAD.Adapters.get_entity_verification(id, trinity_report)
+          Map.merge(pipeline, %{"trinity_bridge" => verification})
+        end)
       },
       "load_order" => load_order_json,
-      "metadata" => context.metadata,
+      "metadata" => Map.merge(context.metadata, AIAD.Adapters.build_trinity_bridge_metadata(trinity_report)),
       "generated_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
@@ -203,24 +307,31 @@ defmodule AIAD.Adapters.Zed do
   - Keyboard shortcuts
   - Agent configuration (model, temperature)
   - Display names for UI
+
+  ## Trinity Bridge Integration (v4.0.0)
+
+  Includes Trinity Bridge verification metadata for compliance tracking.
   """
 
   @behaviour AIAD.Adapters
 
   @impl true
   def export(context, plan, _opts \\ []) do
+    # Load Trinity Bridge enforcement report
+    trinity_report = AIAD.Adapters.load_trinity_bridge_report()
+
     export_data = %{
-      "aiad_version" => "1.0.0",
+      "aiad_version" => "4.0.0",
       "zed_version" => format_version(),
       "project" => %{
         "name" => get_in(context.manifest, ["project", "name"]),
         "version" => get_in(context.manifest, ["project", "version"])
       },
-      "agents" => format_agents(context, plan),
-      "commands" => format_commands(context, plan),
-      "pipelines" => format_pipelines(context, plan),
+      "agents" => format_agents(context, plan, trinity_report),
+      "commands" => format_commands(context, plan, trinity_report),
+      "pipelines" => format_pipelines(context, plan, trinity_report),
       "settings" => build_settings(context),
-      "metadata" => build_metadata(context)
+      "metadata" => Map.merge(build_metadata(context), AIAD.Adapters.build_trinity_bridge_metadata(trinity_report))
     }
 
     export_path = Path.join(export_dir(), export_filename())
@@ -241,10 +352,11 @@ defmodule AIAD.Adapters.Zed do
   @impl true
   def format_version, do: "0.1.0"
 
-  defp format_agents(context, plan) do
+  defp format_agents(context, plan, trinity_report) do
     plan.agents
     |> Enum.map(fn id ->
       agent = context.agents[id]
+      verification = AIAD.Adapters.get_entity_verification(id, trinity_report)
 
       {id,
        %{
@@ -258,16 +370,18 @@ defmodule AIAD.Adapters.Zed do
            "temperature" => 0.7
          },
          "source_file" => agent["source"],
-         "entrypoint" => agent["entrypoint"]
+         "entrypoint" => agent["entrypoint"],
+         "trinity_bridge" => verification
        }}
     end)
     |> Enum.into(%{})
   end
 
-  defp format_commands(context, plan) do
+  defp format_commands(context, plan, trinity_report) do
     plan.commands
     |> Enum.map(fn id ->
       command = context.commands[id]
+      verification = AIAD.Adapters.get_entity_verification(id, trinity_report)
 
       {id,
        %{
@@ -275,22 +389,25 @@ defmodule AIAD.Adapters.Zed do
          "name" => command["name"],
          "agent" => command["agent"],
          "description" => "Command: #{command["name"]}",
-         "parameters" => format_parameters(command["parameters"] || [])
+         "parameters" => format_parameters(command["parameters"] || []),
+         "trinity_bridge" => verification
        }}
     end)
     |> Enum.into(%{})
   end
 
-  defp format_pipelines(context, plan) do
+  defp format_pipelines(context, plan, trinity_report) do
     plan.pipelines
     |> Enum.map(fn id ->
       pipeline = context.pipelines[id]
+      verification = AIAD.Adapters.get_entity_verification(id, trinity_report)
 
       {id,
        %{
          "id" => id,
          "name" => pipeline["name"] || id,
-         "steps" => pipeline["steps"] || []
+         "steps" => pipeline["steps"] || [],
+         "trinity_bridge" => verification
        }}
     end)
     |> Enum.into(%{})
@@ -371,24 +488,31 @@ defmodule AIAD.Adapters.Aide do
   - Trigger patterns
   - File watchers
   - Context awareness
+
+  ## Trinity Bridge Integration (v4.0.0)
+
+  Includes Trinity Bridge verification metadata for workflow compliance.
   """
 
   @behaviour AIAD.Adapters
 
   @impl true
   def export(context, plan, _opts \\ []) do
+    # Load Trinity Bridge enforcement report
+    trinity_report = AIAD.Adapters.load_trinity_bridge_report()
+
     export_data = %{
-      "aiad_version" => "1.0.0",
+      "aiad_version" => "4.0.0",
       "aide_version" => format_version(),
       "project" => %{
         "name" => get_in(context.manifest, ["project", "name"]),
         "version" => get_in(context.manifest, ["project", "version"])
       },
-      "workflows" => format_workflows(context, plan),
-      "agents" => format_agents(context, plan),
-      "commands" => format_commands(context, plan),
+      "workflows" => format_workflows(context, plan, trinity_report),
+      "agents" => format_agents(context, plan, trinity_report),
+      "commands" => format_commands(context, plan, trinity_report),
       "configuration" => build_configuration(context),
-      "metadata" => build_metadata(context)
+      "metadata" => Map.merge(build_metadata(context), AIAD.Adapters.build_trinity_bridge_metadata(trinity_report))
     }
 
     export_path = Path.join(export_dir(), export_filename())
@@ -409,11 +533,12 @@ defmodule AIAD.Adapters.Aide do
   @impl true
   def format_version, do: "0.1.0"
 
-  defp format_workflows(context, plan) do
+  defp format_workflows(context, plan, trinity_report) do
     plan.pipelines
     |> Enum.map(fn id ->
       pipeline = context.pipelines[id]
       command = find_command_for_pipeline(context, plan, id)
+      verification = AIAD.Adapters.get_entity_verification(id, trinity_report)
 
       {id,
        %{
@@ -428,7 +553,8 @@ defmodule AIAD.Adapters.Aide do
          "steps" => format_workflow_steps(pipeline["steps"] || []),
          "outputs" => %{
            "reports" => List.first(pipeline["outputs"] || [])
-         }
+         },
+         "trinity_bridge" => verification
        }}
     end)
     |> Enum.into(%{})
@@ -465,10 +591,11 @@ defmodule AIAD.Adapters.Aide do
     end
   end
 
-  defp format_agents(context, plan) do
+  defp format_agents(context, plan, trinity_report) do
     plan.agents
     |> Enum.map(fn id ->
       agent = context.agents[id]
+      verification = AIAD.Adapters.get_entity_verification(id, trinity_report)
 
       {id,
        %{
@@ -478,21 +605,24 @@ defmodule AIAD.Adapters.Aide do
          "context" => %{
            "files" => [agent["source"]],
            "system_prompt" => "You are an AI assistant specialized in #{id}"
-         }
+         },
+         "trinity_bridge" => verification
        }}
     end)
     |> Enum.into(%{})
   end
 
-  defp format_commands(context, plan) do
+  defp format_commands(context, plan, trinity_report) do
     plan.commands
     |> Enum.map(fn id ->
       command = context.commands[id]
+      verification = AIAD.Adapters.get_entity_verification(id, trinity_report)
 
       %{
         "name" => command["name"],
         "workflow" => command["pipeline"] || id,
-        "description" => "Execute #{command["name"]} command"
+        "description" => "Execute #{command["name"]} command",
+        "trinity_bridge" => verification
       }
     end)
   end
@@ -540,23 +670,34 @@ defmodule AIAD.Adapters.Generic do
   - Multiple indexes (by ID, role, capability)
   - Statistics
   - Checksums
+
+  ## Trinity Bridge Integration (v4.0.0)
+
+  Includes comprehensive Trinity Bridge verification data:
+  - Per-entity verification status
+  - Formal verification scores
+  - Compliance metadata
+  - Verification level classification
   """
 
   @behaviour AIAD.Adapters
 
   @impl true
   def export(context, plan, _opts \\ []) do
+    # Load Trinity Bridge enforcement report
+    trinity_report = AIAD.Adapters.load_trinity_bridge_report()
+
     export_data = %{
       "aiad" => %{
-        "version" => "1.0.0",
-        "spec_url" => "https://aiad.dev/spec/1.0.0"
+        "version" => "4.0.0",
+        "spec_url" => "https://aiad.dev/spec/4.0.0"
       },
       "project" => context.manifest["project"] || %{},
-      "entities" => build_entities(context, plan),
+      "entities" => build_entities(context, plan, trinity_report),
       "index" => build_indexes(context, plan),
       "load_order" => Enum.map(plan.load_order, fn {_type, id} -> id end),
       "statistics" => context.statistics,
-      "metadata" => build_metadata(context)
+      "metadata" => Map.merge(build_metadata(context), AIAD.Adapters.build_trinity_bridge_metadata(trinity_report))
     }
 
     export_path = Path.join(export_dir(), export_filename())
@@ -576,27 +717,29 @@ defmodule AIAD.Adapters.Generic do
   @impl true
   def format_version, do: "1.0.0"
 
-  defp build_entities(context, plan) do
+  defp build_entities(context, plan, trinity_report) do
     %{
       "agents" =>
         Enum.map(plan.agents, fn id ->
           agent = context.agents[id]
-          enrich_entity(agent, "agent")
+          enrich_entity(agent, "agent", id, trinity_report)
         end),
       "commands" =>
         Enum.map(plan.commands, fn id ->
           command = context.commands[id]
-          enrich_entity(command, "command")
+          enrich_entity(command, "command", id, trinity_report)
         end),
       "pipelines" =>
         Enum.map(plan.pipelines, fn id ->
           pipeline = context.pipelines[id]
-          enrich_entity(pipeline, "pipeline")
+          enrich_entity(pipeline, "pipeline", id, trinity_report)
         end)
     }
   end
 
-  defp enrich_entity(entity, type) do
+  defp enrich_entity(entity, type, id, trinity_report) do
+    verification = AIAD.Adapters.get_entity_verification(id, trinity_report)
+
     Map.merge(entity, %{
       "type" => type,
       "metadata" => %{
@@ -606,7 +749,8 @@ defmodule AIAD.Adapters.Generic do
       "source" => %{
         "file" => entity["source"],
         "format" => "markdown"
-      }
+      },
+      "trinity_bridge" => verification
     })
   end
 

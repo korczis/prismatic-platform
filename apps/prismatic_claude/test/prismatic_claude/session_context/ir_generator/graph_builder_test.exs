@@ -432,8 +432,8 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
       assert {:ok, nodes, edges} = GraphBuilder.build(sections)
 
       # Should have substantial graph
-      assert nodes != []5
-      assert edges != []0
+      assert length(nodes) >= 5
+      assert length(edges) >= 10
 
       # Verify graph properties
       assert {:ok, sorted} = GraphBuilder.topological_sort(nodes, edges)
