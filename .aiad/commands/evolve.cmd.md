@@ -1,10 +1,10 @@
 # /evolve - Self-Evolving AIAD Ecosystem Intelligence
 
 **Command**: `/evolve`
-**Version**: 4.0.0 (EVOLUTION FRAMEWORK ORCHESTRATION)
-**Authority**: SUPREME + SELF-RECURSIVE + EVOLUTION COORDINATION
-**Updated**: 2025-12-14 (Evolution Framework Integration)
-**Classification**: LIVING INTELLIGENCE | META-EVOLUTION | EVOLUTION ORCHESTRATION
+**Version**: 5.0.0 (AUTOEVOLVE PRIME v2 - GITLAB OBSERVABILITY)
+**Authority**: SUPREME + SELF-RECURSIVE + EVOLUTION COORDINATION + OBSERVABLE + AUDITABLE
+**Updated**: 2025-12-14 (AUTOEVOLVE PRIME v2 - GitLab Native Implementation)
+**Classification**: LIVING INTELLIGENCE | META-EVOLUTION | GITLAB-OBSERVABLE | AUDITABLE
 
 ## Command Specification
 
@@ -139,6 +139,412 @@ command-spec:
       - enhance_pipeline_efficiency
       - improve_coordination_protocols
       - amplify_collective_intelligence
+
+## AUTOEVOLVE PRIME v2 - GitLab Observability & Governance (v5.0.0)
+
+### 🎯 Klíčové vylepšení v2
+
+**OBSERVABLE · AUDITABLE · CONTINUOUS**
+
+* **🔍 Průběžné GitLab komentáře** - Živý heartbeat každého kroku
+* **⏰ Časové sledování** - Estimate vs reality tracking
+* **🔗 Mycelial propojování issues** - Automatické vytváření vazeb
+* **📊 Rozšířený závěrečný report** - Kompletní auditní stopa
+* **🚨 Automatické stop podmínky** - Diagnostika systémových problémů
+
+### 1. GitLab Progress Tracking System
+
+```elixir
+defmodule Autoevolve.GitLabTracking do
+  @moduledoc """
+  GitLab-native progress tracking with real-time comments and issue management
+  """
+
+  def create_progress_comment(issue_id, phase, step, opts \\ []) do
+    estimated_time = Keyword.get(opts, :estimated_time, "N/A")
+    actual_time = Keyword.get(opts, :actual_time, "0")
+    affected_areas = Keyword.get(opts, :affected_areas, [])
+    test_status = Keyword.get(opts, :test_status, "planned")
+    risks = Keyword.get(opts, :risks, [])
+    next_steps = Keyword.get(opts, :next_steps, [])
+
+    comment_body = """
+    🧬 AUTOEVOLVE PROGRESS UPDATE
+
+    Phase: #{phase}
+    Step: #{step}
+
+    ⏳ Estimated time (this step): #{estimated_time} min
+    ⏱ Actual time (so far): #{actual_time} min
+
+    🔧 Affected areas:
+    #{format_list(affected_areas)}
+
+    🧪 Tests:
+    - #{test_status}
+
+    ⚠️ Risks / Notes:
+    #{format_list(risks)}
+
+    Next:
+    #{format_list(next_steps)}
+    """
+
+    GitLabAPI.create_issue_comment(issue_id, comment_body)
+  end
+
+  def update_time_tracking(issue_id, time_spent_minutes, remaining_estimate_minutes) do
+    GitLabAPI.update_issue_time_tracking(
+      issue_id,
+      time_spent: "#{time_spent_minutes}m",
+      remaining_time_estimate: "#{remaining_estimate_minutes}m"
+    )
+  end
+
+  def create_related_issue(parent_issue_id, title, description, labels) do
+    {:ok, child_issue} = GitLabAPI.create_issue(%{
+      title: title,
+      description: description,
+      labels: labels
+    })
+
+    # Create bidirectional relationship
+    GitLabAPI.create_issue_link(parent_issue_id, child_issue.id, "relates_to")
+
+    child_issue
+  end
+end
+```
+
+### 2. Comprehensive Time Tracking
+
+```elixir
+defmodule Autoevolve.TimeTracking do
+  @moduledoc """
+  Precise time tracking with deviation analysis and learning
+  """
+
+  defstruct [
+    :phase,
+    :step,
+    :estimated_minutes,
+    :start_time,
+    :actual_minutes,
+    :deviation_percent,
+    :deviation_reasons
+  ]
+
+  def start_step(phase, step, estimated_minutes) do
+    %__MODULE__{
+      phase: phase,
+      step: step,
+      estimated_minutes: estimated_minutes,
+      start_time: DateTime.utc_now(),
+      actual_minutes: 0,
+      deviation_percent: 0.0,
+      deviation_reasons: []
+    }
+  end
+
+  def complete_step(%__MODULE__{} = tracking) do
+    end_time = DateTime.utc_now()
+    actual_minutes = DateTime.diff(end_time, tracking.start_time, :minute)
+    deviation_percent = calculate_deviation(tracking.estimated_minutes, actual_minutes)
+
+    %{tracking |
+      actual_minutes: actual_minutes,
+      deviation_percent: deviation_percent,
+      deviation_reasons: analyze_deviation(deviation_percent)
+    }
+  end
+
+  defp calculate_deviation(estimated, actual) when estimated > 0 do
+    ((actual - estimated) / estimated) * 100.0
+  end
+  defp calculate_deviation(0, _actual), do: 0.0
+
+  defp analyze_deviation(deviation) when abs(deviation) > 30 do
+    cond do
+      deviation > 50 -> [:scope_drift, :unexpected_complexity]
+      deviation > 30 -> [:technical_debt, :dependency_issues]
+      deviation < -30 -> [:overestimate, :process_improvement]
+      true -> [:normal_variation]
+    end
+  end
+  defp analyze_deviation(_), do: [:normal_variation]
+end
+```
+
+### 3. Mycelial Issue Propagation
+
+```elixir
+defmodule Autoevolve.MycelialIssues do
+  @moduledoc """
+  Automatic issue creation and relationship management
+  """
+
+  def detect_and_create_related_issues(parent_issue_id, analysis_results) do
+    detected_issues = []
+
+    # Detect missing tests
+    if analysis_results.test_coverage < 90 do
+      test_issue = create_test_improvement_issue(parent_issue_id, analysis_results)
+      detected_issues = [test_issue | detected_issues]
+    end
+
+    # Detect technical debt
+    if analysis_results.credo_issues > 0 do
+      debt_issue = create_technical_debt_issue(parent_issue_id, analysis_results)
+      detected_issues = [debt_issue | detected_issues]
+    end
+
+    # Detect refactoring opportunities
+    if analysis_results.complexity_score > 7 do
+      refactor_issue = create_refactor_issue(parent_issue_id, analysis_results)
+      detected_issues = [refactor_issue | detected_issues]
+    end
+
+    # Log all created issues in parent
+    log_created_issues(parent_issue_id, detected_issues)
+
+    detected_issues
+  end
+
+  defp create_test_improvement_issue(parent_id, analysis) do
+    Autoevolve.GitLabTracking.create_related_issue(
+      parent_id,
+      "Improve test coverage from #{analysis.test_coverage}% to >90%",
+      """
+      Automatically detected during AUTOEVOLVE analysis.
+
+      **Current coverage**: #{analysis.test_coverage}%
+      **Target coverage**: >90%
+      **Missing coverage areas**:
+      #{format_missing_coverage(analysis.missing_coverage)}
+
+      **Parent Issue**: ##{parent_id}
+      **Detection**: AUTOEVOLVE v2 automatic analysis
+      """,
+      ["type::testing", "priority::high", "autoevolve::generated"]
+    )
+  end
+end
+```
+
+### 4. Enhanced Final Report System
+
+```elixir
+defmodule Autoevolve.FinalReport do
+  @moduledoc """
+  Comprehensive final reporting with complete audit trail
+  """
+
+  def generate_final_report(issue_id, evolution_session) do
+    total_estimated = calculate_total_estimated_time(evolution_session.steps)
+    total_actual = calculate_total_actual_time(evolution_session.steps)
+    deviation = calculate_overall_deviation(total_estimated, total_actual)
+
+    final_comment = """
+    🧬 AUTOEVOLVE CYCLE COMPLETE
+
+    Result: #{format_result(evolution_session.result)}
+
+    ⏳ Total estimated time: #{total_estimated} min
+    ⏱ Total actual time: #{total_actual} min
+    Δ Deviation: #{format_deviation(deviation)}
+
+    🧩 Changed modules:
+    #{format_changed_modules(evolution_session.changed_files)}
+
+    🧪 Tests executed:
+    #{format_test_results(evolution_session.test_results)}
+
+    🔗 Related / created issues:
+    #{format_related_issues(evolution_session.created_issues)}
+
+    📈 Architectural impact:
+    #{format_architectural_impact(evolution_session.architectural_changes)}
+
+    🚩 Open risks / follow-ups:
+    #{format_risks_and_followups(evolution_session.risks)}
+
+    **Audit Trail**: Complete session logged in `.claude/session-context/#{evolution_session.session_file}`
+    **Evidence Integrity**: SHA-256 hash `#{evolution_session.evidence_hash}`
+    **Quality Gates**: #{evolution_session.quality_gates_passed}/#{evolution_session.total_quality_gates} passed
+    """
+
+    # Create final comment
+    GitLabAPI.create_issue_comment(issue_id, final_comment)
+
+    # Update issue labels
+    update_completion_labels(issue_id, evolution_session.result)
+
+    # Final time tracking update
+    GitLabAPI.update_issue_time_tracking(
+      issue_id,
+      time_spent: "#{total_actual}m",
+      remaining_time_estimate: "0m"
+    )
+
+    # Create internal metadata for next cycle
+    store_evolution_metadata(evolution_session)
+  end
+
+  defp format_result(:success), do: "✅ SUCCESS"
+  defp format_result(:failed), do: "❌ FAILED"
+  defp format_result(:blocked), do: "⛔ BLOCKED"
+
+  defp calculate_overall_deviation(estimated, actual) when estimated > 0 do
+    ((actual - estimated) / estimated) * 100.0
+  end
+  defp calculate_overall_deviation(0, _), do: 0.0
+end
+```
+
+### 5. Automatic Stop Conditions & Diagnostics
+
+```elixir
+defmodule Autoevolve.StopConditions do
+  @moduledoc """
+  Automatic evolution halt with diagnostic issue creation
+  """
+
+  def check_stop_conditions(evolution_state) do
+    cond do
+      excessive_time_deviation?(evolution_state) ->
+        {:stop, :time_deviation, "Consecutive >50% time deviations detected"}
+
+      insufficient_backlog_specification?(evolution_state) ->
+        {:stop, :backlog_quality, "Backlog lacks sufficient specification"}
+
+      gitlab_data_inconsistency?(evolution_state) ->
+        {:stop, :gitlab_inconsistency, "GitLab data inconsistency detected"}
+
+      quality_gates_failing?(evolution_state) ->
+        {:stop, :quality_gates, "Critical quality gates failing"}
+
+      true ->
+        :continue
+    end
+  end
+
+  def handle_stop_condition({:stop, reason, description}, parent_issue_id) do
+    diagnostic_issue = create_diagnostic_issue(reason, description, parent_issue_id)
+
+    # Create final stop comment in parent issue
+    stop_comment = """
+    🚨 AUTOEVOLVE EMERGENCY STOP
+
+    **Reason**: #{reason}
+    **Description**: #{description}
+
+    **Diagnostic Issue**: ##{diagnostic_issue.iid}
+
+    **System Status**: Evolution halted for safety
+    **Required Action**: Manual intervention required
+    **Next Steps**: Address issues in diagnostic issue before resuming
+    """
+
+    GitLabAPI.create_issue_comment(parent_issue_id, stop_comment)
+    GitLabAPI.add_issue_labels(parent_issue_id, ["status::blocked", "autoevolve::stopped"])
+
+    {:stopped, diagnostic_issue}
+  end
+
+  defp create_diagnostic_issue(reason, description, parent_id) do
+    title = case reason do
+      :time_deviation -> "AUTOEVOLVE_DIAGNOSTICS: Excessive Time Deviations"
+      :backlog_quality -> "AUTOEVOLVE_DIAGNOSTICS: Backlog Quality Issues"
+      :gitlab_inconsistency -> "AUTOEVOLVE_DIAGNOSTICS: GitLab Data Inconsistency"
+      :quality_gates -> "AUTOEVOLVE_DIAGNOSTICS: Quality Gate Failures"
+    end
+
+    Autoevolve.GitLabTracking.create_related_issue(
+      parent_id,
+      title,
+      build_diagnostic_description(reason, description),
+      ["type::bug", "priority::critical", "autoevolve::diagnostics"]
+    )
+  end
+end
+```
+
+### 6. Comprehensive GitLab API Integration
+
+```elixir
+defmodule Autoevolve.GitLabAPI do
+  @moduledoc """
+  Complete GitLab API integration for observability
+  """
+
+  def read_issue_context(issue_id) do
+    {:ok, issue} = GitLabClient.get_issue(issue_id)
+
+    %{
+      title: issue.title,
+      description: issue.description,
+      labels: issue.labels,
+      milestone: issue.milestone,
+      epic: get_epic_info(issue),
+      time_estimate: parse_time_estimate(issue.time_stats.time_estimate),
+      time_spent: parse_time_spent(issue.time_stats.total_time_spent),
+      related_issues: get_related_issues(issue_id),
+      recent_comments: get_recent_comments(issue_id, limit: 5),
+      assignees: issue.assignees,
+      weight: issue.weight
+    }
+  end
+
+  def update_issue_comprehensive(issue_id, updates) do
+    # Update basic fields
+    if updates[:labels] do
+      GitLabClient.update_issue_labels(issue_id, updates.labels)
+    end
+
+    # Update time tracking
+    if updates[:time_spent] || updates[:remaining_estimate] do
+      GitLabClient.update_time_tracking(
+        issue_id,
+        updates[:time_spent],
+        updates[:remaining_estimate]
+      )
+    end
+
+    # Create relationships
+    if updates[:related_issues] do
+      Enum.each(updates.related_issues, fn {related_id, link_type} ->
+        GitLabClient.create_issue_link(issue_id, related_id, link_type)
+      end)
+    end
+
+    # Milestone alignment check
+    if updates[:milestone_check] do
+      validate_milestone_alignment(issue_id, updates.scope)
+    end
+  end
+
+  defp validate_milestone_alignment(issue_id, scope) do
+    # Check if scope changes require milestone update
+    # Log any misalignment for audit trail
+  end
+end
+```
+
+### 7. Usage Examples with v2 Features
+
+```bash
+# AUTOEVOLVE s plnou GitLab observabilitou
+/evolve --mode intelligent --gitlab-tracking --time-precision --issue-propagation
+
+# Spuštění s konkrétním GitLab issue
+/evolve --gitlab-issue 123 --mode orchestrate --scope ecosystem --observable
+
+# Kontinuální evoluce s auditing
+/evolve --mode continuous --gitlab-native --audit-trail --stop-conditions
+
+# Evolution se zaměřením na GitLab reportování
+/evolve --mode mycelialize --scope platform --gitlab-comments --heartbeat 15min
+```
 
 ## Evolution Framework Integration (v4.0.0)
 
