@@ -34,6 +34,7 @@ defmodule PrismaticCompliance.MixProject do
     [
       # Umbrella dependencies (read-only integration)
       {:prismatic_ir_pvm, in_umbrella: true},
+      {:prismatic, in_umbrella: true},
 
       # Required dependencies
       {:jason, "~> 1.4"},
