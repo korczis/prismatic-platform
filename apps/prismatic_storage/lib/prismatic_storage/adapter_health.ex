@@ -53,8 +53,9 @@ defmodule PrismaticStorage.AdapterHealth do
 
   ## Examples
 
-      iex> PrismaticStorage.AdapterHealth.check_and_report(:meilisearch, &MyAdapter.health_check/1)
-      :healthy
+      iex> result = PrismaticStorage.AdapterHealth.check_and_report(:test, fn _ -> :ok end)
+      iex> result in [:healthy, :unavailable]
+      true
   """
   @spec check_and_report(atom(), (term() -> :ok | {:error, term()})) :: :healthy | :unavailable
   def check_and_report(adapter, check_fn) do

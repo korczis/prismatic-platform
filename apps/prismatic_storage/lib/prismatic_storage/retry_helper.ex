@@ -44,10 +44,10 @@ defmodule PrismaticStorage.RetryHelper do
 
   ## Examples
 
-      iex> PrismaticStorage.RetryHelper.retry(fn -> {:ok, "success"} end)
+      iex> PrismaticStorage.RetryHelper.retry_op(fn -> {:ok, "success"} end)
       {:ok, "success"}
 
-      iex> PrismaticStorage.RetryHelper.retry(fn -> {:error, :temporary_failure} end, max_attempts: 1)
+      iex> PrismaticStorage.RetryHelper.retry_op(fn -> {:error, :temporary_failure} end, max_attempts: 1)
       {:error, :max_retries_exceeded}
 
   """

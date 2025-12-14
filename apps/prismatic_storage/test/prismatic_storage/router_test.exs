@@ -126,7 +126,8 @@ defmodule PrismaticStorage.RouterTest do
   describe "execute_with_retry/4" do
     test "succeeds after retrying on failure" do
       # Adapter fails first 2 times, then succeeds
-      adapter = %MockAdapter{MockAdapter.new(:a) | fail_on: :get, fail_count: 0, fail_limit: 2}
+      %MockAdapter{} = base_adapter = MockAdapter.new(:a)
+      adapter = %{base_adapter | fail_on: :get, fail_count: 0, fail_limit: 2}
       Registry.register(:a, adapter)
       # Patch the adapter to increment fail_count on each call
       # For test, we simulate by replacing the adapter in the registry after each failure
@@ -142,7 +143,8 @@ defmodule PrismaticStorage.RouterTest do
     end
 
     test "returns error if max retries exceeded" do
-      adapter = %MockAdapter{MockAdapter.new(:a) | fail_on: :get, fail_count: 0, fail_limit: 10}
+      %MockAdapter{} = base_adapter = MockAdapter.new(:a)
+      adapter = %{base_adapter | fail_on: :get, fail_count: 0, fail_limit: 10}
       Registry.register(:a, adapter)
 
       result =

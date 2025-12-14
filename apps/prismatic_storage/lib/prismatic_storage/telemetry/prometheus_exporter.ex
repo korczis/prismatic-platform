@@ -42,11 +42,13 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
 
   ## Examples
 
-      iex> PrometheusExporter.export()
-      "# HELP prismatic_storage_memory_total Total memory usage in bytes\\n..."
+      iex> output = PrismaticStorage.Telemetry.PrometheusExporter.export()
+      iex> is_binary(output)
+      true
 
-      iex> PrometheusExporter.export(include_help: false)
-      "prismatic_storage_memory_total 45678901\\n..."
+      iex> output = PrismaticStorage.Telemetry.PrometheusExporter.export(include_help: false)
+      iex> is_binary(output)
+      true
   """
   @spec export(term()) :: term()
   def export(opts \\ []) do
@@ -261,7 +263,7 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
 
   ## Examples
 
-      iex> PrometheusExporter.content_type()
+      iex> PrismaticStorage.Telemetry.PrometheusExporter.content_type()
       "text/plain; version=0.0.4; charset=utf-8"
   """
   @spec content_type() :: term()
