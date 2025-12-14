@@ -137,6 +137,32 @@ defmodule Prismatic.CLI.UI do
   ╚══════════════════════════════════════════════════════════════════════════╝
   """
 
+  @mycelium_logo """
+  ╔══════════════════════════════════════════════════════════════════════════╗
+  ║  ███╗   ███╗██╗   ██╗ ██████╗███████╗██╗     ██╗██╗   ██╗███╗   ███╗    ║
+  ║  ████╗ ████║╚██╗ ██╔╝██╔════╝██╔════╝██║     ██║██║   ██║████╗ ████║    ║
+  ║  ██╔████╔██║ ╚████╔╝ ██║     █████╗  ██║     ██║██║   ██║██╔████╔██║    ║
+  ║  ██║╚██╔╝██║  ╚██╔╝  ██║     ██╔══╝  ██║     ██║██║   ██║██║╚██╔╝██║    ║
+  ║  ██║ ╚═╝ ██║   ██║   ╚██████╗███████╗███████╗██║╚██████╔╝██║ ╚═╝ ██║    ║
+  ║  ╚═╝     ╚═╝   ╚═╝    ╚═════╝╚══════╝╚══════╝╚═╝ ╚═════╝ ╚═╝     ╚═╝    ║
+  ╠══════════════════════════════════════════════════════════════════════════╣
+  ║  PRISMATIC PLATFORM • Mycelial Network • Pattern Propagation Engine      ║
+  ╚══════════════════════════════════════════════════════════════════════════╝
+  """
+
+  @evolve_logo """
+  ╔══════════════════════════════════════════════════════════════════════════╗
+  ║  ███████╗██╗   ██╗ ██████╗ ██╗    ██╗   ██╗███████╗                      ║
+  ║  ██╔════╝██║   ██║██╔═══██╗██║    ██║   ██║██╔════╝                      ║
+  ║  █████╗  ██║   ██║██║   ██║██║    ██║   ██║█████╗                        ║
+  ║  ██╔══╝  ╚██╗ ██╔╝██║   ██║██║    ╚██╗ ██╔╝██╔══╝                        ║
+  ║  ███████╗ ╚████╔╝ ╚██████╔╝███████╗╚████╔╝ ███████╗                      ║
+  ║  ╚══════╝  ╚═══╝   ╚═════╝ ╚══════╝ ╚═══╝  ╚══════╝                      ║
+  ╠══════════════════════════════════════════════════════════════════════════╣
+  ║  PRISMATIC PLATFORM • Six Sigma Quality • Living AIAD Ecosystem          ║
+  ╚══════════════════════════════════════════════════════════════════════════╝
+  """
+
   # ============================================================================
   # Public API - Headers
   # ============================================================================
@@ -159,6 +185,8 @@ defmodule Prismatic.CLI.UI do
     logo = case logo_type do
       :darwin -> @darwin_logo
       :mendel -> @mendel_logo
+      :mycelium -> @mycelium_logo
+      :evolve -> @evolve_logo
       _ -> @prismatic_logo
     end
 
@@ -601,6 +629,31 @@ defmodule Prismatic.CLI.UI do
     end
   end
   def format_duration(ms), do: "#{ms}ms"
+
+  @doc """
+  Formats a state atom to a colored string indicator.
+
+  ## Example
+
+      UI.format_state(:healthy)    # => "[OK]"
+      UI.format_state(:degraded)   # => "[!]"
+      UI.format_state(:error)      # => "[X]"
+  """
+  @spec format_state(atom()) :: String.t()
+  def format_state(state) do
+    {icon, color} = case state do
+      :healthy -> {"[OK]", @colors.success}
+      :running -> {"[>>]", @colors.success}
+      :degraded -> {"[!]", @colors.warning}
+      :warning -> {"[!]", @colors.warning}
+      :offline -> {"[X]", @colors.error}
+      :error -> {"[X]", @colors.error}
+      :not_started -> {"[.]", @colors.dim}
+      _ -> {"[?]", @colors.dim}
+    end
+
+    color <> icon <> @colors.reset
+  end
 
   # ============================================================================
   # Private Helpers

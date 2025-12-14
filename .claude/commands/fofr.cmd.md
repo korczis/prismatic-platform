@@ -1,0 +1,1 @@
+../../.aiad/commands/fofr.cmd.md

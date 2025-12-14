@@ -47,7 +47,7 @@ defmodule Prismatic.Agents.Memory do
   ## TTL Behavior
 
   - TTL values are in milliseconds
-  - `:timer.minutes(30)`, `:timer.hours(2)`, `:timer.days(1)`
+  - `:timer.minutes(30)`, `:timer.hours(2)`, `:timer.hours(24)`
   - `nil` or `:infinity` for no expiration
   - Automatic cleanup on expiration
   - Can extend TTL with `touch/3`

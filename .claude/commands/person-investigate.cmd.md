@@ -1,0 +1,1 @@
+../../.aiad/commands/person-investigate.cmd.md

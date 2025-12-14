@@ -1,0 +1,1 @@
+../../.aiad/commands/brainstorm.cmd.md

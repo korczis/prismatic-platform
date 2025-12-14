@@ -1,0 +1,1 @@
+../../.aiad/commands/debug-types.cmd.md

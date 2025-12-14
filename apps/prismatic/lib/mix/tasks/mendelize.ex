@@ -44,6 +44,8 @@ defmodule Mix.Tasks.Mendelize do
 
   require Logger
 
+  alias Prismatic.CLI.UI
+
   @shortdoc "Mendelian genetic algorithm operations for evolutionary code optimization"
 
   @valid_actions ~w(breed mutate crossover select evolve analyze status)
@@ -431,78 +433,74 @@ defmodule Mix.Tasks.Mendelize do
 
   @spec print_header(String.t()) :: :ok
   defp print_header(title) do
-    Mix.shell().info("""
-    #{IO.ANSI.cyan()}================================================================#{IO.ANSI.reset()}
-    #{IO.ANSI.magenta()}#{title}#{IO.ANSI.reset()}
-    #{IO.ANSI.cyan()}================================================================#{IO.ANSI.reset()}
-    """)
+    UI.header(title, :mendel)
   end
 
   @spec print_breeding_result(map()) :: :ok
   defp print_breeding_result(result) do
-    Mix.shell().info("""
+    UI.section_header("BREEDING COMPLETE")
 
-    #{IO.ANSI.green()}BREEDING COMPLETE#{IO.ANSI.reset()}
+    UI.panel("Parent Selection", [
+      {"Elite Parents", Map.get(result, :elite_parents, 0)},
+      {"Selection Method", Map.get(result, :selection_method, "Tournament")},
+      {"Breeding Pool", "#{Map.get(result, :breeding_pool_size, 0)} individuals"}
+    ])
 
-    #{IO.ANSI.blue()}Parent Selection:#{IO.ANSI.reset()}
-      Elite Parents: #{Map.get(result, :elite_parents, 0)}
-      Selection Method: #{Map.get(result, :selection_method, "Tournament")}
-      Breeding Pool: #{Map.get(result, :breeding_pool_size, 0)} individuals
+    UI.panel("Breeding Operations", [
+      {"Crossover Events", Map.get(result, :crossover_events, 0)},
+      {"Mutation Events", Map.get(result, :mutation_events, 0)},
+      {"Total Offspring", Map.get(result, :offspring_count, 0)}
+    ])
 
-    #{IO.ANSI.blue()}Breeding Operations:#{IO.ANSI.reset()}
-      Crossover Events: #{Map.get(result, :crossover_events, 0)}
-      Mutation Events: #{Map.get(result, :mutation_events, 0)}
-      Total Offspring: #{Map.get(result, :offspring_count, 0)}
+    UI.panel("Offspring Quality", [
+      {"Fitness > Parents", "#{Map.get(result, :improved_offspring, 0)} (#{Float.round(Map.get(result, :improvement_rate, 0.0) * 100, 1)}%)"},
+      {"Novel Patterns", Map.get(result, :novel_patterns, 0)},
+      {"Average Fitness", UI.format_fitness(Map.get(result, :avg_fitness, 0.0))}
+    ])
 
-    #{IO.ANSI.blue()}Offspring Quality:#{IO.ANSI.reset()}
-      Fitness > Parents: #{Map.get(result, :improved_offspring, 0)} (#{Float.round(Map.get(result, :improvement_rate, 0.0) * 100, 1)}%)
-      Novel Patterns: #{Map.get(result, :novel_patterns, 0)}
-      Average Fitness: #{Float.round(Map.get(result, :avg_fitness, 0.0), 3)}
-
-    #{IO.ANSI.blue()}Duration:#{IO.ANSI.reset()} #{Map.get(result, :duration_ms, 0)}ms
-    """)
-
+    print_status_bar("BREEDING", Map.get(result, :duration_ms, 0))
     :ok
   end
 
   @spec print_mutation_result(map(), boolean()) :: :ok
   defp print_mutation_result(result, detailed) do
-    Mix.shell().info("""
+    UI.section_header("MUTATION COMPLETE")
 
-    #{IO.ANSI.green()}MUTATION COMPLETE#{IO.ANSI.reset()}
+    UI.panel("Mutation Summary", [
+      {"Point Mutations", Map.get(result, :point_mutations, 0)},
+      {"Insertion Mutations", Map.get(result, :insertion_mutations, 0)},
+      {"Deletion Mutations", Map.get(result, :deletion_mutations, 0)},
+      {"Inversion Mutations", Map.get(result, :inversion_mutations, 0)}
+    ])
 
-    #{IO.ANSI.blue()}Mutation Summary:#{IO.ANSI.reset()}
-      Point Mutations: #{Map.get(result, :point_mutations, 0)}
-      Insertion Mutations: #{Map.get(result, :insertion_mutations, 0)}
-      Deletion Mutations: #{Map.get(result, :deletion_mutations, 0)}
-      Inversion Mutations: #{Map.get(result, :inversion_mutations, 0)}
+    UI.panel("Impact Analysis", [
+      {"Beneficial Mutations", Map.get(result, :beneficial_mutations, 0)},
+      {"Neutral Mutations", Map.get(result, :neutral_mutations, 0)},
+      {"Detrimental Mutations", Map.get(result, :detrimental_mutations, 0)},
+      {"Success Rate", "#{Float.round(Map.get(result, :success_rate, 0.0) * 100, 1)}%"}
+    ])
 
-    #{IO.ANSI.blue()}Impact Analysis:#{IO.ANSI.reset()}
-      Beneficial Mutations: #{Map.get(result, :beneficial_mutations, 0)}
-      Neutral Mutations: #{Map.get(result, :neutral_mutations, 0)}
-      Detrimental Mutations: #{Map.get(result, :detrimental_mutations, 0)}
-      Success Rate: #{Float.round(Map.get(result, :success_rate, 0.0) * 100, 1)}%
-
-    #{IO.ANSI.blue()}Fitness Impact:#{IO.ANSI.reset()} #{format_fitness_change(Map.get(result, :fitness_change, 0.0))}
-    """)
+    UI.info("Fitness Impact", UI.format_change(Map.get(result, :fitness_change, 0.0) * 100))
 
     if detailed do
       mutations = Map.get(result, :mutation_details, [])
 
       if mutations != [] do
-        Mix.shell().info("#{IO.ANSI.blue()}Mutation Details:#{IO.ANSI.reset()}")
+        UI.newline()
+        UI.info("Mutation Details", "#{length(mutations)} mutations")
 
-        Enum.with_index(mutations, 1)
-        # Show only first 10
-        |> Enum.take(10)
-        |> Enum.each(fn {mutation, idx} ->
-          Mix.shell().info(
-            "  #{idx}. #{mutation.type} on #{mutation.gene_id}: #{format_fitness_change(mutation.fitness_impact)}"
-          )
-        end)
+        headers = ["#", "Type", "Gene ID", "Impact"]
+        rows = mutations
+          |> Enum.take(10)
+          |> Enum.with_index(1)
+          |> Enum.map(fn {mutation, idx} ->
+            [to_string(idx), to_string(mutation.type), mutation.gene_id, UI.format_change(mutation.fitness_impact * 100)]
+          end)
+
+        UI.table(headers, rows)
 
         if length(mutations) > 10 do
-          Mix.shell().info("  ... and #{length(mutations) - 10} more mutations")
+          UI.dim("  ... and #{length(mutations) - 10} more mutations")
         end
       end
     end
@@ -512,121 +510,130 @@ defmodule Mix.Tasks.Mendelize do
 
   @spec print_crossover_result(map()) :: :ok
   defp print_crossover_result(result) do
-    Mix.shell().info("""
+    UI.section_header("CROSSOVER COMPLETE")
 
-    #{IO.ANSI.green()}CROSSOVER COMPLETE#{IO.ANSI.reset()}
+    UI.panel("Crossover Operations", [
+      {"Single-point", Map.get(result, :single_point, 0)},
+      {"Multi-point", Map.get(result, :multi_point, 0)},
+      {"Uniform", Map.get(result, :uniform, 0)},
+      {"Total Events", Map.get(result, :total_crossovers, 0)}
+    ])
 
-    #{IO.ANSI.blue()}Crossover Operations:#{IO.ANSI.reset()}
-      Single-point: #{Map.get(result, :single_point, 0)}
-      Multi-point: #{Map.get(result, :multi_point, 0)}
-      Uniform: #{Map.get(result, :uniform, 0)}
-      Total Events: #{Map.get(result, :total_crossovers, 0)}
+    UI.panel("Recombination Results", [
+      {"Successful Crossovers", Map.get(result, :successful_crossovers, 0)},
+      {"Novel Combinations", Map.get(result, :novel_combinations, 0)},
+      {"Avg Offspring Fitness", UI.format_fitness(Map.get(result, :avg_offspring_fitness, 0.0))}
+    ])
 
-    #{IO.ANSI.blue()}Recombination Results:#{IO.ANSI.reset()}
-      Successful Crossovers: #{Map.get(result, :successful_crossovers, 0)}
-      Novel Combinations: #{Map.get(result, :novel_combinations, 0)}
-      Average Offspring Fitness: #{Float.round(Map.get(result, :avg_offspring_fitness, 0.0), 3)}
-
-    #{IO.ANSI.blue()}Genetic Diversity:#{IO.ANSI.reset()} #{format_diversity_change(Map.get(result, :diversity_change, 0.0))}
-    """)
+    diversity_change = Map.get(result, :diversity_change, 0.0)
+    diversity_label = if diversity_change >= 0, do: "increased", else: "decreased"
+    UI.info("Genetic Diversity", "#{UI.format_change(diversity_change * 100)} #{diversity_label}")
 
     :ok
   end
 
   @spec print_selection_result(map()) :: :ok
   defp print_selection_result(result) do
-    Mix.shell().info("""
+    UI.section_header("SELECTION COMPLETE")
 
-    #{IO.ANSI.green()}SELECTION COMPLETE#{IO.ANSI.reset()}
+    UI.panel("Selection Pressure", [
+      {"Individuals Evaluated", Map.get(result, :individuals_evaluated, 0)},
+      {"Survivors", Map.get(result, :survivors, 0)},
+      {"Selection Intensity", Float.round(Map.get(result, :selection_intensity, 0.0), 2)}
+    ])
 
-    #{IO.ANSI.blue()}Selection Pressure:#{IO.ANSI.reset()}
-      Individuals Evaluated: #{Map.get(result, :individuals_evaluated, 0)}
-      Survivors: #{Map.get(result, :survivors, 0)}
-      Selection Intensity: #{Float.round(Map.get(result, :selection_intensity, 0.0), 2)}
+    UI.panel("Fitness Distribution", [
+      {"Min Fitness", UI.format_fitness(Map.get(result, :min_fitness, 0.0))},
+      {"Max Fitness", UI.format_fitness(Map.get(result, :max_fitness, 0.0))},
+      {"Mean Fitness", UI.format_fitness(Map.get(result, :mean_fitness, 0.0))}
+    ])
 
-    #{IO.ANSI.blue()}Fitness Distribution:#{IO.ANSI.reset()}
-      Min Fitness: #{Float.round(Map.get(result, :min_fitness, 0.0), 3)}
-      Max Fitness: #{Float.round(Map.get(result, :max_fitness, 0.0), 3)}
-      Mean Fitness: #{Float.round(Map.get(result, :mean_fitness, 0.0), 3)}
-
-    #{IO.ANSI.blue()}Elite Preservation:#{IO.ANSI.reset()}
-      Elite Individuals: #{Map.get(result, :elite_count, 0)}
-      Elite Avg Fitness: #{Float.round(Map.get(result, :elite_avg_fitness, 0.0), 3)}
-    """)
+    UI.panel("Elite Preservation", [
+      {"Elite Individuals", Map.get(result, :elite_count, 0)},
+      {"Elite Avg Fitness", UI.format_fitness(Map.get(result, :elite_avg_fitness, 0.0))}
+    ])
 
     :ok
   end
 
   @spec print_evolution_result(map()) :: :ok
   defp print_evolution_result(result) do
-    generations = Map.get(result, :generations_completed, 0)
+    UI.section_header("EVOLUTION COMPLETE")
 
-    Mix.shell().info("""
+    UI.panel("Evolution Summary", [
+      {"Generations Completed", Map.get(result, :generations_completed, 0)},
+      {"Population Size", Map.get(result, :population_size, 0)},
+      {"Total Evaluations", Map.get(result, :total_evaluations, 0)}
+    ])
 
-    #{IO.ANSI.green()}EVOLUTION COMPLETE#{IO.ANSI.reset()}
+    improvement = Map.get(result, :fitness_improvement, 0.0)
 
-    #{IO.ANSI.blue()}Evolution Summary:#{IO.ANSI.reset()}
-      Generations Completed: #{generations}
-      Population Size: #{Map.get(result, :population_size, 0)}
-      Total Individuals Evaluated: #{Map.get(result, :total_evaluations, 0)}
+    UI.panel("Fitness Progress", [
+      {"Initial Best Fitness", UI.format_fitness(Map.get(result, :initial_best_fitness, 0.0))},
+      {"Final Best Fitness", UI.format_fitness(Map.get(result, :final_best_fitness, 0.0))},
+      {"Improvement", UI.format_change(improvement * 100)}
+    ])
 
-    #{IO.ANSI.blue()}Fitness Progress:#{IO.ANSI.reset()}
-      Initial Best Fitness: #{Float.round(Map.get(result, :initial_best_fitness, 0.0), 3)}
-      Final Best Fitness: #{Float.round(Map.get(result, :final_best_fitness, 0.0), 3)}
-      Improvement: #{format_fitness_change(Map.get(result, :fitness_improvement, 0.0))}
+    convergence = Map.get(result, :convergence_status, :unknown)
+    convergence_str = convergence |> to_string() |> String.upcase()
 
-    #{IO.ANSI.blue()}Population Health:#{IO.ANSI.reset()}
-      Genetic Diversity: #{Float.round(Map.get(result, :final_diversity, 0.0), 2)}
-      Convergence: #{format_convergence_status(Map.get(result, :convergence_status, :unknown))}
+    UI.panel("Population Health", [
+      {"Genetic Diversity", Float.round(Map.get(result, :final_diversity, 0.0), 2)},
+      {"Convergence", convergence_str}
+    ])
 
-    #{IO.ANSI.blue()}Duration:#{IO.ANSI.reset()} #{Map.get(result, :duration_ms, 0)}ms
-    """)
-
+    print_status_bar("EVOLUTION", Map.get(result, :duration_ms, 0))
     :ok
   end
 
   @spec print_analysis_result(map(), boolean()) :: :ok
   defp print_analysis_result(result, detailed) do
-    Mix.shell().info("""
+    UI.section_header("GENETIC ANALYSIS COMPLETE")
 
-    #{IO.ANSI.green()}GENETIC ANALYSIS COMPLETE#{IO.ANSI.reset()}
+    UI.panel("Population Overview", [
+      {"Population Size", Map.get(result, :population_size, 0)},
+      {"Diversity Index", Float.round(Map.get(result, :diversity_index, 0.0), 2)},
+      {"Average Fitness", UI.format_fitness(Map.get(result, :avg_fitness, 0.0))}
+    ])
 
-    #{IO.ANSI.blue()}Population Overview:#{IO.ANSI.reset()}
-      Population Size: #{Map.get(result, :population_size, 0)}
-      Genetic Diversity Index: #{Float.round(Map.get(result, :diversity_index, 0.0), 2)}
-      Average Fitness: #{Float.round(Map.get(result, :avg_fitness, 0.0), 3)}
+    min_fit = Float.round(Map.get(result, :min_fitness, 0.0), 2)
+    max_fit = Float.round(Map.get(result, :max_fitness, 0.0), 2)
 
-    #{IO.ANSI.blue()}Fitness Landscape:#{IO.ANSI.reset()}
-      Fitness Range: #{Float.round(Map.get(result, :min_fitness, 0.0), 2)} - #{Float.round(Map.get(result, :max_fitness, 0.0), 2)}
-      Standard Deviation: #{Float.round(Map.get(result, :fitness_std, 0.0), 3)}
-      Modal Fitness: #{Float.round(Map.get(result, :modal_fitness, 0.0), 3)}
-    """)
+    UI.panel("Fitness Landscape", [
+      {"Fitness Range", "#{min_fit} - #{max_fit}"},
+      {"Standard Deviation", Float.round(Map.get(result, :fitness_std, 0.0), 3)},
+      {"Modal Fitness", UI.format_fitness(Map.get(result, :modal_fitness, 0.0))}
+    ])
 
     if detailed do
       hotspots = Map.get(result, :genetic_hotspots, [])
 
       if hotspots != [] do
-        Mix.shell().info("#{IO.ANSI.blue()}Genetic Hotspots:#{IO.ANSI.reset()}")
+        UI.newline()
+        headers = ["#", "Name", "Fitness Impact", "Prevalence"]
+        rows = hotspots
+          |> Enum.with_index(1)
+          |> Enum.map(fn {hotspot, idx} ->
+            [
+              to_string(idx),
+              hotspot.name,
+              "+#{Float.round(hotspot.fitness_impact * 100, 1)}%",
+              "#{Float.round(hotspot.prevalence * 100, 1)}%"
+            ]
+          end)
 
-        Enum.with_index(hotspots, 1)
-        |> Enum.each(fn {hotspot, idx} ->
-          Mix.shell().info("""
-            #{idx}. #{hotspot.name}
-               Fitness Impact: +#{Float.round(hotspot.fitness_impact * 100, 1)}%
-               Prevalence: #{Float.round(hotspot.prevalence * 100, 1)}% of population
-          """)
-        end)
+        UI.table(headers, rows)
       end
 
       lineages = Map.get(result, :lineage_analysis, %{})
+      drift = Map.get(lineages, :genetic_drift, :minimal)
+      drift_str = drift |> to_string() |> String.capitalize()
 
-      Mix.shell().info("""
-
-      #{IO.ANSI.blue()}Evolutionary Pressure:#{IO.ANSI.reset()}
-        Selection Intensity: #{Float.round(Map.get(lineages, :selection_intensity, 0.0), 2)}
-        Mutation Load: #{Float.round(Map.get(lineages, :mutation_load, 0.0), 2)}
-        Genetic Drift: #{format_genetic_drift(Map.get(lineages, :genetic_drift, :minimal))}
-      """)
+      UI.panel("Evolutionary Pressure", [
+        {"Selection Intensity", Float.round(Map.get(lineages, :selection_intensity, 0.0), 2)},
+        {"Mutation Load", Float.round(Map.get(lineages, :mutation_load, 0.0), 2)},
+        {"Genetic Drift", drift_str}
+      ])
     end
 
     :ok
@@ -637,98 +644,60 @@ defmodule Mix.Tasks.Mendelize do
     overall = Map.get(health, :overall_health, 0.0)
     component_health = Map.get(health, :component_health, %{})
 
-    Mix.shell().info("""
-    #{IO.ANSI.blue()}Population Health:#{IO.ANSI.reset()} #{format_health_score(overall)}
+    UI.panel("Population Health", [
+      {"Overall Health", "#{Float.round(overall * 100, 1)}%"}
+    ])
 
-    #{IO.ANSI.blue()}Component Health:#{IO.ANSI.reset()}
-      Genetic Pool: #{format_component_status(Map.get(component_health, :genetic_pool, :unknown))}
-      Breeding System: #{format_component_status(Map.get(component_health, :breeding_system, :unknown))}
-      Mutation Engine: #{format_component_status(Map.get(component_health, :mutation_engine, :unknown))}
-      Selection Process: #{format_component_status(Map.get(component_health, :selection_process, :unknown))}
-      Fitness Evaluator: #{format_component_status(Map.get(component_health, :fitness_evaluator, :unknown))}
-    """)
+    UI.newline()
+    UI.section_header("COMPONENT STATUS")
+    UI.newline()
+
+    UI.status(component_to_state(Map.get(component_health, :genetic_pool, :unknown)), "Genetic Pool")
+    UI.status(component_to_state(Map.get(component_health, :breeding_system, :unknown)), "Breeding System")
+    UI.status(component_to_state(Map.get(component_health, :mutation_engine, :unknown)), "Mutation Engine")
+    UI.status(component_to_state(Map.get(component_health, :selection_process, :unknown)), "Selection Process")
+    UI.status(component_to_state(Map.get(component_health, :fitness_evaluator, :unknown)), "Fitness Evaluator")
 
     if detailed do
       genetics_status = Map.get(health, :genetics_status, %{})
       recommendations = Map.get(health, :recommendations, [])
 
-      Mix.shell().info("""
-      #{IO.ANSI.blue()}Genetic Status:#{IO.ANSI.reset()}
-        Active Generations: #{Map.get(genetics_status, :active_generations, 0)}
-        Last Evolution: #{Map.get(genetics_status, :last_evolution, "Never")}
-        Population Diversity: #{Float.round(Map.get(genetics_status, :diversity, 0.0), 2)}
-      """)
+      UI.panel("Genetic Status", [
+        {"Active Generations", Map.get(genetics_status, :active_generations, 0)},
+        {"Last Evolution", Map.get(genetics_status, :last_evolution, "Never")},
+        {"Population Diversity", Float.round(Map.get(genetics_status, :diversity, 0.0), 2)}
+      ])
 
       if recommendations != [] do
-        Mix.shell().info("#{IO.ANSI.blue()}Recommendations:#{IO.ANSI.reset()}")
-
+        UI.newline()
+        UI.info("Recommendations", "#{length(recommendations)} items")
         Enum.each(recommendations, fn rec ->
-          Mix.shell().info("  - #{rec}")
+          IO.puts("  - #{rec}")
         end)
       end
     end
 
+    UI.info_box("Status check complete", :success)
+    print_status_bar("STATUS", 0)
     :ok
   end
 
-  # Formatting helpers
+  defp component_to_state(:healthy), do: :healthy
+  defp component_to_state(:degraded), do: :degraded
+  defp component_to_state(:unhealthy), do: :error
+  defp component_to_state(_), do: :not_started
 
-  @spec format_health_score(float()) :: String.t()
-  defp format_health_score(score) when is_float(score) do
-    percentage = Float.round(score * 100, 1)
-
-    color =
-      cond do
-        percentage >= 90 -> IO.ANSI.green()
-        percentage >= 70 -> IO.ANSI.yellow()
-        true -> IO.ANSI.red()
-      end
-
-    "#{color}#{percentage}%#{IO.ANSI.reset()}"
+  defp print_status_bar(mode, duration_ms) do
+    UI.status_bar(%{
+      platform: "Prismatic",
+      version: "2.0",
+      mode: mode,
+      timestamp: DateTime.utc_now()
+    })
+    if duration_ms > 0 do
+      UI.dim("Duration: #{UI.format_duration(duration_ms)}")
+    end
+    :ok
   end
 
-  defp format_health_score(_), do: "#{IO.ANSI.yellow()}N/A#{IO.ANSI.reset()}"
-
-  @spec format_component_status(atom()) :: String.t()
-  defp format_component_status(:healthy), do: "#{IO.ANSI.green()}HEALTHY#{IO.ANSI.reset()}"
-  defp format_component_status(:degraded), do: "#{IO.ANSI.yellow()}DEGRADED#{IO.ANSI.reset()}"
-  defp format_component_status(:unhealthy), do: "#{IO.ANSI.red()}UNHEALTHY#{IO.ANSI.reset()}"
-  defp format_component_status(_), do: "#{IO.ANSI.cyan()}UNKNOWN#{IO.ANSI.reset()}"
-
-  @spec format_fitness_change(float()) :: String.t()
-  defp format_fitness_change(change) when change > 0 do
-    "#{IO.ANSI.green()}+#{Float.round(change * 100, 1)}%#{IO.ANSI.reset()}"
-  end
-
-  defp format_fitness_change(change) when change < 0 do
-    "#{IO.ANSI.red()}#{Float.round(change * 100, 1)}%#{IO.ANSI.reset()}"
-  end
-
-  defp format_fitness_change(_), do: "#{IO.ANSI.yellow()}0.0%#{IO.ANSI.reset()}"
-
-  @spec format_diversity_change(float()) :: String.t()
-  defp format_diversity_change(change) when change > 0 do
-    "#{IO.ANSI.green()}+#{Float.round(change * 100, 1)}% increased#{IO.ANSI.reset()}"
-  end
-
-  defp format_diversity_change(change) when change < 0 do
-    "#{IO.ANSI.yellow()}#{Float.round(change * 100, 1)}% decreased#{IO.ANSI.reset()}"
-  end
-
-  defp format_diversity_change(_), do: "#{IO.ANSI.cyan()}stable#{IO.ANSI.reset()}"
-
-  @spec format_convergence_status(atom()) :: String.t()
-  defp format_convergence_status(:converged), do: "#{IO.ANSI.green()}CONVERGED#{IO.ANSI.reset()}"
-
-  defp format_convergence_status(:converging),
-    do: "#{IO.ANSI.yellow()}CONVERGING#{IO.ANSI.reset()}"
-
-  defp format_convergence_status(:diverging), do: "#{IO.ANSI.red()}DIVERGING#{IO.ANSI.reset()}"
-  defp format_convergence_status(_), do: "#{IO.ANSI.cyan()}STABLE#{IO.ANSI.reset()}"
-
-  @spec format_genetic_drift(atom()) :: String.t()
-  defp format_genetic_drift(:minimal), do: "#{IO.ANSI.green()}Minimal#{IO.ANSI.reset()}"
-  defp format_genetic_drift(:moderate), do: "#{IO.ANSI.yellow()}Moderate#{IO.ANSI.reset()}"
-  defp format_genetic_drift(:high), do: "#{IO.ANSI.red()}High#{IO.ANSI.reset()}"
-  defp format_genetic_drift(_), do: "#{IO.ANSI.cyan()}Unknown#{IO.ANSI.reset()}"
 end

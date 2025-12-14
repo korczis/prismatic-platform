@@ -1,0 +1,1 @@
+../../.aiad/commands/quality-hbfs.cmd.md

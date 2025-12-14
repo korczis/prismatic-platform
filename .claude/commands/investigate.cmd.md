@@ -1,0 +1,1 @@
+../../.aiad/commands/investigate.cmd.md

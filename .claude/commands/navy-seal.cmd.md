@@ -1,0 +1,1 @@
+../../.aiad/commands/navy-seal.cmd.md

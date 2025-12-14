@@ -1,0 +1,1 @@
+../../.aiad/commands/backup.cmd.md

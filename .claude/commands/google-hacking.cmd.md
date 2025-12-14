@@ -1,0 +1,1 @@
+../../.aiad/commands/google-hacking.cmd.md

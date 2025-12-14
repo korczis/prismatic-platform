@@ -1,0 +1,1 @@
+../../.aiad/commands/chatgpt-workflow.cmd.md

@@ -40,6 +40,8 @@ defmodule Mix.Tasks.Mycelialize do
 
   require Logger
 
+  alias Prismatic.CLI.UI
+
   @shortdoc "Mycelial pattern propagation and network management"
 
   @valid_actions ~w(propagate analyze connect heal evolve status)
@@ -545,76 +547,69 @@ defmodule Mix.Tasks.Mycelialize do
 
   @spec print_header(String.t()) :: :ok
   defp print_header(title) do
-    Mix.shell().info("""
-    #{IO.ANSI.cyan()}================================================================#{IO.ANSI.reset()}
-    #{IO.ANSI.magenta()}#{title}#{IO.ANSI.reset()}
-    #{IO.ANSI.cyan()}================================================================#{IO.ANSI.reset()}
-    """)
+    UI.header(title, :mycelium)
   end
 
   @spec print_propagation_result(map()) :: :ok
   defp print_propagation_result(result) do
-    Mix.shell().info("""
-
-    #{IO.ANSI.green()}PROPAGATION COMPLETE#{IO.ANSI.reset()}
-
-    #{IO.ANSI.blue()}Pattern Flow:#{IO.ANSI.reset()}
-    """)
+    UI.section_header("PROPAGATION COMPLETE")
 
     flows = Map.get(result, :pattern_flows, [])
 
-    Enum.each(flows, fn flow ->
-      Mix.shell().info(
-        "  #{flow.source} -> #{flow.target}: #{flow.count} patterns (#{Float.round(flow.avg_confidence, 2)} avg confidence)"
-      )
-    end)
+    if flows != [] do
+      headers = ["Source", "Target", "Patterns", "Avg Confidence"]
+      rows = Enum.map(flows, fn flow ->
+        [to_string(flow.source), to_string(flow.target), to_string(flow.count), Float.round(flow.avg_confidence, 2) |> to_string()]
+      end)
+      UI.table(headers, rows)
+    end
 
-    Mix.shell().info("""
+    health = Map.get(result, :network_health, 0.0)
 
-    #{IO.ANSI.blue()}Metrics:#{IO.ANSI.reset()}
-      Patterns Discovered: #{Map.get(result, :patterns_discovered, 0)}
-      Propagation Events: #{Map.get(result, :events_emitted, 0)}
-      Success Rate: #{Float.round(Map.get(result, :success_rate, 0.0) * 100, 1)}%
-      Duration: #{Map.get(result, :duration_ms, 0)}ms
+    UI.panel("Metrics", [
+      {"Patterns Discovered", Map.get(result, :patterns_discovered, 0)},
+      {"Propagation Events", Map.get(result, :events_emitted, 0)},
+      {"Success Rate", "#{Float.round(Map.get(result, :success_rate, 0.0) * 100, 1)}%"},
+      {"Network Health", "#{Float.round(health * 100, 1)}%"},
+      {"Emergence Detected", "#{Map.get(result, :emergence_count, 0)} behaviors"}
+    ])
 
-    #{IO.ANSI.blue()}Network Health:#{IO.ANSI.reset()} #{format_health_score(Map.get(result, :network_health, 0.0))}
-    #{IO.ANSI.blue()}Emergence Detected:#{IO.ANSI.reset()} #{Map.get(result, :emergence_count, 0)} behaviors
-    """)
-
+    print_mycelium_status_bar("PROPAGATION", Map.get(result, :duration_ms, 0))
     :ok
   end
 
   @spec print_analysis_result(map(), boolean()) :: :ok
   defp print_analysis_result(result, detailed) do
-    Mix.shell().info("""
-
-    #{IO.ANSI.green()}ANALYSIS COMPLETE#{IO.ANSI.reset()}
-
-    #{IO.ANSI.blue()}Emergent Patterns:#{IO.ANSI.reset()}
-    """)
+    UI.section_header("ANALYSIS COMPLETE")
 
     patterns = Map.get(result, :emergent_patterns, [])
 
-    Enum.with_index(patterns, 1)
-    |> Enum.each(fn {pattern, idx} ->
-      Mix.shell().info("""
-        #{idx}. #{format_pattern_type(pattern.type)}
-           Confidence: #{Float.round(pattern.confidence, 2)}
-           Participants: #{Map.get(pattern, :participants, "N/A")}
-      """)
-    end)
+    if patterns != [] do
+      headers = ["#", "Pattern Type", "Confidence", "Participants"]
+      rows = patterns
+        |> Enum.with_index(1)
+        |> Enum.map(fn {pattern, idx} ->
+          [
+            to_string(idx),
+            format_pattern_type(pattern.type),
+            Float.round(pattern.confidence, 2) |> to_string(),
+            to_string(Map.get(pattern, :participants, "N/A"))
+          ]
+        end)
+      UI.table(headers, rows)
+    else
+      UI.info("Emergent Patterns", "None detected")
+    end
 
     if detailed do
       topology = Map.get(result, :network_topology, %{})
 
-      Mix.shell().info("""
-
-      #{IO.ANSI.blue()}Network Topology:#{IO.ANSI.reset()}
-        Nodes: #{Map.get(topology, :nodes, 0)} agents
-        Connections: #{Map.get(topology, :connections, 0)}
-        Clustering Coefficient: #{Float.round(Map.get(topology, :clustering, 0.0), 2)}
-        Average Path Length: #{Float.round(Map.get(topology, :avg_path, 0.0), 1)}
-      """)
+      UI.panel("Network Topology", [
+        {"Nodes", "#{Map.get(topology, :nodes, 0)} agents"},
+        {"Connections", Map.get(topology, :connections, 0)},
+        {"Clustering Coefficient", Float.round(Map.get(topology, :clustering, 0.0), 2)},
+        {"Average Path Length", Float.round(Map.get(topology, :avg_path, 0.0), 1)}
+      ])
     end
 
     :ok
@@ -622,15 +617,18 @@ defmodule Mix.Tasks.Mycelialize do
 
   @spec print_connection_result(map()) :: :ok
   defp print_connection_result(result) do
-    Mix.shell().info("""
+    UI.section_header("CONNECTION ESTABLISHED")
 
-    #{IO.ANSI.green()}CONNECTION ESTABLISHED#{IO.ANSI.reset()}
+    domains = Map.get(result, :domains, [])
+    domains_str = domains |> Enum.map(&to_string/1) |> Enum.join(", ")
 
-    Domains Connected: #{inspect(Map.get(result, :domains, []))}
-    Connections Created: #{Map.get(result, :connections_created, 0)}
-    Bidirectional: #{Map.get(result, :bidirectional, false)}
-    """)
+    UI.panel("Connection Details", [
+      {"Domains Connected", domains_str},
+      {"Connections Created", Map.get(result, :connections_created, 0)},
+      {"Bidirectional", Map.get(result, :bidirectional, false)}
+    ])
 
+    UI.info_box("Connection established successfully", :success)
     :ok
   end
 
@@ -640,29 +638,30 @@ defmodule Mix.Tasks.Mycelialize do
     healed = Map.get(result, :issues_healed, 0)
     health_before = Map.get(result, :health_before, 0.0)
     health_after = Map.get(result, :health_after, 0.0)
+    improvement = (health_after - health_before) * 100
 
-    Mix.shell().info("""
+    UI.section_header("HEALING COMPLETE")
 
-    #{IO.ANSI.green()}HEALING COMPLETE#{IO.ANSI.reset()}
+    UI.panel("Healing Summary", [
+      {"Issues Detected", length(issues)},
+      {"Issues Healed", healed}
+    ])
 
-    #{IO.ANSI.blue()}Issues Detected:#{IO.ANSI.reset()} #{length(issues)}
-    #{IO.ANSI.blue()}Issues Healed:#{IO.ANSI.reset()} #{healed}
-
-    #{IO.ANSI.blue()}Network Health:#{IO.ANSI.reset()}
-      Before: #{format_health_score(health_before)}
-      After: #{format_health_score(health_after)}
-      Improvement: #{IO.ANSI.green()}+#{Float.round((health_after - health_before) * 100, 1)}%#{IO.ANSI.reset()}
-    """)
+    UI.panel("Network Health", [
+      {"Before", "#{Float.round(health_before * 100, 1)}%"},
+      {"After", "#{Float.round(health_after * 100, 1)}%"},
+      {"Improvement", UI.format_change(improvement)}
+    ])
 
     if detailed and issues != [] do
-      Mix.shell().info("#{IO.ANSI.blue()}Issue Details:#{IO.ANSI.reset()}")
-
-      Enum.with_index(issues, 1)
-      |> Enum.each(fn {issue, idx} ->
-        status = if issue.healed, do: "HEALED", else: "PENDING"
-        color = if issue.healed, do: IO.ANSI.green(), else: IO.ANSI.yellow()
-        Mix.shell().info("  #{idx}. #{issue.description} [#{color}#{status}#{IO.ANSI.reset()}]")
-      end)
+      headers = ["#", "Description", "Status"]
+      rows = issues
+        |> Enum.with_index(1)
+        |> Enum.map(fn {issue, idx} ->
+          status = if issue.healed, do: "HEALED", else: "PENDING"
+          [to_string(idx), issue.description, status]
+        end)
+      UI.table(headers, rows)
     end
 
     :ok
@@ -670,20 +669,23 @@ defmodule Mix.Tasks.Mycelialize do
 
   @spec print_evolution_result(map()) :: :ok
   defp print_evolution_result(result) do
-    Mix.shell().info("""
+    UI.section_header("EVOLUTION COMPLETE")
 
-    #{IO.ANSI.green()}EVOLUTION COMPLETE#{IO.ANSI.reset()}
+    fitness_improvement = Map.get(result, :fitness_improvement, 0.0) * 100
+    health = Map.get(result, :network_health, 0.0)
 
-    #{IO.ANSI.blue()}Generation:#{IO.ANSI.reset()} #{Map.get(result, :generation, 1)}
-    #{IO.ANSI.blue()}Patterns Evolved:#{IO.ANSI.reset()} #{Map.get(result, :patterns_evolved, 0)}
-    #{IO.ANSI.blue()}Fitness Improvement:#{IO.ANSI.reset()} +#{Float.round(Map.get(result, :fitness_improvement, 0.0) * 100, 1)}%
-    #{IO.ANSI.blue()}Duration:#{IO.ANSI.reset()} #{Map.get(result, :duration_ms, 0)}ms
+    UI.panel("Evolution Results", [
+      {"Generation", Map.get(result, :generation, 1)},
+      {"Patterns Evolved", Map.get(result, :patterns_evolved, 0)},
+      {"Fitness Improvement", UI.format_change(fitness_improvement)}
+    ])
 
-    #{IO.ANSI.blue()}Network State:#{IO.ANSI.reset()}
-      Health: #{format_health_score(Map.get(result, :network_health, 0.0))}
-      Adaptability: #{Float.round(Map.get(result, :adaptability, 0.0), 2)}
-    """)
+    UI.panel("Network State", [
+      {"Health", "#{Float.round(health * 100, 1)}%"},
+      {"Adaptability", Float.round(Map.get(result, :adaptability, 0.0), 2)}
+    ])
 
+    print_mycelium_status_bar("EVOLUTION", Map.get(result, :duration_ms, 0))
     :ok
   end
 
@@ -693,59 +695,59 @@ defmodule Mix.Tasks.Mycelialize do
     component_health = Map.get(health, :component_health, %{})
     recommendations = Map.get(health, :recommendations, [])
 
-    Mix.shell().info("""
-    #{IO.ANSI.blue()}Overall Health:#{IO.ANSI.reset()} #{format_health_score(overall)}
+    UI.panel("Network Health", [
+      {"Overall Health", "#{Float.round(overall * 100, 1)}%"}
+    ])
 
-    #{IO.ANSI.blue()}Component Health:#{IO.ANSI.reset()}
-      MCP Servers: #{format_component_status(Map.get(component_health, :mcp_servers, :unknown))}
-      Blackboard: #{format_component_status(Map.get(component_health, :blackboard_substrate, :unknown))}
-      Agents: #{format_component_status(Map.get(component_health, :agent_organisms, :unknown))}
-      Signals: #{format_component_status(Map.get(component_health, :signal_propagation, :unknown))}
-      Resources: #{format_component_status(Map.get(component_health, :resource_flows, :unknown))}
-    """)
+    UI.newline()
+    UI.section_header("COMPONENT STATUS")
+    UI.newline()
+
+    UI.status(mycelium_component_state(Map.get(component_health, :mcp_servers, :unknown)), "MCP Servers")
+    UI.status(mycelium_component_state(Map.get(component_health, :blackboard_substrate, :unknown)), "Blackboard")
+    UI.status(mycelium_component_state(Map.get(component_health, :agent_organisms, :unknown)), "Agents")
+    UI.status(mycelium_component_state(Map.get(component_health, :signal_propagation, :unknown)), "Signals")
+    UI.status(mycelium_component_state(Map.get(component_health, :resource_flows, :unknown)), "Resources")
 
     if detailed do
       healing_status = Map.get(health, :healing_status, %{})
 
-      Mix.shell().info("""
-      #{IO.ANSI.blue()}Healing Status:#{IO.ANSI.reset()}
-        Active Healings: #{Map.get(healing_status, :active_healings, 0)}
-        Last Healing: #{Map.get(healing_status, :last_healing, "Never")}
-      """)
+      UI.panel("Healing Status", [
+        {"Active Healings", Map.get(healing_status, :active_healings, 0)},
+        {"Last Healing", Map.get(healing_status, :last_healing, "Never")}
+      ])
 
       if recommendations != [] do
-        Mix.shell().info("#{IO.ANSI.blue()}Recommendations:#{IO.ANSI.reset()}")
-
+        UI.newline()
+        UI.info("Recommendations", "#{length(recommendations)} items")
         Enum.each(recommendations, fn rec ->
-          Mix.shell().info("  - #{rec}")
+          IO.puts("  - #{rec}")
         end)
       end
     end
 
+    UI.info_box("Status check complete", :success)
+    print_mycelium_status_bar("STATUS", 0)
     :ok
   end
 
-  @spec format_health_score(float()) :: String.t()
-  defp format_health_score(score) when is_float(score) do
-    percentage = Float.round(score * 100, 1)
+  defp mycelium_component_state(:healthy), do: :healthy
+  defp mycelium_component_state(:degraded), do: :degraded
+  defp mycelium_component_state(:unhealthy), do: :error
+  defp mycelium_component_state(_), do: :not_started
 
-    color =
-      cond do
-        percentage >= 90 -> IO.ANSI.green()
-        percentage >= 70 -> IO.ANSI.yellow()
-        true -> IO.ANSI.red()
-      end
-
-    "#{color}#{percentage}%#{IO.ANSI.reset()}"
+  defp print_mycelium_status_bar(mode, duration_ms) do
+    UI.status_bar(%{
+      platform: "Prismatic",
+      version: "2.0",
+      mode: mode,
+      timestamp: DateTime.utc_now()
+    })
+    if duration_ms > 0 do
+      UI.dim("Duration: #{UI.format_duration(duration_ms)}")
+    end
+    :ok
   end
-
-  defp format_health_score(_), do: "#{IO.ANSI.yellow()}N/A#{IO.ANSI.reset()}"
-
-  @spec format_component_status(atom()) :: String.t()
-  defp format_component_status(:healthy), do: "#{IO.ANSI.green()}HEALTHY#{IO.ANSI.reset()}"
-  defp format_component_status(:degraded), do: "#{IO.ANSI.yellow()}DEGRADED#{IO.ANSI.reset()}"
-  defp format_component_status(:unhealthy), do: "#{IO.ANSI.red()}UNHEALTHY#{IO.ANSI.reset()}"
-  defp format_component_status(_), do: "#{IO.ANSI.cyan()}UNKNOWN#{IO.ANSI.reset()}"
 
   @spec format_pattern_type(atom()) :: String.t()
   defp format_pattern_type(:collective_decision_making), do: "Collective Decision Making"

@@ -505,7 +505,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
           theorem_name: "test_theorem",
           proof_text: strategy,
           dependencies: [],
-          status: if strategy == "sorry", do: :incomplete, else: :proved
+          status: (if strategy == "sorry", do: :incomplete, else: :proved)
         }
 
         result = Lean4Adapter.validate_theorem(pid, proof)

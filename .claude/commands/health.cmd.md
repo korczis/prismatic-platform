@@ -1,0 +1,1 @@
+../../.aiad/commands/health.cmd.md

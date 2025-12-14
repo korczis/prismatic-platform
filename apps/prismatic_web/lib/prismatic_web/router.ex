@@ -1029,6 +1029,29 @@ defmodule PrismaticWeb.Router do
     get "/reports/:investigation_id/download.pdf", ReportController, :download_pdf
     get "/reports/:investigation_id/preview", ReportController, :preview_html
 
+    # Czech Registry Intelligence API (v1) - ML-powered autocrawler with self-evolution
+    scope "/v1/czech", API do
+      # Search operations
+      get "/search", CzechIntelligenceController, :search
+      get "/search/:query", CzechIntelligenceController, :search_direct
+      post "/search/bulk", CzechIntelligenceController, :bulk_search
+
+      # Entity operations
+      get "/entity/:ico", CzechIntelligenceController, :get_entity
+      get "/entity/:ico/details", CzechIntelligenceController, :get_entity_details
+      get "/entity/:ico/validate", CzechIntelligenceController, :validate_entity
+
+      # Intelligence operations
+      get "/insights/:ico", CzechIntelligenceController, :get_insights
+      get "/related/:ico", CzechIntelligenceController, :get_related
+      get "/risk/:ico", CzechIntelligenceController, :get_risk_assessment
+
+      # System operations
+      get "/status", CzechIntelligenceController, :get_status
+      get "/performance", CzechIntelligenceController, :get_performance
+      post "/optimize", CzechIntelligenceController, :trigger_optimization
+    end
+
     # Authentication API - JWT-based auth for mobile apps (Cheetah)
     scope "/auth", API do
       post "/login", AuthController, :login
@@ -1151,6 +1174,15 @@ defmodule PrismaticWeb.Router do
 
     get "/adapters", ApiController, :adapters
     get "/adapters/:id/health", ApiController, :adapter_health
+
+    # Epistemic Pipeline Demo API
+    scope "/epistemic" do
+      get "/demo", API.EpistemicDemoController, :index
+      post "/demo/quick-test", API.EpistemicDemoController, :quick_test
+      post "/demo/run-pipeline", API.EpistemicDemoController, :run_pipeline
+      post "/demo/conflict-demo", API.EpistemicDemoController, :conflict_demo
+      get "/demo/sources", API.EpistemicDemoController, :sources
+    end
 
     # Block B - Observability API endpoints
     scope "/observability" do

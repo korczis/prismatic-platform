@@ -1,0 +1,1 @@
+../../.aiad/commands/setup-shell.cmd.md

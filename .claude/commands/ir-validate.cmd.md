@@ -1,0 +1,1 @@
+../../.aiad/commands/ir-validate.cmd.md

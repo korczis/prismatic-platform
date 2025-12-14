@@ -196,12 +196,27 @@ defmodule PrismaticLogicProlog.EdgeCases.InfiniteLoopTest do
 
   describe "malformed input handling" do
     test "handles invalid term gracefully" do
+      # Start a separate KB process that we can let crash without affecting test
+      Process.flag(:trap_exit, true)
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       # Most invalid inputs should be caught by pattern matching
-      # Test what happens with edge case terms
-      assert_raise MatchError, fn ->
+      # Test what happens with edge case terms - the GenServer will crash with FunctionClauseError
+      # The caller receives an EXIT signal which we trap
+      try do
         PrismaticLogicProlog.assert(kb, "not a term")
+        flunk("Expected an error to be raised")
+      catch
+        :exit, _ ->
+          # GenServer crashed as expected - this is the correct behavior
+          assert true
+      end
+
+      # Clean up any EXIT messages
+      receive do
+        {:EXIT, ^kb, _} -> :ok
+      after
+        100 -> :ok
       end
     end
   end

@@ -1,0 +1,1 @@
+../../.aiad/commands/security-audit.cmd.md

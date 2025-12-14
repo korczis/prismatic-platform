@@ -1,0 +1,1 @@
+../../.aiad/commands/presales.cmd.md

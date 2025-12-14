@@ -1,0 +1,1 @@
+../../.aiad/commands/quality-enforce.cmd.md

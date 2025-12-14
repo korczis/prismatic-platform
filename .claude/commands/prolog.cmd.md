@@ -1,0 +1,1 @@
+../../.aiad/commands/prolog.cmd.md

@@ -27,7 +27,8 @@ defmodule Prismatic.Epistemic.Pipeline do
   require Logger
 
   alias Prismatic.Epistemic.{Entity, Artifact, Assertion, ConflictDetector}
-  # Reserved for future use: alias Prismatic.Epistemic.SourceSpec
+  # Reserved for future use when source selection is implemented:
+  # alias Prismatic.Epistemic.SourceSpec
 
   @type run_result :: %{
           entity: map(),

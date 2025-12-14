@@ -73,6 +73,8 @@ defmodule Mix.Tasks.Evolve do
 
   use Mix.Task
 
+  alias Prismatic.CLI.UI
+
   @shortdoc "Run ecosystem evolution with Six Sigma quality metrics"
 
   @requirements ["app.config"]
@@ -136,10 +138,7 @@ defmodule Mix.Tasks.Evolve do
 
   defp run_quick(opts) do
     unless Map.get(opts, :json) do
-      Mix.shell().info("")
-      Mix.shell().info("🧬 EVOLUTION QUICK CHECK")
-      Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━")
-      Mix.shell().info("")
+      UI.header("QUICK CHECK", :evolve)
     end
 
     case Prismatic.Evolution.quick_check(opts) do
@@ -157,11 +156,22 @@ defmodule Mix.Tasks.Evolve do
 
           Mix.shell().info(Jason.encode!(output, pretty: true))
         else
-          status_emoji = if warning_count == 0, do: "✅", else: "⚠️"
+          compilation_state = if warning_count == 0, do: :healthy, else: :degraded
+          todo_state = if todo_count == 0, do: :healthy, else: :warning
 
-          Mix.shell().info("#{status_emoji} Compilation: #{warning_count} warnings")
-          Mix.shell().info("📝 TODOs: #{todo_count}")
-          Mix.shell().info("")
+          UI.section_header("QUICK CHECK RESULTS")
+
+          UI.panel("Compilation", [
+            {"Status", UI.format_state(compilation_state)},
+            {"Warnings", to_string(warning_count)}
+          ])
+
+          UI.panel("TODOs", [
+            {"Status", UI.format_state(todo_state)},
+            {"Count", to_string(todo_count)}
+          ])
+
+          print_evolve_status_bar("QUICK CHECK", 0)
         end
 
         # Return health approximation
@@ -172,7 +182,7 @@ defmodule Mix.Tasks.Evolve do
         if Map.get(opts, :json) do
           Mix.shell().info(Jason.encode!(%{type: "error", error: inspect(reason)}))
         else
-          Mix.shell().error("Quick check failed: #{inspect(reason)}")
+          UI.error("Quick check failed: #{inspect(reason)}")
         end
 
         {:error, reason}
@@ -181,10 +191,7 @@ defmodule Mix.Tasks.Evolve do
 
   defp run_analyze(opts) do
     unless Map.get(opts, :json) do
-      Mix.shell().info("")
-      Mix.shell().info("🔬 EVOLUTION ANALYSIS")
-      Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━")
-      Mix.shell().info("")
+      UI.header("ANALYSIS", :evolve)
     end
 
     case Prismatic.Evolution.analyze(
@@ -204,7 +211,7 @@ defmodule Mix.Tasks.Evolve do
         if Map.get(opts, :json) do
           Mix.shell().info(Jason.encode!(%{type: "error", error: inspect(reason)}))
         else
-          Mix.shell().error("Analysis failed: #{inspect(reason)}")
+          UI.error("Analysis failed: #{inspect(reason)}")
         end
 
         {:error, reason}
@@ -213,10 +220,7 @@ defmodule Mix.Tasks.Evolve do
 
   defp run_full(opts) do
     unless Map.get(opts, :json) do
-      Mix.shell().info("")
-      Mix.shell().info("🧬 EVOLUTION CYCLE")
-      Mix.shell().info("━━━━━━━━━━━━━━━━━━")
-      Mix.shell().info("")
+      UI.header("EVOLUTION CYCLE", :evolve)
     end
 
     case Prismatic.Evolution.evolve(
@@ -226,6 +230,8 @@ defmodule Mix.Tasks.Evolve do
       {:ok, result} ->
         if Map.get(opts, :json) do
           print_json_result(result)
+        else
+          print_evolution_result(result)
         end
 
         {:ok, result.analysis.overall_health}
@@ -234,7 +240,7 @@ defmodule Mix.Tasks.Evolve do
         if Map.get(opts, :json) do
           Mix.shell().info(Jason.encode!(%{type: "error", error: inspect(reason)}))
         else
-          Mix.shell().error("Evolution failed: #{inspect(reason)}")
+          UI.error("Evolution failed: #{inspect(reason)}")
         end
 
         {:error, reason}
@@ -298,18 +304,32 @@ defmodule Mix.Tasks.Evolve do
   defp print_analysis(analysis, opts) do
     health_pct = Float.round(analysis.overall_health * 100, 1)
 
-    # Health emoji and grade
-    {health_emoji, health_grade} =
+    # Health state for UI
+    health_state =
       cond do
-        analysis.overall_health >= @excellent_threshold -> {"🟢", "EXCELLENT"}
-        analysis.overall_health >= @good_threshold -> {"🟢", "GOOD"}
-        analysis.overall_health >= @acceptable_threshold -> {"🟡", "ACCEPTABLE"}
-        analysis.overall_health >= 0.5 -> {"🟠", "NEEDS IMPROVEMENT"}
-        true -> {"🔴", "CRITICAL"}
+        analysis.overall_health >= @excellent_threshold -> :healthy
+        analysis.overall_health >= @good_threshold -> :healthy
+        analysis.overall_health >= @acceptable_threshold -> :degraded
+        analysis.overall_health >= 0.5 -> :warning
+        true -> :error
       end
 
-    Mix.shell().info("#{health_emoji} Health Score: #{health_pct}% (#{health_grade})")
-    Mix.shell().info("")
+    health_grade =
+      cond do
+        analysis.overall_health >= @excellent_threshold -> "EXCELLENT"
+        analysis.overall_health >= @good_threshold -> "GOOD"
+        analysis.overall_health >= @acceptable_threshold -> "ACCEPTABLE"
+        analysis.overall_health >= 0.5 -> "NEEDS IMPROVEMENT"
+        true -> "CRITICAL"
+      end
+
+    UI.section_header("ANALYSIS RESULTS")
+
+    UI.panel("Health Score", [
+      {"Score", "#{health_pct}%"},
+      {"Grade", health_grade},
+      {"Status", UI.format_state(health_state)}
+    ])
 
     # Six Sigma Metrics (always show in verbose, summary otherwise)
     if Map.get(opts, :verbose) == true or analysis.six_sigma.sigma_level >= 5.0 do
@@ -320,170 +340,245 @@ defmodule Mix.Tasks.Evolve do
     warning_count = Map.get(analysis.compilation, :warning_count, 0)
     comp_status = Map.get(analysis.compilation, :status, :unknown)
 
-    comp_emoji =
+    comp_state =
       cond do
-        comp_status == :timeout -> "⏱️"
-        warning_count == 0 -> "✅"
-        true -> "⚠️"
+        comp_status == :timeout -> :warning
+        warning_count == 0 -> :healthy
+        true -> :degraded
       end
-
-    Mix.shell().info("#{comp_emoji} Compilation:")
-    Mix.shell().info("   Status: #{format_status(comp_status)}")
-    Mix.shell().info("   Warnings: #{warning_count}")
 
     details = Map.get(analysis.compilation, :details, [])
 
-    if Map.get(opts, :verbose) == true && is_list(details) && details != [] do
-      Mix.shell().info("   Sample warnings:")
+    comp_rows =
+      [
+        {"Status", format_status(comp_status)},
+        {"Warnings", to_string(warning_count)}
+      ] ++
+        if Map.get(opts, :verbose) == true && is_list(details) && details != [] do
+          Enum.take(details, 3)
+          |> Enum.with_index(1)
+          |> Enum.map(fn {warning, idx} -> {"Warning #{idx}", String.slice(warning, 0, 60)} end)
+        else
+          []
+        end
 
-      Enum.each(Enum.take(details, 3), fn warning ->
-        Mix.shell().info("     └─ #{String.slice(warning, 0, 80)}")
-      end)
-    end
+    UI.panel("Compilation #{UI.format_state(comp_state)}", comp_rows)
 
     # Credo (handle timeout case)
     credo_total_issues = Map.get(analysis.credo, :total_issues, 0)
     credo_status = Map.get(analysis.credo, :status, :unknown)
 
-    credo_emoji =
+    credo_state =
       cond do
-        credo_status == :timeout -> "⏱️"
-        credo_total_issues == 0 -> "✅"
-        true -> "⚠️"
+        credo_status == :timeout -> :warning
+        credo_total_issues == 0 -> :healthy
+        true -> :degraded
       end
 
-    Mix.shell().info("")
-    Mix.shell().info("#{credo_emoji} Credo:")
-    Mix.shell().info("   Status: #{format_status(credo_status)}")
+    credo_rows =
+      [{"Status", format_status(credo_status)}] ++
+        if credo_status == :timeout do
+          error_msg = Map.get(analysis.credo, :error, "Analysis timed out")
+          [{"Error", error_msg}]
+        else
+          [{"Total Issues", to_string(credo_total_issues)}] ++
+            if credo_total_issues > 0 and Map.has_key?(analysis.credo, :by_priority) do
+              by_priority = analysis.credo.by_priority
+              [{"Breakdown", "#{by_priority.high} high, #{by_priority.normal} normal, #{by_priority.low} low"}]
+            else
+              []
+            end
+        end
 
-    if credo_status == :timeout do
-      error_msg = Map.get(analysis.credo, :error, "Analysis timed out")
-      Mix.shell().info("   Error: #{error_msg}")
-    else
-      Mix.shell().info("   Total Issues: #{credo_total_issues}")
+    UI.panel("Credo #{UI.format_state(credo_state)}", credo_rows)
 
-      if credo_total_issues > 0 and Map.has_key?(analysis.credo, :by_priority) do
-        by_priority = analysis.credo.by_priority
+    # TODO Metrics
+    todo_state = if analysis.todos.without_ticket == 0, do: :healthy, else: :degraded
 
-        Mix.shell().info(
-          "   Breakdown: #{by_priority.high} high, #{by_priority.normal} normal, #{by_priority.low} low"
-        )
-      end
-    end
+    todo_rows =
+      [
+        {"Total", to_string(analysis.todos.total)},
+        {"Compliant", "#{analysis.todos.with_ticket} (with ticket)"},
+        {"Non-compliant", "#{analysis.todos.without_ticket} (without ticket)"}
+      ] ++
+        if Map.has_key?(analysis.todos, :compliance_rate) do
+          compliance_pct = Float.round(analysis.todos.compliance_rate * 100, 1)
+          [{"Compliance Rate", "#{compliance_pct}%"}]
+        else
+          []
+        end
 
-    # ========== TODO Metrics Section ==========
-    todo_emoji = if analysis.todos.without_ticket == 0, do: "✅", else: "📝"
-    Mix.shell().info("")
-    Mix.shell().info("#{todo_emoji} TODOs:")
-    Mix.shell().info("   Total: #{analysis.todos.total}")
-    Mix.shell().info("   Compliant: #{analysis.todos.with_ticket} (with ticket)")
-    Mix.shell().info("   Non-compliant: #{analysis.todos.without_ticket} (without ticket)")
-
-    if Map.has_key?(analysis.todos, :compliance_rate) do
-      compliance_pct = Float.round(analysis.todos.compliance_rate * 100, 1)
-      Mix.shell().info("   Compliance Rate: #{compliance_pct}%")
-    end
+    UI.panel("TODOs #{UI.format_state(todo_state)}", todo_rows)
 
     # Tests
-    test_emoji =
+    test_state =
       case analysis.tests.status do
-        :perfect -> "✅"
-        :pass -> "✅"
-        :skipped -> "⏭️"
-        _ -> "❌"
+        :perfect -> :healthy
+        :pass -> :healthy
+        :skipped -> :not_started
+        _ -> :error
       end
 
-    Mix.shell().info("")
-    Mix.shell().info("#{test_emoji} Tests:")
-    Mix.shell().info("   Status: #{format_status(analysis.tests.status)}")
+    test_rows =
+      [{"Status", format_status(analysis.tests.status)}] ++
+        if analysis.tests.status not in [:skipped] do
+          total = Map.get(analysis.tests, :total, 0)
+          passed = Map.get(analysis.tests, :passed, 0)
+          failed = Map.get(analysis.tests, :failed, 0)
 
-    if analysis.tests.status not in [:skipped] do
-      total = Map.get(analysis.tests, :total, 0)
-      passed = Map.get(analysis.tests, :passed, 0)
-      failed = Map.get(analysis.tests, :failed, 0)
-      Mix.shell().info("   Results: #{passed}/#{total} passed, #{failed} failed")
+          [{"Results", "#{passed}/#{total} passed, #{failed} failed"}] ++
+            if Map.has_key?(analysis.tests, :pass_rate) and total > 0 do
+              pass_pct = Float.round(analysis.tests.pass_rate * 100, 1)
+              [{"Pass Rate", "#{pass_pct}%"}]
+            else
+              []
+            end
+        else
+          []
+        end
 
-      if Map.has_key?(analysis.tests, :pass_rate) and total > 0 do
-        pass_pct = Float.round(analysis.tests.pass_rate * 100, 1)
-        Mix.shell().info("   Pass Rate: #{pass_pct}%")
-      end
-    end
+    UI.panel("Tests #{UI.format_state(test_state)}", test_rows)
 
     # AIAD
-    aiad_emoji =
+    aiad_state =
       case analysis.aiad.status do
-        :available -> "✅"
-        :missing -> "⚠️"
-        _ -> "❌"
+        :available -> :healthy
+        :missing -> :degraded
+        _ -> :error
       end
 
-    Mix.shell().info("")
-    Mix.shell().info("#{aiad_emoji} AIAD Registry:")
-    Mix.shell().info("   Status: #{format_status(analysis.aiad.status)}")
+    aiad_rows =
+      [{"Status", format_status(analysis.aiad.status)}] ++
+        if analysis.aiad.status == :available do
+          agents = Map.get(analysis.aiad, :agents, 0)
+          commands = Map.get(analysis.aiad, :commands, 0)
+          workflows = Map.get(analysis.aiad, :workflows, 0)
+          age = Map.get(analysis.aiad, :index_age_hours, 0)
+          freshness = Map.get(analysis.aiad, :freshness, :unknown)
+          stale_indicator = if analysis.aiad.stale, do: " (STALE)", else: ""
 
-    if analysis.aiad.status == :available do
-      agents = Map.get(analysis.aiad, :agents, 0)
-      commands = Map.get(analysis.aiad, :commands, 0)
-      workflows = Map.get(analysis.aiad, :workflows, 0)
+          [
+            {"Contents", "#{agents} agents, #{commands} commands, #{workflows} workflows"},
+            {"Age", "#{age}h (#{freshness})#{stale_indicator}"}
+          ]
+        else
+          []
+        end
 
-      Mix.shell().info(
-        "   Contents: #{agents} agents, #{commands} commands, #{workflows} workflows"
-      )
-
-      age = Map.get(analysis.aiad, :index_age_hours, 0)
-      freshness = Map.get(analysis.aiad, :freshness, :unknown)
-      stale_indicator = if analysis.aiad.stale, do: " ⚠️ STALE", else: ""
-      Mix.shell().info("   Age: #{age}h (#{freshness})#{stale_indicator}")
-    end
+    UI.panel("AIAD Registry #{UI.format_state(aiad_state)}", aiad_rows)
 
     # Recommendations
     if analysis.recommendations != [] do
-      Mix.shell().info("")
-      Mix.shell().info("💡 Recommendations (#{length(analysis.recommendations)}):")
+      UI.section_header("RECOMMENDATIONS (#{length(analysis.recommendations)})")
 
-      Enum.each(analysis.recommendations, fn rec ->
-        priority_emoji =
-          case rec.priority do
-            :critical -> "🔴"
-            :high -> "🟠"
-            :medium -> "🟡"
-            :low -> "🟢"
-            :info -> "ℹ️"
-            _ -> "•"
-          end
+      headers = ["Priority", "Message", "Action"]
 
-        Mix.shell().info("   #{priority_emoji} #{rec.message}")
-        Mix.shell().info("      → #{rec.action}")
+      rows =
+        Enum.map(analysis.recommendations, fn rec ->
+          priority_label =
+            case rec.priority do
+              :critical -> "CRITICAL"
+              :high -> "HIGH"
+              :medium -> "MEDIUM"
+              :low -> "LOW"
+              :info -> "INFO"
+              _ -> "OTHER"
+            end
 
-        if Map.get(opts, :verbose) == true and Map.has_key?(rec, :impact) do
-          Mix.shell().info("      Impact: #{rec.impact}")
-        end
-      end)
+          [priority_label, String.slice(rec.message, 0, 40), String.slice(rec.action, 0, 30)]
+        end)
+
+      UI.table(headers, rows)
     else
-      Mix.shell().info("")
-      Mix.shell().info("✨ No recommendations - platform is in excellent shape!")
+      UI.success("No recommendations - platform is in excellent shape!")
     end
 
-    Mix.shell().info("")
-    Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    Mix.shell().info("⏱️  Duration: #{analysis.duration_ms}ms")
-    Mix.shell().info("📅 Analyzed: #{DateTime.to_string(analysis.analyzed_at)}")
-    Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    Mix.shell().info("")
+    print_evolve_status_bar("ANALYSIS", analysis.duration_ms)
+    UI.dim("Analyzed: #{DateTime.to_string(analysis.analyzed_at)}")
+
+    :ok
   end
 
   defp print_six_sigma_metrics(six_sigma, verbose) do
-    Mix.shell().info("📊 Six Sigma Quality Metrics:")
-    Mix.shell().info("   Sigma Level: #{six_sigma.sigma_level}σ (#{six_sigma.grade})")
-    Mix.shell().info("   DPMO: #{six_sigma.dpmo} (Target: #{six_sigma.target_dpmo})")
+    sigma_state =
+      cond do
+        six_sigma.sigma_level >= 6.0 -> :healthy
+        six_sigma.sigma_level >= 5.0 -> :healthy
+        six_sigma.sigma_level >= 4.0 -> :degraded
+        six_sigma.sigma_level >= 3.0 -> :warning
+        true -> :error
+      end
 
-    if verbose do
-      Mix.shell().info("   Total Defects: #{six_sigma.total_defects}")
-      Mix.shell().info("   Total Opportunities: #{six_sigma.total_opportunities}")
-      Mix.shell().info("   Gap to 6σ: #{six_sigma.gap_to_six_sigma} levels")
+    base_rows = [
+      {"Sigma Level", "#{six_sigma.sigma_level}σ (#{six_sigma.grade})"},
+      {"DPMO", "#{six_sigma.dpmo} (Target: #{six_sigma.target_dpmo})"}
+    ]
+
+    verbose_rows =
+      if verbose do
+        [
+          {"Total Defects", to_string(six_sigma.total_defects)},
+          {"Total Opportunities", to_string(six_sigma.total_opportunities)},
+          {"Gap to 6σ", "#{six_sigma.gap_to_six_sigma} levels"}
+        ]
+      else
+        []
+      end
+
+    UI.panel("Six Sigma Quality #{UI.format_state(sigma_state)}", base_rows ++ verbose_rows)
+  end
+
+  defp print_evolution_result(result) do
+    UI.section_header("EVOLUTION COMPLETE")
+
+    # Analysis summary
+    health_pct = Float.round(result.analysis.overall_health * 100, 1)
+    health_state =
+      cond do
+        result.analysis.overall_health >= @excellent_threshold -> :healthy
+        result.analysis.overall_health >= @good_threshold -> :healthy
+        result.analysis.overall_health >= @acceptable_threshold -> :degraded
+        true -> :warning
+      end
+
+    UI.panel("Analysis Summary", [
+      {"Health Score", "#{health_pct}%"},
+      {"Status", UI.format_state(health_state)},
+      {"Sigma Level", "#{result.analysis.six_sigma.sigma_level}σ"}
+    ])
+
+    # Execution phases
+    if Map.has_key?(result, :execution) and is_list(result.execution) and result.execution != [] do
+      UI.section_header("EXECUTION PHASES")
+
+      headers = ["Phase", "Status", "Duration"]
+      rows =
+        Enum.map(result.execution, fn phase ->
+          phase_state = if phase.status == :success, do: :healthy, else: :error
+          duration = if Map.has_key?(phase, :duration_ms), do: UI.format_duration(phase.duration_ms), else: "-"
+          [to_string(phase.phase), UI.format_state(phase_state), duration]
+        end)
+
+      UI.table(headers, rows)
     end
 
-    Mix.shell().info("")
+    print_evolve_status_bar("EVOLUTION", Map.get(result.summary, :duration_ms, 0))
+    :ok
+  end
+
+  defp print_evolve_status_bar(mode, duration_ms) do
+    UI.status_bar(%{
+      platform: "Prismatic",
+      version: "2.0",
+      mode: mode,
+      timestamp: DateTime.utc_now()
+    })
+
+    if duration_ms > 0 do
+      UI.dim("Duration: #{UI.format_duration(duration_ms)}")
+    end
+
+    :ok
   end
 
   defp format_status(status) do

@@ -1,0 +1,1 @@
+../../.aiad/commands/scripts-discover.cmd.md
