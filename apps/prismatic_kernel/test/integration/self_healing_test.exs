@@ -185,7 +185,7 @@ defmodule Integration.SelfHealingTest do
       end)
 
       assert kernel_routes != [], "No kernel routes found"
-      assert kernel_routes != []2, "Expected at least 12 kernel routes"
+      assert length(kernel_routes) >= 12, "Expected at least 12 kernel routes"
     end
   end
 
