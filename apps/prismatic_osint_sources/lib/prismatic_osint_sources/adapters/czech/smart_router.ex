@@ -142,6 +142,35 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     end
   end
 
+  @doc """
+  Execute bulk search across multiple queries.
+  """
+  @spec bulk_search([String.t()], keyword()) :: {:ok, [map()]} | {:partial, map()} | {:error, term()}
+  def bulk_search(queries, opts \\ []) when is_list(queries) do
+    strategy = Keyword.get(opts, :strategy, :intelligent)
+
+    results =
+      queries
+      |> Task.async_stream(&search(&1, [strategy: strategy] ++ opts), timeout: 30_000, on_timeout: :kill_task)
+      |> Enum.map(fn
+        {:ok, {:ok, result}} -> {:ok, result}
+        {:ok, {:error, reason}} -> {:error, reason}
+        {:exit, :timeout} -> {:error, :timeout}
+        {:exit, reason} -> {:error, reason}
+      end)
+
+    {successes, errors} = Enum.split_with(results, fn
+      {:ok, _} -> true
+      _ -> false
+    end)
+
+    if Enum.empty?(errors) do
+      {:ok, Enum.map(successes, fn {:ok, r} -> r end)}
+    else
+      {:partial, %{successes: Enum.map(successes, fn {:ok, r} -> r end), errors: errors}}
+    end
+  end
+
   @impl PrismaticOsintCore.Behaviours.Source
   def get_details(source_id, opts \\ []) do
     _strategy = Keyword.get(opts, :strategy, :intelligent)

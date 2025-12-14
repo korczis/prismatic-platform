@@ -98,12 +98,12 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   @total_features @base_features + @query_features
 
   # Relevance factor weights
-  @default_weights %{
-    quality_weight: 0.4,
-    freshness_weight: 0.2,
-    authority_weight: 0.3,
-    match_weight: 0.1
-  }
+  # @default_weights %{
+  #   quality_weight: 0.4,
+  #   freshness_weight: 0.2,
+  #   authority_weight: 0.3,
+  #   match_weight: 0.1
+  # }
 
   # Default configuration
   @default_config %{
@@ -356,7 +356,8 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   @spec initialize_feature_stats() :: map()
   defp initialize_feature_stats do
     # Extend base feature stats with query-specific features
-    base_stats = Prismatic.AutoCrawler.ML.PageClassifier.initialize_feature_stats()
+    # Note: PageClassifier.initialize_feature_stats/0 is private, using local defaults
+    base_stats = %{}
 
     Map.merge(base_stats, %{
       # Query context features
@@ -481,11 +482,9 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
     {:ok, Nx.t()} | {:error, atom()}
   defp preprocess_features_with_query(feature_vector, query_context, feature_stats, query_embeddings) do
     try do
-      # Get base features (reuse from PageClassifier preprocessing)
-      {:ok, base_features} = Prismatic.AutoCrawler.ML.PageClassifier.preprocess_features(
-        feature_vector,
-        feature_stats
-      )
+      # Get base features (local preprocessing)
+      # Note: PageClassifier.preprocess_features/2 is private, using local implementation
+      base_features = local_preprocess_features(feature_vector, feature_stats)
 
       # Extract query context features
       query_features = extract_query_features(feature_vector, query_context, query_embeddings)
@@ -501,6 +500,31 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
         {:error, :preprocessing_failed}
     end
   end
+
+  # Local preprocessing to avoid calling private PageClassifier function
+  @spec local_preprocess_features(map(), map()) :: Nx.t()
+  defp local_preprocess_features(feature_vector, feature_stats) do
+    # Extract and normalize base features locally
+    text_features = Map.get(feature_vector, :features, %{}) |> Map.get(:text_content, %{})
+    dom_features = Map.get(feature_vector, :features, %{}) |> Map.get(:dom_structural, %{})
+
+    base_values = [
+      normalize_value(Map.get(text_features, :word_count, 0), feature_stats[:word_count]),
+      normalize_value(Map.get(text_features, :readability_score, 50), feature_stats[:readability_score]),
+      normalize_value(Map.get(dom_features, :element_count, 0), feature_stats[:element_count]),
+      normalize_value(Map.get(dom_features, :heading_count, 0), feature_stats[:heading_count])
+    ]
+
+    Nx.tensor(base_values)
+  end
+
+  # Normalize a value using z-score normalization
+  @spec normalize_value(number(), map() | nil) :: float()
+  defp normalize_value(value, nil), do: value * 1.0
+  defp normalize_value(value, %{mean: mean, std: std}) when std > 0 do
+    (value - mean) / std
+  end
+  defp normalize_value(value, _stats), do: value * 1.0
 
   @spec extract_query_features(map(), query_context(), map()) :: Nx.t()
   defp extract_query_features(feature_vector, query_context, query_embeddings) do

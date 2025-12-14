@@ -46,7 +46,7 @@ defmodule Prismatic.AutoCrawler.Planner do
 
   require Logger
 
-  alias Prismatic.AutoCrawler.Utils
+  # alias Prismatic.AutoCrawler.Utils
 
   @typedoc "Priority levels for crawl queue ordering"
   @type priority :: :critical | :high | :normal | :low

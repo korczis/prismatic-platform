@@ -637,9 +637,10 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   end
   defp parse_registries(_), do: [:ares, :justice, :or_registry]
 
-  defp registry_supported?(registry) do
-    registry in [:ares, :justice, :or_registry, :isir, :cnb, :court_cases, :executors, :hlidac_statu]
-  end
+  # Reserved for future validation - currently validation happens via @registry_whitelist
+  # defp registry_supported?(registry) do
+  #   registry in [:ares, :justice, :or_registry, :isir, :cnb, :court_cases, :executors, :hlidac_statu]
+  # end
 
   defp execute_intelligent_search(query, strategy, options) do
     case SmartRouter.search(query, [strategy: strategy] ++ Map.to_list(options)) do
@@ -649,15 +650,26 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   end
 
   defp execute_bulk_search(queries, strategy, options) do
-    case SmartRouter.bulk_search(queries, [strategy: strategy] ++ Map.to_list(options)) do
-      {:ok, results} -> {:ok, format_bulk_results(results, options)}
-      {:partial, %{successes: successes, errors: errors}} ->
-        {:ok, %{
-          successful_results: format_bulk_results(successes, options),
-          failed_queries: length(errors),
-          partial_success: true
-        }}
-      error -> error
+    # Execute bulk search by mapping over individual search calls
+    # SmartRouter.bulk_search/2 does not exist, so we use search/2 iteratively
+    results = Enum.map(queries, fn query ->
+      case SmartRouter.search(query, [strategy: strategy] ++ Map.to_list(options)) do
+        {:ok, result} -> {:ok, result}
+        error -> error
+      end
+    end)
+
+    successes = Enum.filter(results, &match?({:ok, _}, &1)) |> Enum.map(fn {:ok, r} -> r end)
+    errors = Enum.filter(results, &match?({:error, _}, &1))
+
+    if length(errors) == 0 do
+      {:ok, format_bulk_results(successes, options)}
+    else
+      {:ok, %{
+        successful_results: format_bulk_results(successes, options),
+        failed_queries: length(errors),
+        partial_success: true
+      }}
     end
   end
 
@@ -684,8 +696,8 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   defp generate_entity_insights(ico, options) do
     with {:ok, entity_data} <- fetch_comprehensive_entity_data(ico, options),
-         {:ok, ml_insights} <- AutocrawlerSupreme.get_ml_insights(ico) do
-
+         {:ok, ml_insights} <- AutocrawlerSupreme.get_ml_insights() do
+      # Note: Using 0-arity get_ml_insights (ico context from entity_data)
       combined_insights = %{
         entity_summary: summarize_entity(entity_data),
         ml_analysis: ml_insights,
@@ -924,8 +936,8 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   # System health checks
   defp check_autocrawler_status do
-    case AutocrawlerSupreme.health_check() do
-      :ok -> :healthy
+    case AutocrawlerSupreme.health_status() do
+      {:ok, _status} -> :healthy
       {:error, _} -> :degraded
     end
   end

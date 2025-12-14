@@ -77,7 +77,7 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
 
   # Page type labels (order matters for softmax output)
   @page_types [:home, :category, :product, :article, :search, :error, :other]
-  @page_type_indices @page_types |> Enum.with_index() |> Map.new()
+  # @page_type_indices @page_types |> Enum.with_index() |> Map.new()
 
   # Feature configuration
   @dom_features 17

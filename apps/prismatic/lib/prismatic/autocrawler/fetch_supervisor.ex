@@ -171,7 +171,6 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
     DynamicSupervisor.init(strategy: :one_for_one, max_children: config.max_workers)
   end
 
-  @impl GenServer
   def handle_cast({:scale_workers, target_count}, state) do
     planner = Process.get(:planner)
     config = Process.get(:config)
@@ -200,13 +199,11 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
     {:noreply, state}
   end
 
-  @impl GenServer
   def handle_call(:get_stats, _from, state) do
     stats = aggregate_worker_stats(self())
     {:reply, stats, state}
   end
 
-  @impl GenServer
   def handle_info(:check_scaling, state) do
     config = Process.get(:config)
 
@@ -228,7 +225,6 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
     {:noreply, state}
   end
 
-  @impl GenServer
   def handle_info({:start_workers, supervisor, planner, count}, state) do
     # Delayed worker initialization after supervisor is fully ready
     add_workers(supervisor, planner, count)

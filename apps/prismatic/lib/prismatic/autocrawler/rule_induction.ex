@@ -102,10 +102,10 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   }
 
   # Pattern types for rule classification
-  @pattern_types [:structural, :textual, :semantic, :hybrid]
+  # @pattern_types [:structural, :textual, :semantic, :hybrid]
 
   # Page types that can have specific rules
-  @page_types [:home, :category, :product, :article, :search, :error, :other]
+  # @page_types [:home, :category, :product, :article, :search, :error, :other]
 
   # Default configuration
   @default_config %{
@@ -633,30 +633,27 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   defp generate_rules_for_page(feature_vector, page_type, state) do
     domain = extract_domain(feature_vector.url)
 
-    rules = []
-
     # Get domain-specific rules
-    case Map.get(state.site_profiles, domain) do
-      nil -> rules
-      profile ->
-        domain_rules = Map.get(profile.page_type_rules, page_type, [])
-        rules = rules ++ convert_patterns_to_rules(domain_rules, domain)
-    end
+    domain_rules =
+      case Map.get(state.site_profiles, domain) do
+        nil -> []
+        profile ->
+          page_type_rules = Map.get(profile.page_type_rules, page_type, [])
+          convert_patterns_to_rules(page_type_rules, domain)
+      end
 
     # Add applicable global rules
-    global_rules = state.global_rules
+    global_rules =
+      state.global_rules
       |> Enum.filter(fn rule ->
         page_type in rule.page_types and rule.confidence >= state.config.min_confidence_threshold
       end)
 
-    rules = rules ++ global_rules
-
     # Generate feature-based rules
     feature_rules = generate_feature_based_rules(feature_vector, page_type, state.config)
-    rules = rules ++ feature_rules
 
-    # Sort by confidence and take top rules
-    rules
+    # Combine all rules, sort by confidence and take top rules
+    (domain_rules ++ global_rules ++ feature_rules)
     |> Enum.sort_by(& &1.confidence, :desc)
     |> Enum.take(10)  # Limit rules per page
   end
@@ -691,32 +688,38 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     rules = []
 
     # High element count rule
-    if dom_features.element_count > 200 do
-      rules = [create_feature_rule(
-        :structural,
-        "high_element_count_extraction",
-        %{type: :element_count, threshold: dom_features.element_count},
-        0.7,
-        page_type,
-        config
-      ) | rules]
-    end
+    rules =
+      if dom_features.element_count > 200 do
+        [create_feature_rule(
+          :structural,
+          "high_element_count_extraction",
+          %{type: :element_count, threshold: dom_features.element_count},
+          0.7,
+          page_type,
+          config
+        ) | rules]
+      else
+        rules
+      end
 
     # Rich heading structure rule
-    if dom_features.heading_count > 3 do
-      rules = [create_feature_rule(
-        :structural,
-        "heading_structure_extraction",
-        %{type: :heading_count, count: dom_features.heading_count},
-        0.8,
-        page_type,
-        config
-      ) | rules]
-    end
+    rules =
+      if dom_features.heading_count > 3 do
+        [create_feature_rule(
+          :structural,
+          "heading_structure_extraction",
+          %{type: :heading_count, count: dom_features.heading_count},
+          0.8,
+          page_type,
+          config
+        ) | rules]
+      else
+        rules
+      end
 
     # Long-form content rule
     if text_features.word_count > 1000 do
-      rules = [create_feature_rule(
+      [create_feature_rule(
         :textual,
         "long_form_content_extraction",
         %{type: :word_count, threshold: text_features.word_count},
@@ -724,9 +727,9 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
         page_type,
         config
       ) | rules]
+    else
+      rules
     end
-
-    rules
   end
 
   @spec create_feature_rule(atom(), String.t(), map(), float(), atom(), map()) :: extraction_rule()

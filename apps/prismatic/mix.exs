@@ -62,6 +62,9 @@ defmodule Prismatic.MixProject do
       # IR/PVM system for reasoning
       {:prismatic_ir_pvm, in_umbrella: true},
 
+      # OSINT sources (Czech registries, etc.)
+      {:prismatic_osint_sources, in_umbrella: true},
+
       # Database and messaging
       {:dns_cluster, "~> 0.2.0"},
       {:phoenix_pubsub, "~> 2.1"},

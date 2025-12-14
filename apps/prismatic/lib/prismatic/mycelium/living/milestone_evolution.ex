@@ -44,7 +44,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   use GenServer
   require Logger
 
-  alias Prismatic.Mycelium.Living.MendelIREvolution
+  # alias Prismatic.Mycelium.Living.MendelIREvolution
 
   @type milestone :: %{
           id: String.t(),
