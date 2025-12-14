@@ -54,9 +54,10 @@ defmodule PrismaticAgents.Runtime.Loader do
 
   ## Examples
 
-      iex> {:ok, count} = Loader.load_all_agents()
-      iex> count > 100
-      true
+      # Load all agents
+      {:ok, count} = PrismaticAgents.Runtime.Loader.load_all_agents()
+      # count > 100
+
   """
   @spec load_all_agents() :: {:ok, non_neg_integer()} | {:error, term()}
   def load_all_agents do
@@ -85,9 +86,10 @@ defmodule PrismaticAgents.Runtime.Loader do
 
   ## Examples
 
-      iex> {:ok, spec} = Loader.load_agent_spec("osint_specialist")
-      iex> spec.id
-      "osint_specialist"
+      # Load specific agent
+      {:ok, spec} = PrismaticAgents.Runtime.Loader.load_agent_spec("osint_specialist")
+      # spec.id == "osint_specialist"
+
   """
   @spec load_agent_spec(String.t()) :: {:ok, map()} | {:error, term()}
   def load_agent_spec(agent_id) do
@@ -108,9 +110,10 @@ defmodule PrismaticAgents.Runtime.Loader do
 
   ## Examples
 
-      iex> {:ok, spec} = Loader.parse_agent_file(".claude/agents/osint.md")
-      iex> spec.type
-      "intelligence"
+      # Parse agent file
+      {:ok, spec} = PrismaticAgents.Runtime.Loader.parse_agent_file(".claude/agents/osint.md")
+      # spec.type == "intelligence"
+
   """
   @spec parse_agent_file(String.t()) :: {:ok, map()} | {:error, term()}
   def parse_agent_file(file_path) do

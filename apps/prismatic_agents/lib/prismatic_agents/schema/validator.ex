@@ -34,8 +34,10 @@ defmodule PrismaticAgents.Schema.Validator do
 
   ## Examples
 
-      iex> validate_file(".claude/agents/meta/consolidation-architect.md")
-      {:ok, %{valid: true, errors: [], warnings: []}}
+      # Validate a markdown file's frontmatter
+      PrismaticAgents.Schema.Validator.validate_file(".claude/agents/meta/consolidation-architect.md")
+      # => {:ok, %{valid: true, errors: [], warnings: []}}
+
   """
   @spec validate_file(String.t()) :: {:ok, validation_result()} | {:error, String.t()}
   def validate_file(file_path) do

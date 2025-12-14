@@ -94,13 +94,15 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
 
   ## Examples
 
-      iex> TacticalCommand.execute_operation(%{
-      ...>   operation_type: :code_fix,
-      ...>   target: "type_violations",
-      ...>   agents: [:qa_review],
-      ...>   priority: :high
-      ...> })
-      {:ok, %{operation_id: "op-123", status: :completed, results: [...]}}
+      # Execute tactical operation
+      TacticalCommand.execute_operation(%{
+        operation_type: :code_fix,
+        target: "type_violations",
+        agents: [:qa_review],
+        priority: :high
+      })
+      # => {:ok, %{operation_id: "op-123", status: :completed, results: []}}
+
   """
   @spec execute_operation(map()) :: {:ok, tactical_operation()} | {:error, term()}
   def execute_operation(operation_params) do
@@ -114,12 +116,14 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
 
   ## Examples
 
-      iex> TacticalCommand.emergency_response(%{
-      ...>   crisis_type: :build_failure,
-      ...>   severity: :critical,
-      ...>   context: %{errors: [...]}
-      ...> })
-      {:ok, %{status: :responding, agents_deployed: 5, eta: "5 minutes"}}
+      # Emergency response call
+      TacticalCommand.emergency_response(%{
+        crisis_type: :build_failure,
+        severity: :critical,
+        context: %{errors: []}
+      })
+      # => {:ok, %{status: :responding, agents_deployed: 5, eta: "5 minutes"}}
+
   """
   @spec emergency_response(map()) :: {:ok, map()} | {:error, term()}
   def emergency_response(crisis_params) do

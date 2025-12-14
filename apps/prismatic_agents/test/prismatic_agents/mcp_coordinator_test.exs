@@ -477,7 +477,7 @@ defmodule PrismaticAgents.McpCoordinatorTest do
 
         # Should handle arbitrary parameters safely
         result = McpCoordinator.coordinate_task(task_opts)
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
   end
@@ -601,7 +601,7 @@ defmodule PrismaticAgents.McpCoordinatorTest do
       for {workflow_id, workflow_state} <- test_cases do
         # Should handle arbitrary workflow states safely
         result = McpCoordinator.sync_workflow_state(workflow_id, workflow_state)
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
   end

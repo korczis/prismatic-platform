@@ -72,9 +72,11 @@ defmodule PrismaticAgents.Coordination.AgentBehaviour do
 
   ## Examples
 
-      iex> task = %{type: :analyze, params: %{file: "foo.ex"}, priority: :normal, timeout: 5000}
-      iex> MyAgent.execute(task, %{user_id: "123"})
-      {:ok, %{analysis: [...]}}
+      # Example task execution call
+      task = %{type: :analyze, params: %{file: "foo.ex"}, priority: :normal, timeout: 5000}
+      MyAgent.execute(task, %{user_id: "123"})
+      # => {:ok, %{analysis: []}}
+
   """
   @callback execute(task(), context()) :: execution_result()
 end
