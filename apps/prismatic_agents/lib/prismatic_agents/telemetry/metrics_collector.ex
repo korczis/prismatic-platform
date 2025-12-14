@@ -306,7 +306,7 @@ defmodule PrismaticAgents.Telemetry.MetricsCollector do
   end
 
   @impl true
-  def handle_call(:reset, _from, state) do
+  def handle_call(:reset, _from, _state) do
     new_state = %__MODULE__{
       agent_metrics: %{},
       system_metrics: init_system_metrics(),
