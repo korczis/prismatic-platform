@@ -23,9 +23,10 @@ config :logger, :console,
     error: :red
   ]
 
-# ✨ Enhanced development logging for better debugging
+# Development logging - info level for cleaner CLI output (mix llm.chat)
+# Set to :debug for verbose debugging when needed
 config :logger,
-  level: :debug,
+  level: :info,
   # Don't truncate log messages
   truncate: :infinity,
   compile_time_purge_matching: [
@@ -81,8 +82,8 @@ config :prismatic, Prismatic.Repo,
   database: "prismatic_dev",
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
-  # ✨ Enhanced SQL logging for development debugging
-  log: :debug,
+  # Disabled Ecto SQL logging for cleaner CLI output (mix llm.chat)
+  log: false,
   # Connection pool for development
   # Reduced to 10 to avoid PostgreSQL connection limit
   pool_size: 10,
@@ -205,7 +206,7 @@ config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
   database: "prismatic_ir_pvm_dev",
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
-  log: :debug,
+  log: false,
   pool_size: 10,
   queue_target: 500,
   queue_interval: 5000,
@@ -364,16 +365,10 @@ config :prismatic_web, PrismaticWeb.Repo,
   password: "postgres",
   hostname: "localhost",
   database: "prismatic_web_dev",
-  # ============================================================================
-  # PRISMATIC KERNEL - SELF-HEALING & AUTO MODE CONFIGURATION
-  # ============================================================================
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
-  # ✨ Enhanced SQL logging for development debugging
-  # Kernel health monitoring and self-healing capabilities for development testing
-  # Connection pool for development
-  # Reduced to 10 to avoid PostgreSQL connection limit
-  log: :debug,
+  # Disabled Ecto SQL logging for cleaner CLI output (mix llm.chat)
+  log: false,
   pool_size: 10,
   # 500ms queue target (10x increase from 50ms)
   queue_target: 500,
