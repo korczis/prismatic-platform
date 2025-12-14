@@ -1,7 +1,7 @@
 # /refactor - Command Specification
 
 **Command**: `/refactor`
-**Agent**: `unknown`
+**Agent**: `refactoring-coordinator`
 **Category**: intelligence
 **Priority**: normal
 
@@ -16,7 +16,7 @@ command-spec:
   id: "refactor"
   name: "/refactor"
   version: "1.0.0"
-  agent: "unknown"
+  agent: "refactoring-coordinator"
 
   invocation:
     prefix: "/"
@@ -46,7 +46,7 @@ command-spec:
 
 ## Agent Association
 
-This command invokes the **unknown** agent, which provides:
+This command invokes the **refactoring-coordinator** agent, which provides:
 - Strategic execution capabilities
 - Expert domain knowledge
 - Coordinated multi-agent workflows
