@@ -50,7 +50,7 @@ defmodule PVM.Instruction do
   - `:validate_format` - Data format validation (email, URL, phone, etc.)
   - `:schema_validate` - Schema compliance validation (JSON Schema, XSD)
 
-  ### Category C - Session Context Instructions (13)
+  ### Category C - Session Context Instructions (17)
   - `:session_start` - Initialize session context
   - `:session_end` - Finalize session with deliverables
   - `:file_create` - Create new file with content
@@ -67,6 +67,7 @@ defmodule PVM.Instruction do
   - `:record_decision` - Record strategic/technical decision
   - `:squad_deploy` - Deploy multi-agent squad
   - `:squad_aggregate` - Aggregate squad results
+  - `:external_issue_tracking` - Create external issue tracking entry (GitLab, GitHub, etc.)
 
   ## Instruction Structure
 
@@ -120,7 +121,7 @@ defmodule PVM.Instruction do
           | :image_ocr
           | :validate_format
           | :schema_validate
-          # Category C - Session Context (16)
+          # Category C - Session Context (17)
           | :session_start
           | :session_end
           | :file_create
@@ -137,6 +138,7 @@ defmodule PVM.Instruction do
           | :record_decision
           | :squad_deploy
           | :squad_aggregate
+          | :external_issue_tracking
 
   @type t :: %__MODULE__{
           op: op(),
