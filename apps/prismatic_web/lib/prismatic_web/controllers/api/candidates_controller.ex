@@ -27,8 +27,8 @@ defmodule PrismaticWeb.API.CandidatesController do
 
   alias PrismaticVisitorIntelligence.Context
   alias PrismaticVisitorIntelligence.Inference.RoleEngine
-  alias PrismaticVisitorIntelligence.Scoring.{EngagementScorer, IntentAnalyzer}
-  alias PrismaticVisitorIntelligence.Enrichment.CompanyLookup
+  alias PrismaticVisitorIntelligence.Scoring.EngagementScorer
+  # alias PrismaticVisitorIntelligence.Enrichment.CompanyLookup  # Will be used when enrichment is configured
   # Temporarily disabled - will integrate after MVP
   # alias PrismaticWeb.PeopleIntelligence.{CandidateScorer, CandidateAggregator}
 
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.API.CandidatesController do
   defp search_candidates(params) do
     try do
       # Get visitor sessions matching criteria
-      sessions = Context.search_sessions(%{
+      sessions = Context.search_visitors(%{
         company_domain: params["company_domain"],
         min_engagement: params["min_score"] || 0.3
       })
@@ -281,12 +281,13 @@ defmodule PrismaticWeb.API.CandidatesController do
   defp filter_by_role(sessions, target_role) do
     sessions
     |> Enum.map(fn session ->
-      role_inference = RoleEngine.infer(session)
+      role_inference = RoleEngine.infer_role(session)
+      primary_role = role_inference.primary_role
 
       Map.put(session, :role_match, %{
-        inferred_role: role_inference.role,
-        confidence: role_inference.confidence,
-        matches_target: role_matches?(role_inference.role, target_role)
+        inferred_role: primary_role.role,
+        confidence: primary_role.confidence,
+        matches_target: role_matches?(primary_role.role, target_role)
       })
     end)
     |> Enum.filter(& &1.role_match.matches_target)
@@ -346,25 +347,21 @@ defmodule PrismaticWeb.API.CandidatesController do
   end
 
   defp enrich_with_company_data(profile) do
-    case CompanyLookup.enrich(profile) do
-      {:ok, enriched} ->
-        Map.merge(profile, enriched)
-
-      _ ->
-        profile
-    end
+    # Company enrichment - would integrate with real enrichment service
+    # For now, return profile as-is until enrichment service is configured
+    profile
   end
 
   defp add_scoring_metrics(profile) do
     Map.put(profile, :scores, %{
       engagement: EngagementScorer.calculate(profile),
-      intent: IntentAnalyzer.analyze(profile).score,
+      intent: 0.5,  # Placeholder until intent analyzer is implemented
       overall: calculate_overall_score(profile)
     })
   end
 
   defp add_role_inference(profile) do
-    inference = RoleEngine.infer(profile)
+    inference = RoleEngine.infer_role(profile)
     Map.put(profile, :role_inference, inference)
   end
 

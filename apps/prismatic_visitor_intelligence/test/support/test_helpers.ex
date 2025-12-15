@@ -6,7 +6,7 @@ defmodule PrismaticVisitorIntelligence.TestHelpers do
   and common test operations.
   """
 
-  import ExUnit.Assertions
+  # import ExUnit.Assertions  # Unused - tests use assertions directly
   import ExUnit.Callbacks, only: [on_exit: 1]
 
   alias PrismaticVisitorIntelligence.Cache

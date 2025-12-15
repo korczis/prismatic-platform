@@ -99,32 +99,13 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   Get social profiles for a candidate.
   """
   @spec get_social_profiles(map()) :: {:ok, map()} | {:error, term()}
-  def get_social_profiles(candidate) do
-    profiles = %{}
-
-    # LinkedIn
-    profiles = case find_linkedin_profile(candidate) do
-      {:ok, url} -> Map.put(profiles, :linkedin, url)
-      _ -> profiles
-    end
-
-    # Twitter/X
-    profiles = case find_twitter_profile(candidate) do
-      {:ok, handle} -> Map.put(profiles, :twitter, handle)
-      _ -> profiles
-    end
-
-    # GitHub (for technical roles)
-    profiles = if technical_role?(candidate) do
-      case find_github_profile(candidate) do
-        {:ok, username} -> Map.put(profiles, :github, username)
-        _ -> profiles
-      end
-    else
-      profiles
-    end
-
-    {:ok, profiles}
+  def get_social_profiles(_candidate) do
+    # Social profile discovery - placeholder until services are configured
+    # Future implementation will query:
+    # - LinkedIn via PeopleDataLabs/Lusha
+    # - Twitter/X via social APIs
+    # - GitHub for technical roles
+    {:ok, %{}}
   end
 
   # Private functions - Enrichment
@@ -138,25 +119,19 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
     end)
   end
 
-  defp fetch_from_provider(:hunter_io, identifier) do
-    case hunter_api_call(identifier) do
-      {:ok, data} -> parse_hunter_response(data)
-      error -> %{error: error}
-    end
+  defp fetch_from_provider(:hunter_io, _identifier) do
+    # Hunter.io integration - placeholder until API configured
+    %{error: {:error, :not_configured}}
   end
 
-  defp fetch_from_provider(:clearbit, identifier) do
-    case clearbit_api_call(identifier) do
-      {:ok, data} -> parse_clearbit_response(data)
-      error -> %{error: error}
-    end
+  defp fetch_from_provider(:clearbit, _identifier) do
+    # Clearbit integration - placeholder until API configured
+    %{error: {:error, :not_configured}}
   end
 
-  defp fetch_from_provider(:fullcontact, identifier) do
-    case fullcontact_api_call(identifier) do
-      {:ok, data} -> parse_fullcontact_response(data)
-      error -> %{error: error}
-    end
+  defp fetch_from_provider(:fullcontact, _identifier) do
+    # FullContact integration - placeholder until API configured
+    %{error: {:error, :not_configured}}
   end
 
   defp fetch_from_provider(:internal_data, identifier) do
@@ -331,25 +306,9 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
 
   # Email finding
 
-  defp find_hunter_emails(candidate) do
-    domain = get_in(candidate, [:company, :domain])
-    name = candidate[:name]
-
-    if domain && name do
-      case hunter_find_email(name, domain) do
-        {:ok, email_data} ->
-          {:ok, [%{
-            email: email_data.email,
-            confidence: email_data.confidence,
-            source: "hunter.io",
-            verified: email_data.verified
-          }]}
-        _ ->
-          {:ok, []}
-      end
-    else
-      {:ok, []}
-    end
+  defp find_hunter_emails(_candidate) do
+    # Hunter.io email finding - placeholder until API configured
+    {:ok, []}
   end
 
   defp find_clearbit_emails(_candidate) do
@@ -391,23 +350,23 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
     emails
   end
 
-  # Social profile finding
+  # Social profile finding - unused, kept for future implementation
 
-  defp find_linkedin_profile(_candidate) do
-    # This would typically use a service or search API
-    # Placeholder implementation
-    {:error, :not_implemented}
-  end
+  # defp find_linkedin_profile(_candidate) do
+  #   # This would typically use a service or search API
+  #   # Placeholder implementation
+  #   {:error, :not_implemented}
+  # end
 
-  defp find_twitter_profile(_candidate) do
-    # Placeholder implementation
-    {:error, :not_implemented}
-  end
+  # defp find_twitter_profile(_candidate) do
+  #   # Placeholder implementation
+  #   {:error, :not_implemented}
+  # end
 
-  defp find_github_profile(_candidate) do
-    # Placeholder implementation
-    {:error, :not_implemented}
-  end
+  # defp find_github_profile(_candidate) do
+  #   # Placeholder implementation
+  #   {:error, :not_implemented}
+  # end
 
   # Helper functions
 
@@ -446,10 +405,11 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
     end
   end
 
-  defp technical_role?(candidate) do
-    title = String.downcase(candidate[:title] || "")
-    title =~ ~r/engineer|developer|programmer|architect|devops|data|scientist/
-  end
+  # Unused - kept for future implementation
+  # defp technical_role?(candidate) do
+  #   title = String.downcase(candidate[:title] || "")
+  #   title =~ ~r/engineer|developer|programmer|architect|devops|data|scientist/
+  # end
 
   defp get_internal_profile(_identifier) do
     # Get profile from visitor intelligence system
@@ -472,63 +432,71 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
 
   # API call stubs (would be replaced with actual implementations)
 
-  defp hunter_api_call(_identifier) do
-    {:error, :not_configured}
-  end
+  # Unused - kept for future implementation
+  # defp hunter_api_call(_identifier) do
+  #   {:error, :not_configured}
+  # end
 
-  defp clearbit_api_call(_identifier) do
-    {:error, :not_configured}
-  end
+  # Unused - kept for future implementation
+  # defp clearbit_api_call(_identifier) do
+  #   {:error, :not_configured}
+  # end
 
-  defp fullcontact_api_call(_identifier) do
-    {:error, :not_configured}
-  end
+  # Unused - kept for future implementation
+  # defp fullcontact_api_call(_identifier) do
+  #   {:error, :not_configured}
+  # end
 
-  defp hunter_find_email(_name, _domain) do
-    {:error, :not_configured}
-  end
+  # Unused - kept for future implementation
+  # defp hunter_find_email(_name, _domain) do
+  #   {:error, :not_configured}
+  # end
 
-  defp parse_hunter_response(data) do
-    %{
-      email: data["email"],
-      name: data["name"],
-      title: data["position"],
-      company: data["company"],
-      confidence: data["confidence"]
-    }
-  end
+  # Unused - kept for future implementation
+  # defp parse_hunter_response(data) do
+  #   %{
+  #     email: data["email"],
+  #     name: data["name"],
+  #     title: data["position"],
+  #     company: data["company"],
+  #     confidence: data["confidence"]
+  #   }
+  # end
 
-  defp parse_clearbit_response(data) do
-    %{
-      name: data["name"]["fullName"],
-      email: data["email"],
-      title: data["employment"]["title"],
-      company: data["employment"]["name"],
-      location: data["geo"]["city"],
-      social_profiles: %{
-        linkedin: data["linkedin"]["handle"],
-        twitter: data["twitter"]["handle"],
-        github: data["github"]["handle"]
-      }
-    }
-  end
+  # Unused - kept for future implementation
+  # defp parse_clearbit_response(data) do
+  #   %{
+  #     name: data["name"]["fullName"],
+  #     email: data["email"],
+  #     title: data["employment"]["title"],
+  #     company: data["employment"]["name"],
+  #     location: data["geo"]["city"],
+  #     social_profiles: %{
+  #       linkedin: data["linkedin"]["handle"],
+  #       twitter: data["twitter"]["handle"],
+  #       github: data["github"]["handle"]
+  #     }
+  #   }
+  # end
 
-  defp parse_fullcontact_response(data) do
-    %{
-      name: data["fullName"],
-      emails: data["emails"],
-      phones: data["phones"],
-      social_profiles: extract_social_profiles(data["profiles"])
-    }
-  end
+  # Unused - kept for future implementation
+  # defp parse_fullcontact_response(data) do
+  #   %{
+  #     name: data["fullName"],
+  #     emails: data["emails"],
+  #     phones: data["phones"],
+  #     social_profiles: extract_social_profiles(data["profiles"])
+  #   }
+  # end
 
-  defp extract_social_profiles(nil), do: %{}
-  defp extract_social_profiles(profiles) do
-    Enum.reduce(profiles, %{}, fn profile, acc ->
-      network = String.to_atom(String.downcase(profile["network"]))
-      Map.put(acc, network, profile["url"])
-    end)
-  end
+  # Unused - kept for future implementation
+  # defp extract_social_profiles(nil), do: %{}
+  # defp extract_social_profiles(profiles) do
+  #   Enum.reduce(profiles, %{}, fn profile, acc ->
+  #     network = String.to_atom(String.downcase(profile["network"]))
+  #     Map.put(acc, network, profile["url"])
+  #   end)
+  # end
 
   defp enrich_from_hunter(profile) do
     # Implement Hunter.io enrichment

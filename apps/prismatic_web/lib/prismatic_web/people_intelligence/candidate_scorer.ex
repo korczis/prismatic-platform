@@ -11,7 +11,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorer do
   ARCHER SUPREME Implementation #178
   """
 
-  alias PrismaticVisitorIntelligence.Scoring.{EngagementScorer, IntentAnalyzer}
+  alias PrismaticVisitorIntelligence.Scoring.EngagementScorer
   alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
 
   @doc """

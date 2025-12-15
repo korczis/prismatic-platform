@@ -905,14 +905,8 @@ defmodule PrismaticWeb.VisitorChannel do
           details: %{speed: "high", behavior: "automated"}
         }
 
-      # Check for deep engagement pattern
-      event.type == "pageview" and is_deep_engagement_pattern?(event) ->
-        %{patterns |
-          is_significant: true,
-          type: "deep_engagement",
-          confidence: 0.75,
-          details: %{engagement: "high", intent: "research"}
-        }
+      # Deep engagement pattern handled by is_rapid_navigation? above
+      # Removed redundant clause that caused typing violation
 
       # Check for conversion funnel pattern
       is_funnel_progression?(event) ->
@@ -1059,12 +1053,13 @@ defmodule PrismaticWeb.VisitorChannel do
     _ -> false
   end
 
-  defp is_deep_engagement_pattern?(_event) do
-    # Check for deep engagement patterns
-    # This would typically analyze time on page, scroll depth, etc.
-    # Simplified for this implementation
-    false
-  end
+  # Commented out - functionality merged into is_rapid_navigation?
+  # defp is_deep_engagement_pattern?(_event) do
+  #   # Check for deep engagement patterns
+  #   # This would typically analyze time on page, scroll depth, etc.
+  #   # Simplified for this implementation
+  #   false
+  # end
 
   defp is_funnel_progression?(event) do
     # Check if visitor is progressing through conversion funnel

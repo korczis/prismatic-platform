@@ -1012,7 +1012,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
   # Enhanced panel helper functions
 
   defp load_company_intelligence(socket) do
-    visitor_id = socket.assigns.visitor_id
+    _visitor_id = socket.assigns.visitor_id
 
     # Mock company intelligence data - would connect to real enrichment service
     company_data = %{
@@ -1047,7 +1047,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
   end
 
   defp load_role_inference(socket) do
-    fingerprint = socket.assigns.fingerprint
+    _fingerprint = socket.assigns.fingerprint
 
     # Mock role inference data
     role_data = %{
@@ -1150,7 +1150,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
     |> assign(:role_inference, Map.put(socket.assigns.role_inference, :inferring, true))
   end
 
-  defp generate_candidate_shortlist(socket, role) do
+  defp generate_candidate_shortlist(socket, _role) do
     # Simulate shortlist generation
     socket
     |> load_candidate_shortlist()
