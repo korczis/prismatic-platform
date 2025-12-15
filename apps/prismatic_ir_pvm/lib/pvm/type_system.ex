@@ -208,10 +208,17 @@ defmodule PVM.TypeSystem do
       from_type == to_type -> true
       from_type == :any -> true
       to_type == :any -> true
+      # Union type: can convert if from_type matches any union member
+      match?({:union, _}, to_type) -> can_convert_to_union?(from_type, to_type)
       is_subtype?(from_type, to_type) -> true
       has_implicit_conversion?(from_type, to_type) -> true
       true -> false
     end
+  end
+
+  # Check if from_type can convert to any member of the union
+  defp can_convert_to_union?(from_type, {:union, members}) do
+    Enum.any?(members, fn member -> can_convert?(from_type, member) end)
   end
 
   @doc """
@@ -233,7 +240,8 @@ defmodule PVM.TypeSystem do
   # Private - Type Checking Implementation
   # ============================================================================
 
-  defp type_check_instructions([], type_env, _errors), do: {:ok, type_env}
+  defp type_check_instructions([], type_env, []), do: {:ok, type_env}
+  defp type_check_instructions([], _type_env, errors), do: {:error, Enum.reverse(errors)}
 
   defp type_check_instructions([instruction | rest], type_env, errors) do
     case type_check_instruction(instruction, type_env) do
@@ -316,8 +324,9 @@ defmodule PVM.TypeSystem do
 
   defp build_initial_env(program) do
     # Build type environment from program metadata/inputs
-    Map.get(program, :metadata, %{})
-    |> Map.get(:input_types, %{})
+    # Handle nil metadata gracefully
+    metadata = Map.get(program, :metadata) || %{}
+    Map.get(metadata, :input_types, %{})
   end
 
   # ============================================================================
@@ -362,7 +371,8 @@ defmodule PVM.TypeSystem do
       assert: %{inputs: [:boolean], output: :boolean},
 
       # Category A: IO/Crawling
-      http_fetch: %{inputs: [:url], output: :http_response},
+      # http_fetch takes URL from args, not from register inputs
+      http_fetch: %{inputs: [], output: :http_response},
       browser_script: %{inputs: [:string], output: :any},
       pagination: %{inputs: [:any], output: {:list, :any}},
       rate_limit: %{inputs: [], output: :any},
@@ -376,8 +386,10 @@ defmodule PVM.TypeSystem do
       timeout_handle: %{inputs: [], output: :any},
 
       # Category B: Extraction/Parsing
-      parse_html: %{inputs: [:string], output: :html_document},
-      extract_pattern: %{inputs: [:string], output: {:map, :atom, {:list, :string}}},
+      # parse_html accepts http_response (extracts body) or raw string
+      parse_html: %{inputs: [{:union, [:http_response, :string]}], output: :html_document},
+      # extract_pattern works with html_document or raw string
+      extract_pattern: %{inputs: [{:union, [:html_document, :string]}], output: {:map, :atom, {:list, :string}}},
       normalize_entity: %{inputs: [:map], output: :entity},
       json_transform: %{inputs: [:json_object], output: :json_object},
       csv_parse: %{inputs: [:string], output: :csv_data},

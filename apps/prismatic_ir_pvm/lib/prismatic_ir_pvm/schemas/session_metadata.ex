@@ -113,12 +113,11 @@ defmodule PrismaticIrPvm.Schemas.SessionMetadata do
     ])
     |> validate_required([:session_date, :original_file_path, :compression_level])
     |> validate_number(:compression_level, greater_than_or_equal_to: 1, less_than_or_equal_to: 4)
-    |> validate_number(:quality_score,
+    |> maybe_validate_number(:quality_score,
       greater_than_or_equal_to: 0,
-      less_than_or_equal_to: 100,
-      allow_nil: true
+      less_than_or_equal_to: 100
     )
-    |> validate_number(:compression_ratio, greater_than: 0, allow_nil: true)
+    |> maybe_validate_number(:compression_ratio, greater_than: 0)
     |> validate_file_path(:original_file_path)
     |> validate_file_path(:compressed_file_path, allow_nil: true)
     |> validate_file_path(:ir_file_path, allow_nil: true)
@@ -143,11 +142,19 @@ defmodule PrismaticIrPvm.Schemas.SessionMetadata do
     ])
     |> validate_required([:compression_level])
     |> validate_number(:compression_level, greater_than_or_equal_to: 1, less_than_or_equal_to: 4)
-    |> validate_number(:compression_ratio, greater_than: 0, allow_nil: true)
+    |> maybe_validate_number(:compression_ratio, greater_than: 0)
     |> validate_compression_level_progression()
   end
 
   # Private Functions
+
+  # Validates a number field only if the value is not nil
+  defp maybe_validate_number(changeset, field, opts) do
+    case get_field(changeset, field) do
+      nil -> changeset
+      _value -> validate_number(changeset, field, opts)
+    end
+  end
 
   defp validate_file_path(changeset, field, opts \\ []) do
     allow_nil = Keyword.get(opts, :allow_nil, false)

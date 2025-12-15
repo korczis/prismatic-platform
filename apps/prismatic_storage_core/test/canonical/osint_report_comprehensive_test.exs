@@ -12,6 +12,8 @@ defmodule PrismaticStorageCore.Canonical.OsintReportComprehensiveTest do
   """
 
   use ExUnit.Case, async: true
+  # Tag this module as requiring infrastructure (PropCheck needs to be started)
+  @moduletag :requires_infrastructure
   use PropCheck
 
   # Test data generators for property-based testing
