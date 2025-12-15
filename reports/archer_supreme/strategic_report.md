@@ -1,9 +1,1 @@
-# Strategic Report
-
-## Mission
-
-**Summary:** Done
-
-## Actions
-
-- A
+INVALID CONTENT
