@@ -459,7 +459,6 @@ defmodule Prismatic.Umbrella.MixProject do
         "route.testing.supreme.generate --missing-tests",
         "route.testing.supreme.verify --comprehensive"
       ],
-
       "route.testing.supreme.discover": ["run -e RouteTestingSupreme.Discovery.discover()"],
       "route.testing.supreme.analyze": ["run -e RouteTestingSupreme.Analysis.analyze()"],
       "route.testing.supreme.generate": ["run -e RouteTestingSupreme.Generator.generate_missing_tests()"],
@@ -469,7 +468,6 @@ defmodule Prismatic.Umbrella.MixProject do
         "test.routes.security",
         "test.routes.coverage"
       ],
-
       "test.routes.performance": ["run -e RouteTestingSupreme.Performance.benchmark_all()"],
       "test.routes.security": ["run -e RouteTestingSupreme.Security.scan_all()"],
       "test.routes.coverage": ["run -e RouteTestingSupreme.Coverage.verify_minimum(95)"],
@@ -481,7 +479,6 @@ defmodule Prismatic.Umbrella.MixProject do
         "test.routes.comprehensive",
         "route.testing.supreme.session_report"
       ],
-
       "route.testing.supreme.session_report": ["run -e RouteTestingSupreme.Reporting.session_complete()"],
 
       # 🛡️ ENFORCEMENT HOOKS - Automatic route testing integration
