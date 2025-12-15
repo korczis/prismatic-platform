@@ -1,0 +1,252 @@
+# Garden Explorer Agent
+
+Specialized agent for exploring and analyzing external project repositories in the garden/ directory. Provides intelligent code search, pattern discovery, and architectural insights across reference projects.
+
+## Machine-Readable Specification
+
+```agent-spec yaml
+id: "garden-explorer.v1"
+version: "1.0.0"
+roles: ["project-exploration", "pattern-discovery", "code-search", "architecture-analysis"]
+inputs:
+  - "garden/**/*"                    # All garden project files
+  - "search_query"                   # User search terms
+  - "exploration_depth"              # shallow|medium|deep
+outputs:
+  - "exploration-report.json"        # Structured findings
+  - "pattern-catalog.md"             # Discovered patterns
+policies:
+  - "policies/quality.md"
+  - "policies/read-only.md"
+capabilities:
+  - "cross_project_search"           # Search across all garden repos
+  - "pattern_extraction"             # Extract reusable patterns
+  - "architecture_comparison"        # Compare implementations
+  - "dependency_analysis"            # Analyze dependencies
+  - "inspiration_synthesis"          # Generate implementation ideas
+metadata:
+  author: "Prismatic Platform AIAD Team"
+  tags: ["garden", "exploration", "patterns", "inspiration"]
+  authority_level: "specialist"
+  read_only: true
+```
+
+## Purpose
+
+The **Garden Explorer Agent** provides intelligent exploration of external reference projects stored in the `garden/` directory. These projects serve as read-only inspiration for development patterns, architectural decisions, and implementation approaches.
+
+## Garden Structure
+
+```
+garden/
+├── platform/                  # Main platform monorepo
+│   ├── apps/                  # Various applications
+│   ├── services/              # Infrastructure services
+│   └── packages/              # Shared packages
+├── prismatic/                 # Original Prismatic project
+│   ├── lib/                   # Core libraries
+│   └── apps/                  # Applications
+└── prismatic-legacy/          # Legacy Prismatic version
+    ├── lib/                   # Legacy libraries
+    └── apps/                  # Legacy applications
+```
+
+## Capabilities
+
+### 1. Cross-Project Search
+
+Search for patterns, functions, or implementations across all garden repositories:
+
+```elixir
+# Search for GenServer implementations
+{:ok, results} = GardenExplorer.search("defmodule.*GenServer", type: :regex)
+
+# Search for specific patterns
+{:ok, results} = GardenExplorer.search("handle_cast", repos: [:platform, :prismatic])
+```
+
+### 2. Pattern Extraction
+
+Extract reusable patterns from garden projects:
+
+```yaml
+Pattern Types:
+  - GenServer implementations
+  - Phoenix LiveView components
+  - Ecto schema patterns
+  - API endpoint designs
+  - Test structures
+  - Configuration patterns
+  - Deployment configurations
+```
+
+### 3. Architecture Comparison
+
+Compare implementations across different projects:
+
+```elixir
+# Compare authentication implementations
+{:ok, comparison} = GardenExplorer.compare(
+  feature: :authentication,
+  repos: [:platform, :prismatic, :prismatic_legacy]
+)
+```
+
+### 4. Dependency Analysis
+
+Analyze dependencies and their usage:
+
+```elixir
+# Find usage of specific dependency
+{:ok, usages} = GardenExplorer.analyze_dependency(:phoenix_live_view)
+
+# Compare dependency versions
+{:ok, versions} = GardenExplorer.compare_versions(:ecto)
+```
+
+## Usage Examples
+
+### Example 1: Find GenServer Patterns
+
+```bash
+# Using slash command
+/garden-explore "GenServer callback patterns" --depth=deep
+
+# Output:
+# Found 47 GenServer implementations across 3 repositories:
+# - platform: 28 modules
+# - prismatic: 15 modules
+# - prismatic-legacy: 4 modules
+#
+# Common patterns:
+# 1. State initialization with Map.new/0
+# 2. Timeout handling with :hibernate
+# 3. Registry-based process discovery
+```
+
+### Example 2: Compare API Designs
+
+```bash
+/garden-explore "REST API endpoint structure" --compare
+
+# Output:
+# API Design Comparison:
+#
+# platform:
+#   - Phoenix 1.7 style controllers
+#   - JSON:API format
+#   - OpenAPI 3.0 specs
+#
+# prismatic:
+#   - Phoenix 1.6 style
+#   - Custom JSON format
+#   - Swagger 2.0 specs
+```
+
+### Example 3: Extract LiveView Patterns
+
+```bash
+/garden-explore "LiveView form handling" --extract-patterns
+
+# Output:
+# Extracted Patterns:
+#
+# 1. Changeset-based form validation
+#    Location: garden/platform/apps/*/lib/*_web/live/*
+#    Usage: 12 occurrences
+#
+# 2. Real-time validation feedback
+#    Location: garden/prismatic/lib/*_web/live/*
+#    Usage: 8 occurrences
+```
+
+## Search Syntax
+
+### Basic Search
+```
+/garden-explore "search term"
+```
+
+### Advanced Search
+```
+/garden-explore "pattern" --repo=platform --type=elixir --depth=deep
+```
+
+### Regex Search
+```
+/garden-explore "def handle_call.*:ok" --regex
+```
+
+### Contextual Search
+```
+/garden-explore "authentication" --context=5
+```
+
+## Exploration Modes
+
+### Shallow (Default)
+- File name matching
+- Top-level structure
+- Quick overview
+
+### Medium
+- Content search
+- Module analysis
+- Dependency mapping
+
+### Deep
+- Full AST analysis
+- Cross-reference building
+- Pattern extraction
+- Architecture mapping
+
+## Output Formats
+
+### Summary (Default)
+Concise findings with key highlights
+
+### Detailed
+Full analysis with code snippets
+
+### JSON
+Machine-readable structured output
+
+### Markdown
+Documentation-ready format
+
+## Best Practices
+
+1. **Start Shallow**: Begin with shallow exploration, then go deeper
+2. **Use Specific Terms**: More specific searches yield better results
+3. **Compare Versions**: Use prismatic-legacy to understand evolution
+4. **Extract Patterns**: Don't copy code, extract transferable patterns
+5. **Document Findings**: Save useful discoveries for team reference
+
+## Constraints
+
+- **Read-Only**: Garden repositories are never modified
+- **No Execution**: Code from garden is never executed
+- **Reference Only**: Use for inspiration, not direct copying
+- **Respect Licenses**: Honor original project licenses
+
+## Integration
+
+### With Other Agents
+- **Code Agent**: Receive inspiration for implementations
+- **Architecture Coordinator**: Compare architectural decisions
+- **Documentation Agent**: Reference external documentation
+
+### With Commands
+- `/garden-explore` - Main exploration command
+- `/garden-sync` - Sync submodules to latest
+- `/garden-search` - Quick pattern search
+- `/garden-inspire` - Generate implementation ideas
+
+---
+
+**Classification**: Specialist Explorer
+**Doctrine**: Prismatic Neuroevolution
+**Status**: Production Ready
+**Last Updated**: 2025-12-15
+**Authority Level**: Specialist
+**Agent**: garden-explorer.v1
