@@ -1,13 +1,91 @@
-# Reload Command - Hot Reload AIAD Ecosystem
+# /reload - Hot Reload AIAD Ecosystem
 
-```command-spec
-command: reload
-description: "Hot-reload MCP servers, AIAD registry, and platform configuration without session restart"
-category: system
-priority: high
-authority: supreme
-integration: mcp-prismatic
-version: 1.0.0
+**Command**: `/reload`
+**Agent**: `aiad-hot-reload-coordinator`
+**Category**: system
+**Priority**: critical
+
+## Description
+
+Hot-reload MCP servers, AIAD registry, and platform configuration without Claude session restart.
+
+## Command Specification
+
+```command-spec yaml
+command-spec:
+  id: "reload"
+  name: "/reload"
+  version: "1.0.0"
+  agent: "aiad-hot-reload-coordinator"
+
+  invocation:
+    prefix: "/"
+    argument_hint: "[OPTIONS] [COMPONENTS]"
+    model: "claude-opus-4-5-20251101"
+    tools: [Task, Bash, Read, Grep, Glob]
+
+  parameters:
+    - name: "dry_run"
+      position: null
+      required: false
+      type: "boolean"
+      flag: "--dry-run"
+      default: false
+      description: "Validate changes without applying reload"
+
+    - name: "force"
+      position: null
+      required: false
+      type: "boolean"
+      flag: "--force"
+      default: false
+      description: "Skip confirmation prompts and warnings"
+
+    - name: "preserve_state"
+      position: null
+      required: false
+      type: "boolean"
+      flag: "--preserve-state"
+      default: true
+      description: "Keep blackboard and circuit breaker state"
+
+    - name: "reset_circuits"
+      position: null
+      required: false
+      type: "boolean"
+      flag: "--reset-circuits"
+      default: false
+      description: "Reset all circuit breakers to closed state"
+
+    - name: "timeout"
+      position: null
+      required: false
+      type: "integer"
+      flag: "--timeout"
+      default: 30
+      description: "Maximum reload time in seconds"
+
+    - name: "verbose"
+      position: null
+      required: false
+      type: "boolean"
+      flag: "--verbose"
+      default: false
+      description: "Enable detailed progress logging"
+
+    - name: "components"
+      position: 1
+      required: false
+      type: "string"
+      values: ["mcp", "aiad", "config", "trinity", "all"]
+      default: "all"
+      description: "Components to reload"
+
+  outputs:
+    - type: "reload_result"
+      description: "Reload operation result with duration and status"
+    - type: "validation_summary"
+      description: "Pre and post-reload validation results"
 ```
 
 ## Overview
