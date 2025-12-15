@@ -405,3 +405,20 @@ apps/prismatic_cer/priv/reports/
 vault-config.hcl
 :memory:*
 
+
+# Garden directories without submodule configuration
+garden/GHT/
+garden/code-weaver/
+garden/comtesse/
+garden/crisstal/
+garden/hydra/
+garden/keybase-test/
+garden/korczis.com/
+garden/platform/
+garden/prismatic-legacy/
+garden/prismatic-platform-aiad/
+garden/prismatic-scrapper/
+garden/prismatic/
+garden/sig/
+garden/simple_geocoder/
+garden/the-rock/
