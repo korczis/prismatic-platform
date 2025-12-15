@@ -87,7 +87,7 @@ defmodule Prismatic.MCP.Server do
         })
 
       "tools/list" ->
-        # Combine built-in tools with Blackboard tools and Claude self-check tools
+        # Combine built-in tools with Blackboard tools, Claude self-check tools, and Reload tools
         blackboard_tools =
           if Code.ensure_loaded?(Prismatic.MCP.Tools.Blackboard) do
             Prismatic.MCP.Tools.Blackboard.tool_definitions()
@@ -98,6 +98,13 @@ defmodule Prismatic.MCP.Server do
         claude_tools =
           if Code.ensure_loaded?(Prismatic.MCP.ClaudeClient) do
             Prismatic.MCP.ClaudeClient.tool_definitions()
+          else
+            []
+          end
+
+        reload_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.Reload) do
+            Prismatic.MCP.Tools.Reload.tool_definitions()
           else
             []
           end
@@ -116,7 +123,7 @@ defmodule Prismatic.MCP.Server do
                 "required" => ["query"]
               }
             }
-          ] ++ blackboard_tools ++ claude_tools
+          ] ++ blackboard_tools ++ claude_tools ++ reload_tools
 
         success_response(id, %{"tools" => all_tools})
 
@@ -185,6 +192,15 @@ defmodule Prismatic.MCP.Server do
           Prismatic.MCP.ClaudeClient.execute_tool(tool_name, params)
         else
           {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Claude tools not available"}}
+        end
+
+      String.starts_with?(tool_name, "reload.") ->
+        # Route to AIAD Hot-Reload tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.Reload) do
+          Prismatic.MCP.Tools.Reload.execute_tool(tool_name, params)
+        else
+          {:error,
+           %{"code" => "MODULE_NOT_LOADED", "message" => "Reload tools not available"}}
         end
 
       tool_name == "search_osint" ->
