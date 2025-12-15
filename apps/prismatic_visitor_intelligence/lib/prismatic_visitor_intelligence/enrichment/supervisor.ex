@@ -12,7 +12,12 @@ defmodule PrismaticVisitorIntelligence.Enrichment.Supervisor do
   @impl true
   def init(_opts) do
     children = [
+      # Multi-layer cache system
+      {PrismaticVisitorIntelligence.Cache.MultiLayer, []},
+
+      # Enrichment providers
       {PrismaticVisitorIntelligence.Enrichment.IPIntelligence, []},
+      {PrismaticVisitorIntelligence.Enrichment.IPInfoClient, []},
       {PrismaticVisitorIntelligence.Enrichment.CompanyLookup, []},
       {PrismaticVisitorIntelligence.Enrichment.DomainIntelligence, []},
       {PrismaticVisitorIntelligence.Enrichment.ReverseDNS, []},

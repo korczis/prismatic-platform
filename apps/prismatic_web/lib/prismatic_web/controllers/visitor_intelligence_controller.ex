@@ -804,44 +804,160 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   end
 
   defp persist_event_to_db(event) do
-    # Integration with PrismaticVisitorIntelligence if available
-    # Uses get_or_create_session to update session with event data
-    if Code.ensure_loaded?(PrismaticVisitorIntelligence.Context) do
+    # Integration with Prismatic.VisitorIntelligence context using TimescaleDB schema
+    if Code.ensure_loaded?(Prismatic.VisitorIntelligence) do
       try do
-        case PrismaticVisitorIntelligence.Context.get_or_create_session(%{
-               session_id: Map.get(event, :session_id),
-               ip_address: Map.get(event, :ip_address),
-               user_agent: Map.get(event, :user_agent)
-             }) do
-          {:ok, session} ->
-            # Update session with event
-            PrismaticVisitorIntelligence.Context.update_session(session, %{
-              page_url: Map.get(event, :page_url),
-              event_type: Map.get(event, :event_type)
-            })
+        # Parse user agent to extract device info
+        {os, browser, device_type} = parse_user_agent(Map.get(event, :user_agent, ""))
 
-          _ ->
+        # Create or update session
+        session_attrs = %{
+          fingerprint: Map.get(event, :visitor_id),
+          visitor_id: Map.get(event, :visitor_id),
+          ip_address: Map.get(event, :ip_address),
+          user_agent: Map.get(event, :user_agent),
+          device_type: device_type,
+          os: os,
+          browser: browser,
+          referrer: get_in(event, [:data, :referrer])
+        }
+
+        case Prismatic.VisitorIntelligence.create_or_update_session(session_attrs) do
+          {:ok, session} ->
+            # Record the event
+            event_attrs = build_event_attrs(event, session.session_id)
+
+            case Map.get(event, :type) do
+              "pageview" ->
+                Prismatic.VisitorIntelligence.record_pageview(session.session_id, event_attrs)
+              "click" ->
+                Prismatic.VisitorIntelligence.record_click(session.session_id, event_attrs)
+              "conversion" when is_map_key(event_attrs, :conversion_type) ->
+                Prismatic.VisitorIntelligence.record_conversion(session.session_id, event_attrs)
+              _ ->
+                Prismatic.VisitorIntelligence.record_event(Map.put(event_attrs, :session_id, session.session_id))
+            end
+
+          error ->
+            Logger.debug("Failed to create/update session: #{inspect(error)}")
             :ok
         end
       rescue
-        _ -> :ok
+        e ->
+          Logger.debug("Error persisting event to DB: #{inspect(e)}")
+          :ok
       end
     end
   end
 
   defp persist_fingerprint_to_db(fingerprint) do
-    # Fingerprint data is stored as part of session metadata
-    # using get_or_create_session with fingerprint in attrs
-    if Code.ensure_loaded?(PrismaticVisitorIntelligence.Context) do
+    # Store fingerprint components in session metadata
+    if Code.ensure_loaded?(Prismatic.VisitorIntelligence) do
       try do
-        PrismaticVisitorIntelligence.Context.get_or_create_session(%{
-          session_id: Map.get(fingerprint, :session_id),
-          visitor_fingerprint: Map.get(fingerprint, :hash),
-          ip_address: Map.get(fingerprint, :ip_address)
-        })
+        session_attrs = %{
+          fingerprint: Map.get(fingerprint, :hash),
+          visitor_id: Map.get(fingerprint, :visitor_id),
+          ip_address: Map.get(fingerprint, :ip_address),
+          user_agent: Map.get(fingerprint, :user_agent),
+          # Store fingerprint components as custom properties
+          custom_properties: %{
+            "fingerprint_entropy" => Map.get(fingerprint, :entropy),
+            "fingerprint_components" => Map.get(fingerprint, :components)
+          }
+        }
+
+        Prismatic.VisitorIntelligence.create_or_update_session(session_attrs)
       rescue
-        _ -> :ok
+        e ->
+          Logger.debug("Error persisting fingerprint to DB: #{inspect(e)}")
+          :ok
       end
     end
   end
+
+  # Helper function to build event attributes from raw event data
+  defp build_event_attrs(event, _session_id) do
+    data = Map.get(event, :data, %{})
+
+    base_attrs = %{
+      event_type: Map.get(event, :type, "unknown"),
+      page_url: Map.get(data, :url),
+      page_path: Map.get(data, :path),
+      page_title: Map.get(data, :title),
+      timestamp: Map.get(event, :timestamp, DateTime.utc_now())
+    }
+
+    # Add type-specific attributes
+    case Map.get(event, :type) do
+      "click" ->
+        Map.merge(base_attrs, %{
+          element_id: Map.get(data, :id),
+          element_class: Map.get(data, :className),
+          element_tag: Map.get(data, :tagName),
+          element_text: Map.get(data, :text),
+          click_x: Map.get(data, :x),
+          click_y: Map.get(data, :y)
+        })
+
+      "scroll" ->
+        Map.merge(base_attrs, %{
+          scroll_depth: Map.get(data, :depth)
+        })
+
+      "form" ->
+        Map.merge(base_attrs, %{
+          form_id: Map.get(data, :formId),
+          form_interaction: Map.get(data, :interaction)
+        })
+
+      "pageview" ->
+        Map.merge(base_attrs, %{
+          referrer: Map.get(data, :referrer),
+          time_on_page_ms: Map.get(data, :time_on_page_ms)
+        })
+
+      "conversion" ->
+        Map.merge(base_attrs, %{
+          conversion_type: Map.get(data, :conversion_type),
+          conversion_value: Map.get(data, :value),
+          conversion_currency: Map.get(data, :currency)
+        })
+
+      _ ->
+        Map.merge(base_attrs, %{
+          custom_properties: Map.drop(data, ["url", "path", "title", "timestamp"])
+        })
+    end
+  end
+
+  # Simple user agent parser (can be enhanced with a library like ua_parser)
+  defp parse_user_agent(user_agent) when is_binary(user_agent) do
+    os = cond do
+      user_agent =~ "Windows" -> "Windows"
+      user_agent =~ "Mac" -> "macOS"
+      user_agent =~ "Linux" -> "Linux"
+      user_agent =~ "Android" -> "Android"
+      user_agent =~ "iOS" or user_agent =~ "iPhone" or user_agent =~ "iPad" -> "iOS"
+      true -> "Unknown"
+    end
+
+    browser = cond do
+      user_agent =~ "Chrome" and not (user_agent =~ "Edge") -> "Chrome"
+      user_agent =~ "Safari" and not (user_agent =~ "Chrome") -> "Safari"
+      user_agent =~ "Firefox" -> "Firefox"
+      user_agent =~ "Edge" -> "Edge"
+      user_agent =~ "Opera" -> "Opera"
+      true -> "Unknown"
+    end
+
+    device_type = cond do
+      user_agent =~ "Mobile" or user_agent =~ "Android" or user_agent =~ "iPhone" -> "mobile"
+      user_agent =~ "iPad" or user_agent =~ "Tablet" -> "tablet"
+      true -> "desktop"
+    end
+
+    {os, browser, device_type}
+  end
+
+  defp parse_user_agent(_), do: {"Unknown", "Unknown", "desktop"}
 end

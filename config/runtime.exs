@@ -283,6 +283,27 @@ if is_prod do
     primary_key: "id"
 
   # ============================================================================
+  # VISITOR INTELLIGENCE CONFIGURATION (PLAT-170, PLAT-171)
+  # ============================================================================
+  # IPinfo.io API for IP geolocation and company identification
+  config :prismatic_visitor_intelligence, :ipinfo,
+    api_key: System.get_env("IPINFO_API_KEY"),
+    cache_ttl: String.to_integer(System.get_env("IPINFO_CACHE_TTL") || "86400000"),  # 24 hours
+    rate_limit: String.to_integer(System.get_env("IPINFO_RATE_LIMIT") || "50000"),   # Monthly limit
+    timeout: String.to_integer(System.get_env("IPINFO_TIMEOUT") || "5000")
+
+  # Multi-layer caching configuration for visitor intelligence
+  config :prismatic_visitor_intelligence, :cache,
+    redis: [
+      host: System.get_env("REDIS_HOST") || "localhost",
+      port: String.to_integer(System.get_env("REDIS_PORT") || "6379"),
+      password: System.get_env("REDIS_PASSWORD"),
+      database: String.to_integer(System.get_env("VISITOR_REDIS_DB") || "2")
+    ],
+    ets_ttl: String.to_integer(System.get_env("VISITOR_ETS_TTL") || "3600000"),      # 1 hour
+    redis_ttl: String.to_integer(System.get_env("VISITOR_REDIS_TTL") || "86400000")  # 24 hours
+
+  # ============================================================================
   # SECURITY CONFIGURATION
   # ============================================================================
   config :prismatic_web, :security,

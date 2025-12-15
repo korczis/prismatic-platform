@@ -52,7 +52,11 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
 
   alias Broadway.Message
   alias PrismaticVisitorIntelligence.{Cache, Compliance.DecisionEngine}
-  alias PrismaticVisitorIntelligence.Pipeline.{GenStageCoordinator, FlowTransformer}
+  alias PrismaticVisitorIntelligence.Pipeline.FlowTransformer
+  alias PrismaticVisitorIntelligence.Enrichment.IPInfoClient
+  alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
+  alias PrismaticVisitorIntelligence.Inference.RoleEngine
+  alias Phoenix.PubSub
 
   @default_concurrency 10
   @default_batch_size 50
@@ -201,19 +205,19 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
 
     events = Enum.map(messages, & &1.data)
 
-    # Send to GenStage coordinator for enrichment
-    case GenStageCoordinator.enrich_batch(events) do
-      {:ok, _results} ->
-        duration = System.monotonic_time(:millisecond) - start_time
-        emit_batch_telemetry(:enrichment, :success, length(messages), duration)
-        messages
+    # Perform parallel IP enrichment and company identification
+    enriched_messages = enrich_events_batch(messages, events)
 
-      {:error, reason} ->
-        Logger.error("[BroadwayPipeline] Enrichment batch failed: #{inspect(reason)}")
-        duration = System.monotonic_time(:millisecond) - start_time
-        emit_batch_telemetry(:enrichment, :failure, length(messages), duration)
-        Enum.map(messages, &Message.failed(&1, reason))
-    end
+    # Broadcast enriched events to PubSub for real-time updates
+    broadcast_enriched_events(enriched_messages)
+
+    # Store enriched visitor sessions
+    store_enriched_sessions(enriched_messages)
+
+    duration = System.monotonic_time(:millisecond) - start_time
+    emit_batch_telemetry(:enrichment, :success, length(messages), duration)
+
+    enriched_messages
   end
 
   @impl Broadway
@@ -272,9 +276,10 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     with {:ok, normalized} <- normalize_event(event),
          {:ok, :allowed} <- check_compliance(normalized),
          {:ok, fingerprinted} <- generate_fingerprint(normalized),
-         {:ok, cached} <- cache_session(fingerprinted) do
-      batcher = determine_batcher(cached)
-      {:ok, cached, batcher}
+         {:ok, cached} <- cache_session(fingerprinted),
+         {:ok, with_features} <- extract_features(cached) do
+      batcher = determine_batcher(with_features)
+      {:ok, with_features, batcher}
     end
   end
 
@@ -324,21 +329,57 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     # Update or create session in cache
     case Cache.get(:visitor_sessions, session_id) do
       {:ok, existing} ->
-        updated = Map.put(existing, :last_seen_at, Map.get(event, :timestamp))
+        updated = existing
+          |> Map.put(:last_seen_at, Map.get(event, :timestamp))
+          |> Map.update(:page_views, 1, &(&1 + 1))
+          |> Map.update(:pages_visited, [Map.get(event, :page_url)], fn pages ->
+            [Map.get(event, :page_url) | pages] |> Enum.take(50)
+          end)
+
         Cache.put(:visitor_sessions, session_id, updated)
-        {:ok, Map.put(event, :is_returning, true)}
+
+        {:ok, event
+          |> Map.put(:is_returning, true)
+          |> Map.put(:visit_count, Map.get(existing, :visit_count, 1))
+          |> Map.put(:pages_visited, Map.get(updated, :pages_visited, []))
+          |> Map.put(:session_start, Map.get(existing, :first_seen_at))
+        }
 
       {:error, :not_found} ->
         session = %{
           session_id: session_id,
           first_seen_at: Map.get(event, :timestamp),
           last_seen_at: Map.get(event, :timestamp),
-          page_views: 1
+          page_views: 1,
+          pages_visited: [Map.get(event, :page_url)],
+          visit_count: 1
         }
 
         Cache.put(:visitor_sessions, session_id, session)
-        {:ok, Map.put(event, :is_returning, false)}
+
+        {:ok, event
+          |> Map.put(:is_returning, false)
+          |> Map.put(:visit_count, 1)
+          |> Map.put(:pages_visited, [Map.get(event, :page_url)])
+          |> Map.put(:session_start, Map.get(event, :timestamp))
+        }
     end
+  end
+
+  defp extract_features(event) do
+    # Extract intent features in real-time
+    intent_features = IntentExtractor.classify_realtime(event)
+
+    # Extract timing features in real-time
+    timing_features = TimingExtractor.classify_realtime(event)
+
+    # Merge features into event
+    enriched = event
+      |> Map.put(:intent_features, intent_features)
+      |> Map.put(:timing_features, timing_features)
+      |> Map.put(:features_extracted_at, DateTime.utc_now())
+
+    {:ok, enriched}
   end
 
   defp determine_batcher(event) do
@@ -384,5 +425,351 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
       %{count: count, duration_ms: duration_ms},
       %{batcher: batcher, status: status}
     )
+  end
+
+  # ========== Enhanced IP Enrichment Functions ==========
+
+  defp enrich_events_batch(messages, events) do
+    # Extract unique IP addresses for batch lookup
+    unique_ips =
+      events
+      |> Enum.map(&Map.get(&1, :ip_address))
+      |> Enum.uniq()
+      |> Enum.filter(&is_binary/1)
+
+    # Batch lookup with IPinfo.io client
+    ip_enrichments = case IPInfoClient.batch_lookup(unique_ips) do
+      {:ok, results} ->
+        results
+      {:error, reason} ->
+        Logger.warning("[BroadwayPipeline] IP enrichment failed: #{inspect(reason)}")
+        %{}
+    end
+
+    # Enrich each message with IP data and deep features
+    Enum.map(messages, fn message ->
+      event = message.data
+      ip = Map.get(event, :ip_address)
+
+      # Apply IP enrichment
+      with_ip_enrichment = case Map.get(ip_enrichments, ip) do
+        nil ->
+          event
+
+        ip_info ->
+          event
+          |> Map.put(:ip_enrichment, ip_info)
+          |> Map.put(:company, extract_company_from_ip_info(ip_info))
+          |> Map.put(:location, extract_location_from_ip_info(ip_info))
+          |> Map.put(:threat_assessment, assess_threat_from_ip_info(ip_info))
+          |> Map.put(:enrichment_timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+      end
+
+      # Apply deep feature extraction (comprehensive analysis)
+      with_deep_features = with_ip_enrichment
+        |> extract_deep_intent_features()
+        |> extract_deep_timing_features()
+        |> infer_visitor_role()
+        |> calculate_composite_scores()
+
+      Message.update_data(message, fn _ -> with_deep_features end)
+    end)
+  end
+
+  defp extract_deep_intent_features(event) do
+    # Perform comprehensive intent analysis
+    intent_analysis = IntentExtractor.extract(event)
+
+    event
+    |> Map.put(:intent_analysis, intent_analysis)
+    |> Map.put(:intent_score, intent_analysis.intent_score)
+    |> Map.put(:intent_category, intent_analysis.intent_category)
+    |> Map.put(:intent_recommendations, intent_analysis.recommendations)
+  end
+
+  defp extract_deep_timing_features(event) do
+    # Perform comprehensive timing analysis
+    timing_analysis = TimingExtractor.extract(event)
+
+    event
+    |> Map.put(:timing_analysis, timing_analysis)
+    |> Map.put(:timing_score, timing_analysis.timing_score)
+    |> Map.put(:business_hours_class, timing_analysis.business_hours_classification)
+    |> Map.put(:timing_insights, timing_analysis.timing_insights)
+  end
+
+  defp infer_visitor_role(event) do
+    # Prepare data for role inference
+    visitor_data = %{
+      intent_features: Map.get(event, :intent_features, %{}),
+      timing_features: Map.get(event, :timing_features, %{}),
+      pages_visited: get_pages_from_session(event),
+      company: Map.get(event, :company, %{})
+    }
+
+    # Perform role inference with confidence scoring
+    role_inference = RoleEngine.infer_role(visitor_data)
+
+    # Add role intelligence to event
+    event
+    |> Map.put(:role_inference, role_inference)
+    |> Map.put(:primary_role, role_inference.primary_role.role)
+    |> Map.put(:role_confidence, role_inference.primary_role.confidence)
+    |> Map.put(:is_decision_maker, is_decision_maker?(role_inference))
+    |> Map.put(:role_recommendations, role_inference.recommendations)
+  end
+
+  defp get_pages_from_session(event) do
+    # Get current page
+    current = [Map.get(event, :page_url)]
+
+    # Get historical pages from session if available
+    session_pages = Map.get(event, :pages_visited, [])
+
+    (current ++ List.wrap(session_pages))
+    |> Enum.filter(&is_binary/1)
+    |> Enum.uniq()
+  end
+
+  defp is_decision_maker?(role_inference) do
+    decision_roles = [
+      "Ceo President", "Cto Vp Engineering", "Cfo Vp Finance",
+      "Cmo Vp Marketing", "Coo Vp Operations",
+      "Director Senior Manager", "Product Manager"
+    ]
+
+    role_inference.primary_role.role in decision_roles &&
+      role_inference.primary_role.confidence >= 0.5
+  end
+
+  defp calculate_composite_scores(event) do
+    # Calculate combined visitor intelligence score
+    intent_score = Map.get(event, :intent_score, 0.0)
+    timing_score = Map.get(event, :timing_score, 0.0)
+    role_confidence = Map.get(event, :role_confidence, 0.0)
+
+    # Weight scores based on importance (now includes role confidence)
+    composite_score = (intent_score * 0.4 + timing_score * 0.3 + role_confidence * 0.3)
+      |> Float.round(3)
+
+    # Classify visitor priority (enhanced with role consideration)
+    priority = cond do
+      composite_score >= 0.8 || Map.get(event, :is_decision_maker, false) -> :high_priority
+      composite_score >= 0.6 -> :medium_priority
+      composite_score >= 0.4 -> :low_priority
+      true -> :monitor
+    end
+
+    # Determine if sales alert needed (enhanced with role)
+    sales_alert = (intent_score >= 0.7 && timing_score >= 0.5) ||
+                  Map.get(event, :is_decision_maker, false)
+
+    event
+    |> Map.put(:visitor_score, composite_score)
+    |> Map.put(:visitor_priority, priority)
+    |> Map.put(:sales_alert_triggered, sales_alert)
+    |> Map.put(:scoring_timestamp, DateTime.utc_now())
+  end
+
+  defp extract_company_from_ip_info(ip_info) do
+    %{
+      name: get_in(ip_info, [:company, "name"]) || extract_org_name(ip_info[:org]),
+      domain: get_in(ip_info, [:company, "domain"]),
+      type: get_in(ip_info, [:company, "type"]) || determine_org_type(ip_info),
+      asn: get_in(ip_info, [:asn, "asn"]),
+      network: get_in(ip_info, [:asn, "name"])
+    }
+    |> Enum.reject(fn {_, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp extract_location_from_ip_info(ip_info) do
+    %{
+      city: ip_info[:city],
+      region: ip_info[:region],
+      country: ip_info[:country],
+      postal: ip_info[:postal],
+      timezone: ip_info[:timezone],
+      latitude: ip_info[:latitude],
+      longitude: ip_info[:longitude]
+    }
+    |> Enum.reject(fn {_, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp assess_threat_from_ip_info(ip_info) do
+    privacy = ip_info[:privacy] || %{}
+
+    %{
+      is_vpn: privacy["vpn"] == true,
+      is_proxy: privacy["proxy"] == true,
+      is_tor: privacy["tor"] == true,
+      is_relay: privacy["relay"] == true,
+      is_hosting: privacy["hosting"] == true,
+      threat_level: calculate_threat_level(privacy)
+    }
+  end
+
+  defp calculate_threat_level(privacy) do
+    threat_indicators = [
+      privacy["vpn"] == true,
+      privacy["proxy"] == true,
+      privacy["tor"] == true,
+      privacy["relay"] == true
+    ]
+
+    case Enum.count(threat_indicators, & &1) do
+      0 -> :low
+      1 -> :medium
+      _ -> :high
+    end
+  end
+
+  defp extract_org_name(nil), do: nil
+  defp extract_org_name(org_string) when is_binary(org_string) do
+    case Regex.run(~r/^AS\d+\s+(.+)$/, org_string) do
+      [_, name] -> String.trim(name)
+      _ -> org_string
+    end
+  end
+  defp extract_org_name(_), do: nil
+
+  defp determine_org_type(ip_info) do
+    cond do
+      get_in(ip_info, [:privacy, "hosting"]) == true -> "hosting"
+      get_in(ip_info, [:asn, "type"]) == "business" -> "business"
+      get_in(ip_info, [:asn, "type"]) == "education" -> "education"
+      true -> "isp"
+    end
+  end
+
+  defp broadcast_enriched_events(messages) do
+    Enum.each(messages, fn message ->
+      event = message.data
+
+      # Broadcast to visitor intelligence channel for real-time dashboard updates
+      PubSub.broadcast(
+        Prismatic.PubSub,
+        "visitor_intelligence:events",
+        {:visitor_enriched, %{
+          session_id: event[:session_id],
+          visitor_fingerprint: event[:visitor_fingerprint],
+          company: event[:company],
+          location: event[:location],
+          threat_assessment: event[:threat_assessment],
+          page_url: event[:page_url],
+          timestamp: event[:timestamp],
+          # Include feature scores
+          intent_score: event[:intent_score],
+          intent_category: event[:intent_category],
+          timing_score: event[:timing_score],
+          business_hours_class: event[:business_hours_class],
+          visitor_score: event[:visitor_score],
+          visitor_priority: event[:visitor_priority],
+          # Include role intelligence
+          primary_role: event[:primary_role],
+          role_confidence: event[:role_confidence],
+          is_decision_maker: event[:is_decision_maker],
+          role_recommendations: event[:role_recommendations]
+        }}
+      )
+
+      # Broadcast company identification if detected
+      if event[:company] && event[:company][:name] do
+        PubSub.broadcast(
+          Prismatic.PubSub,
+          "visitor_intelligence:companies",
+          {:company_identified, %{
+            company_name: event[:company][:name],
+            company_domain: event[:company][:domain],
+            session_id: event[:session_id],
+            timestamp: event[:timestamp],
+            intent_score: event[:intent_score],
+            visitor_priority: event[:visitor_priority]
+          }}
+        )
+      end
+
+      # Broadcast high-intent alerts for sales team
+      if event[:sales_alert_triggered] do
+        PubSub.broadcast(
+          Prismatic.PubSub,
+          "visitor_intelligence:alerts",
+          {:high_intent_visitor, %{
+            session_id: event[:session_id],
+            company: event[:company],
+            intent_score: event[:intent_score],
+            intent_category: event[:intent_category],
+            intent_recommendations: event[:intent_recommendations],
+            timing_insights: event[:timing_insights],
+            visitor_priority: event[:visitor_priority],
+            # Enhanced with role intelligence
+            primary_role: event[:primary_role],
+            role_confidence: event[:role_confidence],
+            is_decision_maker: event[:is_decision_maker],
+            role_recommendations: event[:role_recommendations],
+            page_url: event[:page_url],
+            timestamp: event[:timestamp]
+          }}
+        )
+
+        role_info = if event[:is_decision_maker] do
+          " (#{event[:primary_role]} - Decision Maker)"
+        else
+          " (#{event[:primary_role]})"
+        end
+
+        Logger.info("[BroadwayPipeline] High-intent alert triggered for session #{event[:session_id]}#{role_info}")
+      end
+
+      # Broadcast real-time analytics updates
+      PubSub.broadcast(
+        Prismatic.PubSub,
+        "visitor_intelligence:analytics",
+        {:visitor_scored, %{
+          session_id: event[:session_id],
+          visitor_score: event[:visitor_score],
+          intent_score: event[:intent_score],
+          timing_score: event[:timing_score],
+          intent_category: event[:intent_category],
+          business_hours_class: event[:business_hours_class],
+          visitor_priority: event[:visitor_priority]
+        }}
+      )
+    end)
+  end
+
+  defp store_enriched_sessions(messages) do
+    # Group events by session for batch updates
+    sessions_data =
+      messages
+      |> Enum.map(& &1.data)
+      |> Enum.group_by(&Map.get(&1, :session_id))
+      |> Enum.map(fn {session_id, events} ->
+        latest_event = Enum.max_by(events, &Map.get(&1, :timestamp, DateTime.utc_now()))
+
+        %{
+          session_id: session_id,
+          visitor_fingerprint: latest_event[:visitor_fingerprint],
+          ip_address: latest_event[:ip_address],
+          company: latest_event[:company],
+          location: latest_event[:location],
+          threat_assessment: latest_event[:threat_assessment],
+          first_seen_at: Enum.min_by(events, &Map.get(&1, :timestamp, DateTime.utc_now()))[:timestamp],
+          last_seen_at: latest_event[:timestamp],
+          page_views: length(events),
+          enriched_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      end)
+
+    # Store enriched sessions in cache (would be TimescaleDB in production)
+    Enum.each(sessions_data, fn session ->
+      Cache.put(:visitor_sessions, session.session_id, session, ttl: :timer.hours(24))
+    end)
+
+    Logger.info("[BroadwayPipeline] Stored #{length(sessions_data)} enriched sessions")
+  rescue
+    error ->
+      Logger.error("[BroadwayPipeline] Session storage error: #{inspect(error)}")
   end
 end

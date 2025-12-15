@@ -48,14 +48,11 @@ defmodule PrismaticVisitorIntelligence.Application do
       # Compliance engine (must start before pipeline)
       {PrismaticVisitorIntelligence.Compliance.ConsentManager, []},
 
-      # Enrichment supervisor (providers pool)
+      # Enrichment supervisor (providers pool) - includes IPInfoClient
       {PrismaticVisitorIntelligence.Enrichment.Supervisor, []},
 
-      # GenStage coordinator for multi-source enrichment
-      {PrismaticVisitorIntelligence.Pipeline.GenStageCoordinator, []},
-
-      # Broadway pipeline for high-throughput ingestion
-      {PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline, []},
+      # Complete pipeline supervisor (includes Broadway, GenStage, Flow)
+      {PrismaticVisitorIntelligence.Pipeline.Supervisor, []},
 
       # Scoring engine
       {PrismaticVisitorIntelligence.Scoring.EngagementScorer, []},

@@ -98,6 +98,9 @@ defmodule Prismatic.MixProject do
       # CSV parsing
       {:nimble_csv, "~> 1.2"},
 
+      # Network types
+      {:ecto_network, "~> 1.5"},
+
       # LLM Provider Libraries
       {:openai, "~> 0.6.2"},
       {:anthropix, "~> 0.6.2"},

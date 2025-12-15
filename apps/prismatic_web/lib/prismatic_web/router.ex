@@ -1047,6 +1047,58 @@ defmodule PrismaticWeb.Router do
     get "/stats", VisitorIntelligenceController, :stats
   end
 
+  # Visitor Intelligence API v1 - Complete RESTful API (Issue #175)
+  # COSMIC CLEARANCE - MVP COMPLETION
+  scope "/api/v1/intelligence", PrismaticWeb do
+    pipe_through :authenticated_api  # Requires API key authentication
+
+    # Session endpoints
+    get "/sessions", VisitorIntelligenceApiController, :list_sessions
+    get "/sessions/:id", VisitorIntelligenceApiController, :get_session
+
+    # Visitor profile
+    get "/visitors/:fingerprint", VisitorIntelligenceApiController, :get_visitor_profile
+
+    # Company intelligence
+    get "/companies/:domain", VisitorIntelligenceApiController, :get_company_visitors
+
+    # Analytics
+    get "/analytics", VisitorIntelligenceApiController, :get_analytics
+    get "/high-intent", VisitorIntelligenceApiController, :get_high_intent_visitors
+
+    # Advanced search
+    post "/search", VisitorIntelligenceApiController, :search
+
+    # Intelligence features
+    get "/roles/:session_id", VisitorIntelligenceApiController, :get_role_inference
+    get "/intent/:session_id", VisitorIntelligenceApiController, :get_intent_analysis
+    get "/timing/:session_id", VisitorIntelligenceApiController, :get_timing_patterns
+
+    # Health check
+    get "/health", VisitorIntelligenceApiController, :health
+  end
+
+  # Enhanced Beacon API - High-frequency event capture with TimescaleDB (Issue #169)
+  # ARCHER SUPREME COSMIC IMPLEMENTATION
+  scope "/api/beacon", PrismaticWeb do
+    pipe_through :api
+
+    # Main beacon endpoint for event capture
+    post "/", BeaconApiController, :beacon
+
+    # Batch processing for high volume
+    post "/batch", BeaconApiController, :batch
+
+    # Lightweight tracking pixel
+    get "/pixel", BeaconApiController, :pixel
+
+    # B2B visitor identification
+    post "/identify", BeaconApiController, :identify
+
+    # Company enrichment trigger
+    post "/enrich", BeaconApiController, :enrich
+  end
+
   # Public API routes (no authentication required)
   scope "/api", PrismaticWeb do
     pipe_through :secure_api
