@@ -114,7 +114,11 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
   - `{:ok, :valid}` - Hypothesis passes all invariants
   - `{:error, [violation_report()]}` - List of violations found
   """
-  @spec validate_hypothesis(PerceptionHypothesis.t() | ReputationHypothesis.t() | RoleHypothesis.t()) ::
+  @spec validate_hypothesis(
+          PerceptionHypothesis.t()
+          | ReputationHypothesis.t()
+          | RoleHypothesis.t()
+        ) ::
           {:ok, :valid} | {:error, [violation_report()]}
   def validate_hypothesis(%PerceptionHypothesis{} = hypothesis) do
     violations = []
@@ -126,7 +130,12 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     violations = validate_evidence_ids(hypothesis.evidence_ids, hypothesis.id, violations)
 
     # I3: Check counterfactual conditions
-    violations = validate_counterfactual_conditions(hypothesis.counterfactual_conditions, hypothesis.id, violations)
+    violations =
+      validate_counterfactual_conditions(
+        hypothesis.counterfactual_conditions,
+        hypothesis.id,
+        violations
+      )
 
     # I4: Check not asserted as fact
     violations = validate_not_fact_assertion(hypothesis, violations)
@@ -141,15 +150,21 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     violations = validate_confidence_range(hypothesis.confidence_range, hypothesis.id, violations)
 
     # I2: Check both supporting AND challenging evidence present
-    violations = validate_balanced_evidence(
-      hypothesis.supporting_evidence,
-      hypothesis.challenging_evidence,
-      hypothesis.id,
-      violations
-    )
+    violations =
+      validate_balanced_evidence(
+        hypothesis.supporting_evidence,
+        hypothesis.challenging_evidence,
+        hypothesis.id,
+        violations
+      )
 
     # I3: Check counterfactual scenarios
-    violations = validate_counterfactual_scenarios(hypothesis.counterfactual_scenarios, hypothesis.id, violations)
+    violations =
+      validate_counterfactual_scenarios(
+        hypothesis.counterfactual_scenarios,
+        hypothesis.id,
+        violations
+      )
 
     report_result(violations)
   end
@@ -164,7 +179,12 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     violations = validate_evidence_ids(hypothesis.evidence_ids, hypothesis.id, violations)
 
     # I3: Check alternative interpretations
-    violations = validate_alternative_interpretations(hypothesis.alternative_interpretations, hypothesis.id, violations)
+    violations =
+      validate_alternative_interpretations(
+        hypothesis.alternative_interpretations,
+        hypothesis.id,
+        violations
+      )
 
     # I4: Check not asserted as fact
     violations = validate_not_fact_assertion(hypothesis, violations)
@@ -305,10 +325,11 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
   @spec validate_identity_assertion(map(), [map()]) :: validation_result()
   def validate_identity_assertion(assertion, evidence) when is_list(evidence) do
     # Count unique evidence sources
-    unique_sources = evidence
-    |> Enum.map(&get_evidence_source/1)
-    |> Enum.uniq()
-    |> length()
+    unique_sources =
+      evidence
+      |> Enum.map(&get_evidence_source/1)
+      |> Enum.uniq()
+      |> length()
 
     # Check confidence level
     confidence = Map.get(assertion, :confidence, 0.0)
@@ -318,42 +339,47 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
 
     cond do
       unique_sources < @identity_evidence_threshold ->
-        {:error, %{
-          invariant_id: "inv_identity_assertion_guard",
-          invariant_name: "IdentityAssertionGuard",
-          severity: :critical,
-          message: "Identity assertion requires at least #{@identity_evidence_threshold} unique evidence sources, found #{unique_sources}",
-          node_id: Map.get(assertion, :id),
-          context: %{
-            required_sources: @identity_evidence_threshold,
-            actual_sources: unique_sources
-          }
-        }}
+        {:error,
+         %{
+           invariant_id: "inv_identity_assertion_guard",
+           invariant_name: "IdentityAssertionGuard",
+           severity: :critical,
+           message:
+             "Identity assertion requires at least #{@identity_evidence_threshold} unique evidence sources, found #{unique_sources}",
+           node_id: Map.get(assertion, :id),
+           context: %{
+             required_sources: @identity_evidence_threshold,
+             actual_sources: unique_sources
+           }
+         }}
 
       confidence < @assertion_confidence_threshold ->
-        {:error, %{
-          invariant_id: "inv_identity_assertion_guard",
-          invariant_name: "IdentityAssertionGuard",
-          severity: :error,
-          message: "Identity assertion confidence #{confidence} below threshold #{@assertion_confidence_threshold}",
-          node_id: Map.get(assertion, :id),
-          context: %{
-            required_confidence: @assertion_confidence_threshold,
-            actual_confidence: confidence
-          }
-        }}
+        {:error,
+         %{
+           invariant_id: "inv_identity_assertion_guard",
+           invariant_name: "IdentityAssertionGuard",
+           severity: :error,
+           message:
+             "Identity assertion confidence #{confidence} below threshold #{@assertion_confidence_threshold}",
+           node_id: Map.get(assertion, :id),
+           context: %{
+             required_confidence: @assertion_confidence_threshold,
+             actual_confidence: confidence
+           }
+         }}
 
       weak_signal_only ->
-        {:error, %{
-          invariant_id: "inv_identity_assertion_guard",
-          invariant_name: "IdentityAssertionGuard",
-          severity: :critical,
-          message: "Cannot assert identity based solely on weak signals",
-          node_id: Map.get(assertion, :id),
-          context: %{
-            evidence_types: Enum.map(evidence, &get_evidence_type/1)
-          }
-        }}
+        {:error,
+         %{
+           invariant_id: "inv_identity_assertion_guard",
+           invariant_name: "IdentityAssertionGuard",
+           severity: :critical,
+           message: "Cannot assert identity based solely on weak signals",
+           node_id: Map.get(assertion, :id),
+           context: %{
+             evidence_types: Enum.map(evidence, &get_evidence_type/1)
+           }
+         }}
 
       true ->
         {:ok, :valid}
@@ -387,10 +413,11 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
       generated_at: DateTime.utc_now()
     }
 
-    {:ok, %{
-      proof_obligations: obligations,
-      lean4_context: lean4_context
-    }}
+    {:ok,
+     %{
+       proof_obligations: obligations,
+       lean4_context: lean4_context
+     }}
   end
 
   @doc """
@@ -422,19 +449,44 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
   # PRIVATE - CONFIDENCE VALIDATION
   # ===========================================================================
 
-  defp validate_confidence_range({low, high}, node_id, violations) when is_float(low) and is_float(high) do
+  defp validate_confidence_range({low, high}, node_id, violations)
+       when is_float(low) and is_float(high) do
     cond do
       low < 0.0 or low > 1.0 ->
-        [make_violation("inv_confidence_bounds", "ConfidenceBounds", :error,
-          "Lower confidence bound #{low} out of range [0.0, 1.0]", node_id) | violations]
+        [
+          make_violation(
+            "inv_confidence_bounds",
+            "ConfidenceBounds",
+            :error,
+            "Lower confidence bound #{low} out of range [0.0, 1.0]",
+            node_id
+          )
+          | violations
+        ]
 
       high < 0.0 or high > 1.0 ->
-        [make_violation("inv_confidence_bounds", "ConfidenceBounds", :error,
-          "Upper confidence bound #{high} out of range [0.0, 1.0]", node_id) | violations]
+        [
+          make_violation(
+            "inv_confidence_bounds",
+            "ConfidenceBounds",
+            :error,
+            "Upper confidence bound #{high} out of range [0.0, 1.0]",
+            node_id
+          )
+          | violations
+        ]
 
       low > high ->
-        [make_violation("inv_confidence_bounds", "ConfidenceBounds", :error,
-          "Lower bound #{low} exceeds upper bound #{high}", node_id) | violations]
+        [
+          make_violation(
+            "inv_confidence_bounds",
+            "ConfidenceBounds",
+            :error,
+            "Lower bound #{low} exceeds upper bound #{high}",
+            node_id
+          )
+          | violations
+        ]
 
       true ->
         violations
@@ -442,8 +494,16 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
   end
 
   defp validate_confidence_range(_invalid, node_id, violations) do
-    [make_violation("inv_confidence_bounds", "ConfidenceBounds", :error,
-      "Confidence range must be tuple {low, high} with floats", node_id) | violations]
+    [
+      make_violation(
+        "inv_confidence_bounds",
+        "ConfidenceBounds",
+        :error,
+        "Confidence range must be tuple {low, high} with floats",
+        node_id
+      )
+      | violations
+    ]
   end
 
   # ===========================================================================
@@ -452,16 +512,32 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
 
   defp validate_evidence_ids(evidence_ids, node_id, violations) when is_list(evidence_ids) do
     if Enum.empty?(evidence_ids) do
-      [make_violation("inv_evidence_provenance", "EvidenceProvenance", :critical,
-        "Hypothesis must reference at least one evidence node", node_id) | violations]
+      [
+        make_violation(
+          "inv_evidence_provenance",
+          "EvidenceProvenance",
+          :critical,
+          "Hypothesis must reference at least one evidence node",
+          node_id
+        )
+        | violations
+      ]
     else
       violations
     end
   end
 
   defp validate_evidence_ids(nil, node_id, violations) do
-    [make_violation("inv_evidence_provenance", "EvidenceProvenance", :critical,
-      "Evidence IDs required but not provided", node_id) | violations]
+    [
+      make_violation(
+        "inv_evidence_provenance",
+        "EvidenceProvenance",
+        :critical,
+        "Evidence IDs required but not provided",
+        node_id
+      )
+      | violations
+    ]
   end
 
   defp validate_balanced_evidence(supporting, challenging, node_id, violations) do
@@ -470,8 +546,16 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
 
     # Reputation hypotheses should consider both sides
     if supporting_count > 0 and challenging_count == 0 do
-      [make_violation("inv_balanced_evidence", "BalancedEvidence", :warning,
-        "Reputation hypothesis lacks challenging evidence - may indicate confirmation bias", node_id) | violations]
+      [
+        make_violation(
+          "inv_balanced_evidence",
+          "BalancedEvidence",
+          :warning,
+          "Reputation hypothesis lacks challenging evidence - may indicate confirmation bias",
+          node_id
+        )
+        | violations
+      ]
     else
       violations
     end
@@ -481,46 +565,97 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
   # PRIVATE - COUNTERFACTUAL VALIDATION
   # ===========================================================================
 
-  defp validate_counterfactual_conditions(conditions, node_id, violations) when is_list(conditions) do
+  defp validate_counterfactual_conditions(conditions, node_id, violations)
+       when is_list(conditions) do
     if Enum.empty?(conditions) do
-      [make_violation("inv_hypothesis_counterfactual", "HypothesisCounterfactual", :critical,
-        "Hypothesis must include at least one counterfactual condition", node_id) | violations]
+      [
+        make_violation(
+          "inv_hypothesis_counterfactual",
+          "HypothesisCounterfactual",
+          :critical,
+          "Hypothesis must include at least one counterfactual condition",
+          node_id
+        )
+        | violations
+      ]
     else
       violations
     end
   end
 
   defp validate_counterfactual_conditions(nil, node_id, violations) do
-    [make_violation("inv_hypothesis_counterfactual", "HypothesisCounterfactual", :critical,
-      "Counterfactual conditions required but not provided", node_id) | violations]
+    [
+      make_violation(
+        "inv_hypothesis_counterfactual",
+        "HypothesisCounterfactual",
+        :critical,
+        "Counterfactual conditions required but not provided",
+        node_id
+      )
+      | violations
+    ]
   end
 
-  defp validate_counterfactual_scenarios(scenarios, node_id, violations) when is_list(scenarios) do
+  defp validate_counterfactual_scenarios(scenarios, node_id, violations)
+       when is_list(scenarios) do
     if Enum.empty?(scenarios) do
-      [make_violation("inv_hypothesis_counterfactual", "HypothesisCounterfactual", :warning,
-        "Reputation hypothesis should include alternative scenarios", node_id) | violations]
+      [
+        make_violation(
+          "inv_hypothesis_counterfactual",
+          "HypothesisCounterfactual",
+          :warning,
+          "Reputation hypothesis should include alternative scenarios",
+          node_id
+        )
+        | violations
+      ]
     else
       violations
     end
   end
 
   defp validate_counterfactual_scenarios(nil, node_id, violations) do
-    [make_violation("inv_hypothesis_counterfactual", "HypothesisCounterfactual", :warning,
-      "No counterfactual scenarios provided", node_id) | violations]
+    [
+      make_violation(
+        "inv_hypothesis_counterfactual",
+        "HypothesisCounterfactual",
+        :warning,
+        "No counterfactual scenarios provided",
+        node_id
+      )
+      | violations
+    ]
   end
 
-  defp validate_alternative_interpretations(interpretations, node_id, violations) when is_list(interpretations) do
+  defp validate_alternative_interpretations(interpretations, node_id, violations)
+       when is_list(interpretations) do
     if Enum.empty?(interpretations) do
-      [make_violation("inv_alternative_interpretations", "AlternativeInterpretations", :warning,
-        "Role hypothesis should include alternative interpretations", node_id) | violations]
+      [
+        make_violation(
+          "inv_alternative_interpretations",
+          "AlternativeInterpretations",
+          :warning,
+          "Role hypothesis should include alternative interpretations",
+          node_id
+        )
+        | violations
+      ]
     else
       violations
     end
   end
 
   defp validate_alternative_interpretations(nil, node_id, violations) do
-    [make_violation("inv_alternative_interpretations", "AlternativeInterpretations", :warning,
-      "No alternative interpretations provided", node_id) | violations]
+    [
+      make_violation(
+        "inv_alternative_interpretations",
+        "AlternativeInterpretations",
+        :warning,
+        "No alternative interpretations provided",
+        node_id
+      )
+      | violations
+    ]
   end
 
   # ===========================================================================
@@ -535,10 +670,17 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     # 1. Status is :validated AND
     # 2. Confidence range is tight (high - low < 0.1) AND
     # 3. Lower bound is very high (> 0.95)
-    if status == :validated and (high - low) < 0.1 and low > 0.95 do
-      [make_violation("inv_hypothesis_not_fact", "HypothesisNotFact", :critical,
-        "Hypothesis appears to be asserted as fact (status=validated with confidence > 95%)",
-        Map.get(hypothesis, :id)) | violations]
+    if status == :validated and high - low < 0.1 and low > 0.95 do
+      [
+        make_violation(
+          "inv_hypothesis_not_fact",
+          "HypothesisNotFact",
+          :critical,
+          "Hypothesis appears to be asserted as fact (status=validated with confidence > 95%)",
+          Map.get(hypothesis, :id)
+        )
+        | violations
+      ]
     else
       violations
     end
@@ -550,9 +692,10 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
 
   defp check_interpretive_language(content, node_id, violations) when is_map(content) do
     # Convert map to string for pattern matching
-    content_string = content
-    |> inspect()
-    |> String.downcase()
+    content_string =
+      content
+      |> inspect()
+      |> String.downcase()
 
     check_text_for_interpretive_language(content_string, node_id, violations)
   end
@@ -564,16 +707,25 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
   defp check_interpretive_language(_, _node_id, violations), do: violations
 
   defp check_text_for_interpretive_language(text, node_id, violations) do
-    found_patterns = Enum.filter(@interpretive_patterns, fn pattern ->
-      Regex.match?(pattern, text)
-    end)
+    found_patterns =
+      Enum.filter(@interpretive_patterns, fn pattern ->
+        Regex.match?(pattern, text)
+      end)
 
     if Enum.empty?(found_patterns) do
       violations
     else
-      [make_violation("inv_observation_interpretation_boundary", "ObservationInterpretationBoundary", :error,
-        "Observation contains interpretive language",
-        node_id, %{patterns_found: length(found_patterns)}) | violations]
+      [
+        make_violation(
+          "inv_observation_interpretation_boundary",
+          "ObservationInterpretationBoundary",
+          :error,
+          "Observation contains interpretive language",
+          node_id,
+          %{patterns_found: length(found_patterns)}
+        )
+        | violations
+      ]
     end
   end
 
@@ -588,16 +740,31 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     meanings = signal.potential_meanings || []
 
     # If meanings contain assertive language, flag as violation
-    assertive_meanings = Enum.filter(meanings, fn meaning ->
-      String.contains?(String.downcase(meaning), ["definitely", "certainly", "undoubtedly", "always", "never"])
-    end)
+    assertive_meanings =
+      Enum.filter(meanings, fn meaning ->
+        String.contains?(String.downcase(meaning), [
+          "definitely",
+          "certainly",
+          "undoubtedly",
+          "always",
+          "never"
+        ])
+      end)
 
     if Enum.empty?(assertive_meanings) do
       violations
     else
-      [make_violation("inv_weak_signal_assertion", "WeakSignalAssertion", :error,
-        "Weak signal potential_meanings contain assertive language",
-        signal.id, %{assertive_meanings: assertive_meanings}) | violations]
+      [
+        make_violation(
+          "inv_weak_signal_assertion",
+          "WeakSignalAssertion",
+          :error,
+          "Weak signal potential_meanings contain assertive language",
+          signal.id,
+          %{assertive_meanings: assertive_meanings}
+        )
+        | violations
+      ]
     end
   end
 
@@ -606,26 +773,29 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
   # ===========================================================================
 
   defp validate_all_observations(artifacts, metadata, signals) do
-    artifact_violations = Enum.flat_map(artifacts, fn artifact ->
-      case validate_observation(artifact) do
-        {:ok, :valid} -> []
-        {:error, violations} -> violations
-      end
-    end)
+    artifact_violations =
+      Enum.flat_map(artifacts, fn artifact ->
+        case validate_observation(artifact) do
+          {:ok, :valid} -> []
+          {:error, violations} -> violations
+        end
+      end)
 
-    metadata_violations = Enum.flat_map(metadata, fn md ->
-      case validate_observation(md) do
-        {:ok, :valid} -> []
-        {:error, violations} -> violations
-      end
-    end)
+    metadata_violations =
+      Enum.flat_map(metadata, fn md ->
+        case validate_observation(md) do
+          {:ok, :valid} -> []
+          {:error, violations} -> violations
+        end
+      end)
 
-    signal_violations = Enum.flat_map(signals, fn signal ->
-      case validate_observation(signal) do
-        {:ok, :valid} -> []
-        {:error, violations} -> violations
-      end
-    end)
+    signal_violations =
+      Enum.flat_map(signals, fn signal ->
+        case validate_observation(signal) do
+          {:ok, :valid} -> []
+          {:error, violations} -> violations
+        end
+      end)
 
     artifact_violations ++ metadata_violations ++ signal_violations
   end
@@ -650,9 +820,16 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
       if Enum.empty?(missing_refs) do
         []
       else
-        [make_violation("inv_cross_layer_consistency", "CrossLayerConsistency", :error,
-          "Hypothesis references non-existent artifacts",
-          Map.get(hypothesis, :id), %{missing_artifact_ids: missing_refs})]
+        [
+          make_violation(
+            "inv_cross_layer_consistency",
+            "CrossLayerConsistency",
+            :error,
+            "Hypothesis references non-existent artifacts",
+            Map.get(hypothesis, :id),
+            %{missing_artifact_ids: missing_refs}
+          )
+        ]
       end
     end)
   end
@@ -664,17 +841,24 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     Enum.flat_map(hypotheses, fn hypothesis ->
       evidence_ids = Map.get(hypothesis, :evidence_ids, [])
 
-      broken_chain = Enum.any?(evidence_ids, fn id ->
-        case Map.get(artifact_map, id) do
-          nil -> true
-          artifact -> artifact.epistemic_layer != :observation
-        end
-      end)
+      broken_chain =
+        Enum.any?(evidence_ids, fn id ->
+          case Map.get(artifact_map, id) do
+            nil -> true
+            artifact -> artifact.epistemic_layer != :observation
+          end
+        end)
 
       if broken_chain do
-        [make_violation("inv_evidence_provenance", "EvidenceProvenance", :error,
-          "Provenance chain broken - evidence does not trace to observation layer",
-          Map.get(hypothesis, :id))]
+        [
+          make_violation(
+            "inv_evidence_provenance",
+            "EvidenceProvenance",
+            :error,
+            "Provenance chain broken - evidence does not trace to observation layer",
+            Map.get(hypothesis, :id)
+          )
+        ]
       else
         []
       end
@@ -711,20 +895,22 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
 
   defp perform_synthetic_verification(hypotheses, context) do
     # Perform local validation without Lean4
-    violations = Enum.flat_map(hypotheses, fn hypothesis ->
-      case validate_hypothesis(hypothesis) do
-        {:ok, :valid} -> []
-        {:error, violations} -> violations
-      end
-    end)
+    violations =
+      Enum.flat_map(hypotheses, fn hypothesis ->
+        case validate_hypothesis(hypothesis) do
+          {:ok, :valid} -> []
+          {:error, violations} -> violations
+        end
+      end)
 
-    {:ok, %{
-      verification_method: :synthetic,
-      valid: Enum.empty?(violations),
-      violations: violations,
-      context: context,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       verification_method: :synthetic,
+       valid: Enum.empty?(violations),
+       violations: violations,
+       context: context,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   defp perform_lean4_verification(adapter_pid, hypotheses, context) do
@@ -732,23 +918,25 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     {:ok, %{proof_obligations: obligations}} = generate_proof_obligations(hypotheses)
 
     # Verify each obligation
-    results = Enum.map(obligations, fn obligation ->
-      case Lean4Adapter.prove_theorem(adapter_pid, obligation.theorem_name, context) do
-        {:ok, proof} -> {:proved, proof}
-        {:error, reason} -> {:failed, reason}
-      end
-    end)
+    results =
+      Enum.map(obligations, fn obligation ->
+        case Lean4Adapter.prove_theorem(adapter_pid, obligation.theorem_name, context) do
+          {:ok, proof} -> {:proved, proof}
+          {:error, reason} -> {:failed, reason}
+        end
+      end)
 
     failed_proofs = Enum.filter(results, fn {status, _} -> status == :failed end)
 
-    {:ok, %{
-      verification_method: :lean4,
-      valid: Enum.empty?(failed_proofs),
-      proofs: results,
-      failed_count: length(failed_proofs),
-      context: context,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       verification_method: :lean4,
+       valid: Enum.empty?(failed_proofs),
+       proofs: results,
+       failed_count: length(failed_proofs),
+       context: context,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   defp hypothesis_to_proof_obligation(hypothesis) do
@@ -758,7 +946,8 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     [
       %{
         theorem_name: "epistemic_boundary_#{id}",
-        theorem_statement: "hypothesis_#{id} : InterpretationLayer → references_observation_evidence",
+        theorem_statement:
+          "hypothesis_#{id} : InterpretationLayer → references_observation_evidence",
         hypothesis_id: id,
         hypothesis_type: type
       },

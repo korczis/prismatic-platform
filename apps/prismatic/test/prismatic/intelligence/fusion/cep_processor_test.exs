@@ -119,7 +119,8 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
 
   describe "unregister_pattern/1" do
     test "unregisters an existing pattern" do
-      {:ok, pattern_id} = CEPProcessor.register_pattern(%{name: "test", type: :sequence, events: []})
+      {:ok, pattern_id} =
+        CEPProcessor.register_pattern(%{name: "test", type: :sequence, events: []})
 
       assert :ok = CEPProcessor.unregister_pattern(pattern_id)
 
@@ -134,7 +135,8 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
 
   describe "set_pattern_enabled/2" do
     test "disables an existing pattern" do
-      {:ok, pattern_id} = CEPProcessor.register_pattern(%{name: "test", type: :sequence, events: []})
+      {:ok, pattern_id} =
+        CEPProcessor.register_pattern(%{name: "test", type: :sequence, events: []})
 
       assert :ok = CEPProcessor.set_pattern_enabled(pattern_id, false)
 
@@ -144,7 +146,13 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
     end
 
     test "enables a disabled pattern" do
-      {:ok, pattern_id} = CEPProcessor.register_pattern(%{name: "test", type: :sequence, events: [], enabled: false})
+      {:ok, pattern_id} =
+        CEPProcessor.register_pattern(%{
+          name: "test",
+          type: :sequence,
+          events: [],
+          enabled: false
+        })
 
       assert :ok = CEPProcessor.set_pattern_enabled(pattern_id, true)
 
@@ -161,15 +169,16 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
   describe "process_event/1 - sequence patterns" do
     test "detects sequence pattern match" do
       # Register sequence pattern
-      {:ok, _pattern_id} = CEPProcessor.register_pattern(%{
-        name: "osint_metrics_sequence",
-        type: :sequence,
-        events: [
-          %{source_type: :osint},
-          %{source_type: :metrics}
-        ],
-        window_ms: 5_000
-      })
+      {:ok, _pattern_id} =
+        CEPProcessor.register_pattern(%{
+          name: "osint_metrics_sequence",
+          type: :sequence,
+          events: [
+            %{source_type: :osint},
+            %{source_type: :metrics}
+          ],
+          window_ms: 5_000
+        })
 
       # Process events in sequence
       now = DateTime.utc_now() |> DateTime.truncate(:second)
@@ -189,15 +198,16 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
     end
 
     test "resets sequence on non-matching event" do
-      {:ok, _} = CEPProcessor.register_pattern(%{
-        name: "strict_sequence",
-        type: :sequence,
-        events: [
-          %{source_type: :osint},
-          %{source_type: :metrics}
-        ],
-        window_ms: 5_000
-      })
+      {:ok, _} =
+        CEPProcessor.register_pattern(%{
+          name: "strict_sequence",
+          type: :sequence,
+          events: [
+            %{source_type: :osint},
+            %{source_type: :metrics}
+          ],
+          window_ms: 5_000
+        })
 
       # Start sequence
       now = DateTime.utc_now() |> DateTime.truncate(:second)
@@ -207,11 +217,12 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
       CEPProcessor.process_event(%{source_type: :api, data: %{}, timestamp: now})
 
       # Try to complete - should not match
-      {:ok, matches} = CEPProcessor.process_event(%{
-        source_type: :metrics,
-        data: %{},
-        timestamp: now
-      })
+      {:ok, matches} =
+        CEPProcessor.process_event(%{
+          source_type: :metrics,
+          data: %{},
+          timestamp: now
+        })
 
       # Sequence was reset, so no match
       assert matches == []
@@ -220,50 +231,56 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
 
   describe "process_event/1 - conjunction patterns" do
     test "detects conjunction pattern match" do
-      {:ok, _} = CEPProcessor.register_pattern(%{
-        name: "all_three",
-        type: :conjunction,
-        events: [
-          %{source_type: :osint},
-          %{source_type: :metrics},
-          %{source_type: :api}
-        ],
-        window_ms: 5_000
-      })
+      {:ok, _} =
+        CEPProcessor.register_pattern(%{
+          name: "all_three",
+          type: :conjunction,
+          events: [
+            %{source_type: :osint},
+            %{source_type: :metrics},
+            %{source_type: :api}
+          ],
+          window_ms: 5_000
+        })
 
       # Process events in any order
       now = DateTime.utc_now() |> DateTime.truncate(:second)
       CEPProcessor.process_event(%{source_type: :metrics, data: %{}, timestamp: now})
       CEPProcessor.process_event(%{source_type: :osint, data: %{}, timestamp: now})
-      {:ok, matches} = CEPProcessor.process_event(%{
-        source_type: :api,
-        data: %{},
-        timestamp: now
-      })
+
+      {:ok, matches} =
+        CEPProcessor.process_event(%{
+          source_type: :api,
+          data: %{},
+          timestamp: now
+        })
 
       assert length(matches) == 1
       assert hd(matches).pattern_name == "all_three"
     end
 
     test "order doesn't matter for conjunction" do
-      {:ok, _} = CEPProcessor.register_pattern(%{
-        name: "order_independent",
-        type: :conjunction,
-        events: [
-          %{source_type: :osint},
-          %{source_type: :metrics}
-        ],
-        window_ms: 5_000
-      })
+      {:ok, _} =
+        CEPProcessor.register_pattern(%{
+          name: "order_independent",
+          type: :conjunction,
+          events: [
+            %{source_type: :osint},
+            %{source_type: :metrics}
+          ],
+          window_ms: 5_000
+        })
 
       # Metrics first, then OSINT
       now = DateTime.utc_now() |> DateTime.truncate(:second)
       CEPProcessor.process_event(%{source_type: :metrics, data: %{}, timestamp: now})
-      {:ok, matches} = CEPProcessor.process_event(%{
-        source_type: :osint,
-        data: %{},
-        timestamp: now
-      })
+
+      {:ok, matches} =
+        CEPProcessor.process_event(%{
+          source_type: :osint,
+          data: %{},
+          timestamp: now
+        })
 
       assert length(matches) == 1
     end
@@ -271,17 +288,19 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
 
   describe "process_events/1" do
     test "processes batch of events" do
-      {:ok, _} = CEPProcessor.register_pattern(%{
-        name: "batch_test",
-        type: :sequence,
-        events: [
-          %{source_type: :osint},
-          %{source_type: :metrics}
-        ],
-        window_ms: 5_000
-      })
+      {:ok, _} =
+        CEPProcessor.register_pattern(%{
+          name: "batch_test",
+          type: :sequence,
+          events: [
+            %{source_type: :osint},
+            %{source_type: :metrics}
+          ],
+          window_ms: 5_000
+        })
 
       now = DateTime.utc_now() |> DateTime.truncate(:second)
+
       events = [
         %{source_type: :osint, data: %{}, timestamp: now},
         %{source_type: :metrics, data: %{}, timestamp: now}
@@ -319,15 +338,25 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
   describe "get_matches/1" do
     test "returns recent matches" do
       # Register and trigger pattern
-      {:ok, _} = CEPProcessor.register_pattern(%{
-        name: "matchable",
-        type: :sequence,
-        events: [%{source_type: :osint}, %{source_type: :metrics}],
-        window_ms: 5_000
+      {:ok, _} =
+        CEPProcessor.register_pattern(%{
+          name: "matchable",
+          type: :sequence,
+          events: [%{source_type: :osint}, %{source_type: :metrics}],
+          window_ms: 5_000
+        })
+
+      CEPProcessor.process_event(%{
+        source_type: :osint,
+        data: %{},
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
-      CEPProcessor.process_event(%{source_type: :osint, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
-      CEPProcessor.process_event(%{source_type: :metrics, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+      CEPProcessor.process_event(%{
+        source_type: :metrics,
+        data: %{},
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
 
       {:ok, matches} = CEPProcessor.get_matches()
 
@@ -343,21 +372,31 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
 
   describe "reset/0" do
     test "resets all pattern states" do
-      {:ok, _} = CEPProcessor.register_pattern(%{
-        name: "resettable",
-        type: :sequence,
-        events: [%{source_type: :osint}, %{source_type: :metrics}],
-        window_ms: 5_000
-      })
+      {:ok, _} =
+        CEPProcessor.register_pattern(%{
+          name: "resettable",
+          type: :sequence,
+          events: [%{source_type: :osint}, %{source_type: :metrics}],
+          window_ms: 5_000
+        })
 
       # Start a sequence
-      CEPProcessor.process_event(%{source_type: :osint, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+      CEPProcessor.process_event(%{
+        source_type: :osint,
+        data: %{},
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
 
       # Reset
       assert :ok = CEPProcessor.reset()
 
       # Sequence should be reset - completing with metrics alone shouldn't match
-      {:ok, matches} = CEPProcessor.process_event(%{source_type: :metrics, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+      {:ok, matches} =
+        CEPProcessor.process_event(%{
+          source_type: :metrics,
+          data: %{},
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        })
 
       assert matches == []
     end
@@ -377,8 +416,17 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
     end
 
     test "tracks event processing" do
-      CEPProcessor.process_event(%{source_type: :osint, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
-      CEPProcessor.process_event(%{source_type: :metrics, data: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+      CEPProcessor.process_event(%{
+        source_type: :osint,
+        data: %{},
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
+
+      CEPProcessor.process_event(%{
+        source_type: :metrics,
+        data: %{},
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
 
       {:ok, stats} = CEPProcessor.get_stats()
       assert stats.metrics.events_processed == 2
@@ -397,5 +445,3 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessorTest do
     end
   end
 end
-
-

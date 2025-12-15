@@ -314,10 +314,10 @@ defmodule Prismatic.Healing.TelemetryErrorHandler do
   end
 
   defp extract_source_info(metadata) do
-    source_file = metadata[:file] || metadata[:source_file]
-    source_line = metadata[:line] || metadata[:source_line]
-    source_function = metadata[:function] || metadata[:source_function]
-    module = metadata[:module] || metadata[:error_module]
+    source_file = metadata[:file] || Map.get(metadata, :source_file)
+    source_line = metadata[:line] || Map.get(metadata, :source_line)
+    source_function = metadata[:function] || Map.get(metadata, :source_function)
+    module = metadata[:module] || Map.get(metadata, :error_module)
 
     {source_file, source_line, source_function, module}
   end

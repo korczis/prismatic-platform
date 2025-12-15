@@ -108,8 +108,8 @@ defmodule Mix.Tasks.Warnings do
   defp list_warnings(opts) do
     alias Prismatic.Healing.WarningStore
 
-    status = opts[:status] && String.to_existing_atom(opts[:status])
-    limit = opts[:limit] || 100
+    status = Map.get(opts, :status) && String.to_existing_atom(Map.get(opts, :status))
+    limit = Map.get(opts, :limit, 100)
 
     warnings =
       if status do
@@ -140,7 +140,7 @@ defmodule Mix.Tasks.Warnings do
     alias Prismatic.Healing.AutoFixer
 
     auto_commit = Keyword.get(opts, :auto_commit, true)
-    category = opts[:category] && String.to_existing_atom(opts[:category])
+    category = Map.get(opts, :category) && String.to_existing_atom(Map.get(opts, :category))
 
     Mix.shell().info("""
 

@@ -51,12 +51,12 @@ defmodule PrismaticWeb.DashboardAnalyticsLivebooksTest do
 
     test "has code cells for dashboard implementation" do
       {:ok, livebook} = LivebookTestHelper.validate_livebook_file(@livebook_path)
-      assert !Enum.empty?(livebook.code_cells)
+      refute Enum.empty?(livebook.code_cells)
     end
 
     test "contains setup cell with dependencies" do
       {:ok, livebook} = LivebookTestHelper.validate_livebook_file(@livebook_path)
-      assert !Enum.empty?(livebook.setup_cells)
+      refute Enum.empty?(livebook.setup_cells)
     end
   end
 

@@ -151,6 +151,7 @@ defmodule Prismatic.MonteCarlo.FormalReasoningTest do
   describe "Quality Metrics Validation" do
     test "test coverage meets threshold" do
       simulated_coverage = simulate_test_coverage()
+
       assert simulated_coverage >= @quality_threshold,
              "Test coverage #{simulated_coverage}% below threshold #{@quality_threshold}%"
     end
@@ -158,6 +159,7 @@ defmodule Prismatic.MonteCarlo.FormalReasoningTest do
     test "proof soundness is 100%" do
       # For critical level, proof soundness must be perfect
       simulated_soundness = simulate_proof_soundness()
+
       assert simulated_soundness == 100,
              "Proof soundness #{simulated_soundness}% must be 100% for critical level"
     end
@@ -168,6 +170,7 @@ defmodule Prismatic.MonteCarlo.FormalReasoningTest do
 
       for _i <- 1..10 do
         response_time = simulate_response_time()
+
         assert response_time <= max_response_ms,
                "Response time #{response_time}ms exceeds threshold #{max_response_ms}ms"
       end

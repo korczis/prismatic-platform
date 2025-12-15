@@ -372,11 +372,11 @@ defmodule Mix.Tasks.Llm.HealthTest do
 
   describe "Mix.Task behaviour" do
     test "module implements Mix.Task" do
-      assert function_exported?(Mix.Tasks.Llm.Health, :run, 1)
+      assert function_exported?(Health, :run, 1)
     end
 
     test "has shortdoc" do
-      attrs = Mix.Tasks.Llm.Health.module_info(:attributes)
+      attrs = Health.module_info(:attributes)
       assert Keyword.has_key?(attrs, :shortdoc)
     end
   end

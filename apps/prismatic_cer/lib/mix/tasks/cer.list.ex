@@ -53,12 +53,12 @@ defmodule Mix.Tasks.Cer.List do
   defp find_reports(opts) do
     pattern =
       cond do
-        opts[:today] ->
+        Map.get(opts, :today) ->
           today = Date.utc_today() |> Date.to_string() |> String.replace("-", "")
           "#{today}*.html"
 
-        opts[:date] ->
-          date = opts[:date] |> String.replace("-", "")
+        Map.get(opts, :date) ->
+          date = Map.get(opts, :date) |> String.replace("-", "")
           "#{date}*.html"
 
         true ->
@@ -126,7 +126,7 @@ defmodule Mix.Tasks.Cer.List do
   defp display_reports(reports, opts) do
     Mix.shell().info("📊 Found #{length(reports)} report(s)\n")
 
-    if opts[:detailed] do
+    if Map.get(opts, :detailed) do
       display_detailed(reports)
     else
       display_compact(reports)

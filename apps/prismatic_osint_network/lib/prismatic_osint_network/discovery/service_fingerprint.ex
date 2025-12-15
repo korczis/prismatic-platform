@@ -286,7 +286,7 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprint do
     @service_signatures
     |> Enum.find(fn {_, config} ->
       (is_integer(config.port) and config.port == port) or
-      (is_list(config[:ports]) and port in config.ports)
+      (is_list(Map.get(config, :ports)) and port in config.ports)
     end)
     |> case do
       {_, config} -> config.probe

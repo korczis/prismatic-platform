@@ -62,7 +62,9 @@ defmodule Prismatic.Formal.TrinityRouterTest do
     end
 
     test "complex claim routes to full_path" do
-      claim = "If user has permission and owns document then user can modify and delete the record while system logs all changes because compliance requires audit trail"
+      claim =
+        "If user has permission and owns document then user can modify and delete the record while system logs all changes because compliance requires audit trail"
+
       context = %{domain: :general}
 
       # High complexity due to logical operators, predicates
@@ -186,11 +188,12 @@ defmodule Prismatic.Formal.TrinityRouterTest do
   describe "GenServer lifecycle" do
     setup do
       # Start router with custom config for testing
-      {:ok, pid} = TrinityRouter.start_link(
-        complexity_threshold: 0.5,
-        confidence_threshold: 0.8,
-        lean4_timeout: 20_000
-      )
+      {:ok, pid} =
+        TrinityRouter.start_link(
+          complexity_threshold: 0.5,
+          confidence_threshold: 0.8,
+          lean4_timeout: 20_000
+        )
 
       on_exit(fn ->
         if Process.alive?(pid), do: GenServer.stop(pid)
@@ -240,7 +243,9 @@ defmodule Prismatic.Formal.TrinityRouterTest do
     end
 
     test "claim with multiple predicates increases complexity" do
-      claim = "User owns document and has permission and validates signature and authenticates identity"
+      claim =
+        "User owns document and has permission and validates signature and authenticates identity"
+
       decision = TrinityRouter.route_claim(claim, %{domain: :general})
 
       # Multiple predicates should increase complexity
@@ -248,7 +253,9 @@ defmodule Prismatic.Formal.TrinityRouterTest do
     end
 
     test "claim with logical operators increases complexity" do
-      claim = "If user is authenticated and authorized then grant access or deny if security check fails"
+      claim =
+        "If user is authenticated and authorized then grant access or deny if security check fails"
+
       decision = TrinityRouter.route_claim(claim, %{domain: :general})
 
       # Logical operators increase complexity
@@ -256,7 +263,9 @@ defmodule Prismatic.Formal.TrinityRouterTest do
     end
 
     test "claim with nested statements increases complexity" do
-      claim = "User (who owns document (which contains data (that requires validation))) has permission"
+      claim =
+        "User (who owns document (which contains data (that requires validation))) has permission"
+
       decision = TrinityRouter.route_claim(claim, %{domain: :general})
 
       # Nested statements increase complexity
@@ -264,7 +273,9 @@ defmodule Prismatic.Formal.TrinityRouterTest do
     end
 
     test "claim with temporal elements increases complexity" do
-      claim = "User always has access before authentication but never after revocation until reauthorization"
+      claim =
+        "User always has access before authentication but never after revocation until reauthorization"
+
       decision = TrinityRouter.route_claim(claim, %{domain: :general})
 
       # Temporal elements increase complexity
@@ -272,7 +283,9 @@ defmodule Prismatic.Formal.TrinityRouterTest do
     end
 
     test "claim with quantifiers increases complexity" do
-      claim = "All users have some permissions but no user has every privilege and most users have few restrictions"
+      claim =
+        "All users have some permissions but no user has every privilege and most users have few restrictions"
+
       decision = TrinityRouter.route_claim(claim, %{domain: :general})
 
       # Quantifiers increase complexity
@@ -476,10 +489,12 @@ defmodule Prismatic.Formal.TrinityRouterTest do
   describe "routing rule priority" do
     test "critical domain overrides performance requirement" do
       claim = "Simple security check"
-      decision = TrinityRouter.route_claim(claim, %{
-        domain: :security,
-        performance_required: true
-      })
+
+      decision =
+        TrinityRouter.route_claim(claim, %{
+          domain: :security,
+          performance_required: true
+        })
 
       # Security domain (Rule 1) should override performance (Rule 4)
       assert decision == :full_path
@@ -487,10 +502,12 @@ defmodule Prismatic.Formal.TrinityRouterTest do
 
     test "mathematical proof requirement overrides complexity" do
       claim = "Simple equation"
-      decision = TrinityRouter.route_claim(claim, %{
-        mathematical_proof_required: true,
-        performance_required: true
-      })
+
+      decision =
+        TrinityRouter.route_claim(claim, %{
+          mathematical_proof_required: true,
+          performance_required: true
+        })
 
       # Mathematical proof (Rule 2) should override performance
       assert decision == :lean4_only
@@ -498,9 +515,11 @@ defmodule Prismatic.Formal.TrinityRouterTest do
 
     test "critical risk overrides development mode" do
       claim = "Administrator password validation"
-      decision = TrinityRouter.route_claim(claim, %{
-        mode: :development
-      })
+
+      decision =
+        TrinityRouter.route_claim(claim, %{
+          mode: :development
+        })
 
       # Critical risk (Rule 3) should override development mode (Rule 7)
       assert decision == :full_path
@@ -508,10 +527,12 @@ defmodule Prismatic.Formal.TrinityRouterTest do
 
     test "high prolog confidence with low risk skips lean4" do
       claim = "Well-verified simple fact"
-      decision = TrinityRouter.route_claim(claim, %{
-        prolog_confidence: 0.95,
-        risk_level: :low
-      })
+
+      decision =
+        TrinityRouter.route_claim(claim, %{
+          prolog_confidence: 0.95,
+          risk_level: :low
+        })
 
       # High confidence (Rule 6) allows skipping Lean4
       assert decision == :skip_lean4
@@ -519,9 +540,11 @@ defmodule Prismatic.Formal.TrinityRouterTest do
 
     test "high prolog confidence with high risk still uses full_path" do
       claim = "Administrator access"
-      decision = TrinityRouter.route_claim(claim, %{
-        prolog_confidence: 0.95
-      })
+
+      decision =
+        TrinityRouter.route_claim(claim, %{
+          prolog_confidence: 0.95
+        })
 
       # High risk overrides high confidence
       assert decision == :full_path
@@ -530,15 +553,17 @@ defmodule Prismatic.Formal.TrinityRouterTest do
 
   describe "concurrent routing" do
     test "handles concurrent routing requests" do
-      claims = for i <- 1..100 do
-        "Claim number #{i} with some content"
-      end
+      claims =
+        for i <- 1..100 do
+          "Claim number #{i} with some content"
+        end
 
-      tasks = for claim <- claims do
-        Task.async(fn ->
-          TrinityRouter.route_claim(claim, %{domain: :general})
-        end)
-      end
+      tasks =
+        for claim <- claims do
+          Task.async(fn ->
+            TrinityRouter.route_claim(claim, %{domain: :general})
+          end)
+        end
 
       decisions = Task.await_many(tasks)
 

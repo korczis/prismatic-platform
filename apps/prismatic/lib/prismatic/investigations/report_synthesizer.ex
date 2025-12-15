@@ -558,7 +558,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
     score = Map.get(data, "risk_score", 0.5)
 
     factors =
-      (Map.get(data, "risk_factors", []))
+      Map.get(data, "risk_factors", [])
       |> Enum.map(fn
         %{"factor" => f} -> f
         f when is_binary(f) -> f
@@ -851,7 +851,8 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
 
     content =
       if breach_count > 0 do
-        breach_names = breaches |> Enum.take(5) |> Enum.map_join(", ", &(Map.get(&1, "name", "Unknown")))
+        breach_names =
+          breaches |> Enum.take(5) |> Enum.map_join(", ", &Map.get(&1, "name", "Unknown"))
 
         """
         Email intelligence analysis identified #{breach_count} data breach exposure(s).

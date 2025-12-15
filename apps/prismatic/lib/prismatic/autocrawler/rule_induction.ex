@@ -53,53 +53,53 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
 
   @typedoc "Extraction rule pattern"
   @type extraction_rule :: %{
-    rule_id: String.t(),
-    pattern_type: :structural | :textual | :semantic | :hybrid,
-    pattern_description: String.t(),
-    selector_pattern: map(),
-    confidence: float(),
-    success_rate: float(),
-    usage_count: non_neg_integer(),
-    page_types: [atom()],
-    domain_pattern: String.t() | nil,
-    version: String.t(),
-    created_at: DateTime.t(),
-    last_used: DateTime.t()
-  }
+          rule_id: String.t(),
+          pattern_type: :structural | :textual | :semantic | :hybrid,
+          pattern_description: String.t(),
+          selector_pattern: map(),
+          confidence: float(),
+          success_rate: float(),
+          usage_count: non_neg_integer(),
+          page_types: [atom()],
+          domain_pattern: String.t() | nil,
+          version: String.t(),
+          created_at: DateTime.t(),
+          last_used: DateTime.t()
+        }
 
   @typedoc "Site profile with learned rules"
   @type site_profile :: %{
-    domain: String.t(),
-    page_type_rules: %{atom() => [extraction_rule()]},
-    global_patterns: [map()],
-    quality_metrics: map(),
-    learning_history: [map()],
-    profile_version: String.t(),
-    last_updated: DateTime.t()
-  }
+          domain: String.t(),
+          page_type_rules: %{atom() => [extraction_rule()]},
+          global_patterns: [map()],
+          quality_metrics: map(),
+          learning_history: [map()],
+          profile_version: String.t(),
+          last_updated: DateTime.t()
+        }
 
   @typedoc "Extraction result from rule application"
   @type extraction_result :: %{
-    content: String.t() | map(),
-    confidence: float(),
-    rules_applied: [String.t()],
-    extraction_metadata: map()
-  }
+          content: String.t() | map(),
+          confidence: float(),
+          rules_applied: [String.t()],
+          extraction_metadata: map()
+        }
 
   @typedoc "Rule induction state"
   @type state :: %{
-    site_profiles: %{String.t() => site_profile()},
-    global_rules: [extraction_rule()],
-    pattern_cache: :ets.tid(),
-    learning_buffer: [map()],
-    config: map(),
-    stats: %{
-      rules_induced: non_neg_integer(),
-      extractions_learned: non_neg_integer(),
-      avg_rule_confidence: float(),
-      pattern_evolution_cycles: non_neg_integer()
-    }
-  }
+          site_profiles: %{String.t() => site_profile()},
+          global_rules: [extraction_rule()],
+          pattern_cache: :ets.tid(),
+          learning_buffer: [map()],
+          config: map(),
+          stats: %{
+            rules_induced: non_neg_integer(),
+            extractions_learned: non_neg_integer(),
+            avg_rule_confidence: float(),
+            pattern_evolution_cycles: non_neg_integer()
+          }
+        }
 
   # Pattern types for rule classification
   # @pattern_types [:structural, :textual, :semantic, :hybrid]
@@ -162,7 +162,7 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   Returns `{:ok, [extraction_rule]}` with applicable rules.
   """
   @spec induce_rules(GenServer.server(), map(), atom()) ::
-    {:ok, [extraction_rule()]} | {:error, atom()}
+          {:ok, [extraction_rule()]} | {:error, atom()}
   def induce_rules(engine, feature_vector, page_type) do
     GenServer.call(engine, {:induce_rules, feature_vector, page_type})
   end
@@ -179,7 +179,7 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   Returns `{:ok, extraction_result}` with extracted content.
   """
   @spec apply_rules(GenServer.server(), String.t(), [extraction_rule()]) ::
-    {:ok, extraction_result()} | {:error, atom()}
+          {:ok, extraction_result()} | {:error, atom()}
   def apply_rules(engine, html_content, rules) do
     GenServer.call(engine, {:apply_rules, html_content, rules})
   end
@@ -188,7 +188,7 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   Get site profile for a specific domain.
   """
   @spec get_site_profile(GenServer.server(), String.t()) ::
-    {:ok, site_profile()} | {:error, :not_found}
+          {:ok, site_profile()} | {:error, :not_found}
   def get_site_profile(engine, domain) do
     GenServer.call(engine, {:get_site_profile, domain})
   end
@@ -218,10 +218,12 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
       |> Map.merge(Keyword.get(opts, :config, %{}))
 
     # Create pattern cache
-    cache = :ets.new(:rule_induction_cache, [
-      :set, :private,
-      {:read_concurrency, true}
-    ])
+    cache =
+      :ets.new(:rule_induction_cache, [
+        :set,
+        :private,
+        {:read_concurrency, true}
+      ])
 
     state = %{
       site_profiles: %{},
@@ -294,12 +296,14 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      active_site_profiles: map_size(state.site_profiles),
-      global_rules_count: length(state.global_rules),
-      learning_buffer_size: length(state.learning_buffer),
-      cache_size: :ets.info(state.pattern_cache, :size)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        active_site_profiles: map_size(state.site_profiles),
+        global_rules_count: length(state.global_rules),
+        learning_buffer_size: length(state.learning_buffer),
+        cache_size: :ets.info(state.pattern_cache, :size)
+      })
+
     {:reply, stats, state}
   end
 
@@ -327,7 +331,8 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    updated_buffer = [learning_example | state.learning_buffer]
+    updated_buffer =
+      [learning_example | state.learning_buffer]
       |> Enum.take(state.config.pattern_learning_window)
 
     # Extract patterns from this example
@@ -337,19 +342,22 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     updated_profiles = update_site_profile(domain, page_type, patterns, state.site_profiles)
 
     # Update global rules if pattern is generalizable
-    updated_global_rules = maybe_add_global_rule(patterns, page_type, state.global_rules, state.config)
+    updated_global_rules =
+      maybe_add_global_rule(patterns, page_type, state.global_rules, state.config)
 
     # Update statistics
-    updated_stats = %{state.stats |
-      extractions_learned: state.stats.extractions_learned + 1,
-      avg_rule_confidence: update_avg_confidence(state.stats, extraction_result.confidence)
+    updated_stats = %{
+      state.stats
+      | extractions_learned: state.stats.extractions_learned + 1,
+        avg_rule_confidence: update_avg_confidence(state.stats, extraction_result.confidence)
     }
 
-    %{state |
-      site_profiles: updated_profiles,
-      global_rules: updated_global_rules,
-      learning_buffer: updated_buffer,
-      stats: updated_stats
+    %{
+      state
+      | site_profiles: updated_profiles,
+        global_rules: updated_global_rules,
+        learning_buffer: updated_buffer,
+        stats: updated_stats
     }
   end
 
@@ -382,62 +390,82 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     patterns = []
 
     # Element count patterns
-    patterns = if dom_features.element_count > 100 and extraction_result.confidence > 0.8 do
-      [%{
-        type: :structural,
-        pattern: :high_element_count,
-        threshold: dom_features.element_count,
-        confidence: extraction_result.confidence
-      } | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if dom_features.element_count > 100 and extraction_result.confidence > 0.8 do
+        [
+          %{
+            type: :structural,
+            pattern: :high_element_count,
+            threshold: dom_features.element_count,
+            confidence: extraction_result.confidence
+          }
+          | patterns
+        ]
+      else
+        patterns
+      end
 
     # Heading structure patterns
-    patterns = if dom_features.heading_count > 3 do
-      [%{
-        type: :structural,
-        pattern: :rich_heading_structure,
-        heading_count: dom_features.heading_count,
-        confidence: min(1.0, dom_features.heading_count / 6.0)
-      } | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if dom_features.heading_count > 3 do
+        [
+          %{
+            type: :structural,
+            pattern: :rich_heading_structure,
+            heading_count: dom_features.heading_count,
+            confidence: min(1.0, dom_features.heading_count / 6.0)
+          }
+          | patterns
+        ]
+      else
+        patterns
+      end
 
     # List structure patterns
-    patterns = if dom_features.list_count > 2 do
-      [%{
-        type: :structural,
-        pattern: :list_heavy_content,
-        list_count: dom_features.list_count,
-        confidence: min(1.0, dom_features.list_count / 5.0)
-      } | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if dom_features.list_count > 2 do
+        [
+          %{
+            type: :structural,
+            pattern: :list_heavy_content,
+            list_count: dom_features.list_count,
+            confidence: min(1.0, dom_features.list_count / 5.0)
+          }
+          | patterns
+        ]
+      else
+        patterns
+      end
 
     # Form patterns (for interactive content)
-    patterns = if dom_features.form_count > 0 do
-      [%{
-        type: :structural,
-        pattern: :interactive_content,
-        form_count: dom_features.form_count,
-        confidence: 0.7
-      } | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if dom_features.form_count > 0 do
+        [
+          %{
+            type: :structural,
+            pattern: :interactive_content,
+            form_count: dom_features.form_count,
+            confidence: 0.7
+          }
+          | patterns
+        ]
+      else
+        patterns
+      end
 
     # Image density patterns
     image_density = dom_features.image_count / max(1, dom_features.element_count) * 100
+
     if image_density > 5.0 do
-      [%{
-        type: :structural,
-        pattern: :image_rich_content,
-        image_density: image_density,
-        confidence: min(1.0, image_density / 20.0)
-      } | patterns]
+      [
+        %{
+          type: :structural,
+          pattern: :image_rich_content,
+          image_density: image_density,
+          confidence: min(1.0, image_density / 20.0)
+        }
+        | patterns
+      ]
     else
       patterns
     end
@@ -450,49 +478,64 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     patterns = []
 
     # Word count patterns
-    patterns = if text_features.word_count > 500 do
-      [%{
-        type: :textual,
-        pattern: :long_form_content,
-        word_count: text_features.word_count,
-        confidence: min(1.0, text_features.word_count / 2000.0)
-      } | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if text_features.word_count > 500 do
+        [
+          %{
+            type: :textual,
+            pattern: :long_form_content,
+            word_count: text_features.word_count,
+            confidence: min(1.0, text_features.word_count / 2000.0)
+          }
+          | patterns
+        ]
+      else
+        patterns
+      end
 
     # Readability patterns
-    patterns = if text_features.readability_score > 60.0 do
-      [%{
-        type: :textual,
-        pattern: :high_readability,
-        readability_score: text_features.readability_score,
-        confidence: text_features.readability_score / 100.0
-      } | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if text_features.readability_score > 60.0 do
+        [
+          %{
+            type: :textual,
+            pattern: :high_readability,
+            readability_score: text_features.readability_score,
+            confidence: text_features.readability_score / 100.0
+          }
+          | patterns
+        ]
+      else
+        patterns
+      end
 
     # Language patterns
-    patterns = if text_features.language_detected do
-      [%{
-        type: :semantic,
-        pattern: :language_specific,
-        language: text_features.language_detected,
-        confidence: 0.8
-      } | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if text_features.language_detected do
+        [
+          %{
+            type: :semantic,
+            pattern: :language_specific,
+            language: text_features.language_detected,
+            confidence: 0.8
+          }
+          | patterns
+        ]
+      else
+        patterns
+      end
 
     # Content category patterns
     if length(text_features.content_categories) > 2 do
-      [%{
-        type: :semantic,
-        pattern: :multi_category_content,
-        categories: text_features.content_categories,
-        confidence: min(1.0, length(text_features.content_categories) / 5.0)
-      } | patterns]
+      [
+        %{
+          type: :semantic,
+          pattern: :multi_category_content,
+          categories: text_features.content_categories,
+          confidence: min(1.0, length(text_features.content_categories) / 5.0)
+        }
+        | patterns
+      ]
     else
       patterns
     end
@@ -507,33 +550,43 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     patterns = []
 
     # URL path patterns
-    patterns = if uri.path do
-      path_segments = String.split(uri.path, "/", trim: true)
-      if length(path_segments) > 2 do
-        [%{
-          type: :semantic,
-          pattern: :deep_url_structure,
-          path_depth: length(path_segments),
-          confidence: min(1.0, length(path_segments) / 5.0)
-        } | patterns]
+    patterns =
+      if uri.path do
+        path_segments = String.split(uri.path, "/", trim: true)
+
+        if length(path_segments) > 2 do
+          [
+            %{
+              type: :semantic,
+              pattern: :deep_url_structure,
+              path_depth: length(path_segments),
+              confidence: min(1.0, length(path_segments) / 5.0)
+            }
+            | patterns
+          ]
+        else
+          patterns
+        end
       else
         patterns
       end
-    else
-      patterns
-    end
 
     # Domain authority patterns
     domain = uri.host
+
     if domain do
       authority_score = calculate_domain_authority(domain)
+
       if authority_score > 0.7 do
-        [%{
-          type: :semantic,
-          pattern: :high_authority_domain,
-          authority_score: authority_score,
-          confidence: authority_score
-        } | patterns]
+        [
+          %{
+            type: :semantic,
+            pattern: :high_authority_domain,
+            authority_score: authority_score,
+            confidence: authority_score
+          }
+          | patterns
+        ]
       else
         patterns
       end
@@ -546,25 +599,27 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   defp update_site_profile(domain, page_type, patterns, site_profiles) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    existing_profile = Map.get(site_profiles, domain, %{
-      domain: domain,
-      page_type_rules: %{},
-      global_patterns: [],
-      quality_metrics: %{},
-      learning_history: [],
-      profile_version: "1.0.0",
-      last_updated: now
-    })
+    existing_profile =
+      Map.get(site_profiles, domain, %{
+        domain: domain,
+        page_type_rules: %{},
+        global_patterns: [],
+        quality_metrics: %{},
+        learning_history: [],
+        profile_version: "1.0.0",
+        last_updated: now
+      })
 
     # Add patterns to page type rules
-    updated_page_rules = Map.update(
-      existing_profile.page_type_rules,
-      page_type,
-      patterns,
-      fn existing_patterns ->
-        merge_patterns(existing_patterns, patterns)
-      end
-    )
+    updated_page_rules =
+      Map.update(
+        existing_profile.page_type_rules,
+        page_type,
+        patterns,
+        fn existing_patterns ->
+          merge_patterns(existing_patterns, patterns)
+        end
+      )
 
     # Update learning history
     history_entry = %{
@@ -573,13 +628,16 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
       patterns_learned: length(patterns)
     }
 
-    updated_history = [history_entry | existing_profile.learning_history]
-      |> Enum.take(100)  # Keep last 100 learning events
+    updated_history =
+      [history_entry | existing_profile.learning_history]
+      # Keep last 100 learning events
+      |> Enum.take(100)
 
-    updated_profile = %{existing_profile |
-      page_type_rules: updated_page_rules,
-      learning_history: updated_history,
-      last_updated: now
+    updated_profile = %{
+      existing_profile
+      | page_type_rules: updated_page_rules,
+        learning_history: updated_history,
+        last_updated: now
     }
 
     Map.put(site_profiles, domain, updated_profile)
@@ -602,29 +660,33 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   @spec maybe_add_global_rule([map()], atom(), [extraction_rule()], map()) :: [extraction_rule()]
   defp maybe_add_global_rule(patterns, page_type, global_rules, config) do
     # Check if patterns are generalizable across domains
-    high_confidence_patterns = Enum.filter(patterns, fn pattern ->
-      pattern.confidence >= config.generalization_threshold
-    end)
+    high_confidence_patterns =
+      Enum.filter(patterns, fn pattern ->
+        pattern.confidence >= config.generalization_threshold
+      end)
 
-    new_global_rules = Enum.map(high_confidence_patterns, fn pattern ->
-      %{
-        rule_id: generate_rule_id(),
-        pattern_type: pattern.type,
-        pattern_description: describe_pattern(pattern),
-        selector_pattern: pattern,
-        confidence: pattern.confidence,
-        success_rate: 1.0,
-        usage_count: 1,
-        page_types: [page_type],
-        domain_pattern: nil,  # Global rule
-        version: config.rule_version,
-        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        last_used: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-    end)
+    new_global_rules =
+      Enum.map(high_confidence_patterns, fn pattern ->
+        %{
+          rule_id: generate_rule_id(),
+          pattern_type: pattern.type,
+          pattern_description: describe_pattern(pattern),
+          selector_pattern: pattern,
+          confidence: pattern.confidence,
+          success_rate: 1.0,
+          usage_count: 1,
+          page_types: [page_type],
+          # Global rule
+          domain_pattern: nil,
+          version: config.rule_version,
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          last_used: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      end)
 
     (global_rules ++ new_global_rules)
-    |> Enum.take(100)  # Limit global rules
+    # Limit global rules
+    |> Enum.take(100)
   end
 
   ## Private Functions - Rule Generation and Application
@@ -636,7 +698,9 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     # Get domain-specific rules
     domain_rules =
       case Map.get(state.site_profiles, domain) do
-        nil -> []
+        nil ->
+          []
+
         profile ->
           page_type_rules = Map.get(profile.page_type_rules, page_type, [])
           convert_patterns_to_rules(page_type_rules, domain)
@@ -655,7 +719,8 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     # Combine all rules, sort by confidence and take top rules
     (domain_rules ++ global_rules ++ feature_rules)
     |> Enum.sort_by(& &1.confidence, :desc)
-    |> Enum.take(10)  # Limit rules per page
+    # Limit rules per page
+    |> Enum.take(10)
   end
 
   @spec convert_patterns_to_rules([map()], String.t()) :: [extraction_rule()]
@@ -669,9 +734,11 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
         pattern_description: describe_pattern(pattern),
         selector_pattern: pattern,
         confidence: pattern.confidence,
-        success_rate: 0.9,  # Initial assumption
+        # Initial assumption
+        success_rate: 0.9,
         usage_count: 0,
-        page_types: [:other],  # Will be updated
+        # Will be updated
+        page_types: [:other],
         domain_pattern: domain,
         version: "1.0.0",
         created_at: now,
@@ -690,14 +757,17 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     # High element count rule
     rules =
       if dom_features.element_count > 200 do
-        [create_feature_rule(
-          :structural,
-          "high_element_count_extraction",
-          %{type: :element_count, threshold: dom_features.element_count},
-          0.7,
-          page_type,
-          config
-        ) | rules]
+        [
+          create_feature_rule(
+            :structural,
+            "high_element_count_extraction",
+            %{type: :element_count, threshold: dom_features.element_count},
+            0.7,
+            page_type,
+            config
+          )
+          | rules
+        ]
       else
         rules
       end
@@ -705,35 +775,49 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     # Rich heading structure rule
     rules =
       if dom_features.heading_count > 3 do
-        [create_feature_rule(
-          :structural,
-          "heading_structure_extraction",
-          %{type: :heading_count, count: dom_features.heading_count},
-          0.8,
-          page_type,
-          config
-        ) | rules]
+        [
+          create_feature_rule(
+            :structural,
+            "heading_structure_extraction",
+            %{type: :heading_count, count: dom_features.heading_count},
+            0.8,
+            page_type,
+            config
+          )
+          | rules
+        ]
       else
         rules
       end
 
     # Long-form content rule
     if text_features.word_count > 1000 do
-      [create_feature_rule(
-        :textual,
-        "long_form_content_extraction",
-        %{type: :word_count, threshold: text_features.word_count},
-        0.75,
-        page_type,
-        config
-      ) | rules]
+      [
+        create_feature_rule(
+          :textual,
+          "long_form_content_extraction",
+          %{type: :word_count, threshold: text_features.word_count},
+          0.75,
+          page_type,
+          config
+        )
+        | rules
+      ]
     else
       rules
     end
   end
 
-  @spec create_feature_rule(atom(), String.t(), map(), float(), atom(), map()) :: extraction_rule()
-  defp create_feature_rule(pattern_type, description, selector_pattern, confidence, page_type, config) do
+  @spec create_feature_rule(atom(), String.t(), map(), float(), atom(), map()) ::
+          extraction_rule()
+  defp create_feature_rule(
+         pattern_type,
+         description,
+         selector_pattern,
+         confidence,
+         page_type,
+         config
+       ) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     %{
@@ -742,10 +826,12 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
       pattern_description: description,
       selector_pattern: selector_pattern,
       confidence: confidence,
-      success_rate: 0.8,  # Initial assumption
+      # Initial assumption
+      success_rate: 0.8,
       usage_count: 0,
       page_types: [page_type],
-      domain_pattern: nil,  # Feature-based, not domain-specific
+      # Feature-based, not domain-specific
+      domain_pattern: nil,
       version: config.rule_version,
       created_at: now,
       last_used: now
@@ -758,10 +844,11 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     case Floki.parse_document(html_content) do
       {:ok, document} ->
         # Apply each rule and collect results
-        extractions = Enum.map(rules, fn rule ->
-          apply_single_rule(document, rule)
-        end)
-        |> Enum.filter(&(&1 != nil))
+        extractions =
+          Enum.map(rules, fn rule ->
+            apply_single_rule(document, rule)
+          end)
+          |> Enum.filter(&(&1 != nil))
 
         # Combine extraction results
         combined_content = combine_extraction_results(extractions)
@@ -794,10 +881,13 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     case rule.pattern_type do
       :structural ->
         apply_structural_rule(document, rule)
+
       :textual ->
         apply_textual_rule(document, rule)
+
       :semantic ->
         apply_semantic_rule(document, rule)
+
       :hybrid ->
         apply_hybrid_rule(document, rule)
     end
@@ -830,7 +920,8 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     case pattern.type do
       :word_count ->
         # Extract main content based on word count
-        main_content = document
+        main_content =
+          document
           |> Floki.find("main, article, .content, #content")
           |> case do
             [] -> document |> Floki.find("body")
@@ -861,6 +952,7 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
 
   @spec combine_extraction_results([map()]) :: String.t()
   defp combine_extraction_results([]), do: ""
+
   defp combine_extraction_results(extractions) do
     # Take the highest confidence extraction as primary
     primary = Enum.max_by(extractions, & &1.confidence)
@@ -869,9 +961,11 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
 
   @spec calculate_overall_confidence([map()], [extraction_rule()]) :: float()
   defp calculate_overall_confidence([], _rules), do: 0.0
+
   defp calculate_overall_confidence(extractions, rules) do
     if !Enum.empty?(extractions) do
-      avg_extraction_confidence = extractions
+      avg_extraction_confidence =
+        extractions
         |> Enum.map(& &1.confidence)
         |> Enum.sum()
         |> Kernel./(length(extractions))
@@ -890,16 +984,14 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Update global rules usage
-    updated_global_rules = Enum.map(state.global_rules, fn global_rule ->
-      if Enum.any?(rules, &(&1.rule_id == global_rule.rule_id)) do
-        %{global_rule |
-          usage_count: global_rule.usage_count + 1,
-          last_used: now
-        }
-      else
-        global_rule
-      end
-    end)
+    updated_global_rules =
+      Enum.map(state.global_rules, fn global_rule ->
+        if Enum.any?(rules, &(&1.rule_id == global_rule.rule_id)) do
+          %{global_rule | usage_count: global_rule.usage_count + 1, last_used: now}
+        else
+          global_rule
+        end
+      end)
 
     %{state | global_rules: updated_global_rules}
   end
@@ -912,14 +1004,16 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     evolved_global_rules = evolve_global_rules(state.global_rules)
     evolved_site_profiles = evolve_site_profiles(state.site_profiles)
 
-    updated_stats = %{state.stats |
-      pattern_evolution_cycles: state.stats.pattern_evolution_cycles + 1
+    updated_stats = %{
+      state.stats
+      | pattern_evolution_cycles: state.stats.pattern_evolution_cycles + 1
     }
 
-    %{state |
-      global_rules: evolved_global_rules,
-      site_profiles: evolved_site_profiles,
-      stats: updated_stats
+    %{
+      state
+      | global_rules: evolved_global_rules,
+        site_profiles: evolved_site_profiles,
+        stats: updated_stats
     }
   end
 
@@ -927,20 +1021,24 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   defp evolve_global_rules(global_rules) do
     global_rules
     |> Enum.map(&evolve_single_rule/1)
-    |> Enum.filter(&(&1.success_rate > 0.5))  # Remove poorly performing rules
+    # Remove poorly performing rules
+    |> Enum.filter(&(&1.success_rate > 0.5))
     |> Enum.sort_by(&(&1.confidence * &1.success_rate), :desc)
-    |> Enum.take(50)  # Limit global rules
+    # Limit global rules
+    |> Enum.take(50)
   end
 
   @spec evolve_single_rule(extraction_rule()) :: extraction_rule()
   defp evolve_single_rule(rule) do
     # Calculate success rate based on usage
-    success_rate = if rule.usage_count > 0 do
-      # Simplified success rate calculation
-      min(1.0, rule.confidence + (rule.usage_count / 100.0))
-    else
-      rule.success_rate * 0.95  # Decay unused rules
-    end
+    success_rate =
+      if rule.usage_count > 0 do
+        # Simplified success rate calculation
+        min(1.0, rule.confidence + rule.usage_count / 100.0)
+      else
+        # Decay unused rules
+        rule.success_rate * 0.95
+      end
 
     %{rule | success_rate: success_rate}
   end
@@ -959,9 +1057,10 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     # Update quality metrics based on learning history
     quality_metrics = calculate_profile_quality_metrics(profile)
 
-    %{profile |
-      quality_metrics: quality_metrics,
-      profile_version: increment_version(profile.profile_version)
+    %{
+      profile
+      | quality_metrics: quality_metrics,
+        profile_version: increment_version(profile.profile_version)
     }
   end
 
@@ -970,7 +1069,8 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     recent_history = profile.learning_history |> Enum.take(20)
 
     if !Enum.empty?(recent_history) do
-      avg_patterns_learned = recent_history
+      avg_patterns_learned =
+        recent_history
         |> Enum.map(& &1.patterns_learned)
         |> Enum.sum()
         |> Kernel./(length(recent_history))
@@ -1065,6 +1165,7 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
       [major, minor, patch] ->
         new_patch = (String.to_integer(patch) + 1) |> Integer.to_string()
         "#{major}.#{minor}.#{new_patch}"
+
       _ ->
         "1.0.1"
     end

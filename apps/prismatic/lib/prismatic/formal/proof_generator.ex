@@ -81,28 +81,29 @@ defmodule Prismatic.Formal.ProofGenerator do
     :metrics
   ]
 
-  @type proof_category :: :safety | :liveness | :invariant | :refinement | :termination | :determinism
+  @type proof_category ::
+          :safety | :liveness | :invariant | :refinement | :termination | :determinism
 
   @type proof :: %{
-    id: String.t(),
-    category: proof_category(),
-    name: String.t(),
-    target: String.t(),
-    lean4_code: String.t(),
-    dependencies: [String.t()],
-    status: :pending | :verified | :failed,
-    generated_at: DateTime.t(),
-    verified_at: DateTime.t() | nil,
-    metadata: map()
-  }
+          id: String.t(),
+          category: proof_category(),
+          name: String.t(),
+          target: String.t(),
+          lean4_code: String.t(),
+          dependencies: [String.t()],
+          status: :pending | :verified | :failed,
+          generated_at: DateTime.t(),
+          verified_at: DateTime.t() | nil,
+          metadata: map()
+        }
 
   @type theorem :: %{
-    name: String.t(),
-    statement: String.t(),
-    proof_tactics: [String.t()],
-    hypotheses: [String.t()],
-    goal: String.t()
-  }
+          name: String.t(),
+          statement: String.t(),
+          proof_tactics: [String.t()],
+          hypotheses: [String.t()],
+          goal: String.t()
+        }
 
   # ============================================================================
   # Client API
@@ -180,7 +181,8 @@ defmodule Prismatic.Formal.ProofGenerator do
 
   - `{:ok, proof}` - Generated proof
   """
-  @spec generate_cross_domain_safety([atom()], atom(), keyword()) :: {:ok, proof()} | {:error, term()}
+  @spec generate_cross_domain_safety([atom()], atom(), keyword()) ::
+          {:ok, proof()} | {:error, term()}
   def generate_cross_domain_safety(domains, property, opts \\ []) do
     GenServer.call(__MODULE__, {:generate_cross_domain_safety, domains, property, opts}, 60_000)
   end
@@ -349,13 +351,14 @@ defmodule Prismatic.Formal.ProofGenerator do
     category = Keyword.get(opts, :category)
     status = Keyword.get(opts, :status)
 
-    proofs = state.generated_proofs
-    |> Map.values()
-    |> Enum.filter(fn proof ->
-      category_match = is_nil(category) or proof.category == category
-      status_match = is_nil(status) or proof.status == status
-      category_match and status_match
-    end)
+    proofs =
+      state.generated_proofs
+      |> Map.values()
+      |> Enum.filter(fn proof ->
+        category_match = is_nil(category) or proof.category == category
+        status_match = is_nil(status) or proof.status == status
+        category_match and status_match
+      end)
 
     {:reply, {:ok, proofs}, state}
   end
@@ -373,11 +376,12 @@ defmodule Prismatic.Formal.ProofGenerator do
     stats = %{
       generator_id: state.generator_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       proof_count: map_size(state.generated_proofs),
       proofs_by_category: count_by_category(state.generated_proofs),
@@ -427,7 +431,9 @@ defmodule Prismatic.Formal.ProofGenerator do
 
   defp do_generate_agent_safety(agent_id, opts, state) do
     proof_id = generate_proof_id()
-    properties = Keyword.get(opts, :properties, [:no_deadlock, :bounded_execution, :memory_safety])
+
+    properties =
+      Keyword.get(opts, :properties, [:no_deadlock, :bounded_execution, :memory_safety])
 
     lean4_code = generate_agent_safety_lean4(agent_id, properties)
 
@@ -603,9 +609,10 @@ defmodule Prismatic.Formal.ProofGenerator do
   end
 
   defp generate_agent_safety_lean4(agent_id, properties) do
-    property_theorems = properties
-    |> Enum.map(&generate_property_theorem(agent_id, &1))
-    |> Enum.join("\n\n")
+    property_theorems =
+      properties
+      |> Enum.map(&generate_property_theorem(agent_id, &1))
+      |> Enum.join("\n\n")
 
     """
     /-
@@ -698,14 +705,16 @@ defmodule Prismatic.Formal.ProofGenerator do
   end
 
   defp generate_pipeline_invariant_lean4(pipeline_name, steps, invariants) do
-    step_defs = steps
-    |> Enum.with_index()
-    |> Enum.map(fn {step, idx} -> "  | step#{idx} -- #{step}" end)
-    |> Enum.join("\n")
+    step_defs =
+      steps
+      |> Enum.with_index()
+      |> Enum.map(fn {step, idx} -> "  | step#{idx} -- #{step}" end)
+      |> Enum.join("\n")
 
-    invariant_theorems = invariants
-    |> Enum.map(&generate_invariant_theorem(pipeline_name, &1))
-    |> Enum.join("\n\n")
+    invariant_theorems =
+      invariants
+      |> Enum.map(&generate_invariant_theorem(pipeline_name, &1))
+      |> Enum.join("\n\n")
 
     """
     /-
@@ -805,9 +814,10 @@ defmodule Prismatic.Formal.ProofGenerator do
   end
 
   defp generate_cross_domain_safety_lean4(domains, property, isolation_level) do
-    domain_defs = domains
-    |> Enum.map(fn d -> "  | #{d}" end)
-    |> Enum.join("\n")
+    domain_defs =
+      domains
+      |> Enum.map(fn d -> "  | #{d}" end)
+      |> Enum.join("\n")
 
     """
     /-
@@ -868,9 +878,10 @@ defmodule Prismatic.Formal.ProofGenerator do
     params = Map.get(function_spec, :params, [])
     _body_desc = Map.get(function_spec, :body, "computation")
 
-    param_str = params
-    |> Enum.map(fn {name, type} -> "(#{name} : #{type})" end)
-    |> Enum.join(" ")
+    param_str =
+      params
+      |> Enum.map(fn {name, type} -> "(#{name} : #{type})" end)
+      |> Enum.join(" ")
 
     """
     /-
@@ -936,33 +947,37 @@ defmodule Prismatic.Formal.ProofGenerator do
     # Simulate verification (in production, would call Lean4 compiler)
     verification_result = simulate_verification(proof)
 
-    updated_proof = case verification_result do
-      :verified ->
-        %{proof |
-          status: :verified,
-          verified_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+    updated_proof =
+      case verification_result do
+        :verified ->
+          %{
+            proof
+            | status: :verified,
+              verified_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
 
-      {:failed, _reason} ->
-        %{proof | status: :failed}
-    end
+        {:failed, _reason} ->
+          %{proof | status: :failed}
+      end
 
     :ets.insert(@ets_table, {proof.id, updated_proof})
 
     new_proofs = Map.put(state.generated_proofs, proof.id, updated_proof)
 
-    new_metrics = case verification_result do
-      :verified ->
-        %{state.metrics | proofs_verified: state.metrics.proofs_verified + 1}
+    new_metrics =
+      case verification_result do
+        :verified ->
+          %{state.metrics | proofs_verified: state.metrics.proofs_verified + 1}
 
-      {:failed, _} ->
-        %{state.metrics | proofs_failed: state.metrics.proofs_failed + 1}
-    end
+        {:failed, _} ->
+          %{state.metrics | proofs_failed: state.metrics.proofs_failed + 1}
+      end
 
-    result = case verification_result do
-      :verified -> {:ok, :verified}
-      {:failed, reason} -> {:error, reason}
-    end
+    result =
+      case verification_result do
+        :verified -> {:ok, :verified}
+        {:failed, reason} -> {:error, reason}
+      end
 
     {result, %{state | generated_proofs: new_proofs, metrics: new_metrics}}
   end
@@ -981,30 +996,32 @@ defmodule Prismatic.Formal.ProofGenerator do
     categories = Keyword.get(opts, :categories, @proof_categories)
 
     # Filter proofs by category
-    proofs_to_export = state.generated_proofs
-    |> Map.values()
-    |> Enum.filter(&(&1.category in categories))
+    proofs_to_export =
+      state.generated_proofs
+      |> Map.values()
+      |> Enum.filter(&(&1.category in categories))
 
     # Create output directory
     File.mkdir_p!(output_dir)
 
     # Write each proof to a file
-    files = Enum.map(proofs_to_export, fn proof ->
-      filename = "#{proof.name}.lean"
-      filepath = Path.join(output_dir, filename)
+    files =
+      Enum.map(proofs_to_export, fn proof ->
+        filename = "#{proof.name}.lean"
+        filepath = Path.join(output_dir, filename)
 
-      content = """
-      -- Auto-generated by Prismatic ProofGenerator
-      -- Proof ID: #{proof.id}
-      -- Generated: #{proof.generated_at}
-      -- Status: #{proof.status}
+        content = """
+        -- Auto-generated by Prismatic ProofGenerator
+        -- Proof ID: #{proof.id}
+        -- Generated: #{proof.generated_at}
+        -- Status: #{proof.status}
 
-      #{proof.lean4_code}
-      """
+        #{proof.lean4_code}
+        """
 
-      File.write!(filepath, content)
-      filepath
-    end)
+        File.write!(filepath, content)
+        filepath
+      end)
 
     {:ok, files}
   rescue

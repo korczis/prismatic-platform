@@ -19,8 +19,10 @@ defmodule Prismatic.GitLab.TokenCoordinator do
 
   @token_frame "gitlab:tokens"
   # @rate_limit_frame "gitlab:rate_limits"  # Reserved for future rate limit persistence
-  @cache_ttl 3600  # 1 hour token cache
-  @rate_window 60  # 60 second rate window
+  # 1 hour token cache
+  @cache_ttl 3600
+  # 60 second rate window
+  @rate_window 60
   @max_requests_per_minute 100
   # @token_refresh_threshold 300  # Reserved for proactive token refresh
 
@@ -107,7 +109,10 @@ defmodule Prismatic.GitLab.TokenCoordinator do
         {:reply, {:ok, token}, new_state}
 
       {:error, reason, new_state} ->
-        Logger.error("[TokenCoordinator] Failed to get token for #{inspect(project_id)}: #{inspect(reason)}")
+        Logger.error(
+          "[TokenCoordinator] Failed to get token for #{inspect(project_id)}: #{inspect(reason)}"
+        )
+
         {:reply, {:error, reason}, new_state}
     end
   end
@@ -119,7 +124,10 @@ defmodule Prismatic.GitLab.TokenCoordinator do
         {:reply, {:ok, :allowed}, new_state}
 
       {:error, :rate_limited, new_state} ->
-        Logger.warning("[TokenCoordinator] Rate limit exceeded for project: #{inspect(project_id)}")
+        Logger.warning(
+          "[TokenCoordinator] Rate limit exceeded for project: #{inspect(project_id)}"
+        )
+
         {:reply, {:error, :rate_limited}, new_state}
     end
   end
@@ -176,11 +184,12 @@ defmodule Prismatic.GitLab.TokenCoordinator do
   end
 
   defp refresh_token_from_env(project_id, state) do
-    env_var = case project_id do
-      :default -> "GITLAB_TOKEN"
-      project when is_binary(project) -> "GITLAB_TOKEN_#{String.upcase(project)}"
-      _ -> "GITLAB_TOKEN"
-    end
+    env_var =
+      case project_id do
+        :default -> "GITLAB_TOKEN"
+        project when is_binary(project) -> "GITLAB_TOKEN_#{String.upcase(project)}"
+        _ -> "GITLAB_TOKEN"
+      end
 
     case System.get_env(env_var) do
       nil ->
@@ -212,18 +221,20 @@ defmodule Prismatic.GitLab.TokenCoordinator do
   end
 
   defp check_project_rate_limit(project_id, state) do
-    rate_limiter = Map.get(state.rate_limiters, project_id, %{
-      requests: [],
-      last_reset: DateTime.utc_now() |> DateTime.truncate(:second)
-    })
+    rate_limiter =
+      Map.get(state.rate_limiters, project_id, %{
+        requests: [],
+        last_reset: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
 
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     window_start = DateTime.add(now, -@rate_window, :second)
 
     # Remove requests outside the window
-    recent_requests = Enum.filter(rate_limiter.requests, fn timestamp ->
-      DateTime.compare(timestamp, window_start) == :gt
-    end)
+    recent_requests =
+      Enum.filter(rate_limiter.requests, fn timestamp ->
+        DateTime.compare(timestamp, window_start) == :gt
+      end)
 
     if length(recent_requests) < @max_requests_per_minute do
       # Update rate limiter
@@ -242,13 +253,14 @@ defmodule Prismatic.GitLab.TokenCoordinator do
   defp update_rate_limiter(project_id, state) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    updated_limiter = case Map.get(state.rate_limiters, project_id) do
-      nil ->
-        %{requests: [now], last_reset: now}
+    updated_limiter =
+      case Map.get(state.rate_limiters, project_id) do
+        nil ->
+          %{requests: [now], last_reset: now}
 
-      existing ->
-        %{existing | requests: [now | existing.requests]}
-    end
+        existing ->
+          %{existing | requests: [now | existing.requests]}
+      end
 
     new_limiters = Map.put(state.rate_limiters, project_id, updated_limiter)
     %{state | rate_limiters: new_limiters}
@@ -268,11 +280,12 @@ defmodule Prismatic.GitLab.TokenCoordinator do
     health_status = check_gitlab_api_health()
 
     # Update circuit status
-    new_circuit_status = case health_status do
-      :healthy -> :closed
-      :degraded -> :half_open
-      :unhealthy -> :open
-    end
+    new_circuit_status =
+      case health_status do
+        :healthy -> :closed
+        :degraded -> :half_open
+        :unhealthy -> :open
+      end
 
     # Broadcast health change if different
     if new_circuit_status != state.circuit_status do
@@ -293,9 +306,10 @@ defmodule Prismatic.GitLab.TokenCoordinator do
         Logger.debug("[TokenCoordinator] Could not store health in blackboard: #{inspect(error)}")
     end
 
-    %{state |
-      circuit_status: new_circuit_status,
-      last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
+    %{
+      state
+      | circuit_status: new_circuit_status,
+        last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -305,7 +319,11 @@ defmodule Prismatic.GitLab.TokenCoordinator do
       {:ok, token, _state} ->
         try do
           headers = [{"PRIVATE-TOKEN", token}]
-          case Req.get("https://gitlab.com/api/v4/user", headers: headers, receive_timeout: 10_000) do
+
+          case Req.get("https://gitlab.com/api/v4/user",
+                 headers: headers,
+                 receive_timeout: 10_000
+               ) do
             {:ok, %{status: 200}} -> :healthy
             {:ok, %{status: status}} when status in 400..499 -> :degraded
             {:ok, _} -> :unhealthy
@@ -372,6 +390,7 @@ defmodule Prismatic.GitLab.TokenCoordinator do
   end
 
   defp schedule_health_check do
-    Process.send_after(self(), :health_check, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :health_check, 60_000)
   end
 end

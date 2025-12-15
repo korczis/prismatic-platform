@@ -208,7 +208,8 @@ defmodule Prismatic.MCP.AgentInvoker do
       %{
         type: "universal-pattern-synthesizer",
         category: "universal_intelligence",
-        description: "Universal pattern synthesis for cross-domain pattern excellence and transcendent optimization"
+        description:
+          "Universal pattern synthesis for cross-domain pattern excellence and transcendent optimization"
       },
       %{
         type: "cross-domain-intelligence-coordinator",

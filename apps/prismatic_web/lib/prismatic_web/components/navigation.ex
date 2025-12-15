@@ -1547,7 +1547,7 @@ defmodule PrismaticWeb.Components.Navigation do
           label="Visitors"
           current_page={@current_page}
         />
-
+        
     <!-- AI & Automation -->
         <.quick_nav_link href="/llm" icon="🤖" label="AI Hub" current_page={@current_page} />
         <.quick_nav_link

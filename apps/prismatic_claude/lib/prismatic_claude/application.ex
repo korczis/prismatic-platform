@@ -45,6 +45,8 @@ defmodule PrismaticClaude.Application do
       PrismaticClaude.McpAutoLoader,
       # MCP Connector: Bidirectional bridge to Prismatic MCP server
       PrismaticClaude.Bridges.McpConnector,
+      # AIAD Hot-Reload: Zero-downtime ecosystem reload capability
+      PrismaticClaude.AiadHotReload,
       # Biological Systems - Mycelial Organism
       PrismaticClaude.NutrientFlow,
       PrismaticClaude.Energy,

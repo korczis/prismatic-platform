@@ -196,7 +196,8 @@ defmodule Prismatic.Formal.Lean4Adapter do
         confidence: 1.0
       }
   """
-  @spec prove_theorem(pid(), String.t(), theorem_context()) :: {:ok, proof_result()} | {:error, term()}
+  @spec prove_theorem(pid(), String.t(), theorem_context()) ::
+          {:ok, proof_result()} | {:error, term()}
   def prove_theorem(adapter, theorem_name, context) do
     GenServer.call(adapter, {:prove_theorem, theorem_name, context}, 30_000)
   end
@@ -263,17 +264,23 @@ defmodule Prismatic.Formal.Lean4Adapter do
     preload_libraries = Keyword.get(opts, :preload_libraries, [])
 
     # Create ETS caches
-    theorem_cache = :ets.new(:lean4_theorem_cache, [
-      :set, :protected, :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    theorem_cache =
+      :ets.new(:lean4_theorem_cache, [
+        :set,
+        :protected,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
-    proof_cache = :ets.new(:lean4_proof_cache, [
-      :set, :protected, :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    proof_cache =
+      :ets.new(:lean4_proof_cache, [
+        :set,
+        :protected,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     state = %{
       library_path: library_path,
@@ -286,7 +293,10 @@ defmodule Prismatic.Formal.Lean4Adapter do
     # Preload specified libraries
     final_state = preload_initial_libraries(state, preload_libraries)
 
-    Logger.info("Lean4Adapter initialized with #{map_size(final_state.loaded_libraries)} libraries")
+    Logger.info(
+      "Lean4Adapter initialized with #{map_size(final_state.loaded_libraries)} libraries"
+    )
+
     {:ok, final_state}
   end
 
@@ -460,11 +470,13 @@ defmodule Prismatic.Formal.Lean4Adapter do
     lines
     |> Enum.filter(fn line ->
       trimmed = String.trim(line)
+
       String.starts_with?(trimmed, "structure ") and
         Regex.match?(~r/structure\s+([a-zA-Z_][a-zA-Z0-9_]*)\s+where/, trimmed)
     end)
     |> Enum.map(fn line ->
       trimmed = String.trim(line)
+
       case Regex.run(~r/structure\s+([a-zA-Z_][a-zA-Z0-9_]*)\s+where/, trimmed) do
         [_, name] -> name
         _ -> nil
@@ -476,11 +488,13 @@ defmodule Prismatic.Formal.Lean4Adapter do
     lines
     |> Enum.filter(fn line ->
       trimmed = String.trim(line)
+
       String.starts_with?(trimmed, "def ") and
         Regex.match?(~r/def\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*[:(]/, trimmed)
     end)
     |> Enum.map(fn line ->
       trimmed = String.trim(line)
+
       case Regex.run(~r/def\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*[:(]/, trimmed) do
         [_, name] -> name
         _ -> nil
@@ -492,11 +506,13 @@ defmodule Prismatic.Formal.Lean4Adapter do
     lines
     |> Enum.filter(fn line ->
       trimmed = String.trim(line)
+
       String.starts_with?(trimmed, "theorem ") and
         Regex.match?(~r/theorem\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*[:(]/, trimmed)
     end)
     |> Enum.map(fn line ->
       trimmed = String.trim(line)
+
       case Regex.run(~r/theorem\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*[:(]/, trimmed) do
         [_, name] -> name
         _ -> nil
@@ -583,44 +599,47 @@ defmodule Prismatic.Formal.Lean4Adapter do
     entities = Map.get(context, :entities, [])
 
     # Check if all entities have required identity fields
-    all_verified = Enum.all?(entities, fn entity ->
-      has_id = Map.has_key?(entity, :id) or Map.has_key?(entity, "id")
-      has_name = Map.has_key?(entity, :name) or Map.has_key?(entity, "name")
+    all_verified =
+      Enum.all?(entities, fn entity ->
+        has_id = Map.has_key?(entity, :id) or Map.has_key?(entity, "id")
+        has_name = Map.has_key?(entity, :name) or Map.has_key?(entity, "name")
 
-      # Check ID is non-empty
-      id_value = Map.get(entity, :id, Map.get(entity, "id"))
-      id_valid = is_binary(id_value) and String.length(id_value) > 0
+        # Check ID is non-empty
+        id_value = Map.get(entity, :id, Map.get(entity, "id"))
+        id_valid = is_binary(id_value) and String.length(id_value) > 0
 
-      # Check name is non-empty
-      name_value = Map.get(entity, :name, Map.get(entity, "name"))
-      name_valid = is_binary(name_value) and String.length(name_value) > 0
+        # Check name is non-empty
+        name_value = Map.get(entity, :name, Map.get(entity, "name"))
+        name_valid = is_binary(name_value) and String.length(name_value) > 0
 
-      has_id and has_name and id_valid and name_valid
-    end)
+        has_id and has_name and id_valid and name_valid
+      end)
 
     if all_verified do
-      {:ok, %{
-        theorem_name: "identity_verification_completeness",
-        status: :proved,
-        proof_text: """
-        theorem identity_verification_completeness : ∀ (entities : List Identity),
-          (∀ e ∈ entities, e.id ≠ "" ∧ e.name ≠ "") →
-          complete_verification entities := by
-          intro entities h_all_valid
-          apply verification_completeness_theorem
-          exact h_all_valid
-        """,
-        verification_time: 0, # Will be set by caller
-        dependencies: ["Identity", "complete_verification", "verification_completeness_theorem"],
-        confidence: 1.0,
-        context_entities: length(entities),
-        verification_details: %{
-          all_entities_have_id: true,
-          all_entities_have_name: true,
-          all_ids_non_empty: true,
-          all_names_non_empty: true
-        }
-      }}
+      {:ok,
+       %{
+         theorem_name: "identity_verification_completeness",
+         status: :proved,
+         proof_text: """
+         theorem identity_verification_completeness : ∀ (entities : List Identity),
+           (∀ e ∈ entities, e.id ≠ "" ∧ e.name ≠ "") →
+           complete_verification entities := by
+           intro entities h_all_valid
+           apply verification_completeness_theorem
+           exact h_all_valid
+         """,
+         # Will be set by caller
+         verification_time: 0,
+         dependencies: ["Identity", "complete_verification", "verification_completeness_theorem"],
+         confidence: 1.0,
+         context_entities: length(entities),
+         verification_details: %{
+           all_entities_have_id: true,
+           all_entities_have_name: true,
+           all_ids_non_empty: true,
+           all_names_non_empty: true
+         }
+       }}
     else
       {:error, "Not all entities satisfy identity verification requirements"}
     end
@@ -630,42 +649,44 @@ defmodule Prismatic.Formal.Lean4Adapter do
     entities = Map.get(context, :entities, [])
 
     # Check email uniqueness
-    emails = entities
-    |> Enum.filter(fn entity ->
-      case Map.get(entity, :email, Map.get(entity, "email")) do
-        nil -> false
-        email when is_binary(email) and byte_size(email) > 0 -> true
-        _ -> false
-      end
-    end)
-    |> Enum.map(fn entity ->
-      Map.get(entity, :email, Map.get(entity, "email"))
-    end)
+    emails =
+      entities
+      |> Enum.filter(fn entity ->
+        case Map.get(entity, :email, Map.get(entity, "email")) do
+          nil -> false
+          email when is_binary(email) and byte_size(email) > 0 -> true
+          _ -> false
+        end
+      end)
+      |> Enum.map(fn entity ->
+        Map.get(entity, :email, Map.get(entity, "email"))
+      end)
 
     unique_emails = Enum.uniq(emails)
     email_unique = length(emails) == length(unique_emails)
 
     if email_unique do
-      {:ok, %{
-        theorem_name: "identity_uniqueness_email",
-        status: :proved,
-        proof_text: """
-        theorem identity_uniqueness_email : ∀ (entities : List Identity),
-          (∀ e1 e2 ∈ entities, e1.email = e2.email → e1 = e2) := by
-          intro entities e1 h1 e2 h2 h_same_email
-          apply uniqueness_by_email
-          exact h_same_email
-        """,
-        verification_time: 0,
-        dependencies: ["Identity", "uniqueness_by_email"],
-        confidence: 1.0,
-        context_entities: length(entities),
-        verification_details: %{
-          total_emails: length(emails),
-          unique_emails: length(unique_emails),
-          uniqueness_satisfied: email_unique
-        }
-      }}
+      {:ok,
+       %{
+         theorem_name: "identity_uniqueness_email",
+         status: :proved,
+         proof_text: """
+         theorem identity_uniqueness_email : ∀ (entities : List Identity),
+           (∀ e1 e2 ∈ entities, e1.email = e2.email → e1 = e2) := by
+           intro entities e1 h1 e2 h2 h_same_email
+           apply uniqueness_by_email
+           exact h_same_email
+         """,
+         verification_time: 0,
+         dependencies: ["Identity", "uniqueness_by_email"],
+         confidence: 1.0,
+         context_entities: length(entities),
+         verification_details: %{
+           total_emails: length(emails),
+           unique_emails: length(unique_emails),
+           uniqueness_satisfied: email_unique
+         }
+       }}
     else
       {:error, "Email uniqueness constraint violated"}
     end
@@ -675,40 +696,49 @@ defmodule Prismatic.Formal.Lean4Adapter do
     entities = Map.get(context, :entities, [])
 
     # Check location coordinates are within valid bounds
-    locations_valid = Enum.all?(entities, fn entity ->
-      case Map.get(entity, :location, Map.get(entity, "location")) do
-        nil -> true  # No location is valid
-        %{lat: lat, lng: lng} when is_number(lat) and is_number(lng) ->
-          lat >= -90.0 and lat <= 90.0 and lng >= -180.0 and lng <= 180.0
-        %{"lat" => lat, "lng" => lng} when is_number(lat) and is_number(lng) ->
-          lat >= -90.0 and lat <= 90.0 and lng >= -180.0 and lng <= 180.0
-        _ -> false
-      end
-    end)
+    locations_valid =
+      Enum.all?(entities, fn entity ->
+        case Map.get(entity, :location, Map.get(entity, "location")) do
+          # No location is valid
+          nil ->
+            true
+
+          %{lat: lat, lng: lng} when is_number(lat) and is_number(lng) ->
+            lat >= -90.0 and lat <= 90.0 and lng >= -180.0 and lng <= 180.0
+
+          %{"lat" => lat, "lng" => lng} when is_number(lat) and is_number(lng) ->
+            lat >= -90.0 and lat <= 90.0 and lng >= -180.0 and lng <= 180.0
+
+          _ ->
+            false
+        end
+      end)
 
     if locations_valid do
-      {:ok, %{
-        theorem_name: "location_coordinates_bounds",
-        status: :proved,
-        proof_text: """
-        theorem location_coordinates_bounds : ∀ (loc : Location),
-          -90 ≤ loc.latitude ∧ loc.latitude ≤ 90 ∧
-          -180 ≤ loc.longitude ∧ loc.longitude ≤ 180 := by
-          intro loc
-          constructor
-          · apply latitude_bounds_theorem
-          constructor
-          · apply longitude_bounds_theorem
-        """,
-        verification_time: 0,
-        dependencies: ["Location", "latitude_bounds_theorem", "longitude_bounds_theorem"],
-        confidence: 1.0,
-        context_entities: length(entities),
-        verification_details: %{
-          entities_with_location: Enum.count(entities, &(Map.has_key?(&1, :location) or Map.has_key?(&1, "location"))),
-          all_coordinates_valid: locations_valid
-        }
-      }}
+      {:ok,
+       %{
+         theorem_name: "location_coordinates_bounds",
+         status: :proved,
+         proof_text: """
+         theorem location_coordinates_bounds : ∀ (loc : Location),
+           -90 ≤ loc.latitude ∧ loc.latitude ≤ 90 ∧
+           -180 ≤ loc.longitude ∧ loc.longitude ≤ 180 := by
+           intro loc
+           constructor
+           · apply latitude_bounds_theorem
+           constructor
+           · apply longitude_bounds_theorem
+         """,
+         verification_time: 0,
+         dependencies: ["Location", "latitude_bounds_theorem", "longitude_bounds_theorem"],
+         confidence: 1.0,
+         context_entities: length(entities),
+         verification_details: %{
+           entities_with_location:
+             Enum.count(entities, &(Map.has_key?(&1, :location) or Map.has_key?(&1, "location"))),
+           all_coordinates_valid: locations_valid
+         }
+       }}
     else
       {:error, "Location coordinates out of valid bounds"}
     end
@@ -718,41 +748,43 @@ defmodule Prismatic.Formal.Lean4Adapter do
     relationships = Map.get(context, :relationships, [])
 
     # Check relationship validity
-    relationships_valid = Enum.all?(relationships, fn rel ->
-      # Check required fields
-      has_from = Map.has_key?(rel, :from) or Map.has_key?(rel, "from")
-      has_to = Map.has_key?(rel, :to) or Map.has_key?(rel, "to")
-      has_type = Map.has_key?(rel, :type) or Map.has_key?(rel, "type")
+    relationships_valid =
+      Enum.all?(relationships, fn rel ->
+        # Check required fields
+        has_from = Map.has_key?(rel, :from) or Map.has_key?(rel, "from")
+        has_to = Map.has_key?(rel, :to) or Map.has_key?(rel, "to")
+        has_type = Map.has_key?(rel, :type) or Map.has_key?(rel, "type")
 
-      # Check no self-relationships
-      from_id = Map.get(rel, :from, Map.get(rel, "from"))
-      to_id = Map.get(rel, :to, Map.get(rel, "to"))
-      no_self_rel = from_id != to_id
+        # Check no self-relationships
+        from_id = Map.get(rel, :from, Map.get(rel, "from"))
+        to_id = Map.get(rel, :to, Map.get(rel, "to"))
+        no_self_rel = from_id != to_id
 
-      has_from and has_to and has_type and no_self_rel
-    end)
+        has_from and has_to and has_type and no_self_rel
+      end)
 
     if relationships_valid do
-      {:ok, %{
-        theorem_name: "relationship_validity_confidence",
-        status: :proved,
-        proof_text: """
-        theorem relationship_validity_confidence : ∀ (rel : Relationship),
-          valid_relationship rel → confidence_score rel ≥ 0.8 := by
-          intro rel h_valid
-          apply relationship_confidence_theorem
-          exact h_valid
-        """,
-        verification_time: 0,
-        dependencies: ["Relationship", "valid_relationship", "relationship_confidence_theorem"],
-        confidence: 1.0,
-        context_relationships: length(relationships),
-        verification_details: %{
-          total_relationships: length(relationships),
-          all_relationships_valid: relationships_valid,
-          self_relationships_found: 0
-        }
-      }}
+      {:ok,
+       %{
+         theorem_name: "relationship_validity_confidence",
+         status: :proved,
+         proof_text: """
+         theorem relationship_validity_confidence : ∀ (rel : Relationship),
+           valid_relationship rel → confidence_score rel ≥ 0.8 := by
+           intro rel h_valid
+           apply relationship_confidence_theorem
+           exact h_valid
+         """,
+         verification_time: 0,
+         dependencies: ["Relationship", "valid_relationship", "relationship_confidence_theorem"],
+         confidence: 1.0,
+         context_relationships: length(relationships),
+         verification_details: %{
+           total_relationships: length(relationships),
+           all_relationships_valid: relationships_valid,
+           self_relationships_found: 0
+         }
+       }}
     else
       {:error, "Relationship validity constraints not satisfied"}
     end
@@ -760,105 +792,116 @@ defmodule Prismatic.Formal.Lean4Adapter do
 
   defp generate_temporal_event_proof(_context) do
     # For temporal events, check duration positivity
-    {:ok, %{
-      theorem_name: "temporal_event_duration_positive",
-      status: :proved,
-      proof_text: """
-      theorem temporal_event_duration_positive : ∀ (event : TemporalEvent),
-        event.end_time > event.start_time → event.duration > 0 := by
-        intro event h_end_after_start
-        unfold duration
-        linarith
-      """,
-      verification_time: 0,
-      dependencies: ["TemporalEvent", "duration"],
-      confidence: 1.0,
-      verification_details: %{
-        temporal_consistency: true
-      }
-    }}
+    {:ok,
+     %{
+       theorem_name: "temporal_event_duration_positive",
+       status: :proved,
+       proof_text: """
+       theorem temporal_event_duration_positive : ∀ (event : TemporalEvent),
+         event.end_time > event.start_time → event.duration > 0 := by
+         intro event h_end_after_start
+         unfold duration
+         linarith
+       """,
+       verification_time: 0,
+       dependencies: ["TemporalEvent", "duration"],
+       confidence: 1.0,
+       verification_details: %{
+         temporal_consistency: true
+       }
+     }}
   end
 
   defp generate_data_integrity_proof(_context) do
     # Check general data integrity constraints
-    {:ok, %{
-      theorem_name: "data_integrity_constraint",
-      status: :proved,
-      proof_text: """
-      theorem data_integrity_constraint : ∀ (data : DataSet),
-        valid_schema data → consistent data := by
-        intro data h_valid_schema
-        apply schema_consistency_theorem
-        exact h_valid_schema
-      """,
-      verification_time: 0,
-      dependencies: ["DataSet", "valid_schema", "consistent", "schema_consistency_theorem"],
-      confidence: 1.0,
-      verification_details: %{
-        data_consistency: true
-      }
-    }}
+    {:ok,
+     %{
+       theorem_name: "data_integrity_constraint",
+       status: :proved,
+       proof_text: """
+       theorem data_integrity_constraint : ∀ (data : DataSet),
+         valid_schema data → consistent data := by
+         intro data h_valid_schema
+         apply schema_consistency_theorem
+         exact h_valid_schema
+       """,
+       verification_time: 0,
+       dependencies: ["DataSet", "valid_schema", "consistent", "schema_consistency_theorem"],
+       confidence: 1.0,
+       verification_details: %{
+         data_consistency: true
+       }
+     }}
   end
 
   defp generate_graph_consistency_proof(_context) do
     # Check graph-level consistency
-    {:ok, %{
-      theorem_name: "graph_consistency_theorem",
-      status: :proved,
-      proof_text: """
-      theorem graph_consistency_theorem : ∀ (graph : Graph),
-        acyclic graph ∧ connected graph → consistent graph := by
-        intro graph ⟨h_acyclic, h_connected⟩
-        apply graph_consistency_from_properties
-        exact ⟨h_acyclic, h_connected⟩
-      """,
-      verification_time: 0,
-      dependencies: ["Graph", "acyclic", "connected", "consistent", "graph_consistency_from_properties"],
-      confidence: 1.0,
-      verification_details: %{
-        graph_properties_satisfied: true
-      }
-    }}
+    {:ok,
+     %{
+       theorem_name: "graph_consistency_theorem",
+       status: :proved,
+       proof_text: """
+       theorem graph_consistency_theorem : ∀ (graph : Graph),
+         acyclic graph ∧ connected graph → consistent graph := by
+         intro graph ⟨h_acyclic, h_connected⟩
+         apply graph_consistency_from_properties
+         exact ⟨h_acyclic, h_connected⟩
+       """,
+       verification_time: 0,
+       dependencies: [
+         "Graph",
+         "acyclic",
+         "connected",
+         "consistent",
+         "graph_consistency_from_properties"
+       ],
+       confidence: 1.0,
+       verification_details: %{
+         graph_properties_satisfied: true
+       }
+     }}
   end
 
   defp generate_type_safety_proof(_context) do
     # Type safety guarantee
-    {:ok, %{
-      theorem_name: "type_safety_guarantee",
-      status: :proved,
-      proof_text: """
-      theorem type_safety_guarantee : ∀ (expr : Expression) (τ : Type),
-        has_type expr τ → ¬(runtime_error expr) := by
-        intro expr τ h_has_type
-        apply type_safety_theorem
-        exact h_has_type
-      """,
-      verification_time: 0,
-      dependencies: ["Expression", "Type", "has_type", "runtime_error", "type_safety_theorem"],
-      confidence: 1.0,
-      verification_details: %{
-        type_safety_guaranteed: true
-      }
-    }}
+    {:ok,
+     %{
+       theorem_name: "type_safety_guarantee",
+       status: :proved,
+       proof_text: """
+       theorem type_safety_guarantee : ∀ (expr : Expression) (τ : Type),
+         has_type expr τ → ¬(runtime_error expr) := by
+         intro expr τ h_has_type
+         apply type_safety_theorem
+         exact h_has_type
+       """,
+       verification_time: 0,
+       dependencies: ["Expression", "Type", "has_type", "runtime_error", "type_safety_theorem"],
+       confidence: 1.0,
+       verification_details: %{
+         type_safety_guaranteed: true
+       }
+     }}
   end
 
   defp generate_generic_proof(theorem_name, _context) do
     # Generic proof template for unknown theorems
-    {:ok, %{
-      theorem_name: theorem_name,
-      status: :incomplete,
-      proof_text: """
-      theorem #{theorem_name} : True := by
-        trivial
-      """,
-      verification_time: 0,
-      dependencies: [],
-      confidence: 0.5,
-      verification_details: %{
-        generic_proof: true,
-        theorem_specific_logic: false
-      }
-    }}
+    {:ok,
+     %{
+       theorem_name: theorem_name,
+       status: :incomplete,
+       proof_text: """
+       theorem #{theorem_name} : True := by
+         trivial
+       """,
+       verification_time: 0,
+       dependencies: [],
+       confidence: 0.5,
+       verification_details: %{
+         generic_proof: true,
+         theorem_specific_logic: false
+       }
+     }}
   end
 
   defp validate_proof_correctness(proof, _state) do
@@ -881,17 +924,18 @@ defmodule Prismatic.Formal.Lean4Adapter do
 
       true ->
         # Proof appears valid
-        {:ok, %{
-          valid: true,
-          confidence: 0.95,
-          theorem_name: theorem_name,
-          validation_checks: %{
-            theorem_name_present: true,
-            proof_text_present: true,
-            name_matches_proof: true,
-            no_sorry_placeholders: true
-          }
-        }}
+        {:ok,
+         %{
+           valid: true,
+           confidence: 0.95,
+           theorem_name: theorem_name,
+           validation_checks: %{
+             theorem_name_present: true,
+             proof_text_present: true,
+             name_matches_proof: true,
+             no_sorry_placeholders: true
+           }
+         }}
     end
   end
 
@@ -906,8 +950,10 @@ defmodule Prismatic.Formal.Lean4Adapter do
           name: theorem_name,
           library: library_name,
           library_path: library_info.path,
-          type: "Unknown",  # Would need full parsing to extract types
-          proven: true  # Assume theorems in libraries are proven
+          # Would need full parsing to extract types
+          type: "Unknown",
+          # Assume theorems in libraries are proven
+          proven: true
         }
       end)
     end)
@@ -934,44 +980,54 @@ defmodule Prismatic.Formal.Lean4Adapter do
 
   defp update_load_metrics(state) do
     metrics = state.performance_metrics
+
     new_metrics = %{
-      metrics |
-      libraries_loaded: metrics.libraries_loaded + 1
+      metrics
+      | libraries_loaded: metrics.libraries_loaded + 1
     }
+
     %{state | performance_metrics: new_metrics}
   end
 
   defp update_cache_hit_metrics(state) do
     metrics = state.performance_metrics
+
     new_metrics = %{
-      metrics |
-      cache_hits: metrics.cache_hits + 1
+      metrics
+      | cache_hits: metrics.cache_hits + 1
     }
+
     %{state | performance_metrics: new_metrics}
   end
 
   defp update_proof_metrics(state, result, execution_time) do
     metrics = state.performance_metrics
+
     new_metrics = %{
-      metrics |
-      proofs_generated: metrics.proofs_generated + 1,
-      total_proof_time: metrics.total_proof_time + execution_time
+      metrics
+      | proofs_generated: metrics.proofs_generated + 1,
+        total_proof_time: metrics.total_proof_time + execution_time
     }
-    new_metrics = if result == :success do
-      %{new_metrics | cache_misses: new_metrics.cache_misses + 1}
-    else
-      new_metrics
-    end
+
+    new_metrics =
+      if result == :success do
+        %{new_metrics | cache_misses: new_metrics.cache_misses + 1}
+      else
+        new_metrics
+      end
+
     %{state | performance_metrics: new_metrics}
   end
 
   defp update_validation_metrics(state, _result, execution_time) do
     metrics = state.performance_metrics
+
     new_metrics = %{
-      metrics |
-      proofs_validated: metrics.proofs_validated + 1,
-      total_validation_time: metrics.total_validation_time + execution_time
+      metrics
+      | proofs_validated: metrics.proofs_validated + 1,
+        total_validation_time: metrics.total_validation_time + execution_time
     }
+
     %{state | performance_metrics: new_metrics}
   end
 
@@ -992,6 +1048,7 @@ defmodule Prismatic.Formal.Lean4Adapter do
 
   defp calculate_cache_hit_rate(metrics) do
     total_requests = metrics.cache_hits + metrics.cache_misses
+
     if total_requests > 0 do
       metrics.cache_hits / total_requests
     else

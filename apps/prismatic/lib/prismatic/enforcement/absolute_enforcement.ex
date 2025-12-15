@@ -200,8 +200,7 @@ defmodule Prismatic.Enforcement.AbsoluteEnforcement do
       domain: domain,
       reason: reason,
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-      expires_at:
-        DateTime.utc_now() |> DateTime.add(300, :second) |> DateTime.truncate(:second)
+      expires_at: DateTime.utc_now() |> DateTime.add(300, :second) |> DateTime.truncate(:second)
     }
 
     new_state = %{state | emergency_bypasses: [bypass_record | state.emergency_bypasses]}

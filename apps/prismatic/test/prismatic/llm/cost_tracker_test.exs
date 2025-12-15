@@ -106,10 +106,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
       tenant = "tenant_#{:erlang.unique_integer([:positive])}"
 
       :ok =
-        GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-          prompt_tokens: 100,
-          completion_tokens: 200
-        }})
+        GenServer.cast(
+          pid,
+          {:increment, tenant, :openai, "gpt-4",
+           %{
+             prompt_tokens: 100,
+             completion_tokens: 200
+           }}
+        )
 
       # Allow cast to process
       Process.sleep(50)
@@ -127,10 +131,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
       tenant = "tenant_#{:erlang.unique_integer([:positive])}"
 
       for _ <- 1..5 do
-        GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-          prompt_tokens: 100,
-          completion_tokens: 100
-        }})
+        GenServer.cast(
+          pid,
+          {:increment, tenant, :openai, "gpt-4",
+           %{
+             prompt_tokens: 100,
+             completion_tokens: 100
+           }}
+        )
       end
 
       Process.sleep(100)
@@ -146,15 +154,23 @@ defmodule Prismatic.LLM.CostTrackerTest do
     test "tracks usage by provider and model separately", %{pid: pid} do
       tenant = "tenant_#{:erlang.unique_integer([:positive])}"
 
-      GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-        prompt_tokens: 100,
-        completion_tokens: 100
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant, :openai, "gpt-4",
+         %{
+           prompt_tokens: 100,
+           completion_tokens: 100
+         }}
+      )
 
-      GenServer.cast(pid, {:increment, tenant, :anthropic, "claude-3.5-sonnet", %{
-        prompt_tokens: 200,
-        completion_tokens: 200
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant, :anthropic, "claude-3.5-sonnet",
+         %{
+           prompt_tokens: 200,
+           completion_tokens: 200
+         }}
+      )
 
       Process.sleep(100)
 
@@ -176,10 +192,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
     test "returns all_time usage by default", %{pid: pid} do
       tenant = "tenant_#{:erlang.unique_integer([:positive])}"
 
-      GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-        prompt_tokens: 100,
-        completion_tokens: 100
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant, :openai, "gpt-4",
+         %{
+           prompt_tokens: 100,
+           completion_tokens: 100
+         }}
+      )
 
       Process.sleep(50)
 
@@ -192,10 +212,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
     test "returns daily usage", %{pid: pid} do
       tenant = "tenant_#{:erlang.unique_integer([:positive])}"
 
-      GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-        prompt_tokens: 100,
-        completion_tokens: 100
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant, :openai, "gpt-4",
+         %{
+           prompt_tokens: 100,
+           completion_tokens: 100
+         }}
+      )
 
       Process.sleep(50)
 
@@ -207,10 +231,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
     test "returns monthly usage", %{pid: pid} do
       tenant = "tenant_#{:erlang.unique_integer([:positive])}"
 
-      GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-        prompt_tokens: 100,
-        completion_tokens: 100
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant, :openai, "gpt-4",
+         %{
+           prompt_tokens: 100,
+           completion_tokens: 100
+         }}
+      )
 
       Process.sleep(50)
 
@@ -224,10 +252,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
     test "returns ok with remaining quota when under limits", %{pid: pid} do
       tenant = "tenant_#{:erlang.unique_integer([:positive])}"
 
-      GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-        prompt_tokens: 100,
-        completion_tokens: 100
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant, :openai, "gpt-4",
+         %{
+           prompt_tokens: 100,
+           completion_tokens: 100
+         }}
+      )
 
       Process.sleep(50)
 
@@ -243,10 +275,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       # Exceed daily request quota (100)
       for _ <- 1..101 do
-        GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-          prompt_tokens: 10,
-          completion_tokens: 10
-        }})
+        GenServer.cast(
+          pid,
+          {:increment, tenant, :openai, "gpt-4",
+           %{
+             prompt_tokens: 10,
+             completion_tokens: 10
+           }}
+        )
       end
 
       Process.sleep(200)
@@ -260,10 +296,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       # Use 80% of daily requests (80 out of 100)
       for _ <- 1..81 do
-        GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-          prompt_tokens: 10,
-          completion_tokens: 10
-        }})
+        GenServer.cast(
+          pid,
+          {:increment, tenant, :openai, "gpt-4",
+           %{
+             prompt_tokens: 10,
+             completion_tokens: 10
+           }}
+        )
       end
 
       Process.sleep(200)
@@ -279,18 +319,26 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       # Set higher quotas
       :ok =
-        GenServer.call(pid, {:set_tenant_quota, tenant, %{
-          daily_requests: 1000,
-          daily_tokens: 100_000,
-          daily_cost: 100.0
-        }})
+        GenServer.call(
+          pid,
+          {:set_tenant_quota, tenant,
+           %{
+             daily_requests: 1000,
+             daily_tokens: 100_000,
+             daily_cost: 100.0
+           }}
+        )
 
       # Use more than default daily limit
       for _ <- 1..150 do
-        GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-          prompt_tokens: 10,
-          completion_tokens: 10
-        }})
+        GenServer.cast(
+          pid,
+          {:increment, tenant, :openai, "gpt-4",
+           %{
+             prompt_tokens: 10,
+             completion_tokens: 10
+           }}
+        )
       end
 
       Process.sleep(300)
@@ -304,10 +352,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
     test "resets daily usage", %{pid: pid} do
       tenant = "tenant_#{:erlang.unique_integer([:positive])}"
 
-      GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-        prompt_tokens: 100,
-        completion_tokens: 100
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant, :openai, "gpt-4",
+         %{
+           prompt_tokens: 100,
+           completion_tokens: 100
+         }}
+      )
 
       Process.sleep(50)
 
@@ -320,10 +372,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
     test "preserves all_time usage when resetting daily", %{pid: pid} do
       tenant = "tenant_#{:erlang.unique_integer([:positive])}"
 
-      GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-        prompt_tokens: 100,
-        completion_tokens: 100
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant, :openai, "gpt-4",
+         %{
+           prompt_tokens: 100,
+           completion_tokens: 100
+         }}
+      )
 
       Process.sleep(50)
 
@@ -339,15 +395,23 @@ defmodule Prismatic.LLM.CostTrackerTest do
       tenant1 = "tenant_1_#{:erlang.unique_integer([:positive])}"
       tenant2 = "tenant_2_#{:erlang.unique_integer([:positive])}"
 
-      GenServer.cast(pid, {:increment, tenant1, :openai, "gpt-4", %{
-        prompt_tokens: 100,
-        completion_tokens: 100
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant1, :openai, "gpt-4",
+         %{
+           prompt_tokens: 100,
+           completion_tokens: 100
+         }}
+      )
 
-      GenServer.cast(pid, {:increment, tenant2, :anthropic, "claude-3.5-sonnet", %{
-        prompt_tokens: 200,
-        completion_tokens: 200
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant2, :anthropic, "claude-3.5-sonnet",
+         %{
+           prompt_tokens: 200,
+           completion_tokens: 200
+         }}
+      )
 
       Process.sleep(100)
 
@@ -371,15 +435,23 @@ defmodule Prismatic.LLM.CostTrackerTest do
       tenant1 = "tenant_a_#{:erlang.unique_integer([:positive])}"
       tenant2 = "tenant_b_#{:erlang.unique_integer([:positive])}"
 
-      GenServer.cast(pid, {:increment, tenant1, :openai, "gpt-4", %{
-        prompt_tokens: 1000,
-        completion_tokens: 1000
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant1, :openai, "gpt-4",
+         %{
+           prompt_tokens: 1000,
+           completion_tokens: 1000
+         }}
+      )
 
-      GenServer.cast(pid, {:increment, tenant2, :anthropic, "claude-3.5-sonnet", %{
-        prompt_tokens: 500,
-        completion_tokens: 500
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant2, :anthropic, "claude-3.5-sonnet",
+         %{
+           prompt_tokens: 500,
+           completion_tokens: 500
+         }}
+      )
 
       Process.sleep(100)
 
@@ -415,10 +487,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       expected_cost =
         Enum.reduce(requests, expected_cost, fn {provider, model, prompt, completion}, acc ->
-          GenServer.cast(pid, {:increment, tenant, provider, model, %{
-            prompt_tokens: prompt,
-            completion_tokens: completion
-          }})
+          GenServer.cast(
+            pid,
+            {:increment, tenant, provider, model,
+             %{
+               prompt_tokens: prompt,
+               completion_tokens: completion
+             }}
+          )
 
           acc + CostTracker.calculate_cost(provider, model, prompt, completion)
         end)
@@ -435,10 +511,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
     test "usage contains all required fields", %{pid: pid} do
       tenant = "tenant_#{:erlang.unique_integer([:positive])}"
 
-      GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-        prompt_tokens: 100,
-        completion_tokens: 200
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant, :openai, "gpt-4",
+         %{
+           prompt_tokens: 100,
+           completion_tokens: 200
+         }}
+      )
 
       Process.sleep(50)
 
@@ -455,15 +535,23 @@ defmodule Prismatic.LLM.CostTrackerTest do
     test "breakdown contains provider and model hierarchy", %{pid: pid} do
       tenant = "tenant_#{:erlang.unique_integer([:positive])}"
 
-      GenServer.cast(pid, {:increment, tenant, :openai, "gpt-4", %{
-        prompt_tokens: 100,
-        completion_tokens: 100
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant, :openai, "gpt-4",
+         %{
+           prompt_tokens: 100,
+           completion_tokens: 100
+         }}
+      )
 
-      GenServer.cast(pid, {:increment, tenant, :openai, "gpt-3.5-turbo", %{
-        prompt_tokens: 50,
-        completion_tokens: 50
-      }})
+      GenServer.cast(
+        pid,
+        {:increment, tenant, :openai, "gpt-3.5-turbo",
+         %{
+           prompt_tokens: 50,
+           completion_tokens: 50
+         }}
+      )
 
       Process.sleep(100)
 

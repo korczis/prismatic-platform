@@ -127,7 +127,9 @@ defmodule Prismatic.Epistemic.MycelialIntegration do
 
     broadcast_pattern(pattern)
 
-    Logger.info("[MycelialIntegration] Epistemic pipeline registered with #{length(SourceSpec.list_ids())} sources")
+    Logger.info(
+      "[MycelialIntegration] Epistemic pipeline registered with #{length(SourceSpec.list_ids())} sources"
+    )
 
     :ok
   end

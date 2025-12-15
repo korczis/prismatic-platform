@@ -77,7 +77,7 @@ defmodule PrismaticWeb.VisitorSocket do
       |> assign(:fingerprint_hash, fingerprint_hash)
       |> assign(:client_ip, client_ip)
       |> assign(:user_agent, user_agent)
-      |> assign(:connected_at, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> assign(:connected_at, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:ok, socket}
   end
@@ -101,8 +101,8 @@ defmodule PrismaticWeb.VisitorSocket do
   # ============================================================================
 
   defp generate_visitor_id do
-    timestamp = System.system_time(:microsecond) |> Integer.to_string(36)
-    random = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+    timestamp = :microsecond |> System.system_time() |> Integer.to_string(36)
+    random = 8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
     "anon_#{timestamp}_#{random}"
   end
 
@@ -127,8 +127,8 @@ defmodule PrismaticWeb.VisitorSocket do
   end
 
   defp extract_peer_ip(connect_info) do
-    case connect_info[:peer_data] do
-      %{address: address} -> :inet.ntoa(address) |> to_string()
+    case Map.get(connect_info, :peer_data) do
+      %{address: address} -> address |> :inet.ntoa() |> to_string()
       _ -> "unknown"
     end
   end

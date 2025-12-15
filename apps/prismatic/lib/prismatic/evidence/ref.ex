@@ -67,14 +67,14 @@ defmodule Prismatic.Evidence.Ref do
   @type visibility_level :: :anon | :internal | :public
 
   @type t :: %__MODULE__{
-    type: evidence_type(),
-    ref: String.t(),
-    visibility: visibility_level(),
-    tenant_id: String.t(),
-    metadata: map() | nil,
-    created_at: DateTime.t(),
-    expires_at: DateTime.t() | nil
-  }
+          type: evidence_type(),
+          ref: String.t(),
+          visibility: visibility_level(),
+          tenant_id: String.t(),
+          metadata: map() | nil,
+          created_at: DateTime.t(),
+          expires_at: DateTime.t() | nil
+        }
 
   @doc """
   Create a new Evidence.Ref from source data.
@@ -116,10 +116,11 @@ defmodule Prismatic.Evidence.Ref do
     ref_hash = generate_ref_hash(source, tenant_id, now)
 
     # Calculate expiration if specified
-    expires_at = case Map.get(params, :expires_in) do
-      nil -> nil
-      duration_seconds -> DateTime.add(now, duration_seconds, :second)
-    end
+    expires_at =
+      case Map.get(params, :expires_in) do
+        nil -> nil
+        duration_seconds -> DateTime.add(now, duration_seconds, :second)
+      end
 
     %__MODULE__{
       type: type,
@@ -176,6 +177,7 @@ defmodule Prismatic.Evidence.Ref do
   """
   @spec expired?(t()) :: boolean()
   def expired?(%__MODULE__{expires_at: nil}), do: false
+
   def expired?(%__MODULE__{expires_at: expires_at}) do
     DateTime.compare(DateTime.utc_now(), expires_at) == :gt
   end
@@ -210,6 +212,7 @@ defmodule Prismatic.Evidence.Ref do
       {:error, :invalid_ref_format}
     end
   end
+
   defp validate_ref_format(_), do: {:error, :invalid_ref_format}
 
   # Validate tenant ID format
@@ -220,6 +223,7 @@ defmodule Prismatic.Evidence.Ref do
       {:error, :invalid_tenant_id}
     end
   end
+
   defp validate_tenant_id(_), do: {:error, :invalid_tenant_id}
 
   # Validate expiration
@@ -231,14 +235,17 @@ defmodule Prismatic.Evidence.Ref do
   defp validate_type(type) when type in [:conversation, :session, :document, :investigation] do
     :ok
   end
+
   defp validate_type(_), do: {:error, :invalid_type}
 
   # Sanitize metadata for external export
   defp sanitize_metadata(nil), do: nil
+
   defp sanitize_metadata(metadata) when is_map(metadata) do
     # Remove any potentially sensitive keys
     sensitive_keys = [:url, :path, :user_id, :email, :ip, :session_id]
     Map.drop(metadata, sensitive_keys)
   end
+
   defp sanitize_metadata(_), do: nil
 end

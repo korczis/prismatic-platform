@@ -1017,4 +1017,3 @@ defmodule Prismatic.Evolution.Analyzer do
   defp format_percent(value) when is_float(value), do: "#{Float.round(value * 100, 1)}%"
   defp format_percent(_), do: "N/A"
 end
-

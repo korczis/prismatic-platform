@@ -72,7 +72,7 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
 
       conn
       |> put_status(202)
-      |> json(%{status: "accepted", event_id: event[:event_id]})
+      |> json(%{status: "accepted", event_id: Map.get(event, :event_id)})
     else
       {:error, :invalid_signature} ->
         conn |> put_status(401) |> json(%{error: "Invalid signature"})

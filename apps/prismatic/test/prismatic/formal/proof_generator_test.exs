@@ -57,7 +57,8 @@ defmodule Prismatic.Formal.ProofGeneratorTest do
     end
 
     test "generates proof for specific domain" do
-      {:ok, proof} = ProofGenerator.generate_quality_invariant(:credo_compliance, domain: :storage)
+      {:ok, proof} =
+        ProofGenerator.generate_quality_invariant(:credo_compliance, domain: :storage)
 
       assert proof.metadata.domain == :storage
     end
@@ -97,10 +98,11 @@ defmodule Prismatic.Formal.ProofGeneratorTest do
     end
 
     test "generates proof with custom properties" do
-      {:ok, proof} = ProofGenerator.generate_agent_safety(
-        "custom-agent",
-        properties: [:no_deadlock, :termination]
-      )
+      {:ok, proof} =
+        ProofGenerator.generate_agent_safety(
+          "custom-agent",
+          properties: [:no_deadlock, :termination]
+        )
 
       assert proof.metadata.safety_properties == [:no_deadlock, :termination]
     end
@@ -144,10 +146,11 @@ defmodule Prismatic.Formal.ProofGeneratorTest do
     end
 
     test "generates proof with step definitions" do
-      {:ok, proof} = ProofGenerator.generate_pipeline_invariant(
-        :multi_step,
-        steps: [:init, :process, :validate, :complete]
-      )
+      {:ok, proof} =
+        ProofGenerator.generate_pipeline_invariant(
+          :multi_step,
+          steps: [:init, :process, :validate, :complete]
+        )
 
       assert proof.metadata.steps == [:init, :process, :validate, :complete]
       assert String.contains?(proof.lean4_code, "PipelineStep")
@@ -156,10 +159,11 @@ defmodule Prismatic.Formal.ProofGeneratorTest do
 
   describe "generate_cross_domain_safety/3" do
     test "generates cross-domain safety proof" do
-      {:ok, proof} = ProofGenerator.generate_cross_domain_safety(
-        [:osint, :storage, :web],
-        :isolation
-      )
+      {:ok, proof} =
+        ProofGenerator.generate_cross_domain_safety(
+          [:osint, :storage, :web],
+          :isolation
+        )
 
       assert proof.category == :safety
       assert proof.metadata.domains == [:osint, :storage, :web]
@@ -167,10 +171,11 @@ defmodule Prismatic.Formal.ProofGeneratorTest do
     end
 
     test "includes domain definitions" do
-      {:ok, proof} = ProofGenerator.generate_cross_domain_safety(
-        [:domain_a, :domain_b],
-        :consistency
-      )
+      {:ok, proof} =
+        ProofGenerator.generate_cross_domain_safety(
+          [:domain_a, :domain_b],
+          :consistency
+        )
 
       assert String.contains?(proof.lean4_code, "Domain")
       assert String.contains?(proof.lean4_code, "domain_a")
@@ -178,11 +183,12 @@ defmodule Prismatic.Formal.ProofGeneratorTest do
     end
 
     test "respects isolation level option" do
-      {:ok, proof} = ProofGenerator.generate_cross_domain_safety(
-        [:a, :b],
-        :safety,
-        isolation_level: :relaxed
-      )
+      {:ok, proof} =
+        ProofGenerator.generate_cross_domain_safety(
+          [:a, :b],
+          :safety,
+          isolation_level: :relaxed
+        )
 
       assert proof.metadata.isolation_level == :relaxed
       assert String.contains?(proof.lean4_code, "relaxed")
@@ -215,10 +221,11 @@ defmodule Prismatic.Formal.ProofGeneratorTest do
     test "supports custom ranking functions" do
       function_spec = %{name: "multi_param", params: [{"x", "Nat"}, {"y", "Nat"}]}
 
-      {:ok, proof} = ProofGenerator.generate_termination_proof(
-        function_spec,
-        ranking_function: :lexicographic
-      )
+      {:ok, proof} =
+        ProofGenerator.generate_termination_proof(
+          function_spec,
+          ranking_function: :lexicographic
+        )
 
       assert proof.metadata.ranking_function == :lexicographic
     end
@@ -268,6 +275,7 @@ defmodule Prismatic.Formal.ProofGeneratorTest do
       {:ok, files} = ProofGenerator.export_proofs(tmp_dir)
 
       assert length(files) == 2
+
       Enum.each(files, fn file ->
         assert File.exists?(file)
         assert String.ends_with?(file, ".lean")

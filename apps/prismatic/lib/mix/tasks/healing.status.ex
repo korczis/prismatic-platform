@@ -47,7 +47,7 @@ defmodule Mix.Tasks.Healing.Status do
 
     Application.ensure_all_started(:prismatic)
 
-    if opts[:watch] do
+    if Map.get(opts, :watch) do
       run_watch_mode(opts)
     else
       display_status(opts)
@@ -77,10 +77,10 @@ defmodule Mix.Tasks.Healing.Status do
   defp display_status(opts) do
     status = WarningSupervisor.status()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       display_json_status(status)
     else
-      display_formatted_status(status, opts[:detailed])
+      display_formatted_status(status, Map.get(opts, :detailed))
     end
   end
 

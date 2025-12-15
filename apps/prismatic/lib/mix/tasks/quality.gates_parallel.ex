@@ -87,7 +87,7 @@ defmodule Mix.Tasks.Quality.GatesParallel do
 
     start_time = System.monotonic_time(:millisecond)
 
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       Mix.shell().info("")
       Mix.shell().info("═══════════════════════════════════════════════════════════════════")
       Mix.shell().info("🏹 ARCHER SUPREME QUALITY GATES (PARALLEL)")
@@ -96,7 +96,7 @@ defmodule Mix.Tasks.Quality.GatesParallel do
     end
 
     results =
-      if opts[:sequential] do
+      if Map.get(opts, :sequential) do
         run_sequential(opts)
       else
         run_parallel(opts)
@@ -107,7 +107,7 @@ defmodule Mix.Tasks.Quality.GatesParallel do
 
     quality_score = calculate_quality_score(results)
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       output_json(results, quality_score, total_time)
     else
       display_summary(results, quality_score, total_time, opts)
@@ -174,7 +174,7 @@ defmodule Mix.Tasks.Quality.GatesParallel do
 
     # Phase 4: Slow checks (parallel, optional)
     slow_results =
-      if opts[:fast] do
+      if Map.get(opts, :fast) do
         Mix.shell().info("Phase 4: Skipped (--fast mode)")
 
         %{
@@ -199,7 +199,7 @@ defmodule Mix.Tasks.Quality.GatesParallel do
 
     # Phase 5: Tests (sequential - needs compilation)
     test_results =
-      if opts[:skip_tests] do
+      if Map.get(opts, :skip_tests) do
         %{tests: %{status: :skipped, name: "Test Suite"}}
       else
         Mix.shell().info("Phase 5: Test suite")
@@ -230,7 +230,7 @@ defmodule Mix.Tasks.Quality.GatesParallel do
             duration_ms: duration
           })
 
-        unless opts[:json] do
+        unless Map.get(opts, :json) do
           display_check_inline(result)
         end
 
@@ -273,7 +273,7 @@ defmodule Mix.Tasks.Quality.GatesParallel do
         {:compilation_test, fn -> check_compilation(:test) end},
         {:compilation_prod, fn -> check_compilation(:prod) end}
       ] ++
-        unless opts[:fast] do
+        unless Map.get(opts, :fast) do
           [
             {:typespec_coverage, &check_typespec_coverage/0},
             {:dialyzer, &check_dialyzer/0},
@@ -283,7 +283,7 @@ defmodule Mix.Tasks.Quality.GatesParallel do
         else
           []
         end ++
-        unless opts[:skip_tests] do
+        unless Map.get(opts, :skip_tests) do
           [{:tests, &check_tests/0}]
         else
           []
@@ -301,7 +301,7 @@ defmodule Mix.Tasks.Quality.GatesParallel do
           duration_ms: duration
         })
 
-      unless opts[:json] do
+      unless Map.get(opts, :json) do
         display_check_inline(result)
       end
 
@@ -654,7 +654,7 @@ defmodule Mix.Tasks.Quality.GatesParallel do
     Mix.shell().info("  Score:    #{quality_score}/100")
     Mix.shell().info("  Time:     #{total_time}ms")
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Mix.shell().info("")
       Mix.shell().info("  Timing breakdown:")
 

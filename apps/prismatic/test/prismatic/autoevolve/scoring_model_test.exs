@@ -6,8 +6,22 @@ defmodule Prismatic.Autoevolve.ScoringModelTest do
   describe "score_issues/2" do
     test "scores multiple issues" do
       issues = [
-        %{id: 1, title: "Fix typo", labels: ["documentation"], complexity: :simple, priority: :low, estimated_effort: :small},
-        %{id: 2, title: "Add feature", labels: ["enhancement"], complexity: :moderate, priority: :high, estimated_effort: :medium}
+        %{
+          id: 1,
+          title: "Fix typo",
+          labels: ["documentation"],
+          complexity: :simple,
+          priority: :low,
+          estimated_effort: :small
+        },
+        %{
+          id: 2,
+          title: "Add feature",
+          labels: ["enhancement"],
+          complexity: :moderate,
+          priority: :high,
+          estimated_effort: :medium
+        }
       ]
 
       context = %{current_quality_score: 95.0, previous_cycles: %{}}
@@ -21,8 +35,22 @@ defmodule Prismatic.Autoevolve.ScoringModelTest do
 
     test "sorts issues by score descending" do
       issues = [
-        %{id: 1, title: "Complex task", labels: ["feature"], complexity: :complex, priority: :low, estimated_effort: :large},
-        %{id: 2, title: "Simple fix", labels: ["documentation"], complexity: :simple, priority: :high, estimated_effort: :small}
+        %{
+          id: 1,
+          title: "Complex task",
+          labels: ["feature"],
+          complexity: :complex,
+          priority: :low,
+          estimated_effort: :large
+        },
+        %{
+          id: 2,
+          title: "Simple fix",
+          labels: ["documentation"],
+          complexity: :simple,
+          priority: :high,
+          estimated_effort: :small
+        }
       ]
 
       scored = ScoringModel.score_issues(issues, %{})
@@ -64,7 +92,14 @@ defmodule Prismatic.Autoevolve.ScoringModelTest do
     end
 
     test "scores are within valid range" do
-      issue = %{id: 1, title: "Test", labels: [], complexity: :simple, priority: :normal, estimated_effort: :small}
+      issue = %{
+        id: 1,
+        title: "Test",
+        labels: [],
+        complexity: :simple,
+        priority: :normal,
+        estimated_effort: :small
+      }
 
       scored = ScoringModel.score_single_issue(issue, %{})
 
@@ -90,7 +125,7 @@ defmodule Prismatic.Autoevolve.ScoringModelTest do
       scored = ScoringModel.score_single_issue(high_score_issue, %{})
 
       # Simple, high-priority documentation fixes should score high
-      assert scored.autonomous_recommended == (scored.score >= 0.7)
+      assert scored.autonomous_recommended == scored.score >= 0.7
     end
 
     test "does not recommend autonomous processing for low scores" do
@@ -138,7 +173,13 @@ defmodule Prismatic.Autoevolve.ScoringModelTest do
     end
 
     test "high priority issues have higher impact scores" do
-      high_priority = %{priority: :urgent, labels: [], complexity: :simple, estimated_effort: :small}
+      high_priority = %{
+        priority: :urgent,
+        labels: [],
+        complexity: :simple,
+        estimated_effort: :small
+      }
+
       low_priority = %{priority: :low, labels: [], complexity: :simple, estimated_effort: :small}
 
       high_scored = ScoringModel.score_single_issue(high_priority, %{})
@@ -150,7 +191,13 @@ defmodule Prismatic.Autoevolve.ScoringModelTest do
 
   describe "context integration" do
     test "uses current quality score in context scoring" do
-      issue = %{title: "Test", labels: [], complexity: :simple, priority: :normal, estimated_effort: :small}
+      issue = %{
+        title: "Test",
+        labels: [],
+        complexity: :simple,
+        priority: :normal,
+        estimated_effort: :small
+      }
 
       high_quality_context = %{current_quality_score: 98.0}
       low_quality_context = %{current_quality_score: 80.0}
@@ -164,7 +211,13 @@ defmodule Prismatic.Autoevolve.ScoringModelTest do
     end
 
     test "uses previous cycles in scoring" do
-      issue = %{title: "Test", labels: [], complexity: :simple, priority: :normal, estimated_effort: :small}
+      issue = %{
+        title: "Test",
+        labels: [],
+        complexity: :simple,
+        priority: :normal,
+        estimated_effort: :small
+      }
 
       context = %{
         previous_cycles: %{
@@ -181,7 +234,13 @@ defmodule Prismatic.Autoevolve.ScoringModelTest do
 
   describe "scoring rationale" do
     test "provides human-readable scoring rationale" do
-      issue = %{title: "Test issue", labels: ["enhancement"], complexity: :simple, priority: :normal, estimated_effort: :small}
+      issue = %{
+        title: "Test issue",
+        labels: ["enhancement"],
+        complexity: :simple,
+        priority: :normal,
+        estimated_effort: :small
+      }
 
       scored = ScoringModel.score_single_issue(issue, %{})
 
@@ -192,7 +251,13 @@ defmodule Prismatic.Autoevolve.ScoringModelTest do
 
   describe "confidence calculation" do
     test "calculates confidence score" do
-      issue = %{title: "Test", labels: ["enhancement"], complexity: :simple, priority: :normal, estimated_effort: :small}
+      issue = %{
+        title: "Test",
+        labels: ["enhancement"],
+        complexity: :simple,
+        priority: :normal,
+        estimated_effort: :small
+      }
 
       scored = ScoringModel.score_single_issue(issue, %{})
 
@@ -212,7 +277,13 @@ defmodule Prismatic.Autoevolve.ScoringModelTest do
     end
 
     test "handles empty context" do
-      issue = %{title: "Test", labels: [], complexity: :simple, priority: :normal, estimated_effort: :small}
+      issue = %{
+        title: "Test",
+        labels: [],
+        complexity: :simple,
+        priority: :normal,
+        estimated_effort: :small
+      }
 
       scored = ScoringModel.score_single_issue(issue, %{})
 

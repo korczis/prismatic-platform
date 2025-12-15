@@ -149,7 +149,7 @@ defmodule Prismatic.Epistemic.StrictTypes do
     end
 
     defp generate_id do
-      "ev_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+      "ev_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
     end
 
     defp compute_hash(node) do
@@ -206,13 +206,34 @@ defmodule Prismatic.Epistemic.StrictTypes do
       metadata: %{}
     ]
 
-    @type platform :: :linkedin | :twitter | :facebook | :instagram | :github |
-                      :website | :news | :court_record | :business_registry |
-                      :api | :database | :file | :other
+    @type platform ::
+            :linkedin
+            | :twitter
+            | :facebook
+            | :instagram
+            | :github
+            | :website
+            | :news
+            | :court_record
+            | :business_registry
+            | :api
+            | :database
+            | :file
+            | :other
 
-    @type content_type :: :profile | :post | :article | :comment | :document |
-                          :image | :video | :link | :api_response | :database_record |
-                          :file_content | :other
+    @type content_type ::
+            :profile
+            | :post
+            | :article
+            | :comment
+            | :document
+            | :image
+            | :video
+            | :link
+            | :api_response
+            | :database_record
+            | :file_content
+            | :other
 
     @type t :: %__MODULE__{
             id: String.t(),
@@ -297,7 +318,7 @@ defmodule Prismatic.Epistemic.StrictTypes do
     end
 
     defp generate_id do
-      "art_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+      "art_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
     end
 
     defp compute_hash(artifact) do
@@ -325,9 +346,10 @@ defmodule Prismatic.Epistemic.StrictTypes do
         replay_timestamp: DateTime.utc_now()
       }
 
-      %{artifact |
-        replay_enabled: true,
-        metadata: Map.put(artifact.metadata, :replay_context, replay_context)
+      %{
+        artifact
+        | replay_enabled: true,
+          metadata: Map.put(artifact.metadata, :replay_context, replay_context)
       }
     end
   end
@@ -381,9 +403,17 @@ defmodule Prismatic.Epistemic.StrictTypes do
       metadata: %{}
     ]
 
-    @type signal_type :: :frequency_pattern | :temporal_pattern | :connection_pattern |
-                         :content_similarity | :behavior_pattern | :absence_pattern |
-                         :anomaly | :trend | :correlation | :other
+    @type signal_type ::
+            :frequency_pattern
+            | :temporal_pattern
+            | :connection_pattern
+            | :content_similarity
+            | :behavior_pattern
+            | :absence_pattern
+            | :anomaly
+            | :trend
+            | :correlation
+            | :other
 
     @type signal_strength :: :strong | :moderate | :weak | :very_weak
 
@@ -452,9 +482,10 @@ defmodule Prismatic.Epistemic.StrictTypes do
         ~r/\b(is|are)\s+definitely\b/i
       ]
 
-      has_assertive = Enum.any?(meanings, fn meaning ->
-        Enum.any?(assertive_patterns, &Regex.match?(&1, meaning))
-      end)
+      has_assertive =
+        Enum.any?(meanings, fn meaning ->
+          Enum.any?(assertive_patterns, &Regex.match?(&1, meaning))
+        end)
 
       if has_assertive do
         {:error, :assertive_language}
@@ -466,7 +497,7 @@ defmodule Prismatic.Epistemic.StrictTypes do
     def validate_meanings(_), do: :ok
 
     defp generate_id do
-      "ws_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+      "ws_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
     end
 
     @doc """
@@ -475,7 +506,9 @@ defmodule Prismatic.Epistemic.StrictTypes do
     @spec decayed_strength(t()) :: signal_strength()
     def decayed_strength(%__MODULE__{} = signal) do
       days_since = DateTime.diff(DateTime.utc_now(), signal.detected_at, :day)
-      decay_factor = :math.pow(0.5, days_since / Prismatic.Epistemic.StrictTypes.decay_half_life())
+
+      decay_factor =
+        :math.pow(0.5, days_since / Prismatic.Epistemic.StrictTypes.decay_half_life())
 
       original_value = strength_to_value(signal.signal_strength)
       decayed_value = original_value * decay_factor
@@ -576,13 +609,25 @@ defmodule Prismatic.Epistemic.StrictTypes do
       with :ok <- validate_evidence_threshold(evidence_sources),
            :ok <- validate_confidence_range(confidence_range),
            :ok <- validate_counterfactuals(counterfactuals) do
-        create_hypothesis(attrs, evidence_ids, evidence_sources, confidence_range, counterfactuals)
+        create_hypothesis(
+          attrs,
+          evidence_ids,
+          evidence_sources,
+          confidence_range,
+          counterfactuals
+        )
       end
     rescue
       KeyError -> {:error, :missing_required_field}
     end
 
-    defp create_hypothesis(attrs, evidence_ids, evidence_sources, confidence_range, counterfactuals) do
+    defp create_hypothesis(
+           attrs,
+           evidence_ids,
+           evidence_sources,
+           confidence_range,
+           counterfactuals
+         ) do
       hypothesis = %__MODULE__{
         id: Map.get(attrs, :id, generate_id()),
         subject_pattern: Map.fetch!(attrs, :subject_pattern),
@@ -619,7 +664,8 @@ defmodule Prismatic.Epistemic.StrictTypes do
     @doc """
     Validates confidence range format and bounds.
     """
-    @spec validate_confidence_range(confidence_range()) :: :ok | {:error, :invalid_confidence_range}
+    @spec validate_confidence_range(confidence_range()) ::
+            :ok | {:error, :invalid_confidence_range}
     def validate_confidence_range({low, high})
         when is_float(low) and is_float(high) and low >= 0.0 and high <= 1.0 and low <= high do
       :ok
@@ -647,19 +693,19 @@ defmodule Prismatic.Epistemic.StrictTypes do
     @spec apply_decay(t()) :: t()
     def apply_decay(%__MODULE__{} = hypothesis) do
       days_since = DateTime.diff(DateTime.utc_now(), hypothesis.generated_at, :day)
-      decay_factor = :math.pow(0.5, days_since / Prismatic.Epistemic.StrictTypes.decay_half_life())
+
+      decay_factor =
+        :math.pow(0.5, days_since / Prismatic.Epistemic.StrictTypes.decay_half_life())
 
       {low, high} = hypothesis.confidence_range
 
       new_range = {
         max(0.0, low * decay_factor),
-        min(1.0, high * decay_factor + (1.0 - decay_factor) * 0.5)  # Widen uncertainty
+        # Widen uncertainty
+        min(1.0, high * decay_factor + (1.0 - decay_factor) * 0.5)
       }
 
-      %{hypothesis |
-        confidence_range: new_range,
-        decay_applied_at: DateTime.utc_now()
-      }
+      %{hypothesis | confidence_range: new_range, decay_applied_at: DateTime.utc_now()}
     end
 
     @doc """
@@ -693,7 +739,7 @@ defmodule Prismatic.Epistemic.StrictTypes do
     end
 
     defp generate_id do
-      "ih_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+      "ih_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
     end
   end
 

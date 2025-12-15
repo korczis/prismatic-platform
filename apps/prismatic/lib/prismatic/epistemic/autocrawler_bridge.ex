@@ -88,12 +88,15 @@ defmodule Prismatic.Epistemic.AutocrawlerBridge do
 
     # Sort by reliability (based on SourceSpec trust profile)
     applicable
-    |> Enum.sort_by(fn source_id ->
-      case SourceSpec.get(source_id) do
-        nil -> 0.0
-        spec -> spec.trust_profile.base_confidence
-      end
-    end, :desc)
+    |> Enum.sort_by(
+      fn source_id ->
+        case SourceSpec.get(source_id) do
+          nil -> 0.0
+          spec -> spec.trust_profile.base_confidence
+        end
+      end,
+      :desc
+    )
   end
 
   defp maybe_learn_patterns(result) do
@@ -101,7 +104,9 @@ defmodule Prismatic.Epistemic.AutocrawlerBridge do
     # This is a stub for integration with AutoCrawler ML
 
     if !Enum.empty?(result.assertions) do
-      Logger.debug("[AutocrawlerBridge] Feeding #{length(result.assertions)} assertions to ML engine")
+      Logger.debug(
+        "[AutocrawlerBridge] Feeding #{length(result.assertions)} assertions to ML engine"
+      )
 
       # Future: Call ML pattern learner
       # Prismatic.OSINT.CzechProviders.AutocrawlerIntelligence.learn_patterns(result.assertions)

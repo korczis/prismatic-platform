@@ -72,7 +72,8 @@ defmodule Prismatic.Neural.PatternEngineTest do
 
       assert {:ok, embedding} = PatternEngine.get_embedding(pattern_id)
       assert is_list(embedding)
-      assert length(embedding) == 128  # Default dimensions
+      # Default dimensions
+      assert length(embedding) == 128
       assert Enum.all?(embedding, &is_number/1)
     end
 
@@ -126,7 +127,9 @@ defmodule Prismatic.Neural.PatternEngineTest do
     end
 
     test "returns empty for no matches" do
-      {:ok, matches} = PatternEngine.predict_matching(:storage, %{unique: :value}, threshold: 0.99)
+      {:ok, matches} =
+        PatternEngine.predict_matching(:storage, %{unique: :value}, threshold: 0.99)
+
       assert matches == [] or Enum.all?(matches, &(&1.similarity < 0.99))
     end
   end
@@ -186,8 +189,11 @@ defmodule Prismatic.Neural.PatternEngineTest do
       PatternEngine.encode_pattern(:osint, %{shared: true})
       PatternEngine.encode_pattern(:quality, %{shared: true})
 
-      {:ok, high_conf} = PatternEngine.discover_cross_domain([:osint, :quality], min_confidence: 0.9)
-      {:ok, low_conf} = PatternEngine.discover_cross_domain([:osint, :quality], min_confidence: 0.1)
+      {:ok, high_conf} =
+        PatternEngine.discover_cross_domain([:osint, :quality], min_confidence: 0.9)
+
+      {:ok, low_conf} =
+        PatternEngine.discover_cross_domain([:osint, :quality], min_confidence: 0.1)
 
       assert length(low_conf) >= length(high_conf)
     end

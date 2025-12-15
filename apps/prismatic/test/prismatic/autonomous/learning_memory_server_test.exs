@@ -92,7 +92,8 @@ defmodule Prismatic.Autonomous.LearningMemoryServerTest do
         requirement_type: :genserver,
         capabilities: [:caching],
         code_pattern: %{type: :test},
-        fitness: 0.95  # High fitness should trigger promotion
+        # High fitness should trigger promotion
+        fitness: 0.95
       }
 
       LearningMemoryServer.store_pattern(:success, pattern)
@@ -134,9 +135,10 @@ defmodule Prismatic.Autonomous.LearningMemoryServerTest do
     end
 
     test "recall_patterns/2 finds matching patterns" do
-      {:ok, patterns} = LearningMemoryServer.recall_patterns(%{
-        requirement_type: :genserver
-      })
+      {:ok, patterns} =
+        LearningMemoryServer.recall_patterns(%{
+          requirement_type: :genserver
+        })
 
       assert is_list(patterns)
     end
@@ -154,9 +156,10 @@ defmodule Prismatic.Autonomous.LearningMemoryServerTest do
     end
 
     test "recall_patterns/2 filters by capabilities" do
-      {:ok, patterns} = LearningMemoryServer.recall_patterns(%{
-        capabilities: [:caching]
-      })
+      {:ok, patterns} =
+        LearningMemoryServer.recall_patterns(%{
+          capabilities: [:caching]
+        })
 
       caching_patterns = Enum.filter(patterns, &(:caching in &1.capabilities))
       # Should return some patterns
@@ -189,10 +192,11 @@ defmodule Prismatic.Autonomous.LearningMemoryServerTest do
       {:ok, stats_before} = LearningMemoryServer.get_stats()
       initial_count = stats_before.metrics.events_recorded
 
-      :ok = LearningMemoryServer.record_event(:generation_success, %{
-        module: "TestModule",
-        fitness: 0.9
-      })
+      :ok =
+        LearningMemoryServer.record_event(:generation_success, %{
+          module: "TestModule",
+          fitness: 0.9
+        })
 
       {:ok, stats_after} = LearningMemoryServer.get_stats()
 

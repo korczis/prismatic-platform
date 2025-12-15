@@ -226,7 +226,10 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
         Logger.info("Evolution cycle completed successfully for all components")
         :ok
       else
-        Logger.warning("Evolution cycle partially successful: #{successful_evolutions}/#{total_components}")
+        Logger.warning(
+          "Evolution cycle partially successful: #{successful_evolutions}/#{total_components}"
+        )
+
         {:partial, evolution_results}
       end
     rescue
@@ -372,7 +375,11 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
     Logger.info("Czech Intelligence Supervisor initialized with #{length(children)} components")
 
     # Use one_for_one strategy with restart limits
-    Supervisor.init(children, strategy: :one_for_one, max_restarts: @restart_intensity, max_seconds: @restart_period)
+    Supervisor.init(children,
+      strategy: :one_for_one,
+      max_restarts: @restart_intensity,
+      max_seconds: @restart_period
+    )
   end
 
   ## Private Implementation
@@ -416,6 +423,7 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
     case :ets.whereis(:czech_intelligence_config) do
       :undefined ->
         :ets.new(:czech_intelligence_config, [:set, :public, :named_table, read_concurrency: true])
+
       _ ->
         :ok
     end
@@ -608,10 +616,11 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
   end
 
   defp get_learning_status do
-    learning_enabled = case :ets.lookup(:czech_intelligence_config, :learning_enabled) do
-      [{_, enabled}] -> enabled
-      [] -> true
-    end
+    learning_enabled =
+      case :ets.lookup(:czech_intelligence_config, :learning_enabled) do
+        [{_, enabled}] -> enabled
+        [] -> true
+      end
 
     %{
       learning_enabled: learning_enabled,
@@ -640,7 +649,11 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
 
   defp broadcast_learning_status(enabled) do
     # Broadcast to all learning components
-    Phoenix.PubSub.broadcast(Prismatic.PubSub, "czech_intelligence", {:learning_status_changed, enabled})
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "czech_intelligence",
+      {:learning_status_changed, enabled}
+    )
   end
 
   defp collect_performance_metrics do
@@ -658,25 +671,28 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
     adaptations = []
 
     # Check response times
-    adaptations = if performance.response_times.avg > 3000 do
-      [{:optimize_query_strategy, :reduce_latency} | adaptations]
-    else
-      adaptations
-    end
+    adaptations =
+      if performance.response_times.avg > 3000 do
+        [{:optimize_query_strategy, :reduce_latency} | adaptations]
+      else
+        adaptations
+      end
 
     # Check error rates
-    adaptations = if performance.error_rates > 0.05 do
-      [{:improve_error_handling, :increase_robustness} | adaptations]
-    else
-      adaptations
-    end
+    adaptations =
+      if performance.error_rates > 0.05 do
+        [{:improve_error_handling, :increase_robustness} | adaptations]
+      else
+        adaptations
+      end
 
     # Check resource usage
-    adaptations = if performance.resource_usage.cpu > 0.8 do
-      [{:scale_resources, :add_capacity} | adaptations]
-    else
-      adaptations
-    end
+    adaptations =
+      if performance.resource_usage.cpu > 0.8 do
+        [{:scale_resources, :add_capacity} | adaptations]
+      else
+        adaptations
+      end
 
     adaptations
   end
@@ -769,6 +785,7 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
       nil -> 0
     end
   end
+
   defp get_process_memory(_), do: 0
 
   defp get_message_queue_length(pid) when is_pid(pid) do
@@ -777,6 +794,7 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
       nil -> 0
     end
   end
+
   defp get_message_queue_length(_), do: 0
 
   defp get_config(key, default) do

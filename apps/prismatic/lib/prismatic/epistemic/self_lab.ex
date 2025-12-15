@@ -86,7 +86,8 @@ defmodule Prismatic.Epistemic.SelfLab do
       :metadata
     ]
 
-    @type consent_scope :: :professional | :public_social | :private | :financial | :medical | :legal
+    @type consent_scope ::
+            :professional | :public_social | :private | :financial | :medical | :legal
     @type t :: %__MODULE__{
             id: String.t(),
             identifier: String.t(),
@@ -120,7 +121,7 @@ defmodule Prismatic.Epistemic.SelfLab do
       :observer_model
     ]
 
-    @type feedback :: :correct | :misleading | :false | :partially_correct | :cannot_verify
+    @type feedback :: :correct | :misleading | false | :partially_correct | :cannot_verify
     @type t :: %__MODULE__{
             hypothesis_id: String.t(),
             hypothesis_claim: String.t() | nil,
@@ -168,14 +169,19 @@ defmodule Prismatic.Epistemic.SelfLab do
         metadata: Map.get(attrs, :metadata, %{})
       }
 
-      Logger.info("SelfEntity initialized: #{entity.identifier}, scope: #{inspect(entity.consent_scope)}")
+      Logger.info(
+        "SelfEntity initialized: #{entity.identifier}, scope: #{inspect(entity.consent_scope)}"
+      )
+
       {:ok, entity}
     end
   rescue
     KeyError -> {:error, :missing_required_field}
   end
 
-  defp validate_consent(%{consent_scope: scope}) when is_list(scope) and length(scope) > 0, do: :ok
+  defp validate_consent(%{consent_scope: scope}) when is_list(scope) and length(scope) > 0,
+    do: :ok
+
   defp validate_consent(_), do: {:error, :missing_consent}
 
   @doc """
@@ -183,10 +189,7 @@ defmodule Prismatic.Epistemic.SelfLab do
   """
   @spec withdraw_consent(SelfEntity.t()) :: {:ok, SelfEntity.t()}
   def withdraw_consent(%SelfEntity{} = entity) do
-    updated = %{entity |
-      consent_withdrawn_at: DateTime.utc_now(),
-      consent_scope: []
-    }
+    updated = %{entity | consent_withdrawn_at: DateTime.utc_now(), consent_scope: []}
 
     Logger.info("Consent withdrawn for SelfEntity: #{entity.identifier}")
     {:ok, updated}
@@ -198,8 +201,9 @@ defmodule Prismatic.Epistemic.SelfLab do
   @spec within_consent_scope?(SelfEntity.t(), atom()) :: boolean()
   def within_consent_scope?(%SelfEntity{} = entity, scope) do
     is_nil(entity.consent_withdrawn_at) and
-    scope in entity.consent_scope and
-    (is_nil(entity.consent_expiry) or DateTime.compare(DateTime.utc_now(), entity.consent_expiry) == :lt)
+      scope in entity.consent_scope and
+      (is_nil(entity.consent_expiry) or
+         DateTime.compare(DateTime.utc_now(), entity.consent_expiry) == :lt)
   end
 
   # ============================================================================
@@ -218,7 +222,8 @@ defmodule Prismatic.Epistemic.SelfLab do
   - `{:error, :consent_required}` - Analysis outside consent scope
   - `{:error, :consent_withdrawn}` - Consent has been withdrawn
   """
-  @spec generate_self_hypothesis(SelfEntity.t(), map(), keyword()) :: {:ok, Hypothesis.t()} | {:error, term()}
+  @spec generate_self_hypothesis(SelfEntity.t(), map(), keyword()) ::
+          {:ok, Hypothesis.t()} | {:error, term()}
   def generate_self_hypothesis(%SelfEntity{} = entity, evidence, opts \\ []) do
     analysis_scope = Keyword.get(opts, :scope, :professional)
 
@@ -281,16 +286,20 @@ defmodule Prismatic.Epistemic.SelfLab do
       "Would become undecidable if consent is withdrawn"
     ]
 
-    scope_specific = case scope do
-      :professional ->
-        ["Would be invalidated if employment records contradict claim"]
-      :public_social ->
-        ["Would be weakened if public posts contradict stated position"]
-      :financial ->
-        ["Would be invalidated if financial records show different pattern"]
-      _ ->
-        []
-    end
+    scope_specific =
+      case scope do
+        :professional ->
+          ["Would be invalidated if employment records contradict claim"]
+
+        :public_social ->
+          ["Would be weakened if public posts contradict stated position"]
+
+        :financial ->
+          ["Would be invalidated if financial records show different pattern"]
+
+        _ ->
+          []
+      end
 
     base_counterfactuals ++ scope_specific
   end
@@ -314,7 +323,8 @@ defmodule Prismatic.Epistemic.SelfLab do
 
   Updated calibration state with new feedback incorporated.
   """
-  @spec record_feedback(String.t(), CalibrationRecord.feedback(), keyword()) :: {:ok, CalibrationRecord.t()}
+  @spec record_feedback(String.t(), CalibrationRecord.feedback(), keyword()) ::
+          {:ok, CalibrationRecord.t()}
   def record_feedback(hypothesis_id, feedback, opts \\ []) do
     predicted_confidence = Keyword.get(opts, :confidence, 0.5)
     claim = Keyword.get(opts, :claim)
@@ -335,7 +345,10 @@ defmodule Prismatic.Epistemic.SelfLab do
     # Store in ETS (in production, this would go to database)
     store_calibration_record(record)
 
-    Logger.info("Calibration feedback recorded: #{hypothesis_id} -> #{feedback} (confidence: #{predicted_confidence})")
+    Logger.info(
+      "Calibration feedback recorded: #{hypothesis_id} -> #{feedback} (confidence: #{predicted_confidence})"
+    )
+
     {:ok, record}
   end
 
@@ -350,7 +363,8 @@ defmodule Prismatic.Epistemic.SelfLab do
     records = get_calibration_records(opts)
 
     if length(records) < @min_feedback_for_calibration do
-      0.5  # Not enough data, return neutral
+      # Not enough data, return neutral
+      0.5
     else
       calculate_calibration_score(records)
     end
@@ -367,24 +381,32 @@ defmodule Prismatic.Epistemic.SelfLab do
     records = get_calibration_records(opts)
 
     if length(records) < @min_feedback_for_calibration do
-      %{status: :insufficient_data, records_count: length(records), required: @min_feedback_for_calibration}
+      %{
+        status: :insufficient_data,
+        records_count: length(records),
+        required: @min_feedback_for_calibration
+      }
     else
-      buckets = records
-      |> Enum.group_by(& &1.confidence_bucket)
-      |> Enum.map(fn {bucket, bucket_records} ->
-        correct_count = Enum.count(bucket_records, &(&1.feedback in [:correct, :partially_correct]))
-        total = length(bucket_records)
-        actual_accuracy = correct_count / total
+      buckets =
+        records
+        |> Enum.group_by(& &1.confidence_bucket)
+        |> Enum.map(fn {bucket, bucket_records} ->
+          correct_count =
+            Enum.count(bucket_records, &(&1.feedback in [:correct, :partially_correct]))
 
-        {bucket, %{
-          predicted_confidence: bucket,
-          actual_accuracy: Float.round(actual_accuracy, 3),
-          sample_size: total,
-          calibration_error: Float.round(abs(bucket - actual_accuracy), 3),
-          status: calibration_status(bucket, actual_accuracy)
-        }}
-      end)
-      |> Map.new()
+          total = length(bucket_records)
+          actual_accuracy = correct_count / total
+
+          {bucket,
+           %{
+             predicted_confidence: bucket,
+             actual_accuracy: Float.round(actual_accuracy, 3),
+             sample_size: total,
+             calibration_error: Float.round(abs(bucket - actual_accuracy), 3),
+             status: calibration_status(bucket, actual_accuracy)
+           }}
+        end)
+        |> Map.new()
 
       overall_score = calculate_calibration_score(records)
 
@@ -459,10 +481,22 @@ defmodule Prismatic.Epistemic.SelfLab do
       observer_model: hypothesis.observer_model,
       feedback_options: [
         %{value: :correct, label: "Correct", description: "This accurately represents reality"},
-        %{value: :misleading, label: "Misleading", description: "Technically true but gives wrong impression"},
-        %{value: :false, label: "False", description: "This is incorrect"},
-        %{value: :partially_correct, label: "Partially Correct", description: "Some aspects are correct"},
-        %{value: :cannot_verify, label: "Cannot Verify", description: "I cannot determine accuracy"}
+        %{
+          value: :misleading,
+          label: "Misleading",
+          description: "Technically true but gives wrong impression"
+        },
+        %{value: false, label: "False", description: "This is incorrect"},
+        %{
+          value: :partially_correct,
+          label: "Partially Correct",
+          description: "Some aspects are correct"
+        },
+        %{
+          value: :cannot_verify,
+          label: "Cannot Verify",
+          description: "I cannot determine accuracy"
+        }
       ],
       counterfactuals: hypothesis.counterfactuals,
       created_at: hypothesis.created_at,
@@ -475,7 +509,7 @@ defmodule Prismatic.Epistemic.SelfLab do
   # ============================================================================
 
   defp generate_id(prefix) do
-    "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+    "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
   end
 
   defp bucket_confidence(confidence) do
@@ -502,7 +536,7 @@ defmodule Prismatic.Epistemic.SelfLab do
     records
     |> Enum.filter(fn r ->
       DateTime.compare(r.recorded_at, cutoff) == :gt and
-      (is_nil(observer_model) or r.observer_model == observer_model)
+        (is_nil(observer_model) or r.observer_model == observer_model)
     end)
   end
 
@@ -510,10 +544,11 @@ defmodule Prismatic.Epistemic.SelfLab do
     # Brier score calculation (lower is better, we invert for intuition)
     # Score = 1 - mean((predicted - actual)^2)
 
-    scores = Enum.map(records, fn record ->
-      actual = if record.feedback in [:correct, :partially_correct], do: 1.0, else: 0.0
-      :math.pow(record.predicted_confidence - actual, 2)
-    end)
+    scores =
+      Enum.map(records, fn record ->
+        actual = if record.feedback in [:correct, :partially_correct], do: 1.0, else: 0.0
+        :math.pow(record.predicted_confidence - actual, 2)
+      end)
 
     mean_squared_error = Enum.sum(scores) / length(scores)
     1.0 - mean_squared_error

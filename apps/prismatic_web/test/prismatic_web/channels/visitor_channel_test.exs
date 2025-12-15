@@ -7,8 +7,8 @@ defmodule PrismaticWeb.VisitorChannelTest do
 
   use PrismaticWeb.ChannelCase
 
-  alias PrismaticWeb.VisitorSocket
   alias PrismaticWeb.VisitorChannel
+  alias PrismaticWeb.VisitorSocket
 
   describe "socket connection" do
     test "connects with visitor_id" do
@@ -23,7 +23,7 @@ defmodule PrismaticWeb.VisitorChannelTest do
       params = %{}
 
       assert {:ok, socket} = connect(VisitorSocket, params, %{})
-      assert socket.assigns.visitor_id != nil
+      assert socket.assigns.visitor_id
       assert String.starts_with?(socket.assigns.visitor_id, "anon_")
     end
 
@@ -77,37 +77,40 @@ defmodule PrismaticWeb.VisitorChannelTest do
     end
 
     test "handles 'pageview' event", %{socket: socket} do
-      ref = push(socket, "pageview", %{
-        "url" => "https://example.com/page",
-        "title" => "Test Page",
-        "referrer" => "https://google.com"
-      })
+      ref =
+        push(socket, "pageview", %{
+          "url" => "https://example.com/page",
+          "title" => "Test Page",
+          "referrer" => "https://google.com"
+        })
 
       assert_reply ref, :ok, %{received: true}
     end
 
     test "handles 'fingerprint' submission", %{socket: socket} do
-      ref = push(socket, "fingerprint", %{
-        "hash" => "fp_hash_12345",
-        "components" => %{
-          "canvas" => "canvas_hash",
-          "webgl" => "webgl_hash",
-          "fonts" => ["Arial", "Times"]
-        },
-        "entropy" => 42.5
-      })
+      ref =
+        push(socket, "fingerprint", %{
+          "hash" => "fp_hash_12345",
+          "components" => %{
+            "canvas" => "canvas_hash",
+            "webgl" => "webgl_hash",
+            "fonts" => ["Arial", "Times"]
+          },
+          "entropy" => 42.5
+        })
 
       assert_reply ref, :ok, %{stored: true, hash: "fp_hash_12345"}
     end
 
     test "handles 'evercookie_sync' event", %{socket: socket} do
-      ref = push(socket, "evercookie_sync", %{
-        "localStorage" => true,
-        "sessionStorage" => true,
-        "cookie" => true,
-        "indexedDB" => false,
-        "windowName" => true
-      })
+      ref =
+        push(socket, "evercookie_sync", %{
+          "localStorage" => true,
+          "sessionStorage" => true,
+          "cookie" => true,
+          "indexedDB" => false,
+          "windowName" => true
+        })
 
       assert_reply ref, :ok, %{synced: true, missing: ["indexedDB"]}
     end
@@ -120,13 +123,14 @@ defmodule PrismaticWeb.VisitorChannelTest do
     end
 
     test "handles 'identify' event", %{socket: socket} do
-      ref = push(socket, "identify", %{
-        "user_id" => "user_123",
-        "traits" => %{
-          "email" => "test@example.com",
-          "name" => "Test User"
-        }
-      })
+      ref =
+        push(socket, "identify", %{
+          "user_id" => "user_123",
+          "traits" => %{
+            "email" => "test@example.com",
+            "name" => "Test User"
+          }
+        })
 
       assert_reply ref, :ok, %{identified: true}
     end

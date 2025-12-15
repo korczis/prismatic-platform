@@ -60,23 +60,48 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
   @type confidence :: float()
   @type confidence_range :: {float(), float()}
   @type node_id :: String.t()
-  @type platform :: :linkedin | :twitter | :facebook | :instagram | :github |
-                    :website | :news | :court_record | :business_registry |
-                    :other
+  @type platform ::
+          :linkedin
+          | :twitter
+          | :facebook
+          | :instagram
+          | :github
+          | :website
+          | :news
+          | :court_record
+          | :business_registry
+          | :other
 
-  @type content_type :: :profile | :post | :article | :comment | :document |
-                        :image | :video | :link | :metadata | :other
+  @type content_type ::
+          :profile
+          | :post
+          | :article
+          | :comment
+          | :document
+          | :image
+          | :video
+          | :link
+          | :metadata
+          | :other
 
   @type signal_strength :: :strong | :moderate | :weak | :very_weak
 
-  @type observer_model :: :recruiter | :investor | :journalist | :competitor |
-                          :regulator | :partner | :customer | :employee |
-                          :law_enforcement | :general_public | :academic
+  @type observer_model ::
+          :recruiter
+          | :investor
+          | :journalist
+          | :competitor
+          | :regulator
+          | :partner
+          | :customer
+          | :employee
+          | :law_enforcement
+          | :general_public
+          | :academic
 
   @type epistemic_layer :: :observation | :interpretation | :validation
 
-  @type hypothesis_status :: :proposed | :supported | :weakened | :refuted |
-                             :undecidable
+  @type hypothesis_status :: :proposed | :supported | :weakened | :refuted | :undecidable
 
   # ===========================================================================
   # OBSERVATION LAYER SCHEMAS (KUZU)
@@ -124,18 +149,18 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
     ]
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      platform: Prismatic.Epistemic.SelfDeep.Types.platform(),
-      content_type: Prismatic.Epistemic.SelfDeep.Types.content_type(),
-      raw_content: map(),
-      url: String.t() | nil,
-      observed_at: DateTime.t(),
-      observer_agent: atom() | nil,
-      hash: String.t() | nil,
-      metadata: map() | nil,
-      epistemic_layer: :observation,
-      version: String.t()
-    }
+            id: String.t(),
+            platform: Prismatic.Epistemic.SelfDeep.Types.platform(),
+            content_type: Prismatic.Epistemic.SelfDeep.Types.content_type(),
+            raw_content: map(),
+            url: String.t() | nil,
+            observed_at: DateTime.t(),
+            observer_agent: atom() | nil,
+            hash: String.t() | nil,
+            metadata: map() | nil,
+            epistemic_layer: :observation,
+            version: String.t()
+          }
 
     @spec new(map()) :: {:ok, t()} | {:error, term()}
     def new(attrs) when is_map(attrs) do
@@ -167,14 +192,21 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
       errors = []
       errors = if is_nil(artifact.id), do: ["id required" | errors], else: errors
       errors = if is_nil(artifact.platform), do: ["platform required" | errors], else: errors
-      errors = if is_nil(artifact.raw_content), do: ["raw_content required" | errors], else: errors
-      errors = if is_nil(artifact.observed_at), do: ["observed_at required" | errors], else: errors
+
+      errors =
+        if is_nil(artifact.raw_content), do: ["raw_content required" | errors], else: errors
+
+      errors =
+        if is_nil(artifact.observed_at), do: ["observed_at required" | errors], else: errors
 
       if errors == [], do: :ok, else: {:error, errors}
     end
 
-    defp generate_id(prefix), do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
-    defp compute_hash(content), do: :crypto.hash(:sha256, :erlang.term_to_binary(content)) |> Base.encode16(case: :lower)
+    defp generate_id(prefix),
+      do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
+
+    defp compute_hash(content),
+      do: :crypto.hash(:sha256, :erlang.term_to_binary(content)) |> Base.encode16(case: :lower)
   end
 
   defmodule Metadata do
@@ -214,21 +246,27 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
       version: "1.0.0"
     ]
 
-    @type attribute_type :: :timestamp | :identifier | :location | :quantity |
-                            :reference | :platform_specific | :other
+    @type attribute_type ::
+            :timestamp
+            | :identifier
+            | :location
+            | :quantity
+            | :reference
+            | :platform_specific
+            | :other
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      artifact_id: String.t(),
-      attribute_type: attribute_type(),
-      attribute_key: String.t(),
-      attribute_value: term(),
-      verified: boolean() | nil,
-      verification_source: String.t() | nil,
-      observed_at: DateTime.t() | nil,
-      epistemic_layer: :observation,
-      version: String.t()
-    }
+            id: String.t(),
+            artifact_id: String.t(),
+            attribute_type: attribute_type(),
+            attribute_key: String.t(),
+            attribute_value: term(),
+            verified: boolean() | nil,
+            verification_source: String.t() | nil,
+            observed_at: DateTime.t() | nil,
+            epistemic_layer: :observation,
+            version: String.t()
+          }
 
     @spec new(map()) :: {:ok, t()} | {:error, term()}
     def new(attrs) when is_map(attrs) do
@@ -248,7 +286,8 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
       KeyError -> {:error, :missing_required_field}
     end
 
-    defp generate_id(prefix), do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+    defp generate_id(prefix),
+      do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
   end
 
   defmodule WeakSignal do
@@ -290,23 +329,31 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
       version: "1.0.0"
     ]
 
-    @type signal_type :: :frequency_pattern | :temporal_pattern | :connection_pattern |
-                         :content_similarity | :behavior_pattern | :absence_pattern |
-                         :anomaly | :trend | :correlation | :other
+    @type signal_type ::
+            :frequency_pattern
+            | :temporal_pattern
+            | :connection_pattern
+            | :content_similarity
+            | :behavior_pattern
+            | :absence_pattern
+            | :anomaly
+            | :trend
+            | :correlation
+            | :other
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      source_artifact_ids: [String.t()],
-      signal_type: signal_type(),
-      signal_pattern: map(),
-      signal_strength: Prismatic.Epistemic.SelfDeep.Types.signal_strength() | nil,
-      potential_meanings: [String.t()] | nil,
-      detected_at: DateTime.t() | nil,
-      detector_agent: atom() | nil,
-      requires_interpretation: true,
-      epistemic_layer: :observation,
-      version: String.t()
-    }
+            id: String.t(),
+            source_artifact_ids: [String.t()],
+            signal_type: signal_type(),
+            signal_pattern: map(),
+            signal_strength: Prismatic.Epistemic.SelfDeep.Types.signal_strength() | nil,
+            potential_meanings: [String.t()] | nil,
+            detected_at: DateTime.t() | nil,
+            detector_agent: atom() | nil,
+            requires_interpretation: true,
+            epistemic_layer: :observation,
+            version: String.t()
+          }
 
     @spec new(map()) :: {:ok, t()} | {:error, term()}
     def new(attrs) when is_map(attrs) do
@@ -326,7 +373,8 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
       KeyError -> {:error, :missing_required_field}
     end
 
-    defp generate_id(prefix), do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+    defp generate_id(prefix),
+      do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
   end
 
   # ===========================================================================
@@ -385,19 +433,19 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
     ]
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      observer_model: Prismatic.Epistemic.SelfDeep.Types.observer_model(),
-      perceived_attributes: [atom()],
-      confidence_range: Prismatic.Epistemic.SelfDeep.Types.confidence_range(),
-      evidence_ids: [String.t()],
-      reasoning_chain: [map()] | nil,
-      counterfactual_conditions: [String.t()] | nil,
-      generated_at: DateTime.t() | nil,
-      generator_agent: atom() | nil,
-      status: Prismatic.Epistemic.SelfDeep.Types.hypothesis_status(),
-      epistemic_layer: :interpretation,
-      version: String.t()
-    }
+            id: String.t(),
+            observer_model: Prismatic.Epistemic.SelfDeep.Types.observer_model(),
+            perceived_attributes: [atom()],
+            confidence_range: Prismatic.Epistemic.SelfDeep.Types.confidence_range(),
+            evidence_ids: [String.t()],
+            reasoning_chain: [map()] | nil,
+            counterfactual_conditions: [String.t()] | nil,
+            generated_at: DateTime.t() | nil,
+            generator_agent: atom() | nil,
+            status: Prismatic.Epistemic.SelfDeep.Types.hypothesis_status(),
+            epistemic_layer: :interpretation,
+            version: String.t()
+          }
 
     @spec new(map()) :: {:ok, t()} | {:error, term()}
     def new(attrs) when is_map(attrs) do
@@ -429,9 +477,11 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
     defp valid_confidence_range?({low, high}) when is_float(low) and is_float(high) do
       low >= 0.0 and low <= 1.0 and high >= 0.0 and high <= 1.0 and low <= high
     end
+
     defp valid_confidence_range?(_), do: false
 
-    defp generate_id(prefix), do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+    defp generate_id(prefix),
+      do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
   end
 
   defmodule ReputationHypothesis do
@@ -475,23 +525,31 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
       version: "1.0.0"
     ]
 
-    @type domain :: :professional | :academic | :social | :legal | :financial |
-                    :political | :technical | :creative | :other
+    @type domain ::
+            :professional
+            | :academic
+            | :social
+            | :legal
+            | :financial
+            | :political
+            | :technical
+            | :creative
+            | :other
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      domain: domain(),
-      reputation_dimensions: map(),
-      supporting_evidence: [String.t()] | nil,
-      challenging_evidence: [String.t()] | nil,
-      confidence_range: Prismatic.Epistemic.SelfDeep.Types.confidence_range(),
-      temporal_dynamics: map() | nil,
-      counterfactual_scenarios: [map()] | nil,
-      generated_at: DateTime.t() | nil,
-      status: Prismatic.Epistemic.SelfDeep.Types.hypothesis_status(),
-      epistemic_layer: :interpretation,
-      version: String.t()
-    }
+            id: String.t(),
+            domain: domain(),
+            reputation_dimensions: map(),
+            supporting_evidence: [String.t()] | nil,
+            challenging_evidence: [String.t()] | nil,
+            confidence_range: Prismatic.Epistemic.SelfDeep.Types.confidence_range(),
+            temporal_dynamics: map() | nil,
+            counterfactual_scenarios: [map()] | nil,
+            generated_at: DateTime.t() | nil,
+            status: Prismatic.Epistemic.SelfDeep.Types.hypothesis_status(),
+            epistemic_layer: :interpretation,
+            version: String.t()
+          }
 
     @spec new(map()) :: {:ok, t()} | {:error, term()}
     def new(attrs) when is_map(attrs) do
@@ -513,7 +571,8 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
       KeyError -> {:error, :missing_required_field}
     end
 
-    defp generate_id(prefix), do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+    defp generate_id(prefix),
+      do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
   end
 
   defmodule RoleHypothesis do
@@ -557,24 +616,30 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
       version: "1.0.0"
     ]
 
-    @type role_type :: :formal_position | :informal_influence | :network_node |
-                       :decision_maker | :subject_matter_expert | :gatekeeper |
-                       :connector | :other
+    @type role_type ::
+            :formal_position
+            | :informal_influence
+            | :network_node
+            | :decision_maker
+            | :subject_matter_expert
+            | :gatekeeper
+            | :connector
+            | :other
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      role_type: role_type(),
-      context: map(),
-      evidence_ids: [String.t()],
-      confidence_range: Prismatic.Epistemic.SelfDeep.Types.confidence_range(),
-      role_attributes: map() | nil,
-      alternative_interpretations: [map()] | nil,
-      temporal_validity: map() | nil,
-      generated_at: DateTime.t() | nil,
-      status: Prismatic.Epistemic.SelfDeep.Types.hypothesis_status(),
-      epistemic_layer: :interpretation,
-      version: String.t()
-    }
+            id: String.t(),
+            role_type: role_type(),
+            context: map(),
+            evidence_ids: [String.t()],
+            confidence_range: Prismatic.Epistemic.SelfDeep.Types.confidence_range(),
+            role_attributes: map() | nil,
+            alternative_interpretations: [map()] | nil,
+            temporal_validity: map() | nil,
+            generated_at: DateTime.t() | nil,
+            status: Prismatic.Epistemic.SelfDeep.Types.hypothesis_status(),
+            epistemic_layer: :interpretation,
+            version: String.t()
+          }
 
     @spec new(map()) :: {:ok, t()} | {:error, term()}
     def new(attrs) when is_map(attrs) do
@@ -596,7 +661,8 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
       KeyError -> {:error, :missing_required_field}
     end
 
-    defp generate_id(prefix), do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+    defp generate_id(prefix),
+      do: "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
   end
 
   # ===========================================================================
@@ -651,14 +717,14 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
     @type severity :: :critical | :error | :warning | :info
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      name: String.t(),
-      description: String.t() | nil,
-      lean4_predicate: String.t(),
-      violation_severity: severity() | nil,
-      applies_to_layers: [Prismatic.Epistemic.SelfDeep.Types.epistemic_layer()] | nil,
-      version: String.t()
-    }
+            id: String.t(),
+            name: String.t(),
+            description: String.t() | nil,
+            lean4_predicate: String.t(),
+            violation_severity: severity() | nil,
+            applies_to_layers: [Prismatic.Epistemic.SelfDeep.Types.epistemic_layer()] | nil,
+            version: String.t()
+          }
 
     @doc """
     Returns the core Self-Deep epistemic invariants.
@@ -750,14 +816,14 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
     ]
 
     @type t :: %__MODULE__{
-      type: Prismatic.Epistemic.SelfDeep.Types.observer_model(),
-      attention_focus: [atom()],
-      interpretation_bias: map(),
-      trust_factors: [atom()] | nil,
-      red_flags: [atom()] | nil,
-      positive_signals: [atom()] | nil,
-      context_sensitivity: float() | nil
-    }
+            type: Prismatic.Epistemic.SelfDeep.Types.observer_model(),
+            attention_focus: [atom()],
+            interpretation_bias: map(),
+            trust_factors: [atom()] | nil,
+            red_flags: [atom()] | nil,
+            positive_signals: [atom()] | nil,
+            context_sensitivity: float() | nil
+          }
 
     @doc """
     Returns predefined observer model for given type.
@@ -773,8 +839,18 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
           weight_endorsements: 0.6
         },
         trust_factors: [:verified_employment, :mutual_connections, :detailed_descriptions],
-        red_flags: [:employment_gaps, :inconsistent_dates, :vague_descriptions, :no_recommendations],
-        positive_signals: [:promotions, :increasing_responsibility, :diverse_skills, :industry_recognition],
+        red_flags: [
+          :employment_gaps,
+          :inconsistent_dates,
+          :vague_descriptions,
+          :no_recommendations
+        ],
+        positive_signals: [
+          :promotions,
+          :increasing_responsibility,
+          :diverse_skills,
+          :industry_recognition
+        ],
         context_sensitivity: 0.7
       }
     end
@@ -782,7 +858,13 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
     def get(:investor) do
       %__MODULE__{
         type: :investor,
-        attention_focus: [:track_record, :network, :domain_expertise, :previous_exits, :board_positions],
+        attention_focus: [
+          :track_record,
+          :network,
+          :domain_expertise,
+          :previous_exits,
+          :board_positions
+        ],
         interpretation_bias: %{
           weight_exits: 0.9,
           weight_network: 0.8,
@@ -798,7 +880,13 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
     def get(:journalist) do
       %__MODULE__{
         type: :journalist,
-        attention_focus: [:inconsistencies, :patterns, :public_statements, :connections, :timeline],
+        attention_focus: [
+          :inconsistencies,
+          :patterns,
+          :public_statements,
+          :connections,
+          :timeline
+        ],
         interpretation_bias: %{
           weight_inconsistencies: 0.9,
           weight_public_record: 0.8,
@@ -814,7 +902,13 @@ defmodule Prismatic.Epistemic.SelfDeep.Types do
     def get(:competitor) do
       %__MODULE__{
         type: :competitor,
-        attention_focus: [:strategy, :capabilities, :weaknesses, :key_personnel, :client_relationships],
+        attention_focus: [
+          :strategy,
+          :capabilities,
+          :weaknesses,
+          :key_personnel,
+          :client_relationships
+        ],
         interpretation_bias: %{
           weight_technical_capabilities: 0.8,
           weight_market_position: 0.7,

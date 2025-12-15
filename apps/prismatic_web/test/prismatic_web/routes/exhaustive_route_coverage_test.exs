@@ -195,8 +195,10 @@ defmodule PrismaticWeb.Routes.ExhaustiveRouteCoverageTest do
 
     # Filter static GET routes (exclude catch-all and special routes)
     @static_get_routes @get_routes
-                       |> Enum.reject(&(String.contains?(&1.path, ":") ||
-                                       String.contains?(&1.path, "*")))
+                       |> Enum.reject(
+                         &(String.contains?(&1.path, ":") ||
+                             String.contains?(&1.path, "*"))
+                       )
                        |> Enum.take(200)
 
     for route <- @static_get_routes do
@@ -227,8 +229,10 @@ defmodule PrismaticWeb.Routes.ExhaustiveRouteCoverageTest do
     @tag :static_post
 
     @static_post_routes @post_routes
-                        |> Enum.reject(&(String.contains?(&1.path, ":") ||
-                                        String.contains?(&1.path, "*")))
+                        |> Enum.reject(
+                          &(String.contains?(&1.path, ":") ||
+                              String.contains?(&1.path, "*"))
+                        )
                         |> Enum.take(100)
 
     for route <- @static_post_routes do
@@ -259,8 +263,10 @@ defmodule PrismaticWeb.Routes.ExhaustiveRouteCoverageTest do
     @tag :static_put
 
     @static_put_routes @put_routes
-                       |> Enum.reject(&(String.contains?(&1.path, ":") ||
-                                       String.contains?(&1.path, "*")))
+                       |> Enum.reject(
+                         &(String.contains?(&1.path, ":") ||
+                             String.contains?(&1.path, "*"))
+                       )
                        |> Enum.take(50)
 
     for route <- @static_put_routes do
@@ -291,8 +297,10 @@ defmodule PrismaticWeb.Routes.ExhaustiveRouteCoverageTest do
     @tag :static_delete
 
     @static_delete_routes @delete_routes
-                          |> Enum.reject(&(String.contains?(&1.path, ":") ||
-                                          String.contains?(&1.path, "*")))
+                          |> Enum.reject(
+                            &(String.contains?(&1.path, ":") ||
+                                String.contains?(&1.path, "*"))
+                          )
                           |> Enum.take(50)
 
     for route <- @static_delete_routes do
@@ -529,8 +537,10 @@ defmodule PrismaticWeb.Routes.ExhaustiveRouteCoverageTest do
                          (String.contains?(to_string(r.plug), "Live") or
                             function_exported?(r.plug, :mount, 3))
                      end)
-                     |> Enum.reject(&(String.contains?(&1.path, ":") ||
-                                     String.contains?(&1.path, "*")))
+                     |> Enum.reject(
+                       &(String.contains?(&1.path, ":") ||
+                           String.contains?(&1.path, "*"))
+                     )
                      |> Enum.take(50)
 
     for route <- @liveview_routes do

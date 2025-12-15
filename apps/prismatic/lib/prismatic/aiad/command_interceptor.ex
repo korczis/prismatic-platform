@@ -64,7 +64,9 @@ defmodule Prismatic.AIAD.CommandInterceptor do
   def on_command_error(command_name, _args, context, error) do
     case Map.get(context, :issue_id) do
       nil ->
-        Logger.error("[CommandInterceptor] Command error without issue tracking: #{inspect(error)}")
+        Logger.error(
+          "[CommandInterceptor] Command error without issue tracking: #{inspect(error)}"
+        )
 
       issue_id ->
         update_issue_with_error(issue_id, command_name, error)
@@ -78,32 +80,64 @@ defmodule Prismatic.AIAD.CommandInterceptor do
 
   @enforced_commands [
     # Core development commands
-    "brainstorm", "code", "explain", "quickstart", "fix", "doc", "test",
+    "brainstorm",
+    "code",
+    "explain",
+    "quickstart",
+    "fix",
+    "doc",
+    "test",
 
     # Architecture and planning
-    "architect", "analyze", "focus", "evolve", "svihadlo",
+    "architect",
+    "analyze",
+    "focus",
+    "evolve",
+    "svihadlo",
 
     # Intelligence and investigation
-    "investigate", "email-osint", "google-hacking", "osint-engines",
-    "ghost-recon", "delta-force", "navy-seal", "green-beret",
+    "investigate",
+    "email-osint",
+    "google-hacking",
+    "osint-engines",
+    "ghost-recon",
+    "delta-force",
+    "navy-seal",
+    "green-beret",
 
     # Operations and deployment
-    "orchestrate", "optimize", "refactor", "ui-enhance", "security-audit",
-    "perf-profile", "validate", "health", "deploy",
+    "orchestrate",
+    "optimize",
+    "refactor",
+    "ui-enhance",
+    "security-audit",
+    "perf-profile",
+    "validate",
+    "health",
+    "deploy",
 
     # Crisis management
-    "emergency", "archer-supreme", "supreme-coordinator",
+    "emergency",
+    "archer-supreme",
+    "supreme-coordinator",
 
     # Quality and maintenance
-    "quality-enforce", "mycelialize", "evolve"
+    "quality-enforce",
+    "mycelialize",
+    "evolve"
   ]
 
   @exempted_commands [
     # Simple status commands
-    "help", "status", "version", "list",
+    "help",
+    "status",
+    "version",
+    "list",
 
     # Internal system commands that shouldn't create external issues
-    "debug", "test-internal", "config-check"
+    "debug",
+    "test-internal",
+    "config-check"
   ]
 
   defp should_enforce_command?(command_name) do
@@ -134,14 +168,17 @@ defmodule Prismatic.AIAD.CommandInterceptor do
 
     case BrutalEnforcer.enforce_issue_creation(:command, command_context, metadata) do
       {:ok, issue} ->
-        Logger.info("[CommandInterceptor] Issue ##{issue.external_id} created for #{command_name}")
+        Logger.info(
+          "[CommandInterceptor] Issue ##{issue.external_id} created for #{command_name}"
+        )
 
-        enhanced_context = Map.merge(context, %{
-          issue_id: issue.id,
-          external_issue_id: issue.external_id,
-          issue_title: issue.title,
-          enforcement_success: true
-        })
+        enhanced_context =
+          Map.merge(context, %{
+            issue_id: issue.id,
+            external_issue_id: issue.external_id,
+            issue_title: issue.title,
+            enforcement_success: true
+          })
 
         {:ok, enhanced_context}
 
@@ -192,16 +229,12 @@ defmodule Prismatic.AIAD.CommandInterceptor do
     case command_name do
       # Quick commands (< 5 minutes)
       name when name in ["status", "list", "help"] -> :quick
-
       # Medium commands (5-30 minutes)
       name when name in ["fix", "explain", "doc"] -> :medium
-
       # Long commands (30 minutes - 2 hours)
       name when name in ["code", "architect", "investigate"] -> :long
-
       # Extended commands (> 2 hours)
       name when name in ["evolve", "archer-supreme", "orchestrate"] -> :extended
-
       # Default to medium for unknown commands
       _ -> :medium
     end
@@ -211,23 +244,21 @@ defmodule Prismatic.AIAD.CommandInterceptor do
     case command_name do
       # Simple commands
       name when name in ["help", "status", "doc"] -> :simple
-
       # Medium complexity
       name when name in ["fix", "code", "explain"] -> :medium
-
       # Complex commands
       name when name in ["architect", "investigate", "orchestrate"] -> :complex
-
       # Ultra-complex
       name when name in ["archer-supreme", "evolve"] -> :ultra
-
       # Default
       _ -> :medium
     end
   end
 
   defp update_issue_with_results(issue_id, command_name, results) do
-    Logger.info("[CommandInterceptor] Updating issue #{issue_id} with results for #{command_name}")
+    Logger.info(
+      "[CommandInterceptor] Updating issue #{issue_id} with results for #{command_name}"
+    )
 
     update_data = %{
       status: :done,

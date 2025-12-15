@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.CerResultsLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   alias PrismaticCer.Reports
@@ -38,8 +39,7 @@ defmodule PrismaticWeb.CerResultsLiveTest do
 
     test "displays empty state when no reports", %{conn: conn} do
       # Delete all reports
-      Reports.list_reports() |> Enum.each(&Reports.delete_report(&1.id))
-
+      Enum.each(Reports.list_reports(), &Reports.delete_report(&1.id))
       {:ok, _view, html} = live(conn, ~p"/cer/results")
 
       assert html =~ "Žádné výsledky"

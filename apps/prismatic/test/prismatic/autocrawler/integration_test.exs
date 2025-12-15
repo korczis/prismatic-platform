@@ -73,7 +73,8 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
         domains: ["httpbin.org"],
         max_pages: 20,
         max_depth: 3,
-        rate_limit: 5,  # 5 requests/second
+        # 5 requests/second
+        rate_limit: 5,
         ml_enabled: true,
         evidence_tracking: true
       }
@@ -103,7 +104,9 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
         assert verify_evidence_integrity(entry)
       end
 
-      Logger.info("✅ Complete E2E workflow validated: #{results.pages_crawled} pages, #{results.ml_classifications} classifications")
+      Logger.info(
+        "✅ Complete E2E workflow validated: #{results.pages_crawled} pages, #{results.ml_classifications} classifications"
+      )
     end
 
     test "fault tolerance under network failures" do
@@ -127,7 +130,8 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
       assert Process.alive?(Process.whereis(FetchSupervisor))
 
       {:ok, status} = Orchestrator.get_status(run_id)
-      assert status.errors > 0  # Should have recorded failures
+      # Should have recorded failures
+      assert status.errors > 0
       assert status.state in [:running, :completed, :failed]
 
       Logger.info("✅ Fault tolerance validated: #{status.errors} errors handled gracefully")
@@ -159,7 +163,9 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
         # Validate confidence threshold
         assert classification.confidence >= 0.6
 
-        Logger.info("✅ ML classification: #{url} → #{classification.page_type} (#{Float.round(classification.confidence, 2)})")
+        Logger.info(
+          "✅ ML classification: #{url} → #{classification.page_type} (#{Float.round(classification.confidence, 2)})"
+        )
       end
     end
 
@@ -172,7 +178,8 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
         domains: ["httpbin.org"],
         max_pages: 50,
         max_depth: 3,
-        rate_limit: 10,  # Higher throughput
+        # Higher throughput
+        rate_limit: 10,
         ml_enabled: true,
         performance_monitoring: true
       }
@@ -180,7 +187,8 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
       assert {:ok, run_id} = Orchestrator.start_crawl(run_config)
 
       # Monitor performance metrics during crawling
-      performance_samples = collect_performance_samples(run_id, 30)  # 30 seconds
+      # 30 seconds
+      performance_samples = collect_performance_samples(run_id, 30)
 
       wait_for_completion(run_id, @test_config.crawl_timeout)
 
@@ -201,7 +209,9 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
       assert memory_increase_mb <= @test_config.performance_thresholds.memory_limit_mb,
              "Memory usage exceeded: #{Float.round(memory_increase_mb, 1)} MB > #{@test_config.performance_thresholds.memory_limit_mb} MB"
 
-      Logger.info("✅ Performance validated: #{Float.round(pages_per_second, 2)} pages/sec, #{Float.round(memory_increase_mb, 1)} MB memory")
+      Logger.info(
+        "✅ Performance validated: #{Float.round(pages_per_second, 2)} pages/sec, #{Float.round(memory_increase_mb, 1)} MB memory"
+      )
     end
 
     test "template clustering accuracy" do
@@ -214,21 +224,24 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
         generate_article_page("Article 2", "Content 2")
       ]
 
-      features_list = Enum.map(test_pages, fn html ->
-        {:ok, features} = Parser.extract_features(html, "http://test.com")
-        features
-      end)
+      features_list =
+        Enum.map(test_pages, fn html ->
+          {:ok, features} = Parser.extract_features(html, "http://test.com")
+          features
+        end)
 
       # Cluster templates
       {:ok, clusters} = TemplateClustering.cluster_templates(features_list)
 
       # Should identify 2 main clusters (product vs article)
       assert length(clusters) >= 2
-      assert length(clusters) <= 4  # Allow for some variation
+      # Allow for some variation
+      assert length(clusters) <= 4
 
       # Verify cluster quality
       for cluster <- clusters do
-        assert cluster.similarity >= 0.7  # High intra-cluster similarity
+        # High intra-cluster similarity
+        assert cluster.similarity >= 0.7
         assert !Enum.empty?(cluster.members)
       end
 
@@ -262,7 +275,9 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
       # Verify tamper detection
       refute verify_evidence_integrity(tampered_entry)
 
-      Logger.info("✅ Evidence integrity: #{length(evidence_entries)} entries verified, tamper detection working")
+      Logger.info(
+        "✅ Evidence integrity: #{length(evidence_entries)} entries verified, tamper detection working"
+      )
     end
 
     test "rule induction from crawled data" do
@@ -302,19 +317,21 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
       ]
 
       # Start concurrent crawls
-      run_ids = Enum.map(configs, fn config ->
-        {:ok, run_id} = Orchestrator.start_crawl(config)
-        run_id
-      end)
+      run_ids =
+        Enum.map(configs, fn config ->
+          {:ok, run_id} = Orchestrator.start_crawl(config)
+          run_id
+        end)
 
       # Wait for all to complete
       Enum.each(run_ids, &wait_for_completion(&1, 60_000))
 
       # Verify isolation - each crawl should have independent results
-      results_list = Enum.map(run_ids, fn run_id ->
-        {:ok, results} = Orchestrator.get_results(run_id)
-        results
-      end)
+      results_list =
+        Enum.map(run_ids, fn run_id ->
+          {:ok, results} = Orchestrator.get_results(run_id)
+          results
+        end)
 
       # Each should have crawled pages
       Enum.each(results_list, fn results ->
@@ -331,7 +348,9 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
       assert length(all_evidence_ids) == length(unique_evidence_ids),
              "Evidence IDs should be unique across concurrent crawls"
 
-      Logger.info("✅ Concurrent crawl isolation: #{length(run_ids)} crawls completed independently")
+      Logger.info(
+        "✅ Concurrent crawl isolation: #{length(run_ids)} crawls completed independently"
+      )
     end
   end
 
@@ -418,6 +437,7 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
       evidence_types = evidence_entries |> Enum.map(& &1.evidence_type) |> Enum.uniq()
 
       expected_types = [:source, :processing, :decision, :quality]
+
       for expected_type <- expected_types do
         assert expected_type in evidence_types,
                "Missing evidence type: #{expected_type}"
@@ -427,7 +447,9 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
       timestamps = Enum.map(evidence_entries, & &1.timestamp)
       assert timestamps == Enum.sort(timestamps), "Evidence entries not in chronological order"
 
-      Logger.info("✅ Audit trail complete: #{length(evidence_entries)} evidence entries, #{length(evidence_types)} types")
+      Logger.info(
+        "✅ Audit trail complete: #{length(evidence_entries)} evidence entries, #{length(evidence_types)} types"
+      )
     end
   end
 
@@ -444,12 +466,19 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
     end
 
     case Orchestrator.get_status(run_id) do
-      {:ok, %{state: :completed}} -> :ok
-      {:ok, %{state: :failed}} -> flunk("Crawl #{run_id} failed")
-      {:ok, %{state: :shutdown}} -> :ok
+      {:ok, %{state: :completed}} ->
+        :ok
+
+      {:ok, %{state: :failed}} ->
+        flunk("Crawl #{run_id} failed")
+
+      {:ok, %{state: :shutdown}} ->
+        :ok
+
       {:ok, _} ->
         :timer.sleep(500)
         wait_for_completion_loop(run_id, end_time)
+
       {:error, reason} ->
         flunk("Failed to get status for #{run_id}: #{inspect(reason)}")
     end
@@ -466,10 +495,13 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
     end
 
     case Orchestrator.get_status(run_id) do
-      {:ok, %{state: ^target_state}} -> :ok
+      {:ok, %{state: ^target_state}} ->
+        :ok
+
       {:ok, _} ->
         :timer.sleep(200)
         wait_for_state_loop(run_id, target_state, end_time)
+
       {:error, reason} ->
         flunk("Failed to get status for #{run_id}: #{inspect(reason)}")
     end
@@ -498,8 +530,10 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
             memory_mb: :erlang.memory(:total) / 1_024 / 1_024,
             cpu_usage: get_cpu_usage()
           }
+
           :timer.sleep(1000)
           collect_samples_loop(run_id, end_time, [sample | samples])
+
         {:error, _} ->
           samples
       end

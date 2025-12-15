@@ -143,7 +143,9 @@ defmodule Prismatic.Labs.VisitorIntelligenceTest do
 
       for {ip, expected_company} <- test_cases do
         {:ok, result} = Labs.visitor_intelligence_lookup(ip)
-        assert result.lookup.company == expected_company, "Expected #{expected_company} for #{ip}, got #{result.lookup.company}"
+
+        assert result.lookup.company == expected_company,
+               "Expected #{expected_company} for #{ip}, got #{result.lookup.company}"
       end
     end
   end

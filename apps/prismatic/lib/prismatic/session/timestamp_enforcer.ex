@@ -32,7 +32,8 @@ defmodule Prismatic.Session.TimestampEnforcer do
       {:ok, ".claude/session-context/2025-12-13T171542-123ms-archer-supreme-mission-session.md"}
 
   """
-  def create_context_file(description, content) when is_binary(description) and is_binary(content) do
+  def create_context_file(description, content)
+      when is_binary(description) and is_binary(content) do
     # Generate pedantic millisecond precision filename
     filename = Timestamp.session_filename(description) <> "-session.md"
     filepath = Path.join(@session_context_dir, filename)
@@ -73,22 +74,30 @@ defmodule Prismatic.Session.TimestampEnforcer do
     violations = []
     compliant = []
 
-    results = Enum.reduce(session_files, {violations, compliant}, fn filename, {v_acc, c_acc} ->
-      case Timestamp.validate_session_filename(filename) do
-        {:ok, _datetime} ->
-          {v_acc, [filename | c_acc]}
-        {:error, _reason} ->
-          {[filename | v_acc], c_acc}
-      end
-    end)
+    results =
+      Enum.reduce(session_files, {violations, compliant}, fn filename, {v_acc, c_acc} ->
+        case Timestamp.validate_session_filename(filename) do
+          {:ok, _datetime} ->
+            {v_acc, [filename | c_acc]}
+
+          {:error, _reason} ->
+            {[filename | v_acc], c_acc}
+        end
+      end)
 
     case results do
       {[], compliant} ->
-        Logger.info("[TimestampEnforcer] ✅ ALL session files are PEDANTIC compliant (#{length(compliant)} files)")
+        Logger.info(
+          "[TimestampEnforcer] ✅ ALL session files are PEDANTIC compliant (#{length(compliant)} files)"
+        )
+
         {:compliant, compliant}
 
       {violations, compliant} ->
-        Logger.warning("[TimestampEnforcer] ⚠️ VIOLATIONS detected: #{length(violations)} non-compliant files")
+        Logger.warning(
+          "[TimestampEnforcer] ⚠️ VIOLATIONS detected: #{length(violations)} non-compliant files"
+        )
+
         {:violations, violations, compliant}
     end
   end
@@ -112,12 +121,13 @@ defmodule Prismatic.Session.TimestampEnforcer do
         {:no_migration_needed, []}
 
       {:violations, violations, _compliant} ->
-        migrations = Enum.map(violations, fn filename ->
-          case Timestamp.migrate_session_filename(filename) do
-            {:ok, new_filename} -> {filename, new_filename}
-            {:error, reason} -> {filename, {:error, reason}}
-          end
-        end)
+        migrations =
+          Enum.map(violations, fn filename ->
+            case Timestamp.migrate_session_filename(filename) do
+              {:ok, new_filename} -> {filename, new_filename}
+              {:error, reason} -> {filename, {:error, reason}}
+            end
+          end)
 
         if dry_run do
           Logger.info("[TimestampEnforcer] 🔍 DRY RUN: Would migrate #{length(migrations)} files")
@@ -153,7 +163,10 @@ defmodule Prismatic.Session.TimestampEnforcer do
         {:ok, :enforcement_passed}
 
       {:error, reason} ->
-        Logger.error("[TimestampEnforcer] ❌ PEDANTIC enforcement FAILED for: #{operation} - #{reason}")
+        Logger.error(
+          "[TimestampEnforcer] ❌ PEDANTIC enforcement FAILED for: #{operation} - #{reason}"
+        )
+
         {:error, :enforcement_failed, reason}
     end
   end
@@ -221,6 +234,7 @@ defmodule Prismatic.Session.TimestampEnforcer do
 
   defp add_precision_header(content) do
     timestamp = pedantic_timestamp(:iso8601)
+
     precision_header = """
     <!-- PEDANTIC TIMESTAMP PRECISION ENFORCED -->
     <!-- Generated: #{timestamp} -->
@@ -243,30 +257,34 @@ defmodule Prismatic.Session.TimestampEnforcer do
   end
 
   defp perform_migrations(migrations) do
-    results = Enum.map(migrations, fn
-      {old_filename, new_filename} when is_binary(new_filename) ->
-        old_path = Path.join(@session_context_dir, old_filename)
-        new_path = Path.join(@session_context_dir, new_filename)
+    results =
+      Enum.map(migrations, fn
+        {old_filename, new_filename} when is_binary(new_filename) ->
+          old_path = Path.join(@session_context_dir, old_filename)
+          new_path = Path.join(@session_context_dir, new_filename)
 
-        case File.rename(old_path, new_path) do
-          :ok ->
-            Logger.info("[TimestampEnforcer] ✅ Migrated: #{old_filename} → #{new_filename}")
-            {:ok, old_filename, new_filename}
+          case File.rename(old_path, new_path) do
+            :ok ->
+              Logger.info("[TimestampEnforcer] ✅ Migrated: #{old_filename} → #{new_filename}")
+              {:ok, old_filename, new_filename}
 
-          {:error, reason} ->
-            Logger.error("[TimestampEnforcer] ❌ Migration failed: #{old_filename} - #{reason}")
-            {:error, old_filename, reason}
-        end
+            {:error, reason} ->
+              Logger.error("[TimestampEnforcer] ❌ Migration failed: #{old_filename} - #{reason}")
+              {:error, old_filename, reason}
+          end
 
-      {old_filename, {:error, reason}} ->
-        Logger.error("[TimestampEnforcer] ❌ Cannot migrate: #{old_filename} - #{reason}")
-        {:error, old_filename, reason}
-    end)
+        {old_filename, {:error, reason}} ->
+          Logger.error("[TimestampEnforcer] ❌ Cannot migrate: #{old_filename} - #{reason}")
+          {:error, old_filename, reason}
+      end)
 
     successful = Enum.filter(results, &match?({:ok, _, _}, &1))
     failed = Enum.filter(results, &match?({:error, _, _}, &1))
 
-    Logger.info("[TimestampEnforcer] Migration complete: #{length(successful)} successful, #{length(failed)} failed")
+    Logger.info(
+      "[TimestampEnforcer] Migration complete: #{length(successful)} successful, #{length(failed)} failed"
+    )
+
     {:migrated, successful, failed}
   end
 
@@ -292,32 +310,40 @@ defmodule Prismatic.Session.TimestampEnforcer do
     violations = []
     total_checked = 0
 
-    results = Enum.reduce(directories_to_check, {violations, total_checked}, fn dir, {v_acc, t_acc} ->
-      case File.ls(dir) do
-        {:ok, files} ->
-          md_files = Enum.filter(files, &String.ends_with?(&1, ".md"))
+    results =
+      Enum.reduce(directories_to_check, {violations, total_checked}, fn dir, {v_acc, t_acc} ->
+        case File.ls(dir) do
+          {:ok, files} ->
+            md_files = Enum.filter(files, &String.ends_with?(&1, ".md"))
 
-          file_violations = Enum.filter(md_files, fn filename ->
-            case validate_file_timestamp_precision(dir, filename) do
-              {:ok, _} -> false
-              {:error, _} -> true
-            end
-          end)
+            file_violations =
+              Enum.filter(md_files, fn filename ->
+                case validate_file_timestamp_precision(dir, filename) do
+                  {:ok, _} -> false
+                  {:error, _} -> true
+                end
+              end)
 
-          {v_acc ++ Enum.map(file_violations, &Path.join(dir, &1)), t_acc + length(md_files)}
+            {v_acc ++ Enum.map(file_violations, &Path.join(dir, &1)), t_acc + length(md_files)}
 
-        {:error, _reason} ->
-          {v_acc, t_acc}
-      end
-    end)
+          {:error, _reason} ->
+            {v_acc, t_acc}
+        end
+      end)
 
     case results do
       {[], total} ->
-        Logger.info("[TimestampEnforcer] ✅ ALL transitive dependencies PEDANTIC compliant (#{total} files)")
+        Logger.info(
+          "[TimestampEnforcer] ✅ ALL transitive dependencies PEDANTIC compliant (#{total} files)"
+        )
+
         {:compliant, total}
 
       {violations, total} ->
-        Logger.warning("[TimestampEnforcer] ⚠️ Transitive dependency violations: #{length(violations)}/#{total}")
+        Logger.warning(
+          "[TimestampEnforcer] ⚠️ Transitive dependency violations: #{length(violations)}/#{total}"
+        )
+
         {:violations, violations}
     end
   end
@@ -330,9 +356,11 @@ defmodule Prismatic.Session.TimestampEnforcer do
     else
       # For other directories, check if file contains timestamps
       filepath = Path.join(dir, filename)
+
       case File.read(filepath) do
         {:ok, content} ->
           validate_content_timestamp_precision(content)
+
         {:error, reason} ->
           {:error, reason}
       end
@@ -346,16 +374,22 @@ defmodule Prismatic.Session.TimestampEnforcer do
 
     timestamps = Regex.scan(iso_pattern, content)
 
-    violations = Enum.filter(timestamps, fn [timestamp] ->
-      case DateTime.from_iso8601(timestamp) do
-        {:ok, datetime, _offset} ->
-          case Timestamp.validate_precision(datetime) do
-            {:ok, :millisecond} -> false  # Compliant
-            {:error, _} -> true  # Violation
-          end
-        {:error, _} -> true  # Invalid timestamp is also violation
-      end
-    end)
+    violations =
+      Enum.filter(timestamps, fn [timestamp] ->
+        case DateTime.from_iso8601(timestamp) do
+          {:ok, datetime, _offset} ->
+            case Timestamp.validate_precision(datetime) do
+              # Compliant
+              {:ok, :millisecond} -> false
+              # Violation
+              {:error, _} -> true
+            end
+
+          # Invalid timestamp is also violation
+          {:error, _} ->
+            true
+        end
+      end)
 
     if Enum.empty?(violations) do
       {:ok, :compliant}
@@ -364,4 +398,3 @@ defmodule Prismatic.Session.TimestampEnforcer do
     end
   end
 end
-

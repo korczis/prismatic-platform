@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={assigns[:current_scope]} current_user={@current_user}>
+    <Layouts.app flash={@flash} current_scope={Map.get(assigns, :current_scope)} current_user={@current_user}>
       <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-100 dark:from-gray-900 dark:to-purple-900">
         <!-- Security Warning Header -->
         <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg">

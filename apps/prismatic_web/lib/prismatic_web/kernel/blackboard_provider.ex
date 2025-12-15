@@ -117,6 +117,7 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
           |> :ets.foldl(
             fn entry, acc ->
               formatted = format_entry(entry)
+
               if passes_filters?(formatted, namespace_filter, key_pattern) do
                 [formatted | acc]
               else
@@ -378,13 +379,16 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
   # Helper for :ets.foldl filtering
   defp passes_filters?(_entry, nil, nil), do: true
   defp passes_filters?(entry, namespace_filter, nil), do: entry.namespace == namespace_filter
+
   defp passes_filters?(entry, nil, key_pattern) do
     pattern = key_pattern |> String.replace("*", ".*") |> then(&("^" <> &1 <> "$"))
+
     case Regex.compile(pattern) do
       {:ok, regex} -> Regex.match?(regex, entry.key)
       {:error, _} -> true
     end
   end
+
   defp passes_filters?(entry, namespace_filter, key_pattern) do
     passes_filters?(entry, namespace_filter, nil) and passes_filters?(entry, nil, key_pattern)
   end

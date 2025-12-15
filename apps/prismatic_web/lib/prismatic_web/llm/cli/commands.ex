@@ -99,7 +99,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
 
   defp handle_backend("", state) do
     backend = state.backend_info.name
-    status = state.backend_info[:status] || :unknown
+    status = Map.get(state.backend_info, :status) || :unknown
 
     status_indicator =
       case status do
@@ -109,7 +109,10 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
         _ -> "#{IO.ANSI.yellow()}●#{IO.ANSI.reset()}"
       end
 
-    IO.puts("\n  #{IO.ANSI.yellow()}Current backend:#{IO.ANSI.reset()} #{format_backend(backend)} #{status_indicator}\n")
+    IO.puts(
+      "\n  #{IO.ANSI.yellow()}Current backend:#{IO.ANSI.reset()} #{format_backend(backend)} #{status_indicator}\n"
+    )
+
     {:continue, state}
   end
 
@@ -132,12 +135,14 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
       new_config = Map.put(state.config, :backend, backend)
       new_state = %{state | config: new_config, backend_info: backend_info}
 
-      case backend_info[:status] do
+      case Map.get(backend_info, :status) do
         status when status in [:healthy, :configured] ->
           IO.puts("\n  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Backend switched to: #{format_backend(backend)}\n")
 
         _ ->
-          IO.puts("\n  #{IO.ANSI.yellow()}!#{IO.ANSI.reset()} Backend set to #{format_backend(backend)} (#{backend_info[:error] || "not available"})\n")
+          IO.puts(
+            "\n  #{IO.ANSI.yellow()}!#{IO.ANSI.reset()} Backend set to #{format_backend(backend)} (#{Map.get(backend_info, :error) || "not available"})\n"
+          )
       end
 
       {:continue, new_state}
@@ -149,10 +154,12 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
   end
 
   defp handle_models(state) do
-    models = state.backend_info[:models] || []
+    models = Map.get(state.backend_info, :models) || []
 
     if length(models) > 0 do
-      IO.puts("\n  #{IO.ANSI.yellow()}Available models for #{format_backend(state.backend_info.name)}:#{IO.ANSI.reset()}")
+      IO.puts(
+        "\n  #{IO.ANSI.yellow()}Available models for #{format_backend(state.backend_info.name)}:#{IO.ANSI.reset()}"
+      )
 
       Enum.each(models, fn model ->
         current = if model == state.config.model, do: " #{IO.ANSI.green()}(current)#{IO.ANSI.reset()}", else: ""
@@ -208,7 +215,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
         temperature: state.config.temperature
       },
       messages: state.messages,
-      saved_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      saved_at: DateTime.to_iso8601(DateTime.utc_now())
     }
 
     case File.write(filename, Jason.encode!(data, pretty: true)) do
@@ -267,18 +274,21 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
   @valid_roles [:system, :user, :assistant, :tool]
 
   defp safe_role_atom(nil), do: :user
+
   defp safe_role_atom(role_str) when is_binary(role_str) do
-    try do
-      atom_role = String.to_existing_atom(role_str)
-      if atom_role in @valid_roles do
-        atom_role
-      else
-        :user  # Default to :user for unknown roles
-      end
-    rescue
-      ArgumentError -> :user  # Default to :user for non-existent atoms
+    atom_role = String.to_existing_atom(role_str)
+
+    if atom_role in @valid_roles do
+      atom_role
+    else
+      # Default to :user for unknown roles
+      :user
     end
+  rescue
+    # Default to :user for non-existent atoms
+    ArgumentError -> :user
   end
+
   defp safe_role_atom(_), do: :user
 
   defp handle_config(state) do

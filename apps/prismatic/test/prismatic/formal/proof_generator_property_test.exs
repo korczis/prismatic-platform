@@ -78,10 +78,11 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
   def domain_list_gen do
     gen all(
           count <- integer(2..5),
-          domains <- uniq_list_of(
-            member_of([:osint, :legal, :financial, :storage, :web, :agents, :mcp, :ir]),
-            length: count
-          )
+          domains <-
+            uniq_list_of(
+              member_of([:osint, :legal, :financial, :storage, :web, :agents, :mcp, :ir]),
+              length: count
+            )
         ) do
       domains
     end
@@ -146,8 +147,9 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
           end)
 
         ids = Enum.map(proofs, & &1.id)
+
         assert length(ids) == length(Enum.uniq(ids)),
-          "Duplicate IDs found: #{inspect(ids -- Enum.uniq(ids))}"
+               "Duplicate IDs found: #{inspect(ids -- Enum.uniq(ids))}"
       end
     end
 
@@ -176,7 +178,7 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
 
         # ID format: proof-{timestamp}-{random_hex}
         assert String.match?(proof.id, ~r/^proof-\d+-[a-f0-9]+$/),
-          "ID #{proof.id} does not match expected format"
+               "ID #{proof.id} does not match expected format"
       end
     end
   end
@@ -286,21 +288,24 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
             ) do
         restart_proof_generator()
 
-        {:ok, proof} = case gen_type do
-          :quality -> ProofGenerator.generate_quality_invariant(name)
-          :agent -> ProofGenerator.generate_agent_safety(agent_id)
-          :pipeline -> ProofGenerator.generate_pipeline_invariant(name)
-        end
+        {:ok, proof} =
+          case gen_type do
+            :quality -> ProofGenerator.generate_quality_invariant(name)
+            :agent -> ProofGenerator.generate_agent_safety(agent_id)
+            :pipeline -> ProofGenerator.generate_pipeline_invariant(name)
+          end
 
         code = proof.lean4_code
 
         # All Lean4 code must have these elements
         assert String.contains?(code, "namespace"),
-          "Missing namespace in #{gen_type} proof"
+               "Missing namespace in #{gen_type} proof"
+
         assert String.contains?(code, "end"),
-          "Missing end statement in #{gen_type} proof"
+               "Missing end statement in #{gen_type} proof"
+
         assert String.contains?(code, "theorem") or String.contains?(code, "def"),
-          "Missing theorem/def in #{gen_type} proof"
+               "Missing theorem/def in #{gen_type} proof"
       end
     end
 
@@ -316,8 +321,9 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
 
         for property <- properties do
           expected_theorem = "#{property}_proof"
+
           assert String.contains?(code, expected_theorem),
-            "Missing theorem #{expected_theorem} for property #{property}"
+                 "Missing theorem #{expected_theorem} for property #{property}"
         end
       end
     end
@@ -334,11 +340,11 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
         code = proof.lean4_code
 
         assert String.contains?(code, "def step_order"),
-          "Missing step_order definition"
+               "Missing step_order definition"
 
         for i <- 0..(step_count - 1) do
           assert String.contains?(code, "step#{i}"),
-            "Missing step#{i} in step definitions"
+                 "Missing step#{i} in step definitions"
         end
       end
     end
@@ -352,7 +358,7 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
 
         for domain <- domains do
           assert String.contains?(code, "| #{domain}"),
-            "Missing domain #{domain} in Domain inductive type"
+                 "Missing domain #{domain} in Domain inductive type"
         end
       end
     end
@@ -398,11 +404,12 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
             ) do
         restart_proof_generator()
 
-        {:ok, proof} = ProofGenerator.generate_cross_domain_safety(
-          domains,
-          :isolation,
-          isolation_level: level
-        )
+        {:ok, proof} =
+          ProofGenerator.generate_cross_domain_safety(
+            domains,
+            :isolation,
+            isolation_level: level
+          )
 
         assert proof.metadata.isolation_level == level
         assert String.contains?(proof.lean4_code, to_string(level))
@@ -416,7 +423,8 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
             ) do
         restart_proof_generator()
 
-        {:ok, proof} = ProofGenerator.generate_termination_proof(func_spec, ranking_function: ranking)
+        {:ok, proof} =
+          ProofGenerator.generate_termination_proof(func_spec, ranking_function: ranking)
 
         assert proof.metadata.ranking_function == ranking
       end
@@ -435,10 +443,11 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
             ) do
         restart_proof_generator()
 
-        proofs = Enum.map(names, fn name ->
-          {:ok, proof} = ProofGenerator.generate_quality_invariant(name)
-          proof
-        end)
+        proofs =
+          Enum.map(names, fn name ->
+            {:ok, proof} = ProofGenerator.generate_quality_invariant(name)
+            proof
+          end)
 
         for proof <- proofs do
           case :ets.lookup(@ets_table, proof.id) do
@@ -446,6 +455,7 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
               assert cached.id == proof.id
               assert cached.lean4_code == proof.lean4_code
               assert cached.category == proof.category
+
             [] ->
               flunk("Proof #{proof.id} not found in ETS")
           end
@@ -465,7 +475,7 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
         ets_count = :ets.info(@ets_table, :size)
 
         assert length(proofs) == ets_count,
-          "Mismatch: GenServer has #{length(proofs)}, ETS has #{ets_count}"
+               "Mismatch: GenServer has #{length(proofs)}, ETS has #{ets_count}"
       end
     end
 
@@ -539,10 +549,11 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
             ) do
         restart_proof_generator()
 
-        proofs = Enum.map(1..gen_count, fn i ->
-          {:ok, proof} = ProofGenerator.generate_quality_invariant(:"rate_test_#{i}")
-          proof
-        end)
+        proofs =
+          Enum.map(1..gen_count, fn i ->
+            {:ok, proof} = ProofGenerator.generate_quality_invariant(:"rate_test_#{i}")
+            proof
+          end)
 
         verify_count = round(gen_count * verify_ratio)
 
@@ -573,12 +584,13 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
             ) do
         restart_proof_generator()
 
-        {:ok, proof} = case gen_type do
-          :quality -> ProofGenerator.generate_quality_invariant(name)
-          :agent -> ProofGenerator.generate_agent_safety(agent_id)
-          :pipeline -> ProofGenerator.generate_pipeline_invariant(name)
-          :termination -> ProofGenerator.generate_termination_proof(%{name: "func", params: []})
-        end
+        {:ok, proof} =
+          case gen_type do
+            :quality -> ProofGenerator.generate_quality_invariant(name)
+            :agent -> ProofGenerator.generate_agent_safety(agent_id)
+            :pipeline -> ProofGenerator.generate_pipeline_invariant(name)
+            :termination -> ProofGenerator.generate_termination_proof(%{name: "func", params: []})
+          end
 
         assert proof.status == :pending
         assert proof.verified_at == nil
@@ -598,6 +610,7 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
           {:ok, :verified} ->
             assert updated.status == :verified
             assert %DateTime{} = updated.verified_at
+
           {:error, :incomplete_proof} ->
             assert updated.status == :failed
         end
@@ -617,11 +630,14 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
       check all(count <- integer(5..20)) do
         restart_proof_generator()
 
-        tasks = Enum.map(1..count, fn i ->
-          Task.async(fn ->
-            ProofGenerator.generate_quality_invariant(:"concurrent_#{i}_#{:rand.uniform(10000)}")
+        tasks =
+          Enum.map(1..count, fn i ->
+            Task.async(fn ->
+              ProofGenerator.generate_quality_invariant(
+                :"concurrent_#{i}_#{:rand.uniform(10000)}"
+              )
+            end)
           end)
-        end)
 
         results = Task.await_many(tasks, 10_000)
 
@@ -647,18 +663,20 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
         end)
 
         # Concurrent writes
-        write_tasks = Enum.map(1..write_count, fn i ->
-          Task.async(fn ->
-            ProofGenerator.generate_quality_invariant(:"write_#{i}_#{:rand.uniform(10000)}")
+        write_tasks =
+          Enum.map(1..write_count, fn i ->
+            Task.async(fn ->
+              ProofGenerator.generate_quality_invariant(:"write_#{i}_#{:rand.uniform(10000)}")
+            end)
           end)
-        end)
 
         # Concurrent reads
-        read_tasks = Enum.map(1..read_count, fn _ ->
-          Task.async(fn ->
-            ProofGenerator.get_proofs()
+        read_tasks =
+          Enum.map(1..read_count, fn _ ->
+            Task.async(fn ->
+              ProofGenerator.get_proofs()
+            end)
           end)
-        end)
 
         # Wait for all
         write_results = Task.await_many(write_tasks, 10_000)
@@ -721,13 +739,15 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
       check all(count <- integer(2..8)) do
         restart_proof_generator()
 
-        proofs = Enum.map(1..count, fn i ->
-          {:ok, proof} = ProofGenerator.generate_quality_invariant(:"status_filter_#{i}")
-          proof
-        end)
+        proofs =
+          Enum.map(1..count, fn i ->
+            {:ok, proof} = ProofGenerator.generate_quality_invariant(:"status_filter_#{i}")
+            proof
+          end)
 
         # Verify half
         verify_count = div(count, 2)
+
         proofs
         |> Enum.take(verify_count)
         |> Enum.each(&ProofGenerator.verify_proof(&1.id))
@@ -752,7 +772,9 @@ defmodule Prismatic.Formal.ProofGeneratorPropertyTest do
 
   defp restart_proof_generator do
     case GenServer.whereis(ProofGenerator) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         GenServer.stop(pid, :normal, 5000)
         Process.sleep(50)

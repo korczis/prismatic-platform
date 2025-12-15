@@ -88,7 +88,7 @@ defmodule Mix.Tasks.Quality.Hbfs do
     start_time = System.monotonic_time(:millisecond)
 
     # Print header
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       print_header()
     end
 
@@ -104,19 +104,19 @@ defmodule Mix.Tasks.Quality.Hbfs do
     duration = end_time - start_time
 
     # Output results
-    if opts[:json] do
+    if Map.get(opts, :json) do
       output_json(results, scores, total_score, duration)
     else
       output_formatted(results, scores, total_score, duration, opts)
     end
 
     # Save baseline if requested
-    if opts[:save_baseline] do
+    if Map.get(opts, :save_baseline) do
       save_baseline(results, scores, total_score)
     end
 
     # Compare with baseline if requested
-    if opts[:compare] do
+    if Map.get(opts, :compare) do
       compare_with_baseline(scores, total_score)
     end
 
@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Quality.Hbfs do
   # ============================================================================
 
   defp run_hbfs_assessment(opts) do
-    quick_mode = opts[:quick] || false
+    quick_mode = Map.get(opts, :quick, false)
 
     %{
       harder: assess_harder(quick_mode),
@@ -594,7 +594,7 @@ defmodule Mix.Tasks.Quality.Hbfs do
   end
 
   defp output_formatted(results, scores, total_score, duration, opts) do
-    verbose = opts[:verbose] || false
+    verbose = Map.get(opts, :verbose, false)
 
     # HARDER
     Mix.shell().info("🔒 HARDER: Zero-Tolerance Violations")

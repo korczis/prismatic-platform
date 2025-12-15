@@ -122,7 +122,8 @@ defmodule Prismatic.Evidence.Lean4VerificationTest do
         idempotency_key: "key-123"
       }
 
-      {:ok, result} = Lean4Verification.verify_effect_idempotency(:external_issue_tracking, effect_params)
+      {:ok, result} =
+        Lean4Verification.verify_effect_idempotency(:external_issue_tracking, effect_params)
 
       assert result == :verified
     end

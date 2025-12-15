@@ -11,9 +11,12 @@ defmodule Prismatic.GitLab.BoundedCoordinator do
 
   alias Prismatic.MCP.Blackboard
 
-  @default_timeout 30_000  # 30 seconds max
-  @circuit_threshold 5     # Open circuit after 5 failures
-  @circuit_timeout 300_000 # 5 minute circuit recovery
+  # 30 seconds max
+  @default_timeout 30_000
+  # Open circuit after 5 failures
+  @circuit_threshold 5
+  # 5 minute circuit recovery
+  @circuit_timeout 300_000
 
   defstruct [
     :circuits,
@@ -38,7 +41,11 @@ defmodule Prismatic.GitLab.BoundedCoordinator do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
     operation_key = "#{inspect(server)}_#{inspect(elem(request, 0))}"
 
-    GenServer.call(__MODULE__, {:safe_call, server, request, timeout, operation_key}, timeout + 1000)
+    GenServer.call(
+      __MODULE__,
+      {:safe_call, server, request, timeout, operation_key},
+      timeout + 1000
+    )
   end
 
   @doc """
@@ -105,7 +112,6 @@ defmodule Prismatic.GitLab.BoundedCoordinator do
       new_state = record_success(state, operation_key, duration)
 
       {:reply, {:ok, result}, new_state}
-
     catch
       :exit, {:timeout, _} ->
         Logger.error("[BoundedCoordinator] Timeout for #{operation_key} after #{timeout}ms")
@@ -124,12 +130,13 @@ defmodule Prismatic.GitLab.BoundedCoordinator do
     case execute_normal_call(server, request, timeout, operation_key, state) do
       {:reply, {:ok, result}, new_state} ->
         # Success - close circuit
-        updated_circuits = Map.put(new_state.circuits, operation_key, %{
-          state: :closed,
-          failure_count: 0,
-          last_failure: nil,
-          opened_at: nil
-        })
+        updated_circuits =
+          Map.put(new_state.circuits, operation_key, %{
+            state: :closed,
+            failure_count: 0,
+            last_failure: nil,
+            opened_at: nil
+          })
 
         Logger.info("[BoundedCoordinator] Circuit CLOSED for #{operation_key} - recovered")
         final_state = %{new_state | circuits: updated_circuits}
@@ -144,69 +151,87 @@ defmodule Prismatic.GitLab.BoundedCoordinator do
 
   defp record_success(state, operation_key, duration) do
     # Reset failure count on success
-    updated_circuits = Map.put(state.circuits, operation_key, %{
-      state: :closed,
-      failure_count: 0,
-      last_failure: nil,
-      opened_at: nil
-    })
+    updated_circuits =
+      Map.put(state.circuits, operation_key, %{
+        state: :closed,
+        failure_count: 0,
+        last_failure: nil,
+        opened_at: nil
+      })
 
-    updated_counts = Map.update(state.operation_counts, operation_key, %{
-      successes: 1,
-      failures: 0,
-      avg_duration: duration
-    }, fn existing ->
-      %{existing |
-        successes: existing.successes + 1,
-        avg_duration: (existing.avg_duration + duration) / 2
-      }
-    end)
+    updated_counts =
+      Map.update(
+        state.operation_counts,
+        operation_key,
+        %{
+          successes: 1,
+          failures: 0,
+          avg_duration: duration
+        },
+        fn existing ->
+          %{
+            existing
+            | successes: existing.successes + 1,
+              avg_duration: (existing.avg_duration + duration) / 2
+          }
+        end
+      )
 
-    new_state = %{state |
-      circuits: updated_circuits,
-      operation_counts: updated_counts
-    }
+    new_state = %{state | circuits: updated_circuits, operation_counts: updated_counts}
 
     store_circuit_status(new_state)
     new_state
   end
 
   defp record_failure(state, operation_key, reason) do
-    current_circuit = Map.get(state.circuits, operation_key, %{
-      state: :closed,
-      failure_count: 0,
-      last_failure: nil,
-      opened_at: nil
-    })
+    current_circuit =
+      Map.get(state.circuits, operation_key, %{
+        state: :closed,
+        failure_count: 0,
+        last_failure: nil,
+        opened_at: nil
+      })
 
     new_failure_count = current_circuit.failure_count + 1
 
-    {new_state, opened_at} = if new_failure_count >= @circuit_threshold do
-      Logger.error("[BoundedCoordinator] Circuit OPEN for #{operation_key} - #{new_failure_count} failures")
-      {:open, DateTime.utc_now() |> DateTime.truncate(:second)}
-    else
-      {current_circuit.state, current_circuit.opened_at}
-    end
+    {new_state, opened_at} =
+      if new_failure_count >= @circuit_threshold do
+        Logger.error(
+          "[BoundedCoordinator] Circuit OPEN for #{operation_key} - #{new_failure_count} failures"
+        )
 
-    updated_circuits = Map.put(state.circuits, operation_key, %{
-      state: new_state,
-      failure_count: new_failure_count,
-      last_failure: reason,
-      opened_at: opened_at
-    })
+        {:open, DateTime.utc_now() |> DateTime.truncate(:second)}
+      else
+        {current_circuit.state, current_circuit.opened_at}
+      end
 
-    updated_counts = Map.update(state.operation_counts, operation_key, %{
-      successes: 0,
-      failures: 1,
-      avg_duration: 0
-    }, fn existing ->
-      %{existing | failures: existing.failures + 1}
-    end)
+    updated_circuits =
+      Map.put(state.circuits, operation_key, %{
+        state: new_state,
+        failure_count: new_failure_count,
+        last_failure: reason,
+        opened_at: opened_at
+      })
 
-    final_state = %{state |
-      circuits: updated_circuits,
-      operation_counts: updated_counts,
-      last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
+    updated_counts =
+      Map.update(
+        state.operation_counts,
+        operation_key,
+        %{
+          successes: 0,
+          failures: 1,
+          avg_duration: 0
+        },
+        fn existing ->
+          %{existing | failures: existing.failures + 1}
+        end
+      )
+
+    final_state = %{
+      state
+      | circuits: updated_circuits,
+        operation_counts: updated_counts,
+        last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     store_circuit_status(final_state)
@@ -215,7 +240,9 @@ defmodule Prismatic.GitLab.BoundedCoordinator do
 
   defp get_circuit_state(circuits, operation_key) do
     case Map.get(circuits, operation_key) do
-      nil -> :closed
+      nil ->
+        :closed
+
       %{state: :open, opened_at: opened_at} ->
         # Check if circuit should transition to half-open
         if DateTime.diff(DateTime.utc_now(), opened_at, :millisecond) > @circuit_timeout do
@@ -223,7 +250,9 @@ defmodule Prismatic.GitLab.BoundedCoordinator do
         else
           :open
         end
-      %{state: state} -> state
+
+      %{state: state} ->
+        state
     end
   end
 

@@ -132,10 +132,13 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       GenStage.start_link(__MODULE__, source_config, name: source_name(source_config.name))
     end
 
-      @impl GenStage
-  def init(source_config) do
+    @impl GenStage
+    def init(source_config) do
       # Start rate limiter for this source
-      {:ok, rate_limiter} = RateLimiter.start_link([source: source_config.name] ++ Map.to_list(source_config.rate_limit))
+      {:ok, rate_limiter} =
+        RateLimiter.start_link(
+          [source: source_config.name] ++ Map.to_list(source_config.rate_limit)
+        )
 
       state = %{
         source: source_config.name,
@@ -159,12 +162,14 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       case RateLimiter.check_rate_limit(state.rate_limiter) do
         {:ok, :allowed} ->
           # Produce events from buffer
-          {events, remaining_buffer, remaining_demand} = take_from_buffer(state.buffer, new_demand)
+          {events, remaining_buffer, remaining_demand} =
+            take_from_buffer(state.buffer, new_demand)
 
-          new_state = %{state |
-            demand: remaining_demand,
-            buffer: remaining_buffer,
-            metrics: update_in(state.metrics.produced, &(&1 + length(events)))
+          new_state = %{
+            state
+            | demand: remaining_demand,
+              buffer: remaining_buffer,
+              metrics: update_in(state.metrics.produced, &(&1 + length(events)))
           }
 
           emit_producer_telemetry(state.source, length(events), :produced)
@@ -172,7 +177,11 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
 
         {:error, :rate_limited} ->
           # Schedule retry with backoff
-          delay = RateLimiter.backoff_delay(%{backoff: %{base_delay: 1000, max_delay: 10_000, jitter: true}})
+          delay =
+            RateLimiter.backoff_delay(%{
+              backoff: %{base_delay: 1000, max_delay: 10_000, jitter: true}
+            })
+
           Process.send_after(self(), :retry_production, delay)
 
           new_metrics = update_in(state.metrics.rate_limited, &(&1 + 1))
@@ -185,17 +194,15 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     @impl GenStage
     def handle_cast({:add_to_buffer, items}, state) when is_list(items) do
       # Add items to buffer
-      new_buffer = Enum.reduce(items, state.buffer, fn item, buffer ->
-        :queue.in(item, buffer)
-      end)
+      new_buffer =
+        Enum.reduce(items, state.buffer, fn item, buffer ->
+          :queue.in(item, buffer)
+        end)
 
       # Try to satisfy pending demand
       {events, remaining_buffer, remaining_demand} = take_from_buffer(new_buffer, state.demand)
 
-      new_state = %{state |
-        buffer: remaining_buffer,
-        demand: remaining_demand
-      }
+      new_state = %{state | buffer: remaining_buffer, demand: remaining_demand}
 
       if !Enum.empty?(events) do
         {:noreply, events, new_state}
@@ -267,10 +274,11 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     @impl GenStage
     def init(config) do
       # Subscribe to all producers
-      subscriptions = config.producers
-      |> Enum.map(fn producer ->
-        {producer, max_demand: config.max_demand, min_demand: div(config.max_demand, 2)}
-      end)
+      subscriptions =
+        config.producers
+        |> Enum.map(fn producer ->
+          {producer, max_demand: config.max_demand, min_demand: div(config.max_demand, 2)}
+        end)
 
       state = %{
         config: config,
@@ -285,17 +293,19 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     @impl GenStage
     def handle_events(events, _from, state) do
       # Process events
-      results = Enum.map(events, fn event ->
-        process_event(event, state.config)
-      end)
+      results =
+        Enum.map(events, fn event ->
+          process_event(event, state.config)
+        end)
 
       successes = Enum.count(results, &match?(:ok, &1))
       errors = Enum.count(results, &match?({:error, _}, &1))
 
-      new_state = %{state |
-        processed: state.processed + successes,
-        errors: state.errors + errors,
-        last_activity: System.monotonic_time(:millisecond)
+      new_state = %{
+        state
+        | processed: state.processed + successes,
+          errors: state.errors + errors,
+          last_activity: System.monotonic_time(:millisecond)
       }
 
       # Emit telemetry
@@ -318,7 +328,8 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
         processed: state.processed,
         errors: state.errors,
         last_activity: state.last_activity,
-        error_rate: (if state.processed > 0, do: state.errors / (state.processed + state.errors), else: 0.0)
+        error_rate:
+          if(state.processed > 0, do: state.errors / (state.processed + state.errors), else: 0.0)
       }
 
       {:reply, metrics, state}
@@ -346,17 +357,19 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     consumers = Keyword.get(opts, :consumers, [])
 
     # Start producers for each source
-    producer_pids = Enum.map(sources, fn source_config ->
-      {:ok, pid} = Producer.start_link(source_config)
-      {source_config.name, pid}
-    end)
+    producer_pids =
+      Enum.map(sources, fn source_config ->
+        {:ok, pid} = Producer.start_link(source_config)
+        {source_config.name, pid}
+      end)
 
     # Start consumers
-    consumer_pids = Enum.map(consumers, fn consumer_config ->
-      config = Map.put(consumer_config, :producers, Enum.map(producer_pids, &elem(&1, 1)))
-      {:ok, pid} = Consumer.start_link(config)
-      pid
-    end)
+    consumer_pids =
+      Enum.map(consumers, fn consumer_config ->
+        config = Map.put(consumer_config, :producers, Enum.map(producer_pids, &elem(&1, 1)))
+        {:ok, pid} = Consumer.start_link(config)
+        pid
+      end)
 
     state = %{
       sources: sources,
@@ -372,7 +385,9 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     # Schedule metrics collection
     schedule_metrics_collection()
 
-    Logger.info("GenStage Coordinator started with #{length(sources)} sources and #{length(consumer_pids)} consumers")
+    Logger.info(
+      "GenStage Coordinator started with #{length(sources)} sources and #{length(consumer_pids)} consumers"
+    )
 
     {:producer_consumer, state}
   end
@@ -386,9 +401,10 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
   @impl GenStage
   def handle_cast({:process_items, items}, state) do
     # Group items by source type and send to appropriate producers
-    grouped = Enum.group_by(items, fn item ->
-      determine_source_for_item(item, state.sources)
-    end)
+    grouped =
+      Enum.group_by(items, fn item ->
+        determine_source_for_item(item, state.sources)
+      end)
 
     Enum.each(grouped, fn {source, source_items} ->
       if producer_pid = state.producers[source] do
@@ -470,7 +486,12 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     )
 
     schedule_metrics_collection()
-    {:noreply, [], %{state | metrics: %{state.metrics | total_processed: total_processed, total_errors: total_errors}}}
+
+    {:noreply, [],
+     %{
+       state
+       | metrics: %{state.metrics | total_processed: total_processed, total_errors: total_errors}
+     }}
   end
 
   # =============================================================================
@@ -481,14 +502,15 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
     # Determine which source should handle this item based on type
     item_type = Map.get(item, :type, :default)
 
-    source = Enum.find(sources, fn source ->
-      case item_type do
-        :email -> source.name == :email_api
-        :domain -> source.name == :domain_api
-        :social -> source.name == :social_api
-        _ -> source.name == :default_api
-      end
-    end)
+    source =
+      Enum.find(sources, fn source ->
+        case item_type do
+          :email -> source.name == :email_api
+          :domain -> source.name == :domain_api
+          :social -> source.name == :social_api
+          _ -> source.name == :default_api
+        end
+      end)
 
     if source, do: source.name, else: :default_api
   end
@@ -516,7 +538,8 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
   end
 
   defp schedule_metrics_collection do
-    Process.send_after(self(), :collect_metrics, 30_000)  # Every 30 seconds
+    # Every 30 seconds
+    Process.send_after(self(), :collect_metrics, 30_000)
   end
 
   # =============================================================================
@@ -559,9 +582,9 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       %{module: TestProcessor, concurrency: 2, max_demand: 5}
     ]
 
-    start_link([
+    start_link(
       sources: Keyword.get(opts, :sources, test_sources),
       consumers: Keyword.get(opts, :consumers, test_consumers)
-    ])
+    )
   end
 end

@@ -84,6 +84,7 @@ defmodule Prismatic.Autoevolve.RealityArtifacts do
     case Regex.run(~r/(.+)\/(\d+)#comment:(\d+)/, comment_ref) do
       [_, project, issue_iid, comment_id] ->
         verify_gitlab_comment(project, issue_iid, comment_id, artifact)
+
       _ ->
         {:error, :invalid_ref_format}
     end
@@ -93,9 +94,10 @@ defmodule Prismatic.Autoevolve.RealityArtifacts do
     # Default verification - check if required fields present
     required_fields = [:type, :ref, :status, :timestamp, :payload_hash]
 
-    missing_fields = Enum.filter(required_fields, fn field ->
-      is_nil(Map.get(artifact, field))
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        is_nil(Map.get(artifact, field))
+      end)
 
     if missing_fields == [] do
       {:ok, %{artifact | __verified: true}}
@@ -110,17 +112,20 @@ defmodule Prismatic.Autoevolve.RealityArtifacts do
   def create_evidence(artifacts) when is_list(artifacts) do
     verification_results = Enum.map(artifacts, &verify_artifact/1)
 
-    verified_artifacts = Enum.flat_map(verification_results, fn
-      {:ok, artifact} -> [artifact]
-      {:error, _} -> []
-    end)
+    verified_artifacts =
+      Enum.flat_map(verification_results, fn
+        {:ok, artifact} -> [artifact]
+        {:error, _} -> []
+      end)
 
     verification_count = length(verified_artifacts)
-    trust_score = if length(artifacts) > 0 do
-      verification_count / length(artifacts)
-    else
-      0.0
-    end
+
+    trust_score =
+      if length(artifacts) > 0 do
+        verification_count / length(artifacts)
+      else
+        0.0
+      end
 
     %{
       artifacts: verified_artifacts,
@@ -152,7 +157,7 @@ defmodule Prismatic.Autoevolve.RealityArtifacts do
   defp verify_gitlab_comment(project, issue_iid, comment_id, artifact) do
     gitlab_config = Application.get_env(:prismatic, :gitlab, %{})
     token = gitlab_config[:token] || System.get_env("GITLAB_TOKEN")
-    base_url = gitlab_config[:base_url] || "https://gitlab.com/api/v4"
+    base_url = Map.get(gitlab_config, :base_url, "https://gitlab.com/api/v4")
 
     if is_nil(token) do
       {:error, :no_gitlab_token}
@@ -163,8 +168,10 @@ defmodule Prismatic.Autoevolve.RealityArtifacts do
       case Finch.build(:get, url, headers) |> Finch.request(Prismatic.Finch) do
         {:ok, %{status: 200}} ->
           {:ok, %{artifact | __verified: true}}
+
         {:ok, %{status: 404}} ->
           {:error, :comment_not_found}
+
         {:error, reason} ->
           {:error, {:http_error, reason}}
       end

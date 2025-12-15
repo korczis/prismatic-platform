@@ -19,13 +19,14 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
   describe "export/3" do
     test "exports graph as map with default options", %{graph: graph} do
       # Add some data
-      node = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Test Company"},
-        confidence: 0.95
-      })
+      node =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Test Company"},
+          confidence: 0.95
+        })
 
       {:ok, graph} = Graph.append_node(graph, node)
 
@@ -43,13 +44,14 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
     end
 
     test "exports graph as JSON", %{graph: graph} do
-      node = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :person,
-        source: :ares,
-        attributes: %{name: "John Doe"},
-        confidence: 0.85
-      })
+      node =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :person,
+          source: :ares,
+          attributes: %{name: "John Doe"},
+          confidence: 0.85
+        })
 
       {:ok, graph} = Graph.append_node(graph, node)
 
@@ -72,13 +74,14 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
     end
 
     test "excludes nodes when include_nodes: false", %{graph: graph} do
-      node = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Company"},
-        confidence: 0.95
-      })
+      node =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Company"},
+          confidence: 0.95
+        })
 
       {:ok, graph} = Graph.append_node(graph, node)
 
@@ -108,31 +111,34 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
   describe "import_from/4" do
     test "imports graph from map data", %{graph: graph} do
       # First export a graph with nodes
-      node1 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Company 1"},
-        confidence: 0.95
-      })
+      node1 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Company 1"},
+          confidence: 0.95
+        })
 
-      node2 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :person,
-        source: :ares,
-        attributes: %{name: "Person 1"},
-        confidence: 0.85
-      })
+      node2 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :person,
+          source: :ares,
+          attributes: %{name: "Person 1"},
+          confidence: 0.85
+        })
 
       {:ok, graph} = Graph.append_node(graph, node1)
       {:ok, graph} = Graph.append_node(graph, node2)
 
       # Add a relation
-      relation = Relation.new(%{
-        edge_type: :represents,
-        target_node_id: node1.id,
-        confidence: 0.90
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :represents,
+          target_node_id: node1.id,
+          confidence: 0.90
+        })
 
       {:ok, graph} = Graph.append_relation(graph, node2.id, relation)
 
@@ -155,13 +161,14 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
     end
 
     test "imports graph from binary data", %{graph: graph} do
-      node = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Binary Test"},
-        confidence: 0.95
-      })
+      node =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Binary Test"},
+          confidence: 0.95
+        })
 
       {:ok, graph} = Graph.append_node(graph, node)
 
@@ -188,13 +195,14 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
       {:ok, graph2} = Graph.new(@tenant_id, "inv2", with_vault: false)
 
       # Add node to graph2
-      node = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "New Company"},
-        confidence: 0.95
-      })
+      node =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "New Company"},
+          confidence: 0.95
+        })
 
       {:ok, graph2} = Graph.append_node(graph2, node)
 
@@ -212,26 +220,28 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
   describe "detailed_diff/2" do
     test "computes detailed diff with full node data", %{graph: graph} do
       # Add nodes to first graph
-      node1 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Company 1"},
-        confidence: 0.95
-      })
+      node1 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Company 1"},
+          confidence: 0.95
+        })
 
       {:ok, graph} = Graph.append_node(graph, node1)
 
       # Create second graph with different node
       {:ok, graph2} = Graph.new(@tenant_id, "inv2", with_vault: false)
 
-      node2 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :person,
-        source: :ares,
-        attributes: %{name: "Person 1"},
-        confidence: 0.85
-      })
+      node2 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :person,
+          source: :ares,
+          attributes: %{name: "Person 1"},
+          confidence: 0.85
+        })
 
       {:ok, graph2} = Graph.append_node(graph2, node2)
 
@@ -260,21 +270,23 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
 
     test "includes relation changes in detailed diff", %{graph: graph} do
       # Add nodes
-      node1 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Company"},
-        confidence: 0.95
-      })
+      node1 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Company"},
+          confidence: 0.95
+        })
 
-      node2 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :person,
-        source: :ares,
-        attributes: %{name: "Person"},
-        confidence: 0.85
-      })
+      node2 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :person,
+          source: :ares,
+          attributes: %{name: "Person"},
+          confidence: 0.85
+        })
 
       {:ok, graph} = Graph.append_node(graph, node1)
       {:ok, graph} = Graph.append_node(graph, node2)
@@ -284,11 +296,12 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
       {:ok, graph2} = Graph.append_node(graph2, node1)
       {:ok, graph2} = Graph.append_node(graph2, node2)
 
-      relation = Relation.new(%{
-        edge_type: :represents,
-        target_node_id: node1.id,
-        confidence: 0.90
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :represents,
+          target_node_id: node1.id,
+          confidence: 0.90
+        })
 
       {:ok, graph2} = Graph.append_relation(graph2, node2.id, relation)
 
@@ -306,26 +319,28 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
   describe "merge/2" do
     test "merges two graphs with same tenant", %{graph: graph} do
       # Add node to first graph
-      node1 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Company 1"},
-        confidence: 0.95
-      })
+      node1 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Company 1"},
+          confidence: 0.95
+        })
 
       {:ok, graph} = Graph.append_node(graph, node1)
 
       # Create second graph
       {:ok, graph2} = Graph.new(@tenant_id, "inv2", with_vault: false)
 
-      node2 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :person,
-        source: :ares,
-        attributes: %{name: "Person 1"},
-        confidence: 0.85
-      })
+      node2 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :person,
+          source: :ares,
+          attributes: %{name: "Person 1"},
+          confidence: 0.85
+        })
 
       {:ok, graph2} = Graph.append_node(graph2, node2)
 
@@ -349,30 +364,33 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
 
     test "merges relations from both graphs", %{graph: graph} do
       # Setup graph 1 with nodes and relation
-      node1 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Company"},
-        confidence: 0.95
-      })
+      node1 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Company"},
+          confidence: 0.95
+        })
 
-      node2 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :person,
-        source: :ares,
-        attributes: %{name: "Person"},
-        confidence: 0.85
-      })
+      node2 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :person,
+          source: :ares,
+          attributes: %{name: "Person"},
+          confidence: 0.85
+        })
 
       {:ok, graph} = Graph.append_node(graph, node1)
       {:ok, graph} = Graph.append_node(graph, node2)
 
-      relation1 = Relation.new(%{
-        edge_type: :represents,
-        target_node_id: node1.id,
-        confidence: 0.90
-      })
+      relation1 =
+        Relation.new(%{
+          edge_type: :represents,
+          target_node_id: node1.id,
+          confidence: 0.90
+        })
 
       {:ok, graph} = Graph.append_relation(graph, node2.id, relation1)
 
@@ -381,11 +399,12 @@ defmodule Prismatic.Evidence.GraphExportDiffTest do
       {:ok, graph2} = Graph.append_node(graph2, node1)
       {:ok, graph2} = Graph.append_node(graph2, node2)
 
-      relation2 = Relation.new(%{
-        edge_type: :employed_by,
-        target_node_id: node1.id,
-        confidence: 0.80
-      })
+      relation2 =
+        Relation.new(%{
+          edge_type: :employed_by,
+          target_node_id: node1.id,
+          confidence: 0.80
+        })
 
       {:ok, graph2} = Graph.append_relation(graph2, node2.id, relation2)
 

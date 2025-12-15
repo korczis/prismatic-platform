@@ -195,7 +195,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={assigns[:current_scope]}>
+    <Layouts.app flash={@flash} current_scope={Map.get(assigns, :current_scope)}>
       <div class="min-h-screen bg-gray-50">
         <!-- Header -->
         <div class="bg-white shadow-sm border-b">

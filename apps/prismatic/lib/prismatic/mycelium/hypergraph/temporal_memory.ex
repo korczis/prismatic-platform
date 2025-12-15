@@ -80,27 +80,27 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   ]
 
   @type event :: %{
-    id: String.t(),
-    type: atom(),
-    data: map(),
-    timestamp: DateTime.t(),
-    context: map()
-  }
+          id: String.t(),
+          type: atom(),
+          data: map(),
+          timestamp: DateTime.t(),
+          context: map()
+        }
 
   @type sequence :: %{
-    events: [atom()],
-    occurrences: non_neg_integer(),
-    avg_interval_ms: float(),
-    confidence: float(),
-    last_seen: DateTime.t()
-  }
+          events: [atom()],
+          occurrences: non_neg_integer(),
+          avg_interval_ms: float(),
+          confidence: float(),
+          last_seen: DateTime.t()
+        }
 
   @type prediction :: %{
-    next_event: atom(),
-    probability: float(),
-    expected_in_ms: non_neg_integer(),
-    based_on_sequence: [atom()]
-  }
+          next_event: atom(),
+          probability: float(),
+          expected_in_ms: non_neg_integer(),
+          based_on_sequence: [atom()]
+        }
 
   # ============================================================================
   # Client API
@@ -239,7 +239,8 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
         min_sequence_length: Keyword.get(opts, :min_sequence_length, @sequence_min_length),
         max_sequence_length: Keyword.get(opts, :max_sequence_length, @sequence_max_length),
         decay_hours: Keyword.get(opts, :decay_hours, @pattern_decay_hours),
-        prediction_threshold: Keyword.get(opts, :prediction_threshold, @prediction_confidence_threshold)
+        prediction_threshold:
+          Keyword.get(opts, :prediction_threshold, @prediction_confidence_threshold)
       },
       event_buffer: :queue.new(),
       sequence_cache: %{},
@@ -290,16 +291,18 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
     # Update sequence cache if we have enough recent events
     new_cache = update_sequence_cache(state.sequence_cache, event, trimmed_buffer)
 
-    new_metrics = %{state.metrics |
-      events_recorded: state.metrics.events_recorded + 1,
-      buffer_size: :queue.len(trimmed_buffer)
+    new_metrics = %{
+      state.metrics
+      | events_recorded: state.metrics.events_recorded + 1,
+        buffer_size: :queue.len(trimmed_buffer)
     }
 
-    new_state = %{state |
-      event_buffer: trimmed_buffer,
-      temporal_index: new_index,
-      sequence_cache: new_cache,
-      metrics: new_metrics
+    new_state = %{
+      state
+      | event_buffer: trimmed_buffer,
+        temporal_index: new_index,
+        sequence_cache: new_cache,
+        metrics: new_metrics
     }
 
     {:reply, {:ok, event.id}, new_state}
@@ -311,15 +314,17 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
     min_length = Keyword.get(opts, :min_length, state.config.min_sequence_length)
     max_length = Keyword.get(opts, :max_length, state.config.max_sequence_length)
 
-    sequences = mine_sequences(
-      state.event_buffer,
-      min_occurrences,
-      min_length,
-      max_length
-    )
+    sequences =
+      mine_sequences(
+        state.event_buffer,
+        min_occurrences,
+        min_length,
+        max_length
+      )
 
-    new_metrics = %{state.metrics |
-      sequences_detected: state.metrics.sequences_detected + length(sequences)
+    new_metrics = %{
+      state.metrics
+      | sequences_detected: state.metrics.sequences_detected + length(sequences)
     }
 
     {:reply, {:ok, sequences}, %{state | metrics: new_metrics}}
@@ -331,9 +336,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
 
     prediction = make_prediction(prefix, state.sequence_cache, min_confidence)
 
-    new_metrics = %{state.metrics |
-      predictions_made: state.metrics.predictions_made + 1
-    }
+    new_metrics = %{state.metrics | predictions_made: state.metrics.predictions_made + 1}
 
     {:reply, prediction, %{state | metrics: new_metrics}}
   end
@@ -352,11 +355,12 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   def handle_call({:get_events_in_window, window_hours, opts}, _from, state) do
     event_types = Keyword.get(opts, :event_types, nil)
 
-    cutoff = DateTime.add(
-      DateTime.utc_now() |> DateTime.truncate(:second),
-      -window_hours * 3600,
-      :second
-    )
+    cutoff =
+      DateTime.add(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        -window_hours * 3600,
+        :second
+      )
 
     events =
       :queue.to_list(state.event_buffer)
@@ -381,11 +385,12 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
     stats = %{
       memory_id: state.memory_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       buffer_size: :queue.len(state.event_buffer),
       sequence_cache_size: map_size(state.sequence_cache),
@@ -405,11 +410,12 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
 
   @impl true
   def handle_call({:cleanup, retention_hours}, _from, state) do
-    cutoff = DateTime.add(
-      DateTime.utc_now() |> DateTime.truncate(:second),
-      -retention_hours * 3600,
-      :second
-    )
+    cutoff =
+      DateTime.add(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        -retention_hours * 3600,
+        :second
+      )
 
     old_size = :queue.len(state.event_buffer)
 
@@ -437,11 +443,12 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   @impl true
   def handle_info(:maintenance, state) do
     # Cleanup expired patterns from cache
-    cutoff = DateTime.add(
-      DateTime.utc_now() |> DateTime.truncate(:second),
-      -state.config.decay_hours * 3600,
-      :second
-    )
+    cutoff =
+      DateTime.add(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        -state.config.decay_hours * 3600,
+        :second
+      )
 
     new_cache =
       state.sequence_cache
@@ -458,12 +465,13 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   @impl true
   def handle_info(:mine_sequences, state) do
     # Background sequence mining
-    sequences = mine_sequences(
-      state.event_buffer,
-      2,
-      state.config.min_sequence_length,
-      state.config.max_sequence_length
-    )
+    sequences =
+      mine_sequences(
+        state.event_buffer,
+        2,
+        state.config.min_sequence_length,
+        state.config.max_sequence_length
+      )
 
     new_cache =
       Enum.reduce(sequences, state.sequence_cache, fn seq, cache ->
@@ -505,21 +513,24 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
 
   defp update_temporal_index(index, event) do
     # Index by type
-    by_type = Map.update(
-      index.by_type,
-      event.type,
-      [event.timestamp],
-      &[event.timestamp | Enum.take(&1, 999)]
-    )
+    by_type =
+      Map.update(
+        index.by_type,
+        event.type,
+        [event.timestamp],
+        &[event.timestamp | Enum.take(&1, 999)]
+      )
 
     # Index by hour
     hour_key = DateTime.to_unix(event.timestamp) |> div(3600)
-    by_hour = Map.update(
-      index.by_hour,
-      hour_key,
-      [event.type],
-      &[event.type | &1]
-    )
+
+    by_hour =
+      Map.update(
+        index.by_hour,
+        hour_key,
+        [event.type],
+        &[event.type | &1]
+      )
 
     # Index by entity if present
     by_entity =
@@ -559,10 +570,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
 
           if existing do
             # Update existing sequence
-            %{existing |
-              occurrences: existing.occurrences + 1,
-              last_seen: event.timestamp
-            }
+            %{existing | occurrences: existing.occurrences + 1, last_seen: event.timestamp}
           else
             # Create new sequence
             %{
@@ -602,7 +610,8 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
           %{
             events: seq,
             occurrences: count,
-            avg_interval_ms: 0.0,  # Would compute from timestamps
+            # Would compute from timestamps
+            avg_interval_ms: 0.0,
             confidence: min(count / 10.0, 1.0),
             last_seen: DateTime.utc_now() |> DateTime.truncate(:second)
           }
@@ -654,9 +663,10 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
       {:error, :insufficient_data}
     else
       # Find most likely next event
-      {best_next, best_seq} = Enum.max_by(matching_sequences, fn {_, seq} ->
-        seq.occurrences * seq.confidence
-      end)
+      {best_next, best_seq} =
+        Enum.max_by(matching_sequences, fn {_, seq} ->
+          seq.occurrences * seq.confidence
+        end)
 
       if best_seq.confidence >= min_confidence do
         prediction = %{
@@ -677,11 +687,12 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
     patterns = []
 
     # Get events in window
-    cutoff = DateTime.add(
-      DateTime.utc_now() |> DateTime.truncate(:second),
-      -window_hours * 3600,
-      :second
-    )
+    cutoff =
+      DateTime.add(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        -window_hours * 3600,
+        :second
+      )
 
     events =
       :queue.to_list(state.event_buffer)
@@ -737,14 +748,16 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
 
         # Check for burst (short intervals)
         if avg_interval < 60 and length(type_events) >= 5 do
-          [%{
-            type: :burst,
-            event_type: type,
-            count: length(type_events),
-            duration_seconds: List.last(timestamps) - hd(timestamps),
-            intensity: length(type_events) / max(1, List.last(timestamps) - hd(timestamps)),
-            confidence: min(length(type_events) / 10.0, 1.0)
-          }]
+          [
+            %{
+              type: :burst,
+              event_type: type,
+              count: length(type_events),
+              duration_seconds: List.last(timestamps) - hd(timestamps),
+              intensity: length(type_events) / max(1, List.last(timestamps) - hd(timestamps)),
+              confidence: min(length(type_events) / 10.0, 1.0)
+            }
+          ]
         else
           []
         end
@@ -774,19 +787,24 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
 
         if length(intervals) >= 3 do
           avg_interval = Enum.sum(intervals) / length(intervals)
-          variance = Enum.sum(Enum.map(intervals, &(:math.pow(&1 - avg_interval, 2)))) / length(intervals)
+
+          variance =
+            Enum.sum(Enum.map(intervals, &:math.pow(&1 - avg_interval, 2))) / length(intervals)
+
           std_dev = :math.sqrt(variance)
 
           # Low variance = regular cycle
           if std_dev < avg_interval * 0.3 and avg_interval > 60 do
-            [%{
-              type: :cycle,
-              event_type: type,
-              period_seconds: round(avg_interval),
-              variance: variance,
-              confidence: 1.0 - min(std_dev / avg_interval, 0.5),
-              occurrences: length(type_events)
-            }]
+            [
+              %{
+                type: :cycle,
+                event_type: type,
+                period_seconds: round(avg_interval),
+                variance: variance,
+                confidence: 1.0 - min(std_dev / avg_interval, 0.5),
+                occurrences: length(type_events)
+              }
+            ]
           else
             []
           end
@@ -804,9 +822,10 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
       []
     else
       # Split events into time buckets and check for trend
-      by_hour = Enum.group_by(events, fn event ->
-        DateTime.to_unix(event.timestamp) |> div(3600)
-      end)
+      by_hour =
+        Enum.group_by(events, fn event ->
+          DateTime.to_unix(event.timestamp) |> div(3600)
+        end)
 
       hours = Map.keys(by_hour) |> Enum.sort()
 
@@ -818,22 +837,26 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
 
         cond do
           slope > 0.5 ->
-            [%{
-              type: :trend,
-              direction: :increasing,
-              slope: slope,
-              hours_analyzed: length(hours),
-              confidence: min(abs(slope), 1.0)
-            }]
+            [
+              %{
+                type: :trend,
+                direction: :increasing,
+                slope: slope,
+                hours_analyzed: length(hours),
+                confidence: min(abs(slope), 1.0)
+              }
+            ]
 
           slope < -0.5 ->
-            [%{
-              type: :trend,
-              direction: :decreasing,
-              slope: slope,
-              hours_analyzed: length(hours),
-              confidence: min(abs(slope), 1.0)
-            }]
+            [
+              %{
+                type: :trend,
+                direction: :decreasing,
+                slope: slope,
+                hours_analyzed: length(hours),
+                confidence: min(abs(slope), 1.0)
+              }
+            ]
 
           true ->
             []

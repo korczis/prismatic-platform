@@ -349,11 +349,11 @@ defmodule Prismatic.Performance.PerformanceMonitor do
 
   @doc false
   def handle_telemetry_event(
-         [:prismatic, :performance, :investigation, :complete],
-         measurements,
-         metadata,
-         _config
-       ) do
+        [:prismatic, :performance, :investigation, :complete],
+        measurements,
+        metadata,
+        _config
+      ) do
     record_investigation(%{
       investigation_id: Map.get(metadata, :investigation_id),
       duration: Map.get(measurements, :duration),
@@ -363,11 +363,11 @@ defmodule Prismatic.Performance.PerformanceMonitor do
   end
 
   def handle_telemetry_event(
-         [:prismatic, :performance, :agent, :complete],
-         measurements,
-         metadata,
-         _config
-       ) do
+        [:prismatic, :performance, :agent, :complete],
+        measurements,
+        metadata,
+        _config
+      ) do
     record_agent(Map.get(metadata, :agent), %{
       duration: Map.get(measurements, :duration),
       success: Map.get(metadata, :success)
@@ -375,11 +375,11 @@ defmodule Prismatic.Performance.PerformanceMonitor do
   end
 
   def handle_telemetry_event(
-         [:prismatic, :performance, :query, :execute],
-         measurements,
-         _metadata,
-         _config
-       ) do
+        [:prismatic, :performance, :query, :execute],
+        measurements,
+        _metadata,
+        _config
+      ) do
     # Query metrics handled by QueryOptimizer directly
     Logger.debug("Query executed in #{Map.get(measurements, :duration)}ms")
   end

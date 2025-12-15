@@ -82,10 +82,11 @@ defmodule Prismatic.Mycelium.Hypergraph.EngineTest do
 
   describe "remove_hyperedge/1" do
     test "removes existing hyperedge" do
-      {:ok, edge_id} = Engine.add_hyperedge([
-        {:agent, "a1"},
-        {:agent, "a2"}
-      ])
+      {:ok, edge_id} =
+        Engine.add_hyperedge([
+          {:agent, "a1"},
+          {:agent, "a2"}
+        ])
 
       assert :ok = Engine.remove_hyperedge(edge_id)
     end

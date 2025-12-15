@@ -6,6 +6,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   # Enable allow_spawned for background workers that need DB access

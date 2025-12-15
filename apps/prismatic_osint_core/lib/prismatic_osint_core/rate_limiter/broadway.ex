@@ -204,7 +204,11 @@ defmodule PrismaticOsintCore.RateLimiter.Broadway do
 
         {:error, :rate_limited} ->
           # Schedule retry
-          delay = RateLimiter.backoff_delay(%{backoff: %{base_delay: 1000, max_delay: 10_000, jitter: true}})
+          delay =
+            RateLimiter.backoff_delay(%{
+              backoff: %{base_delay: 1000, max_delay: 10_000, jitter: true}
+            })
+
           Process.send_after(self(), :retry_demand, delay)
 
           {:noreply, [], %{state | demand: new_demand}}
@@ -232,7 +236,8 @@ defmodule PrismaticOsintCore.RateLimiter.Broadway do
       if state.demand > 0 do
         case :queue.out(new_queue) do
           {{:value, msg}, remaining_queue} ->
-            {:noreply, [msg], %{state | demand: state.demand - 1, pending_messages: remaining_queue}}
+            {:noreply, [msg],
+             %{state | demand: state.demand - 1, pending_messages: remaining_queue}}
 
           {:empty, _} ->
             {:noreply, [], %{state | pending_messages: new_queue}}
@@ -322,9 +327,9 @@ defmodule PrismaticOsintCore.RateLimiter.Broadway do
   Create Broadway configuration for OSINT source with rate limiting.
   """
   def osint_pipeline_config(source, opts \\ []) do
-    rate_limit = Keyword.get(opts, :rate_limit, [limit: 60, period: 60_000])
-    processors = Keyword.get(opts, :processors, [default: [concurrency: 5]])
-    batchers = Keyword.get(opts, :batchers, [default: [batch_size: 10, batch_timeout: 5_000]])
+    rate_limit = Keyword.get(opts, :rate_limit, limit: 60, period: 60_000)
+    processors = Keyword.get(opts, :processors, default: [concurrency: 5])
+    batchers = Keyword.get(opts, :batchers, default: [batch_size: 10, batch_timeout: 5_000])
 
     [
       name: Module.concat([PrismaticOsint, source, Pipeline]),
@@ -336,7 +341,8 @@ defmodule PrismaticOsintCore.RateLimiter.Broadway do
       batchers: batchers,
       context: %{
         source: source,
-        rate_limiter: nil,  # Will be set during startup
+        # Will be set during startup
+        rate_limiter: nil,
         rate_limiter_config: Enum.into(rate_limit, %{})
       }
     ]

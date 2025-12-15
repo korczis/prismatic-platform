@@ -6,12 +6,19 @@ defmodule Prismatic.Autoevolve.IssueScannerTest do
   # Mock GitLab client for testing
   defmodule MockGitLabClient do
     def list_issues(_config, _params) do
-      {:ok, [
-        create_mock_issue(1, "enhancement", "Fix typo in documentation", 1, ~U[2024-12-01 10:00:00Z]),
-        create_mock_issue(2, "bug", "Simple bug fix needed", 2, ~U[2024-12-01 11:00:00Z]),
-        create_mock_issue(3, "security", "Security vulnerability", 3, ~U[2024-12-01 12:00:00Z]),
-        create_mock_issue(4, "enhancement", "Add new feature", 4, ~U[2024-12-01 13:00:00Z])
-      ]}
+      {:ok,
+       [
+         create_mock_issue(
+           1,
+           "enhancement",
+           "Fix typo in documentation",
+           1,
+           ~U[2024-12-01 10:00:00Z]
+         ),
+         create_mock_issue(2, "bug", "Simple bug fix needed", 2, ~U[2024-12-01 11:00:00Z]),
+         create_mock_issue(3, "security", "Security vulnerability", 3, ~U[2024-12-01 12:00:00Z]),
+         create_mock_issue(4, "enhancement", "Add new feature", 4, ~U[2024-12-01 13:00:00Z])
+       ]}
     end
 
     def get_issue(_config, issue_id) do
@@ -86,7 +93,8 @@ defmodule Prismatic.Autoevolve.IssueScannerTest do
     test "estimates complex complexity for architectural changes" do
       issue = %{
         "title" => "Refactor architecture and redesign database schema",
-        "description" => "Major architectural change requiring database migration and security review. This is a complex task that will impact multiple systems."
+        "description" =>
+          "Major architectural change requiring database migration and security review. This is a complex task that will impact multiple systems."
       }
 
       assert true
@@ -95,7 +103,8 @@ defmodule Prismatic.Autoevolve.IssueScannerTest do
     test "estimates critical complexity for very long descriptions" do
       issue = %{
         "title" => "Architecture",
-        "description" => String.duplicate("word ", 500)  # > 2000 characters
+        # > 2000 characters
+        "description" => String.duplicate("word ", 500)
       }
 
       assert true

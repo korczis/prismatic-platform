@@ -126,14 +126,21 @@ defmodule Prismatic.Formal.TrinityRouter do
       confidence_threshold: Keyword.get(opts, :confidence_threshold, 0.7),
 
       # Risk-based routing
-      critical_domains: Keyword.get(opts, :critical_domains, [
-        :security, :financial, :legal, :cryptography, :authentication
-      ]),
+      critical_domains:
+        Keyword.get(opts, :critical_domains, [
+          :security,
+          :financial,
+          :legal,
+          :cryptography,
+          :authentication
+        ]),
       high_risk_threshold: Keyword.get(opts, :high_risk_threshold, 0.8),
 
       # Performance settings
-      lean4_timeout: Keyword.get(opts, :lean4_timeout, 30_000),  # 30 seconds
-      fast_path_timeout: Keyword.get(opts, :fast_path_timeout, 5_000),  # 5 seconds
+      # 30 seconds
+      lean4_timeout: Keyword.get(opts, :lean4_timeout, 30_000),
+      # 5 seconds
+      fast_path_timeout: Keyword.get(opts, :fast_path_timeout, 5_000),
 
       # Feature flags
       enable_adaptive_routing: Keyword.get(opts, :enable_adaptive_routing, true),
@@ -235,30 +242,43 @@ defmodule Prismatic.Formal.TrinityRouter do
     base_score = 0.0
 
     # Weight different complexity factors
-    score = base_score
-    |> add_weighted_score(elements.predicates, 0.1)      # Each predicate adds complexity
-    |> add_weighted_score(elements.entities, 0.05)       # More entities = more relations
-    |> add_weighted_score(elements.logical_operators, 0.2) # Logical structure complexity
-    |> add_weighted_score(elements.nested_statements, 0.15) # Nesting adds complexity
-    |> add_weighted_score(elements.temporal_elements, 0.1)  # Time-based logic
-    |> add_weighted_score(elements.quantifiers, 0.2)     # Quantification complexity
+    score =
+      base_score
+      # Each predicate adds complexity
+      |> add_weighted_score(elements.predicates, 0.1)
+      # More entities = more relations
+      |> add_weighted_score(elements.entities, 0.05)
+      # Logical structure complexity
+      |> add_weighted_score(elements.logical_operators, 0.2)
+      # Nesting adds complexity
+      |> add_weighted_score(elements.nested_statements, 0.15)
+      # Time-based logic
+      |> add_weighted_score(elements.temporal_elements, 0.1)
+      # Quantification complexity
+      |> add_weighted_score(elements.quantifiers, 0.2)
 
     # Domain-specific complexity adjustments
-    domain_multiplier = case Map.get(context, :domain, :general) do
-      :security -> 1.5          # Security claims are inherently complex
-      :cryptography -> 2.0      # Crypto requires mathematical proof
-      :legal -> 1.3            # Legal verification needs precision
-      :financial -> 1.4        # Financial compliance is complex
-      :mathematical -> 2.0     # Mathematical claims need formal proof
-      _ -> 1.0
-    end
+    domain_multiplier =
+      case Map.get(context, :domain, :general) do
+        # Security claims are inherently complex
+        :security -> 1.5
+        # Crypto requires mathematical proof
+        :cryptography -> 2.0
+        # Legal verification needs precision
+        :legal -> 1.3
+        # Financial compliance is complex
+        :financial -> 1.4
+        # Mathematical claims need formal proof
+        :mathematical -> 2.0
+        _ -> 1.0
+      end
 
     # Cap at 1.0 maximum
     min(score * domain_multiplier, 1.0)
   end
 
   defp add_weighted_score(current_score, count, weight) do
-    current_score + (count * weight)
+    current_score + count * weight
   end
 
   defp classify_complexity(score) when score <= 0.3, do: :simple
@@ -268,43 +288,84 @@ defmodule Prismatic.Formal.TrinityRouter do
 
   defp determine_risk_level(claim_text, context) do
     # Start with domain-based risk
-    domain_risk = case Map.get(context, :domain, :general) do
-      :security -> :high
-      :authentication -> :critical
-      :authorization -> :critical
-      :cryptography -> :critical
-      :financial -> :high
-      :legal -> :medium
-      :medical -> :high
-      _ -> :low
-    end
+    domain_risk =
+      case Map.get(context, :domain, :general) do
+        :security -> :high
+        :authentication -> :critical
+        :authorization -> :critical
+        :cryptography -> :critical
+        :financial -> :high
+        :legal -> :medium
+        :medical -> :high
+        _ -> :low
+      end
 
     # Check for risk keywords in claim text
     risk_keywords = %{
       critical: [
-        "admin", "administrator", "root", "superuser", "password", "private key",
-        "financial", "payment", "transaction", "money", "bank", "credit card",
-        "medical", "health", "patient", "diagnosis", "treatment",
-        "legal", "contract", "agreement", "compliance", "audit"
+        "admin",
+        "administrator",
+        "root",
+        "superuser",
+        "password",
+        "private key",
+        "financial",
+        "payment",
+        "transaction",
+        "money",
+        "bank",
+        "credit card",
+        "medical",
+        "health",
+        "patient",
+        "diagnosis",
+        "treatment",
+        "legal",
+        "contract",
+        "agreement",
+        "compliance",
+        "audit"
       ],
       high: [
-        "access", "permission", "authorize", "authenticate", "verify", "validate",
-        "sensitive", "confidential", "restricted", "classified",
-        "delete", "remove", "drop", "modify", "update", "change"
+        "access",
+        "permission",
+        "authorize",
+        "authenticate",
+        "verify",
+        "validate",
+        "sensitive",
+        "confidential",
+        "restricted",
+        "classified",
+        "delete",
+        "remove",
+        "drop",
+        "modify",
+        "update",
+        "change"
       ],
       medium: [
-        "user", "account", "profile", "settings", "configuration",
-        "data", "information", "record", "document"
+        "user",
+        "account",
+        "profile",
+        "settings",
+        "configuration",
+        "data",
+        "information",
+        "record",
+        "document"
       ]
     }
 
     text_lower = String.downcase(claim_text)
-    text_risk = cond do
-      Enum.any?(risk_keywords.critical, &String.contains?(text_lower, &1)) -> :critical
-      Enum.any?(risk_keywords.high, &String.contains?(text_lower, &1)) -> :high
-      Enum.any?(risk_keywords.medium, &String.contains?(text_lower, &1)) -> :medium
-      true -> :low
-    end
+
+    text_risk =
+      cond do
+        Enum.any?(risk_keywords.critical, &String.contains?(text_lower, &1)) -> :critical
+        Enum.any?(risk_keywords.high, &String.contains?(text_lower, &1)) -> :high
+        Enum.any?(risk_keywords.medium, &String.contains?(text_lower, &1)) -> :medium
+        true -> :low
+      end
 
     # Return the higher risk level
     max_risk_level(domain_risk, text_risk)
@@ -383,7 +444,10 @@ defmodule Prismatic.Formal.TrinityRouter do
   """
   @spec routing_to_phases(routing_decision()) :: [atom()]
   def routing_to_phases(:fast_path), do: [:kuzu_validation, :prolog_inference, :synthesis]
-  def routing_to_phases(:full_path), do: [:kuzu_validation, :prolog_inference, :lean4_proving, :synthesis]
+
+  def routing_to_phases(:full_path),
+    do: [:kuzu_validation, :prolog_inference, :lean4_proving, :synthesis]
+
   def routing_to_phases(:lean4_only), do: [:lean4_proving, :synthesis]
   def routing_to_phases(:skip_lean4), do: [:kuzu_validation, :prolog_inference, :synthesis]
 
@@ -396,19 +460,20 @@ defmodule Prismatic.Formal.TrinityRouter do
     risk_level = determine_risk_level(claim_text, context)
     domain = Map.get(context, :domain, :general)
 
-    reasoning = case decision do
-      :fast_path ->
-        "Fast path chosen: Simple claim with low risk (#{complexity}/#{risk_level}). Skipping Lean4 for performance."
+    reasoning =
+      case decision do
+        :fast_path ->
+          "Fast path chosen: Simple claim with low risk (#{complexity}/#{risk_level}). Skipping Lean4 for performance."
 
-      :full_path ->
-        "Full verification path chosen: Complex claim or high risk (#{complexity}/#{risk_level}) in #{domain} domain requires mathematical certainty."
+        :full_path ->
+          "Full verification path chosen: Complex claim or high risk (#{complexity}/#{risk_level}) in #{domain} domain requires mathematical certainty."
 
-      :lean4_only ->
-        "Lean4-only verification: Mathematical proof explicitly required or cryptographic verification needed."
+        :lean4_only ->
+          "Lean4-only verification: Mathematical proof explicitly required or cryptographic verification needed."
 
-      :skip_lean4 ->
-        "Skipping Lean4: High confidence from Prolog inference (#{Map.get(context, :prolog_confidence, "unknown")}) with acceptable risk level."
-    end
+        :skip_lean4 ->
+          "Skipping Lean4: High confidence from Prolog inference (#{Map.get(context, :prolog_confidence, "unknown")}) with acceptable risk level."
+      end
 
     phases = routing_to_phases(decision)
     phase_list = phases |> Enum.map(&to_string/1) |> Enum.join(" → ")

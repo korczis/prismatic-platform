@@ -51,8 +51,10 @@ defmodule Prismatic.SEADF.FileWatcher do
   alias Prismatic.MCP.Blackboard
 
   # Configuration
-  @debounce_interval 2_000  # 2 seconds debounce
-  @batch_window 5_000  # 5 seconds to collect batch changes
+  # 2 seconds debounce
+  @debounce_interval 2_000
+  # 5 seconds to collect batch changes
+  @batch_window 5_000
 
   # Monitored file extensions (used for classification)
   @monitored_extensions_elixir [".ex", ".exs"]
@@ -266,10 +268,7 @@ defmodule Prismatic.SEADF.FileWatcher do
     new_pending = [change | state.pending_changes] |> Enum.take(100)
 
     # Schedule debounced processing
-    new_state = %{state |
-      pending_changes: new_pending,
-      change_counts: new_counts
-    }
+    new_state = %{state | pending_changes: new_pending, change_counts: new_counts}
 
     schedule_debounced_processing(new_state)
   end
@@ -327,10 +326,7 @@ defmodule Prismatic.SEADF.FileWatcher do
       execute_response(response, changes)
 
       # Update state
-      %{state |
-        pending_changes: [],
-        last_trigger: DateTime.utc_now()
-      }
+      %{state | pending_changes: [], last_trigger: DateTime.utc_now()}
     end
   end
 
@@ -366,6 +362,7 @@ defmodule Prismatic.SEADF.FileWatcher do
     case response do
       :full_healing_cycle ->
         Logger.info("[SEADF.FileWatcher] Triggering full healing cycle")
+
         try do
           Level3SelfHealing.trigger_healing_cycle()
         rescue
@@ -374,6 +371,7 @@ defmodule Prismatic.SEADF.FileWatcher do
 
       :quality_check ->
         Logger.info("[SEADF.FileWatcher] Triggering quality check")
+
         try do
           QualityGuardian.force_quality_check()
         rescue

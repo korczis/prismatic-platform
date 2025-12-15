@@ -143,7 +143,8 @@ defmodule Prismatic.Formal.PrologLean4KuzuDBIntegrationTest do
 
       # Query with partial unification
       goal =
-        {:compound, :data, [{:compound, :person, [{:var, "Name"}, {:var, "Age"}]}, {:atom, :active}]}
+        {:compound, :data,
+         [{:compound, :person, [{:var, "Name"}, {:var, "Age"}]}, {:atom, :active}]}
 
       solutions = PrismaticLogicProlog.find_all(kb, goal)
 
@@ -432,7 +433,12 @@ defmodule Prismatic.Formal.PrologLean4KuzuDBIntegrationTest do
       # has_email(john, "john@example.com")
       # verified(john, true)
       PrismaticLogicProlog.assert(kb, {:compound, :person, [{:atom, :john}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :has_email, [{:atom, :john}, {:atom, :"john@example.com"}]})
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :has_email, [{:atom, :john}, {:atom, :"john@example.com"}]}
+      )
+
       PrismaticLogicProlog.assert(kb, {:compound, :verified, [{:atom, :john}, {:atom, true}]})
 
       # Query the entity
@@ -518,8 +524,12 @@ defmodule Prismatic.Formal.PrologLean4KuzuDBIntegrationTest do
       # These correspond to the theorems in osint_logic.lean
 
       # identity_exists(X) :- id(X, Id), name(X, Name), Id \= "", Name \= ""
-      PrismaticLogicProlog.assert(kb, {:compound, :id, [{:atom, :entity1}, {:atom, :"e123"}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :name, [{:atom, :entity1}, {:atom, :"John Doe"}]})
+      PrismaticLogicProlog.assert(kb, {:compound, :id, [{:atom, :entity1}, {:atom, :e123}]})
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :name, [{:atom, :entity1}, {:atom, :"John Doe"}]}
+      )
 
       head = {:compound, :identity_exists, [{:var, "X"}]}
 

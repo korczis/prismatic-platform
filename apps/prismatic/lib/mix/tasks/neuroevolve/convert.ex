@@ -25,67 +25,67 @@ defmodule Mix.Tasks.Neuroevolve.Convert do
 
   @evolutionary_template """
 
-  # NEUROEVOLUTION DOCTRINE COMPLIANCE
-  evolutionary:
-    doctrine_compliance: "prismatic_neuroevolution"
+    # NEUROEVOLUTION DOCTRINE COMPLIANCE
+    evolutionary:
+      doctrine_compliance: "prismatic_neuroevolution"
 
-    # Biological Properties (Axiom 2: Agent is Organism)
-    biological_properties:
-      mortality: true
-      isolation_level: "complete"
-      autonomy: "AUTONOMY_LEVEL"
-      replaceability: true
-      organism_type: "ORGANISM_TYPE"
+      # Biological Properties (Axiom 2: Agent is Organism)
+      biological_properties:
+        mortality: true
+        isolation_level: "complete"
+        autonomy: "AUTONOMY_LEVEL"
+        replaceability: true
+        organism_type: "ORGANISM_TYPE"
 
-    # Evolutionary Runtime (Axiom 1: Evolution is Runtime)
-    runtime_evolution:
-      continuous_learning: true
-      mutation_capability: true
-      adaptation_required: true
-      training_phase: false
-      inference_phase: false
+      # Evolutionary Runtime (Axiom 1: Evolution is Runtime)
+      runtime_evolution:
+        continuous_learning: true
+        mutation_capability: true
+        adaptation_required: true
+        training_phase: false
+        inference_phase: false
 
-    # Failure Handling (Axiom 3: Failure is Signal)
-    failure_as_signal:
-      error_as_fitness: true
-      controlled_failure: true
-      experimentation: "EXPERIMENTATION_LEVEL"
-      survival_pressure: "PRESSURE_LEVEL"
+      # Failure Handling (Axiom 3: Failure is Signal)
+      failure_as_signal:
+        error_as_fitness: true
+        controlled_failure: true
+        experimentation: "EXPERIMENTATION_LEVEL"
+        survival_pressure: "PRESSURE_LEVEL"
 
-    # Truth Relationship (Axiom 4: Truth is Byproduct)
-    truth_optimization:
-      direct_truth_seeking: false
-      coherence_first: true
-      stability_required: true
-      contradiction_resistance: true
-      adaptation_over_accuracy: true
+      # Truth Relationship (Axiom 4: Truth is Byproduct)
+      truth_optimization:
+        direct_truth_seeking: false
+        coherence_first: true
+        stability_required: true
+        contradiction_resistance: true
+        adaptation_over_accuracy: true
 
-    # Epistemological State
-    epistemological_state:
-      belief_graph: "BELIEF_GRAPH"
-      modalities: MODALITIES
-      trust_network: "TRUST_NETWORK"
-      global_truth_access: false
-      inference_capabilities: INFERENCE_CAPABILITIES
+      # Epistemological State
+      epistemological_state:
+        belief_graph: "BELIEF_GRAPH"
+        modalities: MODALITIES
+        trust_network: "TRUST_NETWORK"
+        global_truth_access: false
+        inference_capabilities: INFERENCE_CAPABILITIES
 
-    # Ecosystem Role
-    ecosystem:
-      food_chain_level: FOOD_CHAIN_LEVEL
-      role: "ECOSYSTEM_ROLE"
-      ECOSYSTEM_RELATIONSHIPS
+      # Ecosystem Role
+      ecosystem:
+        food_chain_level: FOOD_CHAIN_LEVEL
+        role: "ECOSYSTEM_ROLE"
+        ECOSYSTEM_RELATIONSHIPS
 
-    # Fitness and Selection
-    fitness:
-      measurement: "FITNESS_MEASUREMENT"
-      global_fitness: false
-      context_dependent: true
-      survival_rate_target: SURVIVAL_TARGET
+      # Fitness and Selection
+      fitness:
+        measurement: "FITNESS_MEASUREMENT"
+        global_fitness: false
+        context_dependent: true
+        survival_rate_target: SURVIVAL_TARGET
 
-    # Classification
-    classification: "CLASSIFICATION"
-    verification_level: "VERIFICATION_LEVEL"
-    mutation_rate: MUTATION_RATE
-"""
+      # Classification
+      classification: "CLASSIFICATION"
+      verification_level: "VERIFICATION_LEVEL"
+      mutation_rate: MUTATION_RATE
+  """
 
   @impl Mix.Task
   def run(args) do
@@ -155,6 +155,7 @@ defmodule Mix.Tasks.Neuroevolve.Convert do
 
   defp filter_agents(agents, level, nil) when is_binary(level) do
     level_patterns = get_level_patterns(level)
+
     Enum.filter(agents, fn path ->
       agent_name = Path.basename(path, ".agent.md")
       Enum.any?(level_patterns, &String.contains?(agent_name, &1))

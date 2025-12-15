@@ -178,7 +178,9 @@ defmodule PrismaticWeb.LLM.CLI.Session do
   end
 
   defp display_backend_status(%{name: name, status: :healthy, host: host, models: models}) do
-    IO.puts("  #{IO.ANSI.green()}#{IO.ANSI.bright()}✓ #{IO.ANSI.reset()}Connected to #{format_backend_name(name)} at #{host}")
+    IO.puts(
+      "  #{IO.ANSI.green()}#{IO.ANSI.bright()}✓ #{IO.ANSI.reset()}Connected to #{format_backend_name(name)} at #{host}"
+    )
 
     if length(models) > 0 do
       IO.puts("  #{IO.ANSI.faint()}#{length(models)} model(s) available#{IO.ANSI.reset()}")
@@ -220,7 +222,9 @@ defmodule PrismaticWeb.LLM.CLI.Session do
     messages = state.messages ++ [user_message]
 
     # Show thinking indicator
-    IO.write("\n#{IO.ANSI.magenta()}#{IO.ANSI.bright()}Assistant#{IO.ANSI.reset()}#{IO.ANSI.faint()} > #{IO.ANSI.reset()}")
+    IO.write(
+      "\n#{IO.ANSI.magenta()}#{IO.ANSI.bright()}Assistant#{IO.ANSI.reset()}#{IO.ANSI.faint()} > #{IO.ANSI.reset()}"
+    )
 
     # Get response from backend
     response =

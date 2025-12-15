@@ -119,8 +119,13 @@ defmodule Prismatic.Repo.Migrations.CreateEvidenceGraphTables do
     # Create evidence_relations table
     create table(:evidence_relations, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :source_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict), null: false
-      add :target_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict), null: false
+
+      add :source_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict),
+        null: false
+
+      add :target_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict),
+        null: false
+
       add :edge_type, :evidence_edge_type, null: false
       add :confidence, :float, null: false
       add :evidence_ref, :string

@@ -91,39 +91,39 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   ]
 
   @type generation_spec :: %{
-    name: String.t() | atom(),
-    type: atom(),
-    functions: [function_spec()],
-    behaviours: [module()],
-    use_clauses: [module()],
-    imports: [module()],
-    aliases: [{module(), keyword()}],
-    moduledoc: String.t() | nil,
-    metadata: map()
-  }
+          name: String.t() | atom(),
+          type: atom(),
+          functions: [function_spec()],
+          behaviours: [module()],
+          use_clauses: [module()],
+          imports: [module()],
+          aliases: [{module(), keyword()}],
+          moduledoc: String.t() | nil,
+          metadata: map()
+        }
 
   @type function_spec :: %{
-    name: atom(),
-    arity: non_neg_integer(),
-    params: [atom()],
-    guards: [term()] | nil,
-    body: term(),
-    spec: String.t() | nil,
-    doc: String.t() | nil,
-    impl: boolean()
-  }
+          name: atom(),
+          arity: non_neg_integer(),
+          params: [atom()],
+          guards: [term()] | nil,
+          body: term(),
+          spec: String.t() | nil,
+          doc: String.t() | nil,
+          impl: boolean()
+        }
 
   @type generated_code :: %{
-    id: String.t(),
-    type: :module | :function | :behaviour,
-    name: String.t() | atom(),
-    ast: term(),
-    source_code: String.t(),
-    validation_status: :pending | :valid | :invalid,
-    quality_score: float(),
-    generated_at: DateTime.t(),
-    metadata: map()
-  }
+          id: String.t(),
+          type: :module | :function | :behaviour,
+          name: String.t() | atom(),
+          ast: term(),
+          source_code: String.t(),
+          validation_status: :pending | :valid | :invalid,
+          quality_score: float(),
+          generated_at: DateTime.t(),
+          metadata: map()
+        }
 
   # ============================================================================
   # Client API
@@ -150,7 +150,8 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   - `{:ok, generated_code}` - Generated module code
   - `{:error, reason}` - Generation failed
   """
-  @spec generate_module(generation_spec(), keyword()) :: {:ok, generated_code()} | {:error, term()}
+  @spec generate_module(generation_spec(), keyword()) ::
+          {:ok, generated_code()} | {:error, term()}
   def generate_module(spec, opts \\ []) do
     GenServer.call(__MODULE__, {:generate_module, spec, opts}, @generation_timeout)
   end
@@ -167,7 +168,8 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
 
   - `{:ok, generated_code}` - Generated function AST and source
   """
-  @spec generate_function(function_spec(), keyword()) :: {:ok, generated_code()} | {:error, term()}
+  @spec generate_function(function_spec(), keyword()) ::
+          {:ok, generated_code()} | {:error, term()}
   def generate_function(spec, opts \\ []) do
     GenServer.call(__MODULE__, {:generate_function, spec, opts}, @generation_timeout)
   end
@@ -189,7 +191,11 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   @spec generate_genserver(atom() | String.t(), map(), [function_spec()], keyword()) ::
           {:ok, generated_code()} | {:error, term()}
   def generate_genserver(name, state_spec, callbacks, opts \\ []) do
-    GenServer.call(__MODULE__, {:generate_genserver, name, state_spec, callbacks, opts}, @generation_timeout)
+    GenServer.call(
+      __MODULE__,
+      {:generate_genserver, name, state_spec, callbacks, opts},
+      @generation_timeout
+    )
   end
 
   @doc """
@@ -246,7 +252,11 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   @spec validate_and_compile(generated_code(), keyword()) ::
           {:ok, module()} | {:error, term()}
   def validate_and_compile(generated_code, opts \\ []) do
-    GenServer.call(__MODULE__, {:validate_and_compile, generated_code, opts}, @generation_timeout * 2)
+    GenServer.call(
+      __MODULE__,
+      {:validate_and_compile, generated_code, opts},
+      @generation_timeout * 2
+    )
   end
 
   @doc """
@@ -385,11 +395,12 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
     stats = %{
       generator_id: state.generator_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       template_count: map_size(state.templates),
       generation_history_size: length(state.generation_history),
@@ -435,24 +446,31 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
       }
 
       # Step 6: Optionally validate
-      validated = if Keyword.get(opts, :validate, true) do
-        validate_generated_code(generated)
-      else
-        generated
-      end
+      validated =
+        if Keyword.get(opts, :validate, true) do
+          validate_generated_code(generated)
+        else
+          generated
+        end
 
       # Step 7: Cache and update metrics
       :ets.insert(@ets_table, {generated.id, validated})
 
-      new_metrics = %{state.metrics |
-        modules_generated: state.metrics.modules_generated + 1,
-        avg_quality_score: update_avg_quality(state.metrics.avg_quality_score,
-                                               quality_score,
-                                               state.metrics.modules_generated)
+      new_metrics = %{
+        state.metrics
+        | modules_generated: state.metrics.modules_generated + 1,
+          avg_quality_score:
+            update_avg_quality(
+              state.metrics.avg_quality_score,
+              quality_score,
+              state.metrics.modules_generated
+            )
       }
 
-      new_history = [%{id: generated.id, type: :module, timestamp: DateTime.utc_now()}
-                     | Enum.take(state.generation_history, 99)]
+      new_history = [
+        %{id: generated.id, type: :module, timestamp: DateTime.utc_now()}
+        | Enum.take(state.generation_history, 99)
+      ]
 
       {:ok, validated, %{state | metrics: new_metrics, generation_history: new_history}}
     catch
@@ -496,16 +514,15 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
       }
 
       # Step 6: Optionally add spec annotation
-      generated = if Keyword.get(opts, :add_spec, true) and Map.get(spec, :spec) do
-        add_typespec_to_generated(generated, spec)
-      else
-        generated
-      end
+      generated =
+        if Keyword.get(opts, :add_spec, true) and Map.get(spec, :spec) do
+          add_typespec_to_generated(generated, spec)
+        else
+          generated
+        end
 
       # Step 7: Update metrics
-      new_metrics = %{state.metrics |
-        functions_generated: state.metrics.functions_generated + 1
-      }
+      new_metrics = %{state.metrics | functions_generated: state.metrics.functions_generated + 1}
 
       {:ok, generated, %{state | metrics: new_metrics}}
     catch
@@ -536,17 +553,22 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
     functions = build_functions(spec)
 
     # Assemble module body
-    body = Enum.reject([
-      moduledoc,
-      use_clauses,
-      require_clauses,
-      alias_clauses,
-      import_clauses,
-      struct_def,
-      types,
-      callbacks,
-      functions
-    ], &is_nil/1) |> List.flatten()
+    body =
+      Enum.reject(
+        [
+          moduledoc,
+          use_clauses,
+          require_clauses,
+          alias_clauses,
+          import_clauses,
+          struct_def,
+          types,
+          callbacks,
+          functions
+        ],
+        &is_nil/1
+      )
+      |> List.flatten()
 
     {:defmodule, [line: 1],
      [
@@ -561,17 +583,19 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
     guards = Map.get(spec, :guards)
     body = normalize_body(spec.body)
 
-    function_head = if guards do
-      {:when, [], [{name, [], params}, guards]}
-    else
-      {name, [], params}
-    end
+    function_head =
+      if guards do
+        {:when, [], [{name, [], params}, guards]}
+      else
+        {name, [], params}
+      end
 
     if Map.get(spec, :impl) do
-      {:__block__, [], [
-        {:@, [], [{:impl, [], [true]}]},
-        {:def, [], [function_head, [do: body]]}
-      ]}
+      {:__block__, [],
+       [
+         {:@, [], [{:impl, [], [true]}]},
+         {:def, [], [function_head, [do: body]]}
+       ]}
     else
       {:def, [], [function_head, [do: body]]}
     end
@@ -652,9 +676,12 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
 
   defp build_struct_definition(spec) do
     case Map.get(spec, :struct) do
-      nil -> nil
+      nil ->
+        nil
+
       fields when is_list(fields) ->
         {:defstruct, [], [fields]}
+
       fields when is_map(fields) ->
         {:defstruct, [], [Map.to_list(fields)]}
     end
@@ -719,9 +746,14 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
         %{
           name: :start_link,
           params: [:opts],
-          body: quote do
-            GenServer.start_link(__MODULE__, unquote(Macro.escape(Map.get(state_spec, :init_arg, []))), opts)
-          end,
+          body:
+            quote do
+              GenServer.start_link(
+                __MODULE__,
+                unquote(Macro.escape(Map.get(state_spec, :init_arg, []))),
+                opts
+              )
+            end,
           spec: "start_link(keyword()) :: GenServer.on_start()"
         },
         # init
@@ -745,9 +777,10 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
 
       Auto-generated by SEADF Code Generator.
       """,
-      callback_specs: Enum.map(callbacks, fn callback ->
-        {Map.get(callback, :name), Map.get(callback, :type_spec)}
-      end)
+      callback_specs:
+        Enum.map(callbacks, fn callback ->
+          {Map.get(callback, :name), Map.get(callback, :type_spec)}
+        end)
     }
   end
 
@@ -798,33 +831,37 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
       %{
         name: :start_link,
         params: [:opts],
-        body: quote do
-          GenServer.start_link(__MODULE__, opts, name: __MODULE__)
-        end,
+        body:
+          quote do
+            GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+          end,
         spec: "start_link(keyword()) :: GenServer.on_start()"
       },
       %{
         name: :init,
         params: [:opts],
-        body: quote do
-          state = %__MODULE__{
-            agent_id: generate_agent_id(),
-            domain: unquote(domain),
-            capabilities: unquote(capabilities),
-            status: :ready,
-            last_execution: nil,
-            metrics: %{executions: 0, successes: 0, failures: 0}
-          }
-          {:ok, state}
-        end,
+        body:
+          quote do
+            state = %__MODULE__{
+              agent_id: generate_agent_id(),
+              domain: unquote(domain),
+              capabilities: unquote(capabilities),
+              status: :ready,
+              last_execution: nil,
+              metrics: %{executions: 0, successes: 0, failures: 0}
+            }
+
+            {:ok, state}
+          end,
         impl: true
       },
       %{
         name: :execute,
         params: [:pid, :request],
-        body: quote do
-          GenServer.call(pid, {:execute, request}, 30_000)
-        end,
+        body:
+          quote do
+            GenServer.call(pid, {:execute, request}, 30_000)
+          end,
         spec: "execute(pid(), map()) :: {:ok, map()} | {:error, term()}"
       },
       %{
@@ -836,9 +873,10 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
       %{
         name: :get_status,
         params: [:pid],
-        body: quote do
-          GenServer.call(pid, :get_status)
-        end,
+        body:
+          quote do
+            GenServer.call(pid, :get_status)
+          end,
         spec: "get_status(pid()) :: map()"
       }
     ]
@@ -848,22 +886,29 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
     quote do
       try do
         result = process_request(request, state)
-        new_state = %{state |
-          last_execution: DateTime.utc_now(),
-          metrics: %{state.metrics |
-            executions: state.metrics.executions + 1,
-            successes: state.metrics.successes + 1
-          }
+
+        new_state = %{
+          state
+          | last_execution: DateTime.utc_now(),
+            metrics: %{
+              state.metrics
+              | executions: state.metrics.executions + 1,
+                successes: state.metrics.successes + 1
+            }
         }
+
         {:reply, {:ok, result}, new_state}
       rescue
         e ->
-          new_state = %{state |
-            metrics: %{state.metrics |
-              executions: state.metrics.executions + 1,
-              failures: state.metrics.failures + 1
-            }
+          new_state = %{
+            state
+            | metrics: %{
+                state.metrics
+                | executions: state.metrics.executions + 1,
+                  failures: state.metrics.failures + 1
+              }
           }
+
           {:reply, {:error, e}, new_state}
       end
     end
@@ -873,10 +918,11 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
     init_fields = Map.get(state_spec, :fields, [])
     init_values = Map.get(state_spec, :init_values, %{})
 
-    field_assignments = Enum.map(init_fields, fn
-      {field, default} -> {field, Map.get(init_values, field, default)}
-      field when is_atom(field) -> {field, Map.get(init_values, field, nil)}
-    end)
+    field_assignments =
+      Enum.map(init_fields, fn
+        {field, default} -> {field, Map.get(init_values, field, default)}
+        field when is_atom(field) -> {field, Map.get(init_values, field, nil)}
+      end)
 
     quote do
       state = struct(__MODULE__, unquote(Macro.escape(field_assignments)))
@@ -954,22 +1000,25 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
           end
 
           # Step 3: Compile in sandbox if requested
-          module = if Keyword.get(opts, :sandbox, true) do
-            compile_in_sandbox(ast, generated_code.name)
-          else
-            compile_directly(ast)
-          end
+          module =
+            if Keyword.get(opts, :sandbox, true) do
+              compile_in_sandbox(ast, generated_code.name)
+            else
+              compile_directly(ast)
+            end
 
-          new_metrics = %{state.metrics |
-            compilations_successful: state.metrics.compilations_successful + 1,
-            validations_passed: state.metrics.validations_passed + 1
+          new_metrics = %{
+            state.metrics
+            | compilations_successful: state.metrics.compilations_successful + 1,
+              validations_passed: state.metrics.validations_passed + 1
           }
 
           {:ok, module, %{state | metrics: new_metrics}}
 
         {:error, {line, message, token}} ->
-          new_metrics = %{state.metrics |
-            validations_failed: state.metrics.validations_failed + 1
+          new_metrics = %{
+            state.metrics
+            | validations_failed: state.metrics.validations_failed + 1
           }
 
           {:error, {:syntax_error, line, message, token}, %{state | metrics: new_metrics}}
@@ -1115,11 +1164,10 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   end
 
   defp add_typespec_to_generated(generated, spec) do
-    spec_code = "@spec #{spec.name}(#{format_spec_params(spec)}) :: #{Map.get(spec, :return_type, "term()")}"
+    spec_code =
+      "@spec #{spec.name}(#{format_spec_params(spec)}) :: #{Map.get(spec, :return_type, "term()")}"
 
-    %{generated |
-      source_code: spec_code <> "\n" <> generated.source_code
-    }
+    %{generated | source_code: spec_code <> "\n" <> generated.source_code}
   end
 
   defp format_spec_params(spec) do

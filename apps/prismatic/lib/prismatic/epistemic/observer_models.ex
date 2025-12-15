@@ -148,12 +148,14 @@ defmodule Prismatic.Epistemic.ObserverModels do
       skepticism_level: 0.4,
       evidence_weights: %{
         supporting: 1.0,
-        contradicting: 1.3,  # Slightly more weight to negatives
+        # Slightly more weight to negatives
+        contradicting: 1.3,
         employment_verification: 1.5,
         skill_evidence: 1.2,
         recommendation: 1.1
       },
-      risk_tolerance: 0.3,  # Low - hiring mistakes are costly
+      # Low - hiring mistakes are costly
+      risk_tolerance: 0.3,
       metadata: %{
         typical_decision_timeframe: "2-4 weeks",
         consequence_of_error: "bad hire, team disruption"
@@ -204,15 +206,18 @@ defmodule Prismatic.Epistemic.ObserverModels do
         :investor_confidence
       ],
       context_sensitivity: 0.8,
-      skepticism_level: 0.6,  # Higher skepticism - money at stake
+      # Higher skepticism - money at stake
+      skepticism_level: 0.6,
       evidence_weights: %{
         supporting: 1.0,
-        contradicting: 1.5,  # Strong negative weight
+        # Strong negative weight
+        contradicting: 1.5,
         financial_verification: 2.0,
         track_record: 1.8,
         network_quality: 1.3
       },
-      risk_tolerance: 0.5,  # Moderate - expects some risk
+      # Moderate - expects some risk
+      risk_tolerance: 0.5,
       metadata: %{
         typical_decision_timeframe: "1-3 months",
         consequence_of_error: "capital loss, reputation damage"
@@ -261,16 +266,21 @@ defmodule Prismatic.Epistemic.ObserverModels do
         :voluntary_disclosure,
         :industry_best_practices
       ],
-      context_sensitivity: 0.95,  # Highest - legal implications
-      skepticism_level: 0.8,  # High skepticism - enforcement role
+      # Highest - legal implications
+      context_sensitivity: 0.95,
+      # High skepticism - enforcement role
+      skepticism_level: 0.8,
       evidence_weights: %{
-        supporting: 0.8,  # Lower weight to positives
-        contradicting: 2.0,  # High weight to negatives
+        # Lower weight to positives
+        supporting: 0.8,
+        # High weight to negatives
+        contradicting: 2.0,
         compliance_violation: 2.5,
         official_record: 1.5,
         third_party_verification: 1.3
       },
-      risk_tolerance: 0.1,  # Very low - must be certain
+      # Very low - must be certain
+      risk_tolerance: 0.1,
       metadata: %{
         typical_decision_timeframe: "months to years",
         consequence_of_error: "legal action, public safety"
@@ -291,8 +301,10 @@ defmodule Prismatic.Epistemic.ObserverModels do
         :behavioral_patterns
       ],
       interpretation_bias: %{
-        weight_positive_signals: 0.3,  # Heavily discount positives
-        weight_negative_signals: 1.5,  # Amplify negatives
+        # Heavily discount positives
+        weight_positive_signals: 0.3,
+        # Amplify negatives
+        weight_negative_signals: 1.5,
         weight_absence_of_evidence: 0.8,
         weight_circumstantial: 0.7,
         weight_direct_evidence: 1.2
@@ -318,15 +330,19 @@ defmodule Prismatic.Epistemic.ObserverModels do
         :vulnerability_disclosure_program
       ],
       context_sensitivity: 0.9,
-      skepticism_level: 0.95,  # Maximum skepticism
+      # Maximum skepticism
+      skepticism_level: 0.95,
       evidence_weights: %{
-        supporting: 0.5,  # Heavily discounted
-        contradicting: 2.0,  # Heavily weighted
+        # Heavily discounted
+        supporting: 0.5,
+        # Heavily weighted
+        contradicting: 2.0,
         security_vulnerability: 3.0,
         inconsistency: 2.5,
         unexplained_gap: 2.0
       },
-      risk_tolerance: 0.05,  # Extremely low - assume worst case
+      # Extremely low - assume worst case
+      risk_tolerance: 0.05,
       metadata: %{
         typical_decision_timeframe: "ongoing",
         consequence_of_error: "security breach, compromise"
@@ -384,7 +400,8 @@ defmodule Prismatic.Epistemic.ObserverModels do
         documentary: 1.5,
         anonymous_source: 0.4
       },
-      risk_tolerance: 0.2,  # Low - reputation at stake
+      # Low - reputation at stake
+      risk_tolerance: 0.2,
       metadata: %{
         typical_decision_timeframe: "days to weeks",
         consequence_of_error: "defamation, retraction"
@@ -430,16 +447,20 @@ defmodule Prismatic.Epistemic.ObserverModels do
         :viral_content,
         :influencer_approval
       ],
-      context_sensitivity: 0.4,  # Lower - less nuanced
-      skepticism_level: 0.3,  # Lower - more trusting
+      # Lower - less nuanced
+      context_sensitivity: 0.4,
+      # Lower - more trusting
+      skepticism_level: 0.3,
       evidence_weights: %{
-        supporting: 1.2,  # More weight to positives
+        # More weight to positives
+        supporting: 1.2,
         contradicting: 1.0,
         social_proof: 1.5,
         media_coverage: 1.3,
         review: 1.4
       },
-      risk_tolerance: 0.6,  # Higher - less at stake
+      # Higher - less at stake
+      risk_tolerance: 0.6,
       metadata: %{
         typical_decision_timeframe: "seconds to minutes",
         consequence_of_error: "minor - easily reversed"
@@ -511,7 +532,14 @@ defmodule Prismatic.Epistemic.ObserverModels do
   """
   @spec generate_all_interpretations(map()) :: [map()]
   def generate_all_interpretations(evidence) do
-    standard_observers = [:recruiter, :investor, :regulator, :adversarial_analyst, :journalist, :general_public]
+    standard_observers = [
+      :recruiter,
+      :investor,
+      :regulator,
+      :adversarial_analyst,
+      :journalist,
+      :general_public
+    ]
 
     Enum.map(standard_observers, fn observer_type ->
       model = get(observer_type)
@@ -601,11 +629,19 @@ defmodule Prismatic.Epistemic.ObserverModels do
         interpretation: adjusted_interpretation
       },
       delta: %{
-        confidence_change: adjusted_interpretation.confidence - original_interpretation.confidence,
-        risk_change: compare_risk(adjusted_interpretation.risk_level, original_interpretation.risk_level),
-        recommendation_changed: adjusted_interpretation.recommendation != original_interpretation.recommendation
+        confidence_change:
+          adjusted_interpretation.confidence - original_interpretation.confidence,
+        risk_change:
+          compare_risk(adjusted_interpretation.risk_level, original_interpretation.risk_level),
+        recommendation_changed:
+          adjusted_interpretation.recommendation != original_interpretation.recommendation
       },
-      insight: generate_counterfactual_insight(original_interpretation, adjusted_interpretation, weight_adjustments)
+      insight:
+        generate_counterfactual_insight(
+          original_interpretation,
+          adjusted_interpretation,
+          weight_adjustments
+        )
     }
   end
 
@@ -709,10 +745,10 @@ defmodule Prismatic.Epistemic.ObserverModels do
   defp generate_counterfactual_insight(original, adjusted, weight_adjustments) do
     if adjusted.confidence > original.confidence do
       "With adjusted weights #{inspect(weight_adjustments)}, confidence increases. " <>
-      "This suggests the conclusion is sensitive to how we weight #{Map.keys(weight_adjustments) |> Enum.join(", ")}."
+        "This suggests the conclusion is sensitive to how we weight #{Map.keys(weight_adjustments) |> Enum.join(", ")}."
     else
       "With adjusted weights #{inspect(weight_adjustments)}, confidence decreases. " <>
-      "The original weights may have been optimistic about #{Map.keys(weight_adjustments) |> Enum.join(", ")}."
+        "The original weights may have been optimistic about #{Map.keys(weight_adjustments) |> Enum.join(", ")}."
     end
   end
 

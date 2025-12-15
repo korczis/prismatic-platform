@@ -61,9 +61,12 @@ defmodule PrismaticWeb.Labs.IndexLiveTest do
       {:ok, _view, html} = live(conn, ~p"/labs")
 
       # Check for real backend integration elements
-      assert html =~ "Run" # Tile action buttons
-      assert html =~ "tiles-container" # Container element
-      assert html =~ "Real backend-powered" # Description text
+      # Tile action buttons
+      assert html =~ "Run"
+      # Container element
+      assert html =~ "tiles-container"
+      # Description text
+      assert html =~ "Real backend-powered"
     end
   end
 
@@ -99,7 +102,8 @@ defmodule PrismaticWeb.Labs.IndexLiveTest do
       {:ok, view, html} = live(conn, ~p"/labs")
 
       # Should have tile interaction elements
-      assert html =~ "Run" # Action buttons
+      # Action buttons
+      assert html =~ "Run"
       assert has_element?(view, "button", "Run")
     end
 
@@ -107,9 +111,12 @@ defmodule PrismaticWeb.Labs.IndexLiveTest do
       {:ok, view, html} = live(conn, ~p"/labs")
 
       # Check for interactive features
-      assert html =~ "Concept Labs" # Page title
-      assert html =~ "Real backend-powered" # Description
-      assert has_element?(view, "button") # Interactive elements
+      # Page title
+      assert html =~ "Concept Labs"
+      # Description
+      assert html =~ "Real backend-powered"
+      # Interactive elements
+      assert has_element?(view, "button")
     end
   end
 
@@ -142,9 +149,12 @@ defmodule PrismaticWeb.Labs.IndexLiveTest do
       {:ok, _view, html} = live(conn, ~p"/labs")
 
       # Check for tile-based interface elements
-      assert html =~ "Epistemic Ping" # First tile
-      assert html =~ "Real backend-powered" # Description
-      assert html =~ "Run" # Action buttons
+      # First tile
+      assert html =~ "Epistemic Ping"
+      # Description
+      assert html =~ "Real backend-powered"
+      # Action buttons
+      assert html =~ "Run"
     end
   end
 
@@ -192,7 +202,8 @@ defmodule PrismaticWeb.Labs.IndexLiveTest do
       {:ok, _view, html} = live(conn, ~p"/labs")
 
       # Should include accessible elements (may or may not have sr-only)
-      assert html =~ "Concept Labs" # Main heading should be accessible
+      # Main heading should be accessible
+      assert html =~ "Concept Labs"
     end
 
     test "supports keyboard-focusable elements", %{conn: conn} do

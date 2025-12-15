@@ -57,33 +57,40 @@ defmodule Prismatic.Autonomous.Supervisor do
   def status do
     children = Supervisor.which_children(__MODULE__)
 
-    statuses = Enum.map(children, fn {id, pid, _type, _modules} ->
-      status = if is_pid(pid) and Process.alive?(pid) do
-        :running
-      else
-        :not_running
-      end
+    statuses =
+      Enum.map(children, fn {id, pid, _type, _modules} ->
+        status =
+          if is_pid(pid) and Process.alive?(pid) do
+            :running
+          else
+            :not_running
+          end
 
-      {id, %{pid: pid, status: status}}
-    end)
+        {id, %{pid: pid, status: status}}
+      end)
 
-    {:ok, %{
-      supervisor: __MODULE__,
-      children: Map.new(statuses),
-      uptime: get_uptime()
-    }}
+    {:ok,
+     %{
+       supervisor: __MODULE__,
+       children: Map.new(statuses),
+       uptime: get_uptime()
+     }}
   rescue
     e -> {:error, e}
   end
 
   defp get_uptime do
     case Process.whereis(__MODULE__) do
-      nil -> 0
+      nil ->
+        0
+
       pid ->
         case Process.info(pid, :start_time) do
           {:start_time, start_time} ->
             System.monotonic_time(:second) - start_time
-          _ -> 0
+
+          _ ->
+            0
         end
     end
   end

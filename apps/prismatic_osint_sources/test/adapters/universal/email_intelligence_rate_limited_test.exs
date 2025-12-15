@@ -33,10 +33,12 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
 
   setup_all do
     # Start the rate-limited adapter with test configuration
-    {:ok, _pid} = EmailIntelligenceRateLimited.start_test_instance([
-      rate_limit: [limit: 5, period: 1000],  # Very restrictive for testing
-      test_mode: true
-    ])
+    {:ok, _pid} =
+      EmailIntelligenceRateLimited.start_test_instance(
+        # Very restrictive for testing
+        rate_limit: [limit: 5, period: 1000],
+        test_mode: true
+      )
 
     on_exit(fn ->
       EmailIntelligenceRateLimited.stop_test_instance()
@@ -68,9 +70,10 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
       # Enable test mode with no rate limiting
       EmailIntelligenceRateLimited.enable_test_mode(simulate_rate_limit: 0.0)
 
-      results = Enum.map(1..3, fn _i ->
-        EmailIntelligenceRateLimited.get_details("test@example.com")
-      end)
+      results =
+        Enum.map(1..3, fn _i ->
+          EmailIntelligenceRateLimited.get_details("test@example.com")
+        end)
 
       # Should allow all requests
       assert Enum.all?(results, &match?({:ok, _}, &1))
@@ -80,9 +83,10 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
       # Enable high rate limiting simulation
       EmailIntelligenceRateLimited.enable_test_mode(simulate_rate_limit: 1.0)
 
-      results = Enum.map(1..5, fn _i ->
-        EmailIntelligenceRateLimited.get_details("test@example.com")
-      end)
+      results =
+        Enum.map(1..5, fn _i ->
+          EmailIntelligenceRateLimited.get_details("test@example.com")
+        end)
 
       # Should have some rate limited responses
       rate_limited_count = Enum.count(results, &match?({:error, :rate_limited}, &1))
@@ -112,9 +116,10 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
       # Test with 30% rate limiting
       EmailIntelligenceRateLimited.with_test_config([simulate_rate_limit: 0.3], fn ->
         # Process multiple emails
-        results = Enum.map(@test_emails, fn email ->
-          EmailIntelligenceRateLimited.get_details(email)
-        end)
+        results =
+          Enum.map(@test_emails, fn email ->
+            EmailIntelligenceRateLimited.get_details(email)
+          end)
 
         # Should have mix of success and rate limited
         successful = Enum.count(results, &match?({:ok, _}, &1))
@@ -122,47 +127,54 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
 
         # With 30% rate limiting, should have both successes and failures
         assert successful > 0
-        assert rate_limited >= 0  # May be 0 due to randomness
+        # May be 0 due to randomness
+        assert rate_limited >= 0
         assert successful + rate_limited == length(@test_emails)
       end)
     end
 
     test "test mode with delay simulation" do
-      EmailIntelligenceRateLimited.with_test_config([
-        simulate_rate_limit: 0.0,
-        simulate_delays: true,
-        min_delay: 10,
-        max_delay: 50
-      ], fn ->
-        start_time = System.monotonic_time(:millisecond)
-        {:ok, _result} = EmailIntelligenceRateLimited.get_details("test@example.com")
-        end_time = System.monotonic_time(:millisecond)
+      EmailIntelligenceRateLimited.with_test_config(
+        [
+          simulate_rate_limit: 0.0,
+          simulate_delays: true,
+          min_delay: 10,
+          max_delay: 50
+        ],
+        fn ->
+          start_time = System.monotonic_time(:millisecond)
+          {:ok, _result} = EmailIntelligenceRateLimited.get_details("test@example.com")
+          end_time = System.monotonic_time(:millisecond)
 
-        # Should have some delay
-        duration = end_time - start_time
-        assert duration >= 5  # At least some delay
-      end)
+          # Should have some delay
+          duration = end_time - start_time
+          # At least some delay
+          assert duration >= 5
+        end
+      )
     end
 
     test "deterministic testing with seed" do
       # Test with same seed should produce same results
       seed = 12345
 
-      results1 = TestMode.with_seed(seed, fn ->
-        EmailIntelligenceRateLimited.enable_test_mode(simulate_rate_limit: 0.5)
+      results1 =
+        TestMode.with_seed(seed, fn ->
+          EmailIntelligenceRateLimited.enable_test_mode(simulate_rate_limit: 0.5)
 
-        Enum.map(1..10, fn _i ->
-          EmailIntelligenceRateLimited.get_details("test@example.com")
+          Enum.map(1..10, fn _i ->
+            EmailIntelligenceRateLimited.get_details("test@example.com")
+          end)
         end)
-      end)
 
-      results2 = TestMode.with_seed(seed, fn ->
-        EmailIntelligenceRateLimited.enable_test_mode(simulate_rate_limit: 0.5)
+      results2 =
+        TestMode.with_seed(seed, fn ->
+          EmailIntelligenceRateLimited.enable_test_mode(simulate_rate_limit: 0.5)
 
-        Enum.map(1..10, fn _i ->
-          EmailIntelligenceRateLimited.get_details("test@example.com")
+          Enum.map(1..10, fn _i ->
+            EmailIntelligenceRateLimited.get_details("test@example.com")
+          end)
         end)
-      end)
 
       # Should have same success/failure pattern
       success_pattern1 = Enum.map(results1, &match?({:ok, _}, &1))
@@ -189,7 +201,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
 
       # All emails should eventually be processed (with retries)
       # In real world, Broadway handles backpressure automatically
-      assert true  # If we get here, Broadway didn't crash
+      # If we get here, Broadway didn't crash
+      assert true
     end
 
     test "broadway handles backpressure under high rate limiting" do
@@ -207,8 +220,10 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
       end_time = System.monotonic_time(:millisecond)
 
       duration = end_time - start_time
-      assert duration >= 1000  # Should take time due to rate limiting
-      assert duration < 10_000  # But not too long due to backpressure
+      # Should take time due to rate limiting
+      assert duration >= 1000
+      # But not too long due to backpressure
+      assert duration < 10_000
     end
   end
 
@@ -248,8 +263,10 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
 
       # GenStage should handle this gracefully
       duration = end_time - start_time
-      assert duration >= 2000   # Should take time due to rate limiting
-      assert duration < 30_000  # But not hang indefinitely
+      # Should take time due to rate limiting
+      assert duration >= 2000
+      # But not hang indefinitely
+      assert duration < 30_000
     end
   end
 
@@ -269,7 +286,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
         |> Enum.to_list()
 
       # Should process all emails successfully
-      assert length(results) >= 0  # Some may be filtered due to rate limiting
+      # Some may be filtered due to rate limiting
+      assert length(results) >= 0
       assert Enum.all?(results, &is_map/1)
     end
 
@@ -289,7 +307,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
 
       # Flow should complete even with rate limiting
       assert is_list(results)
-      assert duration < 15_000  # Reasonable timeout
+      # Reasonable timeout
+      assert duration < 15_000
     end
   end
 
@@ -363,7 +382,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
 
       # Should complete without hanging
       assert duration < 25_000
-      assert duration > 1000  # Should take some time due to rate limiting
+      # Should take some time due to rate limiting
+      assert duration > 1000
     end
 
     test "memory usage remains stable under rate limiting" do
@@ -412,9 +432,10 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
       TestMode.simulate_recovery_period(2000)
 
       # During recovery, should have fewer rate limits
-      results = Enum.map(1..5, fn _i ->
-        EmailIntelligenceRateLimited.get_details("recovery@example.com")
-      end)
+      results =
+        Enum.map(1..5, fn _i ->
+          EmailIntelligenceRateLimited.get_details("recovery@example.com")
+        end)
 
       successes = Enum.count(results, &match?({:ok, _}, &1))
 

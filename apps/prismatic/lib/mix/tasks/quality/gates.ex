@@ -200,9 +200,7 @@ defmodule Mix.Tasks.Quality.Gates do
   defp check_dialyzer do
     try do
       {output, _status} =
-        System.cmd("sh", ["-c", "mix dialyzer --ignore-exit-status 2>&1"],
-          stderr_to_stdout: true
-        )
+        System.cmd("sh", ["-c", "mix dialyzer --ignore-exit-status 2>&1"], stderr_to_stdout: true)
 
       # Parse "Total errors: X, Skipped: Y" to get remaining violations after ignore filter
       remaining = parse_dialyzer_remaining(output)
@@ -224,10 +222,10 @@ defmodule Mix.Tasks.Quality.Gates do
             |> String.split("\n")
             |> Enum.count(fn line ->
               # Only count lines that are actual Dialyzer warnings from our apps
+              # Exclude dependency paths (deps/, _build/)
               String.contains?(line, "warning:") and
                 (String.match?(line, ~r/apps\/[^\/]+\/lib\/.*\.ex:\d+:/) or
                    String.match?(line, ~r/lib\/[^\/]+\/.*\.ex:\d+:/)) and
-                # Exclude dependency paths (deps/, _build/)
                 not String.contains?(line, "deps/") and
                 not String.contains?(line, "_build/")
             end)

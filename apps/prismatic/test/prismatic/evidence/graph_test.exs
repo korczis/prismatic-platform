@@ -49,10 +49,11 @@ defmodule Prismatic.Evidence.GraphTest do
     end
 
     test "accepts metadata option" do
-      {:ok, graph} = Graph.new("tenant-123", "inv-456",
-        with_vault: false,
-        metadata: %{source: "api"}
-      )
+      {:ok, graph} =
+        Graph.new("tenant-123", "inv-456",
+          with_vault: false,
+          metadata: %{source: "api"}
+        )
 
       assert graph.metadata == %{source: "api"}
       Graph.cleanup(graph)
@@ -61,13 +62,14 @@ defmodule Prismatic.Evidence.GraphTest do
 
   describe "append_node/2" do
     test "appends a valid node", %{graph: graph} do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Acme Corp"},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Acme Corp"},
+          confidence: 0.9
+        })
 
       {:ok, updated_graph} = Graph.append_node(graph, node)
 
@@ -77,13 +79,14 @@ defmodule Prismatic.Evidence.GraphTest do
     end
 
     test "updates type index", %{graph: graph} do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
       {:ok, updated_graph} = Graph.append_node(graph, node)
 
@@ -91,25 +94,27 @@ defmodule Prismatic.Evidence.GraphTest do
     end
 
     test "returns error for tenant mismatch", %{graph: graph} do
-      node = Node.new(%{
-        tenant_id: "different-tenant",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "different-tenant",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
       assert {:error, :tenant_mismatch} = Graph.append_node(graph, node)
     end
 
     test "returns error for duplicate node id", %{graph: graph} do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
       {:ok, graph_with_node} = Graph.append_node(graph, node)
 
@@ -117,13 +122,14 @@ defmodule Prismatic.Evidence.GraphTest do
     end
 
     test "caches node in ETS", %{graph: graph} do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
       {:ok, updated_graph} = Graph.append_node(graph, node)
       node_id = node.id
@@ -136,13 +142,14 @@ defmodule Prismatic.Evidence.GraphTest do
 
   describe "get_node/2" do
     test "returns existing node", %{graph: graph} do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :person,
-        source: :manual,
-        attributes: %{name: "John"},
-        confidence: 0.8
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :person,
+          source: :manual,
+          attributes: %{name: "John"},
+          confidence: 0.8
+        })
 
       {:ok, updated_graph} = Graph.append_node(graph, node)
       {:ok, retrieved} = Graph.get_node(updated_graph, node.id)
@@ -182,10 +189,11 @@ defmodule Prismatic.Evidence.GraphTest do
         })
       ]
 
-      graph_with_nodes = Enum.reduce(nodes, graph, fn node, g ->
-        {:ok, updated} = Graph.append_node(g, node)
-        updated
-      end)
+      graph_with_nodes =
+        Enum.reduce(nodes, graph, fn node, g ->
+          {:ok, updated} = Graph.append_node(g, node)
+          updated
+        end)
 
       %{graph: graph_with_nodes, nodes: nodes}
     end
@@ -223,21 +231,23 @@ defmodule Prismatic.Evidence.GraphTest do
 
   describe "list_nodes_by_type/2" do
     test "returns nodes of specific type", %{graph: graph} do
-      company = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      company =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
-      person = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :person,
-        source: :manual,
-        attributes: %{},
-        confidence: 0.8
-      })
+      person =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :person,
+          source: :manual,
+          attributes: %{},
+          confidence: 0.8
+        })
 
       {:ok, g1} = Graph.append_node(graph, company)
       {:ok, g2} = Graph.append_node(g1, person)
@@ -251,21 +261,23 @@ defmodule Prismatic.Evidence.GraphTest do
 
   describe "append_relation/3" do
     setup %{graph: graph} do
-      source = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :person,
-        source: :manual,
-        attributes: %{name: "CEO"},
-        confidence: 0.9
-      })
+      source =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :person,
+          source: :manual,
+          attributes: %{name: "CEO"},
+          confidence: 0.9
+        })
 
-      target = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Acme"},
-        confidence: 0.9
-      })
+      target =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Acme"},
+          confidence: 0.9
+        })
 
       {:ok, g1} = Graph.append_node(graph, source)
       {:ok, g2} = Graph.append_node(g1, target)
@@ -274,11 +286,12 @@ defmodule Prismatic.Evidence.GraphTest do
     end
 
     test "appends a valid relation", %{graph: graph, source: source, target: target} do
-      relation = Relation.new(%{
-        edge_type: :controls,
-        target_node_id: target.id,
-        confidence: 0.85
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :controls,
+          target_node_id: target.id,
+          confidence: 0.85
+        })
 
       {:ok, updated_graph} = Graph.append_relation(graph, source.id, relation)
 
@@ -291,11 +304,12 @@ defmodule Prismatic.Evidence.GraphTest do
     end
 
     test "updates source node with relation", %{graph: graph, source: source, target: target} do
-      relation = Relation.new(%{
-        edge_type: :controls,
-        target_node_id: target.id,
-        confidence: 0.85
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :controls,
+          target_node_id: target.id,
+          confidence: 0.85
+        })
 
       {:ok, updated_graph} = Graph.append_relation(graph, source.id, relation)
       {:ok, updated_source} = Graph.get_node(updated_graph, source.id)
@@ -304,53 +318,58 @@ defmodule Prismatic.Evidence.GraphTest do
     end
 
     test "returns error for non-existent source node", %{graph: graph, target: target} do
-      relation = Relation.new(%{
-        edge_type: :owns,
-        target_node_id: target.id,
-        confidence: 0.8
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :owns,
+          target_node_id: target.id,
+          confidence: 0.8
+        })
 
       assert {:error, :not_found} = Graph.append_relation(graph, "non-existent", relation)
     end
 
     test "returns error for non-existent target node", %{graph: graph, source: source} do
-      relation = Relation.new(%{
-        edge_type: :owns,
-        target_node_id: "non-existent",
-        confidence: 0.8
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :owns,
+          target_node_id: "non-existent",
+          confidence: 0.8
+        })
 
       assert {:error, {:target_node_not_found, "non-existent"}} =
-        Graph.append_relation(graph, source.id, relation)
+               Graph.append_relation(graph, source.id, relation)
     end
   end
 
   describe "get_relations/2" do
     test "returns relations from a node", %{graph: graph} do
-      source = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :person,
-        source: :manual,
-        attributes: %{},
-        confidence: 0.9
-      })
+      source =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :person,
+          source: :manual,
+          attributes: %{},
+          confidence: 0.9
+        })
 
-      target = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      target =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
       {:ok, g1} = Graph.append_node(graph, source)
       {:ok, g2} = Graph.append_node(g1, target)
 
-      relation = Relation.new(%{
-        edge_type: :controls,
-        target_node_id: target.id,
-        confidence: 0.85
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :controls,
+          target_node_id: target.id,
+          confidence: 0.85
+        })
 
       {:ok, g3} = Graph.append_relation(g2, source.id, relation)
 
@@ -363,30 +382,33 @@ defmodule Prismatic.Evidence.GraphTest do
 
   describe "get_incoming_relations/2" do
     test "returns incoming relations to a node", %{graph: graph} do
-      source = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :person,
-        source: :manual,
-        attributes: %{},
-        confidence: 0.9
-      })
+      source =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :person,
+          source: :manual,
+          attributes: %{},
+          confidence: 0.9
+        })
 
-      target = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      target =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
       {:ok, g1} = Graph.append_node(graph, source)
       {:ok, g2} = Graph.append_node(g1, target)
 
-      relation = Relation.new(%{
-        edge_type: :controls,
-        target_node_id: target.id,
-        confidence: 0.85
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :controls,
+          target_node_id: target.id,
+          confidence: 0.85
+        })
 
       {:ok, g3} = Graph.append_relation(g2, source.id, relation)
 
@@ -402,29 +424,32 @@ defmodule Prismatic.Evidence.GraphTest do
   describe "traverse/3" do
     setup %{graph: graph} do
       # Create a simple graph: A -> B -> C
-      node_a = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{name: "A"},
-        confidence: 0.9
-      })
+      node_a =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{name: "A"},
+          confidence: 0.9
+        })
 
-      node_b = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{name: "B"},
-        confidence: 0.9
-      })
+      node_b =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{name: "B"},
+          confidence: 0.9
+        })
 
-      node_c = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{name: "C"},
-        confidence: 0.9
-      })
+      node_c =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{name: "C"},
+          confidence: 0.9
+        })
 
       {:ok, g1} = Graph.append_node(graph, node_a)
       {:ok, g2} = Graph.append_node(g1, node_b)
@@ -439,7 +464,12 @@ defmodule Prismatic.Evidence.GraphTest do
       %{graph: g5, node_a: node_a, node_b: node_b, node_c: node_c}
     end
 
-    test "traverses outgoing edges", %{graph: graph, node_a: node_a, node_b: node_b, node_c: node_c} do
+    test "traverses outgoing edges", %{
+      graph: graph,
+      node_a: node_a,
+      node_b: node_b,
+      node_c: node_c
+    } do
       {:ok, reachable} = Graph.traverse(graph, node_a.id, depth: 2)
 
       reachable_ids = Enum.map(reachable, & &1.id)
@@ -463,7 +493,12 @@ defmodule Prismatic.Evidence.GraphTest do
       assert node_a.id in reachable_ids
     end
 
-    test "traverses both directions", %{graph: graph, node_b: node_b, node_a: node_a, node_c: node_c} do
+    test "traverses both directions", %{
+      graph: graph,
+      node_b: node_b,
+      node_a: node_a,
+      node_c: node_c
+    } do
       {:ok, reachable} = Graph.traverse(graph, node_b.id, depth: 1, direction: :both)
 
       reachable_ids = Enum.map(reachable, & &1.id)
@@ -479,13 +514,14 @@ defmodule Prismatic.Evidence.GraphTest do
     end
 
     test "returns empty graph for different tenant", %{graph: graph} do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
       {:ok, graph_with_node} = Graph.append_node(graph, node)
       scoped = Graph.scope_by_tenant(graph_with_node, "different-tenant")
@@ -498,13 +534,14 @@ defmodule Prismatic.Evidence.GraphTest do
 
   describe "diff/2" do
     test "computes differences between graphs", %{graph: graph} do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
       {:ok, graph2} = Graph.append_node(graph, node)
 
@@ -518,13 +555,14 @@ defmodule Prismatic.Evidence.GraphTest do
 
   describe "stats/1" do
     test "returns graph statistics", %{graph: graph} do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
       {:ok, graph_with_node} = Graph.append_node(graph, node)
       stats = Graph.stats(graph_with_node)

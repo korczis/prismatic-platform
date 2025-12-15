@@ -323,13 +323,13 @@ defmodule PrismaticVisitorIntelligence.Telemetry do
   end
 
   defp update_metrics(metrics, [:visitor_intelligence, :pipeline, :event_received], measurements, _metadata) do
-    put_in(metrics, [:pipeline, :events_received], metrics.pipeline.events_received + (measurements[:count] || 1))
+    put_in(metrics, [:pipeline, :events_received], metrics.pipeline.events_received + (Map.get(measurements, :count, 1)))
   end
 
   defp update_metrics(metrics, [:visitor_intelligence, :pipeline, :event_processed], measurements, _metadata) do
     pipeline = metrics.pipeline
     new_processed = pipeline.events_processed + 1
-    new_total_time = pipeline.total_processing_time_ms + (measurements[:duration_ms] || 0)
+    new_total_time = pipeline.total_processing_time_ms + (Map.get(measurements, :duration_ms, 0))
     new_avg = if new_processed > 0, do: new_total_time / new_processed, else: 0.0
 
     %{metrics | pipeline: %{pipeline |
@@ -341,7 +341,7 @@ defmodule PrismaticVisitorIntelligence.Telemetry do
 
   defp update_metrics(metrics, [:visitor_intelligence, :pipeline, :batch_processed], measurements, _metadata) do
     put_in(metrics, [:pipeline, :batches_processed], metrics.pipeline.batches_processed + 1)
-    |> update_in([:pipeline, :events_processed], &(&1 + (measurements[:batch_size] || 0)))
+    |> update_in([:pipeline, :events_processed], &(&1 + (Map.get(measurements, :batch_size, 0))))
   end
 
   defp update_metrics(metrics, [:visitor_intelligence, :enrichment, :start], _measurements, _metadata) do
@@ -351,10 +351,10 @@ defmodule PrismaticVisitorIntelligence.Telemetry do
   defp update_metrics(metrics, [:visitor_intelligence, :enrichment, :stop], measurements, metadata) do
     enrichment = metrics.enrichment
     new_successful = enrichment.successful_enrichments + 1
-    new_total_time = enrichment.total_enrichment_time_ms + (measurements[:duration_ms] || 0)
+    new_total_time = enrichment.total_enrichment_time_ms + (Map.get(measurements, :duration_ms, 0))
     new_avg = if new_successful > 0, do: new_total_time / new_successful, else: 0.0
 
-    enrichment_type = metadata[:type] || :unknown
+    enrichment_type = Map.get(metadata, :type, :unknown)
     by_type = Map.update(enrichment.by_type, enrichment_type, 1, &(&1 + 1))
 
     %{metrics | enrichment: %{enrichment |
@@ -367,7 +367,7 @@ defmodule PrismaticVisitorIntelligence.Telemetry do
 
   defp update_metrics(metrics, [:visitor_intelligence, :enrichment, :error], _measurements, metadata) do
     enrichment = metrics.enrichment
-    enrichment_type = metadata[:type] || :unknown
+    enrichment_type = Map.get(metadata, :type, :unknown)
     by_type = Map.update(enrichment.by_type, :"#{enrichment_type}_errors", 1, &(&1 + 1))
 
     %{metrics | enrichment: %{enrichment |
@@ -379,7 +379,7 @@ defmodule PrismaticVisitorIntelligence.Telemetry do
   defp update_metrics(metrics, [:visitor_intelligence, :scoring, :engagement], measurements, _metadata) do
     scoring = metrics.scoring
     new_count = scoring.engagement_scores + 1
-    new_total = scoring.total_engagement_score + (measurements[:score] || 0)
+    new_total = scoring.total_engagement_score + (Map.get(measurements, :score, 0))
     new_avg = if new_count > 0, do: new_total / new_count, else: 0.0
 
     %{metrics | scoring: %{scoring |
@@ -392,7 +392,7 @@ defmodule PrismaticVisitorIntelligence.Telemetry do
   defp update_metrics(metrics, [:visitor_intelligence, :scoring, :intent], measurements, _metadata) do
     scoring = metrics.scoring
     new_count = scoring.intent_scores + 1
-    new_total = scoring.total_intent_score + (measurements[:score] || 0)
+    new_total = scoring.total_intent_score + (Map.get(measurements, :score, 0))
     new_avg = if new_count > 0, do: new_total / new_count, else: 0.0
 
     %{metrics | scoring: %{scoring |
@@ -405,7 +405,7 @@ defmodule PrismaticVisitorIntelligence.Telemetry do
   defp update_metrics(metrics, [:visitor_intelligence, :compliance, :decision], _measurements, metadata) do
     compliance = metrics.compliance
 
-    updated = case metadata[:decision] do
+    updated = case Map.get(metadata, :decision) do
       :allowed -> %{compliance | decisions: compliance.decisions + 1, allowed: compliance.allowed + 1}
       :limited -> %{compliance | decisions: compliance.decisions + 1, limited: compliance.limited + 1}
       _ -> %{compliance | decisions: compliance.decisions + 1}
@@ -426,7 +426,7 @@ defmodule PrismaticVisitorIntelligence.Telemetry do
     storage = metrics.storage
     %{metrics | storage: %{storage |
       writes: storage.writes + 1,
-      write_time_ms: storage.write_time_ms + (measurements[:duration_ms] || 0)
+      write_time_ms: storage.write_time_ms + (Map.get(measurements, :duration_ms, 0))
     }}
   end
 
@@ -434,7 +434,7 @@ defmodule PrismaticVisitorIntelligence.Telemetry do
     storage = metrics.storage
     %{metrics | storage: %{storage |
       reads: storage.reads + 1,
-      read_time_ms: storage.read_time_ms + (measurements[:duration_ms] || 0)
+      read_time_ms: storage.read_time_ms + (Map.get(measurements, :duration_ms, 0))
     }}
   end
 

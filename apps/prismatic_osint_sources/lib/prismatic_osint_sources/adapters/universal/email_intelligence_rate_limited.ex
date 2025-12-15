@@ -59,6 +59,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   def start_link(opts \\ []) do
     # Start our simple test rate limiter
     name = @rate_limiter_name
+
     case __MODULE__.SimpleRateLimiter.start_link([name: name] ++ opts) do
       {:ok, pid} -> {:ok, pid}
       {:error, {:already_started, pid}} -> {:ok, pid}
@@ -92,6 +93,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
       nil ->
         # Rate limiter not running, check underlying service
         EmailIntelligence.health_check()
+
       _pid ->
         # Rate limiter running, check both
         case EmailIntelligence.health_check() do
@@ -114,6 +116,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
       pid ->
         try do
           status = GenServer.call(pid, :get_status)
+
           %{
             source: @source_name,
             limit: Map.get(status, :limit, 100),
@@ -141,7 +144,10 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   # @spec process_emails_stream([String.t()]) :: :ok
   def process_emails_stream(emails) when is_list(emails) do
     # TODO: Implement Broadway pipeline when Broadway dependency is added
-    Logger.info("Broadway processing requested for #{length(emails)} emails (not yet implemented)")
+    Logger.info(
+      "Broadway processing requested for #{length(emails)} emails (not yet implemented)"
+    )
+
     :ok
   end
 
@@ -151,7 +157,10 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   # @spec process_emails_coordinated([String.t()]) :: :ok
   def process_emails_coordinated(emails) when is_list(emails) do
     # TODO: Implement GenStage coordinator when GenStage dependency is added
-    Logger.info("GenStage processing requested for #{length(emails)} emails (not yet implemented)")
+    Logger.info(
+      "GenStage processing requested for #{length(emails)} emails (not yet implemented)"
+    )
+
     :ok
   end
 
@@ -180,7 +189,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   @doc """
   Execute test with specific rate limit simulation.
   """
-  @spec with_test_config(keyword(), (() -> term())) :: term()
+  @spec with_test_config(keyword(), (-> term())) :: term()
   def with_test_config(config, fun) when is_function(fun, 0) do
     TestMode.with_config(config, fun)
   end
@@ -196,7 +205,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   def email_flow(_emails, _opts \\ []) do
     # TODO: Implement Flow processing when Flow dependency is added
     Logger.info("Flow processing requested for emails (not yet implemented)")
-    []  # Return empty list for now
+    # Return empty list for now
+    []
   end
 
   # =============================================================================
@@ -209,6 +219,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
       nil ->
         # Rate limiter not started, execute without rate limiting
         fun.()
+
       pid ->
         # Execute with rate limiting using our simple rate limiter
         GenServer.call(pid, {:execute, fun})
@@ -268,7 +279,9 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
     """
 
     def process(%{type: :email, data: email}) do
-      case PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited.get_details(email) do
+      case PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited.get_details(
+             email
+           ) do
         {:ok, _result} -> :ok
         {:error, reason} -> {:error, reason}
       end
@@ -289,15 +302,18 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   """
   @spec get_comprehensive_status() :: map()
   def get_comprehensive_status do
-    rate_limiter_status = case Process.whereis(@rate_limiter_name) do
-      nil -> %{status: :unavailable}
-      pid ->
-        try do
-          GenServer.call(pid, :get_status)
-        rescue
-          _ -> %{status: :error}
-        end
-    end
+    rate_limiter_status =
+      case Process.whereis(@rate_limiter_name) do
+        nil ->
+          %{status: :unavailable}
+
+        pid ->
+          try do
+            GenServer.call(pid, :get_status)
+          rescue
+            _ -> %{status: :error}
+          end
+      end
 
     %{
       rate_limiter: rate_limiter_status,
@@ -309,9 +325,12 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
 
   defp get_uptime do
     case Process.whereis(@rate_limiter_name) do
-      nil -> 0
+      nil ->
+        0
+
       _pid ->
-        start_time = System.system_time(:millisecond) - 5000  # Fake uptime for now
+        # Fake uptime for now
+        start_time = System.system_time(:millisecond) - 5000
         System.system_time(:millisecond) - start_time
     end
   end
@@ -351,11 +370,12 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
       now = System.monotonic_time(:millisecond)
 
       # Reset window if period elapsed
-      state = if now - state.window_start >= state.period do
-        %{state | requests: 0, window_start: now}
-      else
-        state
-      end
+      state =
+        if now - state.window_start >= state.period do
+          %{state | requests: 0, window_start: now}
+        else
+          state
+        end
 
       if state.requests < state.limit do
         new_state = %{state | requests: state.requests + 1}
@@ -373,6 +393,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
           case TestMode.should_simulate_rate_limit?() do
             true ->
               {:reply, {:error, :rate_limited}, new_state}
+
             false ->
               try do
                 result = fun.()
@@ -381,6 +402,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
                 error -> {:reply, {:error, error}, new_state}
               end
           end
+
         {:reply, {:error, :rate_limited}, new_state} ->
           {:reply, {:error, :rate_limited}, new_state}
       end
@@ -394,6 +416,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
         requests: state.requests,
         window_start: state.window_start
       }
+
       {:reply, status, state}
     end
   end
@@ -407,10 +430,12 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   """
   def start_test_instance(opts \\ []) do
     # Just start a simple rate limiter for testing
-    start_link([
-      limit: 5,
-      period: 1000
-    ] ++ opts)
+    start_link(
+      [
+        limit: 5,
+        period: 1000
+      ] ++ opts
+    )
   end
 
   @doc """
@@ -423,5 +448,3 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
     end
   end
 end
-
-

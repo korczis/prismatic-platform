@@ -242,32 +242,32 @@ defmodule RouteTestingSupreme.TestNaming do
     dir_path = Path.dirname(file_path)
 
     # Check file extension
-    if not String.ends_with?(file_name, ".exs") do
-      false
-    else
+    if String.ends_with?(file_name, ".exs") do
       # Check category-specific conventions
       case category do
-      :unit ->
-        validates_unit_convention?(file_name, dir_path)
+        :unit ->
+          validates_unit_convention?(file_name, dir_path)
 
-      :integration ->
-        validates_integration_convention?(file_name, dir_path)
+        :integration ->
+          validates_integration_convention?(file_name, dir_path)
 
-      :ui ->
-        validates_ui_convention?(file_name, dir_path)
+        :ui ->
+          validates_ui_convention?(file_name, dir_path)
 
-      :e2e ->
-        validates_e2e_convention?(file_name, dir_path)
+        :e2e ->
+          validates_e2e_convention?(file_name, dir_path)
 
-      :performance ->
-        validates_performance_convention?(file_name, dir_path)
+        :performance ->
+          validates_performance_convention?(file_name, dir_path)
 
-      :security ->
-        validates_security_convention?(file_name, dir_path)
+        :security ->
+          validates_security_convention?(file_name, dir_path)
 
-      _ ->
-        false
+        _ ->
+          false
       end
+    else
+      false
     end
   end
 
@@ -278,52 +278,53 @@ defmodule RouteTestingSupreme.TestNaming do
     category = determine_category_from_path(file_path)
     current_name = Path.basename(file_path, ".exs")
 
-    suggested_name = case category do
-      :unit ->
-        if String.ends_with?(current_name, "_test") do
-          current_name <> ".exs"
-        else
+    suggested_name =
+      case category do
+        :unit ->
+          if String.ends_with?(current_name, "_test") do
+            current_name <> ".exs"
+          else
+            current_name <> "_test.exs"
+          end
+
+        :integration ->
+          if String.contains?(current_name, "integration") do
+            current_name <> ".exs"
+          else
+            String.replace(current_name, "_test", "_integration_test") <> ".exs"
+          end
+
+        :ui ->
+          if String.contains?(current_name, "ui") do
+            current_name <> ".exs"
+          else
+            String.replace(current_name, "_test", "_ui_test") <> ".exs"
+          end
+
+        :e2e ->
+          if String.contains?(current_name, "e2e") do
+            current_name <> ".exs"
+          else
+            String.replace(current_name, "_test", "_e2e_test") <> ".exs"
+          end
+
+        :performance ->
+          if String.contains?(current_name, "performance") do
+            current_name <> ".exs"
+          else
+            String.replace(current_name, "_test", "_performance_test") <> ".exs"
+          end
+
+        :security ->
+          if String.contains?(current_name, "security") do
+            current_name <> ".exs"
+          else
+            String.replace(current_name, "_test", "_security_test") <> ".exs"
+          end
+
+        _ ->
           current_name <> "_test.exs"
-        end
-
-      :integration ->
-        if String.contains?(current_name, "integration") do
-          current_name <> ".exs"
-        else
-          String.replace(current_name, "_test", "_integration_test") <> ".exs"
-        end
-
-      :ui ->
-        if String.contains?(current_name, "ui") do
-          current_name <> ".exs"
-        else
-          String.replace(current_name, "_test", "_ui_test") <> ".exs"
-        end
-
-      :e2e ->
-        if String.contains?(current_name, "e2e") do
-          current_name <> ".exs"
-        else
-          String.replace(current_name, "_test", "_e2e_test") <> ".exs"
-        end
-
-      :performance ->
-        if String.contains?(current_name, "performance") do
-          current_name <> ".exs"
-        else
-          String.replace(current_name, "_test", "_performance_test") <> ".exs"
-        end
-
-      :security ->
-        if String.contains?(current_name, "security") do
-          current_name <> ".exs"
-        else
-          String.replace(current_name, "_test", "_security_test") <> ".exs"
-        end
-
-      _ ->
-        current_name <> "_test.exs"
-    end
+      end
 
     Path.join(Path.dirname(file_path), suggested_name)
   end
@@ -350,19 +351,23 @@ defmodule RouteTestingSupreme.TestNaming do
   def validate_project_naming_consistency do
     test_files = Path.wildcard("test/**/*.exs")
 
-    violations = Enum.flat_map(test_files, fn file ->
-      category = determine_category_from_path(file)
-      if follows_convention?(file, category) do
-        []
-      else
-        [%{
-          file: file,
-          category: category,
-          violation: :naming_convention,
-          suggested: suggest_correct_name(file)
-        }]
-      end
-    end)
+    violations =
+      Enum.flat_map(test_files, fn file ->
+        category = determine_category_from_path(file)
+
+        if follows_convention?(file, category) do
+          []
+        else
+          [
+            %{
+              file: file,
+              category: category,
+              violation: :naming_convention,
+              suggested: suggest_correct_name(file)
+            }
+          ]
+        end
+      end)
 
     inconsistencies = detect_naming_inconsistencies(test_files)
 
@@ -421,10 +426,10 @@ defmodule RouteTestingSupreme.TestNaming do
     ends_with_test = String.ends_with?(file_name, "_test.exs")
 
     # Must be in appropriate subdirectory
-    valid_subdir = @unit_subcategories
-    |> Enum.any?(fn subdir ->
-      String.contains?(dir_path, "/#{subdir}/")
-    end)
+    valid_subdir =
+      Enum.any?(@unit_subcategories, fn subdir ->
+        String.contains?(dir_path, "/#{subdir}/")
+      end)
 
     ends_with_test and valid_subdir
   end
@@ -435,10 +440,10 @@ defmodule RouteTestingSupreme.TestNaming do
     ends_with_test = String.ends_with?(file_name, "_test.exs")
 
     # Must be in appropriate subdirectory
-    valid_subdir = @integration_subcategories
-    |> Enum.any?(fn subdir ->
-      String.contains?(dir_path, "/#{subdir}/")
-    end)
+    valid_subdir =
+      Enum.any?(@integration_subcategories, fn subdir ->
+        String.contains?(dir_path, "/#{subdir}/")
+      end)
 
     has_integration and ends_with_test and valid_subdir
   end
@@ -449,10 +454,10 @@ defmodule RouteTestingSupreme.TestNaming do
     ends_with_test = String.ends_with?(file_name, "_test.exs")
 
     # Must be in appropriate subdirectory
-    valid_subdir = @ui_subcategories
-    |> Enum.any?(fn subdir ->
-      String.contains?(dir_path, "/#{subdir}/")
-    end)
+    valid_subdir =
+      Enum.any?(@ui_subcategories, fn subdir ->
+        String.contains?(dir_path, "/#{subdir}/")
+      end)
 
     has_ui and ends_with_test and valid_subdir
   end
@@ -463,10 +468,10 @@ defmodule RouteTestingSupreme.TestNaming do
     ends_with_test = String.ends_with?(file_name, "_test.exs")
 
     # Must be in appropriate subdirectory
-    valid_subdir = @e2e_subcategories
-    |> Enum.any?(fn subdir ->
-      String.contains?(dir_path, "/#{subdir}/")
-    end)
+    valid_subdir =
+      Enum.any?(@e2e_subcategories, fn subdir ->
+        String.contains?(dir_path, "/#{subdir}/")
+      end)
 
     has_e2e and ends_with_test and valid_subdir
   end
@@ -477,10 +482,10 @@ defmodule RouteTestingSupreme.TestNaming do
     ends_with_test = String.ends_with?(file_name, "_test.exs")
 
     # Must be in appropriate subdirectory
-    valid_subdir = @performance_subcategories
-    |> Enum.any?(fn subdir ->
-      String.contains?(dir_path, "/#{subdir}/")
-    end)
+    valid_subdir =
+      Enum.any?(@performance_subcategories, fn subdir ->
+        String.contains?(dir_path, "/#{subdir}/")
+      end)
 
     has_performance and ends_with_test and valid_subdir
   end
@@ -491,10 +496,10 @@ defmodule RouteTestingSupreme.TestNaming do
     ends_with_test = String.ends_with?(file_name, "_test.exs")
 
     # Must be in appropriate subdirectory
-    valid_subdir = @security_subcategories
-    |> Enum.any?(fn subdir ->
-      String.contains?(dir_path, "/#{subdir}/")
-    end)
+    valid_subdir =
+      Enum.any?(@security_subcategories, fn subdir ->
+        String.contains?(dir_path, "/#{subdir}/")
+      end)
 
     has_security and ends_with_test and valid_subdir
   end
@@ -540,8 +545,6 @@ defmodule RouteTestingSupreme.TestNaming do
         module_name: "#{base_name}UITest",
         subcategory: subcategory
       }
-    else
-      nil
     end
   end
 
@@ -554,8 +557,6 @@ defmodule RouteTestingSupreme.TestNaming do
         module_name: "#{base_name}E2ETest",
         subcategory: subcategory
       }
-    else
-      nil
     end
   end
 
@@ -568,8 +569,6 @@ defmodule RouteTestingSupreme.TestNaming do
         module_name: "#{base_name}PerformanceTest",
         subcategory: subcategory
       }
-    else
-      nil
     end
   end
 
@@ -582,8 +581,6 @@ defmodule RouteTestingSupreme.TestNaming do
         module_name: "#{base_name}SecurityTest",
         subcategory: subcategory
       }
-    else
-      nil
     end
   end
 
@@ -645,31 +642,35 @@ defmodule RouteTestingSupreme.TestNaming do
 
   defp detect_naming_inconsistencies(test_files) do
     # Group files by similar patterns and detect inconsistencies
-    grouped_files = Enum.group_by(test_files, fn file ->
-      file
-      |> Path.basename(".exs")
-      |> String.replace(~r/_test$/, "")
-      |> String.replace(~r/_integration$/, "")
-      |> String.replace(~r/_ui$/, "")
-      |> String.replace(~r/_e2e$/, "")
-      |> String.replace(~r/_performance$/, "")
-      |> String.replace(~r/_security$/, "")
-    end)
+    grouped_files =
+      Enum.group_by(test_files, fn file ->
+        file
+        |> Path.basename(".exs")
+        |> String.replace(~r/_test$/, "")
+        |> String.replace(~r/_integration$/, "")
+        |> String.replace(~r/_ui$/, "")
+        |> String.replace(~r/_e2e$/, "")
+        |> String.replace(~r/_performance$/, "")
+        |> String.replace(~r/_security$/, "")
+      end)
 
     Enum.flat_map(grouped_files, fn {base_pattern, files} ->
       if length(files) > 1 do
         # Check if all files in group follow consistent naming
-        patterns = Enum.map(files, fn file ->
-          Path.basename(file, ".exs")
-        end)
+        patterns =
+          Enum.map(files, fn file ->
+            Path.basename(file, ".exs")
+          end)
 
         if has_naming_inconsistency?(patterns) do
-          [%{
-            base_pattern: base_pattern,
-            files: files,
-            issue: :inconsistent_naming,
-            suggestion: suggest_consistent_naming(files)
-          }]
+          [
+            %{
+              base_pattern: base_pattern,
+              files: files,
+              issue: :inconsistent_naming,
+              suggestion: suggest_consistent_naming(files)
+            }
+          ]
         else
           []
         end
@@ -681,17 +682,18 @@ defmodule RouteTestingSupreme.TestNaming do
 
   defp has_naming_inconsistency?(patterns) do
     # Check if patterns are inconsistent (e.g., some use underscore, some don't)
-    conventions = Enum.map(patterns, fn pattern ->
-      cond do
-        String.ends_with?(pattern, "_test") -> :basic
-        String.contains?(pattern, "_integration_test") -> :integration
-        String.contains?(pattern, "_ui_test") -> :ui
-        String.contains?(pattern, "_e2e_test") -> :e2e
-        String.contains?(pattern, "_performance_test") -> :performance
-        String.contains?(pattern, "_security_test") -> :security
-        true -> :unknown
-      end
-    end)
+    conventions =
+      Enum.map(patterns, fn pattern ->
+        cond do
+          String.ends_with?(pattern, "_test") -> :basic
+          String.contains?(pattern, "_integration_test") -> :integration
+          String.contains?(pattern, "_ui_test") -> :ui
+          String.contains?(pattern, "_e2e_test") -> :e2e
+          String.contains?(pattern, "_performance_test") -> :performance
+          String.contains?(pattern, "_security_test") -> :security
+          true -> :unknown
+        end
+      end)
 
     # Inconsistency if same base pattern has different conventions
     length(Enum.uniq(conventions)) > 1
@@ -699,11 +701,12 @@ defmodule RouteTestingSupreme.TestNaming do
 
   defp suggest_consistent_naming(files) do
     # Suggest consistent naming based on majority or best practice
-    base_name = files
-    |> List.first()
-    |> Path.basename(".exs")
-    |> String.replace(~r/_.*_test$/, "")
-    |> String.replace(~r/_test$/, "")
+    base_name =
+      files
+      |> List.first()
+      |> Path.basename(".exs")
+      |> String.replace(~r/_.*_test$/, "")
+      |> String.replace(~r/_test$/, "")
 
     %{
       unit: "#{base_name}_test.exs",

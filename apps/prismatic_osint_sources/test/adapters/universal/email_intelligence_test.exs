@@ -277,7 +277,14 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceTest do
 
       assert Map.has_key?(details.domain_info, :reputation)
       assert is_float(details.domain_info.reputation.score)
-      assert details.domain_info.reputation.level in [:excellent, :good, :moderate, :poor, :very_poor]
+
+      assert details.domain_info.reputation.level in [
+               :excellent,
+               :good,
+               :moderate,
+               :poor,
+               :very_poor
+             ]
     end
 
     test "infers mail provider for known domains" do

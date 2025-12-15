@@ -66,8 +66,8 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   end
 
   @type knowledge_base :: pid()
-  @type observer_type :: :recruiter | :investor | :journalist | :competitor |
-                         :regulator | :general_public
+  @type observer_type ::
+          :recruiter | :investor | :journalist | :competitor | :regulator | :general_public
 
   # ===========================================================================
   # KNOWLEDGE BASE INITIALIZATION
@@ -130,20 +130,23 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     observer_model = ObserverModel.get(observer_type)
 
     # Query Prolog for perception patterns
-    goal = {:compound, :perceives_attribute, [
-      {:atom, observer_type},
-      {:var, "Attribute"},
-      {:var, "Confidence"},
-      {:var, "EvidenceIds"}
-    ]}
+    goal =
+      {:compound, :perceives_attribute,
+       [
+         {:atom, observer_type},
+         {:var, "Attribute"},
+         {:var, "Confidence"},
+         {:var, "EvidenceIds"}
+       ]}
 
     solutions = Prolog.find_all(kb, goal, limit: 100)
 
-    hypotheses = solutions
-    |> Enum.map(fn solution ->
-      create_perception_hypothesis(observer_model, solution)
-    end)
-    |> Enum.reject(&is_nil/1)
+    hypotheses =
+      solutions
+      |> Enum.map(fn solution ->
+        create_perception_hypothesis(observer_model, solution)
+      end)
+      |> Enum.reject(&is_nil/1)
 
     {:ok, hypotheses}
   end
@@ -155,25 +158,29 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
           {:ok, [ReputationHypothesis.t()]} | {:error, term()}
   def generate_reputation_hypotheses(kb, domain) do
     # Query for reputation signals in domain
-    goal = {:compound, :reputation_signal, [
-      {:atom, domain},
-      {:var, "Dimension"},
-      {:var, "Polarity"},
-      {:var, "Confidence"},
-      {:var, "EvidenceId"}
-    ]}
+    goal =
+      {:compound, :reputation_signal,
+       [
+         {:atom, domain},
+         {:var, "Dimension"},
+         {:var, "Polarity"},
+         {:var, "Confidence"},
+         {:var, "EvidenceId"}
+       ]}
 
     solutions = Prolog.find_all(kb, goal, limit: 100)
 
     # Group by dimension and aggregate
-    grouped = solutions
-    |> Enum.group_by(fn sol -> Map.get(sol, "Dimension") end)
+    grouped =
+      solutions
+      |> Enum.group_by(fn sol -> Map.get(sol, "Dimension") end)
 
-    hypotheses = grouped
-    |> Enum.map(fn {dimension, signals} ->
-      create_reputation_hypothesis(domain, dimension, signals)
-    end)
-    |> Enum.reject(&is_nil/1)
+    hypotheses =
+      grouped
+      |> Enum.map(fn {dimension, signals} ->
+        create_reputation_hypothesis(domain, dimension, signals)
+      end)
+      |> Enum.reject(&is_nil/1)
 
     {:ok, hypotheses}
   end
@@ -185,18 +192,21 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
           {:ok, [RoleHypothesis.t()]} | {:error, term()}
   def generate_role_hypotheses(kb) do
     # Query for role indicators
-    goal = {:compound, :role_indicator, [
-      {:var, "RoleType"},
-      {:var, "Context"},
-      {:var, "Confidence"},
-      {:var, "EvidenceIds"}
-    ]}
+    goal =
+      {:compound, :role_indicator,
+       [
+         {:var, "RoleType"},
+         {:var, "Context"},
+         {:var, "Confidence"},
+         {:var, "EvidenceIds"}
+       ]}
 
     solutions = Prolog.find_all(kb, goal, limit: 50)
 
-    hypotheses = solutions
-    |> Enum.map(&create_role_hypothesis/1)
-    |> Enum.reject(&is_nil/1)
+    hypotheses =
+      solutions
+      |> Enum.map(&create_role_hypothesis/1)
+      |> Enum.reject(&is_nil/1)
 
     {:ok, hypotheses}
   end
@@ -218,56 +228,68 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     counterfactuals = []
 
     # Query for contradicting evidence
-    contradiction_goal = {:compound, :contradicts_hypothesis, [
-      {:atom, safe_prolog_atom(hypothesis_id)},
-      {:var, "ContradictingEvidence"},
-      {:var, "Reason"}
-    ]}
+    contradiction_goal =
+      {:compound, :contradicts_hypothesis,
+       [
+         {:atom, safe_prolog_atom(hypothesis_id)},
+         {:var, "ContradictingEvidence"},
+         {:var, "Reason"}
+       ]}
 
     contradictions = Prolog.find_all(kb, contradiction_goal, limit: 20)
 
-    counterfactuals = counterfactuals ++ Enum.map(contradictions, fn sol ->
-      %{
-        type: :contradiction,
-        evidence: Map.get(sol, "ContradictingEvidence"),
-        reason: Map.get(sol, "Reason"),
-        impact: :would_weaken
-      }
-    end)
+    counterfactuals =
+      counterfactuals ++
+        Enum.map(contradictions, fn sol ->
+          %{
+            type: :contradiction,
+            evidence: Map.get(sol, "ContradictingEvidence"),
+            reason: Map.get(sol, "Reason"),
+            impact: :would_weaken
+          }
+        end)
 
     # Query for missing evidence that would strengthen
-    strengthening_goal = {:compound, :would_strengthen, [
-      {:atom, safe_prolog_atom(hypothesis_id)},
-      {:var, "MissingEvidence"},
-      {:var, "Impact"}
-    ]}
+    strengthening_goal =
+      {:compound, :would_strengthen,
+       [
+         {:atom, safe_prolog_atom(hypothesis_id)},
+         {:var, "MissingEvidence"},
+         {:var, "Impact"}
+       ]}
 
     strengthening = Prolog.find_all(kb, strengthening_goal, limit: 20)
 
-    counterfactuals = counterfactuals ++ Enum.map(strengthening, fn sol ->
-      %{
-        type: :missing_support,
-        evidence: Map.get(sol, "MissingEvidence"),
-        impact: Map.get(sol, "Impact")
-      }
-    end)
+    counterfactuals =
+      counterfactuals ++
+        Enum.map(strengthening, fn sol ->
+          %{
+            type: :missing_support,
+            evidence: Map.get(sol, "MissingEvidence"),
+            impact: Map.get(sol, "Impact")
+          }
+        end)
 
     # Query for alternative interpretations
-    alternative_goal = {:compound, :alternative_interpretation, [
-      {:atom, safe_prolog_atom(hypothesis_id)},
-      {:var, "Alternative"},
-      {:var, "Plausibility"}
-    ]}
+    alternative_goal =
+      {:compound, :alternative_interpretation,
+       [
+         {:atom, safe_prolog_atom(hypothesis_id)},
+         {:var, "Alternative"},
+         {:var, "Plausibility"}
+       ]}
 
     alternatives = Prolog.find_all(kb, alternative_goal, limit: 10)
 
-    counterfactuals = counterfactuals ++ Enum.map(alternatives, fn sol ->
-      %{
-        type: :alternative,
-        interpretation: Map.get(sol, "Alternative"),
-        plausibility: Map.get(sol, "Plausibility")
-      }
-    end)
+    counterfactuals =
+      counterfactuals ++
+        Enum.map(alternatives, fn sol ->
+          %{
+            type: :alternative,
+            interpretation: Map.get(sol, "Alternative"),
+            plausibility: Map.get(sol, "Plausibility")
+          }
+        end)
 
     {:ok, counterfactuals}
   end
@@ -285,23 +307,25 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   @spec simulate_multi_observer(knowledge_base(), [observer_type()]) ::
           {:ok, map()} | {:error, term()}
   def simulate_multi_observer(kb, observer_types) do
-    results = observer_types
-    |> Enum.map(fn observer_type ->
-      case generate_perception_hypotheses(kb, observer_type) do
-        {:ok, hypotheses} -> {observer_type, hypotheses}
-        _ -> {observer_type, []}
-      end
-    end)
-    |> Map.new()
+    results =
+      observer_types
+      |> Enum.map(fn observer_type ->
+        case generate_perception_hypotheses(kb, observer_type) do
+          {:ok, hypotheses} -> {observer_type, hypotheses}
+          _ -> {observer_type, []}
+        end
+      end)
+      |> Map.new()
 
     # Calculate divergence metrics
     divergence = calculate_observer_divergence(results)
 
-    {:ok, %{
-      perceptions: results,
-      divergence: divergence,
-      high_variance_attributes: find_high_variance_attributes(results)
-    }}
+    {:ok,
+     %{
+       perceptions: results,
+       divergence: divergence,
+       high_variance_attributes: find_high_variance_attributes(results)
+     }}
   end
 
   @doc """
@@ -312,10 +336,11 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     perceptions = Map.get(multi_observer_results, :perceptions, %{})
 
     # Flatten all hypotheses with their observer
-    all_hypotheses = perceptions
-    |> Enum.flat_map(fn {observer, hypotheses} ->
-      Enum.map(hypotheses, &Map.put(&1, :observer, observer))
-    end)
+    all_hypotheses =
+      perceptions
+      |> Enum.flat_map(fn {observer, hypotheses} ->
+        Enum.map(hypotheses, &Map.put(&1, :observer, observer))
+      end)
 
     # Find conflicting interpretations
     all_hypotheses
@@ -324,12 +349,13 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     |> Enum.map(fn {attrs, conflicting_hyps} ->
       %{
         attributes: attrs,
-        interpretations: Enum.map(conflicting_hyps, fn h ->
-          %{
-            observer: h.observer,
-            confidence_range: h.confidence_range
-          }
-        end),
+        interpretations:
+          Enum.map(conflicting_hyps, fn h ->
+            %{
+              observer: h.observer,
+              confidence_range: h.confidence_range
+            }
+          end),
         divergence_score: calculate_divergence_score(conflicting_hyps)
       }
     end)
@@ -345,40 +371,48 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   @spec assess_misinterpretation_risk(knowledge_base()) :: {:ok, map()} | {:error, term()}
   def assess_misinterpretation_risk(kb) do
     # Query for ambiguous signals
-    ambiguity_goal = {:compound, :ambiguous_signal, [
-      {:var, "SignalId"},
-      {:var, "PossibleInterpretations"},
-      {:var, "AmbiguityScore"}
-    ]}
+    ambiguity_goal =
+      {:compound, :ambiguous_signal,
+       [
+         {:var, "SignalId"},
+         {:var, "PossibleInterpretations"},
+         {:var, "AmbiguityScore"}
+       ]}
 
     ambiguities = Prolog.find_all(kb, ambiguity_goal, limit: 50)
 
     # Query for negative perception risks
-    negative_goal = {:compound, :negative_perception_risk, [
-      {:var, "Observer"},
-      {:var, "Attribute"},
-      {:var, "Risk"},
-      {:var, "Cause"}
-    ]}
+    negative_goal =
+      {:compound, :negative_perception_risk,
+       [
+         {:var, "Observer"},
+         {:var, "Attribute"},
+         {:var, "Risk"},
+         {:var, "Cause"}
+       ]}
 
     negative_risks = Prolog.find_all(kb, negative_goal, limit: 50)
 
     # Query for inconsistencies
-    inconsistency_goal = {:compound, :signal_inconsistency, [
-      {:var, "Signal1"},
-      {:var, "Signal2"},
-      {:var, "InconsistencyType"}
-    ]}
+    inconsistency_goal =
+      {:compound, :signal_inconsistency,
+       [
+         {:var, "Signal1"},
+         {:var, "Signal2"},
+         {:var, "InconsistencyType"}
+       ]}
 
     inconsistencies = Prolog.find_all(kb, inconsistency_goal, limit: 30)
 
-    {:ok, %{
-      ambiguities: ambiguities,
-      negative_risks: negative_risks,
-      inconsistencies: inconsistencies,
-      overall_risk_score: calculate_overall_risk(ambiguities, negative_risks, inconsistencies),
-      recommendations: generate_risk_recommendations(ambiguities, negative_risks, inconsistencies)
-    }}
+    {:ok,
+     %{
+       ambiguities: ambiguities,
+       negative_risks: negative_risks,
+       inconsistencies: inconsistencies,
+       overall_risk_score: calculate_overall_risk(ambiguities, negative_risks, inconsistencies),
+       recommendations:
+         generate_risk_recommendations(ambiguities, negative_risks, inconsistencies)
+     }}
   end
 
   # ===========================================================================
@@ -403,13 +437,15 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
 
   defp load_perception_rules(kb) do
     # Rule: Recruiter perceives technical skills from code artifacts
-    Prolog.assert_rule(kb,
-      {:compound, :perceives_attribute, [
-        {:atom, :recruiter},
-        {:atom, :technical_skills},
-        {:var, "Confidence"},
-        {:var, "EvidenceIds"}
-      ]},
+    Prolog.assert_rule(
+      kb,
+      {:compound, :perceives_attribute,
+       [
+         {:atom, :recruiter},
+         {:atom, :technical_skills},
+         {:var, "Confidence"},
+         {:var, "EvidenceIds"}
+       ]},
       [
         {:compound, :artifact_type, [{:var, "ArtifactId"}, {:atom, :code}]},
         {:compound, :has_technical_depth, [{:var, "ArtifactId"}, {:var, "Depth"}]},
@@ -419,13 +455,15 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     )
 
     # Rule: Investor perceives track record from professional artifacts
-    Prolog.assert_rule(kb,
-      {:compound, :perceives_attribute, [
-        {:atom, :investor},
-        {:atom, :track_record},
-        {:var, "Confidence"},
-        {:var, "EvidenceIds"}
-      ]},
+    Prolog.assert_rule(
+      kb,
+      {:compound, :perceives_attribute,
+       [
+         {:atom, :investor},
+         {:atom, :track_record},
+         {:var, "Confidence"},
+         {:var, "EvidenceIds"}
+       ]},
       [
         {:compound, :artifact_platform, [{:var, "ArtifactId"}, {:atom, :linkedin}]},
         {:compound, :has_achievement_markers, [{:var, "ArtifactId"}, {:var, "Markers"}]},
@@ -435,16 +473,19 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     )
 
     # Rule: Journalist perceives inconsistencies
-    Prolog.assert_rule(kb,
-      {:compound, :perceives_attribute, [
-        {:atom, :journalist},
-        {:atom, :potential_inconsistency},
-        {:var, "Confidence"},
-        {:var, "EvidenceIds"}
-      ]},
+    Prolog.assert_rule(
+      kb,
+      {:compound, :perceives_attribute,
+       [
+         {:atom, :journalist},
+         {:atom, :potential_inconsistency},
+         {:var, "Confidence"},
+         {:var, "EvidenceIds"}
+       ]},
       [
         {:compound, :signal_inconsistency, [{:var, "Sig1"}, {:var, "Sig2"}, {:var, "_Type"}]},
-        {:compound, :inconsistency_confidence, [{:var, "Sig1"}, {:var, "Sig2"}, {:var, "Confidence"}]},
+        {:compound, :inconsistency_confidence,
+         [{:var, "Sig1"}, {:var, "Sig2"}, {:var, "Confidence"}]},
         {:compound, :collect_evidence, [{:var, "Sig1"}, {:var, "Sig2"}, {:var, "EvidenceIds"}]}
       ]
     )
@@ -452,14 +493,16 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
 
   defp load_reputation_rules(kb) do
     # Rule: Professional reputation from consistent presence
-    Prolog.assert_rule(kb,
-      {:compound, :reputation_signal, [
-        {:atom, :professional},
-        {:atom, :consistency},
-        {:atom, :positive},
-        {:var, "Confidence"},
-        {:var, "EvidenceId"}
-      ]},
+    Prolog.assert_rule(
+      kb,
+      {:compound, :reputation_signal,
+       [
+         {:atom, :professional},
+         {:atom, :consistency},
+         {:atom, :positive},
+         {:var, "Confidence"},
+         {:var, "EvidenceId"}
+       ]},
       [
         {:compound, :artifact_count_by_platform, [{:var, "Platform"}, {:var, "Count"}]},
         {:compound, :temporal_consistency, [{:var, "Platform"}, {:var, "Score"}]},
@@ -469,14 +512,16 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     )
 
     # Rule: Technical reputation from code quality signals
-    Prolog.assert_rule(kb,
-      {:compound, :reputation_signal, [
-        {:atom, :technical},
-        {:atom, :expertise},
-        {:atom, :positive},
-        {:var, "Confidence"},
-        {:var, "EvidenceId"}
-      ]},
+    Prolog.assert_rule(
+      kb,
+      {:compound, :reputation_signal,
+       [
+         {:atom, :technical},
+         {:atom, :expertise},
+         {:atom, :positive},
+         {:var, "Confidence"},
+         {:var, "EvidenceId"}
+       ]},
       [
         {:compound, :code_artifact, [{:var, "ArtifactId"}]},
         {:compound, :code_quality_indicators, [{:var, "ArtifactId"}, {:var, "Quality"}]},
@@ -488,13 +533,15 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
 
   defp load_role_rules(kb) do
     # Rule: Leadership role from content patterns
-    Prolog.assert_rule(kb,
-      {:compound, :role_indicator, [
-        {:atom, :formal_position},
-        {:var, "Context"},
-        {:var, "Confidence"},
-        {:var, "EvidenceIds"}
-      ]},
+    Prolog.assert_rule(
+      kb,
+      {:compound, :role_indicator,
+       [
+         {:atom, :formal_position},
+         {:var, "Context"},
+         {:var, "Confidence"},
+         {:var, "EvidenceIds"}
+       ]},
       [
         {:compound, :artifact_contains, [{:var, "ArtifactId"}, {:atom, :title_marker}]},
         {:compound, :extract_role_context, [{:var, "ArtifactId"}, {:var, "Context"}]},
@@ -504,18 +551,21 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     )
 
     # Rule: Thought leader role from publishing patterns
-    Prolog.assert_rule(kb,
-      {:compound, :role_indicator, [
-        {:atom, :subject_matter_expert},
-        {:var, "Context"},
-        {:var, "Confidence"},
-        {:var, "EvidenceIds"}
-      ]},
+    Prolog.assert_rule(
+      kb,
+      {:compound, :role_indicator,
+       [
+         {:atom, :subject_matter_expert},
+         {:var, "Context"},
+         {:var, "Confidence"},
+         {:var, "EvidenceIds"}
+       ]},
       [
         {:compound, :publishing_frequency, [{:var, "Platform"}, {:var, "Frequency"}]},
         {:compound, :topic_consistency, [{:var, "Platform"}, {:var, "Topics"}]},
         {:compound, :expertise_context, [{:var, "Topics"}, {:var, "Context"}]},
-        {:compound, :expertise_confidence, [{:var, "Frequency"}, {:var, "Topics"}, {:var, "Confidence"}]},
+        {:compound, :expertise_confidence,
+         [{:var, "Frequency"}, {:var, "Topics"}, {:var, "Confidence"}]},
         {:compound, :platform_evidence, [{:var, "Platform"}, {:var, "EvidenceIds"}]}
       ]
     )
@@ -523,12 +573,14 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
 
   defp load_risk_rules(kb) do
     # Rule: Ambiguous signal detection
-    Prolog.assert_rule(kb,
-      {:compound, :ambiguous_signal, [
-        {:var, "SignalId"},
-        {:var, "Interpretations"},
-        {:var, "AmbiguityScore"}
-      ]},
+    Prolog.assert_rule(
+      kb,
+      {:compound, :ambiguous_signal,
+       [
+         {:var, "SignalId"},
+         {:var, "Interpretations"},
+         {:var, "AmbiguityScore"}
+       ]},
       [
         {:compound, :weak_signal, [{:var, "SignalId"}]},
         {:compound, :possible_interpretations, [{:var, "SignalId"}, {:var, "Interpretations"}]},
@@ -538,13 +590,15 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     )
 
     # Rule: Negative perception risk
-    Prolog.assert_rule(kb,
-      {:compound, :negative_perception_risk, [
-        {:var, "Observer"},
-        {:var, "Attribute"},
-        {:var, "Risk"},
-        {:var, "Cause"}
-      ]},
+    Prolog.assert_rule(
+      kb,
+      {:compound, :negative_perception_risk,
+       [
+         {:var, "Observer"},
+         {:var, "Attribute"},
+         {:var, "Risk"},
+         {:var, "Cause"}
+       ]},
       [
         {:compound, :observer_red_flag, [{:var, "Observer"}, {:var, "Flag"}]},
         {:compound, :evidence_matches_flag, [{:var, "EvidenceId"}, {:var, "Flag"}]},
@@ -568,16 +622,24 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     Prolog.assert(kb, {:compound, :artifact, [{:atom, safe_prolog_atom(artifact_id)}]})
 
     # Assert platform
-    Prolog.assert(kb, {:compound, :artifact_platform, [
-      {:atom, safe_prolog_atom(artifact_id)},
-      {:atom, platform}
-    ]})
+    Prolog.assert(
+      kb,
+      {:compound, :artifact_platform,
+       [
+         {:atom, safe_prolog_atom(artifact_id)},
+         {:atom, platform}
+       ]}
+    )
 
     # Assert content type
-    Prolog.assert(kb, {:compound, :artifact_type, [
-      {:atom, safe_prolog_atom(artifact_id)},
-      {:atom, content_type}
-    ]})
+    Prolog.assert(
+      kb,
+      {:compound, :artifact_type,
+       [
+         {:atom, safe_prolog_atom(artifact_id)},
+         {:atom, content_type}
+       ]}
+    )
   end
 
   defp assert_signal_fact(kb, signal) do
@@ -589,16 +651,24 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     Prolog.assert(kb, {:compound, :weak_signal, [{:atom, safe_prolog_atom(signal_id)}]})
 
     # Assert signal type
-    Prolog.assert(kb, {:compound, :signal_type, [
-      {:atom, safe_prolog_atom(signal_id)},
-      {:atom, signal_type}
-    ]})
+    Prolog.assert(
+      kb,
+      {:compound, :signal_type,
+       [
+         {:atom, safe_prolog_atom(signal_id)},
+         {:atom, signal_type}
+       ]}
+    )
 
     # Assert strength
-    Prolog.assert(kb, {:compound, :signal_strength, [
-      {:atom, safe_prolog_atom(signal_id)},
-      {:atom, strength}
-    ]})
+    Prolog.assert(
+      kb,
+      {:compound, :signal_strength,
+       [
+         {:atom, safe_prolog_atom(signal_id)},
+         {:atom, strength}
+       ]}
+    )
   end
 
   # ===========================================================================
@@ -615,12 +685,13 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     confidence_range = {max(0.0, confidence - spread), min(1.0, confidence + spread)}
 
     case PerceptionHypothesis.new(%{
-      observer_model: observer_model.type,
-      perceived_attributes: [attribute],
-      confidence_range: confidence_range,
-      evidence_ids: evidence_ids,
-      counterfactual_conditions: generate_counterfactual_conditions(observer_model, attribute)
-    }) do
+           observer_model: observer_model.type,
+           perceived_attributes: [attribute],
+           confidence_range: confidence_range,
+           evidence_ids: evidence_ids,
+           counterfactual_conditions:
+             generate_counterfactual_conditions(observer_model, attribute)
+         }) do
       {:ok, hypothesis} -> hypothesis
       _ -> nil
     end
@@ -628,28 +699,33 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
 
   defp create_reputation_hypothesis(domain, dimension, signals) do
     # Aggregate signals
-    {supporting, challenging} = Enum.split_with(signals, fn sol ->
-      Map.get(sol, "Polarity") == {:atom, :positive}
-    end)
+    {supporting, challenging} =
+      Enum.split_with(signals, fn sol ->
+        Map.get(sol, "Polarity") == {:atom, :positive}
+      end)
 
     supporting_ids = Enum.map(supporting, &Map.get(&1, "EvidenceId")) |> extract_list([])
     challenging_ids = Enum.map(challenging, &Map.get(&1, "EvidenceId")) |> extract_list([])
 
     # Calculate aggregated confidence
-    confidences = Enum.map(signals, fn sol ->
-      extract_float(Map.get(sol, "Confidence"), 0.5)
-    end)
+    confidences =
+      Enum.map(signals, fn sol ->
+        extract_float(Map.get(sol, "Confidence"), 0.5)
+      end)
 
-    avg_confidence = if confidences == [], do: 0.5, else: Enum.sum(confidences) / length(confidences)
+    avg_confidence =
+      if confidences == [], do: 0.5, else: Enum.sum(confidences) / length(confidences)
+
     spread = calculate_confidence_spread(avg_confidence, length(signals))
 
     case ReputationHypothesis.new(%{
-      domain: domain,
-      reputation_dimensions: %{dimension => avg_confidence},
-      supporting_evidence: supporting_ids,
-      challenging_evidence: challenging_ids,
-      confidence_range: {max(0.0, avg_confidence - spread), min(1.0, avg_confidence + spread)}
-    }) do
+           domain: domain,
+           reputation_dimensions: %{dimension => avg_confidence},
+           supporting_evidence: supporting_ids,
+           challenging_evidence: challenging_ids,
+           confidence_range:
+             {max(0.0, avg_confidence - spread), min(1.0, avg_confidence + spread)}
+         }) do
       {:ok, hypothesis} -> hypothesis
       _ -> nil
     end
@@ -664,11 +740,11 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     spread = calculate_confidence_spread(confidence, length(evidence_ids))
 
     case RoleHypothesis.new(%{
-      role_type: role_type,
-      context: context,
-      evidence_ids: evidence_ids,
-      confidence_range: {max(0.0, confidence - spread), min(1.0, confidence + spread)}
-    }) do
+           role_type: role_type,
+           context: context,
+           evidence_ids: evidence_ids,
+           confidence_range: {max(0.0, confidence - spread), min(1.0, confidence + spread)}
+         }) do
       {:ok, hypothesis} -> hypothesis
       _ -> nil
     end
@@ -681,7 +757,7 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   defp calculate_confidence_spread(confidence, evidence_count) do
     # More evidence = narrower spread
     base_spread = 0.2
-    evidence_factor = max(0.5, 1.0 - (evidence_count * 0.1))
+    evidence_factor = max(0.5, 1.0 - evidence_count * 0.1)
     # Extreme confidences have smaller spread
     confidence_factor = 1.0 - abs(confidence - 0.5)
 
@@ -696,59 +772,67 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     ]
 
     # Add observer-specific conditions
-    observer_conditions = case observer_model.type do
-      :recruiter -> ["if_employment_verification_fails", "if_skills_unverified"]
-      :investor -> ["if_track_record_disputed", "if_financial_irregularities"]
-      :journalist -> ["if_sources_retract", "if_context_reframed"]
-      :regulator -> ["if_compliance_updated", "if_regulations_change"]
-      _ -> []
-    end
+    observer_conditions =
+      case observer_model.type do
+        :recruiter -> ["if_employment_verification_fails", "if_skills_unverified"]
+        :investor -> ["if_track_record_disputed", "if_financial_irregularities"]
+        :journalist -> ["if_sources_retract", "if_context_reframed"]
+        :regulator -> ["if_compliance_updated", "if_regulations_change"]
+        _ -> []
+      end
 
     base_conditions ++ observer_conditions
   end
 
   defp calculate_observer_divergence(results) do
     # Calculate how much observers disagree
-    all_attributes = results
-    |> Enum.flat_map(fn {_obs, hyps} ->
-      Enum.flat_map(hyps, &Map.get(&1, :perceived_attributes, []))
-    end)
-    |> Enum.frequencies()
+    all_attributes =
+      results
+      |> Enum.flat_map(fn {_obs, hyps} ->
+        Enum.flat_map(hyps, &Map.get(&1, :perceived_attributes, []))
+      end)
+      |> Enum.frequencies()
 
     unique_ratio = map_size(all_attributes) / max(1, Enum.sum(Map.values(all_attributes)))
+
     %{
       unique_ratio: unique_ratio,
       total_attributes: map_size(all_attributes),
-      divergence_level: cond do
-        unique_ratio > 0.8 -> :high
-        unique_ratio > 0.5 -> :medium
-        true -> :low
-      end
+      divergence_level:
+        cond do
+          unique_ratio > 0.8 -> :high
+          unique_ratio > 0.5 -> :medium
+          true -> :low
+        end
     }
   end
 
   defp find_high_variance_attributes(results) do
     # Find attributes where observers disagree most
-    all_observations = results
-    |> Enum.flat_map(fn {observer, hyps} ->
-      Enum.flat_map(hyps, fn h ->
-        Enum.map(Map.get(h, :perceived_attributes, []), fn attr ->
-          {attr, observer, h.confidence_range}
+    all_observations =
+      results
+      |> Enum.flat_map(fn {observer, hyps} ->
+        Enum.flat_map(hyps, fn h ->
+          Enum.map(Map.get(h, :perceived_attributes, []), fn attr ->
+            {attr, observer, h.confidence_range}
+          end)
         end)
       end)
-    end)
-    |> Enum.group_by(fn {attr, _, _} -> attr end)
+      |> Enum.group_by(fn {attr, _, _} -> attr end)
 
     all_observations
     |> Enum.map(fn {attr, observations} ->
       confidences = Enum.map(observations, fn {_, _, {low, high}} -> (low + high) / 2 end)
-      variance = if length(confidences) > 1, do: __MODULE__.Statistics.variance(confidences), else: 0.0
 
-      {attr, %{
-        observer_count: length(observations),
-        variance: variance,
-        observers: Enum.map(observations, fn {_, obs, _} -> obs end) |> Enum.uniq()
-      }}
+      variance =
+        if length(confidences) > 1, do: __MODULE__.Statistics.variance(confidences), else: 0.0
+
+      {attr,
+       %{
+         observer_count: length(observations),
+         variance: variance,
+         observers: Enum.map(observations, fn {_, obs, _} -> obs end) |> Enum.uniq()
+       }}
     end)
     |> Enum.filter(fn {_, %{variance: v}} -> v > 0.1 end)
     |> Enum.sort_by(fn {_, %{variance: v}} -> -v end)
@@ -776,16 +860,25 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     inconsistency_score = min(1.0, length(inconsistencies) * 0.2)
 
     ambiguity_weight * ambiguity_score +
-    negative_weight * negative_score +
-    inconsistency_weight * inconsistency_score
+      negative_weight * negative_score +
+      inconsistency_weight * inconsistency_score
   end
 
   defp generate_risk_recommendations(ambiguities, negative_risks, inconsistencies) do
     recommendations =
       []
-      |> maybe_add_recommendation(length(ambiguities) > 3, "Consider clarifying ambiguous signals with explicit statements")
-      |> maybe_add_recommendation(length(negative_risks) > 2, "Address potential negative perception triggers")
-      |> maybe_add_recommendation(length(inconsistencies) > 1, "Review and reconcile inconsistent signals")
+      |> maybe_add_recommendation(
+        length(ambiguities) > 3,
+        "Consider clarifying ambiguous signals with explicit statements"
+      )
+      |> maybe_add_recommendation(
+        length(negative_risks) > 2,
+        "Address potential negative perception triggers"
+      )
+      |> maybe_add_recommendation(
+        length(inconsistencies) > 1,
+        "Review and reconcile inconsistent signals"
+      )
 
     if recommendations == [] do
       ["Digital footprint shows reasonable consistency - continue monitoring"]
@@ -818,11 +911,15 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
 
     def variance([]), do: 0.0
     def variance([_]), do: 0.0
+
     def variance(values) do
       mean = Enum.sum(values) / length(values)
-      sum_squared_diff = Enum.reduce(values, 0.0, fn v, acc ->
-        acc + :math.pow(v - mean, 2)
-      end)
+
+      sum_squared_diff =
+        Enum.reduce(values, 0.0, fn v, acc ->
+          acc + :math.pow(v - mean, 2)
+        end)
+
       sum_squared_diff / length(values)
     end
   end

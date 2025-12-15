@@ -58,13 +58,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
     test "extract_id_from_url/1 extracts subjektId from URLs" do
       # Test primary format (subjektId parameter)
       assert CommercialRegister.extract_id_from_url(
-        "https://or.justice.cz/ias/ui/rejstrik-firma.vysledky?subjektId=9176&typ=PLATNY"
-      ) == "9176"
+               "https://or.justice.cz/ias/ui/rejstrik-firma.vysledky?subjektId=9176&typ=PLATNY"
+             ) == "9176"
 
       # Test fallback format
-      assert CommercialRegister.extract_id_from_url(
-        "https://or.justice.cz/ias/ui/detail/9176"
-      ) == "9176"
+      assert CommercialRegister.extract_id_from_url("https://or.justice.cz/ias/ui/detail/9176") ==
+               "9176"
 
       # Test invalid URL
       assert CommercialRegister.extract_id_from_url("https://example.com") =~ "UNKNOWN_"
@@ -96,7 +95,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
 
     test "extract patterns from complex court rulings" do
       # Test pattern matching for Czech legal terminology
-      court_text = "Na základě rozsudku Krajského soudu v Ostravě společnost má zákaz přijímat dotace"
+      court_text =
+        "Na základě rozsudku Krajského soudu v Ostravě společnost má zákaz přijímat dotace"
 
       patterns = [
         ~r/na\s+z[áa]klad[ěe]\s+rozsudku/i,
@@ -142,7 +142,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
   describe "Cache Behavior (Unit Tests)" do
     setup do
       # Ensure cache table exists
-      :ets.new(:or_cache, [:set, :named_table, :public, read_concurrency: true, write_concurrency: true])
+      :ets.new(:or_cache, [
+        :set,
+        :named_table,
+        :public,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
+
       on_exit(fn -> :ets.delete_all_objects(:or_cache) end)
       :ok
     end
@@ -159,6 +166,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
       case :ets.lookup(:or_cache, cache_key) do
         [{^cache_key, cached_data, _ts}] ->
           assert cached_data == test_data
+
         [] ->
           flunk("Cache entry not found")
       end
@@ -178,6 +186,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
           ttl = :timer.hours(6)
           current_time = System.monotonic_time(:millisecond)
           assert current_time - timestamp > ttl
+
         [] ->
           flunk("Cache entry not found")
       end
@@ -202,7 +211,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
           first_result = List.first(results)
           assert first_result.data.ico == @hopax_ico
           assert String.contains?(String.downcase(first_result.title), "hopax")
-          assert first_result.source_id != @hopax_ico  # Should be subjektId, not ICO
+          # Should be subjektId, not ICO
+          assert first_result.source_id != @hopax_ico
 
           Logger.info("HOPAX search result: #{inspect(first_result)}")
 
@@ -230,12 +240,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
             Logger.info("Extracted other_facts: #{other_facts}")
 
             # Check for court ruling patterns
-            court_patterns_found = Enum.filter(@court_patterns, fn pattern ->
-              String.contains?(String.downcase(other_facts), String.downcase(pattern))
-            end)
+            court_patterns_found =
+              Enum.filter(@court_patterns, fn pattern ->
+                String.contains?(String.downcase(other_facts), String.downcase(pattern))
+              end)
 
             assert !Enum.empty?(court_patterns_found),
-              "Expected court patterns not found in: #{other_facts}"
+                   "Expected court patterns not found in: #{other_facts}"
           else
             Logger.warning("No other_facts extracted - may need HTML structure update")
           end
@@ -257,7 +268,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
           # Check owner structure
           first_owner = List.first(owners)
           assert Map.has_key?(first_owner, :name)
-          assert Map.has_key?(first_owner, :ownership_pct) or Map.has_key?(first_owner, :share_value)
+
+          assert Map.has_key?(first_owner, :ownership_pct) or
+                   Map.has_key?(first_owner, :share_value)
 
           Logger.info("HOPAX owners: #{inspect(owners)}")
 
@@ -285,7 +298,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
 
     test "cache lookup is performant" do
       # Setup cache
-      :ets.new(:or_cache, [:set, :named_table, :public, read_concurrency: true, write_concurrency: true])
+      :ets.new(:or_cache, [
+        :set,
+        :named_table,
+        :public,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
       # Populate cache with test data
       for i <- 1..10000 do

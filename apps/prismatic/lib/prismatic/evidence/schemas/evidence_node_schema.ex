@@ -255,7 +255,12 @@ defmodule Prismatic.Evidence.Schemas.EvidenceNodeSchema do
 
         # Store history in metadata
         history = Map.get(node.metadata, "attribute_history", [])
-        updated_history = [%{"attributes" => node.attributes, "updated_at" => DateTime.to_iso8601(node.updated_at)} | history]
+
+        updated_history = [
+          %{"attributes" => node.attributes, "updated_at" => DateTime.to_iso8601(node.updated_at)}
+          | history
+        ]
+
         updated_metadata = Map.put(node.metadata, "attribute_history", updated_history)
 
         node

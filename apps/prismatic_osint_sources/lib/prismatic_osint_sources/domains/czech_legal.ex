@@ -161,13 +161,14 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
 
     aggregated = aggregate_search_results(raw_results, query)
 
-    {:ok, %{
-      results: aggregated,
-      total_sources_queried: map_size(raw_results),
-      successful_sources: count_successful_sources(raw_results),
-      query: query,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    }}
+    {:ok,
+     %{
+       results: aggregated,
+       total_sources_queried: map_size(raw_results),
+       successful_sources: count_successful_sources(raw_results),
+       query: query,
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
   end
 
   @doc """
@@ -181,7 +182,9 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     # Search for person across all sources
     tasks = [
       Task.async(fn -> {:ares, safe_person_search(Ares, person_name)} end),
-      Task.async(fn -> {:commercial_register, safe_person_search(CommercialRegister, person_name)} end),
+      Task.async(fn ->
+        {:commercial_register, safe_person_search(CommercialRegister, person_name)}
+      end),
       Task.async(fn -> {:isir, safe_person_search(Isir, person_name)} end),
       Task.async(fn -> {:court_cases, safe_person_search(CourtCases, person_name)} end),
       Task.async(fn -> {:executors, safe_person_search(Executors, person_name)} end)
@@ -953,7 +956,8 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
           insolvency_count: profile.risk_assessment.insolvency_count,
           execution_count: profile.risk_assessment.execution_count,
           court_case_count: profile.risk_assessment.court_case_count,
-          statutory_bodies: Enum.map(profile.statutory_bodies, &Map.get(&1, :name)) |> Enum.join(", "),
+          statutory_bodies:
+            Enum.map(profile.statutory_bodies, &Map.get(&1, :name)) |> Enum.join(", "),
           collected_at: DateTime.to_iso8601(profile.timestamp),
           searchable_text: build_searchable_text(profile)
         }
@@ -1124,7 +1128,17 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   """
   @spec rate_limit_info() :: map()
   def rate_limit_info do
-    sources = [Ares, Isir, Justice, CommercialRegister, CourtCases, Executors, Cnb, HlidacStatu, RejstrikFirem]
+    sources = [
+      Ares,
+      Isir,
+      Justice,
+      CommercialRegister,
+      CourtCases,
+      Executors,
+      Cnb,
+      HlidacStatu,
+      RejstrikFirem
+    ]
 
     source_limits =
       Enum.map(sources, fn module ->

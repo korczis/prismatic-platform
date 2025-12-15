@@ -119,7 +119,8 @@ defmodule Prismatic.Epistemic.VerdictMetricsTest do
 
       assert is_map(trend)
       # The API returns specific trend fields, not a generic :direction
-      assert Map.has_key?(trend, :overall_health) or Map.has_key?(trend, :direction) or Map.has_key?(trend, :false_positive_trend)
+      assert Map.has_key?(trend, :overall_health) or Map.has_key?(trend, :direction) or
+               Map.has_key?(trend, :false_positive_trend)
     end
   end
 

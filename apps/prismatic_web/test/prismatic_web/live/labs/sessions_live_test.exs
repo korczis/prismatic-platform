@@ -238,7 +238,8 @@ defmodule PrismaticWeb.Labs.SessionsLiveTest do
       {:ok, _view, html} = live(conn, ~p"/labs/#{@test_lab_id}/sessions")
 
       assert html =~ "Active Sessions"
-      assert html =~ "2" # Mock data has 2 active sessions
+      # Mock data has 2 active sessions
+      assert html =~ "2"
     end
 
     test "displays average progress", %{conn: conn} do

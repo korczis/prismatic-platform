@@ -145,13 +145,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   @doc """
   Execute bulk search across multiple queries.
   """
-  @spec bulk_search([String.t()], keyword()) :: {:ok, [map()]} | {:partial, map()} | {:error, term()}
+  @spec bulk_search([String.t()], keyword()) ::
+          {:ok, [map()]} | {:partial, map()} | {:error, term()}
   def bulk_search(queries, opts \\ []) when is_list(queries) do
     strategy = Keyword.get(opts, :strategy, :intelligent)
 
     results =
       queries
-      |> Task.async_stream(&search(&1, [strategy: strategy] ++ opts), timeout: 30_000, on_timeout: :kill_task)
+      |> Task.async_stream(&search(&1, [strategy: strategy] ++ opts),
+        timeout: 30_000,
+        on_timeout: :kill_task
+      )
       |> Enum.map(fn
         {:ok, {:ok, result}} -> {:ok, result}
         {:ok, {:error, reason}} -> {:error, reason}
@@ -159,10 +163,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
         {:exit, reason} -> {:error, reason}
       end)
 
-    {successes, errors} = Enum.split_with(results, fn
-      {:ok, _} -> true
-      _ -> false
-    end)
+    {successes, errors} =
+      Enum.split_with(results, fn
+        {:ok, _} -> true
+        _ -> false
+      end)
 
     if Enum.empty?(errors) do
       {:ok, Enum.map(successes, fn {:ok, r} -> r end)}
@@ -177,11 +182,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
     with {:ok, best_source} <- recommend_source(source_id, query_type: :detail),
          {:ok, details} <- apply_source_function(best_source, :get_details, [source_id, opts]) do
-
       # Learn from successful retrieval
-      GenServer.cast(__MODULE__, {:learn_from_query, {
-        :get_details, source_id, best_source, :success, details
-      }})
+      GenServer.cast(
+        __MODULE__,
+        {:learn_from_query,
+         {
+           :get_details,
+           source_id,
+           best_source,
+           :success,
+           details
+         }}
+      )
 
       {:ok, details}
     else
@@ -211,10 +223,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     total_count = map_size(registry_statuses)
 
     if healthy_count >= trunc(total_count / 2) do
-      Logger.info("Czech Smart Router healthy: #{healthy_count}/#{total_count} registries operational")
+      Logger.info(
+        "Czech Smart Router healthy: #{healthy_count}/#{total_count} registries operational"
+      )
+
       :ok
     else
-      Logger.warning("Czech Smart Router degraded: only #{healthy_count}/#{total_count} registries operational")
+      Logger.warning(
+        "Czech Smart Router degraded: only #{healthy_count}/#{total_count} registries operational"
+      )
+
       {:error, :degraded_service}
     end
   end
@@ -265,15 +283,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     # Get data from multiple sources
     validation_results =
       registries
-      |> Task.async_stream(fn registry ->
-        module = Map.get(@registries, registry)
+      |> Task.async_stream(
+        fn registry ->
+          module = Map.get(@registries, registry)
 
-        case apply(module, :search, [identifier, opts]) do
-          {:ok, [result | _]} -> {:ok, {registry, result}}
-          {:ok, []} -> {:error, :not_found}
-          error -> error
-        end
-      end, timeout: 30_000, max_concurrency: 3)
+          case apply(module, :search, [identifier, opts]) do
+            {:ok, [result | _]} -> {:ok, {registry, result}}
+            {:ok, []} -> {:error, :not_found}
+            error -> error
+          end
+        end,
+        timeout: 30_000,
+        max_concurrency: 3
+      )
       |> Enum.map(fn
         {:ok, result} -> result
         {:exit, _reason} -> {:error, :timeout}
@@ -296,11 +318,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
     with {:ok, recommended_source} <- recommend_source(query, query_type: query_type),
          {:ok, results} <- execute_search_with_fallback(query, recommended_source, opts) do
-
       # Learn from successful search
-      GenServer.cast(__MODULE__, {:learn_from_query, {
-        :search, query, recommended_source, :success, results
-      }})
+      GenServer.cast(
+        __MODULE__,
+        {:learn_from_query,
+         {
+           :search,
+           query,
+           recommended_source,
+           :success,
+           results
+         }}
+      )
 
       {:ok, results}
     else
@@ -325,22 +354,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     max_results = Keyword.get(opts, :limit, 100)
 
     registries
-    |> Task.async_stream(fn registry ->
-      module = Map.get(@registries, registry)
-      start_time = System.monotonic_time(:millisecond)
+    |> Task.async_stream(
+      fn registry ->
+        module = Map.get(@registries, registry)
+        start_time = System.monotonic_time(:millisecond)
 
-      result = apply(module, :search, [query, opts])
-      end_time = System.monotonic_time(:millisecond)
+        result = apply(module, :search, [query, opts])
+        end_time = System.monotonic_time(:millisecond)
 
-      # Record performance
-      GenServer.call(__MODULE__, {:update_performance, registry, %{
-        response_time: end_time - start_time,
-        success: match?({:ok, _}, result),
-        query_type: detect_query_type(query)
-      }})
+        # Record performance
+        GenServer.call(
+          __MODULE__,
+          {:update_performance, registry,
+           %{
+             response_time: end_time - start_time,
+             success: match?({:ok, _}, result),
+             query_type: detect_query_type(query)
+           }}
+        )
 
-      {registry, result}
-    end, timeout: 30_000, max_concurrency: length(registries))
+        {registry, result}
+      end,
+      timeout: 30_000,
+      max_concurrency: length(registries)
+    )
     |> Enum.map(fn
       {:ok, {registry, {:ok, results}}} -> {registry, results}
       {:ok, {registry, {:error, _}}} -> {registry, []}
@@ -348,7 +385,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     end)
     |> Enum.filter(fn {_, results} -> not Enum.empty?(results) end)
     |> case do
-      [] -> {:error, :no_results_from_any_source}
+      [] ->
+        {:error, :no_results_from_any_source}
+
       successful_results ->
         all_results = Enum.flat_map(successful_results, fn {_, results} -> results end)
         limited_results = Enum.take(all_results, max_results)
@@ -358,7 +397,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
   defp custom_strategy_search(query, strategy, opts) do
     # Allow custom strategies to be implemented
-    Logger.warning("Custom strategy #{strategy} not implemented, falling back to intelligent search")
+    Logger.warning(
+      "Custom strategy #{strategy} not implemented, falling back to intelligent search"
+    )
+
     intelligent_search(query, opts)
   end
 
@@ -367,8 +409,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   defp init_ets_tables do
     tables = [
       {@routing_cache_table, [:set, :public, :named_table, read_concurrency: true]},
-      {@performance_table, [:ordered_set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
-      {@pattern_table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
+      {@performance_table,
+       [:ordered_set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
+      {@pattern_table,
+       [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
       {@ml_models_table, [:set, :public, :named_table, read_concurrency: true]},
       {@fallback_table, [:ordered_set, :public, :named_table, read_concurrency: true]}
     ]
@@ -393,31 +437,37 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     import Axon
 
     # Model to predict best source for query
-    input({nil, 6}) # query features: type, length, has_ico, has_name, complexity, priority
+    # query features: type, length, has_ico, has_name, complexity, priority
+    input({nil, 6})
     |> dense(32, activation: :relu)
     |> dropout(rate: 0.3)
     |> dense(16, activation: :relu)
-    |> dense(length(Map.keys(@registries)), activation: :softmax) # Probability for each registry
+    # Probability for each registry
+    |> dense(length(Map.keys(@registries)), activation: :softmax)
   end
 
   defp build_performance_prediction_model do
     import Axon
 
     # Model to predict query performance
-    input({nil, 4}) # source, query_type, current_load, historical_performance
+    # source, query_type, current_load, historical_performance
+    input({nil, 4})
     |> dense(16, activation: :relu)
     |> dense(8, activation: :relu)
-    |> dense(2, activation: :linear) # [response_time, success_probability]
+    # [response_time, success_probability]
+    |> dense(2, activation: :linear)
   end
 
   defp build_quality_assessment_model do
     import Axon
 
     # Model to assess result quality across sources
-    input({nil, 8}) # completeness, consistency, freshness, cross_reference_score, etc.
+    # completeness, consistency, freshness, cross_reference_score, etc.
+    input({nil, 8})
     |> dense(24, activation: :relu)
     |> dense(12, activation: :relu)
-    |> dense(1, activation: :sigmoid) # Quality score 0-1
+    # Quality score 0-1
+    |> dense(1, activation: :sigmoid)
   end
 
   defp load_initial_patterns do
@@ -439,13 +489,27 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     query = String.trim(query)
 
     cond do
-      String.match?(query, ~r/^\d{8}$/) -> :ico
-      String.match?(query, ~r/^CZ\d{8,10}$/) -> :vat
-      String.contains?(query, "INS") -> :insolvency
-      String.match?(query, ~r/\d+\s*[SC]\s*\d+/) -> :court_case
-      String.contains?(query, ".") -> :name  # Contains company form
-      String.match?(query, ~r/^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]+\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/) -> :person
-      true -> :name
+      String.match?(query, ~r/^\d{8}$/) ->
+        :ico
+
+      String.match?(query, ~r/^CZ\d{8,10}$/) ->
+        :vat
+
+      String.contains?(query, "INS") ->
+        :insolvency
+
+      String.match?(query, ~r/\d+\s*[SC]\s*\d+/) ->
+        :court_case
+
+      # Contains company form
+      String.contains?(query, ".") ->
+        :name
+
+      String.match?(query, ~r/^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]+\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/) ->
+        :person
+
+      true ->
+        :name
     end
   end
 
@@ -473,7 +537,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   defp get_applicable_sources(query_type) do
     case :ets.lookup(@pattern_table, :query_type_mapping) do
       [{_, mapping}] -> Map.get(mapping, query_type, [:ares, :justice])
-      [] -> [:ares, :justice, :or_registry] # Default fallback
+      # Default fallback
+      [] -> [:ares, :justice, :or_registry]
     end
   end
 
@@ -522,7 +587,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     base_score = 0.5
 
     # Penalize slow sources
-    speed_score = max(0, 1 - (performance.avg_response_time / 10_000))
+    speed_score = max(0, 1 - performance.avg_response_time / 10_000)
 
     # Boost reliable sources
     reliability_score = performance.success_rate
@@ -533,8 +598,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     # Source-specific bonuses
     source_bonus = get_source_bonus(source, query_type)
 
-    final_score = base_score + 0.3 * speed_score + 0.4 * reliability_score +
-                  0.2 * confidence_score + 0.1 * source_bonus
+    final_score =
+      base_score + 0.3 * speed_score + 0.4 * reliability_score +
+        0.2 * confidence_score + 0.1 * source_bonus
 
     Float.round(min(final_score, 1.0), 3)
   end
@@ -630,10 +696,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
   defp search_parallel(query, registries, opts) do
     registries
-    |> Task.async_stream(fn registry ->
-      module = Map.get(@registries, registry)
-      {registry, apply(module, :search, [query, opts])}
-    end, timeout: 30_000, max_concurrency: length(registries))
+    |> Task.async_stream(
+      fn registry ->
+        module = Map.get(@registries, registry)
+        {registry, apply(module, :search, [query, opts])}
+      end,
+      timeout: 30_000,
+      max_concurrency: length(registries)
+    )
     |> Enum.map(fn
       {:ok, {registry, result}} -> {registry, result}
       {:exit, _} -> {:timeout, {:error, :timeout}}
@@ -767,7 +837,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
     # Clean old performance data
     cutoff = timestamp - @performance_learning_window * 2
-    :ets.select_delete(@performance_table, [{{:"$1", :"$2", :"$3", :"$4"}, [{:<, :"$1", cutoff}], [true]}])
+
+    :ets.select_delete(@performance_table, [
+      {{:"$1", :"$2", :"$3", :"$4"}, [{:<, :"$1", cutoff}], [true]}
+    ])
   end
 
   defp maybe_retrain_models(ml_models) do
@@ -822,7 +895,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
         limit: total_limit,
         remaining: total_remaining,
         reset_at: DateTime.add(DateTime.utc_now(), 60, :second),
-        current_usage: if(total_limit > 0, do: (total_limit - total_remaining) / total_limit, else: 0.0)
+        current_usage:
+          if(total_limit > 0, do: (total_limit - total_remaining) / total_limit, else: 0.0)
       }
     end
   end

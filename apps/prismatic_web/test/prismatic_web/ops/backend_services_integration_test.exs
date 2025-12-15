@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Ops.BackendServicesIntegrationTest do
       {:ok, result} = CommandBroker.get_command_with_audit(command.id)
 
       # Verify audit events were created
-      assert !Enum.empty?(result.audit_events)
+      refute Enum.empty?(result.audit_events)
 
       # Verify we can find command creation event
       creation_events =

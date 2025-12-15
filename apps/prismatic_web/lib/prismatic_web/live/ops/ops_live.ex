@@ -396,12 +396,12 @@ defmodule PrismaticWeb.Ops.OpsLive do
           <%= if @view_mode == :cards do %>
             <OpsComponents.operations_cards
               operations={@filtered_operations}
-              current_user={assigns[:current_user]}
+              current_user={Map.get(assigns, :current_user)}
             />
           <% else %>
             <OpsComponents.operations_table
               operations={@filtered_operations}
-              current_user={assigns[:current_user]}
+              current_user={Map.get(assigns, :current_user)}
             />
           <% end %>
           

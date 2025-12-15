@@ -27,15 +27,15 @@ defmodule Prismatic.Session.MandatoryTracker do
   ]
 
   @type t :: %__MODULE__{
-    session_id: String.t(),
-    enforcer: GitLabEnforcer.t() | nil,
-    start_time: DateTime.t(),
-    last_activity: DateTime.t(),
-    progress_percentage: integer(),
-    total_actions: integer(),
-    files_modified: [String.t()],
-    milestones_reached: [String.t()]
-  }
+          session_id: String.t(),
+          enforcer: GitLabEnforcer.t() | nil,
+          start_time: DateTime.t(),
+          last_activity: DateTime.t(),
+          progress_percentage: integer(),
+          total_actions: integer(),
+          files_modified: [String.t()],
+          milestones_reached: [String.t()]
+        }
 
   # Client API
 
@@ -49,7 +49,9 @@ defmodule Prismatic.Session.MandatoryTracker do
     session_id = session_data.id || generate_session_id()
 
     # Start the tracker GenServer
-    case GenServer.start_link(__MODULE__, {session_id, session_data}, name: {:global, {:session_tracker, session_id}}) do
+    case GenServer.start_link(__MODULE__, {session_id, session_data},
+           name: {:global, {:session_tracker, session_id}}
+         ) do
       {:ok, pid} ->
         Logger.info("[MandatoryTracker] ✅ Mandatory tracking started for session #{session_id}")
         {:ok, pid, session_id}
@@ -59,7 +61,10 @@ defmodule Prismatic.Session.MandatoryTracker do
         {:ok, pid, session_id}
 
       {:error, reason} ->
-        Logger.error("[MandatoryTracker] ❌ Failed to start mandatory tracking: #{inspect(reason)}")
+        Logger.error(
+          "[MandatoryTracker] ❌ Failed to start mandatory tracking: #{inspect(reason)}"
+        )
+
         raise "MANDATORY session tracking failed to start: #{reason}. Session blocked."
     end
   end
@@ -114,6 +119,7 @@ defmodule Prismatic.Session.MandatoryTracker do
     # Create mandatory GitLab issue
     # GitLabEnforcer.create_mandatory_issue always succeeds, no error case needed
     {:ok, enforcer} = GitLabEnforcer.create_mandatory_issue(session_data)
+
     state = %__MODULE__{
       session_id: session_id,
       enforcer: enforcer,
@@ -128,7 +134,10 @@ defmodule Prismatic.Session.MandatoryTracker do
     # Schedule periodic health checks
     schedule_health_check()
 
-    Logger.info("[MandatoryTracker] ✅ Tracker initialized with GitLab issue #{enforcer.gitlab_issue_id}")
+    Logger.info(
+      "[MandatoryTracker] ✅ Tracker initialized with GitLab issue #{enforcer.gitlab_issue_id}"
+    )
+
     {:ok, state}
   end
 
@@ -137,10 +146,11 @@ defmodule Prismatic.Session.MandatoryTracker do
     Logger.debug("[MandatoryTracker] Tracking action: #{action}")
 
     # Update state
-    new_state = %{state |
-      last_activity: DateTime.utc_now(),
-      total_actions: state.total_actions + 1,
-      files_modified: update_files_modified(state.files_modified, metadata)
+    new_state = %{
+      state
+      | last_activity: DateTime.utc_now(),
+        total_actions: state.total_actions + 1,
+        files_modified: update_files_modified(state.files_modified, metadata)
     }
 
     # Calculate progress
@@ -205,7 +215,9 @@ defmodule Prismatic.Session.MandatoryTracker do
     time_since_activity = DateTime.diff(DateTime.utc_now(), state.last_activity, :minute)
 
     if time_since_activity > 30 do
-      Logger.warning("[MandatoryTracker] Session #{state.session_id} inactive for #{time_since_activity} minutes")
+      Logger.warning(
+        "[MandatoryTracker] Session #{state.session_id} inactive for #{time_since_activity} minutes"
+      )
 
       # Add inactivity comment to GitLab issue
       _inactivity_comment = """
@@ -232,7 +244,9 @@ defmodule Prismatic.Session.MandatoryTracker do
 
   @impl true
   def terminate(reason, state) do
-    Logger.info("[MandatoryTracker] Tracker terminating for session #{state.session_id}: #{inspect(reason)}")
+    Logger.info(
+      "[MandatoryTracker] Tracker terminating for session #{state.session_id}: #{inspect(reason)}"
+    )
 
     # If not normal termination, add emergency comment
     if reason != :normal do
@@ -264,7 +278,8 @@ defmodule Prismatic.Session.MandatoryTracker do
   end
 
   defp schedule_health_check do
-    Process.send_after(self(), :health_check, 5 * 60 * 1000) # 5 minutes
+    # 5 minutes
+    Process.send_after(self(), :health_check, 5 * 60 * 1000)
   end
 
   defp update_files_modified(current_files, metadata) do
@@ -278,12 +293,17 @@ defmodule Prismatic.Session.MandatoryTracker do
   defp check_milestones(state, progress) do
     current_milestones = state.milestones_reached
 
-    new_milestones = []
-    |> maybe_add_milestone(progress.percentage >= 25, "quarter_complete", current_milestones)
-    |> maybe_add_milestone(progress.percentage >= 50, "half_complete", current_milestones)
-    |> maybe_add_milestone(progress.percentage >= 75, "three_quarters_complete", current_milestones)
-    |> maybe_add_milestone(progress.percentage >= 90, "near_complete", current_milestones)
-    |> maybe_add_milestone(progress.status == :completed, "completed", current_milestones)
+    new_milestones =
+      []
+      |> maybe_add_milestone(progress.percentage >= 25, "quarter_complete", current_milestones)
+      |> maybe_add_milestone(progress.percentage >= 50, "half_complete", current_milestones)
+      |> maybe_add_milestone(
+        progress.percentage >= 75,
+        "three_quarters_complete",
+        current_milestones
+      )
+      |> maybe_add_milestone(progress.percentage >= 90, "near_complete", current_milestones)
+      |> maybe_add_milestone(progress.status == :completed, "completed", current_milestones)
 
     Enum.concat(current_milestones, new_milestones) |> Enum.uniq()
   end

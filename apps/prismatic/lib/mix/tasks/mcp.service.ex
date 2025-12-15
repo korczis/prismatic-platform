@@ -115,7 +115,7 @@ defmodule Mix.Tasks.Mcp.Service do
   end
 
   defp cmd_status(script_path, opts) do
-    if opts[:json] do
+    if Map.get(opts, :json) do
       cmd_status_json()
     else
       run_script(script_path, ["status"])
@@ -139,7 +139,7 @@ defmodule Mix.Tasks.Mcp.Service do
   end
 
   defp cmd_logs(script_path, opts) do
-    lines = opts[:lines] || 100
+    lines = Map.get(opts, :lines, 100)
     run_script(script_path, ["logs", to_string(lines)])
   end
 
@@ -178,7 +178,7 @@ defmodule Mix.Tasks.Mcp.Service do
       {:ok, response} ->
         Mix.shell().info("#{IO.ANSI.green()}✓#{IO.ANSI.reset()} MCP server is healthy\n")
 
-        if opts[:json] do
+        if Map.get(opts, :json) do
           IO.puts(Jason.encode!(response, pretty: true))
         else
           Mix.shell().info("Response:")
@@ -186,8 +186,10 @@ defmodule Mix.Tasks.Mcp.Service do
         end
 
         # Check additional endpoints
-        unless opts[:json] do
-          Mix.shell().info("\n#{IO.ANSI.cyan()}ℹ#{IO.ANSI.reset()} Checking additional endpoints...\n")
+        unless Map.get(opts, :json) do
+          Mix.shell().info(
+            "\n#{IO.ANSI.cyan()}ℹ#{IO.ANSI.reset()} Checking additional endpoints...\n"
+          )
 
           endpoints = ["describe", "state", "tools"]
 
@@ -197,9 +199,7 @@ defmodule Mix.Tasks.Mcp.Service do
             case Finch.build(:get, url)
                  |> Finch.request(Prismatic.Finch, receive_timeout: 5000) do
               {:ok, %{status: 200}} ->
-                Mix.shell().info(
-                  "#{IO.ANSI.green()}✓#{IO.ANSI.reset()} /api/mcp/#{endpoint}"
-                )
+                Mix.shell().info("#{IO.ANSI.green()}✓#{IO.ANSI.reset()} /api/mcp/#{endpoint}")
 
               {:ok, %{status: status}} ->
                 Mix.shell().info(

@@ -32,7 +32,8 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     ".aiad/agents",
     ".aiad/commands",
     ".aiad/workflows",
-    "apps/*/lib/prismatic/*/",  # All Elixir modules
+    # All Elixir modules
+    "apps/*/lib/prismatic/*/",
     "docs/"
   ]
 
@@ -41,8 +42,10 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     ~r/.*session.*\.md$/i,
     ~r/.*report.*\.md$/i,
     ~r/.*todo.*\.md$/i,
-    ~r/.*\.ex$/,  # Elixir source files
-    ~r/.*\.exs$/, # Elixir script files
+    # Elixir source files
+    ~r/.*\.ex$/,
+    # Elixir script files
+    ~r/.*\.exs$/,
     ~r/.*agent\.md$/,
     ~r/.*cmd\.md$/,
     ~r/.*workflow\.md$/
@@ -77,11 +80,12 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     scan_results = execute_platform_scan(options)
 
     # Phase 2: Fix violations (if fix_violations: true)
-    fix_results = if Keyword.get(options, :fix_violations, false) do
-      execute_violation_fixes(scan_results.violations)
-    else
-      %{fixed: 0, failed: 0}
-    end
+    fix_results =
+      if Keyword.get(options, :fix_violations, false) do
+        execute_violation_fixes(scan_results.violations)
+      else
+        %{fixed: 0, failed: 0}
+      end
 
     # Phase 3: Validate enforcement success
     validation_results = validate_enforcement_success(fix_results)
@@ -160,7 +164,10 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
 
         if fix_count > 0 do
           if dry_run do
-            Logger.info("[PedanticTimestamp] 🔍 DRY RUN: Would fix #{fix_count} violations in #{filepath}")
+            Logger.info(
+              "[PedanticTimestamp] 🔍 DRY RUN: Would fix #{fix_count} violations in #{filepath}"
+            )
+
             {:dry_run, fix_count}
           else
             case File.write(filepath, fixed_content) do
@@ -169,7 +176,10 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
                 {:fixed, fix_count}
 
               {:error, reason} ->
-                Logger.error("[PedanticTimestamp] ❌ Failed to fix violations in #{filepath}: #{reason}")
+                Logger.error(
+                  "[PedanticTimestamp] ❌ Failed to fix violations in #{filepath}: #{reason}"
+                )
+
                 {:error, reason}
             end
           end
@@ -202,20 +212,25 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     staged_files = get_staged_files()
 
     # Scan only staged files for violations
-    violations = Enum.flat_map(staged_files, fn filepath ->
-      case scan_file(filepath) do
-        {:violations, file_violations} ->
-          Enum.map(file_violations, &Map.put(&1, :file, filepath))
-        _ ->
-          []
-      end
-    end)
+    violations =
+      Enum.flat_map(staged_files, fn filepath ->
+        case scan_file(filepath) do
+          {:violations, file_violations} ->
+            Enum.map(file_violations, &Map.put(&1, :file, filepath))
+
+          _ ->
+            []
+        end
+      end)
 
     if Enum.empty?(violations) do
       Logger.info("[PedanticTimestamp] ✅ PRE-COMMIT: All staged files PEDANTIC compliant")
       {:allowed, "All staged files meet pedantic timestamp requirements"}
     else
-      Logger.error("[PedanticTimestamp] ❌ PRE-COMMIT BLOCKED: #{length(violations)} timestamp violations")
+      Logger.error(
+        "[PedanticTimestamp] ❌ PRE-COMMIT BLOCKED: #{length(violations)} timestamp violations"
+      )
+
       violation_summary = summarize_violations(violations)
       {:blocked, violation_summary}
     end
@@ -246,7 +261,8 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
       total_files: total,
       compliant_files: compliant,
       violation_files: violations,
-      compliance_percentage: (if total > 0, do: (compliant / total * 100) |> Float.round(2), else: 0.0),
+      compliance_percentage:
+        if(total > 0, do: (compliant / total * 100) |> Float.round(2), else: 0.0),
       last_scan: Timestamp.now_millisecond(:iso8601)
     }
   end
@@ -258,14 +274,16 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
 
     Logger.info("[PedanticTimestamp] 📊 Scanning #{length(files_to_scan)} files for violations...")
 
-    violations = Enum.flat_map(files_to_scan, fn filepath ->
-      case scan_file(filepath) do
-        {:violations, file_violations} ->
-          Enum.map(file_violations, &Map.put(&1, :file, filepath))
-        _ ->
-          []
-      end
-    end)
+    violations =
+      Enum.flat_map(files_to_scan, fn filepath ->
+        case scan_file(filepath) do
+          {:violations, file_violations} ->
+            Enum.map(file_violations, &Map.put(&1, :file, filepath))
+
+          _ ->
+            []
+        end
+      end)
 
     Logger.info("[PedanticTimestamp] 📊 Scan complete: #{length(violations)} violations found")
 
@@ -280,20 +298,22 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     all_files = []
 
     # Scan enforced directories
-    directory_files = Enum.flat_map(@enforced_directories, fn dir_pattern ->
-      if String.contains?(dir_pattern, "*") do
-        # Handle glob patterns
-        Path.wildcard(dir_pattern)
-        |> Enum.flat_map(&find_files_in_directory/1)
-      else
-        find_files_in_directory(dir_pattern)
-      end
-    end)
+    directory_files =
+      Enum.flat_map(@enforced_directories, fn dir_pattern ->
+        if String.contains?(dir_pattern, "*") do
+          # Handle glob patterns
+          Path.wildcard(dir_pattern)
+          |> Enum.flat_map(&find_files_in_directory/1)
+        else
+          find_files_in_directory(dir_pattern)
+        end
+      end)
 
     # Filter by file patterns
-    matching_files = Enum.filter(directory_files, fn filepath ->
-      Enum.any?(@enforced_file_patterns, &Regex.match?(&1, filepath))
-    end)
+    matching_files =
+      Enum.filter(directory_files, fn filepath ->
+        Enum.any?(@enforced_file_patterns, &Regex.match?(&1, filepath))
+      end)
 
     (all_files ++ matching_files)
     |> Enum.uniq()
@@ -374,12 +394,15 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
       case Timestamp.validate_session_filename(filename) do
         {:ok, _datetime} ->
           []
+
         {:error, reason} ->
-          [%{
-            type: :filename_violation,
-            filename: filename,
-            message: "Session filename doesn't meet pedantic precision requirements: #{reason}"
-          }]
+          [
+            %{
+              type: :filename_violation,
+              filename: filename,
+              message: "Session filename doesn't meet pedantic precision requirements: #{reason}"
+            }
+          ]
       end
     else
       []
@@ -407,11 +430,12 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
 
     fix_count = length(Regex.scan(microsecond_pattern, content))
 
-    fixed_content = Regex.replace(microsecond_pattern, content, fn _full, date_time, microseconds, z ->
-      # Convert microseconds to milliseconds (first 3 digits)
-      milliseconds = String.slice(microseconds, 0, 3)
-      "#{date_time}.#{milliseconds}#{z}"
-    end)
+    fixed_content =
+      Regex.replace(microsecond_pattern, content, fn _full, date_time, microseconds, z ->
+        # Convert microseconds to milliseconds (first 3 digits)
+        milliseconds = String.slice(microseconds, 0, 3)
+        "#{date_time}.#{milliseconds}#{z}"
+      end)
 
     {fixed_content, fix_count}
   end
@@ -419,10 +443,14 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
   defp execute_violation_fixes(violations) do
     grouped_by_file = Enum.group_by(violations, &Map.get(&1, :file))
 
-    results = Enum.map(grouped_by_file, fn {filepath, file_violations} ->
-      Logger.info("[PedanticTimestamp] 🔧 Fixing #{length(file_violations)} violations in #{filepath}")
-      fix_file_violations(filepath, false)
-    end)
+    results =
+      Enum.map(grouped_by_file, fn {filepath, file_violations} ->
+        Logger.info(
+          "[PedanticTimestamp] 🔧 Fixing #{length(file_violations)} violations in #{filepath}"
+        )
+
+        fix_file_violations(filepath, false)
+      end)
 
     fixed_count = Enum.count(results, &match?({:fixed, _}, &1))
     failed_count = Enum.count(results, &match?({:error, _}, &1))
@@ -443,7 +471,10 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
       Logger.info("[PedanticTimestamp] ✅ ENFORCEMENT SUCCESS: Zero violations remaining")
       %{success: true, remaining_violations: 0}
     else
-      Logger.warning("[PedanticTimestamp] ⚠️ ENFORCEMENT PARTIAL: #{remaining_violations} violations remain")
+      Logger.warning(
+        "[PedanticTimestamp] ⚠️ ENFORCEMENT PARTIAL: #{remaining_violations} violations remain"
+      )
+
       %{success: false, remaining_violations: remaining_violations}
     end
   end
@@ -494,13 +525,12 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
   defp summarize_violations(violations) do
     violation_types = Enum.group_by(violations, &Map.get(&1, :type))
 
-    summary = Enum.map(violation_types, fn {type, type_violations} ->
-      "#{length(type_violations)} #{type} violations"
-    end)
-    |> Enum.join(", ")
+    summary =
+      Enum.map(violation_types, fn {type, type_violations} ->
+        "#{length(type_violations)} #{type} violations"
+      end)
+      |> Enum.join(", ")
 
     "COMMIT BLOCKED: #{summary}. Fix timestamp precision before committing."
   end
 end
-
-

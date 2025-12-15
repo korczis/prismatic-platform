@@ -524,24 +524,26 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
       delete_count = event_count - @max_events
 
       # Collect oldest events efficiently
-      oldest_events = :ets.foldl(
-        fn {{timestamp, _} = key, _value}, acc ->
-          if length(acc) < delete_count do
-            # Keep list sorted by timestamp (oldest first)
-            Enum.take(Enum.sort([{timestamp, key} | acc], :asc), delete_count)
-          else
-            # Check if this event is older than the newest in our collection
-            {newest_timestamp, _} = List.last(acc)
-            if timestamp < newest_timestamp do
-              acc |> List.delete_at(-1) |> then(&[{timestamp, key} | &1]) |> Enum.sort(:asc)
+      oldest_events =
+        :ets.foldl(
+          fn {{timestamp, _} = key, _value}, acc ->
+            if length(acc) < delete_count do
+              # Keep list sorted by timestamp (oldest first)
+              Enum.take(Enum.sort([{timestamp, key} | acc], :asc), delete_count)
             else
-              acc
+              # Check if this event is older than the newest in our collection
+              {newest_timestamp, _} = List.last(acc)
+
+              if timestamp < newest_timestamp do
+                acc |> List.delete_at(-1) |> then(&[{timestamp, key} | &1]) |> Enum.sort(:asc)
+              else
+                acc
+              end
             end
-          end
-        end,
-        [],
-        @table_events
-      )
+          end,
+          [],
+          @table_events
+        )
 
       Enum.each(oldest_events, fn {_timestamp, key} ->
         :ets.delete(@table_events, key)
@@ -717,20 +719,21 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
     # Efficiently analyze sessions without materializing full table
     cutoff = DateTime.add(DateTime.utc_now(), -div(@session_timeout_ms, 1000), :second)
 
-    {active_count, total_count, session_durations} = :ets.foldl(
-      fn {_id, session}, {active_count, total_count, durations} ->
-        duration = DateTime.diff(session.last_activity, session.started_at, :second)
-        is_active = DateTime.after?(session.last_activity, cutoff)
+    {active_count, total_count, session_durations} =
+      :ets.foldl(
+        fn {_id, session}, {active_count, total_count, durations} ->
+          duration = DateTime.diff(session.last_activity, session.started_at, :second)
+          is_active = DateTime.after?(session.last_activity, cutoff)
 
-        {
-          if(is_active, do: active_count + 1, else: active_count),
-          total_count + 1,
-          [duration | durations]
-        }
-      end,
-      {0, 0, []},
-      @table_sessions
-    )
+          {
+            if(is_active, do: active_count + 1, else: active_count),
+            total_count + 1,
+            [duration | durations]
+          }
+        end,
+        {0, 0, []},
+        @table_sessions
+      )
 
     %{
       active_sessions: active_count,
@@ -741,10 +744,10 @@ defmodule PrismaticWeb.Analytics.GoldenPathAnalytics do
   end
 
   defp calculate_average_activity_count do
-    :ets.foldl(
-      fn {_id, session}, {sum, count} ->
-        {sum + session.activity_count, count + 1}
-      end,
+    fn {_id, session}, {sum, count} ->
+      {sum + session.activity_count, count + 1}
+    end
+    |> :ets.foldl(
       {0, 0},
       @table_sessions
     )

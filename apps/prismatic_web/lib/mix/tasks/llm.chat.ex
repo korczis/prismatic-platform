@@ -75,7 +75,7 @@ defmodule Mix.Tasks.Llm.Chat do
   def run(args) do
     {opts, _remaining, _invalid} = TaskHelpers.parse_args(args)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.Task.run("help", ["llm.chat"])
     else
       # Start required applications

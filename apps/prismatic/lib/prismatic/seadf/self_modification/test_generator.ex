@@ -90,24 +90,24 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   @type test_category :: :unit | :property | :integration | :contract | :regression | :e2e
 
   @type test_spec :: %{
-    id: String.t(),
-    category: test_category(),
-    module_name: String.t(),
-    test_module_name: String.t(),
-    tests: [test_case()],
-    source_code: String.t(),
-    coverage_estimate: float(),
-    generated_at: DateTime.t()
-  }
+          id: String.t(),
+          category: test_category(),
+          module_name: String.t(),
+          test_module_name: String.t(),
+          tests: [test_case()],
+          source_code: String.t(),
+          coverage_estimate: float(),
+          generated_at: DateTime.t()
+        }
 
   @type test_case :: %{
-    name: String.t(),
-    description: String.t(),
-    setup: String.t() | nil,
-    assertions: [String.t()],
-    tags: [atom()],
-    async: boolean()
-  }
+          name: String.t(),
+          description: String.t(),
+          setup: String.t() | nil,
+          assertions: [String.t()],
+          tags: [atom()],
+          async: boolean()
+        }
 
   # ============================================================================
   # Client API
@@ -152,7 +152,11 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   """
   @spec generate_property_tests(map(), keyword()) :: {:ok, test_spec()} | {:error, term()}
   def generate_property_tests(function_spec, opts \\ []) do
-    GenServer.call(__MODULE__, {:generate_property_tests, function_spec, opts}, @generation_timeout)
+    GenServer.call(
+      __MODULE__,
+      {:generate_property_tests, function_spec, opts},
+      @generation_timeout
+    )
   end
 
   @doc """
@@ -358,11 +362,12 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
     stats = %{
       generator_id: state.generator_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       generation_history_size: length(state.generation_history),
       metrics: state.metrics
@@ -384,17 +389,19 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
       # Generate tests for each function
       functions = Map.get(module_spec, :functions, [])
 
-      unit_tests = if :unit in categories do
-        Enum.flat_map(functions, &generate_unit_tests_for_function/1)
-      else
-        []
-      end
+      unit_tests =
+        if :unit in categories do
+          Enum.flat_map(functions, &generate_unit_tests_for_function/1)
+        else
+          []
+        end
 
-      property_tests = if :property in categories do
-        Enum.flat_map(functions, &generate_property_tests_for_function/1)
-      else
-        []
-      end
+      property_tests =
+        if :property in categories do
+          Enum.flat_map(functions, &generate_property_tests_for_function/1)
+        else
+          []
+        end
 
       # Add setup/teardown if GenServer
       setup_code = generate_setup_code(module_spec)
@@ -403,12 +410,13 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
       all_tests = unit_tests ++ property_tests
 
       # Generate source code
-      source_code = generate_test_module_source(
-        test_module_name,
-        module_name,
-        all_tests,
-        setup_code
-      )
+      source_code =
+        generate_test_module_source(
+          test_module_name,
+          module_name,
+          all_tests,
+          setup_code
+        )
 
       # Estimate coverage
       coverage_estimate = estimate_coverage_percentage(all_tests, functions)
@@ -428,21 +436,26 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
       :ets.insert(@ets_table, {test_spec.id, test_spec})
 
       # Update metrics
-      new_metrics = %{state.metrics |
-        tests_generated: state.metrics.tests_generated + length(all_tests),
-        test_suites_generated: state.metrics.test_suites_generated + 1,
-        avg_coverage_estimate: update_avg_coverage(
-          state.metrics.avg_coverage_estimate,
-          coverage_estimate,
-          state.metrics.test_suites_generated
-        )
+      new_metrics = %{
+        state.metrics
+        | tests_generated: state.metrics.tests_generated + length(all_tests),
+          test_suites_generated: state.metrics.test_suites_generated + 1,
+          avg_coverage_estimate:
+            update_avg_coverage(
+              state.metrics.avg_coverage_estimate,
+              coverage_estimate,
+              state.metrics.test_suites_generated
+            )
       }
 
-      new_history = [%{
-        id: test_spec.id,
-        type: :unit,
-        timestamp: DateTime.utc_now()
-      } | Enum.take(state.generation_history, 99)]
+      new_history = [
+        %{
+          id: test_spec.id,
+          type: :unit,
+          timestamp: DateTime.utc_now()
+        }
+        | Enum.take(state.generation_history, 99)
+      ]
 
       {:ok, test_spec, %{state | metrics: new_metrics, generation_history: new_history}}
     rescue
@@ -462,13 +475,14 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
       generators = generate_data_generators(params)
 
       # Generate property tests
-      property_tests = [
-        generate_roundtrip_property(function_spec, generators),
-        generate_idempotence_property(function_spec, generators),
-        generate_invariant_property(function_spec, generators),
-        generate_edge_case_property(function_spec)
-      ]
-      |> Enum.reject(&is_nil/1)
+      property_tests =
+        [
+          generate_roundtrip_property(function_spec, generators),
+          generate_idempotence_property(function_spec, generators),
+          generate_invariant_property(function_spec, generators),
+          generate_edge_case_property(function_spec)
+        ]
+        |> Enum.reject(&is_nil/1)
 
       source_code = generate_property_test_source(function_name, property_tests, iterations)
 
@@ -479,14 +493,17 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
         test_module_name: "#{function_name}_property_test",
         tests: property_tests,
         source_code: source_code,
-        coverage_estimate: 85.0,  # Property tests typically achieve high coverage
+        # Property tests typically achieve high coverage
+        coverage_estimate: 85.0,
         generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       :ets.insert(@ets_table, {test_spec.id, test_spec})
 
-      new_metrics = %{state.metrics |
-        property_tests_generated: state.metrics.property_tests_generated + length(property_tests)
+      new_metrics = %{
+        state.metrics
+        | property_tests_generated:
+            state.metrics.property_tests_generated + length(property_tests)
       }
 
       {:ok, test_spec, %{state | metrics: new_metrics}}
@@ -500,9 +517,10 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
     try do
       scenarios = Keyword.get(opts, :scenarios, [:basic_flow, :error_handling, :concurrent])
 
-      integration_tests = Enum.flat_map(scenarios, fn scenario ->
-        generate_integration_scenario(modules, scenario)
-      end)
+      integration_tests =
+        Enum.flat_map(scenarios, fn scenario ->
+          generate_integration_scenario(modules, scenario)
+        end)
 
       module_names = Enum.map(modules, &extract_module_name/1) |> Enum.join("_")
       test_module_name = "#{module_names}IntegrationTest"
@@ -532,9 +550,10 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
       behaviours = Map.get(module_spec, :behaviours, [])
       behaviours = behaviours ++ Keyword.get(opts, :behaviours, [])
 
-      contract_tests = Enum.flat_map(behaviours, fn behaviour ->
-        generate_behaviour_contract_tests(module_spec, behaviour)
-      end)
+      contract_tests =
+        Enum.flat_map(behaviours, fn behaviour ->
+          generate_behaviour_contract_tests(module_spec, behaviour)
+        end)
 
       module_name = extract_module_name(module_spec)
       test_module_name = "#{module_name}ContractTest"
@@ -566,9 +585,10 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
       _expected_behavior = Map.get(bug_spec, :expected_behavior, "correct behavior")
       variants = Keyword.get(opts, :variants, [:exact, :boundary, :stress])
 
-      regression_tests = Enum.flat_map(variants, fn variant ->
-        generate_regression_variant(bug_spec, variant)
-      end)
+      regression_tests =
+        Enum.flat_map(variants, fn variant ->
+          generate_regression_variant(bug_spec, variant)
+        end)
 
       test_module_name = "Regression#{String.replace(bug_id, "-", "_")}Test"
 
@@ -581,7 +601,8 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
         test_module_name: test_module_name,
         tests: regression_tests,
         source_code: source_code,
-        coverage_estimate: 100.0,  # Regression tests should cover the bug
+        # Regression tests should cover the bug
+        coverage_estimate: 100.0,
         generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
@@ -651,12 +672,13 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
     name = function_spec.name
     params = Map.get(function_spec, :params, [])
 
-    param_values = params
-    |> Enum.map(fn
-      param when is_atom(param) -> "valid_#{param}"
-      {param, _type} -> "valid_#{param}"
-    end)
-    |> Enum.join(", ")
+    param_values =
+      params
+      |> Enum.map(fn
+        param when is_atom(param) -> "valid_#{param}"
+        {param, _type} -> "valid_#{param}"
+      end)
+      |> Enum.join(", ")
 
     [
       "result = #{name}(#{param_values})",
@@ -697,6 +719,7 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
 
     if GenServer in behaviours do
       module_name = extract_module_name(module_spec)
+
       """
       setup do
         {:ok, pid} = #{module_name}.start_link([])
@@ -712,9 +735,10 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   end
 
   defp generate_test_module_source(test_module_name, module_name, tests, setup_code) do
-    test_cases = tests
-    |> Enum.map(&format_test_case/1)
-    |> Enum.join("\n\n")
+    test_cases =
+      tests
+      |> Enum.map(&format_test_case/1)
+      |> Enum.join("\n\n")
 
     setup_block = if setup_code, do: "\n  #{setup_code}\n", else: ""
 
@@ -736,12 +760,14 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   end
 
   defp format_test_case(test_case) do
-    tags = test_case.tags
-    |> Enum.map(&"@tag :#{&1}")
-    |> Enum.join("\n  ")
+    tags =
+      test_case.tags
+      |> Enum.map(&"@tag :#{&1}")
+      |> Enum.join("\n  ")
 
-    assertions = test_case.assertions
-    |> Enum.join("\n    ")
+    assertions =
+      test_case.assertions
+      |> Enum.join("\n    ")
 
     """
       #{tags}
@@ -849,9 +875,10 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   end
 
   defp generate_property_test_source(function_name, property_tests, iterations) do
-    test_cases = property_tests
-    |> Enum.map(&format_property_test/1)
-    |> Enum.join("\n\n")
+    test_cases =
+      property_tests
+      |> Enum.map(&format_property_test/1)
+      |> Enum.join("\n\n")
 
     """
     defmodule #{String.capitalize(to_string(function_name))}PropertyTest do
@@ -938,9 +965,10 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   end
 
   defp generate_integration_test_source(test_module_name, tests) do
-    test_cases = tests
-    |> Enum.map(&format_test_case/1)
-    |> Enum.join("\n\n")
+    test_cases =
+      tests
+      |> Enum.map(&format_test_case/1)
+      |> Enum.join("\n\n")
 
     """
     defmodule #{test_module_name} do
@@ -1013,9 +1041,10 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   end
 
   defp generate_contract_test_source(test_module_name, module_name, tests) do
-    test_cases = tests
-    |> Enum.map(&format_test_case/1)
-    |> Enum.join("\n\n")
+    test_cases =
+      tests
+      |> Enum.map(&format_test_case/1)
+      |> Enum.join("\n\n")
 
     """
     defmodule #{test_module_name} do
@@ -1101,9 +1130,10 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   end
 
   defp generate_regression_test_source(test_module_name, bug_id, tests) do
-    test_cases = tests
-    |> Enum.map(&format_test_case/1)
-    |> Enum.join("\n\n")
+    test_cases =
+      tests
+      |> Enum.map(&format_test_case/1)
+      |> Enum.join("\n\n")
 
     """
     defmodule #{test_module_name} do
@@ -1159,17 +1189,19 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   defp collect_validation_issues(test_spec) do
     issues = []
 
-    issues = if test_spec.coverage_estimate < @min_line_coverage do
-      ["Coverage estimate below #{@min_line_coverage}%" | issues]
-    else
-      issues
-    end
+    issues =
+      if test_spec.coverage_estimate < @min_line_coverage do
+        ["Coverage estimate below #{@min_line_coverage}%" | issues]
+      else
+        issues
+      end
 
-    issues = if Enum.empty?(test_spec.tests) do
-      ["No tests generated" | issues]
-    else
-      issues
-    end
+    issues =
+      if Enum.empty?(test_spec.tests) do
+        ["No tests generated" | issues]
+      else
+        issues
+      end
 
     issues
   end
@@ -1179,16 +1211,18 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
     total_functions = length(functions)
 
     # Count tested functions
-    tested_functions = test_spec.tests
-    |> Enum.map(& &1.name)
-    |> Enum.uniq()
-    |> length()
+    tested_functions =
+      test_spec.tests
+      |> Enum.map(& &1.name)
+      |> Enum.uniq()
+      |> length()
 
-    function_coverage = if total_functions > 0 do
-      tested_functions / total_functions * 100
-    else
-      0.0
-    end
+    function_coverage =
+      if total_functions > 0 do
+        tested_functions / total_functions * 100
+      else
+        0.0
+      end
 
     %{
       line_coverage_estimate: test_spec.coverage_estimate,

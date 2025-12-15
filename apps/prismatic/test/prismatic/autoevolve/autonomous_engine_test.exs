@@ -6,7 +6,8 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
   setup do
     # Start engine with test configuration
     config = %{
-      cycle_interval_ms: 100,  # Fast cycles for testing
+      # Fast cycles for testing
+      cycle_interval_ms: 100,
       max_cycles: 3,
       timebox_minutes: 1,
       quality_threshold: 0.95,
@@ -19,7 +20,8 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
       emergency_contacts: ["test@example.com"]
     }
 
-    {:ok, pid} = AutonomousEngine.start_link(config: config, name: :"engine_#{:erlang.unique_integer()}")
+    {:ok, pid} =
+      AutonomousEngine.start_link(config: config, name: :"engine_#{:erlang.unique_integer()}")
 
     on_exit(fn ->
       if Process.alive?(pid), do: GenServer.stop(pid, :normal)
@@ -30,7 +32,8 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
 
   describe "start_link/1" do
     test "starts with default configuration" do
-      {:ok, pid} = AutonomousEngine.start_link(name: :"default_engine_#{:erlang.unique_integer()}")
+      {:ok, pid} =
+        AutonomousEngine.start_link(name: :"default_engine_#{:erlang.unique_integer()}")
 
       assert Process.alive?(pid)
 
@@ -50,15 +53,17 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
     end
 
     test "starts immediately if requested" do
-      {:ok, pid} = AutonomousEngine.start_link(
-        name: :"immediate_engine_#{:erlang.unique_integer()}",
-        config: %{
-          gitlab_config: %{token: "test", project_id: "test"},
-          cycle_interval_ms: 1000,
-          timebox_minutes: 1
-        },
-        start_immediately: false  # Don't start immediately for test
-      )
+      {:ok, pid} =
+        AutonomousEngine.start_link(
+          name: :"immediate_engine_#{:erlang.unique_integer()}",
+          config: %{
+            gitlab_config: %{token: "test", project_id: "test"},
+            cycle_interval_ms: 1000,
+            timebox_minutes: 1
+          },
+          # Don't start immediately for test
+          start_immediately: false
+        )
 
       # Should start in stopped state
       status = AutonomousEngine.get_status(pid)
@@ -69,14 +74,15 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
 
     test "fails with invalid configuration" do
       # Missing GitLab token
-      result = AutonomousEngine.start_link(
-        name: :"invalid_engine_#{:erlang.unique_integer()}",
-        config: %{
-          gitlab_config: %{token: nil, project_id: "test"},
-          cycle_interval_ms: 1000,
-          timebox_minutes: 1
-        }
-      )
+      result =
+        AutonomousEngine.start_link(
+          name: :"invalid_engine_#{:erlang.unique_integer()}",
+          config: %{
+            gitlab_config: %{token: nil, project_id: "test"},
+            cycle_interval_ms: 1000,
+            timebox_minutes: 1
+          }
+        )
 
       assert {:error, {:config_error, _reason}} = result
     end
@@ -213,11 +219,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
 
     test "monitors subscribed observer", %{pid: pid} do
       # Spawn a temporary observer process
-      {:ok, observer} = Task.start(fn ->
-        receive do
-          :stop -> :ok
-        end
-      end)
+      {:ok, observer} =
+        Task.start(fn ->
+          receive do
+            :stop -> :ok
+          end
+        end)
 
       assert :ok = AutonomousEngine.subscribe(pid, observer)
 
@@ -324,13 +331,14 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
 
   describe "configuration validation" do
     test "requires GitLab config" do
-      {:error, {:config_error, reason}} = AutonomousEngine.start_link(
-        name: :"no_gitlab_#{:erlang.unique_integer()}",
-        config: %{
-          cycle_interval_ms: 1000,
-          timebox_minutes: 1
-        }
-      )
+      {:error, {:config_error, reason}} =
+        AutonomousEngine.start_link(
+          name: :"no_gitlab_#{:erlang.unique_integer()}",
+          config: %{
+            cycle_interval_ms: 1000,
+            timebox_minutes: 1
+          }
+        )
 
       assert reason =~ "gitlab_config"
     end
@@ -344,25 +352,27 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
     end
 
     test "requires cycle_interval_ms" do
-      {:error, {:config_error, reason}} = AutonomousEngine.start_link(
-        name: :"no_interval_#{:erlang.unique_integer()}",
-        config: %{
-          gitlab_config: %{token: "test", project_id: "test"},
-          timebox_minutes: 1
-        }
-      )
+      {:error, {:config_error, reason}} =
+        AutonomousEngine.start_link(
+          name: :"no_interval_#{:erlang.unique_integer()}",
+          config: %{
+            gitlab_config: %{token: "test", project_id: "test"},
+            timebox_minutes: 1
+          }
+        )
 
       assert reason =~ "cycle_interval_ms"
     end
 
     test "requires timebox_minutes" do
-      {:error, {:config_error, reason}} = AutonomousEngine.start_link(
-        name: :"no_timebox_#{:erlang.unique_integer()}",
-        config: %{
-          gitlab_config: %{token: "test", project_id: "test"},
-          cycle_interval_ms: 1000
-        }
-      )
+      {:error, {:config_error, reason}} =
+        AutonomousEngine.start_link(
+          name: :"no_timebox_#{:erlang.unique_integer()}",
+          config: %{
+            gitlab_config: %{token: "test", project_id: "test"},
+            cycle_interval_ms: 1000
+          }
+        )
 
       assert reason =~ "timebox_minutes"
     end
@@ -434,10 +444,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
     test "does not send notifications if observer disabled", %{config: config} do
       # Start engine with observer disabled
       disabled_config = Map.put(config, :observer_enabled, false)
-      {:ok, pid} = AutonomousEngine.start_link(
-        config: disabled_config,
-        name: :"no_observer_#{:erlang.unique_integer()}"
-      )
+
+      {:ok, pid} =
+        AutonomousEngine.start_link(
+          config: disabled_config,
+          name: :"no_observer_#{:erlang.unique_integer()}"
+        )
 
       observer = self()
       AutonomousEngine.subscribe(pid, observer)
@@ -482,9 +494,10 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
     end
 
     test "handles concurrent status requests", %{pid: pid} do
-      tasks = for _ <- 1..100 do
-        Task.async(fn -> AutonomousEngine.get_status(pid) end)
-      end
+      tasks =
+        for _ <- 1..100 do
+          Task.async(fn -> AutonomousEngine.get_status(pid) end)
+        end
 
       statuses = Task.await_many(tasks)
 
@@ -519,20 +532,22 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
   describe "concurrent operations" do
     test "handles concurrent subscribe requests", %{pid: pid} do
       # Spawn multiple observers
-      observers = for i <- 1..10 do
-        {:ok, observer} = Task.start(fn ->
-          receive do
-            :stop -> :ok
-          after
-            5000 -> :ok
-          end
-        end)
+      observers =
+        for i <- 1..10 do
+          {:ok, observer} =
+            Task.start(fn ->
+              receive do
+                :stop -> :ok
+              after
+                5000 -> :ok
+              end
+            end)
 
-        # Subscribe each observer
-        AutonomousEngine.subscribe(pid, observer)
+          # Subscribe each observer
+          AutonomousEngine.subscribe(pid, observer)
 
-        observer
-      end
+          observer
+        end
 
       status = AutonomousEngine.get_status(pid)
       assert status.observers_count == 10
@@ -544,11 +559,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
     end
 
     test "handles concurrent config updates", %{pid: pid} do
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          AutonomousEngine.update_config(pid, %{max_cycles: 5 + rem(i, 5)})
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            AutonomousEngine.update_config(pid, %{max_cycles: 5 + rem(i, 5)})
+          end)
+        end
 
       results = Task.await_many(tasks)
 
@@ -559,11 +575,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
 
   describe "process cleanup" do
     test "cleans up observer when process dies", %{pid: pid} do
-      {:ok, observer} = Task.start(fn ->
-        receive do
-          :stop -> :ok
-        end
-      end)
+      {:ok, observer} =
+        Task.start(fn ->
+          receive do
+            :stop -> :ok
+          end
+        end)
 
       AutonomousEngine.subscribe(pid, observer)
 

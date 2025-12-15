@@ -199,8 +199,7 @@ defmodule Prismatic.MCP.Server do
         if Code.ensure_loaded?(Prismatic.MCP.Tools.Reload) do
           Prismatic.MCP.Tools.Reload.execute_tool(tool_name, params)
         else
-          {:error,
-           %{"code" => "MODULE_NOT_LOADED", "message" => "Reload tools not available"}}
+          {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Reload tools not available"}}
         end
 
       tool_name == "search_osint" ->

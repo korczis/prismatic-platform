@@ -13,7 +13,8 @@ defmodule Prismatic.Mycelium.StartupValidator do
   use GenServer
   require Logger
 
-  @startup_timeout 30_000  # 30 seconds for startup validation
+  # 30 seconds for startup validation
+  @startup_timeout 30_000
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
@@ -30,14 +31,15 @@ defmodule Prismatic.Mycelium.StartupValidator do
     # Schedule immediate validation
     send(self(), :validate_startup)
 
-    {:ok, %{
-      status: :initializing,
-      validation_results: %{},
-      last_validation: nil,
-      mcp_health: :unknown,
-      mycelium_commander: :unknown,
-      bootstrap: :unknown
-    }}
+    {:ok,
+     %{
+       status: :initializing,
+       validation_results: %{},
+       last_validation: nil,
+       mcp_health: :unknown,
+       mycelium_commander: :unknown,
+       bootstrap: :unknown
+     }}
   end
 
   @impl true
@@ -59,13 +61,14 @@ defmodule Prismatic.Mycelium.StartupValidator do
 
     overall_status = determine_overall_status(validation_results)
 
-    new_state = %{state |
-      status: overall_status,
-      validation_results: validation_results,
-      last_validation: DateTime.utc_now(),
-      mcp_health: validation_results.mcp_health,
-      mycelium_commander: validation_results.mycelium_commander,
-      bootstrap: validation_results.bootstrap
+    new_state = %{
+      state
+      | status: overall_status,
+        validation_results: validation_results,
+        last_validation: DateTime.utc_now(),
+        mcp_health: validation_results.mcp_health,
+        mycelium_commander: validation_results.mycelium_commander,
+        bootstrap: validation_results.bootstrap
     }
 
     log_validation_results(validation_results, overall_status)
@@ -79,22 +82,33 @@ defmodule Prismatic.Mycelium.StartupValidator do
   # Validation Functions
 
   defp validate_mcp_health do
-    case :httpc.request(:get, {~c"http://localhost:4000/api/mcp/health", []}, [{:timeout, 5000}], []) do
+    case :httpc.request(
+           :get,
+           {~c"http://localhost:4000/api/mcp/health", []},
+           [{:timeout, 5000}],
+           []
+         ) do
       {:ok, {{_, 200, _}, _headers, body}} ->
         case Jason.decode(body) do
           {:ok, %{"status" => "healthy"}} -> :healthy
           {:ok, response} -> {:degraded, response}
           {:error, reason} -> {:error, :decode_failed, reason}
         end
-      {:ok, {{_, status, _}, _, _}} -> {:error, :http_error, status}
-      {:error, reason} -> {:error, :connection_failed, reason}
+
+      {:ok, {{_, status, _}, _, _}} ->
+        {:error, :http_error, status}
+
+      {:error, reason} ->
+        {:error, :connection_failed, reason}
     end
   end
 
   defp validate_mycelium_commander do
     try do
       case Process.whereis(Prismatic.Mycelium.Commander) do
-        nil -> {:error, :not_started}
+        nil ->
+          {:error, :not_started}
+
         pid when is_pid(pid) ->
           # Try to call the commander to ensure it's responsive
           try do
@@ -139,19 +153,21 @@ defmodule Prismatic.Mycelium.StartupValidator do
       :orchestration_artifacts
     ]
 
-    results = Enum.map(required_tables, fn table ->
-      case :ets.whereis(table) do
-        :undefined -> {table, {:error, :not_found}}
-        _tid -> {table, :healthy}
-      end
-    end)
+    results =
+      Enum.map(required_tables, fn table ->
+        case :ets.whereis(table) do
+          :undefined -> {table, {:error, :not_found}}
+          _tid -> {table, :healthy}
+        end
+      end)
 
-    unhealthy_tables = Enum.filter(results, fn {_table, status} ->
-      case status do
-        :healthy -> false
-        _ -> true
-      end
-    end)
+    unhealthy_tables =
+      Enum.filter(results, fn {_table, status} ->
+        case status do
+          :healthy -> false
+          _ -> true
+        end
+      end)
 
     if Enum.empty?(unhealthy_tables) do
       :healthy
@@ -174,22 +190,24 @@ defmodule Prismatic.Mycelium.StartupValidator do
   # Status Determination
 
   defp determine_overall_status(validation_results) do
-    errors = Enum.filter(validation_results, fn {_key, result} ->
-      case result do
-        {:error, _, _} -> true
-        {:error, _} -> true
-        _ -> false
-      end
-    end)
+    errors =
+      Enum.filter(validation_results, fn {_key, result} ->
+        case result do
+          {:error, _, _} -> true
+          {:error, _} -> true
+          _ -> false
+        end
+      end)
 
-    warnings = Enum.filter(validation_results, fn {_key, result} ->
-      case result do
-        {:warning, _, _} -> true
-        {:warning, _} -> true
-        {:degraded, _} -> true
-        _ -> false
-      end
-    end)
+    warnings =
+      Enum.filter(validation_results, fn {_key, result} ->
+        case result do
+          {:warning, _, _} -> true
+          {:warning, _} -> true
+          {:degraded, _} -> true
+          _ -> false
+        end
+      end)
 
     cond do
       !Enum.empty?(errors) -> :degraded
@@ -201,13 +219,16 @@ defmodule Prismatic.Mycelium.StartupValidator do
   # Logging
 
   defp log_validation_results(results, overall_status) do
-    status_color = case overall_status do
-      :healthy -> IO.ANSI.green()
-      :partial -> IO.ANSI.yellow()
-      :degraded -> IO.ANSI.red()
-    end
+    status_color =
+      case overall_status do
+        :healthy -> IO.ANSI.green()
+        :partial -> IO.ANSI.yellow()
+        :degraded -> IO.ANSI.red()
+      end
 
-    Logger.info("#{status_color}[MyceliumStartupValidator] Overall Status: #{String.upcase(Atom.to_string(overall_status))}#{IO.ANSI.reset()}")
+    Logger.info(
+      "#{status_color}[MyceliumStartupValidator] Overall Status: #{String.upcase(Atom.to_string(overall_status))}#{IO.ANSI.reset()}"
+    )
 
     Enum.each(results, fn {component, result} ->
       case result do
@@ -215,25 +236,37 @@ defmodule Prismatic.Mycelium.StartupValidator do
           Logger.info("#{IO.ANSI.green()}✅ #{component}: HEALTHY#{IO.ANSI.reset()}")
 
         {:healthy, details} ->
-          Logger.info("#{IO.ANSI.green()}✅ #{component}: HEALTHY#{IO.ANSI.reset()} - #{inspect(details)}")
+          Logger.info(
+            "#{IO.ANSI.green()}✅ #{component}: HEALTHY#{IO.ANSI.reset()} - #{inspect(details)}"
+          )
 
         {:warning, reason} ->
-          Logger.warning("#{IO.ANSI.yellow()}⚠️  #{component}: WARNING#{IO.ANSI.reset()} - #{reason}")
+          Logger.warning(
+            "#{IO.ANSI.yellow()}⚠️  #{component}: WARNING#{IO.ANSI.reset()} - #{reason}"
+          )
 
         {:warning, reason, details} ->
-          Logger.warning("#{IO.ANSI.yellow()}⚠️  #{component}: WARNING#{IO.ANSI.reset()} - #{reason}: #{inspect(details)}")
+          Logger.warning(
+            "#{IO.ANSI.yellow()}⚠️  #{component}: WARNING#{IO.ANSI.reset()} - #{reason}: #{inspect(details)}"
+          )
 
         {:degraded, details} ->
-          Logger.warning("#{IO.ANSI.yellow()}⚠️  #{component}: DEGRADED#{IO.ANSI.reset()} - #{inspect(details)}")
+          Logger.warning(
+            "#{IO.ANSI.yellow()}⚠️  #{component}: DEGRADED#{IO.ANSI.reset()} - #{inspect(details)}"
+          )
 
         {:error, reason} ->
           Logger.error("#{IO.ANSI.red()}❌ #{component}: ERROR#{IO.ANSI.reset()} - #{reason}")
 
         {:error, reason, details} ->
-          Logger.error("#{IO.ANSI.red()}❌ #{component}: ERROR#{IO.ANSI.reset()} - #{reason}: #{inspect(details)}")
+          Logger.error(
+            "#{IO.ANSI.red()}❌ #{component}: ERROR#{IO.ANSI.reset()} - #{reason}: #{inspect(details)}"
+          )
 
         other ->
-          Logger.warning("#{IO.ANSI.yellow()}⚠️  #{component}: UNKNOWN#{IO.ANSI.reset()} - #{inspect(other)}")
+          Logger.warning(
+            "#{IO.ANSI.yellow()}⚠️  #{component}: UNKNOWN#{IO.ANSI.reset()} - #{inspect(other)}"
+          )
       end
     end)
   end

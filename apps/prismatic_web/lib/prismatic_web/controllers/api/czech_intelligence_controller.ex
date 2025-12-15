@@ -75,11 +75,11 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   use PrismaticWeb, :controller
 
-  require Logger
-
+  alias Prismatic.ML.CzechEvolutionEngine
   alias Prismatic.OSINT.CzechProviders.AutocrawlerSupreme
   alias PrismaticOsintSources.Adapters.Czech.SmartRouter
-  alias Prismatic.ML.CzechEvolutionEngine
+
+  require Logger
 
   @api_version "v1"
   @max_bulk_queries 50
@@ -119,7 +119,6 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
     with {:ok, query} <- validate_query(query),
          {:ok, results} <- execute_intelligent_search(query, strategy, options) do
-
       # Record performance for ML learning
       record_search_performance(query, strategy, results)
 
@@ -174,7 +173,6 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
     with {:ok, validated_queries} <- validate_bulk_queries(queries),
          {:ok, results} <- execute_bulk_search(validated_queries, strategy, options) do
-
       # Record bulk performance metrics
       record_bulk_performance(validated_queries, strategy, results)
 
@@ -230,7 +228,6 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
     with {:ok, ico} <- validate_ico(ico),
          {:ok, entity_data} <- fetch_comprehensive_entity_data(ico, options) do
-
       conn
       |> put_status(200)
       |> json(%{
@@ -279,7 +276,6 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
     with {:ok, ico} <- validate_ico(ico),
          {:ok, detailed_data} <- fetch_detailed_entity_data(ico, options) do
-
       conn
       |> put_status(200)
       |> json(%{
@@ -301,7 +297,6 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
     with {:ok, ico} <- validate_ico(ico),
          {:ok, validation_report} <- perform_cross_registry_validation(ico, options) do
-
       conn
       |> put_status(200)
       |> json(%{
@@ -325,7 +320,6 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
     with {:ok, ico} <- validate_ico(ico),
          {:ok, insights} <- generate_entity_insights(ico, options) do
-
       conn
       |> put_status(200)
       |> json(%{
@@ -347,7 +341,6 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
     with {:ok, ico} <- validate_ico(ico),
          {:ok, related_entities} <- discover_related_entities(ico, options) do
-
       conn
       |> put_status(200)
       |> json(%{
@@ -369,7 +362,6 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
     with {:ok, ico} <- validate_ico(ico),
          {:ok, risk_assessment} <- perform_risk_assessment(ico, options) do
-
       conn
       |> put_status(200)
       |> json(%{
@@ -391,7 +383,6 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   def get_status(conn, _params) do
     with {:ok, system_status} <- get_system_status(),
          {:ok, performance_metrics} <- get_performance_metrics() do
-
       conn
       |> put_status(200)
       |> json(%{
@@ -422,17 +413,17 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     time_range = Map.get(params, "range", "24h")
     include_ml_metrics = Map.get(params, "ml_metrics", "false") == "true"
 
-    with {:ok, performance_data} <- get_detailed_performance_analytics(time_range, include_ml_metrics) do
+    case get_detailed_performance_analytics(time_range, include_ml_metrics) do
+      {:ok, performance_data} ->
+        conn
+        |> put_status(200)
+        |> json(%{
+          status: "success",
+          time_range: time_range,
+          performance: performance_data,
+          api_version: @api_version
+        })
 
-      conn
-      |> put_status(200)
-      |> json(%{
-        status: "success",
-        time_range: time_range,
-        performance: performance_data,
-        api_version: @api_version
-      })
-    else
       {:error, reason} ->
         Logger.error("Performance analytics failed: #{inspect(reason)}")
 
@@ -450,17 +441,17 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   Trigger optimization cycle for ML models and genetic algorithms.
   """
   def trigger_optimization(conn, _params) do
-    with :ok <- CzechEvolutionEngine.evolve() do
+    case CzechEvolutionEngine.evolve() do
+      :ok ->
+        conn
+        |> put_status(200)
+        |> json(%{
+          status: "success",
+          message: "Optimization cycle triggered successfully",
+          api_version: @api_version,
+          timestamp: DateTime.utc_now()
+        })
 
-      conn
-      |> put_status(200)
-      |> json(%{
-        status: "success",
-        message: "Optimization cycle triggered successfully",
-        api_version: @api_version,
-        timestamp: DateTime.utc_now()
-      })
-    else
       {:error, reason} ->
         Logger.error("Optimization trigger failed: #{inspect(reason)}")
 
@@ -478,9 +469,11 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   defp validate_query(nil), do: {:error, :invalid_query}
   defp validate_query(""), do: {:error, :invalid_query}
+
   defp validate_query(query) when is_binary(query) and byte_size(query) > 0 do
     {:ok, String.trim(query)}
   end
+
   defp validate_query(_), do: {:error, :invalid_query}
 
   defp validate_ico(ico) when is_binary(ico) do
@@ -492,6 +485,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       {:error, :invalid_ico}
     end
   end
+
   defp validate_ico(_), do: {:error, :invalid_ico}
 
   defp validate_bulk_queries(queries) when is_list(queries) do
@@ -516,13 +510,16 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       end
     end
   end
+
   defp validate_bulk_queries(_), do: {:error, :invalid_queries}
 
   defp parse_strategy(nil), do: :intelligent
+
   defp parse_strategy(strategy) when is_binary(strategy) do
     # Memory Safety CASCADE: Use whitelist lookup instead of String.to_atom
     Map.get(@strategy_whitelist, strategy, :intelligent)
   end
+
   defp parse_strategy(_), do: :intelligent
 
   defp parse_search_options(params) do
@@ -591,39 +588,48 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   defp parse_boolean(_, default), do: default
 
   defp parse_integer(nil, default, _min, _max), do: default
+
   defp parse_integer(value, default, min, max) when is_binary(value) do
     case Integer.parse(value) do
       {int, _} -> max(min, min(max, int))
       :error -> default
     end
   end
+
   defp parse_integer(value, _default, min, max) when is_integer(value) do
     max(min, min(max, value))
   end
+
   defp parse_integer(_, default, _min, _max), do: default
 
   defp parse_float(nil, default, _min, _max), do: default
+
   defp parse_float(value, default, min, max) when is_binary(value) do
     case Float.parse(value) do
       {float, _} -> max(min, min(max, float))
       :error -> default
     end
   end
+
   defp parse_float(value, _default, min, max) when is_number(value) do
     max(min, min(max, value))
   end
+
   defp parse_float(_, default, _min, _max), do: default
 
   defp parse_timeout(nil), do: @default_timeout
+
   defp parse_timeout(value) when is_binary(value) do
     case Integer.parse(value) do
       {timeout, _} -> max(1000, min(60_000, timeout))
       :error -> @default_timeout
     end
   end
+
   defp parse_timeout(_), do: @default_timeout
 
   defp parse_registries(nil), do: [:ares, :justice, :or_registry]
+
   defp parse_registries(value) when is_binary(value) do
     value
     |> String.split(",")
@@ -635,6 +641,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       registries -> registries
     end
   end
+
   defp parse_registries(_), do: [:ares, :justice, :or_registry]
 
   # Reserved for future validation - currently validation happens via @registry_whitelist
@@ -652,24 +659,26 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   defp execute_bulk_search(queries, strategy, options) do
     # Execute bulk search by mapping over individual search calls
     # SmartRouter.bulk_search/2 does not exist, so we use search/2 iteratively
-    results = Enum.map(queries, fn query ->
-      case SmartRouter.search(query, [strategy: strategy] ++ Map.to_list(options)) do
-        {:ok, result} -> {:ok, result}
-        error -> error
-      end
-    end)
+    results =
+      Enum.map(queries, fn query ->
+        case SmartRouter.search(query, [strategy: strategy] ++ Map.to_list(options)) do
+          {:ok, result} -> {:ok, result}
+          error -> error
+        end
+      end)
 
-    successes = Enum.filter(results, &match?({:ok, _}, &1)) |> Enum.map(fn {:ok, r} -> r end)
+    successes = results |> Enum.filter(&match?({:ok, _}, &1)) |> Enum.map(fn {:ok, r} -> r end)
     errors = Enum.filter(results, &match?({:error, _}, &1))
 
     if Enum.empty?(errors) do
       {:ok, format_bulk_results(successes, options)}
     else
-      {:ok, %{
-        successful_results: format_bulk_results(successes, options),
-        failed_queries: length(errors),
-        partial_success: true
-      }}
+      {:ok,
+       %{
+         successful_results: format_bulk_results(successes, options),
+         failed_queries: length(errors),
+         partial_success: true
+       }}
     end
   end
 
@@ -701,9 +710,9 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       combined_insights = %{
         entity_summary: summarize_entity(entity_data),
         ml_analysis: ml_insights,
-        risk_indicators: if(options.include_risk_assessment, do: generate_risk_indicators(ico), else: nil),
-        related_entities: if(options.include_related_entities, do: discover_related_entities(ico, options), else: nil),
-        recommendations: if(options.include_recommendations, do: generate_recommendations(entity_data), else: nil)
+        risk_indicators: if(options.include_risk_assessment, do: generate_risk_indicators(ico)),
+        related_entities: if(options.include_related_entities, do: discover_related_entities(ico, options)),
+        recommendations: if(options.include_recommendations, do: generate_recommendations(entity_data))
       }
 
       {:ok, combined_insights}
@@ -715,8 +724,11 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     case AutocrawlerSupreme.discover_registries() do
       {:ok, _registries} ->
         # Search related entities across registries
-        {:ok, []} # Placeholder
-      error -> error
+        # Placeholder
+        {:ok, []}
+
+      error ->
+        error
     end
   end
 
@@ -724,9 +736,9 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     with {:ok, entity_data} <- fetch_comprehensive_entity_data(ico, options) do
       risk_assessment = %{
         overall_risk_level: calculate_overall_risk(entity_data),
-        financial_risk: if(options.include_financial_risk, do: assess_financial_risk(entity_data), else: nil),
-        legal_risk: if(options.include_legal_risk, do: assess_legal_risk(entity_data), else: nil),
-        operational_risk: if(options.include_operational_risk, do: assess_operational_risk(entity_data), else: nil),
+        financial_risk: if(options.include_financial_risk, do: assess_financial_risk(entity_data)),
+        legal_risk: if(options.include_legal_risk, do: assess_legal_risk(entity_data)),
+        operational_risk: if(options.include_operational_risk, do: assess_operational_risk(entity_data)),
         risk_factors: identify_risk_factors(entity_data),
         mitigation_recommendations: generate_risk_mitigation(entity_data)
       }
@@ -753,10 +765,11 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   defp get_performance_metrics do
     with {:ok, evolution_insights} <- CzechEvolutionEngine.get_performance_insights() do
-      {:ok, %{
-        ml_evolution: evolution_insights,
-        api_performance: get_api_performance_metrics()
-      }}
+      {:ok,
+       %{
+         ml_evolution: evolution_insights,
+         api_performance: get_api_performance_metrics()
+       }}
     end
   end
 
@@ -808,11 +821,13 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   end
 
   defp maybe_add_ml_insights(formatted, _result, false), do: formatted
+
   defp maybe_add_ml_insights(formatted, result, true) do
     Map.put(formatted, :ml_insights, Map.get(result, :ml_insights, %{}))
   end
 
   defp maybe_add_quality_score(formatted, _result, false), do: formatted
+
   defp maybe_add_quality_score(formatted, result, true) do
     Map.put(formatted, :quality_score, Map.get(result, :quality_score, 0.7))
   end
@@ -822,7 +837,8 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       total_results: length(results),
       avg_confidence: calculate_avg_confidence(results),
       sources_used: get_sources_used(results),
-      processing_time: "< 1s", # Would be calculated
+      # Would be calculated
+      processing_time: "< 1s",
       strategy_effectiveness: calculate_strategy_effectiveness(results)
     }
   end
@@ -831,7 +847,8 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     %{
       successful_queries: count_successful_queries(results),
       processing_strategy: if(options.parallel, do: "parallel", else: "sequential"),
-      total_processing_time: "< 5s" # Would be calculated
+      # Would be calculated
+      total_processing_time: "< 5s"
     }
   end
 
@@ -876,7 +893,8 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       strategy: strategy,
       results_count: length(results),
       success: !Enum.empty?(results),
-      response_time: 1000 # Would be measured
+      # Would be measured
+      response_time: 1000
     })
   end
 
@@ -886,17 +904,18 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       strategy: strategy,
       results_count: count_total_results(results),
       success_rate: calculate_bulk_success_rate(results),
-      response_time: 3000 # Would be measured
+      # Would be measured
+      response_time: 3000
     })
   end
 
   # Helper calculations
   defp calculate_avg_confidence(results) do
-    if !Enum.empty?(results) do
+    if Enum.empty?(results) do
+      0.0
+    else
       total_confidence = Enum.sum(Enum.map(results, & &1.confidence))
       Float.round(total_confidence / length(results), 2)
-    else
-      0.0
     end
   end
 
@@ -1020,7 +1039,8 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   end
 
   defp calculate_overall_risk(_entity_data) do
-    :low # Placeholder
+    # Placeholder
+    :low
   end
 
   defp assess_financial_risk(_entity_data) do

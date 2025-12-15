@@ -636,8 +636,14 @@ defmodule Prismatic.Orchestrator.LearningSystem do
       timeouts: timeouts,
       success_rate: if(total > 0, do: Float.round(successes / total, 3), else: 0.0),
       avg_duration_ms: if(total > 0, do: div(total_duration, total), else: 0),
-      min_duration_ms: Enum.min_by(records, fn {_, _, r} -> r.duration_ms end) |> elem(2) |> Map.get(:duration_ms),
-      max_duration_ms: Enum.max_by(records, fn {_, _, r} -> r.duration_ms end) |> elem(2) |> Map.get(:duration_ms)
+      min_duration_ms:
+        Enum.min_by(records, fn {_, _, r} -> r.duration_ms end)
+        |> elem(2)
+        |> Map.get(:duration_ms),
+      max_duration_ms:
+        Enum.max_by(records, fn {_, _, r} -> r.duration_ms end)
+        |> elem(2)
+        |> Map.get(:duration_ms)
     }
   end
 

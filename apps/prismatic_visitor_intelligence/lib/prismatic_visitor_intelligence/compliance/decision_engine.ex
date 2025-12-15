@@ -146,7 +146,7 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
 
   defp get_country_code(event) do
     # Try to get country from event metadata or geo lookup
-    event[:country_code] || event[:geo_data][:country_code] || infer_country_from_ip(event[:ip_address])
+    Map.get(event, :country_code) || get_in(event, [:geo_data, :country_code]) || infer_country_from_ip(Map.get(event, :ip_address))
   end
 
   defp infer_country_from_ip(_ip_address) do
@@ -156,7 +156,7 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
   end
 
   defp check_dnt(event) do
-    headers = event[:headers] || %{}
+    headers = Map.get(event, :headers, %{})
 
     case headers["dnt"] || headers["DNT"] do
       "1" -> true
@@ -165,7 +165,7 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
   end
 
   defp check_gpc(event) do
-    headers = event[:headers] || %{}
+    headers = Map.get(event, :headers, %{})
 
     case headers["sec-gpc"] || headers["Sec-GPC"] do
       "1" -> true
@@ -174,7 +174,7 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
   end
 
   defp evaluate_stored_consent(event, applies_gdpr, applies_ccpa) do
-    visitor_fingerprint = event[:visitor_fingerprint] || generate_fingerprint(event)
+    visitor_fingerprint = Map.get(event, :visitor_fingerprint) || generate_fingerprint(event)
 
     case ConsentManager.get_consent(visitor_fingerprint) do
       {:ok, consent} ->
@@ -274,8 +274,8 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
   defp is_ccpa_region?(code) when is_binary(code), do: code == "US-CA"
 
   defp generate_fingerprint(event) do
-    ip = event[:ip_address] || ""
-    ua = event[:user_agent] || ""
+    ip = Map.get(event, :ip_address, "")
+    ua = Map.get(event, :user_agent, "")
 
     :crypto.hash(:sha256, "#{ip}:#{ua}")
     |> Base.encode16(case: :lower)

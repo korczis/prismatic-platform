@@ -60,11 +60,15 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
   # ============================================================================
 
   @min_evidence_sources 3
-  @min_evidence_diversity 2  # Different source types
-  @max_single_source_ratio 0.6  # Max 60% from one source
+  # Different source types
+  @min_evidence_diversity 2
+  # Max 60% from one source
+  @max_single_source_ratio 0.6
   @contradiction_cluster_threshold 3
-  @ambiguity_spike_threshold 0.35  # Confidence spread > 35%
-  @observer_disagreement_threshold 0.3  # >30% difference between observers
+  # Confidence spread > 35%
+  @ambiguity_spike_threshold 0.35
+  # >30% difference between observers
+  @observer_disagreement_threshold 0.3
 
   # ============================================================================
   # ANALYSIS RESULT STRUCT
@@ -127,12 +131,13 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     observer_disagreement = detect_observer_disagreement(hypothesis)
 
     # Calculate composite risk score
-    risk_score = calculate_risk_score(
-      evidence_sparsity,
-      contradiction_clusters,
-      ambiguity_spikes,
-      observer_disagreement
-    )
+    risk_score =
+      calculate_risk_score(
+        evidence_sparsity,
+        contradiction_clusters,
+        ambiguity_spikes,
+        observer_disagreement
+      )
 
     # Generate self-critical analysis
     why_wrong = generate_why_might_be_wrong(hypothesis, evidence_sparsity, contradiction_clusters)
@@ -143,7 +148,8 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     evidence_issues = compile_evidence_issues(evidence_sparsity, contradiction_clusters)
 
     # Generate recommendations
-    recommendations = generate_recommendations(risk_score, evidence_sparsity, contradiction_clusters)
+    recommendations =
+      generate_recommendations(risk_score, evidence_sparsity, contradiction_clusters)
 
     analysis = %Analysis{
       hypothesis_id: hypothesis.id,
@@ -180,30 +186,34 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     total_evidence = length(supporting) + length(contradicting)
 
     # Check source diversity
-    sources = evidence_map
-    |> Map.values()
-    |> Enum.map(&Map.get(&1, :source_type, :unknown))
-    |> Enum.uniq()
+    sources =
+      evidence_map
+      |> Map.values()
+      |> Enum.map(&Map.get(&1, :source_type, :unknown))
+      |> Enum.uniq()
 
     source_diversity = length(sources)
 
     # Check single-source dominance
-    source_counts = evidence_map
-    |> Map.values()
-    |> Enum.map(&Map.get(&1, :source_type, :unknown))
-    |> Enum.frequencies()
+    source_counts =
+      evidence_map
+      |> Map.values()
+      |> Enum.map(&Map.get(&1, :source_type, :unknown))
+      |> Enum.frequencies()
 
-    max_single_source = if map_size(source_counts) > 0 do
-      source_counts |> Map.values() |> Enum.max()
-    else
-      0
-    end
+    max_single_source =
+      if map_size(source_counts) > 0 do
+        source_counts |> Map.values() |> Enum.max()
+      else
+        0
+      end
 
-    single_source_ratio = if total_evidence > 0 do
-      max_single_source / total_evidence
-    else
-      1.0
-    end
+    single_source_ratio =
+      if total_evidence > 0 do
+        max_single_source / total_evidence
+      else
+        1.0
+      end
 
     %{
       total_evidence: total_evidence,
@@ -212,28 +222,32 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
       low_diversity: source_diversity < @min_evidence_diversity,
       single_source_ratio: Float.round(single_source_ratio, 2),
       single_source_dominated: single_source_ratio > @max_single_source_ratio,
-      sparsity_score: calculate_sparsity_score(total_evidence, source_diversity, single_source_ratio)
+      sparsity_score:
+        calculate_sparsity_score(total_evidence, source_diversity, single_source_ratio)
     }
   end
 
   defp calculate_sparsity_score(total_evidence, source_diversity, single_source_ratio) do
-    evidence_penalty = if total_evidence < @min_evidence_sources do
-      0.4 * (1 - total_evidence / @min_evidence_sources)
-    else
-      0.0
-    end
+    evidence_penalty =
+      if total_evidence < @min_evidence_sources do
+        0.4 * (1 - total_evidence / @min_evidence_sources)
+      else
+        0.0
+      end
 
-    diversity_penalty = if source_diversity < @min_evidence_diversity do
-      0.3 * (1 - source_diversity / @min_evidence_diversity)
-    else
-      0.0
-    end
+    diversity_penalty =
+      if source_diversity < @min_evidence_diversity do
+        0.3 * (1 - source_diversity / @min_evidence_diversity)
+      else
+        0.0
+      end
 
-    single_source_penalty = if single_source_ratio > @max_single_source_ratio do
-      0.3 * (single_source_ratio - @max_single_source_ratio) / (1 - @max_single_source_ratio)
-    else
-      0.0
-    end
+    single_source_penalty =
+      if single_source_ratio > @max_single_source_ratio do
+        0.3 * (single_source_ratio - @max_single_source_ratio) / (1 - @max_single_source_ratio)
+      else
+        0.0
+      end
 
     evidence_penalty + diversity_penalty + single_source_penalty
   end
@@ -290,25 +304,33 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     spikes = []
 
     # Check confidence spread
-    spikes = if spread > @ambiguity_spike_threshold do
-      [%{
-        type: :confidence_spread,
-        spread: Float.round(spread, 3),
-        threshold: @ambiguity_spike_threshold,
-        interpretation: "Confidence range too wide indicates fundamental ambiguity"
-      } | spikes]
-    else
-      spikes
-    end
+    spikes =
+      if spread > @ambiguity_spike_threshold do
+        [
+          %{
+            type: :confidence_spread,
+            spread: Float.round(spread, 3),
+            threshold: @ambiguity_spike_threshold,
+            interpretation: "Confidence range too wide indicates fundamental ambiguity"
+          }
+          | spikes
+        ]
+      else
+        spikes
+      end
 
     # Check if hypothesis has multiple potential meanings
     counterfactuals = hypothesis.counterfactuals || []
+
     if length(counterfactuals) > 3 do
-      [%{
-        type: :multiple_invalidation_paths,
-        count: length(counterfactuals),
-        interpretation: "Many ways to invalidate suggests hypothesis is fragile"
-      } | spikes]
+      [
+        %{
+          type: :multiple_invalidation_paths,
+          count: length(counterfactuals),
+          interpretation: "Many ways to invalidate suggests hypothesis is fragile"
+        }
+        | spikes
+      ]
     else
       spikes
     end
@@ -326,10 +348,11 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     # Simulate what other observers would conclude
     observers = [:recruiter, :investor, :regulator, :adversarial_analyst]
 
-    interpretations = Enum.map(observers, fn observer ->
-      {:ok, reinterpreted} = Hypothesis.reinterpret_for_observer(hypothesis, observer)
-      {observer, reinterpreted.current_confidence}
-    end)
+    interpretations =
+      Enum.map(observers, fn observer ->
+        {:ok, reinterpreted} = Hypothesis.reinterpret_for_observer(hypothesis, observer)
+        {observer, reinterpreted.current_confidence}
+      end)
 
     confidences = Enum.map(interpretations, fn {_, conf} -> conf end)
     max_conf = Enum.max(confidences)
@@ -372,51 +395,72 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     reasons = []
 
     # Evidence-based reasons
-    reasons = if sparsity.is_sparse do
-      ["Only #{sparsity.total_evidence} evidence sources - may miss important context" | reasons]
-    else
-      reasons
-    end
+    reasons =
+      if sparsity.is_sparse do
+        [
+          "Only #{sparsity.total_evidence} evidence sources - may miss important context"
+          | reasons
+        ]
+      else
+        reasons
+      end
 
-    reasons = if sparsity.low_diversity do
-      ["Evidence comes from similar sources - confirmation bias possible" | reasons]
-    else
-      reasons
-    end
+    reasons =
+      if sparsity.low_diversity do
+        ["Evidence comes from similar sources - confirmation bias possible" | reasons]
+      else
+        reasons
+      end
 
-    reasons = if sparsity.single_source_dominated do
-      ["#{Float.round(sparsity.single_source_ratio * 100, 0)}% of evidence from single source - dependency risk" | reasons]
-    else
-      reasons
-    end
+    reasons =
+      if sparsity.single_source_dominated do
+        [
+          "#{Float.round(sparsity.single_source_ratio * 100, 0)}% of evidence from single source - dependency risk"
+          | reasons
+        ]
+      else
+        reasons
+      end
 
     # Contradiction-based reasons
     significant_clusters = Enum.filter(contradictions, & &1.is_cluster)
-    reasons = if length(significant_clusters) > 0 do
-      cluster_desc = significant_clusters
-      |> Enum.map(& "#{&1.count} #{&1.type} contradictions")
-      |> Enum.join(", ")
-      ["Contradiction clusters detected: #{cluster_desc}" | reasons]
-    else
-      reasons
-    end
+
+    reasons =
+      if length(significant_clusters) > 0 do
+        cluster_desc =
+          significant_clusters
+          |> Enum.map(&"#{&1.count} #{&1.type} contradictions")
+          |> Enum.join(", ")
+
+        ["Contradiction clusters detected: #{cluster_desc}" | reasons]
+      else
+        reasons
+      end
 
     # Confidence-based reasons
     {low, high} = hypothesis.confidence_range
-    reasons = if high - low > 0.25 do
-      ["Wide confidence range (#{format_percent(low)}-#{format_percent(high)}) indicates uncertainty" | reasons]
-    else
-      reasons
-    end
+
+    reasons =
+      if high - low > 0.25 do
+        [
+          "Wide confidence range (#{format_percent(low)}-#{format_percent(high)}) indicates uncertainty"
+          | reasons
+        ]
+      else
+        reasons
+      end
 
     # Time-based reasons
     if hypothesis.last_reinforced_at do
       days_since = DateTime.diff(DateTime.utc_now(), hypothesis.last_reinforced_at, :day)
-      reasons = if days_since > 30 do
-        ["Evidence is #{days_since} days old - may be outdated" | reasons]
-      else
-        reasons
-      end
+
+      reasons =
+        if days_since > 30 do
+          ["Evidence is #{days_since} days old - may be outdated" | reasons]
+        else
+          reasons
+        end
+
       reasons
     else
       reasons
@@ -451,12 +495,13 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
   def generate_devils_advocate(%Hypothesis{} = hypothesis, risk_score) do
     {low, high} = hypothesis.confidence_range
 
-    severity = cond do
-      risk_score >= 0.7 -> "HIGHLY LIKELY TO BE WRONG"
-      risk_score >= 0.5 -> "SIGNIFICANT DOUBT EXISTS"
-      risk_score >= 0.3 -> "SOME CONCERNS"
-      true -> "RELATIVELY RELIABLE"
-    end
+    severity =
+      cond do
+        risk_score >= 0.7 -> "HIGHLY LIKELY TO BE WRONG"
+        risk_score >= 0.5 -> "SIGNIFICANT DOUBT EXISTS"
+        risk_score >= 0.3 -> "SOME CONCERNS"
+        true -> "RELATIVELY RELIABLE"
+      end
 
     """
     DEVIL'S ADVOCATE ANALYSIS - #{severity}
@@ -507,29 +552,32 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
 
     sparsity_score = Map.get(sparsity, :sparsity_score, 0)
 
-    contradiction_score = if length(contradictions) > 0 do
-      significant = Enum.count(contradictions, & &1.is_cluster)
-      min(1.0, significant * 0.3 + length(contradictions) * 0.1)
-    else
-      0.0
-    end
+    contradiction_score =
+      if length(contradictions) > 0 do
+        significant = Enum.count(contradictions, & &1.is_cluster)
+        min(1.0, significant * 0.3 + length(contradictions) * 0.1)
+      else
+        0.0
+      end
 
-    ambiguity_score = if length(ambiguity_spikes) > 0 do
-      min(1.0, length(ambiguity_spikes) * 0.25)
-    else
-      0.0
-    end
+    ambiguity_score =
+      if length(ambiguity_spikes) > 0 do
+        min(1.0, length(ambiguity_spikes) * 0.25)
+      else
+        0.0
+      end
 
-    disagreement_score = if observer_disagreement.significant_disagreement do
-      observer_disagreement.disagreement_spread
-    else
-      0.0
-    end
+    disagreement_score =
+      if observer_disagreement.significant_disagreement do
+        observer_disagreement.disagreement_spread
+      else
+        0.0
+      end
 
     sparsity_weight * sparsity_score +
-    contradiction_weight * contradiction_score +
-    ambiguity_weight * ambiguity_score +
-    disagreement_weight * disagreement_score
+      contradiction_weight * contradiction_score +
+      ambiguity_weight * ambiguity_score +
+      disagreement_weight * disagreement_score
   end
 
   defp score_to_level(score) when score >= 0.7, do: :critical
@@ -545,37 +593,51 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
   defp compile_evidence_issues(sparsity, contradictions) do
     issues = []
 
-    issues = if sparsity.is_sparse do
-      [%{
-        type: :insufficient_evidence,
-        severity: :high,
-        message: "Only #{sparsity.total_evidence} evidence sources (minimum #{@min_evidence_sources} recommended)"
-      } | issues]
-    else
-      issues
-    end
-
-    issues = if sparsity.single_source_dominated do
-      [%{
-        type: :single_source_dependency,
-        severity: :medium,
-        message: "#{Float.round(sparsity.single_source_ratio * 100, 0)}% evidence from single source"
-      } | issues]
-    else
-      issues
-    end
-
-    issues = Enum.reduce(contradictions, issues, fn cluster, acc ->
-      if cluster.is_cluster do
-        [%{
-          type: :contradiction_cluster,
-          severity: cluster.severity,
-          message: "#{cluster.count} #{cluster.type} contradictions detected"
-        } | acc]
+    issues =
+      if sparsity.is_sparse do
+        [
+          %{
+            type: :insufficient_evidence,
+            severity: :high,
+            message:
+              "Only #{sparsity.total_evidence} evidence sources (minimum #{@min_evidence_sources} recommended)"
+          }
+          | issues
+        ]
       else
-        acc
+        issues
       end
-    end)
+
+    issues =
+      if sparsity.single_source_dominated do
+        [
+          %{
+            type: :single_source_dependency,
+            severity: :medium,
+            message:
+              "#{Float.round(sparsity.single_source_ratio * 100, 0)}% evidence from single source"
+          }
+          | issues
+        ]
+      else
+        issues
+      end
+
+    issues =
+      Enum.reduce(contradictions, issues, fn cluster, acc ->
+        if cluster.is_cluster do
+          [
+            %{
+              type: :contradiction_cluster,
+              severity: cluster.severity,
+              message: "#{cluster.count} #{cluster.type} contradictions detected"
+            }
+            | acc
+          ]
+        else
+          acc
+        end
+      end)
 
     Enum.reverse(issues)
   end
@@ -587,30 +649,35 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
   defp generate_recommendations(risk_score, sparsity, contradictions) do
     recs = []
 
-    recs = if risk_score >= 0.5 do
-      ["Consider marking conclusion as UNDECIDABLE due to high false positive risk" | recs]
-    else
-      recs
-    end
+    recs =
+      if risk_score >= 0.5 do
+        ["Consider marking conclusion as UNDECIDABLE due to high false positive risk" | recs]
+      else
+        recs
+      end
 
-    recs = if sparsity.is_sparse do
-      ["Gather #{@min_evidence_sources - sparsity.total_evidence} more evidence sources" | recs]
-    else
-      recs
-    end
+    recs =
+      if sparsity.is_sparse do
+        ["Gather #{@min_evidence_sources - sparsity.total_evidence} more evidence sources" | recs]
+      else
+        recs
+      end
 
-    recs = if sparsity.low_diversity do
-      ["Seek evidence from different source types (documents, social, official records)" | recs]
-    else
-      recs
-    end
+    recs =
+      if sparsity.low_diversity do
+        ["Seek evidence from different source types (documents, social, official records)" | recs]
+      else
+        recs
+      end
 
     significant_clusters = Enum.filter(contradictions, & &1.is_cluster)
-    recs = if length(significant_clusters) > 0 do
-      ["Investigate and resolve contradiction clusters before drawing conclusions" | recs]
-    else
-      recs
-    end
+
+    recs =
+      if length(significant_clusters) > 0 do
+        ["Investigate and resolve contradiction clusters before drawing conclusions" | recs]
+      else
+        recs
+      end
 
     recs = ["Always present 'why this might be wrong' section with any conclusion" | recs]
 
@@ -634,10 +701,11 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
   """
   @spec analyze_batch([Hypothesis.t()]) :: map()
   def analyze_batch(hypotheses) when is_list(hypotheses) do
-    analyses = Enum.map(hypotheses, fn h ->
-      {:ok, analysis} = analyze(h)
-      analysis
-    end)
+    analyses =
+      Enum.map(hypotheses, fn h ->
+        {:ok, analysis} = analyze(h)
+        analysis
+      end)
 
     risk_scores = Enum.map(analyses, & &1.risk_score)
     risk_levels = Enum.frequencies(Enum.map(analyses, & &1.risk_level))
@@ -648,8 +716,8 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
       max_risk_score: Enum.max(risk_scores),
       min_risk_score: Enum.min(risk_scores),
       risk_level_distribution: risk_levels,
-      high_risk_count: Enum.count(analyses, & &1.risk_level in [:high, :critical]),
-      needs_review: Enum.filter(analyses, & &1.risk_score >= 0.4)
+      high_risk_count: Enum.count(analyses, &(&1.risk_level in [:high, :critical])),
+      needs_review: Enum.filter(analyses, &(&1.risk_score >= 0.4))
     }
   end
 end

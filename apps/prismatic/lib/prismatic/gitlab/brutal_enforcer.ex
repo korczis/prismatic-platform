@@ -98,11 +98,17 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
 
     case wait_for_issue_creation(operation_id, timeout) do
       {:ok, issue} ->
-        Logger.info("[BrutalEnforcer] Operation #{operation_id} unblocked - issue ##{Map.get(issue, :external_id, "unknown")}")
+        Logger.info(
+          "[BrutalEnforcer] Operation #{operation_id} unblocked - issue ##{Map.get(issue, :external_id, "unknown")}"
+        )
+
         {:ok, issue}
 
       :timeout ->
-        Logger.error("[BrutalEnforcer] TIMEOUT: Operation #{operation_id} blocked - issue creation failed")
+        Logger.error(
+          "[BrutalEnforcer] TIMEOUT: Operation #{operation_id} blocked - issue creation failed"
+        )
+
         {:error, :enforcement_timeout}
     end
   end
@@ -121,7 +127,6 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
     with {:ok, milestone} <- create_gitlab_milestone(milestone_title),
          {:ok, epic_issue} <- create_epic_issue(initiative_name, milestone.id),
          {:ok, phase_issues} <- create_phase_issues(phases, milestone.id, epic_issue.id) do
-
       hierarchy = %{
         milestone: milestone,
         epic: epic_issue,
@@ -149,7 +154,6 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
 
     with {:ok, existing_issues} <- find_related_issues(operation_context),
          {:ok, best_match} <- select_best_issue_match(existing_issues, operation_context) do
-
       update_issue_with_operation(best_match, operation_context)
     else
       {:error, :no_matches} ->
@@ -168,14 +172,18 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
   Creates retroactive issues for operations that somehow bypassed enforcement.
   """
   def emergency_enforcement(orphaned_operations) when is_list(orphaned_operations) do
-    Logger.warning("[BrutalEnforcer] EMERGENCY: #{length(orphaned_operations)} orphaned operations found")
+    Logger.warning(
+      "[BrutalEnforcer] EMERGENCY: #{length(orphaned_operations)} orphaned operations found"
+    )
 
     results =
       orphaned_operations
       |> Enum.map(&create_emergency_issue/1)
       |> Enum.group_by(fn {status, _} -> status end)
 
-    Logger.info("[BrutalEnforcer] Emergency complete: #{length(Map.get(results, :ok, []))} recovered")
+    Logger.info(
+      "[BrutalEnforcer] Emergency complete: #{length(Map.get(results, :ok, []))} recovered"
+    )
 
     %{
       recovered: length(Map.get(results, :ok, [])),
@@ -187,7 +195,8 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
   # Private functions
 
   defp build_issue_data(operation_type, context, metadata) do
-    operation_config = Map.get(@operation_types, operation_type) || Map.get(@operation_types, :emergency)
+    operation_config =
+      Map.get(@operation_types, operation_type) || Map.get(@operation_types, :emergency)
 
     title = generate_issue_title(operation_type, context)
     description = generate_issue_description(operation_type, context, metadata)
@@ -200,12 +209,13 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
       labels: labels,
       priority: priority,
       status: :todo,
-      metadata: Map.merge(metadata, %{
-        operation_type: operation_type,
-        enforced: true,
-        created_by: "brutal-enforcer",
-        enforcement_timestamp: DateTime.utc_now()
-      })
+      metadata:
+        Map.merge(metadata, %{
+          operation_type: operation_type,
+          enforced: true,
+          created_by: "brutal-enforcer",
+          enforcement_timestamp: DateTime.utc_now()
+        })
     }
 
     {:ok, issue_data}
@@ -264,24 +274,26 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
 
     case operation_type do
       :brainstorm ->
-        base_description <> """
+        base_description <>
+          """
 
-        **Brainstorm Outcomes**:
-        - [ ] Ideas captured
-        - [ ] Prioritization completed
-        - [ ] Implementation plan created
-        - [ ] Next steps defined
-        """
+          **Brainstorm Outcomes**:
+          - [ ] Ideas captured
+          - [ ] Prioritization completed
+          - [ ] Implementation plan created
+          - [ ] Next steps defined
+          """
 
       :architecture ->
-        base_description <> """
+        base_description <>
+          """
 
-        **Architecture Deliverables**:
-        - [ ] Requirements analysis
-        - [ ] Design document
-        - [ ] Implementation plan
-        - [ ] Migration strategy
-        """
+          **Architecture Deliverables**:
+          - [ ] Requirements analysis
+          - [ ] Design document
+          - [ ] Implementation plan
+          - [ ] Migration strategy
+          """
 
       _ ->
         base_description
@@ -298,18 +310,19 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
     ]
 
     # Add context-specific labels
-    context_labels = case operation_type do
-      :command ->
-        command_name = Map.get(context, :command, "unknown")
-        ["command::#{command_name}"]
+    context_labels =
+      case operation_type do
+        :command ->
+          command_name = Map.get(context, :command, "unknown")
+          ["command::#{command_name}"]
 
-      :agent ->
-        agent_name = Map.get(context, :agent, "unknown")
-        ["agent::#{agent_name}"]
+        :agent ->
+          agent_name = Map.get(context, :agent, "unknown")
+          ["agent::#{agent_name}"]
 
-      _ ->
-        []
-    end
+        _ ->
+          []
+      end
 
     base_labels ++ context_labels
   end
@@ -407,6 +420,7 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
       after
         min(1000, timeout) -> :ok
       end
+
       {:ok, %{external_id: "auto-created", title: "Auto-created for #{operation_id}"}}
     else
       :timeout

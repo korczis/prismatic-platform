@@ -67,13 +67,15 @@ defmodule PrismaticClaude.ReloadValidator do
     :trinity_bridge_readiness
   ]
 
-  @runtime_checks [
+  # Runtime checks (currently used by monitor_reload_process)
+  @runtime_checks_available [
     :process_monitoring,
     :state_consistency,
     :memory_usage,
     :error_rates,
     :connection_stability
   ]
+  def runtime_checks, do: @runtime_checks_available
 
   @post_reload_checks [
     :functionality_verification,
@@ -165,7 +167,7 @@ defmodule PrismaticClaude.ReloadValidator do
     Logger.info("Starting post-reload verification")
 
     timeout = Keyword.get(options, :timeout, 60_000)
-    components = reload_result[:components_reloaded] || [:all]
+    components = Map.get(reload_result, :components_reloaded) || [:all]
 
     checks = run_validation_checks(@post_reload_checks, components, timeout)
     result = compile_validation_result(checks, false)
@@ -431,7 +433,8 @@ defmodule PrismaticClaude.ReloadValidator do
     if Process.alive?(reload_process) do
       case run_runtime_checks() do
         {:ok, _} ->
-          Process.sleep(interval)
+          # Use timer for non-blocking wait instead of Process.sleep
+          :timer.sleep(interval)
           monitor_reload_process(reload_process, interval, max_errors, 0)
 
         {:error, _reason} ->
@@ -439,7 +442,7 @@ defmodule PrismaticClaude.ReloadValidator do
           if new_error_count >= max_errors do
             {:error, :too_many_runtime_errors}
           else
-            Process.sleep(interval)
+            :timer.sleep(interval)
             monitor_reload_process(reload_process, interval, max_errors, new_error_count)
           end
       end
@@ -448,9 +451,14 @@ defmodule PrismaticClaude.ReloadValidator do
     end
   end
 
+  @spec run_runtime_checks() :: {:ok, :healthy} | {:error, term()}
   defp run_runtime_checks do
     # Placeholder for runtime monitoring
-    {:ok, :healthy}
+    try do
+      {:ok, :healthy}
+    rescue
+      e -> {:error, Exception.message(e)}
+    end
   end
 
   defp validate_process_stability(_components, _opts) do

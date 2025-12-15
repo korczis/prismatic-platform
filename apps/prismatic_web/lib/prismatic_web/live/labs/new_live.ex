@@ -106,8 +106,8 @@ defmodule PrismaticWeb.Labs.NewLive do
           </div>
         </div>
       </div>
-
-      <!-- Progress Indicator -->
+      
+    <!-- Progress Indicator -->
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex items-center justify-between mb-4">
@@ -152,8 +152,8 @@ defmodule PrismaticWeb.Labs.NewLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden">
           <div class="p-6 sm:p-8">
@@ -170,8 +170,8 @@ defmodule PrismaticWeb.Labs.NewLive do
                 <.step_basic_info {assigns} />
             <% end %>
           </div>
-
-          <!-- Navigation Buttons -->
+          
+    <!-- Navigation Buttons -->
           <div class="flex items-center justify-between px-6 sm:px-8 py-4 bg-gray-50 dark:bg-gray-900/50 border-t border-gray-200 dark:border-gray-700">
             <div>
               <%= if @step > 1 do %>
@@ -339,7 +339,8 @@ defmodule PrismaticWeb.Labs.NewLive do
                   "relative border-2 rounded-xl p-5 cursor-pointer transition-all duration-200 hover:shadow-md",
                   if(Map.get(@form_data, "model") == model.id,
                     do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-2 ring-blue-500/20",
-                    else: "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800"
+                    else:
+                      "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800"
                   )
                 ]}
                 phx-click="update_form"
@@ -553,7 +554,10 @@ defmodule PrismaticWeb.Labs.NewLive do
             <.review_item label="Research Domain" value={format_domain(Map.get(@form_data, "domain", "Not specified"))} />
             <.review_item label="Cognitive Model" value={format_model(Map.get(@form_data, "model", "Not specified"))} />
             <.review_item label="Priority" value={format_priority(Map.get(@form_data, "priority", "Not specified"))} />
-            <.review_item label="Experiment Type" value={format_experiment_type(Map.get(@form_data, "experiment_type", "Not specified"))} />
+            <.review_item
+              label="Experiment Type"
+              value={format_experiment_type(Map.get(@form_data, "experiment_type", "Not specified"))}
+            />
             <.review_item label="Duration" value={format_duration(Map.get(@form_data, "duration", "Not specified"))} />
             <.review_item label="CPU Cores" value={Map.get(@form_data, "cpu_cores", "4")} />
             <.review_item label="Memory" value={"#{Map.get(@form_data, "memory_gb", "8")} GB"} />

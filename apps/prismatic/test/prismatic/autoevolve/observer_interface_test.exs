@@ -15,7 +15,8 @@ defmodule Prismatic.Autoevolve.ObserverInterfaceTest do
 
   describe "get_dashboard_view/1" do
     setup do
-      {:ok, pid} = ObserverInterface.start_link(name: :"observer_dash_#{:erlang.unique_integer()}")
+      {:ok, pid} =
+        ObserverInterface.start_link(name: :"observer_dash_#{:erlang.unique_integer()}")
 
       on_exit(fn ->
         if Process.alive?(pid), do: GenServer.stop(pid)
@@ -36,7 +37,8 @@ defmodule Prismatic.Autoevolve.ObserverInterfaceTest do
 
   describe "activate_kill_switch/2" do
     setup do
-      {:ok, pid} = ObserverInterface.start_link(name: :"observer_kill_#{:erlang.unique_integer()}")
+      {:ok, pid} =
+        ObserverInterface.start_link(name: :"observer_kill_#{:erlang.unique_integer()}")
 
       on_exit(fn ->
         if Process.alive?(pid), do: GenServer.stop(pid)
@@ -62,7 +64,8 @@ defmodule Prismatic.Autoevolve.ObserverInterfaceTest do
 
   describe "get_audit_log/1" do
     setup do
-      {:ok, pid} = ObserverInterface.start_link(name: :"observer_audit_#{:erlang.unique_integer()}")
+      {:ok, pid} =
+        ObserverInterface.start_link(name: :"observer_audit_#{:erlang.unique_integer()}")
 
       on_exit(fn ->
         if Process.alive?(pid), do: GenServer.stop(pid)
@@ -88,7 +91,8 @@ defmodule Prismatic.Autoevolve.ObserverInterfaceTest do
 
   describe "get_current_issue/1" do
     setup do
-      {:ok, pid} = ObserverInterface.start_link(name: :"observer_issue_#{:erlang.unique_integer()}")
+      {:ok, pid} =
+        ObserverInterface.start_link(name: :"observer_issue_#{:erlang.unique_integer()}")
 
       on_exit(fn ->
         if Process.alive?(pid), do: GenServer.stop(pid)

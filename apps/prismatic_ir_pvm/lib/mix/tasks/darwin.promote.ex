@@ -79,16 +79,16 @@ defmodule Mix.Tasks.Darwin.Promote do
       ]
     )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
     else
       # Start necessary applications
       start_applications()
 
       cond do
-        opts[:criteria] -> show_criteria()
-        opts[:list_candidates] -> list_candidates(opts)
-        opts[:auto] -> auto_promote(opts)
+        Map.get(opts, :criteria) -> show_criteria()
+        Map.get(opts, :list_candidates) -> list_candidates(opts)
+        Map.get(opts, :auto) -> auto_promote(opts)
         length(args) == 1 -> promote_lineage(List.first(args), opts)
         true -> show_usage_and_candidates()
       end
@@ -252,7 +252,7 @@ defmodule Mix.Tasks.Darwin.Promote do
     show_lineage_promotion_status(lineage, stats)
 
     # Check eligibility unless forced
-    unless opts[:force] do
+    unless Map.get(opts, :force) do
       eligibility = evaluate_promotion_eligibility(lineage, stats, opts)
 
       if not eligibility.eligible? do
@@ -266,7 +266,7 @@ defmodule Mix.Tasks.Darwin.Promote do
     end
 
     # Confirm unless forced
-    confirmed = if opts[:force] do
+    confirmed = if Map.get(opts, :force) do
       true
     else
       confirm_promotion(lineage)

@@ -22,12 +22,13 @@ defmodule Prismatic.Evolution.Mechanisms.MendelianTest do
     end
 
     test "accepts custom configuration" do
-      assert {:ok, state} = Mendelian.init(
-        mutation_rate: 0.2,
-        crossover_rate: 0.8,
-        elitism_count: 5,
-        crossover_type: :single
-      )
+      assert {:ok, state} =
+               Mendelian.init(
+                 mutation_rate: 0.2,
+                 crossover_rate: 0.8,
+                 elitism_count: 5,
+                 crossover_type: :single
+               )
 
       assert state.config.mutation_rate == 0.2
       assert state.config.crossover_rate == 0.8
@@ -67,9 +68,10 @@ defmodule Prismatic.Evolution.Mechanisms.MendelianTest do
       assert {:ok, evolved, _new_state} = Mendelian.evolve(population, state)
 
       # Best individual (id: "5" with fitness 0.9) should be preserved
-      _elite_preserved = Enum.any?(evolved, fn ind ->
-        Map.get(ind, :id) == "5" or Map.get(ind, :fitness) >= 0.9
-      end)
+      _elite_preserved =
+        Enum.any?(evolved, fn ind ->
+          Map.get(ind, :id) == "5" or Map.get(ind, :fitness) >= 0.9
+        end)
 
       # May or may not preserve exact elite depending on crossover
       assert is_list(evolved)
@@ -140,10 +142,11 @@ defmodule Prismatic.Evolution.Mechanisms.MendelianTest do
       ]
 
       # Run multiple selections and count
-      selections = for _ <- 1..100 do
-        {:ok, [selected | _]} = Mendelian.select(evaluated, state)
-        selected.id
-      end
+      selections =
+        for _ <- 1..100 do
+          {:ok, [selected | _]} = Mendelian.select(evaluated, state)
+          selected.id
+        end
 
       high_count = Enum.count(selections, &(&1 == "high"))
       # High fitness should be selected more often
@@ -153,7 +156,8 @@ defmodule Prismatic.Evolution.Mechanisms.MendelianTest do
 
   describe "mutate/2" do
     setup do
-      {:ok, state} = Mendelian.init(mutation_rate: 1.0)  # Always mutate
+      # Always mutate
+      {:ok, state} = Mendelian.init(mutation_rate: 1.0)
       {:ok, state: state}
     end
 
@@ -284,12 +288,13 @@ defmodule Prismatic.Evolution.Mechanisms.MendelianTest do
 
   describe "integration with Engine" do
     test "runs complete evolution cycle" do
-      population = Enum.map(1..10, fn i ->
-        %{
-          id: "ind-#{i}",
-          genome: Enum.map(1..5, fn _ -> :rand.uniform() end)
-        }
-      end)
+      population =
+        Enum.map(1..10, fn i ->
+          %{
+            id: "ind-#{i}",
+            genome: Enum.map(1..5, fn _ -> :rand.uniform() end)
+          }
+        end)
 
       assert {:ok, result} = Engine.run_cycle(Mendelian, population)
 
@@ -298,14 +303,16 @@ defmodule Prismatic.Evolution.Mechanisms.MendelianTest do
     end
 
     test "runs multiple generations with fitness improvement" do
-      population = Enum.map(1..10, fn i ->
-        %{
-          id: "ind-#{i}",
-          genome: Enum.map(1..3, fn _ -> 0.6 + :rand.uniform() * 0.3 end)
-        }
-      end)
+      population =
+        Enum.map(1..10, fn i ->
+          %{
+            id: "ind-#{i}",
+            genome: Enum.map(1..3, fn _ -> 0.6 + :rand.uniform() * 0.3 end)
+          }
+        end)
 
-      assert {:ok, result} = Engine.run_generations(Mendelian, population, generations: 5, quality_gates: false)
+      assert {:ok, result} =
+               Engine.run_generations(Mendelian, population, generations: 5, quality_gates: false)
 
       assert result.generations_run >= 1
       # Fitness should generally improve

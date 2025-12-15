@@ -241,8 +241,7 @@ defmodule PrismaticWeb.StreamingChannel do
       {:ok, stream} ->
         # Consume stream and send tokens to channel
         accumulated_response =
-          stream
-          |> Enum.reduce("", fn chunk, acc ->
+          Enum.reduce(stream, "", fn chunk, acc ->
             token = extract_token(chunk)
             send(channel_pid, {:stream_token, stream_ref, token})
             acc <> token

@@ -69,11 +69,16 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   alias Axon
   # alias Nx.Tensor
 
-  @evolution_cycle_interval :timer.hours(8) # Evolution every 8 hours
-  @model_retrain_threshold 1000 # Retrain when we have 1000+ new samples
-  @genetic_population_size 50 # Size of genetic algorithm population
-  @mutation_rate 0.1 # Mutation rate for genetic algorithms
-  @crossover_rate 0.7 # Crossover rate for genetic algorithms
+  # Evolution every 8 hours
+  @evolution_cycle_interval :timer.hours(8)
+  # Retrain when we have 1000+ new samples
+  @model_retrain_threshold 1000
+  # Size of genetic algorithm population
+  @genetic_population_size 50
+  # Mutation rate for genetic algorithms
+  @mutation_rate 0.1
+  # Crossover rate for genetic algorithms
+  @crossover_rate 0.7
   # @performance_history_limit 10000 # Keep last 10k performance records
 
   # ETS tables
@@ -325,7 +330,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     else
       error ->
         Logger.warning("Source prediction failed: #{inspect(error)}")
-        {:ok, :ares} # Default fallback
+        # Default fallback
+        {:ok, :ares}
     end
   end
 
@@ -335,11 +341,12 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   def assess_data_quality(data_features) do
     with {:ok, model} <- get_model(:quality_assessment),
          {:ok, quality_score} <- apply_quality_model(model, data_features) do
-      {:ok, %{
-        score: Nx.to_number(quality_score),
-        confidence: calculate_prediction_confidence(quality_score),
-        recommendations: generate_quality_recommendations(quality_score, data_features)
-      }}
+      {:ok,
+       %{
+         score: Nx.to_number(quality_score),
+         confidence: calculate_prediction_confidence(quality_score),
+         recommendations: generate_quality_recommendations(quality_score, data_features)
+       }}
     else
       error ->
         Logger.warning("Quality assessment failed: #{inspect(error)}")
@@ -356,7 +363,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     performance_analysis = analyze_current_performance()
 
     # 2. Evolve genetic populations
-    evolved_populations = evolve_all_genetic_populations(state.genetic_populations, performance_analysis)
+    evolved_populations =
+      evolve_all_genetic_populations(state.genetic_populations, performance_analysis)
 
     # 3. Retrain models if needed
     updated_models =
@@ -417,7 +425,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     |> Axon.dense(32, activation: :relu, name: "pattern_hidden_2")
     |> Axon.dropout(rate: 0.2, name: "pattern_dropout_2")
     |> Axon.dense(16, activation: :relu, name: "pattern_hidden_3")
-    |> Axon.dense(8, activation: :softmax, name: "pattern_output") # Pattern categories
+    # Pattern categories
+    |> Axon.dense(8, activation: :softmax, name: "pattern_output")
   end
 
   defp build_quality_assessment_model do
@@ -428,7 +437,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     |> Axon.dense(24, activation: :relu, name: "quality_hidden_2")
     |> Axon.dropout(rate: 0.2, name: "quality_dropout_2")
     |> Axon.dense(12, activation: :relu, name: "quality_hidden_3")
-    |> Axon.dense(1, activation: :sigmoid, name: "quality_output") # Quality score 0-1
+    # Quality score 0-1
+    |> Axon.dense(1, activation: :sigmoid, name: "quality_output")
   end
 
   defp build_source_selection_model do
@@ -436,14 +446,16 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     |> Axon.dense(32, activation: :relu, name: "source_hidden_1")
     |> Axon.dropout(rate: 0.2, name: "source_dropout_1")
     |> Axon.dense(16, activation: :relu, name: "source_hidden_2")
-    |> Axon.dense(9, activation: :softmax, name: "source_output") # 9 Czech registries
+    # 9 Czech registries
+    |> Axon.dense(9, activation: :softmax, name: "source_output")
   end
 
   defp build_performance_prediction_model do
     Axon.input("features", shape: {nil, 6})
     |> Axon.dense(24, activation: :relu, name: "perf_hidden_1")
     |> Axon.dense(12, activation: :relu, name: "perf_hidden_2")
-    |> Axon.dense(2, activation: :linear, name: "perf_output") # [response_time, success_prob]
+    # [response_time, success_prob]
+    |> Axon.dense(2, activation: :linear, name: "perf_output")
   end
 
   defp build_risk_assessment_model do
@@ -451,7 +463,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     |> Axon.dense(40, activation: :relu, name: "risk_hidden_1")
     |> Axon.dropout(rate: 0.3, name: "risk_dropout_1")
     |> Axon.dense(20, activation: :relu, name: "risk_hidden_2")
-    |> Axon.dense(3, activation: :softmax, name: "risk_output") # Low/Medium/High risk
+    # Low/Medium/High risk
+    |> Axon.dense(3, activation: :softmax, name: "risk_output")
   end
 
   defp build_entity_recognition_model do
@@ -461,7 +474,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     |> Axon.dense(30, activation: :relu, name: "entity_hidden_2")
     |> Axon.dropout(rate: 0.2, name: "entity_dropout_2")
     |> Axon.dense(15, activation: :relu, name: "entity_hidden_3")
-    |> Axon.dense(7, activation: :softmax, name: "entity_output") # Entity types
+    # Entity types
+    |> Axon.dense(7, activation: :softmax, name: "entity_output")
   end
 
   defp retrain_all_models(current_models) do
@@ -472,10 +486,13 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     if map_size(training_data) > 0 do
       # Retrain each model
       retrained = %{
-        pattern_recognition: retrain_pattern_model(current_models.pattern_recognition, training_data),
-        quality_assessment: retrain_quality_model(current_models.quality_assessment, training_data),
+        pattern_recognition:
+          retrain_pattern_model(current_models.pattern_recognition, training_data),
+        quality_assessment:
+          retrain_quality_model(current_models.quality_assessment, training_data),
         source_selection: retrain_source_model(current_models.source_selection, training_data),
-        performance_prediction: retrain_performance_model(current_models.performance_prediction, training_data),
+        performance_prediction:
+          retrain_performance_model(current_models.performance_prediction, training_data),
         risk_assessment: retrain_risk_model(current_models.risk_assessment, training_data),
         entity_recognition: retrain_entity_model(current_models.entity_recognition, training_data)
       }
@@ -505,14 +522,16 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     :ets.select(@performance_history_table, [
       {{:"$1", :"$2"}, [], [:"$2"]}
     ])
-    |> Enum.take(-1000) # Last 1000 samples
+    # Last 1000 samples
+    |> Enum.take(-1000)
   end
 
   defp collect_learning_training_data do
     :ets.select(@learning_data_table, [
       {{:"$1", :"$2"}, [], [:"$2"]}
     ])
-    |> Enum.take(-1000) # Last 1000 samples
+    # Last 1000 samples
+    |> Enum.take(-1000)
   end
 
   defp collect_pattern_training_data do
@@ -570,7 +589,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
 
   defp evolve_population(population, performance_analysis, {registry, pattern_type}) do
     # 1. Update fitness scores based on performance
-    updated_population = update_fitness_scores(population, performance_analysis, registry, pattern_type)
+    updated_population =
+      update_fitness_scores(population, performance_analysis, registry, pattern_type)
 
     # 2. Selection - choose parents
     parents = select_parents(updated_population)
@@ -609,7 +629,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     |> Enum.chunk_every(2)
     |> Enum.flat_map(fn
       [parent1, parent2] -> crossover(parent1, parent2)
-      [parent] -> [parent] # Odd number case
+      # Odd number case
+      [parent] -> [parent]
     end)
   end
 
@@ -650,6 +671,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
 
   defp replace_worst_performers(population, offspring) do
     combined = population ++ offspring
+
     combined
     |> Enum.sort_by(& &1.fitness, :desc)
     |> Enum.take(@genetic_population_size)
@@ -665,10 +687,14 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   defp init_ets_tables do
     tables = [
       {@evolution_state_table, [:set, :public, :named_table, read_concurrency: true]},
-      {@performance_history_table, [:ordered_set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
-      {@genetic_population_table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
-      {@model_metrics_table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
-      {@learning_data_table, [:ordered_set, :public, :named_table, read_concurrency: true, write_concurrency: true]}
+      {@performance_history_table,
+       [:ordered_set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
+      {@genetic_population_table,
+       [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
+      {@model_metrics_table,
+       [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
+      {@learning_data_table,
+       [:ordered_set, :public, :named_table, read_concurrency: true, write_concurrency: true]}
     ]
 
     Enum.each(tables, fn {name, opts} ->
@@ -699,7 +725,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   end
 
   defp cleanup_performance_data do
-    cutoff = System.monotonic_time(:millisecond) - (:timer.hours(24) * 7) # Keep 1 week
+    # Keep 1 week
+    cutoff = System.monotonic_time(:millisecond) - :timer.hours(24) * 7
 
     :ets.select_delete(@performance_history_table, [
       {{:"$1", :"$2"}, [{:<, :"$1", cutoff}], [true]}
@@ -710,7 +737,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     # Clean up old data from all tables
     cleanup_performance_data()
 
-    cutoff = System.monotonic_time(:millisecond) - (:timer.hours(24) * 3) # Keep 3 days
+    # Keep 3 days
+    cutoff = System.monotonic_time(:millisecond) - :timer.hours(24) * 3
 
     :ets.select_delete(@learning_data_table, [
       {{:"$1", :"$2"}, [{:<, :"$1", cutoff}], [true]}
@@ -746,7 +774,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
 
       total_time / length(performance_data)
     else
-      5000 # Default
+      # Default
+      5000
     end
   end
 
@@ -754,16 +783,20 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     performance_data = collect_performance_training_data()
 
     if length(performance_data) > 0 do
-      successful = Enum.count(performance_data, fn data -> Map.get(data.metrics, :success, false) end)
+      successful =
+        Enum.count(performance_data, fn data -> Map.get(data.metrics, :success, false) end)
+
       successful / length(performance_data)
     else
-      0.5 # Default
+      # Default
+      0.5
     end
   end
 
   defp calculate_avg_quality_scores do
     # Calculate average quality scores
-    0.75 # Placeholder
+    # Placeholder
+    0.75
   end
 
   defp should_retrain_models?(performance_analysis) do
@@ -862,7 +895,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     # Mutate pattern with small random changes
     %{
       pattern
-      | confidence: Kernel.max(0.0, Kernel.min(1.0, pattern.confidence + (:rand.normal() * 0.1)))
+      | confidence: Kernel.max(0.0, Kernel.min(1.0, pattern.confidence + :rand.normal() * 0.1))
     }
   end
 
@@ -911,7 +944,17 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
 
   defp decode_source_prediction(prediction) do
     # Decode source prediction from tensor
-    source_names = [:ares, :justice, :or_registry, :isir, :cnb, :court_cases, :executors, :hlidac_statu, :rejstrik_firem]
+    source_names = [
+      :ares,
+      :justice,
+      :or_registry,
+      :isir,
+      :cnb,
+      :court_cases,
+      :executors,
+      :hlidac_statu,
+      :rejstrik_firem
+    ]
 
     max_index = prediction |> Nx.argmax() |> Nx.to_number()
     {:ok, Enum.at(source_names, max_index, :ares)}
@@ -927,9 +970,14 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     score = Nx.to_number(quality_score)
 
     cond do
-      score > 0.8 -> ["Data quality is excellent"]
-      score > 0.6 -> ["Consider additional validation", "Cross-reference with other sources"]
-      true -> ["Low quality data detected", "Manual verification recommended", "Check data sources"]
+      score > 0.8 ->
+        ["Data quality is excellent"]
+
+      score > 0.6 ->
+        ["Consider additional validation", "Cross-reference with other sources"]
+
+      true ->
+        ["Low quality data detected", "Manual verification recommended", "Check data sources"]
     end
   end
 end

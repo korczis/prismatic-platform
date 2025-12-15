@@ -81,13 +81,14 @@ defmodule Prismatic.Evidence.ReplayTest do
   describe "stream_events/2" do
     test "returns a stream for investigation", %{graph: graph} do
       # Create some events by adding nodes
-      node = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Test Company"},
-        confidence: 0.95
-      })
+      node =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Test Company"},
+          confidence: 0.95
+        })
 
       {:ok, updated_graph} = Graph.append_node(graph, node)
       Events.broadcast_node_appended(updated_graph, node)
@@ -127,13 +128,14 @@ defmodule Prismatic.Evidence.ReplayTest do
   describe "replay_investigation/2" do
     test "returns ReplayState for investigation", %{graph: graph} do
       # Add a node to create an event
-      node = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :person,
-        source: :ares,
-        attributes: %{name: "John Doe"},
-        confidence: 0.85
-      })
+      node =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :person,
+          source: :ares,
+          attributes: %{name: "John Doe"},
+          confidence: 0.85
+        })
 
       {:ok, updated_graph} = Graph.append_node(graph, node)
       Events.broadcast_node_appended(updated_graph, node)
@@ -161,21 +163,23 @@ defmodule Prismatic.Evidence.ReplayTest do
 
     test "tracks nodes by type correctly", %{graph: graph} do
       # Add multiple nodes of different types
-      company_node = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Test Company"},
-        confidence: 0.95
-      })
+      company_node =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Test Company"},
+          confidence: 0.95
+        })
 
-      person_node = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :person,
-        source: :ares,
-        attributes: %{name: "Test Person"},
-        confidence: 0.85
-      })
+      person_node =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :person,
+          source: :ares,
+          attributes: %{name: "Test Person"},
+          confidence: 0.85
+        })
 
       {:ok, graph} = Graph.append_node(graph, company_node)
       Events.broadcast_node_appended(graph, company_node)
@@ -204,10 +208,11 @@ defmodule Prismatic.Evidence.ReplayTest do
       from_time = DateTime.utc_now() |> DateTime.add(-3600, :second)
       to_time = DateTime.utc_now() |> DateTime.add(3600, :second)
 
-      result = Replay.replay_investigation(@investigation_id,
-        from: from_time,
-        to: to_time
-      )
+      result =
+        Replay.replay_investigation(@investigation_id,
+          from: from_time,
+          to: to_time
+        )
 
       case result do
         {:ok, %ReplayState{}} -> :ok
@@ -220,13 +225,14 @@ defmodule Prismatic.Evidence.ReplayTest do
   describe "get_investigation_summary/1" do
     test "returns summary for investigation", %{graph: graph} do
       # Create some events
-      node = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :address,
-        source: :ares,
-        attributes: %{city: "Prague"},
-        confidence: 0.90
-      })
+      node =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :address,
+          source: :ares,
+          attributes: %{city: "Prague"},
+          confidence: 0.90
+        })
 
       {:ok, updated_graph} = Graph.append_node(graph, node)
       Events.broadcast_node_appended(updated_graph, node)
@@ -280,21 +286,23 @@ defmodule Prismatic.Evidence.ReplayTest do
 
     test "includes node and relation lists in reconstruction", %{graph: graph} do
       # Add nodes
-      node1 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Company 1"},
-        confidence: 0.95
-      })
+      node1 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Company 1"},
+          confidence: 0.95
+        })
 
-      node2 = Node.new!(%{
-        tenant_id: @tenant_id,
-        type: :person,
-        source: :ares,
-        attributes: %{name: "Person 1"},
-        confidence: 0.85
-      })
+      node2 =
+        Node.new!(%{
+          tenant_id: @tenant_id,
+          type: :person,
+          source: :ares,
+          attributes: %{name: "Person 1"},
+          confidence: 0.85
+        })
 
       {:ok, graph} = Graph.append_node(graph, node1)
       Events.broadcast_node_appended(graph, node1)
@@ -303,11 +311,12 @@ defmodule Prismatic.Evidence.ReplayTest do
       Events.broadcast_node_appended(graph, node2)
 
       # Add relation
-      relation = Relation.new(%{
-        edge_type: :represents,
-        target_node_id: node1.id,
-        confidence: 0.90
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :represents,
+          target_node_id: node1.id,
+          confidence: 0.90
+        })
 
       {:ok, graph} = Graph.append_relation(graph, node2.id, relation)
       Events.broadcast_relation_appended(graph, node2.id, relation)

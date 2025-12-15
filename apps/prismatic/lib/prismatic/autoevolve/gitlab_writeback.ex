@@ -115,7 +115,6 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
          {:ok, _label_response} <- update_labels(context.issue, labels, config),
          {:ok, artifact} <- create_writeback_artifact(comment_response, context),
          {:ok, verified_artifact} <- maybe_verify_writeback(artifact, context, config) do
-
       result = %{
         success: true,
         artifact: verified_artifact,
@@ -141,12 +140,13 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
         )
 
         # Create failure artifact
-        {:ok, failure_artifact} = RealityArtifacts.create_artifact(
-          :gitlab_write,
-          "failed:#{context.cycle_id}",
-          :fail,
-          %{error: reason, timestamp: DateTime.utc_now()}
-        )
+        {:ok, failure_artifact} =
+          RealityArtifacts.create_artifact(
+            :gitlab_write,
+            "failed:#{context.cycle_id}",
+            :fail,
+            %{error: reason, timestamp: DateTime.utc_now()}
+          )
 
         result = %{
           success: false,
@@ -205,11 +205,11 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
 
   """
   @spec publish_coverage_data(
-    pos_integer(),
-    CoverageEnforcement.coverage_data(),
-    CoverageEnforcement.enforcement_result(),
-    keyword()
-  ) :: {:ok, map()} | {:error, term()}
+          pos_integer(),
+          CoverageEnforcement.coverage_data(),
+          CoverageEnforcement.enforcement_result(),
+          keyword()
+        ) :: {:ok, map()} | {:error, term()}
   def publish_coverage_data(merge_request_iid, coverage_data, enforcement_result, opts \\ []) do
     config = Map.merge(@default_config, Keyword.get(opts, :config, %{}))
 
@@ -220,10 +220,10 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
     )
 
     with {:ok, comment_body} <- build_coverage_comment(coverage_data, enforcement_result, opts),
-         {:ok, artifact_url} <- upload_coverage_artifact(coverage_data, enforcement_result, config),
+         {:ok, artifact_url} <-
+           upload_coverage_artifact(coverage_data, enforcement_result, config),
          {:ok, comment_response} <- post_coverage_comment(merge_request_iid, comment_body, config),
          {:ok, _variables_response} <- set_coverage_variables(coverage_data, config) do
-
       result = %{
         success: true,
         comment_id: comment_response["id"],
@@ -239,7 +239,6 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
       )
 
       {:ok, result}
-
     else
       {:error, reason} ->
         Logger.error("Failed to publish coverage data", reason: reason)
@@ -269,20 +268,26 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
 
   defp build_comment_body(context) do
     quality_delta = context.quality_after - context.quality_before
-    quality_indicator = if quality_delta > 0, do: "(+#{:erlang.float_to_binary(quality_delta, decimals: 1)})", else: ""
 
-    commits_text = if length(context.commits) > 0 do
-      commits_list = Enum.join(context.commits, ", ")
-      "**COMMITS**: #{commits_list}\n"
-    else
-      ""
-    end
+    quality_indicator =
+      if quality_delta > 0,
+        do: "(+#{:erlang.float_to_binary(quality_delta, decimals: 1)})",
+        else: ""
 
-    pipeline_text = if context.pipeline_url do
-      "**PIPELINE**: #{context.pipeline_url}\n"
-    else
-      ""
-    end
+    commits_text =
+      if length(context.commits) > 0 do
+        commits_list = Enum.join(context.commits, ", ")
+        "**COMMITS**: #{commits_list}\n"
+      else
+        ""
+      end
+
+    pipeline_text =
+      if context.pipeline_url do
+        "**PIPELINE**: #{context.pipeline_url}\n"
+      else
+        ""
+      end
 
     body = """
     🤖 **Autonomous Evolution Engine Update**
@@ -344,12 +349,13 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
   defp determine_labels(%{decision: decision}) do
     base_labels = ["autoevolve", "autonomous-engine"]
 
-    decision_labels = case decision do
-      :terminate -> ["autoevolve:completed"]
-      :continue -> ["autoevolve:active"]
-      :pause -> ["autoevolve:paused"]
-      :fail -> ["autoevolve:failed", "needs-attention"]
-    end
+    decision_labels =
+      case decision do
+        :terminate -> ["autoevolve:completed"]
+        :continue -> ["autoevolve:active"]
+        :pause -> ["autoevolve:paused"]
+        :fail -> ["autoevolve:failed", "needs-attention"]
+      end
 
     {:ok, base_labels ++ decision_labels}
   end
@@ -373,7 +379,8 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
   end
 
   defp create_writeback_artifact(comment_response, context) do
-    comment_ref = "#{context.issue.project_path}/#{context.issue.iid}#comment:#{comment_response["id"]}"
+    comment_ref =
+      "#{context.issue.project_path}/#{context.issue.iid}#comment:#{comment_response["id"]}"
 
     RealityArtifacts.create_artifact(
       :gitlab_write,
@@ -402,6 +409,7 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
           cycle_id: context.cycle_id,
           comment_ref: artifact.ref
         )
+
         {:ok, verified_artifact}
 
       {:error, reason} ->
@@ -410,6 +418,7 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
           comment_ref: artifact.ref,
           reason: inspect(reason)
         )
+
         {:error, {:verification_failed, reason}}
     end
   end
@@ -421,6 +430,7 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
 
   defp api_request(method, endpoint, payload, token, config) do
     url = config.base_url <> endpoint
+
     headers = [
       {"Authorization", "Bearer #{token}"},
       {"Content-Type", "application/json"}
@@ -438,10 +448,12 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
         end
 
       {:ok, %{status: status, body: response_body}} ->
-        error_detail = case Jason.decode(response_body) do
-          {:ok, parsed} -> parsed
-          {:error, _} -> response_body
-        end
+        error_detail =
+          case Jason.decode(response_body) do
+            {:ok, parsed} -> parsed
+            {:error, _} -> response_body
+          end
+
         {:error, {:http_error, status, error_detail}}
 
       {:error, reason} ->
@@ -450,7 +462,9 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
   end
 
   defp get_token(config) do
-    token = config[:token] || Application.get_env(:prismatic, :gitlab, %{})[:token] || System.get_env("GITLAB_TOKEN")
+    token =
+      config[:token] || Application.get_env(:prismatic, :gitlab, %{})[:token] ||
+        System.get_env("GITLAB_TOKEN")
 
     if is_nil(token) or token == "" do
       {:error, :no_gitlab_token}
@@ -464,40 +478,45 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
   defp build_coverage_comment(coverage_data, enforcement_result, opts) do
     include_trends = Keyword.get(opts, :include_trends, false)
 
-    status_emoji = case enforcement_result.status do
-      :pass -> "✅"
-      :fail -> "❌"
-      :warning -> "⚠️"
-    end
-
-    change_text = if enforcement_result.change > 0 do
-      "+#{Float.round(enforcement_result.change, 2)}%"
-    else
-      "#{Float.round(enforcement_result.change, 2)}%"
-    end
-
-    trend_section = if include_trends do
-      case CoverageEnforcement.analyze_coverage_trend(coverage_data.branch) do
-        {:ok, trend} ->
-          trend_emoji = case trend.direction do
-            :improving -> "📈"
-            :stable -> "➡️"
-            :degrading -> "📉"
-          end
-
-          """
-
-          ### 📊 Coverage Trend Analysis
-          #{trend_emoji} **Direction**: #{trend.direction}
-          📈 **Change**: #{Float.round(trend.percentage_change, 1)}% over #{trend.commits_analyzed} commits
-          🎯 **Confidence**: #{Float.round(trend.confidence * 100, 0)}%
-          """
-
-        {:error, _} -> ""
+    status_emoji =
+      case enforcement_result.status do
+        :pass -> "✅"
+        :fail -> "❌"
+        :warning -> "⚠️"
       end
-    else
-      ""
-    end
+
+    change_text =
+      if enforcement_result.change > 0 do
+        "+#{Float.round(enforcement_result.change, 2)}%"
+      else
+        "#{Float.round(enforcement_result.change, 2)}%"
+      end
+
+    trend_section =
+      if include_trends do
+        case CoverageEnforcement.analyze_coverage_trend(coverage_data.branch) do
+          {:ok, trend} ->
+            trend_emoji =
+              case trend.direction do
+                :improving -> "📈"
+                :stable -> "➡️"
+                :degrading -> "📉"
+              end
+
+            """
+
+            ### 📊 Coverage Trend Analysis
+            #{trend_emoji} **Direction**: #{trend.direction}
+            📈 **Change**: #{Float.round(trend.percentage_change, 1)}% over #{trend.commits_analyzed} commits
+            🎯 **Confidence**: #{Float.round(trend.confidence * 100, 0)}%
+            """
+
+          {:error, _} ->
+            ""
+        end
+      else
+        ""
+      end
 
     comment_body = """
     ## #{status_emoji} ARCHER SUPREME - Coverage Report
@@ -545,7 +564,9 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
     # In production, this would upload to GitLab artifacts
     # For now, simulate successful upload
     artifact_id = System.unique_integer([:positive])
-    artifact_url = "https://gitlab.com/korczis/prismatic-platform/-/artifacts/#{artifact_id}/coverage.json"
+
+    artifact_url =
+      "https://gitlab.com/korczis/prismatic-platform/-/artifacts/#{artifact_id}/coverage.json"
 
     Logger.debug("Uploading coverage artifact",
       artifact_url: artifact_url,
@@ -586,7 +607,8 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
     # In production, this would be determined from CI environment variables
     # For now, return a placeholder
     case System.get_env("CI_MERGE_REQUEST_IID") do
-      nil -> 1  # Default for local development
+      # Default for local development
+      nil -> 1
       iid -> String.to_integer(iid)
     end
   end

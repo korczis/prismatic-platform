@@ -362,11 +362,11 @@ defmodule Prismatic.ResourcePredictor do
   end
 
   def handle_telemetry_event(
-         [:prismatic, :investigations, :run, :complete],
-         _measurements,
-         _metadata,
-         _config
-       ) do
+        [:prismatic, :investigations, :run, :complete],
+        _measurements,
+        _metadata,
+        _config
+      ) do
     # Increment agent executions counter
     current = :persistent_term.get({__MODULE__, :agent_executions}, 0)
     :persistent_term.put({__MODULE__, :agent_executions}, current + 1)

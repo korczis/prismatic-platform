@@ -107,8 +107,10 @@ defmodule Prismatic.Evidence.TenantGuard do
           nil -> {:error, :no_tenant_context}
           tenant_id -> {:ok, tenant_id}
         end
+
       tenant_id when is_binary(tenant_id) ->
         {:ok, tenant_id}
+
       _ ->
         {:error, :no_tenant_context}
     end
@@ -128,6 +130,7 @@ defmodule Prismatic.Evidence.TenantGuard do
         Process.put(:triplex_tenant, tenant_id)
         Application.put_env(:triplex, :current_tenant, tenant_id)
         :ok
+
       error ->
         error
     end
@@ -158,6 +161,7 @@ defmodule Prismatic.Evidence.TenantGuard do
         after
           clear_tenant_context()
         end
+
       {:error, reason} ->
         raise "Invalid tenant context: #{reason}"
     end
@@ -170,12 +174,15 @@ defmodule Prismatic.Evidence.TenantGuard do
     cond do
       String.length(tenant_id) == 0 ->
         {:error, :empty_tenant_id}
+
       String.match?(tenant_id, ~r/^[a-zA-Z0-9_-]+$/) ->
         :ok
+
       true ->
         {:error, :invalid_tenant_id_format}
     end
   end
+
   defp validate_current_tenant(_), do: {:error, :invalid_tenant_id_type}
 
   # Validate Evidence.Ref belongs to the current tenant
@@ -193,8 +200,10 @@ defmodule Prismatic.Evidence.TenantGuard do
     # For now, assume all tenants are active
     # In production, this would query the tenants table and handle all status types
     case get_tenant_status(tenant_id) do
-      :active -> :ok
-      # TODO: Add clauses for :suspended, :cancelled, :not_found when database query is implemented
+      :active ->
+        :ok
+
+        # TODO: Add clauses for :suspended, :cancelled, :not_found when database query is implemented
     end
   end
 
@@ -203,9 +212,14 @@ defmodule Prismatic.Evidence.TenantGuard do
     case get_current_tenant() do
       {:ok, ^expected_tenant_id} ->
         :ok
+
       {:ok, different_tenant} ->
-        Logger.warning("Triplex context mismatch: expected #{expected_tenant_id}, got #{different_tenant}")
+        Logger.warning(
+          "Triplex context mismatch: expected #{expected_tenant_id}, got #{different_tenant}"
+        )
+
         {:error, :triplex_context_mismatch}
+
       {:error, :no_tenant_context} ->
         {:error, :no_triplex_context}
     end
@@ -223,6 +237,7 @@ defmodule Prismatic.Evidence.TenantGuard do
         else
           {:error, :external_service_not_permitted}
         end
+
       _ ->
         {:error, :external_permissions_unavailable}
     end
@@ -256,6 +271,7 @@ defmodule Prismatic.Evidence.TenantGuard do
   # Get tenant external service permissions (mock implementation)
   # TODO: Replace with actual database query
   defp get_tenant_external_permissions(_tenant_id) do
-    [:gitlab, :github, :jira]  # Default permissions
+    # Default permissions
+    [:gitlab, :github, :jira]
   end
 end

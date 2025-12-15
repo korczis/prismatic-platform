@@ -56,19 +56,20 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
     setup do
       {:ok, state} = Darwinian.init(population_size: 10, survival_rate: 0.5)
 
-      population = Enum.map(1..10, fn i ->
-        %{
-          id: "ind-#{i}",
-          traits: %{
-            performance: 0.5 + :rand.uniform() * 0.3,
-            reliability: 0.5 + :rand.uniform() * 0.3,
-            efficiency: 0.5 + :rand.uniform() * 0.3,
-            innovation: 0.3 + :rand.uniform() * 0.4
-          },
-          niche: Enum.random([:performance, :reliability, :efficiency]),
-          generation: 0
-        }
-      end)
+      population =
+        Enum.map(1..10, fn i ->
+          %{
+            id: "ind-#{i}",
+            traits: %{
+              performance: 0.5 + :rand.uniform() * 0.3,
+              reliability: 0.5 + :rand.uniform() * 0.3,
+              efficiency: 0.5 + :rand.uniform() * 0.3,
+              innovation: 0.3 + :rand.uniform() * 0.4
+            },
+            niche: Enum.random([:performance, :reliability, :efficiency]),
+            generation: 0
+          }
+        end)
 
       {:ok, state: state, population: population}
     end
@@ -103,8 +104,14 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
       {:ok, state} = Darwinian.init(environment: :production)
 
       population = [
-        %{id: "perf", traits: %{performance: 0.9, reliability: 0.5, efficiency: 0.5, innovation: 0.3}},
-        %{id: "innov", traits: %{performance: 0.5, reliability: 0.5, efficiency: 0.5, innovation: 0.9}}
+        %{
+          id: "perf",
+          traits: %{performance: 0.9, reliability: 0.5, efficiency: 0.5, innovation: 0.3}
+        },
+        %{
+          id: "innov",
+          traits: %{performance: 0.5, reliability: 0.5, efficiency: 0.5, innovation: 0.9}
+        }
       ]
 
       {:ok, [{_, perf_fitness}, {_, innov_fitness}]} = Darwinian.evaluate(population, state)
@@ -117,8 +124,14 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
       {:ok, state} = Darwinian.init(environment: :development)
 
       population = [
-        %{id: "perf", traits: %{performance: 0.9, reliability: 0.5, efficiency: 0.5, innovation: 0.3}},
-        %{id: "innov", traits: %{performance: 0.5, reliability: 0.5, efficiency: 0.5, innovation: 0.9}}
+        %{
+          id: "perf",
+          traits: %{performance: 0.9, reliability: 0.5, efficiency: 0.5, innovation: 0.3}
+        },
+        %{
+          id: "innov",
+          traits: %{performance: 0.5, reliability: 0.5, efficiency: 0.5, innovation: 0.9}
+        }
       ]
 
       {:ok, [{_, perf_fitness}, {_, innov_fitness}]} = Darwinian.evaluate(population, state)
@@ -158,11 +171,12 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
       ]
 
       # Run multiple selections
-      survivor_ids = for _ <- 1..100 do
-        {:ok, survivors} = Darwinian.select(evaluated, state)
-        Enum.map(survivors, & &1.id)
-      end
-      |> List.flatten()
+      survivor_ids =
+        for _ <- 1..100 do
+          {:ok, survivors} = Darwinian.select(evaluated, state)
+          Enum.map(survivors, & &1.id)
+        end
+        |> List.flatten()
 
       high_count = Enum.count(survivor_ids, &(&1 == "high"))
       low_count = Enum.count(survivor_ids, &(&1 == "low"))
@@ -174,7 +188,8 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
 
   describe "mutate/2" do
     setup do
-      {:ok, state} = Darwinian.init(adaptation_rate: 1.0)  # Always adapt
+      # Always adapt
+      {:ok, state} = Darwinian.init(adaptation_rate: 1.0)
       {:ok, state: state}
     end
 
@@ -225,6 +240,7 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
         traits: %{performance: 0.9, reliability: 0.9},
         fitness: 0.9
       }
+
       parent2 = %{
         id: "p2",
         traits: %{performance: 0.1, reliability: 0.1},
@@ -340,18 +356,19 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
     test "enables adaptive radiation" do
       {:ok, state} = Darwinian.init(niche_count: 5)
 
-      population = Enum.map(1..20, fn i ->
-        %{
-          id: "ind-#{i}",
-          traits: %{
-            performance: :rand.uniform(),
-            reliability: :rand.uniform(),
-            efficiency: :rand.uniform(),
-            innovation: :rand.uniform()
-          },
-          niche: :performance
-        }
-      end)
+      population =
+        Enum.map(1..20, fn i ->
+          %{
+            id: "ind-#{i}",
+            traits: %{
+              performance: :rand.uniform(),
+              reliability: :rand.uniform(),
+              efficiency: :rand.uniform(),
+              innovation: :rand.uniform()
+            },
+            niche: :performance
+          }
+        end)
 
       {:ok, evolved, _state} = Darwinian.evolve(population, state)
 
@@ -395,18 +412,19 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
 
   describe "integration with Engine" do
     test "runs complete evolution cycle" do
-      population = Enum.map(1..10, fn i ->
-        %{
-          id: "ind-#{i}",
-          traits: %{
-            performance: 0.4 + :rand.uniform() * 0.3,
-            reliability: 0.4 + :rand.uniform() * 0.3,
-            efficiency: 0.4 + :rand.uniform() * 0.3,
-            innovation: 0.4 + :rand.uniform() * 0.3
-          },
-          niche: :hybrid
-        }
-      end)
+      population =
+        Enum.map(1..10, fn i ->
+          %{
+            id: "ind-#{i}",
+            traits: %{
+              performance: 0.4 + :rand.uniform() * 0.3,
+              reliability: 0.4 + :rand.uniform() * 0.3,
+              efficiency: 0.4 + :rand.uniform() * 0.3,
+              innovation: 0.4 + :rand.uniform() * 0.3
+            },
+            niche: :hybrid
+          }
+        end)
 
       assert {:ok, result} = Engine.run_cycle(Darwinian, population)
 
@@ -415,38 +433,42 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
     end
 
     test "runs multiple generations" do
-      population = Enum.map(1..10, fn i ->
-        %{
-          id: "ind-#{i}",
-          traits: %{
-            performance: 0.5 + :rand.uniform() * 0.4,
-            reliability: 0.5 + :rand.uniform() * 0.4,
-            efficiency: 0.5 + :rand.uniform() * 0.4,
-            innovation: 0.5 + :rand.uniform() * 0.4
-          },
-          niche: Enum.random([:performance, :reliability, :efficiency])
-        }
-      end)
+      population =
+        Enum.map(1..10, fn i ->
+          %{
+            id: "ind-#{i}",
+            traits: %{
+              performance: 0.5 + :rand.uniform() * 0.4,
+              reliability: 0.5 + :rand.uniform() * 0.4,
+              efficiency: 0.5 + :rand.uniform() * 0.4,
+              innovation: 0.5 + :rand.uniform() * 0.4
+            },
+            niche: Enum.random([:performance, :reliability, :efficiency])
+          }
+        end)
 
-      assert {:ok, result} = Engine.run_generations(Darwinian, population, generations: 5, quality_gates: false)
+      assert {:ok, result} =
+               Engine.run_generations(Darwinian, population, generations: 5, quality_gates: false)
 
       assert result.generations_run >= 1
     end
 
     test "runs until convergence" do
-      population = Enum.map(1..10, fn i ->
-        %{
-          id: "ind-#{i}",
-          traits: %{performance: 0.9, reliability: 0.9, efficiency: 0.9, innovation: 0.9},
-          niche: :hybrid
-        }
-      end)
+      population =
+        Enum.map(1..10, fn i ->
+          %{
+            id: "ind-#{i}",
+            traits: %{performance: 0.9, reliability: 0.9, efficiency: 0.9, innovation: 0.9},
+            niche: :hybrid
+          }
+        end)
 
-      assert {:ok, result} = Engine.run_until_convergence(
-        Darwinian,
-        population,
-        max_generations: 20
-      )
+      assert {:ok, result} =
+               Engine.run_until_convergence(
+                 Darwinian,
+                 population,
+                 max_generations: 20
+               )
 
       assert result.generations_run <= 20
     end

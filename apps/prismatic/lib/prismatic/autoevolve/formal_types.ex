@@ -38,12 +38,18 @@ defmodule Prismatic.Autoevolve.FormalTypes do
 
     @enforce_keys [:type, :ref, :status, :timestamp, :payload_hash]
     defstruct [
-      :type,          # artifact_type()
-      :ref,           # String.t() - reference to actual object
-      :status,        # artifact_status()
-      :timestamp,     # DateTime.t()
-      :payload_hash,  # String.t() - SHA256 of payload
-      :meta           # map() - additional metadata
+      # artifact_type()
+      :type,
+      # String.t() - reference to actual object
+      :ref,
+      # artifact_status()
+      :status,
+      # DateTime.t()
+      :timestamp,
+      # String.t() - SHA256 of payload
+      :payload_hash,
+      # map() - additional metadata
+      :meta
     ]
 
     @type t :: %__MODULE__{
@@ -68,7 +74,8 @@ defmodule Prismatic.Autoevolve.FormalTypes do
 
     @enforce_keys [:artifacts]
     defstruct [
-      :artifacts,         # [RealityArtifact.t()]
+      # [RealityArtifact.t()]
+      :artifacts,
       verification_count: 0,
       trust_score: 0.0,
       last_verified: nil
@@ -89,9 +96,12 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   defmodule StopCondition do
     @enforce_keys [:predicate, :threshold]
     defstruct [
-      :predicate,    # String.t() - condition description
-      :threshold,    # float() - numeric threshold
-      :window        # integer() - time window in seconds
+      # String.t() - condition description
+      :predicate,
+      # float() - numeric threshold
+      :threshold,
+      # integer() - time window in seconds
+      :window
     ]
 
     @type t :: %__MODULE__{
@@ -104,11 +114,16 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   defmodule RiskVector do
     @enforce_keys [:silent_error_risk, :cascade_risk]
     defstruct [
-      :silent_error_risk,  # float() - 0.0 to 1.0
-      :cascade_risk,       # float() - 0.0 to 1.0
-      :security_risk,      # float() - 0.0 to 1.0
-      :compliance_risk,    # float() - 0.0 to 1.0
-      :ops_risk           # float() - 0.0 to 1.0
+      # float() - 0.0 to 1.0
+      :silent_error_risk,
+      # float() - 0.0 to 1.0
+      :cascade_risk,
+      # float() - 0.0 to 1.0
+      :security_risk,
+      # float() - 0.0 to 1.0
+      :compliance_risk,
+      # float() - 0.0 to 1.0
+      :ops_risk
     ]
 
     @type t :: %__MODULE__{
@@ -123,10 +138,14 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   defmodule Gate do
     @enforce_keys [:name, :command, :expected, :hard_stop]
     defstruct [
-      :name,        # atom()
-      :command,     # String.t() or {module, function, args}
-      :expected,    # map() - expected outcomes
-      :hard_stop    # boolean() - if true, failure stops cycle
+      # atom()
+      :name,
+      # String.t() or {module, function, args}
+      :command,
+      # map() - expected outcomes
+      :expected,
+      # boolean() - if true, failure stops cycle
+      :hard_stop
     ]
 
     @type t :: %__MODULE__{
@@ -140,11 +159,16 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   defmodule Step do
     @enforce_keys [:id, :intent, :change_scope, :expected_effect, :gate]
     defstruct [
-      :id,              # String.t()
-      :intent,          # String.t() - what this step does
-      :change_scope,    # map() - files/areas affected
-      :expected_effect, # [map()] - expected outcomes
-      :gate            # Gate.t()
+      # String.t()
+      :id,
+      # String.t() - what this step does
+      :intent,
+      # map() - files/areas affected
+      :change_scope,
+      # [map()] - expected outcomes
+      :expected_effect,
+      # Gate.t()
+      :gate
     ]
 
     @type t :: %__MODULE__{
@@ -164,13 +188,20 @@ defmodule Prismatic.Autoevolve.FormalTypes do
 
     @enforce_keys [:goal, :non_goals, :steps, :failure_criteria, :stop_condition, :risk_vector]
     defstruct [
-      :goal,              # String.t() - single sentence
-      :non_goals,         # [String.t()] - explicit non-goals
-      :steps,             # [Step.t()] - 3 to 7 steps
-      :failure_criteria,  # [String.t()] - failure conditions
-      :stop_condition,    # StopCondition.t()
-      :risk_vector,       # RiskVector.t()
-      change_scope: %{}   # map() - overall change scope
+      # String.t() - single sentence
+      :goal,
+      # [String.t()] - explicit non-goals
+      :non_goals,
+      # [Step.t()] - 3 to 7 steps
+      :steps,
+      # [String.t()] - failure conditions
+      :failure_criteria,
+      # StopCondition.t()
+      :stop_condition,
+      # RiskVector.t()
+      :risk_vector,
+      # map() - overall change scope
+      change_scope: %{}
     ]
 
     @type t :: %__MODULE__{
@@ -189,14 +220,16 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   # ============================================================================
 
   defmodule CycleMetrics do
-    defstruct [
-      timebox_ms: 0,
-      iterations: 0,
-      risk_delta: nil,          # RiskVector.t() - change in risk
-      confidence_cap: 1.0,      # float() - max confidence level
-      silent_error_score: 0.0,  # float() - likelihood of silent errors
-      gate_failures: 0          # non_neg_integer()
-    ]
+    defstruct timebox_ms: 0,
+              iterations: 0,
+              # RiskVector.t() - change in risk
+              risk_delta: nil,
+              # float() - max confidence level
+              confidence_cap: 1.0,
+              # float() - likelihood of silent errors
+              silent_error_score: 0.0,
+              # non_neg_integer()
+              gate_failures: 0
 
     @type t :: %__MODULE__{
             timebox_ms: non_neg_integer(),
@@ -216,18 +249,30 @@ defmodule Prismatic.Autoevolve.FormalTypes do
 
     @enforce_keys [:id, :started_at, :state]
     defstruct [
-      :id,            # cycle_id()
-      :started_at,    # DateTime.t()
-      :ended_at,      # DateTime.t() | nil
-      :state,         # cycle_state()
-      :issue_ref,     # issue_id() | nil
-      :plan,          # Plan.t() | nil
-      :evidence,      # Evidence.t()
-      :commits,       # [commit_sha()]
-      :pipelines,     # [pipeline_id()]
-      :decision,      # decision() | nil
-      :stop_reason,   # atom() | nil
-      :metrics        # CycleMetrics.t()
+      # cycle_id()
+      :id,
+      # DateTime.t()
+      :started_at,
+      # DateTime.t() | nil
+      :ended_at,
+      # cycle_state()
+      :state,
+      # issue_id() | nil
+      :issue_ref,
+      # Plan.t() | nil
+      :plan,
+      # Evidence.t()
+      :evidence,
+      # [commit_sha()]
+      :commits,
+      # [pipeline_id()]
+      :pipelines,
+      # decision() | nil
+      :decision,
+      # atom() | nil
+      :stop_reason,
+      # CycleMetrics.t()
+      :metrics
     ]
 
     @type cycle_state ::
@@ -264,14 +309,22 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   defmodule Problem do
     @enforce_keys [:id, :title, :epistemic_weight, :reproducible]
     defstruct [
-      :id,                    # String.t()
-      :title,                 # String.t()
-      :description,           # String.t()
-      :epistemic_weight,      # float() - how much this affects truth-finding
-      :silent_risk,           # boolean() - can this fail silently?
-      :cascade_risk,          # boolean() - can this break other parts?
-      :reproducible,          # boolean() - can this be reproduced?
-      :priority_score         # float() - calculated priority
+      # String.t()
+      :id,
+      # String.t()
+      :title,
+      # String.t()
+      :description,
+      # float() - how much this affects truth-finding
+      :epistemic_weight,
+      # boolean() - can this fail silently?
+      :silent_risk,
+      # boolean() - can this break other parts?
+      :cascade_risk,
+      # boolean() - can this be reproduced?
+      :reproducible,
+      # float() - calculated priority
+      :priority_score
     ]
 
     @type t :: %__MODULE__{
@@ -343,23 +396,26 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   def validate_plan(%Plan{} = plan) do
     errors = []
 
-    errors = if String.length(plan.goal) > 200 do
-      ["Goal too long (max 200 chars)" | errors]
-    else
-      errors
-    end
+    errors =
+      if String.length(plan.goal) > 200 do
+        ["Goal too long (max 200 chars)" | errors]
+      else
+        errors
+      end
 
-    errors = if length(plan.steps) < 3 or length(plan.steps) > 7 do
-      ["Steps must be between 3 and 7" | errors]
-    else
-      errors
-    end
+    errors =
+      if length(plan.steps) < 3 or length(plan.steps) > 7 do
+        ["Steps must be between 3 and 7" | errors]
+      else
+        errors
+      end
 
-    errors = if length(plan.failure_criteria) == 0 do
-      ["Must specify failure criteria" | errors]
-    else
-      errors
-    end
+    errors =
+      if length(plan.failure_criteria) == 0 do
+        ["Must specify failure criteria" | errors]
+      else
+        errors
+      end
 
     if errors == [] do
       :ok
@@ -376,21 +432,25 @@ defmodule Prismatic.Autoevolve.FormalTypes do
     errors = []
 
     # Check state consistency
-    errors = case cycle.state do
-      :terminal when is_nil(cycle.decision) ->
-        ["Terminal state requires decision" | errors]
-      :plan when is_nil(cycle.plan) ->
-        ["Plan state requires plan" | errors]
-      _ ->
-        errors
-    end
+    errors =
+      case cycle.state do
+        :terminal when is_nil(cycle.decision) ->
+          ["Terminal state requires decision" | errors]
+
+        :plan when is_nil(cycle.plan) ->
+          ["Plan state requires plan" | errors]
+
+        _ ->
+          errors
+      end
 
     # Check evidence consistency
-    errors = if cycle.evidence.trust_score < 0.0 or cycle.evidence.trust_score > 1.0 do
-      ["Invalid trust score: #{cycle.evidence.trust_score}" | errors]
-    else
-      errors
-    end
+    errors =
+      if cycle.evidence.trust_score < 0.0 or cycle.evidence.trust_score > 1.0 do
+        ["Invalid trust score: #{cycle.evidence.trust_score}" | errors]
+      else
+        errors
+      end
 
     if errors == [] do
       :ok

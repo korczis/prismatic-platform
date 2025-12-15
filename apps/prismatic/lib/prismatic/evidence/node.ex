@@ -300,7 +300,8 @@ defmodule Prismatic.Evidence.Node do
 
   """
   @spec add_relation(t(), Prismatic.Evidence.Relation.t()) :: t()
-  def add_relation(%__MODULE__{} = node, relation) when is_struct(relation, Prismatic.Evidence.Relation) do
+  def add_relation(%__MODULE__{} = node, relation)
+      when is_struct(relation, Prismatic.Evidence.Relation) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     %{
@@ -607,8 +608,12 @@ defmodule Prismatic.Evidence.Node do
     # ARCHER SUPREME: Only allow existing atoms for memory safety
     # If string is not in whitelist and atom doesn't exist, raise error
     case safe_to_existing_atom(string) do
-      {:ok, atom} -> atom
-      :error -> raise ArgumentError, "Unsafe atom creation attempt: #{inspect(string)} - add to @valid_atom_strings if needed"
+      {:ok, atom} ->
+        atom
+
+      :error ->
+        raise ArgumentError,
+              "Unsafe atom creation attempt: #{inspect(string)} - add to @valid_atom_strings if needed"
     end
   end
 

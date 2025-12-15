@@ -19,8 +19,8 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
   use Phoenix.Component
   use Gettext, backend: PrismaticWeb.Gettext
 
-  alias Phoenix.LiveView.JS
   alias Phoenix.HTML.FormField
+  alias Phoenix.LiveView.JS
 
   @doc """
   Renders a modal dialog with Flowbite styling.

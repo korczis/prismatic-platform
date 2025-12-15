@@ -105,7 +105,16 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
           optional(:metadata) => map()
         }
 
-  @required_fields [:id, :claim, :subject, :value, :source_id, :artifact_hash, :confidence, :created_at]
+  @required_fields [
+    :id,
+    :claim,
+    :subject,
+    :value,
+    :source_id,
+    :artifact_hash,
+    :confidence,
+    :created_at
+  ]
 
   @type_specs %{
     id: :string,
@@ -377,7 +386,11 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
           if valid_type?(value, expected_type) do
             acc
           else
-            [{:type_mismatch, "#{key}: expected #{inspect(expected_type)}, got #{inspect(value)}"} | acc]
+            [
+              {:type_mismatch,
+               "#{key}: expected #{inspect(expected_type)}, got #{inspect(value)}"}
+              | acc
+            ]
           end
       end
     end)

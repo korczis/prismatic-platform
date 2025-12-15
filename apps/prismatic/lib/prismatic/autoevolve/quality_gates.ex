@@ -70,8 +70,10 @@ defmodule Prismatic.Autoevolve.QualityGates do
         }
 
   @default_config %{
-    timeout_ms: 300_000,  # 5 minutes default
-    include_dialyzer: false,  # Dialyzer is slow, disabled by default
+    # 5 minutes default
+    timeout_ms: 300_000,
+    # Dialyzer is slow, disabled by default
+    include_dialyzer: false,
     strict_mode: true,
     working_dir: File.cwd!()
   }
@@ -80,32 +82,39 @@ defmodule Prismatic.Autoevolve.QualityGates do
   @gate_definitions %{
     compilation: %{
       command: ["mix", "compile", "--warnings-as-errors", "--force"],
-      timeout_ms: 60_000,  # 1 minute
+      # 1 minute
+      timeout_ms: 60_000,
       weight: 0.20
     },
     credo: %{
       command: ["mix", "credo", "--strict", "--format", "oneline"],
-      timeout_ms: 120_000,  # 2 minutes
+      # 2 minutes
+      timeout_ms: 120_000,
       weight: 0.20
     },
     tests: %{
       command: ["mix", "test", "--cover", "--formatter", "json"],
-      timeout_ms: 300_000,  # 5 minutes
+      # 5 minutes
+      timeout_ms: 300_000,
       weight: 0.25
     },
     coverage_enforcement: %{
       command: ["mix", "coverage.enforce", "--check-only"],
-      timeout_ms: 120_000,  # 2 minutes
-      weight: 0.20  # ARCHER SUPREME: Coverage enforcement as quality gate
+      # 2 minutes
+      timeout_ms: 120_000,
+      # ARCHER SUPREME: Coverage enforcement as quality gate
+      weight: 0.20
     },
     dialyzer: %{
       command: ["mix", "dialyzer", "--format", "short"],
-      timeout_ms: 600_000,  # 10 minutes
+      # 10 minutes
+      timeout_ms: 600_000,
       weight: 0.10
     },
     format: %{
       command: ["mix", "format", "--check-formatted"],
-      timeout_ms: 30_000,   # 30 seconds
+      # 30 seconds
+      timeout_ms: 30_000,
       weight: 0.05
     }
   }
@@ -133,9 +142,10 @@ defmodule Prismatic.Autoevolve.QualityGates do
 
     gates_to_run = determine_gates_to_run(config)
 
-    gate_results = Enum.map(gates_to_run, fn gate_name ->
-      run_single_gate(gate_name, config)
-    end)
+    gate_results =
+      Enum.map(gates_to_run, fn gate_name ->
+        run_single_gate(gate_name, config)
+      end)
 
     end_time = System.monotonic_time(:millisecond)
     total_duration = end_time - start_time
@@ -174,27 +184,29 @@ defmodule Prismatic.Autoevolve.QualityGates do
 
     start_time = System.monotonic_time(:millisecond)
 
-    {status, output, metadata} = execute_gate_command(
-      gate_def.command,
-      gate_def.timeout_ms,
-      config.working_dir
-    )
+    {status, output, metadata} =
+      execute_gate_command(
+        gate_def.command,
+        gate_def.timeout_ms,
+        config.working_dir
+      )
 
     end_time = System.monotonic_time(:millisecond)
     duration = end_time - start_time
 
     # Create reality artifact for this gate execution
-    {:ok, artifact} = RealityArtifacts.create_artifact(
-      :quality_gates_result,
-      "gate:#{gate_name}:#{System.system_time(:second)}",
-      status,
-      %{
-        gate: gate_name,
-        duration_ms: duration,
-        command: gate_def.command,
-        output_hash: :crypto.hash(:sha256, output) |> Base.encode16(case: :lower)
-      }
-    )
+    {:ok, artifact} =
+      RealityArtifacts.create_artifact(
+        :quality_gates_result,
+        "gate:#{gate_name}:#{System.system_time(:second)}",
+        status,
+        %{
+          gate: gate_name,
+          duration_ms: duration,
+          command: gate_def.command,
+          output_hash: :crypto.hash(:sha256, output) |> Base.encode16(case: :lower)
+        }
+      )
 
     result = %{
       name: gate_name,
@@ -219,13 +231,14 @@ defmodule Prismatic.Autoevolve.QualityGates do
   """
   @spec calculate_quality_score([gate_result()]) :: float()
   def calculate_quality_score(gate_results) do
-    total_penalty = Enum.reduce(gate_results, 0.0, fn gate_result, acc ->
-      gate_def = Map.fetch!(@gate_definitions, gate_result.name)
-      penalty = calculate_gate_penalty(gate_result)
-      weighted_penalty = penalty * gate_def.weight
+    total_penalty =
+      Enum.reduce(gate_results, 0.0, fn gate_result, acc ->
+        gate_def = Map.fetch!(@gate_definitions, gate_result.name)
+        penalty = calculate_gate_penalty(gate_result)
+        weighted_penalty = penalty * gate_def.weight
 
-      acc + weighted_penalty
-    end)
+        acc + weighted_penalty
+      end)
 
     # Score is 100 minus total weighted penalties
     max(0.0, 100.0 - total_penalty)
@@ -266,7 +279,8 @@ defmodule Prismatic.Autoevolve.QualityGates do
              cd: working_dir,
              stderr_to_stdout: true,
              into: "",
-             timeout: timeout_ms) do
+             timeout: timeout_ms
+           ) do
         {output, 0} ->
           {:pass, output, parse_command_output(command, output)}
 
@@ -276,25 +290,28 @@ defmodule Prismatic.Autoevolve.QualityGates do
     catch
       :exit, {:timeout, _} ->
         {:timeout, "", %{timeout_ms: timeout_ms}}
+
       kind, reason ->
         {:error, "#{kind}: #{inspect(reason)}", %{kind: kind, reason: reason}}
     end
   end
 
   defp parse_command_output(["mix", "compile" | _], output) do
-    warnings = output
-    |> String.split("\n")
-    |> Enum.count(fn line -> String.contains?(line, "warning:") end)
+    warnings =
+      output
+      |> String.split("\n")
+      |> Enum.count(fn line -> String.contains?(line, "warning:") end)
 
     %{warnings_count: warnings}
   end
 
   defp parse_command_output(["mix", "credo" | _], output) do
-    issues = output
-    |> String.split("\n")
-    |> Enum.count(fn line ->
-      String.contains?(line, ":") and not String.contains?(line, "Checking")
-    end)
+    issues =
+      output
+      |> String.split("\n")
+      |> Enum.count(fn line ->
+        String.contains?(line, ":") and not String.contains?(line, "Checking")
+      end)
 
     %{credo_issues: issues}
   end
@@ -302,31 +319,38 @@ defmodule Prismatic.Autoevolve.QualityGates do
   defp parse_command_output(["mix", "test" | _], output) do
     # Parse coverage from output
     coverage_regex = ~r/(\d+\.\d+)%\s+\|\s+Total/
-    coverage = case Regex.run(coverage_regex, output) do
-      [_, percentage] -> String.to_float(percentage)
-      _ -> 0.0
-    end
+
+    coverage =
+      case Regex.run(coverage_regex, output) do
+        [_, percentage] -> String.to_float(percentage)
+        _ -> 0.0
+      end
 
     # Count test failures
-    failures = output
-    |> String.split("\n")
-    |> Enum.count(fn line -> String.contains?(line, "failed") end)
+    failures =
+      output
+      |> String.split("\n")
+      |> Enum.count(fn line -> String.contains?(line, "failed") end)
 
     %{coverage_percentage: coverage, test_failures: failures}
   end
 
   defp parse_command_output(["mix", "dialyzer" | _], output) do
-    errors = output
-    |> String.split("\n")
-    |> Enum.count(fn line -> String.contains?(line, ":0: ") end)
+    errors =
+      output
+      |> String.split("\n")
+      |> Enum.count(fn line -> String.contains?(line, ":0: ") end)
 
     %{dialyzer_errors: errors}
   end
 
   defp parse_command_output(["mix", "format" | _], output) do
-    unformatted_files = output
-    |> String.split("\n")
-    |> Enum.count(fn line -> String.ends_with?(line, ".ex") or String.ends_with?(line, ".exs") end)
+    unformatted_files =
+      output
+      |> String.split("\n")
+      |> Enum.count(fn line ->
+        String.ends_with?(line, ".ex") or String.ends_with?(line, ".exs")
+      end)
 
     %{unformatted_files: unformatted_files}
   end
@@ -337,17 +361,20 @@ defmodule Prismatic.Autoevolve.QualityGates do
     coverage_regex = ~r/Current Coverage:\s+(\d+\.\d+)%/
     enforcement_regex = ~r/(✅|❌|⚠️)\s*(Coverage:|Enforcement:)\s*(.+)/
 
-    coverage_percentage = case Regex.run(coverage_regex, output) do
-      [_, percentage] -> String.to_float(percentage)
-      nil -> 0.0
-    end
+    coverage_percentage =
+      case Regex.run(coverage_regex, output) do
+        [_, percentage] -> String.to_float(percentage)
+        nil -> 0.0
+      end
 
-    enforcement_passed = case Regex.run(enforcement_regex, output) do
-      ["✅" | _] -> true
-      ["❌" | _] -> false
-      ["⚠️" | _] -> true  # Warning but allowed (override)
-      nil -> false
-    end
+    enforcement_passed =
+      case Regex.run(enforcement_regex, output) do
+        ["✅" | _] -> true
+        ["❌" | _] -> false
+        # Warning but allowed (override)
+        ["⚠️" | _] -> true
+        nil -> false
+      end
 
     %{
       coverage_percentage: coverage_percentage,
@@ -364,7 +391,8 @@ defmodule Prismatic.Autoevolve.QualityGates do
   end
 
   defp calculate_gate_penalty(%{name: :compilation, status: status}) when status != :pass do
-    50.0  # Compilation failure is serious
+    # Compilation failure is serious
+    50.0
   end
 
   defp calculate_gate_penalty(%{name: :credo, status: :pass, metadata: metadata}) do
@@ -374,7 +402,8 @@ defmodule Prismatic.Autoevolve.QualityGates do
   end
 
   defp calculate_gate_penalty(%{name: :credo, status: status}) when status != :pass do
-    25.0  # Credo failure
+    # Credo failure
+    25.0
   end
 
   defp calculate_gate_penalty(%{name: :tests, status: :pass, metadata: metadata}) do
@@ -382,14 +411,16 @@ defmodule Prismatic.Autoevolve.QualityGates do
     coverage = Map.get(metadata, :coverage_percentage, 0.0)
     failures = Map.get(metadata, :test_failures, 0)
 
-    coverage_penalty = max(0.0, (95.0 - coverage) * 0.5)  # Expect 95%+ coverage
+    # Expect 95%+ coverage
+    coverage_penalty = max(0.0, (95.0 - coverage) * 0.5)
     failure_penalty = failures * 10.0
 
     min(30.0, coverage_penalty + failure_penalty)
   end
 
   defp calculate_gate_penalty(%{name: :tests, status: status}) when status != :pass do
-    60.0  # Test failure is critical
+    # Test failure is critical
+    60.0
   end
 
   defp calculate_gate_penalty(%{name: :dialyzer, status: :pass, metadata: metadata}) do
@@ -432,8 +463,10 @@ defmodule Prismatic.Autoevolve.QualityGates do
     end
   end
 
-  defp calculate_gate_penalty(%{name: :coverage_enforcement, status: status}) when status != :pass do
-    50.0  # Coverage enforcement failure is critical
+  defp calculate_gate_penalty(%{name: :coverage_enforcement, status: status})
+       when status != :pass do
+    # Coverage enforcement failure is critical
+    50.0
   end
 
   defp calculate_gate_penalty(%{name: :format, status: status}) when status != :pass do
@@ -446,17 +479,19 @@ defmodule Prismatic.Autoevolve.QualityGates do
     critical_gates = [:compilation, :tests]
 
     # If any critical gate fails, overall status is fail
-    critical_failed = Enum.any?(gate_results, fn result ->
-      result.name in critical_gates and result.status != :pass
-    end)
+    critical_failed =
+      Enum.any?(gate_results, fn result ->
+        result.name in critical_gates and result.status != :pass
+      end)
 
     if critical_failed do
       :fail
     else
       # Check if any gate failed
-      any_failed = Enum.any?(gate_results, fn result ->
-        result.status != :pass
-      end)
+      any_failed =
+        Enum.any?(gate_results, fn result ->
+          result.status != :pass
+        end)
 
       if any_failed, do: :fail, else: :pass
     end

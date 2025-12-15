@@ -58,7 +58,7 @@ defmodule PrismaticWeb.LLM.CLI.SessionTest do
     test "registers with module name" do
       capture_io(fn ->
         {:ok, _pid} = Session.start(@base_config)
-        assert Process.whereis(Session) != nil
+        assert Process.whereis(Session)
         GenServer.stop(Session)
       end)
     end

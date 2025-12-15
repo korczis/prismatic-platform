@@ -70,7 +70,7 @@ defmodule Mix.Tasks.Dx.Status do
         ]
       )
 
-    if opts[:watch] do
+    if Map.get(opts, :watch) do
       run_watch_mode(opts)
     else
       run_dashboard(opts)
@@ -98,7 +98,7 @@ defmodule Mix.Tasks.Dx.Status do
 
     status = collect_status()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       output_json(status)
     else
       display_dashboard(status, opts)
@@ -106,7 +106,7 @@ defmodule Mix.Tasks.Dx.Status do
 
     end_time = System.monotonic_time(:millisecond)
 
-    unless opts[:json] || opts[:compact] do
+    unless opts[:json] || Map.get(opts, :compact) do
       Mix.shell().info("\n⏱️  Dashboard generated in #{end_time - start_time}ms\n")
     end
 
@@ -347,7 +347,7 @@ defmodule Mix.Tasks.Dx.Status do
   # ===========================================================================
 
   defp display_dashboard(status, opts) do
-    if opts[:compact] do
+    if Map.get(opts, :compact) do
       display_compact(status)
     else
       display_full(status)

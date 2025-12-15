@@ -165,7 +165,8 @@ defmodule Prismatic.Quantum.OptimizerTest do
   describe "grover_search/3" do
     test "finds marked elements in search space" do
       search_space = 1..100 |> Enum.to_list()
-      oracle = fn x -> rem(x, 7) == 0 end  # Mark multiples of 7
+      # Mark multiples of 7
+      oracle = fn x -> rem(x, 7) == 0 end
 
       {:ok, result} = Optimizer.grover_search(search_space, oracle)
 
@@ -202,6 +203,7 @@ defmodule Prismatic.Quantum.OptimizerTest do
   describe "create_superposition/2" do
     test "creates superposition of agent states" do
       agents = ["agent1", "agent2", "agent3"]
+
       task_distribution = %{
         task1: 0.5,
         task2: 0.3,
@@ -239,10 +241,11 @@ defmodule Prismatic.Quantum.OptimizerTest do
 
   describe "collapse/1" do
     test "collapses superposition to classical result" do
-      {:ok, superposition_id} = Optimizer.create_superposition(
-        ["agent1", "agent2"],
-        %{task1: 0.5, task2: 0.5}
-      )
+      {:ok, superposition_id} =
+        Optimizer.create_superposition(
+          ["agent1", "agent2"],
+          %{task1: 0.5, task2: 0.5}
+        )
 
       {:ok, result} = Optimizer.collapse(superposition_id)
 
@@ -316,7 +319,9 @@ defmodule Prismatic.Quantum.OptimizerTest do
       Optimizer.optimize(problem)
 
       {:ok, stats} = Optimizer.get_stats()
-      assert is_number(stats.metrics.best_energy_found) or stats.metrics.best_energy_found == :infinity
+
+      assert is_number(stats.metrics.best_energy_found) or
+               stats.metrics.best_energy_found == :infinity
     end
   end
 
@@ -331,10 +336,11 @@ defmodule Prismatic.Quantum.OptimizerTest do
       }
 
       # Run multiple optimization attempts
-      results = for _ <- 1..3 do
-        {:ok, result} = Optimizer.optimize(problem, iterations: 100)
-        result
-      end
+      results =
+        for _ <- 1..3 do
+          {:ok, result} = Optimizer.optimize(problem, iterations: 100)
+          result
+        end
 
       # Find best result
       best = Enum.min_by(results, & &1.energy)
@@ -345,10 +351,11 @@ defmodule Prismatic.Quantum.OptimizerTest do
 
     test "uses superposition for parallel exploration" do
       # Create superposition of possible states
-      {:ok, superposition_id} = Optimizer.create_superposition(
-        ["agent1", "agent2"],
-        %{task1: 0.4, task2: 0.6}
-      )
+      {:ok, superposition_id} =
+        Optimizer.create_superposition(
+          ["agent1", "agent2"],
+          %{task1: 0.4, task2: 0.6}
+        )
 
       # Create entanglement for correlated dimensions
       Optimizer.entangle(:task_complexity, :agent_skill)
@@ -361,9 +368,10 @@ defmodule Prismatic.Quantum.OptimizerTest do
 
     test "grover search finds optimal subsets" do
       # Search for valid configurations
-      configurations = for a <- [:low, :high], b <- [:fast, :slow], c <- [true, false] do
-        {a, b, c}
-      end
+      configurations =
+        for a <- [:low, :high], b <- [:fast, :slow], c <- [true, false] do
+          {a, b, c}
+        end
 
       # Oracle marks valid configurations
       oracle = fn {perf, speed, enabled} ->

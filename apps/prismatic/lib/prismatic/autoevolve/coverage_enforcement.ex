@@ -57,43 +57,44 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
   alias Prismatic.Autoevolve.GitLabWriteback
 
   @type coverage_data :: %{
-    percentage: float(),
-    lines_total: non_neg_integer(),
-    lines_covered: non_neg_integer(),
-    files_total: non_neg_integer(),
-    files_covered: non_neg_integer(),
-    timestamp: DateTime.t(),
-    commit_sha: String.t(),
-    branch: String.t()
-  }
+          percentage: float(),
+          lines_total: non_neg_integer(),
+          lines_covered: non_neg_integer(),
+          files_total: non_neg_integer(),
+          files_covered: non_neg_integer(),
+          timestamp: DateTime.t(),
+          commit_sha: String.t(),
+          branch: String.t()
+        }
 
   @type coverage_baseline :: %{
-    commit_sha: String.t(),
-    coverage_percentage: float(),
-    timestamp: DateTime.t(),
-    source: :gitlab | :local | :manual
-  }
+          commit_sha: String.t(),
+          coverage_percentage: float(),
+          timestamp: DateTime.t(),
+          source: :gitlab | :local | :manual
+        }
 
   @type coverage_trend :: %{
-    direction: :improving | :stable | :degrading,
-    percentage_change: float(),
-    commits_analyzed: non_neg_integer(),
-    confidence: float()
-  }
+          direction: :improving | :stable | :degrading,
+          percentage_change: float(),
+          commits_analyzed: non_neg_integer(),
+          confidence: float()
+        }
 
   @type enforcement_result :: %{
-    status: :pass | :fail | :warning,
-    current_coverage: float(),
-    baseline_coverage: float(),
-    change: float(),
-    enforcement_rule: :no_degradation | :improvement_required | :emergency_override,
-    message: String.t(),
-    artifact: RealityArtifacts.reality_artifact()
-  }
+          status: :pass | :fail | :warning,
+          current_coverage: float(),
+          baseline_coverage: float(),
+          change: float(),
+          enforcement_rule: :no_degradation | :improvement_required | :emergency_override,
+          message: String.t(),
+          artifact: RealityArtifacts.reality_artifact()
+        }
 
   # Coverage tracking configuration
   @ets_table :coverage_tracking
-  @degradation_tolerance 0.0  # Zero tolerance for degradation
+  # Zero tolerance for degradation
+  @degradation_tolerance 0.0
   @trend_analysis_commits 10
 
   ## Public API
@@ -138,10 +139,11 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
             duration = System.monotonic_time(:millisecond) - start_time
 
             # Add metadata
-            enriched_data = coverage_data
-            |> Map.put(:timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
-            |> Map.put(:commit_sha, get_current_commit_sha())
-            |> Map.put(:branch, get_current_branch())
+            enriched_data =
+              coverage_data
+              |> Map.put(:timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+              |> Map.put(:commit_sha, get_current_commit_sha())
+              |> Map.put(:branch, get_current_branch())
 
             # Store in ETS
             store_coverage_data(enriched_data)
@@ -185,7 +187,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
       result.change  # 2.3 (percentage point improvement)
   """
   @spec enforce_coverage_rules(coverage_data(), coverage_baseline()) ::
-    {:ok, enforcement_result()} | {:error, term()}
+          {:ok, enforcement_result()} | {:error, term()}
   def enforce_coverage_rules(current_coverage, baseline_coverage) do
     Logger.info("Enforcing coverage rules",
       current: current_coverage.percentage,
@@ -194,33 +196,35 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
 
     change = current_coverage.percentage - baseline_coverage.coverage_percentage
 
-    {status, rule, message} = case change do
-      change when change > 0.1 ->
-        {:pass, :improvement_required,
-         "✅ Coverage improved by #{Float.round(change, 2)}% points"}
+    {status, rule, message} =
+      case change do
+        change when change > 0.1 ->
+          {:pass, :improvement_required,
+           "✅ Coverage improved by #{Float.round(change, 2)}% points"}
 
-      change when change >= @degradation_tolerance ->
-        {:pass, :no_degradation,
-         "✅ Coverage maintained at #{Float.round(current_coverage.percentage, 2)}%"}
+        change when change >= @degradation_tolerance ->
+          {:pass, :no_degradation,
+           "✅ Coverage maintained at #{Float.round(current_coverage.percentage, 2)}%"}
 
-      change when change < @degradation_tolerance ->
-        {:fail, :no_degradation,
-         "❌ Coverage degraded by #{Float.round(abs(change), 2)}% points (not allowed)"}
-    end
+        change when change < @degradation_tolerance ->
+          {:fail, :no_degradation,
+           "❌ Coverage degraded by #{Float.round(abs(change), 2)}% points (not allowed)"}
+      end
 
     # Create reality artifact
-    {:ok, artifact} = RealityArtifacts.create_artifact(
-      :coverage_enforcement,
-      "coverage:#{current_coverage.commit_sha}",
-      status,
-      %{
-        current_coverage: current_coverage.percentage,
-        baseline_coverage: baseline_coverage.coverage_percentage,
-        change: change,
-        rule: rule,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-    )
+    {:ok, artifact} =
+      RealityArtifacts.create_artifact(
+        :coverage_enforcement,
+        "coverage:#{current_coverage.commit_sha}",
+        status,
+        %{
+          current_coverage: current_coverage.percentage,
+          baseline_coverage: baseline_coverage.coverage_percentage,
+          change: change,
+          rule: rule,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      )
 
     result = %{
       status: status,
@@ -268,6 +272,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
             Logger.info("Loaded baseline from ETS",
               coverage: baseline.coverage_percentage
             )
+
             {:ok, baseline}
 
           {:error, :not_found} ->
@@ -294,7 +299,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
       result.comment_created  # true
   """
   @spec publish_to_gitlab(coverage_data(), enforcement_result()) ::
-    {:ok, map()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def publish_to_gitlab(coverage_data, enforcement_result) do
     Logger.info("Publishing coverage data to GitLab")
 
@@ -315,11 +320,12 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
     # Create merge request comment
     comment_result = create_coverage_comment(coverage_data, enforcement_result, artifact_url)
 
-    {:ok, %{
-      artifact_url: artifact_url,
-      comment_created: match?({:ok, _}, comment_result),
-      enforcement_status: enforcement_result.status
-    }}
+    {:ok,
+     %{
+       artifact_url: artifact_url,
+       comment_created: match?({:ok, _}, comment_result),
+       enforcement_status: enforcement_result.status
+     }}
   end
 
   @doc """
@@ -336,7 +342,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
       trend.confidence         # 0.85 (statistical confidence)
   """
   @spec analyze_coverage_trend(String.t(), pos_integer()) ::
-    {:ok, coverage_trend()} | {:error, term()}
+          {:ok, coverage_trend()} | {:error, term()}
   def analyze_coverage_trend(branch, commits_count \\ @trend_analysis_commits) do
     Logger.info("Analyzing coverage trend", branch: branch, commits: commits_count)
 
@@ -345,17 +351,20 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
     case coverage_history do
       history when length(history) >= 2 ->
         trend = calculate_trend_statistics(history)
+
         Logger.info("Coverage trend analysis complete",
           direction: trend.direction,
           change: trend.percentage_change,
           confidence: trend.confidence
         )
+
         {:ok, trend}
 
       history ->
         Logger.warning("Insufficient coverage history for trend analysis",
           entries: length(history)
         )
+
         {:error, :insufficient_data}
     end
   end
@@ -365,10 +374,13 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
   defp setup_ets_tables do
     try do
       :ets.new(@ets_table, [
-        :set, :named_table, :public,
+        :set,
+        :named_table,
+        :public,
         read_concurrency: true,
         write_concurrency: true
       ])
+
       :ok
     rescue
       ArgumentError ->
@@ -381,8 +393,9 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
     Logger.debug("Executing coverage measurement command")
 
     case System.cmd("mix", ["test", "--cover", "--formatter", "json"],
-                   stderr_to_stdout: true,
-                   timeout: 120_000) do
+           stderr_to_stdout: true,
+           timeout: 120_000
+         ) do
       {output, 0} -> {:ok, output}
       {output, exit_code} -> {:error, {:exit_code, exit_code, output}}
     end
@@ -395,13 +408,16 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
 
     case Regex.run(coverage_regex, output) do
       [_, percentage, covered, total] ->
-        {:ok, %{
-          percentage: String.to_float(percentage),
-          lines_covered: String.to_integer(covered),
-          lines_total: String.to_integer(total),
-          files_total: 0,  # TODO: Parse from detailed output
-          files_covered: 0  # TODO: Parse from detailed output
-        }}
+        {:ok,
+         %{
+           percentage: String.to_float(percentage),
+           lines_covered: String.to_integer(covered),
+           lines_total: String.to_integer(total),
+           # TODO: Parse from detailed output
+           files_total: 0,
+           # TODO: Parse from detailed output
+           files_covered: 0
+         }}
 
       nil ->
         # Try alternative parsing strategies
@@ -421,8 +437,10 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
         case Jason.decode(json_str) do
           {:ok, %{"coverage" => coverage_data}} ->
             extract_coverage_from_json(coverage_data)
+
           {:ok, _} ->
             {:error, :invalid_json_format}
+
           {:error, reason} ->
             {:error, {:json_decode_error, reason}}
         end
@@ -439,13 +457,14 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
     lines_covered = Map.get(coverage_data, "lines_covered", 0)
     lines_total = Map.get(coverage_data, "lines_total", 0)
 
-    {:ok, %{
-      percentage: percentage,
-      lines_covered: lines_covered,
-      lines_total: lines_total,
-      files_total: 0,
-      files_covered: 0
-    }}
+    {:ok,
+     %{
+       percentage: percentage,
+       lines_covered: lines_covered,
+       lines_total: lines_total,
+       files_total: 0,
+       files_covered: 0
+     }}
   end
 
   defp store_coverage_data(coverage_data) do
@@ -497,6 +516,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
           timestamp: coverage_data.timestamp,
           source: :local
         }
+
         {:ok, baseline}
 
       [] ->
@@ -536,7 +556,10 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
     # This would upload to GitLab artifacts
     # For now, simulate successful upload
     Logger.debug("Uploading coverage artifact to GitLab")
-    artifact_url = "https://gitlab.com/korczis/prismatic-platform/-/artifacts/#{System.unique_integer()}"
+
+    artifact_url =
+      "https://gitlab.com/korczis/prismatic-platform/-/artifacts/#{System.unique_integer()}"
+
     {:ok, artifact_url}
   end
 
@@ -545,7 +568,9 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
 
     # Use existing GitLab integration
     case GitLabWriteback.create_merge_request_comment(comment_body) do
-      {:ok, result} -> {:ok, result}
+      {:ok, result} ->
+        {:ok, result}
+
       {:error, reason} ->
         Logger.warning("Failed to create GitLab comment", reason: reason)
         {:error, reason}
@@ -553,17 +578,19 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
   end
 
   defp format_coverage_comment(coverage_data, enforcement_result, artifact_url) do
-    status_emoji = case enforcement_result.status do
-      :pass -> "✅"
-      :fail -> "❌"
-      :warning -> "⚠️"
-    end
+    status_emoji =
+      case enforcement_result.status do
+        :pass -> "✅"
+        :fail -> "❌"
+        :warning -> "⚠️"
+      end
 
-    change_text = if enforcement_result.change > 0 do
-      "+#{Float.round(enforcement_result.change, 2)}%"
-    else
-      "#{Float.round(enforcement_result.change, 2)}%"
-    end
+    change_text =
+      if enforcement_result.change > 0 do
+        "+#{Float.round(enforcement_result.change, 2)}%"
+      else
+        "#{Float.round(enforcement_result.change, 2)}%"
+      end
 
     """
     ## #{status_emoji} Test Coverage Report
@@ -594,7 +621,8 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
     # This would fetch historical coverage data
     # For now, return insufficient data
     Logger.debug("Getting historical coverage", branch: branch, commits: commits_count)
-    {:ok, []}  # Simulate no historical data
+    # Simulate no historical data
+    {:ok, []}
   end
 
   defp calculate_trend_statistics(coverage_history) do
@@ -605,17 +633,19 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
 
     change = last.percentage - first.percentage
 
-    direction = cond do
-      change > 0.5 -> :improving
-      change < -0.5 -> :degrading
-      true -> :stable
-    end
+    direction =
+      cond do
+        change > 0.5 -> :improving
+        change < -0.5 -> :degrading
+        true -> :stable
+      end
 
     %{
       direction: direction,
       percentage_change: change,
       commits_analyzed: length(coverage_history),
-      confidence: 0.75  # Placeholder confidence score
+      # Placeholder confidence score
+      confidence: 0.75
     }
   end
 end

@@ -44,8 +44,13 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
     test "transitive closure on deep graph", %{kb: kb} do
       # Create chain: a -> b -> c -> d -> e -> f -> g -> h
       edges = [
-        {:a, :b}, {:b, :c}, {:c, :d}, {:d, :e},
-        {:e, :f}, {:f, :g}, {:g, :h}
+        {:a, :b},
+        {:b, :c},
+        {:c, :d},
+        {:d, :e},
+        {:e, :f},
+        {:f, :g},
+        {:g, :h}
       ]
 
       for {from, to} <- edges do
@@ -73,11 +78,12 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       assert PrismaticLogicProlog.exists?(kb, {:compound, :path, [{:atom, :a}, {:atom, :h}]})
 
       # Count all paths from a
-      all_paths = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :path, [{:atom, :a}, {:var, "X"}]},
-        max_depth: 20
-      )
+      all_paths =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :path, [{:atom, :a}, {:var, "X"}]},
+          max_depth: 20
+        )
 
       assert length(all_paths) == 7
     end
@@ -118,9 +124,17 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       # ack(s(M), 0, R) :- ack(M, s(0), R).
       # Pre-computed small Ackermann values
       ack_values = [
-        {0, 0, 1}, {0, 1, 2}, {0, 2, 3}, {0, 3, 4},
-        {1, 0, 2}, {1, 1, 3}, {1, 2, 4}, {1, 3, 5},
-        {2, 0, 3}, {2, 1, 5}, {2, 2, 7}
+        {0, 0, 1},
+        {0, 1, 2},
+        {0, 2, 3},
+        {0, 3, 4},
+        {1, 0, 2},
+        {1, 1, 3},
+        {1, 2, 4},
+        {1, 3, 5},
+        {2, 0, 3},
+        {2, 1, 5},
+        {2, 2, 7}
       ]
 
       for {m, n, r} <- ack_values do
@@ -162,15 +176,23 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       # Test using pre-computed reverse facts (since improper list patterns
       # are challenging for the current resolution engine)
       # reverse([a, b, c], [c, b, a]).
-      PrismaticLogicProlog.assert(kb, {:compound, :reverse, [
-        [{:atom, :a}, {:atom, :b}, {:atom, :c}],
-        [{:atom, :c}, {:atom, :b}, {:atom, :a}]
-      ]})
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :reverse,
+         [
+           [{:atom, :a}, {:atom, :b}, {:atom, :c}],
+           [{:atom, :c}, {:atom, :b}, {:atom, :a}]
+         ]}
+      )
 
-      PrismaticLogicProlog.assert(kb, {:compound, :reverse, [
-        [{:number, 1}, {:number, 2}],
-        [{:number, 2}, {:number, 1}]
-      ]})
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :reverse,
+         [
+           [{:number, 1}, {:number, 2}],
+           [{:number, 2}, {:number, 1}]
+         ]}
+      )
 
       PrismaticLogicProlog.assert(kb, {:compound, :reverse, [[], []]})
 
@@ -224,11 +246,12 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
 
       PrismaticLogicProlog.assert_rule(
         kb,
-        {:compound, :nth, [
-          {:compound, :s, [{:var, "N"}]},
-          [{:var, "_"} | {:var, "T"}],
-          {:var, "E"}
-        ]},
+        {:compound, :nth,
+         [
+           {:compound, :s, [{:var, "N"}]},
+           [{:var, "_"} | {:var, "T"}],
+           {:var, "E"}
+         ]},
         [{:compound, :nth, [{:var, "N"}, {:var, "T"}, {:var, "E"}]}]
       )
 
@@ -248,6 +271,7 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
         kb,
         {:compound, :perm, [[{:number, 1}, {:number, 2}], [{:number, 1}, {:number, 2}]]}
       )
+
       PrismaticLogicProlog.assert(
         kb,
         {:compound, :perm, [[{:number, 1}, {:number, 2}], [{:number, 2}, {:number, 1}]]}
@@ -268,19 +292,21 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
 
       PrismaticLogicProlog.assert_rule(
         kb,
-        {:compound, :subset, [
-          [{:var, "H"} | {:var, "T"}],
-          [{:var, "H"} | {:var, "S"}]
-        ]},
+        {:compound, :subset,
+         [
+           [{:var, "H"} | {:var, "T"}],
+           [{:var, "H"} | {:var, "S"}]
+         ]},
         [{:compound, :subset, [{:var, "T"}, {:var, "S"}]}]
       )
 
       PrismaticLogicProlog.assert_rule(
         kb,
-        {:compound, :subset, [
-          [{:var, "_"} | {:var, "T"}],
-          {:var, "S"}
-        ]},
+        {:compound, :subset,
+         [
+           [{:var, "_"} | {:var, "T"}],
+           {:var, "S"}
+         ]},
         [{:compound, :subset, [{:var, "T"}, {:var, "S"}]}]
       )
 
@@ -313,10 +339,14 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       #    \ /
       #     f
       edges = [
-        {:a, :b}, {:a, :c},
-        {:b, :d}, {:b, :e},
-        {:c, :d}, {:c, :e},
-        {:d, :f}, {:e, :f}
+        {:a, :b},
+        {:a, :c},
+        {:b, :d},
+        {:b, :e},
+        {:c, :d},
+        {:c, :e},
+        {:d, :f},
+        {:e, :f}
       ]
 
       for {from, to} <- edges do
@@ -367,11 +397,12 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
 
       PrismaticLogicProlog.assert_rule(
         kb,
-        {:compound, :path_list, [
-          {:var, "X"},
-          {:var, "Z"},
-          [{:var, "X"} | {:var, "P"}]
-        ]},
+        {:compound, :path_list,
+         [
+           {:var, "X"},
+           {:var, "Z"},
+           [{:var, "X"} | {:var, "P"}]
+         ]},
         [
           {:compound, :edge, [{:var, "X"}, {:var, "Y"}]},
           {:compound, :path_list, [{:var, "Y"}, {:var, "Z"}, {:var, "P"}]}
@@ -407,16 +438,16 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       )
 
       assert PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :reachable, [{:atom, :a}, {:atom, :f}]},
-        max_depth: 20
-      )
+               kb,
+               {:compound, :reachable, [{:atom, :a}, {:atom, :f}]},
+               max_depth: 20
+             )
 
       refute PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :reachable, [{:atom, :f}, {:atom, :a}]},
-        max_depth: 20
-      )
+               kb,
+               {:compound, :reachable, [{:atom, :f}, {:atom, :a}]},
+               max_depth: 20
+             )
     end
 
     test "counts incoming edges (in-degree)", %{kb: kb} do
@@ -426,12 +457,18 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
         count = PrismaticLogicProlog.count(kb, goal)
 
         case node do
-          :a -> assert count == 0  # root
-          :b -> assert count == 1  # from a
-          :c -> assert count == 1  # from a
-          :d -> assert count == 2  # from b, c
-          :e -> assert count == 2  # from b, c
-          :f -> assert count == 2  # from d, e
+          # root
+          :a -> assert count == 0
+          # from a
+          :b -> assert count == 1
+          # from a
+          :c -> assert count == 1
+          # from b, c
+          :d -> assert count == 2
+          # from b, c
+          :e -> assert count == 2
+          # from d, e
+          :f -> assert count == 2
         end
       end
     end
@@ -493,10 +530,10 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       # No cycles in our DAG
       for node <- [:a, :b, :c, :d, :e, :f] do
         refute PrismaticLogicProlog.exists?(
-          kb,
-          {:compound, :path, [{:atom, node}, {:atom, node}]},
-          max_depth: 20
-        )
+                 kb,
+                 {:compound, :path, [{:atom, node}, {:atom, node}]},
+                 max_depth: 20
+               )
       end
     end
 
@@ -504,30 +541,30 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       # leaf(X) :- node(X), not(edge(X, _)).
       # We check for 'f' which has no outgoing edges
       refute PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :edge, [{:atom, :f}, {:var, "_"}]}
-      )
+               kb,
+               {:compound, :edge, [{:atom, :f}, {:var, "_"}]}
+             )
 
       # Confirm other nodes have outgoing edges
       assert PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :edge, [{:atom, :a}, {:var, "_"}]}
-      )
+               kb,
+               {:compound, :edge, [{:atom, :a}, {:var, "_"}]}
+             )
     end
 
     test "finds roots (nodes with no incoming edges)", %{kb: kb} do
       # root(X) :- node(X), not(edge(_, X)).
       # 'a' is the only root
       refute PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :edge, [{:var, "_"}, {:atom, :a}]}
-      )
+               kb,
+               {:compound, :edge, [{:var, "_"}, {:atom, :a}]}
+             )
 
       # Confirm other nodes have incoming edges
       assert PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :edge, [{:var, "_"}, {:atom, :b}]}
-      )
+               kb,
+               {:compound, :edge, [{:var, "_"}, {:atom, :b}]}
+             )
     end
 
     test "computes shortest path length", %{kb: kb} do
@@ -538,8 +575,10 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       # shortest_path(a, e, 2).
       # shortest_path(a, f, 3).
       shortest_paths = [
-        {:a, :b, 1}, {:a, :c, 1},
-        {:a, :d, 2}, {:a, :e, 2},
+        {:a, :b, 1},
+        {:a, :c, 1},
+        {:a, :d, 2},
+        {:a, :e, 2},
         {:a, :f, 3}
       ]
 
@@ -576,14 +615,17 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
         x = edge["X"]
         y = edge["Y"]
 
-        {:ok, cx} = PrismaticLogicProlog.find_first(
-          kb,
-          {:compound, :color, [x, {:var, "C"}]}
-        )
-        {:ok, cy} = PrismaticLogicProlog.find_first(
-          kb,
-          {:compound, :color, [y, {:var, "C"}]}
-        )
+        {:ok, cx} =
+          PrismaticLogicProlog.find_first(
+            kb,
+            {:compound, :color, [x, {:var, "C"}]}
+          )
+
+        {:ok, cy} =
+          PrismaticLogicProlog.find_first(
+            kb,
+            {:compound, :color, [y, {:var, "C"}]}
+          )
 
         assert cx["C"] != cy["C"]
       end
@@ -596,21 +638,29 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
 
   describe "Complex Unification Scenarios" do
     test "unifies deeply nested structures" do
-      term1 = {:compound, :f, [
-        {:compound, :g, [
-          {:compound, :h, [
-            {:compound, :i, [{:var, "X"}]}
-          ]}
-        ]}
-      ]}
+      term1 =
+        {:compound, :f,
+         [
+           {:compound, :g,
+            [
+              {:compound, :h,
+               [
+                 {:compound, :i, [{:var, "X"}]}
+               ]}
+            ]}
+         ]}
 
-      term2 = {:compound, :f, [
-        {:compound, :g, [
-          {:compound, :h, [
-            {:compound, :i, [{:atom, :deep_value}]}
-          ]}
-        ]}
-      ]}
+      term2 =
+        {:compound, :f,
+         [
+           {:compound, :g,
+            [
+              {:compound, :h,
+               [
+                 {:compound, :i, [{:atom, :deep_value}]}
+               ]}
+            ]}
+         ]}
 
       assert {:ok, %{"X" => {:atom, :deep_value}}} = Unification.unify(term1, term2)
     end
@@ -650,6 +700,7 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
         [{:var, "X"}, {:var, "X2"}, {:var, "X3"}],
         [{:var, "Y"}, {:var, "Y2"}]
       ]
+
       term2 = [
         [{:number, 1}, {:number, 2}, {:number, 3}],
         [{:number, 4}, {:number, 5}]
@@ -666,23 +717,29 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
 
     test "unifies compound terms with mixed variables" do
       # person(Name, age(X), address(city(Y), street(Z)))
-      term1 = {:compound, :person, [
-        {:var, "Name"},
-        {:compound, :age, [{:var, "X"}]},
-        {:compound, :address, [
-          {:compound, :city, [{:var, "Y"}]},
-          {:compound, :street, [{:var, "Z"}]}
-        ]}
-      ]}
+      term1 =
+        {:compound, :person,
+         [
+           {:var, "Name"},
+           {:compound, :age, [{:var, "X"}]},
+           {:compound, :address,
+            [
+              {:compound, :city, [{:var, "Y"}]},
+              {:compound, :street, [{:var, "Z"}]}
+            ]}
+         ]}
 
-      term2 = {:compound, :person, [
-        {:atom, :john},
-        {:compound, :age, [{:number, 30}]},
-        {:compound, :address, [
-          {:compound, :city, [{:atom, :prague}]},
-          {:compound, :street, [{:atom, :main_st}]}
-        ]}
-      ]}
+      term2 =
+        {:compound, :person,
+         [
+           {:atom, :john},
+           {:compound, :age, [{:number, 30}]},
+           {:compound, :address,
+            [
+              {:compound, :city, [{:atom, :prague}]},
+              {:compound, :street, [{:atom, :main_st}]}
+            ]}
+         ]}
 
       {:ok, subst} = Unification.unify(term1, term2)
 
@@ -695,16 +752,20 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
     test "applies substitution transitively" do
       # X = Y, Y = Z, Z = a => X = a
       {:ok, s1} = Unification.unify({:var, "X"}, {:var, "Y"})
-      {:ok, s2} = Unification.unify(
-        Unification.apply_substitution(s1, {:var, "Y"}),
-        {:var, "Z"}
-      )
+
+      {:ok, s2} =
+        Unification.unify(
+          Unification.apply_substitution(s1, {:var, "Y"}),
+          {:var, "Z"}
+        )
 
       combined = Map.merge(s1, s2)
-      {:ok, final} = Unification.unify(
-        Unification.apply_substitution(combined, {:var, "Z"}),
-        {:atom, :a}
-      )
+
+      {:ok, final} =
+        Unification.unify(
+          Unification.apply_substitution(combined, {:var, "Z"}),
+          {:atom, :a}
+        )
 
       all_subst = Map.merge(combined, final)
       result = Unification.apply_substitution(all_subst, {:var, "X"})
@@ -727,15 +788,19 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
     test "handles difference lists unification" do
       # Simplified difference list representation using compound terms
       # diff(list, hole) pattern
-      dl1 = {:compound, :diff, [
-        [{:number, 1}, {:number, 2}, {:number, 3}],
-        {:var, "H"}
-      ]}
+      dl1 =
+        {:compound, :diff,
+         [
+           [{:number, 1}, {:number, 2}, {:number, 3}],
+           {:var, "H"}
+         ]}
 
-      dl2 = {:compound, :diff, [
-        [{:number, 1}, {:number, 2}, {:number, 3}],
-        [{:number, 4}, {:number, 5}]
-      ]}
+      dl2 =
+        {:compound, :diff,
+         [
+           [{:number, 1}, {:number, 2}, {:number, 3}],
+           [{:number, 4}, {:number, 5}]
+         ]}
 
       {:ok, subst} = Unification.unify(dl1, dl2)
 
@@ -744,27 +809,35 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
 
     test "unifies binary tree structures" do
       # tree(tree(leaf(1), leaf(2)), tree(leaf(X), leaf(Y)))
-      term1 = {:compound, :tree, [
-        {:compound, :tree, [
-          {:compound, :leaf, [{:number, 1}]},
-          {:compound, :leaf, [{:number, 2}]}
-        ]},
-        {:compound, :tree, [
-          {:compound, :leaf, [{:var, "X"}]},
-          {:compound, :leaf, [{:var, "Y"}]}
-        ]}
-      ]}
+      term1 =
+        {:compound, :tree,
+         [
+           {:compound, :tree,
+            [
+              {:compound, :leaf, [{:number, 1}]},
+              {:compound, :leaf, [{:number, 2}]}
+            ]},
+           {:compound, :tree,
+            [
+              {:compound, :leaf, [{:var, "X"}]},
+              {:compound, :leaf, [{:var, "Y"}]}
+            ]}
+         ]}
 
-      term2 = {:compound, :tree, [
-        {:compound, :tree, [
-          {:compound, :leaf, [{:number, 1}]},
-          {:compound, :leaf, [{:number, 2}]}
-        ]},
-        {:compound, :tree, [
-          {:compound, :leaf, [{:number, 3}]},
-          {:compound, :leaf, [{:number, 4}]}
-        ]}
-      ]}
+      term2 =
+        {:compound, :tree,
+         [
+           {:compound, :tree,
+            [
+              {:compound, :leaf, [{:number, 1}]},
+              {:compound, :leaf, [{:number, 2}]}
+            ]},
+           {:compound, :tree,
+            [
+              {:compound, :leaf, [{:number, 3}]},
+              {:compound, :leaf, [{:number, 4}]}
+            ]}
+         ]}
 
       {:ok, subst} = Unification.unify(term1, term2)
 
@@ -786,6 +859,7 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
     test "simulates not_member using closed-world assumption", %{kb: kb} do
       # Instead of NAF, we use explicit not_in predicate
       list = [:a, :b, :c]
+
       for item <- list do
         PrismaticLogicProlog.assert(kb, {:compound, :in_list, [{:atom, item}]})
       end
@@ -800,6 +874,7 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       for x <- [1, 2, 3] do
         PrismaticLogicProlog.assert(kb, {:compound, :set_a, [{:number, x}]})
       end
+
       for x <- [4, 5, 6] do
         PrismaticLogicProlog.assert(kb, {:compound, :set_b, [{:number, x}]})
       end
@@ -819,15 +894,17 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       for x <- [1, 2, 3, 4, 5] do
         PrismaticLogicProlog.assert(kb, {:compound, :universe, [{:number, x}]})
       end
+
       for x <- [2, 4] do
         PrismaticLogicProlog.assert(kb, {:compound, :subset, [{:number, x}]})
       end
 
       # Find elements in universe but not in subset
-      diff = for x <- 1..5,
-                 PrismaticLogicProlog.exists?(kb, {:compound, :universe, [{:number, x}]}),
-                 not PrismaticLogicProlog.exists?(kb, {:compound, :subset, [{:number, x}]}),
-                 do: x
+      diff =
+        for x <- 1..5,
+            PrismaticLogicProlog.exists?(kb, {:compound, :universe, [{:number, x}]}),
+            not PrismaticLogicProlog.exists?(kb, {:compound, :subset, [{:number, x}]}),
+            do: x
 
       assert diff == [1, 3, 5]
     end
@@ -840,10 +917,12 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
 
       # Check each key appears exactly once
       for key <- [:x, :y, :z] do
-        count = PrismaticLogicProlog.count(
-          kb,
-          {:compound, :item, [{:atom, key}, {:var, "V"}]}
-        )
+        count =
+          PrismaticLogicProlog.count(
+            kb,
+            {:compound, :item, [{:atom, key}, {:var, "V"}]}
+          )
+
         assert count == 1
       end
     end
@@ -857,17 +936,21 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       PrismaticLogicProlog.assert(kb, {:compound, :exception, [{:atom, :op2}, {:atom, :error}]})
 
       # op1 has no exception
-      has_exception_1 = PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :exception, [{:atom, :op1}, {:var, "_"}]}
-      )
+      has_exception_1 =
+        PrismaticLogicProlog.exists?(
+          kb,
+          {:compound, :exception, [{:atom, :op1}, {:var, "_"}]}
+        )
+
       refute has_exception_1
 
       # op2 has exception
-      has_exception_2 = PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :exception, [{:atom, :op2}, {:var, "_"}]}
-      )
+      has_exception_2 =
+        PrismaticLogicProlog.exists?(
+          kb,
+          {:compound, :exception, [{:atom, :op2}, {:var, "_"}]}
+        )
+
       assert has_exception_2
     end
 
@@ -879,10 +962,11 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       PrismaticLogicProlog.assert(kb, {:compound, :forbidden, [{:atom, :delete}]})
 
       # Compute allowed actions
-      allowed = for action <- [:read, :write, :delete],
-                    PrismaticLogicProlog.exists?(kb, {:compound, :permitted, [{:atom, action}]}),
-                    not PrismaticLogicProlog.exists?(kb, {:compound, :forbidden, [{:atom, action}]}),
-                    do: action
+      allowed =
+        for action <- [:read, :write, :delete],
+            PrismaticLogicProlog.exists?(kb, {:compound, :permitted, [{:atom, action}]}),
+            not PrismaticLogicProlog.exists?(kb, {:compound, :forbidden, [{:atom, action}]}),
+            do: action
 
       assert :read in allowed
       assert :write in allowed
@@ -899,13 +983,19 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
 
       # tweety flies (not abnormal)
       is_bird_tweety = PrismaticLogicProlog.exists?(kb, {:compound, :bird, [{:atom, :tweety}]})
-      is_abnormal_tweety = PrismaticLogicProlog.exists?(kb, {:compound, :abnormal, [{:atom, :tweety}]})
+
+      is_abnormal_tweety =
+        PrismaticLogicProlog.exists?(kb, {:compound, :abnormal, [{:atom, :tweety}]})
+
       flies_tweety = is_bird_tweety and not is_abnormal_tweety
       assert flies_tweety
 
       # penguin doesn't fly (abnormal)
       is_bird_penguin = PrismaticLogicProlog.exists?(kb, {:compound, :bird, [{:atom, :penguin}]})
-      is_abnormal_penguin = PrismaticLogicProlog.exists?(kb, {:compound, :abnormal, [{:atom, :penguin}]})
+
+      is_abnormal_penguin =
+        PrismaticLogicProlog.exists?(kb, {:compound, :abnormal, [{:atom, :penguin}]})
+
       flies_penguin = is_bird_penguin and not is_abnormal_penguin
       refute flies_penguin
     end
@@ -913,6 +1003,7 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
     test "simulates minimum finding", %{kb: kb} do
       # Find minimum where no smaller element exists
       values = [5, 3, 8, 1, 9, 2]
+
       for v <- values do
         PrismaticLogicProlog.assert(kb, {:compound, :value, [{:number, v}]})
       end
@@ -926,12 +1017,13 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       end
 
       # Find minimum: value X where no Y exists with less_than(Y, X)
-      minimum = Enum.find(values, fn v ->
-        not PrismaticLogicProlog.exists?(
-          kb,
-          {:compound, :less_than, [{:var, "Y"}, {:number, v}]}
-        )
-      end)
+      minimum =
+        Enum.find(values, fn v ->
+          not PrismaticLogicProlog.exists?(
+            kb,
+            {:compound, :less_than, [{:var, "Y"}, {:number, v}]}
+          )
+        end)
 
       assert minimum == 1
     end
@@ -942,13 +1034,15 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       for x <- [1, 2, 3] do
         PrismaticLogicProlog.assert(kb, {:compound, :domain, [{:var, "X"}, {:number, x}]})
       end
+
       PrismaticLogicProlog.assert(kb, {:compound, :not_equal, [{:var, "X"}, {:number, 2}]})
 
       # Find valid values
-      valid = for x <- 1..3,
-                  PrismaticLogicProlog.exists?(kb, {:compound, :domain, [{:var, "X"}, {:number, x}]}),
-                  not (x == 2),
-                  do: x
+      valid =
+        for x <- 1..3,
+            PrismaticLogicProlog.exists?(kb, {:compound, :domain, [{:var, "X"}, {:number, x}]}),
+            not (x == 2),
+            do: x
 
       assert valid == [1, 3]
     end
@@ -962,10 +1056,11 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       # derived(X) :- base(X), not(excluded(X))
       PrismaticLogicProlog.assert(kb, {:compound, :excluded, [{:atom, :b}]})
 
-      derived = for x <- [:a, :b],
-                    PrismaticLogicProlog.exists?(kb, {:compound, :base, [{:atom, x}]}),
-                    not PrismaticLogicProlog.exists?(kb, {:compound, :excluded, [{:atom, x}]}),
-                    do: x
+      derived =
+        for x <- [:a, :b],
+            PrismaticLogicProlog.exists?(kb, {:compound, :base, [{:atom, x}]}),
+            not PrismaticLogicProlog.exists?(kb, {:compound, :excluded, [{:atom, x}]}),
+            do: x
 
       assert derived == [:a]
     end
@@ -989,10 +1084,11 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       end
 
       # Query should be fast
-      count = PrismaticLogicProlog.count(
-        kb,
-        {:compound, :item, [{:var, "N"}, {:var, "V"}]}
-      )
+      count =
+        PrismaticLogicProlog.count(
+          kb,
+          {:compound, :item, [{:var, "N"}, {:var, "V"}]}
+        )
 
       assert count == 1000
     end
@@ -1031,10 +1127,11 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       end
 
       # Count all parent relationships
-      count = PrismaticLogicProlog.count(
-        kb,
-        {:compound, :parent, [{:var, "P"}, {:var, "C"}]}
-      )
+      count =
+        PrismaticLogicProlog.count(
+          kb,
+          {:compound, :parent, [{:var, "P"}, {:var, "C"}]}
+        )
 
       assert count == 100
     end
@@ -1052,11 +1149,12 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       end
 
       # Query with one bound variable
-      solutions = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :triple, [{:number, 5}, {:var, "Y"}, {:var, "Z"}]},
-        limit: 1000
-      )
+      solutions =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :triple, [{:number, 5}, {:var, "Y"}, {:var, "Z"}]},
+          limit: 1000
+        )
 
       assert length(solutions) == 100
     end
@@ -1070,11 +1168,13 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       end
 
       # Request only 10 solutions
-      solutions = PrismaticLogicProlog.query(
-        kb,
-        {:compound, :num, [{:var, "X"}]},
-        limit: 10
-      ) |> Enum.to_list()
+      solutions =
+        PrismaticLogicProlog.query(
+          kb,
+          {:compound, :num, [{:var, "X"}]},
+          limit: 10
+        )
+        |> Enum.to_list()
 
       assert length(solutions) == 10
     end
@@ -1091,11 +1191,13 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       )
 
       # Should not hang due to depth limit
-      result = PrismaticLogicProlog.query(
-        kb,
-        {:compound, :inf, [{:atom, :a}]},
-        max_depth: 10
-      ) |> Enum.take(1)
+      result =
+        PrismaticLogicProlog.query(
+          kb,
+          {:compound, :inf, [{:atom, :a}]},
+          max_depth: 10
+        )
+        |> Enum.take(1)
 
       assert result == []
     end
@@ -1157,14 +1259,16 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       PrismaticLogicProlog.assert(kb, {:compound, :deep, [deep_10]})
 
       # Query with variable at depth
-      pattern = Enum.reduce(1..10, {:var, "X"}, fn i, acc ->
-        {:compound, String.to_atom("level_#{i}"), [acc]}
-      end)
+      pattern =
+        Enum.reduce(1..10, {:var, "X"}, fn i, acc ->
+          {:compound, String.to_atom("level_#{i}"), [acc]}
+        end)
 
-      {:ok, result} = PrismaticLogicProlog.find_first(
-        kb,
-        {:compound, :deep, [pattern]}
-      )
+      {:ok, result} =
+        PrismaticLogicProlog.find_first(
+          kb,
+          {:compound, :deep, [pattern]}
+        )
 
       assert result["X"] == {:atom, :base}
     end
@@ -1174,22 +1278,24 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       # Concurrent insertions
-      tasks = for i <- 1..100 do
-        Task.async(fn ->
-          PrismaticLogicProlog.assert(
-            kb,
-            {:compound, :concurrent, [{:number, i}]}
-          )
-        end)
-      end
+      tasks =
+        for i <- 1..100 do
+          Task.async(fn ->
+            PrismaticLogicProlog.assert(
+              kb,
+              {:compound, :concurrent, [{:number, i}]}
+            )
+          end)
+        end
 
       Task.await_many(tasks)
 
       # Verify all insertions
-      count = PrismaticLogicProlog.count(
-        kb,
-        {:compound, :concurrent, [{:var, "X"}]}
-      )
+      count =
+        PrismaticLogicProlog.count(
+          kb,
+          {:compound, :concurrent, [{:var, "X"}]}
+        )
 
       assert count == 100
     end

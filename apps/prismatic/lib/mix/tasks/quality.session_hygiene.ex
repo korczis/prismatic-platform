@@ -82,11 +82,11 @@ defmodule Mix.Tasks.Quality.SessionHygiene do
     display_results(results, opts)
 
     # Auto-actions if requested
-    if opts[:auto_compress] do
+    if Map.get(opts, :auto_compress) do
       auto_compress(results.large_sessions)
     end
 
-    if opts[:auto_archive] do
+    if Map.get(opts, :auto_archive) do
       auto_archive(results.old_sessions)
     end
 
@@ -95,17 +95,17 @@ defmodule Mix.Tasks.Quality.SessionHygiene do
     critical_violations = calculate_critical_violations(results)
 
     # Output JSON if requested
-    if opts[:json] do
+    if Map.get(opts, :json) do
       output_json(results, total_violations, critical_violations)
     end
 
     # Exit logic
     cond do
-      critical_violations > 0 and opts[:strict] ->
+      critical_violations > 0 and Map.get(opts, :strict) ->
         Mix.shell().error("❌ CRITICAL: #{critical_violations} critical violations found")
         exit({:shutdown, 2})
 
-      total_violations > 0 and opts[:strict] ->
+      total_violations > 0 and Map.get(opts, :strict) ->
         Mix.shell().error("❌ FAIL: #{total_violations} violations found")
         exit({:shutdown, 1})
 
@@ -278,7 +278,7 @@ defmodule Mix.Tasks.Quality.SessionHygiene do
     Mix.shell().info("")
 
     # Verbose statistics
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       display_verbose_stats(results)
     end
   end

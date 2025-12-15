@@ -53,57 +53,78 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   @enforce_keys [:id, :type, :decision, :confidence, :timestamp, :version]
   defstruct [
     # Core identification
-    :id,                    # Unique verdict identifier
-    :type,                  # Verdict type (see above)
-    :decision,              # Decision value (:accept, :reject, :undecidable, :escalate)
-    :confidence,            # Confidence score (0.0 - 1.0)
+    # Unique verdict identifier
+    :id,
+    # Verdict type (see above)
+    :type,
+    # Decision value (:accept, :reject, :undecidable, :escalate)
+    :decision,
+    # Confidence score (0.0 - 1.0)
+    :confidence,
 
     # Content and evidence
-    :claim,                 # Original claim being evaluated
-    :sources,               # Data source identifiers
-    :evidence,              # List of EpistemicIR evidence nodes
-    :reasoning,             # ReasoningTrace struct
+    # Original claim being evaluated
+    :claim,
+    # Data source identifiers
+    :sources,
+    # List of EpistemicIR evidence nodes
+    :evidence,
+    # ReasoningTrace struct
+    :reasoning,
 
     # Metrics and tracking
-    :metrics,               # VerdictMetrics struct
-    :context,               # Decision context
-    :dependencies,          # Related verdict IDs
+    # VerdictMetrics struct
+    :metrics,
+    # Decision context
+    :context,
+    # Related verdict IDs
+    :dependencies,
 
     # Audit and replay
-    :replay_data,           # Full replay information
-    :provenance,            # Source system tracking
-    :audit_trail,           # Decision step audit
+    # Full replay information
+    :replay_data,
+    # Source system tracking
+    :provenance,
+    # Decision step audit
+    :audit_trail,
 
     # Metadata
-    :timestamp,             # Decision timestamp
-    :version,               # Schema version
-    :metadata               # Additional metadata map
+    # Decision timestamp
+    :timestamp,
+    # Schema version
+    :version,
+    # Additional metadata map
+    :metadata
   ]
 
-  @type verdict_type :: :epistemic_claim_verification | :autonomous_implementation |
-                       :osint_assessment | :ui_interaction | :llm_reasoning
+  @type verdict_type ::
+          :epistemic_claim_verification
+          | :autonomous_implementation
+          | :osint_assessment
+          | :ui_interaction
+          | :llm_reasoning
 
   @type decision :: :accept | :reject | :undecidable | :escalate
 
   @type t :: %__MODULE__{
-    id: String.t(),
-    type: verdict_type(),
-    decision: decision(),
-    confidence: float(),
-    claim: String.t() | nil,
-    sources: [String.t()] | nil,
-    evidence: [EpistemicIR.t()] | nil,
-    reasoning: ReasoningTrace.t() | nil,
-    metrics: VerdictMetrics.t() | nil,
-    context: map() | nil,
-    dependencies: [String.t()] | nil,
-    replay_data: ReplayData.t() | nil,
-    provenance: map() | nil,
-    audit_trail: [map()] | nil,
-    timestamp: DateTime.t(),
-    version: String.t(),
-    metadata: map() | nil
-  }
+          id: String.t(),
+          type: verdict_type(),
+          decision: decision(),
+          confidence: float(),
+          claim: String.t() | nil,
+          sources: [String.t()] | nil,
+          evidence: [EpistemicIR.t()] | nil,
+          reasoning: ReasoningTrace.t() | nil,
+          metrics: VerdictMetrics.t() | nil,
+          context: map() | nil,
+          dependencies: [String.t()] | nil,
+          replay_data: ReplayData.t() | nil,
+          provenance: map() | nil,
+          audit_trail: [map()] | nil,
+          timestamp: DateTime.t(),
+          version: String.t(),
+          metadata: map() | nil
+        }
 
   # ============================================================================
   # VERDICT CREATION API
@@ -128,9 +149,10 @@ defmodule Prismatic.Epistemic.VerdictSchema do
     claim = Map.get(trinity_result, :claim, "Unknown claim")
 
     # Extract evidence from Trinity Bridge results
-    evidence = trinity_result
-               |> extract_trinity_evidence()
-               |> Enum.map(&EpistemicIR.from_trinity_result/1)
+    evidence =
+      trinity_result
+      |> extract_trinity_evidence()
+      |> Enum.map(&EpistemicIR.from_trinity_result/1)
 
     # Generate reasoning trace
     reasoning = ReasoningTrace.from_trinity_bridge(trinity_result)
@@ -180,9 +202,10 @@ defmodule Prismatic.Epistemic.VerdictSchema do
     claim = Map.get(autoevolve_result, :issue_title, "Autonomous implementation")
 
     # Create evidence from implementation steps
-    evidence = autoevolve_result
-               |> extract_autoevolve_evidence()
-               |> Enum.map(&EpistemicIR.from_autoevolve_result/1)
+    evidence =
+      autoevolve_result
+      |> extract_autoevolve_evidence()
+      |> Enum.map(&EpistemicIR.from_autoevolve_result/1)
 
     # Generate reasoning trace
     reasoning = ReasoningTrace.from_autoevolve(autoevolve_result)
@@ -231,9 +254,10 @@ defmodule Prismatic.Epistemic.VerdictSchema do
     claim = Map.get(osint_result, :assessment_claim, "OSINT assessment")
 
     # Extract intelligence evidence
-    evidence = osint_result
-               |> extract_osint_evidence()
-               |> Enum.map(&EpistemicIR.from_osint_result/1)
+    evidence =
+      osint_result
+      |> extract_osint_evidence()
+      |> Enum.map(&EpistemicIR.from_osint_result/1)
 
     reasoning = ReasoningTrace.from_osint(osint_result)
     metrics = VerdictMetrics.calculate_osint_metrics(osint_result, confidence)
@@ -275,9 +299,10 @@ defmodule Prismatic.Epistemic.VerdictSchema do
 
     claim = Map.get(ui_result, :interaction_claim, "UI interaction decision")
 
-    evidence = ui_result
-               |> extract_ui_evidence()
-               |> Enum.map(&EpistemicIR.from_ui_result/1)
+    evidence =
+      ui_result
+      |> extract_ui_evidence()
+      |> Enum.map(&EpistemicIR.from_ui_result/1)
 
     reasoning = ReasoningTrace.from_ui_interaction(ui_result)
     metrics = VerdictMetrics.calculate_ui_metrics(ui_result, confidence)
@@ -319,9 +344,10 @@ defmodule Prismatic.Epistemic.VerdictSchema do
 
     claim = Map.get(llm_result, :reasoning_claim, "LLM reasoning conclusion")
 
-    evidence = llm_result
-               |> extract_llm_evidence()
-               |> Enum.map(&EpistemicIR.from_llm_result/1)
+    evidence =
+      llm_result
+      |> extract_llm_evidence()
+      |> Enum.map(&EpistemicIR.from_llm_result/1)
 
     reasoning = ReasoningTrace.from_llm_reasoning(llm_result)
     metrics = VerdictMetrics.calculate_llm_metrics(llm_result, confidence)
@@ -372,36 +398,33 @@ defmodule Prismatic.Epistemic.VerdictSchema do
     {aggregate_decision, aggregate_confidence} = calculate_verdict_consensus(verdicts)
 
     # Combine all evidence
-    combined_evidence = verdicts
-                       |> Enum.flat_map(&(&1.evidence || []))
-                       |> Enum.uniq_by(&(&1.id))
+    combined_evidence =
+      verdicts
+      |> Enum.flat_map(&(&1.evidence || []))
+      |> Enum.uniq_by(& &1.id)
 
     # Merge reasoning traces
-    combined_reasoning = ReasoningTrace.merge_traces(
-      Enum.map(verdicts, &(&1.reasoning))
-    )
+    combined_reasoning = ReasoningTrace.merge_traces(Enum.map(verdicts, & &1.reasoning))
 
     # Aggregate metrics
-    combined_metrics = VerdictMetrics.aggregate_metrics(
-      Enum.map(verdicts, &(&1.metrics))
-    )
+    combined_metrics = VerdictMetrics.aggregate_metrics(Enum.map(verdicts, & &1.metrics))
 
     # Create aggregate replay data
-    aggregate_replay = ReplayData.aggregate_replays(
-      Enum.map(verdicts, &(&1.replay_data))
-    )
+    aggregate_replay = ReplayData.aggregate_replays(Enum.map(verdicts, & &1.replay_data))
 
     # Combine all sources
-    all_sources = verdicts
-                 |> Enum.flat_map(&(&1.sources || []))
-                 |> Enum.uniq()
+    all_sources =
+      verdicts
+      |> Enum.flat_map(&(&1.sources || []))
+      |> Enum.uniq()
 
     # Create dependency chain
-    verdict_dependencies = Enum.map(verdicts, &(&1.id))
+    verdict_dependencies = Enum.map(verdicts, & &1.id)
 
     %__MODULE__{
       id: id,
-      type: :epistemic_claim_verification, # Meta type for aggregated verdicts
+      # Meta type for aggregated verdicts
+      type: :epistemic_claim_verification,
       decision: aggregate_decision,
       confidence: aggregate_confidence,
       claim: Keyword.get(options, :claim, "Aggregated epistemic verdict"),
@@ -444,11 +467,12 @@ defmodule Prismatic.Epistemic.VerdictSchema do
     false_positive_score = calculate_false_positive_score(indicators)
     is_false_positive = false_positive_score > 0.7
 
-    {:ok, is_false_positive, %{
-      score: false_positive_score,
-      indicators: indicators,
-      recommendation: recommend_false_positive_action(false_positive_score)
-    }}
+    {:ok, is_false_positive,
+     %{
+       score: false_positive_score,
+       indicators: indicators,
+       recommendation: recommend_false_positive_action(false_positive_score)
+     }}
   end
 
   @doc """
@@ -463,15 +487,17 @@ defmodule Prismatic.Epistemic.VerdictSchema do
       source_diversity: assess_source_diversity(verdict)
     }
 
-    should_be_undecidable = not factors.evidence_sufficiency or
-                           not factors.confidence_threshold or
-                           not factors.reasoning_completeness
+    should_be_undecidable =
+      not factors.evidence_sufficiency or
+        not factors.confidence_threshold or
+        not factors.reasoning_completeness
 
-    {:ok, should_be_undecidable, %{
-      factors: factors,
-      current_decision: verdict.decision,
-      recommendation: recommend_undecidable_action(should_be_undecidable, verdict.decision)
-    }}
+    {:ok, should_be_undecidable,
+     %{
+       factors: factors,
+       current_decision: verdict.decision,
+       recommendation: recommend_undecidable_action(should_be_undecidable, verdict.decision)
+     }}
   end
 
   @doc """
@@ -489,27 +515,35 @@ defmodule Prismatic.Epistemic.VerdictSchema do
 
     requires_escalation = Enum.any?(escalation_triggers, fn {_key, value} -> value end)
 
-    {:ok, requires_escalation, %{
-      triggers: escalation_triggers,
-      escalation_priority: calculate_escalation_priority(escalation_triggers),
-      recommended_authority: recommend_escalation_authority(escalation_triggers)
-    }}
+    {:ok, requires_escalation,
+     %{
+       triggers: escalation_triggers,
+       escalation_priority: calculate_escalation_priority(escalation_triggers),
+       recommended_authority: recommend_escalation_authority(escalation_triggers)
+     }}
   end
 
   # ============================================================================
   # VALIDATION HELPERS
   # ============================================================================
 
-  @valid_types [:epistemic_claim_verification, :autonomous_implementation,
-                :osint_assessment, :ui_interaction, :llm_reasoning]
+  @valid_types [
+    :epistemic_claim_verification,
+    :autonomous_implementation,
+    :osint_assessment,
+    :ui_interaction,
+    :llm_reasoning
+  ]
 
   @valid_decisions [:accept, :reject, :undecidable, :escalate]
 
   @spec validate_type(String.t() | nil) :: {:ok, verdict_type()} | {:error, term()}
   defp validate_type(nil), do: {:error, :missing_type}
+
   defp validate_type(type_str) when is_binary(type_str) do
     try do
       atom_type = String.to_existing_atom(type_str)
+
       if atom_type in @valid_types do
         {:ok, atom_type}
       else
@@ -519,13 +553,16 @@ defmodule Prismatic.Epistemic.VerdictSchema do
       ArgumentError -> {:error, {:unknown_type, type_str}}
     end
   end
+
   defp validate_type(type), do: {:error, {:invalid_type_format, type}}
 
   @spec validate_decision(String.t() | nil) :: {:ok, decision()} | {:error, term()}
   defp validate_decision(nil), do: {:error, :missing_decision}
+
   defp validate_decision(decision_str) when is_binary(decision_str) do
     try do
       atom_decision = String.to_existing_atom(decision_str)
+
       if atom_decision in @valid_decisions do
         {:ok, atom_decision}
       else
@@ -535,6 +572,7 @@ defmodule Prismatic.Epistemic.VerdictSchema do
       ArgumentError -> {:error, {:unknown_decision, decision_str}}
     end
   end
+
   defp validate_decision(decision), do: {:error, {:invalid_decision_format, decision}}
 
   # VERDICT SERIALIZATION API
@@ -577,7 +615,6 @@ defmodule Prismatic.Epistemic.VerdictSchema do
          {:ok, timestamp} <- DateTime.from_iso8601(json_map["timestamp"]),
          {:ok, type} <- validate_type(json_map["type"]),
          {:ok, decision} <- validate_decision(json_map["decision"]) do
-
       verdict = %__MODULE__{
         id: json_map["id"],
         type: type,
@@ -611,6 +648,7 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   defp generate_verdict_id(prefix) do
     timestamp = System.system_time(:microsecond)
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
+
     "#{prefix}_#{Date.utc_today() |> Date.to_string() |> String.replace("-", "")}_#{timestamp}_#{random}"
   end
 
@@ -805,7 +843,7 @@ defmodule Prismatic.Epistemic.VerdictSchema do
       %{
         step: "verdict_aggregation",
         timestamp: DateTime.utc_now(),
-        input_verdicts: Enum.map(verdicts, &(&1.id)),
+        input_verdicts: Enum.map(verdicts, & &1.id),
         aggregation_method: "weighted_consensus",
         success: true
       }
@@ -818,27 +856,30 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   defp calculate_verdict_consensus(verdicts) do
     decision_weights = %{accept: 1.0, reject: -1.0, undecidable: 0.0, escalate: 0.5}
 
-    total_weighted_score = verdicts
-                          |> Enum.map(fn v ->
-                            weight = Map.get(decision_weights, v.decision, 0.0)
-                            weight * v.confidence
-                          end)
-                          |> Enum.sum()
+    total_weighted_score =
+      verdicts
+      |> Enum.map(fn v ->
+        weight = Map.get(decision_weights, v.decision, 0.0)
+        weight * v.confidence
+      end)
+      |> Enum.sum()
 
-    total_weight = verdicts
-                  |> Enum.map(&(&1.confidence))
-                  |> Enum.sum()
+    total_weight =
+      verdicts
+      |> Enum.map(& &1.confidence)
+      |> Enum.sum()
 
     count = length(verdicts)
     average_confidence = if count > 0, do: total_weight / count, else: 0.0
     normalized_score = if total_weight > 0, do: total_weighted_score / total_weight, else: 0.0
 
-    decision = cond do
-      normalized_score > 0.7 -> :accept
-      normalized_score < -0.7 -> :reject
-      average_confidence < 0.5 -> :escalate
-      true -> :undecidable
-    end
+    decision =
+      cond do
+        normalized_score > 0.7 -> :accept
+        normalized_score < -0.7 -> :reject
+        average_confidence < 0.5 -> :escalate
+        true -> :undecidable
+      end
 
     {decision, average_confidence}
   end
@@ -851,11 +892,13 @@ defmodule Prismatic.Epistemic.VerdictSchema do
 
   # Serialization helpers
   defp serialize_evidence(nil), do: nil
+
   defp serialize_evidence(evidence) when is_list(evidence) do
     Enum.map(evidence, &EpistemicIR.to_map/1)
   end
 
   defp deserialize_evidence(nil), do: nil
+
   defp deserialize_evidence(evidence_maps) when is_list(evidence_maps) do
     Enum.map(evidence_maps, &EpistemicIR.from_map/1)
   end
@@ -888,20 +931,22 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   end
 
   defp check_evidence_contradiction(%{evidence: nil}), do: false
+
   defp check_evidence_contradiction(%{evidence: evidence}) do
     # Simple heuristic: check if evidence contains contradictory claims
-    evidence_types = Enum.map(evidence, &(&1.type))
+    evidence_types = Enum.map(evidence, & &1.type)
     Enum.count(Enum.uniq(evidence_types)) != Enum.count(evidence_types)
   end
 
   defp check_reasoning_gaps(%{reasoning: nil}), do: true
+
   defp check_reasoning_gaps(%{reasoning: reasoning}) do
     ReasoningTrace.has_logical_gaps?(reasoning)
   end
 
   defp check_temporal_inconsistency(%{timestamp: timestamp, evidence: evidence}) do
     if is_list(evidence) do
-      evidence_timestamps = Enum.map(evidence, &(&1.timestamp))
+      evidence_timestamps = Enum.map(evidence, & &1.timestamp)
       Enum.any?(evidence_timestamps, fn et -> DateTime.diff(timestamp, et, :minute) > 60 end)
     else
       false
@@ -909,6 +954,7 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   end
 
   defp check_source_reliability(%{sources: nil}), do: false
+
   defp check_source_reliability(%{sources: sources}) do
     unreliable_sources = ["unknown", "unverified", "test"]
     Enum.any?(sources, &(&1 in unreliable_sources))
@@ -942,6 +988,7 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   defp assess_evidence_sufficiency(_), do: true
 
   defp assess_reasoning_completeness(%{reasoning: nil}), do: false
+
   defp assess_reasoning_completeness(%{reasoning: reasoning}) do
     ReasoningTrace.is_complete?(reasoning)
   end
@@ -950,7 +997,9 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   defp assess_source_diversity(%{sources: sources}) when length(sources) < 2, do: false
   defp assess_source_diversity(_), do: true
 
-  defp recommend_undecidable_action(true, current) when current != :undecidable, do: "change_to_undecidable"
+  defp recommend_undecidable_action(true, current) when current != :undecidable,
+    do: "change_to_undecidable"
+
   defp recommend_undecidable_action(false, :undecidable), do: "reevaluate_decision"
   defp recommend_undecidable_action(_, _), do: "maintain_current"
 
@@ -962,6 +1011,7 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   end
 
   defp check_conflicting_evidence(%{evidence: nil}), do: false
+
   defp check_conflicting_evidence(%{evidence: evidence}) do
     # Check if evidence contains contradictory claims
     length(evidence) > 1 and check_evidence_contradiction(%{evidence: evidence})
@@ -974,7 +1024,8 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   end
 
   defp check_safety_critical(%{type: type}) do
-    type in [:autonomous_implementation] # Autoevolve decisions may affect system safety
+    # Autoevolve decisions may affect system safety
+    type in [:autonomous_implementation]
   end
 
   defp calculate_escalation_priority(triggers) do

@@ -322,7 +322,7 @@ defmodule Darwinization.Evolution.Pipeline do
   # Phase 1: Parent Selection
 
   defp select_parent_lineages(task_type, opts, config) do
-    parent_count = opts[:parent_count]
+    parent_count = Map.get(opts, :parent_count)
 
     # Get active and experimental lineages
     lineages = DarwinEngine.list_lineages(
@@ -388,7 +388,7 @@ defmodule Darwinization.Evolution.Pipeline do
   # Phase 2: Variant Generation
 
   defp generate_variants(parents, opts, config) do
-    variants_per_parent = opts[:variants_per_parent]
+    variants_per_parent = Map.get(opts, :variants_per_parent)
 
     all_variants = Enum.flat_map(parents, fn parent ->
       case parent.ir_case_ref do
@@ -418,8 +418,8 @@ defmodule Darwinization.Evolution.Pipeline do
   # Phase 3: Evaluation
 
   defp evaluate_variants(variants, opts, config) do
-    evaluation_mode = opts[:evaluation_mode]
-    max_evaluations = opts[:max_evaluations]
+    evaluation_mode = Map.get(opts, :evaluation_mode)
+    max_evaluations = Map.get(opts, :max_evaluations)
 
     # Limit evaluations
     to_evaluate = Enum.take(variants, max_evaluations)

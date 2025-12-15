@@ -72,6 +72,7 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
   require Logger
 
   alias Prismatic.Neural.PatternEngine
+
   # alias Prismatic.Mycelium.Hypergraph.Engine, as: HypergraphEngine # Unused alias - commented out
 
   # Configuration
@@ -96,33 +97,33 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
   ]
 
   @type intelligence_event :: %{
-    id: String.t(),
-    source_type: atom(),
-    source_id: String.t(),
-    timestamp: DateTime.t(),
-    data: map(),
-    metadata: map(),
-    correlation_id: String.t() | nil
-  }
+          id: String.t(),
+          source_type: atom(),
+          source_id: String.t(),
+          timestamp: DateTime.t(),
+          data: map(),
+          metadata: map(),
+          correlation_id: String.t() | nil
+        }
 
   @type fused_intelligence :: %{
-    id: String.t(),
-    sources: [String.t()],
-    correlation_score: float(),
-    aggregated_data: map(),
-    detected_patterns: [map()],
-    enrichments: map(),
-    timestamp: DateTime.t()
-  }
+          id: String.t(),
+          sources: [String.t()],
+          correlation_score: float(),
+          aggregated_data: map(),
+          detected_patterns: [map()],
+          enrichments: map(),
+          timestamp: DateTime.t()
+        }
 
   @type cep_pattern :: %{
-    id: String.t(),
-    name: String.t(),
-    conditions: [map()],
-    window_ms: pos_integer(),
-    action: atom(),
-    priority: atom()
-  }
+          id: String.t(),
+          name: String.t(),
+          conditions: [map()],
+          window_ms: pos_integer(),
+          action: atom(),
+          priority: atom()
+        }
 
   # ============================================================================
   # Client API
@@ -185,7 +186,8 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
 
   - `{:ok, [fused_intelligence]}` - Matching fused intelligence
   """
-  @spec get_fused_intelligence(map(), keyword()) :: {:ok, [fused_intelligence()]} | {:error, term()}
+  @spec get_fused_intelligence(map(), keyword()) ::
+          {:ok, [fused_intelligence()]} | {:error, term()}
   def get_fused_intelligence(query \\ %{}, opts \\ []) do
     GenServer.call(__MODULE__, {:get_fused_intelligence, query, opts}, 30_000)
   end
@@ -317,22 +319,25 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
       end
 
     # Add to correlation buffer
-    new_correlation_buffer = add_to_correlation_buffer(state.correlation_buffer, event, state.config)
+    new_correlation_buffer =
+      add_to_correlation_buffer(state.correlation_buffer, event, state.config)
 
     # Check CEP patterns
     cep_matches = check_cep_patterns(event, state.cep_patterns, new_correlation_buffer)
     notify_cep_matches(cep_matches, state.subscribers)
 
-    new_metrics = %{state.metrics |
-      events_ingested: state.metrics.events_ingested + 1,
-      events_fused: state.metrics.events_fused + flush_count,
-      cep_matches: state.metrics.cep_matches + length(cep_matches)
+    new_metrics = %{
+      state.metrics
+      | events_ingested: state.metrics.events_ingested + 1,
+        events_fused: state.metrics.events_fused + flush_count,
+        cep_matches: state.metrics.cep_matches + length(cep_matches)
     }
 
-    new_state = %{state |
-      pending_events: flushed_pending,
-      correlation_buffer: new_correlation_buffer,
-      metrics: new_metrics
+    new_state = %{
+      state
+      | pending_events: flushed_pending,
+        correlation_buffer: new_correlation_buffer,
+        metrics: new_metrics
     }
 
     {:reply, {:ok, event.id}, new_state}
@@ -340,19 +345,21 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
 
   @impl true
   def handle_call({:ingest_batch, events}, _from, state) do
-    {new_state, count} = Enum.reduce(events, {state, 0}, fn {source_type, data}, {s, c} ->
-      if source_type in @source_types do
-        event = create_event(source_type, data)
-        new_pending = :queue.in(event, s.pending_events)
-        new_buffer = add_to_correlation_buffer(s.correlation_buffer, event, s.config)
-        {%{s | pending_events: new_pending, correlation_buffer: new_buffer}, c + 1}
-      else
-        {s, c}
-      end
-    end)
+    {new_state, count} =
+      Enum.reduce(events, {state, 0}, fn {source_type, data}, {s, c} ->
+        if source_type in @source_types do
+          event = create_event(source_type, data)
+          new_pending = :queue.in(event, s.pending_events)
+          new_buffer = add_to_correlation_buffer(s.correlation_buffer, event, s.config)
+          {%{s | pending_events: new_pending, correlation_buffer: new_buffer}, c + 1}
+        else
+          {s, c}
+        end
+      end)
 
-    new_metrics = %{new_state.metrics |
-      events_ingested: new_state.metrics.events_ingested + count
+    new_metrics = %{
+      new_state.metrics
+      | events_ingested: new_state.metrics.events_ingested + count
     }
 
     {:reply, {:ok, count}, %{new_state | metrics: new_metrics}}
@@ -392,9 +399,10 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
   def handle_call(:flush, _from, state) do
     {new_pending, flush_count} = process_pending_batch(state.pending_events, state)
 
-    new_metrics = %{state.metrics |
-      events_fused: state.metrics.events_fused + flush_count,
-      flush_count: state.metrics.flush_count + 1
+    new_metrics = %{
+      state.metrics
+      | events_fused: state.metrics.events_fused + flush_count,
+        flush_count: state.metrics.flush_count + 1
     }
 
     {:reply, {:ok, flush_count}, %{state | pending_events: new_pending, metrics: new_metrics}}
@@ -415,8 +423,9 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
     # Try to integrate with Neural PatternEngine
     integrate_with_neural(correlations)
 
-    new_metrics = %{state.metrics |
-      correlations_found: state.metrics.correlations_found + length(correlations)
+    new_metrics = %{
+      state.metrics
+      | correlations_found: state.metrics.correlations_found + length(correlations)
     }
 
     {:reply, {:ok, correlations}, %{state | correlation_buffer: new_buffer, metrics: new_metrics}}
@@ -427,11 +436,12 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
     stats = %{
       engine_id: state.engine_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       pending_count: :queue.len(state.pending_events),
       correlation_buffer_size: map_size(state.correlation_buffer),
@@ -465,9 +475,10 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
   def handle_info(:flush, state) do
     {new_pending, flush_count} = process_pending_batch(state.pending_events, state)
 
-    new_metrics = %{state.metrics |
-      events_fused: state.metrics.events_fused + flush_count,
-      flush_count: state.metrics.flush_count + 1
+    new_metrics = %{
+      state.metrics
+      | events_fused: state.metrics.events_fused + flush_count,
+        flush_count: state.metrics.flush_count + 1
     }
 
     schedule_flush(state.config.flush_interval_ms)
@@ -486,8 +497,9 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
     notify_correlations(correlations, state.subscribers)
     integrate_with_neural(correlations)
 
-    new_metrics = %{state.metrics |
-      correlations_found: state.metrics.correlations_found + length(correlations)
+    new_metrics = %{
+      state.metrics
+      | correlations_found: state.metrics.correlations_found + length(correlations)
     }
 
     schedule_correlation()
@@ -518,11 +530,12 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
       {queue, 0}
     else
       # Process events through fusion pipeline
-      fused_count = Enum.count(events, fn event ->
-        fused = fuse_event(event)
-        :ets.insert(@ets_table, {fused.id, fused})
-        true
-      end)
+      fused_count =
+        Enum.count(events, fn event ->
+          fused = fuse_event(event)
+          :ets.insert(@ets_table, {fused.id, fused})
+          true
+        end)
 
       {:queue.new(), fused_count}
     end
@@ -554,13 +567,15 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
 
   defp add_to_correlation_buffer(buffer, event, config) do
     # Group events by time window
-    window_key = div(DateTime.to_unix(event.timestamp, :millisecond), config.correlation_window_ms)
+    window_key =
+      div(DateTime.to_unix(event.timestamp, :millisecond), config.correlation_window_ms)
 
     current_events = Map.get(buffer, window_key, [])
     new_events = [event | Enum.take(current_events, 999)]
 
     # Keep only recent windows
-    now_window = div(DateTime.to_unix(DateTime.utc_now(), :millisecond), config.correlation_window_ms)
+    now_window =
+      div(DateTime.to_unix(DateTime.utc_now(), :millisecond), config.correlation_window_ms)
 
     buffer
     |> Map.put(window_key, new_events)
@@ -570,9 +585,10 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
 
   defp perform_correlation(buffer, _state) do
     # Get all recent events
-    all_events = buffer
-    |> Map.values()
-    |> List.flatten()
+    all_events =
+      buffer
+      |> Map.values()
+      |> List.flatten()
 
     if length(all_events) < 2 do
       {[], buffer}
@@ -620,18 +636,20 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
 
     if map_size(by_type) >= 2 do
       # Create correlation if we have events from multiple source types
-      [%{
-        id: "fused-multi-#{generate_event_id()}",
-        sources: Enum.map(events, & &1.source_id) |> Enum.uniq(),
-        correlation_score: 0.5 + (map_size(by_type) * 0.1),
-        aggregated_data: aggregate_event_data(events),
-        detected_patterns: [],
-        enrichments: %{
-          source_type_diversity: map_size(by_type),
-          cross_source_correlation: true
-        },
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }]
+      [
+        %{
+          id: "fused-multi-#{generate_event_id()}",
+          sources: Enum.map(events, & &1.source_id) |> Enum.uniq(),
+          correlation_score: 0.5 + map_size(by_type) * 0.1,
+          aggregated_data: aggregate_event_data(events),
+          detected_patterns: [],
+          enrichments: %{
+            source_type_diversity: map_size(by_type),
+            cross_source_correlation: true
+          },
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      ]
     else
       []
     end
@@ -642,7 +660,8 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
     event_count_score = min(length(events) / 10.0, 0.4)
     source_diversity = events |> Enum.map(& &1.source_type) |> Enum.uniq() |> length()
     diversity_score = min(source_diversity / 5.0, 0.3)
-    temporal_score = 0.3  # Assume good temporal correlation
+    # Assume good temporal correlation
+    temporal_score = 0.3
 
     min(event_count_score + diversity_score + temporal_score, 1.0)
   end
@@ -662,18 +681,20 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
     patterns = []
 
     # Detect repeated types
-    patterns = if length(type_sequence) != length(Enum.uniq(type_sequence)) do
-      [%{type: :repetition, evidence: "Repeated source types detected"}] ++ patterns
-    else
-      patterns
-    end
+    patterns =
+      if length(type_sequence) != length(Enum.uniq(type_sequence)) do
+        [%{type: :repetition, evidence: "Repeated source types detected"}] ++ patterns
+      else
+        patterns
+      end
 
     # Detect multi-source patterns
-    patterns = if length(Enum.uniq(type_sequence)) >= 3 do
-      [%{type: :multi_source, evidence: "Events from 3+ source types"}] ++ patterns
-    else
-      patterns
-    end
+    patterns =
+      if length(Enum.uniq(type_sequence)) >= 3 do
+        [%{type: :multi_source, evidence: "Events from 3+ source types"}] ++ patterns
+      else
+        patterns
+      end
 
     patterns
   end
@@ -796,11 +817,12 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
   end
 
   defp calculate_throughput(state) do
-    uptime_seconds = DateTime.diff(
-      DateTime.utc_now() |> DateTime.truncate(:second),
-      state.started_at,
-      :second
-    )
+    uptime_seconds =
+      DateTime.diff(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        state.started_at,
+        :second
+      )
 
     if uptime_seconds > 0 do
       %{

@@ -96,42 +96,42 @@ defmodule Prismatic.Collective.SwarmCoordinator do
   @type swarm_type :: :pso | :abc | :aco | :firefly | :cuckoo
 
   @type particle :: %{
-    id: String.t(),
-    position: [float()],
-    velocity: [float()],
-    personal_best_position: [float()],
-    personal_best_fitness: float(),
-    fitness: float()
-  }
+          id: String.t(),
+          position: [float()],
+          velocity: [float()],
+          personal_best_position: [float()],
+          personal_best_fitness: float(),
+          fitness: float()
+        }
 
   @type swarm :: %{
-    id: String.t(),
-    type: swarm_type(),
-    particles: [particle()],
-    global_best_position: [float()],
-    global_best_fitness: float(),
-    dimensions: non_neg_integer(),
-    iteration: non_neg_integer(),
-    config: map()
-  }
+          id: String.t(),
+          type: swarm_type(),
+          particles: [particle()],
+          global_best_position: [float()],
+          global_best_fitness: float(),
+          dimensions: non_neg_integer(),
+          iteration: non_neg_integer(),
+          config: map()
+        }
 
   @type bee :: %{
-    id: String.t(),
-    type: :employed | :onlooker | :scout,
-    food_source: [float()],
-    fitness: float(),
-    trial_count: non_neg_integer()
-  }
+          id: String.t(),
+          type: :employed | :onlooker | :scout,
+          food_source: [float()],
+          fitness: float(),
+          trial_count: non_neg_integer()
+        }
 
   @type optimization_result :: %{
-    id: String.t(),
-    swarm_type: swarm_type(),
-    best_position: [float()],
-    best_fitness: float(),
-    iterations: non_neg_integer(),
-    convergence_history: [float()],
-    completed_at: DateTime.t()
-  }
+          id: String.t(),
+          swarm_type: swarm_type(),
+          best_position: [float()],
+          best_fitness: float(),
+          iterations: non_neg_integer(),
+          convergence_history: [float()],
+          completed_at: DateTime.t()
+        }
 
   # ============================================================================
   # Client API
@@ -347,11 +347,12 @@ defmodule Prismatic.Collective.SwarmCoordinator do
     stats = %{
       coordinator_id: state.coordinator_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       active_swarms: map_size(state.swarms),
       global_best: state.global_best,
@@ -372,20 +373,21 @@ defmodule Prismatic.Collective.SwarmCoordinator do
     fitness_fn = Map.get(config, :fitness_function, &default_fitness/1)
 
     # Initialize particles
-    particles = Enum.map(1..num_particles, fn i ->
-      position = random_position(dimensions, bounds)
-      velocity = random_velocity(dimensions)
-      fitness = fitness_fn.(position)
+    particles =
+      Enum.map(1..num_particles, fn i ->
+        position = random_position(dimensions, bounds)
+        velocity = random_velocity(dimensions)
+        fitness = fitness_fn.(position)
 
-      %{
-        id: "particle-#{i}",
-        position: position,
-        velocity: velocity,
-        personal_best_position: position,
-        personal_best_fitness: fitness,
-        fitness: fitness
-      }
-    end)
+        %{
+          id: "particle-#{i}",
+          position: position,
+          velocity: velocity,
+          personal_best_position: position,
+          personal_best_fitness: fitness,
+          fitness: fitness
+        }
+      end)
 
     # Find global best
     best_particle = Enum.max_by(particles, & &1.fitness)
@@ -450,13 +452,14 @@ defmodule Prismatic.Collective.SwarmCoordinator do
         max_iterations = Keyword.get(opts, :max_iterations, state.config.default_iterations)
         target_fitness = Keyword.get(opts, :target_fitness, nil)
 
-        {final_swarm, convergence_history} = run_optimization_loop(
-          swarm,
-          max_iterations,
-          target_fitness,
-          state.config,
-          []
-        )
+        {final_swarm, convergence_history} =
+          run_optimization_loop(
+            swarm,
+            max_iterations,
+            target_fitness,
+            state.config,
+            []
+          )
 
         result = %{
           id: generate_result_id(),
@@ -472,36 +475,41 @@ defmodule Prismatic.Collective.SwarmCoordinator do
         new_swarms = Map.put(state.swarms, swarm_id, final_swarm)
 
         # Update global best
-        new_global_best = if is_nil(state.global_best) or
-                            final_swarm.global_best_fitness > state.global_best.fitness do
-          %{
-            position: final_swarm.global_best_position,
-            fitness: final_swarm.global_best_fitness,
-            swarm_id: swarm_id
-          }
-        else
-          state.global_best
-        end
+        new_global_best =
+          if is_nil(state.global_best) or
+               final_swarm.global_best_fitness > state.global_best.fitness do
+            %{
+              position: final_swarm.global_best_position,
+              fitness: final_swarm.global_best_fitness,
+              swarm_id: swarm_id
+            }
+          else
+            state.global_best
+          end
 
         # Update metrics
-        new_metrics = %{state.metrics |
-          optimizations_completed: state.metrics.optimizations_completed + 1,
-          total_iterations: state.metrics.total_iterations + final_swarm.iteration,
-          best_fitness_achieved: max(
-            state.metrics.best_fitness_achieved,
-            final_swarm.global_best_fitness
-          )
+        new_metrics = %{
+          state.metrics
+          | optimizations_completed: state.metrics.optimizations_completed + 1,
+            total_iterations: state.metrics.total_iterations + final_swarm.iteration,
+            best_fitness_achieved:
+              max(
+                state.metrics.best_fitness_achieved,
+                final_swarm.global_best_fitness
+              )
         }
 
         # Update history
         new_history = [result | Enum.take(state.optimization_history, 99)]
 
-        {:ok, result, %{state |
-          swarms: new_swarms,
-          global_best: new_global_best,
-          metrics: new_metrics,
-          optimization_history: new_history
-        }}
+        {:ok, result,
+         %{
+           state
+           | swarms: new_swarms,
+             global_best: new_global_best,
+             metrics: new_metrics,
+             optimization_history: new_history
+         }}
     end
   end
 
@@ -528,66 +536,75 @@ defmodule Prismatic.Collective.SwarmCoordinator do
     c2 = config.social_c
 
     # Update each particle
-    updated_particles = Enum.map(swarm.particles, fn particle ->
-      # Update velocity
-      r1 = :rand.uniform()
-      r2 = :rand.uniform()
+    updated_particles =
+      Enum.map(swarm.particles, fn particle ->
+        # Update velocity
+        r1 = :rand.uniform()
+        r2 = :rand.uniform()
 
-      new_velocity = Enum.zip([
-        particle.velocity,
-        particle.position,
-        particle.personal_best_position,
-        swarm.global_best_position
-      ])
-      |> Enum.map(fn {v, x, p_best, g_best} ->
-        new_v = w * v +
+        new_velocity =
+          Enum.zip([
+            particle.velocity,
+            particle.position,
+            particle.personal_best_position,
+            swarm.global_best_position
+          ])
+          |> Enum.map(fn {v, x, p_best, g_best} ->
+            new_v =
+              w * v +
                 c1 * r1 * (p_best - x) +
                 c2 * r2 * (g_best - x)
-        # Clamp velocity
-        max(-@velocity_clamp * (ub - lb), min(@velocity_clamp * (ub - lb), new_v))
+
+            # Clamp velocity
+            max(-@velocity_clamp * (ub - lb), min(@velocity_clamp * (ub - lb), new_v))
+          end)
+
+        # Update position
+        new_position =
+          Enum.zip(particle.position, new_velocity)
+          |> Enum.map(fn {x, v} ->
+            new_x = x + v
+            # Enforce bounds
+            max(lb, min(ub, new_x))
+          end)
+
+        # Evaluate fitness
+        new_fitness = fitness_fn.(new_position)
+
+        # Update personal best
+        {new_p_best_pos, new_p_best_fit} =
+          if new_fitness > particle.personal_best_fitness do
+            {new_position, new_fitness}
+          else
+            {particle.personal_best_position, particle.personal_best_fitness}
+          end
+
+        %{
+          particle
+          | position: new_position,
+            velocity: new_velocity,
+            fitness: new_fitness,
+            personal_best_position: new_p_best_pos,
+            personal_best_fitness: new_p_best_fit
+        }
       end)
-
-      # Update position
-      new_position = Enum.zip(particle.position, new_velocity)
-      |> Enum.map(fn {x, v} ->
-        new_x = x + v
-        # Enforce bounds
-        max(lb, min(ub, new_x))
-      end)
-
-      # Evaluate fitness
-      new_fitness = fitness_fn.(new_position)
-
-      # Update personal best
-      {new_p_best_pos, new_p_best_fit} = if new_fitness > particle.personal_best_fitness do
-        {new_position, new_fitness}
-      else
-        {particle.personal_best_position, particle.personal_best_fitness}
-      end
-
-      %{particle |
-        position: new_position,
-        velocity: new_velocity,
-        fitness: new_fitness,
-        personal_best_position: new_p_best_pos,
-        personal_best_fitness: new_p_best_fit
-      }
-    end)
 
     # Update global best
     best_particle = Enum.max_by(updated_particles, & &1.fitness)
 
-    {new_g_best_pos, new_g_best_fit} = if best_particle.fitness > swarm.global_best_fitness do
-      {best_particle.position, best_particle.fitness}
-    else
-      {swarm.global_best_position, swarm.global_best_fitness}
-    end
+    {new_g_best_pos, new_g_best_fit} =
+      if best_particle.fitness > swarm.global_best_fitness do
+        {best_particle.position, best_particle.fitness}
+      else
+        {swarm.global_best_position, swarm.global_best_fitness}
+      end
 
-    %{swarm |
-      particles: updated_particles,
-      global_best_position: new_g_best_pos,
-      global_best_fitness: new_g_best_fit,
-      iteration: swarm.iteration + 1
+    %{
+      swarm
+      | particles: updated_particles,
+        global_best_position: new_g_best_pos,
+        global_best_fitness: new_g_best_fit,
+        iteration: swarm.iteration + 1
     }
   end
 
@@ -605,30 +622,35 @@ defmodule Prismatic.Collective.SwarmCoordinator do
     max_iterations = Map.get(config, :max_iterations, 100)
     bounds = Map.get(config, :bounds, {-10.0, 10.0})
     fitness_fn = Map.get(config, :fitness_function, &default_fitness/1)
-    limit = Map.get(config, :limit, 10)  # Abandonment limit
+    # Abandonment limit
+    limit = Map.get(config, :limit, 10)
 
     # Initialize food sources (employed bees)
     employed_count = div(colony_size, 2)
-    food_sources = Enum.map(1..employed_count, fn i ->
-      position = random_position(dimensions, bounds)
-      %{
-        id: "bee-#{i}",
-        type: :employed,
-        food_source: position,
-        fitness: fitness_fn.(position),
-        trial_count: 0
-      }
-    end)
+
+    food_sources =
+      Enum.map(1..employed_count, fn i ->
+        position = random_position(dimensions, bounds)
+
+        %{
+          id: "bee-#{i}",
+          type: :employed,
+          food_source: position,
+          fitness: fitness_fn.(position),
+          trial_count: 0
+        }
+      end)
 
     # Run ABC algorithm
-    {final_sources, history} = run_abc_iterations(
-      food_sources,
-      max_iterations,
-      fitness_fn,
-      bounds,
-      limit,
-      []
-    )
+    {final_sources, history} =
+      run_abc_iterations(
+        food_sources,
+        max_iterations,
+        fitness_fn,
+        bounds,
+        limit,
+        []
+      )
 
     # Find best solution
     best = Enum.max_by(final_sources, & &1.fitness)
@@ -643,8 +665,9 @@ defmodule Prismatic.Collective.SwarmCoordinator do
       completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    new_metrics = %{state.metrics |
-      optimizations_completed: state.metrics.optimizations_completed + 1
+    new_metrics = %{
+      state.metrics
+      | optimizations_completed: state.metrics.optimizations_completed + 1
     }
 
     {:ok, result, %{state | metrics: new_metrics}}
@@ -656,47 +679,54 @@ defmodule Prismatic.Collective.SwarmCoordinator do
 
   defp run_abc_iterations(sources, remaining, fitness_fn, bounds, limit, history) do
     # Employed bee phase
-    sources_after_employed = Enum.map(sources, fn bee ->
-      new_source = search_neighbor(bee.food_source, sources, bounds)
-      new_fitness = fitness_fn.(new_source)
-
-      if new_fitness > bee.fitness do
-        %{bee | food_source: new_source, fitness: new_fitness, trial_count: 0}
-      else
-        %{bee | trial_count: bee.trial_count + 1}
-      end
-    end)
-
-    # Onlooker bee phase (probability-based selection)
-    total_fitness = Enum.sum(Enum.map(sources_after_employed, & &1.fitness))
-    probabilities = Enum.map(sources_after_employed, fn bee ->
-      if total_fitness > 0, do: bee.fitness / total_fitness, else: 1.0 / length(sources_after_employed)
-    end)
-
-    sources_after_onlooker = Enum.map(Enum.zip(sources_after_employed, probabilities), fn {bee, prob} ->
-      if :rand.uniform() < prob do
-        new_source = search_neighbor(bee.food_source, sources_after_employed, bounds)
+    sources_after_employed =
+      Enum.map(sources, fn bee ->
+        new_source = search_neighbor(bee.food_source, sources, bounds)
         new_fitness = fitness_fn.(new_source)
 
         if new_fitness > bee.fitness do
           %{bee | food_source: new_source, fitness: new_fitness, trial_count: 0}
         else
+          %{bee | trial_count: bee.trial_count + 1}
+        end
+      end)
+
+    # Onlooker bee phase (probability-based selection)
+    total_fitness = Enum.sum(Enum.map(sources_after_employed, & &1.fitness))
+
+    probabilities =
+      Enum.map(sources_after_employed, fn bee ->
+        if total_fitness > 0,
+          do: bee.fitness / total_fitness,
+          else: 1.0 / length(sources_after_employed)
+      end)
+
+    sources_after_onlooker =
+      Enum.map(Enum.zip(sources_after_employed, probabilities), fn {bee, prob} ->
+        if :rand.uniform() < prob do
+          new_source = search_neighbor(bee.food_source, sources_after_employed, bounds)
+          new_fitness = fitness_fn.(new_source)
+
+          if new_fitness > bee.fitness do
+            %{bee | food_source: new_source, fitness: new_fitness, trial_count: 0}
+          else
+            bee
+          end
+        else
           bee
         end
-      else
-        bee
-      end
-    end)
+      end)
 
     # Scout bee phase (abandon exhausted sources)
-    sources_after_scout = Enum.map(sources_after_onlooker, fn bee ->
-      if bee.trial_count >= limit do
-        new_source = random_position(length(bee.food_source), bounds)
-        %{bee | food_source: new_source, fitness: fitness_fn.(new_source), trial_count: 0}
-      else
-        bee
-      end
-    end)
+    sources_after_scout =
+      Enum.map(sources_after_onlooker, fn bee ->
+        if bee.trial_count >= limit do
+          new_source = random_position(length(bee.food_source), bounds)
+          %{bee | food_source: new_source, fitness: fitness_fn.(new_source), trial_count: 0}
+        else
+          bee
+        end
+      end)
 
     best_fitness = sources_after_scout |> Enum.max_by(& &1.fitness) |> Map.get(:fitness)
 
@@ -714,7 +744,8 @@ defmodule Prismatic.Collective.SwarmCoordinator do
     # Select random dimension and random other source
     dim = :rand.uniform(length(source)) - 1
     other = Enum.random(all_sources -- [%{food_source: source}])
-    phi = :rand.uniform() * 2 - 1  # Random in [-1, 1]
+    # Random in [-1, 1]
+    phi = :rand.uniform() * 2 - 1
 
     Enum.with_index(source)
     |> Enum.map(fn {val, i} ->
@@ -736,41 +767,47 @@ defmodule Prismatic.Collective.SwarmCoordinator do
     num_ants = Map.get(config, :ants, 20)
     max_iterations = Map.get(config, :max_iterations, 100)
     graph = Map.get(config, :graph, build_default_graph(10))
-    alpha = Map.get(config, :alpha, 1.0)  # Pheromone importance
-    beta = Map.get(config, :beta, 2.0)   # Heuristic importance
+    # Pheromone importance
+    alpha = Map.get(config, :alpha, 1.0)
+    # Heuristic importance
+    beta = Map.get(config, :beta, 2.0)
     evaporation = Map.get(config, :evaporation, 0.5)
-    q = Map.get(config, :q, 100)  # Pheromone deposit factor
+    # Pheromone deposit factor
+    q = Map.get(config, :q, 100)
 
     # Initialize pheromones
     pheromones = initialize_pheromones(graph)
 
     # Run ACO iterations
-    {_final_pheromones, best_path, best_cost, history} = run_aco_iterations(
-      graph,
-      pheromones,
-      num_ants,
-      max_iterations,
-      alpha,
-      beta,
-      evaporation,
-      q,
-      nil,
-      Float.max_finite(),
-      []
-    )
+    {_final_pheromones, best_path, best_cost, history} =
+      run_aco_iterations(
+        graph,
+        pheromones,
+        num_ants,
+        max_iterations,
+        alpha,
+        beta,
+        evaporation,
+        q,
+        nil,
+        Float.max_finite(),
+        []
+      )
 
     result = %{
       id: generate_result_id(),
       swarm_type: :aco,
       best_position: best_path,
-      best_fitness: -best_cost,  # Convert cost to fitness (negate)
+      # Convert cost to fitness (negate)
+      best_fitness: -best_cost,
       iterations: max_iterations,
       convergence_history: Enum.reverse(history),
       completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    new_metrics = %{state.metrics |
-      optimizations_completed: state.metrics.optimizations_completed + 1
+    new_metrics = %{
+      state.metrics
+      | optimizations_completed: state.metrics.optimizations_completed + 1
     }
 
     {:ok, result, %{state | metrics: new_metrics}}
@@ -778,9 +815,12 @@ defmodule Prismatic.Collective.SwarmCoordinator do
 
   defp build_default_graph(num_nodes) do
     nodes = Enum.to_list(0..(num_nodes - 1))
-    edges = for i <- nodes, j <- nodes, i != j do
-      {{i, j}, :rand.uniform() * 10}
-    end
+
+    edges =
+      for i <- nodes, j <- nodes, i != j do
+        {{i, j}, :rand.uniform() * 10}
+      end
+
     %{nodes: nodes, edges: Map.new(edges)}
   end
 
@@ -788,37 +828,65 @@ defmodule Prismatic.Collective.SwarmCoordinator do
     Map.new(graph.edges, fn {edge, _cost} -> {edge, 1.0} end)
   end
 
-  defp run_aco_iterations(_graph, pheromones, _ants, 0, _a, _b, _e, _q, best_path, best_cost, history) do
+  defp run_aco_iterations(
+         _graph,
+         pheromones,
+         _ants,
+         0,
+         _a,
+         _b,
+         _e,
+         _q,
+         best_path,
+         best_cost,
+         history
+       ) do
     {pheromones, best_path, best_cost, history}
   end
 
-  defp run_aco_iterations(graph, pheromones, num_ants, remaining, alpha, beta, evap, q, best_path, best_cost, history) do
+  defp run_aco_iterations(
+         graph,
+         pheromones,
+         num_ants,
+         remaining,
+         alpha,
+         beta,
+         evap,
+         q,
+         best_path,
+         best_cost,
+         history
+       ) do
     # Each ant constructs a solution
-    ant_paths = Enum.map(1..num_ants, fn _ ->
-      construct_path(graph, pheromones, alpha, beta)
-    end)
+    ant_paths =
+      Enum.map(1..num_ants, fn _ ->
+        construct_path(graph, pheromones, alpha, beta)
+      end)
 
     # Find best path this iteration
     {iter_best_path, iter_best_cost} = Enum.min_by(ant_paths, &elem(&1, 1))
 
     # Update global best
-    {new_best_path, new_best_cost} = if iter_best_cost < best_cost do
-      {iter_best_path, iter_best_cost}
-    else
-      {best_path, best_cost}
-    end
+    {new_best_path, new_best_cost} =
+      if iter_best_cost < best_cost do
+        {iter_best_path, iter_best_cost}
+      else
+        {best_path, best_cost}
+      end
 
     # Evaporate pheromones
     evaporated = Map.new(pheromones, fn {edge, tau} -> {edge, tau * (1 - evap)} end)
 
     # Deposit new pheromones
-    new_pheromones = Enum.reduce(ant_paths, evaporated, fn {path, cost}, acc ->
-      deposit = q / cost
-      path_edges = Enum.zip(path, tl(path) ++ [hd(path)])
-      Enum.reduce(path_edges, acc, fn {i, j}, inner_acc ->
-        Map.update(inner_acc, {i, j}, deposit, &(&1 + deposit))
+    new_pheromones =
+      Enum.reduce(ant_paths, evaporated, fn {path, cost}, acc ->
+        deposit = q / cost
+        path_edges = Enum.zip(path, tl(path) ++ [hd(path)])
+
+        Enum.reduce(path_edges, acc, fn {i, j}, inner_acc ->
+          Map.update(inner_acc, {i, j}, deposit, &(&1 + deposit))
+        end)
       end)
-    end)
 
     run_aco_iterations(
       graph,
@@ -831,7 +899,8 @@ defmodule Prismatic.Collective.SwarmCoordinator do
       q,
       new_best_path,
       new_best_cost,
-      [-new_best_cost | history]  # Store fitness (negative cost)
+      # Store fitness (negative cost)
+      [-new_best_cost | history]
     )
   end
 
@@ -850,24 +919,35 @@ defmodule Prismatic.Collective.SwarmCoordinator do
 
   defp build_path([current | _] = path, remaining, graph, pheromones, alpha, beta, cost) do
     # Calculate transition probabilities
-    probabilities = Enum.map(remaining, fn next ->
-      tau = Map.get(pheromones, {current, next}, 0.01)
-      edge_cost = Map.get(graph.edges, {current, next}, 1.0)
-      eta = 1.0 / max(edge_cost, 0.01)  # Heuristic (inverse of distance)
-      {:math.pow(tau, alpha) * :math.pow(eta, beta), next}
-    end)
+    probabilities =
+      Enum.map(remaining, fn next ->
+        tau = Map.get(pheromones, {current, next}, 0.01)
+        edge_cost = Map.get(graph.edges, {current, next}, 1.0)
+        # Heuristic (inverse of distance)
+        eta = 1.0 / max(edge_cost, 0.01)
+        {:math.pow(tau, alpha) * :math.pow(eta, beta), next}
+      end)
 
     total = Enum.sum(Enum.map(probabilities, &elem(&1, 0)))
 
-    normalized = Enum.map(probabilities, fn {prob, node} ->
-      {prob / max(total, 0.001), node}
-    end)
+    normalized =
+      Enum.map(probabilities, fn {prob, node} ->
+        {prob / max(total, 0.001), node}
+      end)
 
     # Roulette wheel selection
     next_node = roulette_select(normalized)
     edge_cost = Map.get(graph.edges, {current, next_node}, 0)
 
-    build_path([next_node | path], remaining -- [next_node], graph, pheromones, alpha, beta, cost + edge_cost)
+    build_path(
+      [next_node | path],
+      remaining -- [next_node],
+      graph,
+      pheromones,
+      alpha,
+      beta,
+      cost + edge_cost
+    )
   end
 
   defp roulette_select(probabilities) do
@@ -876,8 +956,10 @@ defmodule Prismatic.Collective.SwarmCoordinator do
   end
 
   defp select_with_cumulative([{_prob, node}], _r, _cumulative), do: node
+
   defp select_with_cumulative([{prob, node} | rest], r, cumulative) do
     new_cumulative = cumulative + prob
+
     if r <= new_cumulative do
       node
     else
@@ -897,7 +979,8 @@ defmodule Prismatic.Collective.SwarmCoordinator do
 
   defp random_velocity(dimensions) do
     Enum.map(1..dimensions, fn _ ->
-      (:rand.uniform() - 0.5) * 2  # Random in [-1, 1]
+      # Random in [-1, 1]
+      (:rand.uniform() - 0.5) * 2
     end)
   end
 

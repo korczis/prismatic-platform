@@ -252,7 +252,6 @@ defmodule Prismatic.Epistemic.FutureGates do
         tactics: [:auto, :simp, :norm_num],
         allow_sorry: false
       },
-
       generated_at: DateTime.utc_now(),
       status: :pending_verification
     }
@@ -266,37 +265,42 @@ defmodule Prismatic.Epistemic.FutureGates do
   @spec simulate_proof_verification(map()) :: {:ok, map()} | {:error, map()}
   def simulate_proof_verification(obligation) do
     # Simulate verification based on hypothesis properties
-    results = Enum.map(obligation.propositions, fn prop ->
-      # Simplified verification logic
-      verified = case prop.name do
-        "evidence_provenance" ->
-          obligation.context.supporting_count > 0
+    results =
+      Enum.map(obligation.propositions, fn prop ->
+        # Simplified verification logic
+        verified =
+          case prop.name do
+            "evidence_provenance" ->
+              obligation.context.supporting_count > 0
 
-        "counterfactual_exists" ->
-          true  # We enforce this at creation time
+            "counterfactual_exists" ->
+              # We enforce this at creation time
+              true
 
-        "confidence_bounds" ->
-          true  # Validated at creation
+            "confidence_bounds" ->
+              # Validated at creation
+              true
 
-        _ ->
-          false
-      end
+            _ ->
+              false
+          end
 
-      %{
-        proposition: prop.name,
-        status: if(verified, do: :verified, else: :failed),
-        method: :simulation,
-        note: "POC - requires Lean4 for real verification"
-      }
-    end)
+        %{
+          proposition: prop.name,
+          status: if(verified, do: :verified, else: :failed),
+          method: :simulation,
+          note: "POC - requires Lean4 for real verification"
+        }
+      end)
 
-    all_verified = Enum.all?(results, & &1.status == :verified)
+    all_verified = Enum.all?(results, &(&1.status == :verified))
 
     verification = %{
       obligation_id: obligation.id,
       verified: all_verified,
       results: results,
-      verification_time_ms: :rand.uniform(100),  # Simulated
+      # Simulated
+      verification_time_ms: :rand.uniform(100),
       method: :poc_simulation,
       note: "This is a POC simulation. Real verification requires Lean4 integration.",
       verified_at: DateTime.utc_now()
@@ -423,7 +427,8 @@ defmodule Prismatic.Epistemic.FutureGates do
 
       # Evidence chain
       evidence_chain: %{
-        total_evidence_items: 0,  # Would be populated from actual evidence
+        # Would be populated from actual evidence
+        total_evidence_items: 0,
         provenance_verified: true,
         chain_integrity: :verified
       },
@@ -441,7 +446,8 @@ defmodule Prismatic.Epistemic.FutureGates do
       export_controls: %{
         read_only: mode == :read_only,
         modification_disabled: true,
-        signature_required: false,  # Would be true in production
+        # Would be true in production
+        signature_required: false,
         expiry: DateTime.add(DateTime.utc_now(), 90, :day)
       },
 
@@ -531,7 +537,8 @@ defmodule Prismatic.Epistemic.FutureGates do
       structured: %{
         what: "Epistemic hypothesis about: #{hypothesis.claim}",
         confidence: format_confidence_for_enterprise(hypothesis.confidence_range),
-        basis: "Based on #{length(hypothesis.supporting_evidence || [])} supporting and #{length(hypothesis.contradicting_evidence || [])} contradicting evidence items",
+        basis:
+          "Based on #{length(hypothesis.supporting_evidence || [])} supporting and #{length(hypothesis.contradicting_evidence || [])} contradicting evidence items",
         observer_context: describe_observer(hypothesis.observer_model),
         limitations: hypothesis.counterfactuals || []
       },
@@ -565,7 +572,6 @@ defmodule Prismatic.Epistemic.FutureGates do
         api_exportable: true,
         formats: [:json, :html, :pdf]
       },
-
       generated_at: DateTime.utc_now(),
       audience: audience,
       detail_level: detail_level
@@ -578,16 +584,20 @@ defmodule Prismatic.Epistemic.FutureGates do
     confidence = hypothesis.current_confidence
     {low, high} = hypothesis.confidence_range
 
-    base_summary = cond do
-      confidence >= 0.7 ->
-        "HIGH CONFIDENCE: #{hypothesis.claim}"
-      confidence >= 0.5 ->
-        "MODERATE CONFIDENCE: #{hypothesis.claim}"
-      confidence >= 0.3 ->
-        "LOW CONFIDENCE: #{hypothesis.claim}"
-      true ->
-        "VERY LOW CONFIDENCE: #{hypothesis.claim}"
-    end
+    base_summary =
+      cond do
+        confidence >= 0.7 ->
+          "HIGH CONFIDENCE: #{hypothesis.claim}"
+
+        confidence >= 0.5 ->
+          "MODERATE CONFIDENCE: #{hypothesis.claim}"
+
+        confidence >= 0.3 ->
+          "LOW CONFIDENCE: #{hypothesis.claim}"
+
+        true ->
+          "VERY LOW CONFIDENCE: #{hypothesis.claim}"
+      end
 
     case audience do
       :executive ->
@@ -610,12 +620,13 @@ defmodule Prismatic.Epistemic.FutureGates do
     %{
       range: "#{Float.round(low * 100, 1)}% - #{Float.round(high * 100, 1)}%",
       midpoint: "#{Float.round(avg * 100, 1)}%",
-      interpretation: cond do
-        avg >= 0.7 -> "High confidence - suitable for decision support"
-        avg >= 0.5 -> "Moderate confidence - additional verification recommended"
-        avg >= 0.3 -> "Low confidence - significant uncertainty exists"
-        true -> "Very low confidence - not recommended for decisions"
-      end
+      interpretation:
+        cond do
+          avg >= 0.7 -> "High confidence - suitable for decision support"
+          avg >= 0.5 -> "Moderate confidence - additional verification recommended"
+          avg >= 0.3 -> "Low confidence - significant uncertainty exists"
+          true -> "Very low confidence - not recommended for decisions"
+        end
     }
   end
 

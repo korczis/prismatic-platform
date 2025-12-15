@@ -824,7 +824,9 @@ defmodule Prismatic.MCP.Tools.SEADF do
         # Enhance with history if requested
         status =
           if include_history do
-            case safe_call(Prismatic.SEADF.Level3SelfHealing, :get_healing_history, [[limit: history_limit]]) do
+            case safe_call(Prismatic.SEADF.Level3SelfHealing, :get_healing_history, [
+                   [limit: history_limit]
+                 ]) do
               {:ok, history} -> Map.put(status, :healing_history, history)
               _ -> status
             end
@@ -868,7 +870,12 @@ defmodule Prismatic.MCP.Tools.SEADF do
     case safe_call(Prismatic.SEADF.Level3SelfHealing, :trigger_healing_cycle, []) do
       {:ok, result} ->
         Blackboard.put("seadf", "level3:last_healing", result)
-        Blackboard.put("seadf", "level3:last_healing_time", DateTime.utc_now() |> DateTime.to_iso8601())
+
+        Blackboard.put(
+          "seadf",
+          "level3:last_healing_time",
+          DateTime.utc_now() |> DateTime.to_iso8601()
+        )
 
         {:ok,
          %{
@@ -1010,7 +1017,11 @@ defmodule Prismatic.MCP.Tools.SEADF do
     else
       case safe_call(Prismatic.SEADF.Level3SelfHealing, :reset_circuit_breaker, []) do
         :ok ->
-          Blackboard.put("seadf", "level3:circuit_breaker_reset", DateTime.utc_now() |> DateTime.to_iso8601())
+          Blackboard.put(
+            "seadf",
+            "level3:circuit_breaker_reset",
+            DateTime.utc_now() |> DateTime.to_iso8601()
+          )
 
           {:ok,
            %{

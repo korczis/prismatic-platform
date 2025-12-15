@@ -19,46 +19,55 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
 
   @enforce_keys [:id, :source_system, :steps, :timestamp]
   defstruct [
-    :id,                    # Unique trace identifier
-    :source_system,         # System that generated reasoning
-    :steps,                 # List of reasoning steps
-    :connections,           # Logical connections between steps
-    :confidence_progression,# Confidence at each step
-    :logical_analysis,      # Fallacy detection and validation
-    :completeness_score,    # How complete the reasoning is
-    :timestamp,             # Creation timestamp
-    :metadata               # Additional metadata
+    # Unique trace identifier
+    :id,
+    # System that generated reasoning
+    :source_system,
+    # List of reasoning steps
+    :steps,
+    # Logical connections between steps
+    :connections,
+    # Confidence at each step
+    :confidence_progression,
+    # Fallacy detection and validation
+    :logical_analysis,
+    # How complete the reasoning is
+    :completeness_score,
+    # Creation timestamp
+    :timestamp,
+    # Additional metadata
+    :metadata
   ]
 
   @type reasoning_step :: %{
-    id: String.t(),
-    type: atom(),
-    content: String.t(),
-    evidence_refs: [String.t()],
-    confidence: float(),
-    logical_form: String.t() | nil,
-    timestamp: DateTime.t()
-  }
+          id: String.t(),
+          type: atom(),
+          content: String.t(),
+          evidence_refs: [String.t()],
+          confidence: float(),
+          logical_form: String.t() | nil,
+          timestamp: DateTime.t()
+        }
 
   @type logical_connection :: %{
-    from_step: String.t(),
-    to_step: String.t(),
-    connection_type: atom(),
-    strength: float(),
-    validity: boolean()
-  }
+          from_step: String.t(),
+          to_step: String.t(),
+          connection_type: atom(),
+          strength: float(),
+          validity: boolean()
+        }
 
   @type t :: %__MODULE__{
-    id: String.t(),
-    source_system: String.t(),
-    steps: [reasoning_step()],
-    connections: [logical_connection()] | nil,
-    confidence_progression: [float()] | nil,
-    logical_analysis: map() | nil,
-    completeness_score: float() | nil,
-    timestamp: DateTime.t(),
-    metadata: map() | nil
-  }
+          id: String.t(),
+          source_system: String.t(),
+          steps: [reasoning_step()],
+          connections: [logical_connection()] | nil,
+          confidence_progression: [float()] | nil,
+          logical_analysis: map() | nil,
+          completeness_score: float() | nil,
+          timestamp: DateTime.t(),
+          metadata: map() | nil
+        }
 
   # ============================================================================
   # CREATION API
@@ -236,26 +245,27 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     id = generate_trace_id("merged")
 
     # Combine all steps with source labeling
-    combined_steps = traces
-                    |> Enum.with_index()
-                    |> Enum.flat_map(fn {trace, index} ->
-                      label_steps_with_source(trace.steps, trace.source_system, index)
-                    end)
+    combined_steps =
+      traces
+      |> Enum.with_index()
+      |> Enum.flat_map(fn {trace, index} ->
+        label_steps_with_source(trace.steps, trace.source_system, index)
+      end)
 
     # Merge connections
-    combined_connections = traces
-                          |> Enum.flat_map(&(&1.connections || []))
-                          |> create_cross_trace_connections(combined_steps)
+    combined_connections =
+      traces
+      |> Enum.flat_map(&(&1.connections || []))
+      |> create_cross_trace_connections(combined_steps)
 
     # Combine confidence progressions
-    combined_confidence = traces
-                         |> Enum.map(&(&1.confidence_progression || []))
-                         |> List.flatten()
+    combined_confidence =
+      traces
+      |> Enum.map(&(&1.confidence_progression || []))
+      |> List.flatten()
 
     # Merge logical analyses
-    merged_logical_analysis = merge_logical_analyses(
-      Enum.map(traces, &(&1.logical_analysis))
-    )
+    merged_logical_analysis = merge_logical_analyses(Enum.map(traces, & &1.logical_analysis))
 
     # Calculate combined completeness
     completeness_score = calculate_merged_completeness(traces)
@@ -270,8 +280,8 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
       completeness_score: completeness_score,
       timestamp: DateTime.utc_now(),
       metadata: %{
-        source_traces: Enum.map(traces, &(&1.id)),
-        source_systems: Enum.map(traces, &(&1.source_system)) |> Enum.uniq(),
+        source_traces: Enum.map(traces, & &1.id),
+        source_systems: Enum.map(traces, & &1.source_system) |> Enum.uniq(),
         merge_timestamp: DateTime.utc_now()
       }
     }
@@ -286,6 +296,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   """
   @spec has_logical_gaps?(t()) :: boolean()
   def has_logical_gaps?(%__MODULE__{logical_analysis: nil}), do: true
+
   def has_logical_gaps?(%__MODULE__{logical_analysis: analysis}) do
     Map.get(analysis, :has_gaps, true)
   end
@@ -295,6 +306,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   """
   @spec is_complete?(t()) :: boolean()
   def is_complete?(%__MODULE__{completeness_score: nil}), do: false
+
   def is_complete?(%__MODULE__{completeness_score: score}) do
     score >= 0.8
   end
@@ -307,32 +319,48 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     fallacies = []
 
     # Check for circular reasoning
-    fallacies = if has_circular_reasoning?(trace) do
-      [%{type: :circular_reasoning, severity: :medium, steps: detect_circular_steps(trace)} | fallacies]
-    else
-      fallacies
-    end
+    fallacies =
+      if has_circular_reasoning?(trace) do
+        [
+          %{type: :circular_reasoning, severity: :medium, steps: detect_circular_steps(trace)}
+          | fallacies
+        ]
+      else
+        fallacies
+      end
 
     # Check for non-sequitur
-    fallacies = if has_non_sequitur?(trace) do
-      [%{type: :non_sequitur, severity: :high, connections: detect_invalid_connections(trace)} | fallacies]
-    else
-      fallacies
-    end
+    fallacies =
+      if has_non_sequitur?(trace) do
+        [
+          %{type: :non_sequitur, severity: :high, connections: detect_invalid_connections(trace)}
+          | fallacies
+        ]
+      else
+        fallacies
+      end
 
     # Check for hasty generalization
-    fallacies = if has_hasty_generalization?(trace) do
-      [%{type: :hasty_generalization, severity: :medium, steps: detect_hasty_steps(trace)} | fallacies]
-    else
-      fallacies
-    end
+    fallacies =
+      if has_hasty_generalization?(trace) do
+        [
+          %{type: :hasty_generalization, severity: :medium, steps: detect_hasty_steps(trace)}
+          | fallacies
+        ]
+      else
+        fallacies
+      end
 
     # Check for false dichotomy
-    fallacies = if has_false_dichotomy?(trace) do
-      [%{type: :false_dichotomy, severity: :low, steps: detect_dichotomy_steps(trace)} | fallacies]
-    else
-      fallacies
-    end
+    fallacies =
+      if has_false_dichotomy?(trace) do
+        [
+          %{type: :false_dichotomy, severity: :low, steps: detect_dichotomy_steps(trace)}
+          | fallacies
+        ]
+      else
+        fallacies
+      end
 
     {:ok, fallacies}
   end
@@ -454,6 +482,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
         logical_form: "Proof(P) ∧ Valid(P) → Certain(P)",
         timestamp: DateTime.utc_now()
       }
+
       base_steps ++ [lean4_step]
     else
       base_steps
@@ -517,19 +546,20 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     ]
 
     # Add steps for each intelligence source
-    source_steps = sources
-                  |> Enum.with_index()
-                  |> Enum.map(fn {source, index} ->
-                    %{
-                      id: "step_source_#{index}",
-                      type: :intelligence_gathering,
-                      content: "Gather intelligence from #{Map.get(source, :engine, "unknown")}",
-                      evidence_refs: ["source_#{index}_result"],
-                      confidence: Map.get(source, :confidence, 0.5),
-                      logical_form: "Source(S) ∧ Query(Q) → Intelligence(I)",
-                      timestamp: DateTime.utc_now()
-                    }
-                  end)
+    source_steps =
+      sources
+      |> Enum.with_index()
+      |> Enum.map(fn {source, index} ->
+        %{
+          id: "step_source_#{index}",
+          type: :intelligence_gathering,
+          content: "Gather intelligence from #{Map.get(source, :engine, "unknown")}",
+          evidence_refs: ["source_#{index}_result"],
+          confidence: Map.get(source, :confidence, 0.5),
+          logical_form: "Source(S) ∧ Query(Q) → Intelligence(I)",
+          timestamp: DateTime.utc_now()
+        }
+      end)
 
     assessment_step = %{
       id: "step_assessment",
@@ -601,7 +631,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
           content: step,
           evidence_refs: ["reasoning_step_#{index}"],
           confidence: Map.get(result, :step_confidences, []) |> Enum.at(index, 0.6),
-          logical_form: "Step(S#{index}) ∧ Previous(S#{index-1}) → Next(S#{index+1})",
+          logical_form: "Step(S#{index}) ∧ Previous(S#{index - 1}) → Next(S#{index + 1})",
           timestamp: DateTime.utc_now()
         }
       end)
@@ -662,7 +692,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   end
 
   defp extract_confidence_progression(steps) do
-    Enum.map(steps, &(&1.confidence))
+    Enum.map(steps, & &1.confidence)
   end
 
   defp analyze_logical_validity(steps, connections) do
@@ -676,10 +706,12 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
 
   defp detect_logical_gaps(steps, connections) do
     # Check if all steps are connected
-    step_ids = MapSet.new(Enum.map(steps, &(&1.id)))
-    connected_steps = connections
-                     |> Enum.flat_map(fn conn -> [conn.from_step, conn.to_step] end)
-                     |> MapSet.new()
+    step_ids = MapSet.new(Enum.map(steps, & &1.id))
+
+    connected_steps =
+      connections
+      |> Enum.flat_map(fn conn -> [conn.from_step, conn.to_step] end)
+      |> MapSet.new()
 
     not MapSet.subset?(step_ids, connected_steps)
   end
@@ -689,11 +721,12 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     fallacies = []
 
     # Check for confidence jumps (possible hasty generalization)
-    confidence_jumps = steps
-                      |> Enum.chunk_every(2, 1, :discard)
-                      |> Enum.any?(fn [step1, step2] ->
-                        step2.confidence - step1.confidence > 0.5
-                      end)
+    confidence_jumps =
+      steps
+      |> Enum.chunk_every(2, 1, :discard)
+      |> Enum.any?(fn [step1, step2] ->
+        step2.confidence - step1.confidence > 0.5
+      end)
 
     if confidence_jumps do
       ["hasty_generalization" | fallacies]
@@ -706,7 +739,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     if Enum.empty?(steps) do
       0.0
     else
-      valid_connections = Enum.count(connections, &(&1.validity))
+      valid_connections = Enum.count(connections, & &1.validity)
       total_connections = length(connections)
 
       if total_connections == 0 do
@@ -719,9 +752,10 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
 
   defp analyze_evidence_support(steps) do
     %{
-      steps_with_evidence: Enum.count(steps, fn step ->
-        not Enum.empty?(step.evidence_refs || [])
-      end),
+      steps_with_evidence:
+        Enum.count(steps, fn step ->
+          not Enum.empty?(step.evidence_refs || [])
+        end),
       total_steps: length(steps),
       average_evidence_per_step: calculate_average_evidence(steps)
     }
@@ -731,9 +765,10 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     if Enum.empty?(steps) do
       0.0
     else
-      total_evidence = steps
-                      |> Enum.map(&(length(&1.evidence_refs || [])))
-                      |> Enum.sum()
+      total_evidence =
+        steps
+        |> Enum.map(&length(&1.evidence_refs || []))
+        |> Enum.sum()
 
       total_evidence / length(steps)
     end
@@ -744,7 +779,8 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
       0.0
     else
       factors = [
-        length(steps) / 5.0,  # Normalized step count (5 steps = perfect)
+        # Normalized step count (5 steps = perfect)
+        length(steps) / 5.0,
         calculate_simple_consistency(steps, connections),
         calculate_evidence_completeness(steps),
         calculate_logical_flow_completeness(connections)
@@ -759,9 +795,10 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   end
 
   defp calculate_evidence_completeness(steps) do
-    steps_with_evidence = Enum.count(steps, fn step ->
-      not Enum.empty?(step.evidence_refs || [])
-    end)
+    steps_with_evidence =
+      Enum.count(steps, fn step ->
+        not Enum.empty?(step.evidence_refs || [])
+      end)
 
     if Enum.empty?(steps) do
       0.0
@@ -774,7 +811,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     if Enum.empty?(connections) do
       0.0
     else
-      valid_connections = Enum.count(connections, &(&1.validity))
+      valid_connections = Enum.count(connections, & &1.validity)
       valid_connections / length(connections)
     end
   end
@@ -782,19 +819,26 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   # Advanced fallacy detection functions
   defp has_circular_reasoning?(%{steps: steps, connections: connections}) do
     # Build adjacency list from connections
-    adjacency = Enum.reduce(connections, %{}, fn conn, acc ->
-      Map.update(acc, conn.from_step, [conn.to_step], &[conn.to_step | &1])
-    end)
+    adjacency =
+      Enum.reduce(connections, %{}, fn conn, acc ->
+        Map.update(acc, conn.from_step, [conn.to_step], &[conn.to_step | &1])
+      end)
 
     # Check for cycles using DFS
-    step_ids = Enum.map(steps, &(&1.id))
+    step_ids = Enum.map(steps, & &1.id)
     Enum.any?(step_ids, &has_cycle_from(&1, adjacency, [], []))
   end
 
   defp has_cycle_from(current, adjacency, visited, path) do
     cond do
-      current in path -> true  # Found cycle
-      current in visited -> false  # Already explored
+      # Found cycle
+      current in path ->
+        true
+
+      # Already explored
+      current in visited ->
+        false
+
       true ->
         new_path = [current | path]
         new_visited = [current | visited]
@@ -813,15 +857,15 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   defp has_hasty_generalization?(%{steps: steps}) do
     Enum.any?(steps, fn step ->
       step.type in [:decision_synthesis, :intelligence_assessment] and
-      step.confidence > 0.8 and
-      length(step.evidence_refs || []) < 2
+        step.confidence > 0.8 and
+        length(step.evidence_refs || []) < 2
     end)
   end
 
   defp has_false_dichotomy?(%{steps: steps}) do
     Enum.any?(steps, fn step ->
       String.contains?(String.downcase(step.content), ["either", "or", "only two"]) and
-      not String.contains?(String.downcase(step.content), ["alternative", "option"])
+        not String.contains?(String.downcase(step.content), ["alternative", "option"])
     end)
   end
 
@@ -832,7 +876,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     |> Enum.filter(fn step ->
       has_cycle_from(step.id, adjacency, [], [])
     end)
-    |> Enum.map(&(&1.id))
+    |> Enum.map(& &1.id)
   end
 
   defp detect_invalid_connections(%{connections: connections}) do
@@ -843,7 +887,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     Enum.filter(steps, fn step ->
       step.confidence > 0.8 and length(step.evidence_refs || []) < 2
     end)
-    |> Enum.map(&(&1.id))
+    |> Enum.map(& &1.id)
   end
 
   defp detect_dichotomy_steps(%{steps: steps}) do
@@ -851,7 +895,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
       content_lower = String.downcase(step.content)
       String.contains?(content_lower, ["either", "or", "only two"])
     end)
-    |> Enum.map(&(&1.id))
+    |> Enum.map(& &1.id)
   end
 
   defp build_adjacency_map(connections) do
@@ -886,8 +930,9 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
       from_step = Enum.find(steps, &(&1.id == conn.from_step))
       to_step = Enum.find(steps, &(&1.id == conn.to_step))
 
+      # Large confidence jump
       from_step && to_step &&
-      to_step.confidence - from_step.confidence > 0.4  # Large confidence jump
+        to_step.confidence - from_step.confidence > 0.4
     end)
     |> Enum.map(fn conn ->
       %{type: :confidence_jump, connection: conn}
@@ -923,13 +968,15 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
 
   defp generate_consistency_recommendations(violations) do
     violations
-    |> Enum.group_by(&(&1.type))
+    |> Enum.group_by(& &1.type)
     |> Enum.map(fn {type, type_violations} ->
       case type do
         :confidence_jump ->
           "Consider adding intermediate reasoning steps to justify confidence increases"
+
         :invalid_logical_connection ->
           "Review logical connections - #{length(type_violations)} invalid connections found"
+
         :high_confidence_no_evidence ->
           "Provide evidence for high-confidence claims in #{length(type_violations)} steps"
       end
@@ -945,26 +992,28 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
 
   defp create_cross_trace_connections(combined_connections, combined_steps) do
     # Add connections between final step of one trace and first step of next trace
-    step_groups = combined_steps
-                 |> Enum.group_by(fn step ->
-                   step.id |> String.split("_") |> hd()
-                 end)
+    step_groups =
+      combined_steps
+      |> Enum.group_by(fn step ->
+        step.id |> String.split("_") |> hd()
+      end)
 
-    cross_connections = step_groups
-                       |> Map.keys()
-                       |> Enum.chunk_every(2, 1, :discard)
-                       |> Enum.map(fn [group1, group2] ->
-                         last_step = step_groups[group1] |> List.last()
-                         first_step = step_groups[group2] |> hd()
+    cross_connections =
+      step_groups
+      |> Map.keys()
+      |> Enum.chunk_every(2, 1, :discard)
+      |> Enum.map(fn [group1, group2] ->
+        last_step = step_groups[group1] |> List.last()
+        first_step = step_groups[group2] |> hd()
 
-                         %{
-                           from_step: last_step.id,
-                           to_step: first_step.id,
-                           connection_type: :cross_trace,
-                           strength: 0.5,
-                           validity: true
-                         }
-                       end)
+        %{
+          from_step: last_step.id,
+          to_step: first_step.id,
+          connection_type: :cross_trace,
+          strength: 0.5,
+          validity: true
+        }
+      end)
 
     combined_connections ++ cross_connections
   end
@@ -991,12 +1040,15 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     evidence_supports = Enum.map(analyses, &Map.get(&1, :evidence_support, %{}))
 
     total_steps = evidence_supports |> Enum.map(&Map.get(&1, :total_steps, 0)) |> Enum.sum()
-    steps_with_evidence = evidence_supports |> Enum.map(&Map.get(&1, :steps_with_evidence, 0)) |> Enum.sum()
+
+    steps_with_evidence =
+      evidence_supports |> Enum.map(&Map.get(&1, :steps_with_evidence, 0)) |> Enum.sum()
 
     %{
       steps_with_evidence: steps_with_evidence,
       total_steps: total_steps,
-      average_evidence_per_step: if(total_steps > 0, do: steps_with_evidence / total_steps, else: 0.0)
+      average_evidence_per_step:
+        if(total_steps > 0, do: steps_with_evidence / total_steps, else: 0.0)
     }
   end
 

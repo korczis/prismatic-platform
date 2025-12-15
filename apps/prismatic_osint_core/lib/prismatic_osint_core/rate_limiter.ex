@@ -68,7 +68,7 @@ defmodule PrismaticOsintCore.RateLimiter do
 
           @impl GenServer
   def init(opts) do
-          rate_limiter = RateLimiter.new(opts[:rate_limit] || [])
+          rate_limiter = RateLimiter.new(Map.get(opts, :rate_limit, []))
           {:producer, %{rate_limiter: rate_limiter, pending: []}}
         end
 
@@ -149,7 +149,7 @@ defmodule PrismaticOsintCore.RateLimiter do
   @doc """
   Execute function with rate limiting.
   """
-  @spec execute(GenServer.server(), (() -> term())) :: rate_limit_result()
+  @spec execute(GenServer.server(), (-> term())) :: rate_limit_result()
   def execute(server, fun) when is_function(fun, 0) do
     GenServer.call(server, {:execute, fun}, 30_000)
   end
@@ -157,7 +157,7 @@ defmodule PrismaticOsintCore.RateLimiter do
   @doc """
   Execute function with rate limiting by source name.
   """
-  @spec execute_for_source(String.t(), (() -> term())) :: rate_limit_result()
+  @spec execute_for_source(String.t(), (-> term())) :: rate_limit_result()
   def execute_for_source(source, fun) when is_binary(source) and is_function(fun, 0) do
     case GenServer.whereis(via_tuple(source)) do
       nil ->

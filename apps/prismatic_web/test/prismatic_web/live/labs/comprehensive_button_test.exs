@@ -9,6 +9,7 @@ defmodule PrismaticWeb.Labs.ComprehensiveButtonTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   @test_lab_id "archer-test-lab-#{System.unique_integer([:positive])}"
@@ -41,19 +42,21 @@ defmodule PrismaticWeb.Labs.ComprehensiveButtonTest do
       # Extract concept IDs from the rendered HTML
       concept_matches = Regex.scan(~r/phx-value-concept-id="([^"]+)"/, html)
 
-      if concept_matches != [] do
-        [_, concept_id] = List.first(concept_matches)
+      if concept_matches == [] do
+        # If no concept IDs found, at least verify the buttons exist
+        assert has_element?(view, "button[phx-click='run_experiment']")
 
         # Click the run experiment button
-        result = view
-                 |> element("button[phx-click='run_experiment'][phx-value-concept-id='#{concept_id}']")
-                 |> render_click()
+      else
+        [_, concept_id] = List.first(concept_matches)
+
+        result =
+          view
+          |> element("button[phx-click='run_experiment'][phx-value-concept-id='#{concept_id}']")
+          |> render_click()
 
         # Verify some result occurs (flash message or state change)
         assert result =~ ~r/(started|experiment|#{concept_id})/i
-      else
-        # If no concept IDs found, at least verify the buttons exist
-        assert has_element?(view, "button[phx-click='run_experiment']")
       end
     end
 
@@ -173,11 +176,16 @@ defmodule PrismaticWeb.Labs.ComprehensiveButtonTest do
       for {field, value} <- form_fields do
         case field do
           "description" ->
-            view |> element("textarea[phx-change='update_form'][phx-value-field='#{field}']")
-                 |> render_change(%{"field" => field, "value" => value})
+            view
+            |> element("textarea[phx-change='update_form'][phx-value-field='#{field}']")
+            |> render_change(%{"field" => field, "value" => value})
+
           _ ->
-            view |> element("select[phx-change='update_form'][phx-value-field='#{field}'], input[phx-change='update_form'][phx-value-field='#{field}']")
-                 |> render_change(%{"field" => field, "value" => value})
+            view
+            |> element(
+              "select[phx-change='update_form'][phx-value-field='#{field}'], input[phx-change='update_form'][phx-value-field='#{field}']"
+            )
+            |> render_change(%{"field" => field, "value" => value})
         end
       end
 
@@ -188,8 +196,13 @@ defmodule PrismaticWeb.Labs.ComprehensiveButtonTest do
       assert has_element?(view, "[phx-click='update_form'][phx-value-field='model']")
 
       # Test numeric inputs
-      view |> element("input[phx-value-field='learning_rate']") |> render_change(%{"field" => "learning_rate", "value" => "0.001"})
-      view |> element("input[phx-value-field='batch_size']") |> render_change(%{"field" => "batch_size", "value" => "32"})
+      view
+      |> element("input[phx-value-field='learning_rate']")
+      |> render_change(%{"field" => "learning_rate", "value" => "0.001"})
+
+      view
+      |> element("input[phx-value-field='batch_size']")
+      |> render_change(%{"field" => "batch_size", "value" => "32"})
 
       # Navigate to step 3 and test experiment config
       view |> element("button", "Next") |> render_click()
@@ -203,8 +216,9 @@ defmodule PrismaticWeb.Labs.ComprehensiveButtonTest do
       ]
 
       for {field, value} <- step3_fields do
-        view |> element("select[phx-value-field='#{field}'], input[phx-value-field='#{field}']")
-             |> render_change(%{"field" => field, "value" => value})
+        view
+        |> element("select[phx-value-field='#{field}'], input[phx-value-field='#{field}']")
+        |> render_change(%{"field" => field, "value" => value})
       end
     end
   end
@@ -249,9 +263,8 @@ defmodule PrismaticWeb.Labs.ComprehensiveButtonTest do
       {:ok, view, _html} = live(conn, ~p"/labs/#{@test_lab_id}")
 
       # Trigger start_experiment event directly
-      result = view |> render_click("start_experiment", %{
-        "experiment" => %{"name" => "Test Experiment", "type" => "training"}
-      })
+      result =
+        render_click(view, "start_experiment", %{"experiment" => %{"name" => "Test Experiment", "type" => "training"}})
 
       # Should handle without error
       assert result =~ "Advanced OSINT" || is_binary(result)
@@ -345,9 +358,12 @@ defmodule PrismaticWeb.Labs.ComprehensiveButtonTest do
       {:ok, new_view, _html} = live(conn, ~p"/labs/new")
 
       # Complete wizard
-      new_view |> element("button", "Next") |> render_click()  # Step 1->2
-      new_view |> element("button", "Next") |> render_click()  # Step 2->3
-      new_view |> element("button", "Next") |> render_click()  # Step 3->4
+      # Step 1->2
+      new_view |> element("button", "Next") |> render_click()
+      # Step 2->3
+      new_view |> element("button", "Next") |> render_click()
+      # Step 3->4
+      new_view |> element("button", "Next") |> render_click()
       new_view |> element("button", "Create Lab") |> render_click()
 
       # Should redirect to lab detail
@@ -427,18 +443,19 @@ defmodule PrismaticWeb.Labs.ComprehensiveButtonTest do
 
     test "concurrent user sessions work correctly", %{conn: conn} do
       # Simulate 3 concurrent users
-      tasks = for i <- 1..3 do
-        Task.async(fn ->
-          {:ok, view, _html} = live(conn, ~p"/labs")
+      tasks =
+        for i <- 1..3 do
+          Task.async(fn ->
+            {:ok, view, _html} = live(conn, ~p"/labs")
 
-          # Each user clicks run experiment
-          if has_element?(view, "button[phx-click='run_experiment']") do
-            view |> element("button[phx-click='run_experiment']") |> render_click()
-          end
+            # Each user clicks run experiment
+            if has_element?(view, "button[phx-click='run_experiment']") do
+              view |> element("button[phx-click='run_experiment']") |> render_click()
+            end
 
-          :ok
-        end)
-      end
+            :ok
+          end)
+        end
 
       results = Task.await_many(tasks, 10_000)
       assert Enum.all?(results, &(&1 == :ok))
@@ -471,6 +488,7 @@ defmodule PrismaticWeb.Labs.ComprehensiveButtonTest do
         if has_element?(view, "button", "Next") do
           view |> element("button", "Next") |> render_click()
         end
+
         if has_element?(view, "button", "Previous") do
           view |> element("button", "Previous") |> render_click()
         end

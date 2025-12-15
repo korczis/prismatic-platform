@@ -149,23 +149,23 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   ]
 
   @type t :: %__MODULE__{
-    ml_backend: :exla | :torchx | :native,
-    learning_mode: :adaptive | :neural_evolution | :self_healing,
-    neural_evolution: boolean(),
-    pattern_model: term(),
-    quality_model: term(),
-    optimization_model: term(),
-    knowledge_base: map(),
-    active_adapters: [module()],
-    adapter_configs: map(),
-    discovery_cache: map(),
-    performance_history: [map()],
-    learning_metrics: map(),
-    evolution_generation: non_neg_integer(),
-    ets_tables: map(),
-    telemetry_ref: term(),
-    health_monitor: pid()
-  }
+          ml_backend: :exla | :torchx | :native,
+          learning_mode: :adaptive | :neural_evolution | :self_healing,
+          neural_evolution: boolean(),
+          pattern_model: term(),
+          quality_model: term(),
+          optimization_model: term(),
+          knowledge_base: map(),
+          active_adapters: [module()],
+          adapter_configs: map(),
+          discovery_cache: map(),
+          performance_history: [map()],
+          learning_metrics: map(),
+          evolution_generation: non_neg_integer(),
+          ets_tables: map(),
+          telemetry_ref: term(),
+          health_monitor: pid()
+        }
 
   # Client API
 
@@ -184,7 +184,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   and parameter optimization based on identifier type and historical data.
   """
   @spec crawl_all(String.t(), keyword()) ::
-    {:ok, [map()]} | {:error, term()}
+          {:ok, [map()]} | {:error, term()}
   def crawl_all(identifier, opts \\ []) do
     GenServer.call(__MODULE__, {:crawl_all, identifier, opts}, :timer.minutes(5))
   end
@@ -249,7 +249,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Load active adapters
     active_adapters = [
       CommercialRegister,
-      Justice,
+      Justice
       # Additional adapters will be auto-discovered
     ]
 
@@ -437,13 +437,15 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Input: URL features, HTML patterns, response characteristics
     # Output: Registry type classification and crawl strategy recommendation
 
-    Axon.input("input", shape: {nil, 50}) # 50 features
+    # 50 features
+    Axon.input("input", shape: {nil, 50})
     |> Axon.dense(128, activation: :relu)
     |> Axon.dropout(rate: 0.2)
     |> Axon.dense(64, activation: :relu)
     |> Axon.dropout(rate: 0.2)
     |> Axon.dense(32, activation: :relu)
-    |> Axon.dense(10, activation: :softmax) # 10 registry types
+    # 10 registry types
+    |> Axon.dense(10, activation: :softmax)
   end
 
   defp build_quality_assessment_model do
@@ -455,7 +457,8 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     |> Axon.dense(64, activation: :relu)
     |> Axon.dense(32, activation: :relu)
     |> Axon.dense(16, activation: :relu)
-    |> Axon.dense(1, activation: :sigmoid) # Quality score 0-1
+    # Quality score 0-1
+    |> Axon.dense(1, activation: :sigmoid)
   end
 
   defp build_optimization_model do
@@ -466,7 +469,8 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     Axon.input("optimization_features", shape: {nil, 20})
     |> Axon.dense(64, activation: :relu)
     |> Axon.dense(32, activation: :relu)
-    |> Axon.dense(8) # 8 optimization parameters
+    # 8 optimization parameters
+    |> Axon.dense(8)
   end
 
   defp initialize_adapter_configs(optimization_model) do
@@ -561,10 +565,12 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       :check_health ->
         # Perform health checks
         :ok
+
       _ ->
         :ok
     after
-      30_000 -> # Check every 30 seconds
+      # Check every 30 seconds
+      30_000 ->
         # Periodic health check
         :ok
     end
@@ -642,8 +648,11 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   defp extract_country_indicators(identifier) do
     indicators = []
 
-    indicators = if String.contains?(identifier, "CZ"), do: [:czech | indicators], else: indicators
-    indicators = if String.contains?(identifier, ".cz"), do: [:czech_domain | indicators], else: indicators
+    indicators =
+      if String.contains?(identifier, "CZ"), do: [:czech | indicators], else: indicators
+
+    indicators =
+      if String.contains?(identifier, ".cz"), do: [:czech_domain | indicators], else: indicators
 
     indicators
   end
@@ -651,10 +660,19 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   defp calculate_format_confidence(identifier) do
     # Calculate confidence based on identifier format matching known patterns
     case classify_identifier_type(identifier) do
-      :ico -> if String.match?(identifier, ~r/^\d{8}$/), do: 1.0, else: 0.3
-      :dic -> if String.match?(identifier, ~r/^CZ\d{8,10}$/), do: 1.0, else: 0.4
-      :email -> if String.contains?(identifier, "@") && String.contains?(identifier, "."), do: 0.9, else: 0.2
-      _ -> 0.1
+      :ico ->
+        if String.match?(identifier, ~r/^\d{8}$/), do: 1.0, else: 0.3
+
+      :dic ->
+        if String.match?(identifier, ~r/^CZ\d{8,10}$/), do: 1.0, else: 0.4
+
+      :email ->
+        if String.contains?(identifier, "@") && String.contains?(identifier, "."),
+          do: 0.9,
+          else: 0.2
+
+      _ ->
+        0.1
     end
   end
 
@@ -690,8 +708,10 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
         case pattern.registry_type do
           :commercial_register ->
             Map.put(acc, :commercial_register_optimized, true)
+
           :justice_cz ->
             Map.put(acc, :justice_optimized, true)
+
           _ ->
             acc
         end
@@ -710,11 +730,12 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     adapters = select_adapters(strategy, state.active_adapters)
 
     # Execute crawls with intelligent coordination
-    results = if strategy[:parallel] do
-      execute_parallel_crawl(identifier, adapters, strategy, state)
-    else
-      execute_sequential_crawl(identifier, adapters, strategy, state)
-    end
+    results =
+      if Map.get(strategy, :parallel) do
+        execute_parallel_crawl(identifier, adapters, strategy, state)
+      else
+        execute_sequential_crawl(identifier, adapters, strategy, state)
+      end
 
     end_time = System.monotonic_time(:microsecond)
     duration_ms = System.convert_time_unit(end_time - start_time, :microsecond, :millisecond)
@@ -725,7 +746,9 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Update performance metrics
     update_performance_metrics(identifier, enhanced_results, duration_ms, state)
 
-    Logger.info("✅ Adaptive crawl completed in #{duration_ms}ms with #{length(enhanced_results)} results")
+    Logger.info(
+      "✅ Adaptive crawl completed in #{duration_ms}ms with #{length(enhanced_results)} results"
+    )
 
     {:ok, enhanced_results}
   rescue
@@ -735,17 +758,20 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   end
 
   defp select_adapters(strategy, active_adapters) do
-    case strategy[:adapters] do
-      :all -> active_adapters
+    case Map.get(strategy, :adapters) do
+      :all ->
+        active_adapters
+
       adapter_list when is_list(adapter_list) ->
         Enum.filter(active_adapters, &(&1 in adapter_list))
+
       single_adapter ->
         [single_adapter]
     end
   end
 
   defp execute_parallel_crawl(identifier, adapters, strategy, state) do
-    max_concurrent = strategy[:max_concurrent] || 5
+    max_concurrent = Map.get(strategy, :max_concurrent, 5)
 
     adapters
     |> Task.async_stream(
@@ -753,7 +779,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
         execute_single_adapter_crawl(identifier, adapter, strategy, state)
       end,
       max_concurrency: max_concurrent,
-      timeout: strategy[:timeout] || 30_000
+      timeout: Map.get(strategy, :timeout, 30_000)
     )
     |> Enum.map(fn {:ok, result} -> result end)
     |> List.flatten()
@@ -776,14 +802,17 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     config = get_optimized_adapter_config(adapter, strategy, state)
 
     # Execute crawl with intelligent retry and caching
-    result = case adapter do
-      CommercialRegister ->
-        crawl_commercial_register(identifier, config)
-      Justice ->
-        crawl_justice_cz(identifier, config)
-      _ ->
-        {:error, :unsupported_adapter}
-    end
+    result =
+      case adapter do
+        CommercialRegister ->
+          crawl_commercial_register(identifier, config)
+
+        Justice ->
+          crawl_justice_cz(identifier, config)
+
+        _ ->
+          {:error, :unsupported_adapter}
+      end
 
     # Apply quality assessment
     assess_and_enhance_result(result, adapter, state)
@@ -850,18 +879,20 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     base_score = 0.5
 
     # Increase score based on data completeness
-    score = if Map.get(result, :data) && map_size(result.data) > 5 do
-      base_score + 0.2
-    else
-      base_score
-    end
+    score =
+      if Map.get(result, :data) && map_size(result.data) > 5 do
+        base_score + 0.2
+      else
+        base_score
+      end
 
     # Increase score based on confidence
-    score = case Map.get(result, :confidence) do
-      conf when conf > 0.8 -> score + 0.2
-      conf when conf > 0.6 -> score + 0.1
-      _ -> score
-    end
+    score =
+      case Map.get(result, :confidence) do
+        conf when conf > 0.8 -> score + 0.2
+        conf when conf > 0.6 -> score + 0.1
+        _ -> score
+      end
 
     # Ensure score is between 0 and 1
     min(1.0, max(0.0, score))
@@ -872,11 +903,12 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     base_confidence = 0.7
 
     # Adjust based on data completeness
-    data_completeness = case Map.get(result, :data) do
-      nil -> 0.0
-      data when is_map(data) -> min(1.0, map_size(data) / 10.0)
-      _ -> 0.5
-    end
+    data_completeness =
+      case Map.get(result, :data) do
+        nil -> 0.0
+        data when is_map(data) -> min(1.0, map_size(data) / 10.0)
+        _ -> 0.5
+      end
 
     # Combine factors
     final_confidence = (base_confidence + data_completeness) / 2
@@ -926,23 +958,26 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     tags = []
 
     # Add tags based on content
-    tags = if Map.get(result, :data) do
-      company_name = get_in(result, [:data, :company_name])
-      if company_name && String.contains?(String.downcase(company_name), "s.r.o") do
-        ["limited_liability" | tags]
+    tags =
+      if Map.get(result, :data) do
+        company_name = get_in(result, [:data, :company_name])
+
+        if company_name && String.contains?(String.downcase(company_name), "s.r.o") do
+          ["limited_liability" | tags]
+        else
+          tags
+        end
       else
         tags
       end
-    else
-      tags
-    end
 
     # Add quality tags
-    tags = case Map.get(result, :quality_score, 0) do
-      score when score > 0.8 -> ["high_quality" | tags]
-      score when score > 0.6 -> ["medium_quality" | tags]
-      _ -> ["low_quality" | tags]
-    end
+    tags =
+      case Map.get(result, :quality_score, 0) do
+        score when score > 0.8 -> ["high_quality" | tags]
+        score when score > 0.6 -> ["medium_quality" | tags]
+        _ -> ["low_quality" | tags]
+      end
 
     tags
   end
@@ -1010,9 +1045,10 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     if Enum.empty?(results) do
       0.0
     else
-      successful = Enum.count(results, fn result ->
-        Map.get(result, :quality_score, 0) > 0.5
-      end)
+      successful =
+        Enum.count(results, fn result ->
+          Map.get(result, :quality_score, 0) > 0.5
+        end)
 
       successful / length(results)
     end
@@ -1022,9 +1058,10 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     if Enum.empty?(results) do
       0.0
     else
-      total_quality = Enum.reduce(results, 0.0, fn result, acc ->
-        acc + Map.get(result, :quality_score, 0.0)
-      end)
+      total_quality =
+        Enum.reduce(results, 0.0, fn result, acc ->
+          acc + Map.get(result, :quality_score, 0.0)
+        end)
 
       total_quality / length(results)
     end
@@ -1055,14 +1092,15 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     end_time = System.monotonic_time(:microsecond)
     duration_ms = System.convert_time_unit(end_time - start_time, :microsecond, :millisecond)
 
-    updated_metrics = state.learning_metrics
-    |> Map.update(:total_crawls, 0, &(&1 + 1))
-    |> Map.update(:successful_crawls, 0, fn count ->
-      case result do
-        {:ok, _} -> count + 1
-        _ -> count
-      end
-    end)
+    updated_metrics =
+      state.learning_metrics
+      |> Map.update(:total_crawls, 0, &(&1 + 1))
+      |> Map.update(:successful_crawls, 0, fn count ->
+        case result do
+          {:ok, _} -> count + 1
+          _ -> count
+        end
+      end)
 
     # Add to performance history
     performance_entry = %{
@@ -1072,13 +1110,12 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       success: match?({:ok, _}, result)
     }
 
-    updated_history = [performance_entry | state.performance_history]
-    |> Enum.take(1000) # Keep last 1000 entries
+    updated_history =
+      [performance_entry | state.performance_history]
+      # Keep last 1000 entries
+      |> Enum.take(1000)
 
-    %{state |
-      learning_metrics: updated_metrics,
-      performance_history: updated_history
-    }
+    %{state | learning_metrics: updated_metrics, performance_history: updated_history}
   end
 
   defp generate_ml_insights(state) do
@@ -1096,12 +1133,14 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     recent_performance = Enum.take(state.performance_history, 100)
 
     if !Enum.empty?(recent_performance) do
-      avg_duration = recent_performance
+      avg_duration =
+        recent_performance
         |> Enum.map(&Map.get(&1, :duration_ms, 0))
         |> Enum.sum()
         |> div(length(recent_performance))
 
-      success_rate = recent_performance
+      success_rate =
+        recent_performance
         |> Enum.count(&Map.get(&1, :success, false))
         |> Kernel./(length(recent_performance))
 
@@ -1129,11 +1168,13 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       recent = Enum.take(recent_performance, 5)
       older = Enum.drop(recent_performance, 5) |> Enum.take(5)
 
-      recent_avg = Enum.map(recent, &Map.get(&1, :duration_ms, 0))
+      recent_avg =
+        Enum.map(recent, &Map.get(&1, :duration_ms, 0))
         |> Enum.sum()
         |> div(length(recent))
 
-      older_avg = Enum.map(older, &Map.get(&1, :duration_ms, 0))
+      older_avg =
+        Enum.map(older, &Map.get(&1, :duration_ms, 0))
         |> Enum.sum()
         |> div(length(older))
 
@@ -1201,8 +1242,10 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       },
       %{
         parameter: :cache_ttl,
-        current_value: 21600,  # 6 hours
-        recommended_value: 28800,  # 8 hours
+        # 6 hours
+        current_value: 21600,
+        # 8 hours
+        recommended_value: 28800,
         reasoning: "Data remains valid longer than expected",
         confidence: 0.65
       }
@@ -1215,9 +1258,10 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
 
     if length(performance_data) > 10 do
       # Analyze duration patterns
-      durations = Enum.map(performance_data, fn {_ts, data} ->
-        Map.get(data, :duration_ms, 0)
-      end)
+      durations =
+        Enum.map(performance_data, fn {_ts, data} ->
+          Map.get(data, :duration_ms, 0)
+        end)
 
       avg_duration = Enum.sum(durations) / length(durations)
       max_duration = Enum.max(durations)
@@ -1225,8 +1269,10 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       cond do
         max_duration > avg_duration * 3 ->
           ["timeout_issues", "network_latency"]
+
         avg_duration > 5000 ->
           ["slow_response_times", "processing_overhead"]
+
         true ->
           []
       end
@@ -1249,7 +1295,8 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Simple CPU utilization estimate
     # In production, this would use more sophisticated monitoring
     case :cpu_sup.avg1() do
-      {ok, avg1} when ok in [:ok] -> avg1 / 256 # Convert to percentage
+      # Convert to percentage
+      {ok, avg1} when ok in [:ok] -> avg1 / 256
       _ -> 0.0
     end
   rescue
@@ -1261,19 +1308,24 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
 
     # Check if caching can be improved
     cache_hit_rate = calculate_cache_hit_rate(state)
-    opportunities = if cache_hit_rate < 0.6 do
-      ["improve_caching_strategy" | opportunities]
-    else
-      opportunities
-    end
+
+    opportunities =
+      if cache_hit_rate < 0.6 do
+        ["improve_caching_strategy" | opportunities]
+      else
+        opportunities
+      end
 
     # Check if parallelization can be increased
-    success_rate = state.learning_metrics.successful_crawls / max(1, state.learning_metrics.total_crawls)
-    opportunities = if success_rate > 0.9 do
-      ["increase_parallelization" | opportunities]
-    else
-      opportunities
-    end
+    success_rate =
+      state.learning_metrics.successful_crawls / max(1, state.learning_metrics.total_crawls)
+
+    opportunities =
+      if success_rate > 0.9 do
+        ["increase_parallelization" | opportunities]
+      else
+        opportunities
+      end
 
     opportunities
   end
@@ -1290,7 +1342,8 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       pattern_model_accuracy: calculate_pattern_model_accuracy(state),
       quality_model_accuracy: calculate_quality_model_accuracy(state),
       optimization_model_accuracy: calculate_optimization_model_accuracy(state),
-      overall_accuracy: 0.85  # Placeholder
+      # Placeholder
+      overall_accuracy: 0.85
     }
   end
 
@@ -1336,7 +1389,8 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Calculate how effective evolution cycles have been
     if state.evolution_generation > 0 do
       # Compare performance before and after evolution
-      0.78  # Placeholder effectiveness score
+      # Placeholder effectiveness score
+      0.78
     else
       0.0
     end
@@ -1378,16 +1432,20 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
 
   defp analyze_current_performance(state) do
     # Analyze current system performance for evolution
-    recent_data = :ets.select(state.ets_tables.performance, [
-      {{:_, :"$1"}, [{:>, {:map_get, :timestamp, :"$1"}, System.system_time(:microsecond) - 86_400_000_000}], [:"$1"]}
-    ])
+    recent_data =
+      :ets.select(state.ets_tables.performance, [
+        {{:_, :"$1"},
+         [{:>, {:map_get, :timestamp, :"$1"}, System.system_time(:microsecond) - 86_400_000_000}],
+         [:"$1"]}
+      ])
 
     %{
       total_crawls: length(recent_data),
       avg_duration: calculate_avg_duration(recent_data),
       success_rate: calculate_success_rate_from_data(recent_data),
       error_patterns: identify_error_patterns(recent_data),
-      performance_trend: :stable  # Simplified
+      # Simplified
+      performance_trend: :stable
     }
   end
 
@@ -1395,9 +1453,11 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     if Enum.empty?(data) do
       0
     else
-      total = Enum.reduce(data, 0, fn item, acc ->
-        acc + Map.get(item, :duration_ms, 0)
-      end)
+      total =
+        Enum.reduce(data, 0, fn item, acc ->
+          acc + Map.get(item, :duration_ms, 0)
+        end)
+
       total / length(data)
     end
   end
@@ -1406,9 +1466,11 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     if Enum.empty?(data) do
       0.0
     else
-      successful = Enum.count(data, fn item ->
-        Map.get(item, :success_rate, 0) > 0.5
-      end)
+      successful =
+        Enum.count(data, fn item ->
+          Map.get(item, :success_rate, 0) > 0.5
+        end)
+
       successful / length(data)
     end
   end
@@ -1430,25 +1492,28 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     candidates = []
 
     # If duration is high, suggest concurrency improvements
-    candidates = if analysis.avg_duration > 3000 do
-      [%{type: :concurrency, param: :max_concurrent, change: +2} | candidates]
-    else
-      candidates
-    end
+    candidates =
+      if analysis.avg_duration > 3000 do
+        [%{type: :concurrency, param: :max_concurrent, change: +2} | candidates]
+      else
+        candidates
+      end
 
     # If success rate is low, suggest timeout adjustments
-    candidates = if analysis.success_rate < 0.8 do
-      [%{type: :timeout, param: :request_timeout, change: +5000} | candidates]
-    else
-      candidates
-    end
+    candidates =
+      if analysis.success_rate < 0.8 do
+        [%{type: :timeout, param: :request_timeout, change: +5000} | candidates]
+      else
+        candidates
+      end
 
     # If there are error patterns, suggest retry improvements
-    candidates = if map_size(analysis.error_patterns) > 0 do
-      [%{type: :retry, param: :retry_attempts, change: +1} | candidates]
-    else
-      candidates
-    end
+    candidates =
+      if map_size(analysis.error_patterns) > 0 do
+        [%{type: :retry, param: :retry_attempts, change: +1} | candidates]
+      else
+        candidates
+      end
 
     candidates
   end
@@ -1466,9 +1531,12 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Simulate testing a candidate evolution
     # In production, this would run actual tests with the proposed changes
     %{
-      improvement_score: :rand.uniform() * 0.3,  # Random improvement 0-30%
-      risk_score: :rand.uniform() * 0.1,  # Random risk 0-10%
-      confidence: 0.5 + :rand.uniform() * 0.5  # Random confidence 50-100%
+      # Random improvement 0-30%
+      improvement_score: :rand.uniform() * 0.3,
+      # Random risk 0-10%
+      risk_score: :rand.uniform() * 0.1,
+      # Random confidence 50-100%
+      confidence: 0.5 + :rand.uniform() * 0.5
     }
   end
 
@@ -1484,14 +1552,19 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       # Select if improvement > risk and confidence > 70%
       improvement > risk && confidence > 0.7
     end)
-    |> Enum.sort_by(fn candidate ->
-      test_result = Map.get(candidate, :test_result, %{})
-      improvement = Map.get(test_result, :improvement_score, 0)
-      risk = Map.get(test_result, :risk_score, 1)
+    |> Enum.sort_by(
+      fn candidate ->
+        test_result = Map.get(candidate, :test_result, %{})
+        improvement = Map.get(test_result, :improvement_score, 0)
+        risk = Map.get(test_result, :risk_score, 1)
 
-      improvement - risk  # Sort by net benefit
-    end, :desc)
-    |> Enum.take(3)  # Apply top 3 improvements
+        # Sort by net benefit
+        improvement - risk
+      end,
+      :desc
+    )
+    # Apply top 3 improvements
+    |> Enum.take(3)
   end
 
   defp apply_evolution_improvements(improvements, state) do
@@ -1504,8 +1577,10 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       case improvement.type do
         :concurrency ->
           Logger.info("📈 Increasing max_concurrent by #{improvement.change}")
+
         :timeout ->
           Logger.info("⏱️ Adjusting timeout by #{improvement.change}ms")
+
         :retry ->
           Logger.info("🔄 Improving retry attempts by #{improvement.change}")
       end
@@ -1515,7 +1590,8 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     successful_patterns = state.knowledge_base.successful_patterns || []
     updated_patterns = improvements ++ successful_patterns
 
-    _updated_knowledge_base = Map.put(state.knowledge_base, :successful_patterns, updated_patterns)
+    _updated_knowledge_base =
+      Map.put(state.knowledge_base, :successful_patterns, updated_patterns)
 
     # In production, would persist this to storage
     Logger.info("💾 Updated knowledge base with #{length(improvements)} new patterns")
@@ -1668,10 +1744,13 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     cond do
       features.official_indicators >= 2 && features.czech_indicators >= 2 ->
         :official_czech_registry
+
       features.registry_keywords >= 2 && features.czech_indicators >= 1 ->
         :czech_registry
+
       features.path_patterns >= 1 && features.domain_type == :czech_commercial ->
         :commercial_czech_registry
+
       true ->
         :unknown_registry
     end
@@ -1681,17 +1760,18 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Calculate confidence based on feature strength
     score = 0.0
 
-    score = score + (features.czech_indicators * 0.2)
-    score = score + (features.official_indicators * 0.25)
-    score = score + (features.registry_keywords * 0.15)
-    score = score + (features.path_patterns * 0.1)
+    score = score + features.czech_indicators * 0.2
+    score = score + features.official_indicators * 0.25
+    score = score + features.registry_keywords * 0.15
+    score = score + features.path_patterns * 0.1
 
-    score = case features.domain_type do
-      :government -> score + 0.3
-      :justice -> score + 0.25
-      :czech_commercial -> score + 0.15
-      _ -> score
-    end
+    score =
+      case features.domain_type do
+        :government -> score + 0.3
+        :justice -> score + 0.25
+        :czech_commercial -> score + 0.15
+        _ -> score
+      end
 
     min(1.0, score)
   end
@@ -1701,7 +1781,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     analyzed_registries
     |> Enum.filter(fn registry ->
       registry.confidence > 0.6 &&
-      registry.classification != :unknown_registry
+        registry.classification != :unknown_registry
     end)
     |> Enum.map(&validate_single_registry/1)
     |> Enum.filter(fn registry ->
@@ -1713,16 +1793,18 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     Logger.debug("🔍 Validating registry: #{registry.url}")
 
     # Perform basic validation checks
-    validation_result = case test_registry_accessibility(registry.url) do
-      {:ok, _response} ->
-        # Additional validation could include:
-        # - Content analysis
-        # - Form detection
-        # - API endpoint discovery
-        :success
-      {:error, _reason} ->
-        :failed
-    end
+    validation_result =
+      case test_registry_accessibility(registry.url) do
+        {:ok, _response} ->
+          # Additional validation could include:
+          # - Content analysis
+          # - Form detection
+          # - API endpoint discovery
+          :success
+
+        {:error, _reason} ->
+          :failed
+      end
 
     Map.put(registry, :validation_result, validation_result)
   end
@@ -1732,8 +1814,10 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     case Req.get(url, receive_timeout: 10_000) do
       {:ok, %{status: status}} when status in 200..299 ->
         {:ok, :accessible}
+
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -1781,19 +1865,25 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     health_score = 1.0
 
     # Reduce score based on resource usage
-    health_score = if memory_usage > 1_000_000_000, do: health_score - 0.2, else: health_score  # 1GB
+    # 1GB
+    health_score = if memory_usage > 1_000_000_000, do: health_score - 0.2, else: health_score
     health_score = if process_count > 10000, do: health_score - 0.1, else: health_score
 
     # Check ETS table health
-    table_health = Enum.all?(Map.values(state.ets_tables), fn table ->
-      :ets.info(table, :size) != :undefined
-    end)
+    table_health =
+      Enum.all?(Map.values(state.ets_tables), fn table ->
+        :ets.info(table, :size) != :undefined
+      end)
 
     health_score = if table_health, do: health_score, else: health_score - 0.3
 
     %{
       score: max(0.0, health_score),
-      status: if(health_score > 0.8, do: :healthy, else: if(health_score > 0.5, do: :degraded, else: :unhealthy)),
+      status:
+        if(health_score > 0.8,
+          do: :healthy,
+          else: if(health_score > 0.5, do: :degraded, else: :unhealthy)
+        ),
       memory_mb: div(memory_usage, 1_000_000),
       process_count: process_count,
       ets_tables_healthy: table_health
@@ -1812,10 +1902,11 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   defp assess_adapter_health(state) do
     # Assess health of all active adapters
     Enum.map(state.active_adapters, fn adapter ->
-      health_result = case apply(adapter, :health_check, []) do
-        :ok -> :healthy
-        {:error, _} -> :unhealthy
-      end
+      health_result =
+        case apply(adapter, :health_check, []) do
+          :ok -> :healthy
+          {:error, _} -> :unhealthy
+        end
 
       %{
         adapter: adapter,
@@ -1830,20 +1921,25 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     recent_performance = Enum.take(state.performance_history, 50)
 
     if length(recent_performance) > 5 do
-      avg_duration = recent_performance
+      avg_duration =
+        recent_performance
         |> Enum.map(&Map.get(&1, :duration_ms, 0))
         |> Enum.sum()
         |> div(length(recent_performance))
 
-      success_rate = recent_performance
+      success_rate =
+        recent_performance
         |> Enum.count(&Map.get(&1, :success, false))
         |> Kernel./(length(recent_performance))
 
       %{
         avg_duration_ms: avg_duration,
         success_rate: Float.round(success_rate, 3),
-        status: if(success_rate > 0.9 && avg_duration < 3000, do: :excellent,
-                 else: if(success_rate > 0.8, do: :good, else: :degraded)),
+        status:
+          if(success_rate > 0.9 && avg_duration < 3000,
+            do: :excellent,
+            else: if(success_rate > 0.8, do: :good, else: :degraded)
+          ),
         sample_size: length(recent_performance)
       }
     else
@@ -1859,11 +1955,12 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     total_crawls = state.learning_metrics.total_crawls
     successful_crawls = state.learning_metrics.successful_crawls
 
-    learning_rate = if total_crawls > 0 do
-      successful_crawls / total_crawls
-    else
-      0.0
-    end
+    learning_rate =
+      if total_crawls > 0 do
+        successful_crawls / total_crawls
+      else
+        0.0
+      end
 
     %{
       total_crawls: total_crawls,
@@ -1871,8 +1968,11 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       learning_rate: Float.round(learning_rate, 3),
       evolution_generation: state.evolution_generation,
       patterns_learned: count_learned_patterns(state),
-      status: if(learning_rate > 0.8, do: :learning_well,
-               else: if(learning_rate > 0.6, do: :learning_slowly, else: :learning_poorly))
+      status:
+        if(learning_rate > 0.8,
+          do: :learning_well,
+          else: if(learning_rate > 0.6, do: :learning_slowly, else: :learning_poorly)
+        )
     }
   end
 
@@ -1911,7 +2011,8 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
 
     # Combine and format data for ML training
     Enum.zip(performance_data, quality_data)
-    |> Enum.take(1000)  # Limit to recent 1000 samples
+    # Limit to recent 1000 samples
+    |> Enum.take(1000)
     |> Enum.map(fn {{_ts1, perf}, {_ts2, qual}} ->
       %{
         performance: perf,
@@ -1991,9 +2092,9 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   defp record_crawl_success(measurements, metadata, state) do
     # Record successful crawl in learning data
     success_data = %{
-      duration: measurements[:duration],
-      identifier: metadata[:identifier],
-      adapters_used: metadata[:adapters],
+      duration: Map.get(measurements, :duration),
+      identifier: Map.get(metadata, :identifier),
+      adapters_used: Map.get(metadata, :adapters),
       timestamp: System.system_time(:microsecond)
     }
 
@@ -2004,9 +2105,9 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   defp record_crawl_failure(_measurements, metadata, state) do
     # Record failed crawl in learning data
     failure_data = %{
-      error: metadata[:error],
-      identifier: metadata[:identifier],
-      adapters_attempted: metadata[:adapters],
+      error: Map.get(metadata, :error),
+      identifier: Map.get(metadata, :identifier),
+      adapters_attempted: Map.get(metadata, :adapters),
       timestamp: System.system_time(:microsecond)
     }
 
@@ -2017,10 +2118,10 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   defp record_ml_prediction(measurements, metadata, state) do
     # Record ML prediction accuracy
     prediction_data = %{
-      model: metadata[:model],
-      prediction: metadata[:prediction],
-      actual: metadata[:actual],
-      accuracy: measurements[:accuracy],
+      model: Map.get(metadata, :model),
+      prediction: Map.get(metadata, :prediction),
+      actual: Map.get(metadata, :actual),
+      accuracy: Map.get(measurements, :accuracy),
       timestamp: System.system_time(:microsecond)
     }
 

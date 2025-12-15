@@ -97,12 +97,13 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
     confidence = confidence_assessment(hypotheses)
 
     # Generate executive summary
-    executive = generate_executive_summary(
-      risk_map,
-      consistency,
-      confidence,
-      length(hypotheses)
-    )
+    executive =
+      generate_executive_summary(
+        risk_map,
+        consistency,
+        confidence,
+        length(hypotheses)
+      )
 
     report = %Report{
       id: generate_id("report"),
@@ -141,31 +142,39 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   @spec risk_map([Hypothesis.t()]) :: map()
   def risk_map(hypotheses) when is_list(hypotheses) do
     # Analyze each hypothesis for false positive risk
-    analyses = Enum.map(hypotheses, fn h ->
-      {:ok, analysis} = FalsePositiveDetector.analyze(h)
-      {h, analysis}
-    end)
+    analyses =
+      Enum.map(hypotheses, fn h ->
+        {:ok, analysis} = FalsePositiveDetector.analyze(h)
+        {h, analysis}
+      end)
 
     # Group by risk level
-    by_level = analyses
-    |> Enum.group_by(fn {_, a} -> a.risk_level end)
-    |> Enum.map(fn {level, items} ->
-      {level, %{
-        count: length(items),
-        hypotheses: Enum.map(items, fn {h, a} -> %{
-          id: h.id,
-          claim: truncate(h.claim, 80),
-          risk_score: a.risk_score,
-          top_concern: List.first(a.why_might_be_wrong)
-        } end)
-      }}
-    end)
-    |> Map.new()
+    by_level =
+      analyses
+      |> Enum.group_by(fn {_, a} -> a.risk_level end)
+      |> Enum.map(fn {level, items} ->
+        {level,
+         %{
+           count: length(items),
+           hypotheses:
+             Enum.map(items, fn {h, a} ->
+               %{
+                 id: h.id,
+                 claim: truncate(h.claim, 80),
+                 risk_score: a.risk_score,
+                 top_concern: List.first(a.why_might_be_wrong)
+               }
+             end)
+         }}
+      end)
+      |> Map.new()
 
     # Calculate aggregate metrics
     total = length(hypotheses)
-    high_risk = length(Map.get(by_level, :high, %{hypotheses: []}).hypotheses) +
-                length(Map.get(by_level, :critical, %{hypotheses: []}).hypotheses)
+
+    high_risk =
+      length(Map.get(by_level, :high, %{hypotheses: []}).hypotheses) +
+        length(Map.get(by_level, :critical, %{hypotheses: []}).hypotheses)
 
     %{
       total_hypotheses: total,
@@ -247,19 +256,21 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
 
   defp calculate_internal_consistency(hypotheses) do
     # Check if supporting and contradicting evidence ratios are reasonable
-    ratios = Enum.map(hypotheses, fn h ->
-      supporting = length(h.supporting_evidence || [])
-      contradicting = length(h.contradicting_evidence || [])
-      total = supporting + contradicting
+    ratios =
+      Enum.map(hypotheses, fn h ->
+        supporting = length(h.supporting_evidence || [])
+        contradicting = length(h.contradicting_evidence || [])
+        total = supporting + contradicting
 
-      if total > 0 do
-        # Extreme ratios indicate potential issues
-        ratio = supporting / total
-        1 - abs(ratio - 0.7)  # Expect ~70% supporting
-      else
-        0.5
-      end
-    end)
+        if total > 0 do
+          # Extreme ratios indicate potential issues
+          ratio = supporting / total
+          # Expect ~70% supporting
+          1 - abs(ratio - 0.7)
+        else
+          0.5
+        end
+      end)
 
     score = if length(ratios) > 0, do: Enum.sum(ratios) / length(ratios), else: 0.5
 
@@ -275,9 +286,10 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
       %{score: 1.0, assessment: :not_applicable, details: "Need 2+ hypotheses for cross-analysis"}
     else
       # Check if related hypotheses have consistent confidence levels
-      confidence_variance = hypotheses
-      |> Enum.map(& &1.current_confidence)
-      |> variance()
+      confidence_variance =
+        hypotheses
+        |> Enum.map(& &1.current_confidence)
+        |> variance()
 
       # Lower variance = more consistent
       score = 1 - min(1.0, confidence_variance * 2)
@@ -293,16 +305,25 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
 
   defp calculate_temporal_consistency(hypotheses) do
     if length(hypotheses) < 2 do
-      %{score: 1.0, assessment: :not_applicable, details: "Need 2+ hypotheses for temporal analysis"}
+      %{
+        score: 1.0,
+        assessment: :not_applicable,
+        details: "Need 2+ hypotheses for temporal analysis"
+      }
     else
       # Check if confidence has been stable over time
       # Using confidence history if available
-      histories = hypotheses
-      |> Enum.filter(& &1.confidence_history != nil)
-      |> Enum.flat_map(& &1.confidence_history)
+      histories =
+        hypotheses
+        |> Enum.filter(&(&1.confidence_history != nil))
+        |> Enum.flat_map(& &1.confidence_history)
 
       if length(histories) < 3 do
-        %{score: 0.8, assessment: :limited_data, details: "Insufficient history for temporal analysis"}
+        %{
+          score: 0.8,
+          assessment: :limited_data,
+          details: "Insufficient history for temporal analysis"
+        }
       else
         # Calculate stability from history
         confidences = Enum.map(histories, &Map.get(&1, :confidence, 0.5))
@@ -327,23 +348,39 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   defp identify_consistency_issues(internal, cross, temporal) do
     issues = []
 
-    issues = if internal.score < 0.5 do
-      [%{type: :internal, message: "Internal evidence consistency is poor", severity: :high} | issues]
-    else
-      issues
-    end
+    issues =
+      if internal.score < 0.5 do
+        [
+          %{type: :internal, message: "Internal evidence consistency is poor", severity: :high}
+          | issues
+        ]
+      else
+        issues
+      end
 
-    issues = if cross.score < 0.5 do
-      [%{type: :cross_hypothesis, message: "Hypotheses show inconsistent conclusions", severity: :medium} | issues]
-    else
-      issues
-    end
+    issues =
+      if cross.score < 0.5 do
+        [
+          %{
+            type: :cross_hypothesis,
+            message: "Hypotheses show inconsistent conclusions",
+            severity: :medium
+          }
+          | issues
+        ]
+      else
+        issues
+      end
 
-    issues = if temporal.score < 0.5 do
-      [%{type: :temporal, message: "Confidence has been unstable over time", severity: :medium} | issues]
-    else
-      issues
-    end
+    issues =
+      if temporal.score < 0.5 do
+        [
+          %{type: :temporal, message: "Confidence has been unstable over time", severity: :medium}
+          | issues
+        ]
+      else
+        issues
+      end
 
     Enum.reverse(issues)
   end
@@ -358,7 +395,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   @spec detect_phase_shifts([Hypothesis.t()]) :: [map()]
   def detect_phase_shifts(hypotheses) when is_list(hypotheses) do
     hypotheses
-    |> Enum.filter(& &1.confidence_history != nil && length(&1.confidence_history) > 1)
+    |> Enum.filter(&(&1.confidence_history != nil && length(&1.confidence_history) > 1))
     |> Enum.flat_map(&detect_shifts_in_history/1)
     |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
   end
@@ -370,7 +407,8 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
     |> Enum.chunk_every(2, 1, :discard)
     |> Enum.filter(fn [newer, older] ->
       delta = abs(newer.confidence - older.confidence)
-      delta > 0.15  # Significant change threshold
+      # Significant change threshold
+      delta > 0.15
     end)
     |> Enum.map(fn [newer, older] ->
       delta = newer.confidence - older.confidence
@@ -408,68 +446,83 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
     suggestions = []
 
     # Find hypotheses that need explanation (low confidence + contradictions)
-    need_explain = hypotheses
-    |> Enum.filter(fn h ->
-      h.current_confidence < 0.5 and
-      length(h.contradicting_evidence || []) > 0
-    end)
-
-    suggestions = if length(need_explain) > 0 do
-      explain_suggestions = Enum.map(need_explain, fn h ->
-        %{
-          action: :explain,
-          hypothesis_id: h.id,
-          claim: truncate(h.claim, 60),
-          reason: "Low confidence (#{format_percent(h.current_confidence)}) with contradicting evidence",
-          recommendation: "Investigate contradictions and document explanation"
-        }
+    need_explain =
+      hypotheses
+      |> Enum.filter(fn h ->
+        h.current_confidence < 0.5 and
+          length(h.contradicting_evidence || []) > 0
       end)
-      suggestions ++ explain_suggestions
-    else
-      suggestions
-    end
+
+    suggestions =
+      if length(need_explain) > 0 do
+        explain_suggestions =
+          Enum.map(need_explain, fn h ->
+            %{
+              action: :explain,
+              hypothesis_id: h.id,
+              claim: truncate(h.claim, 60),
+              reason:
+                "Low confidence (#{format_percent(h.current_confidence)}) with contradicting evidence",
+              recommendation: "Investigate contradictions and document explanation"
+            }
+          end)
+
+        suggestions ++ explain_suggestions
+      else
+        suggestions
+      end
 
     # Find hypotheses that could be unified (similar claims, different observers)
-    groups = hypotheses
-    |> Enum.group_by(&String.downcase(String.slice(&1.claim, 0, 50)))
-    |> Enum.filter(fn {_, group} -> length(group) > 1 end)
+    groups =
+      hypotheses
+      |> Enum.group_by(&String.downcase(String.slice(&1.claim, 0, 50)))
+      |> Enum.filter(fn {_, group} -> length(group) > 1 end)
 
-    suggestions = if length(groups) > 0 do
-      unify_suggestions = Enum.map(groups, fn {_, group} ->
-        %{
-          action: :unify,
-          hypothesis_ids: Enum.map(group, & &1.id),
-          claim_pattern: truncate(List.first(group).claim, 60),
-          count: length(group),
-          reason: "#{length(group)} similar hypotheses from different perspectives",
-          recommendation: "Consider consolidating into single hypothesis with multi-observer analysis"
-        }
-      end)
-      suggestions ++ unify_suggestions
-    else
-      suggestions
-    end
+    suggestions =
+      if length(groups) > 0 do
+        unify_suggestions =
+          Enum.map(groups, fn {_, group} ->
+            %{
+              action: :unify,
+              hypothesis_ids: Enum.map(group, & &1.id),
+              claim_pattern: truncate(List.first(group).claim, 60),
+              count: length(group),
+              reason: "#{length(group)} similar hypotheses from different perspectives",
+              recommendation:
+                "Consider consolidating into single hypothesis with multi-observer analysis"
+            }
+          end)
+
+        suggestions ++ unify_suggestions
+      else
+        suggestions
+      end
 
     # Find hypotheses that could be ignored (decayed, very low confidence)
-    ignore_candidates = hypotheses
-    |> Enum.filter(fn h ->
-      h.status in [:decayed, :refuted] or h.current_confidence < 0.2
-    end)
-
-    suggestions = if length(ignore_candidates) > 0 do
-      ignore_suggestions = Enum.map(ignore_candidates, fn h ->
-        %{
-          action: :ignore,
-          hypothesis_id: h.id,
-          claim: truncate(h.claim, 60),
-          reason: "#{h.status} status with #{format_percent(h.current_confidence)} confidence",
-          recommendation: "Archive or remove to reduce noise"
-        }
+    ignore_candidates =
+      hypotheses
+      |> Enum.filter(fn h ->
+        h.status in [:decayed, :refuted] or h.current_confidence < 0.2
       end)
-      suggestions ++ ignore_suggestions
-    else
-      suggestions
-    end
+
+    suggestions =
+      if length(ignore_candidates) > 0 do
+        ignore_suggestions =
+          Enum.map(ignore_candidates, fn h ->
+            %{
+              action: :ignore,
+              hypothesis_id: h.id,
+              claim: truncate(h.claim, 60),
+              reason:
+                "#{h.status} status with #{format_percent(h.current_confidence)} confidence",
+              recommendation: "Archive or remove to reduce noise"
+            }
+          end)
+
+        suggestions ++ ignore_suggestions
+      else
+        suggestions
+      end
 
     suggestions
   end
@@ -482,20 +535,21 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
     observer_types = ObserverModels.list_standard_observers()
 
     Enum.map(observer_types, fn observer ->
-      observer_hypotheses = Enum.filter(hypotheses, & &1.observer_model == observer)
+      observer_hypotheses = Enum.filter(hypotheses, &(&1.observer_model == observer))
 
       if length(observer_hypotheses) > 0 do
-        avg_confidence = observer_hypotheses
-        |> Enum.map(& &1.current_confidence)
-        |> Enum.sum()
-        |> Kernel./(length(observer_hypotheses))
+        avg_confidence =
+          observer_hypotheses
+          |> Enum.map(& &1.current_confidence)
+          |> Enum.sum()
+          |> Kernel./(length(observer_hypotheses))
 
         %{
           observer: observer,
           hypothesis_count: length(observer_hypotheses),
           average_confidence: Float.round(avg_confidence, 3),
-          high_confidence_count: Enum.count(observer_hypotheses, & &1.current_confidence >= 0.7),
-          low_confidence_count: Enum.count(observer_hypotheses, & &1.current_confidence < 0.4)
+          high_confidence_count: Enum.count(observer_hypotheses, &(&1.current_confidence >= 0.7)),
+          low_confidence_count: Enum.count(observer_hypotheses, &(&1.current_confidence < 0.4))
         }
       else
         %{
@@ -525,7 +579,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
         median: Float.round(median(confidences), 3),
         min: Float.round(Enum.min(confidences), 3),
         max: Float.round(Enum.max(confidences), 3),
-        high_confidence_ratio: Enum.count(confidences, & &1 >= 0.7) / length(confidences),
+        high_confidence_ratio: Enum.count(confidences, &(&1 >= 0.7)) / length(confidences),
         assessment: overall_confidence_assessment(confidences)
       }
     end
@@ -551,15 +605,16 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
     risk_level = risk_map.overall_risk
     consistency_level = consistency.overall_assessment
 
-    one_line = case {risk_level, consistency_level} do
-      {:minimal, :excellent} -> "Analysis shows reliable conclusions with minimal risk"
-      {:minimal, _} -> "Low risk but some consistency concerns"
-      {:low, :excellent} -> "Generally reliable with low false positive risk"
-      {:low, _} -> "Moderate reliability - review consistency issues"
-      {:medium, _} -> "Caution advised - significant uncertainty exists"
-      {:high, _} -> "HIGH RISK - conclusions are unreliable"
-      _ -> "Analysis completed - review details below"
-    end
+    one_line =
+      case {risk_level, consistency_level} do
+        {:minimal, :excellent} -> "Analysis shows reliable conclusions with minimal risk"
+        {:minimal, _} -> "Low risk but some consistency concerns"
+        {:low, :excellent} -> "Generally reliable with low false positive risk"
+        {:low, _} -> "Moderate reliability - review consistency issues"
+        {:medium, _} -> "Caution advised - significant uncertainty exists"
+        {:high, _} -> "HIGH RISK - conclusions are unreliable"
+        _ -> "Analysis completed - review details below"
+      end
 
     %{
       one_line: one_line,
@@ -575,8 +630,8 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
         "Average confidence: #{format_percent(confidence.average || 0)}"
       ],
       # Note: risk_level can be :high, :medium, :low, :minimal, or :unknown (no :critical level)
-      action_required: if(risk_level == :high or consistency.overall_score < 0.5,
-        do: true, else: false)
+      action_required:
+        if(risk_level == :high or consistency.overall_score < 0.5, do: true, else: false)
     }
   end
 
@@ -615,25 +670,37 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   defp generate_recommendations(hypotheses, risk_map, consistency) do
     recs = []
 
-    recs = if risk_map.high_risk_percentage > 30 do
-      ["CRITICAL: Over 30% of conclusions are high-risk. Consider additional evidence gathering." | recs]
-    else
-      recs
-    end
+    recs =
+      if risk_map.high_risk_percentage > 30 do
+        [
+          "CRITICAL: Over 30% of conclusions are high-risk. Consider additional evidence gathering."
+          | recs
+        ]
+      else
+        recs
+      end
 
-    recs = if consistency.overall_score && consistency.overall_score < 0.5 do
-      ["Data consistency is poor. Investigate and resolve contradictions before drawing conclusions." | recs]
-    else
-      recs
-    end
+    recs =
+      if consistency.overall_score && consistency.overall_score < 0.5 do
+        [
+          "Data consistency is poor. Investigate and resolve contradictions before drawing conclusions."
+          | recs
+        ]
+      else
+        recs
+      end
 
-    recs = if length(hypotheses) < 5 do
-      ["Limited hypothesis count. Results may not be representative." | recs]
-    else
-      recs
-    end
+    recs =
+      if length(hypotheses) < 5 do
+        ["Limited hypothesis count. Results may not be representative." | recs]
+      else
+        recs
+      end
 
-    recs = ["Always review 'why this might be wrong' section before acting on conclusions." | recs]
+    recs = [
+      "Always review 'why this might be wrong' section before acting on conclusions." | recs
+    ]
+
     recs = ["Consider multiple observer perspectives before making decisions." | recs]
 
     Enum.reverse(recs)
@@ -644,7 +711,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   # ============================================================================
 
   defp generate_id(prefix) do
-    "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+    "#{prefix}_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
   end
 
   defp truncate(text, max_length) when is_binary(text) do
@@ -658,11 +725,13 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   defp truncate(nil, _), do: ""
 
   defp format_percent(nil), do: "N/A"
+
   defp format_percent(value) when is_float(value) do
     "#{Float.round(value * 100, 1)}%"
   end
 
   defp variance(values) when length(values) < 2, do: 0.0
+
   defp variance(values) do
     mean = Enum.sum(values) / length(values)
     squared_diffs = Enum.map(values, fn v -> :math.pow(v - mean, 2) end)
@@ -670,6 +739,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   end
 
   defp median(values) when length(values) == 0, do: 0.0
+
   defp median(values) do
     sorted = Enum.sort(values)
     len = length(sorted)
@@ -736,6 +806,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   end
 
   defp format_risk_distribution(nil), do: "No risk data available."
+
   defp format_risk_distribution(by_level) do
     by_level
     |> Enum.map(fn {level, data} ->
@@ -746,6 +817,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
 
   defp format_why_wrong(nil), do: "No concerns identified."
   defp format_why_wrong([]), do: "No concerns identified."
+
   defp format_why_wrong(items) do
     items
     |> Enum.map(fn item -> "- #{item.reason} (#{item.occurrences}x)" end)
@@ -754,6 +826,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
 
   defp format_list(nil), do: "None."
   defp format_list([]), do: "None."
+
   defp format_list(items) do
     items
     |> Enum.map(&("- " <> &1))
@@ -762,6 +835,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
 
   defp format_cleanup(nil), do: "No cleanup needed."
   defp format_cleanup([]), do: "No cleanup needed."
+
   defp format_cleanup(suggestions) do
     suggestions
     |> Enum.map(fn s ->

@@ -53,7 +53,7 @@ defmodule PrismaticWeb.SourceTemplateDetailLive do
           Template ID
         </div>
         <div class="text-lg font-mono text-gray-900 dark:text-white">
-          {assigns[:template_id] || "N/A"}
+          {Map.get(assigns, :template_id, "N/A")}
         </div>
       </div>
 

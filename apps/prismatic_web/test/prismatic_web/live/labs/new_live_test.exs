@@ -210,6 +210,7 @@ defmodule PrismaticWeb.Labs.NewLiveTest do
       for _i <- 1..3 do
         view |> element("button", "Next") |> render_click()
       end
+
       html = render(view)
 
       assert html =~ "Lab Configuration Summary"

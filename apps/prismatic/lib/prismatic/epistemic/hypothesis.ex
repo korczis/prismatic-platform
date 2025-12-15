@@ -59,7 +59,8 @@ defmodule Prismatic.Epistemic.Hypothesis do
   # CONFIGURATION
   # ============================================================================
 
-  @confidence_decay_rate 0.02  # 2% per day base decay
+  # 2% per day base decay
+  @confidence_decay_rate 0.02
   @min_confidence 0.0
   @max_confidence 1.0
   @default_confidence_spread 0.15
@@ -224,26 +225,33 @@ defmodule Prismatic.Epistemic.Hypothesis do
     strength = Map.get(opts, :strength, 1.0)
     weighted_strength = apply_observer_weight(hypothesis, :supporting, strength)
 
-    confidence_delta = weighted_strength * 0.1  # Base 10% increase per strong evidence
+    # Base 10% increase per strong evidence
+    confidence_delta = weighted_strength * 0.1
     new_confidence = min(@max_confidence, hypothesis.current_confidence + confidence_delta)
 
-    updated = %{hypothesis |
-      supporting_evidence: [evidence_id | hypothesis.supporting_evidence] |> Enum.uniq(),
-      evidence_strength_map: Map.put(hypothesis.evidence_strength_map, evidence_id, %{
-        type: :supporting,
-        strength: strength,
-        weighted_strength: weighted_strength,
-        added_at: DateTime.utc_now()
-      }),
-      current_confidence: new_confidence,
-      confidence_range: calculate_confidence_range(new_confidence, @default_confidence_spread),
-      confidence_history: [
-        %{confidence: new_confidence, timestamp: DateTime.utc_now(), reason: {:evidence_added, evidence_id}}
-        | hypothesis.confidence_history
-      ],
-      last_reinforced_at: DateTime.utc_now(),
-      status: update_status(hypothesis.status, new_confidence),
-      updated_at: DateTime.utc_now()
+    updated = %{
+      hypothesis
+      | supporting_evidence: [evidence_id | hypothesis.supporting_evidence] |> Enum.uniq(),
+        evidence_strength_map:
+          Map.put(hypothesis.evidence_strength_map, evidence_id, %{
+            type: :supporting,
+            strength: strength,
+            weighted_strength: weighted_strength,
+            added_at: DateTime.utc_now()
+          }),
+        current_confidence: new_confidence,
+        confidence_range: calculate_confidence_range(new_confidence, @default_confidence_spread),
+        confidence_history: [
+          %{
+            confidence: new_confidence,
+            timestamp: DateTime.utc_now(),
+            reason: {:evidence_added, evidence_id}
+          }
+          | hypothesis.confidence_history
+        ],
+        last_reinforced_at: DateTime.utc_now(),
+        status: update_status(hypothesis.status, new_confidence),
+        updated_at: DateTime.utc_now()
     }
 
     {:ok, updated}
@@ -259,25 +267,32 @@ defmodule Prismatic.Epistemic.Hypothesis do
     strength = Map.get(opts, :strength, 1.0)
     weighted_strength = apply_observer_weight(hypothesis, :contradicting, strength)
 
-    confidence_delta = weighted_strength * 0.15  # Contradictions have stronger effect
+    # Contradictions have stronger effect
+    confidence_delta = weighted_strength * 0.15
     new_confidence = max(@min_confidence, hypothesis.current_confidence - confidence_delta)
 
-    updated = %{hypothesis |
-      contradicting_evidence: [evidence_id | hypothesis.contradicting_evidence] |> Enum.uniq(),
-      evidence_strength_map: Map.put(hypothesis.evidence_strength_map, evidence_id, %{
-        type: :contradicting,
-        strength: strength,
-        weighted_strength: weighted_strength,
-        added_at: DateTime.utc_now()
-      }),
-      current_confidence: new_confidence,
-      confidence_range: calculate_confidence_range(new_confidence, @default_confidence_spread),
-      confidence_history: [
-        %{confidence: new_confidence, timestamp: DateTime.utc_now(), reason: {:contradiction_added, evidence_id}}
-        | hypothesis.confidence_history
-      ],
-      status: update_status(hypothesis.status, new_confidence),
-      updated_at: DateTime.utc_now()
+    updated = %{
+      hypothesis
+      | contradicting_evidence: [evidence_id | hypothesis.contradicting_evidence] |> Enum.uniq(),
+        evidence_strength_map:
+          Map.put(hypothesis.evidence_strength_map, evidence_id, %{
+            type: :contradicting,
+            strength: strength,
+            weighted_strength: weighted_strength,
+            added_at: DateTime.utc_now()
+          }),
+        current_confidence: new_confidence,
+        confidence_range: calculate_confidence_range(new_confidence, @default_confidence_spread),
+        confidence_history: [
+          %{
+            confidence: new_confidence,
+            timestamp: DateTime.utc_now(),
+            reason: {:contradiction_added, evidence_id}
+          }
+          | hypothesis.confidence_history
+        ],
+        status: update_status(hypothesis.status, new_confidence),
+        updated_at: DateTime.utc_now()
     }
 
     {:ok, updated}
@@ -303,20 +318,22 @@ defmodule Prismatic.Epistemic.Hypothesis do
       decayed_confidence = hypothesis.current_confidence * decay_factor
 
       # Widen the confidence range as uncertainty grows
-      spread_increase = days_since * 0.01  # 1% spread increase per day
+      # 1% spread increase per day
+      spread_increase = days_since * 0.01
       new_spread = min(0.4, @default_confidence_spread + spread_increase)
 
       new_status = if decayed_confidence < 0.3, do: :decayed, else: hypothesis.status
 
-      %{hypothesis |
-        current_confidence: decayed_confidence,
-        confidence_range: calculate_confidence_range(decayed_confidence, new_spread),
-        decay_applied_at: now,
-        status: new_status,
-        confidence_history: [
-          %{confidence: decayed_confidence, timestamp: now, reason: {:decay, days_since}}
-          | hypothesis.confidence_history
-        ]
+      %{
+        hypothesis
+        | current_confidence: decayed_confidence,
+          confidence_range: calculate_confidence_range(decayed_confidence, new_spread),
+          decay_applied_at: now,
+          status: new_status,
+          confidence_history: [
+            %{confidence: decayed_confidence, timestamp: now, reason: {:decay, days_since}}
+            | hypothesis.confidence_history
+          ]
       }
     else
       hypothesis
@@ -334,15 +351,16 @@ defmodule Prismatic.Epistemic.Hypothesis do
   def refute(%__MODULE__{} = hypothesis, reason) do
     now = DateTime.utc_now()
 
-    updated = %{hypothesis |
-      status: :refuted,
-      current_confidence: 0.0,
-      confidence_range: {0.0, 0.1},
-      status_history: [
-        %{status: :refuted, timestamp: now, reason: reason}
-        | hypothesis.status_history
-      ],
-      updated_at: now
+    updated = %{
+      hypothesis
+      | status: :refuted,
+        current_confidence: 0.0,
+        confidence_range: {0.0, 0.1},
+        status_history: [
+          %{status: :refuted, timestamp: now, reason: reason}
+          | hypothesis.status_history
+        ],
+        updated_at: now
     }
 
     {:ok, updated}
@@ -355,14 +373,16 @@ defmodule Prismatic.Epistemic.Hypothesis do
   def mark_undecidable(%__MODULE__{} = hypothesis, reason) do
     now = DateTime.utc_now()
 
-    updated = %{hypothesis |
-      status: :undecidable,
-      confidence_range: {0.3, 0.7},  # Wide uncertainty range
-      status_history: [
-        %{status: :undecidable, timestamp: now, reason: reason}
-        | hypothesis.status_history
-      ],
-      updated_at: now
+    updated = %{
+      hypothesis
+      | status: :undecidable,
+        # Wide uncertainty range
+        confidence_range: {0.3, 0.7},
+        status_history: [
+          %{status: :undecidable, timestamp: now, reason: reason}
+          | hypothesis.status_history
+        ],
+        updated_at: now
     }
 
     {:ok, updated}
@@ -391,9 +411,10 @@ defmodule Prismatic.Epistemic.Hypothesis do
   """
   @spec to_counterfactual_statement(t()) :: String.t()
   def to_counterfactual_statement(%__MODULE__{} = hypothesis) do
-    counterfactual_list = hypothesis.counterfactuals
-    |> Enum.with_index(1)
-    |> Enum.map_join("\n", fn {cf, idx} -> "  #{idx}. #{cf}" end)
+    counterfactual_list =
+      hypothesis.counterfactuals
+      |> Enum.with_index(1)
+      |> Enum.map_join("\n", fn {cf, idx} -> "  #{idx}. #{cf}" end)
 
     """
     HYPOTHESIS (#{hypothesis.status |> to_string() |> String.upcase()})
@@ -428,35 +449,45 @@ defmodule Prismatic.Epistemic.Hypothesis do
     new_weights = ObserverModels.get_weights(new_observer)
 
     # Recalculate confidence based on new observer weights
-    supporting_strength = calculate_weighted_evidence_strength(
-      hypothesis.evidence_strength_map,
-      :supporting,
-      new_weights
-    )
+    supporting_strength =
+      calculate_weighted_evidence_strength(
+        hypothesis.evidence_strength_map,
+        :supporting,
+        new_weights
+      )
 
-    contradicting_strength = calculate_weighted_evidence_strength(
-      hypothesis.evidence_strength_map,
-      :contradicting,
-      new_weights
-    )
+    contradicting_strength =
+      calculate_weighted_evidence_strength(
+        hypothesis.evidence_strength_map,
+        :contradicting,
+        new_weights
+      )
 
     # Net confidence calculation
     base_confidence = 0.5
     net_strength = supporting_strength - contradicting_strength
-    new_confidence = max(@min_confidence, min(@max_confidence, base_confidence + net_strength * 0.3))
 
-    new_hypothesis = %{hypothesis |
-      id: generate_id(),  # New ID for reinterpreted hypothesis
-      observer_model: new_observer,
-      observer_weights: new_weights,
-      current_confidence: new_confidence,
-      confidence_range: calculate_confidence_range(new_confidence, @default_confidence_spread),
-      status: update_status(:proposed, new_confidence),
-      confidence_history: [
-        %{confidence: new_confidence, timestamp: DateTime.utc_now(), reason: {:reinterpreted, new_observer}}
-      ],
-      created_at: DateTime.utc_now(),
-      metadata: Map.put(hypothesis.metadata, :reinterpreted_from, hypothesis.id)
+    new_confidence =
+      max(@min_confidence, min(@max_confidence, base_confidence + net_strength * 0.3))
+
+    new_hypothesis = %{
+      hypothesis
+      | # New ID for reinterpreted hypothesis
+        id: generate_id(),
+        observer_model: new_observer,
+        observer_weights: new_weights,
+        current_confidence: new_confidence,
+        confidence_range: calculate_confidence_range(new_confidence, @default_confidence_spread),
+        status: update_status(:proposed, new_confidence),
+        confidence_history: [
+          %{
+            confidence: new_confidence,
+            timestamp: DateTime.utc_now(),
+            reason: {:reinterpreted, new_observer}
+          }
+        ],
+        created_at: DateTime.utc_now(),
+        metadata: Map.put(hypothesis.metadata, :reinterpreted_from, hypothesis.id)
     }
 
     {:ok, new_hypothesis}
@@ -466,18 +497,23 @@ defmodule Prismatic.Epistemic.Hypothesis do
   # PRIVATE HELPERS
   # ============================================================================
 
-  defp validate_counterfactuals(%{counterfactuals: cfs}) when is_list(cfs) and length(cfs) > 0, do: :ok
+  defp validate_counterfactuals(%{counterfactuals: cfs}) when is_list(cfs) and length(cfs) > 0,
+    do: :ok
+
   defp validate_counterfactuals(_), do: {:error, :missing_counterfactuals}
 
-  defp validate_confidence(%{initial_confidence: conf}) when is_float(conf) and conf >= 0.0 and conf <= 1.0, do: :ok
+  defp validate_confidence(%{initial_confidence: conf})
+       when is_float(conf) and conf >= 0.0 and conf <= 1.0, do: :ok
+
   defp validate_confidence(%{initial_confidence: _}), do: {:error, :invalid_confidence}
-  defp validate_confidence(_), do: :ok  # Optional field
+  # Optional field
+  defp validate_confidence(_), do: :ok
 
   defp validate_claim(%{claim: claim}) when is_binary(claim) and byte_size(claim) > 0, do: :ok
   defp validate_claim(_), do: {:error, :invalid_claim}
 
   defp generate_id do
-    "hyp_#{System.system_time(:nanosecond)}_#{:rand.uniform(999999)}"
+    "hyp_#{System.system_time(:nanosecond)}_#{:rand.uniform(999_999)}"
   end
 
   defp calculate_confidence_range(confidence, spread) do
@@ -487,6 +523,7 @@ defmodule Prismatic.Epistemic.Hypothesis do
   end
 
   defp apply_observer_weight(%{observer_weights: nil}, _type, strength), do: strength
+
   defp apply_observer_weight(%{observer_weights: weights}, type, strength) do
     weight = Map.get(weights, type, 1.0)
     strength * weight

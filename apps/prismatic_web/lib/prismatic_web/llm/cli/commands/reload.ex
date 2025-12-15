@@ -48,9 +48,6 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
   **ARCHER SUPREME** - Maximum integration level with all platform systems
   """
 
-  @behaviour PrismaticWeb.LLM.CLI.Command
-
-  import PrismaticWeb.LLM.CLI.Helpers
   require Logger
 
   # Command metadata
@@ -76,7 +73,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
   # Command Implementation
   # ============================================================================
 
-  @impl true
+  @doc "Returns command metadata including name, description, and usage"
   def command_info do
     %{
       name: @command_name,
@@ -94,7 +91,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
     }
   end
 
-  @impl true
+  @doc "Execute the reload command with given arguments and context"
   def execute(args, context) do
     Logger.info("Executing /reload command", args: args)
 
@@ -102,7 +99,6 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
          :ok <- validate_prerequisites(options, components),
          {:ok, _} <- perform_pre_reload_validation(options, components, context),
          {:ok, result} <- execute_reload_operation(options, components, context) do
-
       format_success_response(result, options, context)
     else
       {:error, reason} ->
@@ -138,33 +134,37 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
 
     timeout_pattern = ~r/^--timeout\s+(\d+)$/
 
-    {options, remaining} = Enum.reduce(args, {defaults, []}, fn arg, {opts, rem} ->
-      cond do
-        Map.has_key?(option_patterns, arg) ->
-          {option_patterns[arg].(opts), rem}
+    {options, remaining} =
+      Enum.reduce(args, {defaults, []}, fn arg, {opts, rem} ->
+        cond do
+          Map.has_key?(option_patterns, arg) ->
+            {option_patterns[arg].(opts), rem}
 
-        Regex.match?(timeout_pattern, arg) ->
-          [_, timeout_str] = Regex.run(timeout_pattern, arg)
-          timeout = String.to_integer(timeout_str)
-          {Keyword.put(opts, :timeout, timeout), rem}
+          Regex.match?(timeout_pattern, arg) ->
+            [_, timeout_str] = Regex.run(timeout_pattern, arg)
+            timeout = String.to_integer(timeout_str)
+            {Keyword.put(opts, :timeout, timeout), rem}
 
-        true ->
-          {opts, [arg | rem]}
-      end
-    end)
+          true ->
+            {opts, [arg | rem]}
+        end
+      end)
 
     {options, Enum.reverse(remaining)}
   end
 
   defp parse_components([]), do: [:all]
+
   defp parse_components(component_strs) do
     Enum.map(component_strs, fn str ->
-      case String.to_existing_atom(str) do
-        atom when atom in @valid_components -> atom
-        atom -> {:invalid, atom}
+      try do
+        case String.to_existing_atom(str) do
+          atom when atom in @valid_components -> atom
+          atom -> {:invalid, atom}
+        end
+      rescue
+        _ -> {:invalid, str}
       end
-    rescue
-      _ -> {:invalid, str}
     end)
   end
 
@@ -174,9 +174,8 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
 
   defp validate_prerequisites(options, components) do
     with :ok <- validate_component_list(components),
-         :ok <- validate_option_combinations(options),
-         :ok <- validate_system_readiness() do
-      :ok
+         :ok <- validate_option_combinations(options) do
+      validate_system_readiness()
     end
   end
 
@@ -246,7 +245,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
     end
   end
 
-  defp execute_dry_run(options, components, context) do
+  defp execute_dry_run(_options, components, context) do
     log_to_context(context, "🧪 **DRY RUN MODE** - No changes will be applied")
 
     # Simulate reload timing
@@ -269,7 +268,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
   end
 
   defp execute_actual_reload(options, components, context) do
-    unless options[:force] do
+    if !options[:force] do
       log_to_context(context, "⚠️  **STARTING HOT-RELOAD** - This will update the live system")
     end
 
@@ -411,14 +410,20 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
   end
 
   defp estimate_reload_duration(components) do
-    base_time = 5_000  # 5 seconds base
+    # 5 seconds base
+    base_time = 5_000
 
     component_times = %{
-      aiad: 8_000,      # 8 seconds for AIAD re-indexing
-      mcp: 3_000,       # 3 seconds for MCP reload
-      config: 2_000,    # 2 seconds for config reload
-      trinity: 5_000,   # 5 seconds for Trinity Bridge
-      all: 15_000       # 15 seconds for full reload
+      # 8 seconds for AIAD re-indexing
+      aiad: 8_000,
+      # 3 seconds for MCP reload
+      mcp: 3_000,
+      # 2 seconds for config reload
+      config: 2_000,
+      # 5 seconds for Trinity Bridge
+      trinity: 5_000,
+      # 15 seconds for full reload
+      all: 15_000
     }
 
     if :all in components do
@@ -431,15 +436,20 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
   end
 
   defp format_options(options) do
-    option_strs = Enum.filter_map(options, fn
-      {_key, false} -> false
-      {_key, true} -> true
-      {:timeout, _} -> true
-      _ -> false
-    end, fn
-      {key, true} -> "--#{String.replace(to_string(key), "_", "-")}"
-      {:timeout, value} -> "--timeout #{div(value, 1000)}"
-    end)
+    option_strs =
+      options
+      |> Enum.filter(fn
+        {_key, false} -> false
+        {_key, true} -> true
+        {:timeout, _} -> true
+        _ -> false
+      end)
+      |> Enum.map(fn
+        {key, true} -> "--#{String.replace(to_string(key), "_", "-")}"
+        {:timeout, value} -> "--timeout #{div(value, 1000)}"
+        _ -> nil
+      end)
+      |> Enum.reject(&is_nil/1)
 
     Enum.join(option_strs, " ")
   end
@@ -519,7 +529,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
     log_to_context(context, "**Valid components:** #{Enum.join(@valid_components, ", ")}")
   end
 
-  defp log_to_context(context, message) do
+  defp log_to_context(_context, message) do
     # In a real implementation, this would log to the context
     # For now, just use Logger
     Logger.info(message)

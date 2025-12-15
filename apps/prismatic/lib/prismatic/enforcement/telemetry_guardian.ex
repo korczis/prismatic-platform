@@ -188,12 +188,13 @@ defmodule Prismatic.Enforcement.TelemetryGuardian do
 
     case :telemetry.attach_many(handler_id, events, safe_handler, %{guardian: true}) do
       :ok ->
-        new_monitored = Map.put(state.monitored_handlers, handler_id, %{
-          events: events,
-          attached_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          execution_count: 0,
-          total_duration_ms: 0
-        })
+        new_monitored =
+          Map.put(state.monitored_handlers, handler_id, %{
+            events: events,
+            attached_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            execution_count: 0,
+            total_duration_ms: 0
+          })
 
         {:reply, :ok, %{state | monitored_handlers: new_monitored}}
 

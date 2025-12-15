@@ -100,25 +100,25 @@ defmodule Prismatic.Quantum.Optimizer do
   ]
 
   @type qubit_state :: %{
-    amplitude_0: Complex.t(),
-    amplitude_1: Complex.t()
-  }
+          amplitude_0: Complex.t(),
+          amplitude_1: Complex.t()
+        }
 
   @type quantum_state :: %{
-    qubits: [qubit_state()],
-    entanglements: [{non_neg_integer(), non_neg_integer()}],
-    phase: float()
-  }
+          qubits: [qubit_state()],
+          entanglements: [{non_neg_integer(), non_neg_integer()}],
+          phase: float()
+        }
 
   @type optimization_result :: %{
-    id: String.t(),
-    problem_type: atom(),
-    solution: term(),
-    energy: float(),
-    iterations: non_neg_integer(),
-    optimization_time_ms: non_neg_integer(),
-    convergence_history: [float()]
-  }
+          id: String.t(),
+          problem_type: atom(),
+          solution: term(),
+          energy: float(),
+          iterations: non_neg_integer(),
+          optimization_time_ms: non_neg_integer(),
+          convergence_history: [float()]
+        }
 
   # ============================================================================
   # Client API
@@ -303,13 +303,14 @@ defmodule Prismatic.Quantum.Optimizer do
     algorithm = Keyword.get(opts, :algorithm, :annealing)
     start_time = System.monotonic_time(:millisecond)
 
-    {result, new_state} = case algorithm do
-      :annealing -> do_annealing_optimization(problem, opts, state)
-      :qaoa -> do_qaoa_optimization(problem, opts, state)
-      :grover -> do_grover_optimization(problem, opts, state)
-      :vqe -> do_vqe_optimization(problem, opts, state)
-      _ -> {{:error, :unknown_algorithm}, state}
-    end
+    {result, new_state} =
+      case algorithm do
+        :annealing -> do_annealing_optimization(problem, opts, state)
+        :qaoa -> do_qaoa_optimization(problem, opts, state)
+        :grover -> do_grover_optimization(problem, opts, state)
+        :vqe -> do_vqe_optimization(problem, opts, state)
+        _ -> {{:error, :unknown_algorithm}, state}
+      end
 
     end_time = System.monotonic_time(:millisecond)
 
@@ -362,7 +363,11 @@ defmodule Prismatic.Quantum.Optimizer do
     }
 
     new_states = Map.put(state.quantum_states, superposition_id, quantum_state)
-    new_metrics = %{state.metrics | superpositions_created: state.metrics.superpositions_created + 1}
+
+    new_metrics = %{
+      state.metrics
+      | superpositions_created: state.metrics.superpositions_created + 1
+    }
 
     {:reply, {:ok, superposition_id}, %{state | quantum_states: new_states, metrics: new_metrics}}
   end
@@ -379,7 +384,11 @@ defmodule Prismatic.Quantum.Optimizer do
     }
 
     new_entanglements = Map.put(state.entanglement_map, entanglement_id, entanglement)
-    new_metrics = %{state.metrics | entanglements_created: state.metrics.entanglements_created + 1}
+
+    new_metrics = %{
+      state.metrics
+      | entanglements_created: state.metrics.entanglements_created + 1
+    }
 
     {:reply, :ok, %{state | entanglement_map: new_entanglements, metrics: new_metrics}}
   end
@@ -396,7 +405,11 @@ defmodule Prismatic.Quantum.Optimizer do
 
         # Remove the superposition
         new_states = Map.delete(state.quantum_states, superposition_id)
-        new_metrics = %{state.metrics | collapses_performed: state.metrics.collapses_performed + 1}
+
+        new_metrics = %{
+          state.metrics
+          | collapses_performed: state.metrics.collapses_performed + 1
+        }
 
         {:reply, {:ok, result}, %{state | quantum_states: new_states, metrics: new_metrics}}
     end
@@ -407,11 +420,12 @@ defmodule Prismatic.Quantum.Optimizer do
     stats = %{
       optimizer_id: state.optimizer_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       active_superpositions: map_size(state.quantum_states),
       active_entanglements: map_size(state.entanglement_map),
@@ -436,14 +450,15 @@ defmodule Prismatic.Quantum.Optimizer do
     initial_energy = calculate_energy(initial_solution, problem)
 
     # Run simulated quantum annealing
-    {best_solution, best_energy, history} = quantum_anneal(
-      initial_solution,
-      initial_energy,
-      problem,
-      initial_temp,
-      iterations,
-      state.config
-    )
+    {best_solution, best_energy, history} =
+      quantum_anneal(
+        initial_solution,
+        initial_energy,
+        problem,
+        initial_temp,
+        iterations,
+        state.config
+      )
 
     result = %{
       id: generate_result_id(),
@@ -456,10 +471,12 @@ defmodule Prismatic.Quantum.Optimizer do
     }
 
     new_history = [result | Enum.take(state.optimization_history, 99)]
-    new_metrics = %{state.metrics |
-      optimizations_run: state.metrics.optimizations_run + 1,
-      total_iterations: state.metrics.total_iterations + iterations,
-      best_energy_found: min(best_energy, state.metrics.best_energy_found)
+
+    new_metrics = %{
+      state.metrics
+      | optimizations_run: state.metrics.optimizations_run + 1,
+        total_iterations: state.metrics.total_iterations + iterations,
+        best_energy_found: min(best_energy, state.metrics.best_energy_found)
     }
 
     {{:ok, result}, %{state | optimization_history: new_history, metrics: new_metrics}}
@@ -469,15 +486,47 @@ defmodule Prismatic.Quantum.Optimizer do
     anneal_loop(solution, energy, solution, energy, problem, temperature, iterations, config, [])
   end
 
-  defp anneal_loop(_current, _current_energy, best, best_energy, _problem, temperature, 0, _config, history) when temperature < 0.001 do
+  defp anneal_loop(
+         _current,
+         _current_energy,
+         best,
+         best_energy,
+         _problem,
+         temperature,
+         0,
+         _config,
+         history
+       )
+       when temperature < 0.001 do
     {best, best_energy, Enum.reverse(history)}
   end
 
-  defp anneal_loop(_current, current_energy, best, best_energy, _problem, _temperature, remaining, _config, history) when remaining <= 0 do
+  defp anneal_loop(
+         _current,
+         current_energy,
+         best,
+         best_energy,
+         _problem,
+         _temperature,
+         remaining,
+         _config,
+         history
+       )
+       when remaining <= 0 do
     {best, best_energy, Enum.reverse([current_energy | history])}
   end
 
-  defp anneal_loop(current, current_energy, best, best_energy, problem, temperature, remaining, config, history) do
+  defp anneal_loop(
+         current,
+         current_energy,
+         best,
+         best_energy,
+         problem,
+         temperature,
+         remaining,
+         config,
+         history
+       ) do
     # Generate neighbor with quantum tunneling effect
     neighbor = quantum_neighbor(current, problem, temperature)
     neighbor_energy = calculate_energy(neighbor, problem)
@@ -513,10 +562,15 @@ defmodule Prismatic.Quantum.Optimizer do
     new_history = [current_energy | history]
 
     anneal_loop(
-      new_current, new_energy,
-      new_best, new_best_energy,
-      problem, new_temp,
-      remaining - 1, config, new_history
+      new_current,
+      new_energy,
+      new_best,
+      new_best_energy,
+      problem,
+      new_temp,
+      remaining - 1,
+      config,
+      new_history
     )
   end
 
@@ -642,9 +696,11 @@ defmodule Prismatic.Quantum.Optimizer do
     }
 
     new_history = [result | Enum.take(state.optimization_history, 99)]
-    new_metrics = %{state.metrics |
-      optimizations_run: state.metrics.optimizations_run + 1,
-      total_iterations: state.metrics.total_iterations + iterations
+
+    new_metrics = %{
+      state.metrics
+      | optimizations_run: state.metrics.optimizations_run + 1,
+        total_iterations: state.metrics.total_iterations + iterations
     }
 
     {{:ok, result}, %{state | optimization_history: new_history, metrics: new_metrics}}
@@ -684,9 +740,10 @@ defmodule Prismatic.Quantum.Optimizer do
     # Simulate QAOA circuit and measure energy
     num_samples = 100
 
-    samples = Enum.map(1..num_samples, fn _ ->
-      sample_qaoa_solution(params, problem)
-    end)
+    samples =
+      Enum.map(1..num_samples, fn _ ->
+        sample_qaoa_solution(params, problem)
+      end)
 
     energies = Enum.map(samples, &calculate_energy(&1, problem))
     Enum.sum(energies) / length(energies)
@@ -707,9 +764,10 @@ defmodule Prismatic.Quantum.Optimizer do
 
     Enum.map(1..num_vars, fn i ->
       # Probability biased by QAOA parameters
-      total_phase = Enum.reduce(params, 0.0, fn p, acc ->
-        acc + p.gamma * :math.cos(i * 0.1) + p.beta * :math.sin(i * 0.1)
-      end)
+      total_phase =
+        Enum.reduce(params, 0.0, fn p, acc ->
+          acc + p.gamma * :math.cos(i * 0.1) + p.beta * :math.sin(i * 0.1)
+        end)
 
       prob = (:math.cos(total_phase) + 1) / 2
 
@@ -739,9 +797,10 @@ defmodule Prismatic.Quantum.Optimizer do
       convergence_history: []
     }
 
-    new_metrics = %{state.metrics |
-      optimizations_run: state.metrics.optimizations_run + 1,
-      total_iterations: state.metrics.total_iterations + iterations
+    new_metrics = %{
+      state.metrics
+      | optimizations_run: state.metrics.optimizations_run + 1,
+        total_iterations: state.metrics.total_iterations + iterations
     }
 
     {{:ok, result}, %{state | metrics: new_metrics}}
@@ -758,9 +817,10 @@ defmodule Prismatic.Quantum.Optimizer do
       amplitudes = List.duplicate(initial_amplitude, n)
 
       # Apply Grover iterations
-      final_amplitudes = Enum.reduce(1..iterations, amplitudes, fn _, amps ->
-        grover_iteration(amps, search_space, oracle)
-      end)
+      final_amplitudes =
+        Enum.reduce(1..iterations, amplitudes, fn _, amps ->
+          grover_iteration(amps, search_space, oracle)
+        end)
 
       # Measure (sample based on amplitude squared)
       sample_from_amplitudes(final_amplitudes, search_space, oracle)
@@ -769,10 +829,11 @@ defmodule Prismatic.Quantum.Optimizer do
 
   defp grover_iteration(amplitudes, search_space, oracle) do
     # Oracle phase flip
-    flipped = Enum.zip(amplitudes, search_space)
-    |> Enum.map(fn {amp, elem} ->
-      if oracle.(elem), do: -amp, else: amp
-    end)
+    flipped =
+      Enum.zip(amplitudes, search_space)
+      |> Enum.map(fn {amp, elem} ->
+        if oracle.(elem), do: -amp, else: amp
+      end)
 
     # Diffusion operator
     mean = Enum.sum(flipped) / length(flipped)
@@ -835,9 +896,11 @@ defmodule Prismatic.Quantum.Optimizer do
     }
 
     new_history = [result | Enum.take(state.optimization_history, 99)]
-    new_metrics = %{state.metrics |
-      optimizations_run: state.metrics.optimizations_run + 1,
-      total_iterations: state.metrics.total_iterations + iterations
+
+    new_metrics = %{
+      state.metrics
+      | optimizations_run: state.metrics.optimizations_run + 1,
+        total_iterations: state.metrics.total_iterations + iterations
     }
 
     {{:ok, result}, %{state | optimization_history: new_history, metrics: new_metrics}}
@@ -908,6 +971,7 @@ defmodule Prismatic.Quantum.Optimizer do
 
       _ ->
         num_vars = get_num_variables(problem)
+
         if num_vars > 0 do
           Enum.map(1..num_vars, fn _ -> :rand.uniform(2) - 1 end)
         else
@@ -939,15 +1003,17 @@ defmodule Prismatic.Quantum.Optimizer do
     max_load = Keyword.get(constraints, :max_load, 10)
 
     # Count task load per unique assignment
-    loads = solution
-    |> Map.values()
-    |> Enum.frequencies()
+    loads =
+      solution
+      |> Map.values()
+      |> Enum.frequencies()
 
     # Penalty for exceeding max load
-    overload_penalty = loads
-    |> Map.values()
-    |> Enum.map(fn load -> max(0, load - max_load) * 10.0 end)
-    |> Enum.sum()
+    overload_penalty =
+      loads
+      |> Map.values()
+      |> Enum.map(fn load -> max(0, load - max_load) * 10.0 end)
+      |> Enum.sum()
 
     # Base energy from assignment diversity
     diversity = map_size(loads) / max(length(Map.keys(solution)), 1)
@@ -961,18 +1027,20 @@ defmodule Prismatic.Quantum.Optimizer do
     dependencies = Map.get(problem, :dependencies, %{})
 
     # Count dependency violations
-    violations = Enum.with_index(solution)
-    |> Enum.map(fn {step, idx} ->
-      deps = Map.get(dependencies, step, [])
+    violations =
+      Enum.with_index(solution)
+      |> Enum.map(fn {step, idx} ->
+        deps = Map.get(dependencies, step, [])
 
-      Enum.count(deps, fn dep ->
-        case Enum.find_index(solution, &(&1 == dep)) do
-          nil -> false
-          dep_idx -> dep_idx > idx  # Dependency should come before
-        end
+        Enum.count(deps, fn dep ->
+          case Enum.find_index(solution, &(&1 == dep)) do
+            nil -> false
+            # Dependency should come before
+            dep_idx -> dep_idx > idx
+          end
+        end)
       end)
-    end)
-    |> Enum.sum()
+      |> Enum.sum()
 
     violations * 1.0
   end
@@ -1015,23 +1083,27 @@ defmodule Prismatic.Quantum.Optimizer do
       %{}
     else
       # Probabilistic collapse based on amplitude magnitudes
-      probabilities = Enum.map(amplitudes, fn amp ->
-        amp.real * amp.real + amp.imag * amp.imag
-      end)
+      probabilities =
+        Enum.map(amplitudes, fn amp ->
+          amp.real * amp.real + amp.imag * amp.imag
+        end)
 
       total = Enum.sum(probabilities)
       normalized = if total > 0, do: Enum.map(probabilities, &(&1 / total)), else: probabilities
 
       # Sample based on probabilities
       random_val = :rand.uniform()
-      {idx, _} = Enum.reduce_while(Enum.with_index(normalized), {0, 0.0}, fn {prob, i}, {_, cumsum} ->
-        new_cumsum = cumsum + prob
-        if new_cumsum >= random_val do
-          {:halt, {i, new_cumsum}}
-        else
-          {:cont, {i, new_cumsum}}
-        end
-      end)
+
+      {idx, _} =
+        Enum.reduce_while(Enum.with_index(normalized), {0, 0.0}, fn {prob, i}, {_, cumsum} ->
+          new_cumsum = cumsum + prob
+
+          if new_cumsum >= random_val do
+            {:halt, {i, new_cumsum}}
+          else
+            {:cont, {i, new_cumsum}}
+          end
+        end)
 
       # Map collapsed state to agent-task assignment
       Enum.zip(agents, Stream.cycle(tasks))

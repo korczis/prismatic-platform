@@ -102,7 +102,7 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
           assert is_map(response)
           assert Map.has_key?(response, "choices")
           assert is_list(response["choices"])
-          assert !Enum.empty?(response["choices"])
+          refute Enum.empty?(response["choices"])
 
           [first_choice | _] = response["choices"]
           content = get_in(first_choice, ["message", "content"])

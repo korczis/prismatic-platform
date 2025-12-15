@@ -172,8 +172,18 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonEasyTest do
       :ok = PrismaticLogicProlog.assert(kb, {:compound, :philosopher, [{:atom, :socrates}]})
       :ok = PrismaticLogicProlog.assert(kb, {:compound, :philosopher, [{:atom, :plato}]})
       :ok = PrismaticLogicProlog.assert(kb, {:compound, :philosopher, [{:atom, :aristotle}]})
-      :ok = PrismaticLogicProlog.assert(kb, {:compound, :teacher, [{:atom, :socrates}, {:atom, :plato}]})
-      :ok = PrismaticLogicProlog.assert(kb, {:compound, :teacher, [{:atom, :plato}, {:atom, :aristotle}]})
+
+      :ok =
+        PrismaticLogicProlog.assert(
+          kb,
+          {:compound, :teacher, [{:atom, :socrates}, {:atom, :plato}]}
+        )
+
+      :ok =
+        PrismaticLogicProlog.assert(
+          kb,
+          {:compound, :teacher, [{:atom, :plato}, {:atom, :aristotle}]}
+        )
 
       %{kb: kb}
     end
@@ -219,7 +229,9 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonEasyTest do
 
     test "counts solutions correctly", %{kb: kb} do
       assert PrismaticLogicProlog.count(kb, {:compound, :philosopher, [{:var, "X"}]}) == 3
-      assert PrismaticLogicProlog.count(kb, {:compound, :teacher, [{:var, "X"}, {:var, "Y"}]}) == 2
+
+      assert PrismaticLogicProlog.count(kb, {:compound, :teacher, [{:var, "X"}, {:var, "Y"}]}) ==
+               2
     end
 
     test "returns empty list for non-matching query", %{kb: kb} do
@@ -231,10 +243,16 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonEasyTest do
 
     test "handles ground query (no variables)", %{kb: kb} do
       # Ground query that should succeed
-      assert PrismaticLogicProlog.exists?(kb, {:compound, :teacher, [{:atom, :plato}, {:atom, :aristotle}]})
+      assert PrismaticLogicProlog.exists?(
+               kb,
+               {:compound, :teacher, [{:atom, :plato}, {:atom, :aristotle}]}
+             )
 
       # Ground query that should fail
-      refute PrismaticLogicProlog.exists?(kb, {:compound, :teacher, [{:atom, :aristotle}, {:atom, :socrates}]})
+      refute PrismaticLogicProlog.exists?(
+               kb,
+               {:compound, :teacher, [{:atom, :aristotle}, {:atom, :socrates}]}
+             )
     end
 
     test "multiple variable query binds all variables", %{kb: kb} do

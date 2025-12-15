@@ -96,7 +96,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
     test "filters by country" do
       {:ok, result} = EuOsintProviders.list_providers(%{country: "DE"}, page: 1, per_page: 100)
 
-      assert !Enum.empty?(result.providers)
+      refute Enum.empty?(result.providers)
 
       Enum.each(result.providers, fn provider ->
         assert provider.country_code == "DE"
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
     test "filters by tier" do
       {:ok, result} = EuOsintProviders.list_providers(%{tier: "tier_1"}, page: 1, per_page: 100)
 
-      assert !Enum.empty?(result.providers)
+      refute Enum.empty?(result.providers)
 
       Enum.each(result.providers, fn provider ->
         assert provider.tier == "tier_1"
@@ -117,7 +117,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
       {:ok, result} =
         EuOsintProviders.list_providers(%{category: "business_registry"}, page: 1, per_page: 100)
 
-      assert !Enum.empty?(result.providers)
+      refute Enum.empty?(result.providers)
 
       Enum.each(result.providers, fn provider ->
         assert "business_registry" in provider.categories
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
       {:ok, result} =
         EuOsintProviders.list_providers(%{health_status: "healthy"}, page: 1, per_page: 100)
 
-      assert !Enum.empty?(result.providers)
+      refute Enum.empty?(result.providers)
 
       Enum.each(result.providers, fn provider ->
         assert provider.health_status == "healthy"
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
       {:ok, result} =
         EuOsintProviders.list_providers(%{search: "Germany"}, page: 1, per_page: 100)
 
-      assert !Enum.empty?(result.providers)
+      refute Enum.empty?(result.providers)
 
       Enum.each(result.providers, fn provider ->
         name_match = String.contains?(String.downcase(provider.name), "germany")

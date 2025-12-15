@@ -52,49 +52,51 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
 
   @typedoc "Query context for relevance scoring"
   @type query_context :: %{
-    keywords: [String.t()],
-    intent: :educational | :commercial | :navigational | :informational,
-    domain_preferences: [String.t()],
-    content_type_preferences: [String.t()],
-    freshness_requirement: :any | :recent | :latest,
-    quality_threshold: float()
-  }
+          keywords: [String.t()],
+          intent: :educational | :commercial | :navigational | :informational,
+          domain_preferences: [String.t()],
+          content_type_preferences: [String.t()],
+          freshness_requirement: :any | :recent | :latest,
+          quality_threshold: float()
+        }
 
   @typedoc "Relevance scoring result"
   @type relevance_result :: %{
-    relevance_score: float(),
-    confidence: float(),
-    factors: %{
-      query_match: float(),
-      content_quality: float(),
-      content_freshness: float(),
-      authority_signals: float(),
-      intent_alignment: float()
-    },
-    feature_contributions: map(),
-    model_version: String.t(),
-    inference_time_ms: non_neg_integer()
-  }
+          relevance_score: float(),
+          confidence: float(),
+          factors: %{
+            query_match: float(),
+            content_quality: float(),
+            content_freshness: float(),
+            authority_signals: float(),
+            intent_alignment: float()
+          },
+          feature_contributions: map(),
+          model_version: String.t(),
+          inference_time_ms: non_neg_integer()
+        }
 
   @typedoc "Scorer state"
   @type state :: %{
-    model: Axon.t(),
-    params: map(),
-    feature_stats: map(),
-    query_embeddings: map(),
-    cache: :ets.tid(),
-    config: map(),
-    stats: %{
-      scores_computed: non_neg_integer(),
-      cache_hits: non_neg_integer(),
-      avg_score: float(),
-      avg_inference_time_ms: float()
-    }
-  }
+          model: Axon.t(),
+          params: map(),
+          feature_stats: map(),
+          query_embeddings: map(),
+          cache: :ets.tid(),
+          config: map(),
+          stats: %{
+            scores_computed: non_neg_integer(),
+            cache_hits: non_neg_integer(),
+            avg_score: float(),
+            avg_inference_time_ms: float()
+          }
+        }
 
   # Feature dimensions
-  @base_features 43  # From PageClassifier
-  @query_features 10  # Query context features
+  # From PageClassifier
+  @base_features 43
+  # Query context features
+  @query_features 10
   @total_features @base_features + @query_features
 
   # Relevance factor weights
@@ -155,7 +157,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   Returns `{:ok, relevance_result}` on success.
   """
   @spec score_relevance(GenServer.server(), map(), query_context()) ::
-    {:ok, relevance_result()} | {:error, atom()}
+          {:ok, relevance_result()} | {:error, atom()}
   def score_relevance(scorer, feature_vector, query_context) do
     GenServer.call(scorer, {:score_relevance, feature_vector, query_context})
   end
@@ -164,7 +166,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   Score relevance for multiple pages in batch.
   """
   @spec score_batch(GenServer.server(), [{map(), String.t()}], query_context()) ::
-    {:ok, [relevance_result()]} | {:error, atom()}
+          {:ok, [relevance_result()]} | {:error, atom()}
   def score_batch(scorer, page_data, query_context) do
     GenServer.call(scorer, {:score_batch, page_data, query_context})
   end
@@ -202,10 +204,12 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
       |> Map.merge(Keyword.get(opts, :config, %{}))
 
     # Create cache table
-    cache = :ets.new(:relevance_scorer_cache, [
-      :set, :private,
-      {:read_concurrency, true}
-    ])
+    cache =
+      :ets.new(:relevance_scorer_cache, [
+        :set,
+        :private,
+        {:read_concurrency, true}
+      ])
 
     # Build Axon model
     model = build_model()
@@ -272,7 +276,8 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
       # Process in batches
       batch_size = state.config.batch_size
 
-      results = page_data
+      results =
+        page_data
         |> Enum.chunk_every(batch_size)
         |> Enum.flat_map(fn batch ->
           process_scoring_batch(batch, query_context, state)
@@ -282,18 +287,19 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
       inference_time = end_time - start_time
 
       # Update statistics
-      updated_stats = %{state.stats |
-        scores_computed: state.stats.scores_computed + length(page_data),
-        avg_inference_time_ms: update_avg_inference_time(
-          state.stats.avg_inference_time_ms,
-          state.stats.scores_computed,
-          inference_time
-        )
+      updated_stats = %{
+        state.stats
+        | scores_computed: state.stats.scores_computed + length(page_data),
+          avg_inference_time_ms:
+            update_avg_inference_time(
+              state.stats.avg_inference_time_ms,
+              state.stats.scores_computed,
+              inference_time
+            )
       }
 
       new_state = %{state | stats: updated_stats}
       {:reply, {:ok, results}, new_state}
-
     rescue
       e ->
         Logger.error("Batch relevance scoring failed: #{inspect(e)}")
@@ -303,12 +309,14 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      model_version: state.config.model_version,
-      cache_size: :ets.info(state.cache, :size),
-      cache_memory: :ets.info(state.cache, :memory) * :erlang.system_info(:wordsize),
-      query_embeddings_count: map_size(state.query_embeddings)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        model_version: state.config.model_version,
+        cache_size: :ets.info(state.cache, :size),
+        cache_memory: :ets.info(state.cache, :memory) * :erlang.system_info(:wordsize),
+        query_embeddings_count: map_size(state.query_embeddings)
+      })
+
     {:reply, stats, state}
   end
 
@@ -337,7 +345,8 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
     |> Axon.dense(32, activation: :relu, name: "hidden2")
     |> Axon.dropout(rate: 0.2, name: "dropout2")
     |> Axon.dense(16, activation: :relu, name: "hidden3")
-    |> Axon.dense(1, activation: :sigmoid, name: "output")  # Single relevance score
+    # Single relevance score
+    |> Axon.dense(1, activation: :sigmoid, name: "output")
   end
 
   @spec initialize_dummy_params() :: map()
@@ -370,16 +379,17 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   end
 
   @spec perform_scoring(map(), query_context(), integer(), state()) ::
-    {:reply, {:ok, relevance_result()}, state()}
+          {:reply, {:ok, relevance_result()}, state()}
   defp perform_scoring(feature_vector, query_context, start_time, state) do
     try do
       # Preprocess features with query context
-      {:ok, processed_features} = preprocess_features_with_query(
-        feature_vector,
-        query_context,
-        state.feature_stats,
-        state.query_embeddings
-      )
+      {:ok, processed_features} =
+        preprocess_features_with_query(
+          feature_vector,
+          query_context,
+          state.feature_stats,
+          state.query_embeddings
+        )
 
       # Run inference
       input = %{"features" => processed_features}
@@ -414,20 +424,22 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
       :ets.insert(state.cache, {cache_key, result, System.system_time(:millisecond)})
 
       # Update statistics
-      updated_stats = %{state.stats |
-        scores_computed: state.stats.scores_computed + 1,
-        avg_score: update_avg_score(state.stats.avg_score, state.stats.scores_computed, relevance_score),
-        avg_inference_time_ms: update_avg_inference_time(
-          state.stats.avg_inference_time_ms,
-          state.stats.scores_computed,
-          inference_time
-        )
+      updated_stats = %{
+        state.stats
+        | scores_computed: state.stats.scores_computed + 1,
+          avg_score:
+            update_avg_score(state.stats.avg_score, state.stats.scores_computed, relevance_score),
+          avg_inference_time_ms:
+            update_avg_inference_time(
+              state.stats.avg_inference_time_ms,
+              state.stats.scores_computed,
+              inference_time
+            )
       }
 
       new_state = %{state | stats: updated_stats}
 
       {:reply, {:ok, result}, new_state}
-
     rescue
       e ->
         Logger.error("Relevance scoring failed: #{inspect(e)}")
@@ -435,20 +447,23 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
     end
   end
 
-  @spec process_scoring_batch([{map(), String.t()}], query_context(), state()) :: [relevance_result()]
+  @spec process_scoring_batch([{map(), String.t()}], query_context(), state()) :: [
+          relevance_result()
+        ]
   defp process_scoring_batch(batch, query_context, state) do
     # Preprocess all features with query context
-    processed_batch = Enum.map(batch, fn {feature_vector, _url} ->
-      case preprocess_features_with_query(
-        feature_vector,
-        query_context,
-        state.feature_stats,
-        state.query_embeddings
-      ) do
-        {:ok, features} -> features
-        {:error, _} -> Nx.broadcast(0.0, {@total_features})
-      end
-    end)
+    processed_batch =
+      Enum.map(batch, fn {feature_vector, _url} ->
+        case preprocess_features_with_query(
+               feature_vector,
+               query_context,
+               state.feature_stats,
+               state.query_embeddings
+             ) do
+          {:ok, features} -> features
+          {:error, _} -> Nx.broadcast(0.0, {@total_features})
+        end
+      end)
 
     # Stack into batch tensor
     batch_tensor = Nx.stack(processed_batch)
@@ -471,16 +486,23 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
         relevance_score: relevance_score,
         confidence: confidence,
         factors: factors,
-        feature_contributions: %{},  # Skip for batch processing
+        # Skip for batch processing
+        feature_contributions: %{},
         model_version: state.config.model_version,
-        inference_time_ms: 0  # Batch timing handled at higher level
+        # Batch timing handled at higher level
+        inference_time_ms: 0
       }
     end)
   end
 
   @spec preprocess_features_with_query(map(), query_context(), map(), map()) ::
-    {:ok, Nx.t()} | {:error, atom()}
-  defp preprocess_features_with_query(feature_vector, query_context, feature_stats, query_embeddings) do
+          {:ok, Nx.t()} | {:error, atom()}
+  defp preprocess_features_with_query(
+         feature_vector,
+         query_context,
+         feature_stats,
+         query_embeddings
+       ) do
     try do
       # Get base features (local preprocessing)
       # Note: PageClassifier.preprocess_features/2 is private, using local implementation
@@ -493,7 +515,6 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
       combined_features = Nx.concatenate([base_features, query_features])
 
       {:ok, combined_features}
-
     rescue
       e ->
         Logger.error("Feature preprocessing with query failed: #{inspect(e)}")
@@ -510,7 +531,10 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
 
     base_values = [
       normalize_value(Map.get(text_features, :word_count, 0), feature_stats[:word_count]),
-      normalize_value(Map.get(text_features, :readability_score, 50), feature_stats[:readability_score]),
+      normalize_value(
+        Map.get(text_features, :readability_score, 50),
+        feature_stats[:readability_score]
+      ),
       normalize_value(Map.get(dom_features, :element_count, 0), feature_stats[:element_count]),
       normalize_value(Map.get(dom_features, :heading_count, 0), feature_stats[:heading_count])
     ]
@@ -521,9 +545,11 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   # Normalize a value using z-score normalization
   @spec normalize_value(number(), map() | nil) :: float()
   defp normalize_value(value, nil), do: value * 1.0
+
   defp normalize_value(value, %{mean: mean, std: std}) when std > 0 do
     (value - mean) / std
   end
+
   defp normalize_value(value, _stats), do: value * 1.0
 
   @spec extract_query_features(map(), query_context(), map()) :: Nx.t()
@@ -573,7 +599,8 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
     else
       # Simplified keyword density calculation
       keyword_count = length(keywords)
-      estimated_matches = keyword_count * 0.1  # Simplified estimation
+      # Simplified estimation
+      estimated_matches = keyword_count * 0.1
       estimated_matches / text_features.word_count
     end
   end
@@ -581,19 +608,21 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   @spec calculate_semantic_similarity(map(), query_context(), map()) :: float()
   defp calculate_semantic_similarity(text_features, query_context, _query_embeddings) do
     # Simplified semantic similarity based on content categories and language
-    intent_score = case query_context.intent do
-      :educational -> if "content" in text_features.content_categories, do: 0.8, else: 0.3
-      :commercial -> if "form" in text_features.content_categories, do: 0.7, else: 0.4
-      :navigational -> if "navigation" in text_features.content_categories, do: 0.9, else: 0.2
-      :informational -> if "article" in text_features.content_categories, do: 0.8, else: 0.5
-      _ -> 0.5
-    end
+    intent_score =
+      case query_context.intent do
+        :educational -> if "content" in text_features.content_categories, do: 0.8, else: 0.3
+        :commercial -> if "form" in text_features.content_categories, do: 0.7, else: 0.4
+        :navigational -> if "navigation" in text_features.content_categories, do: 0.9, else: 0.2
+        :informational -> if "article" in text_features.content_categories, do: 0.8, else: 0.5
+        _ -> 0.5
+      end
 
     # Language matching bonus
-    language_bonus = case {text_features.language_detected, query_context[:language_preference]} do
-      {lang, lang} when not is_nil(lang) -> 0.1
-      _ -> 0.0
-    end
+    language_bonus =
+      case {text_features.language_detected, Map.get(query_context, :language_preference)} do
+        {lang, lang} when not is_nil(lang) -> 0.1
+        _ -> 0.0
+      end
 
     min(1.0, intent_score + language_bonus)
   end
@@ -607,13 +636,17 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
       nil ->
         # Check for subdomain patterns
         domain_parts = String.split(domain, ".")
+
         if length(domain_parts) >= 2 do
           root_domain = Enum.take(domain_parts, -2) |> Enum.join(".")
-          Map.get(@domain_authority, root_domain, 0.5)  # Default authority
+          # Default authority
+          Map.get(@domain_authority, root_domain, 0.5)
         else
           0.5
         end
-      authority -> authority
+
+      authority ->
+        authority
     end
   end
 
@@ -625,11 +658,12 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
     base_freshness = 0.5
 
     # Check for freshness indicators in cache directives
-    freshness_bonus = if "no-cache" in response_features.cache_directives do
-      0.3
-    else
-      0.0
-    end
+    freshness_bonus =
+      if "no-cache" in response_features.cache_directives do
+        0.3
+      else
+        0.0
+      end
 
     # Response time as freshness indicator (faster = more likely fresh)
     response_time_bonus = max(0.0, (1000 - response_features.response_time_ms) / 2000)
@@ -652,7 +686,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
 
       :commercial ->
         # Commercial indicators
-        form_score = dom_features.form_count > 0 && 0.4 || 0.0
+        form_score = (dom_features.form_count > 0 && 0.4) || 0.0
         link_density = min(0.3, dom_features.link_count / 100.0)
         product_score = if text_features.word_count > 200, do: 0.3, else: 0.1
         form_score + link_density + product_score
@@ -665,8 +699,8 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
 
       :informational ->
         # Information indicators
-        content_score = text_features.word_count > 300 && 0.4 || 0.2
-        structure_score = dom_features.heading_count > 1 && 0.3 || 0.1
+        content_score = (text_features.word_count > 300 && 0.4) || 0.2
+        structure_score = (dom_features.heading_count > 1 && 0.3) || 0.1
         readability_score = text_features.readability_score / 100.0 * 0.3
         content_score + structure_score + readability_score
     end
@@ -676,9 +710,13 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   @spec calculate_domain_preference_match(String.t(), query_context()) :: float()
   defp calculate_domain_preference_match(url, query_context) do
     case Map.get(query_context, :domain_preferences, []) do
-      [] -> 0.5  # No preference
+      # No preference
+      [] ->
+        0.5
+
       preferences ->
         domain = url |> URI.parse() |> Map.get(:host, "")
+
         if Enum.any?(preferences, &String.contains?(domain, &1)) do
           1.0
         else
@@ -690,9 +728,13 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   @spec calculate_content_type_match(map(), query_context()) :: float()
   defp calculate_content_type_match(feature_vector, query_context) do
     case Map.get(query_context, :content_type_preferences, []) do
-      [] -> 0.5  # No preference
+      # No preference
+      [] ->
+        0.5
+
       preferences ->
         content_type = feature_vector.features.response_meta.content_type
+
         if Enum.any?(preferences, &String.contains?(content_type, &1)) do
           1.0
         else
@@ -707,8 +749,9 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
     text_features = feature_vector.features.text_content
 
     # Simple quality score based on readability and content length
-    quality_score = (text_features.readability_score / 100.0 * 0.6) +
-      (min(1.0, text_features.word_count / 1000.0) * 0.4)
+    quality_score =
+      text_features.readability_score / 100.0 * 0.6 +
+        min(1.0, text_features.word_count / 1000.0) * 0.4
 
     if quality_score >= threshold, do: 1.0, else: quality_score / threshold
   end
@@ -735,26 +778,31 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
     content_density = text_features.word_count / max(1, dom_features.element_count)
 
     # Structural coherence
-    structure_score = if dom_features.heading_count > 0 and dom_features.paragraph_count > 0 do
-      0.6
-    else
-      0.3
-    end
+    structure_score =
+      if dom_features.heading_count > 0 and dom_features.paragraph_count > 0 do
+        0.6
+      else
+        0.3
+      end
 
     # Keyword presence estimation
-    keyword_presence = if !Enum.empty?(query_context.keywords) do
-      0.4  # Simplified estimation
-    else
-      0.2
-    end
+    keyword_presence =
+      if !Enum.empty?(query_context.keywords) do
+        # Simplified estimation
+        0.4
+      else
+        0.2
+      end
 
-    (min(1.0, content_density / 10.0) * 0.4) + (structure_score * 0.3) + (keyword_presence * 0.3)
+    min(1.0, content_density / 10.0) * 0.4 + structure_score * 0.3 + keyword_presence * 0.3
   end
 
   @spec calculate_relevance_factors(map(), query_context(), map()) :: map()
   defp calculate_relevance_factors(feature_vector, query_context, _config) do
     %{
-      query_match: calculate_keyword_density(feature_vector.features.text_content, query_context.keywords) * 5.0,
+      query_match:
+        calculate_keyword_density(feature_vector.features.text_content, query_context.keywords) *
+          5.0,
       content_quality: feature_vector.features.text_content.readability_score / 100.0,
       content_freshness: calculate_content_freshness(feature_vector),
       authority_signals: calculate_domain_authority(feature_vector.url),
@@ -777,9 +825,12 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
 
   @spec calculate_variance([float()]) :: float()
   defp calculate_variance([]), do: 0.0
+
   defp calculate_variance(values) do
     mean = Enum.sum(values) / length(values)
-    variance = values
+
+    variance =
+      values
       |> Enum.map(&((&1 - mean) ** 2))
       |> Enum.sum()
       |> Kernel./(length(values))
@@ -817,6 +868,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   defp update_avg_score(current_avg, count, new_score) when count > 0 do
     (current_avg * count + new_score) / (count + 1)
   end
+
   defp update_avg_score(_current_avg, 0, new_score) do
     new_score
   end
@@ -825,6 +877,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   defp update_avg_inference_time(current_avg, count, new_time) when count > 0 do
     (current_avg * count + new_time) / (count + 1)
   end
+
   defp update_avg_inference_time(_current_avg, 0, new_time) do
     new_time * 1.0
   end

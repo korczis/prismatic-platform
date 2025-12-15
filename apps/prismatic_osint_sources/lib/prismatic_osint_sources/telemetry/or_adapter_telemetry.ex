@@ -396,11 +396,15 @@ defmodule PrismaticOsintSources.Telemetry.ORAdapterTelemetry do
         :ets.insert(:or_telemetry_metrics, {key, updated})
 
       [] ->
-        :ets.insert(:or_telemetry_metrics, {key, %{
-          total_owners: owner_count,
-          extractions: 1,
-          confidence_sum: confidence_avg
-        }})
+        :ets.insert(
+          :or_telemetry_metrics,
+          {key,
+           %{
+             total_owners: owner_count,
+             extractions: 1,
+             confidence_sum: confidence_avg
+           }}
+        )
     end
   end
 
@@ -567,7 +571,8 @@ defmodule PrismaticOsintSources.Telemetry.ORAdapterTelemetry do
 
   defp aggregate_ownership_metrics(buckets) do
     stats =
-      Enum.reduce(buckets, %{total_owners: 0, extractions: 0, confidence_sum: 0}, fn bucket, acc ->
+      Enum.reduce(buckets, %{total_owners: 0, extractions: 0, confidence_sum: 0}, fn bucket,
+                                                                                     acc ->
         case :ets.lookup(:or_telemetry_metrics, {:ownership, :stats, bucket}) do
           [{_, s}] ->
             %{

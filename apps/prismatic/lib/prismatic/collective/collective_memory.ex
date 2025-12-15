@@ -268,7 +268,8 @@ defmodule Prismatic.Collective.CollectiveMemory do
       associations: %{},
       agent_memories: %{},
       config: %{
-        consolidation_interval_ms: Keyword.get(opts, :consolidation_interval_ms, @consolidation_interval_ms),
+        consolidation_interval_ms:
+          Keyword.get(opts, :consolidation_interval_ms, @consolidation_interval_ms),
         forgetting_rate: Keyword.get(opts, :forgetting_rate, @forgetting_rate),
         importance_threshold: Keyword.get(opts, :importance_threshold, @importance_threshold),
         max_episodic: Keyword.get(opts, :max_episodic, @max_episodic_memories),
@@ -327,7 +328,10 @@ defmodule Prismatic.Collective.CollectiveMemory do
       final_state =
         if memory.agent do
           agent_set = Map.get(new_state.agent_memories, memory.agent, MapSet.new())
-          updated_agent_memories = Map.put(new_state.agent_memories, memory.agent, MapSet.put(agent_set, memory.id))
+
+          updated_agent_memories =
+            Map.put(new_state.agent_memories, memory.agent, MapSet.put(agent_set, memory.id))
+
           %{new_state | agent_memories: updated_agent_memories}
         else
           new_state
@@ -458,7 +462,9 @@ defmodule Prismatic.Collective.CollectiveMemory do
 
     new_stats = Map.update!(state.stats, :consolidations, &(&1 + 1))
 
-    Logger.info("[CollectiveMemory] Consolidation complete: #{consolidated_count} consolidated, #{forgotten_count} forgotten")
+    Logger.info(
+      "[CollectiveMemory] Consolidation complete: #{consolidated_count} consolidated, #{forgotten_count} forgotten"
+    )
 
     {:reply, {:ok, result}, %{state | stats: new_stats}}
   end
@@ -503,7 +509,9 @@ defmodule Prismatic.Collective.CollectiveMemory do
 
     new_stats = Map.update!(new_state.stats, :shares, &(&1 + length(memories_to_share)))
 
-    Logger.info("[CollectiveMemory] Shared #{length(memories_to_share)} memories from #{from_agent} to #{to_agent}")
+    Logger.info(
+      "[CollectiveMemory] Shared #{length(memories_to_share)} memories from #{from_agent} to #{to_agent}"
+    )
 
     {:reply, :ok, %{new_state | stats: new_stats}}
   end
@@ -552,7 +560,8 @@ defmodule Prismatic.Collective.CollectiveMemory do
         procedural_count: map_size(state.procedural),
         associations_count: map_size(state.associations),
         agents_count: map_size(state.agent_memories),
-        total_memories: map_size(state.episodic) + map_size(state.semantic) + map_size(state.procedural)
+        total_memories:
+          map_size(state.episodic) + map_size(state.semantic) + map_size(state.procedural)
       })
 
     {:reply, stats, state}

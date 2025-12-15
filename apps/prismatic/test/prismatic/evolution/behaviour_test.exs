@@ -10,7 +10,8 @@ defmodule Prismatic.Evolution.BehaviourTest do
 
   # Note: Behaviour is used via the `use` macro in TestEvolution
   alias Prismatic.Evolution.Behaviour
-  _ = Behaviour  # Suppress unused alias warning
+  # Suppress unused alias warning
+  _ = Behaviour
 
   # Test module implementing the behaviour
   defmodule TestEvolution do
@@ -23,18 +24,22 @@ defmodule Prismatic.Evolution.BehaviourTest do
 
     @impl true
     def evolve(population, state) do
-      evolved = Enum.map(population, fn ind ->
-        Map.update(ind, :generation, 0, &(&1 + 1))
-      end)
+      evolved =
+        Enum.map(population, fn ind ->
+          Map.update(ind, :generation, 0, &(&1 + 1))
+        end)
+
       {:ok, evolved, Map.put(state, :evolved, true)}
     end
 
     @impl true
     def evaluate(population, _state) do
-      evaluated = Enum.map(population, fn ind ->
-        fitness = Map.get(ind, :fitness, 0.5)
-        {ind, fitness}
-      end)
+      evaluated =
+        Enum.map(population, fn ind ->
+          fitness = Map.get(ind, :fitness, 0.5)
+          {ind, fitness}
+        end)
+
       {:ok, evaluated}
     end
 
@@ -46,12 +51,13 @@ defmodule Prismatic.Evolution.BehaviourTest do
 
     @impl true
     def propagate(_population, _state) do
-      {:ok, %{
-        patterns_propagated: 5,
-        success_rate: 0.95,
-        target_domains: [:test],
-        duration_ms: 100
-      }}
+      {:ok,
+       %{
+         patterns_propagated: 5,
+         success_rate: 0.95,
+         target_domains: [:test],
+         duration_ms: 100
+       }}
     end
 
     @impl true
@@ -64,6 +70,7 @@ defmodule Prismatic.Evolution.BehaviourTest do
         convergence_status: :progressing,
         duration_ms: 500
       }
+
       {:ok, metrics, state}
     end
   end

@@ -7,6 +7,7 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   describe "Complete E2E Visitor Intelligence Flow" do
@@ -27,7 +28,7 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
 
       # Get visitor ID from demo page
       visitor_id = demo_view.assigns[:visitor_id]
-      assert visitor_id != nil
+      assert visitor_id
 
       # Step 3: Simulate tracker data collection
       comprehensive_fingerprint = %{
@@ -54,7 +55,7 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
             "version" => "WebGL 1.0 E2E Test"
           },
           "audioContext" => %{
-            "sampleRate" => 44100,
+            "sampleRate" => 44_100,
             "maxChannelCount" => 2,
             "state" => "suspended"
           },
@@ -82,44 +83,48 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
 
       # Step 5: Test API endpoints directly
       # Fingerprint API
-      fingerprint_response = post(conn, ~p"/api/v1/visitor-intelligence/fingerprint", %{
-        "visitor_id" => visitor_id,
-        "hash" => comprehensive_fingerprint["hash"],
-        "components" => comprehensive_fingerprint["components"],
-        "entropy" => comprehensive_fingerprint["entropy"]
-      })
+      fingerprint_response =
+        post(conn, ~p"/api/v1/visitor-intelligence/fingerprint", %{
+          "visitor_id" => visitor_id,
+          "hash" => comprehensive_fingerprint["hash"],
+          "components" => comprehensive_fingerprint["components"],
+          "entropy" => comprehensive_fingerprint["entropy"]
+        })
 
       assert json_response(fingerprint_response, 200)["status"] == "ok"
       assert json_response(fingerprint_response, 200)["stored"] == true
 
       # Beacon API
-      beacon_response = post(conn, ~p"/api/v1/visitor-intelligence/beacon", %{
-        "visitor_id" => visitor_id,
-        "session_id" => "e2e_session_123",
-        "event_type" => "e2e_test_event",
-        "page_url" => "https://example.com/e2e-test"
-      })
+      beacon_response =
+        post(conn, ~p"/api/v1/visitor-intelligence/beacon", %{
+          "visitor_id" => visitor_id,
+          "session_id" => "e2e_session_123",
+          "event_type" => "e2e_test_event",
+          "page_url" => "https://example.com/e2e-test"
+        })
 
       assert json_response(beacon_response, 200)["status"] == "ok"
 
       # Events API
-      events_response = post(conn, ~p"/api/v1/visitor-intelligence/events", %{
-        "visitor_id" => visitor_id,
-        "events" => [
-          %{"type" => "pageview", "url" => "/e2e-test-1"},
-          %{"type" => "click", "element" => "#e2e-button"},
-          %{"type" => "scroll", "depth" => 75}
-        ]
-      })
+      events_response =
+        post(conn, ~p"/api/v1/visitor-intelligence/events", %{
+          "visitor_id" => visitor_id,
+          "events" => [
+            %{"type" => "pageview", "url" => "/e2e-test-1"},
+            %{"type" => "click", "element" => "#e2e-button"},
+            %{"type" => "scroll", "depth" => 75}
+          ]
+        })
 
       assert json_response(events_response, 200)["status"] == "ok"
       assert json_response(events_response, 200)["processed"] == 3
 
       # Heartbeat API
-      heartbeat_response = post(conn, ~p"/api/v1/visitor-intelligence/heartbeat", %{
-        "visitor_id" => visitor_id,
-        "session_id" => "e2e_session_123"
-      })
+      heartbeat_response =
+        post(conn, ~p"/api/v1/visitor-intelligence/heartbeat", %{
+          "visitor_id" => visitor_id,
+          "session_id" => "e2e_session_123"
+        })
 
       assert json_response(heartbeat_response, 200)["status"] == "ok"
 
@@ -148,9 +153,12 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
       assert detail_html =~ "Uniqueness Metrics"
 
       # Verify entropy and uniqueness score
-      assert detail_html =~ "29.87"  # entropy
-      assert detail_html =~ "96.4"   # uniqueness score
-      assert detail_html =~ "Unique" # panopticlick equivalent
+      # entropy
+      assert detail_html =~ "29.87"
+      # uniqueness score
+      assert detail_html =~ "96.4"
+      # panopticlick equivalent
+      assert detail_html =~ "Unique"
 
       # Step 8: Test send_test_event functionality
       if has_element?(demo_view, "[phx-click='send_test_event']") do
@@ -170,7 +178,7 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
         %{
           type: "e2e_pubsub_test",
           visitor_id: visitor_id,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           data: %{"test" => "e2e_real_time"}
         }
       })
@@ -180,43 +188,49 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
 
       # Render detail page to check for update
       detail_html_updated = render(detail_view)
-      assert detail_html_updated =~ visitor_id  # Still should show visitor
+      # Still should show visitor
+      assert detail_html_updated =~ visitor_id
     end
 
     test "API error handling and resilience", %{conn: conn} do
       # Test fingerprint API with missing required fields
-      bad_fingerprint_response = post(conn, ~p"/api/v1/visitor-intelligence/fingerprint", %{
-        "visitor_id" => "error_test_visitor",
-        # Missing hash field
-        "components" => %{},
-        "entropy" => 10.0
-      })
+      bad_fingerprint_response =
+        post(conn, ~p"/api/v1/visitor-intelligence/fingerprint", %{
+          "visitor_id" => "error_test_visitor",
+          # Missing hash field
+          "components" => %{},
+          "entropy" => 10.0
+        })
 
       assert bad_fingerprint_response.status == 400
       assert json_response(bad_fingerprint_response, 400)["error"] =~ "hash"
 
       # Test beacon with minimal valid data
-      minimal_beacon_response = post(conn, ~p"/api/v1/visitor-intelligence/beacon", %{
-        "visitor_id" => "minimal_test",
-        "event_type" => "test"
-      })
+      minimal_beacon_response =
+        post(conn, ~p"/api/v1/visitor-intelligence/beacon", %{
+          "visitor_id" => "minimal_test",
+          "event_type" => "test"
+        })
 
       assert json_response(minimal_beacon_response, 200)["status"] == "ok"
 
       # Test events with empty list
-      empty_events_response = post(conn, ~p"/api/v1/visitor-intelligence/events", %{
-        "visitor_id" => "empty_test",
-        "events" => []
-      })
+      empty_events_response =
+        post(conn, ~p"/api/v1/visitor-intelligence/events", %{
+          "visitor_id" => "empty_test",
+          "events" => []
+        })
 
       assert json_response(empty_events_response, 200)["processed"] == 0
 
       # Test with very long visitor_id
       long_visitor_id = String.duplicate("very_long_id_", 20)
-      long_id_response = post(conn, ~p"/api/v1/visitor-intelligence/beacon", %{
-        "visitor_id" => long_visitor_id,
-        "event_type" => "test"
-      })
+
+      long_id_response =
+        post(conn, ~p"/api/v1/visitor-intelligence/beacon", %{
+          "visitor_id" => long_visitor_id,
+          "event_type" => "test"
+        })
 
       # Should either succeed or fail gracefully
       assert long_id_response.status in [200, 400]
@@ -224,33 +238,34 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
 
     test "concurrent user simulation", %{conn: conn} do
       # Simulate multiple concurrent visitors
-      visitor_ids = for i <- 1..5 do
-        visitor_id = "concurrent_visitor_#{i}"
+      visitor_ids =
+        for i <- 1..5 do
+          visitor_id = "concurrent_visitor_#{i}"
 
-        # Each visitor sends fingerprint
-        post(conn, ~p"/api/v1/visitor-intelligence/fingerprint", %{
-          "visitor_id" => visitor_id,
-          "hash" => "concurrent_hash_#{i}",
-          "components" => %{
-            "userAgent" => "Concurrent Browser #{i}",
-            "screen" => %{"width" => 1920 + i * 100, "height" => 1080},
-            "entropy" => 15.0 + i
-          },
-          "entropy" => 15.0 + i
-        })
-
-        # Each visitor sends multiple events
-        for j <- 1..3 do
-          post(conn, ~p"/api/v1/visitor-intelligence/beacon", %{
+          # Each visitor sends fingerprint
+          post(conn, ~p"/api/v1/visitor-intelligence/fingerprint", %{
             "visitor_id" => visitor_id,
-            "session_id" => "session_#{i}",
-            "event_type" => "pageview",
-            "page_url" => "https://example.com/page#{j}"
+            "hash" => "concurrent_hash_#{i}",
+            "components" => %{
+              "userAgent" => "Concurrent Browser #{i}",
+              "screen" => %{"width" => 1920 + i * 100, "height" => 1080},
+              "entropy" => 15.0 + i
+            },
+            "entropy" => 15.0 + i
           })
-        end
 
-        visitor_id
-      end
+          # Each visitor sends multiple events
+          for j <- 1..3 do
+            post(conn, ~p"/api/v1/visitor-intelligence/beacon", %{
+              "visitor_id" => visitor_id,
+              "session_id" => "session_#{i}",
+              "event_type" => "pageview",
+              "page_url" => "https://example.com/page#{j}"
+            })
+          end
+
+          visitor_id
+        end
 
       # Verify all visitors' data can be accessed
       for visitor_id <- visitor_ids do
@@ -264,7 +279,8 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
       stats_data = json_response(stats_response, 200)
 
       assert stats_data["unique_fingerprints"] >= 5
-      assert stats_data["total_events"] >= 15  # 5 visitors × 3 events each
+      # 5 visitors × 3 events each
+      assert stats_data["total_events"] >= 15
     end
 
     test "data persistence across page reloads", %{conn: conn} do
@@ -306,7 +322,8 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
         "components" => %{
           "userAgent" => "Mozilla/5.0 (Very Unique Browser Configuration)",
           "screen" => %{"width" => 3840, "height" => 2160, "colorDepth" => 30},
-          "timezone" => "Pacific/Marquesas",  # Very rare timezone
+          # Very rare timezone
+          "timezone" => "Pacific/Marquesas",
           "fonts" => ["Arial", "Helvetica", "Custom Font 1", "Custom Font 2", "Rare Font"],
           "plugins" => [
             %{"name" => "Rare Plugin 1", "description" => "Uncommon"},
@@ -318,9 +335,11 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
             "renderer" => "Unique GPU Model XYZ-9000",
             "version" => "WebGL 2.0 Custom"
           },
-          "audioContext" => %{"sampleRate" => 96000, "maxChannelCount" => 8},
-          "hardwareConcurrency" => 64,  # Very high CPU count
-          "deviceMemory" => 128,         # Very high memory
+          "audioContext" => %{"sampleRate" => 96_000, "maxChannelCount" => 8},
+          # Very high CPU count
+          "hardwareConcurrency" => 64,
+          # Very high memory
+          "deviceMemory" => 128,
           "entropy" => 35.67,
           "uniquenessScore" => 99.8,
           "panoptclickEquivalent" => "Unique"
@@ -334,22 +353,27 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
       # Check detail page shows high uniqueness
       {:ok, _view, html} = live(conn, ~p"/labs/visitor-intelligence/detail/#{visitor_id}")
 
-      assert html =~ "35.67"  # High entropy
-      assert html =~ "99.8"   # High uniqueness score
-      assert html =~ "Unique" # Panopticlick classification
+      # High entropy
+      assert html =~ "35.67"
+      # High uniqueness score
+      assert html =~ "99.8"
+      # Panopticlick classification
+      assert html =~ "Unique"
 
       # Verify EFF categories are properly displayed
-      assert html =~ "Very High"  # Should have some "Very High" entropy categories
-      assert html =~ "Pacific/Marquesas"  # Rare timezone
-      assert html =~ "Rare GPU Vendor"    # Unique GPU
+      # Should have some "Very High" entropy categories
+      assert html =~ "Very High"
+      # Rare timezone
+      assert html =~ "Pacific/Marquesas"
+      # Unique GPU
+      assert html =~ "Rare GPU Vendor"
     end
   end
 
   describe "System resilience and error recovery" do
     test "handles malformed JSON gracefully", %{conn: conn} do
       # Send malformed JSON to all endpoints
-      malformed_conn = conn
-      |> put_req_header("content-type", "application/json")
+      malformed_conn = put_req_header(conn, "content-type", "application/json")
 
       endpoints = [
         ~p"/api/v1/visitor-intelligence/beacon",
@@ -361,7 +385,8 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
       for endpoint <- endpoints do
         # Send invalid JSON
         response = post(malformed_conn, endpoint, "invalid json{")
-        assert response.status in [400, 422]  # Should handle gracefully
+        # Should handle gracefully
+        assert response.status in [400, 422]
       end
     end
 
@@ -378,19 +403,21 @@ defmodule PrismaticWeb.VisitorIntelligenceIntegrationTest do
       # Create large fingerprint payload
       large_components = %{
         "userAgent" => String.duplicate("Large User Agent ", 100),
-        "largeData" => String.duplicate("x", 10000),
+        "largeData" => String.duplicate("x", 10_000),
         "manyFonts" => Enum.map(1..100, fn i -> "Font #{i}" end),
-        "manyPlugins" => Enum.map(1..50, fn i ->
-          %{"name" => "Plugin #{i}", "description" => "Description #{i}"}
-        end)
+        "manyPlugins" =>
+          Enum.map(1..50, fn i ->
+            %{"name" => "Plugin #{i}", "description" => "Description #{i}"}
+          end)
       }
 
-      response = post(conn, ~p"/api/v1/visitor-intelligence/fingerprint", %{
-        "visitor_id" => "large_payload_test",
-        "hash" => "large_hash",
-        "components" => large_components,
-        "entropy" => 25.0
-      })
+      response =
+        post(conn, ~p"/api/v1/visitor-intelligence/fingerprint", %{
+          "visitor_id" => "large_payload_test",
+          "hash" => "large_hash",
+          "components" => large_components,
+          "entropy" => 25.0
+        })
 
       # Should either succeed or fail gracefully with size limit
       assert response.status in [200, 413, 400]

@@ -185,15 +185,15 @@ defmodule PrismaticCer.ComplianceConfig do
   defp determine_employee_vetting_mode(_name, _birth_date, opts) do
     cond do
       # Explicit mode override
-      opts[:mode] in @valid_modes ->
-        opts[:mode]
+      Map.get(opts, :mode) in @valid_modes ->
+        Map.get(opts, :mode)
 
       # Force comprehensive flag
-      opts[:force_comprehensive] ->
+      Map.get(opts, :force_comprehensive) ->
         :comprehensive
 
       # Position-based requirement
-      requires_comprehensive?(opts[:position]) ->
+      requires_comprehensive?(Map.get(opts, :position)) ->
         :comprehensive
 
       # Default to configured mode
@@ -205,15 +205,15 @@ defmodule PrismaticCer.ComplianceConfig do
   defp determine_supplier_vetting_mode(_ico, opts) do
     cond do
       # Explicit mode override
-      opts[:mode] in @valid_modes ->
-        opts[:mode]
+      Map.get(opts, :mode) in @valid_modes ->
+        Map.get(opts, :mode)
 
       # Force comprehensive flag
-      opts[:force_comprehensive] ->
+      Map.get(opts, :force_comprehensive) ->
         :comprehensive
 
       # Critical supplier always gets comprehensive
-      opts[:criticality] == :critical ->
+      Map.get(opts, :criticality) == :critical ->
         :comprehensive
 
       # Default to configured mode
@@ -259,9 +259,9 @@ defmodule PrismaticCer.ComplianceConfig do
     params = %{
       name: name,
       birth_date: birth_date,
-      ico: opts[:ico],
-      position: opts[:position],
-      email: opts[:email]
+      ico: Map.get(opts, :ico),
+      position: Map.get(opts, :position),
+      email: Map.get(opts, :email)
     }
 
     result = Screening.screen_employee(params)
@@ -330,10 +330,10 @@ defmodule PrismaticCer.ComplianceConfig do
           result[:checks][:insolvency] == :active
 
         :review_required ->
-          result[:status] == :review_required
+          Map.get(result, :status) == :review_required
 
         :high_risk_position ->
-          requires_comprehensive?(opts[:position])
+          requires_comprehensive?(Map.get(opts, :position))
 
         _ ->
           false
@@ -360,10 +360,10 @@ defmodule PrismaticCer.ComplianceConfig do
           result[:checks][:legal_issues] == :major
 
         :review_required ->
-          result[:status] == :review_required
+          Map.get(result, :status) == :review_required
 
         :critical_supplier ->
-          opts[:criticality] == :critical
+          Map.get(opts, :criticality) == :critical
 
         _ ->
           false

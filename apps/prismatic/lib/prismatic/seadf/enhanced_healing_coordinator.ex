@@ -268,10 +268,10 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
 
   defp analyze_healing_request(params, state) do
     analysis = %{
-      issue_type: params[:issue_type] || :unknown,
-      severity: params[:severity] || :normal,
-      scope: params[:scope] || :local,
-      context: params[:context] || %{},
+      issue_type: Map.get(params, :issue_type, :unknown),
+      severity: Map.get(params, :severity, :normal),
+      scope: Map.get(params, :scope, :local),
+      context: Map.get(params, :context, %{}),
       healing_level: state.healing_level,
       prediction_data: get_relevant_predictions(params, state),
       historical_patterns: get_historical_patterns(params, state)

@@ -345,7 +345,7 @@ defmodule PrismaticWeb.LLM.CLI.BackendIntegrationTest do
   defp skip_if_no_backends(_), do: :ok
 
   defp skip_if_backend_missing(backends, backend) do
-    unless backend in backends do
+    if backend not in backends do
       ExUnit.skip("#{backend} not available")
     end
   end

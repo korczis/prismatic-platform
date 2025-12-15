@@ -25,7 +25,7 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
         "event_type" => "pageview",
         "page_url" => "https://example.com/test",
         "page_title" => "Test Page",
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
       }
 
       conn = post(conn, ~p"/api/v1/visitor-intelligence/beacon", payload)
@@ -54,7 +54,7 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
       conn = post(conn, ~p"/api/v1/visitor-intelligence/beacon", payload)
 
       response = json_response(conn, 200)
-      assert response["visitor_id"] != nil
+      assert response["visitor_id"]
     end
 
     test "accepts various event types", %{conn: conn} do
@@ -132,7 +132,7 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
       payload = %{
         "visitor_id" => "test_visitor",
         "session_id" => "session_123",
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
       }
 
       conn = post(conn, ~p"/api/v1/visitor-intelligence/heartbeat", payload)
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
       conn = post(conn, ~p"/api/v1/visitor-intelligence/heartbeat", payload)
 
       response = json_response(conn, 200)
-      assert response["timestamp"] != nil
+      assert response["timestamp"]
     end
   end
 
@@ -222,7 +222,7 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
             }
           ],
           "audioContext" => %{
-            "sampleRate" => 48000,
+            "sampleRate" => 48_000,
             "state" => "suspended",
             "maxChannelCount" => 2,
             "numberOfInputs" => 1,
@@ -253,7 +253,8 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
       assert response["stored"] == true
       assert response["fingerprint_hash"] == "comprehensive_fp_2025"
       assert is_number(response["uniqueness_score"])
-      assert response["uniqueness_score"] > 70.0  # High uniqueness expected
+      # High uniqueness expected
+      assert response["uniqueness_score"] > 70.0
     end
 
     test "calculates uniqueness score", %{conn: conn} do
@@ -291,8 +292,8 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
       assert is_map(response)
       # Check for at least one expected key
       assert Map.has_key?(response, "active_sessions") or
-             Map.has_key?(response, "total_events") or
-             Map.has_key?(response, "timestamp")
+               Map.has_key?(response, "total_events") or
+               Map.has_key?(response, "timestamp")
     end
   end
 end

@@ -49,11 +49,14 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
     production_workload: %{
       domains: ["httpbin.org"],
       concurrent_runs: 3,
-      sustained_duration: 60_000,  # 1 minute
+      # 1 minute
+      sustained_duration: 60_000,
       performance_baseline: %{
-        min_throughput: 3.0,        # pages/sec
+        # pages/sec
+        min_throughput: 3.0,
         max_memory_mb: 400,
-        max_error_rate: 0.05        # 5%
+        # 5%
+        max_error_rate: 0.05
       }
     }
   }
@@ -89,7 +92,8 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
         domains: scenario.domains,
         max_pages: scenario.min_pages + 5,
         max_depth: 3,
-        rate_limit: 2,  # Respectful rate limiting for government sites
+        # Respectful rate limiting for government sites
+        rate_limit: 2,
         user_agent: "PrismaticPlatform/1.0 (+https://prismatic.korczis.com)",
         respect_robots_txt: true,
         compliance_mode: scenario.compliance_required,
@@ -101,15 +105,17 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       assert {:ok, run_id} = Orchestrator.start_crawl(run_config)
 
       # Monitor progress with compliance checks
-      compliance_monitor = Task.async(fn ->
-        monitor_compliance_violations(run_id, 90_000)
-      end)
+      compliance_monitor =
+        Task.async(fn ->
+          monitor_compliance_violations(run_id, 90_000)
+        end)
 
       # Wait for completion
       wait_for_completion(run_id, 120_000)
 
       # Verify compliance monitoring
       compliance_violations = Task.await(compliance_monitor, 5000)
+
       assert Enum.empty?(compliance_violations),
              "Compliance violations detected: #{inspect(compliance_violations)}"
 
@@ -134,14 +140,17 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       evidence_entries = EvidenceLedger.get_evidence_chain(run_id)
       assert !Enum.empty?(evidence_entries), "No evidence recorded for compliance audit"
 
-      compliance_evidence = Enum.filter(evidence_entries, fn entry ->
-        entry.evidence_type in [:source, :processing, :decision]
-      end)
+      compliance_evidence =
+        Enum.filter(evidence_entries, fn entry ->
+          entry.evidence_type in [:source, :processing, :decision]
+        end)
 
       assert length(compliance_evidence) >= results.pages_crawled,
              "Insufficient compliance evidence: #{length(compliance_evidence)} < #{results.pages_crawled}"
 
-      Logger.info("✅ Czech registry compatibility: #{results.pages_crawled} pages, #{length(evidence_entries)} evidence entries")
+      Logger.info(
+        "✅ Czech registry compatibility: #{results.pages_crawled} pages, #{length(evidence_entries)} evidence entries"
+      )
     end
 
     test "multi-domain intelligence gathering" do
@@ -163,9 +172,10 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       assert {:ok, run_id} = Orchestrator.start_crawl(run_config)
 
       # Monitor cross-domain patterns
-      pattern_monitor = Task.async(fn ->
-        monitor_cross_domain_patterns(run_id, scenario.domains, 120_000)
-      end)
+      pattern_monitor =
+        Task.async(fn ->
+          monitor_cross_domain_patterns(run_id, scenario.domains, 120_000)
+        end)
 
       wait_for_completion(run_id, 150_000)
 
@@ -178,6 +188,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
                "No patterns discovered for domain: #{domain}"
 
         patterns = domain_patterns[domain]
+
         assert !Enum.empty?(patterns),
                "Empty patterns for domain: #{domain}"
       end
@@ -186,12 +197,14 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       {:ok, results} = Orchestrator.get_results(run_id)
 
       template_clusters = get_template_clusters(run_id)
+
       assert length(template_clusters) >= scenario.expected_templates,
              "Insufficient template diversity: #{length(template_clusters)} < #{scenario.expected_templates}"
 
       # Validate cross-domain rules
       if scenario.cross_domain_rules do
         cross_domain_rules = get_cross_domain_rules(scenario.domains)
+
         assert !Enum.empty?(cross_domain_rules),
                "No cross-domain rules induced"
 
@@ -208,12 +221,15 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
         for domain <- scenario.domains do
           domain_entries = domain_evidence[domain] || []
+
           assert !Enum.empty?(domain_entries),
                  "No evidence for domain: #{domain}"
         end
       end
 
-      Logger.info("✅ Multi-domain intelligence: #{results.pages_crawled} pages, #{length(template_clusters)} templates, #{Map.keys(domain_patterns) |> length()} domains")
+      Logger.info(
+        "✅ Multi-domain intelligence: #{results.pages_crawled} pages, #{length(template_clusters)} templates, #{Map.keys(domain_patterns) |> length()} domains"
+      )
     end
 
     test "production workload simulation" do
@@ -226,24 +242,26 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       performance_monitor = start_performance_monitoring()
 
       # Launch concurrent crawls
-      run_configs = Enum.map(1..scenario.concurrent_runs, fn i ->
-        %{
-          domains: scenario.domains,
-          max_pages: 25,
-          max_depth: 3,
-          rate_limit: 6,
-          ml_enabled: true,
-          run_id_suffix: "prod_#{i}",
-          performance_monitoring: true
-        }
-      end)
+      run_configs =
+        Enum.map(1..scenario.concurrent_runs, fn i ->
+          %{
+            domains: scenario.domains,
+            max_pages: 25,
+            max_depth: 3,
+            rate_limit: 6,
+            ml_enabled: true,
+            run_id_suffix: "prod_#{i}",
+            performance_monitoring: true
+          }
+        end)
 
       start_time = System.monotonic_time(:millisecond)
 
-      run_ids = Enum.map(run_configs, fn config ->
-        {:ok, run_id} = Orchestrator.start_crawl(config)
-        run_id
-      end)
+      run_ids =
+        Enum.map(run_configs, fn config ->
+          {:ok, run_id} = Orchestrator.start_crawl(config)
+          run_id
+        end)
 
       # Let workload run for sustained duration
       Logger.info("Running sustained workload for #{scenario.sustained_duration}ms...")
@@ -259,15 +277,17 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       performance_metrics = stop_performance_monitoring(performance_monitor)
 
       # Aggregate results
-      total_pages = Enum.reduce(run_ids, 0, fn run_id, acc ->
-        {:ok, results} = Orchestrator.get_results(run_id)
-        acc + results.pages_crawled
-      end)
+      total_pages =
+        Enum.reduce(run_ids, 0, fn run_id, acc ->
+          {:ok, results} = Orchestrator.get_results(run_id)
+          acc + results.pages_crawled
+        end)
 
-      total_errors = Enum.reduce(run_ids, 0, fn run_id, acc ->
-        {:ok, results} = Orchestrator.get_results(run_id)
-        acc + results.errors
-      end)
+      total_errors =
+        Enum.reduce(run_ids, 0, fn run_id, acc ->
+          {:ok, results} = Orchestrator.get_results(run_id)
+          acc + results.errors
+        end)
 
       # Calculate performance metrics
       actual_throughput = total_pages / total_duration_sec
@@ -286,10 +306,13 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
       # Verify system stability
       stability_score = calculate_stability_score(performance_metrics)
+
       assert stability_score >= 0.85,
              "System stability below threshold: #{Float.round(stability_score * 100, 1)}%"
 
-      Logger.info("✅ Production workload: #{Float.round(actual_throughput, 2)} pages/sec, #{Float.round(peak_memory_mb, 1)} MB peak, #{Float.round(error_rate * 100, 2)}% errors")
+      Logger.info(
+        "✅ Production workload: #{Float.round(actual_throughput, 2)} pages/sec, #{Float.round(peak_memory_mb, 1)} MB peak, #{Float.round(error_rate * 100, 2)}% errors"
+      )
     end
 
     test "data quality and integrity validation" do
@@ -308,9 +331,10 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       assert {:ok, run_id} = Orchestrator.start_crawl(run_config)
 
       # Monitor data quality during crawling
-      quality_monitor = Task.async(fn ->
-        monitor_data_quality(run_id, 90_000)
-      end)
+      quality_monitor =
+        Task.async(fn ->
+          monitor_data_quality(run_id, 90_000)
+        end)
 
       wait_for_completion(run_id, 120_000)
 
@@ -331,15 +355,17 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       # Verify evidence integrity
       evidence_entries = EvidenceLedger.get_evidence_chain(run_id)
 
-      integrity_violations = Enum.count(evidence_entries, fn entry ->
-        not verify_evidence_integrity(entry)
-      end)
+      integrity_violations =
+        Enum.count(evidence_entries, fn entry ->
+          not verify_evidence_integrity(entry)
+        end)
 
       assert integrity_violations == 0,
              "Evidence integrity violations: #{integrity_violations}"
 
       # Verify data consistency across components
       consistency_check = verify_data_consistency(run_id)
+
       assert consistency_check.pages_match,
              "Page count mismatch between components"
 
@@ -349,7 +375,9 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       assert consistency_check.classifications_coherent,
              "Incoherent classifications detected"
 
-      Logger.info("✅ Data quality: #{Float.round(quality_metrics.feature_completeness * 100, 1)}% completeness, #{Float.round(quality_metrics.classification_confidence * 100, 1)}% ML confidence")
+      Logger.info(
+        "✅ Data quality: #{Float.round(quality_metrics.feature_completeness * 100, 1)}% completeness, #{Float.round(quality_metrics.classification_confidence * 100, 1)}% ML confidence"
+      )
     end
 
     test "error recovery and resilience" do
@@ -370,9 +398,10 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       assert {:ok, run_id} = Orchestrator.start_crawl(run_config)
 
       # Monitor error recovery
-      recovery_monitor = Task.async(fn ->
-        monitor_error_recovery(run_id, 120_000)
-      end)
+      recovery_monitor =
+        Task.async(fn ->
+          monitor_error_recovery(run_id, 120_000)
+        end)
 
       wait_for_completion_or_failure(run_id, 150_000)
 
@@ -399,9 +428,11 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
             # Verify evidence integrity even with errors
             evidence_entries = EvidenceLedger.get_evidence_chain(run_id)
-            error_evidence = Enum.filter(evidence_entries, fn entry ->
-              entry.evidence_type == :error
-            end)
+
+            error_evidence =
+              Enum.filter(evidence_entries, fn entry ->
+                entry.evidence_type == :error
+              end)
 
             assert !Enum.empty?(error_evidence),
                    "No error evidence recorded"
@@ -424,10 +455,13 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       wait_for_completion(recovery_run_id, 60_000)
 
       {:ok, recovery_results} = Orchestrator.get_results(recovery_run_id)
+
       assert recovery_results.pages_crawled > 0,
              "System failed to recover after error scenarios"
 
-      Logger.info("✅ Error resilience: #{recovery_metrics.graceful_degradations} degradations, system operational: #{recovery_metrics.system_operational}")
+      Logger.info(
+        "✅ Error resilience: #{recovery_metrics.graceful_degradations} degradations, system operational: #{recovery_metrics.system_operational}"
+      )
     end
 
     test "audit trail and compliance verification" do
@@ -455,9 +489,10 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       required_evidence_types = [:source, :processing, :decision, :quality]
 
       for evidence_type <- required_evidence_types do
-        matching_entries = Enum.filter(evidence_entries, fn entry ->
-          entry.evidence_type == evidence_type
-        end)
+        matching_entries =
+          Enum.filter(evidence_entries, fn entry ->
+            entry.evidence_type == evidence_type
+          end)
 
         assert !Enum.empty?(matching_entries),
                "Missing evidence type in audit trail: #{evidence_type}"
@@ -465,11 +500,13 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
       # Verify chronological ordering
       timestamps = Enum.map(evidence_entries, & &1.timestamp)
+
       assert timestamps == Enum.sort(timestamps),
              "Audit trail not in chronological order"
 
       # Verify data lineage
       lineage_verification = verify_data_lineage(evidence_entries)
+
       assert lineage_verification.complete_chain,
              "Incomplete data lineage chain"
 
@@ -477,32 +514,38 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
              "Poor source attribution: #{Float.round(lineage_verification.source_attribution * 100, 1)}%"
 
       # Verify cryptographic integrity
-      integrity_violations = Enum.count(evidence_entries, fn entry ->
-        not verify_evidence_integrity(entry)
-      end)
+      integrity_violations =
+        Enum.count(evidence_entries, fn entry ->
+          not verify_evidence_integrity(entry)
+        end)
 
       assert integrity_violations == 0,
              "Cryptographic integrity violations: #{integrity_violations}"
 
       # Verify compliance metadata
-      compliance_entries = Enum.filter(evidence_entries, fn entry ->
-        Map.has_key?(entry.metadata, :compliance_flags) and
-        Map.has_key?(entry.metadata, :legal_basis)
-      end)
+      compliance_entries =
+        Enum.filter(evidence_entries, fn entry ->
+          Map.has_key?(entry.metadata, :compliance_flags) and
+            Map.has_key?(entry.metadata, :legal_basis)
+        end)
 
       compliance_coverage = length(compliance_entries) / length(evidence_entries)
+
       assert compliance_coverage >= 0.8,
              "Insufficient compliance metadata: #{Float.round(compliance_coverage * 100, 1)}%"
 
       # Generate compliance report
       compliance_report = generate_compliance_report(run_id, evidence_entries)
+
       assert compliance_report.audit_complete,
              "Audit incomplete according to compliance report"
 
       assert compliance_report.legal_requirements_met,
              "Legal requirements not met"
 
-      Logger.info("✅ Audit compliance: #{length(evidence_entries)} evidence entries, #{Float.round(compliance_coverage * 100, 1)}% compliance coverage")
+      Logger.info(
+        "✅ Audit compliance: #{length(evidence_entries)} evidence entries, #{Float.round(compliance_coverage * 100, 1)}% compliance coverage"
+      )
     end
   end
 
@@ -519,12 +562,19 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
     end
 
     case Orchestrator.get_status(run_id) do
-      {:ok, %{state: :completed}} -> :ok
-      {:ok, %{state: :failed}} -> flunk("Crawl #{run_id} failed")
-      {:ok, %{state: :shutdown}} -> :ok
+      {:ok, %{state: :completed}} ->
+        :ok
+
+      {:ok, %{state: :failed}} ->
+        flunk("Crawl #{run_id} failed")
+
+      {:ok, %{state: :shutdown}} ->
+        :ok
+
       {:ok, _} ->
         :timer.sleep(1000)
         wait_for_completion_loop(run_id, end_time)
+
       {:error, reason} ->
         flunk("Failed to get status for #{run_id}: #{inspect(reason)}")
     end
@@ -542,11 +592,15 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       :ok
     else
       case Orchestrator.get_status(run_id) do
-        {:ok, %{state: state}} when state in [:completed, :failed, :shutdown] -> :ok
+        {:ok, %{state: state}} when state in [:completed, :failed, :shutdown] ->
+          :ok
+
         {:ok, _} ->
           :timer.sleep(1000)
           wait_for_completion_or_failure_loop(run_id, end_time)
-        {:error, _} -> :ok
+
+        {:error, _} ->
+          :ok
       end
     end
   end
@@ -627,9 +681,11 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
         {:ok, _status} ->
           # Collect current patterns
           new_patterns = collect_current_patterns(domains)
-          updated_patterns = Map.merge(patterns, new_patterns, fn _k, v1, v2 ->
-            v1 ++ v2
-          end)
+
+          updated_patterns =
+            Map.merge(patterns, new_patterns, fn _k, v1, v2 ->
+              v1 ++ v2
+            end)
 
           :timer.sleep(3000)
           monitor_patterns_loop(run_id, domains, end_time, updated_patterns)
@@ -647,6 +703,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
         %{type: :structural, confidence: 0.8, selector: "article"},
         %{type: :textual, confidence: 0.7, pattern: "title.*content"}
       ]
+
       Map.put(acc, domain, patterns)
     end)
   end
@@ -656,7 +713,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
     final_patterns = collect_current_patterns(domains)
 
     Map.merge(existing_patterns, final_patterns, fn _k, v1, v2 ->
-      (v1 ++ v2) |> Enum.uniq_by(& &1.selector || &1.pattern)
+      (v1 ++ v2) |> Enum.uniq_by(&(&1.selector || &1.pattern))
     end)
   end
 
@@ -690,7 +747,8 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
             String.contains?(url, domain)
           end)
 
-        _ -> nil
+        _ ->
+          nil
       end
     end)
   end
@@ -745,7 +803,10 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       0.0
     else
       mean = Enum.sum(values) / length(values)
-      variance = Enum.map(values, fn x -> :math.pow(x - mean, 2) end) |> Enum.sum() / length(values)
+
+      variance =
+        Enum.map(values, fn x -> :math.pow(x - mean, 2) end) |> (Enum.sum() / length(values))
+
       std_dev = :math.sqrt(variance)
 
       if mean > 0, do: std_dev / mean, else: 0.0
@@ -783,8 +844,10 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       timestamp: System.system_time(:millisecond),
       pages_processed: Map.get(status, :pages_crawled, 0),
       parsing_errors: Map.get(status, :parsing_errors, 0),
-      classification_scores: [0.8, 0.85, 0.75, 0.9],  # Simulated
-      feature_completeness: 0.96  # Simulated
+      # Simulated
+      classification_scores: [0.8, 0.85, 0.75, 0.9],
+      # Simulated
+      feature_completeness: 0.96
     }
   end
 
@@ -800,13 +863,17 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       total_errors = List.last(samples).parsing_errors
 
       all_scores = samples |> Enum.flat_map(& &1.classification_scores)
-      avg_confidence = if !Enum.empty?(all_scores), do: Enum.sum(all_scores) / length(all_scores), else: 0.0
 
-      avg_completeness = samples |> Enum.map(& &1.feature_completeness) |> Enum.sum() / length(samples)
+      avg_confidence =
+        if !Enum.empty?(all_scores), do: Enum.sum(all_scores) / length(all_scores), else: 0.0
+
+      avg_completeness =
+        samples |> Enum.map(& &1.feature_completeness) |> (Enum.sum() / length(samples))
 
       %{
         feature_completeness: avg_completeness,
-        parsing_success_rate: if(total_pages > 0, do: 1.0 - total_errors / total_pages, else: 1.0),
+        parsing_success_rate:
+          if(total_pages > 0, do: 1.0 - total_errors / total_pages, else: 1.0),
         classification_confidence: avg_confidence
       }
     end
@@ -861,11 +928,12 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
     updated_state = %{current_state | error_count: error_count}
 
-    updated_state = if circuit_breaker do
-      %{updated_state | circuit_breaker_activated: true}
-    else
-      updated_state
-    end
+    updated_state =
+      if circuit_breaker do
+        %{updated_state | circuit_breaker_activated: true}
+      else
+        updated_state
+      end
 
     # Check for graceful degradations
     if error_count > current_state.error_count do
@@ -889,27 +957,31 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
   defp verify_data_lineage(evidence_entries) do
     # Analyze data lineage completeness
-    source_entries = Enum.filter(evidence_entries, fn entry ->
-      entry.evidence_type == :source
-    end)
-
-    processing_entries = Enum.filter(evidence_entries, fn entry ->
-      entry.evidence_type == :processing
-    end)
-
-    # Verify each processing entry has corresponding source
-    source_attribution = if !Enum.empty?(processing_entries) do
-      attributed_count = Enum.count(processing_entries, fn proc_entry ->
-        Enum.any?(source_entries, fn src_entry ->
-          # Check if processing entry references source
-          Map.get(proc_entry.metadata, :source_id) == src_entry.id
-        end)
+    source_entries =
+      Enum.filter(evidence_entries, fn entry ->
+        entry.evidence_type == :source
       end)
 
-      attributed_count / length(processing_entries)
-    else
-      1.0
-    end
+    processing_entries =
+      Enum.filter(evidence_entries, fn entry ->
+        entry.evidence_type == :processing
+      end)
+
+    # Verify each processing entry has corresponding source
+    source_attribution =
+      if !Enum.empty?(processing_entries) do
+        attributed_count =
+          Enum.count(processing_entries, fn proc_entry ->
+            Enum.any?(source_entries, fn src_entry ->
+              # Check if processing entry references source
+              Map.get(proc_entry.metadata, :source_id) == src_entry.id
+            end)
+          end)
+
+        attributed_count / length(processing_entries)
+      else
+        1.0
+      end
 
     %{
       complete_chain: !Enum.empty?(source_entries) and !Enum.empty?(processing_entries),
@@ -921,11 +993,12 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
     # Generate compliance report
     required_evidence_types = [:source, :processing, :decision]
 
-    audit_complete = Enum.all?(required_evidence_types, fn evidence_type ->
-      Enum.any?(evidence_entries, fn entry ->
-        entry.evidence_type == evidence_type
+    audit_complete =
+      Enum.all?(required_evidence_types, fn evidence_type ->
+        Enum.any?(evidence_entries, fn entry ->
+          entry.evidence_type == evidence_type
+        end)
       end)
-    end)
 
     legal_requirements = [
       :data_lineage,
@@ -934,15 +1007,17 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       :audit_trail
     ]
 
-    legal_requirements_met = Enum.all?(legal_requirements, fn requirement ->
-      # Simulate checking legal requirement compliance
-      case requirement do
-        :data_lineage -> verify_data_lineage(evidence_entries).complete_chain
-        :integrity_verification -> Enum.all?(evidence_entries, &verify_evidence_integrity/1)
-        :access_control -> true  # Assume access control is properly implemented
-        :audit_trail -> !Enum.empty?(evidence_entries)
-      end
-    end)
+    legal_requirements_met =
+      Enum.all?(legal_requirements, fn requirement ->
+        # Simulate checking legal requirement compliance
+        case requirement do
+          :data_lineage -> verify_data_lineage(evidence_entries).complete_chain
+          :integrity_verification -> Enum.all?(evidence_entries, &verify_evidence_integrity/1)
+          # Assume access control is properly implemented
+          :access_control -> true
+          :audit_trail -> !Enum.empty?(evidence_entries)
+        end
+      end)
 
     %{
       run_id: run_id,

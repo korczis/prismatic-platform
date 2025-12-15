@@ -453,7 +453,8 @@ defmodule Mix.Tasks.Mendelize do
     ])
 
     UI.panel("Offspring Quality", [
-      {"Fitness > Parents", "#{Map.get(result, :improved_offspring, 0)} (#{Float.round(Map.get(result, :improvement_rate, 0.0) * 100, 1)}%)"},
+      {"Fitness > Parents",
+       "#{Map.get(result, :improved_offspring, 0)} (#{Float.round(Map.get(result, :improvement_rate, 0.0) * 100, 1)}%)"},
       {"Novel Patterns", Map.get(result, :novel_patterns, 0)},
       {"Average Fitness", UI.format_fitness(Map.get(result, :avg_fitness, 0.0))}
     ])
@@ -490,11 +491,18 @@ defmodule Mix.Tasks.Mendelize do
         UI.info("Mutation Details", "#{length(mutations)} mutations")
 
         headers = ["#", "Type", "Gene ID", "Impact"]
-        rows = mutations
+
+        rows =
+          mutations
           |> Enum.take(10)
           |> Enum.with_index(1)
           |> Enum.map(fn {mutation, idx} ->
-            [to_string(idx), to_string(mutation.type), mutation.gene_id, UI.format_change(mutation.fitness_impact * 100)]
+            [
+              to_string(idx),
+              to_string(mutation.type),
+              mutation.gene_id,
+              UI.format_change(mutation.fitness_impact * 100)
+            ]
           end)
 
         UI.table(headers, rows)
@@ -611,7 +619,9 @@ defmodule Mix.Tasks.Mendelize do
       if hotspots != [] do
         UI.newline()
         headers = ["#", "Name", "Fitness Impact", "Prevalence"]
-        rows = hotspots
+
+        rows =
+          hotspots
           |> Enum.with_index(1)
           |> Enum.map(fn {hotspot, idx} ->
             [
@@ -652,11 +662,30 @@ defmodule Mix.Tasks.Mendelize do
     UI.section_header("COMPONENT STATUS")
     UI.newline()
 
-    UI.status(component_to_state(Map.get(component_health, :genetic_pool, :unknown)), "Genetic Pool")
-    UI.status(component_to_state(Map.get(component_health, :breeding_system, :unknown)), "Breeding System")
-    UI.status(component_to_state(Map.get(component_health, :mutation_engine, :unknown)), "Mutation Engine")
-    UI.status(component_to_state(Map.get(component_health, :selection_process, :unknown)), "Selection Process")
-    UI.status(component_to_state(Map.get(component_health, :fitness_evaluator, :unknown)), "Fitness Evaluator")
+    UI.status(
+      component_to_state(Map.get(component_health, :genetic_pool, :unknown)),
+      "Genetic Pool"
+    )
+
+    UI.status(
+      component_to_state(Map.get(component_health, :breeding_system, :unknown)),
+      "Breeding System"
+    )
+
+    UI.status(
+      component_to_state(Map.get(component_health, :mutation_engine, :unknown)),
+      "Mutation Engine"
+    )
+
+    UI.status(
+      component_to_state(Map.get(component_health, :selection_process, :unknown)),
+      "Selection Process"
+    )
+
+    UI.status(
+      component_to_state(Map.get(component_health, :fitness_evaluator, :unknown)),
+      "Fitness Evaluator"
+    )
 
     if detailed do
       genetics_status = Map.get(health, :genetics_status, %{})
@@ -671,6 +700,7 @@ defmodule Mix.Tasks.Mendelize do
       if recommendations != [] do
         UI.newline()
         UI.info("Recommendations", "#{length(recommendations)} items")
+
         Enum.each(recommendations, fn rec ->
           IO.puts("  - #{rec}")
         end)
@@ -694,10 +724,11 @@ defmodule Mix.Tasks.Mendelize do
       mode: mode,
       timestamp: DateTime.utc_now()
     })
+
     if duration_ms > 0 do
       UI.dim("Duration: #{UI.format_duration(duration_ms)}")
     end
+
     :ok
   end
-
 end

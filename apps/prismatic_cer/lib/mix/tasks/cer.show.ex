@@ -64,7 +64,7 @@ defmodule Mix.Tasks.Cer.Show do
       {:ok, content} = File.read(json_path)
       {:ok, data} = Jason.decode(content)
 
-      if opts[:json] do
+      if Map.get(opts, :json) do
         Mix.shell().info(Jason.encode!(data, pretty: true))
       else
         display_report_summary(data)

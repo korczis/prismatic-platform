@@ -196,7 +196,7 @@ defmodule PrismaticWeb.LLM.CLI.TaskHelpersTest do
     test "uses env model when not specified" do
       System.put_env("OLLAMA_MODEL", "env-model")
 
-      config = TaskHelpers.build_config([backend: "ollama"])
+      config = TaskHelpers.build_config(backend: "ollama")
 
       assert config.model == "env-model"
     end
@@ -204,13 +204,13 @@ defmodule PrismaticWeb.LLM.CLI.TaskHelpersTest do
     test "option model overrides env model" do
       System.put_env("OLLAMA_MODEL", "env-model")
 
-      config = TaskHelpers.build_config([backend: "ollama", model: "opt-model"])
+      config = TaskHelpers.build_config(backend: "ollama", model: "opt-model")
 
       assert config.model == "opt-model"
     end
 
     test "handles partial options" do
-      config = TaskHelpers.build_config([backend: "lmstudio"])
+      config = TaskHelpers.build_config(backend: "lmstudio")
 
       assert config.backend == :lmstudio
       assert config.temperature == 0.7

@@ -211,7 +211,7 @@ defmodule IRPipeline.UnifiedPipeline do
         }
 
         # Cache results if enabled
-        if opts[:cache] do
+        if Map.get(opts, :cache) do
           cache_results(workflow.id, final_result, opts)
         end
 
@@ -316,7 +316,7 @@ defmodule IRPipeline.UnifiedPipeline do
 
     case HIRCompiler.compile_to_mir(workflow) do
       {:ok, mir} = success ->
-        if opts[:cache] do
+        if Map.get(opts, :cache) do
           cache_artifact(workflow.id, :mir, mir, opts)
         end
 
@@ -340,7 +340,7 @@ defmodule IRPipeline.UnifiedPipeline do
 
     case MIRCompiler.compile_to_lir(plan) do
       {:ok, lir} = success ->
-        if opts[:cache] do
+        if Map.get(opts, :cache) do
           cache_artifact(plan.hir_id, :lir, lir, opts)
         end
 
@@ -363,7 +363,7 @@ defmodule IRPipeline.UnifiedPipeline do
 
     case Case.compile_to_pvm(lir_case) do
       {:ok, pvm} = success ->
-        if opts[:cache] do
+        if Map.get(opts, :cache) do
           cache_artifact(lir_case.mir_id, :pvm, pvm, opts)
         end
 

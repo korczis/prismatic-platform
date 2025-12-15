@@ -51,22 +51,26 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
   defp random_compound_term(depth \\ 2) do
     functor = random_atom()
     arity = Enum.random(1..4)
-    args = if depth <= 0 do
-      for _ <- 1..arity, do: random_simple_term()
-    else
-      for _ <- 1..arity do
-        case Enum.random(1..3) do
-          1 -> random_simple_term()
-          2 -> random_compound_term(depth - 1)
-          3 -> random_list_term(depth - 1)
+
+    args =
+      if depth <= 0 do
+        for _ <- 1..arity, do: random_simple_term()
+      else
+        for _ <- 1..arity do
+          case Enum.random(1..3) do
+            1 -> random_simple_term()
+            2 -> random_compound_term(depth - 1)
+            3 -> random_list_term(depth - 1)
+          end
         end
       end
-    end
+
     {:compound, functor, args}
   end
 
   defp random_list_term(depth \\ 2) do
     length = Enum.random(0..5)
+
     if depth <= 0 do
       for _ <- 1..length, do: random_simple_term()
     else
@@ -114,10 +118,13 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
     test "variable binds to any ground term" do
       for _ <- 1..100 do
         var = random_var_term()
-        ground = case Enum.random(1..2) do
-          1 -> random_atom_term()
-          2 -> random_number_term()
-        end
+
+        ground =
+          case Enum.random(1..2) do
+            1 -> random_atom_term()
+            2 -> random_number_term()
+          end
+
         {:ok, subst} = Unification.unify(var, ground)
         {:var, name} = var
         assert subst[name] == ground
@@ -136,7 +143,9 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
         {:ok, subst} = Unification.unify(term1, term2)
 
         # Verify that all variables got bound
-        assert Map.has_key?(subst, "Var1") or Map.has_key?(subst, "Var2") or Map.has_key?(subst, "Var3")
+        assert Map.has_key?(subst, "Var1") or Map.has_key?(subst, "Var2") or
+                 Map.has_key?(subst, "Var3")
+
         # Verify the substitution contains atom values
         bound_values = Map.values(subst)
         assert Enum.all?(bound_values, fn v -> match?({:atom, _}, v) end)
@@ -197,14 +206,17 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
     test "unification is commutative for ground terms" do
       for _ <- 1..100 do
-        term1 = case Enum.random(1..2) do
-          1 -> random_atom_term()
-          2 -> random_number_term()
-        end
-        term2 = case Enum.random(1..2) do
-          1 -> random_atom_term()
-          2 -> random_number_term()
-        end
+        term1 =
+          case Enum.random(1..2) do
+            1 -> random_atom_term()
+            2 -> random_number_term()
+          end
+
+        term2 =
+          case Enum.random(1..2) do
+            1 -> random_atom_term()
+            2 -> random_number_term()
+          end
 
         result1 = Unification.unify(term1, term2)
         result2 = Unification.unify(term2, term1)
@@ -228,6 +240,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
   end
 
   defp build_nested_term(0, inner), do: inner
+
   defp build_nested_term(depth, inner) do
     {:compound, random_atom(), [build_nested_term(depth - 1, inner)]}
   end
@@ -240,9 +253,10 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
     test "random facts are stored and retrievable" do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
-      facts = for _ <- 1..100 do
-        {:compound, :fact, [random_atom_term(), random_number_term()]}
-      end
+      facts =
+        for _ <- 1..100 do
+          {:compound, :fact, [random_atom_term(), random_number_term()]}
+        end
 
       Enum.each(facts, &PrismaticLogicProlog.assert(kb, &1))
 
@@ -257,6 +271,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       prev_count = 0
+
       for i <- 1..50 do
         PrismaticLogicProlog.assert(kb, {:compound, :item, [{:number, i}]})
         count = PrismaticLogicProlog.count(kb, {:compound, :item, [{:var, "X"}]})
@@ -271,26 +286,32 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
       # Assert various facts
       for i <- 1..50 do
-        PrismaticLogicProlog.assert(kb, {:compound, :data, [
-          {:atom, Enum.random([:a, :b, :c])},
-          {:number, i},
-          {:atom, Enum.random([:x, :y, :z])}
-        ]})
+        PrismaticLogicProlog.assert(
+          kb,
+          {:compound, :data,
+           [
+             {:atom, Enum.random([:a, :b, :c])},
+             {:number, i},
+             {:atom, Enum.random([:x, :y, :z])}
+           ]}
+        )
       end
 
       # Random queries
       for _ <- 1..20 do
-        pattern = {:compound, :data, [
-          case Enum.random(1..2) do
-            1 -> {:atom, Enum.random([:a, :b, :c])}
-            2 -> {:var, "A"}
-          end,
-          {:var, "N"},
-          case Enum.random(1..2) do
-            1 -> {:atom, Enum.random([:x, :y, :z])}
-            2 -> {:var, "V"}
-          end
-        ]}
+        pattern =
+          {:compound, :data,
+           [
+             case Enum.random(1..2) do
+               1 -> {:atom, Enum.random([:a, :b, :c])}
+               2 -> {:var, "A"}
+             end,
+             {:var, "N"},
+             case Enum.random(1..2) do
+               1 -> {:atom, Enum.random([:x, :y, :z])}
+               2 -> {:var, "V"}
+             end
+           ]}
 
         solutions = PrismaticLogicProlog.find_all(kb, pattern)
         assert is_list(solutions)
@@ -332,8 +353,10 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       predicates = [:alpha, :beta, :gamma, :delta, :epsilon]
+
       for pred <- predicates do
         count = Enum.random(10..30)
+
         for i <- 1..count do
           PrismaticLogicProlog.assert(kb, {:compound, pred, [{:number, i}]})
         end
@@ -352,15 +375,24 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
       # Generate 1000 unique facts (using index to ensure uniqueness)
       for i <- 1..1000 do
-        fact = {:compound, :large_data, [
-          {:number, i},  # Use index for uniqueness
-          random_number_term(),
-          random_atom_term()
-        ]}
+        fact =
+          {:compound, :large_data,
+           [
+             # Use index for uniqueness
+             {:number, i},
+             random_number_term(),
+             random_atom_term()
+           ]}
+
         PrismaticLogicProlog.assert(kb, fact)
       end
 
-      count = PrismaticLogicProlog.count(kb, {:compound, :large_data, [{:var, "A"}, {:var, "B"}, {:var, "C"}]})
+      count =
+        PrismaticLogicProlog.count(
+          kb,
+          {:compound, :large_data, [{:var, "A"}, {:var, "B"}, {:var, "C"}]}
+        )
+
       assert count == 1000
 
       GenServer.stop(kb)
@@ -371,6 +403,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
       # Assert known values
       known_values = for _ <- 1..50, do: Enum.random(1..1000)
+
       for v <- known_values do
         PrismaticLogicProlog.assert(kb, {:compound, :known, [{:number, v}]})
       end
@@ -409,16 +442,18 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
     test "concurrent random operations" do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          for j <- 1..50 do
-            # Use unique index to ensure all facts are distinct
-            fact = {:compound, :concurrent, [{:number, i}, {:number, j}]}
-            PrismaticLogicProlog.assert(kb, fact)
-          end
-          PrismaticLogicProlog.count(kb, {:compound, :concurrent, [{:number, i}, {:var, "X"}]})
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            for j <- 1..50 do
+              # Use unique index to ensure all facts are distinct
+              fact = {:compound, :concurrent, [{:number, i}, {:number, j}]}
+              PrismaticLogicProlog.assert(kb, fact)
+            end
+
+            PrismaticLogicProlog.count(kb, {:compound, :concurrent, [{:number, i}, {:var, "X"}]})
+          end)
+        end
 
       results = Task.await_many(tasks, 30_000)
       assert Enum.all?(results, fn r -> r == 50 end)
@@ -436,6 +471,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       fact_count = Enum.random(10..50)
+
       for i <- 1..fact_count do
         PrismaticLogicProlog.assert(kb, {:compound, :base_fact, [{:number, i}]})
       end
@@ -446,7 +482,9 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
         [{:compound, :base_fact, [{:var, "X"}]}]
       )
 
-      solutions = PrismaticLogicProlog.find_all(kb, {:compound, :derived, [{:var, "X"}]}, max_depth: 5)
+      solutions =
+        PrismaticLogicProlog.find_all(kb, {:compound, :derived, [{:var, "X"}]}, max_depth: 5)
+
       assert length(solutions) == fact_count
 
       GenServer.stop(kb)
@@ -469,7 +507,9 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
         )
       end
 
-      solutions = PrismaticLogicProlog.find_all(kb, {:compound, :level3, [{:var, "X"}]}, max_depth: 20)
+      solutions =
+        PrismaticLogicProlog.find_all(kb, {:compound, :level3, [{:var, "X"}]}, max_depth: 20)
+
       assert length(solutions) == 20
 
       GenServer.stop(kb)
@@ -480,9 +520,12 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
       # Random graph
       nodes = for i <- 1..10, do: String.to_atom("n#{i}")
-      edges = for _ <- 1..20 do
-        {Enum.random(nodes), Enum.random(nodes)}
-      end |> Enum.uniq()
+
+      edges =
+        for _ <- 1..20 do
+          {Enum.random(nodes), Enum.random(nodes)}
+        end
+        |> Enum.uniq()
 
       for {from, to} <- edges do
         PrismaticLogicProlog.assert(kb, {:compound, :edge, [{:atom, from}, {:atom, to}]})
@@ -494,6 +537,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
         {:compound, :path, [{:var, "X"}, {:var, "Y"}]},
         [{:compound, :edge, [{:var, "X"}, {:var, "Y"}]}]
       )
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :path, [{:var, "X"}, {:var, "Z"}]},
@@ -505,11 +549,14 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
       # Query paths from random node
       start_node = Enum.random(nodes)
-      solutions = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :path, [{:atom, start_node}, {:var, "End"}]},
-        max_depth: 15
-      )
+
+      solutions =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :path, [{:atom, start_node}, {:var, "End"}]},
+          max_depth: 15
+        )
+
       assert is_list(solutions)
 
       GenServer.stop(kb)
@@ -521,9 +568,11 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       # Generate correlated data
       for i <- 1..30 do
         PrismaticLogicProlog.assert(kb, {:compound, :type_a, [{:number, i}]})
+
         if rem(i, 2) == 0 do
           PrismaticLogicProlog.assert(kb, {:compound, :type_b, [{:number, i}]})
         end
+
         if rem(i, 3) == 0 do
           PrismaticLogicProlog.assert(kb, {:compound, :type_c, [{:number, i}]})
         end
@@ -540,7 +589,9 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
         ]
       )
 
-      solutions = PrismaticLogicProlog.find_all(kb, {:compound, :combined, [{:var, "X"}]}, max_depth: 10)
+      solutions =
+        PrismaticLogicProlog.find_all(kb, {:compound, :combined, [{:var, "X"}]}, max_depth: 10)
+
       # Numbers divisible by both 2 and 3 (i.e., 6): 6, 12, 18, 24, 30
       assert length(solutions) == 5
 
@@ -551,6 +602,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       categories = [:cat_a, :cat_b, :cat_c]
+
       for i <- 1..60 do
         cat = Enum.random(categories)
         PrismaticLogicProlog.assert(kb, {:compound, :item, [{:number, i}, {:atom, cat}]})
@@ -558,13 +610,16 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
       # Rule for specific category
       target_cat = Enum.random(categories)
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :in_category, [{:var, "X"}]},
         [{:compound, :item, [{:var, "X"}, {:atom, target_cat}]}]
       )
 
-      solutions = PrismaticLogicProlog.find_all(kb, {:compound, :in_category, [{:var, "X"}]}, max_depth: 5)
+      solutions =
+        PrismaticLogicProlog.find_all(kb, {:compound, :in_category, [{:var, "X"}]}, max_depth: 5)
+
       # Should have some solutions (probability based)
       assert is_list(solutions)
 
@@ -576,6 +631,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
       # Infinite recursion potential
       PrismaticLogicProlog.assert(kb, {:compound, :start, [{:atom, :begin}]})
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :infinite, [{:var, "X"}]},
@@ -583,12 +639,15 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       )
 
       # Should not hang due to depth limit
-      solutions = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :infinite, [{:atom, :test}]},
-        max_depth: 5
-      )
-      assert is_list(solutions)  # Terminates
+      solutions =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :infinite, [{:atom, :test}]},
+          max_depth: 5
+        )
+
+      # Terminates
+      assert is_list(solutions)
 
       GenServer.stop(kb)
     end
@@ -611,6 +670,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
         {:compound, :descendant, [{:var, "X"}, {:var, "Y"}]},
         [{:compound, :child, [{:var, "X"}, {:var, "Y"}]}]
       )
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :descendant, [{:var, "X"}, {:var, "Z"}]},
@@ -620,11 +680,13 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
         ]
       )
 
-      descendants = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :descendant, [{:atom, :root}, {:var, "D"}]},
-        max_depth: 10
-      )
+      descendants =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :descendant, [{:atom, :root}, {:var, "D"}]},
+          max_depth: 10
+        )
+
       assert length(descendants) == 6
 
       GenServer.stop(kb)
@@ -640,7 +702,9 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
         [{:compound, :nonexistent, [{:var, "X"}]}]
       )
 
-      solutions = PrismaticLogicProlog.find_all(kb, {:compound, :derived, [{:var, "X"}]}, max_depth: 5)
+      solutions =
+        PrismaticLogicProlog.find_all(kb, {:compound, :derived, [{:var, "X"}]}, max_depth: 5)
+
       assert solutions == []
 
       GenServer.stop(kb)
@@ -660,18 +724,22 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
         {:compound, :combined, [{:var, "X"}]},
         [{:compound, :source_a, [{:var, "X"}]}]
       )
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :combined, [{:var, "X"}]},
         [{:compound, :source_b, [{:var, "X"}]}]
       )
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :combined, [{:var, "X"}]},
         [{:compound, :source_c, [{:var, "X"}]}]
       )
 
-      solutions = PrismaticLogicProlog.find_all(kb, {:compound, :combined, [{:var, "X"}]}, max_depth: 5)
+      solutions =
+        PrismaticLogicProlog.find_all(kb, {:compound, :combined, [{:var, "X"}]}, max_depth: 5)
+
       assert length(solutions) == 30
 
       GenServer.stop(kb)
@@ -681,9 +749,12 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       # Random pairs
-      pairs = for _ <- 1..20 do
-        {String.to_atom("n#{Enum.random(1..10)}"), String.to_atom("n#{Enum.random(1..10)}")}
-      end |> Enum.uniq() |> Enum.filter(fn {a, b} -> a != b end)
+      pairs =
+        for _ <- 1..20 do
+          {String.to_atom("n#{Enum.random(1..10)}"), String.to_atom("n#{Enum.random(1..10)}")}
+        end
+        |> Enum.uniq()
+        |> Enum.filter(fn {a, b} -> a != b end)
 
       for {a, b} <- pairs do
         PrismaticLogicProlog.assert(kb, {:compound, :connects, [{:atom, a}, {:atom, b}]})
@@ -695,6 +766,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
         {:compound, :linked, [{:var, "X"}, {:var, "Y"}]},
         [{:compound, :connects, [{:var, "X"}, {:var, "Y"}]}]
       )
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :linked, [{:var, "X"}, {:var, "Y"}]},
@@ -702,7 +774,11 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       )
 
       # Should have double the solutions (both directions)
-      linked = PrismaticLogicProlog.find_all(kb, {:compound, :linked, [{:var, "A"}, {:var, "B"}]}, max_depth: 5)
+      linked =
+        PrismaticLogicProlog.find_all(kb, {:compound, :linked, [{:var, "A"}, {:var, "B"}]},
+          max_depth: 5
+        )
+
       assert length(linked) >= length(pairs)
 
       GenServer.stop(kb)
@@ -718,14 +794,17 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       start_time = System.monotonic_time(:millisecond)
+
       for i <- 1..5000 do
         PrismaticLogicProlog.assert(kb, {:compound, :stress, [{:number, i}]})
       end
+
       end_time = System.monotonic_time(:millisecond)
 
       count = PrismaticLogicProlog.count(kb, {:compound, :stress, [{:var, "X"}]})
       assert count == 5000
-      assert end_time - start_time < 10_000  # Should complete within 10 seconds
+      # Should complete within 10 seconds
+      assert end_time - start_time < 10_000
 
       GenServer.stop(kb)
     end
@@ -754,10 +833,14 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
       # Long chain
       for i <- 1..99 do
-        PrismaticLogicProlog.assert(kb, {:compound, :chain, [
-          {:atom, String.to_atom("n#{i}")},
-          {:atom, String.to_atom("n#{i+1}")}
-        ]})
+        PrismaticLogicProlog.assert(
+          kb,
+          {:compound, :chain,
+           [
+             {:atom, String.to_atom("n#{i}")},
+             {:atom, String.to_atom("n#{i + 1}")}
+           ]}
+        )
       end
 
       PrismaticLogicProlog.assert_rule(
@@ -765,6 +848,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
         {:compound, :reach, [{:var, "X"}, {:var, "Y"}]},
         [{:compound, :chain, [{:var, "X"}, {:var, "Y"}]}]
       )
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :reach, [{:var, "X"}, {:var, "Z"}]},
@@ -775,11 +859,13 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       )
 
       # Can n1 reach n100?
-      can_reach = PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :reach, [{:atom, :n1}, {:atom, :n100}]},
-        max_depth: 200
-      )
+      can_reach =
+        PrismaticLogicProlog.exists?(
+          kb,
+          {:compound, :reach, [{:atom, :n1}, {:atom, :n100}]},
+          max_depth: 200
+        )
+
       assert can_reach
 
       GenServer.stop(kb)
@@ -790,7 +876,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
       # Large compound terms - use unique first arg for indexing
       for i <- 1..100 do
-        large_args = [{:number, i}] ++ (for j <- 1..49, do: {:number, i * 1000 + j})
+        large_args = [{:number, i}] ++ for j <- 1..49, do: {:number, i * 1000 + j}
         PrismaticLogicProlog.assert(kb, {:compound, :large, large_args})
       end
 
@@ -810,10 +896,13 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
           1 ->
             fact = {:compound, :random_op, [random_number_term()]}
             PrismaticLogicProlog.assert(kb, fact)
+
           2 ->
             PrismaticLogicProlog.count(kb, {:compound, :random_op, [{:var, "X"}]})
+
           3 ->
             PrismaticLogicProlog.exists?(kb, {:compound, :random_op, [random_number_term()]})
+
           4 ->
             kb
             |> PrismaticLogicProlog.query({:compound, :random_op, [{:var, "X"}]})
@@ -830,21 +919,31 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
     test "concurrent chaos" do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          for _ <- 1..100 do
-            case Enum.random(1..3) do
-              1 ->
-                PrismaticLogicProlog.assert(kb, {:compound, :chaos, [{:number, i}, random_number_term()]})
-              2 ->
-                PrismaticLogicProlog.count(kb, {:compound, :chaos, [{:number, i}, {:var, "X"}]})
-              3 ->
-                PrismaticLogicProlog.find_all(kb, {:compound, :chaos, [{:number, i}, {:var, "X"}]})
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            for _ <- 1..100 do
+              case Enum.random(1..3) do
+                1 ->
+                  PrismaticLogicProlog.assert(
+                    kb,
+                    {:compound, :chaos, [{:number, i}, random_number_term()]}
+                  )
+
+                2 ->
+                  PrismaticLogicProlog.count(kb, {:compound, :chaos, [{:number, i}, {:var, "X"}]})
+
+                3 ->
+                  PrismaticLogicProlog.find_all(
+                    kb,
+                    {:compound, :chaos, [{:number, i}, {:var, "X"}]}
+                  )
+              end
             end
-          end
-          :done
-        end)
-      end
+
+            :done
+          end)
+        end
 
       results = Task.await_many(tasks, 60_000)
       assert Enum.all?(results, fn r -> r == :done end)
@@ -857,6 +956,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
       for i <- 1..200 do
         PrismaticLogicProlog.assert(kb, {:compound, :alt, [{:number, i}]})
+
         if rem(i, 10) == 0 do
           solutions = PrismaticLogicProlog.find_all(kb, {:compound, :alt, [{:var, "X"}]})
           assert length(solutions) == i
@@ -875,15 +975,17 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       end
 
       # Random queries
-      hits = for _ <- 1..100, reduce: 0 do
-        acc ->
-          n = Enum.random(1..1000)
-          if PrismaticLogicProlog.exists?(kb, {:compound, :sparse, [{:number, n}]}) do
-            acc + 1
-          else
-            acc
-          end
-      end
+      hits =
+        for _ <- 1..100, reduce: 0 do
+          acc ->
+            n = Enum.random(1..1000)
+
+            if PrismaticLogicProlog.exists?(kb, {:compound, :sparse, [{:number, n}]}) do
+              acc + 1
+            else
+              acc
+            end
+        end
 
       # Should have some hits (about 1/7 = ~14%)
       assert hits > 5

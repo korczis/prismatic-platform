@@ -25,7 +25,8 @@ defmodule Prismatic.Utils.GitLabClient do
 
   @default_base_url "https://gitlab.com/api/v4"
   @default_timeout 30_000
-  @rate_limit_delay 1000  # 1 second between requests
+  # 1 second between requests
+  @rate_limit_delay 1000
 
   # ============================================================================
   # PUBLIC API
@@ -48,14 +49,15 @@ defmodule Prismatic.Utils.GitLabClient do
     project_id = encode_project_id(config.project_id)
     url = build_url(config, "/projects/#{project_id}/issues")
 
-    query_params = %{
-      state: Map.get(params, :state, "opened"),
-      per_page: Map.get(params, :per_page, 50)
-    }
-    |> maybe_add_param(params, :labels)
-    |> maybe_add_param(params, :page)
-    |> maybe_add_param(params, :order_by)
-    |> maybe_add_param(params, :sort)
+    query_params =
+      %{
+        state: Map.get(params, :state, "opened"),
+        per_page: Map.get(params, :per_page, 50)
+      }
+      |> maybe_add_param(params, :labels)
+      |> maybe_add_param(params, :page)
+      |> maybe_add_param(params, :order_by)
+      |> maybe_add_param(params, :sort)
 
     make_request(config, :get, url, query: query_params)
   end
@@ -137,12 +139,13 @@ defmodule Prismatic.Utils.GitLabClient do
     project_id = encode_project_id(config.project_id)
     url = build_url(config, "/projects/#{project_id}/search")
 
-    query_params = %{
-      scope: "issues",
-      search: Map.get(params, :search, "")
-    }
-    |> maybe_add_param(params, :state)
-    |> maybe_add_param(params, :per_page)
+    query_params =
+      %{
+        scope: "issues",
+        search: Map.get(params, :search, "")
+      }
+      |> maybe_add_param(params, :state)
+      |> maybe_add_param(params, :per_page)
 
     make_request(config, :get, url, query: query_params)
   end
@@ -196,11 +199,12 @@ defmodule Prismatic.Utils.GitLabClient do
       pool_timeout: timeout
     ]
 
-    _request_opts = [
-      method: method,
-      url: url,
-      headers: headers
-    ] ++ opts ++ finch_opts
+    _request_opts =
+      [
+        method: method,
+        url: url,
+        headers: headers
+      ] ++ opts ++ finch_opts
 
     Logger.debug("GitLab API request: #{method} #{url}")
 
@@ -210,7 +214,9 @@ defmodule Prismatic.Utils.GitLabClient do
           case Finch.request(request, Prismatic.Finch) do
             {:ok, %Finch.Response{status: status, body: body}} when status in 200..299 ->
               case Jason.decode(body) do
-                {:ok, json} -> {:ok, json}
+                {:ok, json} ->
+                  {:ok, json}
+
                 {:error, reason} ->
                   Logger.error("GitLab API JSON decode error: #{inspect(reason)}")
                   {:error, "JSON decode error: #{inspect(reason)}"}
@@ -243,7 +249,9 @@ defmodule Prismatic.Utils.GitLabClient do
 
   defp build_finch_args(method, url, headers, opts) when method in [:post, :put, :patch] do
     case Keyword.get(opts, :json) do
-      nil -> [method, url, headers]
+      nil ->
+        [method, url, headers]
+
       json_data ->
         body = Jason.encode!(json_data)
         [method, url, headers, body]
@@ -301,7 +309,7 @@ defmodule Prismatic.Utils.GitLabClient do
       label when is_binary(label) -> label
       _ -> nil
     end)
-    |> Enum.filter(& &1 != nil)
+    |> Enum.filter(&(&1 != nil))
   end
 
   # ============================================================================
@@ -315,9 +323,11 @@ defmodule Prismatic.Utils.GitLabClient do
   def validate_config(config) do
     required_fields = [:token, :project_id]
 
-    missing_fields = Enum.filter(required_fields, fn field ->
-      not Map.has_key?(config, field) or is_nil(Map.get(config, field)) or Map.get(config, field) == ""
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        not Map.has_key?(config, field) or is_nil(Map.get(config, field)) or
+          Map.get(config, field) == ""
+      end)
 
     if missing_fields != [] do
       {:error, "Missing required GitLab config fields: #{inspect(missing_fields)}"}
@@ -337,6 +347,7 @@ defmodule Prismatic.Utils.GitLabClient do
           {:ok, _project} ->
             Logger.info("GitLab API connection test successful")
             :ok
+
           {:error, reason} ->
             Logger.error("GitLab API connection test failed: #{reason}")
             {:error, "Connection test failed: #{reason}"}

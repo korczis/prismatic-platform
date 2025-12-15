@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   describe "demo page mount" do
@@ -21,7 +22,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLiveTest do
 
       # Check that visitor_id was assigned by checking the rendered HTML
       html = render(view)
-      assert html =~ "v_"  # visitor_id prefix
+      # visitor_id prefix
+      assert html =~ "v_"
     end
 
     test "generates session_id on mount", %{conn: conn} do
@@ -29,7 +31,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLiveTest do
 
       # Check that session_id was assigned by checking the rendered HTML
       html = render(view)
-      assert html =~ "s_"  # session_id prefix
+      # session_id prefix
+      assert html =~ "s_"
     end
   end
 
@@ -153,7 +156,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLiveTest do
             "extensions" => ["ANGLE_instanced_arrays", "EXT_blend_minmax"]
           },
           "audioContext" => %{
-            "sampleRate" => 48000,
+            "sampleRate" => 48_000,
             "maxChannelCount" => 2,
             "state" => "suspended"
           },
@@ -198,7 +201,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLiveTest do
           "plugins" => [%{"name" => "Test Plugin"}],
           "canvas" => "test_canvas",
           "webgl" => %{"vendor" => "Test Vendor"},
-          "audioContext" => %{"sampleRate" => 48000},
+          "audioContext" => %{"sampleRate" => 48_000},
           "localStorage" => true,
           "entropy" => 25.67,
           "uniquenessScore" => 89.3
@@ -268,7 +271,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLiveTest do
           "arrayValue" => ["item1", "item2", "item3"],
           "objectValue" => %{"nested" => "value"},
           "nullValue" => nil,
-          "longString" => String.duplicate("x", 200)  # Long string for truncation test
+          # Long string for truncation test
+          "longString" => String.duplicate("x", 200)
         }
       }
 
@@ -285,9 +289,12 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLiveTest do
       assert html =~ "test string"
       assert html =~ "42"
       assert html =~ "true"
-      assert html =~ "item1, item2, item3"  # Array formatting
-      assert html =~ "nested" or html =~ "value"  # Object content (JSON format)
-      assert html =~ "null"   # Null handling
+      # Array formatting
+      assert html =~ "item1, item2, item3"
+      # Object content (JSON format)
+      assert html =~ "nested" or html =~ "value"
+      # Null handling
+      assert html =~ "null"
       # Long string should be truncated or handled appropriately
       # The HTML may be larger due to the comprehensive UI, but the long string should be truncated
       long_string = fingerprint["components"]["longString"]

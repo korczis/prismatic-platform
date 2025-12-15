@@ -505,7 +505,7 @@ defmodule PrismaticWeb.OpsTest do
         })
 
       # Check initial audit event
-      assert !Enum.empty?(execution.audit_trail)
+      refute Enum.empty?(execution.audit_trail)
       first_event = List.first(execution.audit_trail)
       assert first_event["event_type"] == "execution_created"
 

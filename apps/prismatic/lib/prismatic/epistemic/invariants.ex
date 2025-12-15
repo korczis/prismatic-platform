@@ -161,10 +161,12 @@ defmodule Prismatic.Epistemic.Invariants do
           invariant_id: "INV-001",
           invariant_name: "ObservationInterpretationBoundary",
           severity: :critical,
-          message: "Observation contains interpretive language. Move interpretation to hypothesis layer.",
+          message:
+            "Observation contains interpretive language. Move interpretation to hypothesis layer.",
           node_id: Map.get(node, :id),
           context: %{content_sample: truncate(content, 100)},
-          recommendation: "Remove interpretive words (seems, likely, appears, etc.) or reclassify as hypothesis.",
+          recommendation:
+            "Remove interpretive words (seems, likely, appears, etc.) or reclassify as hypothesis.",
           detected_at: DateTime.utc_now()
         }
 
@@ -193,10 +195,10 @@ defmodule Prismatic.Epistemic.Invariants do
 
   defp extract_content(node) do
     Map.get(node, :raw_data) ||
-    Map.get(node, :raw_content) ||
-    Map.get(node, :content) ||
-    Map.get(node, :claim) ||
-    ""
+      Map.get(node, :raw_content) ||
+      Map.get(node, :content) ||
+      Map.get(node, :claim) ||
+      ""
   end
 
   # ============================================================================
@@ -207,17 +209,20 @@ defmodule Prismatic.Epistemic.Invariants do
     layer = Map.get(node, :epistemic_layer) || Map.get(node, :layer)
 
     if layer == :interpretation do
-      counterfactuals = Map.get(node, :counterfactuals) || Map.get(node, :counterfactual_conditions)
+      counterfactuals =
+        Map.get(node, :counterfactuals) || Map.get(node, :counterfactual_conditions)
 
       if is_nil(counterfactuals) or counterfactuals == [] do
         violation = %Violation{
           invariant_id: "INV-002",
           invariant_name: "HypothesisCounterfactualRequirement",
           severity: :critical,
-          message: "Hypothesis lacks counterfactual conditions. Must specify what would invalidate this hypothesis.",
+          message:
+            "Hypothesis lacks counterfactual conditions. Must specify what would invalidate this hypothesis.",
           node_id: Map.get(node, :id),
           context: %{claim: Map.get(node, :claim)},
-          recommendation: "Add at least one counterfactual condition describing when this hypothesis would be false.",
+          recommendation:
+            "Add at least one counterfactual condition describing when this hypothesis would be false.",
           detected_at: DateTime.utc_now()
         }
 
@@ -245,7 +250,8 @@ defmodule Prismatic.Epistemic.Invariants do
           invariant_id: "INV-003",
           invariant_name: "EvidenceProvenanceChain",
           severity: :error,
-          message: "Hypothesis has no evidence provenance. All claims must trace to observable evidence.",
+          message:
+            "Hypothesis has no evidence provenance. All claims must trace to observable evidence.",
           node_id: Map.get(node, :id),
           context: %{},
           recommendation: "Link hypothesis to at least one observation-layer evidence node.",
@@ -290,12 +296,20 @@ defmodule Prismatic.Epistemic.Invariants do
   defp check_identity_assertion(node, violations) do
     # Check if this is an identity-related claim
     claim = Map.get(node, :claim, "") |> to_string()
-    is_identity_claim = String.contains?(String.downcase(claim), ["identity", "is person", "same person", "identified as"])
+
+    is_identity_claim =
+      String.contains?(String.downcase(claim), [
+        "identity",
+        "is person",
+        "same person",
+        "identified as"
+      ])
 
     if is_identity_claim do
-      evidence_sources = Map.get(node, :evidence_sources) ||
-                         Map.get(node, :supporting_evidence) ||
-                         []
+      evidence_sources =
+        Map.get(node, :evidence_sources) ||
+          Map.get(node, :supporting_evidence) ||
+          []
 
       unique_sources = evidence_sources |> Enum.uniq() |> length()
 
@@ -304,14 +318,16 @@ defmodule Prismatic.Epistemic.Invariants do
           invariant_id: "INV-005",
           invariant_name: "IdentityAssertionGuard",
           severity: :critical,
-          message: "Identity claim requires at least #{@min_evidence_for_identity} independent sources. Found: #{unique_sources}",
+          message:
+            "Identity claim requires at least #{@min_evidence_for_identity} independent sources. Found: #{unique_sources}",
           node_id: Map.get(node, :id),
           context: %{
             required: @min_evidence_for_identity,
             actual: unique_sources,
             sources: evidence_sources
           },
-          recommendation: "Gather additional independent evidence sources before making identity claims.",
+          recommendation:
+            "Gather additional independent evidence sources before making identity claims.",
           detected_at: DateTime.utc_now()
         }
 
@@ -377,7 +393,8 @@ defmodule Prismatic.Epistemic.Invariants do
     cond do
       # SILENCE: Confidence too low
       confidence < @confidence_silence_threshold ->
-        {:silence, "Confidence #{format_percent(confidence)} below silence threshold. Cannot output conclusion."}
+        {:silence,
+         "Confidence #{format_percent(confidence)} below silence threshold. Cannot output conclusion."}
 
       # SILENCE: Status is refuted
       status == :refuted ->
@@ -385,19 +402,23 @@ defmodule Prismatic.Epistemic.Invariants do
 
       # SILENCE: Too long without reinforcement
       days_since_reinforcement > @max_decay_days_before_silence ->
-        {:silence, "No reinforcement for #{days_since_reinforcement} days. Evidence may be stale."}
+        {:silence,
+         "No reinforcement for #{days_since_reinforcement} days. Evidence may be stale."}
 
       # EXPLICIT UNCERTAINTY: High spread
       spread > @confidence_spread_uncertainty_threshold ->
-        {:explicit_uncertainty, "Confidence range too wide (#{format_percent(low)}-#{format_percent(high)}). System cannot determine conclusion."}
+        {:explicit_uncertainty,
+         "Confidence range too wide (#{format_percent(low)}-#{format_percent(high)}). System cannot determine conclusion."}
 
       # EXPLICIT UNCERTAINTY: Low confidence
       confidence < @confidence_uncertainty_threshold ->
-        {:explicit_uncertainty, "Confidence #{format_percent(confidence)} indicates high uncertainty. Output: 'I don't know.'"}
+        {:explicit_uncertainty,
+         "Confidence #{format_percent(confidence)} indicates high uncertainty. Output: 'I don't know.'"}
 
       # EXPLICIT UNCERTAINTY: Status is undecidable
       status == :undecidable ->
-        {:explicit_uncertainty, "Hypothesis is undecidable due to conflicting or insufficient evidence."}
+        {:explicit_uncertainty,
+         "Hypothesis is undecidable due to conflicting or insufficient evidence."}
 
       # DOWNGRADE: Significant contradicting evidence
       length(contradicting) > 2 and confidence < 0.6 ->
@@ -406,7 +427,8 @@ defmodule Prismatic.Epistemic.Invariants do
 
       # DOWNGRADE: Status is weakened
       status == :weakened ->
-        {:downgrade, %{degraded_confidence: confidence * 0.9, flag: :weakened}, "Hypothesis weakened by evidence."}
+        {:downgrade, %{degraded_confidence: confidence * 0.9, flag: :weakened},
+         "Hypothesis weakened by evidence."}
 
       # SAFE to output
       true ->
@@ -451,23 +473,26 @@ defmodule Prismatic.Epistemic.Invariants do
         }
 
   def validate_batch(nodes) when is_list(nodes) do
-    results = Enum.map(nodes, fn node ->
-      {node, validate_for_storage(node)}
-    end)
+    results =
+      Enum.map(nodes, fn node ->
+        {node, validate_for_storage(node)}
+      end)
 
     passed = Enum.count(results, fn {_, result} -> result == {:ok, :valid} end)
     failed = length(results) - passed
 
-    all_violations = results
-    |> Enum.flat_map(fn
-      {_, {:error, violations}} -> violations
-      _ -> []
-    end)
+    all_violations =
+      results
+      |> Enum.flat_map(fn
+        {_, {:error, violations}} -> violations
+        _ -> []
+      end)
 
-    by_invariant = all_violations
-    |> Enum.group_by(& &1.invariant_id)
-    |> Enum.map(fn {inv_id, violations} -> {inv_id, length(violations)} end)
-    |> Map.new()
+    by_invariant =
+      all_violations
+      |> Enum.group_by(& &1.invariant_id)
+      |> Enum.map(fn {inv_id, violations} -> {inv_id, length(violations)} end)
+      |> Map.new()
 
     %{
       valid: failed == 0,
@@ -538,23 +563,26 @@ defmodule Prismatic.Epistemic.Invariants do
   defp suggest_resolution(context) do
     suggestions = []
 
-    suggestions = if Map.get(context, :evidence_count, 0) < 3 do
-      ["Gather additional evidence sources" | suggestions]
-    else
-      suggestions
-    end
+    suggestions =
+      if Map.get(context, :evidence_count, 0) < 3 do
+        ["Gather additional evidence sources" | suggestions]
+      else
+        suggestions
+      end
 
-    suggestions = if Map.get(context, :has_contradictions, false) do
-      ["Resolve contradicting evidence" | suggestions]
-    else
-      suggestions
-    end
+    suggestions =
+      if Map.get(context, :has_contradictions, false) do
+        ["Resolve contradicting evidence" | suggestions]
+      else
+        suggestions
+      end
 
-    suggestions = if Map.get(context, :confidence_spread, 0) > 0.3 do
-      ["Narrow confidence range with more specific evidence" | suggestions]
-    else
-      suggestions
-    end
+    suggestions =
+      if Map.get(context, :confidence_spread, 0) > 0.3 do
+        ["Narrow confidence range with more specific evidence" | suggestions]
+      else
+        suggestions
+      end
 
     if suggestions == [] do
       ["Wait for additional information", "Consult domain expert"]
@@ -604,7 +632,8 @@ defmodule Prismatic.Epistemic.Invariants do
       %{
         id: "INV-005",
         name: "IdentityAssertionGuard",
-        description: "Identity claims require >= #{@min_evidence_for_identity} independent sources",
+        description:
+          "Identity claims require >= #{@min_evidence_for_identity} independent sources",
         enforcement: :write_blocking,
         severity: :critical
       }

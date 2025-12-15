@@ -26,54 +26,71 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
 
   @enforce_keys [:id, :source_system, :timestamp]
   defstruct [
-    :id,                    # Unique metrics identifier
-    :source_system,         # System that generated metrics
-    :verdict_id,            # Associated verdict ID
+    # Unique metrics identifier
+    :id,
+    # System that generated metrics
+    :source_system,
+    # Associated verdict ID
+    :verdict_id,
 
     # Core rates (C3 requirement)
-    :false_positive_rate,   # Rate of false positives
-    :undecidable_rate,      # Rate of undecidable outcomes
-    :escalation_rate,       # Rate of escalations
+    # Rate of false positives
+    :false_positive_rate,
+    # Rate of undecidable outcomes
+    :undecidable_rate,
+    # Rate of escalations
+    :escalation_rate,
 
     # Confidence metrics
-    :confidence_score,      # Verdict confidence
-    :confidence_calibration,# How well calibrated confidence is
-    :confidence_interval,   # Confidence interval bounds
+    # Verdict confidence
+    :confidence_score,
+    # How well calibrated confidence is
+    :confidence_calibration,
+    # Confidence interval bounds
+    :confidence_interval,
 
     # Quality metrics
-    :evidence_quality,      # Quality of supporting evidence
-    :reasoning_quality,     # Quality of reasoning chain
-    :decision_quality,      # Overall decision quality
+    # Quality of supporting evidence
+    :evidence_quality,
+    # Quality of reasoning chain
+    :reasoning_quality,
+    # Overall decision quality
+    :decision_quality,
 
     # Performance metrics
-    :decision_latency_ms,   # Time to verdict in milliseconds
-    :resource_usage,        # Compute resources used
+    # Time to verdict in milliseconds
+    :decision_latency_ms,
+    # Compute resources used
+    :resource_usage,
 
     # Tracking
-    :sample_size,           # Number of samples for rates
-    :timestamp,             # Metrics calculation timestamp
-    :metadata               # Additional metadata
+    # Number of samples for rates
+    :sample_size,
+    # Metrics calculation timestamp
+    :timestamp,
+    # Additional metadata
+    :metadata
   ]
 
   @type t :: %__MODULE__{
-    id: String.t(),
-    source_system: String.t(),
-    verdict_id: String.t() | nil,
-    false_positive_rate: float() | nil,
-    undecidable_rate: float() | nil,
-    escalation_rate: float() | nil,
-    confidence_score: float() | nil,
-    confidence_calibration: float() | nil,
-    confidence_interval: {float(), float()} | nil,
-    evidence_quality: float() | nil,
-    reasoning_quality: float() | nil,
-    decision_quality: float() | nil,
-    decision_latency_ms: integer() | nil,
-    resource_usage: map() | nil,
-    sample_size: integer() | nil,
-    timestamp: DateTime.t(),
-    metadata: map() | nil
-  }
+          id: String.t(),
+          source_system: String.t(),
+          verdict_id: String.t() | nil,
+          false_positive_rate: float() | nil,
+          undecidable_rate: float() | nil,
+          escalation_rate: float() | nil,
+          confidence_score: float() | nil,
+          confidence_calibration: float() | nil,
+          confidence_interval: {float(), float()} | nil,
+          evidence_quality: float() | nil,
+          reasoning_quality: float() | nil,
+          decision_quality: float() | nil,
+          decision_latency_ms: integer() | nil,
+          resource_usage: map() | nil,
+          sample_size: integer() | nil,
+          timestamp: DateTime.t(),
+          metadata: map() | nil
+        }
 
   # ============================================================================
   # CALCULATION API
@@ -340,10 +357,11 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
     combined_resources = aggregate_resource_usage(metrics_list)
 
     # Collect source systems
-    source_systems = metrics_list
-                    |> Enum.map(&(&1.source_system))
-                    |> Enum.uniq()
-                    |> Enum.join(", ")
+    source_systems =
+      metrics_list
+      |> Enum.map(& &1.source_system)
+      |> Enum.uniq()
+      |> Enum.join(", ")
 
     %__MODULE__{
       id: id,
@@ -364,7 +382,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
       timestamp: DateTime.utc_now(),
       metadata: %{
         metrics_count: length(metrics_list),
-        source_metrics: Enum.map(metrics_list, &(&1.id)),
+        source_metrics: Enum.map(metrics_list, & &1.id),
         aggregation_method: "weighted_average"
       }
     }
@@ -380,7 +398,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
   @spec analyze_trend([t()]) :: map()
   def analyze_trend(metrics_history) when is_list(metrics_history) do
     # Sort by timestamp
-    sorted = Enum.sort_by(metrics_history, &(&1.timestamp), DateTime)
+    sorted = Enum.sort_by(metrics_history, & &1.timestamp, DateTime)
 
     %{
       false_positive_trend: calculate_trend(sorted, :false_positive_rate),
@@ -520,8 +538,10 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
     sources = Map.get(result, :intelligence_sources, [])
     source_count = length(sources)
 
-    base_quality = min(source_count / 5.0, 0.5)  # Up to 0.5 for 5+ sources
-    corroboration = Map.get(result, :corroboration_level, 0) * 0.5  # Up to 0.5 for corroboration
+    # Up to 0.5 for 5+ sources
+    base_quality = min(source_count / 5.0, 0.5)
+    # Up to 0.5 for corroboration
+    corroboration = Map.get(result, :corroboration_level, 0) * 0.5
 
     base_quality + corroboration
   end
@@ -540,7 +560,8 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
     reasoning_steps = Map.get(result, :reasoning_steps, [])
     step_count = length(reasoning_steps)
 
-    base_quality = min(step_count / 5.0, 0.4)  # Up to 0.4 for reasoning depth
+    # Up to 0.4 for reasoning depth
+    base_quality = min(step_count / 5.0, 0.4)
     completion = if Map.get(result, :reasoning_complete, false), do: 0.3, else: 0.0
     no_hallucination = if Map.get(result, :hallucination_detected, false), do: 0.0, else: 0.3
 
@@ -561,7 +582,11 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
   defp calculate_autoevolve_reasoning_quality(result) do
     score = Map.get(result, :score, 0.0)
     planning_quality = if Map.get(result, :implementation_plan), do: 0.3, else: 0.0
-    test_coverage = if Map.get(result, :test_coverage, 0) > 80, do: 0.3, else: Map.get(result, :test_coverage, 0) / 100 * 0.3
+
+    test_coverage =
+      if Map.get(result, :test_coverage, 0) > 80,
+        do: 0.3,
+        else: Map.get(result, :test_coverage, 0) / 100 * 0.3
 
     score * 0.4 + planning_quality + test_coverage
   end
@@ -597,17 +622,24 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
   # Rate estimation
   defp estimate_rates_from_confidence(confidence, system) do
     # Base rates adjusted by system type and confidence
-    base_fp = case system do
-      "trinity_bridge" -> 0.02  # Very low due to formal verification
-      "autoevolve" -> 0.05     # Low due to test validation
-      "osint" -> 0.10          # Higher due to intelligence uncertainty
-      "ui" -> 0.08             # Medium due to user interaction
-      "llm" -> 0.12            # Higher due to hallucination risk
-      _ -> 0.10
-    end
+    base_fp =
+      case system do
+        # Very low due to formal verification
+        "trinity_bridge" -> 0.02
+        # Low due to test validation
+        "autoevolve" -> 0.05
+        # Higher due to intelligence uncertainty
+        "osint" -> 0.10
+        # Medium due to user interaction
+        "ui" -> 0.08
+        # Higher due to hallucination risk
+        "llm" -> 0.12
+        _ -> 0.10
+      end
 
     # Adjust by confidence
-    fp_rate = base_fp * (1.5 - confidence)  # Lower confidence = higher FP rate
+    # Lower confidence = higher FP rate
+    fp_rate = base_fp * (1.5 - confidence)
     undec_rate = if confidence < 0.6, do: 0.3, else: 0.1 * (1 - confidence)
     esc_rate = if confidence < 0.5, do: 0.2, else: 0.05 * (1 - confidence)
 
@@ -620,13 +652,16 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
 
     if is_nil(actual_success) do
       # No actual outcome yet, estimate calibration
-      0.8  # Default reasonable calibration
+      # Default reasonable calibration
+      0.8
     else
       # Compare predicted confidence to actual outcome
       if actual_success do
-        confidence  # If success, calibration = confidence
+        # If success, calibration = confidence
+        confidence
       else
-        1.0 - confidence  # If failure, calibration = inverse
+        # If failure, calibration = inverse
+        1.0 - confidence
       end
     end
   end
@@ -644,8 +679,8 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
     weights = %{evidence: 0.4, reasoning: 0.35, confidence: 0.25}
 
     evidence_quality * weights.evidence +
-    reasoning_quality * weights.reasoning +
-    confidence * weights.confidence
+      reasoning_quality * weights.reasoning +
+      confidence * weights.confidence
   end
 
   defp extract_resource_usage(result) do
@@ -674,8 +709,9 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
   end
 
   defp average_field(list, field) do
-    values = Enum.map(list, &Map.get(&1, field))
-              |> Enum.filter(&(not is_nil(&1)))
+    values =
+      Enum.map(list, &Map.get(&1, field))
+      |> Enum.filter(&(not is_nil(&1)))
 
     if Enum.empty?(values) do
       nil
@@ -689,8 +725,9 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
   end
 
   defp combine_confidence_intervals(metrics_list) do
-    intervals = Enum.map(metrics_list, &(&1.confidence_interval))
-               |> Enum.filter(&(not is_nil(&1)))
+    intervals =
+      Enum.map(metrics_list, & &1.confidence_interval)
+      |> Enum.filter(&(not is_nil(&1)))
 
     if Enum.empty?(intervals) do
       nil
@@ -702,8 +739,9 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
   end
 
   defp aggregate_resource_usage(metrics_list) do
-    usages = Enum.map(metrics_list, &(&1.resource_usage))
-            |> Enum.filter(&(not is_nil(&1)))
+    usages =
+      Enum.map(metrics_list, & &1.resource_usage)
+      |> Enum.filter(&(not is_nil(&1)))
 
     if Enum.empty?(usages) do
       nil
@@ -718,8 +756,9 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
 
   # Trend analysis helpers
   defp calculate_trend(sorted_metrics, field) do
-    values = Enum.map(sorted_metrics, &Map.get(&1, field))
-            |> Enum.filter(&(not is_nil(&1)))
+    values =
+      Enum.map(sorted_metrics, &Map.get(&1, field))
+      |> Enum.filter(&(not is_nil(&1)))
 
     if length(values) < 2 do
       %{direction: :stable, magnitude: 0.0}
@@ -728,11 +767,12 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
       last = List.last(values)
       diff = last - first
 
-      direction = cond do
-        diff > 0.05 -> :increasing
-        diff < -0.05 -> :decreasing
-        true -> :stable
-      end
+      direction =
+        cond do
+          diff > 0.05 -> :increasing
+          diff < -0.05 -> :decreasing
+          true -> :stable
+        end
 
       %{direction: direction, magnitude: abs(diff), start: first, end: last}
     end
@@ -807,29 +847,39 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
   defp identify_concerns(metrics) do
     concerns = []
 
-    concerns = if (metrics.false_positive_rate || 0) > 0.15 do
-      ["High false positive rate: #{Float.round(metrics.false_positive_rate * 100, 1)}%" | concerns]
-    else
-      concerns
-    end
+    concerns =
+      if (metrics.false_positive_rate || 0) > 0.15 do
+        [
+          "High false positive rate: #{Float.round(metrics.false_positive_rate * 100, 1)}%"
+          | concerns
+        ]
+      else
+        concerns
+      end
 
-    concerns = if (metrics.undecidable_rate || 0) > 0.25 do
-      ["High undecidable rate: #{Float.round(metrics.undecidable_rate * 100, 1)}%" | concerns]
-    else
-      concerns
-    end
+    concerns =
+      if (metrics.undecidable_rate || 0) > 0.25 do
+        ["High undecidable rate: #{Float.round(metrics.undecidable_rate * 100, 1)}%" | concerns]
+      else
+        concerns
+      end
 
-    concerns = if (metrics.decision_quality || 1) < 0.6 do
-      ["Low decision quality: #{Float.round((metrics.decision_quality || 0) * 100, 1)}%" | concerns]
-    else
-      concerns
-    end
+    concerns =
+      if (metrics.decision_quality || 1) < 0.6 do
+        [
+          "Low decision quality: #{Float.round((metrics.decision_quality || 0) * 100, 1)}%"
+          | concerns
+        ]
+      else
+        concerns
+      end
 
-    concerns = if (metrics.decision_latency_ms || 0) > 5000 do
-      ["High latency: #{metrics.decision_latency_ms}ms" | concerns]
-    else
-      concerns
-    end
+    concerns =
+      if (metrics.decision_latency_ms || 0) > 5000 do
+        ["High latency: #{metrics.decision_latency_ms}ms" | concerns]
+      else
+        concerns
+      end
 
     concerns
   end
@@ -837,32 +887,35 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
   defp generate_recommendations(metrics) do
     recs = []
 
-    recs = if (metrics.evidence_quality || 1) < 0.6 do
-      ["Improve evidence collection and quality" | recs]
-    else
-      recs
-    end
+    recs =
+      if (metrics.evidence_quality || 1) < 0.6 do
+        ["Improve evidence collection and quality" | recs]
+      else
+        recs
+      end
 
-    recs = if (metrics.reasoning_quality || 1) < 0.6 do
-      ["Enhance reasoning chain depth and coherence" | recs]
-    else
-      recs
-    end
+    recs =
+      if (metrics.reasoning_quality || 1) < 0.6 do
+        ["Enhance reasoning chain depth and coherence" | recs]
+      else
+        recs
+      end
 
-    recs = if (metrics.confidence_calibration || 1) < 0.7 do
-      ["Improve confidence calibration with more feedback data" | recs]
-    else
-      recs
-    end
+    recs =
+      if (metrics.confidence_calibration || 1) < 0.7 do
+        ["Improve confidence calibration with more feedback data" | recs]
+      else
+        recs
+      end
 
     recs
   end
 
   defp generate_health_summary(metrics, health_score) do
     "System health: #{Float.round(health_score * 100, 1)}% (#{categorize_health(health_score)}). " <>
-    "FP: #{format_rate(metrics.false_positive_rate)}, " <>
-    "Undecidable: #{format_rate(metrics.undecidable_rate)}, " <>
-    "Quality: #{format_rate(metrics.decision_quality)}"
+      "FP: #{format_rate(metrics.false_positive_rate)}, " <>
+      "Undecidable: #{format_rate(metrics.undecidable_rate)}, " <>
+      "Quality: #{format_rate(metrics.decision_quality)}"
   end
 
   defp format_rate(nil), do: "N/A"

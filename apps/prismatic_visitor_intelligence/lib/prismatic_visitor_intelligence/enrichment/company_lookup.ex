@@ -194,7 +194,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.CompanyLookup do
   end
 
   defp extract_domain_from_rdns(rdns_data) do
-    hostname = rdns_data[:hostname]
+    hostname = Map.get(rdns_data, :hostname)
 
     if is_binary(hostname) do
       # Extract root domain from hostname

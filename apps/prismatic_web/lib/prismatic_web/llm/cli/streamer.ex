@@ -104,11 +104,11 @@ defmodule PrismaticWeb.LLM.CLI.Streamer do
             [{:content, content}] = :ets.lookup(collected_content, :content)
             :ets.delete(collected_content)
 
-            if content != "" do
+            if content == "" do
+              {:error, reason}
+            else
               # Return partial content on error
               {:ok, content}
-            else
-              {:error, reason}
             end
         end
       end)

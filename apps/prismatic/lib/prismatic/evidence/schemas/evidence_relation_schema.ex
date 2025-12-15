@@ -344,7 +344,8 @@ defmodule Prismatic.Evidence.Schemas.EvidenceRelationSchema do
     end
   end
 
-  @spec do_traverse([{binary(), integer()}], MapSet.t(), integer(), atom(), [atom()] | nil) :: MapSet.t()
+  @spec do_traverse([{binary(), integer()}], MapSet.t(), integer(), atom(), [atom()] | nil) ::
+          MapSet.t()
   defp do_traverse([], visited, _max_depth, _direction, _edge_types), do: visited
 
   defp do_traverse([{_node_id, depth} | rest], visited, max_depth, direction, edge_types)

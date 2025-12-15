@@ -76,7 +76,16 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContract do
           optional(:ttl_seconds) => integer() | nil
         }
 
-  @required_fields [:id, :source_id, :entity_ref, :content_hash, :content_type, :raw_data, :fetched_at, :request_fingerprint]
+  @required_fields [
+    :id,
+    :source_id,
+    :entity_ref,
+    :content_hash,
+    :content_type,
+    :raw_data,
+    :fetched_at,
+    :request_fingerprint
+  ]
 
   @type_specs %{
     id: :string,
@@ -271,7 +280,11 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContract do
           if valid_type?(value, expected_type) do
             acc
           else
-            [{:type_mismatch, "#{key}: expected #{inspect(expected_type)}, got #{inspect(value)}"} | acc]
+            [
+              {:type_mismatch,
+               "#{key}: expected #{inspect(expected_type)}, got #{inspect(value)}"}
+              | acc
+            ]
           end
       end
     end)
@@ -298,7 +311,11 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContract do
         if actual_hash == hash do
           errors
         else
-          [{:integrity_error, "content_hash does not match raw_data (expected: #{actual_hash}, got: #{hash})"} | errors]
+          [
+            {:integrity_error,
+             "content_hash does not match raw_data (expected: #{actual_hash}, got: #{hash})"}
+            | errors
+          ]
         end
 
       _ ->

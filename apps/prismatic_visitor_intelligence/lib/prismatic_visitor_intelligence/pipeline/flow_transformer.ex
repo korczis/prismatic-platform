@@ -164,7 +164,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
   """
   @spec partition_by_session(Flow.t()) :: Flow.t()
   def partition_by_session(flow) do
-    Flow.partition(flow, key: fn event -> event[:session_id] || "unknown" end)
+    Flow.partition(flow, key: fn event -> Map.get(event, :session_id, "unknown") end)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
   """
   @spec partition_by_company(Flow.t()) :: Flow.t()
   def partition_by_company(flow) do
-    Flow.partition(flow, key: fn event -> event[:company_id] || "unknown" end)
+    Flow.partition(flow, key: fn event -> Map.get(event, :company_id, "unknown") end)
   end
 
   @doc """
@@ -181,7 +181,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
   @spec partition_by_page(Flow.t()) :: Flow.t()
   def partition_by_page(flow) do
     Flow.partition(flow, key: fn event ->
-      case event[:page_url] do
+      case Map.get(event, :page_url) do
         nil -> "/"
         url -> URI.parse(url).path || "/"
       end
@@ -196,13 +196,13 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
     flow
     |> partition_by_session()
     |> Flow.reduce(fn -> %{} end, fn event, acc ->
-      session_id = event[:session_id]
+      session_id = Map.get(event, :session_id)
 
       session = Map.get(acc, session_id, %{
         session_id: session_id,
         page_views: 0,
-        first_seen: event[:timestamp],
-        last_seen: event[:timestamp],
+        first_seen: Map.get(event, :timestamp),
+        last_seen: Map.get(event, :timestamp),
         pages: [],
         engagement_scores: [],
         intent_scores: []
@@ -210,10 +210,10 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
 
       updated_session = %{session |
         page_views: session.page_views + 1,
-        last_seen: max_timestamp(session.last_seen, event[:timestamp]),
-        pages: [event[:page_url] | session.pages] |> Enum.take(100),
-        engagement_scores: [event[:engagement_score] | session.engagement_scores] |> Enum.take(100),
-        intent_scores: [event[:intent_score] | session.intent_scores] |> Enum.take(100)
+        last_seen: max_timestamp(session.last_seen, Map.get(event, :timestamp)),
+        pages: [Map.get(event, :page_url) | session.pages] |> Enum.take(100),
+        engagement_scores: [Map.get(event, :engagement_score) | session.engagement_scores] |> Enum.take(100),
+        intent_scores: [Map.get(event, :intent_score) | session.intent_scores] |> Enum.take(100)
       }
 
       Map.put(acc, session_id, updated_session)
@@ -228,7 +228,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
     flow
     |> partition_by_page()
     |> Flow.reduce(fn -> %{} end, fn event, acc ->
-      path = get_page_path(event[:page_url])
+      path = get_page_path(Map.get(event, :page_url))
 
       page_stats = Map.get(acc, path, %{
         path: path,
@@ -240,7 +240,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
 
       updated_stats = %{page_stats |
         views: page_stats.views + 1,
-        unique_sessions: MapSet.put(page_stats.unique_sessions, event[:session_id])
+        unique_sessions: MapSet.put(page_stats.unique_sessions, Map.get(event, :session_id))
       }
 
       Map.put(acc, path, updated_stats)
@@ -266,8 +266,8 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
 
     %{
       total_events: length(events),
-      unique_sessions: events |> Enum.map(& &1[:session_id]) |> Enum.uniq() |> length(),
-      unique_companies: events |> Enum.map(& &1[:company_id]) |> Enum.reject(&is_nil/1) |> Enum.uniq() |> length(),
+      unique_sessions: events |> Enum.map(&Map.get(&1, :session_id)) |> Enum.uniq() |> length(),
+      unique_companies: events |> Enum.map(&Map.get(&1, :company_id)) |> Enum.reject(&is_nil/1) |> Enum.uniq() |> length(),
       page_views_by_path: compute_page_views(events),
       engagement_distribution: compute_engagement_distribution(events),
       intent_distribution: compute_intent_distribution(events),
@@ -278,10 +278,10 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
 
   defp add_computed_fields(event) do
     event
-    |> Map.put_new(:page_path, get_page_path(event[:page_url]))
-    |> Map.put_new(:referrer_domain, get_domain(event[:referrer]))
-    |> Map.put_new(:hour_of_day, get_hour(event[:timestamp]))
-    |> Map.put_new(:day_of_week, get_day_of_week(event[:timestamp]))
+    |> Map.put_new(:page_path, get_page_path(Map.get(event, :page_url)))
+    |> Map.put_new(:referrer_domain, get_domain(Map.get(event, :referrer)))
+    |> Map.put_new(:hour_of_day, get_hour(Map.get(event, :timestamp)))
+    |> Map.put_new(:day_of_week, get_day_of_week(Map.get(event, :timestamp)))
   end
 
   defp add_scoring(event) do
@@ -300,14 +300,14 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
 
   defp compute_page_views(events) do
     events
-    |> Enum.group_by(&get_page_path(&1[:page_url]))
+    |> Enum.group_by(&get_page_path(Map.get(&1, :page_url)))
     |> Enum.map(fn {path, evts} -> {path, length(evts)} end)
     |> Enum.into(%{})
   end
 
   defp compute_engagement_distribution(events) do
     events
-    |> Enum.map(& &1[:engagement_score])
+    |> Enum.map(&Map.get(&1, :engagement_score))
     |> Enum.reject(&is_nil/1)
     |> Enum.group_by(&score_bucket/1)
     |> Enum.map(fn {bucket, scores} -> {bucket, length(scores)} end)
@@ -316,7 +316,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
 
   defp compute_intent_distribution(events) do
     events
-    |> Enum.map(& &1[:intent_score])
+    |> Enum.map(&Map.get(&1, :intent_score))
     |> Enum.reject(&is_nil/1)
     |> Enum.group_by(&score_bucket/1)
     |> Enum.map(fn {bucket, scores} -> {bucket, length(scores)} end)
@@ -325,7 +325,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
 
   defp compute_top_referrers(events) do
     events
-    |> Enum.map(&get_domain(&1[:referrer]))
+    |> Enum.map(&get_domain(Map.get(&1, :referrer)))
     |> Enum.reject(&is_nil/1)
     |> Enum.frequencies()
     |> Enum.sort_by(fn {_domain, count} -> -count end)
@@ -335,7 +335,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
 
   defp compute_top_pages(events) do
     events
-    |> Enum.map(&get_page_path(&1[:page_url]))
+    |> Enum.map(&get_page_path(Map.get(&1, :page_url)))
     |> Enum.frequencies()
     |> Enum.sort_by(fn {_path, count} -> -count end)
     |> Enum.take(10)
@@ -403,10 +403,10 @@ defmodule PrismaticVisitorIntelligence.Pipeline.FlowTransformer do
   defp accumulate_metrics(event, metrics) do
     %{metrics |
       total_events: metrics.total_events + 1,
-      unique_sessions: MapSet.put(metrics.unique_sessions, event[:session_id]),
-      unique_ips: MapSet.put(metrics.unique_ips, event[:ip_address]),
-      total_engagement: metrics.total_engagement + (event[:engagement_score] || 0.0),
-      total_intent: metrics.total_intent + (event[:intent_score] || 0.0)
+      unique_sessions: MapSet.put(metrics.unique_sessions, Map.get(event, :session_id)),
+      unique_ips: MapSet.put(metrics.unique_ips, Map.get(event, :ip_address)),
+      total_engagement: metrics.total_engagement + (Map.get(event, :engagement_score, 0.0)),
+      total_intent: metrics.total_intent + (Map.get(event, :intent_score, 0.0))
     }
   end
 

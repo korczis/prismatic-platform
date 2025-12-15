@@ -234,12 +234,12 @@ defmodule Prismatic.Evidence.Ingestors.AresIngestor do
   # ============================================================================
 
   defp get_ico(data) do
-    data["ico"] || data["ICO"] || data[:ico]
+    data["ico"] || data["ICO"] || Map.get(data, :ico)
   end
 
   defp get_name(data) do
     data["nazev"] || data["nazevObchodnihoJmena"] || data["obchodniJmeno"] ||
-      data["name"] || data[:nazev] || "Unknown"
+      data["name"] || Map.get(data, :nazev, "Unknown")
   end
 
   defp get_legal_form(data) do
@@ -264,14 +264,14 @@ defmodule Prismatic.Evidence.Ingestors.AresIngestor do
   end
 
   defp get_vat_id(data) do
-    data["dic"] || data["DIC"] || data[:dic]
+    data["dic"] || data["DIC"] || Map.get(data, :dic)
   end
 
   defp get_address(data) do
     data["sidlo"] ||
       data["adresaSidla"] ||
       data["address"] ||
-      data[:sidlo]
+      Map.get(data, :sidlo)
   end
 
   defp get_statutory_organs(data) do

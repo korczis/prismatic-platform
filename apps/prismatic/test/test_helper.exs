@@ -6,7 +6,8 @@ ExUnit.configure(
   exclude: [:skip],
   include: [:integration, :performance, :validation],
   max_failures: 10,
-  timeout: 300_000,  # 5 minutes for long-running tests
+  # 5 minutes for long-running tests
+  timeout: 300_000,
   trace: false,
   formatters: [
     ExUnit.CLIFormatter,
@@ -19,13 +20,14 @@ ExUnit.start()
 
 # Configure test environment
 Application.put_env(:prismatic, :test_mode, true)
-Application.put_env(:prismatic, :autocrawler, [
+
+Application.put_env(:prismatic, :autocrawler,
   max_concurrent_fetchers: 5,
   default_rate_limit: 10,
   circuit_breaker_enabled: true,
   ml_models_enabled: true,
   evidence_tracking: true
-])
+)
 
 # TEST ENVIRONMENT SETUP
 # Start :prismatic application with env: :test configuration
@@ -96,11 +98,12 @@ defmodule AutoCrawlerTestHelpers do
 
   def start_test_server(port \\ 4001) do
     # Start simple HTTP server for testing
-    {:ok, _} = Plug.Cowboy.http(
-      TestServer,
-      [],
-      port: port
-    )
+    {:ok, _} =
+      Plug.Cowboy.http(
+        TestServer,
+        [],
+        port: port
+      )
   end
 
   def stop_test_server do
@@ -173,7 +176,8 @@ defmodule AutoCrawlerTestHelpers do
       :ets.delete_all_objects(:autocrawler_runs)
       :ets.delete_all_objects(:autocrawler_evidence)
     rescue
-      _ -> :ok  # Tables might not exist
+      # Tables might not exist
+      _ -> :ok
     end
   end
 
@@ -190,6 +194,7 @@ defmodule AutoCrawlerTestHelpers do
         nil ->
           :timer.sleep(100)
           wait_for_process_loop(process_name, end_time)
+
         pid when is_pid(pid) ->
           {:ok, pid}
       end
@@ -201,9 +206,9 @@ end
 defmodule TestServer do
   use Plug.Router
 
-  plug Plug.Logger
-  plug :match
-  plug :dispatch
+  plug(Plug.Logger)
+  plug(:match)
+  plug(:dispatch)
 
   get "/" do
     send_resp(conn, 200, AutoCrawlerTestHelpers.generate_test_html(:article))

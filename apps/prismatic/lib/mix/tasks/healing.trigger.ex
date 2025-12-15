@@ -70,16 +70,16 @@ defmodule Mix.Tasks.Healing.Trigger do
     Application.ensure_all_started(:prismatic)
 
     cond do
-      opts[:list_categories] ->
+      Map.get(opts, :list_categories) ->
         list_categories()
 
-      opts[:health_check] ->
+      Map.get(opts, :health_check) ->
         trigger_health_check()
 
-      opts[:enable_healing] ->
+      Map.get(opts, :enable_healing) ->
         enable_healing()
 
-      opts[:disable_healing] ->
+      Map.get(opts, :disable_healing) ->
         disable_healing()
 
       args != [] ->

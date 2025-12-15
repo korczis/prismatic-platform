@@ -215,7 +215,8 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   @doc """
   Checks compatibility between two versions.
   """
-  @spec check_compatibility(entity_id(), version_string(), version_string()) :: {:ok, map()} | {:error, term()}
+  @spec check_compatibility(entity_id(), version_string(), version_string()) ::
+          {:ok, map()} | {:error, term()}
   def check_compatibility(entity_id, from_version, to_version) do
     GenServer.call(__MODULE__, {:check_compatibility, entity_id, from_version, to_version})
   end
@@ -223,7 +224,8 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   @doc """
   Generates a migration between two versions.
   """
-  @spec generate_migration(entity_id(), version_string(), version_string()) :: {:ok, migration()} | {:error, term()}
+  @spec generate_migration(entity_id(), version_string(), version_string()) ::
+          {:ok, migration()} | {:error, term()}
   def generate_migration(entity_id, from_version, to_version) do
     GenServer.call(__MODULE__, {:generate_migration, entity_id, from_version, to_version})
   end
@@ -343,7 +345,8 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
 
         Logger.info("[VersionControl] Created version #{version_string} for #{entity_id}")
 
-        {:reply, {:ok, version.id}, %{state | versions: new_versions, entities: new_entities, stats: new_stats}}
+        {:reply, {:ok, version.id},
+         %{state | versions: new_versions, entities: new_entities, stats: new_stats}}
 
       {:error, reason} ->
         {:reply, {:error, reason}, state}
@@ -465,7 +468,8 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
 
             Logger.info("[VersionControl] Bumped #{entity_id} to #{new_version_string}")
 
-            {:reply, {:ok, version.id}, %{state | versions: new_versions, entities: new_entities, stats: new_stats}}
+            {:reply, {:ok, version.id},
+             %{state | versions: new_versions, entities: new_entities, stats: new_stats}}
 
           {:error, reason} ->
             {:reply, {:error, reason}, state}
@@ -713,7 +717,8 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
     %{
       added: MapSet.difference(to_keys, from_keys) |> MapSet.to_list(),
       removed: MapSet.difference(from_keys, to_keys) |> MapSet.to_list(),
-      modified: find_modified_keys(from_v.content, to_v.content, MapSet.intersection(from_keys, to_keys)),
+      modified:
+        find_modified_keys(from_v.content, to_v.content, MapSet.intersection(from_keys, to_keys)),
       version_change: "#{from_v.version} -> #{to_v.version}",
       breaking_changes: to_v.breaking_changes,
       deprecations: to_v.deprecations
@@ -836,7 +841,10 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   defp evaluate_constraint(parsed, constraint) do
     cond do
       String.starts_with?(constraint, "~>") ->
-        check_compatible_constraint(parsed, String.trim_leading(constraint, "~>") |> String.trim())
+        check_compatible_constraint(
+          parsed,
+          String.trim_leading(constraint, "~>") |> String.trim()
+        )
 
       String.starts_with?(constraint, ">=") ->
         check_gte_constraint(parsed, String.trim_leading(constraint, ">=") |> String.trim())

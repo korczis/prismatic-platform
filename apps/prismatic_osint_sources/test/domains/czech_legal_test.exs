@@ -19,10 +19,14 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
 
   # Real Czech company IČOs for testing
   # These are public companies with publicly available data
-  @real_ico_skoda "00177041"      # Škoda Auto
-  @real_ico_cez "45274649"        # ČEZ
-  @real_ico_kb "45317054"         # Komerční banka
-  @real_ico_small "27082440"      # Smaller company for variety
+  # Škoda Auto
+  @real_ico_skoda "00177041"
+  # ČEZ
+  @real_ico_cez "45274649"
+  # Komerční banka
+  @real_ico_kb "45317054"
+  # Smaller company for variety
+  @real_ico_small "27082440"
 
   # =============================================================================
   # Source Behaviour Compliance Tests
@@ -129,8 +133,12 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
       result = CzechLegal.get_company_profile("99999999")
 
       case result do
-        {:error, :not_found} -> assert true
-        {:error, _} -> assert true
+        {:error, :not_found} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+
         {:ok, profile} ->
           # Some sources might return empty results
           assert profile.sources_queried == [] or is_nil(profile.ares_data)
@@ -278,7 +286,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
       # Verify graph persistence metadata if available
       if Map.has_key?(profile, :storage) do
         assert profile.storage.kuzudb_persisted == true or
-               Map.has_key?(profile.storage, :graph_id)
+                 Map.has_key?(profile.storage, :graph_id)
       end
     end
 
@@ -397,6 +405,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
       # If there are conflicts, should have resolution metadata
       if Map.has_key?(profile, :data_conflicts) do
         assert is_list(profile.data_conflicts)
+
         Enum.each(profile.data_conflicts, fn conflict ->
           assert Map.has_key?(conflict, :field)
           assert Map.has_key?(conflict, :sources)
@@ -411,9 +420,11 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
 
       # Same company should be identified across ARES, Justice, etc.
       sources = profile.sources_queried || []
-      source_names = Enum.map(sources, fn s ->
-        if is_map(s), do: s[:name] || s[:source], else: s
-      end)
+
+      source_names =
+        Enum.map(sources, fn s ->
+          if is_map(s), do: s[:name] || s[:source], else: s
+        end)
 
       # Log which sources were queried
       IO.puts("Sources queried for #{@real_ico_skoda}: #{inspect(source_names)}")
@@ -435,9 +446,11 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
 
       if !Enum.empty?(timeline) do
         # Events should be chronologically ordered
-        dates = Enum.map(timeline, fn event ->
-          event[:date] || event[:timestamp]
-        end) |> Enum.filter(&(&1 != nil))
+        dates =
+          Enum.map(timeline, fn event ->
+            event[:date] || event[:timestamp]
+          end)
+          |> Enum.filter(&(&1 != nil))
 
         if length(dates) > 1 do
           # Verify chronological order
@@ -453,10 +466,11 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
       {:ok, timeline} = CzechLegal.get_company_timeline(@real_ico_skoda)
 
       if !Enum.empty?(timeline) do
-        sources = timeline
-        |> Enum.map(fn event -> event[:source] end)
-        |> Enum.uniq()
-        |> Enum.filter(&(&1 != nil))
+        sources =
+          timeline
+          |> Enum.map(fn event -> event[:source] end)
+          |> Enum.uniq()
+          |> Enum.filter(&(&1 != nil))
 
         # Log sources in timeline
         IO.puts("Timeline sources for #{@real_ico_skoda}: #{inspect(sources)}")
@@ -473,8 +487,8 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
         assert is_map(event)
         # Events should have at least a type or description
         assert Map.has_key?(event, :type) or
-               Map.has_key?(event, :event_type) or
-               Map.has_key?(event, :description)
+                 Map.has_key?(event, :event_type) or
+                 Map.has_key?(event, :description)
       end)
     end
   end
@@ -490,8 +504,12 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
       result = CzechLegal.get_company_profile(@real_ico_cez, timeout: 1)
 
       case result do
-        {:error, :timeout} -> assert true
-        {:error, _} -> assert true
+        {:error, :timeout} ->
+          assert true
+
+        {:error, _} ->
+          assert true
+
         {:ok, _} ->
           # If it succeeds despite short timeout, that's also fine
           assert true
@@ -501,9 +519,10 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
     @tag :integration
     test "handles partial source failures" do
       # Request data with source that might be unavailable
-      result = CzechLegal.get_company_profile(@real_ico_skoda,
-        sources: [:ares, :nonexistent_source]
-      )
+      result =
+        CzechLegal.get_company_profile(@real_ico_skoda,
+          sources: [:ares, :nonexistent_source]
+        )
 
       case result do
         {:ok, profile} ->
@@ -544,9 +563,10 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
       CzechLegal.get_company_profile(@real_ico_cez)
 
       # Measure parallel execution
-      {parallel_time, {:ok, _}} = :timer.tc(fn ->
-        CzechLegal.get_company_profile(@real_ico_skoda, parallel: true)
-      end)
+      {parallel_time, {:ok, _}} =
+        :timer.tc(fn ->
+          CzechLegal.get_company_profile(@real_ico_skoda, parallel: true)
+        end)
 
       IO.puts("Parallel query time: #{parallel_time / 1000}ms")
 
@@ -558,14 +578,16 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
     @tag :performance
     test "caching improves repeated queries" do
       # First query (cold)
-      {cold_time, {:ok, _}} = :timer.tc(fn ->
-        CzechLegal.get_company_profile(@real_ico_kb)
-      end)
+      {cold_time, {:ok, _}} =
+        :timer.tc(fn ->
+          CzechLegal.get_company_profile(@real_ico_kb)
+        end)
 
       # Second query (should be cached)
-      {warm_time, {:ok, _}} = :timer.tc(fn ->
-        CzechLegal.get_company_profile(@real_ico_kb)
-      end)
+      {warm_time, {:ok, _}} =
+        :timer.tc(fn ->
+          CzechLegal.get_company_profile(@real_ico_kb)
+        end)
 
       IO.puts("Cold query: #{cold_time / 1000}ms, Warm query: #{warm_time / 1000}ms")
 
@@ -590,9 +612,12 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
       assert {:ok, _} = CzechLegal.validate_ico(@real_ico_cez)
 
       # Invalid formats
-      assert {:error, _} = CzechLegal.validate_ico("123")           # Too short
-      assert {:error, _} = CzechLegal.validate_ico("123456789012")  # Too long
-      assert {:error, _} = CzechLegal.validate_ico("abcdefgh")      # Non-numeric
+      # Too short
+      assert {:error, _} = CzechLegal.validate_ico("123")
+      # Too long
+      assert {:error, _} = CzechLegal.validate_ico("123456789012")
+      # Non-numeric
+      assert {:error, _} = CzechLegal.validate_ico("abcdefgh")
     end
 
     @tag :integration
@@ -616,16 +641,22 @@ defmodule PrismaticOsintSources.Domains.CzechLegalTest do
         if event[:date] do
           # Date should be parseable
           case event[:date] do
-            %Date{} -> assert true
+            %Date{} ->
+              assert true
+
             date_string when is_binary(date_string) ->
               case Date.from_iso8601(date_string) do
-                {:ok, _} -> assert true
+                {:ok, _} ->
+                  assert true
+
                 {:error, _} ->
                   # Try other formats
                   assert String.match?(date_string, ~r/^\d{4}/) or
-                         String.match?(date_string, ~r/^\d{1,2}\.\d{1,2}\.\d{4}/)
+                           String.match?(date_string, ~r/^\d{1,2}\.\d{1,2}\.\d{4}/)
               end
-            _ -> assert true
+
+            _ ->
+              assert true
           end
         end
       end)

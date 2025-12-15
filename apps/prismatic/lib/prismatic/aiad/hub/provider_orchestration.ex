@@ -119,34 +119,34 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
   @type provider :: :claude | :gemini | :gpt | :zed | :cursor | :copilot
 
   @type task_spec :: %{
-    id: String.t(),
-    task: String.t(),
-    capabilities_required: [atom()],
-    priority: atom(),
-    providers: [provider()] | nil,
-    context: map(),
-    timeout_ms: non_neg_integer()
-  }
+          id: String.t(),
+          task: String.t(),
+          capabilities_required: [atom()],
+          priority: atom(),
+          providers: [provider()] | nil,
+          context: map(),
+          timeout_ms: non_neg_integer()
+        }
 
   @type task_result :: %{
-    id: String.t(),
-    task_id: String.t(),
-    provider: provider(),
-    status: :success | :failure | :timeout,
-    result: term(),
-    duration_ms: non_neg_integer(),
-    completed_at: DateTime.t()
-  }
+          id: String.t(),
+          task_id: String.t(),
+          provider: provider(),
+          status: :success | :failure | :timeout,
+          result: term(),
+          duration_ms: non_neg_integer(),
+          completed_at: DateTime.t()
+        }
 
   @type handoff_context :: %{
-    id: String.t(),
-    source_provider: provider(),
-    target_provider: provider(),
-    session_state: map(),
-    conversation_history: [map()],
-    artifacts: [map()],
-    created_at: DateTime.t()
-  }
+          id: String.t(),
+          source_provider: provider(),
+          target_provider: provider(),
+          session_state: map(),
+          conversation_history: [map()],
+          artifacts: [map()],
+          created_at: DateTime.t()
+        }
 
   # ============================================================================
   # Client API
@@ -378,11 +378,12 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
     stats = %{
       orchestrator_id: state.orchestrator_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       active_tasks: map_size(state.active_tasks),
       pending_handoffs: map_size(state.handoff_contexts),
@@ -411,11 +412,12 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
     task = build_task_spec(task_spec, opts)
 
     # Select provider
-    provider = if task.providers do
-      List.first(task.providers)
-    else
-      select_provider(task, opts, state)
-    end
+    provider =
+      if task.providers do
+        List.first(task.providers)
+      else
+        select_provider(task, opts, state)
+      end
 
     # Check provider availability
     case check_provider_available(provider, state) do
@@ -437,7 +439,8 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
         }
 
         # Update metrics
-        new_metrics = update_execution_metrics(state.metrics, provider, duration, task_result.status)
+        new_metrics =
+          update_execution_metrics(state.metrics, provider, duration, task_result.status)
 
         # Update history
         new_history = [task_result | Enum.take(state.task_history, 999)]
@@ -448,6 +451,7 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
         # Try fallback if enabled
         if state.config.enable_fallback do
           fallback_provider = find_fallback_provider(provider, task, state)
+
           if fallback_provider do
             do_execute(%{task_spec | providers: [fallback_provider]}, opts, state)
           else
@@ -467,18 +471,19 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
     aggregation = Keyword.get(opts, :aggregation, :collect)
 
     # Execute on all providers in parallel
-    tasks = Enum.map(providers, fn provider ->
-      Task.async(fn ->
-        case check_provider_available(provider, state) do
-          :ok ->
-            result = execute_on_provider(provider, task, state)
-            {provider, result}
+    tasks =
+      Enum.map(providers, fn provider ->
+        Task.async(fn ->
+          case check_provider_available(provider, state) do
+            :ok ->
+              result = execute_on_provider(provider, task, state)
+              {provider, result}
 
-          {:error, reason} ->
-            {provider, %{success: false, data: {:error, reason}}}
-        end
+            {:error, reason} ->
+              {provider, %{success: false, data: {:error, reason}}}
+          end
+        end)
       end)
-    end)
 
     # Collect results with timeout
     results = Task.await_many(tasks, task.timeout_ms)
@@ -487,30 +492,33 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
     duration = end_time - start_time
 
     # Build result objects
-    task_results = Enum.map(results, fn {provider, result} ->
-      %{
-        id: generate_result_id(),
-        task_id: task.id,
-        provider: provider,
-        status: if(result.success, do: :success, else: :failure),
-        result: result.data,
-        duration_ms: duration,
-        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-    end)
+    task_results =
+      Enum.map(results, fn {provider, result} ->
+        %{
+          id: generate_result_id(),
+          task_id: task.id,
+          provider: provider,
+          status: if(result.success, do: :success, else: :failure),
+          result: result.data,
+          duration_ms: duration,
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      end)
 
     # Aggregate results if requested
-    aggregated_results = case aggregation do
-      :merge -> merge_results(task_results)
-      :best -> select_best_result(task_results)
-      :collect -> task_results
-      :consensus -> consensus_result(task_results)
-    end
+    aggregated_results =
+      case aggregation do
+        :merge -> merge_results(task_results)
+        :best -> select_best_result(task_results)
+        :collect -> task_results
+        :consensus -> consensus_result(task_results)
+      end
 
     # Update metrics
-    new_metrics = %{state.metrics |
-      parallel_executions: state.metrics.parallel_executions + 1,
-      tasks_executed: state.metrics.tasks_executed + length(providers)
+    new_metrics = %{
+      state.metrics
+      | parallel_executions: state.metrics.parallel_executions + 1,
+        tasks_executed: state.metrics.tasks_executed + length(providers)
     }
 
     {:ok, aggregated_results, %{state | metrics: new_metrics}}
@@ -541,10 +549,11 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
       priority_list = Map.get(@provider_priority, primary_capability, [:claude, :gpt, :gemini])
 
       # Filter by availability
-      available = Enum.filter(priority_list, fn provider ->
-        status = Map.get(state.provider_status, provider)
-        status && status.available
-      end)
+      available =
+        Enum.filter(priority_list, fn provider ->
+          status = Map.get(state.provider_status, provider)
+          status && status.available
+        end)
 
       List.first(available) || :claude
     end
@@ -568,7 +577,11 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
       data: %{
         provider: provider,
         task_id: task.id,
-        response: if(success, do: "Simulated response from #{provider}", else: "Simulated failure from #{provider}"),
+        response:
+          if(success,
+            do: "Simulated response from #{provider}",
+            else: "Simulated failure from #{provider}"
+          ),
         metadata: %{
           model: get_default_model(provider),
           tokens_used: simulated_tokens,
@@ -604,18 +617,20 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
     required_capabilities = task.capabilities_required
 
     # Find providers that support required capabilities
-    candidates = @provider_capabilities
-    |> Enum.filter(fn {provider, caps} ->
-      provider != failed_provider and
-      Enum.all?(required_capabilities, &(&1 in caps))
-    end)
-    |> Enum.map(&elem(&1, 0))
+    candidates =
+      @provider_capabilities
+      |> Enum.filter(fn {provider, caps} ->
+        provider != failed_provider and
+          Enum.all?(required_capabilities, &(&1 in caps))
+      end)
+      |> Enum.map(&elem(&1, 0))
 
     # Filter by availability
-    available = Enum.filter(candidates, fn provider ->
-      status = Map.get(state.provider_status, provider)
-      status && status.available
-    end)
+    available =
+      Enum.filter(candidates, fn provider ->
+        status = Map.get(state.provider_status, provider)
+        status && status.available
+      end)
 
     List.first(available)
   end
@@ -630,23 +645,26 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
     if Enum.empty?(successful) do
       results
     else
-      merged_data = successful
-      |> Enum.map(& &1.result)
-      |> Enum.reduce(%{}, fn result, acc ->
-        Map.merge(acc, result, fn _k, v1, v2 ->
-          if is_list(v1) and is_list(v2), do: v1 ++ v2, else: v2
+      merged_data =
+        successful
+        |> Enum.map(& &1.result)
+        |> Enum.reduce(%{}, fn result, acc ->
+          Map.merge(acc, result, fn _k, v1, v2 ->
+            if is_list(v1) and is_list(v2), do: v1 ++ v2, else: v2
+          end)
         end)
-      end)
 
-      [%{
-        id: generate_result_id(),
-        task_id: List.first(results).task_id,
-        provider: :merged,
-        status: :success,
-        result: merged_data,
-        duration_ms: Enum.sum(Enum.map(results, & &1.duration_ms)),
-        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }]
+      [
+        %{
+          id: generate_result_id(),
+          task_id: List.first(results).task_id,
+          provider: :merged,
+          status: :success,
+          result: merged_data,
+          duration_ms: Enum.sum(Enum.map(results, & &1.duration_ms)),
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      ]
     end
   end
 
@@ -657,9 +675,10 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
       results
     else
       # Select result from highest priority provider
-      best = Enum.min_by(successful, fn result ->
-        provider_priority_score(result.provider)
-      end)
+      best =
+        Enum.min_by(successful, fn result ->
+          provider_priority_score(result.provider)
+        end)
 
       [best]
     end
@@ -672,18 +691,20 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
       results
     else
       # Simple consensus: return results that agree
-      [%{
-        id: generate_result_id(),
-        task_id: List.first(results).task_id,
-        provider: :consensus,
-        status: :success,
-        result: %{
-          consensus_count: length(successful),
-          providers: Enum.map(successful, & &1.provider)
-        },
-        duration_ms: Enum.max(Enum.map(results, & &1.duration_ms)),
-        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }]
+      [
+        %{
+          id: generate_result_id(),
+          task_id: List.first(results).task_id,
+          provider: :consensus,
+          status: :success,
+          result: %{
+            consensus_count: length(successful),
+            providers: Enum.map(successful, & &1.provider)
+          },
+          duration_ms: Enum.max(Enum.map(results, & &1.duration_ms)),
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      ]
     end
   end
 
@@ -712,12 +733,13 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
     artifacts = Map.get(context, :artifacts, [])
 
     # Transform context for target provider
-    transformed_context = transform_context_for_provider(
-      session_state,
-      conversation,
-      artifacts,
-      target
-    )
+    transformed_context =
+      transform_context_for_provider(
+        session_state,
+        conversation,
+        artifacts,
+        target
+      )
 
     handoff = %{
       id: handoff_id,
@@ -758,9 +780,7 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
         :ets.delete(@ets_table, handoff_id)
 
         # Update metrics
-        new_metrics = %{state.metrics |
-          handoffs_completed: state.metrics.handoffs_completed + 1
-        }
+        new_metrics = %{state.metrics | handoffs_completed: state.metrics.handoffs_completed + 1}
 
         {:ok, session, %{state | handoff_contexts: new_handoffs, metrics: new_metrics}}
     end
@@ -768,14 +788,16 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
 
   defp transform_context_for_provider(session_state, conversation, artifacts, target) do
     # Transform conversation format for target provider
-    transformed_conversation = Enum.map(conversation, fn msg ->
-      transform_message_for_provider(msg, target)
-    end)
+    transformed_conversation =
+      Enum.map(conversation, fn msg ->
+        transform_message_for_provider(msg, target)
+      end)
 
     # Transform artifacts
-    transformed_artifacts = Enum.map(artifacts, fn artifact ->
-      transform_artifact_for_provider(artifact, target)
-    end)
+    transformed_artifacts =
+      Enum.map(artifacts, fn artifact ->
+        transform_artifact_for_provider(artifact, target)
+      end)
 
     %{
       session_state: session_state,
@@ -793,10 +815,11 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
 
   defp transform_message_for_provider(message, :gemini) do
     %{
-      role: case Map.get(message, :role) do
-        "assistant" -> "model"
-        role -> role
-      end,
+      role:
+        case Map.get(message, :role) do
+          "assistant" -> "model"
+          role -> role
+        end,
       parts: [%{text: Map.get(message, :content, "")}]
     }
   end
@@ -822,24 +845,28 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
 
   defp initialize_provider_status do
     Map.new(Map.keys(@provider_capabilities), fn provider ->
-      {provider, %{
-        available: true,
-        last_check: DateTime.utc_now() |> DateTime.truncate(:second),
-        latency_ms: nil,
-        rate_limited: false,
-        error_count: 0
-      }}
+      {provider,
+       %{
+         available: true,
+         last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+         latency_ms: nil,
+         rate_limited: false,
+         error_count: 0
+       }}
     end)
   end
 
   defp check_provider_health(state) do
     Map.new(state.provider_status, fn {provider, status} ->
       # Simulate health check
-      new_status = %{status |
-        last_check: DateTime.utc_now() |> DateTime.truncate(:second),
-        latency_ms: :rand.uniform(100) + 50,
-        available: :rand.uniform(100) > 5,  # 95% availability
-        rate_limited: :rand.uniform(100) < 2  # 2% rate limiting
+      new_status = %{
+        status
+        | last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+          latency_ms: :rand.uniform(100) + 50,
+          # 95% availability
+          available: :rand.uniform(100) > 5,
+          # 2% rate limiting
+          rate_limited: :rand.uniform(100) < 2
       }
 
       {provider, new_status}
@@ -857,20 +884,22 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
   defp update_execution_metrics(metrics, provider, duration, status) do
     tasks_by_provider = Map.update(metrics.tasks_by_provider, provider, 1, &(&1 + 1))
 
-    failures = if status == :failure do
-      metrics.failures + 1
-    else
-      metrics.failures
-    end
+    failures =
+      if status == :failure do
+        metrics.failures + 1
+      else
+        metrics.failures
+      end
 
     total_tasks = metrics.tasks_executed + 1
     new_avg = (metrics.avg_execution_time_ms * metrics.tasks_executed + duration) / total_tasks
 
-    %{metrics |
-      tasks_executed: total_tasks,
-      tasks_by_provider: tasks_by_provider,
-      failures: failures,
-      avg_execution_time_ms: new_avg
+    %{
+      metrics
+      | tasks_executed: total_tasks,
+        tasks_by_provider: tasks_by_provider,
+        failures: failures,
+        avg_execution_time_ms: new_avg
     }
   end
 

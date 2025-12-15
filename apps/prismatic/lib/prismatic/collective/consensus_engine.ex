@@ -343,14 +343,22 @@ defmodule Prismatic.Collective.ConsensusEngine do
   @impl true
   def handle_call({:join_cluster, node_id}, _from, state) do
     new_nodes = MapSet.put(state.nodes, node_id)
-    Logger.info("[ConsensusEngine] Node #{node_id} joined cluster (#{MapSet.size(new_nodes)} nodes)")
+
+    Logger.info(
+      "[ConsensusEngine] Node #{node_id} joined cluster (#{MapSet.size(new_nodes)} nodes)"
+    )
+
     {:reply, :ok, %{state | nodes: new_nodes}}
   end
 
   @impl true
   def handle_call({:leave_cluster, node_id}, _from, state) do
     new_nodes = MapSet.delete(state.nodes, node_id)
-    Logger.info("[ConsensusEngine] Node #{node_id} left cluster (#{MapSet.size(new_nodes)} nodes)")
+
+    Logger.info(
+      "[ConsensusEngine] Node #{node_id} left cluster (#{MapSet.size(new_nodes)} nodes)"
+    )
+
     {:reply, :ok, %{state | nodes: new_nodes}}
   end
 
@@ -607,7 +615,12 @@ defmodule Prismatic.Collective.ConsensusEngine do
           state
 
         proposal ->
-          updated = %{proposal | state: :prepare, prepares: MapSet.put(proposal.prepares, state.node_id)}
+          updated = %{
+            proposal
+            | state: :prepare,
+              prepares: MapSet.put(proposal.prepares, state.node_id)
+          }
+
           new_proposals = Map.put(state.proposals, proposal.id, updated)
 
           # Broadcast prepare

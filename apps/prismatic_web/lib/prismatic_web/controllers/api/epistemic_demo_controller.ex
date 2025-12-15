@@ -7,8 +7,12 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
 
   use PrismaticWeb, :controller
 
-  alias Prismatic.Epistemic.{Pipeline, Entity, SourceSpec, ConflictDetector, Assertion}
+  alias Prismatic.Epistemic.Assertion
+  alias Prismatic.Epistemic.ConflictDetector
+  alias Prismatic.Epistemic.Entity
   alias Prismatic.Epistemic.MycelialIntegration
+  alias Prismatic.Epistemic.Pipeline
+  alias Prismatic.Epistemic.SourceSpec
 
   require Logger
 
@@ -52,17 +56,18 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
       %{type: :company, ico: "12345678", name: "Demo Company"}
     ]
 
-    results = Enum.map(test_entities, fn entity ->
-      canonical_id = Entity.canonical_id(entity)
-      applicable_sources = Entity.applicable_sources(entity)
+    results =
+      Enum.map(test_entities, fn entity ->
+        canonical_id = Entity.canonical_id(entity)
+        applicable_sources = Entity.applicable_sources(entity)
 
-      %{
-        entity: canonical_id,
-        type: entity.type,
-        applicable_sources: applicable_sources,
-        status: "ready"
-      }
-    end)
+        %{
+          entity: canonical_id,
+          type: entity.type,
+          applicable_sources: applicable_sources,
+          status: "ready"
+        }
+      end)
 
     summary = %{
       test_type: "quick_normalization_test",
@@ -70,7 +75,7 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
       total_sources: length(SourceSpec.list_ids()),
       results: results,
       status: "completed",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     json(conn, summary)
@@ -86,7 +91,6 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
 
     with {:ok, entity} <- normalize_entity_params(entity_params),
          {:ok, result} <- Pipeline.run(entity) do
-
       summary = Pipeline.summarize(result)
 
       response = %{
@@ -95,7 +99,7 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
         conflicts: result.conflicts,
         gaps: result.gaps,
         status: "completed",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Propagate patterns to mycelial network
@@ -109,10 +113,10 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
       end
 
       json(conn, response)
-
     else
       {:error, reason} ->
         Logger.error("[EpistemicDemo] Pipeline failed: #{inspect(reason)}")
+
         conn
         |> put_status(:bad_request)
         |> json(%{error: "Pipeline failed", reason: inspect(reason)})
@@ -147,7 +151,7 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
       conflict_summary: conflict_summary,
       epistemic_value: "Demonstrates how the epistemic engine catches incorrect assumptions with authoritative sources",
       status: "completed",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Propagate the conflict for learning
@@ -165,18 +169,19 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
   def sources(conn, _params) do
     sources = SourceSpec.wave1_sources()
 
-    formatted_sources = Enum.map(sources, fn {source_id, spec} ->
-      %{
-        id: source_id,
-        name: spec.name,
-        category: spec.category,
-        base_confidence: spec.trust_profile.base_confidence,
-        reliability_score: spec.trust_profile.reliability_score,
-        rate_limit: spec.rate_limit,
-        failure_modes: spec.failure_modes,
-        supported_entities: spec.supported_entities
-      }
-    end)
+    formatted_sources =
+      Enum.map(sources, fn {source_id, spec} ->
+        %{
+          id: source_id,
+          name: spec.name,
+          category: spec.category,
+          base_confidence: spec.trust_profile.base_confidence,
+          reliability_score: spec.trust_profile.reliability_score,
+          rate_limit: spec.rate_limit,
+          failure_modes: spec.failure_modes,
+          supported_entities: spec.supported_entities
+        }
+      end)
 
     json(conn, %{
       wave: 1,

@@ -100,10 +100,11 @@ defmodule Prismatic.Neural.QualityProphetTest do
     end
 
     test "filters by violation types" do
-      {:ok, dialyzer_recs} = QualityProphet.get_recommendations(
-        "TestModule",
-        violation_types: [:dialyzer]
-      )
+      {:ok, dialyzer_recs} =
+        QualityProphet.get_recommendations(
+          "TestModule",
+          violation_types: [:dialyzer]
+        )
 
       {:ok, all_recs} = QualityProphet.get_recommendations("TestModule")
 

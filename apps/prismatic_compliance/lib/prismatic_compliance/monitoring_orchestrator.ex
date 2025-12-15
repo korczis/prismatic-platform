@@ -681,11 +681,11 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
     try do
       # Create a compliance event using SharedTypes
       {:ok, event} = SharedTypes.create_timestamped_event(
-        params[:type] || :monitoring_alert,
+        Map.get(params, :type, :monitoring_alert),
         params[:description] || "Monitoring workflow triggered: #{workflow.name}",
         %{
-          severity: params[:severity] || :medium,
-          metadata: Map.merge(params[:metadata] || %{}, %{
+          severity: Map.get(params, :severity, :medium),
+          metadata: Map.merge(Map.get(params, :metadata, %{}), %{
             workflow_id: workflow.id,
             health_status_summary: health_status.summary,
             triggered_at: DateTime.utc_now()
@@ -709,7 +709,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
       incident_attrs = %{
         title: params[:title] || "Monitoring alert: #{workflow.name}",
         description: params[:description] || "Automatically created from monitoring workflow #{workflow.name}",
-        severity: params[:severity] || :medium,
+        severity: Map.get(params, :severity, :medium),
         source: "monitoring_orchestrator",
         source_data: %{
           workflow_id: workflow.id,
@@ -762,7 +762,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
 
   defp execute_action(%WorkflowAction{type: :log_alert, params: params}, _health_status, workflow) do
     try do
-      level = params[:level] || :info
+      level = Map.get(params, :level, :info)
       message = params[:message] || "Monitoring workflow triggered: #{workflow.name}"
 
       Logger.log(level, "[MonitoringOrchestrator] #{message} (workflow: #{workflow.id})")
@@ -782,8 +782,8 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
         workflow_name: workflow.name,
         timestamp: DateTime.utc_now(),
         health_summary: health_status.summary,
-        webhook_url: params[:url],
-        payload: params[:payload] || %{}
+        webhook_url: Map.get(params, :url),
+        payload: Map.get(params, :payload, %{})
       }
 
       Logger.info("Would send webhook for workflow #{workflow.id} to #{params[:url]}")

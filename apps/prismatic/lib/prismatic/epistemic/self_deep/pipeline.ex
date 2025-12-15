@@ -131,7 +131,6 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
          {:ok, hypotheses} <- stage_2_generate_hypotheses(evidence_graph, opts),
          {:ok, validation_result} <- stage_3_validate_hypotheses(hypotheses, evidence_graph),
          {:ok, report} <- stage_4_synthesize_report(evidence_graph, validation_result, opts) do
-
       execution_time = System.monotonic_time(:millisecond) - start_time
 
       result = %{
@@ -234,16 +233,16 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       with {:ok, hypotheses} <- stage_2_generate_hypotheses(merged_evidence, opts),
            {:ok, validation_result} <- stage_3_validate_hypotheses(hypotheses, merged_evidence),
            {:ok, report} <- stage_4_synthesize_report(merged_evidence, validation_result, opts) do
-
-        {:ok, %{
-          existing_result |
-          evidence_graph: merged_evidence,
-          hypotheses: hypotheses,
-          validated_hypotheses: validation_result.validated,
-          violations: validation_result.violations,
-          report: report,
-          metadata: Map.put(existing_result.metadata, :last_updated, DateTime.utc_now())
-        }}
+        {:ok,
+         %{
+           existing_result
+           | evidence_graph: merged_evidence,
+             hypotheses: hypotheses,
+             validated_hypotheses: validation_result.validated,
+             violations: validation_result.violations,
+             report: report,
+             metadata: Map.put(existing_result.metadata, :last_updated, DateTime.utc_now())
+         }}
       end
     end
   end
@@ -253,24 +252,26 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
 
   Useful for targeted analysis of reputation in specific contexts.
   """
-  @spec simulate_observer_perception(map(), Types.observer_model()) :: {:ok, map()} | {:error, term()}
+  @spec simulate_observer_perception(map(), Types.observer_model()) ::
+          {:ok, map()} | {:error, term()}
   def simulate_observer_perception(evidence_graph, observer_type) do
     observer_model = ObserverModel.get(observer_type)
 
     with {:ok, kb} <- PrologLayer.init_knowledge_base(),
          :ok <- PrologLayer.load_evidence(kb, evidence_graph.artifacts, evidence_graph.signals),
-         {:ok, perception_hypotheses} <- PrologLayer.generate_perception_hypotheses(kb, observer_type),
+         {:ok, perception_hypotheses} <-
+           PrologLayer.generate_perception_hypotheses(kb, observer_type),
          {:ok, risk_assessment} <- PrologLayer.assess_misinterpretation_risk(kb) do
-
-      {:ok, %{
-        observer_type: observer_type,
-        observer_model: observer_model,
-        perception_hypotheses: perception_hypotheses,
-        risk_assessment: risk_assessment,
-        attention_focus: observer_model.attention_focus,
-        red_flags_detected: detect_red_flags(evidence_graph, observer_model),
-        positive_signals_detected: detect_positive_signals(evidence_graph, observer_model)
-      }}
+      {:ok,
+       %{
+         observer_type: observer_type,
+         observer_model: observer_model,
+         perception_hypotheses: perception_hypotheses,
+         risk_assessment: risk_assessment,
+         attention_focus: observer_model.attention_focus,
+         red_flags_detected: detect_red_flags(evidence_graph, observer_model),
+         positive_signals_detected: detect_positive_signals(evidence_graph, observer_model)
+       }}
     end
   end
 
@@ -286,15 +287,17 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       platform_data = Map.get(subject_data, :platform_data, %{})
 
       # Process raw artifacts into ContentArtifact structs
-      processed_artifacts = process_raw_artifacts(artifacts ++ extract_platform_artifacts(platform_data))
+      processed_artifacts =
+        process_raw_artifacts(artifacts ++ extract_platform_artifacts(platform_data))
 
       # Store artifacts in KUZU
-      artifact_ids = Enum.reduce(processed_artifacts, [], fn artifact, acc ->
-        case KuzuLayer.store_artifact(artifact) do
-          {:ok, id} -> [id | acc]
-          {:error, _} -> acc
-        end
-      end)
+      artifact_ids =
+        Enum.reduce(processed_artifacts, [], fn artifact, acc ->
+          case KuzuLayer.store_artifact(artifact) do
+            {:ok, id} -> [id | acc]
+            {:error, _} -> acc
+          end
+        end)
 
       # Extract metadata from artifacts
       metadata = extract_metadata_from_artifacts(processed_artifacts)
@@ -328,14 +331,14 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
   defp process_raw_artifacts(raw_artifacts) do
     Enum.map(raw_artifacts, fn raw ->
       case ContentArtifact.new(%{
-        platform: Map.get(raw, :platform, :other),
-        content_type: Map.get(raw, :content_type, :other),
-        raw_content: Map.get(raw, :raw_content, %{}),
-        url: Map.get(raw, :url),
-        observed_at: Map.get(raw, :observed_at, DateTime.utc_now()),
-        observer_agent: Map.get(raw, :observer_agent),
-        metadata: Map.get(raw, :metadata, %{})
-      }) do
+             platform: Map.get(raw, :platform, :other),
+             content_type: Map.get(raw, :content_type, :other),
+             raw_content: Map.get(raw, :raw_content, %{}),
+             url: Map.get(raw, :url),
+             observed_at: Map.get(raw, :observed_at, DateTime.utc_now()),
+             observer_agent: Map.get(raw, :observer_agent),
+             metadata: Map.get(raw, :metadata, %{})
+           }) do
         {:ok, artifact} -> artifact
         {:error, _} -> nil
       end
@@ -368,19 +371,36 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
   defp extract_metadata_from_artifacts(artifacts) do
     Enum.flat_map(artifacts, fn artifact ->
       base_metadata = [
-        %{artifact_id: artifact.id, attribute_type: :platform, attribute_key: "platform", attribute_value: artifact.platform},
-        %{artifact_id: artifact.id, attribute_type: :timestamp, attribute_key: "observed_at", attribute_value: artifact.observed_at}
+        %{
+          artifact_id: artifact.id,
+          attribute_type: :platform,
+          attribute_key: "platform",
+          attribute_value: artifact.platform
+        },
+        %{
+          artifact_id: artifact.id,
+          attribute_type: :timestamp,
+          attribute_key: "observed_at",
+          attribute_value: artifact.observed_at
+        }
       ]
 
       # Extract additional metadata from raw_content
-      content_metadata = case artifact.raw_content do
-        %{} = content ->
-          Enum.map(content, fn {key, value} ->
-            %{artifact_id: artifact.id, attribute_type: :platform_specific, attribute_key: to_string(key), attribute_value: value}
-          end)
-        _ ->
-          []
-      end
+      content_metadata =
+        case artifact.raw_content do
+          %{} = content ->
+            Enum.map(content, fn {key, value} ->
+              %{
+                artifact_id: artifact.id,
+                attribute_type: :platform_specific,
+                attribute_key: to_string(key),
+                attribute_value: value
+              }
+            end)
+
+          _ ->
+            []
+        end
 
       base_metadata ++ content_metadata
     end)
@@ -406,9 +426,10 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
 
   defp detect_frequency_patterns(artifacts) do
     # Group by platform and count
-    platform_counts = Enum.reduce(artifacts, %{}, fn artifact, acc ->
-      Map.update(acc, artifact.platform, 1, &(&1 + 1))
-    end)
+    platform_counts =
+      Enum.reduce(artifacts, %{}, fn artifact, acc ->
+        Map.update(acc, artifact.platform, 1, &(&1 + 1))
+      end)
 
     # Detect imbalanced presence
     total = Enum.sum(Map.values(platform_counts))
@@ -418,18 +439,30 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
 
       cond do
         ratio > 0.7 ->
-          [create_weak_signal(:frequency_pattern, %{
-            pattern: "dominant_platform",
-            platform: platform,
-            ratio: ratio
-          }, Enum.filter(artifacts, &(&1.platform == platform)) |> Enum.map(& &1.id))]
+          [
+            create_weak_signal(
+              :frequency_pattern,
+              %{
+                pattern: "dominant_platform",
+                platform: platform,
+                ratio: ratio
+              },
+              Enum.filter(artifacts, &(&1.platform == platform)) |> Enum.map(& &1.id)
+            )
+          ]
 
         ratio < 0.1 and count > 0 ->
-          [create_weak_signal(:frequency_pattern, %{
-            pattern: "minimal_platform_presence",
-            platform: platform,
-            ratio: ratio
-          }, Enum.filter(artifacts, &(&1.platform == platform)) |> Enum.map(& &1.id))]
+          [
+            create_weak_signal(
+              :frequency_pattern,
+              %{
+                pattern: "minimal_platform_presence",
+                platform: platform,
+                ratio: ratio
+              },
+              Enum.filter(artifacts, &(&1.platform == platform)) |> Enum.map(& &1.id)
+            )
+          ]
 
         true ->
           []
@@ -457,12 +490,18 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       diff_days = DateTime.diff(a2.observed_at, a1.observed_at, :day)
 
       if diff_days > 90 do
-        [create_weak_signal(:temporal_pattern, %{
-          pattern: "activity_gap",
-          gap_days: diff_days,
-          start_date: a1.observed_at,
-          end_date: a2.observed_at
-        }, [a1.id, a2.id])]
+        [
+          create_weak_signal(
+            :temporal_pattern,
+            %{
+              pattern: "activity_gap",
+              gap_days: diff_days,
+              start_date: a1.observed_at,
+              end_date: a2.observed_at
+            },
+            [a1.id, a2.id]
+          )
+        ]
       else
         []
       end
@@ -471,17 +510,24 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
 
   defp detect_activity_bursts(sorted_artifacts) do
     # Group by day
-    by_day = Enum.group_by(sorted_artifacts, fn a ->
-      DateTime.to_date(a.observed_at)
-    end)
+    by_day =
+      Enum.group_by(sorted_artifacts, fn a ->
+        DateTime.to_date(a.observed_at)
+      end)
 
     Enum.flat_map(by_day, fn {date, artifacts} ->
       if length(artifacts) > 10 do
-        [create_weak_signal(:temporal_pattern, %{
-          pattern: "activity_burst",
-          date: date,
-          count: length(artifacts)
-        }, Enum.map(artifacts, & &1.id))]
+        [
+          create_weak_signal(
+            :temporal_pattern,
+            %{
+              pattern: "activity_burst",
+              date: date,
+              count: length(artifacts)
+            },
+            Enum.map(artifacts, & &1.id)
+          )
+        ]
       else
         []
       end
@@ -503,38 +549,54 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
     signals = []
 
     # Check professional platform absence
-    signals = if MapSet.disjoint?(present_platforms, expected_professional) do
-      [create_weak_signal(:absence_pattern, %{
-        pattern: "no_professional_presence",
-        expected: MapSet.to_list(expected_professional),
-        present: MapSet.to_list(present_platforms)
-      }, Enum.map(artifacts, & &1.id)) | signals]
-    else
-      signals
-    end
+    signals =
+      if MapSet.disjoint?(present_platforms, expected_professional) do
+        [
+          create_weak_signal(
+            :absence_pattern,
+            %{
+              pattern: "no_professional_presence",
+              expected: MapSet.to_list(expected_professional),
+              present: MapSet.to_list(present_platforms)
+            },
+            Enum.map(artifacts, & &1.id)
+          )
+          | signals
+        ]
+      else
+        signals
+      end
 
     # Check social platform absence
-    signals = if MapSet.disjoint?(present_platforms, expected_social) do
-      [create_weak_signal(:absence_pattern, %{
-        pattern: "no_social_presence",
-        expected: MapSet.to_list(expected_social),
-        present: MapSet.to_list(present_platforms)
-      }, Enum.map(artifacts, & &1.id)) | signals]
-    else
-      signals
-    end
+    signals =
+      if MapSet.disjoint?(present_platforms, expected_social) do
+        [
+          create_weak_signal(
+            :absence_pattern,
+            %{
+              pattern: "no_social_presence",
+              expected: MapSet.to_list(expected_social),
+              present: MapSet.to_list(present_platforms)
+            },
+            Enum.map(artifacts, & &1.id)
+          )
+          | signals
+        ]
+      else
+        signals
+      end
 
     signals
   end
 
   defp create_weak_signal(signal_type, pattern, source_ids) do
     case WeakSignal.new(%{
-      source_artifact_ids: source_ids,
-      signal_type: signal_type,
-      signal_pattern: pattern,
-      signal_strength: determine_signal_strength(pattern),
-      potential_meanings: generate_potential_meanings(signal_type, pattern)
-    }) do
+           source_artifact_ids: source_ids,
+           signal_type: signal_type,
+           signal_pattern: pattern,
+           signal_strength: determine_signal_strength(pattern),
+           potential_meanings: generate_potential_meanings(signal_type, pattern)
+         }) do
       {:ok, signal} -> signal
       {:error, _} -> nil
     end
@@ -554,19 +616,42 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
   defp generate_potential_meanings(signal_type, pattern) do
     case {signal_type, Map.get(pattern, :pattern)} do
       {:frequency_pattern, "dominant_platform"} ->
-        ["Primary communication channel", "Platform preference", "Industry standard", "Privacy conscious on other platforms"]
+        [
+          "Primary communication channel",
+          "Platform preference",
+          "Industry standard",
+          "Privacy conscious on other platforms"
+        ]
 
       {:temporal_pattern, "activity_gap"} ->
-        ["Career transition", "Personal circumstances", "Platform change", "Privacy adjustment", "Data not captured"]
+        [
+          "Career transition",
+          "Personal circumstances",
+          "Platform change",
+          "Privacy adjustment",
+          "Data not captured"
+        ]
 
       {:temporal_pattern, "activity_burst"} ->
         ["Product launch", "News event", "Marketing campaign", "Unusual activity", "Bot behavior"]
 
       {:absence_pattern, "no_professional_presence"} ->
-        ["Privacy conscious", "Career transition", "Industry norm", "Alternative professional channels", "Early career"]
+        [
+          "Privacy conscious",
+          "Career transition",
+          "Industry norm",
+          "Alternative professional channels",
+          "Early career"
+        ]
 
       {:absence_pattern, "no_social_presence"} ->
-        ["Privacy conscious", "Professional focus", "Age demographic", "Platform preference", "Pseudonymous activity"]
+        [
+          "Privacy conscious",
+          "Professional focus",
+          "Age demographic",
+          "Platform preference",
+          "Pseudonymous activity"
+        ]
 
       _ ->
         ["Requires further investigation"]
@@ -587,17 +672,19 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       with {:ok, kb} <- PrologLayer.init_knowledge_base(),
            :ok <- PrologLayer.load_evidence(kb, evidence_graph.artifacts, evidence_graph.signals) do
         # Generate hypotheses for each observer type
-        all_hypotheses = Enum.flat_map(observer_types, fn observer_type ->
-          generate_observer_hypotheses(kb, observer_type, max_hypotheses)
-        end)
+        all_hypotheses =
+          Enum.flat_map(observer_types, fn observer_type ->
+            generate_observer_hypotheses(kb, observer_type, max_hypotheses)
+          end)
 
         # Build multi-observer results for conflict detection
         multi_observer_results = %{
-          perceptions: observer_types
-          |> Enum.map(fn observer_type ->
-            {observer_type, generate_observer_hypotheses(kb, observer_type, max_hypotheses)}
-          end)
-          |> Map.new()
+          perceptions:
+            observer_types
+            |> Enum.map(fn observer_type ->
+              {observer_type, generate_observer_hypotheses(kb, observer_type, max_hypotheses)}
+            end)
+            |> Map.new()
         }
 
         # Add cross-observer analysis
@@ -728,15 +815,18 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
         counterfactuals:
           if(include_counterfactuals,
             do: extract_counterfactuals(validation_result.validated),
-            else: nil),
+            else: nil
+          ),
         confidence_summary: generate_confidence_summary(validation_result.validated),
         observer_perspectives: generate_observer_perspectives(validation_result.validated),
         weak_signals: format_weak_signals(evidence_graph.signals),
         validation_summary: %{
-          total_hypotheses_generated: length(validation_result.validated) + length(validation_result.rejected),
+          total_hypotheses_generated:
+            length(validation_result.validated) + length(validation_result.rejected),
           hypotheses_validated: length(validation_result.validated),
           hypotheses_rejected: length(validation_result.rejected),
-          critical_violations: Enum.count(validation_result.violations, &(&1.severity == :critical)),
+          critical_violations:
+            Enum.count(validation_result.violations, &(&1.severity == :critical)),
           recommendations: validation_result.recommendations
         },
         epistemic_warnings: generate_epistemic_warnings(validation_result),
@@ -857,6 +947,7 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
   defp extract_counterfactuals(hypotheses) do
     Enum.flat_map(hypotheses, fn h ->
       conditions = Map.get(h, :counterfactual_conditions, [])
+
       Enum.map(conditions, fn condition ->
         %{
           hypothesis_id: Map.get(h, :id),
@@ -896,7 +987,8 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       %{
         observer_type: observer,
         hypothesis_count: length(hyps),
-        key_perceptions: Enum.flat_map(hyps, &Map.get(&1, :perceived_attributes, []))
+        key_perceptions:
+          Enum.flat_map(hyps, &Map.get(&1, :perceived_attributes, []))
           |> Enum.frequencies()
           |> Enum.sort_by(fn {_, count} -> -count end)
           |> Enum.take(5)
@@ -921,37 +1013,44 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
     warnings = []
 
     # Warn about critical violations
-    warnings = if Enum.any?(validation_result.violations, &(&1.severity == :critical)) do
-      ["CRITICAL: Some hypotheses violated epistemic invariants and were rejected" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if Enum.any?(validation_result.violations, &(&1.severity == :critical)) do
+        ["CRITICAL: Some hypotheses violated epistemic invariants and were rejected" | warnings]
+      else
+        warnings
+      end
 
     # Warn about low confidence
-    low_confidence = Enum.filter(validation_result.validated, fn h ->
-      {_, high} = Map.get(h, :confidence_range, {0.5, 0.5})
-      high < 0.5
-    end)
+    low_confidence =
+      Enum.filter(validation_result.validated, fn h ->
+        {_, high} = Map.get(h, :confidence_range, {0.5, 0.5})
+        high < 0.5
+      end)
 
     low_confidence_count = length(low_confidence)
-    warnings = if low_confidence_count > 0 do
-      ["WARNING: #{low_confidence_count} hypotheses have low confidence ranges" | warnings]
-    else
-      warnings
-    end
+
+    warnings =
+      if low_confidence_count > 0 do
+        ["WARNING: #{low_confidence_count} hypotheses have low confidence ranges" | warnings]
+      else
+        warnings
+      end
 
     # Warn about missing counterfactuals
-    missing_counterfactuals = Enum.filter(validation_result.validated, fn h ->
-      conditions = Map.get(h, :counterfactual_conditions, [])
-      Enum.empty?(conditions)
-    end)
+    missing_counterfactuals =
+      Enum.filter(validation_result.validated, fn h ->
+        conditions = Map.get(h, :counterfactual_conditions, [])
+        Enum.empty?(conditions)
+      end)
 
     missing_count = length(missing_counterfactuals)
-    warnings = if missing_count > 0 do
-      ["WARNING: #{missing_count} hypotheses lack counterfactual conditions" | warnings]
-    else
-      warnings
-    end
+
+    warnings =
+      if missing_count > 0 do
+        ["WARNING: #{missing_count} hypotheses lack counterfactual conditions" | warnings]
+      else
+        warnings
+      end
 
     warnings
   end
@@ -967,8 +1066,10 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       metadata: Map.get(existing, :metadata, []) ++ Map.get(new, :metadata, []),
       signals: Map.get(existing, :signals, []) ++ Map.get(new, :signals, []),
       stats: %{
-        artifact_count: length(Map.get(existing, :artifacts, [])) + length(Map.get(new, :artifacts, [])),
-        metadata_count: length(Map.get(existing, :metadata, [])) + length(Map.get(new, :metadata, [])),
+        artifact_count:
+          length(Map.get(existing, :artifacts, [])) + length(Map.get(new, :artifacts, [])),
+        metadata_count:
+          length(Map.get(existing, :metadata, [])) + length(Map.get(new, :metadata, [])),
         signal_count: length(Map.get(existing, :signals, [])) + length(Map.get(new, :signals, []))
       }
     }
@@ -981,6 +1082,7 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
 
     Enum.filter(signals, fn signal ->
       pattern_type = get_in(signal.signal_pattern, [:pattern]) |> to_string()
+
       Enum.any?(red_flag_patterns, fn flag ->
         String.contains?(pattern_type, to_string(flag))
       end)
@@ -994,6 +1096,7 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
 
     Enum.filter(artifacts, fn artifact ->
       content_str = inspect(artifact.raw_content) |> String.downcase()
+
       Enum.any?(positive_patterns, fn signal ->
         String.contains?(content_str, to_string(signal) |> String.downcase())
       end)

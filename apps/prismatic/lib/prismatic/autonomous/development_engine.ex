@@ -148,7 +148,11 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   @spec generate_from_requirement(String.t(), keyword()) ::
           {:ok, generation_result()} | {:error, term()}
   def generate_from_requirement(requirement, opts \\ []) do
-    GenServer.call(__MODULE__, {:generate_from_requirement, requirement, opts}, @generation_timeout)
+    GenServer.call(
+      __MODULE__,
+      {:generate_from_requirement, requirement, opts},
+      @generation_timeout
+    )
   end
 
   @doc """
@@ -235,7 +239,10 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
     }
 
     Logger.info("[DevelopmentEngine] Initialized: #{engine_id}")
-    Logger.info("[DevelopmentEngine] Config: min_test_pass_rate=#{state.config.min_test_pass_rate}, min_quality_score=#{state.config.min_quality_score}")
+
+    Logger.info(
+      "[DevelopmentEngine] Config: min_test_pass_rate=#{state.config.min_test_pass_rate}, min_quality_score=#{state.config.min_quality_score}"
+    )
 
     {:ok, state}
   end
@@ -267,11 +274,12 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
     status = %{
       engine_id: state.engine_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       metrics: state.metrics,
       generation_history_size: length(state.generation_history),
@@ -394,7 +402,11 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
     rescue
       e ->
         duration = System.monotonic_time(:millisecond) - start_time
-        Logger.error("[DevelopmentEngine] Autonomous cycle failed after #{duration}ms: #{inspect(e)}")
+
+        Logger.error(
+          "[DevelopmentEngine] Autonomous cycle failed after #{duration}ms: #{inspect(e)}"
+        )
+
         {:error, {:autonomous_cycle_failed, e}}
     end
   end
@@ -528,15 +540,17 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   end
 
   defp generate_module_name(requirement) do
-    base_name = requirement.module_type
-    |> to_string()
-    |> Macro.camelize()
+    base_name =
+      requirement.module_type
+      |> to_string()
+      |> Macro.camelize()
 
-    capability_suffix = requirement.capabilities
-    |> Enum.take(2)
-    |> Enum.map(&to_string/1)
-    |> Enum.map(&Macro.camelize/1)
-    |> Enum.join("")
+    capability_suffix =
+      requirement.capabilities
+      |> Enum.take(2)
+      |> Enum.map(&to_string/1)
+      |> Enum.map(&Macro.camelize/1)
+      |> Enum.join("")
 
     "Prismatic.Generated.#{base_name}#{capability_suffix}"
   end
@@ -544,9 +558,10 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   defp generate_functions_from_capabilities(requirement) do
     base_functions = get_base_functions_for_type(requirement.module_type)
 
-    capability_functions = Enum.flat_map(requirement.capabilities, fn capability ->
-      generate_capability_functions(capability, requirement.module_type)
-    end)
+    capability_functions =
+      Enum.flat_map(requirement.capabilities, fn capability ->
+        generate_capability_functions(capability, requirement.module_type)
+      end)
 
     base_functions ++ capability_functions
   end
@@ -610,13 +625,15 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
       %{
         name: :handle_call,
         params: [{:get, :key}, :_from, :state],
-        body: "value = Map.get(state.cache || %{}, key); {:reply, value && {:ok, value} || {:error, :not_found}, state}",
+        body:
+          "value = Map.get(state.cache || %{}, key); {:reply, value && {:ok, value} || {:error, :not_found}, state}",
         impl: true
       },
       %{
         name: :handle_call,
         params: [{:put, :key, :value}, :_from, :state],
-        body: "new_cache = Map.put(state.cache || %{}, key, value); {:reply, :ok, %{state | cache: new_cache}}",
+        body:
+          "new_cache = Map.put(state.cache || %{}, key, value); {:reply, :ok, %{state | cache: new_cache}}",
         impl: true
       }
     ]
@@ -686,18 +703,20 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   end
 
   defp generate_struct_fields(requirement) do
-    base_fields = case requirement.module_type do
-      :genserver -> [:started_at, :status, :metrics]
-      :supervisor -> [:children, :strategy]
-      _ -> []
-    end
+    base_fields =
+      case requirement.module_type do
+        :genserver -> [:started_at, :status, :metrics]
+        :supervisor -> [:children, :strategy]
+        _ -> []
+      end
 
-    capability_fields = Enum.flat_map(requirement.capabilities, fn
-      :caching -> [:cache, :ttl_config]
-      :monitoring -> [:metrics, :last_check]
-      :coordination -> [:pending_tasks, :active_workers]
-      _ -> []
-    end)
+    capability_fields =
+      Enum.flat_map(requirement.capabilities, fn
+        :caching -> [:cache, :ttl_config]
+        :monitoring -> [:metrics, :last_check]
+        :coordination -> [:pending_tasks, :active_workers]
+        _ -> []
+      end)
 
     Enum.uniq(base_fields ++ capability_fields)
   end
@@ -717,10 +736,11 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   end
 
   defp generate_fallback_source(spec) do
-    behaviours = case spec.behaviours do
-      [] -> ""
-      [b | _] -> "  use #{inspect(b)}\n"
-    end
+    behaviours =
+      case spec.behaviours do
+        [] -> ""
+        [b | _] -> "  use #{inspect(b)}\n"
+      end
 
     """
     defmodule #{spec.name} do
@@ -747,11 +767,14 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
 
   defp generate_tests(generated_code, requirement, _state) do
     try do
-      case TestGenerator.generate_tests(%{
-             name: generated_code.name,
-             functions: get_public_functions(generated_code),
-             behaviours: get_behaviours_for_type(requirement.module_type)
-           }, categories: [:unit, :property]) do
+      case TestGenerator.generate_tests(
+             %{
+               name: generated_code.name,
+               functions: get_public_functions(generated_code),
+               behaviours: get_behaviours_for_type(requirement.module_type)
+             },
+             categories: [:unit, :property]
+           ) do
         {:ok, tests} -> {:ok, tests}
         {:error, reason} -> {:error, {:test_generation_failed, reason}}
       end
@@ -766,7 +789,8 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
     # Extract function specs from generated code
     case generated_code.ast do
       nil -> []
-      _ast -> []  # Would parse AST for functions
+      # Would parse AST for functions
+      _ast -> []
     end
   end
 
@@ -788,9 +812,10 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
       }
     ]
 
-    capability_tests = Enum.flat_map(requirement.capabilities, fn capability ->
-      generate_capability_tests(capability, generated_code.name)
-    end)
+    capability_tests =
+      Enum.flat_map(requirement.capabilities, fn capability ->
+        generate_capability_tests(capability, generated_code.name)
+      end)
 
     %{
       id: generate_id(),
@@ -854,9 +879,10 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   defp generate_capability_tests(_, _), do: []
 
   defp generate_test_source(module_name, test_cases) do
-    test_code = test_cases
-    |> Enum.map(&format_test_case/1)
-    |> Enum.join("\n\n")
+    test_code =
+      test_cases
+      |> Enum.map(&format_test_case/1)
+      |> Enum.join("\n\n")
 
     """
     defmodule #{module_name}Test do
@@ -897,11 +923,12 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
         {:ok, %{status: :valid, syntax_valid: true, type_safe: true}}
 
       {:error, {line, message, token}} ->
-        {:ok, %{
-          status: :invalid,
-          syntax_valid: false,
-          error: %{line: line, message: message, token: token}
-        }}
+        {:ok,
+         %{
+           status: :invalid,
+           syntax_valid: false,
+           error: %{line: line, message: message, token: token}
+         }}
     end
   end
 
@@ -935,10 +962,11 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
     # Calculate component scores
     test_score = test_results.pass_rate * 100 * (test_weight / 100)
 
-    validation_score = case validation_result.status do
-      :valid -> validation_weight
-      :invalid -> 0.0
-    end
+    validation_score =
+      case validation_result.status do
+        :valid -> validation_weight
+        :invalid -> 0.0
+      end
 
     code_score = (generated_code.quality_score || 70.0) * (code_quality_weight / 100)
 
@@ -978,13 +1006,14 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
     # Calculate new quality score
     quality_score = calculate_quality_score(evolved_code, test_results, validation)
 
-    new_result = %{result |
-      generated_module: evolved_code,
-      generated_tests: evolved_tests,
-      test_results: test_results,
-      quality_score: quality_score,
-      evolution_cycles: cycle + 1,
-      success: test_results.pass_rate >= target_coverage
+    new_result = %{
+      result
+      | generated_module: evolved_code,
+        generated_tests: evolved_tests,
+        test_results: test_results,
+        quality_score: quality_score,
+        evolution_cycles: cycle + 1,
+        success: test_results.pass_rate >= target_coverage
     }
 
     # Update evolution state
@@ -1010,11 +1039,12 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
 
   defp select_mutations(test_results, _state) do
     # Select mutations based on failure patterns
-    base_mutations = if test_results.pass_rate < 0.5 do
-      [:add_error_handling, :add_type_guards, :simplify_logic]
-    else
-      [:optimize_performance, :add_edge_cases]
-    end
+    base_mutations =
+      if test_results.pass_rate < 0.5 do
+        [:add_error_handling, :add_type_guards, :simplify_logic]
+      else
+        [:optimize_performance, :add_edge_cases]
+      end
 
     # Add random mutation for exploration
     if :rand.uniform() > 0.7 do
@@ -1074,12 +1104,13 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
     # Update local learning memory
     pattern_key = {result.requirement.module_type, result.requirement.capabilities}
 
-    patterns = Map.update(
-      state.learning_memory.patterns,
-      pattern_key,
-      [result],
-      &[result | Enum.take(&1, 99)]
-    )
+    patterns =
+      Map.update(
+        state.learning_memory.patterns,
+        pattern_key,
+        [result],
+        &[result | Enum.take(&1, 99)]
+      )
 
     %{state.learning_memory | patterns: patterns}
   end
@@ -1095,12 +1126,16 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
       recorded_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    new_learning_memory = %{state.learning_memory |
-      feedback_history: [feedback_entry | Enum.take(state.learning_memory.feedback_history, 999)]
+    new_learning_memory = %{
+      state.learning_memory
+      | feedback_history: [
+          feedback_entry | Enum.take(state.learning_memory.feedback_history, 999)
+        ]
     }
 
-    new_metrics = %{state.metrics |
-      learning_patterns_recorded: state.metrics.learning_patterns_recorded + 1
+    new_metrics = %{
+      state.metrics
+      | learning_patterns_recorded: state.metrics.learning_patterns_recorded + 1
     }
 
     %{state | learning_memory: new_learning_memory, metrics: new_metrics}
@@ -1120,14 +1155,18 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   end
 
   defp update_evolution_state(result, state) do
-    new_evolution = %{state.evolution_state |
-      current_generation: state.evolution_state.current_generation + 1,
-      best_fitness: max(state.evolution_state.best_fitness, result.quality_score),
-      history: [%{
-        generation: state.evolution_state.current_generation + 1,
-        fitness: result.quality_score,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      } | Enum.take(state.evolution_state.history, 99)]
+    new_evolution = %{
+      state.evolution_state
+      | current_generation: state.evolution_state.current_generation + 1,
+        best_fitness: max(state.evolution_state.best_fitness, result.quality_score),
+        history: [
+          %{
+            generation: state.evolution_state.current_generation + 1,
+            fitness: result.quality_score,
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+          | Enum.take(state.evolution_state.history, 99)
+        ]
     }
 
     %{state | evolution_state: new_evolution}
@@ -1138,30 +1177,37 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   # ============================================================================
 
   defp update_state_after_generation(result, state) do
-    new_metrics = %{state.metrics |
-      total_generations: state.metrics.total_generations + 1,
-      successful_generations: state.metrics.successful_generations + (if result.success, do: 1, else: 0),
-      failed_generations: state.metrics.failed_generations + (if result.success, do: 0, else: 1),
-      avg_test_pass_rate: update_running_average(
-        state.metrics.avg_test_pass_rate,
-        result.test_results.pass_rate,
-        state.metrics.total_generations
-      ),
-      avg_quality_score: update_running_average(
-        state.metrics.avg_quality_score,
-        result.quality_score,
-        state.metrics.total_generations
-      ),
-      total_evolution_cycles: state.metrics.total_evolution_cycles + result.evolution_cycles
+    new_metrics = %{
+      state.metrics
+      | total_generations: state.metrics.total_generations + 1,
+        successful_generations:
+          state.metrics.successful_generations + if(result.success, do: 1, else: 0),
+        failed_generations: state.metrics.failed_generations + if(result.success, do: 0, else: 1),
+        avg_test_pass_rate:
+          update_running_average(
+            state.metrics.avg_test_pass_rate,
+            result.test_results.pass_rate,
+            state.metrics.total_generations
+          ),
+        avg_quality_score:
+          update_running_average(
+            state.metrics.avg_quality_score,
+            result.quality_score,
+            state.metrics.total_generations
+          ),
+        total_evolution_cycles: state.metrics.total_evolution_cycles + result.evolution_cycles
     }
 
-    new_history = [%{
-      id: result.id,
-      module_name: result.generated_module.name,
-      success: result.success,
-      quality_score: result.quality_score,
-      generated_at: result.generated_at
-    } | Enum.take(state.generation_history, 99)]
+    new_history = [
+      %{
+        id: result.id,
+        module_name: result.generated_module.name,
+        success: result.success,
+        quality_score: result.quality_score,
+        generated_at: result.generated_at
+      }
+      | Enum.take(state.generation_history, 99)
+    ]
 
     %{state | metrics: new_metrics, generation_history: new_history}
   end

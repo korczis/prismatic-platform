@@ -21,9 +21,9 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
 
   - `conn.assigns[:key]` - Returns nil for missing keys (SAFE)
   - `socket.assigns[:key]` - Returns nil for missing keys (SAFE)
-  - `assigns[:key]` - Template assigns access (SAFE)
+  - `Map.get(assigns, :key)` - Template assigns access (SAFE)
   - `@changeset[:field]` - Form field access (SAFE)
-  - `changeset[:field]` - Changeset access (SAFE)
+  - `Map.get(changeset, :field)` - Changeset access (SAFE)
   - `@form[:field]` - Form component access (SAFE)
 
   Use `--include-phoenix` to see all patterns including safe Phoenix ones.

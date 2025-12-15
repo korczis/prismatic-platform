@@ -100,14 +100,23 @@ defmodule Prismatic.Issues.Adapters.GitLab do
   """
   def label_color(label) when is_binary(label) do
     cond do
-      String.starts_with?(label, "priority::") -> :yellow
-      String.starts_with?(label, "status::") -> :cyan
+      String.starts_with?(label, "priority::") ->
+        :yellow
+
+      String.starts_with?(label, "status::") ->
+        :cyan
+
       String.starts_with?(label, "type::") ->
         Map.get(@label_type_colors, label, :magenta)
-      String.starts_with?(label, "domain::") -> :light_blue
-      true -> :white
+
+      String.starts_with?(label, "domain::") ->
+        :light_blue
+
+      true ->
+        :white
     end
   end
+
   def label_color(_), do: :white
 
   @doc """
@@ -122,10 +131,11 @@ defmodule Prismatic.Issues.Adapters.GitLab do
       title: issue.title,
       priority: {issue.priority, priority_col},
       status: {issue.status, status_col},
-      labels: Enum.map(issue.labels || [], fn l ->
-        label_str = if is_atom(l), do: Atom.to_string(l), else: l
-        {label_str, label_color(label_str)}
-      end),
+      labels:
+        Enum.map(issue.labels || [], fn l ->
+          label_str = if is_atom(l), do: Atom.to_string(l), else: l
+          {label_str, label_color(label_str)}
+        end),
       estimated: issue.estimated_minutes,
       actual: issue.actual_minutes,
       due_date: issue.due_date,
@@ -327,7 +337,8 @@ defmodule Prismatic.Issues.Adapters.GitLab do
         sort = Keyword.get(opts, :sort, "desc")
         per_page = Keyword.get(opts, :per_page, 100)
 
-        path = "/projects/#{project_id}/issues/#{gitlab_iid}/notes?sort=#{sort}&per_page=#{per_page}"
+        path =
+          "/projects/#{project_id}/issues/#{gitlab_iid}/notes?sort=#{sort}&per_page=#{per_page}"
 
         case http_get(path, config) do
           {:ok, %{status: 200, body: notes}} ->
@@ -532,12 +543,18 @@ defmodule Prismatic.Issues.Adapters.GitLab do
 
   defp maybe_add_time_estimate(body, issue) do
     case issue.estimated_minutes do
-      nil -> body
-      0 -> body
+      nil ->
+        body
+
+      0 ->
+        body
+
       minutes when is_integer(minutes) ->
         # GitLab expects time in seconds
         Map.put(body, :time_estimate, minutes * 60)
-      _ -> body
+
+      _ ->
+        body
     end
   end
 
@@ -545,7 +562,9 @@ defmodule Prismatic.Issues.Adapters.GitLab do
     milestone_mapping = Map.get(config, :milestone_mapping, %{})
 
     case Map.get(issue, :milestone) do
-      nil -> body
+      nil ->
+        body
+
       milestone ->
         case Map.get(milestone_mapping, milestone) do
           nil -> body
@@ -613,18 +632,22 @@ defmodule Prismatic.Issues.Adapters.GitLab do
 
   defp parse_due_date(nil), do: nil
   defp parse_due_date(""), do: nil
+
   defp parse_due_date(date_string) when is_binary(date_string) do
     case Date.from_iso8601(date_string) do
       {:ok, date} -> date
       _ -> nil
     end
   end
+
   defp parse_due_date(_), do: nil
 
   defp parse_milestone(nil), do: nil
+
   defp parse_milestone(milestone) when is_map(milestone) do
     Map.get(milestone, "title")
   end
+
   defp parse_milestone(_), do: nil
 
   defp parse_title(title) do

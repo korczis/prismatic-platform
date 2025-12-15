@@ -369,14 +369,23 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
         :ets.insert(:community_contributions, {contribution.id, contribution})
 
         # Update contributor stats
-        new_contributors = update_contributor_contributions(state.contributors, contributor_id, contribution.id)
+        new_contributors =
+          update_contributor_contributions(state.contributors, contributor_id, contribution.id)
 
         new_contributions = Map.put(state.contributions, contribution.id, contribution)
         new_stats = Map.update!(state.stats, :contributions_submitted, &(&1 + 1))
 
-        Logger.info("[CommunityContribution] Submitted: #{contribution.name} (#{contribution.id})")
+        Logger.info(
+          "[CommunityContribution] Submitted: #{contribution.name} (#{contribution.id})"
+        )
 
-        {:reply, {:ok, contribution.id}, %{state | contributions: new_contributions, contributors: new_contributors, stats: new_stats}}
+        {:reply, {:ok, contribution.id},
+         %{
+           state
+           | contributions: new_contributions,
+             contributors: new_contributors,
+             stats: new_stats
+         }}
 
       {:error, reason} ->
         {:reply, {:error, reason}, state}
@@ -459,7 +468,9 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
 
             :ets.insert(:community_contributions, {contribution_id, updated_contribution})
 
-            new_contributions = Map.put(state.contributions, contribution_id, updated_contribution)
+            new_contributions =
+              Map.put(state.contributions, contribution_id, updated_contribution)
+
             new_reviews = Map.put(state.reviews, review.id, review)
 
             new_stats =
@@ -473,9 +484,12 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
                 end
               end)
 
-            Logger.info("[CommunityContribution] Reviewed: #{contribution.name} by #{reviewer_id}")
+            Logger.info(
+              "[CommunityContribution] Reviewed: #{contribution.name} by #{reviewer_id}"
+            )
 
-            {:reply, {:ok, review}, %{state | contributions: new_contributions, reviews: new_reviews, stats: new_stats}}
+            {:reply, {:ok, review},
+             %{state | contributions: new_contributions, reviews: new_reviews, stats: new_stats}}
 
           {:error, reason} ->
             {:reply, {:error, reason}, state}
@@ -509,14 +523,25 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
         :ets.insert(:community_contributions, {contribution_id, published})
 
         # Award karma to contributor
-        new_contributors = award_contribution_karma(state.contributors, contribution.contributor, contribution.type)
+        new_contributors =
+          award_contribution_karma(
+            state.contributors,
+            contribution.contributor,
+            contribution.type
+          )
 
         new_contributions = Map.put(state.contributions, contribution_id, published)
         new_stats = Map.update!(state.stats, :contributions_published, &(&1 + 1))
 
         Logger.info("[CommunityContribution] Published: #{contribution.name}")
 
-        {:reply, :ok, %{state | contributions: new_contributions, contributors: new_contributors, stats: new_stats}}
+        {:reply, :ok,
+         %{
+           state
+           | contributions: new_contributions,
+             contributors: new_contributors,
+             stats: new_stats
+         }}
 
       _contribution ->
         {:reply, {:error, :not_approved}, state}
@@ -610,7 +635,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
           (is_nil(state_filter) or c.state == state_filter) and
           (is_nil(contributor_filter) or c.contributor == contributor_filter)
       end)
-      |> Enum.sort_by(&(&1.created_at), {:desc, DateTime})
+      |> Enum.sort_by(& &1.created_at, {:desc, DateTime})
       |> Enum.take(limit)
 
     {:reply, {:ok, contributions}, state}

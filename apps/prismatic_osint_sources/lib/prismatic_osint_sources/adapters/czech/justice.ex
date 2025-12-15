@@ -335,7 +335,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   """
   def init do
     init_all_tables()
-    Logger.info("Justice.cz client initialized with ETS caching, session management, and ML engine")
+
+    Logger.info(
+      "Justice.cz client initialized with ETS caching, session management, and ML engine"
+    )
   end
 
   defp init_all_tables do
@@ -1221,7 +1224,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
-  def calculate_ownership_percentages(owners, _share_capital) when is_list(owners) and owners != [] do
+  def calculate_ownership_percentages(owners, _share_capital)
+      when is_list(owners) and owners != [] do
     total_value = Enum.reduce(owners, 0, &(Map.get(&1, :share_value, 0) + &2))
 
     if total_value > 0 do
@@ -1370,42 +1374,50 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     import Axon
 
     # Simple quality assessment model
-    input({nil, 5}) # 5 quality features
+    # 5 quality features
+    input({nil, 5})
     |> dense(32, activation: :relu)
     |> dropout(rate: 0.2)
     |> dense(16, activation: :relu)
-    |> dense(1, activation: :sigmoid) # Quality score 0-1
+    # Quality score 0-1
+    |> dense(1, activation: :sigmoid)
   end
 
   defp build_extraction_model do
     import Axon
 
     # Pattern recognition for data extraction
-    input({nil, 10}) # HTML/text features
+    # HTML/text features
+    input({nil, 10})
     |> dense(64, activation: :relu)
     |> dense(32, activation: :relu)
     |> dense(16, activation: :relu)
-    |> dense(5, activation: :softmax) # Classification of content types
+    # Classification of content types
+    |> dense(5, activation: :softmax)
   end
 
   defp build_caching_model do
     import Axon
 
     # Adaptive caching strategy
-    input({nil, 4}) # Access patterns, data age, size, frequency
+    # Access patterns, data age, size, frequency
+    input({nil, 4})
     |> dense(16, activation: :relu)
     |> dense(8, activation: :relu)
-    |> dense(1, activation: :linear) # TTL multiplier
+    # TTL multiplier
+    |> dense(1, activation: :linear)
   end
 
   defp build_risk_model do
     import Axon
 
     # Risk assessment for data reliability
-    input({nil, 8}) # Various risk indicators
+    # Various risk indicators
+    input({nil, 8})
     |> dense(32, activation: :relu)
     |> dense(16, activation: :relu)
-    |> dense(3, activation: :softmax) # Low/Medium/High risk
+    # Low/Medium/High risk
+    |> dense(3, activation: :softmax)
   end
 
   defp load_html_patterns do
@@ -1498,13 +1510,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   defp retrain_models(ml_engine) do
     # Placeholder for model retraining
-    Logger.info("Justice.cz retraining ML models with #{:ets.info(@learning_table, :size)} samples")
+    Logger.info(
+      "Justice.cz retraining ML models with #{:ets.info(@learning_table, :size)} samples"
+    )
+
     ml_engine
   end
 
   ## ML Enhancement Functions
 
   defp maybe_add_ml_insights(results, false), do: results
+
   defp maybe_add_ml_insights(results, true) do
     Enum.map(results, fn result ->
       Map.put(result, :ml_insights, generate_result_insights(result))
@@ -1512,6 +1528,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   end
 
   defp maybe_add_quality_scores(results, false), do: results
+
   defp maybe_add_quality_scores(results, true) do
     Enum.map(results, fn result ->
       score = calculate_result_quality(result)
@@ -1520,6 +1537,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   end
 
   defp maybe_add_quality_assessment(details, false), do: details
+
   defp maybe_add_quality_assessment(details, true) do
     assessment = %{
       completeness: calculate_completeness(details),
@@ -1533,12 +1551,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   end
 
   defp maybe_add_related_entities(details, false, _), do: details
+
   defp maybe_add_related_entities(details, true, company_id) do
     related = find_related_entities(company_id, details)
     Map.put(details, :related_entities, related)
   end
 
   defp maybe_add_risk_indicators(details, false), do: details
+
   defp maybe_add_risk_indicators(details, true) do
     risk_indicators = calculate_risk_indicators(details)
     Map.put(details, :risk_indicators, risk_indicators)
@@ -1600,7 +1620,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
       data_inconsistency_risk: calculate_inconsistency_risk(company_id),
       staleness_risk: calculate_staleness_risk(company_id),
       cross_reference_risk: calculate_cross_reference_risk(company_id),
-      overall_risk_level: :low # :low | :medium | :high
+      # :low | :medium | :high
+      overall_risk_level: :low
     }
   end
 
@@ -1630,7 +1651,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   defp calculate_extraction_quality(results) do
     %{
       completeness: length(results) / max(length(results), 1),
-      accuracy: 0.9, # Would be calculated from validation
+      # Would be calculated from validation
+      accuracy: 0.9,
       consistency: 0.85
     }
   end
@@ -1690,10 +1712,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   defp calculate_freshness(details) do
     case Map.get(details, :fetched_at) do
-      nil -> 0.5
+      nil ->
+        0.5
+
       timestamp ->
         hours_old = DateTime.diff(DateTime.utc_now(), timestamp, :hour)
-        max(0.0, 1.0 - (hours_old / 168)) # Decay over a week
+        # Decay over a week
+        max(0.0, 1.0 - hours_old / 168)
     end
   end
 
@@ -1732,11 +1757,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   # Validation helper functions
   defp check_ico_validity(ico) when is_binary(ico) do
     if String.match?(ico, ~r/^\d{8}$/) do
-      0.1 # Bonus for valid format
+      # Bonus for valid format
+      0.1
     else
-      -0.2 # Penalty for invalid format
+      # Penalty for invalid format
+      -0.2
     end
   end
+
   defp check_ico_validity(_), do: 0.0
 
   defp check_data_freshness(_company_id) do
@@ -1756,11 +1784,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   defp check_ico_format(ico) when is_binary(ico) do
     if String.match?(ico, ~r/^\d{8}$/), do: 1.0, else: 0.0
   end
+
   defp check_ico_format(_), do: 0.5
 
   defp check_date_consistency(_details) do
     # Check if dates make sense relative to each other
-    1.0 # Placeholder
+    # Placeholder
+    1.0
   end
 
   defp update_pattern_engine(pattern_engine, new_patterns) do

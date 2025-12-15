@@ -59,11 +59,12 @@ defmodule Prismatic.Evidence.RelationTest do
 
   describe "validate/1" do
     test "returns ok for valid relation" do
-      relation = Relation.new(%{
-        edge_type: :owns,
-        target_node_id: "evnode-456",
-        confidence: 0.85
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :owns,
+          target_node_id: "evnode-456",
+          confidence: 0.85
+        })
 
       assert {:ok, ^relation} = Relation.validate(relation)
     end
@@ -119,11 +120,12 @@ defmodule Prismatic.Evidence.RelationTest do
 
   describe "update_confidence/2" do
     test "updates confidence to valid value" do
-      relation = Relation.new(%{
-        edge_type: :owns,
-        target_node_id: "evnode-456",
-        confidence: 0.5
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :owns,
+          target_node_id: "evnode-456",
+          confidence: 0.5
+        })
 
       updated = Relation.update_confidence(relation, 0.95)
 
@@ -131,11 +133,12 @@ defmodule Prismatic.Evidence.RelationTest do
     end
 
     test "returns error for invalid confidence" do
-      relation = Relation.new(%{
-        edge_type: :owns,
-        target_node_id: "evnode-456",
-        confidence: 0.5
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :owns,
+          target_node_id: "evnode-456",
+          confidence: 0.5
+        })
 
       assert {:error, :invalid_confidence} = Relation.update_confidence(relation, 1.5)
       assert {:error, :invalid_confidence} = Relation.update_confidence(relation, -0.1)
@@ -144,13 +147,14 @@ defmodule Prismatic.Evidence.RelationTest do
 
   describe "to_map/1" do
     test "serializes relation to map" do
-      relation = Relation.new(%{
-        edge_type: :owns,
-        target_node_id: "evnode-456",
-        confidence: 0.85,
-        evidence_ref: "evidence-123",
-        metadata: %{share: 51.0}
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :owns,
+          target_node_id: "evnode-456",
+          confidence: 0.85,
+          evidence_ref: "evidence-123",
+          metadata: %{share: 51.0}
+        })
 
       map = Relation.to_map(relation)
 
@@ -166,12 +170,13 @@ defmodule Prismatic.Evidence.RelationTest do
 
   describe "from_map/1" do
     test "deserializes map to relation" do
-      original = Relation.new(%{
-        edge_type: :controls,
-        target_node_id: "evnode-789",
-        confidence: 0.9,
-        metadata: %{role: "director"}
-      })
+      original =
+        Relation.new(%{
+          edge_type: :controls,
+          target_node_id: "evnode-789",
+          confidence: 0.9,
+          metadata: %{role: "director"}
+        })
 
       map = Relation.to_map(original)
       {:ok, restored} = Relation.from_map(map)
@@ -215,17 +220,28 @@ defmodule Prismatic.Evidence.RelationTest do
   describe "edge type coverage" do
     test "all edge types can be created" do
       edge_types = [
-        :represents, :owns, :controls, :linked_to, :employed_by, :member_of,
-        :located_at, :communicates_with, :registered_to, :associated_with,
-        :derived_from, :references, :supersedes
+        :represents,
+        :owns,
+        :controls,
+        :linked_to,
+        :employed_by,
+        :member_of,
+        :located_at,
+        :communicates_with,
+        :registered_to,
+        :associated_with,
+        :derived_from,
+        :references,
+        :supersedes
       ]
 
       for edge_type <- edge_types do
-        relation = Relation.new(%{
-          edge_type: edge_type,
-          target_node_id: "evnode-123",
-          confidence: 0.5
-        })
+        relation =
+          Relation.new(%{
+            edge_type: edge_type,
+            target_node_id: "evnode-123",
+            confidence: 0.5
+          })
 
         assert {:ok, _} = Relation.validate(relation)
       end

@@ -66,57 +66,57 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
 
   @typedoc "Evidence types for classification"
   @type evidence_type ::
-    :source | :processing | :decision | :quality | :chain | :metadata
+          :source | :processing | :decision | :quality | :chain | :metadata
 
   @typedoc "Evidence object with provenance and integrity"
   @type evidence_object :: %{
-    evidence_id: String.t(),
-    evidence_type: evidence_type(),
-    timestamp: DateTime.t(),
-    data: map(),
-    metadata: map(),
-    parent_id: String.t() | nil,
-    integrity_hash: String.t(),
-    confidence_score: float(),
-    schema_version: String.t(),
-    source_url: String.t() | nil,
-    processing_chain: [String.t()]
-  }
+          evidence_id: String.t(),
+          evidence_type: evidence_type(),
+          timestamp: DateTime.t(),
+          data: map(),
+          metadata: map(),
+          parent_id: String.t() | nil,
+          integrity_hash: String.t(),
+          confidence_score: float(),
+          schema_version: String.t(),
+          source_url: String.t() | nil,
+          processing_chain: [String.t()]
+        }
 
   @typedoc "Evidence verification result"
   @type verification_result :: %{
-    is_valid: boolean(),
-    integrity_check: :passed | :failed,
-    timestamp_valid: boolean(),
-    chain_complete: boolean(),
-    confidence_assessment: float(),
-    verification_metadata: map()
-  }
+          is_valid: boolean(),
+          integrity_check: :passed | :failed,
+          timestamp_valid: boolean(),
+          chain_complete: boolean(),
+          confidence_assessment: float(),
+          verification_metadata: map()
+        }
 
   @typedoc "Evidence chain representation"
   @type evidence_chain :: %{
-    root_evidence_id: String.t(),
-    chain_length: non_neg_integer(),
-    total_confidence: float(),
-    evidence_objects: [evidence_object()],
-    contradictions: [map()],
-    quality_assessment: map()
-  }
+          root_evidence_id: String.t(),
+          chain_length: non_neg_integer(),
+          total_confidence: float(),
+          evidence_objects: [evidence_object()],
+          contradictions: [map()],
+          quality_assessment: map()
+        }
 
   @typedoc "Ledger state"
   @type state :: %{
-    evidence_store: :ets.tid(),
-    chain_index: :ets.tid(),
-    verification_cache: :ets.tid(),
-    config: map(),
-    stats: %{
-      total_evidence_objects: non_neg_integer(),
-      evidence_by_type: map(),
-      verification_requests: non_neg_integer(),
-      integrity_failures: non_neg_integer(),
-      avg_confidence_score: float()
-    }
-  }
+          evidence_store: :ets.tid(),
+          chain_index: :ets.tid(),
+          verification_cache: :ets.tid(),
+          config: map(),
+          stats: %{
+            total_evidence_objects: non_neg_integer(),
+            evidence_by_type: map(),
+            verification_requests: non_neg_integer(),
+            integrity_failures: non_neg_integer(),
+            avg_confidence_score: float()
+          }
+        }
 
   # Evidence schema version
   @evidence_schema_version "1.0.0"
@@ -163,7 +163,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   Returns `{:ok, evidence_id}` on successful recording.
   """
   @spec record_evidence(GenServer.server(), evidence_type(), map(), keyword()) ::
-    {:ok, String.t()} | {:error, atom()}
+          {:ok, String.t()} | {:error, atom()}
   def record_evidence(ledger, evidence_type, evidence_data, opts \\ []) do
     GenServer.call(ledger, {:record_evidence, evidence_type, evidence_data, opts})
   end
@@ -172,7 +172,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   Retrieve evidence object by ID with integrity verification.
   """
   @spec get_evidence(GenServer.server(), String.t()) ::
-    {:ok, evidence_object()} | {:error, :not_found | :integrity_failed}
+          {:ok, evidence_object()} | {:error, :not_found | :integrity_failed}
   def get_evidence(ledger, evidence_id) do
     GenServer.call(ledger, {:get_evidence, evidence_id})
   end
@@ -181,7 +181,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   Get complete evidence chain starting from root evidence.
   """
   @spec get_evidence_chain(GenServer.server(), String.t()) ::
-    {:ok, evidence_chain()} | {:error, atom()}
+          {:ok, evidence_chain()} | {:error, atom()}
   def get_evidence_chain(ledger, evidence_id) do
     GenServer.call(ledger, {:get_evidence_chain, evidence_id})
   end
@@ -190,7 +190,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   Verify evidence integrity and chain completeness.
   """
   @spec verify_integrity(GenServer.server(), String.t()) ::
-    {:ok, verification_result()} | {:error, atom()}
+          {:ok, verification_result()} | {:error, atom()}
   def verify_integrity(ledger, evidence_id) do
     GenServer.call(ledger, {:verify_integrity, evidence_id})
   end
@@ -215,7 +215,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   Export evidence chain for external audit or legal requirements.
   """
   @spec export_evidence_chain(GenServer.server(), String.t(), keyword()) ::
-    {:ok, map()} | {:error, atom()}
+          {:ok, map()} | {:error, atom()}
   def export_evidence_chain(ledger, evidence_id, opts \\ []) do
     GenServer.call(ledger, {:export_evidence_chain, evidence_id, opts})
   end
@@ -224,7 +224,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   Detect contradictions in evidence chain.
   """
   @spec detect_contradictions(GenServer.server(), String.t()) ::
-    {:ok, [map()]} | {:error, atom()}
+          {:ok, [map()]} | {:error, atom()}
   def detect_contradictions(ledger, evidence_id) do
     GenServer.call(ledger, {:detect_contradictions, evidence_id})
   end
@@ -238,20 +238,26 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
       |> Map.merge(Keyword.get(opts, :config, %{}))
 
     # Create evidence storage tables
-    evidence_store = :ets.new(:evidence_store, [
-      :set, :private,
-      {:read_concurrency, true}
-    ])
+    evidence_store =
+      :ets.new(:evidence_store, [
+        :set,
+        :private,
+        {:read_concurrency, true}
+      ])
 
-    chain_index = :ets.new(:evidence_chain_index, [
-      :bag, :private,
-      {:read_concurrency, true}
-    ])
+    chain_index =
+      :ets.new(:evidence_chain_index, [
+        :bag,
+        :private,
+        {:read_concurrency, true}
+      ])
 
-    verification_cache = :ets.new(:verification_cache, [
-      :set, :private,
-      {:read_concurrency, true}
-    ])
+    verification_cache =
+      :ets.new(:verification_cache, [
+        :set,
+        :private,
+        {:read_concurrency, true}
+      ])
 
     state = %{
       evidence_store: evidence_store,
@@ -296,8 +302,13 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
         case verify_evidence_integrity(evidence_object) do
           :ok ->
             {:reply, {:ok, evidence_object}, state}
+
           {:error, :integrity_failed} ->
-            updated_stats = %{state.stats | integrity_failures: state.stats.integrity_failures + 1}
+            updated_stats = %{
+              state.stats
+              | integrity_failures: state.stats.integrity_failures + 1
+            }
+
             new_state = %{state | stats: updated_stats}
             {:reply, {:error, :integrity_failed}, new_state}
         end
@@ -323,7 +334,12 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   def handle_call({:verify_integrity, evidence_id}, _from, state) do
     try do
       verification = perform_integrity_verification(evidence_id, state)
-      updated_stats = %{state.stats | verification_requests: state.stats.verification_requests + 1}
+
+      updated_stats = %{
+        state.stats
+        | verification_requests: state.stats.verification_requests + 1
+      }
+
       new_state = %{state | stats: updated_stats}
 
       {:reply, {:ok, verification}, new_state}
@@ -348,11 +364,15 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      store_size: :ets.info(state.evidence_store, :size),
-      store_memory_mb: :ets.info(state.evidence_store, :memory) * :erlang.system_info(:wordsize) / (1024 * 1024),
-      chain_index_size: :ets.info(state.chain_index, :size)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        store_size: :ets.info(state.evidence_store, :size),
+        store_memory_mb:
+          :ets.info(state.evidence_store, :memory) * :erlang.system_info(:wordsize) /
+            (1024 * 1024),
+        chain_index_size: :ets.info(state.chain_index, :size)
+      })
+
     {:reply, stats, state}
   end
 
@@ -391,10 +411,11 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
     confidence = Keyword.get(opts, :confidence, 1.0)
 
     # Create processing chain
-    processing_chain = case parent_id do
-      nil -> [evidence_id]
-      parent_id -> [evidence_id | get_processing_chain(parent_id)]
-    end
+    processing_chain =
+      case parent_id do
+        nil -> [evidence_id]
+        parent_id -> [evidence_id | get_processing_chain(parent_id)]
+      end
 
     # Prepare evidence data with metadata
     evidence_data_with_meta = %{
@@ -402,7 +423,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
       creation_metadata: %{
         created_by: "AutoCrawler.EvidenceLedger",
         creation_timestamp: timestamp,
-        config_version: config[:audit_level]
+        config_version: Map.get(config, :audit_level)
       }
     }
 
@@ -414,7 +435,8 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
       data: evidence_data_with_meta,
       metadata: build_evidence_metadata(evidence_type, opts),
       parent_id: parent_id,
-      integrity_hash: "",  # Will be calculated
+      # Will be calculated
+      integrity_hash: "",
       confidence_score: confidence,
       schema_version: @evidence_schema_version,
       source_url: source_url,
@@ -478,8 +500,10 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
     case algorithm do
       :sha256 ->
         :crypto.hash(:sha256, data_for_hash) |> Base.encode16(case: :lower)
+
       :sha512 ->
         :crypto.hash(:sha512, data_for_hash) |> Base.encode16(case: :lower)
+
       _ ->
         :crypto.hash(:sha256, data_for_hash) |> Base.encode16(case: :lower)
     end
@@ -513,18 +537,21 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
     end
 
     # Update statistics
-    updated_stats = %{state.stats |
-      total_evidence_objects: state.stats.total_evidence_objects + 1,
-      evidence_by_type: Map.update!(
-        state.stats.evidence_by_type,
-        evidence_object.evidence_type,
-        &(&1 + 1)
-      ),
-      avg_confidence_score: update_avg_confidence(
-        state.stats.avg_confidence_score,
-        state.stats.total_evidence_objects,
-        evidence_object.confidence_score
-      )
+    updated_stats = %{
+      state.stats
+      | total_evidence_objects: state.stats.total_evidence_objects + 1,
+        evidence_by_type:
+          Map.update!(
+            state.stats.evidence_by_type,
+            evidence_object.evidence_type,
+            &(&1 + 1)
+          ),
+        avg_confidence_score:
+          update_avg_confidence(
+            state.stats.avg_confidence_score,
+            state.stats.total_evidence_objects,
+            evidence_object.confidence_score
+          )
     }
 
     %{state | stats: updated_stats}
@@ -587,7 +614,8 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
         updated_acc = [evidence_object | acc]
 
         # Find child evidence objects
-        child_ids = :ets.lookup(state.chain_index, evidence_id)
+        child_ids =
+          :ets.lookup(state.chain_index, evidence_id)
           |> Enum.map(fn {_, child_id} -> child_id end)
 
         # Recursively collect children
@@ -672,15 +700,18 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
     if Enum.empty?(chain_evidence) do
       %{overall_quality: 0.0}
     else
-      avg_confidence = chain_evidence
+      avg_confidence =
+        chain_evidence
         |> Enum.map(& &1.confidence_score)
         |> Enum.sum()
         |> Kernel./(length(chain_evidence))
 
       chain_completeness = if length(chain_evidence) > 2, do: 1.0, else: 0.7
-      temporal_consistency = 0.9  # Would be calculated from timestamp analysis
+      # Would be calculated from timestamp analysis
+      temporal_consistency = 0.9
 
-      overall_quality = (avg_confidence * 0.5) + (chain_completeness * 0.3) + (temporal_consistency * 0.2)
+      overall_quality =
+        avg_confidence * 0.5 + chain_completeness * 0.3 + temporal_consistency * 0.2
 
       %{
         overall_quality: overall_quality,
@@ -694,31 +725,36 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
 
   @spec calculate_chain_confidence([evidence_object()]) :: float()
   defp calculate_chain_confidence([]), do: 0.0
+
   defp calculate_chain_confidence(chain_evidence) do
     # Calculate weighted confidence based on evidence types
-    weighted_sum = Enum.reduce(chain_evidence, 0.0, fn evidence, acc ->
-      weight = case evidence.evidence_type do
-        :source -> 1.0
-        :processing -> 0.8
-        :decision -> 0.9
-        :quality -> 0.7
-        _ -> 0.6
-      end
+    weighted_sum =
+      Enum.reduce(chain_evidence, 0.0, fn evidence, acc ->
+        weight =
+          case evidence.evidence_type do
+            :source -> 1.0
+            :processing -> 0.8
+            :decision -> 0.9
+            :quality -> 0.7
+            _ -> 0.6
+          end
 
-      acc + (evidence.confidence_score * weight)
-    end)
+        acc + evidence.confidence_score * weight
+      end)
 
-    total_weight = Enum.reduce(chain_evidence, 0.0, fn evidence, acc ->
-      weight = case evidence.evidence_type do
-        :source -> 1.0
-        :processing -> 0.8
-        :decision -> 0.9
-        :quality -> 0.7
-        _ -> 0.6
-      end
+    total_weight =
+      Enum.reduce(chain_evidence, 0.0, fn evidence, acc ->
+        weight =
+          case evidence.evidence_type do
+            :source -> 1.0
+            :processing -> 0.8
+            :decision -> 0.9
+            :quality -> 0.7
+            _ -> 0.6
+          end
 
-      acc + weight
-    end)
+        acc + weight
+      end)
 
     case total_weight do
       +0.0 -> +0.0
@@ -732,10 +768,11 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   defp perform_integrity_verification(evidence_id, state) do
     case :ets.lookup(state.evidence_store, evidence_id) do
       [{^evidence_id, evidence_object}] ->
-        integrity_check = case verify_evidence_integrity(evidence_object) do
-          :ok -> :passed
-          {:error, :integrity_failed} -> :failed
-        end
+        integrity_check =
+          case verify_evidence_integrity(evidence_object) do
+            :ok -> :passed
+            {:error, :integrity_failed} -> :failed
+          end
 
         # Verify timestamp is reasonable
         now = DateTime.utc_now()
@@ -747,11 +784,12 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
         chain_complete = chain.chain_length > 0
 
         # Calculate overall confidence
-        confidence_assessment = if chain_complete do
-          chain.total_confidence
-        else
-          evidence_object.confidence_score
-        end
+        confidence_assessment =
+          if chain_complete do
+            chain.total_confidence
+          else
+            evidence_object.confidence_score
+          end
 
         %{
           is_valid: integrity_check == :passed and timestamp_valid and chain_complete,
@@ -783,39 +821,50 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
 
   @spec search_evidence_store(map(), state()) :: [evidence_object()]
   defp search_evidence_store(criteria, state) do
-    all_evidence = :ets.tab2list(state.evidence_store)
+    all_evidence =
+      :ets.tab2list(state.evidence_store)
       |> Enum.map(fn {_id, evidence} -> evidence end)
 
     # Apply filters
     Enum.filter(all_evidence, fn evidence ->
       matches_criteria?(evidence, criteria)
     end)
-    |> Enum.take(100)  # Limit results
+    # Limit results
+    |> Enum.take(100)
   end
 
   @spec matches_criteria?(evidence_object(), map()) :: boolean()
   defp matches_criteria?(evidence, criteria) do
     # URL filter
-    url_match = case Map.get(criteria, :url) do
-      nil -> true
-      url -> evidence.source_url == url
-    end
+    url_match =
+      case Map.get(criteria, :url) do
+        nil -> true
+        url -> evidence.source_url == url
+      end
 
     # Type filter
-    type_match = case Map.get(criteria, :type) do
-      nil -> true
-      type -> evidence.evidence_type == type
-    end
+    type_match =
+      case Map.get(criteria, :type) do
+        nil -> true
+        type -> evidence.evidence_type == type
+      end
 
     # Timestamp range filter
-    time_match = case {Map.get(criteria, :from), Map.get(criteria, :to)} do
-      {nil, nil} -> true
-      {from, nil} -> DateTime.compare(evidence.timestamp, from) in [:eq, :gt]
-      {nil, to} -> DateTime.compare(evidence.timestamp, to) in [:eq, :lt]
-      {from, to} ->
-        DateTime.compare(evidence.timestamp, from) in [:eq, :gt] and
-        DateTime.compare(evidence.timestamp, to) in [:eq, :lt]
-    end
+    time_match =
+      case {Map.get(criteria, :from), Map.get(criteria, :to)} do
+        {nil, nil} ->
+          true
+
+        {from, nil} ->
+          DateTime.compare(evidence.timestamp, from) in [:eq, :gt]
+
+        {nil, to} ->
+          DateTime.compare(evidence.timestamp, to) in [:eq, :lt]
+
+        {from, to} ->
+          DateTime.compare(evidence.timestamp, from) in [:eq, :gt] and
+            DateTime.compare(evidence.timestamp, to) in [:eq, :lt]
+      end
 
     url_match and type_match and time_match
   end
@@ -840,25 +889,29 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
         quality_assessment: chain.quality_assessment,
         contradictions_found: length(chain.contradictions)
       },
-      evidence_objects: case include_raw_data do
-        true -> chain.evidence_objects
-        false ->
-          Enum.map(chain.evidence_objects, fn evidence ->
-            %{
-              evidence_id: evidence.evidence_id,
-              evidence_type: evidence.evidence_type,
-              timestamp: evidence.timestamp,
-              confidence_score: evidence.confidence_score,
-              integrity_hash: evidence.integrity_hash,
-              parent_id: evidence.parent_id,
-              source_url: evidence.source_url
-            }
-          end)
-      end,
+      evidence_objects:
+        case include_raw_data do
+          true ->
+            chain.evidence_objects
+
+          false ->
+            Enum.map(chain.evidence_objects, fn evidence ->
+              %{
+                evidence_id: evidence.evidence_id,
+                evidence_type: evidence.evidence_type,
+                timestamp: evidence.timestamp,
+                confidence_score: evidence.confidence_score,
+                integrity_hash: evidence.integrity_hash,
+                parent_id: evidence.parent_id,
+                source_url: evidence.source_url
+              }
+            end)
+        end,
       contradictions: chain.contradictions,
-      verification_results: Enum.map(chain.evidence_objects, fn evidence ->
-        perform_integrity_verification(evidence.evidence_id, state)
-      end)
+      verification_results:
+        Enum.map(chain.evidence_objects, fn evidence ->
+          perform_integrity_verification(evidence.evidence_id, state)
+        end)
     }
 
     export_data
@@ -876,6 +929,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   defp update_avg_confidence(current_avg, count, new_confidence) when count > 0 do
     (current_avg * (count - 1) + new_confidence) / count
   end
+
   defp update_avg_confidence(_current_avg, 0, new_confidence) do
     new_confidence
   end

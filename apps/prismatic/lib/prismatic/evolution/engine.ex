@@ -405,7 +405,7 @@ defmodule Prismatic.Evolution.Engine do
         true
 
       # Check callback halt
-      opts[:on_generation] == :halt ->
+      Map.get(opts, :on_generation) == :halt ->
         true
 
       # Check quality gate failure
@@ -420,7 +420,7 @@ defmodule Prismatic.Evolution.Engine do
   @spec quality_gate_failed?(map()) :: boolean()
   defp quality_gate_failed?(metrics) do
     # Check for quality regressions - only fail on very low values
-    metrics[:best_fitness] < 0.1 or metrics[:diversity_index] < 0.05
+    Map.get(metrics, :best_fitness) < 0.1 or Map.get(metrics, :diversity_index) < 0.05
   end
 
   @spec aggregate_metrics([map()]) :: map()

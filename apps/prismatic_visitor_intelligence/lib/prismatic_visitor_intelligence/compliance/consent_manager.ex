@@ -66,14 +66,14 @@ defmodule PrismaticVisitorIntelligence.Compliance.ConsentManager do
 
     consent = %ComplianceConsent{
       visitor_fingerprint: fingerprint,
-      ip_address: consent_data[:ip_address] || "0.0.0.0",
-      consent_analytics: consent_data[:analytics] || false,
-      consent_marketing: consent_data[:marketing] || false,
-      consent_personalization: consent_data[:personalization] || false,
+      ip_address: Map.get(consent_data, :ip_address, "0.0.0.0"),
+      consent_analytics: Map.get(consent_data, :analytics, false),
+      consent_marketing: Map.get(consent_data, :marketing, false),
+      consent_personalization: Map.get(consent_data, :personalization, false),
       consent_essential: true,
       consent_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-      consent_source: consent_data[:source] || :banner,
-      geo_region: consent_data[:geo_region]
+      consent_source: Map.get(consent_data, :source, :banner),
+      geo_region: Map.get(consent_data, :geo_region)
     }
 
     Cache.put(@cache_table, cache_key, consent, ttl: @cache_ttl)

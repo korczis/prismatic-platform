@@ -643,12 +643,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
     send(self(), {:telemetry_alert, metadata})
   end
 
-  def handle_telemetry_event(
-         [:prismatic_storage_duckdb, :error, :threshold_exceeded],
-         _measurements,
-         metadata,
-         _config
-       ) do
+  def handle_telemetry_event([:prismatic_storage_duckdb, :error, :threshold_exceeded], _measurements, metadata, _config) do
     send(self(), {:telemetry_alert, metadata})
   end
 

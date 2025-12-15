@@ -162,7 +162,8 @@ defmodule Prismatic.Formal.TrinityBridge do
         error_details: []
       }
   """
-  @spec verify_trinity(pid(), verification_request()) :: {:ok, verification_result()} | {:error, term()}
+  @spec verify_trinity(pid(), verification_request()) ::
+          {:ok, verification_result()} | {:error, term()}
   def verify_trinity(bridge, request) do
     GenServer.call(bridge, {:verify_trinity, request}, 60_000)
   end
@@ -258,9 +259,11 @@ defmodule Prismatic.Formal.TrinityBridge do
     Logger.info("TrinityBridge initializing with full formal verification...")
 
     # Initialize KuzuDB adapter
-    kuzu_config = Keyword.get(opts, :kuzu_config, [
-      db_path: "/tmp/trinity_kuzu_#{System.unique_integer([:positive])}"
-    ])
+    kuzu_config =
+      Keyword.get(opts, :kuzu_config,
+        db_path: "/tmp/trinity_kuzu_#{System.unique_integer([:positive])}"
+      )
+
     kuzu_adapter = PrismaticStorageKuzudb.new(kuzu_config)
 
     # Initialize Prolog knowledge base
@@ -272,11 +275,14 @@ defmodule Prismatic.Formal.TrinityBridge do
     lean4_context = initialize_lean4_context(lean4_config)
 
     # Create verification cache
-    cache_table = :ets.new(:trinity_verification_cache, [
-      :set, :protected, :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    cache_table =
+      :ets.new(:trinity_verification_cache, [
+        :set,
+        :protected,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     state = %{
       prolog_kb: prolog_kb,
@@ -366,27 +372,33 @@ defmodule Prismatic.Formal.TrinityBridge do
       kuzu_result = execute_kuzu_validation(data, state)
 
       # Phase 2: Prolog Inference
-      prolog_result = case kuzu_result do
-        {:ok, kuzu_data} ->
-          prolog_query = generate_prolog_query_from_data(kuzu_data)
-          execute_prolog_inference(logic_rules, prolog_query, state)
-        {:error, _} = error -> error
-      end
+      prolog_result =
+        case kuzu_result do
+          {:ok, kuzu_data} ->
+            prolog_query = generate_prolog_query_from_data(kuzu_data)
+            execute_prolog_inference(logic_rules, prolog_query, state)
+
+          {:error, _} = error ->
+            error
+        end
 
       # Phase 3: Lean4 Proof Verification
-      lean4_result = case prolog_result do
-        {:ok, prolog_data} ->
-          proof_context = merge_contexts(data, prolog_data)
-          execute_lean4_proving(theorem_requirements, proof_context, state)
-        {:error, _} = error -> error
-      end
+      lean4_result =
+        case prolog_result do
+          {:ok, prolog_data} ->
+            proof_context = merge_contexts(data, prolog_data)
+            execute_lean4_proving(theorem_requirements, proof_context, state)
+
+          {:error, _} = error ->
+            error
+        end
 
       # Phase 4: Synthesis and Confidence Scoring
       synthesize_trinity_results(kuzu_result, prolog_result, lean4_result, confidence_threshold)
-
     rescue
       error ->
         Logger.error("Trinity verification failed: #{inspect(error)}")
+
         %{
           status: :failure,
           kuzu_validation: %{},
@@ -399,6 +411,7 @@ defmodule Prismatic.Formal.TrinityBridge do
     catch
       :exit, reason ->
         Logger.error("Trinity verification exit: #{inspect(reason)}")
+
         %{
           status: :failure,
           kuzu_validation: %{},
@@ -429,20 +442,21 @@ defmodule Prismatic.Formal.TrinityBridge do
       # Check graph invariants
       invariant_results = validate_graph_invariants(data, state.kuzu_adapter)
 
-      {:ok, %{
-        nodes_valid: node_results.valid,
-        edges_valid: edge_results.valid,
-        constraints_satisfied: constraint_results.satisfied,
-        invariants_hold: invariant_results.valid,
-        validation_details: %{
-          node_count: length(nodes),
-          edge_count: length(edges),
-          constraint_count: length(constraints)
-        },
-        performance: %{
-          validation_time: node_results.time + edge_results.time + constraint_results.time
-        }
-      }}
+      {:ok,
+       %{
+         nodes_valid: node_results.valid,
+         edges_valid: edge_results.valid,
+         constraints_satisfied: constraint_results.satisfied,
+         invariants_hold: invariant_results.valid,
+         validation_details: %{
+           node_count: length(nodes),
+           edge_count: length(edges),
+           constraint_count: length(constraints)
+         },
+         performance: %{
+           validation_time: node_results.time + edge_results.time + constraint_results.time
+         }
+       }}
     rescue
       error ->
         Logger.error("KuzuDB validation failed: #{inspect(error)}")
@@ -457,10 +471,12 @@ defmodule Prismatic.Formal.TrinityBridge do
 
       # Parse and assert rules
       parsed_rules = parse_prolog_rules(rules)
+
       for rule <- parsed_rules do
         case rule do
           {:fact, term} ->
             :ok = PrismaticLogicProlog.assert(state.prolog_kb, term)
+
           {:rule, head, body} ->
             :ok = PrismaticLogicProlog.assert_rule(state.prolog_kb, head, body)
         end
@@ -470,17 +486,19 @@ defmodule Prismatic.Formal.TrinityBridge do
       parsed_query = parse_prolog_query(query)
       solutions = PrismaticLogicProlog.find_all(state.prolog_kb, parsed_query, max_depth: 100)
 
-      {:ok, %{
-        inference_successful: !Enum.empty?(solutions),
-        solution_count: length(solutions),
-        solutions: solutions,
-        query_executed: query,
-        rules_loaded: length(rules),
-        performance: %{
-          rule_parsing_time: 0, # Simplified for now
-          query_execution_time: 0
-        }
-      }}
+      {:ok,
+       %{
+         inference_successful: !Enum.empty?(solutions),
+         solution_count: length(solutions),
+         solutions: solutions,
+         query_executed: query,
+         rules_loaded: length(rules),
+         performance: %{
+           # Simplified for now
+           rule_parsing_time: 0,
+           query_execution_time: 0
+         }
+       }}
     rescue
       error ->
         Logger.error("Prolog inference failed: #{inspect(error)}")
@@ -490,28 +508,34 @@ defmodule Prismatic.Formal.TrinityBridge do
 
   defp execute_lean4_proving(theorem_names, context, state) do
     try do
-      proof_results = Enum.map(theorem_names, fn theorem_name ->
-        case generate_lean4_proof(theorem_name, context, state.lean4_context) do
-          {:ok, proof} ->
-            {theorem_name, %{status: :proved, proof: proof}}
-          {:error, reason} ->
-            {theorem_name, %{status: :failed, reason: reason}}
-        end
-      end)
+      proof_results =
+        Enum.map(theorem_names, fn theorem_name ->
+          case generate_lean4_proof(theorem_name, context, state.lean4_context) do
+            {:ok, proof} ->
+              {theorem_name, %{status: :proved, proof: proof}}
 
-      successful_proofs = Enum.count(proof_results, fn {_, result} -> result.status == :proved end)
+            {:error, reason} ->
+              {theorem_name, %{status: :failed, reason: reason}}
+          end
+        end)
+
+      successful_proofs =
+        Enum.count(proof_results, fn {_, result} -> result.status == :proved end)
+
       total_proofs = length(proof_results)
 
-      {:ok, %{
-        proofs_generated: successful_proofs > 0,
-        all_theorems_verified: successful_proofs == total_proofs,
-        success_rate: if(total_proofs > 0, do: successful_proofs / total_proofs, else: 0.0),
-        theorem_results: Map.new(proof_results),
-        performance: %{
-          proof_generation_time: 0, # Simplified for now
-          verification_time: 0
-        }
-      }}
+      {:ok,
+       %{
+         proofs_generated: successful_proofs > 0,
+         all_theorems_verified: successful_proofs == total_proofs,
+         success_rate: if(total_proofs > 0, do: successful_proofs / total_proofs, else: 0.0),
+         theorem_results: Map.new(proof_results),
+         performance: %{
+           # Simplified for now
+           proof_generation_time: 0,
+           verification_time: 0
+         }
+       }}
     rescue
       error ->
         Logger.error("Lean4 proving failed: #{inspect(error)}")
@@ -537,25 +561,32 @@ defmodule Prismatic.Formal.TrinityBridge do
           prolog_inference: prolog_data,
           lean4_proofs: lean4_data,
           confidence_score: total_confidence,
-          execution_time: 0, # Will be set by caller
+          # Will be set by caller
+          execution_time: 0,
           error_details: []
         }
 
       _ ->
         # Collect errors from failed phases
         errors = []
-        errors = case kuzu_result do
-          {:error, msg} -> ["KuzuDB: #{msg}" | errors]
-          _ -> errors
-        end
-        errors = case prolog_result do
-          {:error, msg} -> ["Prolog: #{msg}" | errors]
-          _ -> errors
-        end
-        errors = case lean4_result do
-          {:error, msg} -> ["Lean4: #{msg}" | errors]
-          _ -> errors
-        end
+
+        errors =
+          case kuzu_result do
+            {:error, msg} -> ["KuzuDB: #{msg}" | errors]
+            _ -> errors
+          end
+
+        errors =
+          case prolog_result do
+            {:error, msg} -> ["Prolog: #{msg}" | errors]
+            _ -> errors
+          end
+
+        errors =
+          case lean4_result do
+            {:error, msg} -> ["Lean4: #{msg}" | errors]
+            _ -> errors
+          end
 
         %{
           status: :failure,
@@ -576,17 +607,18 @@ defmodule Prismatic.Formal.TrinityBridge do
   defp validate_kuzu_nodes(nodes, _kuzu_adapter) do
     start_time = System.monotonic_time(:millisecond)
 
-    valid_nodes = Enum.all?(nodes, fn node ->
-      # Validate node structure
-      has_id = Map.has_key?(node, :id) or Map.has_key?(node, "id")
-      has_label = Map.has_key?(node, :label) or Map.has_key?(node, "label")
+    valid_nodes =
+      Enum.all?(nodes, fn node ->
+        # Validate node structure
+        has_id = Map.has_key?(node, :id) or Map.has_key?(node, "id")
+        has_label = Map.has_key?(node, :label) or Map.has_key?(node, "label")
 
-      # Validate ID format
-      node_id = Map.get(node, :id, Map.get(node, "id"))
-      id_valid = is_binary(node_id) and String.length(node_id) > 0
+        # Validate ID format
+        node_id = Map.get(node, :id, Map.get(node, "id"))
+        id_valid = is_binary(node_id) and String.length(node_id) > 0
 
-      has_id and has_label and id_valid
-    end)
+        has_id and has_label and id_valid
+      end)
 
     end_time = System.monotonic_time(:millisecond)
 
@@ -600,22 +632,23 @@ defmodule Prismatic.Formal.TrinityBridge do
   defp validate_kuzu_edges(edges, _kuzu_adapter) do
     start_time = System.monotonic_time(:millisecond)
 
-    valid_edges = Enum.all?(edges, fn edge ->
-      # Validate edge structure
-      has_from = Map.has_key?(edge, :from) or Map.has_key?(edge, "from")
-      has_to = Map.has_key?(edge, :to) or Map.has_key?(edge, "to")
-      has_type = Map.has_key?(edge, :type) or Map.has_key?(edge, "type")
+    valid_edges =
+      Enum.all?(edges, fn edge ->
+        # Validate edge structure
+        has_from = Map.has_key?(edge, :from) or Map.has_key?(edge, "from")
+        has_to = Map.has_key?(edge, :to) or Map.has_key?(edge, "to")
+        has_type = Map.has_key?(edge, :type) or Map.has_key?(edge, "type")
 
-      # Validate references
-      from_id = Map.get(edge, :from, Map.get(edge, "from"))
-      to_id = Map.get(edge, :to, Map.get(edge, "to"))
+        # Validate references
+        from_id = Map.get(edge, :from, Map.get(edge, "from"))
+        to_id = Map.get(edge, :to, Map.get(edge, "to"))
 
-      from_valid = is_binary(from_id) and String.length(from_id) > 0
-      to_valid = is_binary(to_id) and String.length(to_id) > 0
-      no_self_loop = from_id != to_id
+        from_valid = is_binary(from_id) and String.length(from_id) > 0
+        to_valid = is_binary(to_id) and String.length(to_id) > 0
+        no_self_loop = from_id != to_id
 
-      has_from and has_to and has_type and from_valid and to_valid and no_self_loop
-    end)
+        has_from and has_to and has_type and from_valid and to_valid and no_self_loop
+      end)
 
     end_time = System.monotonic_time(:millisecond)
 
@@ -630,18 +663,23 @@ defmodule Prismatic.Formal.TrinityBridge do
     start_time = System.monotonic_time(:millisecond)
 
     # Validate each constraint type
-    satisfied = Enum.all?(constraints, fn constraint ->
-      case constraint do
-        %{type: "unique", property: property} ->
-          validate_uniqueness_constraint(property, kuzu_adapter)
-        %{type: "required", property: property} ->
-          validate_required_constraint(property, kuzu_adapter)
-        %{type: "foreign_key", from: from, to: to} ->
-          validate_foreign_key_constraint(from, to, kuzu_adapter)
-        _ ->
-          true # Unknown constraints pass by default
-      end
-    end)
+    satisfied =
+      Enum.all?(constraints, fn constraint ->
+        case constraint do
+          %{type: "unique", property: property} ->
+            validate_uniqueness_constraint(property, kuzu_adapter)
+
+          %{type: "required", property: property} ->
+            validate_required_constraint(property, kuzu_adapter)
+
+          %{type: "foreign_key", from: from, to: to} ->
+            validate_foreign_key_constraint(from, to, kuzu_adapter)
+
+          _ ->
+            # Unknown constraints pass by default
+            true
+        end
+      end)
 
     end_time = System.monotonic_time(:millisecond)
 
@@ -658,16 +696,19 @@ defmodule Prismatic.Formal.TrinityBridge do
     edges = Map.get(data, :edges, Map.get(data, "edges", []))
 
     # Check that all edge references point to existing nodes
-    node_ids = Enum.map(nodes, fn node ->
-      Map.get(node, :id, Map.get(node, "id"))
-    end) |> MapSet.new()
+    node_ids =
+      Enum.map(nodes, fn node ->
+        Map.get(node, :id, Map.get(node, "id"))
+      end)
+      |> MapSet.new()
 
-    valid_references = Enum.all?(edges, fn edge ->
-      from_id = Map.get(edge, :from, Map.get(edge, "from"))
-      to_id = Map.get(edge, :to, Map.get(edge, "to"))
+    valid_references =
+      Enum.all?(edges, fn edge ->
+        from_id = Map.get(edge, :from, Map.get(edge, "from"))
+        to_id = Map.get(edge, :to, Map.get(edge, "to"))
 
-      MapSet.member?(node_ids, from_id) and MapSet.member?(node_ids, to_id)
-    end)
+        MapSet.member?(node_ids, from_id) and MapSet.member?(node_ids, to_id)
+      end)
 
     # Check for cycles in critical relationship types
     acyclic = check_acyclicity(nodes, edges, ["hierarchy", "dependency"])
@@ -721,12 +762,13 @@ defmodule Prismatic.Formal.TrinityBridge do
         [pred_name, args_str] = String.split(term_str, "(", parts: 2)
         args_str = String.trim_trailing(args_str, ")")
 
-        args = if String.length(args_str) > 0 do
-          String.split(args_str, ",")
-          |> Enum.map(&parse_prolog_argument/1)
-        else
-          []
-        end
+        args =
+          if String.length(args_str) > 0 do
+            String.split(args_str, ",")
+            |> Enum.map(&parse_prolog_argument/1)
+          else
+            []
+          end
 
         {:compound, safe_to_existing_atom(String.trim(pred_name)), args}
 
@@ -747,7 +789,9 @@ defmodule Prismatic.Formal.TrinityBridge do
       String.match?(arg, ~r/^\d/) ->
         # Number
         case Integer.parse(arg) do
-          {num, ""} -> {:number, num}
+          {num, ""} ->
+            {:number, num}
+
           _ ->
             case Float.parse(arg) do
               {num, ""} -> {:number, num}
@@ -815,19 +859,21 @@ defmodule Prismatic.Formal.TrinityBridge do
     # Check if identity verification theorem can be proved with given context
     entities = Map.get(context, :entities, [])
 
-    all_have_identifiers = Enum.all?(entities, fn entity ->
-      has_id = Map.has_key?(entity, :id) or Map.has_key?(entity, "id")
-      has_name = Map.has_key?(entity, :name) or Map.has_key?(entity, "name")
-      has_id and has_name
-    end)
+    all_have_identifiers =
+      Enum.all?(entities, fn entity ->
+        has_id = Map.has_key?(entity, :id) or Map.has_key?(entity, "id")
+        has_name = Map.has_key?(entity, :name) or Map.has_key?(entity, "name")
+        has_id and has_name
+      end)
 
     if all_have_identifiers do
-      {:ok, %{
-        theorem: "identity_verification_completeness",
-        proof: "by exact identity_verification_completeness_proof",
-        context_satisfies_conditions: true,
-        verified_entities: length(entities)
-      }}
+      {:ok,
+       %{
+         theorem: "identity_verification_completeness",
+         proof: "by exact identity_verification_completeness_proof",
+         context_satisfies_conditions: true,
+         verified_entities: length(entities)
+       }}
     else
       {:error, "Not all entities have required identifiers for identity verification"}
     end
@@ -841,12 +887,13 @@ defmodule Prismatic.Formal.TrinityBridge do
     has_transitive_chain = check_transitive_relationships(relationships)
 
     if has_transitive_chain do
-      {:ok, %{
-        theorem: "relationship_transitivity",
-        proof: "by exact relationship_transitivity_proof",
-        transitive_chains_found: true,
-        relationship_count: length(relationships)
-      }}
+      {:ok,
+       %{
+         theorem: "relationship_transitivity",
+         proof: "by exact relationship_transitivity_proof",
+         transitive_chains_found: true,
+         relationship_count: length(relationships)
+       }}
     else
       {:error, "No transitive relationship chains found"}
     end
@@ -857,11 +904,12 @@ defmodule Prismatic.Formal.TrinityBridge do
     data_valid = Map.get(context, :nodes_valid, false) and Map.get(context, :edges_valid, false)
 
     if data_valid do
-      {:ok, %{
-        theorem: "data_integrity_theorem",
-        proof: "by exact data_integrity_theorem_proof",
-        integrity_constraints_satisfied: true
-      }}
+      {:ok,
+       %{
+         theorem: "data_integrity_theorem",
+         proof: "by exact data_integrity_theorem_proof",
+         integrity_constraints_satisfied: true
+       }}
     else
       {:error, "Data integrity constraints not satisfied"}
     end
@@ -873,11 +921,12 @@ defmodule Prismatic.Formal.TrinityBridge do
     acyclicity = Map.get(context, :acyclicity, true)
 
     if reference_integrity and acyclicity do
-      {:ok, %{
-        theorem: "graph_consistency_theorem",
-        proof: "by exact graph_consistency_theorem_proof",
-        consistency_properties_hold: true
-      }}
+      {:ok,
+       %{
+         theorem: "graph_consistency_theorem",
+         proof: "by exact graph_consistency_theorem_proof",
+         consistency_properties_hold: true
+       }}
     else
       {:error, "Graph consistency properties do not hold"}
     end
@@ -920,9 +969,11 @@ defmodule Prismatic.Formal.TrinityBridge do
 
     Enum.each(core_rules, fn rule ->
       parsed = parse_prolog_rule(rule)
+
       Enum.each(parsed, fn
         {:fact, term} ->
           :ok = PrismaticLogicProlog.assert(state.prolog_kb, term)
+
         {:rule, head, body} ->
           :ok = PrismaticLogicProlog.assert_rule(state.prolog_kb, head, body)
       end)
@@ -955,16 +1006,22 @@ defmodule Prismatic.Formal.TrinityBridge do
     metrics = state.performance_metrics
 
     new_metrics = %{
-      metrics |
-      total_verifications: metrics.total_verifications + 1,
-      total_execution_time: metrics.total_execution_time + execution_time
+      metrics
+      | total_verifications: metrics.total_verifications + 1,
+        total_execution_time: metrics.total_execution_time + execution_time
     }
 
-    new_metrics = case status do
-      :success -> %{new_metrics | successful_verifications: new_metrics.successful_verifications + 1}
-      :failure -> %{new_metrics | failed_verifications: new_metrics.failed_verifications + 1}
-      :partial -> %{new_metrics | partial_verifications: new_metrics.partial_verifications + 1}
-    end
+    new_metrics =
+      case status do
+        :success ->
+          %{new_metrics | successful_verifications: new_metrics.successful_verifications + 1}
+
+        :failure ->
+          %{new_metrics | failed_verifications: new_metrics.failed_verifications + 1}
+
+        :partial ->
+          %{new_metrics | partial_verifications: new_metrics.partial_verifications + 1}
+      end
 
     %{state | performance_metrics: new_metrics}
   end

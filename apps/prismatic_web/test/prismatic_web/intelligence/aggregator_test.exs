@@ -381,7 +381,7 @@ defmodule PrismaticWeb.Intelligence.AggregatorTest do
       assert is_list(intelligence.directory_structure)
 
       # Should have at least some directories
-      assert !Enum.empty?(intelligence.directory_structure)
+      refute Enum.empty?(intelligence.directory_structure)
 
       # Check structure of directory nodes
       Enum.each(intelligence.directory_structure, fn node ->

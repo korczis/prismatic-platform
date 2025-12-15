@@ -17,7 +17,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
   @impl true
   def mount(_params, _session, socket) do
     # Generate session-side visitor ID for initial display
-    visitor_id = "v_#{System.system_time(:microsecond) |> Integer.to_string(36)}_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}"
+    visitor_id =
+      "v_#{:microsecond |> System.system_time() |> Integer.to_string(36)}_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
 
     {:ok,
      socket
@@ -25,7 +26,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
      |> assign(:tracker_loaded, false)
      |> assign(:fingerprint, nil)
      |> assign(:visitor_id, visitor_id)
-     |> assign(:session_id, "s_#{System.system_time(:microsecond) |> Integer.to_string(36)}")
+     |> assign(:session_id, "s_#{:microsecond |> System.system_time() |> Integer.to_string(36)}")
      |> assign(:events_sent, 0)
      |> assign(:api_base, "")}
   end
@@ -50,7 +51,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
 
   # Handle case when only fingerprint is provided (error case)
   def handle_event("tracker_ready", %{"fingerprint" => _fingerprint}, socket) do
-    {:noreply, socket |> assign(:tracker_loaded, true)}
+    {:noreply, assign(socket, :tracker_loaded, true)}
   end
 
   def handle_event("event_sent", _params, socket) do
@@ -70,7 +71,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
           session_id: session_id,
           event_type: "test_click",
           page_url: "/labs/visitor-intelligence/demo",
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+          timestamp: DateTime.to_iso8601(DateTime.utc_now())
         }),
         [{"Content-Type", "application/json"}]
       )
@@ -104,7 +105,10 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <ol class="flex items-center space-x-2 text-sm">
             <li>
-              <a href="/labs" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+              <a
+                href="/labs"
+                class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+              >
                 Labs
               </a>
             </li>
@@ -115,8 +119,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
           </ol>
         </div>
       </nav>
-
-      <!-- Header -->
+      
+    <!-- Header -->
       <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between flex-wrap gap-4">
@@ -131,12 +135,19 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
             </div>
             <div class="flex items-center gap-4">
               <%= if @tracker_loaded do %>
-                <span class="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800" role="status" aria-live="polite">
-                  <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse" aria-hidden="true"></span>
-                  Tracker Active
+                <span
+                  class="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse" aria-hidden="true"></span> Tracker Active
                 </span>
               <% else %>
-                <span class="flex items-center gap-2 px-4 py-2 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg text-yellow-700 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-800" role="status" aria-live="polite">
+                <span
+                  class="flex items-center gap-2 px-4 py-2 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg text-yellow-700 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-800"
+                  role="status"
+                  aria-live="polite"
+                >
                   <span class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse" aria-hidden="true"></span>
                   Loading Tracker...
                 </span>
@@ -145,8 +156,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
           </div>
         </div>
       </header>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Left Column: Status -->
@@ -154,113 +165,140 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
             <!-- Visitor ID Card -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                <.icon name="hero-identification" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
-                Visitor Identity
+                <.icon name="hero-identification" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" /> Visitor Identity
               </h2>
               <div class="space-y-4">
                 <div>
                   <label class="text-sm font-medium text-gray-700 dark:text-gray-300" for="visitor-id">Visitor ID</label>
-                  <div id="visitor-id" class="mt-1 font-mono text-sm text-cyan-700 dark:text-cyan-300 bg-gray-100 dark:bg-gray-900/50 px-4 py-3 rounded-lg break-all border border-gray-200 dark:border-gray-700">
-                    <%= @visitor_id || "Generating..." %>
+                  <div
+                    id="visitor-id"
+                    class="mt-1 font-mono text-sm text-cyan-700 dark:text-cyan-300 bg-gray-100 dark:bg-gray-900/50 px-4 py-3 rounded-lg break-all border border-gray-200 dark:border-gray-700"
+                  >
+                    {@visitor_id || "Generating..."}
                   </div>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                   <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 text-center border border-gray-200 dark:border-gray-700">
-                    <div class="text-3xl font-bold text-cyan-600 dark:text-cyan-400"><%= @events_sent %></div>
+                    <div class="text-3xl font-bold text-cyan-600 dark:text-cyan-400">{@events_sent}</div>
                     <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Events Sent</div>
                   </div>
                   <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 text-center border border-gray-200 dark:border-gray-700">
                     <div class="text-3xl font-bold text-green-600 dark:text-green-400">
-                      <%= if @tracker_loaded, do: "Active", else: "..." %>
+                      {if @tracker_loaded, do: "Active", else: "..."}
                     </div>
                     <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Session Status</div>
                   </div>
                 </div>
               </div>
             </div>
-
-            <!-- Fingerprint Card -->
+            
+    <!-- Fingerprint Card -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                <.icon name="hero-finger-print" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
-                Browser Fingerprint
+                <.icon name="hero-finger-print" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" /> Browser Fingerprint
               </h2>
               <%= if @fingerprint do %>
                 <div class="space-y-4">
                   <div>
                     <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Fingerprint Hash</label>
                     <div class="mt-1 font-mono text-xs text-cyan-700 dark:text-cyan-300 bg-gray-100 dark:bg-gray-900/50 px-4 py-3 rounded-lg break-all border border-gray-200 dark:border-gray-700">
-                      <%= if @fingerprint && is_map(@fingerprint), do: @fingerprint["hash"], else: "N/A" %>
+                      {if @fingerprint && is_map(@fingerprint), do: @fingerprint["hash"], else: "N/A"}
                     </div>
                   </div>
                   <div>
                     <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Entropy Score</label>
                     <div class="mt-1 flex items-center gap-3">
-                      <div class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-3" role="progressbar" aria-valuenow={if(@fingerprint && is_map(@fingerprint), do: @fingerprint["entropy"] || 0, else: 0)} aria-valuemin="0" aria-valuemax="50">
+                      <div
+                        class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-3"
+                        role="progressbar"
+                        aria-valuenow={if(@fingerprint && is_map(@fingerprint), do: @fingerprint["entropy"] || 0, else: 0)}
+                        aria-valuemin="0"
+                        aria-valuemax="50"
+                      >
                         <div
                           class="bg-gradient-to-r from-cyan-500 to-green-500 h-3 rounded-full transition-all duration-500"
                           style={"width: #{min((if(@fingerprint && is_map(@fingerprint), do: @fingerprint["entropy"] || 0, else: 0)) * 2, 100)}%"}
                         >
                         </div>
                       </div>
-                      <span class="text-cyan-600 dark:text-cyan-400 font-mono text-sm"><%= if(@fingerprint && is_map(@fingerprint), do: @fingerprint["entropy"] || 0, else: 0) %> bits</span>
+                      <span class="text-cyan-600 dark:text-cyan-400 font-mono text-sm">
+                        {if(@fingerprint && is_map(@fingerprint), do: @fingerprint["entropy"] || 0, else: 0)} bits
+                      </span>
                     </div>
                   </div>
                 </div>
               <% else %>
                 <div class="text-center py-8">
-                  <div class="animate-spin w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full mx-auto mb-4" role="status" aria-label="Loading fingerprint"></div>
+                  <div
+                    class="animate-spin w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full mx-auto mb-4"
+                    role="status"
+                    aria-label="Loading fingerprint"
+                  >
+                  </div>
                   <p class="text-gray-500 dark:text-gray-400">Generating fingerprint...</p>
                 </div>
               <% end %>
             </div>
-
-            <!-- Storage Status -->
+            
+    <!-- Storage Status -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                <.icon name="hero-circle-stack" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
-                Evercookie Storage
+                <.icon name="hero-circle-stack" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" /> Evercookie Storage
               </h2>
               <div class="grid grid-cols-2 gap-3" id="storage-status" role="list" aria-label="Storage status">
-                <div class="flex items-center gap-2 bg-gray-50 dark:bg-gray-900/50 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700" role="listitem">
+                <div
+                  class="flex items-center gap-2 bg-gray-50 dark:bg-gray-900/50 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700"
+                  role="listitem"
+                >
                   <span class="w-2 h-2 rounded-full bg-gray-400" id="storage-local" aria-hidden="true"></span>
                   <span class="text-sm text-gray-700 dark:text-gray-300">localStorage</span>
                 </div>
-                <div class="flex items-center gap-2 bg-gray-50 dark:bg-gray-900/50 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700" role="listitem">
+                <div
+                  class="flex items-center gap-2 bg-gray-50 dark:bg-gray-900/50 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700"
+                  role="listitem"
+                >
                   <span class="w-2 h-2 rounded-full bg-gray-400" id="storage-session" aria-hidden="true"></span>
                   <span class="text-sm text-gray-700 dark:text-gray-300">sessionStorage</span>
                 </div>
-                <div class="flex items-center gap-2 bg-gray-50 dark:bg-gray-900/50 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700" role="listitem">
+                <div
+                  class="flex items-center gap-2 bg-gray-50 dark:bg-gray-900/50 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700"
+                  role="listitem"
+                >
                   <span class="w-2 h-2 rounded-full bg-gray-400" id="storage-cookie" aria-hidden="true"></span>
                   <span class="text-sm text-gray-700 dark:text-gray-300">Cookie</span>
                 </div>
-                <div class="flex items-center gap-2 bg-gray-50 dark:bg-gray-900/50 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700" role="listitem">
+                <div
+                  class="flex items-center gap-2 bg-gray-50 dark:bg-gray-900/50 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700"
+                  role="listitem"
+                >
                   <span class="w-2 h-2 rounded-full bg-gray-400" id="storage-indexeddb" aria-hidden="true"></span>
                   <span class="text-sm text-gray-700 dark:text-gray-300">IndexedDB</span>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Right Column: Fingerprint Details -->
+          
+    <!-- Right Column: Fingerprint Details -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <.icon name="hero-cpu-chip" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
-              Fingerprint Components
+              <.icon name="hero-cpu-chip" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" /> Fingerprint Components
             </h2>
             <%= if @fingerprint && is_map(@fingerprint) && @fingerprint["components"] do %>
-              <div class="space-y-4 max-h-[600px] overflow-y-auto pr-2" style="scrollbar-width: thin; scrollbar-color: rgb(6 182 212 / 0.3) transparent;">
+              <div
+                class="space-y-4 max-h-[600px] overflow-y-auto pr-2"
+                style="scrollbar-width: thin; scrollbar-color: rgb(6 182 212 / 0.3) transparent;"
+              >
                 <%= for {category, data} <- categorize_components(@fingerprint["components"]) do %>
                   <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
                     <h3 class="text-sm font-semibold text-cyan-600 dark:text-cyan-400 mb-3 uppercase tracking-wide">
-                      <%= category %>
+                      {category}
                     </h3>
                     <div class="space-y-2">
                       <%= for {key, value} <- data do %>
                         <div class="flex justify-between items-start gap-4 text-sm">
-                          <span class="text-gray-500 dark:text-gray-400 shrink-0"><%= humanize_key(key) %></span>
+                          <span class="text-gray-500 dark:text-gray-400 shrink-0">{humanize_key(key)}</span>
                           <span class="text-gray-900 dark:text-gray-200 font-mono text-xs text-right break-all">
-                            <%= format_value(value) %>
+                            {format_value(value)}
                           </span>
                         </div>
                       <% end %>
@@ -278,8 +316,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
             <% end %>
           </div>
         </div>
-
-        <!-- Action Buttons -->
+        
+    <!-- Action Buttons -->
         <div class="mt-8 flex flex-wrap gap-4 justify-center">
           <button
             type="button"
@@ -287,21 +325,19 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
             class="px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2 focus:ring-4 focus:ring-cyan-300 dark:focus:ring-cyan-800 focus:outline-none"
             aria-label="Send test event to the tracker"
           >
-            <.icon name="hero-paper-airplane" class="w-5 h-5" />
-            Send Test Event
+            <.icon name="hero-paper-airplane" class="w-5 h-5" /> Send Test Event
           </button>
           <a
             href="/labs"
             target="_parent"
             class="px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-medium transition-colors flex items-center gap-2 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600 focus:outline-none"
           >
-            <.icon name="hero-arrow-left" class="w-5 h-5" />
-            Back to Labs
+            <.icon name="hero-arrow-left" class="w-5 h-5" /> Back to Labs
           </a>
         </div>
       </main>
-
-      <!-- Tracker Script Container with Phoenix Hook -->
+      
+    <!-- Tracker Script Container with Phoenix Hook -->
       <div
         id="visitor-tracker-hook"
         phx-hook="VisitorTrackerHook"
@@ -310,10 +346,11 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
         class="visitor-intelligence-tracker"
       >
         <!-- Embedded JavaScript Tracker -->
-        <script type="text/javascript" src="/api/v1/visitor-intelligence/tracker.js" async defer></script>
+        <script type="text/javascript" src="/api/v1/visitor-intelligence/tracker.js" async defer>
+        </script>
       </div>
-
-      <!-- Inline tracker initialization -->
+      
+    <!-- Inline tracker initialization -->
       <script>
         (function() {
           // Simple tracker implementation that communicates with LiveView
@@ -786,7 +823,6 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
           }
         })();
       </script>
-
     </div>
     """
   end
@@ -860,8 +896,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
 
     # Uncategorized components
     uncategorized_data =
-      components
-      |> Enum.reject(fn {key, _value} -> MapSet.member?(all_known_keys, key) end)
+      Enum.reject(components, fn {key, _value} -> MapSet.member?(all_known_keys, key) end)
 
     # Add uncategorized section if there are any uncategorized components
     if Enum.empty?(uncategorized_data) do
@@ -900,9 +935,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
     else
       # Only join if all items can be converted to string safely
       try do
-        value
-        |> Enum.map(&to_string/1)
-        |> Enum.join(", ")
+        Enum.map_join(value, ", ", &to_string/1)
       rescue
         _ -> "[#{length(value)} items]"
       end

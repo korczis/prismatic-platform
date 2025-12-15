@@ -70,7 +70,7 @@ defmodule PrismaticWeb.LLM.CLI.StreamerTest do
 
   describe "module structure" do
     test "module is defined and has required functions" do
-      assert function_exported?(PrismaticWeb.LLM.CLI.Streamer, :stream_response, 3)
+      assert function_exported?(Streamer, :stream_response, 3)
     end
 
     test "accepts messages list with various roles" do
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.LLM.CLI.StreamerInternalsTest do
     end
 
     test "handles data: prefix correctly" do
-      line = "data: {\"choices\":[{\"delta\":{\"content\":\"Hi\"}}]}"
+      line = ~s(data: {"choices":[{"delta":{"content":"Hi"}}]})
       json_str = String.trim_leading(line, "data: ")
 
       {:ok, parsed} = Jason.decode(json_str)
@@ -305,14 +305,12 @@ defmodule PrismaticWeb.LLM.CLI.StreamerInternalsTest do
       ]
 
       content =
-        chunks
-        |> Enum.map(fn chunk ->
+        Enum.map_join(chunks, fn chunk ->
           case chunk do
             %{"choices" => [%{"delta" => %{"content" => c}} | _]} -> c
             _ -> ""
           end
         end)
-        |> Enum.join()
 
       assert content == "Hello World!"
     end
@@ -325,14 +323,12 @@ defmodule PrismaticWeb.LLM.CLI.StreamerInternalsTest do
       ]
 
       content =
-        chunks
-        |> Enum.map(fn chunk ->
+        Enum.map_join(chunks, fn chunk ->
           case chunk do
             %{"choices" => [%{"delta" => %{"content" => c}} | _]} when is_binary(c) -> c
             _ -> ""
           end
         end)
-        |> Enum.join()
 
       assert content == "Hi"
     end

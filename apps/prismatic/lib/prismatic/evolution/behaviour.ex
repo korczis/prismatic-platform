@@ -318,7 +318,9 @@ defmodule Prismatic.Evolution.Behaviour do
         if Enum.empty?(evaluated_population) do
           0.0
         else
-          total = Enum.reduce(evaluated_population, 0.0, fn {_, fitness}, acc -> acc + fitness end)
+          total =
+            Enum.reduce(evaluated_population, 0.0, fn {_, fitness}, acc -> acc + fitness end)
+
           total / length(evaluated_population)
         end
       end

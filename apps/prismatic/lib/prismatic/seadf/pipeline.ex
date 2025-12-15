@@ -525,7 +525,7 @@ defmodule Prismatic.SEADF.Pipeline do
 
   defp apply_credo_fix(lines, line_no, metadata) do
     # Simplified Credo fix - would be more sophisticated based on violation type
-    case metadata[:category] do
+    case Map.get(metadata, :category) do
       "readability" -> apply_readability_fix(lines, line_no)
       "refactor" -> apply_refactor_fix(lines, line_no)
       # Default - no change
@@ -557,7 +557,7 @@ defmodule Prismatic.SEADF.Pipeline do
     # Type-based fixes based on Dialyzer warnings
     line = Enum.at(lines, line_no - 1)
 
-    case metadata[:type] do
+    case Map.get(metadata, :type) do
       :dialyzer_warning ->
         # Apply common type fixes
         fixed_line = apply_common_type_fixes(line)
@@ -572,7 +572,7 @@ defmodule Prismatic.SEADF.Pipeline do
     # Compilation warning fixes
     line = Enum.at(lines, line_no - 1)
 
-    case metadata[:type] do
+    case Map.get(metadata, :type) do
       :compilation_warning ->
         fixed_line = apply_compilation_warning_fixes(line)
         List.replace_at(lines, line_no - 1, fixed_line)

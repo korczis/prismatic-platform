@@ -728,7 +728,11 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     # Calculate fitness improvement
     original_fitness = calculate_average_fitness(pattern_flows)
     evolved_fitness = calculate_average_fitness(mutated)
-    improvement = if original_fitness > 0, do: (evolved_fitness - original_fitness) / original_fitness, else: 0
+
+    improvement =
+      if original_fitness > 0,
+        do: (evolved_fitness - original_fitness) / original_fitness,
+        else: 0
 
     {:ok,
      %{
@@ -742,7 +746,12 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
   end
 
   @spec synthesize_intelligence(map(), map(), map(), map() | nil) :: map()
-  defp synthesize_intelligence(evolution_result, propagation_result, emergence_analysis, genetic_result) do
+  defp synthesize_intelligence(
+         evolution_result,
+         propagation_result,
+         emergence_analysis,
+         genetic_result
+       ) do
     evolution_effectiveness = Map.get(evolution_result, :effectiveness, 0.85)
     propagation_success = Map.get(propagation_result, :success_rate, 0.9)
     emergence_count = Map.get(emergence_analysis, :emergent_count, 0)

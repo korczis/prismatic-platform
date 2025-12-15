@@ -183,7 +183,6 @@ defmodule Prismatic.GitLab.Orchestrator do
     # TACTICAL: Pre-flight checks
     with {:ok, :rate_allowed} <- check_operation_feasibility(operation_context, state),
          {:ok, token} <- TokenCoordinator.get_token(state.project_id) do
-
       # Execute with coordination
       task_ref = execute_async_operation(:create_issue, operation_context, token, from, state)
 
@@ -208,12 +207,18 @@ defmodule Prismatic.GitLab.Orchestrator do
   def handle_call({:create_session_issue, operation_context}, from, state) do
     # TACTICAL: Session issues are CRITICAL priority - never queue
     with {:ok, token} <- TokenCoordinator.get_token(state.project_id) do
-
       # Build session issue parameters
       issue_params = build_session_issue_params(operation_context)
 
       # Execute immediately (high priority)
-      task_ref = execute_async_operation(:create_session_issue, %{operation_context | params: issue_params}, token, from, state)
+      task_ref =
+        execute_async_operation(
+          :create_session_issue,
+          %{operation_context | params: issue_params},
+          token,
+          from,
+          state
+        )
 
       new_operations = Map.put(state.active_operations, task_ref, operation_context)
       new_state = %{state | active_operations: new_operations}
@@ -232,9 +237,10 @@ defmodule Prismatic.GitLab.Orchestrator do
     batch_size = determine_optimal_batch_size(operation_context.issues, state)
     batches = Enum.chunk_every(operation_context.issues, batch_size)
 
-    sync_results = Enum.map(batches, fn batch ->
-      execute_sync_batch(batch, operation_context.opts, state)
-    end)
+    sync_results =
+      Enum.map(batches, fn batch ->
+        execute_sync_batch(batch, operation_context.opts, state)
+      end)
 
     # Aggregate results
     total_synced = Enum.sum(Enum.map(sync_results, fn {:ok, count} -> count end))
@@ -267,7 +273,6 @@ defmodule Prismatic.GitLab.Orchestrator do
     # TACTICAL: Update session issue with progress comment
     with {:ok, session_entry} <- get_session_from_blackboard(session_id),
          {:ok, token} <- TokenCoordinator.get_token(state.project_id) do
-
       comment = format_progress_comment(action, progress)
       add_comment_to_issue_async(session_entry.gitlab_iid, comment, token, state)
     else
@@ -315,24 +320,26 @@ defmodule Prismatic.GitLab.Orchestrator do
   # =============================================================================
 
   defp execute_async_operation(operation_type, operation_context, token, from, state) do
-    task = Task.async(fn ->
-      case operation_type do
-        :create_issue ->
-          execute_create_issue_operation(operation_context.params, token, state)
+    task =
+      Task.async(fn ->
+        case operation_type do
+          :create_issue ->
+            execute_create_issue_operation(operation_context.params, token, state)
 
-        :create_session_issue ->
-          result = execute_create_issue_operation(operation_context.params, token, state)
-          # Also store session mapping in blackboard
-          if match?({:ok, _}, result) do
-            {:ok, issue} = result
-            store_session_mapping(operation_context, issue)
-          end
-          result
+          :create_session_issue ->
+            result = execute_create_issue_operation(operation_context.params, token, state)
+            # Also store session mapping in blackboard
+            if match?({:ok, _}, result) do
+              {:ok, issue} = result
+              store_session_mapping(operation_context, issue)
+            end
 
-        _ ->
-          {:error, :unknown_operation}
-      end
-    end)
+            result
+
+          _ ->
+            {:error, :unknown_operation}
+        end
+      end)
 
     # Store from reference for reply
     Process.put({:caller, task.ref}, from)
@@ -407,7 +414,9 @@ defmodule Prismatic.GitLab.Orchestrator do
     # Update metrics
     new_metrics = update_operation_metrics(state.metrics, operation_context.type, :error)
 
-    Logger.error("[Orchestrator] Operation failed: #{operation_context.type} - #{sanitize_error(reason)}")
+    Logger.error(
+      "[Orchestrator] Operation failed: #{operation_context.type} - #{sanitize_error(reason)}"
+    )
 
     {:noreply, %{state | active_operations: new_operations, metrics: new_metrics}}
   end
@@ -477,7 +486,8 @@ defmodule Prismatic.GitLab.Orchestrator do
     }
 
     try do
-      Blackboard.put(@sessions_frame, operation_context.session_id, session_entry, ttl: 86400)  # 24 hours
+      # 24 hours
+      Blackboard.put(@sessions_frame, operation_context.session_id, session_entry, ttl: 86400)
     rescue
       error ->
         Logger.debug("[Orchestrator] Could not store session mapping: #{inspect(error)}")
@@ -512,7 +522,8 @@ defmodule Prismatic.GitLab.Orchestrator do
     timestamp = DateTime.utc_now() |> DateTime.to_date() |> Date.to_string()
 
     %{
-      title: "[Session] #{timestamp}: #{Map.get(operation_context, :description, "Claude Code Session")}",
+      title:
+        "[Session] #{timestamp}: #{Map.get(operation_context, :description, "Claude Code Session")}",
       description: """
       # Claude Code Session Tracking
 
@@ -553,7 +564,8 @@ defmodule Prismatic.GitLab.Orchestrator do
 
   defp add_comment_to_issue_async(gitlab_iid, comment, token, state) do
     Task.async(fn ->
-      url = "https://gitlab.com/api/v4/projects/#{encode_project_id(state.project_id)}/issues/#{gitlab_iid}/notes"
+      url =
+        "https://gitlab.com/api/v4/projects/#{encode_project_id(state.project_id)}/issues/#{gitlab_iid}/notes"
 
       headers = [
         {"PRIVATE-TOKEN", token},
@@ -612,12 +624,13 @@ defmodule Prismatic.GitLab.Orchestrator do
   defp update_operation_metrics(metrics, operation_type, status) do
     case status do
       :success ->
-        field = case operation_type do
-          :issue_create -> :issues_created
-          :session_track -> :sessions_tracked
-          :issue_sync -> :issues_synced
-          _ -> :total_operations
-        end
+        field =
+          case operation_type do
+            :issue_create -> :issues_created
+            :session_track -> :sessions_tracked
+            :issue_sync -> :issues_synced
+            _ -> :total_operations
+          end
 
         metrics
         |> Map.update!(field, &(&1 + 1))
@@ -631,8 +644,9 @@ defmodule Prismatic.GitLab.Orchestrator do
   end
 
   defp update_sync_metrics(state, synced_count) do
-    new_metrics = state.metrics
-    |> Map.update!(:issues_synced, &(&1 + synced_count))
+    new_metrics =
+      state.metrics
+      |> Map.update!(:issues_synced, &(&1 + synced_count))
 
     new_last_sync = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -650,7 +664,8 @@ defmodule Prismatic.GitLab.Orchestrator do
   end
 
   defp schedule_batch_processing do
-    Process.send_after(self(), :process_batch_queue, 30_000)  # Every 30 seconds
+    # Every 30 seconds
+    Process.send_after(self(), :process_batch_queue, 30_000)
   end
 
   defp generate_session_id do

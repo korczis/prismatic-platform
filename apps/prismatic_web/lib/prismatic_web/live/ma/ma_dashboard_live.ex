@@ -56,7 +56,8 @@ defmodule PrismaticWeb.MA.MADashboardLive do
 
     sorted_deals = sort_deals(socket.assigns.deals, String.to_existing_atom(sort_by), new_direction)
 
-    {:noreply, assign(socket, deals: sorted_deals, sort_by: String.to_existing_atom(sort_by), sort_direction: new_direction)}
+    {:noreply,
+     assign(socket, deals: sorted_deals, sort_by: String.to_existing_atom(sort_by), sort_direction: new_direction)}
   end
 
   @impl true
@@ -109,8 +110,8 @@ defmodule PrismaticWeb.MA.MADashboardLive do
                 New Deal
               </button>
             </div>
-
-            <!-- Dashboard Metrics -->
+            
+    <!-- Dashboard Metrics -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <.metric_card
                 title="Active Deals"
@@ -140,8 +141,8 @@ defmodule PrismaticWeb.MA.MADashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Filters and Deal List -->
+      
+    <!-- Filters and Deal List -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Filters Card -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow mb-6">
@@ -200,8 +201,8 @@ defmodule PrismaticWeb.MA.MADashboardLive do
             </form>
           </div>
         </div>
-
-        <!-- Deal Table -->
+        
+    <!-- Deal Table -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -262,23 +263,23 @@ defmodule PrismaticWeb.MA.MADashboardLive do
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div>
                         <div class="text-sm font-medium text-gray-900 dark:text-white">
-                          <%= deal.code_name %>
+                          {deal.code_name}
                         </div>
                         <div class="text-sm text-gray-500 dark:text-gray-400">
-                          <%= deal.deal_type %>
+                          {deal.deal_type}
                         </div>
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="text-sm text-gray-900 dark:text-white">
-                        <%= deal.target_company %>
+                        {deal.target_company}
                       </div>
                       <div class="text-sm text-gray-500 dark:text-gray-400">
-                        <%= deal.industry %>
+                        {deal.industry}
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                      $<%= format_millions(deal.deal_value) %>M
+                      ${format_millions(deal.deal_value)}M
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <.ma_status_badge status={deal.status} />
@@ -320,11 +321,11 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-600 dark:text-gray-400"><%= @title %></p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @value %></p>
+          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{@title}</p>
+          <p class="text-2xl font-bold text-gray-900 dark:text-white">{@value}</p>
         </div>
         <div class={"h-12 w-12 rounded-lg flex items-center justify-center #{metric_icon_color(@color)}"}>
-          <%= render_metric_icon(@icon) %>
+          {render_metric_icon(@icon)}
         </div>
       </div>
     </div>
@@ -356,7 +357,12 @@ defmodule PrismaticWeb.MA.MADashboardLive do
 
     ~H"""
     <svg class="h-6 w-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+      />
     </svg>
     """
   end
@@ -376,7 +382,12 @@ defmodule PrismaticWeb.MA.MADashboardLive do
 
     ~H"""
     <svg class="h-6 w-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+      />
     </svg>
     """
   end
@@ -392,17 +403,29 @@ defmodule PrismaticWeb.MA.MADashboardLive do
 
     ~H"""
     <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{@color}"}>
-      <%= @text %>
+      {@text}
     </span>
     """
   end
 
-  defp status_display(:screening), do: {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200", "Screening"}
-  defp status_display(:preliminary), do: {"bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200", "Preliminary DD"}
-  defp status_display(:comprehensive), do: {"bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200", "Comprehensive DD"}
-  defp status_display(:closing), do: {"bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200", "Closing"}
-  defp status_display(:integration), do: {"bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200", "Integration"}
-  defp status_display(:completed), do: {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", "Completed"}
+  defp status_display(:screening),
+    do: {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200", "Screening"}
+
+  defp status_display(:preliminary),
+    do: {"bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200", "Preliminary DD"}
+
+  defp status_display(:comprehensive),
+    do: {"bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200", "Comprehensive DD"}
+
+  defp status_display(:closing),
+    do: {"bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200", "Closing"}
+
+  defp status_display(:integration),
+    do: {"bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200", "Integration"}
+
+  defp status_display(:completed),
+    do: {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", "Completed"}
+
   defp status_display(_), do: {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200", "Unknown"}
 
   # Component: Risk Badge
@@ -414,7 +437,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
 
     ~H"""
     <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{@color}"}>
-      <%= @text %>
+      {@text}
     </span>
     """
   end
@@ -438,7 +461,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
         >
         </div>
       </div>
-      <span class="text-xs text-gray-600 dark:text-gray-400"><%= @percentage %>%</span>
+      <span class="text-xs text-gray-600 dark:text-gray-400">{@percentage}%</span>
     </div>
     """
   end
@@ -514,10 +537,10 @@ defmodule PrismaticWeb.MA.MADashboardLive do
   defp filter_by_risk_level(deals, :all), do: deals
   defp filter_by_risk_level(deals, risk_level), do: Enum.filter(deals, &(&1.risk_level == risk_level))
 
-  defp sort_deals(deals, :code_name, direction), do: Enum.sort_by(deals, &(&1.code_name), direction)
-  defp sort_deals(deals, :target_company, direction), do: Enum.sort_by(deals, &(&1.target_company), direction)
+  defp sort_deals(deals, :code_name, direction), do: Enum.sort_by(deals, & &1.code_name, direction)
+  defp sort_deals(deals, :target_company, direction), do: Enum.sort_by(deals, & &1.target_company, direction)
   defp sort_deals(deals, :deal_value, direction), do: Enum.sort_by(deals, &Decimal.to_float(&1.deal_value), direction)
-  defp sort_deals(deals, :progress, direction), do: Enum.sort_by(deals, &(&1.progress_percentage), direction)
+  defp sort_deals(deals, :progress, direction), do: Enum.sort_by(deals, & &1.progress_percentage, direction)
   defp sort_deals(deals, _field, _direction), do: deals
 
   defp parse_filter_atom("all"), do: :all

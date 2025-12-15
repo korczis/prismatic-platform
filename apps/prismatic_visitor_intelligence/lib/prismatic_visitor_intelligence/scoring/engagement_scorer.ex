@@ -88,17 +88,17 @@ defmodule PrismaticVisitorIntelligence.Scoring.EngagementScorer do
   """
   @spec calculate_session_score(map()) :: float()
   def calculate_session_score(session) do
-    events = session[:events] || []
-    page_views = session[:page_views] || length(events)
-    total_time = session[:total_time_seconds] || 0
-    unique_pages = session[:unique_pages] || page_views
+    events = Map.get(session, :events, [])
+    page_views = Map.get(session, :page_views) || length(events)
+    total_time = Map.get(session, :total_time_seconds, 0)
+    unique_pages = Map.get(session, :unique_pages) || page_views
 
     base_score = calculate(%{
       page_views: page_views,
       time_on_site_seconds: total_time,
       unique_pages: unique_pages,
-      is_returning: session[:is_returning],
-      pages_visited: Enum.map(events, & &1[:page_url])
+      is_returning: Map.get(session, :is_returning),
+      pages_visited: Enum.map(events, &Map.get(&1, :page_url))
     })
 
     # Bonus for multi-page sessions
@@ -121,7 +121,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.EngagementScorer do
   # Private scoring functions
 
   defp score_page_views(event) do
-    page_views = event[:page_views] || 1
+    page_views = Map.get(event, :page_views, 1)
 
     cond do
       page_views >= 10 -> 1.0
@@ -133,7 +133,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.EngagementScorer do
   end
 
   defp score_time_on_site(event) do
-    seconds = event[:time_on_site_seconds] || event[:total_time_seconds] || 0
+    seconds = Map.get(event, :time_on_site_seconds) || Map.get(event, :total_time_seconds, 0)
 
     cond do
       seconds >= 600 -> 1.0    # 10+ minutes
@@ -146,7 +146,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.EngagementScorer do
   end
 
   defp score_scroll_depth(event) do
-    depth = event[:scroll_depth_percent] || 0
+    depth = Map.get(event, :scroll_depth_percent, 0)
 
     cond do
       depth >= 90 -> 1.0
@@ -158,9 +158,9 @@ defmodule PrismaticVisitorIntelligence.Scoring.EngagementScorer do
   end
 
   defp score_interactions(event) do
-    clicks = event[:click_count] || 0
-    forms = event[:form_interactions] || 0
-    downloads = event[:downloads] || 0
+    clicks = Map.get(event, :click_count, 0)
+    forms = Map.get(event, :form_interactions, 0)
+    downloads = Map.get(event, :downloads, 0)
 
     total_interactions = clicks + (forms * 3) + (downloads * 5)
 
@@ -174,8 +174,8 @@ defmodule PrismaticVisitorIntelligence.Scoring.EngagementScorer do
   end
 
   defp score_return_visits(event) do
-    if event[:is_returning] == true do
-      visit_count = event[:visit_count] || 2
+    if Map.get(event, :is_returning) == true do
+      visit_count = Map.get(event, :visit_count, 2)
 
       cond do
         visit_count >= 5 -> 1.0
@@ -189,7 +189,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.EngagementScorer do
   end
 
   defp score_high_value_pages(event) do
-    pages = event[:pages_visited] || [event[:page_url]]
+    pages = event[:pages_visited] || [Map.get(event, :page_url)]
     pages = List.wrap(pages)
 
     high_value_count =
@@ -208,7 +208,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.EngagementScorer do
   end
 
   defp score_referrer(event) do
-    referrer = event[:referrer] || event[:referrer_domain]
+    referrer = event[:referrer] || Map.get(event, :referrer_domain)
 
     if is_binary(referrer) do
       domain = extract_domain(referrer)

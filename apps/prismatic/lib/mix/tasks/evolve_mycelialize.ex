@@ -87,7 +87,11 @@ defmodule Mix.Tasks.EvolveMycelialize do
     Mix.shell().info("")
     Mix.shell().info("Mode: #{mode}")
     Mix.shell().info("Scope: #{scope}")
-    Mix.shell().info("Intelligence Level: #{intelligence_level} (#{intelligence_multiplier(intelligence_level)}x amplification)")
+
+    Mix.shell().info(
+      "Intelligence Level: #{intelligence_level} (#{intelligence_multiplier(intelligence_level)}x amplification)"
+    )
+
     Mix.shell().info("Dry Run: #{dry_run}")
     Mix.shell().info("")
 
@@ -216,7 +220,11 @@ defmodule Mix.Tasks.EvolveMycelialize do
     Mix.shell().info("Propagation Phase:")
     Mix.shell().info("  Patterns Propagated: #{Map.get(propagation, :patterns_discovered, 0)}")
     Mix.shell().info("  Success Rate: #{format_percent(Map.get(propagation, :success_rate, 0))}")
-    Mix.shell().info("  Network Health: #{format_percent(Map.get(propagation, :network_health, 0))}")
+
+    Mix.shell().info(
+      "  Network Health: #{format_percent(Map.get(propagation, :network_health, 0))}"
+    )
+
     Mix.shell().info("")
 
     # Emergence results
@@ -241,8 +249,15 @@ defmodule Mix.Tasks.EvolveMycelialize do
     # Synthesis
     synthesis = Map.get(result, :synthesis, %{})
     Mix.shell().info("Intelligence Synthesis:")
-    Mix.shell().info("  Fusion Effectiveness: #{format_percent(Map.get(synthesis, :fusion_effectiveness, 0))}")
-    Mix.shell().info("  Intelligence Gain: +#{format_percent(Map.get(synthesis, :intelligence_gain, 0))}")
+
+    Mix.shell().info(
+      "  Fusion Effectiveness: #{format_percent(Map.get(synthesis, :fusion_effectiveness, 0))}"
+    )
+
+    Mix.shell().info(
+      "  Intelligence Gain: +#{format_percent(Map.get(synthesis, :intelligence_gain, 0))}"
+    )
+
     Mix.shell().info("  Quality Preserved: #{Map.get(synthesis, :quality_preserved, true)}")
     Mix.shell().info("")
 
@@ -262,7 +277,10 @@ defmodule Mix.Tasks.EvolveMycelialize do
     # Timing
     duration_ms = Map.get(result, :total_duration_ms, 0)
     Mix.shell().info("Duration: #{format_duration(duration_ms)}")
-    Mix.shell().info("Steroids Effectiveness: #{format_percent(Map.get(result, :steroids_effectiveness, 0))}")
+
+    Mix.shell().info(
+      "Steroids Effectiveness: #{format_percent(Map.get(result, :steroids_effectiveness, 0))}"
+    )
   end
 
   defp format_percent(value) when is_float(value), do: "#{Float.round(value * 100, 1)}%"

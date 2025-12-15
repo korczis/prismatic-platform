@@ -83,13 +83,13 @@ defmodule Mix.Tasks.Quality.All do
     start_time = System.monotonic_time(:millisecond)
 
     # Run auto-fix first if requested
-    if opts[:fix] do
+    if Map.get(opts, :fix) do
       run_auto_fixes(opts)
     end
 
     # Run quality checks
     results =
-      if opts[:sequential] do
+      if Map.get(opts, :sequential) do
         run_sequential_checks(opts)
       else
         run_parallel_checks(opts)
@@ -104,7 +104,7 @@ defmodule Mix.Tasks.Quality.All do
     # Calculate and return exit code
     exit_code = calculate_exit_code(results, opts)
 
-    if exit_code != 0 && opts[:ci] do
+    if exit_code != 0 && Map.get(opts, :ci) do
       exit({:shutdown, exit_code})
     end
 
@@ -161,7 +161,7 @@ defmodule Mix.Tasks.Quality.All do
     ]
 
     slow_checks =
-      if opts[:fast] do
+      if Map.get(opts, :fast) do
         []
       else
         [
@@ -180,7 +180,7 @@ defmodule Mix.Tasks.Quality.All do
 
     # Run slow checks in parallel (if not skipped)
     slow_results =
-      if opts[:fast] do
+      if Map.get(opts, :fast) do
         %{}
       else
         Mix.shell().info("  Group 3: Slow checks (parallel)")
@@ -235,7 +235,7 @@ defmodule Mix.Tasks.Quality.All do
         {:compilation_prod, fn _ -> check_compilation(:prod) end},
         {:typespec_coverage, &check_typespec_coverage/1}
       ] ++
-        if opts[:fast] do
+        if Map.get(opts, :fast) do
           []
         else
           [
@@ -529,7 +529,7 @@ defmodule Mix.Tasks.Quality.All do
       end
 
     duration_str =
-      if opts[:verbose] && Map.has_key?(result, :duration_ms) do
+      if Map.get(opts, :verbose) && Map.has_key?(result, :duration_ms) do
         " (#{result.duration_ms}ms)"
       else
         ""
@@ -565,7 +565,7 @@ defmodule Mix.Tasks.Quality.All do
     Mix.shell().info("")
     Mix.shell().info("  Total Time: #{total_time}ms")
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Mix.shell().info("")
       Mix.shell().info("  Breakdown by check:")
 

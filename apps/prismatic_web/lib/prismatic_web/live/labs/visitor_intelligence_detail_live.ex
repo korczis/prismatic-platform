@@ -82,10 +82,10 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
   @impl true
   def handle_info({:visitor_event, event}, socket) do
     if get_event_visitor_id(event) == socket.assigns.visitor_id do
-      live_events = [event | socket.assigns.live_events] |> Enum.take(100)
+      live_events = Enum.take([event | socket.assigns.live_events], 100)
 
       # Recalculate stats with new event
-      all_events = [event | socket.assigns.events] |> Enum.take(200)
+      all_events = Enum.take([event | socket.assigns.events], 200)
       event_stats = calculate_event_stats(all_events)
 
       {:noreply,
@@ -151,13 +151,19 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <ol class="flex items-center space-x-2 text-sm">
             <li>
-              <a href="/labs" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+              <a
+                href="/labs"
+                class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+              >
                 Labs
               </a>
             </li>
             <li class="flex items-center">
               <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-400 mx-2" />
-              <a href="/labs/visitor-intelligence/demo" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+              <a
+                href="/labs/visitor-intelligence/demo"
+                class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+              >
                 Visitor Intelligence
               </a>
             </li>
@@ -168,8 +174,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </ol>
         </div>
       </nav>
-
-      <!-- Header -->
+      
+    <!-- Header -->
       <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
         <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between flex-wrap gap-4">
@@ -179,7 +185,10 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                 class="group p-2.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-all duration-300"
                 aria-label="Back to Labs"
               >
-                <.icon name="hero-arrow-left" class="w-5 h-5 text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-white transition-colors" />
+                <.icon
+                  name="hero-arrow-left"
+                  class="w-5 h-5 text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-white transition-colors"
+                />
               </a>
 
               <div class="p-3 bg-cyan-100 dark:bg-cyan-900/30 rounded-xl">
@@ -202,12 +211,15 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                     aria-label="Copy visitor ID to clipboard"
                   >
                     <span class="font-mono text-sm truncate max-w-[200px] sm:max-w-[300px]">
-                      <%= String.slice(@visitor_id, 0, 28) %><%= if String.length(@visitor_id) > 28, do: "...", else: "" %>
+                      {String.slice(@visitor_id, 0, 28)}{if String.length(@visitor_id) > 28, do: "...", else: ""}
                     </span>
                     <%= if @copied_field == "visitor_id" do %>
                       <.icon name="hero-check" class="w-4 h-4 text-green-500" />
                     <% else %>
-                      <.icon name="hero-clipboard-document" class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <.icon
+                        name="hero-clipboard-document"
+                        class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity"
+                      />
                     <% end %>
                   </button>
                 </div>
@@ -217,11 +229,10 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
             <div class="flex items-center gap-3">
               <!-- Last updated indicator -->
               <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded-lg text-xs text-gray-500 dark:text-gray-400">
-                <.icon name="hero-clock" class="w-3.5 h-3.5" />
-                Updated <%= format_time_ago(@last_updated) %>
+                <.icon name="hero-clock" class="w-3.5 h-3.5" /> Updated {format_time_ago(@last_updated)}
               </div>
-
-              <!-- Refresh button -->
+              
+    <!-- Refresh button -->
               <button
                 phx-click="refresh_data"
                 class="p-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-all duration-300 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none"
@@ -230,9 +241,13 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               >
                 <.icon name="hero-arrow-path" class="w-5 h-5" />
               </button>
-
-              <!-- Live status indicator -->
-              <div class="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg" role="status" aria-live="polite">
+              
+    <!-- Live status indicator -->
+              <div
+                class="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg"
+                role="status"
+                aria-live="polite"
+              >
                 <span class="relative flex h-2.5 w-2.5" aria-hidden="true">
                   <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
                   <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
@@ -243,8 +258,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </div>
         </div>
       </header>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <main class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
         <!-- Stats Overview Cards -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
@@ -255,66 +270,95 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               <.icon name="hero-shield-exclamation" class={"w-5 h-5 #{risk_color(@risk_score)}"} />
             </div>
             <div class="flex items-baseline gap-1">
-              <span class={"text-3xl font-bold #{risk_color(@risk_score)}"}><%= @risk_score %></span>
+              <span class={"text-3xl font-bold #{risk_color(@risk_score)}"}>{@risk_score}</span>
               <span class="text-gray-500 dark:text-gray-400 text-sm">/100</span>
             </div>
-            <div class="mt-2 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={@risk_score} aria-valuemin="0" aria-valuemax="100">
-              <div class={"h-full rounded-full transition-all duration-1000 #{risk_bar_color(@risk_score)}"} style={"width: #{@risk_score}%"}></div>
+            <div
+              class="mt-2 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
+              role="progressbar"
+              aria-valuenow={@risk_score}
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div
+                class={"h-full rounded-full transition-all duration-1000 #{risk_bar_color(@risk_score)}"}
+                style={"width: #{@risk_score}%"}
+              >
+              </div>
             </div>
           </div>
-
-          <!-- Uniqueness Score -->
+          
+    <!-- Uniqueness Score -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow duration-300">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Uniqueness</span>
               <.icon name="hero-finger-print" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
             </div>
             <div class="flex items-baseline gap-1">
-              <span class="text-3xl font-bold text-cyan-600 dark:text-cyan-400"><%= @uniqueness_score %></span>
+              <span class="text-3xl font-bold text-cyan-600 dark:text-cyan-400">{@uniqueness_score}</span>
               <span class="text-gray-500 dark:text-gray-400 text-sm">%</span>
             </div>
-            <div class="mt-2 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={@uniqueness_score} aria-valuemin="0" aria-valuemax="100">
-              <div class="h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full transition-all duration-1000" style={"width: #{@uniqueness_score}%"}></div>
+            <div
+              class="mt-2 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
+              role="progressbar"
+              aria-valuenow={@uniqueness_score}
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div
+                class="h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full transition-all duration-1000"
+                style={"width: #{@uniqueness_score}%"}
+              >
+              </div>
             </div>
           </div>
-
-          <!-- Total Events -->
+          
+    <!-- Total Events -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow duration-300">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total Events</span>
+              <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                Total Events
+              </span>
               <.icon name="hero-bolt" class="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
             <div class="flex items-baseline gap-1">
-              <span class="text-3xl font-bold text-green-600 dark:text-green-400"><%= length(@events) + length(@live_events) %></span>
+              <span class="text-3xl font-bold text-green-600 dark:text-green-400">
+                {length(@events) + length(@live_events)}
+              </span>
             </div>
             <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-              <span class="text-green-600 dark:text-green-400"><%= length(@live_events) %></span> live
-              /
-              <span><%= length(@events) %></span> historical
+              <span class="text-green-600 dark:text-green-400">{length(@live_events)}</span> live
+              / <span>{length(@events)}</span> historical
             </div>
           </div>
-
-          <!-- Fingerprints -->
+          
+    <!-- Fingerprints -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow duration-300">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Fingerprints</span>
+              <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                Fingerprints
+              </span>
               <.icon name="hero-cpu-chip" class="w-5 h-5 text-purple-600 dark:text-purple-400" />
             </div>
             <div class="flex items-baseline gap-1">
-              <span class="text-3xl font-bold text-purple-600 dark:text-purple-400"><%= length(@fingerprints) %></span>
+              <span class="text-3xl font-bold text-purple-600 dark:text-purple-400">{length(@fingerprints)}</span>
             </div>
             <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
               <%= if length(@fingerprints) > 0 do %>
-                <%= map_size(hd(@fingerprints).components || %{}) %> components captured
+                {map_size(hd(@fingerprints).components || %{})} components captured
               <% else %>
                 No fingerprint data
               <% end %>
             </div>
           </div>
         </div>
-
-        <!-- Tab Navigation -->
-        <div class="flex items-center gap-1 p-1 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-6 overflow-x-auto" role="tablist" aria-label="Visitor detail tabs">
+        
+    <!-- Tab Navigation -->
+        <div
+          class="flex items-center gap-1 p-1 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-6 overflow-x-auto"
+          role="tablist"
+          aria-label="Visitor detail tabs"
+        >
           <%= for {tab_id, tab_label, tab_icon} <- [
             {"overview", "Overview", "hero-squares-2x2"},
             {"fingerprint", "Fingerprint", "hero-finger-print"},
@@ -330,28 +374,27 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               class={"flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 whitespace-nowrap focus:ring-2 focus:ring-cyan-500 focus:outline-none #{if @active_tab == tab_id, do: "bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 shadow-sm", else: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}"}
             >
               <.icon name={tab_icon} class="w-4 h-4" />
-              <%= tab_label %>
+              {tab_label}
             </button>
           <% end %>
         </div>
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <div class="space-y-6">
           <%= case @active_tab do %>
             <% "overview" -> %>
-              <%= render_overview_tab(assigns) %>
+              {render_overview_tab(assigns)}
             <% "fingerprint" -> %>
-              <%= render_fingerprint_tab(assigns) %>
+              {render_fingerprint_tab(assigns)}
             <% "events" -> %>
-              <%= render_events_tab(assigns) %>
+              {render_events_tab(assigns)}
             <% "raw" -> %>
-              <%= render_raw_data_tab(assigns) %>
+              {render_raw_data_tab(assigns)}
             <% _ -> %>
-              <%= render_overview_tab(assigns) %>
+              {render_overview_tab(assigns)}
           <% end %>
         </div>
       </main>
-
     </div>
     """
   end
@@ -369,16 +412,17 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
           <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
             <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <.icon name="hero-identification" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
-              Visitor Profile
+              <.icon name="hero-identification" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" /> Visitor Profile
             </h2>
           </div>
           <div class="p-6 space-y-4">
             <div>
-              <label class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium">Full Visitor ID</label>
+              <label class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium">
+                Full Visitor ID
+              </label>
               <div class="mt-2 group relative">
                 <div class="font-mono text-xs text-cyan-700 dark:text-cyan-300 bg-gray-100 dark:bg-gray-900/50 px-4 py-3 rounded-lg break-all border border-gray-200 dark:border-gray-700">
-                  <%= @visitor_id %>
+                  {@visitor_id}
                 </div>
                 <button
                   phx-click="copy_to_clipboard"
@@ -411,26 +455,25 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                 </div>
               </div>
 
-              <%= if @visitor_data[:last_seen_at] do %>
+              <%= if Map.get(@visitor_data, :last_seen_at) do %>
                 <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
                   <div class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Last Activity</div>
                   <div class="flex items-center gap-2 text-gray-700 dark:text-gray-300">
                     <.icon name="hero-clock" class="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                    <%= format_timestamp(@visitor_data[:last_seen_at]) %>
+                    {format_timestamp(Map.get(@visitor_data, :last_seen_at))}
                   </div>
                 </div>
               <% end %>
             <% end %>
           </div>
         </div>
-
-        <!-- Fingerprint Summary Card -->
+        
+    <!-- Fingerprint Summary Card -->
         <%= if length(@fingerprints) > 0 do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                <.icon name="hero-finger-print" class="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                Fingerprint Summary
+                <.icon name="hero-finger-print" class="w-5 h-5 text-purple-600 dark:text-purple-400" /> Fingerprint Summary
               </h2>
             </div>
             <div class="p-6">
@@ -438,10 +481,12 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                 <div class="space-y-4">
                   <!-- Hash -->
                   <div>
-                    <label class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium">Hash</label>
+                    <label class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium">
+                      Hash
+                    </label>
                     <div class="mt-2 group relative">
                       <div class="font-mono text-xs text-purple-700 dark:text-purple-300 bg-gray-100 dark:bg-gray-900/50 px-4 py-3 rounded-lg break-all border border-gray-200 dark:border-gray-700">
-                        <%= fp.hash || "N/A" %>
+                        {fp.hash || "N/A"}
                       </div>
                       <%= if fp.hash do %>
                         <button
@@ -460,14 +505,22 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                       <% end %>
                     </div>
                   </div>
-
-                  <!-- Entropy Gauge -->
+                  
+    <!-- Entropy Gauge -->
                   <div>
                     <div class="flex items-center justify-between mb-2">
-                      <label class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium">Entropy</label>
-                      <span class="text-sm font-mono text-purple-600 dark:text-purple-400"><%= fp.entropy || 0 %> bits</span>
+                      <label class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium">
+                        Entropy
+                      </label>
+                      <span class="text-sm font-mono text-purple-600 dark:text-purple-400">{fp.entropy || 0} bits</span>
                     </div>
-                    <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={fp.entropy || 0} aria-valuemin="0" aria-valuemax="50">
+                    <div
+                      class="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
+                      role="progressbar"
+                      aria-valuenow={fp.entropy || 0}
+                      aria-valuemin="0"
+                      aria-valuemax="50"
+                    >
                       <div
                         class="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-rose-500 rounded-full transition-all duration-1000"
                         style={"width: #{min((fp.entropy || 0) * 2, 100)}%"}
@@ -479,15 +532,17 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                       <span>High</span>
                     </div>
                   </div>
-
-                  <!-- Component Count -->
+                  
+    <!-- Component Count -->
                   <div class="grid grid-cols-2 gap-3">
                     <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-3 border border-gray-200 dark:border-gray-700 text-center">
-                      <div class="text-2xl font-bold text-purple-600 dark:text-purple-400"><%= map_size(fp.components || %{}) %></div>
+                      <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                        {map_size(fp.components || %{})}
+                      </div>
                       <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Components</div>
                     </div>
                     <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-3 border border-gray-200 dark:border-gray-700 text-center">
-                      <div class="text-2xl font-bold text-cyan-600 dark:text-cyan-400"><%= @uniqueness_score %>%</div>
+                      <div class="text-2xl font-bold text-cyan-600 dark:text-cyan-400">{@uniqueness_score}%</div>
                       <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Uniqueness</div>
                     </div>
                   </div>
@@ -495,8 +550,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                   <%= if fp.timestamp do %>
                     <div class="pt-3 border-t border-gray-200 dark:border-gray-700">
                       <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                        <.icon name="hero-clock" class="w-3.5 h-3.5" />
-                        Captured <%= format_timestamp(fp.timestamp) %>
+                        <.icon name="hero-clock" class="w-3.5 h-3.5" /> Captured {format_timestamp(fp.timestamp)}
                       </div>
                     </div>
                   <% end %>
@@ -514,21 +568,26 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Middle Column: Live Events -->
+      
+    <!-- Middle Column: Live Events -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 flex items-center justify-between">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-            <.icon name="hero-bolt" class="w-5 h-5 text-green-600 dark:text-green-400" />
-            Live Events
+            <.icon name="hero-bolt" class="w-5 h-5 text-green-600 dark:text-green-400" /> Live Events
           </h2>
           <%= if length(@live_events) > 0 do %>
             <span class="px-2.5 py-1 text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full border border-green-200 dark:border-green-800">
-              <%= length(@live_events) %> new
+              {length(@live_events)} new
             </span>
           <% end %>
         </div>
-        <div class="p-4 max-h-[600px] overflow-y-auto" style="scrollbar-width: thin; scrollbar-color: rgb(34 197 94 / 0.3) transparent;" role="log" aria-live="polite" aria-label="Live events feed">
+        <div
+          class="p-4 max-h-[600px] overflow-y-auto"
+          style="scrollbar-width: thin; scrollbar-color: rgb(34 197 94 / 0.3) transparent;"
+          role="log"
+          aria-live="polite"
+          aria-label="Live events feed"
+        >
           <%= if length(@live_events) == 0 do %>
             <div class="text-center py-12">
               <div class="w-16 h-16 bg-gray-100 dark:bg-gray-900/50 rounded-full flex items-center justify-center mx-auto border border-gray-200 dark:border-gray-700">
@@ -540,19 +599,19 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           <% else %>
             <div class="space-y-3">
               <%= for {event, _index} <- Enum.with_index(@live_events) do %>
-                <div class={"bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 border-l-4 #{event_border_color(event[:type] || event.type)} border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-shadow"}>
+                <div class={"bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 border-l-4 #{event_border_color(Map.get(event, :type) || event.type)} border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-shadow"}>
                   <div class="flex items-center justify-between mb-2">
-                    <span class={"inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium #{event_type_badge(event[:type] || event.type)}"}>
-                      <%= event_type_icon(event[:type] || event.type) %>
-                      <%= event[:type] || event.type %>
+                    <span class={"inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium #{event_type_badge(Map.get(event, :type) || event.type)}"}>
+                      {event_type_icon(Map.get(event, :type) || event.type)}
+                      {Map.get(event, :type) || event.type}
                     </span>
                     <span class="text-xs text-gray-500 dark:text-gray-400">
-                      <%= format_time_ago(event[:timestamp] || event.timestamp) %>
+                      {format_time_ago(Map.get(event, :timestamp) || event.timestamp)}
                     </span>
                   </div>
-                  <%= if event[:data] || event.data do %>
+                  <%= if Map.get(event, :data) || event.data do %>
                     <div class="text-xs text-gray-600 dark:text-gray-400 font-mono truncate">
-                      <%= format_event_data(event[:data] || event.data) %>
+                      {format_event_data(Map.get(event, :data) || event.data)}
                     </div>
                   <% end %>
                 </div>
@@ -561,19 +620,21 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Right Column: Event History -->
+      
+    <!-- Right Column: Event History -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 flex items-center justify-between">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-            <.icon name="hero-clock" class="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            Event History
+            <.icon name="hero-clock" class="w-5 h-5 text-blue-600 dark:text-blue-400" /> Event History
           </h2>
           <span class="px-2.5 py-1 text-xs font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">
-            <%= length(@events) %> total
+            {length(@events)} total
           </span>
         </div>
-        <div class="p-4 max-h-[600px] overflow-y-auto" style="scrollbar-width: thin; scrollbar-color: rgb(59 130 246 / 0.3) transparent;">
+        <div
+          class="p-4 max-h-[600px] overflow-y-auto"
+          style="scrollbar-width: thin; scrollbar-color: rgb(59 130 246 / 0.3) transparent;"
+        >
           <%= if length(@events) == 0 do %>
             <div class="text-center py-12">
               <div class="w-16 h-16 bg-gray-100 dark:bg-gray-900/50 rounded-full flex items-center justify-center mx-auto border border-gray-200 dark:border-gray-700">
@@ -589,8 +650,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               <div class="flex flex-wrap gap-2">
                 <%= for {type, count} <- @event_stats.by_type do %>
                   <span class={"inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs #{event_type_badge(type)}"}>
-                    <%= type %>
-                    <span class="opacity-60"><%= count %></span>
+                    {type}
+                    <span class="opacity-60">{count}</span>
                   </span>
                 <% end %>
               </div>
@@ -601,15 +662,15 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                 <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-3 hover:shadow-sm transition-shadow border border-gray-200 dark:border-gray-700">
                   <div class="flex items-center justify-between mb-1.5">
                     <span class={"inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium #{event_type_badge(event.type)}"}>
-                      <%= event.type %>
+                      {event.type}
                     </span>
                     <span class="text-xs text-gray-500 dark:text-gray-400">
-                      <%= format_timestamp(event.timestamp) %>
+                      {format_timestamp(event.timestamp)}
                     </span>
                   </div>
                   <%= if event.data do %>
                     <div class="text-xs text-gray-600 dark:text-gray-400 font-mono truncate">
-                      <%= format_event_data(event.data) %>
+                      {format_event_data(event.data)}
                     </div>
                   <% end %>
                 </div>
@@ -625,107 +686,110 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
   defp render_fingerprint_tab(assigns) do
     ~H"""
     <div role="tabpanel" id="tabpanel-fingerprint" aria-labelledby="tab-fingerprint">
-    <%= if length(@fingerprints) > 0 do %>
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-            <.icon name="hero-cpu-chip" class="w-5 h-5 text-purple-600 dark:text-purple-400" />
-            Fingerprint Components (Panopticlick Analysis)
-          </h2>
-          <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">
-            Browser fingerprint data collected for visitor identification and tracking uniqueness analysis.
-          </p>
-        </div>
-        <div class="p-6">
-          <%= for fp <- Enum.take(@fingerprints, 1) do %>
-            <div class="space-y-6">
-              <%= for {category, category_keys} <- @component_categories do %>
-                <% category_components = get_category_components(fp.components || %{}, category_keys) %>
-                <%= if map_size(category_components) > 0 do %>
+      <%= if length(@fingerprints) > 0 do %>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+              <.icon name="hero-cpu-chip" class="w-5 h-5 text-purple-600 dark:text-purple-400" />
+              Fingerprint Components (Panopticlick Analysis)
+            </h2>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">
+              Browser fingerprint data collected for visitor identification and tracking uniqueness analysis.
+            </p>
+          </div>
+          <div class="p-6">
+            <%= for fp <- Enum.take(@fingerprints, 1) do %>
+              <div class="space-y-6">
+                <%= for {category, category_keys} <- @component_categories do %>
+                  <% category_components = get_category_components(fp.components || %{}, category_keys) %>
+                  <%= if map_size(category_components) > 0 do %>
+                    <div>
+                      <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        {category_icon(category)}
+                        {category}
+                        <span class="text-xs font-normal text-gray-500 dark:text-gray-400">
+                          ({map_size(category_components)} items)
+                        </span>
+                      </h3>
+                      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                        <%= for {key, value} <- category_components do %>
+                          <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-shadow group">
+                            <div class="flex items-center justify-between mb-2">
+                              <label class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium">
+                                {humanize_key(key)}
+                              </label>
+                              <button
+                                phx-click="copy_to_clipboard"
+                                phx-value-value={format_component_value(value)}
+                                phx-value-field={"component_#{key}"}
+                                class="p-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded opacity-0 group-hover:opacity-100 transition-all focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                                aria-label={"Copy #{humanize_key(key)} value"}
+                              >
+                                <%= if @copied_field == "component_#{key}" do %>
+                                  <.icon name="hero-check" class="w-3 h-3 text-green-500" />
+                                <% else %>
+                                  <.icon name="hero-clipboard-document" class="w-3 h-3 text-gray-500 dark:text-gray-400" />
+                                <% end %>
+                              </button>
+                            </div>
+                            <div class="text-sm text-gray-900 dark:text-gray-200 font-mono break-all">
+                              {format_component_value(value)}
+                            </div>
+                          </div>
+                        <% end %>
+                      </div>
+                    </div>
+                  <% end %>
+                <% end %>
+                
+    <!-- Uncategorized components -->
+                <% uncategorized = get_uncategorized_components(fp.components || %{}, @component_categories) %>
+                <%= if map_size(uncategorized) > 0 do %>
                   <div>
                     <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-3 flex items-center gap-2">
-                      <%= category_icon(category) %>
-                      <%= category %>
-                      <span class="text-xs font-normal text-gray-500 dark:text-gray-400">(<%= map_size(category_components) %> items)</span>
+                      <.icon name="hero-ellipsis-horizontal-circle" class="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                      Other
+                      <span class="text-xs font-normal text-gray-500 dark:text-gray-400">
+                        ({map_size(uncategorized)} items)
+                      </span>
                     </h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                      <%= for {key, value} <- category_components do %>
-                        <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-shadow group">
-                          <div class="flex items-center justify-between mb-2">
-                            <label class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium">
-                              <%= humanize_key(key) %>
-                            </label>
-                            <button
-                              phx-click="copy_to_clipboard"
-                              phx-value-value={format_component_value(value)}
-                              phx-value-field={"component_#{key}"}
-                              class="p-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded opacity-0 group-hover:opacity-100 transition-all focus:ring-2 focus:ring-purple-500 focus:outline-none"
-                              aria-label={"Copy #{humanize_key(key)} value"}
-                            >
-                              <%= if @copied_field == "component_#{key}" do %>
-                                <.icon name="hero-check" class="w-3 h-3 text-green-500" />
-                              <% else %>
-                                <.icon name="hero-clipboard-document" class="w-3 h-3 text-gray-500 dark:text-gray-400" />
-                              <% end %>
-                            </button>
-                          </div>
+                      <%= for {key, value} <- uncategorized do %>
+                        <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-shadow">
+                          <label class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium block mb-2">
+                            {humanize_key(key)}
+                          </label>
                           <div class="text-sm text-gray-900 dark:text-gray-200 font-mono break-all">
-                            <%= format_component_value(value) %>
+                            {format_component_value(value)}
                           </div>
                         </div>
                       <% end %>
                     </div>
                   </div>
                 <% end %>
-              <% end %>
-
-              <!-- Uncategorized components -->
-              <% uncategorized = get_uncategorized_components(fp.components || %{}, @component_categories) %>
-              <%= if map_size(uncategorized) > 0 do %>
-                <div>
-                  <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-3 flex items-center gap-2">
-                    <.icon name="hero-ellipsis-horizontal-circle" class="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                    Other
-                    <span class="text-xs font-normal text-gray-500 dark:text-gray-400">(<%= map_size(uncategorized) %> items)</span>
-                  </h3>
-                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                    <%= for {key, value} <- uncategorized do %>
-                      <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-shadow">
-                        <label class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium block mb-2">
-                          <%= humanize_key(key) %>
-                        </label>
-                        <div class="text-sm text-gray-900 dark:text-gray-200 font-mono break-all">
-                          <%= format_component_value(value) %>
-                        </div>
-                      </div>
-                    <% end %>
-                  </div>
-                </div>
-              <% end %>
-            </div>
-          <% end %>
+              </div>
+            <% end %>
+          </div>
         </div>
-      </div>
-    <% else %>
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-12 text-center">
-        <div class="w-20 h-20 bg-gray-100 dark:bg-gray-900/50 rounded-full flex items-center justify-center mx-auto mb-6">
-          <.icon name="hero-finger-print" class="w-10 h-10 text-gray-400 dark:text-gray-600" />
+      <% else %>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-12 text-center">
+          <div class="w-20 h-20 bg-gray-100 dark:bg-gray-900/50 rounded-full flex items-center justify-center mx-auto mb-6">
+            <.icon name="hero-finger-print" class="w-10 h-10 text-gray-400 dark:text-gray-600" />
+          </div>
+          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">No Fingerprint Data Available</h3>
+          <p class="text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+            Fingerprint components will be displayed here once captured from the visitor's browser.
+            Visit the demo page to generate fingerprint data.
+          </p>
+          <a
+            href="/labs/visitor-intelligence/demo"
+            target="_blank"
+            class="inline-flex items-center gap-2 mt-6 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors focus:ring-4 focus:ring-purple-300 dark:focus:ring-purple-800 focus:outline-none"
+          >
+            <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4" /> Open Demo Page
+          </a>
         </div>
-        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">No Fingerprint Data Available</h3>
-        <p class="text-gray-500 dark:text-gray-400 max-w-md mx-auto">
-          Fingerprint components will be displayed here once captured from the visitor's browser.
-          Visit the demo page to generate fingerprint data.
-        </p>
-        <a
-          href="/labs/visitor-intelligence/demo"
-          target="_blank"
-          class="inline-flex items-center gap-2 mt-6 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors focus:ring-4 focus:ring-purple-300 dark:focus:ring-purple-800 focus:outline-none"
-        >
-          <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4" />
-          Open Demo Page
-        </a>
-      </div>
-    <% end %>
+      <% end %>
     </div>
     """
   end
@@ -736,13 +800,15 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
       <!-- Event Stats Sidebar -->
       <div class="lg:col-span-1 space-y-4">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-5">
-          <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-4">Event Statistics</h3>
+          <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-4">
+            Event Statistics
+          </h3>
 
           <div class="space-y-4">
             <div>
               <div class="flex justify-between text-sm mb-1">
                 <span class="text-gray-500 dark:text-gray-400">Total Events</span>
-                <span class="text-gray-900 dark:text-white font-medium"><%= @event_stats.total %></span>
+                <span class="text-gray-900 dark:text-white font-medium">{@event_stats.total}</span>
               </div>
             </div>
 
@@ -752,10 +818,16 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                 <%= for {type, count} <- Enum.sort_by(@event_stats.by_type, fn {_, c} -> -c end) do %>
                   <div>
                     <div class="flex justify-between text-sm mb-1">
-                      <span class={"#{event_type_text_color(type)}"}><%= type %></span>
-                      <span class="text-gray-500 dark:text-gray-400"><%= count %></span>
+                      <span class={"#{event_type_text_color(type)}"}>{type}</span>
+                      <span class="text-gray-500 dark:text-gray-400">{count}</span>
                     </div>
-                    <div class="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={count} aria-valuemin="0" aria-valuemax={@event_stats.total}>
+                    <div
+                      class="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
+                      role="progressbar"
+                      aria-valuenow={count}
+                      aria-valuemin="0"
+                      aria-valuemax={@event_stats.total}
+                    >
                       <div
                         class={"h-full rounded-full #{event_type_bar_color(type)}"}
                         style={"width: #{if @event_stats.total > 0, do: count / @event_stats.total * 100, else: 0}%"}
@@ -769,23 +841,23 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </div>
         </div>
       </div>
-
-      <!-- Event Timeline -->
+      
+    <!-- Event Timeline -->
       <div class="lg:col-span-3">
         <div class="bg-slate-800/40 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden">
           <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
             <h2 class="text-lg font-semibold text-white flex items-center gap-2">
-              <.icon name="hero-queue-list" class="w-5 h-5 text-blue-400" />
-              Complete Event Timeline
+              <.icon name="hero-queue-list" class="w-5 h-5 text-blue-400" /> Complete Event Timeline
             </h2>
             <span class="text-sm text-slate-400">
-              Showing <%= length(@events) + length(@live_events) %> events
+              Showing {length(@events) + length(@live_events)} events
             </span>
           </div>
           <div class="p-4 max-h-[700px] overflow-y-auto custom-scrollbar">
             <div class="relative">
               <!-- Timeline line -->
-              <div class="absolute left-6 top-0 bottom-0 w-px bg-gradient-to-b from-cyan-500/50 via-purple-500/50 to-transparent"></div>
+              <div class="absolute left-6 top-0 bottom-0 w-px bg-gradient-to-b from-cyan-500/50 via-purple-500/50 to-transparent">
+              </div>
 
               <div class="space-y-4">
                 <!-- Live events first -->
@@ -797,46 +869,47 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                     <div class="bg-slate-900/50 rounded-xl p-4 border border-emerald-500/30 hover:bg-slate-900/70 transition-colors">
                       <div class="flex items-center justify-between mb-2">
                         <div class="flex items-center gap-2">
-                          <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-xs font-medium rounded">LIVE</span>
-                          <span class={"px-2 py-0.5 rounded text-xs font-medium #{event_type_badge(event[:type] || event.type)}"}>
-                            <%= event[:type] || event.type %>
+                          <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-xs font-medium rounded">
+                            LIVE
+                          </span>
+                          <span class={"px-2 py-0.5 rounded text-xs font-medium #{event_type_badge(Map.get(event, :type) || event.type)}"}>
+                            {Map.get(event, :type) || event.type}
                           </span>
                         </div>
                         <span class="text-xs text-slate-500">
-                          <%= format_time_ago(event[:timestamp] || event.timestamp) %>
+                          {format_time_ago(Map.get(event, :timestamp) || event.timestamp)}
                         </span>
                       </div>
-                      <%= if event[:data] || event.data do %>
+                      <%= if Map.get(event, :data) || event.data do %>
                         <div class="text-sm text-slate-400 font-mono">
-                          <%= format_event_data(event[:data] || event.data) %>
+                          {format_event_data(Map.get(event, :data) || event.data)}
                         </div>
                       <% end %>
                     </div>
                   </div>
                 <% end %>
-
-                <!-- Historical events -->
+                
+    <!-- Historical events -->
                 <%= for event <- @events do %>
                   <div class="relative pl-14">
-                    <div class={"absolute left-4 w-4 h-4 rounded-full #{event_dot_color(event.type)}"}>
-                    </div>
+                    <div class={"absolute left-4 w-4 h-4 rounded-full #{event_dot_color(event.type)}"}></div>
                     <div class="bg-slate-900/30 rounded-xl p-4 border border-white/5 hover:bg-slate-900/50 transition-colors">
                       <div class="flex items-center justify-between mb-2">
                         <span class={"px-2 py-0.5 rounded text-xs font-medium #{event_type_badge(event.type)}"}>
-                          <%= event.type %>
+                          {event.type}
                         </span>
                         <span class="text-xs text-slate-500">
-                          <%= format_timestamp(event.timestamp) %>
+                          {format_timestamp(event.timestamp)}
                         </span>
                       </div>
                       <%= if event.data do %>
                         <div class="text-sm text-slate-400 font-mono">
-                          <%= format_event_data(event.data) %>
+                          {format_event_data(event.data)}
                         </div>
                       <% end %>
                       <%= if event.source do %>
                         <div class="mt-2 pt-2 border-t border-white/5 text-xs text-slate-500">
-                          Source: <%= event.source %>
+                          Source: {event.source}
                         </div>
                       <% end %>
                     </div>
@@ -858,12 +931,15 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
       <div class="bg-slate-800/40 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
           <h2 class="text-lg font-semibold text-white flex items-center gap-2">
-            <.icon name="hero-code-bracket" class="w-5 h-5 text-amber-400" />
-            Raw Data (JSON)
+            <.icon name="hero-code-bracket" class="w-5 h-5 text-amber-400" /> Raw Data (JSON)
           </h2>
           <button
             phx-click="copy_to_clipboard"
-            phx-value-value={Jason.encode!(%{visitor_id: @visitor_id, fingerprints: @fingerprints, events: Enum.take(@events, 20)}, pretty: true)}
+            phx-value-value={
+              Jason.encode!(%{visitor_id: @visitor_id, fingerprints: @fingerprints, events: Enum.take(@events, 20)},
+                pretty: true
+              )
+            }
             phx-value-field="raw_json"
             class="flex items-center gap-2 px-3 py-1.5 bg-white/5 hover:bg-white/10 rounded-lg text-sm text-slate-400 hover:text-white transition-colors"
           >
@@ -871,8 +947,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               <.icon name="hero-check" class="w-4 h-4 text-emerald-400" />
               <span class="text-emerald-400">Copied!</span>
             <% else %>
-              <.icon name="hero-clipboard-document" class="w-4 h-4" />
-              Copy All
+              <.icon name="hero-clipboard-document" class="w-4 h-4" /> Copy All
             <% end %>
           </button>
         </div>
@@ -880,13 +955,12 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           <pre class="bg-slate-900/50 rounded-xl p-4 overflow-x-auto custom-scrollbar text-xs font-mono text-slate-300 border border-white/5"><%= format_raw_json(@visitor_id, @visitor_data, @risk_score, @uniqueness_score, @fingerprints, @events, @live_events) %></pre>
         </div>
       </div>
-
-      <!-- Debug Info -->
+      
+    <!-- Debug Info -->
       <div class="bg-slate-800/40 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/10">
           <h2 class="text-lg font-semibold text-white flex items-center gap-2">
-            <.icon name="hero-bug-ant" class="w-5 h-5 text-rose-400" />
-            Debug Information
+            <.icon name="hero-bug-ant" class="w-5 h-5 text-rose-400" /> Debug Information
           </h2>
         </div>
         <div class="p-4">
@@ -897,11 +971,11 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
             </div>
             <div class="bg-slate-900/30 rounded-xl p-4 border border-white/5">
               <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">Active Tab</div>
-              <div class="font-mono text-sm text-slate-300"><%= @active_tab %></div>
+              <div class="font-mono text-sm text-slate-300">{@active_tab}</div>
             </div>
             <div class="bg-slate-900/30 rounded-xl p-4 border border-white/5">
               <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">Last Updated</div>
-              <div class="font-mono text-sm text-slate-300"><%= format_timestamp(@last_updated) %></div>
+              <div class="font-mono text-sm text-slate-300">{format_timestamp(@last_updated)}</div>
             </div>
             <div class="bg-slate-900/30 rounded-xl p-4 border border-white/5">
               <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">ETS Tables Status</div>
@@ -967,7 +1041,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           automation_risk + entropy_risk
 
         [] ->
-          20  # No fingerprint is suspicious
+          # No fingerprint is suspicious
+          20
       end
 
     event_adjustment =
@@ -1003,8 +1078,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
 
   defp calculate_event_stats(events) do
     by_type =
-      events
-      |> Enum.reduce(%{}, fn event, acc ->
+      Enum.reduce(events, %{}, fn event, acc ->
         type = get_event_type(event)
         Map.update(acc, type, 1, &(&1 + 1))
       end)
@@ -1056,7 +1130,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
   defp load_visitor_events(visitor_id) do
     table = ensure_ets_table(:visitor_events)
 
-    :ets.match_object(table, {{visitor_id, :_}, :_})
+    table
+    |> :ets.match_object({{visitor_id, :_}, :_})
     |> Enum.map(fn {{_vid, _eid}, event} -> normalize_event(event) end)
     |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
     |> Enum.take(200)
@@ -1153,8 +1228,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
       diff < 5 -> "just now"
       diff < 60 -> "#{diff}s ago"
       diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff < 86400 -> "#{div(diff, 3600)}h ago"
-      true -> "#{div(diff, 86400)}d ago"
+      diff < 86_400 -> "#{div(diff, 3600)}h ago"
+      true -> "#{div(diff, 86_400)}d ago"
     end
   end
 
@@ -1165,8 +1240,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
   defp format_event_data(data) when is_map(data) do
     data
     |> Map.take(["url", "path", "type", "name", "action", "page_url", "page_title"])
-    |> Enum.map(fn {k, v} -> "#{k}: #{v}" end)
-    |> Enum.join(", ")
+    |> Enum.map_join(", ", fn {k, v} -> "#{k}: #{v}" end)
     |> case do
       "" ->
         case Jason.encode(data) do

@@ -151,10 +151,11 @@ defmodule Prismatic.LLM.RuntimeReplayTest do
     end
 
     test "accepts filter options" do
-      {:ok, sessions} = RuntimeReplay.list_sessions(
-        tenant_id: "test_tenant",
-        limit: 10
-      )
+      {:ok, sessions} =
+        RuntimeReplay.list_sessions(
+          tenant_id: "test_tenant",
+          limit: 10
+        )
 
       assert is_list(sessions)
       assert length(sessions) <= 10

@@ -53,27 +53,27 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
 
   @typedoc "Classification result"
   @type classification_result :: %{
-    predicted_type: page_type(),
-    confidence: float(),
-    probabilities: %{page_type() => float()},
-    features_used: [String.t()],
-    model_version: String.t(),
-    inference_time_ms: non_neg_integer()
-  }
+          predicted_type: page_type(),
+          confidence: float(),
+          probabilities: %{page_type() => float()},
+          features_used: [String.t()],
+          model_version: String.t(),
+          inference_time_ms: non_neg_integer()
+        }
 
   @typedoc "Model state"
   @type state :: %{
-    model: Axon.t(),
-    params: map(),
-    feature_stats: map(),
-    cache: :ets.tid(),
-    config: map(),
-    stats: %{
-      inferences_made: non_neg_integer(),
-      cache_hits: non_neg_integer(),
-      avg_inference_time_ms: float()
-    }
-  }
+          model: Axon.t(),
+          params: map(),
+          feature_stats: map(),
+          cache: :ets.tid(),
+          config: map(),
+          stats: %{
+            inferences_made: non_neg_integer(),
+            cache_hits: non_neg_integer(),
+            avg_inference_time_ms: float()
+          }
+        }
 
   # Page type labels (order matters for softmax output)
   @page_types [:home, :category, :product, :article, :search, :error, :other]
@@ -129,7 +129,8 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   @doc """
   Classify multiple pages in batch for improved performance.
   """
-  @spec classify_batch(GenServer.server(), [map()]) :: {:ok, [classification_result()]} | {:error, atom()}
+  @spec classify_batch(GenServer.server(), [map()]) ::
+          {:ok, [classification_result()]} | {:error, atom()}
   def classify_batch(classifier, feature_vectors) do
     GenServer.call(classifier, {:classify_batch, feature_vectors})
   end
@@ -167,10 +168,12 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
       |> Map.merge(Keyword.get(opts, :config, %{}))
 
     # Create cache table
-    cache = :ets.new(:page_classifier_cache, [
-      :set, :private,
-      {:read_concurrency, true}
-    ])
+    cache =
+      :ets.new(:page_classifier_cache, [
+        :set,
+        :private,
+        {:read_concurrency, true}
+      ])
 
     # Build Axon model
     model = build_model()
@@ -232,7 +235,8 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
       # Process in batches
       batch_size = state.config.batch_size
 
-      results = feature_vectors
+      results =
+        feature_vectors
         |> Enum.chunk_every(batch_size)
         |> Enum.flat_map(fn batch ->
           process_batch(batch, state)
@@ -242,18 +246,19 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
       inference_time = end_time - start_time
 
       # Update statistics
-      updated_stats = %{state.stats |
-        inferences_made: state.stats.inferences_made + length(feature_vectors),
-        avg_inference_time_ms: update_avg_inference_time(
-          state.stats.avg_inference_time_ms,
-          state.stats.inferences_made,
-          inference_time
-        )
+      updated_stats = %{
+        state.stats
+        | inferences_made: state.stats.inferences_made + length(feature_vectors),
+          avg_inference_time_ms:
+            update_avg_inference_time(
+              state.stats.avg_inference_time_ms,
+              state.stats.inferences_made,
+              inference_time
+            )
       }
 
       new_state = %{state | stats: updated_stats}
       {:reply, {:ok, results}, new_state}
-
     rescue
       e ->
         Logger.error("Batch classification failed: #{inspect(e)}")
@@ -263,11 +268,13 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      model_version: state.config.model_version,
-      cache_size: :ets.info(state.cache, :size),
-      cache_memory: :ets.info(state.cache, :memory) * :erlang.system_info(:wordsize)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        model_version: state.config.model_version,
+        cache_size: :ets.info(state.cache, :size),
+        cache_memory: :ets.info(state.cache, :memory) * :erlang.system_info(:wordsize)
+      })
+
     {:reply, stats, state}
   end
 
@@ -344,13 +351,14 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
       punctuation_ratio: %{mean: 0.1, std: 0.05},
 
       # Response features normalization
-      content_length: %{mean: 50000.0, std: 100000.0},
+      content_length: %{mean: 50000.0, std: 100_000.0},
       response_time_ms: %{mean: 800.0, std: 1200.0},
       header_count: %{mean: 12.0, std: 6.0}
     }
   end
 
-  @spec perform_classification(map(), integer(), state()) :: {:reply, {:ok, classification_result()}, state()}
+  @spec perform_classification(map(), integer(), state()) ::
+          {:reply, {:ok, classification_result()}, state()}
   defp perform_classification(feature_vector, start_time, state) do
     try do
       # Preprocess features
@@ -364,12 +372,14 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
       probabilities_list = Nx.to_flat_list(probabilities_tensor)
 
       # Create probability map
-      probabilities = @page_types
+      probabilities =
+        @page_types
         |> Enum.zip(probabilities_list)
         |> Map.new()
 
       # Determine prediction
-      {predicted_type, confidence} = probabilities
+      {predicted_type, confidence} =
+        probabilities
         |> Enum.max_by(fn {_type, prob} -> prob end)
 
       end_time = System.monotonic_time(:millisecond)
@@ -389,19 +399,20 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
       :ets.insert(state.cache, {cache_key, result, System.system_time(:millisecond)})
 
       # Update statistics
-      updated_stats = %{state.stats |
-        inferences_made: state.stats.inferences_made + 1,
-        avg_inference_time_ms: update_avg_inference_time(
-          state.stats.avg_inference_time_ms,
-          state.stats.inferences_made,
-          inference_time
-        )
+      updated_stats = %{
+        state.stats
+        | inferences_made: state.stats.inferences_made + 1,
+          avg_inference_time_ms:
+            update_avg_inference_time(
+              state.stats.avg_inference_time_ms,
+              state.stats.inferences_made,
+              inference_time
+            )
       }
 
       new_state = %{state | stats: updated_stats}
 
       {:reply, {:ok, result}, new_state}
-
     rescue
       e ->
         Logger.error("Classification failed: #{inspect(e)}")
@@ -412,12 +423,13 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   @spec process_batch([map()], state()) :: [classification_result()]
   defp process_batch(feature_vectors, state) do
     # Preprocess all features
-    processed_batch = Enum.map(feature_vectors, fn fv ->
-      case preprocess_features(fv, state.feature_stats) do
-        {:ok, features} -> features
-        {:error, _} -> Nx.broadcast(0.0, {@total_features})
-      end
-    end)
+    processed_batch =
+      Enum.map(feature_vectors, fn fv ->
+        case preprocess_features(fv, state.feature_stats) do
+          {:ok, features} -> features
+          {:error, _} -> Nx.broadcast(0.0, {@total_features})
+        end
+      end)
 
     # Stack into batch tensor
     batch_tensor = Nx.stack(processed_batch)
@@ -435,11 +447,13 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
     |> Enum.map(fn {probs_tensor, _feature_vector} ->
       probabilities_list = Nx.to_flat_list(probs_tensor)
 
-      probabilities = @page_types
+      probabilities =
+        @page_types
         |> Enum.zip(probabilities_list)
         |> Map.new()
 
-      {predicted_type, confidence} = probabilities
+      {predicted_type, confidence} =
+        probabilities
         |> Enum.max_by(fn {_type, prob} -> prob end)
 
       %{
@@ -448,7 +462,8 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
         probabilities: probabilities,
         features_used: get_feature_names(),
         model_version: state.config.model_version,
-        inference_time_ms: 0  # Batch timing handled at higher level
+        # Batch timing handled at higher level
+        inference_time_ms: 0
       }
     end)
   end
@@ -467,7 +482,8 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
         normalize_feature(dom_features.element_count, feature_stats.element_count),
         normalize_feature(dom_features.unique_tag_count, feature_stats.unique_tag_count),
         normalize_feature(dom_features.max_nesting_depth, feature_stats.max_nesting_depth),
-        normalize_feature(dom_features.avg_nesting_depth, feature_stats.max_nesting_depth), # Reuse stats
+        # Reuse stats
+        normalize_feature(dom_features.avg_nesting_depth, feature_stats.max_nesting_depth),
         normalize_feature(dom_features.text_to_html_ratio, feature_stats.text_to_html_ratio),
         normalize_feature(dom_features.link_count, feature_stats.link_count),
         normalize_feature(dom_features.form_count, %{mean: 2.0, std: 3.0}),
@@ -518,7 +534,6 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
 
       tensor = feature_values |> Nx.tensor() |> Nx.reshape({@total_features})
       {:ok, tensor}
-
     rescue
       e ->
         Logger.error("Feature preprocessing failed: #{inspect(e)}")
@@ -531,16 +546,21 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
     # Z-score normalization
     (value - mean) / std
   end
+
   defp normalize_feature(_value, _stats), do: 0.0
 
   @spec normalize_status_code(pos_integer()) :: float()
   defp normalize_status_code(status_code) do
     # Encode status codes as categorical features
     cond do
-      status_code >= 200 and status_code < 300 -> 1.0  # Success
-      status_code >= 300 and status_code < 400 -> 0.5  # Redirect
-      status_code >= 400 and status_code < 500 -> -0.5 # Client error
-      status_code >= 500 -> -1.0                       # Server error
+      # Success
+      status_code >= 200 and status_code < 300 -> 1.0
+      # Redirect
+      status_code >= 300 and status_code < 400 -> 0.5
+      # Client error
+      status_code >= 400 and status_code < 500 -> -0.5
+      # Server error
+      status_code >= 500 -> -1.0
       true -> 0.0
     end
   end
@@ -569,7 +589,9 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   @spec encode_server_technology(String.t() | nil) :: float()
   defp encode_server_technology(server) do
     case server do
-      nil -> 0.0
+      nil ->
+        0.0
+
       server when is_binary(server) ->
         cond do
           String.contains?(String.downcase(server), "apache") -> 1.0
@@ -578,7 +600,9 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
           String.contains?(String.downcase(server), "cloudflare") -> 4.0
           true -> 0.5
         end
-      _ -> 0.0
+
+      _ ->
+        0.0
     end
   end
 
@@ -586,21 +610,52 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   defp get_feature_names do
     [
       # DOM features
-      "element_count", "unique_tag_count", "max_nesting_depth", "avg_nesting_depth",
-      "text_to_html_ratio", "link_count", "form_count", "image_count", "table_count",
-      "list_count", "heading_count", "script_count", "style_count", "meta_count",
-      "attribute_diversity", "id_attribute_count", "class_attribute_count",
+      "element_count",
+      "unique_tag_count",
+      "max_nesting_depth",
+      "avg_nesting_depth",
+      "text_to_html_ratio",
+      "link_count",
+      "form_count",
+      "image_count",
+      "table_count",
+      "list_count",
+      "heading_count",
+      "script_count",
+      "style_count",
+      "meta_count",
+      "attribute_diversity",
+      "id_attribute_count",
+      "class_attribute_count",
 
       # Text features
-      "word_count", "sentence_count", "paragraph_count", "avg_word_length",
-      "avg_sentence_length", "punctuation_ratio", "uppercase_ratio", "digit_ratio",
-      "special_char_ratio", "readability_score", "duplicate_text_ratio",
-      "boilerplate_ratio", "language_encoded", "content_categories_count", "total_text_length",
+      "word_count",
+      "sentence_count",
+      "paragraph_count",
+      "avg_word_length",
+      "avg_sentence_length",
+      "punctuation_ratio",
+      "uppercase_ratio",
+      "digit_ratio",
+      "special_char_ratio",
+      "readability_score",
+      "duplicate_text_ratio",
+      "boilerplate_ratio",
+      "language_encoded",
+      "content_categories_count",
+      "total_text_length",
 
       # Response features
-      "status_code_encoded", "content_length", "content_type_encoded",
-      "response_time_ms", "redirect_count", "compression_ratio", "header_count",
-      "cache_directives_count", "security_headers_count", "server_technology_encoded",
+      "status_code_encoded",
+      "content_length",
+      "content_type_encoded",
+      "response_time_ms",
+      "redirect_count",
+      "compression_ratio",
+      "header_count",
+      "cache_directives_count",
+      "security_headers_count",
+      "server_technology_encoded",
       "charset_present"
     ]
   end
@@ -635,6 +690,7 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   defp update_avg_inference_time(current_avg, count, new_time) when count > 0 do
     (current_avg * count + new_time) / (count + 1)
   end
+
   defp update_avg_inference_time(_current_avg, 0, new_time) do
     new_time * 1.0
   end

@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceLiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   describe "Labs index page with Visitor Intelligence tile" do
@@ -28,7 +29,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceLiveTest do
 
       # Should have either play or stop button
       assert has_element?(view, "[phx-click='visitor_intelligence_stream']") or
-             has_element?(view, "[phx-click='visitor_intelligence_stop_stream']")
+               has_element?(view, "[phx-click='visitor_intelligence_stop_stream']")
     end
 
     test "tile has Open Demo button", %{conn: conn} do
@@ -60,9 +61,10 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceLiveTest do
       {:ok, view, _html} = live(conn, ~p"/labs")
 
       # Click and immediately check for loading
-      _result = view
-      |> element("[phx-click='visitor_intelligence_stats']")
-      |> render_click()
+      _result =
+        view
+        |> element("[phx-click='visitor_intelligence_stats']")
+        |> render_click()
 
       # The loading state appears briefly
       html = render(view)
@@ -98,7 +100,8 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceLiveTest do
 
       html = render(view)
       # Should have received some events or show live stream
-      assert html =~ "pageview" or html =~ "click" or html =~ "LIVE" or html =~ "events" or html =~ "Visitor Intelligence"
+      assert html =~ "pageview" or html =~ "click" or html =~ "LIVE" or html =~ "events" or
+               html =~ "Visitor Intelligence"
     end
 
     test "stops streaming on stop button click", %{conn: conn} do
@@ -169,7 +172,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceLiveTest do
         %{
           type: "visitor_joined",
           visitor_id: "test_pubsub_visitor",
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       })
 
@@ -186,7 +189,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceLiveTest do
         %{
           type: "pageview",
           visitor_id: "pubsub_test_visitor",
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           data: %{}
         }
       })
@@ -218,7 +221,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceLiveTest do
           %{
             type: "pageview",
             visitor_id: "batch_visitor_#{i}",
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         })
       end
@@ -240,7 +243,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceLiveTest do
           %{
             type: "pageview",
             visitor_id: "overflow_visitor_#{i}",
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         })
       end
@@ -263,7 +266,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceLiveTest do
         %{
           type: "visitor_joined",
           visitor_id: "clickable_visitor_123",
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       })
 
@@ -272,7 +275,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceLiveTest do
       html = render(view)
       # Should have links to detail pages
       assert html =~ "/labs/visitor-intelligence/detail" or
-             html =~ "Visitor Intelligence"
+               html =~ "Visitor Intelligence"
     end
   end
 end

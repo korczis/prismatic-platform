@@ -114,7 +114,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   """
   @spec push_event(map()) :: {:ok, String.t()} | {:error, term()}
   def push_event(event) do
-    event_id = event[:event_id] || generate_event_id()
+    event_id = Map.get(event, :event_id) || generate_event_id()
     enriched_event = Map.put(event, :event_id, event_id)
 
     message = %Message{
@@ -140,7 +140,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   def push_events(events) when is_list(events) do
     messages =
       Enum.map(events, fn event ->
-        event_id = event[:event_id] || generate_event_id()
+        event_id = Map.get(event, :event_id) || generate_event_id()
 
         %Message{
           data: Map.put(event, :event_id, event_id),
@@ -174,7 +174,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   def handle_message(_processor, %Message{data: event} = message, _context) do
     start_time = System.monotonic_time(:millisecond)
 
-    Logger.debug("[BroadwayPipeline] Processing event: #{event[:event_id]}")
+    Logger.debug("[BroadwayPipeline] Processing event: #{Map.get(event, :event_id)}")
 
     case process_event(event) do
       {:ok, processed_event, batcher} ->
@@ -312,20 +312,20 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   end
 
   defp cache_session(event) do
-    session_id = event[:session_id]
+    session_id = Map.get(event, :session_id)
 
     # Update or create session in cache
     case Cache.get(:visitor_sessions, session_id) do
       {:ok, existing} ->
-        updated = Map.put(existing, :last_seen_at, event[:timestamp])
+        updated = Map.put(existing, :last_seen_at, Map.get(event, :timestamp))
         Cache.put(:visitor_sessions, session_id, updated)
         {:ok, Map.put(event, :is_returning, true)}
 
       {:error, :not_found} ->
         session = %{
           session_id: session_id,
-          first_seen_at: event[:timestamp],
-          last_seen_at: event[:timestamp],
+          first_seen_at: Map.get(event, :timestamp),
+          last_seen_at: Map.get(event, :timestamp),
           page_views: 1
         }
 
@@ -337,7 +337,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   defp determine_batcher(event) do
     cond do
       # New sessions need enrichment
-      event[:is_returning] == false -> :enrichment
+      Map.get(event, :is_returning) == false -> :enrichment
       # Returning visitors go to storage
       true -> :storage
     end

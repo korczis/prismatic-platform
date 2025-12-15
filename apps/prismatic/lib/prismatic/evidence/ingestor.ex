@@ -311,12 +311,13 @@ defmodule Prismatic.Evidence.Ingestor do
             # Mark as derived from existing node
             # Create relation using Relation.new/1 - source is implicit (this node)
             # target is the existing node we're deriving from
-            dedup_relation = Relation.new(%{
-              edge_type: :derived_from,
-              target_node_id: existing_node.id,
-              confidence: 0.95,
-              metadata: %{reason: "deduplication", derived_from_node_id: node.id}
-            })
+            dedup_relation =
+              Relation.new(%{
+                edge_type: :derived_from,
+                target_node_id: existing_node.id,
+                confidence: 0.95,
+                metadata: %{reason: "deduplication", derived_from_node_id: node.id}
+              })
 
             updated_relations = node.relations ++ [dedup_relation]
 
@@ -390,5 +391,4 @@ defmodule Prismatic.Evidence.Ingestor do
       error -> error
     end
   end
-
 end

@@ -231,7 +231,13 @@ defmodule Prismatic.Evidence.Graph do
 
       # Update node index by type
       type_set = Map.get(graph.node_ids_by_type, validated_node.type, MapSet.new())
-      updated_type_index = Map.put(graph.node_ids_by_type, validated_node.type, MapSet.put(type_set, validated_node.id))
+
+      updated_type_index =
+        Map.put(
+          graph.node_ids_by_type,
+          validated_node.type,
+          MapSet.put(type_set, validated_node.id)
+        )
 
       now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -381,12 +387,16 @@ defmodule Prismatic.Evidence.Graph do
 
       # Update edge indexes
       edges = Map.get(graph.edges, source_node_id, [])
-      updated_edges = Map.put(graph.edges, source_node_id, [validated_relation.target_node_id | edges])
+
+      updated_edges =
+        Map.put(graph.edges, source_node_id, [validated_relation.target_node_id | edges])
 
       reverse_edges = Map.get(graph.reverse_edges, validated_relation.target_node_id, [])
 
       updated_reverse_edges =
-        Map.put(graph.reverse_edges, validated_relation.target_node_id, [source_node_id | reverse_edges])
+        Map.put(graph.reverse_edges, validated_relation.target_node_id, [
+          source_node_id | reverse_edges
+        ])
 
       now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -401,10 +411,18 @@ defmodule Prismatic.Evidence.Graph do
       }
 
       # Create vault entry for audit trail
-      maybe_store_in_vault(updated_graph, {:relation_appended, source_node_id, validated_relation})
+      maybe_store_in_vault(
+        updated_graph,
+        {:relation_appended, source_node_id, validated_relation}
+      )
 
       # Persist to storage
-      persist_relation(graph.tenant_id, graph.investigation_id, source_node_id, validated_relation)
+      persist_relation(
+        graph.tenant_id,
+        graph.investigation_id,
+        source_node_id,
+        validated_relation
+      )
 
       {:ok, updated_graph}
     end
@@ -605,7 +623,7 @@ defmodule Prismatic.Evidence.Graph do
     }
   end
 
-@doc """
+  @doc """
   Exports the graph to various formats.
 
   ## Parameters
@@ -866,7 +884,10 @@ defmodule Prismatic.Evidence.Graph do
 
   """
   @spec merge(t(), t()) :: {:ok, t()} | {:error, term()}
-  def merge(%__MODULE__{tenant_id: tenant_id} = graph1, %__MODULE__{tenant_id: tenant_id} = graph2) do
+  def merge(
+        %__MODULE__{tenant_id: tenant_id} = graph1,
+        %__MODULE__{tenant_id: tenant_id} = graph2
+      ) do
     # Merge nodes, combining relations when nodes have the same ID
     merged_nodes =
       Map.merge(graph1.nodes, graph2.nodes, fn _node_id, node1, node2 ->
@@ -1093,7 +1114,9 @@ defmodule Prismatic.Evidence.Graph do
   defp maybe_start_vault(investigation_id, opts) do
     if Keyword.get(opts, :with_vault, true) do
       case Vault.start_link(investigation_id: investigation_id) do
-        {:ok, pid} -> pid
+        {:ok, pid} ->
+          pid
+
         {:error, reason} ->
           Logger.warning("Failed to start Evidence Vault: #{inspect(reason)}")
           nil
@@ -1114,7 +1137,9 @@ defmodule Prismatic.Evidence.Graph do
     }
 
     case Vault.store_evidence(vault_pid, evidence_data, []) do
-      {:ok, _entry} -> :ok
+      {:ok, _entry} ->
+        :ok
+
       {:error, reason} ->
         Logger.warning("Failed to store graph event in vault: #{inspect(reason)}")
         :ok
@@ -1151,7 +1176,9 @@ defmodule Prismatic.Evidence.Graph do
       |> Map.put(:source_node_id, source_node_id)
 
     case PrismaticStorage.put(:database, storage_key, relation_map) do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
         Logger.warning("Failed to persist relation: #{inspect(reason)}")
         {:error, reason}
@@ -1198,10 +1225,18 @@ defmodule Prismatic.Evidence.Graph do
   defp maybe_take(nodes, nil), do: nodes
   defp maybe_take(nodes, limit) when is_integer(limit), do: Enum.take(nodes, limit)
 
-  @spec traverse_bfs(t(), [{node_id(), integer()}], MapSet.t(), integer(), atom(), [atom()] | nil) :: MapSet.t()
+  @spec traverse_bfs(t(), [{node_id(), integer()}], MapSet.t(), integer(), atom(), [atom()] | nil) ::
+          MapSet.t()
   defp traverse_bfs(_graph, [], visited, _max_depth, _direction, _edge_types), do: visited
 
-  defp traverse_bfs(_graph, [{_node_id, depth} | _rest], visited, max_depth, _direction, _edge_types)
+  defp traverse_bfs(
+         _graph,
+         [{_node_id, depth} | _rest],
+         visited,
+         max_depth,
+         _direction,
+         _edge_types
+       )
        when depth >= max_depth do
     visited
   end

@@ -78,10 +78,10 @@ defmodule PrismaticDark.Synthetic do
   def generate_dataset(params) do
     case Ethics.validate_all_constraints() do
       :ok ->
-        scenario = params[:scenario] || :general
-        size = params[:size] || :medium
-        complexity = params[:complexity] || :detailed
-        educational_markers = params[:educational_markers] != false
+        scenario = Map.get(params, :scenario, :general)
+        size = Map.get(params, :size, :medium)
+        complexity = Map.get(params, :complexity, :detailed)
+        educational_markers = Map.get(params, :educational_markers) != false
         components = params[:components] || [:persons, :communications]
 
         # Determine dataset parameters based on size

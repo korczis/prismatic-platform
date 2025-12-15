@@ -70,11 +70,14 @@ defmodule Prismatic.Autoevolve.IssueScanner do
   # Default scanning options
   @default_scan_options %{
     max_issues: 50,
-    include_assigned: false,    # Skip assigned issues by default
+    # Skip assigned issues by default
+    include_assigned: false,
     labels_filter: ["enhancement", "bug", "improvement", "optimization", "documentation"],
     exclude_labels: ["security", "breaking-change", "manual-only", "wontfix", "blocked"],
-    min_age_days: 1,           # Don't process brand new issues
-    max_age_days: 365          # Don't process very old issues
+    # Don't process brand new issues
+    min_age_days: 1,
+    # Don't process very old issues
+    max_age_days: 365
   }
 
   # Labels that make issues autonomous-eligible
@@ -156,7 +159,6 @@ defmodule Prismatic.Autoevolve.IssueScanner do
       Logger.info("Found #{length(eligible_issues)} issues eligible for autonomous processing")
 
       {:ok, eligible_issues}
-
     rescue
       error ->
         Logger.error("Issue scanning failed: #{inspect(error)}")
@@ -192,11 +194,12 @@ defmodule Prismatic.Autoevolve.IssueScanner do
 
       # Add autonomous processing label if successful
       if update_data.status == :success do
-        {:ok, _label_result} = GitLabClient.add_issue_labels(
-          gitlab_config,
-          issue_id,
-          ["autoevolve-processed", "resolved-autonomously"]
-        )
+        {:ok, _label_result} =
+          GitLabClient.add_issue_labels(
+            gitlab_config,
+            issue_id,
+            ["autoevolve-processed", "resolved-autonomously"]
+          )
       end
 
       {:ok, comment_result}
@@ -271,8 +274,10 @@ defmodule Prismatic.Autoevolve.IssueScanner do
         {:ok, created_at, _offset} ->
           age_seconds = DateTime.diff(now, created_at, :second)
           age_seconds >= min_age_seconds and age_seconds <= max_age_seconds
+
         {:error, _reason} ->
-          false  # Skip issues with invalid dates
+          # Skip issues with invalid dates
+          false
       end
     end)
   end
@@ -281,7 +286,8 @@ defmodule Prismatic.Autoevolve.IssueScanner do
     # Filter out overly complex issues that might require manual intervention
     Enum.filter(issues, fn issue ->
       complexity = estimate_complexity(issue)
-      complexity in [:simple, :moderate]  # Exclude :complex and :critical
+      # Exclude :complex and :critical
+      complexity in [:simple, :moderate]
     end)
   end
 
@@ -346,7 +352,7 @@ defmodule Prismatic.Autoevolve.IssueScanner do
       label when is_binary(label) -> label
       _ -> nil
     end)
-    |> Enum.filter(& &1 != nil)
+    |> Enum.filter(&(&1 != nil))
   end
 
   defp estimate_complexity(issue) do
@@ -356,19 +362,49 @@ defmodule Prismatic.Autoevolve.IssueScanner do
 
     # Complexity indicators
     complex_keywords = [
-      "architecture", "refactor", "redesign", "rewrite", "major", "breaking",
-      "database", "migration", "security", "authentication", "authorization",
-      "performance", "optimization", "infrastructure", "deployment"
+      "architecture",
+      "refactor",
+      "redesign",
+      "rewrite",
+      "major",
+      "breaking",
+      "database",
+      "migration",
+      "security",
+      "authentication",
+      "authorization",
+      "performance",
+      "optimization",
+      "infrastructure",
+      "deployment"
     ]
 
     moderate_keywords = [
-      "enhance", "improve", "extend", "modify", "update", "change",
-      "feature", "functionality", "component", "module", "integration"
+      "enhance",
+      "improve",
+      "extend",
+      "modify",
+      "update",
+      "change",
+      "feature",
+      "functionality",
+      "component",
+      "module",
+      "integration"
     ]
 
     simple_keywords = [
-      "fix", "bug", "typo", "documentation", "readme", "comment",
-      "test", "spec", "cleanup", "format", "style"
+      "fix",
+      "bug",
+      "typo",
+      "documentation",
+      "readme",
+      "comment",
+      "test",
+      "spec",
+      "cleanup",
+      "format",
+      "style"
     ]
 
     complex_count = Enum.count(complex_keywords, &String.contains?(combined_text, &1))
@@ -400,26 +436,32 @@ defmodule Prismatic.Autoevolve.IssueScanner do
 
   defp estimate_effort(issue, complexity) do
     # Base effort estimation on complexity and other factors
-    base_effort = case complexity do
-      :simple -> :small      # < 2 hours
-      :moderate -> :medium   # 2-8 hours
-      :complex -> :large     # 1-3 days
-      :critical -> :xlarge   # > 3 days
-    end
+    base_effort =
+      case complexity do
+        # < 2 hours
+        :simple -> :small
+        # 2-8 hours
+        :moderate -> :medium
+        # 1-3 days
+        :complex -> :large
+        # > 3 days
+        :critical -> :xlarge
+      end
 
     # Adjust based on issue characteristics
     description_length = String.length(issue["description"] || "")
     labels = extract_label_names(issue["labels"] || [])
 
-    adjustment = cond do
-      # Documentation and tests are usually smaller
-      Enum.any?(labels, &(&1 in ["documentation", "tests"])) -> -1
-      # Features might be larger
-      Enum.any?(labels, &(&1 in ["feature", "enhancement"])) -> +1
-      # Very detailed description might indicate complexity
-      description_length > 1000 -> +1
-      true -> 0
-    end
+    adjustment =
+      cond do
+        # Documentation and tests are usually smaller
+        Enum.any?(labels, &(&1 in ["documentation", "tests"])) -> -1
+        # Features might be larger
+        Enum.any?(labels, &(&1 in ["feature", "enhancement"])) -> +1
+        # Very detailed description might indicate complexity
+        description_length > 1000 -> +1
+        true -> 0
+      end
 
     effort_levels = [:xsmall, :small, :medium, :large, :xlarge]
     current_index = Enum.find_index(effort_levels, &(&1 == base_effort))
@@ -445,7 +487,9 @@ defmodule Prismatic.Autoevolve.IssueScanner do
     case DateTime.from_iso8601(issue["updated_at"]) do
       {:ok, updated_at, _offset} ->
         days_since_update = DateTime.diff(DateTime.utc_now(), updated_at, :day)
-        days_since_update <= 30  # Active within last 30 days
+        # Active within last 30 days
+        days_since_update <= 30
+
       {:error, _reason} ->
         false
     end
@@ -462,7 +506,8 @@ defmodule Prismatic.Autoevolve.IssueScanner do
         {:error, _reason} -> []
       end
     rescue
-      _error -> []  # Gracefully handle API failures
+      # Gracefully handle API failures
+      _error -> []
     end
   end
 
@@ -473,25 +518,29 @@ defmodule Prismatic.Autoevolve.IssueScanner do
         {:error, _reason} -> 0
       end
     rescue
-      _error -> 0  # Gracefully handle API failures
+      # Gracefully handle API failures
+      _error -> 0
     end
   end
 
   defp count_similar_resolved_issues(gitlab_config, issue) do
     try do
       # Search for resolved issues with similar titles
-      title_words = issue["title"]
+      title_words =
+        issue["title"]
         |> String.downcase()
         |> String.split()
-        |> Enum.filter(&(String.length(&1) > 3))  # Skip short words
+        # Skip short words
+        |> Enum.filter(&(String.length(&1) > 3))
 
       if length(title_words) > 0 do
         search_query = Enum.join(title_words, " ")
+
         case GitLabClient.search_issues(gitlab_config, %{
-          search: search_query,
-          state: "closed",
-          per_page: 10
-        }) do
+               search: search_query,
+               state: "closed",
+               per_page: 10
+             }) do
           {:ok, similar_issues} -> length(similar_issues)
           {:error, _reason} -> 0
         end
@@ -499,7 +548,8 @@ defmodule Prismatic.Autoevolve.IssueScanner do
         0
       end
     rescue
-      _error -> 0  # Gracefully handle API failures
+      # Gracefully handle API failures
+      _error -> 0
     end
   end
 
@@ -582,5 +632,6 @@ defmodule Prismatic.Autoevolve.IssueScanner do
       true -> "#{div(ms, 3_600_000)}h #{div(rem(ms, 3_600_000), 60_000)}m"
     end
   end
+
   defp format_duration(_), do: "Unknown"
 end

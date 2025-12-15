@@ -17,82 +17,84 @@ defmodule Prismatic.Labs do
   alias Prismatic.Orchestrator.BlackboardFrames
 
   @type epistemic_result :: %{
-    confidence_score: float(),
-    coherence_badge: :coherent | :weak | :contradictory,
-    reason: String.t()
-  }
+          confidence_score: float(),
+          coherence_badge: :coherent | :weak | :contradictory,
+          reason: String.t()
+        }
 
   @type llm_trace_result :: %{
-    provider: String.t(),
-    latency_ms: integer(),
-    cache_status: :hit | :miss,
-    request_id: String.t(),
-    model: String.t() | nil
-  }
+          provider: String.t(),
+          latency_ms: integer(),
+          cache_status: :hit | :miss,
+          request_id: String.t(),
+          model: String.t() | nil
+        }
 
   @type entity_signal_result :: %{
-    entity_type: :email | :domain | :ico | :phone | :unknown,
-    signals: [String.t()],
-    confidence: float()
-  }
+          entity_type: :email | :domain | :ico | :phone | :unknown,
+          signals: [String.t()],
+          confidence: float()
+        }
 
   @type tenant_quota_result :: %{
-    users_used: integer(),
-    users_max: integer(),
-    cases_used: integer(),
-    cases_max: integer(),
-    storage_used_mb: integer(),
-    storage_max_mb: integer()
-  }
+          users_used: integer(),
+          users_max: integer(),
+          cases_used: integer(),
+          cases_max: integer(),
+          storage_used_mb: integer(),
+          storage_max_mb: integer()
+        }
 
   @type replay_result :: %{
-    timeline: [%{timestamp: DateTime.t(), event: String.t(), details: String.t()}],
-    hash_verified: boolean(),
-    total_events: integer()
-  }
+          timeline: [%{timestamp: DateTime.t(), event: String.t(), details: String.t()}],
+          hash_verified: boolean(),
+          total_events: integer()
+        }
 
   @type meilisearch_result :: %{
-    query: String.t(),
-    results: [map()],
-    total_hits: integer(),
-    search_time_ms: integer(),
-    index_name: String.t()
-  }
+          query: String.t(),
+          results: [map()],
+          total_hits: integer(),
+          search_time_ms: integer(),
+          index_name: String.t()
+        }
 
   @type system_health_result :: %{
-    status: :healthy | :degraded | :unhealthy,
-    cpu_usage: float(),
-    memory_usage: float(),
-    uptime_hours: float(),
-    active_connections: integer(),
-    disk_usage: float()
-  }
+          status: :healthy | :degraded | :unhealthy,
+          cpu_usage: float(),
+          memory_usage: float(),
+          uptime_hours: float(),
+          active_connections: integer(),
+          disk_usage: float()
+        }
 
   @type audit_trail_result :: %{
-    events: [%{timestamp: DateTime.t(), action: String.t(), user: String.t(), details: String.t()}],
-    total_events: integer(),
-    time_range: String.t()
-  }
+          events: [
+            %{timestamp: DateTime.t(), action: String.t(), user: String.t(), details: String.t()}
+          ],
+          total_events: integer(),
+          time_range: String.t()
+        }
 
   @type visitor_intelligence_stats :: %{
-    active_sessions: integer(),
-    companies_identified: integer(),
-    high_intent_visitors: integer(),
-    events_per_minute: float(),
-    total_page_views: integer(),
-    bot_percentage: float()
-  }
+          active_sessions: integer(),
+          companies_identified: integer(),
+          high_intent_visitors: integer(),
+          events_per_minute: float(),
+          total_page_views: integer(),
+          bot_percentage: float()
+        }
 
   @type visitor_lookup_result :: %{
-    ip_address: String.t(),
-    country: String.t() | nil,
-    city: String.t() | nil,
-    company: String.t() | nil,
-    industry: String.t() | nil,
-    risk_score: float(),
-    is_bot: boolean(),
-    sessions: [map()]
-  }
+          ip_address: String.t(),
+          country: String.t() | nil,
+          city: String.t() | nil,
+          company: String.t() | nil,
+          industry: String.t() | nil,
+          risk_score: float(),
+          is_bot: boolean(),
+          sessions: [map()]
+        }
 
   # Tile A: Epistemic Ping - Real confidence scoring
   @spec epistemic_ping(String.t()) :: {:ok, epistemic_result()} | {:error, String.t()}
@@ -132,7 +134,10 @@ defmodule Prismatic.Labs do
     start_time = System.monotonic_time(:millisecond)
     request_id = generate_request_id()
 
-    Logger.info("Starting LLM call trace", prompt_length: String.length(prompt), request_id: request_id)
+    Logger.info("Starting LLM call trace",
+      prompt_length: String.length(prompt),
+      request_id: request_id
+    )
 
     try do
       # Make real LLM call through Prismatic.LLM
@@ -145,11 +150,13 @@ defmodule Prismatic.Labs do
           cache_status = determine_cache_status(prompt)
 
           result = %{
-            provider: "llm_provider",  # Simplified for now
+            # Simplified for now
+            provider: "llm_provider",
             latency_ms: latency_ms,
             cache_status: cache_status,
             request_id: request_id,
-            model: "unknown"  # Simplified for now
+            # Simplified for now
+            model: "unknown"
           }
 
           Logger.info("LLM call trace completed", result: result)
@@ -194,14 +201,15 @@ defmodule Prismatic.Labs do
       case BlackboardFrames.get_session_frames(session_id) do
         {:ok, frames} when is_list(frames) and frames != [] ->
           # Transform frames to UI-friendly format
-          formatted_frames = Enum.map(frames, fn frame ->
-            %{
-              type: Map.get(frame, :type, "unknown"),
-              timestamp: Map.get(frame, :timestamp, DateTime.utc_now()),
-              payload_excerpt: excerpt_payload(Map.get(frame, :payload, %{})),
-              source: Map.get(frame, :source, "system")
-            }
-          end)
+          formatted_frames =
+            Enum.map(frames, fn frame ->
+              %{
+                type: Map.get(frame, :type, "unknown"),
+                timestamp: Map.get(frame, :timestamp, DateTime.utc_now()),
+                payload_excerpt: excerpt_payload(Map.get(frame, :payload, %{})),
+                source: Map.get(frame, :source, "system")
+              }
+            end)
 
           Logger.info("Blackboard peek successful",
             session_id: session_id,
@@ -257,7 +265,8 @@ defmodule Prismatic.Labs do
   def entity_to_signal(_), do: {:error, "Entity is required"}
 
   # Tile E: Tenant Quota Check - Real quota from Accounts context
-  @spec tenant_quota_check(String.t() | nil) :: {:ok, tenant_quota_result()} | {:error, String.t()}
+  @spec tenant_quota_check(String.t() | nil) ::
+          {:ok, tenant_quota_result()} | {:error, String.t()}
   def tenant_quota_check(tenant_id \\ nil) do
     Logger.info("Tenant quota check", tenant_id: tenant_id)
 
@@ -370,6 +379,7 @@ defmodule Prismatic.Labs do
             search_time_ms: 42,
             index_name: "prismatic_demo"
           }
+
           {:ok, result}
       end
     rescue
@@ -393,11 +403,12 @@ defmodule Prismatic.Labs do
       active_connections = get_active_connections()
 
       # Determine overall health status
-      status = case {cpu_usage, memory_usage, disk_usage} do
-        {cpu, mem, disk} when cpu < 70 and mem < 80 and disk < 85 -> :healthy
-        {cpu, mem, disk} when cpu < 85 and mem < 90 and disk < 95 -> :degraded
-        _ -> :unhealthy
-      end
+      status =
+        case {cpu_usage, memory_usage, disk_usage} do
+          {cpu, mem, disk} when cpu < 70 and mem < 80 and disk < 85 -> :healthy
+          {cpu, mem, disk} when cpu < 85 and mem < 90 and disk < 95 -> :degraded
+          _ -> :unhealthy
+        end
 
       result = %{
         status: status,
@@ -532,6 +543,7 @@ defmodule Prismatic.Labs do
     # Try to get real stats from PrismaticVisitorIntelligence.Context
     # Using apply/3 to avoid compile-time module resolution
     module = Module.concat([PrismaticVisitorIntelligence, Context])
+
     try do
       if Code.ensure_loaded?(module) and function_exported?(module, :get_dashboard_stats, 0) do
         case apply(module, :get_dashboard_stats, []) do
@@ -567,7 +579,7 @@ defmodule Prismatic.Labs do
         active_sessions: sessions_count,
         companies_identified: companies_count,
         high_intent_visitors: div(sessions_count, 5),
-        events_per_minute: :rand.uniform() * 100 |> Float.round(1),
+        events_per_minute: (:rand.uniform() * 100) |> Float.round(1),
         total_page_views: sessions_count * 5,
         bot_percentage: 8.5
       }
@@ -603,6 +615,7 @@ defmodule Prismatic.Labs do
     # Try to use real enrichment from PrismaticVisitorIntelligence
     # Using Module.concat and apply/3 to avoid compile-time module resolution
     module = Module.concat([PrismaticVisitorIntelligence, Enrichment, IPIntelligence])
+
     try do
       if Code.ensure_loaded?(module) and function_exported?(module, :lookup, 1) do
         # Use lookup function
@@ -614,10 +627,13 @@ defmodule Prismatic.Labs do
               company: Map.get(enrichment, :org, "Unknown"),
               industry: Map.get(enrichment, :industry, nil),
               risk_score: if(Map.get(enrichment, :is_datacenter, false), do: 0.7, else: 0.2),
-              is_bot: Map.get(enrichment, :is_proxy, false) or Map.get(enrichment, :is_datacenter, false),
+              is_bot:
+                Map.get(enrichment, :is_proxy, false) or
+                  Map.get(enrichment, :is_datacenter, false),
               isp: Map.get(enrichment, :isp, nil),
               asn: Map.get(enrichment, :asn, nil)
             }
+
           _ ->
             fallback_ip_enrichment(ip_address)
         end
@@ -633,17 +649,18 @@ defmodule Prismatic.Labs do
     # Intelligent fallback based on IP range analysis
     ip_parts = ip_address |> String.split(".") |> Enum.map(&String.to_integer/1)
 
-    {country, company, risk} = case ip_parts do
-      [10 | _] -> {"US", "Private Network", 0.1}
-      [192, 168 | _] -> {"Local", "Internal Network", 0.0}
-      [172, b | _] when b >= 16 and b <= 31 -> {"US", "Private Network", 0.1}
-      [8 | _] -> {"US", "Level 3 Communications", 0.2}
-      [1 | _] -> {"AU", "Cloudflare Inc.", 0.15}
-      [104 | _] -> {"US", "Cloudflare Inc.", 0.15}
-      [203 | _] -> {"JP", "Asia Pacific Network", 0.25}
-      [185 | _] -> {"EU", "European Network", 0.3}
-      _ -> {"Unknown", "Unknown ISP", 0.5}
-    end
+    {country, company, risk} =
+      case ip_parts do
+        [10 | _] -> {"US", "Private Network", 0.1}
+        [192, 168 | _] -> {"Local", "Internal Network", 0.0}
+        [172, b | _] when b >= 16 and b <= 31 -> {"US", "Private Network", 0.1}
+        [8 | _] -> {"US", "Level 3 Communications", 0.2}
+        [1 | _] -> {"AU", "Cloudflare Inc.", 0.15}
+        [104 | _] -> {"US", "Cloudflare Inc.", 0.15}
+        [203 | _] -> {"JP", "Asia Pacific Network", 0.25}
+        [185 | _] -> {"EU", "European Network", 0.3}
+        _ -> {"Unknown", "Unknown ISP", 0.5}
+      end
 
     %{
       country: country,
@@ -661,6 +678,7 @@ defmodule Prismatic.Labs do
     # Try to get real sessions from Context
     # Using Module.concat and apply/3 to avoid compile-time module resolution
     module = Module.concat([PrismaticVisitorIntelligence, Context])
+
     try do
       if Code.ensure_loaded?(module) and function_exported?(module, :get_sessions_by_ip, 1) do
         case apply(module, :get_sessions_by_ip, [ip_address]) do
@@ -688,7 +706,8 @@ defmodule Prismatic.Labs do
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           visitor_id: "v_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}",
           session_id: "s_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}",
-          ip_address: "#{:rand.uniform(255)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}"
+          ip_address:
+            "#{:rand.uniform(255)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}"
         }
 
         send(subscriber_pid, {:visitor_event, event})
@@ -718,12 +737,14 @@ defmodule Prismatic.Labs do
 
   defp coherence_from_length(text) do
     length = String.length(text)
+
     cond do
       length < 10 -> 0.2
       length < 50 -> 0.6
       length < 200 -> 0.8
       length < 500 -> 0.9
-      true -> 0.7  # Very long texts might be less coherent
+      # Very long texts might be less coherent
+      true -> 0.7
     end
   end
 
@@ -750,13 +771,17 @@ defmodule Prismatic.Labs do
 
     # Check for contradictory terms
     contradictions = [
-      ["good", "bad"], ["yes", "no"], ["always", "never"],
-      ["all", "none"], ["possible", "impossible"]
+      ["good", "bad"],
+      ["yes", "no"],
+      ["always", "never"],
+      ["all", "none"],
+      ["possible", "impossible"]
     ]
 
-    contradiction_count = Enum.count(contradictions, fn [word1, word2] ->
-      String.contains?(lowercase_text, word1) && String.contains?(lowercase_text, word2)
-    end)
+    contradiction_count =
+      Enum.count(contradictions, fn [word1, word2] ->
+        String.contains?(lowercase_text, word1) && String.contains?(lowercase_text, word2)
+      end)
 
     base_score = 0.5
     connector_bonus = min(connector_count * 0.1, 0.3)
@@ -773,15 +798,17 @@ defmodule Prismatic.Labs do
 
     base_confidence = coherence_score * 0.7
 
-    length_bonus = cond do
-      word_count < 5 -> -0.1
-      word_count > 20 -> 0.1
-      true -> 0.0
-    end
+    length_bonus =
+      cond do
+        word_count < 5 -> -0.1
+        word_count > 20 -> 0.1
+        true -> 0.0
+      end
 
     (base_confidence + length_bonus + 0.2)
     |> max(0.0)
-    |> min(0.95)  # Never 100% certain
+    # Never 100% certain
+    |> min(0.95)
   end
 
   defp determine_badge(coherence_score) do
@@ -859,33 +886,35 @@ defmodule Prismatic.Labs do
   end
 
   defp extract_signals(entity, type) do
-    base_signals = case type do
-      :email ->
-        domain = entity |> String.split("@") |> List.last()
-        ["email_domain:#{domain}", "email_format:valid"]
+    base_signals =
+      case type do
+        :email ->
+          domain = entity |> String.split("@") |> List.last()
+          ["email_domain:#{domain}", "email_format:valid"]
 
-      :ico ->
-        ["czech_business", "numeric_id"]
+        :ico ->
+          ["czech_business", "numeric_id"]
 
-      :domain ->
-        tld = entity |> String.split(".") |> List.last()
-        ["domain_tld:#{tld}", "dns_resolvable"]
+        :domain ->
+          tld = entity |> String.split(".") |> List.last()
+          ["domain_tld:#{tld}", "dns_resolvable"]
 
-      :phone ->
-        ["phone_format", "numeric_sequence"]
+        :phone ->
+          ["phone_format", "numeric_sequence"]
 
-      :unknown ->
-        ["unrecognized_format"]
-    end
+        :unknown ->
+          ["unrecognized_format"]
+      end
 
     # Add common signals based on content
     additional_signals = []
 
-    additional_signals = if String.length(entity) == 00 do
-      ["short_identifier" | additional_signals]
-    else
-      additional_signals
-    end
+    additional_signals =
+      if String.length(entity) == 00 do
+        ["short_identifier" | additional_signals]
+      else
+        additional_signals
+      end
 
     base_signals ++ additional_signals
   end
@@ -897,7 +926,8 @@ defmodule Prismatic.Labs do
     rescue
       _ ->
         # Fallback if table doesn't exist
-        42  # Example count
+        # Example count
+        42
     end
   end
 
@@ -908,7 +938,8 @@ defmodule Prismatic.Labs do
     rescue
       _ ->
         # Fallback - estimate from other sources
-        47  # Example count
+        # Example count
+        47
     end
   end
 
@@ -927,7 +958,8 @@ defmodule Prismatic.Labs do
 
       trunc(base_mb + user_mb + case_mb)
     rescue
-      _ -> 250  # Safe fallback
+      # Safe fallback
+      _ -> 250
     end
   end
 
@@ -935,22 +967,25 @@ defmodule Prismatic.Labs do
     # Try to reconstruct timeline from multiple sources
 
     # Try blackboard first
-    timeline_events = case BlackboardFrames.get_session_frames(session_id) do
-      {:ok, frames} ->
-        Enum.map(frames, fn frame ->
-          %{
-            timestamp: Map.get(frame, :timestamp, DateTime.utc_now()),
-            event: "blackboard_frame",
-            details: "#{Map.get(frame, :type, "unknown")} frame"
-          }
-        end)
+    timeline_events =
+      case BlackboardFrames.get_session_frames(session_id) do
+        {:ok, frames} ->
+          Enum.map(frames, fn frame ->
+            %{
+              timestamp: Map.get(frame, :timestamp, DateTime.utc_now()),
+              event: "blackboard_frame",
+              details: "#{Map.get(frame, :type, "unknown")} frame"
+            }
+          end)
 
-      _ -> []
-    end
+        _ ->
+          []
+      end
 
     # Add synthetic events if no real data
     if Enum.empty?(timeline_events) do
       now = DateTime.utc_now()
+
       [
         %{
           timestamp: DateTime.add(now, -300, :second),
@@ -979,15 +1014,17 @@ defmodule Prismatic.Labs do
 
     if !Enum.empty?(timeline_events) do
       # Calculate simple hash of timeline
-      timeline_string = timeline_events
-      |> Enum.map(fn event -> "#{event.timestamp}:#{event.event}" end)
-      |> Enum.join("|")
+      timeline_string =
+        timeline_events
+        |> Enum.map(fn event -> "#{event.timestamp}:#{event.event}" end)
+        |> Enum.join("|")
 
       calculated_hash = :crypto.hash(:sha256, timeline_string) |> Base.encode16()
 
       # In production, this would compare against stored hash
       # For demo, we'll indicate verification based on data quality
-      String.length(calculated_hash) == 64  # Valid SHA256 hash length
+      # Valid SHA256 hash length
+      String.length(calculated_hash) == 64
     else
       false
     end
@@ -1028,9 +1065,10 @@ defmodule Prismatic.Labs do
     query_words = query |> String.downcase() |> String.split()
     content_words = content |> String.downcase() |> String.split()
 
-    matches = Enum.count(query_words, fn word ->
-      Enum.any?(content_words, &String.contains?(&1, word))
-    end)
+    matches =
+      Enum.count(query_words, fn word ->
+        Enum.any?(content_words, &String.contains?(&1, word))
+      end)
 
     Float.round(matches / length(query_words), 2)
   end
@@ -1044,10 +1082,12 @@ defmodule Prismatic.Labs do
       # Memory usage
       memory_info = :erlang.memory()
       total_memory = Keyword.get(memory_info, :total, 0)
-      memory_usage = total_memory / (1024 * 1024 * 1024) * 100  # Rough percentage
+      # Rough percentage
+      memory_usage = total_memory / (1024 * 1024 * 1024) * 100
 
       # Disk usage (simplified)
-      disk_usage = 35.2  # Example value
+      # Example value
+      disk_usage = 35.2
 
       {cpu_usage, memory_usage, disk_usage}
     rescue
@@ -1061,10 +1101,12 @@ defmodule Prismatic.Labs do
     # System uptime in hours
     try do
       {uptime_ms, _} = :erlang.statistics(:wall_clock)
-      uptime_ms / (1000 * 60 * 60)  # Convert to hours
+      # Convert to hours
+      uptime_ms / (1000 * 60 * 60)
     rescue
       _ ->
-        72.5  # Fallback: 3+ days
+        # Fallback: 3+ days
+        72.5
     end
   end
 
@@ -1079,7 +1121,8 @@ defmodule Prismatic.Labs do
       liveview_count + pubsub_factor
     rescue
       _ ->
-        23  # Fallback realistic number
+        # Fallback realistic number
+        23
     end
   end
 

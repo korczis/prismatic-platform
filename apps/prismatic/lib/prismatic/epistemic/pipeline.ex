@@ -147,7 +147,12 @@ defmodule Prismatic.Epistemic.Pipeline do
         assertions =
           if !Enum.empty?(a_records) do
             [
-              Assertion.new(:domain_resolves_to_ip, entity, hd(a_records), :dns_resolver, artifact.content_hash,
+              Assertion.new(
+                :domain_resolves_to_ip,
+                entity,
+                hd(a_records),
+                :dns_resolver,
+                artifact.content_hash,
                 extraction_path: "A record"
               )
             ]
@@ -175,7 +180,12 @@ defmodule Prismatic.Epistemic.Pipeline do
           )
 
         assertions = [
-          Assertion.new(:domain_has_web_presence, entity, true, :http_fetch, artifact.content_hash,
+          Assertion.new(
+            :domain_has_web_presence,
+            entity,
+            true,
+            :http_fetch,
+            artifact.content_hash,
             extraction_path: "HTTP 200 response"
           )
         ]
@@ -209,11 +219,27 @@ defmodule Prismatic.Epistemic.Pipeline do
           case Jason.decode(body_str) do
             {:ok, data} ->
               [
-                Assertion.new(:company_exists_in_registry, entity, true, :cz_ares, artifact.content_hash),
-                Assertion.new(:company_name, entity, data["obchodniJmeno"], :cz_ares, artifact.content_hash,
+                Assertion.new(
+                  :company_exists_in_registry,
+                  entity,
+                  true,
+                  :cz_ares,
+                  artifact.content_hash
+                ),
+                Assertion.new(
+                  :company_name,
+                  entity,
+                  data["obchodniJmeno"],
+                  :cz_ares,
+                  artifact.content_hash,
                   extraction_path: "obchodniJmeno"
                 ),
-                Assertion.new(:company_legal_form, entity, data["pravniForma"], :cz_ares, artifact.content_hash,
+                Assertion.new(
+                  :company_legal_form,
+                  entity,
+                  data["pravniForma"],
+                  :cz_ares,
+                  artifact.content_hash,
                   extraction_path: "pravniForma"
                 )
               ]
@@ -289,9 +315,26 @@ defmodule Prismatic.Epistemic.Pipeline do
           case Jason.decode(body_str) do
             {:ok, data} ->
               [
-                Assertion.new(:email_linked_to_account, entity, true, :github_public, artifact.content_hash),
-                Assertion.new(:person_github_username, entity, data["login"], :github_public, artifact.content_hash),
-                Assertion.new(:person_has_public_code_activity, entity, data["public_repos"], :github_public, artifact.content_hash,
+                Assertion.new(
+                  :email_linked_to_account,
+                  entity,
+                  true,
+                  :github_public,
+                  artifact.content_hash
+                ),
+                Assertion.new(
+                  :person_github_username,
+                  entity,
+                  data["login"],
+                  :github_public,
+                  artifact.content_hash
+                ),
+                Assertion.new(
+                  :person_has_public_code_activity,
+                  entity,
+                  data["public_repos"],
+                  :github_public,
+                  artifact.content_hash,
                   extraction_path: "public_repos"
                 )
               ]
@@ -311,7 +354,10 @@ defmodule Prismatic.Epistemic.Pipeline do
   end
 
   defp query_source(source_id, entity, _opts) do
-    Logger.warning("[Epistemic.Pipeline] No handler for #{source_id} with entity type #{entity.type}")
+    Logger.warning(
+      "[Epistemic.Pipeline] No handler for #{source_id} with entity type #{entity.type}"
+    )
+
     {:error, :not_implemented}
   end
 end

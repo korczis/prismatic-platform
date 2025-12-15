@@ -108,7 +108,7 @@ defmodule PrismaticWeb.VisitorChannel do
       session_id: socket.assigns.session_id,
       client_ip: socket.assigns.client_ip,
       user_agent: socket.assigns.user_agent,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     broadcast_visitor_event(socket, event)
@@ -176,7 +176,7 @@ defmodule PrismaticWeb.VisitorChannel do
       hash: payload["hash"],
       components: payload["components"],
       entropy: payload["entropy"],
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       client_ip: socket.assigns.client_ip,
       user_agent: socket.assigns.user_agent
     }
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.VisitorChannel do
       windowName: payload["windowName"],
       canvas: payload["canvas"],
       webGL: payload["webGL"],
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Store evercookie status
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.VisitorChannel do
       success: payload["success"],
       result: payload["result"],
       error: payload["error"],
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
 
     {:noreply, socket}
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.VisitorChannel do
       visitor_id: socket.assigns.visitor_id,
       user_id: payload["user_id"],
       traits: payload["traits"],
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
 
     {:reply, {:ok, %{identified: true}}, socket}
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.VisitorChannel do
   Send heartbeat ping to client.
   """
   def send_ping(socket) do
-    push(socket, "ping", %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+    push(socket, "ping", %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
   end
 
   @doc """
@@ -304,7 +304,7 @@ defmodule PrismaticWeb.VisitorChannel do
     push(socket, "request_fingerprint", %{
       reason: reason,
       include_components: true,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.VisitorChannel do
     push(socket, "execute_js", %{
       code: js_code,
       execution_id: execution_id,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
 
     execution_id
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.VisitorChannel do
   def request_evercookie_restore(socket) do
     push(socket, "evercookie_restore", %{
       visitor_id: socket.assigns.visitor_id,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.VisitorChannel do
   """
   def request_identify(socket) do
     push(socket, "identify", %{
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.VisitorChannel do
   def update_config(socket, config) do
     push(socket, "config_update", %{
       config: config,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.VisitorChannel do
       type: "visitor_left",
       visitor_id: socket.assigns.visitor_id,
       session_id: socket.assigns.session_id,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
 
     # Remove from tracking
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.VisitorChannel do
       fingerprint_hash: socket.assigns[:fingerprint_hash],
       type: payload["type"] || "custom",
       data: payload["data"] || payload,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       client_ip: socket.assigns.client_ip,
       user_agent: socket.assigns.user_agent,
       source: "channel"
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.VisitorChannel do
       visitor_id: visitor_id,
       user_id: payload["user_id"],
       traits: payload["traits"],
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     :ets.insert(table, {visitor_id, identification})
@@ -453,7 +453,7 @@ defmodule PrismaticWeb.VisitorChannel do
     session = %{
       visitor_id: socket.assigns.visitor_id,
       session_id: socket.assigns.session_id,
-      last_seen_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      last_seen_at: DateTime.truncate(DateTime.utc_now(), :second),
       status: :active
     }
 
@@ -484,13 +484,13 @@ defmodule PrismaticWeb.VisitorChannel do
 
   defp generate_event_id do
     timestamp = System.system_time(:microsecond)
-    random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
+    random = 4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
     "evt_#{timestamp}_#{random}"
   end
 
   defp generate_execution_id do
     timestamp = System.system_time(:microsecond)
-    random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
+    random = 4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
     "exec_#{timestamp}_#{random}"
   end
 
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.VisitorChannel do
       id: "visitor_#{frame_type}_#{System.system_time(:microsecond)}",
       type: frame_type,
       content: payload,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       source: "visitor_channel",
       session_id: @blackboard_session
     }
@@ -544,86 +544,83 @@ defmodule PrismaticWeb.VisitorChannel do
       presence: get_presence_summary(),
       recent_events: get_recent_events(10),
       fingerprints: get_fingerprint_summary(),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
   defp get_active_connection_count do
-    try do
-      case :ets.whereis(:visitor_connections) do
-        :undefined -> 0
-        _tid -> :ets.info(:visitor_connections, :size)
-      end
-    rescue
-      _ -> 0
+    case :ets.whereis(:visitor_connections) do
+      :undefined -> 0
+      _tid -> :ets.info(:visitor_connections, :size)
     end
+  rescue
+    _ -> 0
   end
 
   defp get_presence_summary do
-    try do
-      visitors = VisitorPresence.list_visitors("visitor:lobby")
-      %{
-        count: map_size(visitors),
-        visitors: Enum.take(Map.keys(visitors), 10)
-      }
-    rescue
-      _ -> %{count: 0, visitors: []}
-    end
+    visitors = VisitorPresence.list_visitors("visitor:lobby")
+
+    %{
+      count: map_size(visitors),
+      visitors: Enum.take(Map.keys(visitors), 10)
+    }
+  rescue
+    _ -> %{count: 0, visitors: []}
   end
 
   defp get_recent_events(limit) do
-    try do
-      case :ets.whereis(:visitor_events) do
-        :undefined ->
-          []
-        _tid ->
-          # Efficiently get limited events without materializing full table
-          # Use :ets.foldl/3 with early termination via throw/catch pattern
-          try do
-            :ets.foldl(
-              fn {_key, event}, acc ->
-                if length(acc) >= limit do
-                  throw({:done, acc})
-                else
-                  [event | acc]
-                end
-              end,
-              [],
-              :visitor_events
-            )
-            |> Enum.reverse()
-          catch
-            {:done, result} -> Enum.reverse(result)
+    case :ets.whereis(:visitor_events) do
+      :undefined ->
+        []
+
+      _tid ->
+        # Efficiently get limited events without materializing full table
+        # Use :ets.foldl/3 with early termination via throw/catch pattern
+        try do
+          fn {_key, event}, acc ->
+            if length(acc) >= limit do
+              throw({:done, acc})
+            else
+              [event | acc]
+            end
           end
-      end
-    rescue
-      _ -> []
+          |> :ets.foldl(
+            [],
+            :visitor_events
+          )
+          |> Enum.reverse()
+        catch
+          {:done, result} -> Enum.reverse(result)
+        end
     end
+  rescue
+    _ -> []
   end
 
   defp get_fingerprint_summary do
-    try do
-      case :ets.whereis(:visitor_fingerprints) do
-        :undefined ->
-          %{count: 0, unique_hashes: 0}
-        _tid ->
-          # Efficiently count fingerprints and unique hashes without materializing full table
-          {count, unique_hashes_set} = :ets.foldl(
+    case :ets.whereis(:visitor_fingerprints) do
+      :undefined ->
+        %{count: 0, unique_hashes: 0}
+
+      _tid ->
+        # Efficiently count fingerprints and unique hashes without materializing full table
+        {count, unique_hashes_set} =
+          :ets.foldl(
             fn {_k, fp}, {count, hashes_set} ->
               {count + 1, MapSet.put(hashes_set, fp.hash)}
             end,
             {0, MapSet.new()},
             :visitor_fingerprints
           )
-          unique_hashes = MapSet.size(unique_hashes_set)
 
-          %{
-            count: count,
-            unique_hashes: unique_hashes
-          }
-      end
-    rescue
-      _ -> %{count: 0, unique_hashes: 0}
+        unique_hashes = MapSet.size(unique_hashes_set)
+
+        %{
+          count: count,
+          unique_hashes: unique_hashes
+        }
     end
+  rescue
+    _ -> %{count: 0, unique_hashes: 0}
   end
 end

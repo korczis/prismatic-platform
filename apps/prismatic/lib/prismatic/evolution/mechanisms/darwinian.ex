@@ -115,7 +115,10 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
 
   @impl true
   def evolve(population, state) do
-    Logger.debug("[Darwinian] Evolving population of #{length(population)} under #{state.config.environment} pressure")
+    Logger.debug(
+      "[Darwinian] Evolving population of #{length(population)} under #{state.config.environment} pressure"
+    )
+
     start_time = System.monotonic_time(:millisecond)
 
     # Step 1: Apply environmental pressure
@@ -144,7 +147,9 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
         niche_populations: count_niches(evolved_population),
         extinction_events: events.extinctions ++ state.extinction_events,
         speciation_events: events.speciations ++ state.speciation_events,
-        fitness_history: [calculate_population_fitness(evolved_population) | Enum.take(state.fitness_history, 99)]
+        fitness_history: [
+          calculate_population_fitness(evolved_population) | Enum.take(state.fitness_history, 99)
+        ]
     }
 
     emit_telemetry(
@@ -208,7 +213,8 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
     {:ok,
      %{
        patterns_propagated: length(well_adapted),
-       success_rate: if(!Enum.empty?(population), do: length(well_adapted) / length(population), else: 0),
+       success_rate:
+         if(!Enum.empty?(population), do: length(well_adapted) / length(population), else: 0),
        target_domains: get_active_niches(state),
        duration_ms: 0
      }}
@@ -301,7 +307,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
 
     cond do
       # Population collapsed
-      metrics[:active_niches] == 0 -> true
+      Map.get(metrics, :active_niches) == 0 -> true
       # Fitness plateau
       !Enum.empty?(history) and fitness_plateau?(history) -> true
       # High fitness achieved
@@ -412,7 +418,9 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
       if total_fitness > 0 do
         evaluated
         |> Enum.filter(fn {_, fitness} ->
-          survival_probability = fitness / total_fitness * length(evaluated) * state.config.survival_rate
+          survival_probability =
+            fitness / total_fitness * length(evaluated) * state.config.survival_rate
+
           :rand.uniform() < survival_probability
         end)
         |> Enum.map(fn {ind, _} -> ind end)
@@ -488,6 +496,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
     Enum.map(population, fn individual ->
       if :rand.uniform() < radiation_rate do
         new_niche = Enum.random([:performance, :reliability, :efficiency, :innovation, :hybrid])
+
         individual
         |> Map.put(:niche, new_niche)
         |> Map.put(:radiated, true)

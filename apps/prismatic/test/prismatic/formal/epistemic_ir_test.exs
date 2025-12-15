@@ -5,11 +5,12 @@ defmodule Prismatic.Formal.EpistemicIRTest do
 
   describe "new_claim/3" do
     test "creates valid claim with all required fields" do
-      claim = EpistemicIR.new_claim(
-        "The sky is blue",
-        %{observer: "human", location: "Earth"},
-        metadata: %{color: "blue"}
-      )
+      claim =
+        EpistemicIR.new_claim(
+          "The sky is blue",
+          %{observer: "human", location: "Earth"},
+          metadata: %{color: "blue"}
+        )
 
       assert claim.type == :claim
       assert claim.status == :pending
@@ -35,11 +36,12 @@ defmodule Prismatic.Formal.EpistemicIRTest do
 
   describe "new_evidence/3" do
     test "creates valid evidence with source" do
-      evidence = EpistemicIR.new_evidence(
-        %{data: "measurement"},
-        %{source: "sensor"},
-        confidence: 0.9
-      )
+      evidence =
+        EpistemicIR.new_evidence(
+          %{data: "measurement"},
+          %{source: "sensor"},
+          confidence: 0.9
+        )
 
       assert evidence.type == :evidence
       assert evidence.status == :verified
@@ -55,11 +57,12 @@ defmodule Prismatic.Formal.EpistemicIRTest do
 
   describe "new_proof/3" do
     test "creates valid proof with method" do
-      proof = EpistemicIR.new_proof(
-        %{theorem: "P -> Q", steps: ["step1", "step2"]},
-        %{method: "lean4"},
-        confidence: 1.0
-      )
+      proof =
+        EpistemicIR.new_proof(
+          %{theorem: "P -> Q", steps: ["step1", "step2"]},
+          %{method: "lean4"},
+          confidence: 1.0
+        )
 
       assert proof.type == :proof
       assert proof.status == :proven
@@ -75,11 +78,12 @@ defmodule Prismatic.Formal.EpistemicIRTest do
 
   describe "new_verdict/3" do
     test "creates valid verdict with decision" do
-      verdict = EpistemicIR.new_verdict(
-        %{decision: :accept, rationale: "Strong evidence"},
-        %{judge: "system"},
-        confidence: 0.95
-      )
+      verdict =
+        EpistemicIR.new_verdict(
+          %{decision: :accept, rationale: "Strong evidence"},
+          %{judge: "system"},
+          confidence: 0.95
+        )
 
       assert verdict.type == :verdict
       assert verdict.status == :final
@@ -244,7 +248,8 @@ defmodule Prismatic.Formal.EpistemicIRTest do
     end
 
     test "rejects invalid IR node" do
-      invalid = %{type: :claim}  # Missing required fields
+      # Missing required fields
+      invalid = %{type: :claim}
       assert {:error, _} = EpistemicIR.validate(invalid)
     end
 
@@ -263,7 +268,8 @@ defmodule Prismatic.Formal.EpistemicIRTest do
       updated = EpistemicIR.update_status(claim, :verified)
 
       assert updated.status == :verified
-      assert updated.id == claim.id  # ID unchanged
+      # ID unchanged
+      assert updated.id == claim.id
     end
   end
 
@@ -281,9 +287,10 @@ defmodule Prismatic.Formal.EpistemicIRTest do
       claim = EpistemicIR.new_claim("Test", %{})
       evidence_id = "ev_123"
 
-      updated = claim
-                |> EpistemicIR.add_dependency(evidence_id)
-                |> EpistemicIR.add_dependency(evidence_id)
+      updated =
+        claim
+        |> EpistemicIR.add_dependency(evidence_id)
+        |> EpistemicIR.add_dependency(evidence_id)
 
       assert length(updated.dependencies) == 1
     end
@@ -297,7 +304,8 @@ defmodule Prismatic.Formal.EpistemicIRTest do
       merged = EpistemicIR.merge_contexts(claim1, claim2)
 
       assert merged.context.a == 1
-      assert merged.context.b == 3  # claim2 value wins
+      # claim2 value wins
+      assert merged.context.b == 3
       assert merged.context.c == 4
     end
   end
@@ -307,9 +315,10 @@ defmodule Prismatic.Formal.EpistemicIRTest do
       evidence1 = EpistemicIR.new_evidence(%{}, %{}, confidence: 0.8)
       evidence2 = EpistemicIR.new_evidence(%{}, %{}, confidence: 0.9)
 
-      claim = EpistemicIR.new_claim("Test", %{})
-              |> EpistemicIR.add_dependency(evidence1.id)
-              |> EpistemicIR.add_dependency(evidence2.id)
+      claim =
+        EpistemicIR.new_claim("Test", %{})
+        |> EpistemicIR.add_dependency(evidence1.id)
+        |> EpistemicIR.add_dependency(evidence2.id)
 
       # Should calculate based on dependency confidences
       combined = EpistemicIR.calculate_combined_confidence(claim)
@@ -358,12 +367,13 @@ defmodule Prismatic.Formal.EpistemicIRTest do
 
   describe "concurrent operations" do
     test "creates unique IDs under concurrent load" do
-      tasks = for _ <- 1..100 do
-        Task.async(fn -> EpistemicIR.new_claim("Test", %{}) end)
-      end
+      tasks =
+        for _ <- 1..100 do
+          Task.async(fn -> EpistemicIR.new_claim("Test", %{}) end)
+        end
 
       claims = Task.await_many(tasks)
-      ids = Enum.map(claims, &(&1.id))
+      ids = Enum.map(claims, & &1.id)
 
       assert length(Enum.uniq(ids)) == 100
     end

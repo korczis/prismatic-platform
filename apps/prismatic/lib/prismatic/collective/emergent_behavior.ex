@@ -434,7 +434,9 @@ defmodule Prismatic.Collective.EmergentBehavior do
 
         new_stats = Map.update!(state.stats, :patterns_amplified, &(&1 + 1))
 
-        Logger.info("[EmergentBehavior] Amplified pattern #{pattern_id} by #{factor}x (new: #{new_factor})")
+        Logger.info(
+          "[EmergentBehavior] Amplified pattern #{pattern_id} by #{factor}x (new: #{new_factor})"
+        )
 
         {:reply, :ok, %{state | patterns: new_patterns, stats: new_stats}}
     end
@@ -456,7 +458,9 @@ defmodule Prismatic.Collective.EmergentBehavior do
 
         new_stats = Map.update!(state.stats, :patterns_dampened, &(&1 + 1))
 
-        Logger.info("[EmergentBehavior] Dampened pattern #{pattern_id} by #{factor}x (new: #{new_factor})")
+        Logger.info(
+          "[EmergentBehavior] Dampened pattern #{pattern_id} by #{factor}x (new: #{new_factor})"
+        )
 
         {:reply, :ok, %{state | patterns: new_patterns, stats: new_stats}}
     end
@@ -566,8 +570,15 @@ defmodule Prismatic.Collective.EmergentBehavior do
     new_patterns =
       Enum.reduce(detected, state.patterns, fn pattern, acc ->
         case Map.get(acc, pattern.id) do
-          nil -> Map.put(acc, pattern.id, pattern)
-          existing -> Map.put(acc, pattern.id, %{existing | occurrences: existing.occurrences + 1, last_seen: pattern.last_seen})
+          nil ->
+            Map.put(acc, pattern.id, pattern)
+
+          existing ->
+            Map.put(acc, pattern.id, %{
+              existing
+              | occurrences: existing.occurrences + 1,
+                last_seen: pattern.last_seen
+            })
         end
       end)
 

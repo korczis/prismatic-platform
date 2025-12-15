@@ -37,11 +37,11 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
   # alias Prismatic.Mycelium.Living.EvidenceIntrospection
 
   @type gene :: %{
-    instruction_type: atom(),
-    parameters: map(),
-    fitness: float(),
-    generation: non_neg_integer()
-  }
+          instruction_type: atom(),
+          parameters: map(),
+          fitness: float(),
+          generation: non_neg_integer()
+        }
 
   @type population :: [gene()]
 
@@ -127,7 +127,9 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
     # Schedule periodic evolution
     schedule_evolution_cycle()
 
-    Logger.info("MENDEL IR Evolution engine started with population size: #{state.config.population_size}")
+    Logger.info(
+      "MENDEL IR Evolution engine started with population size: #{state.config.population_size}"
+    )
 
     {:ok, state}
   end
@@ -150,10 +152,7 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
 
     # Update population
     new_populations = Map.put(state.populations, :external_issue_tracking, evolved)
-    new_state = %{state |
-      populations: new_populations,
-      generation: state.generation + 1
-    }
+    new_state = %{state | populations: new_populations, generation: state.generation + 1}
 
     {:reply, {:ok, optimized_params}, new_state}
   end
@@ -166,6 +165,7 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
 
       population ->
         best = Enum.max_by(population, & &1.fitness, fn -> nil end)
+
         if best do
           {:reply, {:ok, best.parameters}, state}
         else
@@ -280,9 +280,10 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
 
     if !Enum.empty?(history) do
       # Find executions with similar parameters
-      similar = Enum.filter(history, fn exec ->
-        param_similarity(exec.params, gene.parameters) > 0.7
-      end)
+      similar =
+        Enum.filter(history, fn exec ->
+          param_similarity(exec.params, gene.parameters) > 0.7
+        end)
 
       if !Enum.empty?(similar) do
         # Average fitness of similar executions
@@ -307,9 +308,10 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
     if MapSet.size(common_keys) == 0 do
       0.0
     else
-      matching_values = Enum.count(common_keys, fn key ->
-        Map.get(params1, key) == Map.get(params2, key)
-      end)
+      matching_values =
+        Enum.count(common_keys, fn key ->
+          Map.get(params1, key) == Map.get(params2, key)
+        end)
 
       matching_values / MapSet.size(common_keys)
     end
@@ -322,12 +324,13 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
         base = 0.8
 
         # Bonus for fast execution
-        duration_bonus = case Map.get(result, :duration_ms) do
-          nil -> 0.0
-          d when d < 1000 -> 0.1
-          d when d < 5000 -> 0.05
-          _ -> 0.0
-        end
+        duration_bonus =
+          case Map.get(result, :duration_ms) do
+            nil -> 0.0
+            d when d < 1000 -> 0.1
+            d when d < 5000 -> 0.05
+            _ -> 0.0
+          end
 
         # Bonus for idempotent success
         idempotent_bonus = if Map.get(result, :idempotent_success), do: 0.1, else: 0.0
@@ -353,25 +356,27 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
     # Selection and reproduction
     offspring_count = config.population_size - config.elitism_count
 
-    offspring = Enum.map(1..offspring_count, fn _ ->
-      # Tournament selection
-      parent1 = tournament_select(sorted, config.tournament_size)
-      parent2 = tournament_select(sorted, config.tournament_size)
+    offspring =
+      Enum.map(1..offspring_count, fn _ ->
+        # Tournament selection
+        parent1 = tournament_select(sorted, config.tournament_size)
+        parent2 = tournament_select(sorted, config.tournament_size)
 
-      # Crossover
-      child = if :rand.uniform() < config.crossover_rate do
-        crossover(parent1, parent2)
-      else
-        parent1
-      end
+        # Crossover
+        child =
+          if :rand.uniform() < config.crossover_rate do
+            crossover(parent1, parent2)
+          else
+            parent1
+          end
 
-      # Mutation
-      if :rand.uniform() < config.mutation_rate do
-        mutate(child)
-      else
-        child
-      end
-    end)
+        # Mutation
+        if :rand.uniform() < config.mutation_rate do
+          mutate(child)
+        else
+          child
+        end
+      end)
 
     elite ++ offspring
   end
@@ -387,14 +392,17 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
     params1 = parent1.parameters
     params2 = parent2.parameters
 
-    new_params = Map.merge(params1, params2, fn _key, v1, v2 ->
-      if :rand.uniform() < 0.5, do: v1, else: v2
-    end)
+    new_params =
+      Map.merge(params1, params2, fn _key, v1, v2 ->
+        if :rand.uniform() < 0.5, do: v1, else: v2
+      end)
 
-    %{parent1 |
-      parameters: new_params,
-      fitness: 0.0,  # Reset fitness for reevaluation
-      generation: parent1.generation + 1
+    %{
+      parent1
+      | parameters: new_params,
+        # Reset fitness for reevaluation
+        fitness: 0.0,
+        generation: parent1.generation + 1
     }
   end
 
@@ -433,7 +441,8 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
   end
 
   defp mutate_value(_key, value) when is_atom(value) do
-    value  # Keep atom values unchanged
+    # Keep atom values unchanged
+    value
   end
 
   defp mutate_value(_key, value), do: value
@@ -442,28 +451,27 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
     Logger.debug("Running MENDEL evolution cycle, generation #{state.generation}")
 
     # Evolve all populations
-    new_populations = Enum.map(state.populations, fn {type, population} ->
-      evaluated = evaluate_population(population, state.execution_history)
-      evolved = evolve_population(evaluated, state.config)
-      {type, evolved}
-    end)
-    |> Map.new()
+    new_populations =
+      Enum.map(state.populations, fn {type, population} ->
+        evaluated = evaluate_population(population, state.execution_history)
+        evolved = evolve_population(evaluated, state.config)
+        {type, evolved}
+      end)
+      |> Map.new()
 
     # Update stats
-    best_fitness = new_populations
+    best_fitness =
+      new_populations
       |> Enum.flat_map(fn {_, pop} -> Enum.map(pop, & &1.fitness) end)
       |> Enum.max(fn -> 0.0 end)
 
-    new_stats = %{state.stats |
-      generations_evolved: state.stats.generations_evolved + 1,
-      best_fitness_ever: max(state.stats.best_fitness_ever, best_fitness)
+    new_stats = %{
+      state.stats
+      | generations_evolved: state.stats.generations_evolved + 1,
+        best_fitness_ever: max(state.stats.best_fitness_ever, best_fitness)
     }
 
-    %{state |
-      populations: new_populations,
-      generation: state.generation + 1,
-      stats: new_stats
-    }
+    %{state | populations: new_populations, generation: state.generation + 1, stats: new_stats}
   end
 
   defp schedule_evolution_cycle do

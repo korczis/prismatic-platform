@@ -869,7 +869,8 @@ defmodule Prismatic.LLM.RuntimeAdapter do
             duration: duration,
             prompt_tokens: Map.get(usage, :prompt_tokens, 0),
             completion_tokens: Map.get(usage, :completion_tokens, 0),
-            total_tokens: Map.get(usage, :prompt_tokens, 0) + Map.get(usage, :completion_tokens, 0),
+            total_tokens:
+              Map.get(usage, :prompt_tokens, 0) + Map.get(usage, :completion_tokens, 0),
             cost: cost
           },
           %{
@@ -1059,7 +1060,14 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     end
   end
 
-  defp store_request_to_blackboard(request_id, prompt, session_id, provider, context, runtime_metadata) do
+  defp store_request_to_blackboard(
+         request_id,
+         prompt,
+         session_id,
+         provider,
+         context,
+         runtime_metadata
+       ) do
     try do
       frame = %{
         id: "request_#{request_id}",
@@ -1203,7 +1211,11 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     PubSub.broadcast(Prismatic.PubSub, topic, {:runtime_response, session_id, broadcast_data})
 
     # Also broadcast to global topic for monitoring (with tenant context)
-    PubSub.broadcast(Prismatic.PubSub, @global_topic, {:runtime_activity, session_id, broadcast_data})
+    PubSub.broadcast(
+      Prismatic.PubSub,
+      @global_topic,
+      {:runtime_activity, session_id, broadcast_data}
+    )
 
     :telemetry.execute(
       [:prismatic, :runtime_adapter, :ui, :broadcast],

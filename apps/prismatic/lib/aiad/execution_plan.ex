@@ -69,13 +69,16 @@ defmodule AIAD.ExecutionPlan do
   """
   def new(attrs) when is_map(attrs) do
     # Support both string keys (from JSON) and atom keys
-    meta_data = attrs["meta"] || attrs[:meta] || %{}
-    context_data = attrs["context"] || attrs[:context] || %{}
-    intents_data = attrs["intents"] || attrs[:intents] || []
-    tests_data = attrs["tests"] || attrs[:tests] || []
-    acceptance_criteria_data = attrs["acceptance_criteria"] || attrs[:acceptance_criteria] || []
-    risk_flags_data = attrs["risk_flags"] || attrs[:risk_flags] || []
-    execution_hints_data = attrs["execution_hints"] || attrs[:execution_hints] || %{}
+    meta_data = attrs["meta"] || Map.get(attrs, :meta, %{})
+    context_data = attrs["context"] || Map.get(attrs, :context, %{})
+    intents_data = attrs["intents"] || Map.get(attrs, :intents, [])
+    tests_data = attrs["tests"] || Map.get(attrs, :tests, [])
+
+    acceptance_criteria_data =
+      attrs["acceptance_criteria"] || Map.get(attrs, :acceptance_criteria, [])
+
+    risk_flags_data = attrs["risk_flags"] || Map.get(attrs, :risk_flags, [])
+    execution_hints_data = attrs["execution_hints"] || Map.get(attrs, :execution_hints, %{})
 
     with {:ok, meta} <- Meta.new(meta_data),
          {:ok, context} <- Context.new(context_data),

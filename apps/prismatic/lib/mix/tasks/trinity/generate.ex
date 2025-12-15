@@ -75,7 +75,10 @@ defmodule Mix.Tasks.Trinity.Generate do
     force = Keyword.get(opts, :force, false)
 
     unless level in @verification_levels do
-      Mix.shell().error("Error: Invalid level '#{level}'. Must be one of: #{Enum.join(@verification_levels, ", ")}")
+      Mix.shell().error(
+        "Error: Invalid level '#{level}'. Must be one of: #{Enum.join(@verification_levels, ", ")}"
+      )
+
       exit({:shutdown, 1})
     end
 
@@ -117,7 +120,8 @@ defmodule Mix.Tasks.Trinity.Generate do
       if level in ~w(critical high medium) do
         [
           %{
-            path: Path.join(["apps", "prismatic_storage_kuzudb", "schemas", "#{snake_name}.cypher"]),
+            path:
+              Path.join(["apps", "prismatic_storage_kuzudb", "schemas", "#{snake_name}.cypher"]),
             type: :kuzudb,
             content: generate_kuzudb_template(agent_name, module_name, level)
           }

@@ -92,12 +92,13 @@ defmodule Prismatic.Epistemic.ReplayDataTest do
 
   describe "generate_replay_report/1" do
     test "generates comprehensive replay report" do
-      replay_data = ReplayData.from_trinity_bridge(%{
-        claim: "Test",
-        kuzu_result: %{},
-        prolog_result: %{},
-        lean4_result: %{}
-      })
+      replay_data =
+        ReplayData.from_trinity_bridge(%{
+          claim: "Test",
+          kuzu_result: %{},
+          prolog_result: %{},
+          lean4_result: %{}
+        })
 
       report = ReplayData.generate_replay_report(replay_data)
 
@@ -136,7 +137,8 @@ defmodule Prismatic.Epistemic.ReplayDataTest do
       if Map.has_key?(replay1, :input_hash) and Map.has_key?(replay2, :input_hash) do
         assert replay1.input_hash == replay2.input_hash
       else
-        assert true  # Hash might not be directly accessible
+        # Hash might not be directly accessible
+        assert true
       end
     end
 
@@ -151,7 +153,8 @@ defmodule Prismatic.Epistemic.ReplayDataTest do
       if Map.has_key?(replay1, :input_hash) and Map.has_key?(replay2, :input_hash) do
         assert replay1.input_hash != replay2.input_hash
       else
-        assert true  # Hash might not be directly accessible
+        # Hash might not be directly accessible
+        assert true
       end
     end
   end

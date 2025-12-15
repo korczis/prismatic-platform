@@ -287,9 +287,10 @@ defmodule Prismatic.Intelligence.Fusion.EngineTest do
       assert !Enum.empty?(correlations)
 
       # Check correlation properties
-      correlation = Enum.find(correlations, fn c ->
-        String.contains?(c.id, correlation_id) or length(c.sources) >= 2
-      end)
+      correlation =
+        Enum.find(correlations, fn c ->
+          String.contains?(c.id, correlation_id) or length(c.sources) >= 2
+        end)
 
       assert correlation != nil or !Enum.empty?(correlations)
     end

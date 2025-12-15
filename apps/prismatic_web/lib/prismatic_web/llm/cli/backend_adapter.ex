@@ -254,10 +254,10 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapter do
 
     %{
       messages: formatted_messages,
-      model: config[:model] || default_model(config[:backend]),
-      temperature: config[:temperature] || 0.7,
+      model: Map.get(config, :model) || default_model(Map.get(config, :backend)),
+      temperature: Map.get(config, :temperature, 0.7),
       stream: stream,
-      provider: map_backend_to_provider(config[:backend])
+      provider: map_backend_to_provider(Map.get(config, :backend))
     }
   end
 
@@ -283,16 +283,14 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapter do
   defp extract_content(%{content: content}), do: {:ok, content}
   defp extract_content(%{"content" => content}), do: {:ok, content}
 
-  defp extract_content(%{"choices" => [%{"message" => %{"content" => content}} | _]}),
-    do: {:ok, content}
+  defp extract_content(%{"choices" => [%{"message" => %{"content" => content}} | _]}), do: {:ok, content}
 
   defp extract_content(%{choices: [%{message: %{content: content}} | _]}), do: {:ok, content}
   defp extract_content(response) when is_binary(response), do: {:ok, response}
   defp extract_content(_), do: {:error, :invalid_response_format}
 
   defp process_stream(stream, callback) do
-    stream
-    |> Enum.reduce("", fn chunk, acc ->
+    Enum.reduce(stream, "", fn chunk, acc ->
       token = extract_token(chunk)
 
       if token do
@@ -372,7 +370,7 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapter do
   end
 
   defp extract_models(%{"data" => models}) when is_list(models) do
-    Enum.map(models, & &1["id"])
+    Enum.map(models, &Map.get(&1, "id"))
   end
 
   defp extract_models(_), do: []

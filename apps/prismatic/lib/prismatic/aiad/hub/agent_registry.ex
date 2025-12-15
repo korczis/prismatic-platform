@@ -83,26 +83,26 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
   @type platform :: :claude | :gemini | :gpt | :zed | :aide | :cursor | :copilot | :generic
 
   @type agent_spec :: %{
-    id: String.t(),
-    name: String.t(),
-    description: String.t(),
-    version: String.t(),
-    capabilities: [atom()],
-    platforms: [platform()],
-    classification: atom(),
-    authority: atom(),
-    triggers: [map()],
-    outputs: [map()],
-    dependencies: [String.t()],
-    metadata: map()
-  }
+          id: String.t(),
+          name: String.t(),
+          description: String.t(),
+          version: String.t(),
+          capabilities: [atom()],
+          platforms: [platform()],
+          classification: atom(),
+          authority: atom(),
+          triggers: [map()],
+          outputs: [map()],
+          dependencies: [String.t()],
+          metadata: map()
+        }
 
   @type discovery_result :: %{
-    agents: [agent_spec()],
-    total_count: non_neg_integer(),
-    query: map(),
-    discovered_at: DateTime.t()
-  }
+          agents: [agent_spec()],
+          total_count: non_neg_integer(),
+          query: map(),
+          discovered_at: DateTime.t()
+        }
 
   # ============================================================================
   # Client API
@@ -331,9 +331,12 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
   @impl true
   def handle_call({:discover, opts}, _from, state) do
     result = do_discover(opts, state)
-    new_metrics = %{state.metrics |
-      discoveries_performed: state.metrics.discoveries_performed + 1
+
+    new_metrics = %{
+      state.metrics
+      | discoveries_performed: state.metrics.discoveries_performed + 1
     }
+
     {:reply, {:ok, result}, %{state | metrics: new_metrics}}
   end
 
@@ -395,11 +398,12 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
     stats = %{
       registry_id: state.registry_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       agent_count: map_size(state.agents),
       agents_by_platform: count_by_platform(state.agents),
@@ -438,22 +442,18 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
       :ets.insert(@ets_table, {agent_id, agent})
 
       # Update version history
-      new_history = Map.put(state.version_history, agent_id, [
-        %{version: agent.version, timestamp: DateTime.utc_now(), action: :created}
-      ])
+      new_history =
+        Map.put(state.version_history, agent_id, [
+          %{version: agent.version, timestamp: DateTime.utc_now(), action: :created}
+        ])
 
       # Update metrics
-      new_metrics = %{state.metrics |
-        agents_registered: state.metrics.agents_registered + 1
-      }
+      new_metrics = %{state.metrics | agents_registered: state.metrics.agents_registered + 1}
 
       Logger.info("[AgentRegistry] Registered agent: #{agent_id}")
 
-      {:ok, agent, %{state |
-        agents: new_agents,
-        version_history: new_history,
-        metrics: new_metrics
-      }}
+      {:ok, agent,
+       %{state | agents: new_agents, version_history: new_history, metrics: new_metrics}}
     catch
       {:validation_error, reason} ->
         {:error, {:validation_failed, reason}}
@@ -498,22 +498,25 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
       triggers: Map.get(spec, :triggers, []),
       outputs: Map.get(spec, :outputs, []),
       dependencies: Map.get(spec, :dependencies, []),
-      metadata: Map.merge(
-        Map.get(spec, :metadata, %{}),
-        %{
-          registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          spec_version: @spec_version
-        }
-      )
+      metadata:
+        Map.merge(
+          Map.get(spec, :metadata, %{}),
+          %{
+            registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            spec_version: @spec_version
+          }
+        )
     }
   end
 
   defp generate_agent_id(spec) do
     name = Map.get(spec, :name, "unnamed")
-    slug = name
-    |> String.downcase()
-    |> String.replace(~r/[^a-z0-9]+/, "-")
-    |> String.trim("-")
+
+    slug =
+      name
+      |> String.downcase()
+      |> String.replace(~r/[^a-z0-9]+/, "-")
+      |> String.trim("-")
 
     timestamp = DateTime.utc_now() |> DateTime.to_unix()
     "#{slug}-#{timestamp}"
@@ -530,15 +533,17 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
 
       agent ->
         # Increment version if not specified
-        new_version = Map.get(updates, :version) ||
-                      increment_version(agent.version)
+        new_version =
+          Map.get(updates, :version) ||
+            increment_version(agent.version)
 
-        updated_agent = agent
-        |> Map.merge(updates)
-        |> Map.put(:version, new_version)
-        |> Map.update(:metadata, %{}, fn meta ->
-          Map.put(meta, :updated_at, DateTime.utc_now() |> DateTime.truncate(:second))
-        end)
+        updated_agent =
+          agent
+          |> Map.merge(updates)
+          |> Map.put(:version, new_version)
+          |> Map.update(:metadata, %{}, fn meta ->
+            Map.put(meta, :updated_at, DateTime.utc_now() |> DateTime.truncate(:second))
+          end)
 
         # Update stores
         new_agents = Map.put(state.agents, agent_id, updated_agent)
@@ -551,9 +556,11 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
           action: :updated,
           changes: Map.keys(updates)
         }
-        new_history = Map.update(state.version_history, agent_id, [history_entry], fn h ->
-          [history_entry | Enum.take(h, 99)]
-        end)
+
+        new_history =
+          Map.update(state.version_history, agent_id, [history_entry], fn h ->
+            [history_entry | Enum.take(h, 99)]
+          end)
 
         {:ok, updated_agent, %{state | agents: new_agents, version_history: new_history}}
     end
@@ -577,12 +584,13 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
   defp do_discover(opts, state) do
     agents = Map.values(state.agents)
 
-    filtered = agents
-    |> filter_by_capability(Keyword.get(opts, :capability))
-    |> filter_by_platform(Keyword.get(opts, :platform))
-    |> filter_by_classification(Keyword.get(opts, :classification))
-    |> filter_by_authority(Keyword.get(opts, :authority))
-    |> filter_by_search(Keyword.get(opts, :search))
+    filtered =
+      agents
+      |> filter_by_capability(Keyword.get(opts, :capability))
+      |> filter_by_platform(Keyword.get(opts, :platform))
+      |> filter_by_classification(Keyword.get(opts, :classification))
+      |> filter_by_authority(Keyword.get(opts, :authority))
+      |> filter_by_search(Keyword.get(opts, :search))
 
     %{
       agents: filtered,
@@ -593,9 +601,11 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
   end
 
   defp filter_by_capability(agents, nil), do: agents
+
   defp filter_by_capability(agents, capability) when is_atom(capability) do
     Enum.filter(agents, &(capability in &1.capabilities))
   end
+
   defp filter_by_capability(agents, capabilities) when is_list(capabilities) do
     Enum.filter(agents, fn agent ->
       Enum.any?(capabilities, &(&1 in agent.capabilities))
@@ -603,26 +613,31 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
   end
 
   defp filter_by_platform(agents, nil), do: agents
+
   defp filter_by_platform(agents, platform) when is_atom(platform) do
     Enum.filter(agents, &(platform in &1.platforms))
   end
 
   defp filter_by_classification(agents, nil), do: agents
+
   defp filter_by_classification(agents, classification) do
     Enum.filter(agents, &(&1.classification == classification))
   end
 
   defp filter_by_authority(agents, nil), do: agents
+
   defp filter_by_authority(agents, authority) do
     Enum.filter(agents, &(&1.authority == authority))
   end
 
   defp filter_by_search(agents, nil), do: agents
+
   defp filter_by_search(agents, search_term) when is_binary(search_term) do
     search_lower = String.downcase(search_term)
+
     Enum.filter(agents, fn agent ->
       String.contains?(String.downcase(agent.name), search_lower) or
-      String.contains?(String.downcase(agent.description), search_lower)
+        String.contains?(String.downcase(agent.description), search_lower)
     end)
   end
 
@@ -721,8 +736,9 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
       id: Map.get(agent_spec, "id"),
       name: Map.get(agent_spec, "name"),
       version: Map.get(agent_spec, "version", "1.0.0"),
-      capabilities: (Map.get(agent_spec, "capabilities", []) || [])
-                    |> Enum.map(&safe_to_atom/1),
+      capabilities:
+        (Map.get(agent_spec, "capabilities", []) || [])
+        |> Enum.map(&safe_to_atom/1),
       classification: safe_to_atom(Map.get(agent_spec, "classification", "general")),
       platforms: [:claude]
     }
@@ -744,12 +760,13 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
       "name" => agent.id,
       "displayName" => agent.name,
       "description" => agent.description,
-      "functions" => Enum.map(agent.capabilities, fn cap ->
-        %{
-          "name" => Atom.to_string(cap),
-          "description" => "Capability: #{cap}"
-        }
-      end)
+      "functions" =>
+        Enum.map(agent.capabilities, fn cap ->
+          %{
+            "name" => Atom.to_string(cap),
+            "description" => "Capability: #{cap}"
+          }
+        end)
     }
   end
 
@@ -758,8 +775,9 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
       id: Map.get(spec, "name"),
       name: Map.get(spec, "displayName", Map.get(spec, "name")),
       description: Map.get(spec, "description", ""),
-      capabilities: (Map.get(spec, "functions", []) || [])
-                    |> Enum.map(&safe_to_atom(Map.get(&1, "name", ""))),
+      capabilities:
+        (Map.get(spec, "functions", []) || [])
+        |> Enum.map(&safe_to_atom(Map.get(&1, "name", ""))),
       platforms: [:gemini]
     }
   end
@@ -779,15 +797,16 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
       "name" => agent.name,
       "description" => agent.description,
       "instructions" => build_gpt_instructions(agent),
-      "tools" => Enum.map(agent.capabilities, fn cap ->
-        %{
-          "type" => "function",
-          "function" => %{
-            "name" => Atom.to_string(cap),
-            "description" => "Execute #{cap} capability"
+      "tools" =>
+        Enum.map(agent.capabilities, fn cap ->
+          %{
+            "type" => "function",
+            "function" => %{
+              "name" => Atom.to_string(cap),
+              "description" => "Execute #{cap} capability"
+            }
           }
-        }
-      end)
+        end)
     }
   end
 
@@ -796,9 +815,10 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
       id: Map.get(spec, "name") |> String.downcase() |> String.replace(" ", "-"),
       name: Map.get(spec, "name"),
       description: Map.get(spec, "description", ""),
-      capabilities: (Map.get(spec, "tools", []) || [])
-                    |> Enum.filter(&(&1["type"] == "function"))
-                    |> Enum.map(&safe_to_atom(get_in(&1, ["function", "name"]) || "")),
+      capabilities:
+        (Map.get(spec, "tools", []) || [])
+        |> Enum.filter(&(&1["type"] == "function"))
+        |> Enum.map(&safe_to_atom(get_in(&1, ["function", "name"]) || "")),
       platforms: [:gpt]
     }
   end
@@ -838,12 +858,13 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
     %{
       "id" => agent.id,
       "name" => agent.name,
-      "commands" => Enum.map(agent.capabilities, fn cap ->
-        %{
-          "name" => Atom.to_string(cap),
-          "command" => "zed-#{agent.id}-#{cap}"
-        }
-      end)
+      "commands" =>
+        Enum.map(agent.capabilities, fn cap ->
+          %{
+            "name" => Atom.to_string(cap),
+            "command" => "zed-#{agent.id}-#{cap}"
+          }
+        end)
     }
   end
 
@@ -851,8 +872,9 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
     %{
       id: Map.get(spec, "id"),
       name: Map.get(spec, "name"),
-      capabilities: (Map.get(spec, "commands", []) || [])
-                    |> Enum.map(&safe_to_atom(Map.get(&1, "name", ""))),
+      capabilities:
+        (Map.get(spec, "commands", []) || [])
+        |> Enum.map(&safe_to_atom(Map.get(&1, "name", ""))),
       platforms: [:zed]
     }
   end
@@ -876,16 +898,19 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
     imported = adapter.import.(platform_spec)
 
     # Merge with platform information
-    imported = Map.update(imported, :platforms, [platform], fn platforms ->
-      Enum.uniq([platform | platforms])
-    end)
+    imported =
+      Map.update(imported, :platforms, [platform], fn platforms ->
+        Enum.uniq([platform | platforms])
+      end)
 
     # Register the imported agent
     case do_register(imported, opts, state) do
       {:ok, agent, new_state} ->
-        new_metrics = %{new_state.metrics |
-          imports_performed: new_state.metrics.imports_performed + 1
+        new_metrics = %{
+          new_state.metrics
+          | imports_performed: new_state.metrics.imports_performed + 1
         }
+
         {:ok, agent, %{new_state | metrics: new_metrics}}
 
       error ->
@@ -904,13 +929,14 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
 
       agent ->
         # Mark as published
-        published_agent = Map.update(agent, :metadata, %{}, fn meta ->
-          Map.merge(meta, %{
-            published: true,
-            published_at: DateTime.utc_now() |> DateTime.truncate(:second),
-            publication_id: generate_publication_id()
-          })
-        end)
+        published_agent =
+          Map.update(agent, :metadata, %{}, fn meta ->
+            Map.merge(meta, %{
+              published: true,
+              published_at: DateTime.utc_now() |> DateTime.truncate(:second),
+              publication_id: generate_publication_id()
+            })
+          end)
 
         # Update stores
         new_agents = Map.put(state.agents, agent_id, published_agent)
@@ -965,22 +991,24 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
     filename = Path.basename(path, ".agent.md")
 
     # Try to extract name from first heading
-    name = case Regex.run(~r/^#\s+(.+)$/m, content) do
-      [_, name] -> String.trim(name)
-      _ -> filename
-    end
+    name =
+      case Regex.run(~r/^#\s+(.+)$/m, content) do
+        [_, name] -> String.trim(name)
+        _ -> filename
+      end
 
     # Try to extract capabilities from content
-    capabilities = case Regex.scan(~r/capabilities?:?\s*\[([^\]]+)\]/i, content) do
-      [[_, caps]] ->
-        caps
-        |> String.split(",")
-        |> Enum.map(&String.trim/1)
-        |> Enum.map(&safe_to_atom/1)
+    capabilities =
+      case Regex.scan(~r/capabilities?:?\s*\[([^\]]+)\]/i, content) do
+        [[_, caps]] ->
+          caps
+          |> String.split(",")
+          |> Enum.map(&String.trim/1)
+          |> Enum.map(&safe_to_atom/1)
 
-      _ ->
-        []
-    end
+        _ ->
+          []
+      end
 
     %{
       id: filename,

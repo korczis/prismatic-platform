@@ -254,9 +254,11 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
   @impl true
   def handle_call({:import_patterns, data}, _from, state) do
     try do
-      new_state = %{state |
-        long_term_memory: Map.merge(state.long_term_memory, Map.get(data, :long_term_memory, %{})),
-        semantic_rules: Map.get(data, :semantic_rules, []) ++ state.semantic_rules
+      new_state = %{
+        state
+        | long_term_memory:
+            Map.merge(state.long_term_memory, Map.get(data, :long_term_memory, %{})),
+          semantic_rules: Map.get(data, :semantic_rules, []) ++ state.semantic_rules
       }
 
       # Rebuild ETS cache
@@ -310,28 +312,33 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
     }
 
     # Store in short-term memory
-    new_short_term = Map.put(state.short_term_memory, pattern_id, pattern)
-    |> maybe_trim_short_term()
+    new_short_term =
+      Map.put(state.short_term_memory, pattern_id, pattern)
+      |> maybe_trim_short_term()
 
     # Store in ETS for fast lookup
     :ets.insert(@ets_table, {pattern_id, pattern})
 
     # Promote to long-term if high fitness
-    new_long_term = if pattern.fitness >= 0.9 do
-      Map.put(state.long_term_memory, pattern_id, pattern)
-    else
-      state.long_term_memory
-    end
+    new_long_term =
+      if pattern.fitness >= 0.9 do
+        Map.put(state.long_term_memory, pattern_id, pattern)
+      else
+        state.long_term_memory
+      end
 
     new_metrics = %{state.metrics | patterns_stored: state.metrics.patterns_stored + 1}
 
-    new_state = %{state |
-      short_term_memory: new_short_term,
-      long_term_memory: new_long_term,
-      metrics: new_metrics
+    new_state = %{
+      state
+      | short_term_memory: new_short_term,
+        long_term_memory: new_long_term,
+        metrics: new_metrics
     }
 
-    Logger.debug("[LearningMemoryServer] Stored pattern #{pattern_id} (type: #{type}, fitness: #{pattern.fitness})")
+    Logger.debug(
+      "[LearningMemoryServer] Stored pattern #{pattern_id} (type: #{type}, fitness: #{pattern.fitness})"
+    )
 
     {:ok, pattern_id, new_state}
   rescue
@@ -361,29 +368,32 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
     # Check ETS cache first
     cached_patterns = recall_from_cache(query)
 
-    {patterns, cache_hit} = if Enum.any?(cached_patterns) do
-      {cached_patterns, true}
-    else
-      # Search memory stores
-      patterns = search_memories(query, state)
-      {patterns, false}
-    end
+    {patterns, cache_hit} =
+      if Enum.any?(cached_patterns) do
+        {cached_patterns, true}
+      else
+        # Search memory stores
+        patterns = search_memories(query, state)
+        {patterns, false}
+      end
 
     # Filter and sort
-    filtered = patterns
-    |> Enum.filter(&(&1.fitness >= min_fitness))
-    |> Enum.filter(&matches_query?(&1, query))
-    |> Enum.sort_by(&(&1.fitness), :desc)
-    |> Enum.take(limit)
+    filtered =
+      patterns
+      |> Enum.filter(&(&1.fitness >= min_fitness))
+      |> Enum.filter(&matches_query?(&1, query))
+      |> Enum.sort_by(& &1.fitness, :desc)
+      |> Enum.take(limit)
 
     # Update access counts
     Enum.each(filtered, &update_access_count/1)
 
     # Update metrics
-    new_metrics = %{state.metrics |
-      patterns_recalled: state.metrics.patterns_recalled + 1,
-      cache_hits: state.metrics.cache_hits + (if cache_hit, do: 1, else: 0),
-      cache_misses: state.metrics.cache_misses + (if cache_hit, do: 0, else: 1)
+    new_metrics = %{
+      state.metrics
+      | patterns_recalled: state.metrics.patterns_recalled + 1,
+        cache_hits: state.metrics.cache_hits + if(cache_hit, do: 1, else: 0),
+        cache_misses: state.metrics.cache_misses + if(cache_hit, do: 0, else: 1)
     }
 
     {filtered, %{state | metrics: new_metrics}}
@@ -393,13 +403,17 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
     # Build match spec for ETS lookup
     requirement_type = Map.get(query, :requirement_type)
 
-    :ets.foldl(fn {_id, pattern}, acc ->
-      if pattern.requirement_type == requirement_type do
-        [pattern | acc]
-      else
-        acc
-      end
-    end, [], @ets_table)
+    :ets.foldl(
+      fn {_id, pattern}, acc ->
+        if pattern.requirement_type == requirement_type do
+          [pattern | acc]
+        else
+          acc
+        end
+      end,
+      [],
+      @ets_table
+    )
   end
 
   defp search_memories(_query, state) do
@@ -411,11 +425,13 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
   end
 
   defp matches_query?(pattern, query) do
-    requirement_match = is_nil(Map.get(query, :requirement_type)) or
-                        pattern.requirement_type == Map.get(query, :requirement_type)
+    requirement_match =
+      is_nil(Map.get(query, :requirement_type)) or
+        pattern.requirement_type == Map.get(query, :requirement_type)
 
-    capabilities_match = is_nil(Map.get(query, :capabilities)) or
-                         Enum.all?(Map.get(query, :capabilities, []), &(&1 in pattern.capabilities))
+    capabilities_match =
+      is_nil(Map.get(query, :capabilities)) or
+        Enum.all?(Map.get(query, :capabilities, []), &(&1 in pattern.capabilities))
 
     requirement_match and capabilities_match
   end
@@ -439,58 +455,68 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
     insights = []
 
     # Analyze success patterns
-    success_patterns = state.long_term_memory
-    |> Map.values()
-    |> Enum.filter(&(&1.type == :success))
+    success_patterns =
+      state.long_term_memory
+      |> Map.values()
+      |> Enum.filter(&(&1.type == :success))
 
     # Insight: Most successful requirement types
-    type_success = success_patterns
-    |> Enum.group_by(& &1.requirement_type)
-    |> Enum.map(fn {type, patterns} ->
-      avg_fitness = Enum.sum(Enum.map(patterns, & &1.fitness)) / length(patterns)
-      {type, avg_fitness, length(patterns)}
-    end)
-    |> Enum.sort_by(&elem(&1, 1), :desc)
-    |> Enum.take(3)
+    type_success =
+      success_patterns
+      |> Enum.group_by(& &1.requirement_type)
+      |> Enum.map(fn {type, patterns} ->
+        avg_fitness = Enum.sum(Enum.map(patterns, & &1.fitness)) / length(patterns)
+        {type, avg_fitness, length(patterns)}
+      end)
+      |> Enum.sort_by(&elem(&1, 1), :desc)
+      |> Enum.take(3)
 
-    type_insights = Enum.map(type_success, fn {type, avg_fitness, count} ->
-      %{
-        type: :requirement_type_success,
-        description: "#{type} has #{Float.round(avg_fitness * 100, 1)}% average success rate (#{count} samples)",
-        confidence: min(1.0, count / 10),
-        supporting_patterns: []
-      }
-    end)
+    type_insights =
+      Enum.map(type_success, fn {type, avg_fitness, count} ->
+        %{
+          type: :requirement_type_success,
+          description:
+            "#{type} has #{Float.round(avg_fitness * 100, 1)}% average success rate (#{count} samples)",
+          confidence: min(1.0, count / 10),
+          supporting_patterns: []
+        }
+      end)
 
     # Insight: Most successful capability combinations
-    capability_success = success_patterns
-    |> Enum.flat_map(fn p ->
-      for c <- p.capabilities, do: {c, p.fitness}
-    end)
-    |> Enum.group_by(&elem(&1, 0))
-    |> Enum.map(fn {cap, entries} ->
-      avg = Enum.sum(Enum.map(entries, &elem(&1, 1))) / length(entries)
-      {cap, avg, length(entries)}
-    end)
-    |> Enum.sort_by(&elem(&1, 1), :desc)
-    |> Enum.take(3)
+    capability_success =
+      success_patterns
+      |> Enum.flat_map(fn p ->
+        for c <- p.capabilities, do: {c, p.fitness}
+      end)
+      |> Enum.group_by(&elem(&1, 0))
+      |> Enum.map(fn {cap, entries} ->
+        avg = Enum.sum(Enum.map(entries, &elem(&1, 1))) / length(entries)
+        {cap, avg, length(entries)}
+      end)
+      |> Enum.sort_by(&elem(&1, 1), :desc)
+      |> Enum.take(3)
 
-    capability_insights = Enum.map(capability_success, fn {cap, avg_fitness, count} ->
-      %{
-        type: :capability_success,
-        description: "#{cap} capability achieves #{Float.round(avg_fitness * 100, 1)}% average fitness",
-        confidence: min(1.0, count / 5),
-        supporting_patterns: []
-      }
-    end)
+    capability_insights =
+      Enum.map(capability_success, fn {cap, avg_fitness, count} ->
+        %{
+          type: :capability_success,
+          description:
+            "#{cap} capability achieves #{Float.round(avg_fitness * 100, 1)}% average fitness",
+          confidence: min(1.0, count / 5),
+          supporting_patterns: []
+        }
+      end)
 
     # Insight: Recent learning trends
     recent_events = Enum.take(state.episodic_memory, 50)
-    success_rate = Enum.count(recent_events, &(&1.type == :generation_success)) / max(1, length(recent_events))
+
+    success_rate =
+      Enum.count(recent_events, &(&1.type == :generation_success)) / max(1, length(recent_events))
 
     trend_insight = %{
       type: :learning_trend,
-      description: "Recent success rate: #{Float.round(success_rate * 100, 1)}% (last #{length(recent_events)} events)",
+      description:
+        "Recent success rate: #{Float.round(success_rate * 100, 1)}% (last #{length(recent_events)} events)",
       confidence: min(1.0, length(recent_events) / 50),
       supporting_patterns: []
     }
@@ -558,11 +584,12 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
     # Clean up old short-term patterns
     cutoff = DateTime.add(DateTime.utc_now(), -3600, :second) |> DateTime.truncate(:second)
 
-    new_short_term = state.short_term_memory
-    |> Enum.filter(fn {_, pattern} ->
-      DateTime.compare(pattern.created_at, cutoff) == :gt or pattern.access_count > 5
-    end)
-    |> Map.new()
+    new_short_term =
+      state.short_term_memory
+      |> Enum.filter(fn {_, pattern} ->
+        DateTime.compare(pattern.created_at, cutoff) == :gt or pattern.access_count > 5
+      end)
+      |> Map.new()
 
     # Clean up episodic memory
     new_episodic = Enum.take(state.episodic_memory, @max_episodic_events)
@@ -570,12 +597,11 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
     # Rebuild ETS
     rebuild_ets_cache(%{state | short_term_memory: new_short_term})
 
-    Logger.debug("[LearningMemoryServer] Cleanup complete: #{map_size(state.short_term_memory) - map_size(new_short_term)} patterns removed")
+    Logger.debug(
+      "[LearningMemoryServer] Cleanup complete: #{map_size(state.short_term_memory) - map_size(new_short_term)} patterns removed"
+    )
 
-    %{state |
-      short_term_memory: new_short_term,
-      episodic_memory: new_episodic
-    }
+    %{state | short_term_memory: new_short_term, episodic_memory: new_episodic}
   end
 
   defp schedule_cleanup do

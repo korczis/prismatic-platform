@@ -137,7 +137,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.GenStageCoordinator do
   @spec enrich_single(map()) :: {:ok, enrichment_result()} | {:error, term()}
   def enrich_single(event) do
     start_time = System.monotonic_time(:millisecond)
-    session_id = event[:session_id]
+    session_id = Map.get(event, :session_id)
 
     Logger.debug("[GenStageCoordinator] Enriching session: #{session_id}")
 
@@ -157,7 +157,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.GenStageCoordinator do
             Cache.put(:visitor_enrichment_cache, session_id, enrichment, ttl: :timer.hours(24))
 
             duration = System.monotonic_time(:millisecond) - start_time
-            emit_enrichment_telemetry(:success, duration, enrichment[:providers_used])
+            emit_enrichment_telemetry(:success, duration, Map.get(enrichment, :providers_used))
 
             {:ok, enrichment}
 
@@ -238,8 +238,8 @@ defmodule PrismaticVisitorIntelligence.Pipeline.GenStageCoordinator do
   # Private functions
 
   defp perform_enrichment(event) do
-    ip_address = event[:ip_address]
-    user_agent = event[:user_agent]
+    ip_address = Map.get(event, :ip_address)
+    user_agent = Map.get(event, :user_agent)
 
     # Run enrichment tasks in parallel
     tasks = [
@@ -259,12 +259,12 @@ defmodule PrismaticVisitorIntelligence.Pipeline.GenStageCoordinator do
 
     # Build enrichment result
     enrichment = %{
-      ip_data: extract_result(results[:ip_data]),
-      company_data: extract_result(results[:company_data]),
-      domain_data: extract_result(results[:domain_data]),
-      reverse_dns_data: extract_result(results[:reverse_dns_data]),
-      geo_data: extract_result(results[:geo_data]),
-      browser_data: extract_result(results[:browser_data]),
+      ip_data: extract_result(Map.get(results, :ip_data)),
+      company_data: extract_result(Map.get(results, :company_data)),
+      domain_data: extract_result(Map.get(results, :domain_data)),
+      reverse_dns_data: extract_result(Map.get(results, :reverse_dns_data)),
+      geo_data: extract_result(Map.get(results, :geo_data)),
+      browser_data: extract_result(Map.get(results, :browser_data)),
       confidence_score: calculate_confidence(results),
       providers_used: extract_providers(results),
       enriched_at: DateTime.utc_now() |> DateTime.truncate(:second)

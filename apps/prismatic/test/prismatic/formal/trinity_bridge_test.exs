@@ -162,7 +162,8 @@ defmodule Prismatic.Formal.TrinityBridgeTest do
     test "kuzu_validate/2 with malformed data", %{pid: pid} do
       malformed_data = %{
         entities: [
-          %{id: nil, name: "Invalid"}  # Missing required ID
+          # Missing required ID
+          %{id: nil, name: "Invalid"}
         ]
       }
 
@@ -211,7 +212,8 @@ defmodule Prismatic.Formal.TrinityBridgeTest do
     test "prolog_infer/3 with invalid Prolog syntax", %{pid: pid} do
       invalid_rules = [
         "invalid syntax without period",
-        "parent(tom, bob"  # Missing closing parenthesis
+        # Missing closing parenthesis
+        "parent(tom, bob"
       ]
 
       query = "parent(X, Y)"
@@ -229,6 +231,7 @@ defmodule Prismatic.Formal.TrinityBridgeTest do
 
     test "lean4_prove/3 with identity verification theorem", %{pid: pid} do
       theorems = ["identity_verification_completeness"]
+
       context = %{
         entities: [%{id: "person:1", email: "test@example.com"}],
         relationships: [],
@@ -246,6 +249,7 @@ defmodule Prismatic.Formal.TrinityBridgeTest do
 
     test "lean4_prove/3 with relationship transitivity theorem", %{pid: pid} do
       theorems = ["relationship_transitivity"]
+
       context = %{
         entities: [
           %{id: "person:1", name: "Alice"},
@@ -318,12 +322,14 @@ defmodule Prismatic.Formal.TrinityBridgeTest do
       large_request = %{
         type: :relationship_analysis,
         context: %{
-          entities: Enum.map(1..100, fn i ->
-            %{id: "person:#{i}", name: "Person #{i}"}
-          end),
-          relationships: Enum.map(1..99, fn i ->
-            %{from: "person:#{i}", to: "person:#{i+1}", type: "connects"}
-          end),
+          entities:
+            Enum.map(1..100, fn i ->
+              %{id: "person:#{i}", name: "Person #{i}"}
+            end),
+          relationships:
+            Enum.map(1..99, fn i ->
+              %{from: "person:#{i}", to: "person:#{i + 1}", type: "connects"}
+            end),
           constraints: []
         }
       }
@@ -369,22 +375,24 @@ defmodule Prismatic.Formal.TrinityBridgeTest do
 
     test "handles cache eviction properly", %{pid: pid} do
       # Fill cache beyond capacity (cache_size: 100)
-      requests = Enum.map(1..120, fn i ->
-        %{
-          type: :identity_verification,
-          identifier: "user#{i}@example.com",
-          context: %{entities: [%{id: "person:#{i}"}]}
-        }
-      end)
+      requests =
+        Enum.map(1..120, fn i ->
+          %{
+            type: :identity_verification,
+            identifier: "user#{i}@example.com",
+            context: %{entities: [%{id: "person:#{i}"}]}
+          }
+        end)
 
       # All requests should succeed, even when cache overflows
-      results = Enum.map(requests, fn req ->
-        TrinityBridge.verify_trinity(pid, req)
-      end)
+      results =
+        Enum.map(requests, fn req ->
+          TrinityBridge.verify_trinity(pid, req)
+        end)
 
       assert Enum.all?(results, fn result ->
-        match?({:ok, _}, result)
-      end)
+               match?({:ok, _}, result)
+             end)
     end
   end
 
@@ -469,9 +477,12 @@ defmodule Prismatic.Formal.TrinityBridgeTest do
           entities: [
             %{
               id: "person:1",
-              email: "different@example.com",  # Inconsistent with identifier
-              name: "X",  # Too short
-              confidence: 0.1  # Low confidence
+              # Inconsistent with identifier
+              email: "different@example.com",
+              # Too short
+              name: "X",
+              # Low confidence
+              confidence: 0.1
             }
           ],
           relationships: [],
@@ -526,9 +537,11 @@ defmodule Prismatic.Formal.TrinityBridgeTest do
       assert Map.has_key?(lean4, :proof_confidence)
 
       # Overall confidence should be computed from all three
-      expected_confidence = (kuzu.validation_confidence +
-                            prolog.inference_confidence +
-                            lean4.proof_confidence) / 3.0
+      expected_confidence =
+        (kuzu.validation_confidence +
+           prolog.inference_confidence +
+           lean4.proof_confidence) / 3.0
+
       assert abs(result.overall_confidence - expected_confidence) < 0.1
     end
   end

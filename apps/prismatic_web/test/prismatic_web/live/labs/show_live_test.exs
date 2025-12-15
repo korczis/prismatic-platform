@@ -71,8 +71,7 @@ defmodule PrismaticWeb.Labs.ShowLiveTest do
 
       # The initial tab is overview - there's no explicit tab UI in ShowLive
       # but switch_tab handler exists
-      view
-      |> render_click("switch_tab", %{"tab" => "metrics"})
+      render_click(view, "switch_tab", %{"tab" => "metrics"})
 
       # Should handle without crashing
       assert render(view) =~ "Advanced OSINT"
@@ -84,11 +83,7 @@ defmodule PrismaticWeb.Labs.ShowLiveTest do
       {:ok, view, _html} = live(conn, ~p"/labs/#{@test_lab_id}")
 
       # Trigger start_experiment event
-      view
-      |> render_click("start_experiment", %{
-        "experiment" => %{"name" => "Test Experiment", "type" => "training"}
-      })
-
+      render_click(view, "start_experiment", %{"experiment" => %{"name" => "Test Experiment", "type" => "training"}})
       html = render(view)
       # Should show flash message about experiment started
       assert html =~ "Experiment started" or html =~ "Test Experiment"

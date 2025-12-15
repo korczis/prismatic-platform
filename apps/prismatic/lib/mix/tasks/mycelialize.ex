@@ -117,10 +117,17 @@ defmodule Mix.Tasks.Mycelialize do
   defp execute_action("propagate", scope_args, opts) do
     # Verify MCP servers are healthy before propagation
     case verify_mcp_health() do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
-        Mix.shell().error("#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}")
-        Mix.shell().info("#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}")
+        Mix.shell().error(
+          "#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}"
+        )
+
+        Mix.shell().info(
+          "#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}"
+        )
     end
 
     scope = parse_scope(scope_args, opts)
@@ -190,10 +197,17 @@ defmodule Mix.Tasks.Mycelialize do
   defp execute_action("analyze", _scope_args, opts) do
     # Verify MCP servers are healthy before analysis
     case verify_mcp_health() do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
-        Mix.shell().error("#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}")
-        Mix.shell().info("#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}")
+        Mix.shell().error(
+          "#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}"
+        )
+
+        Mix.shell().info(
+          "#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}"
+        )
     end
 
     discover_emergence = Keyword.get(opts, :discover_emergence, false)
@@ -228,10 +242,17 @@ defmodule Mix.Tasks.Mycelialize do
   defp execute_action("connect", scope_args, opts) do
     # Verify MCP servers are healthy before connection
     case verify_mcp_health() do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
-        Mix.shell().error("#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}")
-        Mix.shell().info("#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}")
+        Mix.shell().error(
+          "#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}"
+        )
+
+        Mix.shell().info(
+          "#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}"
+        )
     end
 
     bidirectional = Keyword.get(opts, :bidirectional, false)
@@ -313,10 +334,17 @@ defmodule Mix.Tasks.Mycelialize do
   defp execute_action("heal", scope_args, opts) do
     # Verify MCP servers are healthy before healing
     case verify_mcp_health() do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
-        Mix.shell().error("#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}")
-        Mix.shell().info("#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}")
+        Mix.shell().error(
+          "#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}"
+        )
+
+        Mix.shell().info(
+          "#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}"
+        )
     end
 
     dry_run = Keyword.get(opts, :dry_run, false)
@@ -378,10 +406,17 @@ defmodule Mix.Tasks.Mycelialize do
   defp execute_action("evolve", scope_args, opts) do
     # Verify MCP servers are healthy before evolution
     case verify_mcp_health() do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
-        Mix.shell().error("#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}")
-        Mix.shell().info("#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}")
+        Mix.shell().error(
+          "#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}"
+        )
+
+        Mix.shell().info(
+          "#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}"
+        )
     end
 
     generation = Keyword.get(opts, :generation, 1)
@@ -451,10 +486,17 @@ defmodule Mix.Tasks.Mycelialize do
   defp execute_action("status", _scope_args, opts) do
     # Verify MCP servers are healthy before status check
     case verify_mcp_health() do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
-        Mix.shell().error("#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}")
-        Mix.shell().info("#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}")
+        Mix.shell().error(
+          "#{IO.ANSI.red()}❌ MCP Health Check Failed: #{reason}#{IO.ANSI.reset()}"
+        )
+
+        Mix.shell().info(
+          "#{IO.ANSI.yellow()}Continuing with degraded functionality...#{IO.ANSI.reset()}"
+        )
     end
 
     detailed = Keyword.get(opts, :detailed, false)
@@ -558,9 +600,17 @@ defmodule Mix.Tasks.Mycelialize do
 
     if flows != [] do
       headers = ["Source", "Target", "Patterns", "Avg Confidence"]
-      rows = Enum.map(flows, fn flow ->
-        [to_string(flow.source), to_string(flow.target), to_string(flow.count), Float.round(flow.avg_confidence, 2) |> to_string()]
-      end)
+
+      rows =
+        Enum.map(flows, fn flow ->
+          [
+            to_string(flow.source),
+            to_string(flow.target),
+            to_string(flow.count),
+            Float.round(flow.avg_confidence, 2) |> to_string()
+          ]
+        end)
+
       UI.table(headers, rows)
     end
 
@@ -586,7 +636,9 @@ defmodule Mix.Tasks.Mycelialize do
 
     if patterns != [] do
       headers = ["#", "Pattern Type", "Confidence", "Participants"]
-      rows = patterns
+
+      rows =
+        patterns
         |> Enum.with_index(1)
         |> Enum.map(fn {pattern, idx} ->
           [
@@ -596,6 +648,7 @@ defmodule Mix.Tasks.Mycelialize do
             to_string(Map.get(pattern, :participants, "N/A"))
           ]
         end)
+
       UI.table(headers, rows)
     else
       UI.info("Emergent Patterns", "None detected")
@@ -655,12 +708,15 @@ defmodule Mix.Tasks.Mycelialize do
 
     if detailed and issues != [] do
       headers = ["#", "Description", "Status"]
-      rows = issues
+
+      rows =
+        issues
         |> Enum.with_index(1)
         |> Enum.map(fn {issue, idx} ->
           status = if issue.healed, do: "HEALED", else: "PENDING"
           [to_string(idx), issue.description, status]
         end)
+
       UI.table(headers, rows)
     end
 
@@ -703,11 +759,30 @@ defmodule Mix.Tasks.Mycelialize do
     UI.section_header("COMPONENT STATUS")
     UI.newline()
 
-    UI.status(mycelium_component_state(Map.get(component_health, :mcp_servers, :unknown)), "MCP Servers")
-    UI.status(mycelium_component_state(Map.get(component_health, :blackboard_substrate, :unknown)), "Blackboard")
-    UI.status(mycelium_component_state(Map.get(component_health, :agent_organisms, :unknown)), "Agents")
-    UI.status(mycelium_component_state(Map.get(component_health, :signal_propagation, :unknown)), "Signals")
-    UI.status(mycelium_component_state(Map.get(component_health, :resource_flows, :unknown)), "Resources")
+    UI.status(
+      mycelium_component_state(Map.get(component_health, :mcp_servers, :unknown)),
+      "MCP Servers"
+    )
+
+    UI.status(
+      mycelium_component_state(Map.get(component_health, :blackboard_substrate, :unknown)),
+      "Blackboard"
+    )
+
+    UI.status(
+      mycelium_component_state(Map.get(component_health, :agent_organisms, :unknown)),
+      "Agents"
+    )
+
+    UI.status(
+      mycelium_component_state(Map.get(component_health, :signal_propagation, :unknown)),
+      "Signals"
+    )
+
+    UI.status(
+      mycelium_component_state(Map.get(component_health, :resource_flows, :unknown)),
+      "Resources"
+    )
 
     if detailed do
       healing_status = Map.get(health, :healing_status, %{})
@@ -720,6 +795,7 @@ defmodule Mix.Tasks.Mycelialize do
       if recommendations != [] do
         UI.newline()
         UI.info("Recommendations", "#{length(recommendations)} items")
+
         Enum.each(recommendations, fn rec ->
           IO.puts("  - #{rec}")
         end)
@@ -743,9 +819,11 @@ defmodule Mix.Tasks.Mycelialize do
       mode: mode,
       timestamp: DateTime.utc_now()
     })
+
     if duration_ms > 0 do
       UI.dim("Duration: #{UI.format_duration(duration_ms)}")
     end
+
     :ok
   end
 
@@ -770,25 +848,26 @@ defmodule Mix.Tasks.Mycelialize do
     }
 
     case :httpc.request(
-      :post,
-      {~c"http://localhost:4000/api/mcp/exec",
-       [{~c"Content-Type", ~c"application/json"}],
-       ~c"application/json",
-       Jason.encode!(%{
-         tool: "blackboard.broadcast",
-         args: %{
-           topic: topic,
-           message: event
-         }
-       })},
-      [{:timeout, 5000}],
-      []
-    ) do
+           :post,
+           {~c"http://localhost:4000/api/mcp/exec", [{~c"Content-Type", ~c"application/json"}],
+            ~c"application/json",
+            Jason.encode!(%{
+              tool: "blackboard.broadcast",
+              args: %{
+                topic: topic,
+                message: event
+              }
+            })},
+           [{:timeout, 5000}],
+           []
+         ) do
       {:ok, {{_, 200, _}, _headers, _body}} ->
         Mix.shell().info("#{IO.ANSI.green()}📡 Event broadcast: #{topic}#{IO.ANSI.reset()}")
         :ok
+
       {:ok, {{_, status, _}, _, _}} ->
         {:error, "MCP broadcast failed with status #{status}"}
+
       {:error, reason} ->
         {:error, "Failed to broadcast to MCP: #{reason}"}
     end
@@ -796,19 +875,28 @@ defmodule Mix.Tasks.Mycelialize do
 
   @spec verify_mcp_health() :: :ok | {:error, String.t()}
   defp verify_mcp_health() do
-    case :httpc.request(:get, {~c"http://localhost:4000/api/mcp/health", []}, [{:timeout, 5000}], []) do
+    case :httpc.request(
+           :get,
+           {~c"http://localhost:4000/api/mcp/health", []},
+           [{:timeout, 5000}],
+           []
+         ) do
       {:ok, {{_, 200, _}, _headers, body}} ->
         case Jason.decode(body) do
           {:ok, %{"status" => "healthy"}} ->
             Mix.shell().info("#{IO.ANSI.green()}✅ MCP servers healthy#{IO.ANSI.reset()}")
             :ok
+
           {:ok, response} ->
             {:error, "MCP servers unhealthy: #{inspect(response)}"}
+
           {:error, reason} ->
             {:error, "Failed to parse MCP health response: #{reason}"}
         end
+
       {:ok, {{_, status, _}, _, _}} ->
         {:error, "MCP health endpoint returned status #{status}"}
+
       {:error, reason} ->
         {:error, "Failed to reach MCP health endpoint: #{reason}"}
     end

@@ -199,11 +199,12 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
 
   @impl true
   def handle_call(:reset, _from, state) do
-    new_state = %{state |
-      current_population: [],
-      best_individual: nil,
-      generation_number: 0,
-      fitness_history: []
+    new_state = %{
+      state
+      | current_population: [],
+        best_individual: nil,
+        generation_number: 0,
+        fitness_history: []
     }
 
     {:reply, :ok, new_state}
@@ -214,7 +215,10 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
   # ============================================================================
 
   defp do_evolution(code_artifact, config, state) do
-    Logger.info("[EvolutionCoordinator] Starting evolution with #{config.generations} generations")
+    Logger.info(
+      "[EvolutionCoordinator] Starting evolution with #{config.generations} generations"
+    )
+
     start_time = System.monotonic_time(:millisecond)
 
     try do
@@ -226,21 +230,26 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
         run_evolution_loop(initial_population, config, config.generations, [])
 
       duration = System.monotonic_time(:millisecond) - start_time
-      Logger.info("[EvolutionCoordinator] Evolution complete in #{duration}ms, best fitness: #{best_individual.fitness}")
+
+      Logger.info(
+        "[EvolutionCoordinator] Evolution complete in #{duration}ms, best fitness: #{best_individual.fitness}"
+      )
 
       # Update state
-      new_metrics = %{state.metrics |
-        total_evolutions: state.metrics.total_evolutions + 1,
-        total_generations: state.metrics.total_generations + config.generations,
-        best_fitness_achieved: max(state.metrics.best_fitness_achieved, best_individual.fitness)
+      new_metrics = %{
+        state.metrics
+        | total_evolutions: state.metrics.total_evolutions + 1,
+          total_generations: state.metrics.total_generations + config.generations,
+          best_fitness_achieved: max(state.metrics.best_fitness_achieved, best_individual.fitness)
       }
 
-      new_state = %{state |
-        current_population: final_population,
-        best_individual: best_individual,
-        generation_number: config.generations,
-        fitness_history: fitness_history,
-        metrics: new_metrics
+      new_state = %{
+        state
+        | current_population: final_population,
+          best_individual: best_individual,
+          generation_number: config.generations,
+          fitness_history: fitness_history,
+          metrics: new_metrics
       }
 
       {:ok, best_individual, new_state}
@@ -263,17 +272,19 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
     }
 
     # Generate variations
-    variations = for _ <- 1..(population_size - 1) do
-      mutant = apply_random_mutations(code_artifact, 0.3)
-      %{
-        id: generate_id(),
-        code: mutant,
-        fitness: calculate_fitness(mutant),
-        generation: 0,
-        parents: [base_individual.id],
-        mutations: [:initial_variation]
-      }
-    end
+    variations =
+      for _ <- 1..(population_size - 1) do
+        mutant = apply_random_mutations(code_artifact, 0.3)
+
+        %{
+          id: generate_id(),
+          code: mutant,
+          fitness: calculate_fitness(mutant),
+          generation: 0,
+          parents: [base_individual.id],
+          mutations: [:initial_variation]
+        }
+      end
 
     [base_individual | variations]
     |> Enum.sort_by(& &1.fitness, :desc)
@@ -297,22 +308,22 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
     mutated = perform_mutations(offspring, config.mutation_rate)
 
     # Evaluate fitness
-    evaluated = Enum.map(mutated, fn individual ->
-      %{individual |
-        fitness: calculate_fitness(individual.code),
-        generation: current_gen
-      }
-    end)
+    evaluated =
+      Enum.map(mutated, fn individual ->
+        %{individual | fitness: calculate_fitness(individual.code), generation: current_gen}
+      end)
 
     # Elitism - preserve best individuals
-    elites = population
-    |> Enum.sort_by(& &1.fitness, :desc)
-    |> Enum.take(config.elitism_count)
+    elites =
+      population
+      |> Enum.sort_by(& &1.fitness, :desc)
+      |> Enum.take(config.elitism_count)
 
     # Form new population
-    new_population = (elites ++ evaluated)
-    |> Enum.sort_by(& &1.fitness, :desc)
-    |> Enum.take(config.population_size)
+    new_population =
+      (elites ++ evaluated)
+      |> Enum.sort_by(& &1.fitness, :desc)
+      |> Enum.take(config.population_size)
 
     # Track best fitness for history
     best_fitness = List.first(new_population).fitness
@@ -320,7 +331,9 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
 
     # Log progress periodically
     if rem(current_gen, 10) == 0 do
-      Logger.debug("[EvolutionCoordinator] Generation #{current_gen}: best fitness = #{Float.round(best_fitness, 4)}")
+      Logger.debug(
+        "[EvolutionCoordinator] Generation #{current_gen}: best fitness = #{Float.round(best_fitness, 4)}"
+      )
     end
 
     run_evolution_loop(new_population, config, generations_remaining - 1, new_history)
@@ -360,17 +373,36 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
     # Single-point crossover on code attributes
     crossover_point = :rand.uniform(5)
 
-    new_code = case crossover_point do
-      1 -> %{parent1.code | quality_score: Map.get(parent2.code, :quality_score) || Map.get(parent1.code, :quality_score)}
-      2 -> %{parent1.code | metadata: Map.merge(Map.get(parent1.code, :metadata, %{}), Map.get(parent2.code, :metadata, %{}))}
-      _ -> parent1.code
-    end
+    new_code =
+      case crossover_point do
+        1 ->
+          %{
+            parent1.code
+            | quality_score:
+                Map.get(parent2.code, :quality_score) || Map.get(parent1.code, :quality_score)
+          }
+
+        2 ->
+          %{
+            parent1.code
+            | metadata:
+                Map.merge(
+                  Map.get(parent1.code, :metadata, %{}),
+                  Map.get(parent2.code, :metadata, %{})
+                )
+          }
+
+        _ ->
+          parent1.code
+      end
 
     %{
       id: generate_id(),
       code: new_code,
-      fitness: 0.0,  # Will be calculated
-      generation: 0,  # Will be updated
+      # Will be calculated
+      fitness: 0.0,
+      # Will be updated
+      generation: 0,
       parents: [parent1.id, parent2.id],
       mutations: [:crossover]
     }
@@ -380,9 +412,11 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
     Enum.map(population, fn individual ->
       if :rand.uniform() < mutation_rate do
         mutated_code = apply_random_mutations(individual.code, mutation_rate)
-        %{individual |
-          code: mutated_code,
-          mutations: individual.mutations ++ [select_mutation_type()]
+
+        %{
+          individual
+          | code: mutated_code,
+            mutations: individual.mutations ++ [select_mutation_type()]
         }
       else
         individual
@@ -399,9 +433,10 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
       :add_error_handling
     ]
 
-    selected_mutations = Enum.filter(mutations, fn _ ->
-      :rand.uniform() < intensity
-    end)
+    selected_mutations =
+      Enum.filter(mutations, fn _ ->
+        :rand.uniform() < intensity
+      end)
 
     Enum.reduce(selected_mutations, code, &apply_mutation/2)
   end
@@ -458,10 +493,11 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
     complexity_penalty = calculate_complexity_penalty(code)
 
     # Weighted combination
-    fitness = (test_pass_rate * 0.4) +
-              (quality_score * 0.3) +
-              (performance_score * 0.2) +
-              ((1.0 - complexity_penalty) * 0.1)
+    fitness =
+      test_pass_rate * 0.4 +
+        quality_score * 0.3 +
+        performance_score * 0.2 +
+        (1.0 - complexity_penalty) * 0.1
 
     Float.round(fitness, 4)
   end
@@ -473,8 +509,10 @@ defmodule Prismatic.Autonomous.EvolutionCoordinator do
     base_score = 0.7
 
     # Bonuses for optimizations
-    optimized_bonus = if metadata[:optimized], do: 0.1, else: 0.0
-    error_handling_bonus = if metadata[:error_handling] == :comprehensive, do: 0.05, else: 0.0
+    optimized_bonus = if Map.get(metadata, :optimized), do: 0.1, else: 0.0
+
+    error_handling_bonus =
+      if Map.get(metadata, :error_handling) == :comprehensive, do: 0.05, else: 0.0
 
     min(1.0, base_score + optimized_bonus + error_handling_bonus)
   end

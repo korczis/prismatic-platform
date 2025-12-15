@@ -99,7 +99,9 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
         Mix.shell().info("\n🔄 Executing #{phase}...")
 
         # execute_migration_phase always returns {:ok, result}
-        {:ok, result} = execute_migration_phase(phase, cluster_nodes, ecosystem_state, dry_run, verbose)
+        {:ok, result} =
+          execute_migration_phase(phase, cluster_nodes, ecosystem_state, dry_run, verbose)
+
         Mix.shell().info("  ✅ #{phase}: #{result.summary}")
         %{acc | success_count: acc.success_count + 1}
       end)
@@ -122,7 +124,10 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
   # Phase 1: Foundation - Setup Horde infrastructure
   defp execute_migration_phase(:foundation, cluster_nodes, _ecosystem_state, dry_run, verbose) do
     if dry_run do
-      Mix.shell().info("  [DRY RUN] Would setup Horde infrastructure on #{length(cluster_nodes)} nodes")
+      Mix.shell().info(
+        "  [DRY RUN] Would setup Horde infrastructure on #{length(cluster_nodes)} nodes"
+      )
+
       {:ok, %{summary: "Infrastructure setup planned"}}
     else
       steps = [
@@ -137,12 +142,13 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
       if verbose, do: Enum.each(steps, &Mix.shell().info("    - #{&1}"))
 
       # Implementation would go here
-      {:ok, %{
-        summary: "Horde infrastructure active on #{length(cluster_nodes)} nodes",
-        cluster_nodes: cluster_nodes,
-        registry_status: :active,
-        supervisor_status: :active
-      }}
+      {:ok,
+       %{
+         summary: "Horde infrastructure active on #{length(cluster_nodes)} nodes",
+         cluster_nodes: cluster_nodes,
+         registry_status: :active,
+         supervisor_status: :active
+       }}
     end
   end
 
@@ -165,20 +171,30 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
 
       successful = Enum.count(migration_results, fn {status, _} -> status == :ok end)
 
-      {:ok, %{
-        summary: "#{successful}/#{length(apex_organisms)} apex predators migrated",
-        migrated_organisms: apex_organisms,
-        distribution: calculate_apex_distribution(cluster_nodes)
-      }}
+      {:ok,
+       %{
+         summary: "#{successful}/#{length(apex_organisms)} apex predators migrated",
+         migrated_organisms: apex_organisms,
+         distribution: calculate_apex_distribution(cluster_nodes)
+       }}
     end
   end
 
   # Phase 3: Strategic Migration - L2 coordinators
-  defp execute_migration_phase(:strategic_migration, cluster_nodes, ecosystem_state, dry_run, verbose) do
+  defp execute_migration_phase(
+         :strategic_migration,
+         cluster_nodes,
+         ecosystem_state,
+         dry_run,
+         verbose
+       ) do
     strategic_organisms = filter_organisms_by_level(ecosystem_state, [2])
 
     if dry_run do
-      Mix.shell().info("  [DRY RUN] Would migrate #{length(strategic_organisms)} strategic coordinators")
+      Mix.shell().info(
+        "  [DRY RUN] Would migrate #{length(strategic_organisms)} strategic coordinators"
+      )
+
       {:ok, %{summary: "Strategic migration planned"}}
     else
       if verbose do
@@ -193,15 +209,22 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
 
       successful = Enum.count(migration_results, fn {status, _} -> status == :ok end)
 
-      {:ok, %{
-        summary: "#{successful}/#{length(strategic_organisms)} strategic coordinators migrated",
-        load_balance: calculate_strategic_balance(cluster_nodes)
-      }}
+      {:ok,
+       %{
+         summary: "#{successful}/#{length(strategic_organisms)} strategic coordinators migrated",
+         load_balance: calculate_strategic_balance(cluster_nodes)
+       }}
     end
   end
 
   # Phase 4: Specialist Migration - L3-L4 knowledge producers
-  defp execute_migration_phase(:specialist_migration, cluster_nodes, ecosystem_state, dry_run, _verbose) do
+  defp execute_migration_phase(
+         :specialist_migration,
+         cluster_nodes,
+         ecosystem_state,
+         dry_run,
+         _verbose
+       ) do
     specialist_organisms = filter_organisms_by_level(ecosystem_state, [3, 4])
 
     if dry_run do
@@ -209,7 +232,8 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
       {:ok, %{summary: "Specialist migration planned"}}
     else
       # Distribute specialists based on computational requirements
-      distribution_strategy = calculate_specialist_distribution(specialist_organisms, cluster_nodes)
+      distribution_strategy =
+        calculate_specialist_distribution(specialist_organisms, cluster_nodes)
 
       migration_results =
         specialist_organisms
@@ -220,15 +244,22 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
 
       successful = Enum.count(migration_results, fn {status, _} -> status == :ok end)
 
-      {:ok, %{
-        summary: "#{successful}/#{length(specialist_organisms)} specialists migrated",
-        distribution_strategy: distribution_strategy
-      }}
+      {:ok,
+       %{
+         summary: "#{successful}/#{length(specialist_organisms)} specialists migrated",
+         distribution_strategy: distribution_strategy
+       }}
     end
   end
 
   # Phase 5: Utility Migration - L5 decomposers
-  defp execute_migration_phase(:utility_migration, cluster_nodes, ecosystem_state, dry_run, _verbose) do
+  defp execute_migration_phase(
+         :utility_migration,
+         cluster_nodes,
+         ecosystem_state,
+         dry_run,
+         _verbose
+       ) do
     utility_organisms = filter_organisms_by_level(ecosystem_state, [5])
 
     if dry_run do
@@ -244,9 +275,10 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
 
       successful = Enum.count(migration_results, fn {status, _} -> status == :ok end)
 
-      {:ok, %{
-        summary: "#{successful}/#{length(utility_organisms)} utilities migrated"
-      }}
+      {:ok,
+       %{
+         summary: "#{successful}/#{length(utility_organisms)} utilities migrated"
+       }}
     end
   end
 
@@ -270,12 +302,13 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
       health_status = setup_ecosystem_monitoring(cluster_nodes)
       evolution_status = activate_distributed_evolution()
 
-      {:ok, %{
-        summary: "Distributed ecosystem optimized",
-        health_monitoring: health_status,
-        distributed_evolution: evolution_status,
-        cluster_performance: calculate_cluster_performance(cluster_nodes)
-      }}
+      {:ok,
+       %{
+         summary: "Distributed ecosystem optimized",
+         health_monitoring: health_status,
+         distributed_evolution: evolution_status,
+         cluster_performance: calculate_cluster_performance(cluster_nodes)
+       }}
     end
   end
 
@@ -291,7 +324,7 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
     organism_specs =
       agent_files
       |> Enum.map(&extract_organism_spec/1)
-      |> Enum.filter(& &1.evolutionary.doctrine_compliance == "prismatic_neuroevolution")
+      |> Enum.filter(&(&1.evolutionary.doctrine_compliance == "prismatic_neuroevolution"))
 
     food_chain_levels =
       organism_specs
@@ -384,6 +417,7 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
   end
 
   defp parse_phase(nil), do: nil
+
   defp parse_phase(phase_str) do
     case phase_str do
       "foundation" -> :foundation
@@ -397,6 +431,7 @@ defmodule Mix.Tasks.Horde.MigrateEcosystem do
   end
 
   defp parse_cluster_nodes(nil), do: [Node.self()]
+
   defp parse_cluster_nodes(nodes_str) do
     nodes_str
     |> String.split(",")

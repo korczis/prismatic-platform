@@ -208,17 +208,15 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   end
 
   defp select_session(socket, session_id) do
-    try do
-      case Context.get_visitor_intelligence(session_id) do
-        {:ok, intel} ->
-          assign(socket, :selected_session, intel)
+    case Context.get_visitor_intelligence(session_id) do
+      {:ok, intel} ->
+        assign(socket, :selected_session, intel)
 
-        _ ->
-          put_flash(socket, :error, "Session not found")
-      end
-    rescue
-      _ -> put_flash(socket, :error, "Session not found")
+      _ ->
+        put_flash(socket, :error, "Session not found")
     end
+  rescue
+    _ -> put_flash(socket, :error, "Session not found")
   end
 
   defp export_json(socket) do
@@ -301,8 +299,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   />
                 </svg>
               </form>
-
-              <!-- Export Button -->
+              
+    <!-- Export Button -->
               <div class="relative" data-dropdown-toggle="export-dropdown">
                 <button
                   type="button"
@@ -334,32 +332,32 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             value={@analytics.active_visitors}
             icon="users"
             color="blue"
-            trend={"+12%"}
+            trend="+12%"
           />
           <.visitor_stat_card
             title="Companies Identified"
             value={@analytics.companies_identified}
             icon="building"
             color="green"
-            trend={"+8%"}
+            trend="+8%"
           />
           <.visitor_stat_card
             title="High Intent"
             value={@analytics.high_intent_visitors}
             icon="fire"
             color="orange"
-            trend={"+15%"}
+            trend="+15%"
           />
           <.visitor_stat_card
             title="Avg. Engagement"
             value={format_score(@analytics.avg_engagement_score)}
             icon="chart"
             color="purple"
-            trend={"+5%"}
+            trend="+5%"
           />
         </div>
-
-        <!-- Main Content -->
+        
+    <!-- Main Content -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Visitor List -->
           <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
@@ -416,13 +414,16 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 </div>
               <% else %>
                 <%= for session <- @sessions do %>
-                  <.visitor_row session={session} selected={@selected_session && @selected_session.session_id == session.session_id} />
+                  <.visitor_row
+                    session={session}
+                    selected={@selected_session && @selected_session.session_id == session.session_id}
+                  />
                 <% end %>
               <% end %>
             </div>
           </div>
-
-          <!-- Right Sidebar -->
+          
+    <!-- Right Sidebar -->
           <div class="space-y-6">
             <!-- High Intent Visitors -->
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
@@ -450,8 +451,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 <% end %>
               </div>
             </div>
-
-            <!-- Intent Distribution -->
+            
+    <!-- Intent Distribution -->
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
               <div class="p-4 border-b border-gray-200 dark:border-gray-700">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -462,8 +463,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 <.intent_distribution_chart distribution={@analytics.intent_distribution} />
               </div>
             </div>
-
-            <!-- Device Breakdown -->
+            
+    <!-- Device Breakdown -->
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
               <div class="p-4 border-b border-gray-200 dark:border-gray-700">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -476,8 +477,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             </div>
           </div>
         </div>
-
-        <!-- Session Detail Modal -->
+        
+    <!-- Session Detail Modal -->
         <%= if @selected_session do %>
           <.session_detail_modal session={@selected_session} />
         <% end %>
@@ -609,8 +610,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
         "px-3 py-1.5 text-sm font-medium rounded-lg transition-colors",
         if(@active,
           do: "bg-blue-600 text-white",
-          else:
-            "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+          else: "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
         )
       ]}
       {@rest}
@@ -677,16 +677,16 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             </p>
             <p class="text-xs text-gray-500 dark:text-gray-400">Intent</p>
           </div>
-
-          <!-- Engagement Score -->
+          
+    <!-- Engagement Score -->
           <div class="text-right">
             <p class="text-sm font-semibold text-gray-900 dark:text-white">
               {format_score(@session.engagement_score)}
             </p>
             <p class="text-xs text-gray-500 dark:text-gray-400">Engagement</p>
           </div>
-
-          <!-- Page Views -->
+          
+    <!-- Page Views -->
           <div class="text-right">
             <p class="text-sm font-semibold text-gray-900 dark:text-white">
               {@session.page_views}
@@ -735,7 +735,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   attr :distribution, :map, required: true
 
   defp intent_distribution_chart(assigns) do
-    total = Map.values(assigns.distribution) |> Enum.sum() |> max(1)
+    total = assigns.distribution |> Map.values() |> Enum.sum() |> max(1)
     assigns = assign(assigns, :total, total)
 
     ~H"""
@@ -767,7 +767,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   attr :breakdown, :map, required: true
 
   defp device_breakdown_chart(assigns) do
-    total = Map.values(assigns.breakdown) |> Enum.sum() |> max(1)
+    total = assigns.breakdown |> Map.values() |> Enum.sum() |> max(1)
     assigns = assign(assigns, :total, total)
 
     ~H"""
@@ -868,8 +868,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
         <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
           &#8203;
         </span>
-
-        <!-- Modal panel -->
+        
+    <!-- Modal panel -->
         <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-6">
@@ -891,8 +891,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 </svg>
               </button>
             </div>
-
-            <!-- Visitor Info -->
+            
+    <!-- Visitor Info -->
             <div class="space-y-6">
               <!-- Basic Info -->
               <div class="grid grid-cols-2 gap-4">
@@ -909,8 +909,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   </p>
                 </div>
               </div>
-
-              <!-- Scores -->
+              
+    <!-- Scores -->
               <div class="grid grid-cols-2 gap-4">
                 <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                   <p class="text-sm text-blue-600 dark:text-blue-400">Intent Score</p>
@@ -931,8 +931,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   </p>
                 </div>
               </div>
-
-              <!-- Company Info -->
+              
+    <!-- Company Info -->
               <%= if @session.company do %>
                 <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
                   <div class="flex items-center space-x-3">
@@ -950,8 +950,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   </div>
                 </div>
               <% end %>
-
-              <!-- Recommended Actions -->
+              
+    <!-- Recommended Actions -->
               <%= if @session.recommended_actions && length(@session.recommended_actions) > 0 do %>
                 <div>
                   <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
@@ -979,8 +979,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   </div>
                 </div>
               <% end %>
-
-              <!-- Enrichment Data -->
+              
+    <!-- Enrichment Data -->
               <%= if @session.enrichment && map_size(@session.enrichment) > 0 do %>
                 <div>
                   <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">

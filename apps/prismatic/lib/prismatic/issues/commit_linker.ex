@@ -96,7 +96,8 @@ defmodule Prismatic.Issues.CommitLinker do
   @doc """
   Link a specific commit to an issue.
   """
-  @spec link_commit_to_issue(String.t(), integer(), link_type()) :: {:ok, issue_link()} | {:error, term()}
+  @spec link_commit_to_issue(String.t(), integer(), link_type()) ::
+          {:ok, issue_link()} | {:error, term()}
   def link_commit_to_issue(commit_hash, issue_iid, link_type \\ :references) do
     GenServer.call(__MODULE__, {:link, commit_hash, issue_iid, link_type}, 30_000)
   end
@@ -355,9 +356,14 @@ defmodule Prismatic.Issues.CommitLinker do
     }
 
     case publish_to_mcp_blackboard(blackboard_data) do
-      {:ok, _} -> Logger.debug("[CommitLinker] Published state to Blackboard")
-      :ok -> Logger.debug("[CommitLinker] Published state to Blackboard")
-      {:error, reason} -> Logger.warning("[CommitLinker] Failed to publish to Blackboard: #{inspect(reason)}")
+      {:ok, _} ->
+        Logger.debug("[CommitLinker] Published state to Blackboard")
+
+      :ok ->
+        Logger.debug("[CommitLinker] Published state to Blackboard")
+
+      {:error, reason} ->
+        Logger.warning("[CommitLinker] Failed to publish to Blackboard: #{inspect(reason)}")
     end
 
     {:noreply, state}
@@ -369,6 +375,7 @@ defmodule Prismatic.Issues.CommitLinker do
 
     # Load recent commits
     commits = load_recent_commits(30)
+
     Enum.each(commits, fn commit ->
       :ets.insert(@ets_table, {{:commit, commit.hash}, commit})
     end)
@@ -387,7 +394,10 @@ defmodule Prismatic.Issues.CommitLinker do
           last_gitlab_update: DateTime.utc_now()
         }
 
-        Logger.info("[CommitLinker] Cache warmed: #{length(commits)} commits, #{length(issues)} issues")
+        Logger.info(
+          "[CommitLinker] Cache warmed: #{length(commits)} commits, #{length(issues)} issues"
+        )
+
         {:noreply, %{state | stats: new_stats}}
 
       {:error, reason} ->
@@ -429,6 +439,7 @@ defmodule Prismatic.Issues.CommitLinker do
       else
         []
       end
+
     Logger.info("[CommitLinker] Step 5/5: Updated #{length(gitlab_updates)} GitLab issues")
 
     result = %{
@@ -600,7 +611,9 @@ defmodule Prismatic.Issues.CommitLinker do
       # Direct keyword matches
       keyword_score =
         commit_keywords
-        |> Enum.count(fn kw -> Map.has_key?(issue_keywords, kw) && issue_keywords[kw] == issue.iid end)
+        |> Enum.count(fn kw ->
+          Map.has_key?(issue_keywords, kw) && issue_keywords[kw] == issue.iid
+        end)
         |> Kernel./(max(length(commit_keywords), 1))
 
       # Scope match (e.g., commit scope "coverage" matches issue with "coverage" in title)
@@ -665,13 +678,20 @@ defmodule Prismatic.Issues.CommitLinker do
     |> Enum.filter(fn issue -> Map.has_key?(links_by_issue, issue.iid) end)
     |> Enum.map(fn issue ->
       issue_links = Map.get(links_by_issue, issue.iid, [])
+
       case update_gitlab_issue_description(issue.iid, issue_links) do
         {:ok, _} ->
-          Logger.info("[CommitLinker] Updated issue ##{issue.iid} with #{length(issue_links)} commit refs")
+          Logger.info(
+            "[CommitLinker] Updated issue ##{issue.iid} with #{length(issue_links)} commit refs"
+          )
+
           {:ok, issue.iid}
 
         {:error, reason} ->
-          Logger.warning("[CommitLinker] Failed to update issue ##{issue.iid}: #{inspect(reason)}")
+          Logger.warning(
+            "[CommitLinker] Failed to update issue ##{issue.iid}: #{inspect(reason)}"
+          )
+
           {:error, issue.iid, reason}
       end
     end)

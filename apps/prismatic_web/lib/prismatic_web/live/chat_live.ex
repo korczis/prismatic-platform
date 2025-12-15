@@ -813,8 +813,7 @@ defmodule PrismaticWeb.ChatLive do
           {:ok, stream} ->
             # Consume stream and send tokens to LiveView
             accumulated_response =
-              stream
-              |> Enum.reduce("", fn chunk, acc ->
+              Enum.reduce(stream, "", fn chunk, acc ->
                 token = extract_stream_token(chunk)
                 send(liveview_pid, {:direct_stream_token, session_id, token})
                 acc <> token

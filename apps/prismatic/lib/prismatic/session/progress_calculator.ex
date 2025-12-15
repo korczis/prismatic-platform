@@ -11,13 +11,13 @@ defmodule Prismatic.Session.ProgressCalculator do
   require Logger
 
   @type progress :: %{
-    percentage: integer(),
-    status: atom(),
-    estimated_completion: DateTime.t() | nil,
-    files_modified: [String.t()],
-    quality_gates: String.t() | nil,
-    notes: String.t() | nil
-  }
+          percentage: integer(),
+          status: atom(),
+          estimated_completion: DateTime.t() | nil,
+          files_modified: [String.t()],
+          quality_gates: String.t() | nil,
+          notes: String.t() | nil
+        }
 
   @doc """
   Calculate real-time progress based on session state and current action
@@ -40,7 +40,10 @@ defmodule Prismatic.Session.ProgressCalculator do
       notes: generate_progress_notes(action, metadata)
     }
 
-    Logger.debug("[ProgressCalculator] Progress calculated: #{total_percentage}% (#{progress.status})")
+    Logger.debug(
+      "[ProgressCalculator] Progress calculated: #{total_percentage}% (#{progress.status})"
+    )
+
     progress
   end
 
@@ -49,14 +52,25 @@ defmodule Prismatic.Session.ProgressCalculator do
   """
   def calculate_efficiency_metrics(session_state) do
     duration_minutes = DateTime.diff(DateTime.utc_now(), session_state.start_time, :minute)
-    actions_per_minute = if duration_minutes > 0, do: session_state.total_actions / duration_minutes, else: 0
-    files_per_action = if session_state.total_actions > 0, do: length(session_state.files_modified) / session_state.total_actions, else: 0
+
+    actions_per_minute =
+      if duration_minutes > 0, do: session_state.total_actions / duration_minutes, else: 0
+
+    files_per_action =
+      if session_state.total_actions > 0,
+        do: length(session_state.files_modified) / session_state.total_actions,
+        else: 0
 
     %{
       duration_minutes: duration_minutes,
       actions_per_minute: Float.round(actions_per_minute, 2),
       files_per_action: Float.round(files_per_action, 2),
-      efficiency_score: calculate_efficiency_score(actions_per_minute, files_per_action, session_state.progress_percentage)
+      efficiency_score:
+        calculate_efficiency_score(
+          actions_per_minute,
+          files_per_action,
+          session_state.progress_percentage
+        )
     }
   end
 
@@ -76,31 +90,25 @@ defmodule Prismatic.Session.ProgressCalculator do
       "Test Creation" -> 8
       "Bug Fix" -> 10
       "Feature Implementation" -> 12
-
       # Medium-value actions
       "File Read" -> 2
       "File Write" -> 4
       "File Edit" -> 3
       "Command Execution" -> 3
-
       # Special AIAD actions
       "Agent Execution" -> 6
       "Pipeline Execution" -> 8
       "Workflow Coordination" -> 10
-
       # GitLab integration actions
       "GitLab Issue Creation" -> 5
       "GitLab Issue Update" -> 2
-
       # Quality actions
       "Quality Gate Check" -> 5
       "Test Execution" -> 6
       "Compilation" -> 4
-
       # Documentation actions
       "Documentation Update" -> 3
       "Context Save" -> 2
-
       # Default for unknown actions
       _ -> 1
     end
@@ -171,32 +179,36 @@ defmodule Prismatic.Session.ProgressCalculator do
     notes = []
 
     # Add error information
-    notes = if error = Map.get(metadata, :error_message) do
-      ["❌ Error: #{error}" | notes]
-    else
-      notes
-    end
+    notes =
+      if error = Map.get(metadata, :error_message) do
+        ["❌ Error: #{error}" | notes]
+      else
+        notes
+      end
 
     # Add performance information
-    notes = if duration = Map.get(metadata, :duration_ms) do
-      ["⏱️ Duration: #{duration}ms" | notes]
-    else
-      notes
-    end
+    notes =
+      if duration = Map.get(metadata, :duration_ms) do
+        ["⏱️ Duration: #{duration}ms" | notes]
+      else
+        notes
+      end
 
     # Add success information
-    notes = if success_message = Map.get(metadata, :success_message) do
-      ["✅ #{success_message}" | notes]
-    else
-      notes
-    end
+    notes =
+      if success_message = Map.get(metadata, :success_message) do
+        ["✅ #{success_message}" | notes]
+      else
+        notes
+      end
 
     # Add file count information
-    notes = if files_count = Map.get(metadata, :files_count) do
-      ["📁 Files processed: #{files_count}" | notes]
-    else
-      notes
-    end
+    notes =
+      if files_count = Map.get(metadata, :files_count) do
+        ["📁 Files processed: #{files_count}" | notes]
+      else
+        notes
+      end
 
     case notes do
       [] -> nil
@@ -206,9 +218,12 @@ defmodule Prismatic.Session.ProgressCalculator do
 
   defp calculate_efficiency_score(actions_per_minute, files_per_action, progress_percentage) do
     # Weighted efficiency score (0-100)
-    action_score = min(actions_per_minute * 10, 40) # Max 40 points
-    file_score = min(files_per_action * 20, 30) # Max 30 points
-    progress_score = min(progress_percentage * 0.3, 30) # Max 30 points
+    # Max 40 points
+    action_score = min(actions_per_minute * 10, 40)
+    # Max 30 points
+    file_score = min(files_per_action * 20, 30)
+    # Max 30 points
+    progress_score = min(progress_percentage * 0.3, 30)
 
     round(action_score + file_score + progress_score)
   end

@@ -36,17 +36,28 @@ defmodule Prismatic.Formal.EpistemicIR do
 
   @enforce_keys [:id, :type, :status, :confidence, :provenance, :timestamp]
   defstruct [
-    :id,                    # Unique IR identifier
-    :type,                  # :claim | :evidence | :proof | :verdict
-    :status,                # :pending | :validated | :refuted | :unknown
-    :confidence,            # Float 0.0-1.0
-    :content,               # IR content (varies by type)
-    :provenance,            # System that generated this IR
-    :context,               # Additional context data
-    :dependencies,          # Other IR nodes this depends on
-    :metadata,              # System-specific metadata
-    :timestamp,             # Generation timestamp
-    :version                # IR schema version
+    # Unique IR identifier
+    :id,
+    # :claim | :evidence | :proof | :verdict
+    :type,
+    # :pending | :validated | :refuted | :unknown
+    :status,
+    # Float 0.0-1.0
+    :confidence,
+    # IR content (varies by type)
+    :content,
+    # System that generated this IR
+    :provenance,
+    # Additional context data
+    :context,
+    # Other IR nodes this depends on
+    :dependencies,
+    # System-specific metadata
+    :metadata,
+    # Generation timestamp
+    :timestamp,
+    # IR schema version
+    :version
   ]
 
   @type ir_type :: :claim | :evidence | :proof | :verdict
@@ -54,18 +65,18 @@ defmodule Prismatic.Formal.EpistemicIR do
   @type provenance :: :kuzu | :prolog | :lean4 | :trinity_bridge | :epistemic_engine
 
   @type t :: %__MODULE__{
-    id: String.t(),
-    type: ir_type(),
-    status: ir_status(),
-    confidence: float(),
-    content: map(),
-    provenance: provenance(),
-    context: map(),
-    dependencies: [String.t()],
-    metadata: map(),
-    timestamp: DateTime.t(),
-    version: String.t()
-  }
+          id: String.t(),
+          type: ir_type(),
+          status: ir_status(),
+          confidence: float(),
+          content: map(),
+          provenance: provenance(),
+          context: map(),
+          dependencies: [String.t()],
+          metadata: map(),
+          timestamp: DateTime.t(),
+          version: String.t()
+        }
 
   @current_version "1.0.0"
 
@@ -101,10 +112,16 @@ defmodule Prismatic.Formal.EpistemicIR do
   """
   @spec new_claim(String.t(), map(), keyword()) :: {:ok, t()} | {:error, term()}
   def new_claim(claim_text, context \\ %{}, opts \\ []) do
-    create_ir(:claim, %{
-      claim_text: claim_text,
-      logical_structure: extract_logical_structure(claim_text)
-    }, :epistemic_engine, context, opts)
+    create_ir(
+      :claim,
+      %{
+        claim_text: claim_text,
+        logical_structure: extract_logical_structure(claim_text)
+      },
+      :epistemic_engine,
+      context,
+      opts
+    )
   end
 
   @spec new_evidence(map(), provenance(), keyword()) :: {:ok, t()} | {:error, term()}
@@ -145,45 +162,58 @@ defmodule Prismatic.Formal.EpistemicIR do
       ir_nodes = []
 
       # Convert KuzuDB validation to IR
-      ir_nodes = if Map.has_key?(result, :kuzu_validation) do
-        {:ok, kuzu_ir} = new_evidence(result.kuzu_validation, :kuzu,
-          confidence: calculate_kuzu_confidence(result.kuzu_validation)
-        )
-        [kuzu_ir | ir_nodes]
-      else
-        ir_nodes
-      end
+      ir_nodes =
+        if Map.has_key?(result, :kuzu_validation) do
+          {:ok, kuzu_ir} =
+            new_evidence(result.kuzu_validation, :kuzu,
+              confidence: calculate_kuzu_confidence(result.kuzu_validation)
+            )
+
+          [kuzu_ir | ir_nodes]
+        else
+          ir_nodes
+        end
 
       # Convert Prolog inference to IR
-      ir_nodes = if Map.has_key?(result, :prolog_inference) do
-        {:ok, prolog_ir} = new_evidence(result.prolog_inference, :prolog,
-          confidence: calculate_prolog_confidence(result.prolog_inference)
-        )
-        [prolog_ir | ir_nodes]
-      else
-        ir_nodes
-      end
+      ir_nodes =
+        if Map.has_key?(result, :prolog_inference) do
+          {:ok, prolog_ir} =
+            new_evidence(result.prolog_inference, :prolog,
+              confidence: calculate_prolog_confidence(result.prolog_inference)
+            )
+
+          [prolog_ir | ir_nodes]
+        else
+          ir_nodes
+        end
 
       # Convert Lean4 proofs to IR
-      ir_nodes = if Map.has_key?(result, :lean4_proofs) do
-        {:ok, lean4_ir} = new_proof(result.lean4_proofs, :lean4,
-          confidence: calculate_lean4_confidence(result.lean4_proofs)
-        )
-        [lean4_ir | ir_nodes]
-      else
-        ir_nodes
-      end
+      ir_nodes =
+        if Map.has_key?(result, :lean4_proofs) do
+          {:ok, lean4_ir} =
+            new_proof(result.lean4_proofs, :lean4,
+              confidence: calculate_lean4_confidence(result.lean4_proofs)
+            )
+
+          [lean4_ir | ir_nodes]
+        else
+          ir_nodes
+        end
 
       # Create verdict IR from all evidence
       dependencies = Enum.map(ir_nodes, & &1.id)
-      {:ok, verdict_ir} = new_verdict(%{
-        overall_status: result.status,
-        confidence_score: Map.get(result, :confidence_score, 0.0),
-        synthesis: %{
-          evidence_count: length(ir_nodes),
-          verification_systems: [:kuzu, :prolog, :lean4]
-        }
-      }, dependencies, confidence: Map.get(result, :confidence_score, 0.0))
+
+      {:ok, verdict_ir} =
+        new_verdict(
+          %{
+            overall_status: result.status,
+            confidence_score: Map.get(result, :confidence_score, 0.0),
+            synthesis: %{
+              evidence_count: length(ir_nodes),
+              verification_systems: [:kuzu, :prolog, :lean4]
+            }
+          },
+          dependencies, confidence: Map.get(result, :confidence_score, 0.0))
 
       {:ok, [verdict_ir | ir_nodes]}
     rescue
@@ -207,12 +237,15 @@ defmodule Prismatic.Formal.EpistemicIR do
 
     # Create verdict
     dependencies = Enum.map(ir_nodes, & &1.id)
-    new_verdict(%{
-      aggregate_confidence: confidence,
-      evidence_summary: summarize_evidence(evidence_nodes),
-      proof_summary: summarize_proofs(proof_nodes),
-      recommendation: generate_recommendation(status, confidence)
-    }, dependencies, confidence: confidence, status: status)
+
+    new_verdict(
+      %{
+        aggregate_confidence: confidence,
+        evidence_summary: summarize_evidence(evidence_nodes),
+        proof_summary: summarize_proofs(proof_nodes),
+        recommendation: generate_recommendation(status, confidence)
+      },
+      dependencies, confidence: confidence, status: status)
   end
 
   @doc """
@@ -228,19 +261,21 @@ defmodule Prismatic.Formal.EpistemicIR do
     errors = if is_nil(ir.confidence), do: ["Confidence required" | errors], else: errors
 
     # Validate confidence range
-    errors = if ir.confidence < 0.0 or ir.confidence > 1.0 do
-      ["Confidence must be 0.0-1.0" | errors]
-    else
-      errors
-    end
+    errors =
+      if ir.confidence < 0.0 or ir.confidence > 1.0 do
+        ["Confidence must be 0.0-1.0" | errors]
+      else
+        errors
+      end
 
     # Validate type-specific content
-    errors = case ir.type do
-      :claim -> validate_claim_content(ir.content, errors)
-      :evidence -> validate_evidence_content(ir.content, errors)
-      :proof -> validate_proof_content(ir.content, errors)
-      :verdict -> validate_verdict_content(ir.content, errors)
-    end
+    errors =
+      case ir.type do
+        :claim -> validate_claim_content(ir.content, errors)
+        :evidence -> validate_evidence_content(ir.content, errors)
+        :proof -> validate_proof_content(ir.content, errors)
+        :verdict -> validate_verdict_content(ir.content, errors)
+      end
 
     if errors == [], do: :ok, else: {:error, errors}
   end
@@ -339,7 +374,7 @@ defmodule Prismatic.Formal.EpistemicIR do
 
   defp generate_ir_id do
     timestamp = System.system_time(:nanosecond)
-    random = :rand.uniform(999999)
+    random = :rand.uniform(999_999)
     "ir_#{timestamp}_#{random}"
   end
 
@@ -355,20 +390,22 @@ defmodule Prismatic.Formal.EpistemicIR do
 
   defp extract_predicates(text) do
     # Simplified: look for action words
-    predicates = ~r/\b(works|is|has|owns|manages|leads|reports|belongs)\b/i
-    |> Regex.scan(text)
-    |> Enum.map(fn [pred] -> String.downcase(pred) end)
-    |> Enum.uniq()
+    predicates =
+      ~r/\b(works|is|has|owns|manages|leads|reports|belongs)\b/i
+      |> Regex.scan(text)
+      |> Enum.map(fn [pred] -> String.downcase(pred) end)
+      |> Enum.uniq()
 
     predicates
   end
 
   defp extract_entities(text) do
     # Simplified: look for capitalized words
-    entities = ~r/\b[A-Z][a-zA-Z]+\b/
-    |> Regex.scan(text)
-    |> List.flatten()
-    |> Enum.uniq()
+    entities =
+      ~r/\b[A-Z][a-zA-Z]+\b/
+      |> Regex.scan(text)
+      |> List.flatten()
+      |> Enum.uniq()
 
     entities
   end
@@ -385,35 +422,39 @@ defmodule Prismatic.Formal.EpistemicIR do
 
   defp calculate_kuzu_confidence(kuzu_data) do
     valid_factors = [
-      kuzu_data[:nodes_valid],
-      kuzu_data[:edges_valid],
-      kuzu_data[:constraints_satisfied],
-      kuzu_data[:invariants_hold]
+      Map.get(kuzu_data, :nodes_valid),
+      Map.get(kuzu_data, :edges_valid),
+      Map.get(kuzu_data, :constraints_satisfied),
+      Map.get(kuzu_data, :invariants_hold)
     ]
 
-    valid_count = Enum.count(valid_factors, & &1 == true)
+    valid_count = Enum.count(valid_factors, &(&1 == true))
     total_factors = length(valid_factors)
 
     if total_factors > 0, do: valid_count / total_factors, else: 0.0
   end
 
   defp calculate_prolog_confidence(prolog_data) do
-    if prolog_data[:inference_successful] do
+    if Map.get(prolog_data, :inference_successful) do
       # Higher confidence for more solutions
-      solution_count = length(prolog_data[:solutions] || [])
+      solution_count = length(Map.get(prolog_data, :solutions, []))
       base_confidence = 0.7
       bonus = min(solution_count * 0.05, 0.25)
       min(base_confidence + bonus, 1.0)
     else
-      0.1  # Low but non-zero confidence for failed inference
+      # Low but non-zero confidence for failed inference
+      0.1
     end
   end
 
   defp calculate_lean4_confidence(lean4_data) do
     cond do
-      lean4_data[:all_theorems_verified] -> 1.0  # Mathematical proof = highest confidence
-      lean4_data[:proofs_generated] -> 0.8  # Some proofs generated
-      true -> 0.2  # No proofs
+      # Mathematical proof = highest confidence
+      Map.get(lean4_data, :all_theorems_verified) -> 1.0
+      # Some proofs generated
+      Map.get(lean4_data, :proofs_generated) -> 0.8
+      # No proofs
+      true -> 0.2
     end
   end
 
@@ -423,23 +464,30 @@ defmodule Prismatic.Formal.EpistemicIR do
     else
       _confidences = Enum.map(nodes, & &1.confidence)
       # Weighted average with higher weight for proofs
-      weighted_sum = Enum.reduce(nodes, 0.0, fn node, acc ->
-        weight = case node.type do
-          :proof -> 2.0    # Proofs get double weight
-          :evidence -> 1.0
-          _ -> 0.5
-        end
-        acc + (node.confidence * weight)
-      end)
+      weighted_sum =
+        Enum.reduce(nodes, 0.0, fn node, acc ->
+          weight =
+            case node.type do
+              # Proofs get double weight
+              :proof -> 2.0
+              :evidence -> 1.0
+              _ -> 0.5
+            end
 
-      total_weight = Enum.reduce(nodes, 0.0, fn node, acc ->
-        weight = case node.type do
-          :proof -> 2.0
-          :evidence -> 1.0
-          _ -> 0.5
-        end
-        acc + weight
-      end)
+          acc + node.confidence * weight
+        end)
+
+      total_weight =
+        Enum.reduce(nodes, 0.0, fn node, acc ->
+          weight =
+            case node.type do
+              :proof -> 2.0
+              :evidence -> 1.0
+              _ -> 0.5
+            end
+
+          acc + weight
+        end)
 
       weighted_sum / total_weight
     end
@@ -449,7 +497,8 @@ defmodule Prismatic.Formal.EpistemicIR do
     cond do
       confidence >= 0.9 -> :validated
       confidence <= 0.3 -> :refuted
-      confidence >= 0.6 -> :pending  # Needs more evidence
+      # Needs more evidence
+      confidence >= 0.6 -> :pending
       true -> :unknown
     end
   end
@@ -458,10 +507,11 @@ defmodule Prismatic.Formal.EpistemicIR do
     %{
       total_evidence: length(evidence_nodes),
       sources: Enum.map(evidence_nodes, & &1.provenance) |> Enum.uniq(),
-      avg_confidence: if(evidence_nodes != [], do:
-        Enum.sum(Enum.map(evidence_nodes, & &1.confidence)) / length(evidence_nodes),
-        else: 0.0
-      )
+      avg_confidence:
+        if(evidence_nodes != [],
+          do: Enum.sum(Enum.map(evidence_nodes, & &1.confidence)) / length(evidence_nodes),
+          else: 0.0
+        )
     }
   end
 
@@ -477,20 +527,30 @@ defmodule Prismatic.Formal.EpistemicIR do
     case {status, confidence} do
       {:validated, conf} when conf >= 0.9 ->
         "High confidence validation. Claim is well-supported."
+
       {:pending, conf} when conf >= 0.6 ->
         "Moderate confidence. Additional evidence recommended."
+
       {:refuted, conf} when conf <= 0.3 ->
         "Low confidence. Claim appears to be false."
+
       {:unknown, _} ->
         "Insufficient evidence for determination. More data needed."
+
       _ ->
         "Uncertain result. Manual review recommended."
     end
   end
 
   defp validate_claim_content(content, errors) do
-    errors = if is_nil(content[:claim_text]), do: ["Claim text required" | errors], else: errors
-    errors = if is_nil(content[:logical_structure]), do: ["Logical structure required" | errors], else: errors
+    errors =
+      if is_nil(Map.get(content, :claim_text)), do: ["Claim text required" | errors], else: errors
+
+    errors =
+      if is_nil(Map.get(content, :logical_structure)),
+        do: ["Logical structure required" | errors],
+        else: errors
+
     errors
   end
 
@@ -499,7 +559,9 @@ defmodule Prismatic.Formal.EpistemicIR do
   defp validate_proof_content(_content, errors), do: errors
 
   defp validate_verdict_content(content, errors) do
-    if is_nil(content[:recommendation]), do: ["Verdict recommendation required" | errors], else: errors
+    if is_nil(Map.get(content, :recommendation)),
+      do: ["Verdict recommendation required" | errors],
+      else: errors
   end
 
   defp sanitize_for_lean4(string) do
@@ -660,6 +722,7 @@ defmodule Prismatic.Formal.EpistemicIR do
 
   defp parse_timestamp(nil), do: DateTime.utc_now()
   defp parse_timestamp(%DateTime{} = dt), do: dt
+
   defp parse_timestamp(string) when is_binary(string) do
     case DateTime.from_iso8601(string) do
       {:ok, dt, _} -> dt

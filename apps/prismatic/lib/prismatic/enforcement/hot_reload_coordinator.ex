@@ -223,7 +223,9 @@ defmodule Prismatic.Enforcement.HotReloadCoordinator do
     reload_id = generate_reload_id()
     timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    Logger.info("[HotReloadCoordinator] Starting reload #{reload_id} for #{length(modules)} modules")
+    Logger.info(
+      "[HotReloadCoordinator] Starting reload #{reload_id} for #{length(modules)} modules"
+    )
 
     new_state = %{state | in_progress: reload_id}
 
@@ -279,9 +281,7 @@ defmodule Prismatic.Enforcement.HotReloadCoordinator do
                 end
 
               {:error, reason} ->
-                Logger.error(
-                  "[HotReloadCoordinator] Code change failed: #{inspect(reason)}"
-                )
+                Logger.error("[HotReloadCoordinator] Code change failed: #{inspect(reason)}")
 
                 {:error, {:code_change_failed, reason}, state_with_snapshot}
             end

@@ -42,59 +42,61 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
 
   @typedoc "Worker configuration"
   @type config :: %{
-    request_timeout: pos_integer(),
-    connect_timeout: pos_integer(),
-    max_redirects: pos_integer(),
-    user_agent: String.t(),
-    retry_delays: [pos_integer()],
-    circuit_breaker: %{
-      failure_threshold: pos_integer(),
-      reset_timeout: pos_integer(),
-      half_open_max_requests: pos_integer()
-    }
-  }
+          request_timeout: pos_integer(),
+          connect_timeout: pos_integer(),
+          max_redirects: pos_integer(),
+          user_agent: String.t(),
+          retry_delays: [pos_integer()],
+          circuit_breaker: %{
+            failure_threshold: pos_integer(),
+            reset_timeout: pos_integer(),
+            half_open_max_requests: pos_integer()
+          }
+        }
 
   @typedoc "Circuit breaker state"
   @type circuit_state :: :closed | :open | :half_open
 
   @typedoc "Circuit breaker data"
   @type circuit_breaker :: %{
-    state: circuit_state(),
-    failure_count: non_neg_integer(),
-    last_failure: DateTime.t() | nil,
-    half_open_requests: non_neg_integer()
-  }
+          state: circuit_state(),
+          failure_count: non_neg_integer(),
+          last_failure: DateTime.t() | nil,
+          half_open_requests: non_neg_integer()
+        }
 
   @typedoc "Domain rate limiting data"
   @type rate_limiter :: %{
-    domain: String.t(),
-    requests_this_second: non_neg_integer(),
-    current_second: non_neg_integer(),
-    max_requests_per_second: pos_integer(),
-    last_request: DateTime.t() | nil,
-    backoff_until: DateTime.t() | nil
-  }
+          domain: String.t(),
+          requests_this_second: non_neg_integer(),
+          current_second: non_neg_integer(),
+          max_requests_per_second: pos_integer(),
+          last_request: DateTime.t() | nil,
+          backoff_until: DateTime.t() | nil
+        }
 
   @typedoc "Worker state"
   @type state :: %{
-    worker_id: String.t(),
-    planner: GenServer.server(),
-    config: config(),
-    circuit_breakers: %{String.t() => circuit_breaker()},
-    rate_limiters: %{String.t() => rate_limiter()},
-    stats: %{
-      requests_made: non_neg_integer(),
-      requests_successful: non_neg_integer(),
-      requests_failed: non_neg_integer(),
-      bytes_downloaded: non_neg_integer(),
-      avg_response_time_ms: float()
-    },
-    current_fetch: %{
-      url: String.t(),
-      started_at: DateTime.t(),
-      timeout_ref: reference()
-    } | nil
-  }
+          worker_id: String.t(),
+          planner: GenServer.server(),
+          config: config(),
+          circuit_breakers: %{String.t() => circuit_breaker()},
+          rate_limiters: %{String.t() => rate_limiter()},
+          stats: %{
+            requests_made: non_neg_integer(),
+            requests_successful: non_neg_integer(),
+            requests_failed: non_neg_integer(),
+            bytes_downloaded: non_neg_integer(),
+            avg_response_time_ms: float()
+          },
+          current_fetch:
+            %{
+              url: String.t(),
+              started_at: DateTime.t(),
+              timeout_ref: reference()
+            }
+            | nil
+        }
 
   # Default configuration
   @default_config %{
@@ -131,7 +133,10 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     worker_id = Keyword.fetch!(opts, :worker_id)
-    GenServer.start_link(__MODULE__, opts, name: {:via, Registry, {Prismatic.AutoCrawler.WorkerRegistry, worker_id}})
+
+    GenServer.start_link(__MODULE__, opts,
+      name: {:via, Registry, {Prismatic.AutoCrawler.WorkerRegistry, worker_id}}
+    )
   end
 
   @doc """
@@ -195,11 +200,13 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      circuit_breakers: map_size(state.circuit_breakers),
-      rate_limiters: map_size(state.rate_limiters),
-      worker_id: state.worker_id
-    })
+    stats =
+      Map.merge(state.stats, %{
+        circuit_breakers: map_size(state.circuit_breakers),
+        rate_limiters: map_size(state.rate_limiters),
+        worker_id: state.worker_id
+      })
+
     {:reply, stats, state}
   end
 
@@ -212,6 +219,7 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
       rate_limiter_states: get_rate_limiter_states(state.rate_limiters),
       stats: state.stats
     }
+
     {:reply, status, state}
   end
 
@@ -266,7 +274,12 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
         case check_rate_limit(domain, state.rate_limiters) do
           {:allow, updated_limiters} ->
             # Start fetch
-            timeout_ref = Process.send_after(self(), {:timeout, make_ref(), :fetch_timeout}, state.config.request_timeout)
+            timeout_ref =
+              Process.send_after(
+                self(),
+                {:timeout, make_ref(), :fetch_timeout},
+                state.config.request_timeout
+              )
 
             current_fetch = %{
               url: url,
@@ -274,10 +287,11 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
               timeout_ref: timeout_ref
             }
 
-            new_state = %{state |
-              circuit_breakers: updated_breakers,
-              rate_limiters: updated_limiters,
-              current_fetch: current_fetch
+            new_state = %{
+              state
+              | circuit_breakers: updated_breakers,
+                rate_limiters: updated_limiters,
+                current_fetch: current_fetch
             }
 
             # Start async fetch
@@ -328,30 +342,32 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
       max_redirects: config.max_redirects
     ]
 
-    result = case Finch.build(:get, url, headers) |> Finch.request(Prismatic.Finch, request_opts) do
-      {:ok, %Finch.Response{status: status, headers: response_headers, body: body}} ->
-        end_time = System.monotonic_time(:millisecond)
-        duration_ms = end_time - start_time
+    result =
+      case Finch.build(:get, url, headers) |> Finch.request(Prismatic.Finch, request_opts) do
+        {:ok, %Finch.Response{status: status, headers: response_headers, body: body}} ->
+          end_time = System.monotonic_time(:millisecond)
+          duration_ms = end_time - start_time
 
-        content_type = get_header_value(response_headers, "content-type", "text/html")
-        content_length = byte_size(body)
+          content_type = get_header_value(response_headers, "content-type", "text/html")
+          content_length = byte_size(body)
 
-        {:ok, %{
-          status: status,
-          headers: response_headers,
-          body: body,
-          content_type: content_type,
-          content_length: content_length,
-          duration_ms: duration_ms,
-          crawl_duration_ms: duration_ms
-        }}
+          {:ok,
+           %{
+             status: status,
+             headers: response_headers,
+             body: body,
+             content_type: content_type,
+             content_length: content_length,
+             duration_ms: duration_ms,
+             crawl_duration_ms: duration_ms
+           }}
 
-      {:error, %Finch.Error{reason: reason}} ->
-        {:error, reason}
+        {:error, %Finch.Error{reason: reason}} ->
+          {:error, reason}
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+        {:error, reason} ->
+          {:error, reason}
+      end
 
     send(worker_pid, {:fetch_result, url, result})
   end
@@ -364,7 +380,9 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
     case state.current_fetch do
       %{timeout_ref: ref} ->
         Process.cancel_timer(ref)
-      nil -> :ok
+
+      nil ->
+        :ok
     end
 
     new_state = %{state | current_fetch: nil}
@@ -389,42 +407,44 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
 
         Prismatic.AutoCrawler.Planner.mark_completed(state.planner, url, crawl_result)
 
-        %{new_state |
-          circuit_breakers: updated_breakers,
-          stats: updated_stats
-        }
+        %{new_state | circuit_breakers: updated_breakers, stats: updated_stats}
 
       {:error, reason} ->
         # Failure - update circuit breaker and stats
-        updated_breakers = update_circuit_breaker_failure(domain, state.circuit_breakers, state.config.circuit_breaker)
+        updated_breakers =
+          update_circuit_breaker_failure(
+            domain,
+            state.circuit_breakers,
+            state.config.circuit_breaker
+          )
+
         updated_stats = update_stats_failure(state.stats)
 
         # Report failure to planner
-        error_reason = case reason do
-          :timeout -> "request_timeout"
-          :nxdomain -> "dns_resolution_failed"
-          :econnrefused -> "connection_refused"
-          other -> inspect(other)
-        end
+        error_reason =
+          case reason do
+            :timeout -> "request_timeout"
+            :nxdomain -> "dns_resolution_failed"
+            :econnrefused -> "connection_refused"
+            other -> inspect(other)
+          end
 
         Prismatic.AutoCrawler.Planner.mark_failed(state.planner, url, error_reason)
 
-        %{new_state |
-          circuit_breakers: updated_breakers,
-          stats: updated_stats
-        }
+        %{new_state | circuit_breakers: updated_breakers, stats: updated_stats}
     end
   end
 
   @spec check_circuit_breaker(String.t(), map(), map()) ::
-    {:allow, map()} | {:circuit_open}
+          {:allow, map()} | {:circuit_open}
   defp check_circuit_breaker(domain, circuit_breakers, config) do
-    breaker = Map.get(circuit_breakers, domain, %{
-      state: :closed,
-      failure_count: 0,
-      last_failure: nil,
-      half_open_requests: 0
-    })
+    breaker =
+      Map.get(circuit_breakers, domain, %{
+        state: :closed,
+        failure_count: 0,
+        last_failure: nil,
+        half_open_requests: 0
+      })
 
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -434,7 +454,8 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
 
       :open ->
         # Check if reset timeout has passed
-        if breaker.last_failure && DateTime.diff(now, breaker.last_failure, :millisecond) >= config.reset_timeout do
+        if breaker.last_failure &&
+             DateTime.diff(now, breaker.last_failure, :millisecond) >= config.reset_timeout do
           # Transition to half-open
           updated_breaker = %{breaker | state: :half_open, half_open_requests: 0}
           updated_breakers = Map.put(circuit_breakers, domain, updated_breaker)
@@ -456,19 +477,20 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
   end
 
   @spec check_rate_limit(String.t(), map()) ::
-    {:allow, map()} | {:rate_limited, pos_integer(), map()}
+          {:allow, map()} | {:rate_limited, pos_integer(), map()}
   defp check_rate_limit(domain, rate_limiters) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     current_second = DateTime.to_unix(now)
 
-    limiter = Map.get(rate_limiters, domain, %{
-      domain: domain,
-      requests_this_second: 0,
-      current_second: current_second,
-      max_requests_per_second: @default_rate_limit,
-      last_request: nil,
-      backoff_until: nil
-    })
+    limiter =
+      Map.get(rate_limiters, domain, %{
+        domain: domain,
+        requests_this_second: 0,
+        current_second: current_second,
+        max_requests_per_second: @default_rate_limit,
+        last_request: nil,
+        backoff_until: nil
+      })
 
     # Check if in backoff period
     if limiter.backoff_until && DateTime.compare(now, limiter.backoff_until) == :lt do
@@ -476,28 +498,27 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
       {:rate_limited, delay_ms, rate_limiters}
     else
       # Reset counter if new second
-      updated_limiter = if limiter.current_second != current_second do
-        %{limiter |
-          requests_this_second: 0,
-          current_second: current_second,
-          backoff_until: nil
-        }
-      else
-        limiter
-      end
+      updated_limiter =
+        if limiter.current_second != current_second do
+          %{limiter | requests_this_second: 0, current_second: current_second, backoff_until: nil}
+        else
+          limiter
+        end
 
       # Check rate limit
       if updated_limiter.requests_this_second >= updated_limiter.max_requests_per_second do
         # Calculate delay until next second
         next_second = current_second + 1
-        delay_ms = (next_second * 1000) - System.system_time(:millisecond)
+        delay_ms = next_second * 1000 - System.system_time(:millisecond)
         {:rate_limited, max(delay_ms, 100), rate_limiters}
       else
         # Allow request
-        final_limiter = %{updated_limiter |
-          requests_this_second: updated_limiter.requests_this_second + 1,
-          last_request: now
+        final_limiter = %{
+          updated_limiter
+          | requests_this_second: updated_limiter.requests_this_second + 1,
+            last_request: now
         }
+
         updated_limiters = Map.put(rate_limiters, domain, final_limiter)
         {:allow, updated_limiters}
       end
@@ -514,11 +535,7 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
         case breaker.state do
           :half_open ->
             # Successful request in half-open - close circuit
-            updated_breaker = %{breaker |
-              state: :closed,
-              failure_count: 0,
-              half_open_requests: 0
-            }
+            updated_breaker = %{breaker | state: :closed, failure_count: 0, half_open_requests: 0}
             Map.put(circuit_breakers, domain, updated_breaker)
 
           :closed ->
@@ -541,45 +558,38 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
   defp update_circuit_breaker_failure(domain, circuit_breakers, config) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    breaker = Map.get(circuit_breakers, domain, %{
-      state: :closed,
-      failure_count: 0,
-      last_failure: nil,
-      half_open_requests: 0
-    })
+    breaker =
+      Map.get(circuit_breakers, domain, %{
+        state: :closed,
+        failure_count: 0,
+        last_failure: nil,
+        half_open_requests: 0
+      })
 
     updated_failure_count = breaker.failure_count + 1
 
-    updated_breaker = case breaker.state do
-      :closed ->
-        if updated_failure_count >= config.failure_threshold do
-          %{breaker |
-            state: :open,
-            failure_count: updated_failure_count,
-            last_failure: now
-          }
-        else
-          %{breaker |
-            failure_count: updated_failure_count,
-            last_failure: now
-          }
-        end
+    updated_breaker =
+      case breaker.state do
+        :closed ->
+          if updated_failure_count >= config.failure_threshold do
+            %{breaker | state: :open, failure_count: updated_failure_count, last_failure: now}
+          else
+            %{breaker | failure_count: updated_failure_count, last_failure: now}
+          end
 
-      :half_open ->
-        # Failure in half-open - back to open
-        %{breaker |
-          state: :open,
-          failure_count: updated_failure_count,
-          last_failure: now,
-          half_open_requests: 0
-        }
+        :half_open ->
+          # Failure in half-open - back to open
+          %{
+            breaker
+            | state: :open,
+              failure_count: updated_failure_count,
+              last_failure: now,
+              half_open_requests: 0
+          }
 
-      :open ->
-        %{breaker |
-          failure_count: updated_failure_count,
-          last_failure: now
-        }
-    end
+        :open ->
+          %{breaker | failure_count: updated_failure_count, last_failure: now}
+      end
 
     Map.put(circuit_breakers, domain, updated_breaker)
   end
@@ -594,20 +604,18 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
     current_avg = stats.avg_response_time_ms
     new_avg = (current_avg * stats.requests_made + response.duration_ms) / new_request_count
 
-    %{stats |
-      requests_made: new_request_count,
-      requests_successful: new_success_count,
-      bytes_downloaded: new_bytes,
-      avg_response_time_ms: new_avg
+    %{
+      stats
+      | requests_made: new_request_count,
+        requests_successful: new_success_count,
+        bytes_downloaded: new_bytes,
+        avg_response_time_ms: new_avg
     }
   end
 
   @spec update_stats_failure(map()) :: map()
   defp update_stats_failure(stats) do
-    %{stats |
-      requests_made: stats.requests_made + 1,
-      requests_failed: stats.requests_failed + 1
-    }
+    %{stats | requests_made: stats.requests_made + 1, requests_failed: stats.requests_failed + 1}
   end
 
   @spec extract_urls_from_response(map(), String.t()) :: [String.t()]
@@ -616,12 +624,14 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
       case Floki.parse_document(response.body) do
         {:ok, document} ->
           # Extract links from href attributes
-          links = Floki.find(document, "a")
-          |> Floki.attribute("href")
-          |> Enum.map(&resolve_url(&1, base_url))
-          |> Enum.filter(&valid_url?/1)
-          |> Enum.uniq()
-          |> Enum.take(100)  # Limit discovered URLs per page
+          links =
+            Floki.find(document, "a")
+            |> Floki.attribute("href")
+            |> Enum.map(&resolve_url(&1, base_url))
+            |> Enum.filter(&valid_url?/1)
+            |> Enum.uniq()
+            # Limit discovered URLs per page
+            |> Enum.take(100)
 
           links
 
@@ -639,6 +649,7 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
       %URI{scheme: nil} ->
         # Relative URL - resolve against base
         URI.merge(base_url, url) |> URI.to_string()
+
       %URI{} ->
         # Absolute URL
         url
@@ -649,10 +660,12 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
 
   @spec valid_url?(String.t()) :: boolean()
   defp valid_url?(nil), do: false
+
   defp valid_url?(url) do
     case URI.parse(url) do
       %URI{scheme: scheme, host: host} when scheme in ["http", "https"] and not is_nil(host) ->
         not String.contains?(url, ["#", "javascript:", "mailto:"])
+
       _ ->
         false
     end
@@ -665,11 +678,12 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
     |> Map.get(:host, "unknown")
   end
 
-  @spec get_header_value([{String.t(), String.t()}], String.t(), String.t() | nil) :: String.t() | nil
+  @spec get_header_value([{String.t(), String.t()}], String.t(), String.t() | nil) ::
+          String.t() | nil
   defp get_header_value(headers, header_name, default) do
     case Enum.find(headers, fn {name, _value} ->
-      String.downcase(name) == String.downcase(header_name)
-    end) do
+           String.downcase(name) == String.downcase(header_name)
+         end) do
       {_name, value} -> value
       nil -> default
     end
@@ -678,22 +692,24 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
   @spec get_circuit_breaker_states(map()) :: map()
   defp get_circuit_breaker_states(circuit_breakers) do
     Enum.into(circuit_breakers, %{}, fn {domain, breaker} ->
-      {domain, %{
-        state: breaker.state,
-        failure_count: breaker.failure_count,
-        last_failure: breaker.last_failure
-      }}
+      {domain,
+       %{
+         state: breaker.state,
+         failure_count: breaker.failure_count,
+         last_failure: breaker.last_failure
+       }}
     end)
   end
 
   @spec get_rate_limiter_states(map()) :: map()
   defp get_rate_limiter_states(rate_limiters) do
     Enum.into(rate_limiters, %{}, fn {domain, limiter} ->
-      {domain, %{
-        requests_this_second: limiter.requests_this_second,
-        max_requests_per_second: limiter.max_requests_per_second,
-        backoff_until: limiter.backoff_until
-      }}
+      {domain,
+       %{
+         requests_this_second: limiter.requests_this_second,
+         max_requests_per_second: limiter.max_requests_per_second,
+         backoff_until: limiter.backoff_until
+       }}
     end)
   end
 end

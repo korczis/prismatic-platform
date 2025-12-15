@@ -64,9 +64,12 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
 
   # Alert thresholds
   @alert_thresholds %{
-    cycle_failure_rate: 0.3,       # Alert if >30% cycles fail
-    quality_degradation: -2.0,     # Alert if quality drops >2 points
-    execution_time_increase: 2.0   # Alert if avg time increases 2x
+    # Alert if >30% cycles fail
+    cycle_failure_rate: 0.3,
+    # Alert if quality drops >2 points
+    quality_degradation: -2.0,
+    # Alert if avg time increases 2x
+    execution_time_increase: 2.0
   }
 
   # ============================================================================
@@ -230,9 +233,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
       operator: "human_observer"
     }
 
-    new_state = %{state |
-      manual_interventions: [intervention | state.manual_interventions]
-    }
+    new_state = %{state | manual_interventions: [intervention | state.manual_interventions]}
 
     # Send emergency notifications
     send_emergency_alert("EMERGENCY KILL SWITCH ACTIVATED: #{reason}", state.emergency_contacts)
@@ -253,9 +254,10 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
           operator: "human_observer"
         }
 
-        new_state = %{state |
-          paused_by_observer: true,
-          manual_interventions: [intervention | state.manual_interventions]
+        new_state = %{
+          state
+          | paused_by_observer: true,
+            manual_interventions: [intervention | state.manual_interventions]
         }
 
         {:reply, :ok, new_state}
@@ -279,9 +281,10 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
             operator: "human_observer"
           }
 
-          new_state = %{state |
-            paused_by_observer: false,
-            manual_interventions: [intervention | state.manual_interventions]
+          new_state = %{
+            state
+            | paused_by_observer: false,
+              manual_interventions: [intervention | state.manual_interventions]
           }
 
           {:reply, :ok, new_state}
@@ -310,7 +313,8 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
       autonomous_engine_events: engine_audit,
       human_interventions: state.manual_interventions,
       alerts_generated: state.alerts,
-      combined_timeline: build_combined_timeline(engine_audit, state.manual_interventions, state.alerts)
+      combined_timeline:
+        build_combined_timeline(engine_audit, state.manual_interventions, state.alerts)
     }
 
     {:reply, complete_audit, state}
@@ -329,9 +333,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
       operator: "human_observer"
     }
 
-    new_state = %{state |
-      manual_interventions: [intervention | state.manual_interventions]
-    }
+    new_state = %{state | manual_interventions: [intervention | state.manual_interventions]}
 
     # TODO: Integrate with IssueScanner to boost priority
     {:reply, :ok, new_state}
@@ -350,9 +352,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
           operator: "human_observer"
         }
 
-        new_state = %{state |
-          manual_interventions: [intervention | state.manual_interventions]
-        }
+        new_state = %{state | manual_interventions: [intervention | state.manual_interventions]}
 
         {:reply, :ok, new_state}
 
@@ -388,10 +388,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
     # Check for alert conditions
     new_alerts = check_alert_conditions(status_entry, state)
 
-    new_state = %{state |
-      status_history: new_status_history,
-      alerts: new_alerts
-    }
+    new_state = %{state | status_history: new_status_history, alerts: new_alerts}
 
     {:noreply, new_state}
   end
@@ -454,7 +451,8 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   defp build_quality_trends(status_history) do
     status_history
     |> Enum.filter(&Map.has_key?(&1.event_data, :quality_score_after))
-    |> Enum.take(20)  # Last 20 quality measurements
+    # Last 20 quality measurements
+    |> Enum.take(20)
     |> Enum.map(fn entry ->
       %{
         timestamp: entry.timestamp,
@@ -462,7 +460,8 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
         cycle: entry.event_data.cycle || 0
       }
     end)
-    |> Enum.reverse()  # Chronological order
+    # Chronological order
+    |> Enum.reverse()
   end
 
   defp available_controls(engine_status) do
@@ -492,20 +491,23 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
     # Merge with existing alerts, removing duplicates
     (existing_alerts ++ new_alerts)
     |> Enum.uniq_by(& &1.alert_type)
-    |> Enum.take(50)  # Keep last 50 alerts
+    # Keep last 50 alerts
+    |> Enum.take(50)
   end
 
   defp maybe_add_failure_rate_alert(alerts, status_entry, observer_state, thresholds) do
     if status_entry.event_type == :cycle_completed and
-       status_entry.event_data.status == :failed do
+         status_entry.event_data.status == :failed do
       recent_cycles = get_recent_cycle_results(observer_state.status_history, 10)
       failure_rate = calculate_failure_rate(recent_cycles)
 
       if failure_rate > thresholds.cycle_failure_rate do
-        alert = create_alert(:high_failure_rate, %{
-          failure_rate: failure_rate,
-          threshold: thresholds.cycle_failure_rate
-        })
+        alert =
+          create_alert(:high_failure_rate, %{
+            failure_rate: failure_rate,
+            threshold: thresholds.cycle_failure_rate
+          })
+
         [alert | alerts]
       else
         alerts
@@ -520,10 +522,12 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
       quality_delta = status_entry.event_data.quality_delta
 
       if quality_delta < -thresholds.quality_degradation do
-        alert = create_alert(:quality_degradation, %{
-          quality_delta: quality_delta,
-          threshold: thresholds.quality_degradation
-        })
+        alert =
+          create_alert(:quality_degradation, %{
+            quality_delta: quality_delta,
+            threshold: thresholds.quality_degradation
+          })
+
         [alert | alerts]
       else
         alerts
@@ -596,34 +600,40 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
     all_events = []
 
     # Add engine events
-    all_events = all_events ++ Enum.map(engine_events, fn event ->
-      %{
-        timestamp: event.timestamp,
-        source: :autonomous_engine,
-        type: event.event_type,
-        data: event
-      }
-    end)
+    all_events =
+      all_events ++
+        Enum.map(engine_events, fn event ->
+          %{
+            timestamp: event.timestamp,
+            source: :autonomous_engine,
+            type: event.event_type,
+            data: event
+          }
+        end)
 
     # Add human interventions
-    all_events = all_events ++ Enum.map(human_interventions, fn intervention ->
-      %{
-        timestamp: intervention.timestamp,
-        source: :human_observer,
-        type: intervention.type,
-        data: intervention
-      }
-    end)
+    all_events =
+      all_events ++
+        Enum.map(human_interventions, fn intervention ->
+          %{
+            timestamp: intervention.timestamp,
+            source: :human_observer,
+            type: intervention.type,
+            data: intervention
+          }
+        end)
 
     # Add alerts
-    all_events = all_events ++ Enum.map(alerts, fn alert ->
-      %{
-        timestamp: alert.timestamp,
-        source: :alert_system,
-        type: alert.alert_type,
-        data: alert
-      }
-    end)
+    all_events =
+      all_events ++
+        Enum.map(alerts, fn alert ->
+          %{
+            timestamp: alert.timestamp,
+            source: :alert_system,
+            type: alert.alert_type,
+            data: alert
+          }
+        end)
 
     # Sort by timestamp (most recent first)
     Enum.sort_by(all_events, & &1.timestamp, {:desc, DateTime})
@@ -643,6 +653,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
     IO.puts("  Engine Status: #{dashboard.current_status.engine_status}")
     IO.puts("  Current Cycle: #{dashboard.current_status.current_cycle}")
     IO.puts("  Quality Score: #{dashboard.current_status.last_quality_score}")
+
     if dashboard.current_status.paused_by_observer do
       IO.puts("  ⚠️  PAUSED BY OBSERVER")
     end
@@ -656,12 +667,15 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
     # Alerts section
     if length(dashboard.alerts) > 0 do
       IO.puts("\n🚨 ACTIVE ALERTS:")
+
       for alert <- Enum.take(dashboard.alerts, 5) do
-        severity_icon = case alert.severity do
-          :critical -> "🔴"
-          :warning -> "🟠"
-          :info -> "🔵"
-        end
+        severity_icon =
+          case alert.severity do
+            :critical -> "🔴"
+            :warning -> "🟠"
+            :info -> "🔵"
+          end
+
         IO.puts("  #{severity_icon} #{alert.message}")
       end
     end
@@ -669,6 +683,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
     # Recent activities
     if length(dashboard.recent_activities) > 0 do
       IO.puts("\n📝 RECENT ACTIVITIES:")
+
       for activity <- Enum.take(dashboard.recent_activities, 3) do
         time_str = DateTime.to_time(activity.timestamp) |> Time.to_string() |> String.slice(0, 8)
         IO.puts("  #{time_str} - #{activity.event_type}")
@@ -691,7 +706,9 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
     quality = dashboard.current_status.last_quality_score
     alerts_count = length(dashboard.alerts)
 
-    Logger.info("Dashboard: Status=#{status}, Cycle=#{cycle}, Quality=#{quality}, Alerts=#{alerts_count}")
+    Logger.info(
+      "Dashboard: Status=#{status}, Cycle=#{cycle}, Quality=#{quality}, Alerts=#{alerts_count}"
+    )
   end
 
   defp format_duration(ms) when is_number(ms) and ms > 0 do
@@ -702,6 +719,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
       true -> "#{Float.round(ms / 3_600_000, 1)}h"
     end
   end
+
   defp format_duration(_), do: "N/A"
 
   # ============================================================================

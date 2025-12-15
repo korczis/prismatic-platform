@@ -37,22 +37,23 @@ defmodule Mix.Tasks.Aiad.Index do
 
   @impl Mix.Task
   def run(args) do
-    {opts, entity_types, _} = OptionParser.parse(args,
-      strict: [
-        verbose: :boolean,
-        dry_run: :boolean,
-        validate: :boolean,
-        xref: :boolean,
-        help: :boolean
-      ],
-      aliases: [
-        v: :verbose,
-        n: :dry_run,
-        h: :help
-      ]
-    )
+    {opts, entity_types, _} =
+      OptionParser.parse(args,
+        strict: [
+          verbose: :boolean,
+          dry_run: :boolean,
+          validate: :boolean,
+          xref: :boolean,
+          help: :boolean
+        ],
+        aliases: [
+          v: :verbose,
+          n: :dry_run,
+          h: :help
+        ]
+      )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
     else
       run_indexer(entity_types, opts)
@@ -64,14 +65,14 @@ defmodule Mix.Tasks.Aiad.Index do
     Mix.shell().info("=" |> String.duplicate(60))
     Mix.shell().info("")
 
-    if opts[:dry_run] do
+    if Map.get(opts, :dry_run) do
       Mix.shell().info("[DRY RUN] No files will be written")
       Mix.shell().info("")
     end
 
     indexer_opts = [
-      verbose: opts[:verbose] || false,
-      dry_run: opts[:dry_run] || false,
+      verbose: Map.get(opts, :verbose, false),
+      dry_run: Map.get(opts, :dry_run, false),
       validate: Keyword.get(opts, :validate, true),
       cross_references: Keyword.get(opts, :xref, true),
       parallel: true
@@ -106,9 +107,13 @@ defmodule Mix.Tasks.Aiad.Index do
     agents = index_directory(Path.join(base_path, "agents"), "*.agent.md", :agent, opts)
     commands = index_directory(Path.join(base_path, "commands"), "*.cmd.md", :command, opts)
     pipelines = index_directory(Path.join(base_path, "pipelines"), "*.pipe.md", :pipeline, opts)
-    workflows = index_directory(Path.join(base_path, "workflows"), "*.workflow.md", :workflow, opts)
-    prompts = index_directory(Path.join(claude_path, "prompts"), "*.md", :prompt, opts)
-              |> Enum.reject(fn e -> Path.basename(Map.get(e, :source, "")) == "README.md" end)
+
+    workflows =
+      index_directory(Path.join(base_path, "workflows"), "*.workflow.md", :workflow, opts)
+
+    prompts =
+      index_directory(Path.join(claude_path, "prompts"), "*.md", :prompt, opts)
+      |> Enum.reject(fn e -> Path.basename(Map.get(e, :source, "")) == "README.md" end)
 
     entities = %{
       agents: agents,
@@ -119,18 +124,20 @@ defmodule Mix.Tasks.Aiad.Index do
     }
 
     # Generate cross-references if enabled
-    xrefs = if opts[:cross_references] do
-      generate_cross_references(entities)
-    else
-      %{total: 0, orphan_commands: 0}
-    end
+    xrefs =
+      if Map.get(opts, :cross_references) do
+        generate_cross_references(entities)
+      else
+        %{total: 0, orphan_commands: 0}
+      end
 
     # Run validation if enabled
-    validation = if opts[:validate] do
-      validate_entities(entities, xrefs)
-    else
-      %{status: :skipped, total_issues: 0}
-    end
+    validation =
+      if Map.get(opts, :validate) do
+        validate_entities(entities, xrefs)
+      else
+        %{status: :skipped, total_issues: 0}
+      end
 
     summary = %{
       counts: %{
@@ -153,7 +160,7 @@ defmodule Mix.Tasks.Aiad.Index do
     }
 
     # Write output files unless dry_run
-    unless opts[:dry_run] do
+    unless Map.get(opts, :dry_run) do
       write_outputs(summary, entities, xrefs, validation)
     end
 
@@ -161,14 +168,15 @@ defmodule Mix.Tasks.Aiad.Index do
   end
 
   defp run_entity_indexer(type, opts) do
-    config = case type do
-      :agents -> {".aiad/agents", "*.agent.md"}
-      :commands -> {".aiad/commands", "*.cmd.md"}
-      :pipelines -> {".aiad/pipelines", "*.pipe.md"}
-      :workflows -> {".aiad/workflows", "*.workflow.md"}
-      :prompts -> {".claude/prompts", "*.md"}
-      _ -> nil
-    end
+    config =
+      case type do
+        :agents -> {".aiad/agents", "*.agent.md"}
+        :commands -> {".aiad/commands", "*.cmd.md"}
+        :pipelines -> {".aiad/pipelines", "*.pipe.md"}
+        :workflows -> {".aiad/workflows", "*.workflow.md"}
+        :prompts -> {".claude/prompts", "*.md"}
+        _ -> nil
+      end
 
     if config do
       {path, pattern} = config
@@ -187,11 +195,12 @@ defmodule Mix.Tasks.Aiad.Index do
       %{
         source: file,
         basename: Path.basename(file),
-        id: Path.basename(file, Path.extname(file))
-        |> String.replace_suffix(".agent", "")
-        |> String.replace_suffix(".cmd", "")
-        |> String.replace_suffix(".pipe", "")
-        |> String.replace_suffix(".workflow", "")
+        id:
+          Path.basename(file, Path.extname(file))
+          |> String.replace_suffix(".agent", "")
+          |> String.replace_suffix(".cmd", "")
+          |> String.replace_suffix(".pipe", "")
+          |> String.replace_suffix(".workflow", "")
       }
     end)
   end
@@ -200,17 +209,19 @@ defmodule Mix.Tasks.Aiad.Index do
     commands = Map.get(entities, :commands, [])
 
     # Simple cross-reference: count commands that have agent references in filename
-    agent_ids = Map.get(entities, :agents, []) |> Enum.map(fn a -> Map.get(a, :id) end) |> MapSet.new()
+    agent_ids =
+      Map.get(entities, :agents, []) |> Enum.map(fn a -> Map.get(a, :id) end) |> MapSet.new()
 
-    orphans = commands
-    |> Enum.filter(fn cmd ->
-      cmd_id = Map.get(cmd, :id)
-      # Simple heuristic: command is orphan if we can't find matching agent
-      not MapSet.member?(agent_ids, cmd_id) and
-      not MapSet.member?(agent_ids, "#{cmd_id}-specialist") and
-      not MapSet.member?(agent_ids, "#{cmd_id}-commander")
-    end)
-    |> Enum.map(fn cmd -> Map.get(cmd, :id) end)
+    orphans =
+      commands
+      |> Enum.filter(fn cmd ->
+        cmd_id = Map.get(cmd, :id)
+        # Simple heuristic: command is orphan if we can't find matching agent
+        not MapSet.member?(agent_ids, cmd_id) and
+          not MapSet.member?(agent_ids, "#{cmd_id}-specialist") and
+          not MapSet.member?(agent_ids, "#{cmd_id}-commander")
+      end)
+      |> Enum.map(fn cmd -> Map.get(cmd, :id) end)
 
     %{
       total: length(commands),

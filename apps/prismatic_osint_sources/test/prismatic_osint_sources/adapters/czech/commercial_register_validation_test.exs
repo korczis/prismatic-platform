@@ -98,6 +98,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
 
       first_result = List.first(results)
       assert first_result.data.ico == "00177041"
+
       assert String.contains?(String.upcase(first_result.data.company_name), "SKODA") or
                String.contains?(String.upcase(first_result.data.company_name), "ŠKODA")
 
@@ -234,9 +235,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
           log_ownership_result(fixture, owners)
 
         {:error, reason} ->
-          IO.puts(
-            "\n[WARNING] Could not extract owners for #{fixture.name}: #{inspect(reason)}"
-          )
+          IO.puts("\n[WARNING] Could not extract owners for #{fixture.name}: #{inspect(reason)}")
       end
     end
 

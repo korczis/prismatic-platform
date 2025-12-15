@@ -14,12 +14,13 @@ defmodule Mix.Tasks.Llm.ChatTest do
 
   import ExUnit.CaptureIO
 
-  # Force compilation of the module under test
-  Code.ensure_loaded(Mix.Tasks.Llm.Chat)
-
-  # Alias for calling actual module functions
+  alias Mix.Tasks.Llm.Chat
   alias Mix.Tasks.Llm.Chat, as: LlmChatTask
 
+  # Force compilation of the module under test
+  Code.ensure_loaded(LlmChatTask)
+
+  # Alias for calling actual module functions
   setup do
     # Clean up environment between tests
     System.delete_env("LLM_BACKEND")
@@ -342,12 +343,12 @@ defmodule Mix.Tasks.Llm.ChatTest do
 
   describe "Mix.Task behaviour" do
     test "module implements Mix.Task" do
-      assert function_exported?(Mix.Tasks.Llm.Chat, :run, 1)
+      assert function_exported?(LlmChatTask, :run, 1)
     end
 
     test "has shortdoc" do
       # Verify @shortdoc is defined
-      attrs = Mix.Tasks.Llm.Chat.module_info(:attributes)
+      attrs = LlmChatTask.module_info(:attributes)
       assert Keyword.has_key?(attrs, :shortdoc)
     end
 
@@ -437,16 +438,33 @@ defmodule Mix.Tasks.Llm.ChatTest do
 
   defp display_welcome(config) do
     IO.puts("")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}╔══════════════════════════════════════════════════════════════╗#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}  #{IO.ANSI.magenta()}#{IO.ANSI.bright()}Prismatic LLM Chat#{IO.ANSI.reset()}                                        #{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}  Interactive CLI for local and cloud LLM backends            #{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}╚══════════════════════════════════════════════════════════════╝#{IO.ANSI.reset()}")
+
+    IO.puts(
+      "#{IO.ANSI.cyan()}#{IO.ANSI.bright()}╔══════════════════════════════════════════════════════════════╗#{IO.ANSI.reset()}"
+    )
+
+    IO.puts(
+      "#{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}  #{IO.ANSI.magenta()}#{IO.ANSI.bright()}Prismatic LLM Chat#{IO.ANSI.reset()}                                        #{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}"
+    )
+
+    IO.puts(
+      "#{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}  Interactive CLI for local and cloud LLM backends            #{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}"
+    )
+
+    IO.puts(
+      "#{IO.ANSI.cyan()}#{IO.ANSI.bright()}╚══════════════════════════════════════════════════════════════╝#{IO.ANSI.reset()}"
+    )
+
     IO.puts("")
     IO.puts("  #{IO.ANSI.yellow()}Backend:#{IO.ANSI.reset()} #{format_backend(config.backend)}")
     IO.puts("  #{IO.ANSI.yellow()}Model:#{IO.ANSI.reset()}   #{config.model || "auto-detect"}")
     IO.puts("  #{IO.ANSI.yellow()}Stream:#{IO.ANSI.reset()}  #{if config.stream, do: "enabled", else: "disabled"}")
     IO.puts("")
-    IO.puts("  Type #{IO.ANSI.green()}/help#{IO.ANSI.reset()} for commands, #{IO.ANSI.green()}/quit#{IO.ANSI.reset()} to exit")
+
+    IO.puts(
+      "  Type #{IO.ANSI.green()}/help#{IO.ANSI.reset()} for commands, #{IO.ANSI.green()}/quit#{IO.ANSI.reset()} to exit"
+    )
+
     IO.puts("  #{IO.ANSI.faint()}Press Ctrl+C twice to force exit#{IO.ANSI.reset()}")
     IO.puts("")
   end

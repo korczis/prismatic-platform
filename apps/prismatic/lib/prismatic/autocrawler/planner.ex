@@ -53,69 +53,69 @@ defmodule Prismatic.AutoCrawler.Planner do
 
   @typedoc "URL metadata with priority and tracking info"
   @type url_metadata :: %{
-    priority: priority(),
-    added_at: DateTime.t(),
-    domain: String.t(),
-    path_depth: non_neg_integer(),
-    discovered_from: String.t() | nil,
-    retry_count: non_neg_integer()
-  }
+          priority: priority(),
+          added_at: DateTime.t(),
+          domain: String.t(),
+          path_depth: non_neg_integer(),
+          discovered_from: String.t() | nil,
+          retry_count: non_neg_integer()
+        }
 
   @typedoc "Crawl result with discovered URLs and response metadata"
   @type crawl_result :: %{
-    discovered_urls: [String.t()],
-    response_code: pos_integer(),
-    content_type: String.t(),
-    crawl_duration_ms: pos_integer(),
-    error: String.t() | nil
-  }
+          discovered_urls: [String.t()],
+          response_code: pos_integer(),
+          content_type: String.t(),
+          crawl_duration_ms: pos_integer(),
+          error: String.t() | nil
+        }
 
   @typedoc "Domain budget tracking"
   @type domain_budget :: %{
-    domain: String.t(),
-    urls_crawled: non_neg_integer(),
-    urls_queued: non_neg_integer(),
-    last_crawled: DateTime.t() | nil,
-    rate_limit_until: DateTime.t() | nil
-  }
+          domain: String.t(),
+          urls_crawled: non_neg_integer(),
+          urls_queued: non_neg_integer(),
+          last_crawled: DateTime.t() | nil,
+          rate_limit_until: DateTime.t() | nil
+        }
 
   @typedoc "Trap detection pattern"
   @type trap_pattern :: %{
-    domain: String.t(),
-    pattern: String.t(),
-    frequency: non_neg_integer(),
-    similarity_score: float(),
-    detected_at: DateTime.t()
-  }
+          domain: String.t(),
+          pattern: String.t(),
+          frequency: non_neg_integer(),
+          similarity_score: float(),
+          detected_at: DateTime.t()
+        }
 
   @typedoc "Planner state"
   @type state :: %{
-    # Priority queue using :gb_trees (priority -> queue of URLs)
-    queue: :gb_trees.tree(),
-    # URL metadata lookup
-    url_metadata: %{String.t() => url_metadata()},
-    # Completed URLs set
-    completed: MapSet.t(String.t()),
-    # Domain budget tracking
-    domain_budgets: %{String.t() => domain_budget()},
-    # Trap detection patterns
-    trap_patterns: %{String.t() => [trap_pattern()]},
-    # Global statistics
-    stats: %{
-      total_queued: non_neg_integer(),
-      total_completed: non_neg_integer(),
-      total_failed: non_neg_integer(),
-      queue_size: non_neg_integer()
-    },
-    # Configuration
-    config: %{
-      max_queue_size: pos_integer(),
-      max_urls_per_domain: pos_integer(),
-      global_crawl_budget: pos_integer(),
-      trap_detection_threshold: pos_integer(),
-      pattern_similarity_threshold: float()
-    }
-  }
+          # Priority queue using :gb_trees (priority -> queue of URLs)
+          queue: :gb_trees.tree(),
+          # URL metadata lookup
+          url_metadata: %{String.t() => url_metadata()},
+          # Completed URLs set
+          completed: MapSet.t(String.t()),
+          # Domain budget tracking
+          domain_budgets: %{String.t() => domain_budget()},
+          # Trap detection patterns
+          trap_patterns: %{String.t() => [trap_pattern()]},
+          # Global statistics
+          stats: %{
+            total_queued: non_neg_integer(),
+            total_completed: non_neg_integer(),
+            total_failed: non_neg_integer(),
+            queue_size: non_neg_integer()
+          },
+          # Configuration
+          config: %{
+            max_queue_size: pos_integer(),
+            max_urls_per_domain: pos_integer(),
+            global_crawl_budget: pos_integer(),
+            trap_detection_threshold: pos_integer(),
+            pattern_similarity_threshold: float()
+          }
+        }
 
   # Default configuration
   @default_config %{
@@ -214,7 +214,8 @@ defmodule Prismatic.AutoCrawler.Planner do
   @doc """
   Get domain budget information.
   """
-  @spec get_domain_budget(GenServer.server(), String.t()) :: {:ok, domain_budget()} | {:error, :not_found}
+  @spec get_domain_budget(GenServer.server(), String.t()) ::
+          {:ok, domain_budget()} | {:error, :not_found}
   def get_domain_budget(planner, domain) do
     GenServer.call(planner, {:get_domain_budget, domain})
   end
@@ -259,6 +260,7 @@ defmodule Prismatic.AutoCrawler.Planner do
     case validate_and_add_url(url, priority, discovered_from, state) do
       {:ok, new_state} ->
         {:reply, :ok, new_state}
+
       {:error, reason} = error ->
         Logger.warning("Failed to add URL #{url}: #{reason}")
         {:reply, error, state}
@@ -270,6 +272,7 @@ defmodule Prismatic.AutoCrawler.Planner do
     case get_next_url_from_queue(state) do
       {:ok, url, metadata, new_state} ->
         {:reply, {:ok, url, metadata}, new_state}
+
       {:empty} ->
         {:reply, {:empty}, state}
     end
@@ -303,11 +306,13 @@ defmodule Prismatic.AutoCrawler.Planner do
 
   @impl GenServer
   def handle_call(:clear_frontier, _from, state) do
-    new_state = %{state |
-      queue: :gb_trees.empty(),
-      url_metadata: %{},
-      stats: %{state.stats | queue_size: 0}
+    new_state = %{
+      state
+      | queue: :gb_trees.empty(),
+        url_metadata: %{},
+        stats: %{state.stats | queue_size: 0}
     }
+
     Logger.warning("Frontier cleared - all queued URLs removed")
     {:reply, :ok, new_state}
   end
@@ -315,7 +320,7 @@ defmodule Prismatic.AutoCrawler.Planner do
   ## Private Functions
 
   @spec validate_and_add_url(String.t(), priority(), String.t() | nil, state()) ::
-    {:ok, state()} | {:error, atom()}
+          {:ok, state()} | {:error, atom()}
   defp validate_and_add_url(url, priority, discovered_from, state) do
     with :ok <- validate_url_format(url),
          :ok <- check_not_already_processed(url, state),
@@ -330,6 +335,7 @@ defmodule Prismatic.AutoCrawler.Planner do
   @spec validate_url_format(String.t()) :: :ok | {:error, :invalid_url}
   defp validate_url_format(url) do
     uri = URI.parse(url)
+
     case uri.scheme in ["http", "https"] and uri.host != nil do
       true -> :ok
       false -> {:error, :invalid_url}
@@ -357,10 +363,14 @@ defmodule Prismatic.AutoCrawler.Planner do
   @spec check_domain_budget(String.t(), state()) :: :ok | {:error, :domain_budget_exceeded}
   defp check_domain_budget(url, state) do
     domain = extract_domain(url)
+
     case Map.get(state.domain_budgets, domain) do
-      nil -> :ok
+      nil ->
+        :ok
+
       budget ->
         total_domain_urls = budget.urls_crawled + budget.urls_queued
+
         if total_domain_urls >= state.config.max_urls_per_domain do
           {:error, :domain_budget_exceeded}
         else
@@ -402,36 +412,42 @@ defmodule Prismatic.AutoCrawler.Planner do
     # Calculate priority weight with tie-breaking
     priority_weight = @priority_weights[priority]
     timestamp_weight = DateTime.to_unix(now, :microsecond)
-    queue_key = {priority_weight, -timestamp_weight}  # Negative for FIFO within priority
+    # Negative for FIFO within priority
+    queue_key = {priority_weight, -timestamp_weight}
 
     # Add to priority queue
-    new_queue = case :gb_trees.lookup(queue_key, state.queue) do
-      {:value, urls} ->
-        :gb_trees.update(queue_key, [url | urls], state.queue)
-      :none ->
-        :gb_trees.insert(queue_key, [url], state.queue)
-    end
+    new_queue =
+      case :gb_trees.lookup(queue_key, state.queue) do
+        {:value, urls} ->
+          :gb_trees.update(queue_key, [url | urls], state.queue)
+
+        :none ->
+          :gb_trees.insert(queue_key, [url], state.queue)
+      end
 
     # Update state
-    new_state = %{state |
-      queue: new_queue,
-      url_metadata: Map.put(state.url_metadata, url, metadata),
-      domain_budgets: update_domain_budget(domain, :queued, state.domain_budgets),
-      stats: %{state.stats |
-        total_queued: state.stats.total_queued + 1,
-        queue_size: state.stats.queue_size + 1
-      }
+    new_state = %{
+      state
+      | queue: new_queue,
+        url_metadata: Map.put(state.url_metadata, url, metadata),
+        domain_budgets: update_domain_budget(domain, :queued, state.domain_budgets),
+        stats: %{
+          state.stats
+          | total_queued: state.stats.total_queued + 1,
+            queue_size: state.stats.queue_size + 1
+        }
     }
 
     {:ok, new_state}
   end
 
   @spec get_next_url_from_queue(state()) ::
-    {:ok, String.t(), url_metadata(), state()} | {:empty}
+          {:ok, String.t(), url_metadata(), state()} | {:empty}
   defp get_next_url_from_queue(state) do
     case :gb_trees.is_empty(state.queue) do
       true ->
         {:empty}
+
       false ->
         # Get highest priority entry
         {queue_key, urls} = :gb_trees.largest(state.queue)
@@ -439,19 +455,21 @@ defmodule Prismatic.AutoCrawler.Planner do
         case urls do
           [url | remaining_urls] ->
             # Update queue - remove or update entry
-            new_queue = case remaining_urls do
-              [] -> :gb_trees.delete(queue_key, state.queue)
-              _ -> :gb_trees.update(queue_key, remaining_urls, state.queue)
-            end
+            new_queue =
+              case remaining_urls do
+                [] -> :gb_trees.delete(queue_key, state.queue)
+                _ -> :gb_trees.update(queue_key, remaining_urls, state.queue)
+              end
 
             # Get metadata and update state
             metadata = Map.get(state.url_metadata, url)
             domain = metadata.domain
 
-            new_state = %{state |
-              queue: new_queue,
-              domain_budgets: update_domain_budget(domain, :crawling, state.domain_budgets),
-              stats: %{state.stats | queue_size: state.stats.queue_size - 1}
+            new_state = %{
+              state
+              | queue: new_queue,
+                domain_budgets: update_domain_budget(domain, :crawling, state.domain_budgets),
+                stats: %{state.stats | queue_size: state.stats.queue_size - 1}
             }
 
             {:ok, url, metadata, new_state}
@@ -477,34 +495,40 @@ defmodule Prismatic.AutoCrawler.Planner do
     new_domain_budgets = update_domain_budget(domain, :completed, state.domain_budgets)
 
     # Process discovered URLs
-    {queue_additions, new_trap_patterns} = process_discovered_urls(
-      result.discovered_urls,
-      url,
-      state
-    )
+    {queue_additions, new_trap_patterns} =
+      process_discovered_urls(
+        result.discovered_urls,
+        url,
+        state
+      )
 
     # Update statistics
-    new_stats = %{state.stats |
-      total_completed: state.stats.total_completed + 1,
-      total_queued: state.stats.total_queued + length(queue_additions)
+    new_stats = %{
+      state.stats
+      | total_completed: state.stats.total_completed + 1,
+        total_queued: state.stats.total_queued + length(queue_additions)
     }
 
     # Apply queue additions
-    final_state = Enum.reduce(queue_additions,
-      %{state |
-        completed: new_completed,
-        url_metadata: new_url_metadata,
-        domain_budgets: new_domain_budgets,
-        trap_patterns: new_trap_patterns,
-        stats: new_stats
-      },
-      fn {add_url, priority, discovered_from}, acc_state ->
-        case validate_and_add_url(add_url, priority, discovered_from, acc_state) do
-          {:ok, updated_state} -> updated_state
-          {:error, _reason} -> acc_state  # Skip invalid URLs
+    final_state =
+      Enum.reduce(
+        queue_additions,
+        %{
+          state
+          | completed: new_completed,
+            url_metadata: new_url_metadata,
+            domain_budgets: new_domain_budgets,
+            trap_patterns: new_trap_patterns,
+            stats: new_stats
+        },
+        fn {add_url, priority, discovered_from}, acc_state ->
+          case validate_and_add_url(add_url, priority, discovered_from, acc_state) do
+            {:ok, updated_state} -> updated_state
+            # Skip invalid URLs
+            {:error, _reason} -> acc_state
+          end
         end
-      end
-    )
+      )
 
     final_state
   end
@@ -524,52 +548,59 @@ defmodule Prismatic.AutoCrawler.Planner do
 
     if metadata && metadata.retry_count < 3 do
       # Retry with lower priority and updated retry count
-      retry_priority = case metadata.priority do
-        :critical -> :high
-        :high -> :normal
-        :normal -> :low
-        :low -> :low
-      end
+      retry_priority =
+        case metadata.priority do
+          :critical -> :high
+          :high -> :normal
+          :normal -> :low
+          :low -> :low
+        end
 
       updated_metadata = %{metadata | retry_count: metadata.retry_count + 1}
       new_url_metadata = Map.put(state.url_metadata, url, updated_metadata)
 
       # Re-add to queue with lower priority
-      queue_key = {@priority_weights[retry_priority], -DateTime.to_unix(metadata.added_at, :microsecond)}
-      new_queue = case :gb_trees.lookup(queue_key, state.queue) do
-        {:value, urls} -> :gb_trees.update(queue_key, [url | urls], state.queue)
-        :none -> :gb_trees.insert(queue_key, [url], state.queue)
-      end
+      queue_key =
+        {@priority_weights[retry_priority], -DateTime.to_unix(metadata.added_at, :microsecond)}
 
-      %{state |
-        queue: new_queue,
-        url_metadata: new_url_metadata,
-        domain_budgets: new_domain_budgets,
-        stats: new_stats
+      new_queue =
+        case :gb_trees.lookup(queue_key, state.queue) do
+          {:value, urls} -> :gb_trees.update(queue_key, [url | urls], state.queue)
+          :none -> :gb_trees.insert(queue_key, [url], state.queue)
+        end
+
+      %{
+        state
+        | queue: new_queue,
+          url_metadata: new_url_metadata,
+          domain_budgets: new_domain_budgets,
+          stats: new_stats
       }
     else
       # Too many retries - mark as permanently failed
       new_url_metadata = Map.delete(state.url_metadata, url)
 
-      %{state |
-        url_metadata: new_url_metadata,
-        domain_budgets: new_domain_budgets,
-        stats: new_stats
+      %{
+        state
+        | url_metadata: new_url_metadata,
+          domain_budgets: new_domain_budgets,
+          stats: new_stats
       }
     end
   end
 
   @spec process_discovered_urls([String.t()], String.t(), state()) ::
-    {[{String.t(), priority(), String.t()}], map()}
+          {[{String.t(), priority(), String.t()}], map()}
   defp process_discovered_urls(discovered_urls, source_url, state) do
     # Filter and prioritize discovered URLs
     valid_urls = Enum.filter(discovered_urls, &valid_discovered_url?/1)
 
     # Assign priorities based on URL characteristics
-    url_priorities = Enum.map(valid_urls, fn url ->
-      priority = determine_url_priority(url, source_url)
-      {url, priority, source_url}
-    end)
+    url_priorities =
+      Enum.map(valid_urls, fn url ->
+        priority = determine_url_priority(url, source_url)
+        {url, priority, source_url}
+      end)
 
     # Update trap pattern detection
     domain = extract_domain(source_url)
@@ -581,6 +612,7 @@ defmodule Prismatic.AutoCrawler.Planner do
   @spec valid_discovered_url?(String.t()) :: boolean()
   defp valid_discovered_url?(url) do
     uri = URI.parse(url)
+
     uri.scheme in ["http", "https"] and uri.host != nil and
       not String.contains?(url, ["#", "javascript:", "mailto:"])
   end
@@ -617,31 +649,33 @@ defmodule Prismatic.AutoCrawler.Planner do
   defp update_domain_budget(domain, action, domain_budgets) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    budget = Map.get(domain_budgets, domain, %{
-      domain: domain,
-      urls_crawled: 0,
-      urls_queued: 0,
-      last_crawled: nil,
-      rate_limit_until: nil
-    })
+    budget =
+      Map.get(domain_budgets, domain, %{
+        domain: domain,
+        urls_crawled: 0,
+        urls_queued: 0,
+        last_crawled: nil,
+        rate_limit_until: nil
+      })
 
-    updated_budget = case action do
-      :queued ->
-        %{budget | urls_queued: budget.urls_queued + 1}
-      :crawling ->
-        %{budget | urls_queued: max(0, budget.urls_queued - 1)}
-      :completed ->
-        %{budget |
-          urls_crawled: budget.urls_crawled + 1,
-          last_crawled: now
-        }
-    end
+    updated_budget =
+      case action do
+        :queued ->
+          %{budget | urls_queued: budget.urls_queued + 1}
+
+        :crawling ->
+          %{budget | urls_queued: max(0, budget.urls_queued - 1)}
+
+        :completed ->
+          %{budget | urls_crawled: budget.urls_crawled + 1, last_crawled: now}
+      end
 
     Map.put(domain_budgets, domain, updated_budget)
   end
 
   @spec detect_trap_pattern(String.t(), [trap_pattern()], float()) :: boolean()
   defp detect_trap_pattern(_url, [], _threshold), do: false
+
   defp detect_trap_pattern(url, patterns, threshold) do
     Enum.any?(patterns, fn pattern ->
       similarity = calculate_url_similarity(url, pattern.pattern)
@@ -652,14 +686,18 @@ defmodule Prismatic.AutoCrawler.Planner do
   @spec calculate_url_similarity(String.t(), String.t()) :: float()
   defp calculate_url_similarity(url1, url2) do
     # Simple Jaccard similarity on URL path segments
-    segments1 = url1 |> URI.parse() |> Map.get(:path, "/") |> String.split("/", trim: true) |> MapSet.new()
-    segments2 = url2 |> URI.parse() |> Map.get(:path, "/") |> String.split("/", trim: true) |> MapSet.new()
+    segments1 =
+      url1 |> URI.parse() |> Map.get(:path, "/") |> String.split("/", trim: true) |> MapSet.new()
+
+    segments2 =
+      url2 |> URI.parse() |> Map.get(:path, "/") |> String.split("/", trim: true) |> MapSet.new()
 
     intersection_size = MapSet.intersection(segments1, segments2) |> MapSet.size()
     union_size = MapSet.union(segments1, segments2) |> MapSet.size()
 
     case union_size do
-      0 -> 1.0  # Both empty
+      # Both empty
+      0 -> 1.0
       _ -> intersection_size / union_size
     end
   end
@@ -669,9 +707,10 @@ defmodule Prismatic.AutoCrawler.Planner do
     current_patterns = Map.get(trap_patterns, domain, [])
 
     # Analyze URL patterns
-    new_patterns = Enum.reduce(urls, current_patterns, fn url, acc ->
-      update_pattern_frequency(url, acc, config.trap_detection_threshold)
-    end)
+    new_patterns =
+      Enum.reduce(urls, current_patterns, fn url, acc ->
+        update_pattern_frequency(url, acc, config.trap_detection_threshold)
+      end)
 
     Map.put(trap_patterns, domain, new_patterns)
   end
@@ -692,6 +731,7 @@ defmodule Prismatic.AutoCrawler.Planner do
           similarity_score: 1.0,
           detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
+
         [new_pattern | patterns]
 
       index ->
@@ -701,7 +741,8 @@ defmodule Prismatic.AutoCrawler.Planner do
 
         # Keep patterns that haven't exceeded threshold
         if updated_pattern.frequency >= threshold do
-          List.delete_at(patterns, index)  # Remove trap pattern
+          # Remove trap pattern
+          List.delete_at(patterns, index)
         else
           List.replace_at(patterns, index, updated_pattern)
         end
@@ -715,9 +756,10 @@ defmodule Prismatic.AutoCrawler.Planner do
       queue_size_by_priority: get_queue_size_by_priority(state.queue),
       domain_count: map_size(state.domain_budgets),
       top_domains: get_top_domains(state.domain_budgets),
-      trap_pattern_count: Enum.reduce(state.trap_patterns, 0, fn {_, patterns}, acc ->
-        acc + length(patterns)
-      end),
+      trap_pattern_count:
+        Enum.reduce(state.trap_patterns, 0, fn {_, patterns}, acc ->
+          acc + length(patterns)
+        end),
       config: state.config
     }
   end
@@ -725,13 +767,16 @@ defmodule Prismatic.AutoCrawler.Planner do
   @spec get_queue_size_by_priority(:gb_trees.tree()) :: map()
   defp get_queue_size_by_priority(queue) do
     :gb_trees.to_list(queue)
-    |> Enum.reduce(%{critical: 0, high: 0, normal: 0, low: 0}, fn {{priority_weight, _}, urls}, acc ->
-      priority = case priority_weight do
-        1000 -> :critical
-        100 -> :high
-        10 -> :normal
-        1 -> :low
-      end
+    |> Enum.reduce(%{critical: 0, high: 0, normal: 0, low: 0}, fn {{priority_weight, _}, urls},
+                                                                  acc ->
+      priority =
+        case priority_weight do
+          1000 -> :critical
+          100 -> :high
+          10 -> :normal
+          1 -> :low
+        end
+
       Map.update!(acc, priority, &(&1 + length(urls)))
     end)
   end

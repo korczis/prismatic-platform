@@ -27,7 +27,9 @@ defmodule Prismatic.Formal.SupervisorTest do
   setup do
     # Stop any existing supervisor
     case GenServer.whereis(FormalSupervisor) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         Supervisor.stop(pid, :normal)
         Process.sleep(100)
@@ -190,7 +192,8 @@ defmodule Prismatic.Formal.SupervisorTest do
 
       # New ProofGenerator should be functional
       {:ok, stats} = ProofGenerator.get_stats()
-      assert stats.proof_count == 0  # State is reset after restart
+      # State is reset after restart
+      assert stats.proof_count == 0
 
       Supervisor.stop(sup_pid)
     end

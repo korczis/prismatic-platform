@@ -38,11 +38,11 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
   alias Prismatic.Mycelium.Living.EvidenceIntrospection
 
   @type swarm_config :: %{
-    tenant_id: String.t(),
-    agent_types: [atom()],
-    coordination_mode: :sequential | :parallel | :emergent,
-    security_level: :standard | :enhanced | :maximum
-  }
+          tenant_id: String.t(),
+          agent_types: [atom()],
+          coordination_mode: :sequential | :parallel | :emergent,
+          security_level: :standard | :enhanced | :maximum
+        }
 
   # === Client API ===
 
@@ -117,7 +117,9 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
       }
     }
 
-    Logger.info("SwarmTenantCoordinator started with security level: #{state.config.security_level}")
+    Logger.info(
+      "SwarmTenantCoordinator started with security level: #{state.config.security_level}"
+    )
 
     {:ok, state}
   end
@@ -166,9 +168,10 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
     case validate_swarm_deployment(config, state) do
       :ok ->
         # Execute within tenant context
-        result = TenantGuard.with_tenant_context(tenant_id, fn ->
-          execute_swarm_coordination(config, task_fn, state)
-        end)
+        result =
+          TenantGuard.with_tenant_context(tenant_id, fn ->
+            execute_swarm_coordination(config, task_fn, state)
+          end)
 
         {:reply, {:ok, result}, state}
 
@@ -229,23 +232,26 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
 
         if length(available_agents) == length(config.agent_types) do
           # Deploy agents
-          deployed = Enum.map(available_agents, fn agent_type ->
-            deploy_agent_with_tenant_context(agent_type, config)
-          end)
+          deployed =
+            Enum.map(available_agents, fn agent_type ->
+              deploy_agent_with_tenant_context(agent_type, config)
+            end)
 
           # Coordinate execution
-          results = case config.coordination_mode do
-            :sequential -> execute_sequential(deployed, config)
-            :parallel -> execute_parallel(deployed, config)
-            :emergent -> execute_emergent(deployed, config)
-          end
+          results =
+            case config.coordination_mode do
+              :sequential -> execute_sequential(deployed, config)
+              :parallel -> execute_parallel(deployed, config)
+              :emergent -> execute_emergent(deployed, config)
+            end
 
-          {:ok, %{
-            swarm_id: generate_swarm_id(),
-            agents_deployed: length(deployed),
-            results: results,
-            tenant_id: config.tenant_id
-          }}
+          {:ok,
+           %{
+             swarm_id: generate_swarm_id(),
+             agents_deployed: length(deployed),
+             results: results,
+             tenant_id: config.tenant_id
+           }}
         else
           {:error, :agents_unavailable}
         end
@@ -293,7 +299,8 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
   defp validate_agent_availability(agent_types) do
     # Simplified availability check
     Enum.filter(agent_types, fn _agent_type ->
-      true  # In production, check agent registry
+      # In production, check agent registry
+      true
     end)
   end
 
@@ -316,9 +323,13 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
 
   defp execute_parallel(deployed_agents, config) do
     deployed_agents
-    |> Task.async_stream(fn agent ->
-      execute_agent_task(agent, config)
-    end, max_concurrency: 5, timeout: :timer.seconds(30))
+    |> Task.async_stream(
+      fn agent ->
+        execute_agent_task(agent, config)
+      end,
+      max_concurrency: 5,
+      timeout: :timer.seconds(30)
+    )
     |> Enum.map(fn {:ok, result} -> result end)
   end
 
@@ -356,18 +367,28 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
 
   defp update_deployment_metrics(state, {:ok, _}) do
     metrics = state.coordination_metrics
-    %{state | coordination_metrics: %{metrics |
-      deployments: metrics.deployments + 1,
-      successful: metrics.successful + 1
-    }}
+
+    %{
+      state
+      | coordination_metrics: %{
+          metrics
+          | deployments: metrics.deployments + 1,
+            successful: metrics.successful + 1
+        }
+    }
   end
 
   defp update_deployment_metrics(state, {:error, _}) do
     metrics = state.coordination_metrics
-    %{state | coordination_metrics: %{metrics |
-      deployments: metrics.deployments + 1,
-      failed: metrics.failed + 1
-    }}
+
+    %{
+      state
+      | coordination_metrics: %{
+          metrics
+          | deployments: metrics.deployments + 1,
+            failed: metrics.failed + 1
+        }
+    }
   end
 
   defp log_security_violation(tenant_id, reason, state) do
@@ -386,9 +407,11 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
 
   defp increment_security_violations(state) do
     metrics = state.coordination_metrics
-    %{state | coordination_metrics: %{metrics |
-      security_violations: metrics.security_violations + 1
-    }}
+
+    %{
+      state
+      | coordination_metrics: %{metrics | security_violations: metrics.security_violations + 1}
+    }
   end
 
   defp get_tenant_swarm_status(tenant_id, state) do

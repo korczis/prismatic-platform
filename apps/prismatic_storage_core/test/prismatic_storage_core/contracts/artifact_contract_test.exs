@@ -49,10 +49,10 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContractTest do
 
       for field <- required_fields do
         assert Enum.any?(errors, fn
-          {:missing_required, ^field} -> true
-          {:missing_required, field_str} -> to_string(field) == field_str
-          _ -> false
-        end)
+                 {:missing_required, ^field} -> true
+                 {:missing_required, field_str} -> to_string(field) == field_str
+                 _ -> false
+               end)
       end
     end
 
@@ -61,9 +61,9 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContractTest do
       {:error, errors} = ArtifactContract.validate(bad_artifact)
 
       assert Enum.any?(errors, fn
-        {:type_mismatch, msg} -> String.contains?(msg, "source_id")
-        _ -> false
-      end)
+               {:type_mismatch, msg} -> String.contains?(msg, "source_id")
+               _ -> false
+             end)
     end
 
     test "rejects invalid id format", %{artifact: artifact} do
@@ -71,9 +71,9 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContractTest do
       {:error, errors} = ArtifactContract.validate(bad_artifact)
 
       assert Enum.any?(errors, fn
-        {:constraint_violation, msg} -> String.contains?(msg, "id")
-        _ -> false
-      end)
+               {:constraint_violation, msg} -> String.contains?(msg, "id")
+               _ -> false
+             end)
     end
 
     test "rejects invalid content_hash format", %{artifact: artifact} do
@@ -81,9 +81,9 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContractTest do
       {:error, errors} = ArtifactContract.validate(bad_artifact)
 
       assert Enum.any?(errors, fn
-        {:constraint_violation, msg} -> String.contains?(msg, "content_hash")
-        _ -> false
-      end)
+               {:constraint_violation, msg} -> String.contains?(msg, "content_hash")
+               _ -> false
+             end)
     end
 
     test "rejects hash/content mismatch", %{artifact: artifact} do
@@ -91,9 +91,9 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContractTest do
       {:error, errors} = ArtifactContract.validate(bad_artifact)
 
       assert Enum.any?(errors, fn
-        {:integrity_error, _} -> true
-        _ -> false
-      end)
+               {:integrity_error, _} -> true
+               _ -> false
+             end)
     end
   end
 
@@ -107,11 +107,12 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContractTest do
     end
 
     test "preserves explicit values", %{artifact: artifact} do
-      artifact_with_metadata = Map.merge(artifact, %{
-        metadata: %{custom: "value"},
-        url: "https://example.com",
-        ttl_seconds: 3600
-      })
+      artifact_with_metadata =
+        Map.merge(artifact, %{
+          metadata: %{custom: "value"},
+          url: "https://example.com",
+          ttl_seconds: 3600
+        })
 
       {:ok, normalized} = ArtifactContract.validate_and_normalize(artifact_with_metadata)
 
@@ -163,11 +164,12 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContractTest do
 
   describe "compute_request_fingerprint/3" do
     test "returns 16-character string" do
-      fingerprint = ArtifactContract.compute_request_fingerprint(
-        :dns_resolver,
-        %{type: :domain, name: "example.com"},
-        []
-      )
+      fingerprint =
+        ArtifactContract.compute_request_fingerprint(
+          :dns_resolver,
+          %{type: :domain, name: "example.com"},
+          []
+        )
 
       assert is_binary(fingerprint)
       assert String.length(fingerprint) == 16

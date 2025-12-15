@@ -87,11 +87,16 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
   alias Prismatic.SEADF.EnhancedHealingCoordinator
 
   # Configuration
-  @real_time_interval 5_000  # 5 second monitoring interval (sub-10s response)
-  @prediction_interval 60_000  # 1 minute prediction cycle
-  @learning_interval 300_000  # 5 minute learning cycle
-  @circuit_breaker_threshold 3  # Consecutive failures before circuit opens
-  @healing_timeout 120_000  # 2 minute timeout for healing operations
+  # 5 second monitoring interval (sub-10s response)
+  @real_time_interval 5_000
+  # 1 minute prediction cycle
+  @prediction_interval 60_000
+  # 5 minute learning cycle
+  @learning_interval 300_000
+  # Consecutive failures before circuit opens
+  @circuit_breaker_threshold 3
+  # 2 minute timeout for healing operations
+  @healing_timeout 120_000
 
   # Healing levels
   @healing_levels %{
@@ -283,9 +288,7 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     schedule_prediction_cycle(@prediction_interval)
     schedule_learning_cycle(@learning_interval)
 
-    Logger.info(
-      "[Level3SelfHealing] Initialized at level #{level} (autonomous: #{autonomous})"
-    )
+    Logger.info("[Level3SelfHealing] Initialized at level #{level} (autonomous: #{autonomous})")
 
     emit_telemetry(:init, %{level: level, autonomous: autonomous})
 
@@ -418,7 +421,8 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     new_state = %{state | metrics: new_metrics, last_health_check: DateTime.utc_now()}
 
     # Handle issues based on autonomous mode
-    if not Enum.empty?(issues) and state.autonomous_mode and state.circuit_breaker_state == :closed do
+    if not Enum.empty?(issues) and state.autonomous_mode and
+         state.circuit_breaker_state == :closed do
       handle_autonomous_healing(issues, new_state)
     else
       if not Enum.empty?(issues) do
@@ -476,7 +480,15 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     # Check domain violations
     Enum.reduce(quality_metrics.domains, issues, fn {domain, count}, acc ->
       if count > 0 do
-        [%{type: :domain_violation, domain: domain, count: count, severity: classify_severity(domain, count)} | acc]
+        [
+          %{
+            type: :domain_violation,
+            domain: domain,
+            count: count,
+            severity: classify_severity(domain, count)
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -530,15 +542,19 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     predictions = []
 
     # Predict quality degradation based on trend
+    # More than 1 healing per 2 cycles
     predictions =
-      if healing_frequency > 0.5 do  # More than 1 healing per 2 cycles
-        [%{
-          type: :quality_degradation_predicted,
-          probability: min(healing_frequency, 0.95),
-          timeframe: :next_hour,
-          reason: "High healing frequency indicates systemic issues",
-          recommended_action: :proactive_scan
-        } | predictions]
+      if healing_frequency > 0.5 do
+        [
+          %{
+            type: :quality_degradation_predicted,
+            probability: min(healing_frequency, 0.95),
+            timeframe: :next_hour,
+            reason: "High healing frequency indicates systemic issues",
+            recommended_action: :proactive_scan
+          }
+          | predictions
+        ]
       else
         predictions
       end
@@ -546,13 +562,16 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     # Predict failure cascade based on failure rate
     predictions =
       if failure_rate > 0.3 do
-        [%{
-          type: :failure_cascade_predicted,
-          probability: failure_rate,
-          timeframe: :next_30_minutes,
-          reason: "Elevated failure rate suggests underlying stability issues",
-          recommended_action: :deep_health_check
-        } | predictions]
+        [
+          %{
+            type: :failure_cascade_predicted,
+            probability: failure_rate,
+            timeframe: :next_30_minutes,
+            reason: "Elevated failure rate suggests underlying stability issues",
+            recommended_action: :deep_health_check
+          }
+          | predictions
+        ]
       else
         predictions
       end
@@ -560,13 +579,16 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     # Predict recurring issues
     Enum.reduce(recurring_issues, predictions, fn {issue_type, frequency}, acc ->
       if frequency >= 3 do
-        [%{
-          type: :recurring_issue_predicted,
-          issue_type: issue_type,
-          occurrences: frequency,
-          probability: min(frequency / 5.0, 0.90),
-          recommended_action: :root_cause_analysis
-        } | acc]
+        [
+          %{
+            type: :recurring_issue_predicted,
+            issue_type: issue_type,
+            occurrences: frequency,
+            probability: min(frequency / 5.0, 0.90),
+            recommended_action: :root_cause_analysis
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -604,7 +626,10 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
       end)
 
     if not Enum.empty?(high_probability_predictions) and state.autonomous_mode do
-      Logger.info("[Level3SelfHealing] Triggering predictive healing for #{length(high_probability_predictions)} predictions")
+      Logger.info(
+        "[Level3SelfHealing] Triggering predictive healing for #{length(high_probability_predictions)} predictions"
+      )
+
       emit_telemetry(:prediction_triggered, %{predictions: high_probability_predictions})
 
       # Execute preventive healing - always returns {:ok, _, state}
@@ -712,22 +737,24 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     # Run quality gates and auto-fix
     case System.cmd("mix", ["quality.gates"], stderr_to_stdout: true) do
       {output, 0} ->
-        {:ok, %{
-          type: :reactive,
-          healing_id: healing_id,
-          output: String.slice(output, 0, 500),
-          fixes_applied: 0
-        }}
+        {:ok,
+         %{
+           type: :reactive,
+           healing_id: healing_id,
+           output: String.slice(output, 0, 500),
+           fixes_applied: 0
+         }}
 
       {output, _exit_code} ->
         # Try auto-fix
-        {:ok, %{
-          type: :reactive,
-          healing_id: healing_id,
-          output: String.slice(output, 0, 500),
-          fixes_applied: 0,
-          needs_attention: true
-        }}
+        {:ok,
+         %{
+           type: :reactive,
+           healing_id: healing_id,
+           output: String.slice(output, 0, 500),
+           fixes_applied: 0,
+           needs_attention: true
+         }}
     end
   end
 
@@ -744,10 +771,11 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
       dialyzer_check: run_dialyzer_check()
     }
 
-    {:ok, Map.merge(reactive_result, %{
-      type: :proactive,
-      proactive_results: proactive_results
-    })}
+    {:ok,
+     Map.merge(reactive_result, %{
+       type: :proactive,
+       proactive_results: proactive_results
+     })}
   end
 
   defp execute_predictive_level_healing(healing_id, state) do
@@ -777,11 +805,12 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
         end
       end)
 
-    {:ok, Map.merge(proactive_result, %{
-      type: :predictive,
-      predictions: predictions,
-      prediction_actions: prediction_actions
-    })}
+    {:ok,
+     Map.merge(proactive_result, %{
+       type: :predictive,
+       predictions: predictions,
+       prediction_actions: prediction_actions
+     })}
   end
 
   defp execute_autonomous_level_healing(healing_id, state) do
@@ -794,10 +823,10 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     autonomous_result =
       try do
         case EnhancedHealingCoordinator.execute_enhanced_healing(%{
-          level: :autonomous,
-          source: :level3_self_healing,
-          healing_id: healing_id
-        }) do
+               level: :autonomous,
+               source: :level3_self_healing,
+               healing_id: healing_id
+             }) do
           {:ok, result} -> result
           {:error, _reason} -> %{status: :coordinator_unavailable}
         end
@@ -805,10 +834,11 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
         _ -> %{status: :coordinator_unavailable}
       end
 
-    {:ok, Map.merge(predictive_result, %{
-      type: :autonomous,
-      autonomous_result: autonomous_result
-    })}
+    {:ok,
+     Map.merge(predictive_result, %{
+       type: :autonomous,
+       autonomous_result: autonomous_result
+     })}
   end
 
   defp execute_evolutionary_healing(healing_id, state) do
@@ -820,14 +850,17 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     # Evolve healing strategies based on history
     evolution_analysis = analyze_healing_evolution(state)
 
-    {:ok, Map.merge(autonomous_result, %{
-      type: :evolutionary,
-      evolution_analysis: evolution_analysis
-    })}
+    {:ok,
+     Map.merge(autonomous_result, %{
+       type: :evolutionary,
+       evolution_analysis: evolution_analysis
+     })}
   end
 
   defp execute_preventive_healing(predictions, state) do
-    Logger.info("[Level3SelfHealing] Executing preventive healing for #{length(predictions)} predictions")
+    Logger.info(
+      "[Level3SelfHealing] Executing preventive healing for #{length(predictions)} predictions"
+    )
 
     healing_id = generate_healing_id()
 
@@ -852,12 +885,13 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
         end
       end)
 
-    {:ok, %{
-      type: :preventive,
-      healing_id: healing_id,
-      predictions_addressed: length(predictions),
-      results: results
-    }, state}
+    {:ok,
+     %{
+       type: :preventive,
+       healing_id: healing_id,
+       predictions_addressed: length(predictions),
+       results: results
+     }, state}
   end
 
   ## Learning System
@@ -891,10 +925,11 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
       "[Level3SelfHealing] Learning cycle complete - effectiveness: #{Float.round(effectiveness * 100, 1)}%"
     )
 
-    %{state |
-      prediction_model: new_model,
-      learning_data: new_learning_data,
-      last_learning: DateTime.utc_now()
+    %{
+      state
+      | prediction_model: new_model,
+        learning_data: new_learning_data,
+        last_learning: DateTime.utc_now()
     }
   end
 
@@ -937,10 +972,11 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
   end
 
   defp update_prediction_model(model, patterns) do
-    %{model |
-      patterns: patterns,
-      version: (model.version || 0) + 1,
-      updated_at: DateTime.utc_now()
+    %{
+      model
+      | patterns: patterns,
+        version: (model.version || 0) + 1,
+        updated_at: DateTime.utc_now()
     }
   end
 
@@ -992,9 +1028,10 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
       Logger.warning("[Level3SelfHealing] Circuit breaker OPENED after #{failures} failures")
       emit_telemetry(:circuit_breaker_activated, %{failures: failures})
 
-      %{state |
-        circuit_breaker_state: :open,
-        metrics: Map.put(state.metrics, :consecutive_failures, failures)
+      %{
+        state
+        | circuit_breaker_state: :open,
+          metrics: Map.put(state.metrics, :consecutive_failures, failures)
       }
     else
       %{state | metrics: Map.put(state.metrics, :consecutive_failures, failures)}
@@ -1006,9 +1043,10 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
       Logger.info("[Level3SelfHealing] Circuit breaker CLOSED on success")
     end
 
-    %{state |
-      circuit_breaker_state: :closed,
-      metrics: Map.put(state.metrics, :consecutive_failures, 0)
+    %{
+      state
+      | circuit_breaker_state: :closed,
+        metrics: Map.put(state.metrics, :consecutive_failures, 0)
     }
   end
 
@@ -1087,7 +1125,10 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
   end
 
   defp process_healing_result(healing_id, result, state) do
-    Logger.debug("[Level3SelfHealing] Processing healing result #{healing_id}: #{inspect(result)}")
+    Logger.debug(
+      "[Level3SelfHealing] Processing healing result #{healing_id}: #{inspect(result)}"
+    )
+
     state
   end
 

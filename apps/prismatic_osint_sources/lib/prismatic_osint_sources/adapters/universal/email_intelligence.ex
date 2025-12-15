@@ -250,7 +250,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
   @doc """
   Perform comprehensive email intelligence gathering with storage integration.
   """
-  @spec collect_intelligence_with_storage(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec collect_intelligence_with_storage(String.t(), keyword()) ::
+          {:ok, map()} | {:error, term()}
   def collect_intelligence_with_storage(email, opts \\ []) do
     # Collect from all sources in parallel
     tasks = [
@@ -510,6 +511,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
   end
 
   defp adjust_for_domain_age(score, _domain), do: score
+
   defp adjust_for_tld(score, domain) do
     cond do
       String.ends_with?(domain, ".gov") -> score + 0.2
@@ -960,6 +962,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
   end
 
   defp determine_domain_type(nil), do: :invalid
+
   defp determine_domain_type(domain) do
     if Enum.member?(@consumer_domains, domain), do: :consumer, else: :corporate
   end
@@ -1078,9 +1081,9 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
     base = 1
 
     base +
-      (if Keyword.get(opts, :real_breach_api, false), do: 1, else: 0) +
-      (if Keyword.get(opts, :real_social_api, false), do: 1, else: 0) +
-      (if Keyword.get(opts, :real_professional_api, false), do: 1, else: 0)
+      if(Keyword.get(opts, :real_breach_api, false), do: 1, else: 0) +
+      if(Keyword.get(opts, :real_social_api, false), do: 1, else: 0) +
+      if Keyword.get(opts, :real_professional_api, false), do: 1, else: 0
   end
 
   defp build_meilisearch_options(filters, limit) do

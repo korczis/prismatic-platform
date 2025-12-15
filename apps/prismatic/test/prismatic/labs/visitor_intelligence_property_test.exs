@@ -16,7 +16,7 @@ defmodule Prismatic.Labs.VisitorIntelligencePropertyTest do
 
   describe "visitor_intelligence_lookup property tests" do
     property "always returns valid structure for valid IPs" do
-      check all ip <- valid_ip_generator() do
+      check all(ip <- valid_ip_generator()) do
         result = Labs.visitor_intelligence_lookup(ip)
 
         case result do
@@ -34,7 +34,7 @@ defmodule Prismatic.Labs.VisitorIntelligencePropertyTest do
     end
 
     property "risk score is always between 0 and 1" do
-      check all ip <- valid_ip_generator() do
+      check all(ip <- valid_ip_generator()) do
         case Labs.visitor_intelligence_lookup(ip) do
           {:ok, data} ->
             score = data.lookup.risk_score
@@ -47,7 +47,7 @@ defmodule Prismatic.Labs.VisitorIntelligencePropertyTest do
     end
 
     property "is_bot is always boolean" do
-      check all ip <- valid_ip_generator() do
+      check all(ip <- valid_ip_generator()) do
         case Labs.visitor_intelligence_lookup(ip) do
           {:ok, data} ->
             assert is_boolean(data.lookup.is_bot)
@@ -59,7 +59,7 @@ defmodule Prismatic.Labs.VisitorIntelligencePropertyTest do
     end
 
     property "timestamp is always valid DateTime" do
-      check all ip <- valid_ip_generator() do
+      check all(ip <- valid_ip_generator()) do
         case Labs.visitor_intelligence_lookup(ip) do
           {:ok, data} ->
             assert %DateTime{} = data.timestamp
@@ -71,7 +71,7 @@ defmodule Prismatic.Labs.VisitorIntelligencePropertyTest do
     end
 
     property "invalid IP patterns always return error" do
-      check all ip <- invalid_ip_generator() do
+      check all(ip <- invalid_ip_generator()) do
         result = Labs.visitor_intelligence_lookup(ip)
         assert match?({:error, _}, result)
       end
@@ -80,7 +80,7 @@ defmodule Prismatic.Labs.VisitorIntelligencePropertyTest do
 
   describe "visitor_intelligence_stats property tests" do
     property "stats always have consistent structure" do
-      check all _ <- constant(:ok) do
+      check all(_ <- constant(:ok)) do
         {:ok, result} = Labs.visitor_intelligence_stats()
 
         assert is_map(result.stats)
@@ -92,7 +92,7 @@ defmodule Prismatic.Labs.VisitorIntelligencePropertyTest do
     end
 
     property "all stats values are non-negative" do
-      check all _ <- constant(:ok) do
+      check all(_ <- constant(:ok)) do
         {:ok, result} = Labs.visitor_intelligence_stats()
 
         for {_key, value} <- result.stats do
@@ -104,7 +104,7 @@ defmodule Prismatic.Labs.VisitorIntelligencePropertyTest do
     end
 
     property "bot_percentage is between 0 and 100" do
-      check all _ <- constant(:ok) do
+      check all(_ <- constant(:ok)) do
         {:ok, result} = Labs.visitor_intelligence_stats()
 
         bot_pct = result.stats.bot_percentage

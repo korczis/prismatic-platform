@@ -348,7 +348,8 @@ defmodule Prismatic.LLM.CostTracker do
   """
   @spec get_pricing(provider(), binary() | nil) :: %{input: float(), output: float()}
   def get_pricing(provider, model \\ nil) do
-    provider_pricing = Map.get(@provider_pricing, provider, %{default: %{input: 0.0, output: 0.0}})
+    provider_pricing =
+      Map.get(@provider_pricing, provider, %{default: %{input: 0.0, output: 0.0}})
 
     cond do
       is_binary(model) and Map.has_key?(provider_pricing, model) ->
@@ -509,7 +510,8 @@ defmodule Prismatic.LLM.CostTracker do
 
   @impl true
   def handle_call({:set_tenant_quota, tenant_id, quotas}, _from, state) do
-    tenant_quotas = Map.put(state.tenant_quotas, tenant_id, Map.merge(state.default_quotas, quotas))
+    tenant_quotas =
+      Map.put(state.tenant_quotas, tenant_id, Map.merge(state.default_quotas, quotas))
 
     # Persist to Redis if enabled
     if state.persistence_enabled do
@@ -701,7 +703,8 @@ defmodule Prismatic.LLM.CostTracker do
     # Check for exceeded quotas
     exceeded =
       daily_remaining.requests < 0 or daily_remaining.tokens < 0 or daily_remaining.cost < 0 or
-        monthly_remaining.requests < 0 or monthly_remaining.tokens < 0 or monthly_remaining.cost < 0
+        monthly_remaining.requests < 0 or monthly_remaining.tokens < 0 or
+        monthly_remaining.cost < 0
 
     # Check for warning thresholds
     daily_warning =
@@ -902,7 +905,9 @@ defmodule Prismatic.LLM.CostTracker do
 
       ["cost_tracker", tenant_id, provider, model, "monthly", year_month] ->
         [year, month] = String.split(year_month, "-")
-        {tenant_id, String.to_existing_atom(provider), model, :monthly, {String.to_integer(year), String.to_integer(month)}}
+
+        {tenant_id, String.to_existing_atom(provider), model, :monthly,
+         {String.to_integer(year), String.to_integer(month)}}
 
       _ ->
         nil
@@ -916,15 +921,20 @@ defmodule Prismatic.LLM.CostTracker do
       "completion_tokens" => entry.completion_tokens,
       "total_tokens" => entry.total_tokens,
       "total_cost" => entry.total_cost,
-      "last_updated" => if(entry.last_updated, do: DateTime.to_iso8601(entry.last_updated), else: nil)
+      "last_updated" =>
+        if(entry.last_updated, do: DateTime.to_iso8601(entry.last_updated), else: nil)
     }
   end
 
   defp decode_entry(data) do
     last_updated =
       case Map.get(data, "last_updated") do
-        nil -> nil
-        iso -> {:ok, dt, _} = DateTime.from_iso8601(iso); dt
+        nil ->
+          nil
+
+        iso ->
+          {:ok, dt, _} = DateTime.from_iso8601(iso)
+          dt
       end
 
     %{
@@ -1046,5 +1056,3 @@ defmodule Prismatic.LLM.CostTracker do
     )
   end
 end
-
-

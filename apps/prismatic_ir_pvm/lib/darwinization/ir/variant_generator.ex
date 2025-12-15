@@ -141,7 +141,7 @@ defmodule Darwinization.IR.VariantGenerator do
     opts = Keyword.merge(@default_opts, opts)
 
     # Initialize random state
-    random_state = initialize_random_state(opts[:seed])
+    random_state = initialize_random_state(Map.get(opts, :seed))
 
     # Generate requested number of variants
     {variants, _final_state} = Enum.reduce(1..opts[:count], {[], random_state}, fn i, {acc, state} ->
@@ -263,11 +263,11 @@ defmodule Darwinization.IR.VariantGenerator do
     :rand.seed(random_state)
 
     # Determine number of mutations for this variant
-    num_mutations = :rand.uniform(opts[:max_mutations_per_variant])
+    num_mutations = :rand.uniform(Map.get(opts, :max_mutations_per_variant))
 
     # Select mutations based on allowed types
     available = available_mutations(ir_case)
-    |> Enum.filter(fn %{type: t} -> t in opts[:mutation_types] end)
+    |> Enum.filter(fn %{type: t} -> t in Map.get(opts, :mutation_types) end)
 
     if available == [] do
       new_state = :rand.export_seed()
@@ -300,8 +300,8 @@ defmodule Darwinization.IR.VariantGenerator do
         }
 
         # Validate if required
-        if opts[:validate] do
-          case validate_variant(variant, opts[:strict_lint]) do
+        if Map.get(opts, :validate) do
+          case validate_variant(variant, Map.get(opts, :strict_lint)) do
             :ok -> {{:ok, variant}, new_state}
             {:error, reason} -> {{:error, reason}, new_state}
           end

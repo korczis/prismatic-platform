@@ -47,56 +47,63 @@ defmodule Prismatic.Formal.Lean4LibrariesTest do
 
     test "contains valid namespace declaration", %{content: content} do
       assert String.contains?(content, "namespace FinancialMath"),
-        "Missing FinancialMath namespace"
+             "Missing FinancialMath namespace"
+
       assert String.contains?(content, "end FinancialMath"),
-        "Missing namespace end statement"
+             "Missing namespace end statement"
     end
 
     test "contains required import statements", %{content: content} do
       assert String.contains?(content, "import Mathlib"),
-        "Missing Mathlib imports"
+             "Missing Mathlib imports"
     end
 
     test "defines Account structure", %{content: content} do
       assert String.contains?(content, "structure Account where"),
-        "Missing Account structure definition"
+             "Missing Account structure definition"
+
       assert String.contains?(content, "balance"),
-        "Account missing balance field"
+             "Account missing balance field"
     end
 
     test "defines Transaction structure", %{content: content} do
       assert String.contains?(content, "structure Transaction where"),
-        "Missing Transaction structure definition"
+             "Missing Transaction structure definition"
+
       assert String.contains?(content, "amount"),
-        "Transaction missing amount field"
+             "Transaction missing amount field"
     end
 
     test "defines interest calculation functions", %{content: content} do
       assert String.contains?(content, "def simple_interest"),
-        "Missing simple_interest function"
+             "Missing simple_interest function"
+
       assert String.contains?(content, "def compound_interest"),
-        "Missing compound_interest function"
+             "Missing compound_interest function"
     end
 
     test "contains interest rate theorems", %{content: content} do
       assert String.contains?(content, "theorem simple_interest_positive"),
-        "Missing simple_interest_positive theorem"
+             "Missing simple_interest_positive theorem"
+
       assert String.contains?(content, "theorem interest_rate_monotonic"),
-        "Missing interest_rate_monotonic theorem"
+             "Missing interest_rate_monotonic theorem"
     end
 
     test "contains compliance predicates", %{content: content} do
       assert String.contains?(content, "def valid_transaction"),
-        "Missing valid_transaction predicate"
+             "Missing valid_transaction predicate"
+
       assert String.contains?(content, "def kyc_compliant"),
-        "Missing kyc_compliant predicate"
+             "Missing kyc_compliant predicate"
+
       assert String.contains?(content, "def aml_threshold_check"),
-        "Missing aml_threshold_check predicate"
+             "Missing aml_threshold_check predicate"
     end
 
     test "contains risk assessment theorems", %{content: content} do
       assert String.contains?(content, "def value_at_risk"),
-        "Missing value_at_risk definition"
+             "Missing value_at_risk definition"
     end
 
     test "has balanced delimiters", %{content: content} do
@@ -113,8 +120,9 @@ defmodule Prismatic.Formal.Lean4LibrariesTest do
 
       # Each theorem should have either a proof or sorry placeholder
       assert theorem_count > 0, "No theorems found"
+
       assert by_count + sorry_count >= theorem_count,
-        "Some theorems missing proof bodies"
+             "Some theorems missing proof bodies"
     end
   end
 
@@ -363,7 +371,7 @@ defmodule Prismatic.Formal.Lean4LibrariesTest do
 
     test "contains geospatial theorems", %{content: content} do
       assert String.contains?(content, "theorem location_coordinates_bounds") or
-             String.contains?(content, "location_proximity_verification")
+               String.contains?(content, "location_proximity_verification")
     end
 
     test "contains information fusion theorems", %{content: content} do
@@ -396,9 +404,10 @@ defmodule Prismatic.Formal.Lean4LibrariesTest do
         content = File.read!(path)
 
         assert String.contains?(content, "namespace #{namespace}"),
-          "#{file} missing namespace #{namespace}"
+               "#{file} missing namespace #{namespace}"
+
         assert String.contains?(content, "end #{namespace}"),
-          "#{file} missing end #{namespace}"
+               "#{file} missing end #{namespace}"
       end
     end
 
@@ -415,9 +424,10 @@ defmodule Prismatic.Formal.Lean4LibrariesTest do
         content = File.read!(path)
 
         assert String.starts_with?(content, "/-"),
-          "#{file} missing doc comment header"
+               "#{file} missing doc comment header"
+
         assert String.contains?(content, "-/"),
-          "#{file} missing doc comment closing"
+               "#{file} missing doc comment closing"
       end
     end
 
@@ -435,7 +445,7 @@ defmodule Prismatic.Formal.Lean4LibrariesTest do
         theorem_count = count_occurrences(content, "theorem ")
 
         assert theorem_count >= 5,
-          "#{file} has only #{theorem_count} theorems, expected at least 5"
+               "#{file} has only #{theorem_count} theorems, expected at least 5"
       end
     end
 
@@ -453,9 +463,10 @@ defmodule Prismatic.Formal.Lean4LibrariesTest do
 
         # Check for required Lean4 keywords
         assert String.contains?(content, ":=") or String.contains?(content, "where"),
-          "#{file} missing definition markers"
+               "#{file} missing definition markers"
+
         assert String.contains?(content, "Prop") or String.contains?(content, "Bool"),
-          "#{file} missing type annotations"
+               "#{file} missing type annotations"
       end
     end
   end

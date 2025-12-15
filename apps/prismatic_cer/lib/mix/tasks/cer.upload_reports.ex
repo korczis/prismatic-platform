@@ -62,7 +62,7 @@ defmodule Mix.Tasks.Cer.UploadReports do
       )
 
     cond do
-      opts[:today] ->
+      Map.get(opts, :today) ->
         {:today, opts}
 
       length(args) == 1 ->
@@ -129,7 +129,7 @@ defmodule Mix.Tasks.Cer.UploadReports do
   end
 
   defp upload_report_files(html_path, json_path, opts) do
-    if opts[:dry_run] do
+    if Map.get(opts, :dry_run) do
       Mix.shell().info("🔍 DRY RUN - Would upload:")
       Mix.shell().info("  HTML: #{html_path}")
       Mix.shell().info("  JSON: #{json_path}")
@@ -153,7 +153,7 @@ defmodule Mix.Tasks.Cer.UploadReports do
     else
       {:error, reason} ->
         Mix.shell().error("❌ Upload failed: #{inspect(reason)}")
-        if opts[:verbose], do: Mix.shell().error("   #{inspect(reason, pretty: true)}")
+        if Map.get(opts, :verbose), do: Mix.shell().error("   #{inspect(reason, pretty: true)}")
         exit({:shutdown, 1})
     end
   end
@@ -190,7 +190,7 @@ defmodule Mix.Tasks.Cer.UploadReports do
     else
       url = System.get_env("CER_UPLOAD_URL") || @production_url
 
-      if opts[:verbose] do
+      if Map.get(opts, :verbose) do
         Mix.shell().info("🌐 Uploading to: #{url}")
       end
 

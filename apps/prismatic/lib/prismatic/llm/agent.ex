@@ -332,10 +332,17 @@ defmodule Prismatic.LLM.Agent do
 
         result =
           case RuntimeAdapter.send_request(runtime_opts) do
-            {:ok, %{content: content}} -> {:ok, content}
-            {:ok, response} when is_binary(response) -> {:ok, response}
-            {:ok, response} when is_map(response) -> {:ok, Map.get(response, :content, inspect(response))}
-            error -> error
+            {:ok, %{content: content}} ->
+              {:ok, content}
+
+            {:ok, response} when is_binary(response) ->
+              {:ok, response}
+
+            {:ok, response} when is_map(response) ->
+              {:ok, Map.get(response, :content, inspect(response))}
+
+            error ->
+              error
           end
 
         duration = System.monotonic_time(:millisecond) - start_time

@@ -569,7 +569,8 @@ defmodule Prismatic.Darwinization.Commander do
     # Evolution loop until convergence
     {final_population, gen, converged, target_achieved} =
       Enum.reduce_while(1..config.max_generations, {population, 0, false, false}, fn gen,
-                                                                                      {pop, _, _, _} ->
+                                                                                     {pop, _, _,
+                                                                                      _} ->
         # Evolution step
         new_pop = evolution_step(pop, task_type, config)
         best = Enum.max_by(new_pop, & &1.fitness)
@@ -599,7 +600,8 @@ defmodule Prismatic.Darwinization.Commander do
       generations_run: gen,
       convergence_achieved: converged,
       target_achieved: target_achieved,
-      improvement: (final_best.fitness - initial_best.fitness) / max(initial_best.fitness, 0.001) * 100,
+      improvement:
+        (final_best.fitness - initial_best.fitness) / max(initial_best.fitness, 0.001) * 100,
       best_genome: final_best
     }
 
@@ -620,7 +622,8 @@ defmodule Prismatic.Darwinization.Commander do
         %{
           id: idx,
           specialization: spec,
-          population: initialize_specialized_population(task_type, config.population_per_island, spec),
+          population:
+            initialize_specialized_population(task_type, config.population_per_island, spec),
           generation: 0,
           diversity: 1.0,
           avg_fitness: 0.0,
@@ -965,14 +968,15 @@ defmodule Prismatic.Darwinization.Commander do
   end
 
   defp evolve_island_once(island, task_type, config) do
-    new_pop = evolution_step(island.population, task_type, %{
-      selection_strategy: :tournament,
-      crossover_rate: config.crossover_rate,
-      crossover_strategy: :uniform,
-      mutation_rate: config.mutation_rate,
-      population_size: config.population_per_island,
-      elite_count: max(1, div(config.population_per_island, 10))
-    })
+    new_pop =
+      evolution_step(island.population, task_type, %{
+        selection_strategy: :tournament,
+        crossover_rate: config.crossover_rate,
+        crossover_strategy: :uniform,
+        mutation_rate: config.mutation_rate,
+        population_size: config.population_per_island,
+        elite_count: max(1, div(config.population_per_island, 10))
+      })
 
     best = Enum.max_by(new_pop, & &1.fitness)
     avg = Enum.sum(Enum.map(new_pop, & &1.fitness)) / length(new_pop)
@@ -989,14 +993,15 @@ defmodule Prismatic.Darwinization.Commander do
   end
 
   defp evolve_specialized_island(island, task_type, config, _gen) do
-    new_pop = evolution_step(island.population, task_type, %{
-      selection_strategy: :tournament,
-      crossover_rate: config.crossover_rate,
-      crossover_strategy: :uniform,
-      mutation_rate: config.mutation_rate,
-      population_size: config.population_per_island,
-      elite_count: max(1, div(config.population_per_island, 10))
-    })
+    new_pop =
+      evolution_step(island.population, task_type, %{
+        selection_strategy: :tournament,
+        crossover_rate: config.crossover_rate,
+        crossover_strategy: :uniform,
+        mutation_rate: config.mutation_rate,
+        population_size: config.population_per_island,
+        elite_count: max(1, div(config.population_per_island, 10))
+      })
 
     # Apply specialization boost
     specialized_pop =
@@ -1055,7 +1060,7 @@ defmodule Prismatic.Darwinization.Commander do
   defp island_summary(island) do
     %{
       id: island.id,
-      best_fitness: island.best_genome && island.best_genome.fitness || 0.0,
+      best_fitness: (island.best_genome && island.best_genome.fitness) || 0.0,
       avg_fitness: island.avg_fitness,
       diversity: island.diversity,
       specialization: island.specialization
@@ -1075,7 +1080,7 @@ defmodule Prismatic.Darwinization.Commander do
     %{
       id: island.id,
       specialization: island.specialization,
-      best_fitness: island.best_genome && island.best_genome.fitness || 0.0,
+      best_fitness: (island.best_genome && island.best_genome.fitness) || 0.0,
       avg_fitness: island.avg_fitness,
       key_patterns: patterns
     }
@@ -1114,7 +1119,10 @@ defmodule Prismatic.Darwinization.Commander do
     else
       fitness_values = Enum.map(population, & &1.fitness)
       mean = Enum.sum(fitness_values) / length(fitness_values)
-      variance = Enum.sum(Enum.map(fitness_values, &:math.pow(&1 - mean, 2))) / length(fitness_values)
+
+      variance =
+        Enum.sum(Enum.map(fitness_values, &:math.pow(&1 - mean, 2))) / length(fitness_values)
+
       min(:math.sqrt(variance) * 5, 1.0)
     end
   end
@@ -1142,7 +1150,8 @@ defmodule Prismatic.Darwinization.Commander do
   defp build_island_config(overrides, defaults) do
     %{
       islands: Map.get(overrides, :islands, defaults.default_islands),
-      population_per_island: Map.get(overrides, :population_per_island, defaults.default_population),
+      population_per_island:
+        Map.get(overrides, :population_per_island, defaults.default_population),
       topology: Map.get(overrides, :topology, defaults.default_topology),
       migration_rate: Map.get(overrides, :migration_rate, defaults.default_migration_rate),
       migration_interval: Map.get(overrides, :migration_interval, 5),
@@ -1164,14 +1173,16 @@ defmodule Prismatic.Darwinization.Commander do
       selection_strategy: Map.get(overrides, :selection_strategy, defaults.default_selection),
       crossover_strategy: Map.get(overrides, :crossover_strategy, :uniform),
       fitness_target: Map.get(overrides, :fitness_target, defaults.fitness_target),
-      convergence_threshold: Map.get(overrides, :convergence_threshold, defaults.convergence_threshold)
+      convergence_threshold:
+        Map.get(overrides, :convergence_threshold, defaults.convergence_threshold)
     }
   end
 
   defp build_coevolution_config(overrides, defaults) do
     %{
       islands: Map.get(overrides, :islands, min(defaults.default_islands, 4)),
-      population_per_island: Map.get(overrides, :population_per_island, defaults.default_population),
+      population_per_island:
+        Map.get(overrides, :population_per_island, defaults.default_population),
       generations: Map.get(overrides, :generations, defaults.default_generations),
       migration_rate: Map.get(overrides, :migration_rate, defaults.default_migration_rate),
       migration_interval: Map.get(overrides, :migration_interval, 5),
@@ -1197,10 +1208,11 @@ defmodule Prismatic.Darwinization.Commander do
       state.metrics
       | total_evolutions: state.metrics.total_evolutions + 1,
         total_generations: state.metrics.total_generations + Map.get(result, :generations_run, 0),
-        best_fitness_achieved: max(
-          state.metrics.best_fitness_achieved,
-          Map.get(result, :final_fitness, 0.0)
-        )
+        best_fitness_achieved:
+          max(
+            state.metrics.best_fitness_achieved,
+            Map.get(result, :final_fitness, 0.0)
+          )
     }
 
     %{state | completed_evolutions: new_completed, metrics: new_metrics}

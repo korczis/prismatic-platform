@@ -107,7 +107,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         session_id: session_id,
         type: event_type,
         data: sanitize_event_data(params),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         source: "beacon",
         ip_address: get_client_ip(conn),
         user_agent: get_user_agent(conn)
@@ -129,7 +129,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         status: "ok",
         visitor_id: visitor_id,
         event_type: event_type,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        timestamp: DateTime.to_iso8601(DateTime.utc_now())
       })
     else
       {:error, reason} ->
@@ -173,10 +173,10 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         session_id: session_id,
         type: "pixel",
         data: %{
-          referrer: get_req_header(conn, "referer") |> List.first() |> sanitize_string(500),
+          referrer: conn |> get_req_header("referer") |> List.first() |> sanitize_string(500),
           timestamp: sanitize_string(params["t"], 30)
         },
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         source: "pixel",
         ip_address: get_client_ip(conn),
         user_agent: get_user_agent(conn)
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
               fingerprint_hash: fingerprint_hash,
               type: sanitize_string(event["type"], @max_event_type_length) || "unknown",
               data: sanitize_event_data(event["data"]),
-              timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second),
               source: "batch",
               ip_address: get_client_ip(conn),
               user_agent: get_user_agent(conn)
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         status: "ok",
         processed: processed,
         errors: errors,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        timestamp: DateTime.to_iso8601(DateTime.utc_now())
       })
     else
       {:error, reason} ->
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         visitor_id: visitor_id,
         session_id: session_id,
         type: "heartbeat",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         ip_address: get_client_ip(conn),
         user_agent: get_user_agent(conn)
       }
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
 
       conn
       |> put_cors_headers()
-      |> json(%{status: "ok", timestamp: DateTime.utc_now() |> DateTime.to_iso8601()})
+      |> json(%{status: "ok", timestamp: DateTime.to_iso8601(DateTime.utc_now())})
     else
       {:error, reason} ->
         conn
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         hash: hash,
         components: components,
         entropy: entropy,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         ip_address: get_client_ip(conn),
         user_agent: get_user_agent(conn)
       }
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         session_id: session_id,
         fingerprint_hash: hash,
         entropy: entropy,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       conn
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     component_count = if is_map(components), do: map_size(components), else: 0
     base_score = (entropy || 0) / 50.0 * 100
     component_bonus = min(component_count * 2, 30)
-    min(base_score + component_bonus, 100) |> Float.round(1)
+    (base_score + component_bonus) |> min(100) |> Float.round(1)
   rescue
     _ -> 0.0
   end
@@ -412,7 +412,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
 
     case sanitize_and_validate_id(visitor_id, @max_visitor_id_length, "visitor_id") do
       {:ok, _} = result -> result
-      {:error, _} -> {:ok, generate_visitor_id()}  # Auto-generate if missing
+      # Auto-generate if missing
+      {:error, _} -> {:ok, generate_visitor_id()}
     end
   end
 
@@ -496,11 +497,9 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     _ -> {:error, "invalid fingerprint data format"}
   end
 
-  defp sanitize_and_validate_id(nil, _max_length, field_name),
-    do: {:error, "#{field_name} is required"}
+  defp sanitize_and_validate_id(nil, _max_length, field_name), do: {:error, "#{field_name} is required"}
 
-  defp sanitize_and_validate_id("", _max_length, field_name),
-    do: {:error, "#{field_name} cannot be empty"}
+  defp sanitize_and_validate_id("", _max_length, field_name), do: {:error, "#{field_name} cannot be empty"}
 
   defp sanitize_and_validate_id(id, max_length, field_name) when is_binary(id) do
     sanitized = sanitize_string(id, max_length)
@@ -517,8 +516,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     end
   end
 
-  defp sanitize_and_validate_id(_, _max_length, field_name),
-    do: {:error, "#{field_name} must be a string"}
+  defp sanitize_and_validate_id(_, _max_length, field_name), do: {:error, "#{field_name} must be a string"}
 
   # ============================================================================
   # Sanitization Helpers
@@ -531,7 +529,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     value
     |> String.trim()
     |> String.slice(0, max_length)
-    |> String.replace(~r/[\x00-\x08\x0B\x0C\x0E-\x1F]/, "")  # Remove control chars
+    # Remove control chars
+    |> String.replace(~r/[\x00-\x08\x0B\x0C\x0E-\x1F]/, "")
   end
 
   defp sanitize_number(nil, default, _max), do: default
@@ -549,7 +548,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   defp sanitize_components(components) when is_map(components) do
     # Recursively sanitize component values
     components
-    |> Enum.take(100)  # Limit number of components
+    # Limit number of components
+    |> Enum.take(100)
     |> Enum.map(fn {k, v} ->
       key = sanitize_string(to_string(k), 64)
       value = sanitize_component_value(v)
@@ -561,14 +561,11 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     _ -> %{}
   end
 
-  defp sanitize_component_value(value) when is_binary(value),
-    do: sanitize_string(value, 1000)
+  defp sanitize_component_value(value) when is_binary(value), do: sanitize_string(value, 1000)
 
-  defp sanitize_component_value(value) when is_number(value),
-    do: value
+  defp sanitize_component_value(value) when is_number(value), do: value
 
-  defp sanitize_component_value(value) when is_boolean(value),
-    do: value
+  defp sanitize_component_value(value) when is_boolean(value), do: value
 
   defp sanitize_component_value(value) when is_list(value) do
     value
@@ -610,15 +607,13 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   # Safe Wrapper Functions (Non-blocking, Error-Isolated)
   # ============================================================================
 
+  # Store synchronously in same process for ETS consistency
   defp safe_store_event(event) do
-    # Store synchronously in same process for ETS consistency
-    try do
-      store_event(event)
-    rescue
-      e ->
-        Logger.warning("Failed to store event: #{inspect(e)}")
-        nil
-    end
+    store_event(event)
+  rescue
+    e ->
+      Logger.warning("Failed to store event: #{inspect(e)}")
+      nil
   end
 
   defp safe_broadcast_event(event) do
@@ -631,26 +626,22 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     end)
   end
 
+  # Store synchronously in same process for ETS consistency
   defp safe_store_fingerprint(fingerprint) do
-    # Store synchronously in same process for ETS consistency
-    try do
-      store_fingerprint(fingerprint)
-    rescue
-      e ->
-        Logger.warning("Failed to store fingerprint: #{inspect(e)}")
-        nil
-    end
+    store_fingerprint(fingerprint)
+  rescue
+    e ->
+      Logger.warning("Failed to store fingerprint: #{inspect(e)}")
+      nil
   end
 
+  # Store synchronously in same process for ETS consistency
   defp safe_update_session_activity(visitor_id, session_id) do
-    # Store synchronously in same process for ETS consistency
-    try do
-      update_session_activity(visitor_id, session_id)
-    rescue
-      e ->
-        Logger.warning("Failed to update session activity: #{inspect(e)}")
-        nil
-    end
+    update_session_activity(visitor_id, session_id)
+  rescue
+    e ->
+      Logger.warning("Failed to update session activity: #{inspect(e)}")
+      nil
   end
 
   @doc """
@@ -709,7 +700,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   end
 
   defp get_user_agent(conn) do
-    get_req_header(conn, "user-agent") |> List.first() || "Unknown"
+    conn |> get_req_header("user-agent") |> List.first() || "Unknown"
   end
 
   defp store_event(event) do
@@ -740,7 +731,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     session = %{
       visitor_id: visitor_id,
       session_id: session_id,
-      last_seen_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      last_seen_at: DateTime.truncate(DateTime.utc_now(), :second),
       status: :active
     }
 
@@ -778,7 +769,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
       active_sessions: active_sessions,
       total_events: total_events,
       unique_fingerprints: unique_fingerprints,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -802,13 +793,13 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
 
   defp generate_event_id do
     timestamp = System.system_time(:microsecond)
-    random = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+    random = 8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
     "evt_#{timestamp}_#{random}"
   end
 
   defp generate_visitor_id do
-    timestamp = System.system_time(:microsecond) |> Integer.to_string(36)
-    random = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+    timestamp = :microsecond |> System.system_time() |> Integer.to_string(36)
+    random = 8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
     "v_#{timestamp}_#{random}"
   end
 
@@ -818,17 +809,19 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     if Code.ensure_loaded?(PrismaticVisitorIntelligence.Context) do
       try do
         case PrismaticVisitorIntelligence.Context.get_or_create_session(%{
-          session_id: event[:session_id],
-          ip_address: event[:ip_address],
-          user_agent: event[:user_agent]
-        }) do
+               session_id: Map.get(event, :session_id),
+               ip_address: Map.get(event, :ip_address),
+               user_agent: Map.get(event, :user_agent)
+             }) do
           {:ok, session} ->
             # Update session with event
             PrismaticVisitorIntelligence.Context.update_session(session, %{
-              page_url: event[:page_url],
-              event_type: event[:event_type]
+              page_url: Map.get(event, :page_url),
+              event_type: Map.get(event, :event_type)
             })
-          _ -> :ok
+
+          _ ->
+            :ok
         end
       rescue
         _ -> :ok
@@ -842,9 +835,9 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     if Code.ensure_loaded?(PrismaticVisitorIntelligence.Context) do
       try do
         PrismaticVisitorIntelligence.Context.get_or_create_session(%{
-          session_id: fingerprint[:session_id],
-          visitor_fingerprint: fingerprint[:hash],
-          ip_address: fingerprint[:ip_address]
+          session_id: Map.get(fingerprint, :session_id),
+          visitor_fingerprint: Map.get(fingerprint, :hash),
+          ip_address: Map.get(fingerprint, :ip_address)
         })
       rescue
         _ -> :ok

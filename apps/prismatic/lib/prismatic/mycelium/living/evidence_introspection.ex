@@ -44,12 +44,12 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   # alias Prismatic.Mycelium.Signals
 
   @type introspection_state :: %{
-    evidence_refs: map(),
-    external_effects: list(),
-    tenant_contexts: map(),
-    health_metrics: map(),
-    pattern_history: list()
-  }
+          evidence_refs: map(),
+          external_effects: list(),
+          tenant_contexts: map(),
+          health_metrics: map(),
+          pattern_history: list()
+        }
 
   # === Client API ===
 
@@ -111,7 +111,8 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   @doc """
   Verify determinism of evidence reference generation.
   """
-  @spec verify_determinism(String.t(), String.t(), DateTime.t()) :: {:ok, :deterministic} | {:error, :non_deterministic}
+  @spec verify_determinism(String.t(), String.t(), DateTime.t()) ::
+          {:ok, :deterministic} | {:error, :non_deterministic}
   def verify_determinism(source, tenant_id, timestamp) do
     GenServer.call(__MODULE__, {:verify_determinism, source, tenant_id, timestamp})
   end
@@ -167,7 +168,8 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
       predictions: predict_next_patterns(state.pattern_history),
 
       # Self-awareness metrics (if enabled)
-      self_awareness: if(state.self_awareness_enabled, do: self_awareness_analysis(state), else: nil),
+      self_awareness:
+        if(state.self_awareness_enabled, do: self_awareness_analysis(state), else: nil),
 
       # Timestamp
       introspected_at: DateTime.utc_now() |> DateTime.truncate(:second)
@@ -180,22 +182,21 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   def handle_call({:monitor_ref, evidence_ref}, _from, state) do
     monitor_ref = make_ref()
 
-    new_monitors = Map.put(state.monitors, monitor_ref, %{
-      evidence_ref: evidence_ref,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      events: []
-    })
+    new_monitors =
+      Map.put(state.monitors, monitor_ref, %{
+        evidence_ref: evidence_ref,
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        events: []
+      })
 
-    new_evidence_refs = Map.put(state.evidence_refs, evidence_ref.ref, %{
-      ref: evidence_ref,
-      status: :monitoring,
-      monitor: monitor_ref
-    })
+    new_evidence_refs =
+      Map.put(state.evidence_refs, evidence_ref.ref, %{
+        ref: evidence_ref,
+        status: :monitoring,
+        monitor: monitor_ref
+      })
 
-    new_state = %{state |
-      monitors: new_monitors,
-      evidence_refs: new_evidence_refs
-    }
+    new_state = %{state | monitors: new_monitors, evidence_refs: new_evidence_refs}
 
     {:reply, {:ok, monitor_ref}, new_state}
   end
@@ -227,16 +228,18 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   @impl true
   def handle_call({:verify_determinism, source, tenant_id, timestamp}, _from, state) do
     # Generate multiple refs with same input
-    refs = for _ <- 1..3 do
-      Ref.deterministic_ref(source, tenant_id, timestamp)
-    end
+    refs =
+      for _ <- 1..3 do
+        Ref.deterministic_ref(source, tenant_id, timestamp)
+      end
 
     # All should be identical for determinism
-    result = if length(Enum.uniq(refs)) == 1 do
-      {:ok, :deterministic}
-    else
-      {:error, :non_deterministic}
-    end
+    result =
+      if length(Enum.uniq(refs)) == 1 do
+        {:ok, :deterministic}
+      else
+        {:error, :non_deterministic}
+      end
 
     {:reply, result, state}
   end
@@ -263,10 +266,11 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
     # Emit mycelial signal
     emit_effect_signal(effect)
 
-    new_state = %{state |
-      external_effects: new_effects,
-      health_metrics: new_health,
-      pattern_history: new_patterns
+    new_state = %{
+      state
+      | external_effects: new_effects,
+        health_metrics: new_health,
+        pattern_history: new_patterns
     }
 
     {:noreply, new_state}
@@ -333,9 +337,10 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   end
 
   defp update_health_metrics(metrics, _effect) do
-    %{metrics |
-      external_effects_executed: metrics.external_effects_executed + 1,
-      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
+    %{
+      metrics
+      | external_effects_executed: metrics.external_effects_executed + 1,
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -387,7 +392,10 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   defp analyze_patterns_from_history(history) do
     %{
       total_patterns: length(history),
-      by_type: Enum.group_by(history, & &1.type) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Map.new(),
+      by_type:
+        Enum.group_by(history, & &1.type)
+        |> Enum.map(fn {k, v} -> {k, length(v)} end)
+        |> Map.new(),
       temporal_distribution: temporal_distribution(history)
     }
   end
@@ -405,7 +413,9 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
     # Simple prediction based on frequency
     if length(history) > 10 do
       recent = Enum.take(history, 10)
-      most_common = recent
+
+      most_common =
+        recent
         |> Enum.group_by(& &1.type)
         |> Enum.max_by(fn {_type, items} -> length(items) end, fn -> {:unknown, []} end)
         |> elem(0)
@@ -468,6 +478,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
 
   defp maybe_add_idempotent_suggestion(suggestions, history) do
     non_idempotent = Enum.count(history, fn item -> not item.idempotent end)
+
     if non_idempotent > length(history) * 0.5 do
       ["Consider making more external effects idempotent for safer replay" | suggestions]
     else
@@ -477,6 +488,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
 
   defp maybe_add_tenant_diversity_suggestion(suggestions, history) do
     tenant_count = history |> Enum.map(& &1.tenant_id) |> Enum.uniq() |> length()
+
     if tenant_count == 1 and length(history) > 50 do
       ["Single tenant detected - ensure multi-tenant testing" | suggestions]
     else

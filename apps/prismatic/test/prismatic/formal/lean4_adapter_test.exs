@@ -93,14 +93,15 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
         {:error, reason} ->
           # In test environment, library might not exist
           assert String.contains?(reason, "not found") or
-                 String.contains?(reason, "No such file")
+                   String.contains?(reason, "No such file")
       end
     end
 
     test "load_library/2 with nonexistent library", %{pid: pid} do
       assert {:error, reason} = Lean4Adapter.load_library(pid, "nonexistent.lean")
+
       assert String.contains?(reason, "not found") or
-             String.contains?(reason, "No such file")
+               String.contains?(reason, "No such file")
     end
 
     test "load_library/2 caches loaded libraries", %{pid: pid} do
@@ -157,6 +158,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
 
     test "prove_theorem/3 with identity verification theorem", %{pid: pid} do
       theorem_name = "identity_verification_completeness"
+
       context = %{
         entities: [
           %{id: "person:1", name: "John Doe", email: "john@example.com"}
@@ -183,12 +185,13 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
         {:error, reason} ->
           # Theorem might not be available in test environment
           assert String.contains?(reason, "not found") or
-                 String.contains?(reason, "theorem")
+                   String.contains?(reason, "theorem")
       end
     end
 
     test "prove_theorem/3 with relationship transitivity theorem", %{pid: pid} do
       theorem_name = "relationship_transitivity"
+
       context = %{
         entities: [
           %{id: "person:1", name: "Alice"},
@@ -210,6 +213,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
 
     test "prove_theorem/3 with empty context", %{pid: pid} do
       theorem_name = "basic_theorem"
+
       empty_context = %{
         entities: [],
         relationships: [],
@@ -223,6 +227,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
 
     test "prove_theorem/3 with malformed context", %{pid: pid} do
       theorem_name = "test_theorem"
+
       malformed_context = %{
         entities: "not_a_list",
         relationships: nil,
@@ -231,10 +236,12 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
 
       # Should handle malformed context gracefully
       result = Lean4Adapter.prove_theorem(pid, theorem_name, malformed_context)
+
       case result do
         {:ok, proof} ->
           # If it succeeds, confidence should be low due to malformed input
           assert proof.confidence < 0.5
+
         {:error, _reason} ->
           # Or it should fail gracefully
           assert true
@@ -246,8 +253,9 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
       context = %{entities: [], relationships: [], constraints: [], variables: %{}}
 
       assert {:error, reason} = Lean4Adapter.prove_theorem(pid, unknown_theorem, context)
+
       assert String.contains?(reason, "not found") or
-             String.contains?(reason, "unknown")
+               String.contains?(reason, "unknown")
     end
   end
 
@@ -284,16 +292,19 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
     test "validate_theorem/2 with incomplete proof", %{pid: pid} do
       incomplete_proof = %{
         theorem_name: "test_theorem",
-        proof_text: "sorry", # Incomplete proof
+        # Incomplete proof
+        proof_text: "sorry",
         dependencies: [],
         status: :incomplete
       }
 
       result = Lean4Adapter.validate_theorem(pid, incomplete_proof)
+
       case result do
         {:ok, validation} ->
           # Should indicate low confidence for incomplete proof
           assert validation.confidence < 0.8
+
         {:error, _reason} ->
           assert true
       end
@@ -307,14 +318,16 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
       }
 
       assert {:error, reason} = Lean4Adapter.validate_theorem(pid, malformed_proof)
+
       assert String.contains?(reason, "malformed") or
-             String.contains?(reason, "invalid")
+               String.contains?(reason, "invalid")
     end
 
     test "validate_theorem/2 with nil proof", %{pid: pid} do
       assert {:error, reason} = Lean4Adapter.validate_theorem(pid, nil)
+
       assert String.contains?(reason, "nil") or
-             String.contains?(reason, "invalid")
+               String.contains?(reason, "invalid")
     end
   end
 
@@ -353,7 +366,13 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
 
       # Perform some operations
       Lean4Adapter.list_theorems(pid)
-      Lean4Adapter.prove_theorem(pid, "test", %{entities: [], relationships: [], constraints: [], variables: %{}})
+
+      Lean4Adapter.prove_theorem(pid, "test", %{
+        entities: [],
+        relationships: [],
+        constraints: [],
+        variables: %{}
+      })
 
       # Get updated metrics
       {:ok, updated_metrics} = Lean4Adapter.get_metrics(pid)
@@ -373,12 +392,14 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
     test "handles GenServer timeout gracefully", %{pid: pid} do
       # Test with a request that might timeout
       very_complex_context = %{
-        entities: Enum.map(1..1000, fn i ->
-          %{id: "entity:#{i}", name: "Entity #{i}"}
-        end),
-        relationships: Enum.map(1..999, fn i ->
-          %{from: "entity:#{i}", to: "entity:#{i+1}", type: "connects"}
-        end),
+        entities:
+          Enum.map(1..1000, fn i ->
+            %{id: "entity:#{i}", name: "Entity #{i}"}
+          end),
+        relationships:
+          Enum.map(1..999, fn i ->
+            %{from: "entity:#{i}", to: "entity:#{i + 1}", type: "connects"}
+          end),
         constraints: [],
         variables: %{}
       }
@@ -415,25 +436,27 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
 
     test "handles concurrent access properly", %{pid: pid} do
       # Spawn multiple concurrent operations
-      tasks = Enum.map(1..10, fn i ->
-        Task.async(fn ->
-          context = %{
-            entities: [%{id: "person:#{i}"}],
-            relationships: [],
-            constraints: [],
-            variables: %{}
-          }
-          Lean4Adapter.prove_theorem(pid, "test_theorem_#{i}", context)
+      tasks =
+        Enum.map(1..10, fn i ->
+          Task.async(fn ->
+            context = %{
+              entities: [%{id: "person:#{i}"}],
+              relationships: [],
+              constraints: [],
+              variables: %{}
+            }
+
+            Lean4Adapter.prove_theorem(pid, "test_theorem_#{i}", context)
+          end)
         end)
-      end)
 
       # Wait for all tasks to complete
       results = Enum.map(tasks, &Task.await/1)
 
       # All should complete successfully or fail gracefully
       assert Enum.all?(results, fn result ->
-        match?({:ok, _} | {:error, _}, result)
-      end)
+               match?({:ok, _} | {:error, _}, result)
+             end)
     end
   end
 
@@ -484,6 +507,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
         {:ok, library_info} ->
           # Should parse imports correctly
           assert is_list(library_info.imported_modules)
+
         {:error, _reason} ->
           # Or fail gracefully due to missing file
           assert true
@@ -497,7 +521,8 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
         "by simp",
         "by exact proof_term",
         "by rfl",
-        "sorry" # Incomplete proof
+        # Incomplete proof
+        "sorry"
       ]
 
       Enum.each(proof_strategies, fn strategy ->
@@ -505,7 +530,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
           theorem_name: "test_theorem",
           proof_text: strategy,
           dependencies: [],
-          status: (if strategy == "sorry", do: :incomplete, else: :proved)
+          status: if(strategy == "sorry", do: :incomplete, else: :proved)
         }
 
         result = Lean4Adapter.validate_theorem(pid, proof)
@@ -542,11 +567,13 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
       }
 
       result = Lean4Adapter.prove_theorem(pid, "identity_verification_completeness", context)
+
       case result do
         {:ok, proof} ->
           # Should generate a proof for complete identity verification
           assert proof.status in [:proved, :incomplete]
           assert proof.confidence >= 0.0
+
         {:error, _reason} ->
           # May not be available in test environment
           assert true
@@ -577,11 +604,13 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
       }
 
       result = Lean4Adapter.prove_theorem(pid, "relationship_validity_confidence", context)
+
       case result do
         {:ok, proof} ->
           # Should analyze relationship confidence mathematically
           assert is_map(proof)
           assert proof.confidence >= 0.0
+
         {:error, _reason} ->
           assert true
       end
@@ -606,10 +635,12 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
       }
 
       result = Lean4Adapter.prove_theorem(pid, "temporal_event_ordering", context)
+
       case result do
         {:ok, proof} ->
           # Should prove temporal consistency
           assert is_map(proof)
+
         {:error, _reason} ->
           assert true
       end
@@ -635,10 +666,12 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
       }
 
       result = Lean4Adapter.prove_theorem(pid, "data_integrity", context)
+
       case result do
         {:ok, proof} ->
           # Should verify data integrity constraints
           assert is_map(proof)
+
         {:error, _reason} ->
           assert true
       end
@@ -665,10 +698,12 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
       }
 
       result = Lean4Adapter.prove_theorem(pid, "graph_consistency", context)
+
       case result do
         {:ok, proof} ->
           # Should prove graph structure consistency
           assert is_map(proof)
+
         {:error, _reason} ->
           assert true
       end
@@ -695,10 +730,12 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
       }
 
       result = Lean4Adapter.prove_theorem(pid, "type_safety", context)
+
       case result do
         {:ok, proof} ->
           # Should verify type safety properties
           assert is_map(proof)
+
         {:error, _reason} ->
           assert true
       end

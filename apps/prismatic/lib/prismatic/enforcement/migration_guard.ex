@@ -209,7 +209,9 @@ defmodule Prismatic.Enforcement.MigrationGuard do
 
     # Note: perform_migration_check/1 only returns :ok or :pending status
     if new_state.status == :pending do
-      Logger.warning("[MigrationGuard] Initial check found pending migrations - NOT blocking startup")
+      Logger.warning(
+        "[MigrationGuard] Initial check found pending migrations - NOT blocking startup"
+      )
     end
 
     {:noreply, new_state}
@@ -268,6 +270,7 @@ defmodule Prismatic.Enforcement.MigrationGuard do
       state.status == :failed and state.rollback_attempts < state.config.max_rollback_attempts ->
         # Attempt rollback
         attempt_rollback(state)
+
         new_state = %{
           state
           | status: :ok,

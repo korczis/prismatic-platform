@@ -56,72 +56,72 @@ defmodule Prismatic.AutoCrawler.Parser do
 
   @typedoc "DOM structural features"
   @type dom_features :: %{
-    element_count: non_neg_integer(),
-    unique_tag_count: non_neg_integer(),
-    max_nesting_depth: non_neg_integer(),
-    avg_nesting_depth: float(),
-    text_to_html_ratio: float(),
-    link_count: non_neg_integer(),
-    form_count: non_neg_integer(),
-    image_count: non_neg_integer(),
-    table_count: non_neg_integer(),
-    list_count: non_neg_integer(),
-    heading_count: non_neg_integer(),
-    script_count: non_neg_integer(),
-    style_count: non_neg_integer(),
-    meta_count: non_neg_integer(),
-    attribute_diversity: float(),
-    id_attribute_count: non_neg_integer(),
-    class_attribute_count: non_neg_integer(),
-    custom_attributes: non_neg_integer()
-  }
+          element_count: non_neg_integer(),
+          unique_tag_count: non_neg_integer(),
+          max_nesting_depth: non_neg_integer(),
+          avg_nesting_depth: float(),
+          text_to_html_ratio: float(),
+          link_count: non_neg_integer(),
+          form_count: non_neg_integer(),
+          image_count: non_neg_integer(),
+          table_count: non_neg_integer(),
+          list_count: non_neg_integer(),
+          heading_count: non_neg_integer(),
+          script_count: non_neg_integer(),
+          style_count: non_neg_integer(),
+          meta_count: non_neg_integer(),
+          attribute_diversity: float(),
+          id_attribute_count: non_neg_integer(),
+          class_attribute_count: non_neg_integer(),
+          custom_attributes: non_neg_integer()
+        }
 
   @typedoc "Text content features"
   @type text_features :: %{
-    total_text_length: non_neg_integer(),
-    word_count: non_neg_integer(),
-    sentence_count: non_neg_integer(),
-    paragraph_count: non_neg_integer(),
-    avg_word_length: float(),
-    avg_sentence_length: float(),
-    punctuation_ratio: float(),
-    uppercase_ratio: float(),
-    digit_ratio: float(),
-    special_char_ratio: float(),
-    language_detected: String.t() | nil,
-    content_categories: [String.t()],
-    readability_score: float(),
-    duplicate_text_ratio: float(),
-    boilerplate_ratio: float()
-  }
+          total_text_length: non_neg_integer(),
+          word_count: non_neg_integer(),
+          sentence_count: non_neg_integer(),
+          paragraph_count: non_neg_integer(),
+          avg_word_length: float(),
+          avg_sentence_length: float(),
+          punctuation_ratio: float(),
+          uppercase_ratio: float(),
+          digit_ratio: float(),
+          special_char_ratio: float(),
+          language_detected: String.t() | nil,
+          content_categories: [String.t()],
+          readability_score: float(),
+          duplicate_text_ratio: float(),
+          boilerplate_ratio: float()
+        }
 
   @typedoc "Response metadata features"
   @type response_features :: %{
-    status_code: pos_integer(),
-    content_length: non_neg_integer(),
-    content_type: String.t(),
-    charset: String.t() | nil,
-    response_time_ms: pos_integer(),
-    redirect_count: non_neg_integer(),
-    compression_ratio: float(),
-    header_count: non_neg_integer(),
-    cache_directives: [String.t()],
-    security_headers: [String.t()],
-    server_technology: String.t() | nil
-  }
+          status_code: pos_integer(),
+          content_length: non_neg_integer(),
+          content_type: String.t(),
+          charset: String.t() | nil,
+          response_time_ms: pos_integer(),
+          redirect_count: non_neg_integer(),
+          compression_ratio: float(),
+          header_count: non_neg_integer(),
+          cache_directives: [String.t()],
+          security_headers: [String.t()],
+          server_technology: String.t() | nil
+        }
 
   @typedoc "Complete feature vector"
   @type feature_vector :: %{
-    version: version(),
-    url: String.t(),
-    timestamp: DateTime.t(),
-    features: %{
-      dom_structural: dom_features(),
-      text_content: text_features(),
-      response_meta: response_features()
-    },
-    raw_data: map()
-  }
+          version: version(),
+          url: String.t(),
+          timestamp: DateTime.t(),
+          features: %{
+            dom_structural: dom_features(),
+            text_content: text_features(),
+            response_meta: response_features()
+          },
+          raw_data: map()
+        }
 
   # Current feature schema version
   @feature_version "1.0.0"
@@ -137,8 +137,16 @@ defmodule Prismatic.AutoCrawler.Parser do
 
   # Content categories for classification
   @content_categories [
-    "navigation", "content", "sidebar", "footer", "header",
-    "advertisement", "form", "media", "social", "legal"
+    "navigation",
+    "content",
+    "sidebar",
+    "footer",
+    "header",
+    "advertisement",
+    "form",
+    "media",
+    "social",
+    "legal"
   ]
 
   ## Public API
@@ -155,7 +163,7 @@ defmodule Prismatic.AutoCrawler.Parser do
   Returns `{:ok, feature_vector}` on success, `{:error, reason}` on failure.
   """
   @spec parse_response(map(), String.t(), keyword()) ::
-    {:ok, feature_vector()} | {:error, atom()}
+          {:ok, feature_vector()} | {:error, atom()}
   def parse_response(response, url, opts \\ []) do
     config = Map.merge(@default_config, Map.new(opts))
 
@@ -164,7 +172,6 @@ defmodule Prismatic.AutoCrawler.Parser do
          {:ok, dom_features} <- extract_dom_features(document, config),
          {:ok, text_features} <- extract_text_features(text_content, config),
          {:ok, response_features} <- extract_response_features(response, config) do
-
       feature_vector = %{
         version: config.feature_version,
         url: url,
@@ -292,16 +299,29 @@ defmodule Prismatic.AutoCrawler.Parser do
   def validate_features(feature_vector) do
     errors = []
 
-    errors = if not is_binary(feature_vector.version), do: ["Invalid version" | errors], else: errors
+    errors =
+      if not is_binary(feature_vector.version), do: ["Invalid version" | errors], else: errors
+
     errors = if not is_binary(feature_vector.url), do: ["Invalid URL" | errors], else: errors
-    errors = if not match?(%DateTime{}, feature_vector.timestamp), do: ["Invalid timestamp" | errors], else: errors
+
+    errors =
+      if not match?(%DateTime{}, feature_vector.timestamp),
+        do: ["Invalid timestamp" | errors],
+        else: errors
 
     # Validate feature categories
     features = feature_vector.features
 
-    errors = if not is_map(features.dom_structural), do: ["Missing DOM features" | errors], else: errors
-    errors = if not is_map(features.text_content), do: ["Missing text features" | errors], else: errors
-    errors = if not is_map(features.response_meta), do: ["Missing response features" | errors], else: errors
+    errors =
+      if not is_map(features.dom_structural), do: ["Missing DOM features" | errors], else: errors
+
+    errors =
+      if not is_map(features.text_content), do: ["Missing text features" | errors], else: errors
+
+    errors =
+      if not is_map(features.response_meta),
+        do: ["Missing response features" | errors],
+        else: errors
 
     case errors do
       [] -> :ok
@@ -323,7 +343,8 @@ defmodule Prismatic.AutoCrawler.Parser do
   defp extract_text_content(document, _config) do
     try do
       # Extract visible text content, excluding script and style tags
-      text_content = document
+      text_content =
+        document
         |> Floki.find("body")
         |> Floki.filter_out("script, style, noscript")
         |> Floki.text()
@@ -362,13 +383,16 @@ defmodule Prismatic.AutoCrawler.Parser do
     calculate_depth(document, 0, 0)
   end
 
-  @spec calculate_depth(Floki.html_tree(), non_neg_integer(), non_neg_integer()) :: non_neg_integer()
+  @spec calculate_depth(Floki.html_tree(), non_neg_integer(), non_neg_integer()) ::
+          non_neg_integer()
   defp calculate_depth([], _current_depth, max_depth), do: max_depth
+
   defp calculate_depth([{_tag, _attrs, children} | siblings], current_depth, max_depth) do
     child_max = calculate_depth(children, current_depth + 1, max_depth)
     sibling_max = calculate_depth(siblings, current_depth, max_depth)
     max(child_max, sibling_max)
   end
+
   defp calculate_depth([_text | siblings], current_depth, max_depth) do
     calculate_depth(siblings, current_depth, max_depth)
   end
@@ -383,13 +407,21 @@ defmodule Prismatic.AutoCrawler.Parser do
     end
   end
 
-  @spec calculate_total_depth(Floki.html_tree(), non_neg_integer(), {non_neg_integer(), non_neg_integer()}) ::
-    {non_neg_integer(), non_neg_integer()}
+  @spec calculate_total_depth(
+          Floki.html_tree(),
+          non_neg_integer(),
+          {non_neg_integer(), non_neg_integer()}
+        ) ::
+          {non_neg_integer(), non_neg_integer()}
   defp calculate_total_depth([], _depth, acc), do: acc
+
   defp calculate_total_depth([{_tag, _attrs, children} | siblings], depth, {total, count}) do
-    {child_total, child_count} = calculate_total_depth(children, depth + 1, {total + depth, count + 1})
+    {child_total, child_count} =
+      calculate_total_depth(children, depth + 1, {total + depth, count + 1})
+
     calculate_total_depth(siblings, depth, {child_total, child_count})
   end
+
   defp calculate_total_depth([_text | siblings], depth, acc) do
     calculate_total_depth(siblings, depth, acc)
   end
@@ -454,12 +486,14 @@ defmodule Prismatic.AutoCrawler.Parser do
 
   @spec calculate_attribute_diversity(Floki.html_tree()) :: float()
   defp calculate_attribute_diversity(document) do
-    {unique_attrs, total_attrs} = document
+    {unique_attrs, total_attrs} =
+      document
       |> Floki.traverse_and_update({MapSet.new(), 0}, fn
         {_tag, attrs, _children}, {unique_set, total} ->
           attr_names = Enum.map(attrs, fn {name, _value} -> name end)
           new_unique = Enum.reduce(attr_names, unique_set, &MapSet.put(&2, &1))
           {nil, {new_unique, total + length(attr_names)}}
+
         _text, acc ->
           {nil, acc}
       end)
@@ -493,12 +527,15 @@ defmodule Prismatic.AutoCrawler.Parser do
     document
     |> Floki.traverse_and_update(0, fn
       {_tag, attrs, _children}, acc ->
-        custom_count = Enum.count(attrs, fn {name, _value} ->
-          not MapSet.member?(standard_attrs, name) and
-          not String.starts_with?(name, "data-") and
-          not String.starts_with?(name, "aria-")
-        end)
+        custom_count =
+          Enum.count(attrs, fn {name, _value} ->
+            not MapSet.member?(standard_attrs, name) and
+              not String.starts_with?(name, "data-") and
+              not String.starts_with?(name, "aria-")
+          end)
+
         {nil, acc + custom_count}
+
       _text, acc ->
         {nil, acc}
     end)
@@ -533,8 +570,11 @@ defmodule Prismatic.AutoCrawler.Parser do
   @spec calculate_avg_word_length(String.t()) :: float()
   defp calculate_avg_word_length(text) do
     words = String.split(text)
+
     case length(words) do
-      0 -> 0.0
+      0 ->
+        0.0
+
       count ->
         total_length = words |> Enum.map(&String.length/1) |> Enum.sum()
         total_length / count
@@ -544,8 +584,11 @@ defmodule Prismatic.AutoCrawler.Parser do
   @spec calculate_avg_sentence_length(String.t()) :: float()
   defp calculate_avg_sentence_length(text) do
     sentences = String.split(text, ~r/[.!?]+/) |> Enum.filter(&(String.trim(&1) != ""))
+
     case length(sentences) do
-      0 -> 0.0
+      0 ->
+        0.0
+
       count ->
         total_words = sentences |> Enum.map(&count_words/1) |> Enum.sum()
         total_words / count
@@ -556,6 +599,7 @@ defmodule Prismatic.AutoCrawler.Parser do
   defp calculate_punctuation_ratio(text) do
     punctuation_count = text |> String.replace(~r/[^\p{P}]/, "") |> String.length()
     total_length = String.length(text)
+
     case total_length do
       0 -> 0.0
       _ -> punctuation_count / total_length
@@ -566,6 +610,7 @@ defmodule Prismatic.AutoCrawler.Parser do
   defp calculate_uppercase_ratio(text) do
     uppercase_count = text |> String.replace(~r/[^A-Z]/, "") |> String.length()
     total_letters = text |> String.replace(~r/[^A-Za-z]/, "") |> String.length()
+
     case total_letters do
       0 -> 0.0
       _ -> uppercase_count / total_letters
@@ -576,6 +621,7 @@ defmodule Prismatic.AutoCrawler.Parser do
   defp calculate_digit_ratio(text) do
     digit_count = text |> String.replace(~r/[^0-9]/, "") |> String.length()
     total_length = String.length(text)
+
     case total_length do
       0 -> 0.0
       _ -> digit_count / total_length
@@ -586,6 +632,7 @@ defmodule Prismatic.AutoCrawler.Parser do
   defp calculate_special_char_ratio(text) do
     special_count = text |> String.replace(~r/[A-Za-z0-9\s\p{P}]/, "") |> String.length()
     total_length = String.length(text)
+
     case total_length do
       0 -> 0.0
       _ -> special_count / total_length
@@ -662,7 +709,7 @@ defmodule Prismatic.AutoCrawler.Parser do
 
     case total_words do
       0 -> 0.0
-      _ -> 1.0 - (unique_words / total_words)
+      _ -> 1.0 - unique_words / total_words
     end
   end
 
@@ -674,9 +721,10 @@ defmodule Prismatic.AutoCrawler.Parser do
       "cookies" "click here" "read more" "contact us" "subscribe"
     ]
 
-    boilerplate_count = boilerplate_phrases
+    boilerplate_count =
+      boilerplate_phrases
       |> Enum.map(&String.contains?(String.downcase(text), &1))
-      |> Enum.count(&(&1))
+      |> Enum.count(& &1)
 
     # Rough approximation
     min(1.0, boilerplate_count / 5.0)
@@ -687,7 +735,9 @@ defmodule Prismatic.AutoCrawler.Parser do
   @spec extract_charset([{String.t(), String.t()}]) :: String.t() | nil
   defp extract_charset(headers) do
     case get_header_value(headers, "content-type") do
-      nil -> nil
+      nil ->
+        nil
+
       content_type ->
         case Regex.run(~r/charset=([^;\s]+)/i, content_type) do
           [_, charset] -> String.downcase(charset)
@@ -703,7 +753,9 @@ defmodule Prismatic.AutoCrawler.Parser do
     content_encoding = get_header_value(headers, "content-encoding")
 
     case content_encoding do
-      nil -> 1.0
+      nil ->
+        1.0
+
       encoding when encoding in ["gzip", "deflate", "br"] ->
         # Rough estimates for common compression algorithms
         case encoding do
@@ -712,7 +764,9 @@ defmodule Prismatic.AutoCrawler.Parser do
           "br" -> 0.65
           _ -> 0.8
         end
-      _ -> 1.0
+
+      _ ->
+        1.0
     end
   end
 
@@ -756,11 +810,12 @@ defmodule Prismatic.AutoCrawler.Parser do
     end
   end
 
-  @spec get_header_value([{String.t(), String.t()}], String.t(), String.t() | nil) :: String.t() | nil
+  @spec get_header_value([{String.t(), String.t()}], String.t(), String.t() | nil) ::
+          String.t() | nil
   defp get_header_value(headers, header_name, default \\ nil) do
     case Enum.find(headers, fn {name, _value} ->
-      String.downcase(name) == String.downcase(header_name)
-    end) do
+           String.downcase(name) == String.downcase(header_name)
+         end) do
       {_name, value} -> value
       nil -> default
     end

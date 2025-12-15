@@ -145,13 +145,14 @@ defmodule Prismatic.Evidence.Events do
   """
   @spec broadcast_node_appended(Graph.t(), Node.t()) :: :ok
   def broadcast_node_appended(%Graph{} = graph, %Node{} = node) do
-    event = build_event(:node_appended, graph, %{
-      node_id: node.id,
-      node_type: node.type,
-      node_source: node.source,
-      confidence: node.confidence,
-      attributes: sanitize_attributes(node.attributes)
-    })
+    event =
+      build_event(:node_appended, graph, %{
+        node_id: node.id,
+        node_type: node.type,
+        node_source: node.source,
+        confidence: node.confidence,
+        attributes: sanitize_attributes(node.attributes)
+      })
 
     broadcast_event(event)
     persist_event(event)
@@ -166,13 +167,14 @@ defmodule Prismatic.Evidence.Events do
   """
   @spec broadcast_relation_appended(Graph.t(), String.t(), Relation.t()) :: :ok
   def broadcast_relation_appended(%Graph{} = graph, source_node_id, %Relation{} = relation) do
-    event = build_event(:relation_appended, graph, %{
-      relation_id: relation.id,
-      source_node_id: source_node_id,
-      target_node_id: relation.target_node_id,
-      edge_type: relation.edge_type,
-      confidence: relation.confidence
-    })
+    event =
+      build_event(:relation_appended, graph, %{
+        relation_id: relation.id,
+        source_node_id: source_node_id,
+        target_node_id: relation.target_node_id,
+        edge_type: relation.edge_type,
+        confidence: relation.confidence
+      })
 
     broadcast_event(event)
     persist_event(event)
@@ -187,11 +189,12 @@ defmodule Prismatic.Evidence.Events do
   """
   @spec broadcast_graph_created(Graph.t()) :: :ok
   def broadcast_graph_created(%Graph{} = graph) do
-    event = build_event(:graph_created, graph, %{
-      initial_node_count: graph.node_count,
-      initial_relation_count: graph.relation_count,
-      has_vault: not is_nil(graph.vault_pid)
-    })
+    event =
+      build_event(:graph_created, graph, %{
+        initial_node_count: graph.node_count,
+        initial_relation_count: graph.relation_count,
+        has_vault: not is_nil(graph.vault_pid)
+      })
 
     broadcast_event(event)
     persist_event(event)
@@ -206,13 +209,14 @@ defmodule Prismatic.Evidence.Events do
   """
   @spec broadcast_graph_snapshot(Graph.t(), String.t(), String.t()) :: :ok
   def broadcast_graph_snapshot(%Graph{} = graph, snapshot_id, merkle_hash) do
-    event = build_event(:graph_snapshot, graph, %{
-      snapshot_id: snapshot_id,
-      merkle_hash: merkle_hash,
-      node_count: graph.node_count,
-      relation_count: graph.relation_count,
-      version: graph.version
-    })
+    event =
+      build_event(:graph_snapshot, graph, %{
+        snapshot_id: snapshot_id,
+        merkle_hash: merkle_hash,
+        node_count: graph.node_count,
+        relation_count: graph.relation_count,
+        version: graph.version
+      })
 
     broadcast_event(event)
     persist_event(event)
@@ -227,13 +231,14 @@ defmodule Prismatic.Evidence.Events do
   """
   @spec broadcast_ingest_completed(Graph.t(), module(), [Node.t()], [Relation.t()]) :: :ok
   def broadcast_ingest_completed(%Graph{} = graph, ingestor_module, nodes, relations) do
-    event = build_event(:ingest_completed, graph, %{
-      ingestor: inspect(ingestor_module),
-      nodes_added: length(nodes),
-      relations_added: length(relations),
-      node_types: nodes |> Enum.map(& &1.type) |> Enum.uniq(),
-      node_ids: Enum.map(nodes, & &1.id)
-    })
+    event =
+      build_event(:ingest_completed, graph, %{
+        ingestor: inspect(ingestor_module),
+        nodes_added: length(nodes),
+        relations_added: length(relations),
+        node_types: nodes |> Enum.map(& &1.type) |> Enum.uniq(),
+        node_ids: Enum.map(nodes, & &1.id)
+      })
 
     broadcast_event(event)
     persist_event(event)
@@ -248,11 +253,12 @@ defmodule Prismatic.Evidence.Events do
   """
   @spec broadcast_batch_ingest_completed(Graph.t(), map()) :: :ok
   def broadcast_batch_ingest_completed(%Graph{} = graph, summary) do
-    event = build_event(:batch_ingest_completed, graph, %{
-      sources_processed: Map.get(summary, :sources_processed, 0),
-      nodes_added: Map.get(summary, :nodes_added, 0),
-      relations_added: Map.get(summary, :relations_added, 0)
-    })
+    event =
+      build_event(:batch_ingest_completed, graph, %{
+        sources_processed: Map.get(summary, :sources_processed, 0),
+        nodes_added: Map.get(summary, :nodes_added, 0),
+        relations_added: Map.get(summary, :relations_added, 0)
+      })
 
     broadcast_event(event)
     persist_event(event)
@@ -267,12 +273,13 @@ defmodule Prismatic.Evidence.Events do
   """
   @spec broadcast_graph_diff(Graph.t(), map()) :: :ok
   def broadcast_graph_diff(%Graph{} = graph, diff) do
-    event = build_event(:graph_diff, graph, %{
-      added_nodes: Map.get(diff, :added_nodes, []),
-      removed_nodes: Map.get(diff, :removed_nodes, []),
-      node_count_change: Map.get(diff, :node_count_change, 0),
-      relation_count_change: Map.get(diff, :relation_count_change, 0)
-    })
+    event =
+      build_event(:graph_diff, graph, %{
+        added_nodes: Map.get(diff, :added_nodes, []),
+        removed_nodes: Map.get(diff, :removed_nodes, []),
+        node_count_change: Map.get(diff, :node_count_change, 0),
+        relation_count_change: Map.get(diff, :relation_count_change, 0)
+      })
 
     broadcast_event(event)
     persist_event(event)
@@ -386,9 +393,7 @@ defmodule Prismatic.Evidence.Events do
       Phoenix.PubSub.broadcast(@pubsub, topic, {:evidence_event, event})
     end)
 
-    Logger.debug(
-      "[Evidence.Events] Broadcasted #{event.type} for graph #{event.graph_id}"
-    )
+    Logger.debug("[Evidence.Events] Broadcasted #{event.type} for graph #{event.graph_id}")
 
     :ok
   end
@@ -396,7 +401,8 @@ defmodule Prismatic.Evidence.Events do
   @spec persist_event(event()) :: :ok
   defp persist_event(event) do
     # Store in Blackboard for replay capability
-    frame_id = "evidence_event:#{event.investigation_id}:#{event.type}:#{System.unique_integer([:positive])}"
+    frame_id =
+      "evidence_event:#{event.investigation_id}:#{event.type}:#{System.unique_integer([:positive])}"
 
     blackboard_data = %{
       type: :evidence_event,

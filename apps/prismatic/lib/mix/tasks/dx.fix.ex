@@ -82,7 +82,7 @@ defmodule Mix.Tasks.Dx.Fix do
     Mix.shell().info("═══════════════════════════════════════════════════════════════════")
     Mix.shell().info("")
 
-    if opts[:apply] do
+    if Map.get(opts, :apply) do
       Mix.shell().info("Mode: APPLY (changes will be made)")
     else
       Mix.shell().info("Mode: DRY-RUN (no changes, use --apply to fix)")
@@ -95,7 +95,7 @@ defmodule Mix.Tasks.Dx.Fix do
 
     # Run fixes
     results =
-      case opts[:category] do
+      case Map.get(opts, :category) do
         nil ->
           run_all_fixes(files, opts)
 
@@ -110,7 +110,7 @@ defmodule Mix.Tasks.Dx.Fix do
     # Exit code
     cond do
       results.errors > 0 -> 2
-      results.fixes_available > 0 && !opts[:apply] -> 1
+      results.fixes_available > 0 && !Map.get(opts, :apply) -> 1
       true -> 0
     end
   end
@@ -139,7 +139,7 @@ defmodule Mix.Tasks.Dx.Fix do
   # ===========================================================================
 
   defp get_target_files(opts) do
-    case opts[:file] do
+    case Map.get(opts, :file) do
       nil ->
         Path.wildcard("apps/*/lib/**/*.ex") ++
           Path.wildcard("lib/**/*.ex")
@@ -226,7 +226,7 @@ defmodule Mix.Tasks.Dx.Fix do
 
       Mix.shell().info("│ Found #{length(unformatted)} unformatted files")
 
-      if opts[:apply] do
+      if Map.get(opts, :apply) do
         System.cmd("mix", ["format"], stderr_to_stdout: true)
         Mix.shell().info("│ ✅ Applied formatting to #{length(unformatted)} files")
         %{fixes_applied: length(unformatted), fixes_available: 0, errors: 0}
@@ -270,7 +270,7 @@ defmodule Mix.Tasks.Dx.Fix do
     else
       Mix.shell().info("│ Found #{length(fixes)} unused variables")
 
-      if opts[:apply] do
+      if Map.get(opts, :apply) do
         applied = apply_unused_variable_fixes(fixes, opts)
         Mix.shell().info("│ ✅ Fixed #{applied} unused variables")
         %{fixes_applied: applied, fixes_available: 0, errors: 0}
@@ -315,7 +315,7 @@ defmodule Mix.Tasks.Dx.Fix do
     fixes
     |> Enum.group_by(fn {file, _, _} -> file end)
     |> Enum.reduce(0, fn {file, file_fixes}, acc ->
-      if opts[:backup] do
+      if Map.get(opts, :backup) do
         File.cp!(file, "#{file}.bak")
       end
 
@@ -360,7 +360,7 @@ defmodule Mix.Tasks.Dx.Fix do
     else
       Mix.shell().info("│ Found #{length(fixes)} missing @impl annotations")
 
-      if opts[:apply] do
+      if Map.get(opts, :apply) do
         applied = apply_impl_fixes(fixes, opts)
         Mix.shell().info("│ ✅ Added #{applied} @impl annotations")
         %{fixes_applied: applied, fixes_available: 0, errors: 0}
@@ -428,7 +428,7 @@ defmodule Mix.Tasks.Dx.Fix do
     fixes
     |> Enum.group_by(fn {file, _, _} -> file end)
     |> Enum.reduce(0, fn {file, file_fixes}, acc ->
-      if opts[:backup] do
+      if Map.get(opts, :backup) do
         File.cp!(file, "#{file}.bak")
       end
 
@@ -474,7 +474,7 @@ defmodule Mix.Tasks.Dx.Fix do
     else
       Mix.shell().info("│ Found #{length(fixes)} unsafe map access patterns")
 
-      if opts[:apply] do
+      if Map.get(opts, :apply) do
         applied = apply_unsafe_map_fixes(fixes, opts)
         Mix.shell().info("│ ✅ Fixed #{applied} unsafe map access patterns")
         %{fixes_applied: applied, fixes_available: 0, errors: 0}
@@ -516,7 +516,7 @@ defmodule Mix.Tasks.Dx.Fix do
     fixes
     |> Enum.group_by(fn {file, _, _} -> file end)
     |> Enum.reduce(0, fn {file, file_fixes}, acc ->
-      if opts[:backup] do
+      if Map.get(opts, :backup) do
         File.cp!(file, "#{file}.bak")
       end
 
@@ -569,7 +569,7 @@ defmodule Mix.Tasks.Dx.Fix do
     else
       Mix.shell().info("│ Found #{length(fixes)} GenServer calls without timeout")
 
-      if opts[:apply] do
+      if Map.get(opts, :apply) do
         applied = apply_timeout_fixes(fixes, opts)
         Mix.shell().info("│ ✅ Added timeouts to #{applied} GenServer calls")
         %{fixes_applied: applied, fixes_available: 0, errors: 0}
@@ -602,7 +602,7 @@ defmodule Mix.Tasks.Dx.Fix do
     fixes
     |> Enum.group_by(fn {file, _, _} -> file end)
     |> Enum.reduce(0, fn {file, file_fixes}, acc ->
-      if opts[:backup] do
+      if Map.get(opts, :backup) do
         File.cp!(file, "#{file}.bak")
       end
 
@@ -641,7 +641,7 @@ defmodule Mix.Tasks.Dx.Fix do
     Mix.shell().info("═══════════════════════════════════════════════════════════════════")
     Mix.shell().info("")
 
-    if opts[:apply] do
+    if Map.get(opts, :apply) do
       Mix.shell().info("  Fixes Applied:   #{results.fixes_applied}")
     else
       Mix.shell().info("  Fixes Available: #{results.fixes_available}")

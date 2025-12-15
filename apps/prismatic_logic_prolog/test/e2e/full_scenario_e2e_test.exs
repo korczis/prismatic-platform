@@ -31,6 +31,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:compound, :person, [{:atom, :bob}]},
         {:compound, :person, [{:atom, :charlie}]}
       ]
+
       Enum.each(facts, &PrismaticLogicProlog.assert(kb, &1))
 
       # Query
@@ -111,6 +112,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       PrismaticLogicProlog.assert(kb, {:compound, :human, [{:atom, :socrates}]})
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :mortal, [{:var, "X"}]},
@@ -118,7 +120,10 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       )
 
       assert PrismaticLogicProlog.exists?(kb, {:compound, :human, [{:atom, :socrates}]})
-      assert PrismaticLogicProlog.exists?(kb, {:compound, :mortal, [{:atom, :socrates}]}, max_depth: 5)
+
+      assert PrismaticLogicProlog.exists?(kb, {:compound, :mortal, [{:atom, :socrates}]},
+               max_depth: 5
+             )
 
       GenServer.stop(kb)
     end
@@ -144,6 +149,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       assert length(solutions) == 10
 
       values = Enum.map(solutions, fn s -> s["N"] end)
+
       for i <- 1..10 do
         assert {:number, i} in values
       end
@@ -187,13 +193,16 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       PrismaticLogicProlog.assert(kb, {:compound, :bird, [{:atom, :tweety}]})
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :can_fly, [{:var, "X"}]},
         [{:compound, :bird, [{:var, "X"}]}]
       )
 
-      assert PrismaticLogicProlog.exists?(kb, {:compound, :can_fly, [{:atom, :tweety}]}, max_depth: 5)
+      assert PrismaticLogicProlog.exists?(kb, {:compound, :can_fly, [{:atom, :tweety}]},
+               max_depth: 5
+             )
 
       GenServer.stop(kb)
     end
@@ -210,13 +219,16 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:compound, :warm_blooded, [{:var, "X"}]},
         [{:compound, :mammal, [{:var, "X"}]}]
       )
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :homeotherm, [{:var, "X"}]},
         [{:compound, :warm_blooded, [{:var, "X"}]}]
       )
 
-      assert PrismaticLogicProlog.exists?(kb, {:compound, :homeotherm, [{:atom, :dog}]}, max_depth: 10)
+      assert PrismaticLogicProlog.exists?(kb, {:compound, :homeotherm, [{:atom, :dog}]},
+               max_depth: 10
+             )
 
       GenServer.stop(kb)
     end
@@ -231,6 +243,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:charlie, :david},
         {:david, :eve}
       ]
+
       for {parent, child} <- parents do
         PrismaticLogicProlog.assert(kb, {:compound, :parent, [{:atom, parent}, {:atom, child}]})
       end
@@ -241,6 +254,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:compound, :ancestor, [{:var, "X"}, {:var, "Y"}]},
         [{:compound, :parent, [{:var, "X"}, {:var, "Y"}]}]
       )
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :ancestor, [{:var, "X"}, {:var, "Z"}]},
@@ -252,18 +266,21 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
 
       # Alice is ancestor of Eve through chain
       assert PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :ancestor, [{:atom, :alice}, {:atom, :eve}]},
-        max_depth: 20
-      )
+               kb,
+               {:compound, :ancestor, [{:atom, :alice}, {:atom, :eve}]},
+               max_depth: 20
+             )
 
       # All ancestors of Eve
-      ancestors = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :ancestor, [{:var, "X"}, {:atom, :eve}]},
-        max_depth: 20
-      )
-      assert length(ancestors) == 4  # alice, bob, charlie, david
+      ancestors =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :ancestor, [{:var, "X"}, {:atom, :eve}]},
+          max_depth: 20
+        )
+
+      # alice, bob, charlie, david
+      assert length(ancestors) == 4
 
       GenServer.stop(kb)
     end
@@ -286,7 +303,9 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         ]
       )
 
-      assert PrismaticLogicProlog.exists?(kb, {:compound, :eligible, [{:atom, :john}]}, max_depth: 10)
+      assert PrismaticLogicProlog.exists?(kb, {:compound, :eligible, [{:atom, :john}]},
+               max_depth: 10
+             )
 
       GenServer.stop(kb)
     end
@@ -300,15 +319,18 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:alice, :david},
         {:bob, :eve}
       ]
+
       for {a, b} <- friends do
         PrismaticLogicProlog.assert(kb, {:compound, :friend, [{:atom, a}, {:atom, b}]})
       end
 
       # Find all friends of Alice
-      solutions = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :friend, [{:atom, :alice}, {:var, "F"}]}
-      )
+      solutions =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :friend, [{:atom, :alice}, {:var, "F"}]}
+        )
+
       assert length(solutions) == 3
 
       GenServer.stop(kb)
@@ -318,6 +340,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       edges = [{:a, :b}, {:b, :c}, {:c, :d}, {:d, :e}]
+
       for {from, to} <- edges do
         PrismaticLogicProlog.assert(kb, {:compound, :edge, [{:atom, from}, {:atom, to}]})
       end
@@ -328,6 +351,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:compound, :path, [{:var, "X"}, {:var, "Y"}]},
         [{:compound, :edge, [{:var, "X"}, {:var, "Y"}]}]
       )
+
       # path(X,Z) :- edge(X,Y), path(Y,Z).
       PrismaticLogicProlog.assert_rule(
         kb,
@@ -340,10 +364,10 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
 
       # a can reach e
       assert PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :path, [{:atom, :a}, {:atom, :e}]},
-        max_depth: 20
-      )
+               kb,
+               {:compound, :path, [{:atom, :a}, {:atom, :e}]},
+               max_depth: 20
+             )
 
       GenServer.stop(kb)
     end
@@ -353,15 +377,18 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
 
       # reflexive pairs
       pairs = [:a, :b, :c]
+
       for p <- pairs do
         PrismaticLogicProlog.assert(kb, {:compound, :same, [{:atom, p}, {:atom, p}]})
       end
 
       # Find where X = Y
-      solutions = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :same, [{:var, "X"}, {:var, "X"}]}
-      )
+      solutions =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :same, [{:var, "X"}, {:var, "X"}]}
+        )
+
       assert length(solutions) == 3
 
       GenServer.stop(kb)
@@ -381,8 +408,11 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         [{:compound, :citizen, [{:var, "X"}, {:atom, :usa}]}]
       )
 
-      solutions = PrismaticLogicProlog.find_all(kb, {:compound, :us_citizen, [{:var, "X"}]}, max_depth: 5)
-      assert length(solutions) == 2  # john and bob
+      solutions =
+        PrismaticLogicProlog.find_all(kb, {:compound, :us_citizen, [{:var, "X"}]}, max_depth: 5)
+
+      # john and bob
+      assert length(solutions) == 2
 
       GenServer.stop(kb)
     end
@@ -400,12 +430,14 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:compound, :pet, [{:var, "X"}]},
         [{:compound, :dog, [{:var, "X"}]}]
       )
+
       # pet(X) :- cat(X).
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :pet, [{:var, "X"}]},
         [{:compound, :cat, [{:var, "X"}]}]
       )
+
       # pet(X) :- bird(X).
       PrismaticLogicProlog.assert_rule(
         kb,
@@ -413,7 +445,9 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         [{:compound, :bird, [{:var, "X"}]}]
       )
 
-      solutions = PrismaticLogicProlog.find_all(kb, {:compound, :pet, [{:var, "X"}]}, max_depth: 5)
+      solutions =
+        PrismaticLogicProlog.find_all(kb, {:compound, :pet, [{:var, "X"}]}, max_depth: 5)
+
       assert length(solutions) == 3
 
       GenServer.stop(kb)
@@ -423,32 +457,49 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       # employee(person(name(john), dept(sales))).
-      PrismaticLogicProlog.assert(kb, {:compound, :employee, [
-        {:compound, :person, [
-          {:compound, :name, [{:atom, :john}]},
-          {:compound, :dept, [{:atom, :sales}]}
-        ]}
-      ]})
-      PrismaticLogicProlog.assert(kb, {:compound, :employee, [
-        {:compound, :person, [
-          {:compound, :name, [{:atom, :alice}]},
-          {:compound, :dept, [{:atom, :engineering}]}
-        ]}
-      ]})
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :employee,
+         [
+           {:compound, :person,
+            [
+              {:compound, :name, [{:atom, :john}]},
+              {:compound, :dept, [{:atom, :sales}]}
+            ]}
+         ]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :employee,
+         [
+           {:compound, :person,
+            [
+              {:compound, :name, [{:atom, :alice}]},
+              {:compound, :dept, [{:atom, :engineering}]}
+            ]}
+         ]}
+      )
 
       # in_sales(X) :- employee(person(name(X), dept(sales))).
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :in_sales, [{:var, "X"}]},
-        [{:compound, :employee, [
-          {:compound, :person, [
-            {:compound, :name, [{:var, "X"}]},
-            {:compound, :dept, [{:atom, :sales}]}
-          ]}
-        ]}]
+        [
+          {:compound, :employee,
+           [
+             {:compound, :person,
+              [
+                {:compound, :name, [{:var, "X"}]},
+                {:compound, :dept, [{:atom, :sales}]}
+              ]}
+           ]}
+        ]
       )
 
-      solutions = PrismaticLogicProlog.find_all(kb, {:compound, :in_sales, [{:var, "X"}]}, max_depth: 5)
+      solutions =
+        PrismaticLogicProlog.find_all(kb, {:compound, :in_sales, [{:var, "X"}]}, max_depth: 5)
+
       assert length(solutions) == 1
       assert hd(solutions)["X"] == {:atom, :john}
 
@@ -465,8 +516,16 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       # Database-like scenario
-      PrismaticLogicProlog.assert(kb, {:compound, :order, [{:atom, :o1}, {:atom, :c1}, {:number, 100}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :order, [{:atom, :o2}, {:atom, :c2}, {:number, 200}]})
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :order, [{:atom, :o1}, {:atom, :c1}, {:number, 100}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :order, [{:atom, :o2}, {:atom, :c2}, {:number, 200}]}
+      )
+
       PrismaticLogicProlog.assert(kb, {:compound, :customer, [{:atom, :c1}, {:atom, :alice}]})
       PrismaticLogicProlog.assert(kb, {:compound, :customer, [{:atom, :c2}, {:atom, :bob}]})
 
@@ -482,11 +541,13 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         ]
       )
 
-      solutions = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :order_with_name, [{:var, "O"}, {:var, "N"}, {:var, "A"}]},
-        max_depth: 10
-      )
+      solutions =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :order_with_name, [{:var, "O"}, {:var, "N"}, {:var, "A"}]},
+          max_depth: 10
+        )
+
       assert length(solutions) == 2
 
       GenServer.stop(kb)
@@ -496,22 +557,35 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       # Same person at different locations
-      PrismaticLogicProlog.assert(kb, {:compound, :at, [{:atom, :john}, {:atom, :office}, {:number, 9}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :at, [{:atom, :john}, {:atom, :home}, {:number, 18}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :at, [{:atom, :alice}, {:atom, :office}, {:number, 10}]})
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :at, [{:atom, :john}, {:atom, :office}, {:number, 9}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :at, [{:atom, :john}, {:atom, :home}, {:number, 18}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :at, [{:atom, :alice}, {:atom, :office}, {:number, 10}]}
+      )
 
       # Find person who was at two different locations
       # moved(P, L1, L2) :- at(P, L1, T1), at(P, L2, T2), L1 \= L2.
       # We can simulate this by querying and filtering
-      solutions = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :at, [{:var, "P"}, {:var, "L"}, {:var, "T"}]}
-      )
+      solutions =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :at, [{:var, "P"}, {:var, "L"}, {:var, "T"}]}
+        )
 
       # Group by person and count locations
       by_person = Enum.group_by(solutions, fn s -> s["P"] end)
       movers = Enum.filter(by_person, fn {_p, locs} -> length(locs) > 1 end)
-      assert length(movers) == 1  # john
+      # john
+      assert length(movers) == 1
 
       GenServer.stop(kb)
     end
@@ -527,15 +601,20 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:apr, 1500},
         {:may, 900}
       ]
+
       for {month, amount} <- sales do
         PrismaticLogicProlog.assert(kb, {:compound, :sale, [{:atom, month}, {:number, amount}]})
       end
 
-      all_sales = PrismaticLogicProlog.find_all(kb, {:compound, :sale, [{:var, "M"}, {:var, "A"}]})
-      total = Enum.reduce(all_sales, 0, fn s, acc ->
-        {:number, a} = s["A"]
-        acc + a
-      end)
+      all_sales =
+        PrismaticLogicProlog.find_all(kb, {:compound, :sale, [{:var, "M"}, {:var, "A"}]})
+
+      total =
+        Enum.reduce(all_sales, 0, fn s, acc ->
+          {:number, a} = s["A"]
+          acc + a
+        end)
+
       assert total == 5400
 
       GenServer.stop(kb)
@@ -555,11 +634,13 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       # Find customers with at least one order
       all_customers = PrismaticLogicProlog.find_all(kb, {:compound, :customer, [{:var, "C"}]})
 
-      with_orders = Enum.filter(all_customers, fn sol ->
-        PrismaticLogicProlog.exists?(kb, {:compound, :order, [{:var, "_O"}, sol["C"]]})
-      end)
+      with_orders =
+        Enum.filter(all_customers, fn sol ->
+          PrismaticLogicProlog.exists?(kb, {:compound, :order, [{:var, "_O"}, sol["C"]]})
+        end)
 
-      assert length(with_orders) == 2  # c1 and c2
+      # c1 and c2
+      assert length(with_orders) == 2
 
       GenServer.stop(kb)
     end
@@ -569,6 +650,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
 
       # Graph with a cycle: a -> b -> c -> a
       edges = [{:a, :b}, {:b, :c}, {:c, :a}, {:c, :d}]
+
       for {from, to} <- edges do
         PrismaticLogicProlog.assert(kb, {:compound, :edge, [{:atom, from}, {:atom, to}]})
       end
@@ -579,6 +661,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:compound, :reachable, [{:var, "X"}, {:var, "Y"}]},
         [{:compound, :edge, [{:var, "X"}, {:var, "Y"}]}]
       )
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :reachable, [{:var, "X"}, {:var, "Z"}]},
@@ -589,11 +672,13 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       )
 
       # Can a reach itself? (cycle detection)
-      has_cycle = PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :reachable, [{:atom, :a}, {:atom, :a}]},
-        max_depth: 10
-      )
+      has_cycle =
+        PrismaticLogicProlog.exists?(
+          kb,
+          {:compound, :reachable, [{:atom, :a}, {:atom, :a}]},
+          max_depth: 10
+        )
+
       assert has_cycle
 
       GenServer.stop(kb)
@@ -613,6 +698,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:compound, :friend, [{:var, "X"}, {:var, "Y"}]},
         [{:compound, :knows, [{:var, "X"}, {:var, "Y"}]}]
       )
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :friend, [{:var, "X"}, {:var, "Y"}]},
@@ -621,10 +707,10 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
 
       # bob is friend of alice (reverse direction)
       assert PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :friend, [{:atom, :bob}, {:atom, :alice}]},
-        max_depth: 5
-      )
+               kb,
+               {:compound, :friend, [{:atom, :bob}, {:atom, :alice}]},
+               max_depth: 5
+             )
 
       GenServer.stop(kb)
     end
@@ -639,18 +725,22 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:tablet, 300},
         {:headphones, 50}
       ]
+
       for {name, price} <- products do
         PrismaticLogicProlog.assert(kb, {:compound, :product, [{:atom, name}, {:number, price}]})
       end
 
       # Find expensive products (>= 500)
       all = PrismaticLogicProlog.find_all(kb, {:compound, :product, [{:var, "N"}, {:var, "P"}]})
-      expensive = Enum.filter(all, fn s ->
-        {:number, p} = s["P"]
-        p >= 500
-      end)
 
-      assert length(expensive) == 2  # laptop and phone
+      expensive =
+        Enum.filter(all, fn s ->
+          {:number, p} = s["P"]
+          p >= 500
+        end)
+
+      # laptop and phone
+      assert length(expensive) == 2
 
       GenServer.stop(kb)
     end
@@ -668,6 +758,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:manager1, :emp1},
         {:manager1, :emp2}
       ]
+
       for {boss, sub} <- reports do
         PrismaticLogicProlog.assert(kb, {:compound, :reports_to, [{:atom, sub}, {:atom, boss}]})
       end
@@ -678,6 +769,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:compound, :under, [{:var, "X"}, {:var, "Y"}]},
         [{:compound, :reports_to, [{:var, "X"}, {:var, "Y"}]}]
       )
+
       PrismaticLogicProlog.assert_rule(
         kb,
         {:compound, :under, [{:var, "X"}, {:var, "Z"}]},
@@ -688,11 +780,13 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       )
 
       # All people under CEO
-      under_ceo = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :under, [{:var, "X"}, {:atom, :ceo}]},
-        max_depth: 20
-      )
+      under_ceo =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :under, [{:var, "X"}, {:atom, :ceo}]},
+          max_depth: 20
+        )
+
       assert length(under_ceo) == 7
 
       GenServer.stop(kb)
@@ -702,22 +796,37 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
       # Room bookings
-      PrismaticLogicProlog.assert(kb, {:compound, :booked, [{:atom, :room1}, {:number, 9}, {:number, 10}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :booked, [{:atom, :room1}, {:number, 10}, {:number, 11}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :booked, [{:atom, :room1}, {:number, 14}, {:number, 15}]})
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :booked, [{:atom, :room1}, {:number, 9}, {:number, 10}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :booked, [{:atom, :room1}, {:number, 10}, {:number, 11}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :booked, [{:atom, :room1}, {:number, 14}, {:number, 15}]}
+      )
 
       # Check if 9-10 slot is taken
-      is_taken = PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :booked, [{:atom, :room1}, {:number, 9}, {:var, "_E"}]}
-      )
+      is_taken =
+        PrismaticLogicProlog.exists?(
+          kb,
+          {:compound, :booked, [{:atom, :room1}, {:number, 9}, {:var, "_E"}]}
+        )
+
       assert is_taken
 
       # Check if 11-12 slot is available
-      is_available_11 = not PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :booked, [{:atom, :room1}, {:number, 11}, {:var, "_E"}]}
-      )
+      is_available_11 =
+        not PrismaticLogicProlog.exists?(
+          kb,
+          {:compound, :booked, [{:atom, :room1}, {:number, 11}, {:var, "_E"}]}
+        )
+
       assert is_available_11
 
       GenServer.stop(kb)
@@ -733,16 +842,21 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         {:approved, 3},
         {:completed, 4}
       ]
+
       for {event, time} <- events do
         PrismaticLogicProlog.assert(kb, {:compound, :event, [{:atom, event}, {:number, time}]})
       end
 
       # Verify sequence
-      all_events = PrismaticLogicProlog.find_all(kb, {:compound, :event, [{:var, "E"}, {:var, "T"}]})
-      times = Enum.map(all_events, fn s ->
-        {:number, t} = s["T"]
-        t
-      end) |> Enum.sort()
+      all_events =
+        PrismaticLogicProlog.find_all(kb, {:compound, :event, [{:var, "E"}, {:var, "T"}]})
+
+      times =
+        Enum.map(all_events, fn s ->
+          {:number, t} = s["T"]
+          t
+        end)
+        |> Enum.sort()
 
       assert times == [1, 2, 3, 4]
 
@@ -760,11 +874,15 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
 
       for i <- 1..100, do: PrismaticLogicProlog.assert(kb, {:compound, :item, [{:number, i}]})
 
-      results = 1..10
-      |> Task.async_stream(fn _ ->
-        PrismaticLogicProlog.find_all(kb, {:compound, :item, [{:var, "X"}]})
-      end, max_concurrency: 10)
-      |> Enum.map(fn {:ok, res} -> res end)
+      results =
+        1..10
+        |> Task.async_stream(
+          fn _ ->
+            PrismaticLogicProlog.find_all(kb, {:compound, :item, [{:var, "X"}]})
+          end,
+          max_concurrency: 10
+        )
+        |> Enum.map(fn {:ok, res} -> res end)
 
       assert Enum.all?(results, fn r -> length(r) == 100 end)
 
@@ -799,11 +917,18 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
 
       for i <- 1..200, do: PrismaticLogicProlog.assert(kb, {:compound, :stress, [{:number, i}]})
 
-      results = 1..100
-      |> Task.async_stream(fn _ ->
-        PrismaticLogicProlog.exists?(kb, {:compound, :stress, [{:number, :rand.uniform(200)}]})
-      end, max_concurrency: 50)
-      |> Enum.map(fn {:ok, res} -> res end)
+      results =
+        1..100
+        |> Task.async_stream(
+          fn _ ->
+            PrismaticLogicProlog.exists?(
+              kb,
+              {:compound, :stress, [{:number, :rand.uniform(200)}]}
+            )
+          end,
+          max_concurrency: 50
+        )
+        |> Enum.map(fn {:ok, res} -> res end)
 
       assert Enum.all?(results, & &1)
 
@@ -815,7 +940,11 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
 
       # Setup family tree
       for i <- 1..10, j <- (i * 10)..(i * 10 + 5) do
-        PrismaticLogicProlog.assert(kb, {:compound, :parent, [{:atom, String.to_atom("p#{i}")}, {:atom, String.to_atom("c#{j}")}]})
+        PrismaticLogicProlog.assert(
+          kb,
+          {:compound, :parent,
+           [{:atom, String.to_atom("p#{i}")}, {:atom, String.to_atom("c#{j}")}]}
+        )
       end
 
       PrismaticLogicProlog.assert_rule(
@@ -824,12 +953,19 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         [{:compound, :parent, [{:var, "X"}, {:var, "_Y"}]}]
       )
 
-      results = 1..20
-      |> Task.async_stream(fn i ->
-        parent = String.to_atom("p#{rem(i, 10) + 1}")
-        PrismaticLogicProlog.exists?(kb, {:compound, :has_child, [{:atom, parent}]}, max_depth: 5)
-      end, max_concurrency: 20)
-      |> Enum.map(fn {:ok, res} -> res end)
+      results =
+        1..20
+        |> Task.async_stream(
+          fn i ->
+            parent = String.to_atom("p#{rem(i, 10) + 1}")
+
+            PrismaticLogicProlog.exists?(kb, {:compound, :has_child, [{:atom, parent}]},
+              max_depth: 5
+            )
+          end,
+          max_concurrency: 20
+        )
+        |> Enum.map(fn {:ok, res} -> res end)
 
       assert Enum.all?(results, & &1)
 
@@ -837,19 +973,22 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
     end
 
     test "isolated knowledge bases under concurrency" do
-      kbs = for _ <- 1..5 do
-        {:ok, kb} = PrismaticLogicProlog.start_link()
-        kb
-      end
+      kbs =
+        for _ <- 1..5 do
+          {:ok, kb} = PrismaticLogicProlog.start_link()
+          kb
+        end
 
-      tasks = Enum.map(Enum.with_index(kbs), fn {kb, idx} ->
-        Task.async(fn ->
-          for i <- 1..100 do
-            PrismaticLogicProlog.assert(kb, {:compound, :data, [{:number, idx * 1000 + i}]})
-          end
-          PrismaticLogicProlog.count(kb, {:compound, :data, [{:var, "X"}]})
+      tasks =
+        Enum.map(Enum.with_index(kbs), fn {kb, idx} ->
+          Task.async(fn ->
+            for i <- 1..100 do
+              PrismaticLogicProlog.assert(kb, {:compound, :data, [{:number, idx * 1000 + i}]})
+            end
+
+            PrismaticLogicProlog.count(kb, {:compound, :data, [{:var, "X"}]})
+          end)
         end)
-      end)
 
       counts = Task.await_many(tasks, 10_000)
       assert Enum.all?(counts, fn c -> c == 100 end)
@@ -864,23 +1003,27 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       for i <- 1..50, do: PrismaticLogicProlog.assert(kb, {:compound, :initial, [{:number, i}]})
 
       # Concurrent operations
-      writer = Task.async(fn ->
-        for i <- 51..100 do
-          PrismaticLogicProlog.assert(kb, {:compound, :added, [{:number, i}]})
-          Process.sleep(1)
-        end
-        :done
-      end)
-
-      readers = for _ <- 1..5 do
+      writer =
         Task.async(fn ->
-          for _ <- 1..10 do
-            PrismaticLogicProlog.count(kb, {:compound, :initial, [{:var, "X"}]})
-            Process.sleep(2)
+          for i <- 51..100 do
+            PrismaticLogicProlog.assert(kb, {:compound, :added, [{:number, i}]})
+            Process.sleep(1)
           end
+
           :done
         end)
-      end
+
+      readers =
+        for _ <- 1..5 do
+          Task.async(fn ->
+            for _ <- 1..10 do
+              PrismaticLogicProlog.count(kb, {:compound, :initial, [{:var, "X"}]})
+              Process.sleep(2)
+            end
+
+            :done
+          end)
+        end
 
       assert Task.await(writer) == :done
       assert Enum.all?(Task.await_many(readers), fn r -> r == :done end)
@@ -893,12 +1036,16 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
 
       for i <- 1..500, do: PrismaticLogicProlog.assert(kb, {:compound, :record, [{:number, i}]})
 
-      results = 1..50
-      |> Task.async_stream(fn _ ->
-        {:ok, sol} = PrismaticLogicProlog.find_first(kb, {:compound, :record, [{:var, "X"}]})
-        sol
-      end, max_concurrency: 50)
-      |> Enum.map(fn {:ok, res} -> res end)
+      results =
+        1..50
+        |> Task.async_stream(
+          fn _ ->
+            {:ok, sol} = PrismaticLogicProlog.find_first(kb, {:compound, :record, [{:var, "X"}]})
+            sol
+          end,
+          max_concurrency: 50
+        )
+        |> Enum.map(fn {:ok, res} -> res end)
 
       assert length(results) == 50
       assert Enum.all?(results, fn r -> Map.has_key?(r, "X") end)
@@ -909,16 +1056,18 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
     test "concurrent stream consumption" do
       {:ok, kb} = PrismaticLogicProlog.start_link()
 
-      for i <- 1..1000, do: PrismaticLogicProlog.assert(kb, {:compound, :streamed, [{:number, i}]})
+      for i <- 1..1000,
+          do: PrismaticLogicProlog.assert(kb, {:compound, :streamed, [{:number, i}]})
 
-      tasks = for take_count <- [10, 20, 30, 50, 100] do
-        Task.async(fn ->
-          kb
-          |> PrismaticLogicProlog.query({:compound, :streamed, [{:var, "X"}]})
-          |> Enum.take(take_count)
-          |> length()
-        end)
-      end
+      tasks =
+        for take_count <- [10, 20, 30, 50, 100] do
+          Task.async(fn ->
+            kb
+            |> PrismaticLogicProlog.query({:compound, :streamed, [{:var, "X"}]})
+            |> Enum.take(take_count)
+            |> length()
+          end)
+        end
 
       results = Task.await_many(tasks)
       assert results == [10, 20, 30, 50, 100]
@@ -941,11 +1090,12 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
         [{:compound, :base, [{:var, "X"}]}]
       )
 
-      tasks = for _ <- 1..20 do
-        Task.async(fn ->
-          PrismaticLogicProlog.find_all(kb, {:compound, :derived, [{:var, "X"}]}, max_depth: 5)
-        end)
-      end
+      tasks =
+        for _ <- 1..20 do
+          Task.async(fn ->
+            PrismaticLogicProlog.find_all(kb, {:compound, :derived, [{:var, "X"}]}, max_depth: 5)
+          end)
+        end
 
       results = Task.await_many(tasks, 10_000)
       assert Enum.all?(results, fn r -> length(r) == 100 end)
@@ -959,6 +1109,7 @@ defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
       # Rapid fire operations
       for i <- 1..500 do
         PrismaticLogicProlog.assert(kb, {:compound, :rapid, [{:number, i}]})
+
         if rem(i, 50) == 0 do
           count = PrismaticLogicProlog.count(kb, {:compound, :rapid, [{:var, "X"}]})
           assert count >= i

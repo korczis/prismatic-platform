@@ -28,7 +28,8 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   # TODO: AutoCrawler modules (Orchestrator, EvidenceLedger) not yet fully implemented
   # These will be integrated when the AutoCrawler supervision tree is complete
 
-  @update_interval 2_000  # Update every 2 seconds
+  # Update every 2 seconds
+  @update_interval 2_000
 
   # Memory Safety CASCADE: Safe atom conversion whitelists
   @action_whitelist %{
@@ -82,6 +83,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
     case Map.get(@action_whitelist, action) do
       nil ->
         {:noreply, put_flash(socket, :error, "Invalid action: #{action}")}
+
       _action_atom ->
         # TODO: Enable when AutoCrawler.Orchestrator is available
         {:noreply, put_flash(socket, :warning, "AutoCrawler not yet available")}
@@ -142,72 +144,70 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
                   system_status_class(@system_stats)
                 ]}>
                   <span class="w-2 h-2 bg-current rounded-full mr-1.5"></span>
-                  <%= system_status_text(@system_stats) %>
+                  {system_status_text(@system_stats)}
                 </span>
               </div>
             </div>
-
-            <!-- Controls -->
+            
+    <!-- Controls -->
             <div class="flex items-center space-x-4">
               <button
                 phx-click={show_modal("start-crawl-modal")}
                 class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
               >
-                <.icon name="hero-play" class="w-4 h-4 mr-2" />
-                Start Crawl
+                <.icon name="hero-play" class="w-4 h-4 mr-2" /> Start Crawl
               </button>
 
               <button
                 phx-click="clear_alerts"
                 class="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
               >
-                <.icon name="hero-bell-slash" class="w-4 h-4 mr-1" />
-                Clear Alerts
+                <.icon name="hero-bell-slash" class="w-4 h-4 mr-1" /> Clear Alerts
               </button>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Loading State -->
+      
+    <!-- Loading State -->
       <div :if={@loading} class="flex items-center justify-center h-64">
         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
-
-      <!-- Main Dashboard -->
+      
+    <!-- Main Dashboard -->
       <div :if={!@loading} class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Alerts -->
         <.alert_section alerts={@alerts} />
-
-        <!-- Active Runs Section -->
+        
+    <!-- Active Runs Section -->
         <div class="mb-8">
           <h2 class="text-lg font-medium text-gray-900 mb-4">Active Crawl Runs</h2>
           <.active_runs_grid runs={@active_runs} />
         </div>
-
-        <!-- Metrics Grid -->
+        
+    <!-- Metrics Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <!-- System Performance -->
           <.system_performance_card stats={@system_stats} />
-
-          <!-- ML Performance -->
+          
+    <!-- ML Performance -->
           <.ml_performance_card performance={@ml_performance} />
-
-          <!-- Evidence & Quality -->
+          
+    <!-- Evidence & Quality -->
           <.evidence_quality_card stats={@evidence_stats} />
-
-          <!-- Real-time Metrics -->
+          
+    <!-- Real-time Metrics -->
           <.realtime_metrics_card />
         </div>
-
-        <!-- Evidence Timeline -->
+        
+    <!-- Evidence Timeline -->
         <div class="mt-8">
           <h2 class="text-lg font-medium text-gray-900 mb-4">Evidence Timeline</h2>
           <.evidence_timeline_chart />
         </div>
       </div>
-
-      <!-- Modals -->
+      
+    <!-- Modals -->
       <.modal id="start-crawl-modal">
         <.start_crawl_form />
       </.modal>
@@ -230,8 +230,8 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
             <div class="mt-2 text-sm text-yellow-700">
               <ul class="list-disc list-inside space-y-1">
                 <li :for={alert <- @alerts}>
-                  <%= alert.message %>
-                  <span class="text-xs text-yellow-600">(<%= alert.timestamp %>)</span>
+                  {alert.message}
+                  <span class="text-xs text-yellow-600">({alert.timestamp})</span>
                 </li>
               </ul>
             </div>
@@ -254,16 +254,16 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
             <div class="ml-3 w-0 flex-1">
               <dl class="text-sm">
                 <dt class="text-gray-500 truncate">Run ID</dt>
-                <dd class="font-medium text-gray-900"><%= run.run_id %></dd>
+                <dd class="font-medium text-gray-900">{run.run_id}</dd>
               </dl>
             </div>
           </div>
-
-          <!-- Progress Bar -->
+          
+    <!-- Progress Bar -->
           <div class="mt-4">
             <div class="flex items-center justify-between text-sm">
               <span class="text-gray-500">Progress</span>
-              <span class="text-gray-900"><%= run.progress %>%</span>
+              <span class="text-gray-900">{run.progress}%</span>
             </div>
             <div class="mt-1 bg-gray-200 rounded-full h-2">
               <div
@@ -273,20 +273,20 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
               </div>
             </div>
           </div>
-
-          <!-- Stats -->
+          
+    <!-- Stats -->
           <dl class="mt-4 grid grid-cols-2 gap-x-4">
             <div>
               <dt class="text-xs text-gray-500">URLs Crawled</dt>
-              <dd class="text-sm font-medium text-gray-900"><%= run.urls_crawled %></dd>
+              <dd class="text-sm font-medium text-gray-900">{run.urls_crawled}</dd>
             </div>
             <div>
               <dt class="text-xs text-gray-500">Success Rate</dt>
-              <dd class="text-sm font-medium text-gray-900"><%= run.success_rate %>%</dd>
+              <dd class="text-sm font-medium text-gray-900">{run.success_rate}%</dd>
             </div>
           </dl>
-
-          <!-- Controls -->
+          
+    <!-- Controls -->
           <div class="mt-4 flex space-x-2">
             <button
               :if={run.status in [:running, :paused]}
@@ -295,7 +295,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
               phx-value-action={if run.status == :running, do: "pause", else: "resume"}
               class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded text-xs font-medium"
             >
-              <%= if run.status == :running, do: "Pause", else: "Resume" %>
+              {if run.status == :running, do: "Pause", else: "Resume"}
             </button>
 
             <button
@@ -318,8 +318,8 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Empty State -->
+      
+    <!-- Empty State -->
       <div :if={Enum.empty?(@runs)} class="col-span-full">
         <div class="text-center py-12">
           <.icon name="hero-rectangle-stack" class="mx-auto h-12 w-12 text-gray-400" />
@@ -343,28 +343,28 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
           <div class="px-4 py-5 bg-gray-50 shadow rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Fetch Workers</dt>
             <dd class="mt-1 text-3xl font-semibold text-gray-900">
-              <%= @stats[:active_workers] || 0 %>
+              {Map.get(@stats, :active_workers, 0)}
             </dd>
           </div>
 
           <div class="px-4 py-5 bg-gray-50 shadow rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Queue Size</dt>
             <dd class="mt-1 text-3xl font-semibold text-gray-900">
-              <%= @stats[:queue_size] || 0 %>
+              {Map.get(@stats, :queue_size, 0)}
             </dd>
           </div>
 
           <div class="px-4 py-5 bg-gray-50 shadow rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Success Rate</dt>
             <dd class="mt-1 text-3xl font-semibold text-green-600">
-              <%= @stats[:success_rate] || "0.0" %>%
+              {Map.get(@stats, :success_rate, "0.0")}%
             </dd>
           </div>
 
           <div class="px-4 py-5 bg-gray-50 shadow rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Avg Response</dt>
             <dd class="mt-1 text-3xl font-semibold text-gray-900">
-              <%= @stats[:avg_response_time] || 0 %>ms
+              {Map.get(@stats, :avg_response_time, 0)}ms
             </dd>
           </div>
         </dl>
@@ -380,57 +380,57 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
           ML Model Performance
         </h3>
-
-        <!-- Page Classifier -->
+        
+    <!-- Page Classifier -->
         <div class="mb-6">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-medium text-gray-700">Page Classification</h4>
             <span class="text-sm text-green-600 font-medium">
-              <%= @performance[:page_classifier][:accuracy] || "N/A" %>% accuracy
+              {get_in(@performance, [:page_classifier, :accuracy]) || "N/A"}% accuracy
             </span>
           </div>
           <div class="mt-2 bg-gray-200 rounded-full h-2">
             <div
               class="bg-green-500 h-2 rounded-full"
-              style={"width: #{@performance[:page_classifier][:accuracy] || 0}%"}
+              style={"width: #{get_in(@performance, [:page_classifier, :accuracy]) || 0}%"}
             >
             </div>
           </div>
         </div>
-
-        <!-- Relevance Scorer -->
+        
+    <!-- Relevance Scorer -->
         <div class="mb-6">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-medium text-gray-700">Relevance Scoring</h4>
             <span class="text-sm text-blue-600 font-medium">
-              <%= @performance[:relevance_scorer][:avg_confidence] || "N/A" %> avg confidence
+              {get_in(@performance, [:relevance_scorer, :avg_confidence]) || "N/A"} avg confidence
             </span>
           </div>
           <div class="mt-2 bg-gray-200 rounded-full h-2">
             <div
               class="bg-blue-500 h-2 rounded-full"
-              style={"width: #{(@performance[:relevance_scorer][:avg_confidence] || 0) * 100}%"}
+              style={"width: #{(get_in(@performance, [:relevance_scorer, :avg_confidence]) || 0) * 100}%"}
             >
             </div>
           </div>
         </div>
-
-        <!-- Template Clustering -->
+        
+    <!-- Template Clustering -->
         <div>
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-medium text-gray-700">Template Clustering</h4>
             <span class="text-sm text-purple-600 font-medium">
-              <%= @performance[:template_clustering][:duplicate_rate] || "N/A" %>% duplicates
+              {get_in(@performance, [:template_clustering, :duplicate_rate]) || "N/A"}% duplicates
             </span>
           </div>
           <div class="mt-2 grid grid-cols-2 gap-4 text-sm">
             <div>
               <span class="text-gray-500">Templates: </span>
-              <span class="font-medium"><%= @performance[:template_clustering][:active_templates] || 0 %></span>
+              <span class="font-medium">{get_in(@performance, [:template_clustering, :active_templates]) || 0}</span>
             </div>
             <div>
               <span class="text-gray-500">Avg Cluster: </span>
-              <span class="font-medium"><%= @performance[:template_clustering][:avg_cluster_size] || 0 %></span>
+              <span class="font-medium">{get_in(@performance, [:template_clustering, :avg_cluster_size]) || 0}</span>
             </div>
           </div>
         </div>
@@ -451,23 +451,23 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
           <div class="px-4 py-5 bg-gradient-to-r from-green-50 to-blue-50 shadow rounded-lg">
             <dt class="text-sm font-medium text-gray-500">Evidence Objects</dt>
             <dd class="mt-1 text-2xl font-semibold text-gray-900">
-              <%= @stats[:total_evidence_objects] || 0 %>
+              {Map.get(@stats, :total_evidence_objects, 0)}
             </dd>
             <div class="mt-2 text-xs text-gray-500">
-              Integrity: <%= @stats[:integrity_success_rate] || "100.0" %>%
+              Integrity: {Map.get(@stats, :integrity_success_rate, "100.0")}%
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-4">
             <div class="text-center">
               <div class="text-2xl font-bold text-green-600">
-                <%= @stats[:avg_confidence_score] || "0.0" %>
+                {Map.get(@stats, :avg_confidence_score, "0.0")}
               </div>
               <div class="text-sm text-gray-500">Avg Confidence</div>
             </div>
             <div class="text-center">
               <div class="text-2xl font-bold text-blue-600">
-                <%= @stats[:verified_chains] || 0 %>
+                {Map.get(@stats, :verified_chains, 0)}
               </div>
               <div class="text-sm text-gray-500">Verified Chains</div>
             </div>
@@ -478,19 +478,19 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
             <div class="grid grid-cols-2 gap-2 text-xs">
               <div class="flex justify-between">
                 <span class="text-gray-500">Source:</span>
-                <span class="font-medium"><%= @stats[:evidence_by_type][:source] || 0 %></span>
+                <span class="font-medium">{get_in(@stats, [:evidence_by_type, :source]) || 0}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-500">Processing:</span>
-                <span class="font-medium"><%= @stats[:evidence_by_type][:processing] || 0 %></span>
+                <span class="font-medium">{get_in(@stats, [:evidence_by_type, :processing]) || 0}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-500">Decision:</span>
-                <span class="font-medium"><%= @stats[:evidence_by_type][:decision] || 0 %></span>
+                <span class="font-medium">{get_in(@stats, [:evidence_by_type, :decision]) || 0}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-500">Quality:</span>
-                <span class="font-medium"><%= @stats[:evidence_by_type][:quality] || 0 %></span>
+                <span class="font-medium">{get_in(@stats, [:evidence_by_type, :quality]) || 0}</span>
               </div>
             </div>
           </div>
@@ -547,14 +547,14 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
       <.simple_form :let={f} for={%{}} as={:crawl} phx-submit="start_crawl">
         <.input
-          field={f[:query]}
+          field={Map.get(f, :query)}
           type="text"
           label="Search Query"
           placeholder="Enter search query or starting URLs"
         />
 
         <.input
-          field={f[:max_pages]}
+          field={Map.get(f, :max_pages)}
           type="number"
           label="Max Pages"
           value="1000"
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
         />
 
         <.input
-          field={f[:max_depth]}
+          field={Map.get(f, :max_depth)}
           type="number"
           label="Max Depth"
           value="5"
@@ -572,7 +572,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
         />
 
         <.input
-          field={f[:priority]}
+          field={Map.get(f, :priority)}
           type="select"
           label="Priority"
           options={[{"High", "high"}, {"Normal", "normal"}, {"Low", "low"}]}
@@ -634,8 +634,8 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   end
 
   defp system_health(stats) do
-    success_rate = stats[:success_rate] || 0.0
-    active_workers = stats[:active_workers] || 0
+    success_rate = Map.get(stats, :success_rate, 0.0)
+    active_workers = Map.get(stats, :active_workers, 0)
 
     cond do
       success_rate < 50.0 or active_workers == 0 -> :critical
@@ -718,7 +718,8 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
     }
 
     current_alerts = socket.assigns.alerts
-    updated_alerts = [alert | current_alerts] |> Enum.take(10)  # Keep last 10 alerts
+    # Keep last 10 alerts
+    updated_alerts = Enum.take([alert | current_alerts], 10)
 
     assign(socket, :alerts, updated_alerts)
   end

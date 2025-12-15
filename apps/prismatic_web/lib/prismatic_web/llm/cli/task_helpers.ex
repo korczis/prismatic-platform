@@ -17,10 +17,10 @@ defmodule PrismaticWeb.LLM.CLI.TaskHelpers do
   @spec build_config(keyword()) :: map()
   def build_config(opts) do
     %{
-      backend: determine_backend(opts[:backend]),
-      model: opts[:model] || get_default_model(opts[:backend]),
+      backend: determine_backend(Map.get(opts, :backend)),
+      model: opts[:model] || get_default_model(Map.get(opts, :backend)),
       system_prompt: opts[:system] || default_system_prompt(),
-      temperature: opts[:temperature] || 0.7,
+      temperature: Map.get(opts, :temperature, 0.7),
       stream: Keyword.get(opts, :stream, true)
     }
   end
@@ -88,16 +88,33 @@ defmodule PrismaticWeb.LLM.CLI.TaskHelpers do
   @spec display_welcome(map()) :: :ok
   def display_welcome(config) do
     IO.puts("")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}╔══════════════════════════════════════════════════════════════╗#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}  #{IO.ANSI.magenta()}#{IO.ANSI.bright()}Prismatic LLM Chat#{IO.ANSI.reset()}                                        #{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}  Interactive CLI for local and cloud LLM backends            #{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.cyan()}#{IO.ANSI.bright()}╚══════════════════════════════════════════════════════════════╝#{IO.ANSI.reset()}")
+
+    IO.puts(
+      "#{IO.ANSI.cyan()}#{IO.ANSI.bright()}╔══════════════════════════════════════════════════════════════╗#{IO.ANSI.reset()}"
+    )
+
+    IO.puts(
+      "#{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}  #{IO.ANSI.magenta()}#{IO.ANSI.bright()}Prismatic LLM Chat#{IO.ANSI.reset()}                                        #{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}"
+    )
+
+    IO.puts(
+      "#{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}  Interactive CLI for local and cloud LLM backends            #{IO.ANSI.cyan()}#{IO.ANSI.bright()}║#{IO.ANSI.reset()}"
+    )
+
+    IO.puts(
+      "#{IO.ANSI.cyan()}#{IO.ANSI.bright()}╚══════════════════════════════════════════════════════════════╝#{IO.ANSI.reset()}"
+    )
+
     IO.puts("")
     IO.puts("  #{IO.ANSI.yellow()}Backend:#{IO.ANSI.reset()} #{format_backend(config.backend)}")
     IO.puts("  #{IO.ANSI.yellow()}Model:#{IO.ANSI.reset()}   #{config.model || "auto-detect"}")
     IO.puts("  #{IO.ANSI.yellow()}Stream:#{IO.ANSI.reset()}  #{if config.stream, do: "enabled", else: "disabled"}")
     IO.puts("")
-    IO.puts("  Type #{IO.ANSI.green()}/help#{IO.ANSI.reset()} for commands, #{IO.ANSI.green()}/quit#{IO.ANSI.reset()} to exit")
+
+    IO.puts(
+      "  Type #{IO.ANSI.green()}/help#{IO.ANSI.reset()} for commands, #{IO.ANSI.green()}/quit#{IO.ANSI.reset()} to exit"
+    )
+
     IO.puts("  #{IO.ANSI.faint()}Press Ctrl+C twice to force exit#{IO.ANSI.reset()}")
     IO.puts("")
     :ok

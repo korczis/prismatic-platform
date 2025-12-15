@@ -152,7 +152,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
   defp apply_execution_plan(opts) do
     plan = load_execution_plan(opts)
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Mix.shell().info("Loaded execution plan: #{plan.meta.plan_id}")
       Mix.shell().info("Context: #{plan.context.project}")
       Mix.shell().info("Intents: #{length(plan.intents)} changes planned")
@@ -161,7 +161,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
     # Validate execution plan
     case ExecutionPlan.validate(plan) do
       :ok ->
-        if opts[:verbose], do: Mix.shell().info("✅ Plan validation successful")
+        if Map.get(opts, :verbose), do: Mix.shell().info("✅ Plan validation successful")
 
         # Execute the plan
         execute_plan(plan, opts)
@@ -174,14 +174,16 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
 
   defp load_execution_plan(opts) do
     cond do
-      opts[:stdin] ->
-        if opts[:verbose], do: Mix.shell().info("Reading execution plan from stdin...")
+      Map.get(opts, :stdin) ->
+        if Map.get(opts, :verbose), do: Mix.shell().info("Reading execution plan from stdin...")
         json = IO.read(:stdio, :eof)
         parse_plan_json(json)
 
-      opts[:plan] ->
-        plan_file = opts[:plan]
-        if opts[:verbose], do: Mix.shell().info("Reading execution plan from #{plan_file}...")
+      Map.get(opts, :plan) ->
+        plan_file = Map.get(opts, :plan)
+
+        if Map.get(opts, :verbose),
+          do: Mix.shell().info("Reading execution plan from #{plan_file}...")
 
         unless File.exists?(plan_file) do
           Mix.shell().error("Plan file not found: #{plan_file}")
@@ -210,7 +212,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
   end
 
   defp execute_plan(plan, opts) do
-    if opts[:dry_run] do
+    if Map.get(opts, :dry_run) do
       perform_dry_run(plan, opts)
     else
       perform_real_execution(plan, opts)
@@ -238,7 +240,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
     Mix.shell().info("  4. Commit changes with descriptive message")
     Mix.shell().info("  5. Push to remote repository")
 
-    unless opts[:no_mr] do
+    unless Map.get(opts, :no_mr) do
       Mix.shell().info("  6. Create GitLab merge request")
     end
 
@@ -326,7 +328,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
     # Check if we're in a git repository
     case System.cmd("git", ["rev-parse", "--git-dir"], stderr_to_stdout: true) do
       {_output, 0} ->
-        if opts[:verbose], do: Mix.shell().info("✅ Git repository detected")
+        if Map.get(opts, :verbose), do: Mix.shell().info("✅ Git repository detected")
 
       {error, _code} ->
         Mix.shell().error("❌ Not in a Git repository: #{error}")
@@ -336,7 +338,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
     # Check for uncommitted changes
     case System.cmd("git", ["status", "--porcelain"]) do
       {"", 0} ->
-        if opts[:verbose], do: Mix.shell().info("✅ Working directory clean")
+        if Map.get(opts, :verbose), do: Mix.shell().info("✅ Working directory clean")
 
       {changes, 0} when changes != "" ->
         Mix.shell().error("❌ Working directory has uncommitted changes:")
@@ -355,7 +357,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
     validate_git_status(plan, opts)
 
     # Check GitLab configuration (if MR creation is enabled)
-    unless opts[:no_mr] do
+    unless Map.get(opts, :no_mr) do
       validate_gitlab_config(opts)
     end
 
@@ -378,7 +380,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
     end
 
     # Validate GitLab URL and project ID if provided
-    if opts[:gitlab_url] && !valid_url?(opts[:gitlab_url]) do
+    if Map.get(opts, :gitlab_url) && !valid_url?(Map.get(opts, :gitlab_url)) do
       Mix.shell().error("❌ Invalid GitLab URL: #{opts[:gitlab_url]}")
       exit(1)
     end
@@ -392,7 +394,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
       dir = Path.dirname(file_path)
 
       unless File.dir?(dir) do
-        if opts[:verbose] do
+        if Map.get(opts, :verbose) do
           Mix.shell().info("⚠️  Directory doesn't exist, will be created: #{dir}")
         end
       end
@@ -405,7 +407,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
         dir = Path.dirname(test.test_file)
 
         unless File.dir?(dir) do
-          if opts[:verbose] do
+          if Map.get(opts, :verbose) do
             Mix.shell().info("⚠️  Test directory doesn't exist, will be created: #{dir}")
           end
         end
@@ -432,7 +434,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
       Mix.shell().info("This might limit the effectiveness of code generation")
     end
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Mix.shell().info("✅ Execution limits validated")
       Mix.shell().info("  Files to modify: #{total_files} (limit: #{max_files})")
       Mix.shell().info("  Max diff size: #{max_diff} lines")

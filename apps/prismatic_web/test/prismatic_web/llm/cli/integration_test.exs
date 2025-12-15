@@ -10,8 +10,8 @@ defmodule PrismaticWeb.LLM.CLI.IntegrationTest do
 
   import ExUnit.CaptureIO
 
-  alias PrismaticWeb.LLM.CLI.Config
   alias PrismaticWeb.LLM.CLI.Commands
+  alias PrismaticWeb.LLM.CLI.Config
   alias PrismaticWeb.LLM.CLI.Session
 
   setup do
@@ -190,7 +190,8 @@ defmodule PrismaticWeb.LLM.CLI.IntegrationTest do
         end)
 
       assert output =~ "Question 1"
-      assert output =~ "..."  # Long message truncated
+      # Long message truncated
+      assert output =~ "..."
     end
 
     @tag :tmp_dir

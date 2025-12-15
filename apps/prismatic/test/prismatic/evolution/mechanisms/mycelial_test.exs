@@ -22,11 +22,12 @@ defmodule Prismatic.Evolution.Mechanisms.MycelialTest do
     end
 
     test "accepts custom configuration" do
-      assert {:ok, state} = Mycelial.init(
-        propagation_threshold: 0.8,
-        network_health_threshold: 0.9,
-        adaptation_rate: 0.5
-      )
+      assert {:ok, state} =
+               Mycelial.init(
+                 propagation_threshold: 0.8,
+                 network_health_threshold: 0.9,
+                 adaptation_rate: 0.5
+               )
 
       assert state.config.propagation_threshold == 0.8
       assert state.config.network_health_threshold == 0.9
@@ -93,7 +94,8 @@ defmodule Prismatic.Evolution.Mechanisms.MycelialTest do
       assert {:ok, evaluated} = Mycelial.evaluate(population, state)
 
       [{_, fitness1}, {_, fitness2}] = evaluated
-      assert fitness1 > fitness2  # First should be fitter
+      # First should be fitter
+      assert fitness1 > fitness2
     end
 
     test "handles nodes without patterns", %{state: state} do
@@ -114,8 +116,10 @@ defmodule Prismatic.Evolution.Mechanisms.MycelialTest do
       evaluated = [
         {%{id: "1"}, 0.9},
         {%{id: "2"}, 0.7},
-        {%{id: "3"}, 0.5},  # Below threshold
-        {%{id: "4"}, 0.4}   # Below threshold
+        # Below threshold
+        {%{id: "3"}, 0.5},
+        # Below threshold
+        {%{id: "4"}, 0.4}
       ]
 
       assert {:ok, selected} = Mycelial.select(evaluated, state)
@@ -154,7 +158,8 @@ defmodule Prismatic.Evolution.Mechanisms.MycelialTest do
 
   describe "mutate/2" do
     setup do
-      {:ok, state} = Mycelial.init(adaptation_rate: 1.0)  # Always mutate for testing
+      # Always mutate for testing
+      {:ok, state} = Mycelial.init(adaptation_rate: 1.0)
       {:ok, state: state}
     end
 
@@ -228,7 +233,8 @@ defmodule Prismatic.Evolution.Mechanisms.MycelialTest do
         %{id: "3", domain: :web, pattern: %{accuracy: 0.88, speed: 550, efficiency: 0.87}}
       ]
 
-      assert {:ok, result} = Engine.run_generations(Mycelial, population, generations: 3, quality_gates: false)
+      assert {:ok, result} =
+               Engine.run_generations(Mycelial, population, generations: 3, quality_gates: false)
 
       assert result.generations_run >= 1
       assert is_map(result.metrics)
@@ -240,25 +246,30 @@ defmodule Prismatic.Evolution.Mechanisms.MycelialTest do
       {:ok, state} = Mycelial.init([])
 
       # Population with high-fitness patterns that could produce emergence
-      population = Enum.map(1..6, fn i ->
-        %{
-          id: "node-#{i}",
-          domain: Enum.random([:osint, :storage, :web]),
-          pattern: %{accuracy: 0.8 + :rand.uniform() * 0.2},
-          fitness: 0.85 + :rand.uniform() * 0.15
-        }
-      end)
+      population =
+        Enum.map(1..6, fn i ->
+          %{
+            id: "node-#{i}",
+            domain: Enum.random([:osint, :storage, :web]),
+            pattern: %{accuracy: 0.8 + :rand.uniform() * 0.2},
+            fitness: 0.85 + :rand.uniform() * 0.15
+          }
+        end)
 
       {:ok, state: state, population: population}
     end
 
-    test "detects emergent patterns from high-fitness combinations", %{state: state, population: population} do
+    test "detects emergent patterns from high-fitness combinations", %{
+      state: state,
+      population: population
+    } do
       {:ok, evolved, _new_state} = Mycelial.evolve(population, state)
 
       # Check for emergent patterns (cross-domain type)
-      emergent_count = Enum.count(evolved, fn node ->
-        Map.get(node, :type) == :emergent
-      end)
+      emergent_count =
+        Enum.count(evolved, fn node ->
+          Map.get(node, :type) == :emergent
+        end)
 
       # May or may not find emergent patterns depending on conditions
       assert emergent_count >= 0

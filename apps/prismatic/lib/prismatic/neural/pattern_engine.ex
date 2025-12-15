@@ -72,7 +72,8 @@ defmodule Prismatic.Neural.PatternEngine do
   @pattern_dimensions 128
   @hidden_layers [256, 128, 64]
   @learning_rate 0.001
-  @pattern_decay_seconds 86_400  # 24 hours
+  # 24 hours
+  @pattern_decay_seconds 86_400
 
   # Pattern types
   @pattern_types [:mycelial, :quality, :agent, :storage, :osint, :workflow]
@@ -88,24 +89,24 @@ defmodule Prismatic.Neural.PatternEngine do
   ]
 
   @type pattern :: %{
-    id: String.t(),
-    type: atom(),
-    features: [float()],
-    embedding: [float()],
-    confidence: float(),
-    created_at: DateTime.t(),
-    last_matched: DateTime.t() | nil,
-    match_count: non_neg_integer(),
-    metadata: map()
-  }
+          id: String.t(),
+          type: atom(),
+          features: [float()],
+          embedding: [float()],
+          confidence: float(),
+          created_at: DateTime.t(),
+          last_matched: DateTime.t() | nil,
+          match_count: non_neg_integer(),
+          metadata: map()
+        }
 
   @type prediction :: %{
-    pattern_id: String.t(),
-    similarity: float(),
-    confidence: float(),
-    predicted_outcome: atom(),
-    metadata: map()
-  }
+          pattern_id: String.t(),
+          similarity: float(),
+          confidence: float(),
+          predicted_outcome: atom(),
+          metadata: map()
+        }
 
   # ============================================================================
   # Client API
@@ -295,7 +296,10 @@ defmodule Prismatic.Neural.PatternEngine do
     }
 
     Logger.info("[NeuralPatternEngine] Initialized: #{engine_id}")
-    Logger.info("[NeuralPatternEngine] Config: #{@pattern_dimensions}D embeddings, #{length(@hidden_layers)} hidden layers")
+
+    Logger.info(
+      "[NeuralPatternEngine] Config: #{@pattern_dimensions}D embeddings, #{length(@hidden_layers)} hidden layers"
+    )
 
     # Schedule periodic tasks
     schedule_cleanup()
@@ -359,11 +363,12 @@ defmodule Prismatic.Neural.PatternEngine do
     stats = %{
       engine_id: state.engine_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       metrics: state.metrics,
       pattern_count: :ets.info(@ets_table, :size),
@@ -560,7 +565,7 @@ defmodule Prismatic.Neural.PatternEngine do
 
   defp calculate_variance(values) do
     mean = Enum.sum(values) / length(values)
-    variance = Enum.sum(Enum.map(values, &(:math.pow(&1 - mean, 2)))) / length(values)
+    variance = Enum.sum(Enum.map(values, &:math.pow(&1 - mean, 2))) / length(values)
     :math.sqrt(variance)
   end
 
@@ -794,6 +799,7 @@ defmodule Prismatic.Neural.PatternEngine do
 
         # Update rolling accuracy
         new_accuracy = update_rolling_accuracy(state.metrics.accuracy_rolling, outcome)
+
         new_metrics = %{
           state.metrics
           | feedback_received: state.metrics.feedback_received + 1,

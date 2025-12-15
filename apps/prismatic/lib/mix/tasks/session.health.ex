@@ -61,7 +61,7 @@ defmodule Mix.Tasks.Session.Health do
         ]
       )
 
-    if opts[:watch] do
+    if Map.get(opts, :watch) do
       run_watch_mode(opts)
     else
       run_single(opts)
@@ -71,7 +71,7 @@ defmodule Mix.Tasks.Session.Health do
   defp run_single(opts) do
     health_data = gather_health_data()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       output_json(health_data)
     else
       display_dashboard(health_data, opts)

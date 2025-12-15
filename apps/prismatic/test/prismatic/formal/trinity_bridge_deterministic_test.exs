@@ -26,11 +26,20 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
       # Prepare identical test data
       test_data = %{
         nodes: [
-          %{id: "person:john", label: "Person", properties: %{name: "John", email: "john@example.com"}},
+          %{
+            id: "person:john",
+            label: "Person",
+            properties: %{name: "John", email: "john@example.com"}
+          },
           %{id: "company:acme", label: "Company", properties: %{name: "ACME Corp"}}
         ],
         edges: [
-          %{from: "person:john", to: "company:acme", type: "works_at", properties: %{since: "2024-01-01"}}
+          %{
+            from: "person:john",
+            to: "company:acme",
+            type: "works_at",
+            properties: %{since: "2024-01-01"}
+          }
         ],
         constraints: [
           %{type: "required", property: "email"},
@@ -81,12 +90,16 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
       assert result1.kuzu_validation.edges_valid == result2.kuzu_validation.edges_valid
 
       # Verify Prolog inference consistency
-      assert result1.prolog_inference.inference_successful == result2.prolog_inference.inference_successful
+      assert result1.prolog_inference.inference_successful ==
+               result2.prolog_inference.inference_successful
+
       assert result1.prolog_inference.solution_count == result2.prolog_inference.solution_count
 
       # Verify Lean4 proof consistency
       assert result1.lean4_proofs.proofs_generated == result2.lean4_proofs.proofs_generated
-      assert result1.lean4_proofs.all_theorems_verified == result2.lean4_proofs.all_theorems_verified
+
+      assert result1.lean4_proofs.all_theorems_verified ==
+               result2.lean4_proofs.all_theorems_verified
 
       GenServer.stop(bridge)
     end
@@ -95,11 +108,24 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
       # Test with employment verification claim
       claim_data = %{
         nodes: [
-          %{id: "person:alice", label: "Person", properties: %{name: "Alice", email: "alice@tech.com"}},
-          %{id: "company:tech", label: "Company", properties: %{name: "TechCorp", industry: "Technology"}}
+          %{
+            id: "person:alice",
+            label: "Person",
+            properties: %{name: "Alice", email: "alice@tech.com"}
+          },
+          %{
+            id: "company:tech",
+            label: "Company",
+            properties: %{name: "TechCorp", industry: "Technology"}
+          }
         ],
         edges: [
-          %{from: "person:alice", to: "company:tech", type: "works_at", properties: %{role: "Engineer", verified: true}}
+          %{
+            from: "person:alice",
+            to: "company:tech",
+            type: "works_at",
+            properties: %{role: "Engineer", verified: true}
+          }
         ]
       }
 
@@ -122,7 +148,8 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
       {:ok, ir_nodes} = EpistemicIR.from_trinity_result(result)
 
       # Verify IR structure
-      assert length(ir_nodes) >= 2  # At least evidence + verdict
+      # At least evidence + verdict
+      assert length(ir_nodes) >= 2
 
       # Find verdict node
       verdict_node = Enum.find(ir_nodes, &(&1.type == :verdict))
@@ -183,9 +210,10 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
       # Test each case multiple times for determinism
       for {claim_text, context, expected_decision} <- test_cases do
         # Execute routing decision 5 times
-        decisions = for _i <- 1..5 do
-          TrinityRouter.route_claim(claim_text, context)
-        end
+        decisions =
+          for _i <- 1..5 do
+            TrinityRouter.route_claim(claim_text, context)
+          end
 
         # All decisions should be identical
         assert Enum.uniq(decisions) == [expected_decision],
@@ -207,10 +235,12 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
       # Test with malformed data
       malformed_data = %{
         nodes: [
-          %{id: nil, label: "Person", properties: %{}}  # Invalid: nil id
+          # Invalid: nil id
+          %{id: nil, label: "Person", properties: %{}}
         ],
         edges: [
-          %{from: "person:1", to: "nonexistent:2", type: "invalid"}  # Invalid: nonexistent nodes
+          # Invalid: nonexistent nodes
+          %{from: "person:1", to: "nonexistent:2", type: "invalid"}
         ]
       }
 
@@ -240,21 +270,36 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
       test_scenarios = [
         # All systems successful
         %{
-          kuzu_validation: %{nodes_valid: true, edges_valid: true, constraints_satisfied: true, invariants_hold: true},
+          kuzu_validation: %{
+            nodes_valid: true,
+            edges_valid: true,
+            constraints_satisfied: true,
+            invariants_hold: true
+          },
           prolog_inference: %{inference_successful: true, solutions: ["solution1", "solution2"]},
           lean4_proofs: %{proofs_generated: true, all_theorems_verified: true}
         },
 
         # Mixed results
         %{
-          kuzu_validation: %{nodes_valid: true, edges_valid: false, constraints_satisfied: true, invariants_hold: true},
+          kuzu_validation: %{
+            nodes_valid: true,
+            edges_valid: false,
+            constraints_satisfied: true,
+            invariants_hold: true
+          },
           prolog_inference: %{inference_successful: true, solutions: ["solution1"]},
           lean4_proofs: %{proofs_generated: false, all_theorems_verified: false}
         },
 
         # All systems failed
         %{
-          kuzu_validation: %{nodes_valid: false, edges_valid: false, constraints_satisfied: false, invariants_hold: false},
+          kuzu_validation: %{
+            nodes_valid: false,
+            edges_valid: false,
+            constraints_satisfied: false,
+            invariants_hold: false
+          },
           prolog_inference: %{inference_successful: false, solutions: []},
           lean4_proofs: %{proofs_generated: false, all_theorems_verified: false}
         }
@@ -262,21 +307,24 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
 
       for scenario <- test_scenarios do
         # Convert each scenario to IR multiple times
-        {:ok, ir_nodes1} = EpistemicIR.from_trinity_result(%{
-          status: :success,
-          kuzu_validation: scenario.kuzu_validation,
-          prolog_inference: scenario.prolog_inference,
-          lean4_proofs: scenario.lean4_proofs,
-          confidence_score: 0.75  # This will be recalculated
-        })
+        {:ok, ir_nodes1} =
+          EpistemicIR.from_trinity_result(%{
+            status: :success,
+            kuzu_validation: scenario.kuzu_validation,
+            prolog_inference: scenario.prolog_inference,
+            lean4_proofs: scenario.lean4_proofs,
+            # This will be recalculated
+            confidence_score: 0.75
+          })
 
-        {:ok, ir_nodes2} = EpistemicIR.from_trinity_result(%{
-          status: :success,
-          kuzu_validation: scenario.kuzu_validation,
-          prolog_inference: scenario.prolog_inference,
-          lean4_proofs: scenario.lean4_proofs,
-          confidence_score: 0.75
-        })
+        {:ok, ir_nodes2} =
+          EpistemicIR.from_trinity_result(%{
+            status: :success,
+            kuzu_validation: scenario.kuzu_validation,
+            prolog_inference: scenario.prolog_inference,
+            lean4_proofs: scenario.lean4_proofs,
+            confidence_score: 0.75
+          })
 
         # Confidence scores should be identical
         verdict1 = Enum.find(ir_nodes1, &(&1.type == :verdict))

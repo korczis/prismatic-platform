@@ -17,12 +17,12 @@ defmodule Prismatic.Session.GitLabEnforcer do
   defstruct [:session_id, :gitlab_issue_id, :issue_url, :created_at, :last_updated]
 
   @type t :: %__MODULE__{
-    session_id: String.t(),
-    gitlab_issue_id: integer(),
-    issue_url: String.t(),
-    created_at: DateTime.t(),
-    last_updated: DateTime.t()
-  }
+          session_id: String.t(),
+          gitlab_issue_id: integer(),
+          issue_url: String.t(),
+          created_at: DateTime.t(),
+          last_updated: DateTime.t()
+        }
 
   @doc """
   MANDATORY issue creation - cannot be bypassed
@@ -60,7 +60,10 @@ defmodule Prismatic.Session.GitLabEnforcer do
 
       {:error, reason} ->
         # CRITICAL: Session cannot proceed without issue
-        Logger.error("[GitLabEnforcer] ❌ MANDATORY GitLab issue creation failed: #{inspect(reason)}")
+        Logger.error(
+          "[GitLabEnforcer] ❌ MANDATORY GitLab issue creation failed: #{inspect(reason)}"
+        )
+
         raise "MANDATORY GitLab issue creation failed: #{reason}. Session blocked."
     end
   end
@@ -196,9 +199,7 @@ defmodule Prismatic.Session.GitLabEnforcer do
 
     ## Deliverables
     #{if summary.deliverables && !Enum.empty?(summary.deliverables) do
-      summary.deliverables
-      |> Enum.map(&"- #{&1}")
-      |> Enum.join("\n")
+      summary.deliverables |> Enum.map(&"- #{&1}") |> Enum.join("\n")
     else
       "No specific deliverables documented"
     end}
@@ -210,9 +211,7 @@ defmodule Prismatic.Session.GitLabEnforcer do
 
     ## Next Steps
     #{if summary.next_steps && !Enum.empty?(summary.next_steps) do
-      summary.next_steps
-      |> Enum.map(&"- #{&1}")
-      |> Enum.join("\n")
+      summary.next_steps |> Enum.map(&"- #{&1}") |> Enum.join("\n")
     else
       "No specific next steps documented"
     end}
@@ -245,7 +244,9 @@ defmodule Prismatic.Session.GitLabEnforcer do
 
   defp add_gitlab_comment(issue_id, comment) do
     token = get_gitlab_token()
-    url = "#{@gitlab_api_url}/projects/#{URI.encode(@project_id, &URI.char_unreserved?/1)}/issues/#{issue_id}/notes"
+
+    url =
+      "#{@gitlab_api_url}/projects/#{URI.encode(@project_id, &URI.char_unreserved?/1)}/issues/#{issue_id}/notes"
 
     headers = [
       {"PRIVATE-TOKEN", token},
@@ -268,7 +269,9 @@ defmodule Prismatic.Session.GitLabEnforcer do
 
   defp close_gitlab_issue(issue_id, close_note) do
     token = get_gitlab_token()
-    url = "#{@gitlab_api_url}/projects/#{URI.encode(@project_id, &URI.char_unreserved?/1)}/issues/#{issue_id}"
+
+    url =
+      "#{@gitlab_api_url}/projects/#{URI.encode(@project_id, &URI.char_unreserved?/1)}/issues/#{issue_id}"
 
     headers = [
       {"PRIVATE-TOKEN", token},
@@ -321,6 +324,7 @@ defmodule Prismatic.Session.GitLabEnforcer do
     case :ets.info(table_name) do
       :undefined ->
         :ets.new(table_name, [:set, :public, :named_table])
+
       _ ->
         :ok
     end
@@ -334,6 +338,7 @@ defmodule Prismatic.Session.GitLabEnforcer do
     case :ets.lookup(table_name, session_id) do
       [{^session_id, enforcer}] ->
         {:ok, enforcer}
+
       [] ->
         {:error, :not_found}
     end
@@ -348,6 +353,7 @@ defmodule Prismatic.Session.GitLabEnforcer do
     case System.get_env("GITLAB_TOKEN") do
       nil ->
         raise "GITLAB_TOKEN environment variable not set. Mandatory session tracking requires GitLab API access."
+
       token ->
         token
     end

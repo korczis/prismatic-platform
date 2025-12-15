@@ -30,18 +30,23 @@ defmodule Prismatic.Quality.WarningEliminator do
   require Logger
 
   @type warning :: %{
-    type: :unused_variable | :unused_alias | :unused_attribute | :unreachable_clause | :undefined_module,
-    file: String.t(),
-    line: integer() | nil,
-    details: map()
-  }
+          type:
+            :unused_variable
+            | :unused_alias
+            | :unused_attribute
+            | :unreachable_clause
+            | :undefined_module,
+          file: String.t(),
+          line: integer() | nil,
+          details: map()
+        }
 
   @type fix_result :: %{
-    file: String.t(),
-    warnings_fixed: integer(),
-    warnings_remaining: integer(),
-    status: :success | :partial | :failed
-  }
+          file: String.t(),
+          warnings_fixed: integer(),
+          warnings_remaining: integer(),
+          status: :success | :partial | :failed
+        }
 
   # Pattern matchers for different warning types
   @unused_variable_pattern ~r/variable "([^"]+)" is unused/
@@ -76,11 +81,12 @@ defmodule Prismatic.Quality.WarningEliminator do
     with {:ok, warnings} <- analyze_warnings() do
       grouped_warnings = Enum.group_by(warnings, & &1.file)
 
-      results = Enum.map(grouped_warnings, fn {file, file_warnings} ->
-        fix_file_warnings(file, file_warnings, opts)
-      end)
+      results =
+        Enum.map(grouped_warnings, fn {file, file_warnings} ->
+          fix_file_warnings(file, file_warnings, opts)
+        end)
 
-      successful = Enum.count(results, & &1.status == :success)
+      successful = Enum.count(results, &(&1.status == :success))
       total = length(results)
 
       Logger.info("Fixed warnings in #{successful}/#{total} files")
@@ -117,6 +123,7 @@ defmodule Prismatic.Quality.WarningEliminator do
 
       {:error, reason} ->
         Logger.error("Failed to read #{file}: #{inspect(reason)}")
+
         %{
           file: file,
           warnings_fixed: 0,
@@ -140,40 +147,79 @@ defmodule Prismatic.Quality.WarningEliminator do
       String.contains?(line, "unused variable") ->
         case Regex.run(@unused_variable_pattern, line) do
           [_, var_name] ->
-            [%{type: :unused_variable, file: extract_file_from_context(line), line: nil,
-               details: %{variable: var_name}}]
-          _ -> []
+            [
+              %{
+                type: :unused_variable,
+                file: extract_file_from_context(line),
+                line: nil,
+                details: %{variable: var_name}
+              }
+            ]
+
+          _ ->
+            []
         end
 
       String.contains?(line, "unused alias") ->
         case Regex.run(@unused_alias_pattern, line) do
           [_, alias_name] ->
-            [%{type: :unused_alias, file: extract_file_from_context(line), line: nil,
-               details: %{alias: alias_name}}]
-          _ -> []
+            [
+              %{
+                type: :unused_alias,
+                file: extract_file_from_context(line),
+                line: nil,
+                details: %{alias: alias_name}
+              }
+            ]
+
+          _ ->
+            []
         end
 
       String.contains?(line, "module attribute") && String.contains?(line, "never used") ->
         case Regex.run(@unused_attribute_pattern, line) do
           [_, attr_name] ->
-            [%{type: :unused_attribute, file: extract_file_from_context(line), line: nil,
-               details: %{attribute: attr_name}}]
-          _ -> []
+            [
+              %{
+                type: :unused_attribute,
+                file: extract_file_from_context(line),
+                line: nil,
+                details: %{attribute: attr_name}
+              }
+            ]
+
+          _ ->
+            []
         end
 
       String.contains?(line, "will never match") ->
-        [%{type: :unreachable_clause, file: extract_file_from_context(line), line: nil,
-           details: %{}}]
+        [
+          %{
+            type: :unreachable_clause,
+            file: extract_file_from_context(line),
+            line: nil,
+            details: %{}
+          }
+        ]
 
       String.contains?(line, "is undefined") ->
         case Regex.run(@undefined_module_pattern, line) do
           [_, module_name] ->
-            [%{type: :undefined_module, file: extract_file_from_context(line), line: nil,
-               details: %{module: module_name}}]
-          _ -> []
+            [
+              %{
+                type: :undefined_module,
+                file: extract_file_from_context(line),
+                line: nil,
+                details: %{module: module_name}
+              }
+            ]
+
+          _ ->
+            []
         end
 
-      true -> []
+      true ->
+        []
     end
   end
 
@@ -215,7 +261,7 @@ defmodule Prismatic.Quality.WarningEliminator do
   end
 
   defp fix_unused_attributes(lines, warnings) do
-    attr_names = Enum.map(warnings, & "@#{&1.details.attribute}")
+    attr_names = Enum.map(warnings, &"@#{&1.details.attribute}")
 
     Enum.map(lines, fn line ->
       if Enum.any?(attr_names, &String.starts_with?(String.trim(line), &1)) do
@@ -235,11 +281,12 @@ defmodule Prismatic.Quality.WarningEliminator do
   """
   @spec create_stub_modules([String.t()]) :: {:ok, integer()} | {:error, term()}
   def create_stub_modules(module_names) do
-    created = Enum.map(module_names, fn module_name ->
-      create_stub_module(module_name)
-    end)
+    created =
+      Enum.map(module_names, fn module_name ->
+        create_stub_module(module_name)
+      end)
 
-    successful = Enum.count(created, & &1 == :ok)
+    successful = Enum.count(created, &(&1 == :ok))
     {:ok, successful}
   end
 
@@ -274,6 +321,7 @@ defmodule Prismatic.Quality.WarningEliminator do
       :ok ->
         Logger.info("Created stub module: #{module_name}")
         :ok
+
       {:error, reason} ->
         Logger.error("Failed to create stub for #{module_name}: #{inspect(reason)}")
         {:error, reason}

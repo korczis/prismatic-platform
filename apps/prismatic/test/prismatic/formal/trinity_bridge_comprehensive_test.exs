@@ -33,11 +33,20 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
       # Assert facts directly
       assert :ok = PrismaticLogicProlog.assert(kb, {:compound, :person, [{:atom, :alice}]})
       assert :ok = PrismaticLogicProlog.assert(kb, {:compound, :person, [{:atom, :bob}]})
-      assert :ok = PrismaticLogicProlog.assert(kb, {:compound, :knows, [{:atom, :alice}, {:atom, :bob}]})
+
+      assert :ok =
+               PrismaticLogicProlog.assert(
+                 kb,
+                 {:compound, :knows, [{:atom, :alice}, {:atom, :bob}]}
+               )
 
       # Verify facts exist
       assert PrismaticLogicProlog.exists?(kb, {:compound, :person, [{:atom, :alice}]})
-      assert PrismaticLogicProlog.exists?(kb, {:compound, :knows, [{:atom, :alice}, {:atom, :bob}]})
+
+      assert PrismaticLogicProlog.exists?(
+               kb,
+               {:compound, :knows, [{:atom, :alice}, {:atom, :bob}]}
+             )
     end
 
     test "integrates with PrismaticLogicProlog for rule assertion", %{kb: kb} do
@@ -63,10 +72,10 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
 
       # Query path
       assert PrismaticLogicProlog.exists?(
-        kb,
-        {:compound, :path, [{:atom, :a}, {:atom, :c}]},
-        max_depth: 10
-      )
+               kb,
+               {:compound, :path, [{:atom, :a}, {:atom, :c}]},
+               max_depth: 10
+             )
     end
 
     test "streams solutions from Prolog queries", %{kb: kb} do
@@ -86,8 +95,10 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
     test "handles backtracking in complex queries", %{kb: kb} do
       # Family tree
       families = [
-        {:parent, :tom, :bob}, {:parent, :tom, :ann},
-        {:parent, :bob, :pat}, {:parent, :bob, :jim},
+        {:parent, :tom, :bob},
+        {:parent, :tom, :ann},
+        {:parent, :bob, :pat},
+        {:parent, :bob, :jim},
         {:parent, :ann, :carol}
       ]
 
@@ -106,11 +117,12 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
       )
 
       # Query grandchildren of tom
-      solutions = PrismaticLogicProlog.find_all(
-        kb,
-        {:compound, :grandparent, [{:atom, :tom}, {:var, "X"}]},
-        max_depth: 10
-      )
+      solutions =
+        PrismaticLogicProlog.find_all(
+          kb,
+          {:compound, :grandparent, [{:atom, :tom}, {:var, "X"}]},
+          max_depth: 10
+        )
 
       grandchildren = Enum.map(solutions, fn sol -> sol["X"] end) |> Enum.uniq()
       assert {:atom, :pat} in grandchildren
@@ -154,22 +166,25 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
       )
 
       # With depth limit, should not hang
-      result = PrismaticLogicProlog.query(
-        kb,
-        {:compound, :infinite, [{:atom, :test}]},
-        max_depth: 10
-      ) |> Enum.take(1)
+      result =
+        PrismaticLogicProlog.query(
+          kb,
+          {:compound, :infinite, [{:atom, :test}]},
+          max_depth: 10
+        )
+        |> Enum.take(1)
 
       assert result == []
     end
 
     test "handles concurrent knowledge base operations", %{kb: kb} do
       # Concurrent insertions
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          PrismaticLogicProlog.assert(kb, {:compound, :concurrent, [{:number, i}]})
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            PrismaticLogicProlog.assert(kb, {:compound, :concurrent, [{:number, i}]})
+          end)
+        end
 
       Task.await_many(tasks)
 
@@ -218,17 +233,23 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
 
     test "integrates unification with knowledge base queries", %{kb: kb} do
       # Complex compound term
-      PrismaticLogicProlog.assert(kb, {:compound, :person, [
-        {:atom, :john},
-        {:compound, :age, [{:number, 30}]},
-        {:compound, :address, [{:atom, :prague}]}
-      ]})
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :person,
+         [
+           {:atom, :john},
+           {:compound, :age, [{:number, 30}]},
+           {:compound, :address, [{:atom, :prague}]}
+         ]}
+      )
 
-      goal = {:compound, :person, [
-        {:var, "Name"},
-        {:compound, :age, [{:var, "Age"}]},
-        {:compound, :address, [{:var, "City"}]}
-      ]}
+      goal =
+        {:compound, :person,
+         [
+           {:var, "Name"},
+           {:compound, :age, [{:var, "Age"}]},
+           {:compound, :address, [{:var, "City"}]}
+         ]}
 
       {:ok, result} = PrismaticLogicProlog.find_first(kb, goal)
 
@@ -284,21 +305,24 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
 
       {:ok, result} = TrinityBridge.verify_trinity(bridge, request)
 
-      expected = (result.kuzu_validation.validation_confidence +
-                  result.prolog_inference.inference_confidence +
-                  result.lean4_proof.proof_confidence) / 3.0
+      expected =
+        (result.kuzu_validation.validation_confidence +
+           result.prolog_inference.inference_confidence +
+           result.lean4_proof.proof_confidence) / 3.0
 
       assert abs(result.overall_confidence - expected) < 0.1
     end
 
     test "handles complex entity networks", %{bridge: bridge} do
-      entities = for i <- 1..10 do
-        %{id: "person:#{i}", name: "Person #{i}", email: "person#{i}@example.com"}
-      end
+      entities =
+        for i <- 1..10 do
+          %{id: "person:#{i}", name: "Person #{i}", email: "person#{i}@example.com"}
+        end
 
-      relationships = for i <- 1..9 do
-        %{from: "person:#{i}", to: "person:#{i+1}", type: "connects"}
-      end
+      relationships =
+        for i <- 1..9 do
+          %{from: "person:#{i}", to: "person:#{i + 1}", type: "connects"}
+        end
 
       request = %{
         type: :relationship_analysis,
@@ -347,7 +371,8 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
           relationships: [
             %{from: "person:1", to: "person:2", type: "knows"},
             %{from: "person:2", to: "person:3", type: "knows"},
-            %{from: "person:3", to: "person:1", type: "knows"}  # Circular
+            # Circular
+            %{from: "person:3", to: "person:1", type: "knows"}
           ],
           constraints: []
         }
@@ -456,7 +481,8 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
             %{id: "person:1", name: "Alone"},
             %{id: "person:2", name: "Also Alone"}
           ],
-          relationships: [],  # No relationships
+          # No relationships
+          relationships: [],
           constraints: []
         }
       }
@@ -530,7 +556,8 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
         context: %{
           entities: [%{id: "node:1", name: "Self-Reference"}],
           relationships: [
-            %{from: "node:1", to: "node:1", type: "references"}  # Self-loop
+            # Self-loop
+            %{from: "node:1", to: "node:1", type: "references"}
           ],
           constraints: []
         }
@@ -590,7 +617,8 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
           %{id: "person:1", name: "Alice"}
         ],
         relationships: [
-          %{from: "person:1", to: "person:999", type: "knows"}  # Invalid reference
+          # Invalid reference
+          %{from: "person:1", to: "person:999", type: "knows"}
         ]
       }
 
@@ -601,7 +629,8 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
     test "validates graph invariants", %{bridge: bridge} do
       data = %{
         entities: for(i <- 1..5, do: %{id: "node:#{i}", name: "Node #{i}"}),
-        relationships: for(i <- 1..4, do: %{from: "node:#{i}", to: "node:#{i+1}", type: "links"})
+        relationships:
+          for(i <- 1..4, do: %{from: "node:#{i}", to: "node:#{i + 1}", type: "links"})
       }
 
       {:ok, result} = TrinityBridge.kuzu_validate(bridge, data)
@@ -639,7 +668,8 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
         ],
         relationships: [
           %{from: "person:1", to: "person:2", type: "knows"},
-          %{from: "person:2", to: "person:1", type: "knows"}  # Bidirectional
+          # Bidirectional
+          %{from: "person:2", to: "person:1", type: "knows"}
         ]
       }
 
@@ -686,7 +716,7 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
 
     test "handles large graphs efficiently", %{bridge: bridge} do
       entities = for i <- 1..100, do: %{id: "node:#{i}", name: "Node #{i}"}
-      relationships = for i <- 1..99, do: %{from: "node:#{i}", to: "node:#{i+1}", type: "links"}
+      relationships = for i <- 1..99, do: %{from: "node:#{i}", to: "node:#{i + 1}", type: "links"}
 
       data = %{entities: entities, relationships: relationships}
 
@@ -709,6 +739,7 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
 
     test "generates identity verification proof", %{bridge: bridge} do
       theorems = ["identity_verification_completeness"]
+
       context = %{
         entities: [%{id: "person:1", email: "test@example.com"}],
         constraints: [%{type: "email_format"}]
@@ -722,6 +753,7 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
 
     test "generates relationship transitivity proof", %{bridge: bridge} do
       theorems = ["relationship_transitivity"]
+
       context = %{
         entities: [
           %{id: "a", name: "A"},
@@ -744,6 +776,7 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
         "identity_verification_completeness",
         "relationship_transitivity"
       ]
+
       context = %{
         entities: [%{id: "a", name: "A"}],
         relationships: []
@@ -774,6 +807,7 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
 
     test "provides proof confidence scores", %{bridge: bridge} do
       theorems = ["identity_verification_completeness"]
+
       context = %{
         entities: [%{id: "person:1", verified: true}],
         constraints: []
@@ -788,9 +822,10 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
 
     test "handles complex context structures", %{bridge: bridge} do
       theorems = ["identity_verification_completeness"]
+
       context = %{
         entities: for(i <- 1..10, do: %{id: "entity:#{i}", prop: "value_#{i}"}),
-        relationships: for(i <- 1..9, do: %{from: "entity:#{i}", to: "entity:#{i+1}"}),
+        relationships: for(i <- 1..9, do: %{from: "entity:#{i}", to: "entity:#{i + 1}"}),
         constraints: [
           %{type: "constraint_1"},
           %{type: "constraint_2"},
@@ -841,10 +876,15 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
       # Assert OSINT facts in Prolog
       PrismaticLogicProlog.assert(kb, {:compound, :email, [{:atom, :"suspect@example.com"}]})
       PrismaticLogicProlog.assert(kb, {:compound, :domain, [{:atom, :"example.com"}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :belongs_to, [
-        {:atom, :"suspect@example.com"},
-        {:atom, :"example.com"}
-      ]})
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :belongs_to,
+         [
+           {:atom, :"suspect@example.com"},
+           {:atom, :"example.com"}
+         ]}
+      )
 
       # Verify via Trinity Bridge
       request = %{
@@ -870,9 +910,20 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
 
     test "business relationship investigation", %{bridge: bridge, kb: kb} do
       # Czech business investigation
-      PrismaticLogicProlog.assert(kb, {:compound, :company, [{:atom, :alpha_corp}, {:atom, :"12345678"}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :company, [{:atom, :beta_ltd}, {:atom, :"87654321"}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :owns, [{:atom, :alpha_corp}, {:atom, :beta_ltd}, {:number, 75}]})
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :company, [{:atom, :alpha_corp}, {:atom, :"12345678"}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :company, [{:atom, :beta_ltd}, {:atom, :"87654321"}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :owns, [{:atom, :alpha_corp}, {:atom, :beta_ltd}, {:number, 75}]}
+      )
 
       request = %{
         type: :relationship_analysis,
@@ -898,11 +949,13 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
     test "person network investigation", %{bridge: bridge, kb: kb} do
       # Person network facts
       persons = [:alice, :bob, :charlie, :david]
+
       for person <- persons do
         PrismaticLogicProlog.assert(kb, {:compound, :person, [{:atom, person}]})
       end
 
       connections = [{:alice, :bob}, {:bob, :charlie}, {:charlie, :david}]
+
       for {from, to} <- connections do
         PrismaticLogicProlog.assert(kb, {:compound, :knows, [{:atom, from}, {:atom, to}]})
       end
@@ -911,9 +964,10 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
         type: :relationship_analysis,
         context: %{
           entities: Enum.map(persons, &%{id: "person:#{&1}", name: to_string(&1)}),
-          relationships: Enum.map(connections, fn {from, to} ->
-            %{from: "person:#{from}", to: "person:#{to}", type: "knows"}
-          end),
+          relationships:
+            Enum.map(connections, fn {from, to} ->
+              %{from: "person:#{from}", to: "person:#{to}", type: "knows"}
+            end),
           constraints: []
         }
       }
@@ -928,25 +982,38 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
       PrismaticLogicProlog.assert(kb, {:compound, :account, [{:atom, :acc1}]})
       PrismaticLogicProlog.assert(kb, {:compound, :account, [{:atom, :acc2}]})
       PrismaticLogicProlog.assert(kb, {:compound, :account, [{:atom, :acc3}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :transaction, [{:atom, :acc1}, {:atom, :acc2}, {:number, 50000}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :transaction, [{:atom, :acc2}, {:atom, :acc3}, {:number, 49500}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :transaction, [{:atom, :acc3}, {:atom, :acc1}, {:number, 49000}]})
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :transaction, [{:atom, :acc1}, {:atom, :acc2}, {:number, 50000}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :transaction, [{:atom, :acc2}, {:atom, :acc3}, {:number, 49500}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :transaction, [{:atom, :acc3}, {:atom, :acc1}, {:number, 49000}]}
+      )
 
       request = %{
         type: :relationship_analysis,
         context: %{
           entities: [
-            %{id: "account:1", number: "acc1", balance: 100000},
+            %{id: "account:1", number: "acc1", balance: 100_000},
             %{id: "account:2", number: "acc2", balance: 50000},
             %{id: "account:3", number: "acc3", balance: 25000}
           ],
           relationships: [
             %{from: "account:1", to: "account:2", type: "transfer", amount: 50000},
             %{from: "account:2", to: "account:3", type: "transfer", amount: 49500},
-            %{from: "account:3", to: "account:1", type: "transfer", amount: 49000}  # Circular!
+            # Circular!
+            %{from: "account:3", to: "account:1", type: "transfer", amount: 49000}
           ],
           constraints: [
-            %{type: "transaction_limit", max: 100000}
+            %{type: "transaction_limit", max: 100_000}
           ]
         }
       }
@@ -962,8 +1029,16 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
       PrismaticLogicProlog.assert(kb, {:compound, :case, [{:atom, :"T1234/2024"}]})
       PrismaticLogicProlog.assert(kb, {:compound, :evidence, [{:atom, :doc1}]})
       PrismaticLogicProlog.assert(kb, {:compound, :evidence, [{:atom, :doc2}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :supports, [{:atom, :doc1}, {:atom, :"T1234/2024"}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :supports, [{:atom, :doc2}, {:atom, :"T1234/2024"}]})
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :supports, [{:atom, :doc1}, {:atom, :"T1234/2024"}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :supports, [{:atom, :doc2}, {:atom, :"T1234/2024"}]}
+      )
 
       request = %{
         type: :evidence_verification,
@@ -991,23 +1066,33 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
     test "identity verification with multiple sources", %{bridge: bridge, kb: kb} do
       # Multi-source identity verification
       sources = [:linkedin, :facebook, :twitter, :company_registry]
+
       for source <- sources do
         PrismaticLogicProlog.assert(kb, {:compound, :source, [{:atom, source}]})
-        PrismaticLogicProlog.assert(kb, {:compound, :verified_by, [{:atom, :jan_hladik}, {:atom, source}]})
+
+        PrismaticLogicProlog.assert(
+          kb,
+          {:compound, :verified_by, [{:atom, :jan_hladik}, {:atom, source}]}
+        )
       end
 
       request = %{
         type: :identity_verification,
         identifier: "jan.hladik",
         context: %{
-          entities: [
-            %{id: "person:1", name: "Jan Hladik", verified_sources: 4}
-          ] ++ Enum.map(sources, &%{id: "source:#{&1}", name: to_string(&1), credibility: 0.8}),
-          relationships: Enum.map(sources, &%{
-            from: "person:1",
-            to: "source:#{&1}",
-            type: "verified_by"
-          }),
+          entities:
+            [
+              %{id: "person:1", name: "Jan Hladik", verified_sources: 4}
+            ] ++ Enum.map(sources, &%{id: "source:#{&1}", name: to_string(&1), credibility: 0.8}),
+          relationships:
+            Enum.map(
+              sources,
+              &%{
+                from: "person:1",
+                to: "source:#{&1}",
+                type: "verified_by"
+              }
+            ),
           constraints: [
             %{type: "min_sources", min: 2}
           ]
@@ -1022,9 +1107,21 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
     test "domain intelligence investigation", %{bridge: bridge, kb: kb} do
       # Domain investigation facts
       PrismaticLogicProlog.assert(kb, {:compound, :domain, [{:atom, :"suspicious.cz"}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :nameserver, [{:atom, :"suspicious.cz"}, {:atom, :"ns1.shady.net"}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :registrar, [{:atom, :"suspicious.cz"}, {:atom, :unknown_registrar}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :age_days, [{:atom, :"suspicious.cz"}, {:number, 30}]})
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :nameserver, [{:atom, :"suspicious.cz"}, {:atom, :"ns1.shady.net"}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :registrar, [{:atom, :"suspicious.cz"}, {:atom, :unknown_registrar}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :age_days, [{:atom, :"suspicious.cz"}, {:number, 30}]}
+      )
 
       request = %{
         type: :identity_verification,
@@ -1038,7 +1135,8 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
             %{from: "domain:1", to: "ns:1", type: "uses_nameserver"}
           ],
           constraints: [
-            %{type: "domain_age", min_days: 90}  # Fails - too young
+            # Fails - too young
+            %{type: "domain_age", min_days: 90}
           ]
         }
       }
@@ -1054,8 +1152,16 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
       PrismaticLogicProlog.assert(kb, {:compound, :company, [{:atom, :holding}]})
       PrismaticLogicProlog.assert(kb, {:compound, :company, [{:atom, :subsidiary_a}]})
       PrismaticLogicProlog.assert(kb, {:compound, :company, [{:atom, :subsidiary_b}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :owns, [{:atom, :holding}, {:atom, :subsidiary_a}, {:number, 100}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :owns, [{:atom, :holding}, {:atom, :subsidiary_b}, {:number, 51}]})
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :owns, [{:atom, :holding}, {:atom, :subsidiary_a}, {:number, 100}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :owns, [{:atom, :holding}, {:atom, :subsidiary_b}, {:number, 51}]}
+      )
 
       # Verify beneficial ownership
       request = %{
@@ -1084,8 +1190,18 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
     test "location conflict detection", %{bridge: bridge, kb: kb} do
       # Location conflict (person claimed in two places at same time)
       PrismaticLogicProlog.assert(kb, {:compound, :person, [{:atom, :suspicious_person}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :location, [{:atom, :suspicious_person}, {:atom, :prague}, {:atom, :"2024-01-15"}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :location, [{:atom, :suspicious_person}, {:atom, :brno}, {:atom, :"2024-01-15"}]})
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :location,
+         [{:atom, :suspicious_person}, {:atom, :prague}, {:atom, :"2024-01-15"}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :location,
+         [{:atom, :suspicious_person}, {:atom, :brno}, {:atom, :"2024-01-15"}]}
+      )
 
       request = %{
         type: :identity_verification,
@@ -1094,7 +1210,8 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
           entities: [
             %{id: "person:1", name: "Suspicious Person"},
             %{id: "location:1", city: "Prague", date: "2024-01-15"},
-            %{id: "location:2", city: "Brno", date: "2024-01-15"}  # Same date!
+            # Same date!
+            %{id: "location:2", city: "Brno", date: "2024-01-15"}
           ],
           relationships: [
             %{from: "person:1", to: "location:1", type: "was_at"},
@@ -1115,15 +1232,37 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
     test "social network analysis", %{bridge: bridge, kb: kb} do
       # Social network facts
       for i <- 1..5 do
-        PrismaticLogicProlog.assert(kb, {:compound, :person, [{:atom, String.to_atom("person_#{i}")}]})
+        PrismaticLogicProlog.assert(
+          kb,
+          {:compound, :person, [{:atom, String.to_atom("person_#{i}")}]}
+        )
       end
 
       # Dense connections
-      PrismaticLogicProlog.assert(kb, {:compound, :connected, [{:atom, :person_1}, {:atom, :person_2}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :connected, [{:atom, :person_1}, {:atom, :person_3}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :connected, [{:atom, :person_2}, {:atom, :person_3}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :connected, [{:atom, :person_2}, {:atom, :person_4}]})
-      PrismaticLogicProlog.assert(kb, {:compound, :connected, [{:atom, :person_3}, {:atom, :person_5}]})
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :connected, [{:atom, :person_1}, {:atom, :person_2}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :connected, [{:atom, :person_1}, {:atom, :person_3}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :connected, [{:atom, :person_2}, {:atom, :person_3}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :connected, [{:atom, :person_2}, {:atom, :person_4}]}
+      )
+
+      PrismaticLogicProlog.assert(
+        kb,
+        {:compound, :connected, [{:atom, :person_3}, {:atom, :person_5}]}
+      )
 
       request = %{
         type: :relationship_analysis,

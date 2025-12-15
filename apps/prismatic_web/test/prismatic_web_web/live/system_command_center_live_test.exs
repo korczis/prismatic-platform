@@ -111,7 +111,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
       send(view.pid, {:metrics_update, metrics})
 
       # Should update historical data and push chart updates
-      assert !Enum.empty?(view.assigns.historical_data.cpu)
+      refute Enum.empty?(view.assigns.historical_data.cpu)
 
       assert_push_event(view, "update_system_resources", %{
         cpu: _,
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
       refute Map.has_key?(view.assigns.active_commands, command_id)
 
       # Should be added to command history
-      assert !Enum.empty?(view.assigns.command_history)
+      refute Enum.empty?(view.assigns.command_history)
 
       assert_push_event(view, "command_completed", %{
         command_id: ^command_id,
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
       send(view.pid, {:alert, alert_data})
 
       # Should add alert to alerts list
-      assert !Enum.empty?(view.assigns.alerts)
+      refute Enum.empty?(view.assigns.alerts)
       alert = hd(view.assigns.alerts)
       assert alert.severity == :warning
       assert alert.message == "High CPU usage detected"

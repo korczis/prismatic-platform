@@ -23,66 +23,83 @@ defmodule Prismatic.Epistemic.ReplayData do
 
   @enforce_keys [:id, :source_system, :input_snapshot, :timestamp]
   defstruct [
-    :id,                    # Unique replay data identifier
-    :source_system,         # System that generated data
-    :verdict_id,            # Associated verdict ID
+    # Unique replay data identifier
+    :id,
+    # System that generated data
+    :source_system,
+    # Associated verdict ID
+    :verdict_id,
 
     # Input capture
-    :input_snapshot,        # Complete input state snapshot
-    :input_hash,            # Hash for input verification
-    :input_metadata,        # Input metadata
+    # Complete input state snapshot
+    :input_snapshot,
+    # Hash for input verification
+    :input_hash,
+    # Input metadata
+    :input_metadata,
 
     # Execution trace
-    :execution_trace,       # Step-by-step execution log
-    :state_snapshots,       # Intermediate state snapshots
-    :timing_data,           # Timing information per step
+    # Step-by-step execution log
+    :execution_trace,
+    # Intermediate state snapshots
+    :state_snapshots,
+    # Timing information per step
+    :timing_data,
 
     # Output capture
-    :output_snapshot,       # Complete output state snapshot
-    :output_hash,           # Hash for output verification
+    # Complete output state snapshot
+    :output_snapshot,
+    # Hash for output verification
+    :output_hash,
 
     # Verification
-    :determinism_verified,  # Whether determinism was verified
-    :replay_tested,         # Whether replay was tested
+    # Whether determinism was verified
+    :determinism_verified,
+    # Whether replay was tested
+    :replay_tested,
 
     # Context
-    :environment_context,   # Runtime environment state
-    :dependency_versions,   # Versions of dependencies used
+    # Runtime environment state
+    :environment_context,
+    # Versions of dependencies used
+    :dependency_versions,
 
     # Metadata
-    :timestamp,             # Creation timestamp
-    :metadata               # Additional metadata
+    # Creation timestamp
+    :timestamp,
+    # Additional metadata
+    :metadata
   ]
 
   @type execution_step :: %{
-    step_id: String.t(),
-    step_name: String.t(),
-    input_state: map(),
-    output_state: map(),
-    duration_ms: integer(),
-    success: boolean(),
-    errors: [String.t()]
-  }
+          step_id: String.t(),
+          step_name: String.t(),
+          input_state: map(),
+          output_state: map(),
+          duration_ms: integer(),
+          success: boolean(),
+          errors: [String.t()]
+        }
 
   @type t :: %__MODULE__{
-    id: String.t(),
-    source_system: String.t(),
-    verdict_id: String.t() | nil,
-    input_snapshot: map(),
-    input_hash: String.t() | nil,
-    input_metadata: map() | nil,
-    execution_trace: [execution_step()] | nil,
-    state_snapshots: [map()] | nil,
-    timing_data: map() | nil,
-    output_snapshot: map() | nil,
-    output_hash: String.t() | nil,
-    determinism_verified: boolean() | nil,
-    replay_tested: boolean() | nil,
-    environment_context: map() | nil,
-    dependency_versions: map() | nil,
-    timestamp: DateTime.t(),
-    metadata: map() | nil
-  }
+          id: String.t(),
+          source_system: String.t(),
+          verdict_id: String.t() | nil,
+          input_snapshot: map(),
+          input_hash: String.t() | nil,
+          input_metadata: map() | nil,
+          execution_trace: [execution_step()] | nil,
+          state_snapshots: [map()] | nil,
+          timing_data: map() | nil,
+          output_snapshot: map() | nil,
+          output_hash: String.t() | nil,
+          determinism_verified: boolean() | nil,
+          replay_tested: boolean() | nil,
+          environment_context: map() | nil,
+          dependency_versions: map() | nil,
+          timestamp: DateTime.t(),
+          metadata: map() | nil
+        }
 
   # ============================================================================
   # CREATION API
@@ -254,7 +271,8 @@ defmodule Prismatic.Epistemic.ReplayData do
     output_snapshot = capture_ui_output(ui_result)
     output_hash = calculate_hash(output_snapshot)
 
-    determinism_verified = true  # UI interactions should be deterministic
+    # UI interactions should be deterministic
+    determinism_verified = true
 
     %__MODULE__{
       id: id,
@@ -343,49 +361,57 @@ defmodule Prismatic.Epistemic.ReplayData do
 
     # Combine inputs
     combined_input = %{
-      source_inputs: Enum.map(replay_list, fn r ->
-        %{
-          id: r.id,
-          source: r.source_system,
-          input_hash: r.input_hash
-        }
-      end)
+      source_inputs:
+        Enum.map(replay_list, fn r ->
+          %{
+            id: r.id,
+            source: r.source_system,
+            input_hash: r.input_hash
+          }
+        end)
     }
 
     # Combine execution traces
-    combined_trace = Enum.flat_map(replay_list, fn r ->
-      Enum.map(r.execution_trace || [], fn step ->
-        Map.put(step, :source_replay, r.id)
+    combined_trace =
+      Enum.flat_map(replay_list, fn r ->
+        Enum.map(r.execution_trace || [], fn step ->
+          Map.put(step, :source_replay, r.id)
+        end)
       end)
-    end)
 
     # Combine state snapshots
-    combined_snapshots = Enum.flat_map(replay_list, fn r ->
-      Enum.map(r.state_snapshots || [], fn snapshot ->
-        Map.put(snapshot, :source_replay, r.id)
+    combined_snapshots =
+      Enum.flat_map(replay_list, fn r ->
+        Enum.map(r.state_snapshots || [], fn snapshot ->
+          Map.put(snapshot, :source_replay, r.id)
+        end)
       end)
-    end)
 
     # Combine timing data
     combined_timing = %{
-      total_duration_ms: Enum.sum(Enum.map(replay_list, fn r ->
-        timing = r.timing_data || %{}
-        Map.get(timing, :total_duration_ms, 0)
-      end)),
-      source_timings: Enum.map(replay_list, fn r ->
-        %{id: r.id, timing: r.timing_data}
-      end)
+      total_duration_ms:
+        Enum.sum(
+          Enum.map(replay_list, fn r ->
+            timing = r.timing_data || %{}
+            Map.get(timing, :total_duration_ms, 0)
+          end)
+        ),
+      source_timings:
+        Enum.map(replay_list, fn r ->
+          %{id: r.id, timing: r.timing_data}
+        end)
     }
 
     # Combine outputs
     combined_output = %{
-      source_outputs: Enum.map(replay_list, fn r ->
-        %{
-          id: r.id,
-          source: r.source_system,
-          output_hash: r.output_hash
-        }
-      end)
+      source_outputs:
+        Enum.map(replay_list, fn r ->
+          %{
+            id: r.id,
+            source: r.source_system,
+            output_hash: r.output_hash
+          }
+        end)
     }
 
     # All must be deterministic for aggregate to be deterministic
@@ -399,7 +425,7 @@ defmodule Prismatic.Epistemic.ReplayData do
       input_hash: calculate_hash(combined_input),
       input_metadata: %{
         source_count: length(replay_list),
-        source_systems: Enum.map(replay_list, &(&1.source_system)) |> Enum.uniq()
+        source_systems: Enum.map(replay_list, & &1.source_system) |> Enum.uniq()
       },
       execution_trace: combined_trace,
       state_snapshots: combined_snapshots,
@@ -413,7 +439,7 @@ defmodule Prismatic.Epistemic.ReplayData do
       timestamp: DateTime.utc_now(),
       metadata: %{
         aggregation_method: "sequential_merge",
-        source_replays: Enum.map(replay_list, &(&1.id))
+        source_replays: Enum.map(replay_list, & &1.id)
       }
     }
   end
@@ -712,10 +738,13 @@ defmodule Prismatic.Epistemic.ReplayData do
     [
       %{stage: "post_analysis", state: Map.get(result, :issue_analysis)},
       %{stage: "post_scoring", state: %{score: Map.get(result, :score)}},
-      %{stage: "post_implementation", state: %{
-        files: Map.get(result, :files_modified, []),
-        success: Map.get(result, :implementation_successful, false)
-      }},
+      %{
+        stage: "post_implementation",
+        state: %{
+          files: Map.get(result, :files_modified, []),
+          success: Map.get(result, :implementation_successful, false)
+        }
+      },
       %{stage: "post_testing", state: Map.get(result, :test_results)}
     ]
   end
@@ -763,19 +792,20 @@ defmodule Prismatic.Epistemic.ReplayData do
       errors: []
     }
 
-    source_steps = sources
-                  |> Enum.with_index()
-                  |> Enum.map(fn {source, index} ->
-                    %{
-                      step_id: "source_query_#{index}",
-                      step_name: "Query #{Map.get(source, :engine, "Unknown")}",
-                      input_state: %{engine: Map.get(source, :engine)},
-                      output_state: source,
-                      duration_ms: Map.get(source, :query_time_ms, 0),
-                      success: not is_nil(Map.get(source, :data)),
-                      errors: []
-                    }
-                  end)
+    source_steps =
+      sources
+      |> Enum.with_index()
+      |> Enum.map(fn {source, index} ->
+        %{
+          step_id: "source_query_#{index}",
+          step_name: "Query #{Map.get(source, :engine, "Unknown")}",
+          input_state: %{engine: Map.get(source, :engine)},
+          output_state: source,
+          duration_ms: Map.get(source, :query_time_ms, 0),
+          success: not is_nil(Map.get(source, :data)),
+          errors: []
+        }
+      end)
 
     [base_step | source_steps]
   end
@@ -894,7 +924,9 @@ defmodule Prismatic.Epistemic.ReplayData do
         %{
           step_id: "reasoning_step_#{index}",
           step_name: "Reasoning Step #{index + 1}",
-          input_state: %{previous_step: if(index > 0, do: Enum.at(reasoning_steps, index - 1), else: nil)},
+          input_state: %{
+            previous_step: if(index > 0, do: Enum.at(reasoning_steps, index - 1), else: nil)
+          },
           output_state: %{step: step},
           duration_ms: 0,
           success: true,
@@ -932,7 +964,8 @@ defmodule Prismatic.Epistemic.ReplayData do
   # Replay execution functions
   defp replay_trinity(_replay_data) do
     # For Trinity Bridge, we can attempt to re-execute the verification
-    {:error, "Trinity Bridge replay requires active system - use verify_replay/1 for hash comparison"}
+    {:error,
+     "Trinity Bridge replay requires active system - use verify_replay/1 for hash comparison"}
   end
 
   defp replay_autoevolve(_replay_data) do
@@ -963,15 +996,17 @@ defmodule Prismatic.Epistemic.ReplayData do
   end
 
   defp summarize_execution(nil), do: %{steps: 0}
+
   defp summarize_execution(trace) do
     %{
       steps: length(trace),
-      successful_steps: Enum.count(trace, &(&1.success)),
-      total_duration_ms: Enum.sum(Enum.map(trace, &(&1.duration_ms)))
+      successful_steps: Enum.count(trace, & &1.success),
+      total_duration_ms: Enum.sum(Enum.map(trace, & &1.duration_ms))
     }
   end
 
   defp summarize_timing(nil), do: %{}
+
   defp summarize_timing(timing) do
     %{
       total_ms: Map.get(timing, :total_duration_ms, 0),

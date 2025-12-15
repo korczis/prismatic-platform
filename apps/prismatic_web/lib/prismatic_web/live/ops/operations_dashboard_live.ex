@@ -293,7 +293,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={assigns[:current_scope]} current_user={@current_user}>
+    <Layouts.app flash={@flash} current_scope={Map.get(assigns, :current_scope)} current_user={@current_user}>
       <div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-900 dark:to-slate-900">
         <!-- Header with Real-time Status -->
         <div class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700">

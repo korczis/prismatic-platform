@@ -16,29 +16,34 @@ defmodule Prismatic.Evolution.EngineTest do
 
     @impl true
     def init(opts) do
-      {:ok, %{
-        config: Keyword.get(opts, :config, %{}),
-        generation: 0,
-        best_fitness: 0.0,
-        convergence_threshold: Keyword.get(opts, :convergence_threshold, 0.001)
-      }}
+      {:ok,
+       %{
+         config: Keyword.get(opts, :config, %{}),
+         generation: 0,
+         best_fitness: 0.0,
+         convergence_threshold: Keyword.get(opts, :convergence_threshold, 0.001)
+       }}
     end
 
     @impl true
     def evolve(population, state) do
-      evolved = Enum.map(population, fn ind ->
-        fitness = Map.get(ind, :fitness, 0.5)
-        Map.put(ind, :fitness, min(1.0, fitness + 0.05))
-      end)
+      evolved =
+        Enum.map(population, fn ind ->
+          fitness = Map.get(ind, :fitness, 0.5)
+          Map.put(ind, :fitness, min(1.0, fitness + 0.05))
+        end)
+
       {:ok, evolved, %{state | generation: state.generation + 1}}
     end
 
     @impl true
     def evaluate(population, _state) do
-      evaluated = Enum.map(population, fn ind ->
-        fitness = Map.get(ind, :fitness, 0.5)
-        {ind, fitness}
-      end)
+      evaluated =
+        Enum.map(population, fn ind ->
+          fitness = Map.get(ind, :fitness, 0.5)
+          {ind, fitness}
+        end)
+
       {:ok, evaluated}
     end
 
@@ -50,12 +55,13 @@ defmodule Prismatic.Evolution.EngineTest do
 
     @impl true
     def propagate(_population, _state) do
-      {:ok, %{
-        patterns_propagated: 3,
-        success_rate: 0.95,
-        target_domains: [:test],
-        duration_ms: 50
-      }}
+      {:ok,
+       %{
+         patterns_propagated: 3,
+         success_rate: 0.95,
+         target_domains: [:test],
+         duration_ms: 50
+       }}
     end
 
     @impl true
@@ -63,11 +69,12 @@ defmodule Prismatic.Evolution.EngineTest do
       {:ok, evaluated} = evaluate(population, state)
       {_best, best_fitness} = Enum.max_by(evaluated, fn {_, f} -> f end, fn -> {nil, 0.0} end)
 
-      avg_fitness = if Enum.empty?(evaluated) do
-        0.0
-      else
-        Enum.sum(Enum.map(evaluated, fn {_, f} -> f end)) / length(evaluated)
-      end
+      avg_fitness =
+        if Enum.empty?(evaluated) do
+          0.0
+        else
+          Enum.sum(Enum.map(evaluated, fn {_, f} -> f end)) / length(evaluated)
+        end
 
       metrics = %{
         generation: state.generation,
@@ -77,6 +84,7 @@ defmodule Prismatic.Evolution.EngineTest do
         convergence_status: if(best_fitness > 0.95, do: :converged, else: :progressing),
         duration_ms: 100
       }
+
       {:ok, metrics, %{state | best_fitness: best_fitness}}
     end
 
@@ -149,7 +157,8 @@ defmodule Prismatic.Evolution.EngineTest do
       population = [%{id: "1", fitness: 0.5}]
 
       assert {:ok, result} = Engine.run_generations(MockMechanism, population)
-      assert result.generations_run == 10  # default
+      # default
+      assert result.generations_run == 10
     end
 
     test "tracks fitness improvement across generations" do
@@ -161,7 +170,8 @@ defmodule Prismatic.Evolution.EngineTest do
       assert {:ok, result} = Engine.run_generations(MockMechanism, population, generations: 5)
 
       # Fitness should improve over generations
-      initial_fitness = 0.35  # average of 0.3 and 0.4
+      # average of 0.3 and 0.4
+      initial_fitness = 0.35
       assert result.metrics.final_best_fitness > initial_fitness
     end
 
@@ -181,7 +191,8 @@ defmodule Prismatic.Evolution.EngineTest do
         %{id: "2", fitness: 0.92}
       ]
 
-      assert {:ok, result} = Engine.run_until_convergence(MockMechanism, population, max_generations: 20)
+      assert {:ok, result} =
+               Engine.run_until_convergence(MockMechanism, population, max_generations: 20)
 
       # Should converge before max generations
       assert result.generations_run <= 20
@@ -190,7 +201,9 @@ defmodule Prismatic.Evolution.EngineTest do
     test "respects max_generations limit" do
       population = [%{id: "1", fitness: 0.1}]
 
-      assert {:ok, result} = Engine.run_until_convergence(MockMechanism, population, max_generations: 5)
+      assert {:ok, result} =
+               Engine.run_until_convergence(MockMechanism, population, max_generations: 5)
+
       assert result.generations_run <= 5
     end
   end
@@ -217,12 +230,13 @@ defmodule Prismatic.Evolution.EngineTest do
     test "evaluates population in parallel when enabled" do
       population = Enum.map(1..10, fn i -> %{id: "#{i}", fitness: 0.5 + i * 0.01} end)
 
-      assert {:ok, result} = Engine.run_generations(
-        MockMechanism,
-        population,
-        generations: 2,
-        parallel: true
-      )
+      assert {:ok, result} =
+               Engine.run_generations(
+                 MockMechanism,
+                 population,
+                 generations: 2,
+                 parallel: true
+               )
 
       assert length(result.population) == 10
     end
@@ -233,12 +247,13 @@ defmodule Prismatic.Evolution.EngineTest do
       # Start with very low fitness
       population = [%{id: "1", fitness: 0.1}]
 
-      assert {:ok, result} = Engine.run_generations(
-        MockMechanism,
-        population,
-        generations: 10,
-        quality_gates: true
-      )
+      assert {:ok, result} =
+               Engine.run_generations(
+                 MockMechanism,
+                 population,
+                 generations: 10,
+                 quality_gates: true
+               )
 
       # Should complete without early halt since mock increases fitness
       assert result.generations_run >= 1
@@ -255,12 +270,13 @@ defmodule Prismatic.Evolution.EngineTest do
         :ok
       end
 
-      assert {:ok, _result} = Engine.run_generations(
-        MockMechanism,
-        population,
-        generations: 3,
-        on_generation: callback
-      )
+      assert {:ok, _result} =
+               Engine.run_generations(
+                 MockMechanism,
+                 population,
+                 generations: 3,
+                 on_generation: callback
+               )
 
       assert_receive {:generation, 1}
       assert_receive {:generation, 2}

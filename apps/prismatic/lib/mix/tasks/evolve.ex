@@ -384,7 +384,11 @@ defmodule Mix.Tasks.Evolve do
           [{"Total Issues", to_string(credo_total_issues)}] ++
             if credo_total_issues > 0 and Map.has_key?(analysis.credo, :by_priority) do
               by_priority = analysis.credo.by_priority
-              [{"Breakdown", "#{by_priority.high} high, #{by_priority.normal} normal, #{by_priority.low} low"}]
+
+              [
+                {"Breakdown",
+                 "#{by_priority.high} high, #{by_priority.normal} normal, #{by_priority.low} low"}
+              ]
             else
               []
             end
@@ -533,6 +537,7 @@ defmodule Mix.Tasks.Evolve do
 
     # Analysis summary
     health_pct = Float.round(result.analysis.overall_health * 100, 1)
+
     health_state =
       cond do
         result.analysis.overall_health >= @excellent_threshold -> :healthy
@@ -552,10 +557,16 @@ defmodule Mix.Tasks.Evolve do
       UI.section_header("EXECUTION PHASES")
 
       headers = ["Phase", "Status", "Duration"]
+
       rows =
         Enum.map(result.execution, fn phase ->
           phase_state = if phase.status == :success, do: :healthy, else: :error
-          duration = if Map.has_key?(phase, :duration_ms), do: UI.format_duration(phase.duration_ms), else: "-"
+
+          duration =
+            if Map.has_key?(phase, :duration_ms),
+              do: UI.format_duration(phase.duration_ms),
+              else: "-"
+
           [to_string(phase.phase), UI.format_state(phase_state), duration]
         end)
 

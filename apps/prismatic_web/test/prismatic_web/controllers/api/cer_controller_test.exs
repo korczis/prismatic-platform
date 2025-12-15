@@ -160,7 +160,7 @@ defmodule PrismaticWeb.API.CerControllerTest do
       assert is_list(response["sources_checked"])
 
       # Should check at least some sources
-      assert !Enum.empty?(response["sources_checked"])
+      refute Enum.empty?(response["sources_checked"])
     end
   end
 

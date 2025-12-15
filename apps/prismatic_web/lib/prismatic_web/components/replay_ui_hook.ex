@@ -34,6 +34,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
 
   alias Prismatic.Evidence.Ref
@@ -60,12 +61,12 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
               IR/PVM Replay Session
             </h3>
             <p class="text-sm text-gray-500">
-              Session: <%= @replay_session.id %> | Status: <%= format_status(@replay_session.status) %>
+              Session: {@replay_session.id} | Status: {format_status(@replay_session.status)}
             </p>
           </div>
         </div>
-
-        <!-- Replay Controls -->
+        
+    <!-- Replay Controls -->
         <div class="flex items-center space-x-2">
           <button
             type="button"
@@ -73,8 +74,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
             phx-click={@on_replay_action.({:step})}
             disabled={@replay_session.status != :paused}
           >
-            <.icon name="hero-forward" class="w-4 h-4 mr-1" />
-            Step
+            <.icon name="hero-forward" class="w-4 h-4 mr-1" /> Step
           </button>
 
           <%= if @replay_session.status == :playing do %>
@@ -83,8 +83,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
               class="inline-flex items-center px-3 py-2 text-sm font-medium text-white bg-orange-600 border border-transparent rounded-md hover:bg-orange-700"
               phx-click={@on_replay_action.({:pause})}
             >
-              <.icon name="hero-pause" class="w-4 h-4 mr-1" />
-              Pause
+              <.icon name="hero-pause" class="w-4 h-4 mr-1" /> Pause
             </button>
           <% else %>
             <button
@@ -94,7 +93,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
               disabled={@replay_session.status == :completed}
             >
               <.icon name="hero-play" class="w-4 h-4 mr-1" />
-              <%= if @replay_session.status == :paused, do: "Resume", else: "Start" %>
+              {if @replay_session.status == :paused, do: "Resume", else: "Start"}
             </button>
           <% end %>
 
@@ -104,13 +103,12 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
             phx-click={@on_replay_action.({:reset})}
             disabled={@replay_session.status == :playing}
           >
-            <.icon name="hero-arrow-path" class="w-4 h-4 mr-1" />
-            Reset
+            <.icon name="hero-arrow-path" class="w-4 h-4 mr-1" /> Reset
           </button>
         </div>
       </div>
-
-      <!-- Tenant Context (if enabled) -->
+      
+    <!-- Tenant Context (if enabled) -->
       <%= if @show_tenant_info do %>
         <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
           <div class="flex items-start space-x-2">
@@ -118,25 +116,24 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
             <div>
               <h4 class="text-sm font-medium text-blue-900">Tenant Context</h4>
               <div class="mt-1 text-sm text-blue-700 space-y-1">
-                <p><span class="font-medium">Tenant ID:</span> <%= @tenant_context.tenant_id %></p>
+                <p><span class="font-medium">Tenant ID:</span> {@tenant_context.tenant_id}</p>
                 <p><span class="font-medium">Status:</span> <span class="text-green-600">✓ Validated</span></p>
                 <%= if @tenant_context.triplex_schema do %>
-                  <p><span class="font-medium">Schema:</span> <%= @tenant_context.triplex_schema %></p>
+                  <p><span class="font-medium">Schema:</span> {@tenant_context.triplex_schema}</p>
                 <% end %>
               </div>
             </div>
           </div>
         </div>
       <% end %>
-
-      <!-- External Effects List -->
+      
+    <!-- External Effects List -->
       <%= if length(@external_effects) > 0 do %>
         <div class="space-y-3">
           <h4 class="text-sm font-medium text-gray-900 flex items-center">
-            <.icon name="hero-arrow-top-right-on-square" class="h-4 w-4 mr-2" />
-            External Side Effects
+            <.icon name="hero-arrow-top-right-on-square" class="h-4 w-4 mr-2" /> External Side Effects
             <span class="ml-2 inline-flex items-center px-2 py-1 text-xs font-medium bg-gray-100 text-gray-800 rounded-full">
-              <%= length(@external_effects) %>
+              {length(@external_effects)}
             </span>
           </h4>
 
@@ -154,14 +151,13 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
           <p class="text-sm">No external side effects in this replay session</p>
         </div>
       <% end %>
-
-      <!-- Replay Progress -->
+      
+    <!-- Replay Progress -->
       <div class="mt-4 pt-4 border-t border-gray-200">
         <div class="flex items-center justify-between text-sm text-gray-600">
-          <span>Progress: <%= @replay_session.current_step %>/<%= @replay_session.total_steps %></span>
+          <span>Progress: {@replay_session.current_step}/{@replay_session.total_steps}</span>
           <span>
-            <%= format_duration(@replay_session.elapsed_time) %> /
-            <%= format_duration(@replay_session.estimated_total_time) %>
+            {format_duration(@replay_session.elapsed_time)} / {format_duration(@replay_session.estimated_total_time)}
           </span>
         </div>
         <div class="mt-2">
@@ -190,12 +186,12 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
         <div class="flex items-start space-x-3 flex-1">
           <!-- Effect Type Icon -->
           <.effect_type_icon type={@effect.type} idempotent={@effect.idempotent} />
-
-          <!-- Effect Details -->
+          
+    <!-- Effect Details -->
           <div class="flex-1 min-w-0">
             <div class="flex items-center space-x-2">
               <h5 class="text-sm font-medium text-gray-900">
-                <%= format_effect_title(@effect) %>
+                {format_effect_title(@effect)}
               </h5>
               <.idempotent_badge idempotent={@effect.idempotent} />
             </div>
@@ -205,13 +201,13 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
                 <%= if @effect.evidence_ref do %>
                   <div class="text-xs text-gray-600">
                     <span class="font-medium">Evidence:</span>
-                    <code class="bg-gray-200 px-1 rounded"><%= format_evidence_ref(@effect.evidence_ref) %></code>
+                    <code class="bg-gray-200 px-1 rounded">{format_evidence_ref(@effect.evidence_ref)}</code>
                   </div>
                 <% end %>
 
                 <%= if @effect.target_system do %>
                   <div class="text-xs text-gray-600">
-                    <span class="font-medium">Target:</span> <%= @effect.target_system %>
+                    <span class="font-medium">Target:</span> {@effect.target_system}
                   </div>
                 <% end %>
 
@@ -225,8 +221,8 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
             <% end %>
           </div>
         </div>
-
-        <!-- Replay Actions -->
+        
+    <!-- Replay Actions -->
         <div class="flex items-center space-x-1 ml-3">
           <%= if @effect.idempotent do %>
             <button
@@ -272,10 +268,13 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
         <% _ -> %>
           <.icon name="hero-arrow-top-right-on-square" class="h-5 w-5 text-gray-600" />
       <% end %>
-
-      <!-- Idempotent Indicator -->
+      
+    <!-- Idempotent Indicator -->
       <%= if @idempotent do %>
-        <div class="absolute -top-1 -right-1 w-3 h-3 bg-green-500 border border-white rounded-full" title="Idempotent Effect">
+        <div
+          class="absolute -top-1 -right-1 w-3 h-3 bg-green-500 border border-white rounded-full"
+          title="Idempotent Effect"
+        >
           <.icon name="hero-check" class="h-2 w-2 text-white absolute top-0.5 left-0.5" />
         </div>
       <% end %>
@@ -292,13 +291,11 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
     ~H"""
     <%= if @idempotent do %>
       <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded">
-        <.icon name="hero-check-circle" class="w-3 h-3 mr-1" />
-        Idempotent
+        <.icon name="hero-check-circle" class="w-3 h-3 mr-1" /> Idempotent
       </span>
     <% else %>
       <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-orange-100 text-orange-800 rounded">
-        <.icon name="hero-exclamation-triangle" class="w-3 h-3 mr-1" />
-        Side Effect
+        <.icon name="hero-exclamation-triangle" class="w-3 h-3 mr-1" /> Side Effect
       </span>
     <% end %>
     """
@@ -323,19 +320,15 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
     ]}>
       <%= case @status do %>
         <% :completed -> %>
-          <.icon name="hero-check-circle" class="w-3 h-3 mr-1" />
-          Completed
+          <.icon name="hero-check-circle" class="w-3 h-3 mr-1" /> Completed
         <% :skipped -> %>
-          <.icon name="hero-forward" class="w-3 h-3 mr-1" />
-          Skipped
+          <.icon name="hero-forward" class="w-3 h-3 mr-1" /> Skipped
         <% :pending -> %>
-          <.icon name="hero-clock" class="w-3 h-3 mr-1" />
-          Pending
+          <.icon name="hero-clock" class="w-3 h-3 mr-1" /> Pending
         <% :failed -> %>
-          <.icon name="hero-x-circle" class="w-3 h-3 mr-1" />
-          Failed
+          <.icon name="hero-x-circle" class="w-3 h-3 mr-1" /> Failed
         <% status -> %>
-          <%= status %>
+          {status}
       <% end %>
     </span>
     """
@@ -352,26 +345,29 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
   defp format_effect_title(%{type: :external_issue_tracking, target_system: system}) do
     "Issue Tracking (#{system})"
   end
+
   defp format_effect_title(%{type: type}) do
     type
     |> to_string()
     |> String.replace("_", " ")
     |> String.split(" ")
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp format_evidence_ref(%Ref{ref: ref}) do
     String.slice(ref, 0, 8) <> "…"
   end
+
   defp format_evidence_ref(ref) when is_binary(ref) do
     String.slice(ref, 0, 8) <> "…"
   end
+
   defp format_evidence_ref(_), do: "N/A"
 
   defp calculate_progress(%{current_step: current, total_steps: total}) when total > 0 do
     round(current / total * 100)
   end
+
   defp calculate_progress(_), do: 0
 
   defp format_duration(seconds) when is_number(seconds) do
@@ -381,5 +377,6 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
       true -> "#{div(seconds, 3600)}h #{div(rem(seconds, 3600), 60)}m"
     end
   end
+
   defp format_duration(_), do: "N/A"
 end

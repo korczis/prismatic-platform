@@ -20,11 +20,16 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
 
   # Real Czech company IČOs for benchmarking
   @benchmark_icos [
-    "00177041",  # Škoda Auto
-    "45274649",  # ČEZ
-    "45317054",  # Komerční banka
-    "49240480",  # O2
-    "26439395"   # REDACTED
+    # Škoda Auto
+    "00177041",
+    # ČEZ
+    "45274649",
+    # Komerční banka
+    "45317054",
+    # O2
+    "49240480",
+    # REDACTED
+    "26439395"
   ]
 
   # =============================================================================
@@ -39,9 +44,10 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
       # Ensure no cache
       CzechLegal.clear_cache(ico)
 
-      {time_us, result} = :timer.tc(fn ->
-        CzechLegal.get_company_profile(ico)
-      end)
+      {time_us, result} =
+        :timer.tc(fn ->
+          CzechLegal.get_company_profile(ico)
+        end)
 
       IO.puts("""
 
@@ -61,12 +67,15 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
       # Warm up cache
       CzechLegal.get_company_profile(ico)
 
-      measurements = for _ <- 1..5 do
-        {time_us, _} = :timer.tc(fn ->
-          CzechLegal.get_company_profile(ico)
-        end)
-        time_us
-      end
+      measurements =
+        for _ <- 1..5 do
+          {time_us, _} =
+            :timer.tc(fn ->
+              CzechLegal.get_company_profile(ico)
+            end)
+
+          time_us
+        end
 
       avg_us = Enum.sum(measurements) / length(measurements)
       min_us = Enum.min(measurements)
@@ -86,22 +95,26 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
 
     @tag timeout: 180_000
     test "profile fetch latency by company size" do
-      results = for ico <- @benchmark_icos do
-        CzechLegal.clear_cache(ico)
+      results =
+        for ico <- @benchmark_icos do
+          CzechLegal.clear_cache(ico)
 
-        {time_us, result} = :timer.tc(fn ->
-          CzechLegal.get_company_profile(ico)
-        end)
+          {time_us, result} =
+            :timer.tc(fn ->
+              CzechLegal.get_company_profile(ico)
+            end)
 
-        sources_count = case result do
-          {:ok, profile} -> length(profile[:sources_queried] || [])
-          _ -> 0
+          sources_count =
+            case result do
+              {:ok, profile} -> length(profile[:sources_queried] || [])
+              _ -> 0
+            end
+
+          {ico, time_us, sources_count}
         end
 
-        {ico, time_us, sources_count}
-      end
-
       IO.puts("\nProfile Fetch by Company:")
+
       for {ico, time_us, sources} <- results do
         IO.puts("  #{ico}: #{Float.round(time_us / 1_000_000, 2)}s (#{sources} sources)")
       end
@@ -124,16 +137,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
       CzechLegal.clear_cache(ico)
 
       # Parallel execution
-      {parallel_time, _} = :timer.tc(fn ->
-        CzechLegal.get_company_profile(ico, parallel: true)
-      end)
+      {parallel_time, _} =
+        :timer.tc(fn ->
+          CzechLegal.get_company_profile(ico, parallel: true)
+        end)
 
       CzechLegal.clear_cache(ico)
 
       # Sequential execution (if supported)
-      {sequential_time, _} = :timer.tc(fn ->
-        CzechLegal.get_company_profile(ico, parallel: false)
-      end)
+      {sequential_time, _} =
+        :timer.tc(fn ->
+          CzechLegal.get_company_profile(ico, parallel: false)
+        end)
 
       speedup = sequential_time / max(parallel_time, 1)
 
@@ -152,13 +167,14 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
     @tag timeout: 300_000
     test "concurrent profile fetches throughput" do
       # Fetch 5 companies in parallel
-      {total_time, results} = :timer.tc(fn ->
-        @benchmark_icos
-        |> Enum.map(fn ico ->
-          Task.async(fn -> CzechLegal.get_company_profile(ico) end)
+      {total_time, results} =
+        :timer.tc(fn ->
+          @benchmark_icos
+          |> Enum.map(fn ico ->
+            Task.async(fn -> CzechLegal.get_company_profile(ico) end)
+          end)
+          |> Task.await_many(120_000)
         end)
-        |> Task.await_many(120_000)
-      end)
 
       successful = Enum.count(results, &match?({:ok, _}, &1))
       ops_per_sec = successful / (total_time / 1_000_000)
@@ -191,9 +207,10 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
 
       # Measure correlation separately if available
       if function_exported?(CzechLegal, :correlate_sources, 1) do
-        {time_us, _} = :timer.tc(fn ->
-          CzechLegal.correlate_sources(profile)
-        end)
+        {time_us, _} =
+          :timer.tc(fn ->
+            CzechLegal.correlate_sources(profile)
+          end)
 
         IO.puts("""
 
@@ -218,23 +235,27 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
         [:ares, :justice, :isir, :commercial_register]
       ]
 
-      results = for sources <- source_sets do
-        CzechLegal.clear_cache(ico)
+      results =
+        for sources <- source_sets do
+          CzechLegal.clear_cache(ico)
 
-        {time_us, _} = :timer.tc(fn ->
-          CzechLegal.get_company_profile(ico, sources: sources)
-        end)
+          {time_us, _} =
+            :timer.tc(fn ->
+              CzechLegal.get_company_profile(ico, sources: sources)
+            end)
 
-        {length(sources), time_us}
-      end
+          {length(sources), time_us}
+        end
 
       IO.puts("\nCorrelation Time by Source Count:")
+
       for {count, time_us} <- results do
         IO.puts("  #{count} sources: #{Float.round(time_us / 1_000_000, 2)}s")
       end
 
       # Time should scale reasonably (not exponentially)
       times = Enum.map(results, fn {_, t} -> t end)
+
       if length(times) >= 2 do
         [t1, t2 | _] = times
         # 4 sources shouldn't take 10x longer than 1 source
@@ -250,16 +271,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
   describe "risk scoring performance" do
     @tag timeout: 120_000
     test "risk score calculation latency" do
-      measurements = for ico <- @benchmark_icos do
-        # Warm cache first
-        CzechLegal.get_company_profile(ico)
+      measurements =
+        for ico <- @benchmark_icos do
+          # Warm cache first
+          CzechLegal.get_company_profile(ico)
 
-        {time_us, _} = :timer.tc(fn ->
-          CzechLegal.calculate_risk_score(ico)
-        end)
+          {time_us, _} =
+            :timer.tc(fn ->
+              CzechLegal.calculate_risk_score(ico)
+            end)
 
-        {ico, time_us}
-      end
+          {ico, time_us}
+        end
 
       avg_us = measurements |> Enum.map(&elem(&1, 1)) |> Enum.sum() |> div(length(measurements))
 
@@ -269,6 +292,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
         Average: #{Float.round(avg_us / 1000, 2)}ms
         Per Company:
       """)
+
       for {ico, time_us} <- measurements do
         IO.puts("    #{ico}: #{Float.round(time_us / 1000, 2)}ms")
       end
@@ -279,11 +303,12 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
 
     @tag timeout: 60_000
     test "batch risk scoring throughput" do
-      {total_time, results} = :timer.tc(fn ->
-        Enum.map(@benchmark_icos, fn ico ->
-          CzechLegal.calculate_risk_score(ico)
+      {total_time, results} =
+        :timer.tc(fn ->
+          Enum.map(@benchmark_icos, fn ico ->
+            CzechLegal.calculate_risk_score(ico)
+          end)
         end)
-      end)
 
       successful = Enum.count(results, &match?({:ok, _}, &1))
       ops_per_sec = successful / (total_time / 1_000_000)
@@ -310,15 +335,19 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
     test "graph persistence latency" do
       ico = hd(@benchmark_icos)
 
-      {time_us, result} = :timer.tc(fn ->
-        CzechLegal.get_company_profile(ico, persist: true)
-      end)
+      {time_us, result} =
+        :timer.tc(fn ->
+          CzechLegal.get_company_profile(ico, persist: true)
+        end)
 
-      status = case result do
-        {:ok, profile} ->
-          if profile[:storage][:kuzudb_persisted], do: "Persisted", else: "Not Persisted"
-        {:error, _} -> "Failed"
-      end
+      status =
+        case result do
+          {:ok, profile} ->
+            if profile[:storage][:kuzudb_persisted], do: "Persisted", else: "Not Persisted"
+
+          {:error, _} ->
+            "Failed"
+        end
 
       IO.puts("""
 
@@ -337,14 +366,16 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
       # Ensure data is persisted
       CzechLegal.get_company_profile(ico, persist: true)
 
-      {time_us, result} = :timer.tc(fn ->
-        CzechLegal.get_entity_graph(ico, depth: 2)
-      end)
+      {time_us, result} =
+        :timer.tc(fn ->
+          CzechLegal.get_entity_graph(ico, depth: 2)
+        end)
 
-      node_count = case result do
-        {:ok, graph} -> length(graph[:nodes] || graph[:entities] || [])
-        _ -> 0
-      end
+      node_count =
+        case result do
+          {:ok, graph} -> length(graph[:nodes] || graph[:entities] || [])
+          _ -> 0
+        end
 
       IO.puts("""
 
@@ -367,9 +398,10 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
     test "search indexing latency" do
       ico = hd(@benchmark_icos)
 
-      {time_us, _} = :timer.tc(fn ->
-        CzechLegal.get_company_profile(ico, index: true)
-      end)
+      {time_us, _} =
+        :timer.tc(fn ->
+          CzechLegal.get_company_profile(ico, index: true)
+        end)
 
       IO.puts("""
 
@@ -387,14 +419,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
 
       queries = ["Škoda", "energetika", "banka", "holding"]
 
-      measurements = for query <- queries do
-        {time_us, _} = :timer.tc(fn ->
-          CzechLegal.fulltext_search(query)
-        end)
-        {query, time_us}
-      end
+      measurements =
+        for query <- queries do
+          {time_us, _} =
+            :timer.tc(fn ->
+              CzechLegal.fulltext_search(query)
+            end)
+
+          {query, time_us}
+        end
 
       IO.puts("\nFull-Text Search Latency:")
+
       for {query, time_us} <- measurements do
         IO.puts("  '#{query}': #{Float.round(time_us / 1000, 2)}ms")
       end
@@ -414,11 +450,12 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
       initial_memory = :erlang.memory(:total)
 
       # Run concurrent operations
-      tasks = for ico <- @benchmark_icos do
-        Task.async(fn ->
-          CzechLegal.get_company_profile(ico)
-        end)
-      end
+      tasks =
+        for ico <- @benchmark_icos do
+          Task.async(fn ->
+            CzechLegal.get_company_profile(ico)
+          end)
+        end
 
       peak_memory = :erlang.memory(:total)
       Task.await_many(tasks, 120_000)
@@ -470,20 +507,24 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
   describe "timeline construction performance" do
     @tag timeout: 120_000
     test "timeline construction latency" do
-      measurements = for ico <- Enum.take(@benchmark_icos, 3) do
-        {time_us, result} = :timer.tc(fn ->
-          CzechLegal.get_company_timeline(ico)
-        end)
+      measurements =
+        for ico <- Enum.take(@benchmark_icos, 3) do
+          {time_us, result} =
+            :timer.tc(fn ->
+              CzechLegal.get_company_timeline(ico)
+            end)
 
-        event_count = case result do
-          {:ok, timeline} -> length(timeline)
-          _ -> 0
+          event_count =
+            case result do
+              {:ok, timeline} -> length(timeline)
+              _ -> 0
+            end
+
+          {ico, time_us, event_count}
         end
 
-        {ico, time_us, event_count}
-      end
-
       IO.puts("\nTimeline Construction:")
+
       for {ico, time_us, events} <- measurements do
         IO.puts("  #{ico}: #{Float.round(time_us / 1000, 2)}ms (#{events} events)")
       end
@@ -512,12 +553,14 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
       # Warm up
       CzechLegal.get_company_profile(ico)
 
-      results = for {name, func} <- operations do
-        {time_us, _} = :timer.tc(func)
-        {name, time_us}
-      end
+      results =
+        for {name, func} <- operations do
+          {time_us, _} = :timer.tc(func)
+          {name, time_us}
+        end
 
       IO.puts("\nOperation Comparison (#{ico}):")
+
       for {name, time_us} <- results do
         IO.puts("  #{name}: #{Float.round(time_us / 1000, 2)}ms")
       end
@@ -532,18 +575,21 @@ defmodule PrismaticOsintSources.Domains.CzechLegalBenchmarkTest do
 
       sources = [:ares, :justice, :isir, :cnb]
 
-      results = for source <- sources do
-        CzechLegal.clear_cache(ico)
+      results =
+        for source <- sources do
+          CzechLegal.clear_cache(ico)
 
-        {time_us, result} = :timer.tc(fn ->
-          CzechLegal.get_company_profile(ico, sources: [source])
-        end)
+          {time_us, result} =
+            :timer.tc(fn ->
+              CzechLegal.get_company_profile(ico, sources: [source])
+            end)
 
-        status = if match?({:ok, _}, result), do: "OK", else: "ERR"
-        {source, time_us, status}
-      end
+          status = if match?({:ok, _}, result), do: "OK", else: "ERR"
+          {source, time_us, status}
+        end
 
       IO.puts("\nSource Latency Comparison:")
+
       for {source, time_us, status} <- results do
         IO.puts("  #{source}: #{Float.round(time_us / 1000, 2)}ms [#{status}]")
       end

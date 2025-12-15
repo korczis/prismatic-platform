@@ -75,10 +75,11 @@ defmodule Prismatic.Autonomous.EvolutionCoordinatorTest do
         metadata: %{}
       }
 
-      {:ok, evolved} = EvolutionCoordinator.evolve(code, %{
-        generations: 10,
-        population_size: 10
-      })
+      {:ok, evolved} =
+        EvolutionCoordinator.evolve(code, %{
+          generations: 10,
+          population_size: 10
+        })
 
       assert is_binary(evolved.id)
       assert is_float(evolved.fitness)
@@ -94,10 +95,11 @@ defmodule Prismatic.Autonomous.EvolutionCoordinatorTest do
         metadata: %{}
       }
 
-      {:ok, evolved} = EvolutionCoordinator.evolve(code, %{
-        generations: 20,
-        population_size: 15
-      })
+      {:ok, evolved} =
+        EvolutionCoordinator.evolve(code, %{
+          generations: 20,
+          population_size: 15
+        })
 
       # Evolved fitness should be reasonable
       assert evolved.fitness > 0.3
@@ -140,18 +142,20 @@ defmodule Prismatic.Autonomous.EvolutionCoordinatorTest do
       code = %{quality_score: 50.0, source_code: "test", test_pass_rate: 0.5, metadata: %{}}
 
       # Small population
-      {:ok, small_evolved} = EvolutionCoordinator.evolve(code, %{
-        generations: 10,
-        population_size: 5
-      })
+      {:ok, small_evolved} =
+        EvolutionCoordinator.evolve(code, %{
+          generations: 10,
+          population_size: 5
+        })
 
       EvolutionCoordinator.reset()
 
       # Large population
-      {:ok, large_evolved} = EvolutionCoordinator.evolve(code, %{
-        generations: 10,
-        population_size: 20
-      })
+      {:ok, large_evolved} =
+        EvolutionCoordinator.evolve(code, %{
+          generations: 10,
+          population_size: 20
+        })
 
       # Both should produce valid results
       assert small_evolved.fitness > 0
@@ -173,11 +177,12 @@ defmodule Prismatic.Autonomous.EvolutionCoordinatorTest do
       code = %{quality_score: 60.0, source_code: "test", metadata: %{}}
 
       # High mutation rate
-      {:ok, _high_mutation} = EvolutionCoordinator.evolve(code, %{
-        generations: 5,
-        population_size: 10,
-        mutation_rate: 0.5
-      })
+      {:ok, _high_mutation} =
+        EvolutionCoordinator.evolve(code, %{
+          generations: 5,
+          population_size: 10,
+          mutation_rate: 0.5
+        })
 
       {:ok, stats} = EvolutionCoordinator.get_stats()
       assert stats.metrics.total_evolutions > 0
@@ -186,11 +191,12 @@ defmodule Prismatic.Autonomous.EvolutionCoordinatorTest do
     test "crossover rate affects recombination" do
       code = %{quality_score: 60.0, source_code: "test", metadata: %{}}
 
-      {:ok, _result} = EvolutionCoordinator.evolve(code, %{
-        generations: 5,
-        population_size: 10,
-        crossover_rate: 0.9
-      })
+      {:ok, _result} =
+        EvolutionCoordinator.evolve(code, %{
+          generations: 5,
+          population_size: 10,
+          crossover_rate: 0.9
+        })
 
       {:ok, stats} = EvolutionCoordinator.get_stats()
       assert stats.metrics.total_generations >= 5
@@ -199,11 +205,12 @@ defmodule Prismatic.Autonomous.EvolutionCoordinatorTest do
     test "elitism preserves best individuals" do
       code = %{quality_score: 90.0, source_code: "test", test_pass_rate: 0.95, metadata: %{}}
 
-      {:ok, evolved} = EvolutionCoordinator.evolve(code, %{
-        generations: 10,
-        population_size: 10,
-        elitism_count: 3
-      })
+      {:ok, evolved} =
+        EvolutionCoordinator.evolve(code, %{
+          generations: 10,
+          population_size: 10,
+          elitism_count: 3
+        })
 
       # With high initial fitness and elitism, fitness should remain high
       assert evolved.fitness > 0.5

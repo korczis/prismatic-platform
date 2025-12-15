@@ -121,35 +121,40 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
 
   @type validation_level :: :l1_syntax | :l2_semantic | :l3_safety | :l4_formal | :l5_integration
 
-  @type safety_property :: :memory_safety | :timing_safety | :type_safety |
-                           :concurrency_safety | :resource_safety | :platform_compliance
+  @type safety_property ::
+          :memory_safety
+          | :timing_safety
+          | :type_safety
+          | :concurrency_safety
+          | :resource_safety
+          | :platform_compliance
 
   @type validation_result :: %{
-    id: String.t(),
-    code_id: String.t(),
-    level: validation_level(),
-    status: :passed | :failed | :warning,
-    properties_checked: [safety_property()],
-    violations: [violation()],
-    warnings: [warning()],
-    quality_score: float(),
-    proof_generated: boolean(),
-    validated_at: DateTime.t()
-  }
+          id: String.t(),
+          code_id: String.t(),
+          level: validation_level(),
+          status: :passed | :failed | :warning,
+          properties_checked: [safety_property()],
+          violations: [violation()],
+          warnings: [warning()],
+          quality_score: float(),
+          proof_generated: boolean(),
+          validated_at: DateTime.t()
+        }
 
   @type violation :: %{
-    type: safety_property(),
-    severity: :critical | :high | :medium | :low,
-    location: {non_neg_integer(), non_neg_integer()},
-    message: String.t(),
-    suggestion: String.t() | nil
-  }
+          type: safety_property(),
+          severity: :critical | :high | :medium | :low,
+          location: {non_neg_integer(), non_neg_integer()},
+          message: String.t(),
+          suggestion: String.t() | nil
+        }
 
   @type warning :: %{
-    type: atom(),
-    message: String.t(),
-    location: {non_neg_integer(), non_neg_integer()} | nil
-  }
+          type: atom(),
+          message: String.t(),
+          location: {non_neg_integer(), non_neg_integer()} | nil
+        }
 
   # ============================================================================
   # Client API
@@ -373,11 +378,12 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
     stats = %{
       validator_id: state.validator_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: %{
         levels: state.config.validation_levels,
         properties: state.config.safety_properties,
@@ -404,32 +410,36 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
       l1_result = validate_syntax(source)
 
       # Level 2: Semantic validation (if L2+)
-      l2_result = if level_at_least?(level, :l2_semantic) do
-        validate_semantics(source, l1_result)
-      else
-        {:ok, []}
-      end
+      l2_result =
+        if level_at_least?(level, :l2_semantic) do
+          validate_semantics(source, l1_result)
+        else
+          {:ok, []}
+        end
 
       # Level 3: Safety property validation (if L3+)
-      {l3_violations, l3_warnings} = if level_at_least?(level, :l3_safety) do
-        check_all_safety_properties(source, state)
-      else
-        {[], []}
-      end
+      {l3_violations, l3_warnings} =
+        if level_at_least?(level, :l3_safety) do
+          check_all_safety_properties(source, state)
+        else
+          {[], []}
+        end
 
       # Level 4: Formal verification (if L4+)
-      l4_result = if level_at_least?(level, :l4_formal) do
-        perform_formal_verification(source, state)
-      else
-        {:ok, :skipped}
-      end
+      l4_result =
+        if level_at_least?(level, :l4_formal) do
+          perform_formal_verification(source, state)
+        else
+          {:ok, :skipped}
+        end
 
       # Level 5: Integration verification (if L5)
-      _l5_result = if level == :l5_integration do
-        verify_integration(source, state)
-      else
-        {:ok, :skipped}
-      end
+      _l5_result =
+        if level == :l5_integration do
+          verify_integration(source, state)
+        else
+          {:ok, :skipped}
+        end
 
       # Compile results
       all_violations = collect_violations([l1_result, l2_result, l3_violations])
@@ -468,13 +478,16 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
         {:ok, []}
 
       {:error, {line, message, token}} ->
-        {:error, [%{
-          type: :syntax_error,
-          severity: :critical,
-          location: {line, 0},
-          message: "Syntax error: #{message}",
-          suggestion: "Fix syntax near token: #{inspect(token)}"
-        }]}
+        {:error,
+         [
+           %{
+             type: :syntax_error,
+             severity: :critical,
+             location: {line, 0},
+             message: "Syntax error: #{message}",
+             suggestion: "Fix syntax near token: #{inspect(token)}"
+           }
+         ]}
     end
   end
 
@@ -545,101 +558,124 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
   # ============================================================================
 
   defp check_memory_safety(source, violations, warnings, state) do
-    patterns = Enum.filter(state.config.dangerous_patterns, fn {type, _} ->
-      type in [:string_to_atom, :unbounded_list, :large_binary]
-    end)
+    patterns =
+      Enum.filter(state.config.dangerous_patterns, fn {type, _} ->
+        type in [:string_to_atom, :unbounded_list, :large_binary]
+      end)
 
-    new_violations = Enum.reduce(patterns, violations, fn {type, regex}, acc ->
-      if Regex.match?(regex, source) do
-        [%{
-          type: :memory_safety,
-          severity: severity_for_pattern(type),
-          location: find_pattern_location(source, regex),
-          message: message_for_pattern(type),
-          suggestion: suggestion_for_pattern(type)
-        } | acc]
-      else
-        acc
-      end
-    end)
+    new_violations =
+      Enum.reduce(patterns, violations, fn {type, regex}, acc ->
+        if Regex.match?(regex, source) do
+          [
+            %{
+              type: :memory_safety,
+              severity: severity_for_pattern(type),
+              location: find_pattern_location(source, regex),
+              message: message_for_pattern(type),
+              suggestion: suggestion_for_pattern(type)
+            }
+            | acc
+          ]
+        else
+          acc
+        end
+      end)
 
     {new_violations, warnings}
   end
 
   defp check_timing_safety(source, violations, warnings, state) do
-    patterns = Enum.filter(state.config.dangerous_patterns, fn {type, _} ->
-      type in [:missing_timeout, :process_sleep, :infinite_receive]
-    end)
+    patterns =
+      Enum.filter(state.config.dangerous_patterns, fn {type, _} ->
+        type in [:missing_timeout, :process_sleep, :infinite_receive]
+      end)
 
-    new_violations = Enum.reduce(patterns, violations, fn {type, regex}, acc ->
-      if Regex.match?(regex, source) do
-        [%{
-          type: :timing_safety,
-          severity: severity_for_pattern(type),
-          location: find_pattern_location(source, regex),
-          message: message_for_pattern(type),
-          suggestion: suggestion_for_pattern(type)
-        } | acc]
-      else
-        acc
-      end
-    end)
+    new_violations =
+      Enum.reduce(patterns, violations, fn {type, regex}, acc ->
+        if Regex.match?(regex, source) do
+          [
+            %{
+              type: :timing_safety,
+              severity: severity_for_pattern(type),
+              location: find_pattern_location(source, regex),
+              message: message_for_pattern(type),
+              suggestion: suggestion_for_pattern(type)
+            }
+            | acc
+          ]
+        else
+          acc
+        end
+      end)
 
     {new_violations, warnings}
   end
 
   defp check_type_safety(source, violations, warnings, _state) do
     # Check for functions without specs
-    updated_warnings = if not String.contains?(source, "@spec") and String.contains?(source, "def ") do
-      [%{
-        type: :missing_typespec,
-        message: "Functions without @spec annotations",
-        location: nil
-      } | warnings]
-    else
-      warnings
-    end
+    updated_warnings =
+      if not String.contains?(source, "@spec") and String.contains?(source, "def ") do
+        [
+          %{
+            type: :missing_typespec,
+            message: "Functions without @spec annotations",
+            location: nil
+          }
+          | warnings
+        ]
+      else
+        warnings
+      end
 
     {violations, updated_warnings}
   end
 
   defp check_concurrency_safety(source, violations, warnings, state) do
-    patterns = Enum.filter(state.config.dangerous_patterns, fn {type, _} ->
-      type in [:spawn_without_link, :send_without_check]
-    end)
+    patterns =
+      Enum.filter(state.config.dangerous_patterns, fn {type, _} ->
+        type in [:spawn_without_link, :send_without_check]
+      end)
 
-    new_violations = Enum.reduce(patterns, violations, fn {type, regex}, acc ->
-      if Regex.match?(regex, source) do
-        [%{
-          type: :concurrency_safety,
-          severity: severity_for_pattern(type),
-          location: find_pattern_location(source, regex),
-          message: message_for_pattern(type),
-          suggestion: suggestion_for_pattern(type)
-        } | acc]
-      else
-        acc
-      end
-    end)
+    new_violations =
+      Enum.reduce(patterns, violations, fn {type, regex}, acc ->
+        if Regex.match?(regex, source) do
+          [
+            %{
+              type: :concurrency_safety,
+              severity: severity_for_pattern(type),
+              location: find_pattern_location(source, regex),
+              message: message_for_pattern(type),
+              suggestion: suggestion_for_pattern(type)
+            }
+            | acc
+          ]
+        else
+          acc
+        end
+      end)
 
     {new_violations, warnings}
   end
 
   defp check_resource_safety(source, violations, warnings, _state) do
     # Check for files opened without proper cleanup
-    updated_violations = if String.contains?(source, "File.open") and
-       not String.contains?(source, "File.close") and
-       not String.contains?(source, "with {:ok, file}") do
-      [%{
-        type: :resource_safety,
-        severity: :medium,
-        location: find_first_occurrence(source, "File.open"),
-        message: "File opened without guaranteed cleanup",
-        suggestion: "Use File.open!/2 with a function or ensure File.close/1 in after clause"
-      } | violations]
-    else
-      violations
-    end
+    updated_violations =
+      if String.contains?(source, "File.open") and
+           not String.contains?(source, "File.close") and
+           not String.contains?(source, "with {:ok, file}") do
+        [
+          %{
+            type: :resource_safety,
+            severity: :medium,
+            location: find_first_occurrence(source, "File.open"),
+            message: "File opened without guaranteed cleanup",
+            suggestion: "Use File.open!/2 with a function or ensure File.close/1 in after clause"
+          }
+          | violations
+        ]
+      else
+        violations
+      end
 
     {updated_violations, warnings}
   end
@@ -652,13 +688,16 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
   defp check_unused_variables(source, violations) do
     # Check for variables starting with _ that are used
     if Regex.match?(~r/\b_[a-z][a-zA-Z0-9_]*\b(?!\s*=)/, source) do
-      [%{
-        type: :semantic_error,
-        severity: :low,
-        location: {0, 0},
-        message: "Underscore-prefixed variable appears to be used",
-        suggestion: "Remove underscore prefix if variable is intentionally used"
-      } | violations]
+      [
+        %{
+          type: :semantic_error,
+          severity: :low,
+          location: {0, 0},
+          message: "Underscore-prefixed variable appears to be used",
+          suggestion: "Remove underscore prefix if variable is intentionally used"
+        }
+        | violations
+      ]
     else
       violations
     end
@@ -680,7 +719,9 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
       module_name = extract_module_name(source) || "GeneratedModule"
 
       # Generate safety proof
-      case Prismatic.Formal.ProofGenerator.generate_agent_safety(module_name, properties: [:no_deadlock, :memory_safety]) do
+      case Prismatic.Formal.ProofGenerator.generate_agent_safety(module_name,
+             properties: [:no_deadlock, :memory_safety]
+           ) do
         {:ok, proof} ->
           {:ok, proof}
 
@@ -713,37 +754,41 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
     checks = %{
       has_moduledoc: String.contains?(source, "@moduledoc"),
       has_typespecs: String.contains?(source, "@spec") or String.contains?(source, "@type"),
-      has_impl_annotations: not String.contains?(source, "use GenServer") or
-                            String.contains?(source, "@impl"),
+      has_impl_annotations:
+        not String.contains?(source, "use GenServer") or
+          String.contains?(source, "@impl"),
       no_process_sleep: not Regex.match?(~r/Process\.sleep/, source),
       no_string_to_atom: not Regex.match?(~r/String\.to_atom\s*\(/, source),
-      has_explicit_timeouts: not Regex.match?(~r/GenServer\.call\s*\([^,]+,[^,)]+\)\s*$/m, source),
+      has_explicit_timeouts:
+        not Regex.match?(~r/GenServer\.call\s*\([^,]+,[^,)]+\)\s*$/m, source),
       reasonable_line_count: length(String.split(source, "\n")) <= 1000
     }
 
-    violations = checks
-    |> Enum.filter(fn {_check, passed} -> not passed end)
-    |> Enum.map(fn {check, _} ->
-      %{
-        type: :platform_compliance,
-        severity: if(strict, do: :high, else: :medium),
-        location: {0, 0},
-        message: compliance_message(check),
-        suggestion: compliance_suggestion(check)
-      }
-    end)
+    violations =
+      checks
+      |> Enum.filter(fn {_check, passed} -> not passed end)
+      |> Enum.map(fn {check, _} ->
+        %{
+          type: :platform_compliance,
+          severity: if(strict, do: :high, else: :medium),
+          location: {0, 0},
+          message: compliance_message(check),
+          suggestion: compliance_suggestion(check)
+        }
+      end)
 
     passed_count = Enum.count(checks, fn {_, v} -> v end)
     total_count = map_size(checks)
 
-    {:ok, %{
-      compliant: Enum.empty?(violations) or not strict,
-      checks: checks,
-      passed: passed_count,
-      total: total_count,
-      compliance_score: passed_count / total_count * 100,
-      violations: violations
-    }}
+    {:ok,
+     %{
+       compliant: Enum.empty?(violations) or not strict,
+       checks: checks,
+       passed: passed_count,
+       total: total_count,
+       compliance_score: passed_count / total_count * 100,
+       violations: violations
+     }}
   end
 
   defp do_generate_proof(code, opts, _state) do
@@ -753,34 +798,39 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
     try do
       module_name = extract_module_name(source) || "GeneratedModule"
 
-      proofs = Enum.map(properties, fn property ->
-        case property do
-          :memory_safety ->
-            Prismatic.Formal.ProofGenerator.generate_quality_invariant(:memory_safety)
+      proofs =
+        Enum.map(properties, fn property ->
+          case property do
+            :memory_safety ->
+              Prismatic.Formal.ProofGenerator.generate_quality_invariant(:memory_safety)
 
-          :timing_safety ->
-            Prismatic.Formal.ProofGenerator.generate_quality_invariant(:timing_safety)
+            :timing_safety ->
+              Prismatic.Formal.ProofGenerator.generate_quality_invariant(:timing_safety)
 
-          :no_deadlock ->
-            Prismatic.Formal.ProofGenerator.generate_agent_safety(module_name, properties: [:no_deadlock])
+            :no_deadlock ->
+              Prismatic.Formal.ProofGenerator.generate_agent_safety(module_name,
+                properties: [:no_deadlock]
+              )
 
-          _ ->
-            {:ok, %{type: :placeholder, property: property}}
-        end
-      end)
+            _ ->
+              {:ok, %{type: :placeholder, property: property}}
+          end
+        end)
 
-      successful_proofs = Enum.filter(proofs, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
-      |> Enum.map(fn {:ok, p} -> p end)
+      successful_proofs =
+        Enum.filter(proofs, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
+        |> Enum.map(fn {:ok, p} -> p end)
 
-      {:ok, %{
-        module: module_name,
-        properties: properties,
-        proofs: successful_proofs,
-        generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }}
+      {:ok,
+       %{
+         module: module_name,
+         properties: properties,
+         proofs: successful_proofs,
+         generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+       }}
     rescue
       e ->
         {:error, {:proof_generation_failed, e}}
@@ -870,14 +920,15 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
     base_score = 100.0
 
     # Deduct for violations
-    violation_penalty = Enum.reduce(violations, 0, fn v, acc ->
-      case v.severity do
-        :critical -> acc + 25
-        :high -> acc + 15
-        :medium -> acc + 10
-        :low -> acc + 5
-      end
-    end)
+    violation_penalty =
+      Enum.reduce(violations, 0, fn v, acc ->
+        case v.severity do
+          :critical -> acc + 25
+          :high -> acc + 15
+          :medium -> acc + 10
+          :low -> acc + 5
+        end
+      end)
 
     # Deduct for warnings
     warning_penalty = length(warnings) * 2
@@ -985,24 +1036,29 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
     passed = result.status == :passed
     violations_count = length(result.violations)
 
-    new_metrics = %{state.metrics |
-      validations_performed: state.metrics.validations_performed + 1,
-      validations_passed: state.metrics.validations_passed + if(passed, do: 1, else: 0),
-      validations_failed: state.metrics.validations_failed + if(passed, do: 0, else: 1),
-      violations_detected: state.metrics.violations_detected + violations_count,
-      avg_validation_time_ms: update_avg_time(
-        state.metrics.avg_validation_time_ms,
-        validation_time,
-        state.metrics.validations_performed
-      )
+    new_metrics = %{
+      state.metrics
+      | validations_performed: state.metrics.validations_performed + 1,
+        validations_passed: state.metrics.validations_passed + if(passed, do: 1, else: 0),
+        validations_failed: state.metrics.validations_failed + if(passed, do: 0, else: 1),
+        violations_detected: state.metrics.violations_detected + violations_count,
+        avg_validation_time_ms:
+          update_avg_time(
+            state.metrics.avg_validation_time_ms,
+            validation_time,
+            state.metrics.validations_performed
+          )
     }
 
-    new_history = [%{
-      id: result.id,
-      status: result.status,
-      violations: violations_count,
-      timestamp: DateTime.utc_now()
-    } | Enum.take(state.validation_history, 99)]
+    new_history = [
+      %{
+        id: result.id,
+        status: result.status,
+        violations: violations_count,
+        timestamp: DateTime.utc_now()
+      }
+      | Enum.take(state.validation_history, 99)
+    ]
 
     %{state | metrics: new_metrics, validation_history: new_history}
   end
@@ -1035,5 +1091,3 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
     "validation-#{timestamp}-#{random}"
   end
 end
-
-

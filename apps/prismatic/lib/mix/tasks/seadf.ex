@@ -120,7 +120,7 @@ defmodule Mix.Tasks.Seadf do
       error ->
         Mix.shell().error("SEADF operation failed: #{Exception.message(error)}")
 
-        if options[:verbose] do
+        if Map.get(options, :verbose) do
           Mix.shell().info("Stack trace:")
           Mix.shell().info(Exception.format_stacktrace(__STACKTRACE__))
         end
@@ -138,7 +138,7 @@ defmodule Mix.Tasks.Seadf do
 
   # Validate command options
   defp validate_options!(options) do
-    if scope = options[:scope] do
+    if scope = Map.get(options, :scope) do
       unless scope in @valid_scopes do
         Mix.shell().error("Invalid scope: #{scope}")
         Mix.shell().info("Valid scopes: #{Enum.join(@valid_scopes, ", ")}")
@@ -146,7 +146,7 @@ defmodule Mix.Tasks.Seadf do
       end
     end
 
-    if priority = options[:priority] do
+    if priority = Map.get(options, :priority) do
       unless priority in @valid_priorities do
         Mix.shell().error("Invalid priority: #{priority}")
         Mix.shell().info("Valid priorities: #{Enum.join(@valid_priorities, ", ")}")
@@ -160,8 +160,8 @@ defmodule Mix.Tasks.Seadf do
     Mix.shell().info("🔍 SEADF Framework Status")
     Mix.shell().info("=" <> String.duplicate("=", 50))
 
-    scope = options[:scope] || "ecosystem"
-    verbose = options[:verbose] || false
+    scope = Map.get(options, :scope, "ecosystem")
+    verbose = Map.get(options, :verbose, false)
 
     # Check if SEADF application is running
     case Process.whereis(Prismatic.SEADF.Application) do
@@ -187,7 +187,7 @@ defmodule Mix.Tasks.Seadf do
         end
     end
 
-    if options[:monitor] do
+    if Map.get(options, :monitor) do
       Mix.shell().info("\n🔄 Starting continuous monitoring mode...")
       Mix.shell().info("   Press Ctrl+C to exit")
       monitor_framework()
@@ -198,7 +198,7 @@ defmodule Mix.Tasks.Seadf do
   defp execute_start(options) do
     Mix.shell().info("🚀 Starting SEADF Framework")
 
-    if not options[:auto_approve] do
+    if not Map.get(options, :auto_approve) do
       unless Mix.shell().yes?("Start autonomous operations? This will activate all 6 subsystems.") do
         Mix.shell().info("Operation cancelled")
         exit({:shutdown, 0})
@@ -212,7 +212,7 @@ defmodule Mix.Tasks.Seadf do
     Mix.shell().info("✅ SEADF Framework started successfully")
     Mix.shell().info("   All 6 subsystems are now active")
 
-    if options[:verbose] do
+    if Map.get(options, :verbose) do
       execute_status(options)
     end
   end
@@ -221,7 +221,7 @@ defmodule Mix.Tasks.Seadf do
   defp execute_stop(options) do
     Mix.shell().info("⏹️  Stopping SEADF Framework")
 
-    if not options[:auto_approve] do
+    if not Map.get(options, :auto_approve) do
       unless Mix.shell().yes?("Stop autonomous operations? This will deactivate all subsystems.") do
         Mix.shell().info("Operation cancelled")
         exit({:shutdown, 0})
@@ -240,22 +240,22 @@ defmodule Mix.Tasks.Seadf do
   defp execute_evolve(options) do
     Mix.shell().info("🧬 Executing SEADF Evolution Cycle")
 
-    scope = options[:scope] || "ecosystem"
-    priority = parse_priority(options[:priority] || "normal")
+    scope = Map.get(options, :scope, "ecosystem")
+    priority = parse_priority(Map.get(options, :priority, "normal"))
 
-    if options[:dry_run] do
+    if Map.get(options, :dry_run) do
       Mix.shell().info("🔍 DRY RUN MODE - Preview of evolution cycle")
       preview_evolution(scope, priority, options)
     else
       evolution_params = %{
         scope: scope,
         priority: priority,
-        force: options[:force] || false,
-        auto_approve: options[:auto_approve] || false,
-        background: options[:background] || false
+        force: Map.get(options, :force, false),
+        auto_approve: Map.get(options, :auto_approve, false),
+        background: Map.get(options, :background, false)
       }
 
-      if not options[:auto_approve] do
+      if not Map.get(options, :auto_approve) do
         unless Mix.shell().yes?(
                  "Execute evolution cycle for scope '#{scope}' with priority '#{priority}'?"
                ) do
@@ -274,14 +274,14 @@ defmodule Mix.Tasks.Seadf do
   defp execute_heal(options) do
     Mix.shell().info("🏥 Executing SEADF Self-Healing Cycle")
 
-    scope = options[:scope] || "quality_guardian"
-    priority = parse_priority(options[:priority] || "normal")
+    scope = Map.get(options, :scope, "quality_guardian")
+    priority = parse_priority(Map.get(options, :priority, "normal"))
 
     healing_params = %{
       scope: scope,
       priority: priority,
-      force: options[:force] || false,
-      auto_approve: options[:auto_approve] || false
+      force: Map.get(options, :force, false),
+      auto_approve: Map.get(options, :auto_approve, false)
     }
 
     if priority == :critical do
@@ -297,13 +297,13 @@ defmodule Mix.Tasks.Seadf do
   defp execute_sync(options) do
     Mix.shell().info("🔄 Executing Knowledge Synchronization")
 
-    scope = options[:scope] || "knowledge_sync"
+    scope = Map.get(options, :scope, "knowledge_sync")
 
     sync_params = %{
       scope: scope,
-      force: options[:force] || false,
-      auto_approve: options[:auto_approve] || false,
-      background: options[:background] || false
+      force: Map.get(options, :force, false),
+      auto_approve: Map.get(options, :auto_approve, false),
+      background: Map.get(options, :background, false)
     }
 
     {:ok, results} = execute_knowledge_sync(sync_params)
@@ -315,19 +315,19 @@ defmodule Mix.Tasks.Seadf do
   defp execute_report(options) do
     Mix.shell().info("📊 Generating SEADF Comprehensive Report")
 
-    scope = options[:scope] || "ecosystem"
+    scope = Map.get(options, :scope, "ecosystem")
 
     report_params = %{
       scope: scope,
-      verbose: options[:verbose] || false,
-      background: options[:background] || false
+      verbose: Map.get(options, :verbose, false),
+      background: Map.get(options, :background, false)
     }
 
     {:ok, report_path} = generate_comprehensive_report(report_params)
     Mix.shell().info("✅ Report generated successfully")
     Mix.shell().info("   Report saved to: #{report_path}")
 
-    if options[:verbose] do
+    if Map.get(options, :verbose) do
       display_report_summary(report_path)
     end
   end
@@ -336,14 +336,14 @@ defmodule Mix.Tasks.Seadf do
   defp execute_integrate(options) do
     Mix.shell().info("🔗 Executing Ecosystem Integration")
 
-    if options[:dry_run] do
+    if Map.get(options, :dry_run) do
       Mix.shell().info("🔍 DRY RUN MODE - Preview of integration changes")
       preview_integration(options)
     else
       integration_params = %{
-        force: options[:force] || false,
-        auto_approve: options[:auto_approve] || false,
-        verbose: options[:verbose] || false
+        force: Map.get(options, :force, false),
+        auto_approve: Map.get(options, :auto_approve, false),
+        verbose: Map.get(options, :verbose, false)
       }
 
       {:ok, results} = execute_ecosystem_integration(integration_params)
@@ -356,12 +356,12 @@ defmodule Mix.Tasks.Seadf do
   defp execute_optimize(options) do
     Mix.shell().info("⚡ Executing Performance Optimization")
 
-    priority = parse_priority(options[:priority] || "normal")
+    priority = parse_priority(Map.get(options, :priority, "normal"))
 
     optimization_params = %{
       priority: priority,
-      auto_approve: options[:auto_approve] || false,
-      verbose: options[:verbose] || false
+      auto_approve: Map.get(options, :auto_approve, false),
+      verbose: Map.get(options, :verbose, false)
     }
 
     {:ok, results} = execute_performance_optimization(optimization_params)
@@ -373,11 +373,11 @@ defmodule Mix.Tasks.Seadf do
   defp execute_validate(options) do
     Mix.shell().info("🔍 Executing Comprehensive Validation")
 
-    scope = options[:scope] || "ecosystem"
+    scope = Map.get(options, :scope, "ecosystem")
 
     validation_params = %{
       scope: scope,
-      verbose: options[:verbose] || false
+      verbose: Map.get(options, :verbose, false)
     }
 
     {:ok, results} = execute_comprehensive_validation(validation_params)

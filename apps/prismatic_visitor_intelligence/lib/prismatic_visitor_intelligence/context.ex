@@ -57,9 +57,9 @@ defmodule PrismaticVisitorIntelligence.Context do
         session = %VisitorSession{
           id: Ecto.UUID.generate(),
           session_id: session_id,
-          ip_address: attrs[:ip_address],
-          user_agent: attrs[:user_agent],
-          user_agent_parsed: parse_user_agent(attrs[:user_agent]),
+          ip_address: Map.get(attrs, :ip_address),
+          user_agent: Map.get(attrs, :user_agent),
+          user_agent_parsed: parse_user_agent(Map.get(attrs, :user_agent)),
           first_seen_at: now,
           last_seen_at: now,
           page_views: 0,
@@ -68,12 +68,12 @@ defmodule PrismaticVisitorIntelligence.Context do
           engagement_score: 0.0,
           intent_score: 0.0,
           status: :active,
-          referrer_domain: attrs[:referrer_domain],
-          entry_page: attrs[:entry_page],
+          referrer_domain: Map.get(attrs, :referrer_domain),
+          entry_page: Map.get(attrs, :entry_page),
           metadata: %{
             fingerprint: attrs[:visitor_fingerprint] || generate_fingerprint(attrs),
-            is_bot: detect_bot(attrs[:user_agent]),
-            device_type: detect_device_type(attrs[:user_agent]),
+            is_bot: detect_bot(Map.get(attrs, :user_agent)),
+            device_type: detect_device_type(Map.get(attrs, :user_agent)),
             pages_visited: []
           }
         }
@@ -103,7 +103,7 @@ defmodule PrismaticVisitorIntelligence.Context do
 
     # Update pages_visited in metadata
     pages_visited = get_in(session.metadata || %{}, [:pages_visited]) || []
-    updated_pages = [event_data[:page_url] | pages_visited] |> Enum.uniq() |> Enum.take(100)
+    updated_pages = [Map.get(event_data, :page_url) | pages_visited] |> Enum.uniq() |> Enum.take(100)
     updated_metadata = Map.put(session.metadata || %{}, :pages_visited, updated_pages)
 
     updated_session = %{session |
@@ -112,7 +112,7 @@ defmodule PrismaticVisitorIntelligence.Context do
       unique_pages: length(updated_pages),
       engagement_score: engagement_score,
       intent_score: intent_score,
-      exit_page: event_data[:page_url],
+      exit_page: Map.get(event_data, :page_url),
       metadata: updated_metadata
     }
 
@@ -195,7 +195,7 @@ defmodule PrismaticVisitorIntelligence.Context do
         engagement_score: session.engagement_score,
         intent_classification: IntentAnalyzer.classify_intent(session.intent_score),
         recommended_actions: IntentAnalyzer.recommended_actions(session.intent_score),
-        geo: enrichment[:geo]
+        geo: Map.get(enrichment, :geo)
       }
 
       {:ok, intel}
@@ -209,7 +209,7 @@ defmodule PrismaticVisitorIntelligence.Context do
   """
   @spec get_or_create_company(map()) :: {:ok, CompanyProfile.t()} | {:error, term()}
   def get_or_create_company(attrs) do
-    domain = attrs[:domain]
+    domain = Map.get(attrs, :domain)
     cache_key = "company:#{domain}"
 
     case Cache.get(@company_cache, cache_key) do
@@ -223,10 +223,10 @@ defmodule PrismaticVisitorIntelligence.Context do
           company_id: CompanyProfile.generate_company_id(domain),
           domain: domain,
           name: attrs[:name] || domain,
-          industry: attrs[:industry],
-          employee_count: attrs[:employee_count],
-          revenue_range: attrs[:revenue_range],
-          technologies: attrs[:technologies] || [],
+          industry: Map.get(attrs, :industry),
+          employee_count: Map.get(attrs, :employee_count),
+          revenue_range: Map.get(attrs, :revenue_range),
+          technologies: Map.get(attrs, :technologies, []),
           lead_score: calculate_lead_score(attrs),
           metadata: %{
             first_seen: now,
@@ -463,10 +463,10 @@ defmodule PrismaticVisitorIntelligence.Context do
     base_score = 0.3
 
     score = base_score
-    |> add_score_if(attrs[:employee_count] && attrs[:employee_count] > 50, 0.2)
-    |> add_score_if(attrs[:industry] in ["technology", "finance", "healthcare"], 0.15)
-    |> add_score_if(not is_nil(attrs[:revenue_range]), 0.1)
-    |> add_score_if(length(attrs[:technologies] || []) > 3, 0.1)
+    |> add_score_if(Map.get(attrs, :employee_count) && Map.get(attrs, :employee_count) > 50, 0.2)
+    |> add_score_if(Map.get(attrs, :industry) in ["technology", "finance", "healthcare"], 0.15)
+    |> add_score_if(not is_nil(Map.get(attrs, :revenue_range)), 0.1)
+    |> add_score_if(length(Map.get(attrs, :technologies, [])) > 3, 0.1)
 
     Float.round(min(1.0, score), 2)
   end

@@ -39,23 +39,23 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
 
   @typedoc "Supervisor configuration"
   @type config :: %{
-    initial_workers: pos_integer(),
-    max_workers: pos_integer(),
-    min_workers: pos_integer(),
-    scale_threshold: float(),
-    scale_interval: pos_integer()
-  }
+          initial_workers: pos_integer(),
+          max_workers: pos_integer(),
+          min_workers: pos_integer(),
+          scale_threshold: float(),
+          scale_interval: pos_integer()
+        }
 
   @typedoc "Worker pool statistics"
   @type pool_stats :: %{
-    active_workers: non_neg_integer(),
-    total_requests: non_neg_integer(),
-    successful_requests: non_neg_integer(),
-    failed_requests: non_neg_integer(),
-    total_bytes_downloaded: non_neg_integer(),
-    avg_response_time_ms: float(),
-    workers_by_status: map()
-  }
+          active_workers: non_neg_integer(),
+          total_requests: non_neg_integer(),
+          successful_requests: non_neg_integer(),
+          failed_requests: non_neg_integer(),
+          total_bytes_downloaded: non_neg_integer(),
+          avg_response_time_ms: float(),
+          workers_by_status: map()
+        }
 
   # Default configuration
   @default_config %{
@@ -244,6 +244,7 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
 
   @spec add_workers(pid(), GenServer.server(), pos_integer()) :: :ok
   defp add_workers(_supervisor, _planner, 0), do: :ok
+
   defp add_workers(supervisor, planner, count) when count > 0 do
     Enum.each(1..count, fn _i ->
       worker_id = generate_worker_id()
@@ -258,6 +259,7 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
       case DynamicSupervisor.start_child(supervisor, child_spec) do
         {:ok, _pid} ->
           :ok
+
         {:error, reason} ->
           Logger.warning("Failed to start fetch worker #{worker_id}: #{inspect(reason)}")
       end
@@ -266,6 +268,7 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
 
   @spec remove_workers(pid(), pos_integer()) :: :ok
   defp remove_workers(_supervisor, 0), do: :ok
+
   defp remove_workers(supervisor, count) when count > 0 do
     workers = list_workers(supervisor)
     workers_to_stop = Enum.take(workers, count)
@@ -304,7 +307,8 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
       }
     else
       # Collect stats from all workers
-      stats_list = workers
+      stats_list =
+        workers
         |> Task.async_stream(&FetchWorker.get_stats/1, timeout: 2_000, on_timeout: :kill_task)
         |> Enum.reduce([], fn
           {:ok, stats}, acc -> [stats | acc]
@@ -312,27 +316,34 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
         end)
 
       # Aggregate statistics
-      totals = Enum.reduce(stats_list, %{
-        total_requests: 0,
-        successful_requests: 0,
-        failed_requests: 0,
-        total_bytes_downloaded: 0,
-        total_response_time: 0.0
-      }, fn stats, acc ->
-        %{
-          total_requests: acc.total_requests + stats.requests_made,
-          successful_requests: acc.successful_requests + stats.requests_successful,
-          failed_requests: acc.failed_requests + stats.requests_failed,
-          total_bytes_downloaded: acc.total_bytes_downloaded + stats.bytes_downloaded,
-          total_response_time: acc.total_response_time + (stats.avg_response_time_ms * stats.requests_made)
-        }
-      end)
+      totals =
+        Enum.reduce(
+          stats_list,
+          %{
+            total_requests: 0,
+            successful_requests: 0,
+            failed_requests: 0,
+            total_bytes_downloaded: 0,
+            total_response_time: 0.0
+          },
+          fn stats, acc ->
+            %{
+              total_requests: acc.total_requests + stats.requests_made,
+              successful_requests: acc.successful_requests + stats.requests_successful,
+              failed_requests: acc.failed_requests + stats.requests_failed,
+              total_bytes_downloaded: acc.total_bytes_downloaded + stats.bytes_downloaded,
+              total_response_time:
+                acc.total_response_time + stats.avg_response_time_ms * stats.requests_made
+            }
+          end
+        )
 
-      avg_response_time = if totals.total_requests > 0 do
-        totals.total_response_time / totals.total_requests
-      else
-        0.0
-      end
+      avg_response_time =
+        if totals.total_requests > 0 do
+          totals.total_response_time / totals.total_requests
+        else
+          0.0
+        end
 
       # Worker status distribution
       workers_by_status = get_worker_status_distribution(supervisor)
@@ -357,8 +368,10 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
     |> Enum.reduce(%{idle: 0, fetching: 0, error: 0}, fn
       {:ok, %{current_fetch: nil}}, acc ->
         Map.update!(acc, :idle, &(&1 + 1))
+
       {:ok, %{current_fetch: %{}}}, acc ->
         Map.update!(acc, :fetching, &(&1 + 1))
+
       {:exit, _reason}, acc ->
         Map.update!(acc, :error, &(&1 + 1))
     end)
@@ -367,11 +380,12 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
   @spec calculate_target_worker_count(pool_stats(), pos_integer(), config()) :: pos_integer()
   defp calculate_target_worker_count(stats, current_count, config) do
     # Simple scaling logic - can be enhanced with more sophisticated algorithms
-    success_rate = if stats.total_requests > 0 do
-      stats.successful_requests / stats.total_requests
-    else
-      1.0
-    end
+    success_rate =
+      if stats.total_requests > 0 do
+        stats.successful_requests / stats.total_requests
+      else
+        1.0
+      end
 
     # Scale up if:
     # - High success rate (> 0.9) and workers are mostly busy
@@ -380,19 +394,21 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
     busy_workers = Map.get(stats.workers_by_status, :fetching, 0)
     utilization = if current_count > 0, do: busy_workers / current_count, else: 0.0
 
-    target = cond do
-      # Scale up conditions
-      success_rate > 0.9 and utilization > config.scale_threshold and current_count < config.max_workers ->
-        min(current_count + 1, config.max_workers)
+    target =
+      cond do
+        # Scale up conditions
+        success_rate > 0.9 and utilization > config.scale_threshold and
+            current_count < config.max_workers ->
+          min(current_count + 1, config.max_workers)
 
-      # Scale down conditions
-      (success_rate < 0.7 or utilization < 0.3) and current_count > config.min_workers ->
-        max(current_count - 1, config.min_workers)
+        # Scale down conditions
+        (success_rate < 0.7 or utilization < 0.3) and current_count > config.min_workers ->
+          max(current_count - 1, config.min_workers)
 
-      # No change
-      true ->
-        current_count
-    end
+        # No change
+        true ->
+          current_count
+      end
 
     max(config.min_workers, min(target, config.max_workers))
   end

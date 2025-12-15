@@ -122,6 +122,7 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
   """
   @spec allow_request?(t()) :: boolean()
   def allow_request?(%__MODULE__{state: :closed}), do: true
+
   def allow_request?(%__MODULE__{state: :open} = cb) do
     # Check if enough time has passed to try half-open
     if should_attempt_reset?(cb) do
@@ -130,6 +131,7 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
       false
     end
   end
+
   def allow_request?(%__MODULE__{state: :half_open}), do: true
 
   @doc """
@@ -179,14 +181,15 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
   """
   @spec reset(t()) :: t()
   def reset(cb) do
-    %{cb |
-      state: :closed,
-      failures: 0,
-      successes: 0,
-      last_failure_time: nil,
-      recovery_successes: 0,
-      total_requests: 0,
-      window_start: current_time()
+    %{
+      cb
+      | state: :closed,
+        failures: 0,
+        successes: 0,
+        last_failure_time: nil,
+        recovery_successes: 0,
+        total_requests: 0,
+        window_start: current_time()
     }
   end
 
@@ -212,10 +215,12 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
   defp handle_result(cb, {:error, _reason}) do
     current_time = current_time()
 
-    %{cb |
-      failures: cb.failures + 1,
-      last_failure_time: current_time,
-      recovery_successes: 0  # Reset recovery progress on any failure
+    %{
+      cb
+      | failures: cb.failures + 1,
+        last_failure_time: current_time,
+        # Reset recovery progress on any failure
+        recovery_successes: 0
     }
   end
 
@@ -227,8 +232,12 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
     else
       # Check success rate in current window
       success_rate = calculate_success_rate(cb)
+
       if success_rate < cb.config.success_rate_threshold and cb.total_requests >= 10 do
-        Logger.warning("Circuit breaker opening due to low success rate: #{Float.round(success_rate * 100, 1)}%")
+        Logger.warning(
+          "Circuit breaker opening due to low success rate: #{Float.round(success_rate * 100, 1)}%"
+        )
+
         %{cb | state: :open}
       else
         cb
@@ -240,7 +249,10 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
     cond do
       # Close if we have enough recovery successes
       cb.recovery_successes >= cb.config.recovery_threshold ->
-        Logger.info("Circuit breaker closing after #{cb.recovery_successes} successful recovery requests")
+        Logger.info(
+          "Circuit breaker closing after #{cb.recovery_successes} successful recovery requests"
+        )
+
         %{cb | state: :closed, recovery_successes: 0, failures: 0}
 
       # Open if we get any failure during recovery
@@ -263,9 +275,11 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
   end
 
   defp should_attempt_reset?(%{state: :open, last_failure_time: nil}), do: false
+
   defp should_attempt_reset?(%{state: :open, last_failure_time: last_failure, config: config}) do
     current_time() - last_failure >= config.timeout
   end
+
   defp should_attempt_reset?(_), do: false
 
   defp increment_total_requests(cb) do
@@ -276,11 +290,7 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
     current = current_time()
 
     if current - cb.window_start >= @success_rate_window do
-      %{cb |
-        window_start: current,
-        successes: 0,
-        total_requests: 0
-      }
+      %{cb | window_start: current, successes: 0, total_requests: 0}
     else
       cb
     end
@@ -290,20 +300,24 @@ defmodule PrismaticOsintCore.RateLimiter.CircuitBreaker do
     if cb.total_requests > 0 do
       cb.successes / cb.total_requests
     else
-      1.0  # No requests = 100% success rate
+      # No requests = 100% success rate
+      1.0
     end
   end
 
   defp time_until_retry(%{state: :open, last_failure_time: nil}), do: nil
+
   defp time_until_retry(%{state: :open, last_failure_time: last_failure, config: config}) do
     elapsed = current_time() - last_failure
     max(0, config.timeout - elapsed)
   end
+
   defp time_until_retry(_), do: nil
 
   defp reset_recovery_if_needed(cb, :closed) do
     %{cb | recovery_successes: 0, failures: 0}
   end
+
   defp reset_recovery_if_needed(cb, _), do: cb
 
   defp emit_telemetry(cb, result) do

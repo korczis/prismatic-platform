@@ -42,7 +42,8 @@ defmodule PrismaticLogicProlog.Unit.UnificationUnitTest do
 
     test "fails atoms with different cases" do
       result = Unification.unify({:atom, :Foo}, {:atom, :foo})
-      assert {:error, _} = result  # Error type may vary
+      # Error type may vary
+      assert {:error, _} = result
     end
 
     test "unifies atoms with underscores" do
@@ -265,8 +266,12 @@ defmodule PrismaticLogicProlog.Unit.UnificationUnitTest do
 
     test "recursive structure reference" do
       # Compound containing another compound with same functor
-      term1 = {:compound, :node, [{:atom, :leaf}, {:compound, :node, [{:atom, :leaf}, {:atom, :nil}]}]}
-      term2 = {:compound, :node, [{:atom, :leaf}, {:compound, :node, [{:atom, :leaf}, {:atom, :nil}]}]}
+      term1 =
+        {:compound, :node, [{:atom, :leaf}, {:compound, :node, [{:atom, :leaf}, {:atom, nil}]}]}
+
+      term2 =
+        {:compound, :node, [{:atom, :leaf}, {:compound, :node, [{:atom, :leaf}, {:atom, nil}]}]}
+
       result = Unification.unify(term1, term2)
       assert {:ok, %{}} = result
     end
@@ -345,7 +350,7 @@ defmodule PrismaticLogicProlog.Unit.UnificationUnitTest do
     end
 
     test "empty list doesn't unify with atom" do
-      result = Unification.unify([], {:atom, :nil})
+      result = Unification.unify([], {:atom, nil})
       assert {:error, _} = result
     end
   end
@@ -359,14 +364,16 @@ defmodule PrismaticLogicProlog.Unit.UnificationUnitTest do
       term1 = {:var, "X"}
       term2 = {:compound, :f, [{:var, "X"}]}
       result = Unification.unify(term1, term2)
-      assert {:error, _} = result  # :occurs_check or :occurs_check_failed
+      # :occurs_check or :occurs_check_failed
+      assert {:error, _} = result
     end
 
     test "prevents nested occurs check violation" do
       term1 = {:var, "X"}
       term2 = {:compound, :f, [{:compound, :g, [{:var, "X"}]}]}
       result = Unification.unify(term1, term2)
-      assert {:error, _} = result  # :occurs_check or :occurs_check_failed
+      # :occurs_check or :occurs_check_failed
+      assert {:error, _} = result
     end
 
     test "allows non-violating case" do
@@ -380,15 +387,19 @@ defmodule PrismaticLogicProlog.Unit.UnificationUnitTest do
       term1 = {:var, "X"}
       term2 = [{:var, "X"}]
       result = Unification.unify(term1, term2)
-      assert {:error, _} = result  # :occurs_check or :occurs_check_failed
+      # :occurs_check or :occurs_check_failed
+      assert {:error, _} = result
     end
 
     test "deep occurs check" do
       term1 = {:var, "X"}
       # f(g(h(i(X))))
-      term2 = {:compound, :f, [{:compound, :g, [{:compound, :h, [{:compound, :i, [{:var, "X"}]}]}]}]}
+      term2 =
+        {:compound, :f, [{:compound, :g, [{:compound, :h, [{:compound, :i, [{:var, "X"}]}]}]}]}
+
       result = Unification.unify(term1, term2)
-      assert {:error, _} = result  # :occurs_check or :occurs_check_failed
+      # :occurs_check or :occurs_check_failed
+      assert {:error, _} = result
     end
   end
 

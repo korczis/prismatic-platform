@@ -105,7 +105,9 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
     # Schedule periodic health check
     schedule_health_check()
 
-    Logger.info("[MCPCoordinator] Bidirectional coordination initialized with #{length(@topic_subscriptions)} topic subscriptions")
+    Logger.info(
+      "[MCPCoordinator] Bidirectional coordination initialized with #{length(@topic_subscriptions)} topic subscriptions"
+    )
 
     {:ok, state}
   end
@@ -138,9 +140,10 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
         enhanced_pattern = %{pattern | metadata: Map.merge(pattern.metadata, custom_metadata)}
         execute_mycelial_response(enhanced_pattern)
 
-        new_state = %{state |
-          response_count: state.response_count + 1,
-          last_activity: DateTime.utc_now()
+        new_state = %{
+          state
+          | response_count: state.response_count + 1,
+            last_activity: DateTime.utc_now()
         }
 
         {:noreply, new_state}
@@ -163,20 +166,22 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
         execute_mycelial_response(enhanced_pattern)
 
         # Update state
-        new_state = %{state |
-          event_count: state.event_count + 1,
-          response_count: state.response_count + 1,
-          last_activity: DateTime.utc_now(),
-          active_responses: Map.put(state.active_responses, pattern_key, DateTime.utc_now())
+        new_state = %{
+          state
+          | event_count: state.event_count + 1,
+            response_count: state.response_count + 1,
+            last_activity: DateTime.utc_now(),
+            active_responses: Map.put(state.active_responses, pattern_key, DateTime.utc_now())
         }
 
         {:noreply, new_state}
 
       nil ->
         # Event doesn't match any response patterns - just track it
-        new_state = %{state |
-          event_count: state.event_count + 1,
-          last_activity: DateTime.utc_now()
+        new_state = %{
+          state
+          | event_count: state.event_count + 1,
+            last_activity: DateTime.utc_now()
         }
 
         {:noreply, new_state}
@@ -188,23 +193,24 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
     # Check coordination health
     time_since_activity = DateTime.diff(DateTime.utc_now(), state.last_activity, :minute)
 
-    health = if time_since_activity > 30 do
-      Logger.warning("[MCPCoordinator] No activity for #{time_since_activity} minutes")
-      :stale
-    else
-      :healthy
-    end
+    health =
+      if time_since_activity > 30 do
+        Logger.warning("[MCPCoordinator] No activity for #{time_since_activity} minutes")
+        :stale
+      else
+        :healthy
+      end
 
     # Clean up old active responses (older than 10 minutes)
     cutoff_time = DateTime.utc_now() |> DateTime.add(-10, :minute)
-    active_responses = Enum.reject(state.active_responses, fn {_key, timestamp} ->
-      DateTime.compare(timestamp, cutoff_time) == :lt
-    end) |> Enum.into(%{})
 
-    new_state = %{state |
-      coordination_health: health,
-      active_responses: active_responses
-    }
+    active_responses =
+      Enum.reject(state.active_responses, fn {_key, timestamp} ->
+        DateTime.compare(timestamp, cutoff_time) == :lt
+      end)
+      |> Enum.into(%{})
+
+    new_state = %{state | coordination_health: health, active_responses: active_responses}
 
     # Schedule next health check
     schedule_health_check()
@@ -233,8 +239,17 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
 
   defp schedule_demo_events do
     # Schedule demo events every 2 minutes for testing
-    Process.send_after(self(), {:mcp_event, "mcp:health:check", %{status: "healthy"}}, 2 * 60 * 1000)
-    Process.send_after(self(), {:mcp_event, "investigation:started", %{type: "email", target: "demo@example.com"}}, 3 * 60 * 1000)
+    Process.send_after(
+      self(),
+      {:mcp_event, "mcp:health:check", %{status: "healthy"}},
+      2 * 60 * 1000
+    )
+
+    Process.send_after(
+      self(),
+      {:mcp_event, "investigation:started", %{type: "email", target: "demo@example.com"}},
+      3 * 60 * 1000
+    )
   end
 
   defp find_matching_pattern(topic, patterns) do
@@ -256,7 +271,8 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
   end
 
   defp enhance_pattern_with_context(pattern, topic, message) do
-    enhanced_metadata = pattern.metadata
+    enhanced_metadata =
+      pattern.metadata
       |> Map.put(:mcp_topic, topic)
       |> Map.put(:mcp_message, message)
       |> Map.put(:coordination_timestamp, DateTime.utc_now())
@@ -295,7 +311,9 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
   end
 
   defp execute_heal_action(pattern) do
-    Logger.info("[MCPCoordinator] Executing mycelial heal action: scope=#{pattern.scope}, priority=#{pattern.priority}")
+    Logger.info(
+      "[MCPCoordinator] Executing mycelial heal action: scope=#{pattern.scope}, priority=#{pattern.priority}"
+    )
 
     # Broadcast heal command via MCP
     broadcast_to_mcp("mycelium:action:heal", %{
@@ -306,7 +324,9 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
   end
 
   defp execute_propagate_action(pattern) do
-    Logger.info("[MCPCoordinator] Executing mycelial propagate action: scope=#{pattern.scope}, priority=#{pattern.priority}")
+    Logger.info(
+      "[MCPCoordinator] Executing mycelial propagate action: scope=#{pattern.scope}, priority=#{pattern.priority}"
+    )
 
     # Broadcast propagate command via MCP
     broadcast_to_mcp("mycelium:action:propagate", %{
@@ -317,7 +337,9 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
   end
 
   defp execute_analyze_action(pattern) do
-    Logger.info("[MCPCoordinator] Executing mycelial analyze action: scope=#{pattern.scope}, priority=#{pattern.priority}")
+    Logger.info(
+      "[MCPCoordinator] Executing mycelial analyze action: scope=#{pattern.scope}, priority=#{pattern.priority}"
+    )
 
     # Broadcast analyze command via MCP
     broadcast_to_mcp("mycelium:action:analyze", %{
@@ -328,7 +350,9 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
   end
 
   defp execute_evolve_action(pattern) do
-    Logger.info("[MCPCoordinator] Executing mycelial evolve action: scope=#{pattern.scope}, priority=#{pattern.priority}")
+    Logger.info(
+      "[MCPCoordinator] Executing mycelial evolve action: scope=#{pattern.scope}, priority=#{pattern.priority}"
+    )
 
     # Broadcast evolve command via MCP
     broadcast_to_mcp("mycelium:action:evolve", %{
@@ -339,7 +363,9 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
   end
 
   defp execute_connect_action(pattern) do
-    Logger.info("[MCPCoordinator] Executing mycelial connect action: scope=#{inspect(pattern.scope)}, priority=#{pattern.priority}")
+    Logger.info(
+      "[MCPCoordinator] Executing mycelial connect action: scope=#{inspect(pattern.scope)}, priority=#{pattern.priority}"
+    )
 
     # Broadcast connect command via MCP
     broadcast_to_mcp("mycelium:action:connect", %{
@@ -353,8 +379,7 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
     try do
       :httpc.request(
         :post,
-        {~c"http://localhost:4000/api/mcp/exec",
-         [{~c"Content-Type", ~c"application/json"}],
+        {~c"http://localhost:4000/api/mcp/exec", [{~c"Content-Type", ~c"application/json"}],
          ~c"application/json",
          Jason.encode!(%{
            tool: "blackboard.broadcast",
@@ -375,6 +400,7 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
   end
 
   defp schedule_health_check do
-    Process.send_after(self(), :health_check, 5 * 60 * 1000) # 5 minutes
+    # 5 minutes
+    Process.send_after(self(), :health_check, 5 * 60 * 1000)
   end
 end

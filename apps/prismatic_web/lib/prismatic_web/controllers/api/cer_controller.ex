@@ -899,11 +899,13 @@ defmodule PrismaticWeb.API.CerController do
 
     # Store using same cache keys as PrismaticCer.Vetting
     # Key pattern: "id:#{case_id}" for lookup by ID
-    PrismaticCer.Cache.put(:cer_vetting, "id:#{report.case_id}", vetting_result, ttl: :timer.hours(24))
+    PrismaticCer.Cache.put(:cer_vetting, "id:#{report.case_id}", vetting_result, ttl: to_timeout(day: 1))
 
     # Also store by ICO for lookups: "vetting:#{ico}:comprehensive"
     if report.ico do
-      PrismaticCer.Cache.put(:cer_vetting, "vetting:#{report.ico}:comprehensive", vetting_result, ttl: :timer.hours(24))
+      PrismaticCer.Cache.put(:cer_vetting, "vetting:#{report.ico}:comprehensive", vetting_result,
+        ttl: to_timeout(day: 1)
+      )
     end
 
     Logger.info("Cached uploaded report #{report.case_id} (ICO: #{report.ico}) for dashboard display")

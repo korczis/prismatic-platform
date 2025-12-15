@@ -106,23 +106,23 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   @type edge_weight :: float()
 
   @type hyperedge :: %{
-    id: hyperedge_id(),
-    nodes: [node_ref()],
-    weight: edge_weight(),
-    metadata: map(),
-    created_at: DateTime.t(),
-    last_activated: DateTime.t(),
-    activation_count: non_neg_integer()
-  }
+          id: hyperedge_id(),
+          nodes: [node_ref()],
+          weight: edge_weight(),
+          metadata: map(),
+          created_at: DateTime.t(),
+          last_activated: DateTime.t(),
+          activation_count: non_neg_integer()
+        }
 
   @type pattern :: %{
-    type: atom(),
-    nodes: [node_ref()],
-    edges: [hyperedge_id()],
-    confidence: float(),
-    detected_at: DateTime.t(),
-    metadata: map()
-  }
+          type: atom(),
+          nodes: [node_ref()],
+          edges: [hyperedge_id()],
+          confidence: float(),
+          detected_at: DateTime.t(),
+          metadata: map()
+        }
 
   # ============================================================================
   # Client API
@@ -396,6 +396,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
           [] ->
             # Auto-create node
             {type, id} = node_ref
+
             node_data = %{
               ref: node_ref,
               type: type,
@@ -404,19 +405,24 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
               created_at: DateTime.utc_now() |> DateTime.truncate(:second),
               incident_edges: [edge_id]
             }
+
             :ets.insert(@nodes_table, {node_ref, node_data})
 
           [{^node_ref, existing_node}] ->
-            updated_node = %{existing_node |
-              incident_edges: [edge_id | existing_node.incident_edges]
+            updated_node = %{
+              existing_node
+              | incident_edges: [edge_id | existing_node.incident_edges]
             }
+
             :ets.insert(@nodes_table, {node_ref, updated_node})
         end
       end)
 
       new_metrics = %{state.metrics | edges_added: state.metrics.edges_added + 1}
 
-      Logger.debug("[HypergraphEngine] Added hyperedge #{edge_id} connecting #{length(nodes)} nodes")
+      Logger.debug(
+        "[HypergraphEngine] Added hyperedge #{edge_id} connecting #{length(nodes)} nodes"
+      )
 
       {:reply, {:ok, edge_id}, %{state | metrics: new_metrics}}
     end
@@ -496,7 +502,10 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
 
     patterns = detect_patterns_for_node(node_ref, min_confidence, pattern_types, state)
 
-    new_metrics = %{state.metrics | patterns_detected: state.metrics.patterns_detected + length(patterns)}
+    new_metrics = %{
+      state.metrics
+      | patterns_detected: state.metrics.patterns_detected + length(patterns)
+    }
 
     {:reply, {:ok, patterns}, %{state | metrics: new_metrics}}
   end
@@ -507,7 +516,10 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
 
     patterns = detect_all_higher_order_patterns(min_confidence, state)
 
-    new_metrics = %{state.metrics | patterns_detected: state.metrics.patterns_detected + length(patterns)}
+    new_metrics = %{
+      state.metrics
+      | patterns_detected: state.metrics.patterns_detected + length(patterns)
+    }
 
     {:reply, {:ok, patterns}, %{state | metrics: new_metrics}}
   end
@@ -533,15 +545,17 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
     stats = %{
       engine_id: state.engine_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       node_count: :ets.info(@nodes_table, :size),
       edge_count: :ets.info(@edges_table, :size),
-      domain_partitions: Enum.map(state.domain_partitions, fn {k, v} -> {k, length(v)} end) |> Map.new(),
+      domain_partitions:
+        Enum.map(state.domain_partitions, fn {k, v} -> {k, length(v)} end) |> Map.new(),
       temporal_memory_size: length(state.temporal_memory),
       metrics: state.metrics
     }
@@ -559,10 +573,12 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   def handle_cast({:activate_edge, edge_id}, state) do
     case :ets.lookup(@edges_table, edge_id) do
       [{^edge_id, edge}] ->
-        updated_edge = %{edge |
-          last_activated: DateTime.utc_now() |> DateTime.truncate(:second),
-          activation_count: edge.activation_count + 1
+        updated_edge = %{
+          edge
+          | last_activated: DateTime.utc_now() |> DateTime.truncate(:second),
+            activation_count: edge.activation_count + 1
         }
+
         :ets.insert(@edges_table, {edge_id, updated_edge})
 
       [] ->
@@ -593,15 +609,17 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   @impl true
   def handle_info(:maintenance, state) do
     # Cleanup old temporal events
-    cutoff = DateTime.add(
-      DateTime.utc_now() |> DateTime.truncate(:second),
-      -state.config.temporal_window_hours * 3600,
-      :second
-    )
+    cutoff =
+      DateTime.add(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        -state.config.temporal_window_hours * 3600,
+        :second
+      )
 
-    new_memory = Enum.filter(state.temporal_memory, fn event ->
-      DateTime.compare(event.timestamp, cutoff) == :gt
-    end)
+    new_memory =
+      Enum.filter(state.temporal_memory, fn event ->
+        DateTime.compare(event.timestamp, cutoff) == :gt
+      end)
 
     schedule_maintenance()
 
@@ -628,30 +646,31 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
     patterns = []
 
     # Hub pattern: node connected to many edges
-    patterns = if length(edges) >= 3 do
-      confidence = min(length(edges) / 10.0, 1.0)
+    patterns =
+      if length(edges) >= 3 do
+        confidence = min(length(edges) / 10.0, 1.0)
 
-      if confidence >= min_confidence do
-        hub_pattern = %{
-          type: :hub,
-          nodes: [node_ref],
-          edges: edge_ids,
-          confidence: confidence,
-          detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          metadata: %{edge_count: length(edges)}
-        }
+        if confidence >= min_confidence do
+          hub_pattern = %{
+            type: :hub,
+            nodes: [node_ref],
+            edges: edge_ids,
+            confidence: confidence,
+            detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            metadata: %{edge_count: length(edges)}
+          }
 
-        if pattern_types == nil or :hub in pattern_types do
-          [hub_pattern | patterns]
+          if pattern_types == nil or :hub in pattern_types do
+            [hub_pattern | patterns]
+          else
+            patterns
+          end
         else
           patterns
         end
       else
         patterns
       end
-    else
-      patterns
-    end
 
     # Clique pattern: group of mutually connected nodes
     patterns = patterns ++ detect_clique_patterns(node_ref, edges, min_confidence, pattern_types)
@@ -801,14 +820,16 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
       confidence = min(length(edge_pairs) / 10.0, 1.0)
 
       if confidence >= min_confidence do
-        [%{
-          type: :chain,
-          nodes: [],
-          edges: Enum.flat_map(edge_pairs, fn {e1, e2, _} -> [e1, e2] end) |> Enum.uniq(),
-          confidence: confidence,
-          detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          metadata: %{chain_length: length(edge_pairs)}
-        }]
+        [
+          %{
+            type: :chain,
+            nodes: [],
+            edges: Enum.flat_map(edge_pairs, fn {e1, e2, _} -> [e1, e2] end) |> Enum.uniq(),
+            confidence: confidence,
+            detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            metadata: %{chain_length: length(edge_pairs)}
+          }
+        ]
       else
         []
       end
@@ -831,14 +852,16 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
       density = length(edges) / (length(all_nodes) * (length(all_nodes) - 1) / 2)
 
       if density > 0.3 and density >= min_confidence do
-        [%{
-          type: :community,
-          nodes: all_nodes,
-          edges: Enum.map(edges, & &1.id),
-          confidence: density,
-          detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          metadata: %{size: length(all_nodes), edge_count: length(edges)}
-        }]
+        [
+          %{
+            type: :community,
+            nodes: all_nodes,
+            edges: Enum.map(edges, & &1.id),
+            confidence: density,
+            detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            metadata: %{size: length(all_nodes), edge_count: length(edges)}
+          }
+        ]
       else
         []
       end
@@ -849,15 +872,17 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
     if Enum.empty?(memory) do
       []
     else
-      cutoff = DateTime.add(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        -window_hours * 3600,
-        :second
-      )
+      cutoff =
+        DateTime.add(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          -window_hours * 3600,
+          :second
+        )
 
-      recent = Enum.filter(memory, fn event ->
-        DateTime.compare(event.timestamp, cutoff) == :gt
-      end)
+      recent =
+        Enum.filter(memory, fn event ->
+          DateTime.compare(event.timestamp, cutoff) == :gt
+        end)
 
       # Detect event frequency patterns
       type_frequencies = Enum.group_by(recent, & &1.type)

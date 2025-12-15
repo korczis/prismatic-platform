@@ -46,15 +46,19 @@ defmodule PrismaticWeb.VisitorPresence do
   def track_visitor(socket, meta \\ %{}) do
     visitor_id = socket.assigns.visitor_id
 
-    meta = Map.merge(%{
-      visitor_id: visitor_id,
-      session_id: socket.assigns[:session_id],
-      fingerprint_hash: socket.assigns[:fingerprint_hash],
-      user_agent: socket.assigns[:user_agent],
-      client_ip: socket.assigns[:client_ip],
-      joined_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      online_at: System.system_time(:second)
-    }, meta)
+    meta =
+      Map.merge(
+        %{
+          visitor_id: visitor_id,
+          session_id: socket.assigns[:session_id],
+          fingerprint_hash: socket.assigns[:fingerprint_hash],
+          user_agent: socket.assigns[:user_agent],
+          client_ip: socket.assigns[:client_ip],
+          joined_at: DateTime.truncate(DateTime.utc_now(), :second),
+          online_at: System.system_time(:second)
+        },
+        meta
+      )
 
     track(socket, visitor_id, meta)
   end
@@ -65,6 +69,7 @@ defmodule PrismaticWeb.VisitorPresence do
   @spec update_visitor(Phoenix.Socket.t(), map()) :: {:ok, binary()} | {:error, term()}
   def update_visitor(socket, meta) do
     visitor_id = socket.assigns.visitor_id
+
     update(socket, visitor_id, fn existing_meta ->
       Map.merge(existing_meta, meta)
     end)
@@ -111,7 +116,7 @@ defmodule PrismaticWeb.VisitorPresence do
         topic: topic,
         visitors: presence_list,
         count: Enum.count(presence_list),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     })
   end
@@ -144,12 +149,14 @@ defmodule PrismaticWeb.VisitorPresence do
     for {key, %{metas: metas}} <- presences, into: %{} do
       # Take the most recent meta
       meta = List.last(metas) || %{}
-      {key, %{
-        visitor_id: key,
-        metas: metas,
-        meta: meta,
-        connection_count: length(metas)
-      }}
+
+      {key,
+       %{
+         visitor_id: key,
+         metas: metas,
+         meta: meta,
+         connection_count: length(metas)
+       }}
     end
   end
 
@@ -166,7 +173,7 @@ defmodule PrismaticWeb.VisitorPresence do
           visitor_id: visitor_id,
           meta: meta,
           total_count: map_size(presences),
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       })
     end
@@ -180,7 +187,7 @@ defmodule PrismaticWeb.VisitorPresence do
           visitor_id: visitor_id,
           meta: meta,
           total_count: map_size(presences),
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       })
     end

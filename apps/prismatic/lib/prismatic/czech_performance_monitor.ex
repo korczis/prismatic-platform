@@ -11,7 +11,8 @@ defmodule Prismatic.CzechPerformanceMonitor do
 
   require Logger
 
-  @collection_interval 60_000 # 1 minute
+  # 1 minute
+  @collection_interval 60_000
   @history_retention :timer.hours(24)
   @performance_table :czech_performance_history
 
@@ -29,10 +30,11 @@ defmodule Prismatic.CzechPerformanceMonitor do
 
     Logger.info("Czech Performance Monitor started")
 
-    {:ok, %{
-      collection_interval: Keyword.get(opts, :collection_interval, @collection_interval),
-      history_retention: Keyword.get(opts, :history_retention, @history_retention)
-    }}
+    {:ok,
+     %{
+       collection_interval: Keyword.get(opts, :collection_interval, @collection_interval),
+       history_retention: Keyword.get(opts, :history_retention, @history_retention)
+     }}
   end
 
   @impl GenServer
@@ -67,9 +69,14 @@ defmodule Prismatic.CzechPerformanceMonitor do
     :ets.select_delete(@performance_table, [{{:"$1", :"$2"}, [{:<, :"$1", cutoff}], [true]}])
   end
 
-  defp collect_query_volume, do: 0 # Placeholder
-  defp collect_response_times, do: %{} # Placeholder
-  defp collect_success_rates, do: %{} # Placeholder
-  defp collect_resource_usage, do: %{} # Placeholder
-  defp collect_quality_scores, do: %{} # Placeholder
+  # Placeholder
+  defp collect_query_volume, do: 0
+  # Placeholder
+  defp collect_response_times, do: %{}
+  # Placeholder
+  defp collect_success_rates, do: %{}
+  # Placeholder
+  defp collect_resource_usage, do: %{}
+  # Placeholder
+  defp collect_quality_scores, do: %{}
 end

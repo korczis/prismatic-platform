@@ -298,7 +298,7 @@ defmodule PrismaticWeb.LLM.HubLive do
         
     <!-- User Status -->
         <div class="p-4 border-t border-gray-700">
-          <.user_status_bar user_status={assigns[:user_status] || %{}} />
+          <.user_status_bar user_status={Map.get(assigns, :user_status, %{})} />
         </div>
       </div>
       

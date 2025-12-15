@@ -411,7 +411,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
         </div>
         
     <!-- Logs -->
-        <div :if={@current_run && assigns[:current_run_data]} class="mt-6">
+        <div :if={@current_run && Map.get(assigns, :current_run_data)} class="mt-6">
           <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Execution Logs
           </h4>

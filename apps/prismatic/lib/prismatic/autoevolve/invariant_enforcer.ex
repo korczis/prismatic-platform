@@ -62,12 +62,13 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
       :inv_8_no_unbounded_loop
     ]
 
-    violations = Enum.flat_map(invariants, fn invariant ->
-      case validate_invariant(invariant, state) do
-        :ok -> []
-        {:error, violation} -> [violation]
-      end
-    end)
+    violations =
+      Enum.flat_map(invariants, fn invariant ->
+        case validate_invariant(invariant, state) do
+          :ok -> []
+          {:error, violation} -> [violation]
+        end
+      end)
 
     if violations == [] do
       :ok
@@ -90,21 +91,28 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
     # INV_1: Decision default = TERMINATE unless justified(problem, Evidence)
     case state.decision do
       nil ->
-        :ok  # No decision made yet
+        # No decision made yet
+        :ok
+
       :terminate ->
-        :ok  # TERMINATE is always valid
+        # TERMINATE is always valid
+        :ok
+
       decision when decision in [:continue, :pause] ->
         if RealityArtifacts.evidence_trustworthy?(state.evidence) do
           :ok
         else
-          create_violation(:inv_1_stop_default,
+          create_violation(
+            :inv_1_stop_default,
             "Decision #{decision} requires trustworthy evidence",
             state,
             %{decision: decision, evidence_trust: state.evidence.trust_score}
           )
         end
+
       :fail ->
-        :ok  # FAIL is a valid terminal state
+        # FAIL is a valid terminal state
+        :ok
     end
   end
 
@@ -112,17 +120,19 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
     # INV_2: Decision = CONTINUE ⇒ ∃ p2 : priority(p2) > priority(p1) ∧ justified(p2, Evidence)
     if state.decision == :continue do
       # Check if evidence contains justification for superior problem
-      superior_problem_evidence = Enum.any?(state.evidence.artifacts, fn artifact ->
-        case artifact.meta do
-          %{superior_problem: true, priority_score: score} when score > 0.7 -> true
-          _ -> false
-        end
-      end)
+      superior_problem_evidence =
+        Enum.any?(state.evidence.artifacts, fn artifact ->
+          case artifact.meta do
+            %{superior_problem: true, priority_score: score} when score > 0.7 -> true
+            _ -> false
+          end
+        end)
 
       if superior_problem_evidence do
         :ok
       else
-        create_violation(:inv_2_continue_requires_superior,
+        create_violation(
+          :inv_2_continue_requires_superior,
           "CONTINUE decision requires evidence of superior problem",
           state,
           %{decision: :continue, artifacts_count: length(state.evidence.artifacts)}
@@ -143,46 +153,53 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
       if Map.get(plan_scope, :allow_commits, true) do
         :ok
       else
-        create_violation(:inv_3_plan_contract,
+        create_violation(
+          :inv_3_plan_contract,
           "Implementation changes exceed plan scope",
           state,
           %{commits: length(state.commits), plan_scope: plan_scope}
         )
       end
     else
-      :ok  # No plan or commits to validate
+      # No plan or commits to validate
+      :ok
     end
   end
 
   def validate_invariant(:inv_4_every_change_has_gate, state) do
     # INV_4: ∀ commit ∈ Commits : ∃ gate ∈ Gates : gate.hard_stop = true ∧ gate.executed = true ∧ gate.passed = true
     if length(state.commits) > 0 do
-      gate_passed = Enum.any?(state.gate_results, fn gate ->
-        gate.status == :pass and Map.get(gate, :hard_stop, false)
-      end)
+      gate_passed =
+        Enum.any?(state.gate_results, fn gate ->
+          gate.status == :pass and Map.get(gate, :hard_stop, false)
+        end)
 
       if gate_passed do
         :ok
       else
-        create_violation(:inv_4_every_change_has_gate,
+        create_violation(
+          :inv_4_every_change_has_gate,
           "Changes made without passing hard-stop gate",
           state,
           %{commits: length(state.commits), gates_passed: count_passed_gates(state.gate_results)}
         )
       end
     else
-      :ok  # No changes to validate
+      # No changes to validate
+      :ok
     end
   end
 
   def validate_invariant(:inv_5_fail_fast_on_gate_failure, state) do
     # INV_5: ∃ gate failed ⇒ Decision = FAIL ∧ writeback(report) ∧ terminate
-    failed_gates = Enum.filter(state.gate_results, fn gate ->
-      gate.status in [:fail, :error, :timeout]
-    end)
+    failed_gates =
+      Enum.filter(state.gate_results, fn gate ->
+        gate.status in [:fail, :error, :timeout]
+      end)
 
     if length(failed_gates) > 0 and state.decision != :fail do
-      create_violation(:inv_5_fail_fast_on_gate_failure,
+      create_violation(
+        :inv_5_fail_fast_on_gate_failure,
         "Gate failure detected but decision is not FAIL",
         state,
         %{failed_gates: length(failed_gates), decision: state.decision}
@@ -195,21 +212,24 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
   def validate_invariant(:inv_6_writeback_mandatory, state) do
     # INV_6: cycle_end ⇒ gitlab_write exists in Evidence
     if state.current_state == :terminal and state.decision in [:terminate, :fail] do
-      gitlab_write_exists = Enum.any?(state.evidence.artifacts, fn artifact ->
-        artifact.type == :gitlab_write and artifact.status == :ok
-      end)
+      gitlab_write_exists =
+        Enum.any?(state.evidence.artifacts, fn artifact ->
+          artifact.type == :gitlab_write and artifact.status == :ok
+        end)
 
       if gitlab_write_exists do
         :ok
       else
-        create_violation(:inv_6_writeback_mandatory,
+        create_violation(
+          :inv_6_writeback_mandatory,
           "Cycle ended without mandatory GitLab writeback",
           state,
           %{decision: state.decision, artifacts_count: length(state.evidence.artifacts)}
         )
       end
     else
-      :ok  # Not at cycle end
+      # Not at cycle end
+      :ok
     end
   end
 
@@ -222,14 +242,16 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
       if has_epistemic_debt or has_confidence_cap do
         :ok
       else
-        create_violation(:inv_7_critique_produces_debt_or_cap,
+        create_violation(
+          :inv_7_critique_produces_debt_or_cap,
           "Self-critique completed without producing debt or confidence cap",
           state,
           %{debt_entries: length(state.epistemic_debt), confidence_cap: state.confidence_cap}
         )
       end
     else
-      :ok  # Not in critique phase
+      # Not in critique phase
+      :ok
     end
   end
 
@@ -239,14 +261,16 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
 
     cond do
       current_runtime > state.timebox_ms ->
-        create_violation(:inv_8_no_unbounded_loop,
+        create_violation(
+          :inv_8_no_unbounded_loop,
           "Cycle exceeded timebox limit",
           state,
           %{runtime_ms: current_runtime, timebox_ms: state.timebox_ms}
         )
 
       state.cycle_count >= state.max_cycles ->
-        create_violation(:inv_8_no_unbounded_loop,
+        create_violation(
+          :inv_8_no_unbounded_loop,
           "Exceeded maximum cycle count",
           state,
           %{cycle_count: state.cycle_count, max_cycles: state.max_cycles}
@@ -265,14 +289,18 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
   def validate_state_transition(from_state, to_state, state) do
     legal_transitions = %{
       :orient => [:select],
-      :select => [:plan, :writeback],  # :writeback if none_selected
-      :plan => [:implement, :writeback],  # :writeback if contract_invalid
+      # :writeback if none_selected
+      :select => [:plan, :writeback],
+      # :writeback if contract_invalid
+      :plan => [:implement, :writeback],
       :implement => [:gate],
-      :gate => [:critique, :writeback],  # :writeback if gate_fail
+      # :writeback if gate_fail
+      :gate => [:critique, :writeback],
       :critique => [:decide],
       :decide => [:writeback],
       :writeback => [:terminal],
-      :terminal => []  # No transitions from terminal
+      # No transitions from terminal
+      :terminal => []
     }
 
     valid_transitions = Map.get(legal_transitions, from_state, [])
@@ -280,7 +308,8 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
     if to_state in valid_transitions do
       :ok
     else
-      create_violation(:illegal_state_transition,
+      create_violation(
+        :illegal_state_transition,
         "Illegal state transition: #{from_state} → #{to_state}",
         state,
         %{from_state: from_state, to_state: to_state, valid_transitions: valid_transitions}
@@ -292,7 +321,8 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
   Enforces invariants and returns enforced decision.
   If invariants are violated, forces FAIL decision.
   """
-  @spec enforce_invariants(cycle_state()) :: {:ok, decision()} | {:error, decision(), [invariant_violation()]}
+  @spec enforce_invariants(cycle_state()) ::
+          {:ok, decision()} | {:error, decision(), [invariant_violation()]}
   def enforce_invariants(state) do
     case validate_all_invariants(state) do
       :ok ->
@@ -314,15 +344,17 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
   # Private functions
 
   defp create_violation(invariant, description, state, context) do
-    {:error, %{
-      invariant: invariant,
-      description: description,
-      cycle_id: state.cycle_id,
-      context: Map.merge(context, %{
-        timestamp: DateTime.utc_now(),
-        current_state: state.current_state
-      })
-    }}
+    {:error,
+     %{
+       invariant: invariant,
+       description: description,
+       cycle_id: state.cycle_id,
+       context:
+         Map.merge(context, %{
+           timestamp: DateTime.utc_now(),
+           current_state: state.current_state
+         })
+     }}
   end
 
   defp count_passed_gates(gate_results) do

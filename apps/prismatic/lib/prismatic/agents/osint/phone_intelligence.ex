@@ -394,5 +394,3 @@ defmodule Prismatic.Agents.Osint.PhoneIntelligence do
     Enum.sum(scores) |> Float.round(2)
   end
 end
-
-

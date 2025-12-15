@@ -100,33 +100,33 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   ]
 
   @type agent_spec :: %{
-    id: String.t(),
-    domain: atom(),
-    capabilities: [atom()],
-    code: String.t(),
-    fitness: float(),
-    generation: non_neg_integer(),
-    lineage: [String.t()],
-    metadata: map()
-  }
+          id: String.t(),
+          domain: atom(),
+          capabilities: [atom()],
+          code: String.t(),
+          fitness: float(),
+          generation: non_neg_integer(),
+          lineage: [String.t()],
+          metadata: map()
+        }
 
   @type evolution_result :: %{
-    id: String.t(),
-    original_agent: String.t(),
-    evolved_agent: agent_spec(),
-    generations: non_neg_integer(),
-    fitness_improvement: float(),
-    mutations_applied: [atom()],
-    evolved_at: DateTime.t()
-  }
+          id: String.t(),
+          original_agent: String.t(),
+          evolved_agent: agent_spec(),
+          generations: non_neg_integer(),
+          fitness_improvement: float(),
+          mutations_applied: [atom()],
+          evolved_at: DateTime.t()
+        }
 
   @type crossbreed_result :: %{
-    id: String.t(),
-    parents: [String.t()],
-    offspring: agent_spec(),
-    inherited_traits: map(),
-    created_at: DateTime.t()
-  }
+          id: String.t(),
+          parents: [String.t()],
+          offspring: agent_spec(),
+          inherited_traits: map(),
+          created_at: DateTime.t()
+        }
 
   # ============================================================================
   # Client API
@@ -385,11 +385,12 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     stats = %{
       engine_id: state.engine_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       config: state.config,
       population_size: map_size(state.population),
       evolution_history_size: length(state.evolution_history),
@@ -413,14 +414,18 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
       # Generate agent code using CodeGenerator
       agent_spec = build_agent_spec(domain, capabilities, template)
 
-      case Prismatic.SEADF.SelfModification.CodeGenerator.generate_agent(agent_spec, domain: domain, capabilities: capabilities) do
+      case Prismatic.SEADF.SelfModification.CodeGenerator.generate_agent(agent_spec,
+             domain: domain,
+             capabilities: capabilities
+           ) do
         {:ok, generated} ->
           # Validate if requested
-          validated = if Keyword.get(opts, :validate, true) do
-            validate_agent(generated)
-          else
-            {:ok, generated}
-          end
+          validated =
+            if Keyword.get(opts, :validate, true) do
+              validate_agent(generated)
+            else
+              {:ok, generated}
+            end
 
           case validated do
             {:ok, validated_code} ->
@@ -447,9 +452,10 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
               :ets.insert(@ets_table, {agent.id, agent})
 
               # Update metrics
-              new_metrics = %{state.metrics |
-                agents_created: state.metrics.agents_created + 1,
-                best_fitness: max(state.metrics.best_fitness, fitness)
+              new_metrics = %{
+                state.metrics
+                | agents_created: state.metrics.agents_created + 1,
+                  best_fitness: max(state.metrics.best_fitness, fitness)
               }
 
               {:ok, agent, %{state | population: new_population, metrics: new_metrics}}
@@ -496,7 +502,8 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
         {:error, reason}
     end
   rescue
-    _ -> {:ok, generated}  # If validator not available, proceed
+    # If validator not available, proceed
+    _ -> {:ok, generated}
   end
 
   defp calculate_initial_fitness(generated, domain) do
@@ -504,13 +511,14 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     quality_score = Map.get(generated, :quality_score, 70.0)
 
     # Domain-specific bonus
-    domain_bonus = case domain do
-      :osint -> 5.0
-      :storage -> 3.0
-      :web -> 3.0
-      :agents -> 4.0
-      _ -> 0.0
-    end
+    domain_bonus =
+      case domain do
+        :osint -> 5.0
+        :storage -> 3.0
+        :web -> 3.0
+        :agents -> 4.0
+        _ -> 0.0
+      end
 
     # Normalize to 0-1 range
     (quality_score + domain_bonus) / 100.0
@@ -530,12 +538,13 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
         max_generations = Keyword.get(opts, :max_generations, state.config.max_generations)
 
         # Run evolution loop
-        {evolved_agent, generations, mutations} = evolve_loop(
-          agent,
-          fitness_target,
-          max_generations,
-          state
-        )
+        {evolved_agent, generations, mutations} =
+          evolve_loop(
+            agent,
+            fitness_target,
+            max_generations,
+            state
+          )
 
         fitness_improvement = evolved_agent.fitness - agent.fitness
 
@@ -557,17 +566,20 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
         new_history = [result | Enum.take(state.evolution_history, 99)]
 
         # Update metrics
-        new_metrics = %{state.metrics |
-          evolutions_performed: state.metrics.evolutions_performed + 1,
-          total_generations: state.metrics.total_generations + generations,
-          best_fitness: max(state.metrics.best_fitness, evolved_agent.fitness)
+        new_metrics = %{
+          state.metrics
+          | evolutions_performed: state.metrics.evolutions_performed + 1,
+            total_generations: state.metrics.total_generations + generations,
+            best_fitness: max(state.metrics.best_fitness, evolved_agent.fitness)
         }
 
-        {:ok, result, %{state |
-          population: new_population,
-          evolution_history: new_history,
-          metrics: new_metrics
-        }}
+        {:ok, result,
+         %{
+           state
+           | population: new_population,
+             evolution_history: new_history,
+             metrics: new_metrics
+         }}
     end
   end
 
@@ -608,21 +620,23 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
 
   defp mutate_agent(agent, mutation_rate) do
     if :rand.uniform() < mutation_rate do
-      mutation_type = Enum.random([:parameter_tweak, :capability_add, :code_refactor, :optimization])
+      mutation_type =
+        Enum.random([:parameter_tweak, :capability_add, :code_refactor, :optimization])
 
-      mutated = case mutation_type do
-        :parameter_tweak ->
-          mutate_parameters(agent)
+      mutated =
+        case mutation_type do
+          :parameter_tweak ->
+            mutate_parameters(agent)
 
-        :capability_add ->
-          add_capability(agent)
+          :capability_add ->
+            add_capability(agent)
 
-        :code_refactor ->
-          refactor_code(agent)
+          :code_refactor ->
+            refactor_code(agent)
 
-        :optimization ->
-          optimize_agent(agent)
-      end
+          :optimization ->
+            optimize_agent(agent)
+        end
 
       {mutated, mutation_type}
     else
@@ -632,44 +646,52 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
 
   defp mutate_parameters(agent) do
     # Mutate agent parameters
-    %{agent |
-      metadata: Map.update(agent.metadata, :parameters, %{}, fn params ->
-        Map.put(params, :mutated_at, DateTime.utc_now())
-      end)
+    %{
+      agent
+      | metadata:
+          Map.update(agent.metadata, :parameters, %{}, fn params ->
+            Map.put(params, :mutated_at, DateTime.utc_now())
+          end)
     }
   end
 
   defp add_capability(agent) do
-    new_capabilities = [:analysis, :reporting, :monitoring, :coordination]
-    |> Enum.filter(&(&1 not in agent.capabilities))
+    new_capabilities =
+      [:analysis, :reporting, :monitoring, :coordination]
+      |> Enum.filter(&(&1 not in agent.capabilities))
 
     if Enum.empty?(new_capabilities) do
       agent
     else
       new_cap = Enum.random(new_capabilities)
-      %{agent |
-        capabilities: [new_cap | agent.capabilities],
-        id: generate_agent_id(),
-        lineage: [agent.id | agent.lineage]
+
+      %{
+        agent
+        | capabilities: [new_cap | agent.capabilities],
+          id: generate_agent_id(),
+          lineage: [agent.id | agent.lineage]
       }
     end
   end
 
   defp refactor_code(agent) do
     # Simplified refactoring - would use CodeGenerator in production
-    %{agent |
-      id: generate_agent_id(),
-      lineage: [agent.id | agent.lineage],
-      metadata: Map.put(agent.metadata, :refactored_at, DateTime.utc_now())
+    %{
+      agent
+      | id: generate_agent_id(),
+        lineage: [agent.id | agent.lineage],
+        metadata: Map.put(agent.metadata, :refactored_at, DateTime.utc_now())
     }
   end
 
   defp optimize_agent(agent) do
     # Apply optimization heuristics
-    %{agent |
-      id: generate_agent_id(),
-      lineage: [agent.id | agent.lineage],
-      fitness: agent.fitness * 1.01  # Small optimization boost
+    %{
+      agent
+      | id: generate_agent_id(),
+        lineage: [agent.id | agent.lineage],
+        # Small optimization boost
+        fitness: agent.fitness * 1.01
     }
   end
 
@@ -722,9 +744,10 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
           :ets.insert(@ets_table, {valid_offspring.id, valid_offspring})
 
           # Update metrics
-          new_metrics = %{state.metrics |
-            crossbreeds_performed: state.metrics.crossbreeds_performed + 1,
-            agents_created: state.metrics.agents_created + 1
+          new_metrics = %{
+            state.metrics
+            | crossbreeds_performed: state.metrics.crossbreeds_performed + 1,
+              agents_created: state.metrics.agents_created + 1
           }
 
           {:ok, result, %{state | population: new_population, metrics: new_metrics}}
@@ -741,8 +764,9 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     # Uniform crossover of capabilities
     all_capabilities = Enum.uniq(parent1.capabilities ++ parent2.capabilities)
 
-    inherited_capabilities = all_capabilities
-    |> Enum.filter(fn _ -> :rand.uniform() > 0.5 end)
+    inherited_capabilities =
+      all_capabilities
+      |> Enum.filter(fn _ -> :rand.uniform() > 0.5 end)
 
     # Inherit domain from fitter parent
     domain = if parent1.fitness >= parent2.fitness, do: parent1.domain, else: parent2.domain
@@ -752,7 +776,8 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
       domain: domain,
       capabilities: inherited_capabilities,
       code: combine_code(parent1.code, parent2.code),
-      fitness: 0.0,  # Will be calculated
+      # Will be calculated
+      fitness: 0.0,
       generation: max(parent1.generation, parent2.generation) + 1,
       lineage: [parent1.id, parent2.id],
       metadata: %{
@@ -770,8 +795,9 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     cap_len = min(length(parent1.capabilities), length(parent2.capabilities))
     crossover_point = :rand.uniform(max(1, cap_len))
 
-    inherited_capabilities = Enum.take(parent1.capabilities, crossover_point) ++
-                            Enum.drop(parent2.capabilities, crossover_point)
+    inherited_capabilities =
+      Enum.take(parent1.capabilities, crossover_point) ++
+        Enum.drop(parent2.capabilities, crossover_point)
 
     %{
       id: generate_agent_id(),
@@ -798,7 +824,8 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   defp calculate_offspring_fitness(parents) do
     # Average parent fitness with small random variation
     avg_fitness = Enum.sum(Enum.map(parents, & &1.fitness)) / length(parents)
-    variation = (:rand.uniform() - 0.5) * 0.1  # +/- 5%
+    # +/- 5%
+    variation = (:rand.uniform() - 0.5) * 0.1
     min(1.0, max(0.0, avg_fitness + variation))
   end
 
@@ -836,16 +863,18 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
         domain_capabilities = get_domain_capabilities(domain)
         new_capabilities = Enum.uniq(agent.capabilities ++ domain_capabilities)
 
-        specialized_agent = %{agent |
-          id: generate_agent_id(),
-          domain: domain,
-          capabilities: new_capabilities,
-          lineage: [agent.id | agent.lineage],
-          metadata: Map.merge(agent.metadata, %{
-            specialized_for: domain,
-            specialized_at: DateTime.utc_now() |> DateTime.truncate(:second),
-            original_agent: agent_id
-          })
+        specialized_agent = %{
+          agent
+          | id: generate_agent_id(),
+            domain: domain,
+            capabilities: new_capabilities,
+            lineage: [agent.id | agent.lineage],
+            metadata:
+              Map.merge(agent.metadata, %{
+                specialized_for: domain,
+                specialized_at: DateTime.utc_now() |> DateTime.truncate(:second),
+                original_agent: agent_id
+              })
         }
 
         # Recalculate fitness for new domain
@@ -857,9 +886,10 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
         :ets.insert(@ets_table, {specialized_agent.id, specialized_agent})
 
         # Update metrics
-        new_metrics = %{state.metrics |
-          specializations_performed: state.metrics.specializations_performed + 1,
-          agents_created: state.metrics.agents_created + 1
+        new_metrics = %{
+          state.metrics
+          | specializations_performed: state.metrics.specializations_performed + 1,
+            agents_created: state.metrics.agents_created + 1
         }
 
         {:ok, specialized_agent, %{state | population: new_population, metrics: new_metrics}}
@@ -886,20 +916,22 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     generations = Keyword.get(opts, :generations, state.config.max_generations)
     fitness_function = Keyword.get(opts, :fitness_function, &default_fitness_function/1)
 
-    initial_population = if map_size(state.population) == 0 do
-      # Create initial random population
-      create_initial_population(state.config.population_size)
-    else
-      Map.values(state.population)
-    end
+    initial_population =
+      if map_size(state.population) == 0 do
+        # Create initial random population
+        create_initial_population(state.config.population_size)
+      else
+        Map.values(state.population)
+      end
 
     # Run generational evolution
-    {final_population, total_gens} = run_generations(
-      initial_population,
-      generations,
-      fitness_function,
-      state.config
-    )
+    {final_population, total_gens} =
+      run_generations(
+        initial_population,
+        generations,
+        fitness_function,
+        state.config
+      )
 
     # Update population map
     new_population = Map.new(final_population, &{&1.id, &1})
@@ -910,13 +942,16 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     end)
 
     # Calculate statistics
-    avg_fitness = Enum.sum(Enum.map(final_population, & &1.fitness)) / max(1, length(final_population))
+    avg_fitness =
+      Enum.sum(Enum.map(final_population, & &1.fitness)) / max(1, length(final_population))
+
     best_fitness = final_population |> Enum.map(& &1.fitness) |> Enum.max(fn -> 0.0 end)
 
-    new_metrics = %{state.metrics |
-      total_generations: state.metrics.total_generations + total_gens,
-      best_fitness: best_fitness,
-      avg_fitness: avg_fitness
+    new_metrics = %{
+      state.metrics
+      | total_generations: state.metrics.total_generations + total_gens,
+        best_fitness: best_fitness,
+        avg_fitness: avg_fitness
     }
 
     {:ok, final_population, %{state | population: new_population, metrics: new_metrics}}
@@ -934,7 +969,8 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
         domain: domain,
         capabilities: capabilities,
         code: "# Generated agent placeholder",
-        fitness: :rand.uniform() * 0.5 + 0.3,  # Random fitness 0.3-0.8
+        # Random fitness 0.3-0.8
+        fitness: :rand.uniform() * 0.5 + 0.3,
         generation: 0,
         lineage: [],
         metadata: %{created_at: DateTime.utc_now() |> DateTime.truncate(:second)}
@@ -946,9 +982,10 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
 
   defp run_generations(population, generations, fitness_function, config) do
     # Evaluate fitness
-    evaluated = Enum.map(population, fn agent ->
-      %{agent | fitness: fitness_function.(agent)}
-    end)
+    evaluated =
+      Enum.map(population, fn agent ->
+        %{agent | fitness: fitness_function.(agent)}
+      end)
 
     # Sort by fitness
     sorted = Enum.sort_by(evaluated, & &1.fitness, :desc)
@@ -967,6 +1004,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
 
     # Check termination condition
     best_fitness = hd(sorted).fitness
+
     if best_fitness >= 0.99 do
       {new_population, generations - 1}
     else
@@ -1063,5 +1101,3 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     "crossbreed-#{timestamp}-#{random}"
   end
 end
-
-

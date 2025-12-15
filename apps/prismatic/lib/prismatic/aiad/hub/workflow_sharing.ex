@@ -435,7 +435,8 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
 
           Logger.info("[WorkflowSharing] Shared workflow: #{workflow.name} (#{share_id})")
 
-          {:reply, {:ok, share_id}, %{state | workflows: new_workflows, shared: new_shared, stats: new_stats}}
+          {:reply, {:ok, share_id},
+           %{state | workflows: new_workflows, shared: new_shared, stats: new_stats}}
         else
           {:reply, {:error, {:invalid_visibility, visibility}}, state}
         end
@@ -494,7 +495,8 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
 
         Logger.info("[WorkflowSharing] Imported workflow: #{imported_workflow.name}")
 
-        {:reply, {:ok, imported_workflow.id}, %{state | workflows: new_workflows, shared: new_shared, stats: new_stats}}
+        {:reply, {:ok, imported_workflow.id},
+         %{state | workflows: new_workflows, shared: new_shared, stats: new_stats}}
     end
   end
 
@@ -599,7 +601,8 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
             end
           end)
 
-        {:reply, {:ok, completed_execution}, %{state | workflows: new_workflows, executions: new_executions, stats: new_stats}}
+        {:reply, {:ok, completed_execution},
+         %{state | workflows: new_workflows, executions: new_executions, stats: new_stats}}
     end
   end
 
@@ -619,7 +622,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
       state.executions
       |> Map.values()
       |> Enum.filter(&(&1.workflow_id == workflow_id))
-      |> Enum.sort_by(&(&1.started_at), {:desc, DateTime})
+      |> Enum.sort_by(& &1.started_at, {:desc, DateTime})
       |> Enum.take(limit)
 
     {:reply, {:ok, executions}, state}
@@ -691,10 +694,14 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
       results: %{}
     }
 
-    Enum.reduce_while(steps, {[], [], initial_context, nil}, fn step, {results, platforms, ctx, _error} ->
+    Enum.reduce_while(steps, {[], [], initial_context, nil}, fn step,
+                                                                {results, platforms, ctx, _error} ->
       # execute_step always succeeds, no error case needed
       {:ok, result, platform} = execute_step(step, ctx, preferred_platforms)
-      new_results = results ++ [%{step_id: step.id, status: :success, result: result, platform: platform}]
+
+      new_results =
+        results ++ [%{step_id: step.id, status: :success, result: result, platform: platform}]
+
       new_platforms = [platform | platforms]
       new_ctx = %{ctx | results: Map.put(ctx.results, step.id, result)}
       {:cont, {new_results, new_platforms, new_ctx, nil}}
@@ -769,7 +776,8 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
         action: Map.get(step, :action) || Map.get(step, "action"),
         platform: Map.get(step, :platform) || Map.get(step, "platform") || :any,
         params: Map.get(step, :params) || Map.get(step, "params") || %{},
-        timeout_ms: Map.get(step, :timeout_ms) || Map.get(step, "timeout_ms") || @default_timeout_ms,
+        timeout_ms:
+          Map.get(step, :timeout_ms) || Map.get(step, "timeout_ms") || @default_timeout_ms,
         retry_count: Map.get(step, :retry_count) || Map.get(step, "retry_count") || 0,
         conditions: Map.get(step, :conditions) || Map.get(step, "conditions") || []
       }

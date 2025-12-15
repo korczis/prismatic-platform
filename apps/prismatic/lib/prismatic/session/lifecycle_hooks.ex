@@ -19,7 +19,9 @@ defmodule Prismatic.Session.LifecycleHooks do
   This hook is automatically called by Claude Code and cannot be bypassed.
   """
   def on_session_start(session_data) do
-    Logger.info("[LifecycleHooks] Session start hook triggered for session #{session_data.id || "new"}")
+    Logger.info(
+      "[LifecycleHooks] Session start hook triggered for session #{session_data.id || "new"}"
+    )
 
     # Validate session data
     validated_data = validate_session_data(session_data)
@@ -145,15 +147,19 @@ defmodule Prismatic.Session.LifecycleHooks do
     session_data
     |> Map.put(:id, Map.get(session_data, :id) || generate_session_id())
     |> Map.put(:description, Map.get(session_data, :description) || "Claude Code Session")
-    |> Map.put(:initial_context, Map.get(session_data, :initial_context) || "No initial context provided")
+    |> Map.put(
+      :initial_context,
+      Map.get(session_data, :initial_context) || "No initial context provided"
+    )
     |> Map.put(:objectives, Map.get(session_data, :objectives) || ["General session objectives"])
     |> Map.put(:created_at, DateTime.utc_now())
   end
 
   defp generate_session_id do
-    timestamp = DateTime.utc_now()
-    |> DateTime.to_date()
-    |> Date.to_string()
+    timestamp =
+      DateTime.utc_now()
+      |> DateTime.to_date()
+      |> Date.to_string()
 
     "session-#{timestamp}-#{:rand.uniform(9999)}"
   end
@@ -254,7 +260,9 @@ defmodule Prismatic.Session.LifecycleHooks do
             Logger.info("[LifecycleHooks] Session context finalized: #{context_file}")
 
           {:error, reason} ->
-            Logger.error("[LifecycleHooks] Failed to finalize session context: #{inspect(reason)}")
+            Logger.error(
+              "[LifecycleHooks] Failed to finalize session context: #{inspect(reason)}"
+            )
         end
 
       {:error, reason} ->

@@ -147,7 +147,7 @@ defmodule PrismaticDark.Telemetry do
     Logger.info("📊 Educational telemetry: #{inspect(event)}")
 
     # Ensure all events have educational markers
-    unless metadata[:educational_context] do
+    unless Map.get(metadata, :educational_context) do
       Logger.error("🚨 Telemetry event missing educational context: #{inspect(event)}")
     end
 

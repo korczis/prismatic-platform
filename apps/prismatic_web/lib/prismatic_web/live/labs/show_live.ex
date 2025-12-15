@@ -144,8 +144,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @loading do %>
           <.loading_skeleton />
@@ -177,8 +177,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
               color="amber"
             />
           </div>
-
-          <!-- Resource Utilization -->
+          
+    <!-- Resource Utilization -->
           <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-6 mb-8">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
               Resource Utilization
@@ -189,8 +189,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
               <.resource_gauge label="Storage Usage" value={@resource_usage.storage} color="purple" />
             </div>
           </div>
-
-          <!-- Running Experiments -->
+          
+    <!-- Running Experiments -->
           <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -247,9 +247,15 @@ defmodule PrismaticWeb.Labs.ShowLive do
     """
   end
 
-  defp status_classes(:active), do: {"bg-green-100 dark:bg-green-900/30", "text-green-800 dark:text-green-300", "bg-green-500"}
-  defp status_classes(:draft), do: {"bg-yellow-100 dark:bg-yellow-900/30", "text-yellow-800 dark:text-yellow-300", "bg-yellow-500"}
-  defp status_classes(:deprecated), do: {"bg-red-100 dark:bg-red-900/30", "text-red-800 dark:text-red-300", "bg-red-500"}
+  defp status_classes(:active),
+    do: {"bg-green-100 dark:bg-green-900/30", "text-green-800 dark:text-green-300", "bg-green-500"}
+
+  defp status_classes(:draft),
+    do: {"bg-yellow-100 dark:bg-yellow-900/30", "text-yellow-800 dark:text-yellow-300", "bg-yellow-500"}
+
+  defp status_classes(:deprecated),
+    do: {"bg-red-100 dark:bg-red-900/30", "text-red-800 dark:text-red-300", "bg-red-500"}
+
   defp status_classes(_), do: {"bg-gray-100 dark:bg-gray-700", "text-gray-800 dark:text-gray-300", "bg-gray-500"}
 
   defp lab_metric_card(assigns) do
@@ -315,8 +321,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
           {@experiment.status |> to_string()}
         </span>
       </div>
-
-      <!-- Progress Bar -->
+      
+    <!-- Progress Bar -->
       <div class="mb-3">
         <div class="flex items-center justify-between text-sm mb-1.5">
           <span class="text-gray-600 dark:text-gray-400">Progress</span>
@@ -326,11 +332,12 @@ defmodule PrismaticWeb.Labs.ShowLive do
           <div
             class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500"
             style={"width: #{@experiment.progress}%"}
-          ></div>
+          >
+          </div>
         </div>
       </div>
-
-      <!-- Meta Info -->
+      
+    <!-- Meta Info -->
       <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
         <span>Started: {format_time(@experiment.started_at)}</span>
         <span>ETA: {format_eta(@experiment.estimated_duration, @experiment.progress)}</span>
@@ -356,8 +363,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Resource Card Skeleton -->
+      
+    <!-- Resource Card Skeleton -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-6">
         <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-6"></div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -372,8 +379,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Experiments Card Skeleton -->
+      
+    <!-- Experiments Card Skeleton -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded w-48"></div>
@@ -474,7 +481,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
   end
 
   defp format_time(datetime) do
-    diff = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), datetime, :second)
+    diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second)
 
     cond do
       diff < 60 -> "#{diff}s ago"

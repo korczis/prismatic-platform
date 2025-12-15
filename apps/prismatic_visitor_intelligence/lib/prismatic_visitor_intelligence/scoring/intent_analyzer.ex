@@ -145,8 +145,8 @@ defmodule PrismaticVisitorIntelligence.Scoring.IntentAnalyzer do
   # Private functions
 
   defp get_all_pages(event) do
-    current_page = event[:page_url]
-    visited_pages = event[:pages_visited] || []
+    current_page = Map.get(event, :page_url)
+    visited_pages = Map.get(event, :pages_visited, [])
 
     pages = if current_page, do: [current_page | List.wrap(visited_pages)], else: List.wrap(visited_pages)
     Enum.uniq(pages)
@@ -175,7 +175,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.IntentAnalyzer do
 
   defp calculate_recency_modifier(event) do
     # Higher score for recent high-intent activity
-    last_seen = event[:last_seen_at] || event[:timestamp]
+    last_seen = event[:last_seen_at] || Map.get(event, :timestamp)
 
     if is_struct(last_seen, DateTime) do
       hours_ago = DateTime.diff(DateTime.utc_now(), last_seen, :hour)
@@ -194,7 +194,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.IntentAnalyzer do
 
   defp calculate_frequency_modifier(event) do
     # Higher score for frequent visitors
-    visit_count = event[:visit_count] || 1
+    visit_count = Map.get(event, :visit_count, 1)
 
     cond do
       visit_count >= 5 -> 1.0
@@ -206,8 +206,8 @@ defmodule PrismaticVisitorIntelligence.Scoring.IntentAnalyzer do
 
   defp calculate_depth_modifier(event) do
     # Higher score for deep engagement
-    page_views = event[:page_views] || 1
-    time_seconds = event[:time_on_site_seconds] || 0
+    page_views = Map.get(event, :page_views, 1)
+    time_seconds = Map.get(event, :time_on_site_seconds, 0)
 
     page_score = min(1.0, page_views / 5)
     time_score = min(1.0, time_seconds / 300)

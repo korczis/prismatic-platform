@@ -74,10 +74,14 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
   # Default configuration
   @default_config %{
-    cycle_interval_ms: :timer.minutes(30),  # 30 minutes between cycles
-    max_cycles: 10,                         # Maximum cycles before manual intervention
-    timebox_minutes: 120,                   # 2 hours maximum per cycle
-    quality_threshold: 0.95,                # 95% quality threshold
+    # 30 minutes between cycles
+    cycle_interval_ms: :timer.minutes(30),
+    # Maximum cycles before manual intervention
+    max_cycles: 10,
+    # 2 hours maximum per cycle
+    timebox_minutes: 120,
+    # 95% quality threshold
+    quality_threshold: 0.95,
     gitlab_config: %{
       token: System.get_env("GITLAB_TOKEN"),
       project_id: System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform"
@@ -191,7 +195,9 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
     # Validate required config
     case validate_config(config) do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
         Logger.error("Autonomous Engine config validation failed: #{reason}")
         {:stop, {:config_error, reason}}
@@ -235,15 +241,17 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   def handle_call(:start_evolution, _from, state) do
     Logger.info("Starting autonomous evolution cycles")
 
-    new_state = %{state |
-      status: :running,
-      execution_start: DateTime.utc_now(),
-      kill_switch: false,
-      current_cycle: 0
+    new_state = %{
+      state
+      | status: :running,
+        execution_start: DateTime.utc_now(),
+        kill_switch: false,
+        current_cycle: 0
     }
 
     # Schedule first cycle
-    Process.send_after(self(), :execute_cycle, 1000)  # Start in 1 second
+    # Start in 1 second
+    Process.send_after(self(), :execute_cycle, 1000)
 
     notify_observers(new_state, :evolution_started)
     {:reply, :ok, new_state}
@@ -253,10 +261,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   def handle_call(:stop_evolution, _from, state) do
     Logger.info("Stopping autonomous evolution cycles")
 
-    new_state = %{state |
-      status: :stopped,
-      current_issue: nil
-    }
+    new_state = %{state | status: :stopped, current_issue: nil}
 
     notify_observers(new_state, :evolution_stopped)
     {:reply, :ok, new_state}
@@ -271,11 +276,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       Logger.warning("Aborting current issue processing: #{state.current_issue.title}")
     end
 
-    new_state = %{state |
-      status: :emergency_stopped,
-      kill_switch: true,
-      current_issue: nil
-    }
+    new_state = %{state | status: :emergency_stopped, kill_switch: true, current_issue: nil}
 
     audit_entry = create_audit_entry(new_state, :emergency_stop, %{reason: reason})
     new_state = add_to_audit_trail(new_state, audit_entry)
@@ -299,6 +300,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       observers_count: length(state.observers),
       audit_entries: length(state.audit_trail)
     }
+
     {:reply, status, state}
   end
 
@@ -328,6 +330,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
         new_state = %{state | config: new_config}
         Logger.info("Autonomous Engine config updated: #{inspect(config_updates)}")
         {:reply, :ok, new_state}
+
       {:error, reason} ->
         Logger.error("Config update validation failed: #{reason}")
         {:reply, {:error, reason}, state}
@@ -354,9 +357,11 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
     # Check if maximum cycles reached
     if state.current_cycle >= state.config.max_cycles do
-      Logger.warning("Maximum cycles (#{state.config.max_cycles}) reached. Stopping autonomous evolution.",
+      Logger.warning(
+        "Maximum cycles (#{state.config.max_cycles}) reached. Stopping autonomous evolution.",
         cycle_id: cycle_id
       )
+
       new_state = %{state | status: :max_cycles_reached}
       notify_observers(new_state, :max_cycles_reached)
       {:noreply, new_state}
@@ -369,10 +374,11 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       # Update statistics
       new_stats = update_cycle_stats(state.cycle_stats, cycle_result, cycle_time)
 
-      new_state = %{state |
-        current_cycle: state.current_cycle + 1,
-        cycle_stats: new_stats,
-        current_issue: nil
+      new_state = %{
+        state
+        | current_cycle: state.current_cycle + 1,
+          cycle_stats: new_stats,
+          current_issue: nil
       }
 
       # Create audit entry
@@ -384,6 +390,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
       # Schedule next cycle based on decision
       next_cycle_delay = determine_next_cycle_delay(cycle_result, state.config)
+
       if next_cycle_delay > 0 and new_state.status == :running do
         Process.send_after(self(), :execute_cycle, next_cycle_delay)
       end
@@ -395,7 +402,10 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   @impl true
   def handle_info(:execute_cycle, state) do
     # Cycle execution called but engine not running or kill switch active
-    Logger.debug("Cycle execution skipped: status=#{state.status}, kill_switch=#{state.kill_switch}")
+    Logger.debug(
+      "Cycle execution skipped: status=#{state.status}, kill_switch=#{state.kill_switch}"
+    )
+
     {:noreply, state}
   end
 
@@ -489,6 +499,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       :ok ->
         new_cycle_state = %{cycle_state | current_state: :select}
         execute_formal_cycle(new_cycle_state, engine_state)
+
       {:error, violation} ->
         fail_cycle_with_violation(cycle_state, violation)
     end
@@ -499,26 +510,22 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     case scan_and_select_issue(engine_state) do
       {:ok, selected_issue} ->
         # Add evidence of superior problem
-        {:ok, artifact} = RealityArtifacts.create_artifact(
-          :gitlab_write,
-          "issue:#{selected_issue.id}",
-          :ok,
-          %{superior_problem: true, priority_score: selected_issue.score}
-        )
+        {:ok, artifact} =
+          RealityArtifacts.create_artifact(
+            :gitlab_write,
+            "issue:#{selected_issue.id}",
+            :ok,
+            %{superior_problem: true, priority_score: selected_issue.score}
+          )
+
         evidence = RealityArtifacts.create_evidence([artifact])
 
-        new_cycle_state = %{cycle_state |
-          current_state: :plan,
-          evidence: evidence
-        }
+        new_cycle_state = %{cycle_state | current_state: :plan, evidence: evidence}
         execute_formal_cycle(new_cycle_state, engine_state)
 
       {:error, :no_suitable_issues} ->
         # No justifiable evolution - enforce INV_1 (STOP IS DEFAULT)
-        new_cycle_state = %{cycle_state |
-          current_state: :writeback,
-          decision: :terminate
-        }
+        new_cycle_state = %{cycle_state | current_state: :writeback, decision: :terminate}
         execute_formal_cycle(new_cycle_state, engine_state)
     end
   end
@@ -530,15 +537,14 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
         # Validate plan contract (INV_3)
         case FormalTypes.validate_plan(plan) do
           :ok ->
-            new_cycle_state = %{cycle_state |
-              current_state: :implement,
-              plan: plan
-            }
+            new_cycle_state = %{cycle_state | current_state: :implement, plan: plan}
             execute_formal_cycle(new_cycle_state, engine_state)
+
           {:error, errors} ->
             Logger.error("Plan validation failed", errors: errors, cycle_id: cycle_state.cycle_id)
             fail_cycle_with_reason(cycle_state, :invalid_plan_contract)
         end
+
       {:error, reason} ->
         Logger.error("Plan creation failed", reason: reason, cycle_id: cycle_state.cycle_id)
         fail_cycle_with_reason(cycle_state, :plan_creation_failed)
@@ -551,10 +557,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
     if implementation_result.success do
       commits = Map.get(implementation_result, :commits, [])
-      new_cycle_state = %{cycle_state |
-        current_state: :gate,
-        commits: commits
-      }
+      new_cycle_state = %{cycle_state | current_state: :gate, commits: commits}
       execute_formal_cycle(new_cycle_state, engine_state)
     else
       fail_cycle_with_reason(cycle_state, implementation_result.error)
@@ -566,10 +569,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     {:ok, gates_result} = QualityGates.run_quality_gates()
 
     if gates_result.overall_status == :pass do
-      new_cycle_state = %{cycle_state |
-        current_state: :critique,
-        gate_results: gates_result.gates
+      new_cycle_state = %{
+        cycle_state
+        | current_state: :critique,
+          gate_results: gates_result.gates
       }
+
       execute_formal_cycle(new_cycle_state, engine_state)
     else
       # INV_5: FAIL FAST ON GATE FAILURE
@@ -577,6 +582,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
         cycle_id: cycle_state.cycle_id,
         failed_gates: Enum.count(gates_result.gates, &(&1.status != :pass))
       )
+
       fail_cycle_with_reason(cycle_state, :quality_gates_failed)
     end
   end
@@ -585,10 +591,11 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     # Self-critique (INV_7)
     critique_result = perform_self_critique(cycle_state)
 
-    new_cycle_state = %{cycle_state |
-      current_state: :decide,
-      epistemic_debt: Map.get(critique_result, :epistemic_debt, []),
-      confidence_cap: Map.get(critique_result, :confidence_cap)
+    new_cycle_state = %{
+      cycle_state
+      | current_state: :decide,
+        epistemic_debt: Map.get(critique_result, :epistemic_debt, []),
+        confidence_cap: Map.get(critique_result, :confidence_cap)
     }
 
     execute_formal_cycle(new_cycle_state, engine_state)
@@ -598,21 +605,17 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     # Make continuation decision with invariant enforcement
     case InvariantEnforcer.enforce_invariants(cycle_state) do
       {:ok, decision} ->
-        new_cycle_state = %{cycle_state |
-          current_state: :writeback,
-          decision: decision
-        }
+        new_cycle_state = %{cycle_state | current_state: :writeback, decision: decision}
         execute_formal_cycle(new_cycle_state, engine_state)
+
       {:error, forced_decision, violations} ->
         Logger.error("Invariants violated, forcing decision",
           cycle_id: cycle_state.cycle_id,
           forced_decision: forced_decision,
           violations: length(violations)
         )
-        new_cycle_state = %{cycle_state |
-          current_state: :writeback,
-          decision: forced_decision
-        }
+
+        new_cycle_state = %{cycle_state | current_state: :writeback, decision: forced_decision}
         execute_formal_cycle(new_cycle_state, engine_state)
     end
   end
@@ -621,12 +624,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     # Mandatory writeback (INV_6)
     case perform_mandatory_writeback(cycle_state, engine_state) do
       {:ok, writeback_artifact} ->
-        evidence = RealityArtifacts.create_evidence([writeback_artifact | cycle_state.evidence.artifacts])
-        new_cycle_state = %{cycle_state |
-          current_state: :terminal,
-          evidence: evidence
-        }
+        evidence =
+          RealityArtifacts.create_evidence([writeback_artifact | cycle_state.evidence.artifacts])
+
+        new_cycle_state = %{cycle_state | current_state: :terminal, evidence: evidence}
         execute_formal_cycle(new_cycle_state, engine_state)
+
       {:error, reason} ->
         fail_cycle_with_reason(cycle_state, {:writeback_failed, reason})
     end
@@ -658,13 +661,15 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     # Delegate to original implementation but add formal structure
     case IssueScanner.scan_issues(engine_state.config.gitlab_config) do
       {:ok, available_issues} ->
-        scored_issues = ScoringModel.score_issues(available_issues, %{
-          current_quality_score: engine_state.last_quality_score,
-          previous_cycles: engine_state.cycle_stats
-        })
+        scored_issues =
+          ScoringModel.score_issues(available_issues, %{
+            current_quality_score: engine_state.last_quality_score,
+            previous_cycles: engine_state.cycle_stats
+          })
 
         best_issue = select_best_issue(scored_issues)
         if best_issue, do: {:ok, best_issue}, else: {:error, :no_suitable_issues}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -702,7 +707,9 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
             cascade_risk: 0.2
           }
         }
+
         {:ok, formal_plan}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -722,11 +729,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     case Prismatic.Agents.Registry.get_agent("orchestrate") do
       {:ok, orchestrate_agent} ->
         # Execute the actual plan
-        implementation_result = orchestrate_agent.execute(plan, %{
-          mode: :autonomous,
-          enforce_plan: true,
-          max_duration_minutes: 60
-        })
+        implementation_result =
+          orchestrate_agent.execute(plan, %{
+            mode: :autonomous,
+            enforce_plan: true,
+            max_duration_minutes: 60
+          })
 
         end_time = System.monotonic_time(:millisecond)
         duration = end_time - start_time
@@ -774,26 +782,33 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     initial_confidence_cap = nil
 
     # Check for risks that materialized
-    final_debt_entries = if length(cycle_state.commits) > 3 do
-      [%{
-        type: :excessive_changes,
-        description: "More changes than planned",
-        risk_level: :medium
-      } | initial_debt_entries]
-    else
-      initial_debt_entries
-    end
+    final_debt_entries =
+      if length(cycle_state.commits) > 3 do
+        [
+          %{
+            type: :excessive_changes,
+            description: "More changes than planned",
+            risk_level: :medium
+          }
+          | initial_debt_entries
+        ]
+      else
+        initial_debt_entries
+      end
 
     # Reduce confidence if quality gates were close to failing
-    marginal_gates = Enum.count(cycle_state.gate_results, fn gate ->
-      Map.get(gate.metadata || %{}, :warnings_count, 0) > 0
-    end)
+    marginal_gates =
+      Enum.count(cycle_state.gate_results, fn gate ->
+        Map.get(gate.metadata || %{}, :warnings_count, 0) > 0
+      end)
 
-    final_confidence_cap = if marginal_gates > 0 do
-      0.9  # Cap confidence due to warnings
-    else
-      initial_confidence_cap
-    end
+    final_confidence_cap =
+      if marginal_gates > 0 do
+        # Cap confidence due to warnings
+        0.9
+      else
+        initial_confidence_cap
+      end
 
     %{
       epistemic_debt: final_debt_entries,
@@ -816,13 +831,22 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       decision: cycle_state.decision,
       commits: cycle_state.commits,
       pipeline_url: nil,
-      evidence_hash: cycle_state.evidence.artifacts |> Jason.encode!() |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower) |> String.slice(0, 16),
-      quality_before: 90.0,  # Would be calculated from previous cycle
+      evidence_hash:
+        cycle_state.evidence.artifacts
+        |> Jason.encode!()
+        |> then(&:crypto.hash(:sha256, &1))
+        |> Base.encode16(case: :lower)
+        |> String.slice(0, 16),
+      # Would be calculated from previous cycle
+      quality_before: 90.0,
       quality_after: extract_quality_score(cycle_state)
     }
 
     # Perform writeback
-    case GitLabWriteback.publish_cycle_results(writeback_context, engine_state.config.gitlab_config) do
+    case GitLabWriteback.publish_cycle_results(
+           writeback_context,
+           engine_state.config.gitlab_config
+         ) do
       {:ok, result} -> {:ok, result.artifact}
       {:error, {reason, _result}} -> {:error, reason}
     end
@@ -860,9 +884,11 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   defp extract_quality_score(cycle_state) do
     # Extract quality score from gate results
     quality_gate = Enum.find(cycle_state.gate_results, &(&1.name == :tests))
+
     case quality_gate do
       %{metadata: %{coverage_percentage: coverage}} -> coverage
-      _ -> 90.0  # Fallback
+      # Fallback
+      _ -> 90.0
     end
   end
 
@@ -872,18 +898,23 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
   defp determine_next_cycle_delay(cycle_result, config) do
     case Map.get(cycle_result, :decision) do
-      :continue -> 5_000  # 5 seconds for immediate continue
-      :pause -> config.cycle_interval_ms * 2  # Double interval for pause
-      :terminate -> 0  # No next cycle
-      :fail -> 0  # No next cycle on failure
-      _ -> config.cycle_interval_ms  # Default interval
+      # 5 seconds for immediate continue
+      :continue -> 5_000
+      # Double interval for pause
+      :pause -> config.cycle_interval_ms * 2
+      # No next cycle
+      :terminate -> 0
+      # No next cycle on failure
+      :fail -> 0
+      # Default interval
+      _ -> config.cycle_interval_ms
     end
   end
 
-
   defp select_best_issue(scored_issues) when is_list(scored_issues) do
     scored_issues
-    |> Enum.filter(&(&1.score >= 0.7))  # Only high-scoring issues
+    # Only high-scoring issues
+    |> Enum.filter(&(&1.score >= 0.7))
     |> Enum.sort_by(& &1.score, :desc)
     |> List.first()
   end
@@ -913,10 +944,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     # Call orchestrate agent to create plan
     case Prismatic.Agents.Registry.get_agent("orchestrate") do
       {:ok, orchestrate_agent} ->
-        plan_result = orchestrate_agent.execute(plan_prompt, %{
-          mode: :autonomous,
-          max_duration_minutes: 30
-        })
+        plan_result =
+          orchestrate_agent.execute(plan_prompt, %{
+            mode: :autonomous,
+            max_duration_minutes: 30
+          })
+
         {:ok, plan_result}
 
       {:error, reason} ->
@@ -924,7 +957,6 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
         {:error, "Planning failed: #{reason}"}
     end
   end
-
 
   defp get_current_quality_score_safe() do
     # Get real quality score with fallback
@@ -940,26 +972,29 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     total_cycles = current_stats.total_cycles + 1
 
     new_stats = %{
-      current_stats |
-      total_cycles: total_cycles,
-      total_execution_time_ms: current_stats.total_execution_time_ms + cycle_time_ms,
-      avg_cycle_time_ms: (current_stats.total_execution_time_ms + cycle_time_ms) / total_cycles
+      current_stats
+      | total_cycles: total_cycles,
+        total_execution_time_ms: current_stats.total_execution_time_ms + cycle_time_ms,
+        avg_cycle_time_ms: (current_stats.total_execution_time_ms + cycle_time_ms) / total_cycles
     }
 
     case cycle_result.status do
       :success ->
-        %{new_stats |
-          successful_cycles: new_stats.successful_cycles + 1,
-          issues_processed: new_stats.issues_processed + 1,
-          quality_improvements: new_stats.quality_improvements +
-            (if Map.get(cycle_result, :quality_delta, 0) > 0, do: 1, else: 0)
+        %{
+          new_stats
+          | successful_cycles: new_stats.successful_cycles + 1,
+            issues_processed: new_stats.issues_processed + 1,
+            quality_improvements:
+              new_stats.quality_improvements +
+                if(Map.get(cycle_result, :quality_delta, 0) > 0, do: 1, else: 0)
         }
 
       :failed ->
         %{new_stats | failed_cycles: new_stats.failed_cycles + 1}
 
       :no_issues ->
-        new_stats  # No change for no issues
+        # No change for no issues
+        new_stats
 
       :error ->
         %{new_stats | failed_cycles: new_stats.failed_cycles + 1}
@@ -1013,9 +1048,10 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   defp validate_config(config) do
     required_fields = [:gitlab_config, :cycle_interval_ms, :timebox_minutes]
 
-    missing_fields = Enum.filter(required_fields, fn field ->
-      not Map.has_key?(config, field) or is_nil(Map.get(config, field))
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        not Map.has_key?(config, field) or is_nil(Map.get(config, field))
+      end)
 
     if missing_fields != [] do
       {:error, "Missing required config fields: #{inspect(missing_fields)}"}
@@ -1023,11 +1059,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       # Validate GitLab config
       gitlab_config = config.gitlab_config
       # Only check environment variable if no token is explicitly provided in config
-      token = if Map.has_key?(gitlab_config, :token) do
-        gitlab_config.token
-      else
-        System.get_env("GITLAB_TOKEN")
-      end
+      token =
+        if Map.has_key?(gitlab_config, :token) do
+          gitlab_config.token
+        else
+          System.get_env("GITLAB_TOKEN")
+        end
 
       if is_nil(token) or token == "" do
         {:error, "GitLab token required"}

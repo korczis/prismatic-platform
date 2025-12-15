@@ -73,13 +73,14 @@ defmodule Prismatic.Evidence.NodeTest do
 
   describe "validate/1" do
     test "returns ok for valid node" do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Acme"},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Acme"},
+          confidence: 0.9
+        })
 
       assert {:ok, ^node} = Node.validate(node)
     end
@@ -157,19 +158,21 @@ defmodule Prismatic.Evidence.NodeTest do
 
   describe "add_relation/2" do
     test "adds a relation to the node" do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Acme"},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Acme"},
+          confidence: 0.9
+        })
 
-      relation = Relation.new(%{
-        edge_type: :owns,
-        target_node_id: "evnode-456",
-        confidence: 0.85
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :owns,
+          target_node_id: "evnode-456",
+          confidence: 0.85
+        })
 
       updated_node = Node.add_relation(node, relation)
 
@@ -180,18 +183,20 @@ defmodule Prismatic.Evidence.NodeTest do
     end
 
     test "appends multiple relations" do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
       rel1 = Relation.new(%{edge_type: :owns, target_node_id: "evnode-1", confidence: 0.8})
       rel2 = Relation.new(%{edge_type: :controls, target_node_id: "evnode-2", confidence: 0.7})
 
-      updated = node
+      updated =
+        node
         |> Node.add_relation(rel1)
         |> Node.add_relation(rel2)
 
@@ -202,13 +207,14 @@ defmodule Prismatic.Evidence.NodeTest do
 
   describe "supersede/1" do
     test "marks node as superseded" do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
       superseded = Node.supersede(node)
 
@@ -219,13 +225,14 @@ defmodule Prismatic.Evidence.NodeTest do
 
   describe "update_attributes/2" do
     test "merges new attributes" do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :person,
-        source: :manual,
-        attributes: %{name: "John", role: "CEO"},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :person,
+          source: :manual,
+          attributes: %{name: "John", role: "CEO"},
+          confidence: 0.9
+        })
 
       updated = Node.update_attributes(node, %{role: "CTO", department: "Engineering"})
 
@@ -236,13 +243,14 @@ defmodule Prismatic.Evidence.NodeTest do
     end
 
     test "stores attribute history in metadata" do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :person,
-        source: :manual,
-        attributes: %{role: "CEO"},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :person,
+          source: :manual,
+          attributes: %{role: "CEO"},
+          confidence: 0.9
+        })
 
       updated = Node.update_attributes(node, %{role: "CTO"})
 
@@ -255,14 +263,15 @@ defmodule Prismatic.Evidence.NodeTest do
 
   describe "to_map/1" do
     test "serializes node to map" do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Acme"},
-        confidence: 0.9,
-        metadata: %{imported: true}
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Acme"},
+          confidence: 0.9,
+          metadata: %{imported: true}
+        })
 
       map = Node.to_map(node)
 
@@ -279,19 +288,21 @@ defmodule Prismatic.Evidence.NodeTest do
     end
 
     test "serializes relations" do
-      node = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{},
-        confidence: 0.9
-      })
+      node =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{},
+          confidence: 0.9
+        })
 
-      relation = Relation.new(%{
-        edge_type: :owns,
-        target_node_id: "evnode-456",
-        confidence: 0.85
-      })
+      relation =
+        Relation.new(%{
+          edge_type: :owns,
+          target_node_id: "evnode-456",
+          confidence: 0.85
+        })
 
       node_with_rel = Node.add_relation(node, relation)
       map = Node.to_map(node_with_rel)
@@ -303,13 +314,14 @@ defmodule Prismatic.Evidence.NodeTest do
 
   describe "from_map/1" do
     test "deserializes map to node" do
-      original = Node.new(%{
-        tenant_id: "tenant-123",
-        type: :company,
-        source: :ares,
-        attributes: %{name: "Acme"},
-        confidence: 0.9
-      })
+      original =
+        Node.new(%{
+          tenant_id: "tenant-123",
+          type: :company,
+          source: :ares,
+          attributes: %{name: "Acme"},
+          confidence: 0.9
+        })
 
       map = Node.to_map(original)
       {:ok, restored} = Node.from_map(map)

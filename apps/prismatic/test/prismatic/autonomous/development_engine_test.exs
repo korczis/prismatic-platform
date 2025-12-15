@@ -244,7 +244,7 @@ defmodule Prismatic.Autonomous.DevelopmentEngineTest do
 
       if result.success do
         assert status.metrics.successful_generations > 0 or
-               status.metrics.total_generations > 0
+                 status.metrics.total_generations > 0
       end
     end
   end

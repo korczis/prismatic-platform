@@ -122,14 +122,17 @@ defmodule Prismatic.Autoevolve.ScoringModel do
   def score_issues(issues, context \\ %{}) when is_list(issues) do
     Logger.info("Scoring #{length(issues)} issues for autonomous processing")
 
-    scored_issues = Enum.map(issues, fn issue ->
-      score_single_issue(issue, context)
-    end)
+    scored_issues =
+      Enum.map(issues, fn issue ->
+        score_single_issue(issue, context)
+      end)
 
     # Sort by score (highest first)
     sorted_issues = Enum.sort_by(scored_issues, & &1.score, :desc)
 
-    Logger.debug("Scored #{length(scored_issues)} issues, top score: #{(List.first(sorted_issues) || %{score: 0}).score}")
+    Logger.debug(
+      "Scored #{length(scored_issues)} issues, top score: #{(List.first(sorted_issues) || %{score: 0}).score}"
+    )
 
     sorted_issues
   end
@@ -149,26 +152,27 @@ defmodule Prismatic.Autoevolve.ScoringModel do
     # Calculate weighted final score
     final_score =
       impact_score * @scoring_weights.impact +
-      leverage_score * @scoring_weights.leverage +
-      risk_score * @scoring_weights.risk +
-      effort_score * @scoring_weights.effort +
-      context_score * @scoring_weights.context
+        leverage_score * @scoring_weights.leverage +
+        risk_score * @scoring_weights.risk +
+        effort_score * @scoring_weights.effort +
+        context_score * @scoring_weights.context
 
     # Calculate confidence based on data quality
     confidence = calculate_scoring_confidence(issue)
 
     # Generate rationale
-    rationale = generate_scoring_rationale(
-      issue,
-      %{
-        impact: impact_score,
-        leverage: leverage_score,
-        risk: risk_score,
-        effort: effort_score,
-        context: context_score,
-        final: final_score
-      }
-    )
+    rationale =
+      generate_scoring_rationale(
+        issue,
+        %{
+          impact: impact_score,
+          leverage: leverage_score,
+          risk: risk_score,
+          effort: effort_score,
+          context: context_score,
+          final: final_score
+        }
+      )
 
     # Build scored issue
     %{
@@ -246,23 +250,24 @@ defmodule Prismatic.Autoevolve.ScoringModel do
   # ============================================================================
 
   defp calculate_impact_score(issue, _context) do
-    base_score = 0.5  # Neutral starting point
+    # Neutral starting point
+    base_score = 0.5
 
     # Quality improvement potential
     quality_impact = assess_quality_impact(issue)
-    base_score = base_score + (quality_impact * 0.3)
+    base_score = base_score + quality_impact * 0.3
 
     # User experience enhancement
     ux_impact = assess_ux_impact(issue)
-    base_score = base_score + (ux_impact * 0.25)
+    base_score = base_score + ux_impact * 0.25
 
     # Technical debt reduction
     tech_debt_impact = assess_tech_debt_impact(issue)
-    base_score = base_score + (tech_debt_impact * 0.25)
+    base_score = base_score + tech_debt_impact * 0.25
 
     # Performance gains
     performance_impact = assess_performance_impact(issue)
-    base_score = base_score + (performance_impact * 0.2)
+    base_score = base_score + performance_impact * 0.2
 
     # Cap at 1.0
     min(1.0, base_score)
@@ -274,58 +279,105 @@ defmodule Prismatic.Autoevolve.ScoringModel do
     combined_text = title_text <> " " <> description_text
 
     quality_keywords = [
-      "quality", "clean", "improve", "enhance", "optimize", "refactor",
-      "code style", "best practice", "maintainability", "readability",
-      "test coverage", "documentation", "error handling", "validation"
+      "quality",
+      "clean",
+      "improve",
+      "enhance",
+      "optimize",
+      "refactor",
+      "code style",
+      "best practice",
+      "maintainability",
+      "readability",
+      "test coverage",
+      "documentation",
+      "error handling",
+      "validation"
     ]
 
     keyword_matches = Enum.count(quality_keywords, &String.contains?(combined_text, &1))
-    label_bonus = if Enum.any?(issue.labels, &(&1 in ["code-quality", "improvement", "refactor"])), do: 0.2, else: 0.0
+
+    label_bonus =
+      if Enum.any?(issue.labels, &(&1 in ["code-quality", "improvement", "refactor"])),
+        do: 0.2,
+        else: 0.0
 
     # Normalize to 0.0 - 1.0 range
-    min(1.0, (keyword_matches * 0.1) + label_bonus)
+    min(1.0, keyword_matches * 0.1 + label_bonus)
   end
 
   defp assess_ux_impact(issue) do
     ux_keywords = [
-      "user experience", "ui", "interface", "usability", "accessibility",
-      "performance", "speed", "responsive", "mobile", "frontend"
+      "user experience",
+      "ui",
+      "interface",
+      "usability",
+      "accessibility",
+      "performance",
+      "speed",
+      "responsive",
+      "mobile",
+      "frontend"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
     keyword_matches = Enum.count(ux_keywords, &String.contains?(combined_text, &1))
 
-    label_bonus = if Enum.any?(issue.labels, &(&1 in ["ui", "ux", "frontend", "accessibility"])), do: 0.3, else: 0.0
+    label_bonus =
+      if Enum.any?(issue.labels, &(&1 in ["ui", "ux", "frontend", "accessibility"])),
+        do: 0.3,
+        else: 0.0
 
-    min(1.0, (keyword_matches * 0.15) + label_bonus)
+    min(1.0, keyword_matches * 0.15 + label_bonus)
   end
 
   defp assess_tech_debt_impact(issue) do
     debt_keywords = [
-      "technical debt", "legacy", "deprecated", "outdated", "cleanup",
-      "remove", "eliminate", "modernize", "upgrade", "migration"
+      "technical debt",
+      "legacy",
+      "deprecated",
+      "outdated",
+      "cleanup",
+      "remove",
+      "eliminate",
+      "modernize",
+      "upgrade",
+      "migration"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
     keyword_matches = Enum.count(debt_keywords, &String.contains?(combined_text, &1))
 
-    label_bonus = if Enum.any?(issue.labels, &(&1 in ["technical-debt", "cleanup", "modernization"])), do: 0.25, else: 0.0
+    label_bonus =
+      if Enum.any?(issue.labels, &(&1 in ["technical-debt", "cleanup", "modernization"])),
+        do: 0.25,
+        else: 0.0
 
-    min(1.0, (keyword_matches * 0.12) + label_bonus)
+    min(1.0, keyword_matches * 0.12 + label_bonus)
   end
 
   defp assess_performance_impact(issue) do
     performance_keywords = [
-      "performance", "optimize", "speed", "memory", "cpu", "latency",
-      "throughput", "efficiency", "cache", "database", "query"
+      "performance",
+      "optimize",
+      "speed",
+      "memory",
+      "cpu",
+      "latency",
+      "throughput",
+      "efficiency",
+      "cache",
+      "database",
+      "query"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
     keyword_matches = Enum.count(performance_keywords, &String.contains?(combined_text, &1))
 
-    label_bonus = if Enum.any?(issue.labels, &(&1 in ["performance", "optimization"])), do: 0.3, else: 0.0
+    label_bonus =
+      if Enum.any?(issue.labels, &(&1 in ["performance", "optimization"])), do: 0.3, else: 0.0
 
-    min(1.0, (keyword_matches * 0.1) + label_bonus)
+    min(1.0, keyword_matches * 0.1 + label_bonus)
   end
 
   # ============================================================================
@@ -333,94 +385,134 @@ defmodule Prismatic.Autoevolve.ScoringModel do
   # ============================================================================
 
   defp calculate_leverage_score(issue, _context) do
-    base_score = 0.4  # Slightly lower starting point
+    # Slightly lower starting point
+    base_score = 0.4
 
     # Code reusability potential
     reusability = assess_reusability_potential(issue)
-    base_score = base_score + (reusability * 0.35)
+    base_score = base_score + reusability * 0.35
 
     # Pattern applicability
     pattern_applicability = assess_pattern_applicability(issue)
-    base_score = base_score + (pattern_applicability * 0.3)
+    base_score = base_score + pattern_applicability * 0.3
 
     # Knowledge amplification
     knowledge_amplification = assess_knowledge_amplification(issue)
-    base_score = base_score + (knowledge_amplification * 0.2)
+    base_score = base_score + knowledge_amplification * 0.2
 
     # Ecosystem benefits
     ecosystem_benefits = assess_ecosystem_benefits(issue)
-    base_score = base_score + (ecosystem_benefits * 0.15)
+    base_score = base_score + ecosystem_benefits * 0.15
 
     min(1.0, base_score)
   end
 
   defp assess_reusability_potential(issue) do
     reusable_keywords = [
-      "component", "module", "utility", "helper", "function", "library",
-      "framework", "pattern", "template", "mixin", "trait"
+      "component",
+      "module",
+      "utility",
+      "helper",
+      "function",
+      "library",
+      "framework",
+      "pattern",
+      "template",
+      "mixin",
+      "trait"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
     keyword_matches = Enum.count(reusable_keywords, &String.contains?(combined_text, &1))
 
     # Higher score for documentation and testing improvements (highly reusable patterns)
-    label_bonus = cond do
-      Enum.any?(issue.labels, &(&1 in ["documentation", "tests"])) -> 0.4
-      Enum.any?(issue.labels, &(&1 in ["component", "utility", "library"])) -> 0.3
-      true -> 0.0
-    end
+    label_bonus =
+      cond do
+        Enum.any?(issue.labels, &(&1 in ["documentation", "tests"])) -> 0.4
+        Enum.any?(issue.labels, &(&1 in ["component", "utility", "library"])) -> 0.3
+        true -> 0.0
+      end
 
-    min(1.0, (keyword_matches * 0.1) + label_bonus)
+    min(1.0, keyword_matches * 0.1 + label_bonus)
   end
 
   defp assess_pattern_applicability(issue) do
     # Issues that establish or improve patterns score higher
     pattern_keywords = [
-      "pattern", "standard", "convention", "guideline", "best practice",
-      "template", "boilerplate", "example", "archetype"
+      "pattern",
+      "standard",
+      "convention",
+      "guideline",
+      "best practice",
+      "template",
+      "boilerplate",
+      "example",
+      "archetype"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
     keyword_matches = Enum.count(pattern_keywords, &String.contains?(combined_text, &1))
 
     # Complexity bonus - moderate complexity often creates good patterns
-    complexity_bonus = case issue.complexity do
-      :moderate -> 0.2
-      :simple -> 0.1
-      _ -> 0.0
-    end
+    complexity_bonus =
+      case issue.complexity do
+        :moderate -> 0.2
+        :simple -> 0.1
+        _ -> 0.0
+      end
 
-    min(1.0, (keyword_matches * 0.15) + complexity_bonus)
+    min(1.0, keyword_matches * 0.15 + complexity_bonus)
   end
 
   defp assess_knowledge_amplification(issue) do
     learning_keywords = [
-      "learn", "knowledge", "education", "tutorial", "guide", "example",
-      "documentation", "explanation", "understanding", "insight"
+      "learn",
+      "knowledge",
+      "education",
+      "tutorial",
+      "guide",
+      "example",
+      "documentation",
+      "explanation",
+      "understanding",
+      "insight"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
     keyword_matches = Enum.count(learning_keywords, &String.contains?(combined_text, &1))
 
     # Documentation issues have high knowledge amplification
-    label_bonus = if Enum.any?(issue.labels, &(&1 in ["documentation", "tutorial", "guide"])), do: 0.4, else: 0.0
+    label_bonus =
+      if Enum.any?(issue.labels, &(&1 in ["documentation", "tutorial", "guide"])),
+        do: 0.4,
+        else: 0.0
 
-    min(1.0, (keyword_matches * 0.12) + label_bonus)
+    min(1.0, keyword_matches * 0.12 + label_bonus)
   end
 
   defp assess_ecosystem_benefits(issue) do
     ecosystem_keywords = [
-      "ecosystem", "platform", "infrastructure", "architecture", "system",
-      "integration", "compatibility", "interoperability", "standard"
+      "ecosystem",
+      "platform",
+      "infrastructure",
+      "architecture",
+      "system",
+      "integration",
+      "compatibility",
+      "interoperability",
+      "standard"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
     keyword_matches = Enum.count(ecosystem_keywords, &String.contains?(combined_text, &1))
 
     # Architecture and infrastructure improvements benefit entire ecosystem
-    label_bonus = if Enum.any?(issue.labels, &(&1 in ["architecture", "infrastructure", "platform"])), do: 0.3, else: 0.0
+    label_bonus =
+      if Enum.any?(issue.labels, &(&1 in ["architecture", "infrastructure", "platform"])),
+        do: 0.3,
+        else: 0.0
 
-    min(1.0, (keyword_matches * 0.1) + label_bonus)
+    min(1.0, keyword_matches * 0.1 + label_bonus)
   end
 
   # ============================================================================
@@ -428,88 +520,125 @@ defmodule Prismatic.Autoevolve.ScoringModel do
   # ============================================================================
 
   defp calculate_risk_score(issue, _context) do
-    base_score = 0.8  # Start with high score (low risk)
+    # Start with high score (low risk)
+    base_score = 0.8
 
     # Implementation complexity risk
     complexity_risk = assess_implementation_complexity_risk(issue)
-    base_score = base_score - (complexity_risk * 0.4)
+    base_score = base_score - complexity_risk * 0.4
 
     # Breaking change risk
     breaking_change_risk = assess_breaking_change_risk(issue)
-    base_score = base_score - (breaking_change_risk * 0.3)
+    base_score = base_score - breaking_change_risk * 0.3
 
     # Rollback difficulty risk
     rollback_risk = assess_rollback_difficulty_risk(issue)
-    base_score = base_score - (rollback_risk * 0.2)
+    base_score = base_score - rollback_risk * 0.2
 
     # Testing coverage risk
     testing_risk = assess_testing_coverage_risk(issue)
-    base_score = base_score - (testing_risk * 0.1)
+    base_score = base_score - testing_risk * 0.1
 
     max(0.0, base_score)
   end
 
   defp assess_implementation_complexity_risk(issue) do
     # Higher complexity = higher risk
-    complexity_risk = case issue.complexity do
-      :simple -> 0.1
-      :moderate -> 0.3
-      :complex -> 0.7
-      :critical -> 1.0
-    end
+    complexity_risk =
+      case issue.complexity do
+        :simple -> 0.1
+        :moderate -> 0.3
+        :complex -> 0.7
+        :critical -> 1.0
+      end
 
     # Additional risk from risky keywords
     risky_keywords = [
-      "architecture", "refactor", "rewrite", "migration", "database",
-      "security", "authentication", "authorization", "breaking", "major"
+      "architecture",
+      "refactor",
+      "rewrite",
+      "migration",
+      "database",
+      "security",
+      "authentication",
+      "authorization",
+      "breaking",
+      "major"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
     risky_keyword_count = Enum.count(risky_keywords, &String.contains?(combined_text, &1))
 
-    min(1.0, complexity_risk + (risky_keyword_count * 0.1))
+    min(1.0, complexity_risk + risky_keyword_count * 0.1)
   end
 
   defp assess_breaking_change_risk(issue) do
     breaking_keywords = [
-      "breaking", "incompatible", "deprecate", "remove", "delete",
-      "major version", "api change", "interface change"
+      "breaking",
+      "incompatible",
+      "deprecate",
+      "remove",
+      "delete",
+      "major version",
+      "api change",
+      "interface change"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
     breaking_keyword_count = Enum.count(breaking_keywords, &String.contains?(combined_text, &1))
 
     # Labels indicating breaking changes
-    label_risk = if Enum.any?(issue.labels, &(&1 in ["breaking-change", "major", "deprecation"])), do: 0.8, else: 0.0
+    label_risk =
+      if Enum.any?(issue.labels, &(&1 in ["breaking-change", "major", "deprecation"])),
+        do: 0.8,
+        else: 0.0
 
-    min(1.0, (breaking_keyword_count * 0.2) + label_risk)
+    min(1.0, breaking_keyword_count * 0.2 + label_risk)
   end
 
   defp assess_rollback_difficulty_risk(issue) do
     # Database and configuration changes are hard to roll back
     difficult_rollback_keywords = [
-      "database", "migration", "schema", "configuration", "deployment",
-      "infrastructure", "environment", "settings", "persist"
+      "database",
+      "migration",
+      "schema",
+      "configuration",
+      "deployment",
+      "infrastructure",
+      "environment",
+      "settings",
+      "persist"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
-    difficult_keyword_count = Enum.count(difficult_rollback_keywords, &String.contains?(combined_text, &1))
+
+    difficult_keyword_count =
+      Enum.count(difficult_rollback_keywords, &String.contains?(combined_text, &1))
 
     # Simple changes like documentation are easy to roll back
     easy_rollback_labels = ["documentation", "tests", "style", "formatting"]
-    easy_rollback_bonus = if Enum.any?(issue.labels, &(&1 in easy_rollback_labels)), do: -0.3, else: 0.0
 
-    max(0.0, (difficult_keyword_count * 0.15) + easy_rollback_bonus)
+    easy_rollback_bonus =
+      if Enum.any?(issue.labels, &(&1 in easy_rollback_labels)), do: -0.3, else: 0.0
+
+    max(0.0, difficult_keyword_count * 0.15 + easy_rollback_bonus)
   end
 
   defp assess_testing_coverage_risk(issue) do
     # Issues affecting areas with poor testing coverage are riskier
     low_coverage_keywords = [
-      "ui", "frontend", "integration", "deployment", "configuration"
+      "ui",
+      "frontend",
+      "integration",
+      "deployment",
+      "configuration"
     ]
 
     high_coverage_keywords = [
-      "unit test", "spec", "test coverage", "automated test"
+      "unit test",
+      "spec",
+      "test coverage",
+      "automated test"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
@@ -519,7 +648,7 @@ defmodule Prismatic.Autoevolve.ScoringModel do
     # Test-related issues are inherently low risk
     test_bonus = if Enum.any?(issue.labels, &(&1 in ["tests", "testing"])), do: -0.5, else: 0.0
 
-    risk_score = (low_coverage_count * 0.1) - (high_coverage_count * 0.1) + test_bonus
+    risk_score = low_coverage_count * 0.1 - high_coverage_count * 0.1 + test_bonus
     max(0.0, min(1.0, risk_score))
   end
 
@@ -528,23 +657,24 @@ defmodule Prismatic.Autoevolve.ScoringModel do
   # ============================================================================
 
   defp calculate_effort_score(issue, _context) do
-    base_score = 0.7  # Start with moderate score
+    # Start with moderate score
+    base_score = 0.7
 
     # Time estimation based on complexity and effort
     time_effort = assess_time_effort(issue)
-    base_score = base_score - (time_effort * 0.4)
+    base_score = base_score - time_effort * 0.4
 
     # Resource requirements
     resource_effort = assess_resource_requirements(issue)
-    base_score = base_score - (resource_effort * 0.3)
+    base_score = base_score - resource_effort * 0.3
 
     # Dependency complexity
     dependency_effort = assess_dependency_complexity(issue)
-    base_score = base_score - (dependency_effort * 0.2)
+    base_score = base_score - dependency_effort * 0.2
 
     # Validation effort
     validation_effort = assess_validation_effort(issue)
-    base_score = base_score - (validation_effort * 0.1)
+    base_score = base_score - validation_effort * 0.1
 
     max(0.0, base_score)
   end
@@ -552,36 +682,59 @@ defmodule Prismatic.Autoevolve.ScoringModel do
   defp assess_time_effort(issue) do
     # Convert effort estimate to effort score (inverted)
     case issue.estimated_effort do
-      :xsmall -> 0.1  # < 1 hour
-      :small -> 0.2   # < 2 hours
-      :medium -> 0.4  # 2-8 hours
-      :large -> 0.7   # 1-3 days
-      :xlarge -> 1.0  # > 3 days
+      # < 1 hour
+      :xsmall -> 0.1
+      # < 2 hours
+      :small -> 0.2
+      # 2-8 hours
+      :medium -> 0.4
+      # 1-3 days
+      :large -> 0.7
+      # > 3 days
+      :xlarge -> 1.0
     end
   end
 
   defp assess_resource_requirements(issue) do
     high_resource_keywords = [
-      "infrastructure", "deployment", "environment", "server", "database",
-      "performance", "load testing", "stress testing"
+      "infrastructure",
+      "deployment",
+      "environment",
+      "server",
+      "database",
+      "performance",
+      "load testing",
+      "stress testing"
     ]
 
     low_resource_keywords = [
-      "documentation", "comment", "typo", "style", "format", "readme"
+      "documentation",
+      "comment",
+      "typo",
+      "style",
+      "format",
+      "readme"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
     high_resource_count = Enum.count(high_resource_keywords, &String.contains?(combined_text, &1))
     low_resource_count = Enum.count(low_resource_keywords, &String.contains?(combined_text, &1))
 
-    resource_score = (high_resource_count * 0.15) - (low_resource_count * 0.2)
+    resource_score = high_resource_count * 0.15 - low_resource_count * 0.2
     max(0.0, min(1.0, resource_score))
   end
 
   defp assess_dependency_complexity(issue) do
     dependency_keywords = [
-      "dependency", "integration", "external", "third party", "api",
-      "service", "library", "framework", "compatibility"
+      "dependency",
+      "integration",
+      "external",
+      "third party",
+      "api",
+      "service",
+      "library",
+      "framework",
+      "compatibility"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
@@ -589,26 +742,40 @@ defmodule Prismatic.Autoevolve.ScoringModel do
 
     # Self-contained issues have low dependency complexity
     self_contained_labels = ["documentation", "tests", "style", "cleanup"]
-    self_contained_bonus = if Enum.any?(issue.labels, &(&1 in self_contained_labels)), do: -0.3, else: 0.0
 
-    max(0.0, (dependency_count * 0.1) + self_contained_bonus)
+    self_contained_bonus =
+      if Enum.any?(issue.labels, &(&1 in self_contained_labels)), do: -0.3, else: 0.0
+
+    max(0.0, dependency_count * 0.1 + self_contained_bonus)
   end
 
   defp assess_validation_effort(issue) do
     # Some types of changes require extensive validation
     high_validation_keywords = [
-      "security", "performance", "compatibility", "regression", "integration"
+      "security",
+      "performance",
+      "compatibility",
+      "regression",
+      "integration"
     ]
 
     low_validation_keywords = [
-      "documentation", "comment", "typo", "style", "format"
+      "documentation",
+      "comment",
+      "typo",
+      "style",
+      "format"
     ]
 
     combined_text = String.downcase(issue.title <> " " <> (issue.description || ""))
-    high_validation_count = Enum.count(high_validation_keywords, &String.contains?(combined_text, &1))
-    low_validation_count = Enum.count(low_validation_keywords, &String.contains?(combined_text, &1))
 
-    validation_score = (high_validation_count * 0.15) - (low_validation_count * 0.2)
+    high_validation_count =
+      Enum.count(high_validation_keywords, &String.contains?(combined_text, &1))
+
+    low_validation_count =
+      Enum.count(low_validation_keywords, &String.contains?(combined_text, &1))
+
+    validation_score = high_validation_count * 0.15 - low_validation_count * 0.2
     max(0.0, min(1.0, validation_score))
   end
 
@@ -617,23 +784,24 @@ defmodule Prismatic.Autoevolve.ScoringModel do
   # ============================================================================
 
   defp calculate_context_score(issue, context) do
-    base_score = 0.5  # Neutral starting point
+    # Neutral starting point
+    base_score = 0.5
 
     # Platform state alignment
     platform_alignment = assess_platform_alignment(issue, context)
-    base_score = base_score + (platform_alignment * 0.4)
+    base_score = base_score + platform_alignment * 0.4
 
     # Previous success patterns
     success_pattern_match = assess_success_pattern_match(issue, context)
-    base_score = base_score + (success_pattern_match * 0.3)
+    base_score = base_score + success_pattern_match * 0.3
 
     # Timing suitability
     timing_suitability = assess_timing_suitability(issue, context)
-    base_score = base_score + (timing_suitability * 0.2)
+    base_score = base_score + timing_suitability * 0.2
 
     # Strategic priority
     strategic_priority = assess_strategic_priority(issue, context)
-    base_score = base_score + (strategic_priority * 0.1)
+    base_score = base_score + strategic_priority * 0.1
 
     min(1.0, base_score)
   end
@@ -666,16 +834,19 @@ defmodule Prismatic.Autoevolve.ScoringModel do
     total_cycles = Map.get(previous_cycles, :total_cycles, 0)
 
     if total_cycles == 0 do
-      0.5  # No history, neutral score
+      # No history, neutral score
+      0.5
     else
       success_rate = successful_cycles / total_cycles
 
       # If we have high success rate, be more confident
       # If low success rate, be more conservative
       if success_rate > 0.8 do
-        0.7  # High confidence
+        # High confidence
+        0.7
       else
-        0.3  # Lower confidence
+        # Lower confidence
+        0.3
       end
     end
   end
@@ -709,12 +880,14 @@ defmodule Prismatic.Autoevolve.ScoringModel do
     confidence_factors = [title_quality | confidence_factors]
 
     # Description quality
-    description_quality = case String.length(issue.description || "") do
-      len when len > 200 -> 0.3
-      len when len > 50 -> 0.2
-      len when len > 0 -> 0.1
-      _ -> 0.0
-    end
+    description_quality =
+      case String.length(issue.description || "") do
+        len when len > 200 -> 0.3
+        len when len > 50 -> 0.2
+        len when len > 0 -> 0.1
+        _ -> 0.0
+      end
+
     confidence_factors = [description_quality | confidence_factors]
 
     # Labels quality
@@ -722,15 +895,24 @@ defmodule Prismatic.Autoevolve.ScoringModel do
     confidence_factors = [labels_quality | confidence_factors]
 
     # Context data quality
-    context_quality = cond do
-      Map.has_key?(issue, :context) and Map.get(issue.context, :has_detailed_description, false) -> 0.2
-      Map.has_key?(issue, :related_mrs) -> 0.1
-      true -> 0.05
-    end
+    context_quality =
+      cond do
+        Map.has_key?(issue, :context) and Map.get(issue.context, :has_detailed_description, false) ->
+          0.2
+
+        Map.has_key?(issue, :related_mrs) ->
+          0.1
+
+        true ->
+          0.05
+      end
+
     confidence_factors = [context_quality | confidence_factors]
 
     # Age appropriateness
-    age_quality = if Map.get(issue.context || %{}, :has_recent_activity, false), do: 0.1, else: 0.05
+    age_quality =
+      if Map.get(issue.context || %{}, :has_recent_activity, false), do: 0.1, else: 0.05
+
     confidence_factors = [age_quality | confidence_factors]
 
     # Sum and normalize
@@ -744,9 +926,14 @@ defmodule Prismatic.Autoevolve.ScoringModel do
     # Impact rationale
     rationale_parts =
       cond do
-        scores.impact > 0.7 -> ["High impact potential for quality/UX improvements" | rationale_parts]
-        scores.impact < 0.3 -> ["Limited impact on platform quality" | rationale_parts]
-        true -> rationale_parts
+        scores.impact > 0.7 ->
+          ["High impact potential for quality/UX improvements" | rationale_parts]
+
+        scores.impact < 0.3 ->
+          ["Limited impact on platform quality" | rationale_parts]
+
+        true ->
+          rationale_parts
       end
 
     # Leverage rationale
@@ -789,5 +976,6 @@ defmodule Prismatic.Autoevolve.ScoringModel do
   defp round_score(score) when is_float(score) do
     Float.round(score, 3)
   end
+
   defp round_score(score), do: score
 end

@@ -103,7 +103,7 @@ defmodule PrismaticClaude.AiadHotReload do
   @spec reload_all(reload_options()) :: reload_result()
   def reload_all(opts \\ []) do
     options = Keyword.merge(@default_options, opts)
-    GenServer.call(__MODULE__, {:reload_all, options}, options[:timeout])
+    GenServer.call(__MODULE__, {:reload_all, options}, Keyword.get(options, :timeout, 30_000))
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule PrismaticClaude.AiadHotReload do
   @spec reload_components([:aiad | :mcp | :config | :trinity], reload_options()) :: reload_result()
   def reload_components(components, opts \\ []) do
     options = Keyword.merge(@default_options, opts) |> Keyword.put(:components, components)
-    GenServer.call(__MODULE__, {:reload_components, options}, options[:timeout])
+    GenServer.call(__MODULE__, {:reload_components, options}, Keyword.get(options, :timeout, 30_000))
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule PrismaticClaude.AiadHotReload do
   # ============================================================================
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     state = %{
       reload_count: 0,
       last_reload: nil,
@@ -189,9 +189,9 @@ defmodule PrismaticClaude.AiadHotReload do
     start_time = System.monotonic_time(:millisecond)
 
     Logger.info("Starting AIAD hot-reload",
-      components: options[:components],
-      preserve_state: options[:preserve_state],
-      dry_run: options[:dry_run]
+      components: Keyword.get(options, :components),
+      preserve_state: Keyword.get(options, :preserve_state),
+      dry_run: Keyword.get(options, :dry_run)
     )
 
     new_state = %{state | status: :reloading, current_snapshot: nil}
@@ -230,12 +230,12 @@ defmodule PrismaticClaude.AiadHotReload do
 
   defp perform_reload_pipeline(options) do
     with {:ok, snapshot} <- execute_phase(:preparation, options),
-         {:ok, reload_result} <- execute_phase(:execution, options, snapshot),
+         {:ok, _reload_result} <- execute_phase(:execution, options, snapshot),
          {:ok, verification_result} <- execute_phase(:verification, options, snapshot) do
 
       result = %{
         status: :success,
-        components_reloaded: options[:components],
+        components_reloaded: Keyword.get(options, :components),
         snapshot_created: snapshot != nil,
         verification_passed: Map.get(verification_result, :all_checks_passed, false)
       }
@@ -283,7 +283,7 @@ defmodule PrismaticClaude.AiadHotReload do
   # Phase 2: Execution (Reload)
   # ============================================================================
 
-  defp execute_phase(:execution, options, snapshot) do
+  defp execute_phase(:execution, options, _snapshot) do
     Logger.info("Phase 2: Execution - Reloading components")
 
     if Keyword.get(options, :dry_run, false) do
@@ -311,7 +311,7 @@ defmodule PrismaticClaude.AiadHotReload do
   # Phase 3: Verification (Post-Reload)
   # ============================================================================
 
-  defp execute_phase(:verification, options, snapshot) do
+  defp execute_phase(:verification, options, _snapshot) do
     Logger.info("Phase 3: Verification - Running health checks and validation")
 
     with {:ok, health_results} <- run_post_reload_health_checks(),
@@ -319,10 +319,10 @@ defmodule PrismaticClaude.AiadHotReload do
          {:ok, tool_results} <- verify_tool_availability(),
          {:ok, agent_results} <- verify_agent_registry() do
 
-      all_passed = health_results[:status] == :healthy and
-                   trinity_results[:compliant] == true and
-                   tool_results[:all_available] == true and
-                   agent_results[:registry_valid] == true
+      all_passed = Map.get(health_results, :status) == :healthy and
+                   Map.get(trinity_results, :compliant) == true and
+                   Map.get(tool_results, :all_available) == true and
+                   Map.get(agent_results, :registry_valid) == true
 
       if all_passed do
         :ok = broadcast_reload_completion(options)
@@ -330,10 +330,10 @@ defmodule PrismaticClaude.AiadHotReload do
         {:ok, %{all_checks_passed: true}}
       else
         Logger.warning("Phase 3 failed: Some verifications failed",
-          health: health_results[:status],
-          trinity: trinity_results[:compliant],
-          tools: tool_results[:all_available],
-          agents: agent_results[:registry_valid]
+          health: Map.get(health_results, :status),
+          trinity: Map.get(trinity_results, :compliant),
+          tools: Map.get(tool_results, :all_available),
+          agents: Map.get(agent_results, :registry_valid)
         )
         {:error, {:verification, :health_checks_failed}}
       end
@@ -425,11 +425,13 @@ defmodule PrismaticClaude.AiadHotReload do
   defp create_system_snapshot(options) do
     Logger.debug("Creating system state snapshot")
 
+    preserve = Keyword.get(options, :preserve_state, true)
+
     snapshot = %{
       timestamp: DateTime.utc_now(),
-      preserve_state: options[:preserve_state],
-      blackboard_data: if(options[:preserve_state], do: capture_blackboard_data(), else: %{}),
-      circuit_states: if(options[:preserve_state], do: capture_circuit_states(), else: %{}),
+      preserve_state: preserve,
+      blackboard_data: if(preserve, do: capture_blackboard_data(), else: %{}),
+      circuit_states: if(preserve, do: capture_circuit_states(), else: %{}),
       active_connections: capture_active_connections(),
       config_checksum: calculate_config_checksum()
     }
@@ -494,7 +496,7 @@ defmodule PrismaticClaude.AiadHotReload do
   end
 
   defp refresh_blackboard_if_needed(options) do
-    if options[:preserve_state] do
+    if Keyword.get(options, :preserve_state, true) do
       Logger.debug("Preserving blackboard state")
       :ok
     else
@@ -518,7 +520,7 @@ defmodule PrismaticClaude.AiadHotReload do
   end
 
   defp handle_circuit_breakers(options) do
-    if options[:reset_circuits] do
+    if Keyword.get(options, :reset_circuits, false) do
       Logger.info("Resetting all circuit breakers")
       # Use safe dynamic call to avoid compilation warnings
       if function_exported?(McpCircuitBreaker, :reset_all, 0) do
@@ -600,7 +602,7 @@ defmodule PrismaticClaude.AiadHotReload do
   end
 
   defp broadcast_reload_completion(options) do
-    Logger.info("Broadcasting reload completion", components: options[:components])
+    Logger.info("Broadcasting reload completion", components: Keyword.get(options, :components))
     :ok
   end
 

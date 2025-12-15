@@ -56,41 +56,41 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
 
   @typedoc "Template cluster information"
   @type template_cluster :: %{
-    template_id: String.t(),
-    centroid: template_fingerprint(),
-    pages: [String.t()],
-    page_count: non_neg_integer(),
-    creation_time: DateTime.t(),
-    last_updated: DateTime.t(),
-    avg_similarity: float(),
-    domain_pattern: String.t() | nil
-  }
+          template_id: String.t(),
+          centroid: template_fingerprint(),
+          pages: [String.t()],
+          page_count: non_neg_integer(),
+          creation_time: DateTime.t(),
+          last_updated: DateTime.t(),
+          avg_similarity: float(),
+          domain_pattern: String.t() | nil
+        }
 
   @typedoc "Clustering analysis result"
   @type clustering_result :: %{
-    template_id: String.t(),
-    is_duplicate: boolean(),
-    similarity: float(),
-    cluster_size: non_neg_integer(),
-    confidence: float(),
-    fingerprint: template_fingerprint()
-  }
+          template_id: String.t(),
+          is_duplicate: boolean(),
+          similarity: float(),
+          cluster_size: non_neg_integer(),
+          confidence: float(),
+          fingerprint: template_fingerprint()
+        }
 
   @typedoc "Clustering state"
   @type state :: %{
-    templates: %{String.t() => template_cluster()},
-    embeddings: Nx.t(),
-    template_ids: [String.t()],
-    fingerprint_cache: :ets.tid(),
-    config: map(),
-    stats: %{
-      total_pages_analyzed: non_neg_integer(),
-      templates_created: non_neg_integer(),
-      duplicates_detected: non_neg_integer(),
-      avg_clustering_time_ms: float(),
-      memory_usage_mb: float()
-    }
-  }
+          templates: %{String.t() => template_cluster()},
+          embeddings: Nx.t(),
+          template_ids: [String.t()],
+          fingerprint_cache: :ets.tid(),
+          config: map(),
+          stats: %{
+            total_pages_analyzed: non_neg_integer(),
+            templates_created: non_neg_integer(),
+            duplicates_detected: non_neg_integer(),
+            avg_clustering_time_ms: float(),
+            memory_usage_mb: float()
+          }
+        }
 
   # Default configuration
   @default_config %{
@@ -104,13 +104,26 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
 
   # Structure features for fingerprinting
   @structure_features [
-    :element_count, :unique_tag_count, :max_nesting_depth, :avg_nesting_depth,
-    :link_count, :form_count, :image_count, :table_count, :list_count,
-    :heading_count, :script_count, :style_count, :meta_count,
-    :attribute_diversity, :id_attribute_count, :class_attribute_count
+    :element_count,
+    :unique_tag_count,
+    :max_nesting_depth,
+    :avg_nesting_depth,
+    :link_count,
+    :form_count,
+    :image_count,
+    :table_count,
+    :list_count,
+    :heading_count,
+    :script_count,
+    :style_count,
+    :meta_count,
+    :attribute_diversity,
+    :id_attribute_count,
+    :class_attribute_count
   ]
 
-  @fingerprint_size 64  # Reduced from embedding_dim for efficiency
+  # Reduced from embedding_dim for efficiency
+  @fingerprint_size 64
 
   ## Public API
 
@@ -141,7 +154,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   Returns `{:ok, clustering_result}` on success.
   """
   @spec analyze_page(GenServer.server(), map(), String.t()) ::
-    {:ok, clustering_result()} | {:error, atom()}
+          {:ok, clustering_result()} | {:error, atom()}
   def analyze_page(clustering, feature_vector, url) do
     GenServer.call(clustering, {:analyze_page, feature_vector, url})
   end
@@ -150,7 +163,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   Perform batch clustering for multiple pages.
   """
   @spec cluster_batch(GenServer.server(), [{map(), String.t()}]) ::
-    {:ok, [clustering_result()]} | {:error, atom()}
+          {:ok, [clustering_result()]} | {:error, atom()}
   def cluster_batch(clustering, page_data) do
     GenServer.call(clustering, {:cluster_batch, page_data})
   end
@@ -166,7 +179,8 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   @doc """
   Get specific template cluster information.
   """
-  @spec get_template_info(GenServer.server(), String.t()) :: {:ok, template_cluster()} | {:error, :not_found}
+  @spec get_template_info(GenServer.server(), String.t()) ::
+          {:ok, template_cluster()} | {:error, :not_found}
   def get_template_info(clustering, template_id) do
     GenServer.call(clustering, {:get_template_info, template_id})
   end
@@ -196,10 +210,12 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
       |> Map.merge(Keyword.get(opts, :config, %{}))
 
     # Create fingerprint cache
-    cache = :ets.new(:template_fingerprint_cache, [
-      :set, :private,
-      {:read_concurrency, true}
-    ])
+    cache =
+      :ets.new(:template_fingerprint_cache, [
+        :set,
+        :private,
+        {:read_concurrency, true}
+      ])
 
     # Initialize empty embedding matrix
     initial_embeddings = Nx.broadcast(0.0, {0, @fingerprint_size})
@@ -239,14 +255,16 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
       case find_similar_template(fingerprint, state) do
         {:found, template_id, similarity} ->
           # Update existing template
-          updated_state = update_template_with_page(template_id, url, fingerprint, similarity, state)
+          updated_state =
+            update_template_with_page(template_id, url, fingerprint, similarity, state)
 
           result = %{
             template_id: template_id,
             is_duplicate: similarity > state.config.similarity_threshold,
             similarity: similarity,
             cluster_size: get_template_size(template_id, updated_state),
-            confidence: calculate_confidence(similarity, get_template_size(template_id, updated_state)),
+            confidence:
+              calculate_confidence(similarity, get_template_size(template_id, updated_state)),
             fingerprint: fingerprint
           }
 
@@ -273,14 +291,15 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
 
           # Update stats
           end_time = System.monotonic_time(:millisecond)
-          new_stats = update_stats_single(state.stats, end_time - start_time, false)
-          |> Map.update!(:templates_created, &(&1 + 1))
+
+          new_stats =
+            update_stats_single(state.stats, end_time - start_time, false)
+            |> Map.update!(:templates_created, &(&1 + 1))
 
           final_state = %{updated_state | stats: new_stats}
 
           {:reply, {:ok, result}, final_state}
       end
-
     rescue
       e ->
         Logger.error("Page analysis failed: #{inspect(e)}")
@@ -294,34 +313,40 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
 
     try do
       # Generate fingerprints for all pages
-      fingerprints = Enum.map(page_data, fn {feature_vector, _url} ->
-        generate_structure_fingerprint(feature_vector.features.dom_structural)
-      end)
+      fingerprints =
+        Enum.map(page_data, fn {feature_vector, _url} ->
+          generate_structure_fingerprint(feature_vector.features.dom_structural)
+        end)
 
       # Stack into batch tensor for EXLA processing
       batch_fingerprints = Nx.stack(fingerprints)
 
       # Perform batch similarity computation
-      results = if map_size(state.templates) > 0 do
-        batch_find_similar_templates(batch_fingerprints, state)
-      else
-        # No existing templates - all are new
-        Enum.map(fingerprints, fn _ -> {:not_found} end)
-      end
+      results =
+        if map_size(state.templates) > 0 do
+          batch_find_similar_templates(batch_fingerprints, state)
+        else
+          # No existing templates - all are new
+          Enum.map(fingerprints, fn _ -> {:not_found} end)
+        end
 
       # Process results and update state
-      {final_results, updated_state} = Enum.zip([page_data, fingerprints, results])
-        |> Enum.map_reduce(state, fn {{_feature_vector, url}, fingerprint, similarity_result}, acc_state ->
+      {final_results, updated_state} =
+        Enum.zip([page_data, fingerprints, results])
+        |> Enum.map_reduce(state, fn {{_feature_vector, url}, fingerprint, similarity_result},
+                                     acc_state ->
           case similarity_result do
             {:found, template_id, similarity} ->
-              new_state = update_template_with_page(template_id, url, fingerprint, similarity, acc_state)
+              new_state =
+                update_template_with_page(template_id, url, fingerprint, similarity, acc_state)
 
               result = %{
                 template_id: template_id,
                 is_duplicate: similarity > acc_state.config.similarity_threshold,
                 similarity: similarity,
                 cluster_size: get_template_size(template_id, new_state),
-                confidence: calculate_confidence(similarity, get_template_size(template_id, new_state)),
+                confidence:
+                  calculate_confidence(similarity, get_template_size(template_id, new_state)),
                 fingerprint: fingerprint
               }
 
@@ -350,21 +375,22 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
       duplicates_count = Enum.count(final_results, & &1.is_duplicate)
       new_templates_count = Enum.count(final_results, &(&1.cluster_size == 1))
 
-      updated_stats = %{updated_state.stats |
-        total_pages_analyzed: updated_state.stats.total_pages_analyzed + length(page_data),
-        templates_created: updated_state.stats.templates_created + new_templates_count,
-        duplicates_detected: updated_state.stats.duplicates_detected + duplicates_count,
-        avg_clustering_time_ms: update_avg_time(
-          updated_state.stats.avg_clustering_time_ms,
-          updated_state.stats.total_pages_analyzed,
-          batch_time
-        )
+      updated_stats = %{
+        updated_state.stats
+        | total_pages_analyzed: updated_state.stats.total_pages_analyzed + length(page_data),
+          templates_created: updated_state.stats.templates_created + new_templates_count,
+          duplicates_detected: updated_state.stats.duplicates_detected + duplicates_count,
+          avg_clustering_time_ms:
+            update_avg_time(
+              updated_state.stats.avg_clustering_time_ms,
+              updated_state.stats.total_pages_analyzed,
+              batch_time
+            )
       }
 
       final_state = %{updated_state | stats: updated_stats}
 
       {:reply, {:ok, final_results}, final_state}
-
     rescue
       e ->
         Logger.error("Batch clustering failed: #{inspect(e)}")
@@ -376,13 +402,14 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   def handle_call(:get_template_stats, _from, state) do
     memory_usage = calculate_memory_usage(state)
 
-    stats = Map.merge(state.stats, %{
-      active_templates: map_size(state.templates),
-      total_memory_usage_mb: memory_usage,
-      embedding_matrix_size: Nx.shape(state.embeddings),
-      cache_size: :ets.info(state.fingerprint_cache, :size),
-      avg_cluster_size: calculate_avg_cluster_size(state.templates)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        active_templates: map_size(state.templates),
+        total_memory_usage_mb: memory_usage,
+        embedding_matrix_size: Nx.shape(state.embeddings),
+        cache_size: :ets.info(state.fingerprint_cache, :size),
+        avg_cluster_size: calculate_avg_cluster_size(state.templates)
+      })
 
     {:reply, stats, state}
   end
@@ -399,7 +426,11 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   def handle_cast(:compact_templates, state) do
     Logger.info("Starting template compaction")
     compacted_state = compact_similar_templates(state)
-    Logger.info("Template compaction completed: #{map_size(state.templates)} -> #{map_size(compacted_state.templates)} templates")
+
+    Logger.info(
+      "Template compaction completed: #{map_size(state.templates)} -> #{map_size(compacted_state.templates)} templates"
+    )
+
     {:noreply, compacted_state}
   end
 
@@ -407,17 +438,18 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   def handle_cast(:reset_clustering, state) do
     Logger.warning("Resetting clustering state - all templates cleared")
 
-    new_state = %{state |
-      templates: %{},
-      embeddings: Nx.broadcast(0.0, {0, @fingerprint_size}),
-      template_ids: [],
-      stats: %{
-        total_pages_analyzed: 0,
-        templates_created: 0,
-        duplicates_detected: 0,
-        avg_clustering_time_ms: 0.0,
-        memory_usage_mb: 0.0
-      }
+    new_state = %{
+      state
+      | templates: %{},
+        embeddings: Nx.broadcast(0.0, {0, @fingerprint_size}),
+        template_ids: [],
+        stats: %{
+          total_pages_analyzed: 0,
+          templates_created: 0,
+          duplicates_detected: 0,
+          avg_clustering_time_ms: 0.0,
+          memory_usage_mb: 0.0
+        }
     }
 
     :ets.delete_all_objects(state.fingerprint_cache)
@@ -437,7 +469,8 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   @spec generate_structure_fingerprint(map()) :: Nx.t()
   defp generate_structure_fingerprint(dom_features) do
     # Extract key structural features and normalize
-    feature_values = @structure_features
+    feature_values =
+      @structure_features
       |> Enum.map(fn feature_key ->
         value = Map.get(dom_features, feature_key, 0)
         normalize_feature_value(feature_key, value)
@@ -465,14 +498,12 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
         4..6 -> 0.8
         _ -> 1.0
       end,
-
       case dom_features.list_count do
         0 -> 0.0
         1..2 -> 0.4
         3..5 -> 0.7
         _ -> 1.0
       end,
-
       case dom_features.table_count do
         0 -> 0.0
         1 -> 0.5
@@ -484,22 +515,27 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
     all_features = feature_values ++ derived_features
 
     # Pad or truncate to fingerprint size
-    final_features = case length(all_features) do
-      len when len < @fingerprint_size ->
-        all_features ++ List.duplicate(0.0, @fingerprint_size - len)
-      len when len > @fingerprint_size ->
-        Enum.take(all_features, @fingerprint_size)
-      _ ->
-        all_features
-    end
+    final_features =
+      case length(all_features) do
+        len when len < @fingerprint_size ->
+          all_features ++ List.duplicate(0.0, @fingerprint_size - len)
+
+        len when len > @fingerprint_size ->
+          Enum.take(all_features, @fingerprint_size)
+
+        _ ->
+          all_features
+      end
 
     # Convert to tensor and normalize
     fingerprint = Nx.tensor(final_features)
     norm = Nx.LinAlg.norm(fingerprint)
 
     case Nx.to_number(norm) do
-      +0.0 -> fingerprint  # Zero vector
-      _ -> Nx.divide(fingerprint, norm)  # L2 normalization
+      # Zero vector
+      +0.0 -> fingerprint
+      # L2 normalization
+      _ -> Nx.divide(fingerprint, norm)
     end
   end
 
@@ -520,10 +556,12 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
       :script_count -> min(1.0, value / 20.0)
       :style_count -> min(1.0, value / 10.0)
       :meta_count -> min(1.0, value / 20.0)
-      :attribute_diversity -> value  # Already 0-1
+      # Already 0-1
+      :attribute_diversity -> value
       :id_attribute_count -> min(1.0, value / 100.0)
       :class_attribute_count -> min(1.0, value / 200.0)
-      _ -> min(1.0, value / 100.0)  # Default normalization
+      # Default normalization
+      _ -> min(1.0, value / 100.0)
     end
   end
 
@@ -532,7 +570,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   defp safe_divide(numerator, denominator), do: numerator / denominator
 
   @spec find_similar_template(Nx.t(), state()) ::
-    {:found, String.t(), float()} | {:not_found}
+          {:found, String.t(), float()} | {:not_found}
   defp find_similar_template(fingerprint, state) do
     if map_size(state.templates) == 0 do
       {:not_found}
@@ -543,7 +581,8 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
 
       if max_similarity > state.config.similarity_threshold do
         # Find the index of maximum similarity
-        max_index = similarities
+        max_index =
+          similarities
           |> Nx.argmax()
           |> Nx.to_number()
 
@@ -556,8 +595,8 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   end
 
   @spec batch_find_similar_templates(Nx.t(), state()) :: [
-    {:found, String.t(), float()} | {:not_found}
-  ]
+          {:found, String.t(), float()} | {:not_found}
+        ]
   defp batch_find_similar_templates(batch_fingerprints, state) do
     if map_size(state.templates) == 0 do
       batch_size = Nx.shape(batch_fingerprints) |> elem(0)
@@ -621,19 +660,24 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
     template = Map.get(state.templates, template_id)
 
     # Update template with new page
-    updated_template = %{template |
-      pages: [url | template.pages],
-      page_count: template.page_count + 1,
-      last_updated: DateTime.utc_now() |> DateTime.truncate(:second),
-      avg_similarity: (template.avg_similarity * (template.page_count - 1) + similarity) / template.page_count
+    updated_template = %{
+      template
+      | pages: [url | template.pages],
+        page_count: template.page_count + 1,
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second),
+        avg_similarity:
+          (template.avg_similarity * (template.page_count - 1) + similarity) / template.page_count
     }
 
     # Update centroid (running average)
-    alpha = 1.0 / template.page_count  # Learning rate
-    updated_centroid = Nx.add(
-      Nx.multiply(template.centroid, 1.0 - alpha),
-      Nx.multiply(fingerprint, alpha)
-    )
+    # Learning rate
+    alpha = 1.0 / template.page_count
+
+    updated_centroid =
+      Nx.add(
+        Nx.multiply(template.centroid, 1.0 - alpha),
+        Nx.multiply(fingerprint, alpha)
+      )
 
     final_template = %{updated_template | centroid: updated_centroid}
 
@@ -643,19 +687,26 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
     # Update embeddings matrix
     template_index = Enum.find_index(state.template_ids, &(&1 == template_id))
 
-    updated_embeddings = case template_index do
-      nil ->
-        # Template not in embeddings yet (shouldn't happen)
-        state.embeddings
-      index ->
-        # Update the centroid in embeddings matrix
-        Nx.indexed_put(state.embeddings, Nx.tensor([[index]]), Nx.reshape(updated_centroid, {1, @fingerprint_size}))
-    end
+    updated_embeddings =
+      case template_index do
+        nil ->
+          # Template not in embeddings yet (shouldn't happen)
+          state.embeddings
 
-    %{state |
-      templates: updated_templates,
-      embeddings: updated_embeddings,
-      stats: %{state.stats | total_pages_analyzed: state.stats.total_pages_analyzed + 1}
+        index ->
+          # Update the centroid in embeddings matrix
+          Nx.indexed_put(
+            state.embeddings,
+            Nx.tensor([[index]]),
+            Nx.reshape(updated_centroid, {1, @fingerprint_size})
+          )
+      end
+
+    %{
+      state
+      | templates: updated_templates,
+        embeddings: updated_embeddings,
+        stats: %{state.stats | total_pages_analyzed: state.stats.total_pages_analyzed + 1}
     }
   end
 
@@ -681,23 +732,28 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
     updated_templates = Map.put(state.templates, template_id, new_template)
 
     # Add to embeddings matrix
-    updated_embeddings = case Nx.shape(state.embeddings) |> elem(0) do
-      0 ->
-        # First template
-        Nx.reshape(fingerprint, {1, @fingerprint_size})
-      _ ->
-        # Concatenate new template
-        Nx.concatenate([state.embeddings, Nx.reshape(fingerprint, {1, @fingerprint_size})], axis: 0)
-    end
+    updated_embeddings =
+      case Nx.shape(state.embeddings) |> elem(0) do
+        0 ->
+          # First template
+          Nx.reshape(fingerprint, {1, @fingerprint_size})
+
+        _ ->
+          # Concatenate new template
+          Nx.concatenate([state.embeddings, Nx.reshape(fingerprint, {1, @fingerprint_size})],
+            axis: 0
+          )
+      end
 
     # Update template IDs list
     updated_template_ids = state.template_ids ++ [template_id]
 
-    %{state |
-      templates: updated_templates,
-      embeddings: updated_embeddings,
-      template_ids: updated_template_ids,
-      stats: %{state.stats | total_pages_analyzed: state.stats.total_pages_analyzed + 1}
+    %{
+      state
+      | templates: updated_templates,
+        embeddings: updated_embeddings,
+        template_ids: updated_template_ids,
+        stats: %{state.stats | total_pages_analyzed: state.stats.total_pages_analyzed + 1}
     }
   end
 
@@ -722,7 +778,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
     similarity_confidence = similarity
     size_confidence = min(1.0, cluster_size / 10.0)
 
-    (similarity_confidence * 0.7) + (size_confidence * 0.3)
+    similarity_confidence * 0.7 + size_confidence * 0.3
   end
 
   @spec compact_similar_templates(state()) :: state()
@@ -734,7 +790,8 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
       state
     else
       # Compute pairwise similarities
-      merge_candidates = find_merge_candidates(templates_list, state.config.similarity_threshold + 0.05)
+      merge_candidates =
+        find_merge_candidates(templates_list, state.config.similarity_threshold + 0.05)
 
       # Perform merges
       Enum.reduce(merge_candidates, state, fn {template1_id, template2_id}, acc_state ->
@@ -773,50 +830,60 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
 
       merged_template = %{
         template_id: template1_id,
-        centroid: Nx.add(
-          Nx.multiply(template1.centroid, template1.page_count / total_pages),
-          Nx.multiply(template2.centroid, template2.page_count / total_pages)
-        ),
+        centroid:
+          Nx.add(
+            Nx.multiply(template1.centroid, template1.page_count / total_pages),
+            Nx.multiply(template2.centroid, template2.page_count / total_pages)
+          ),
         pages: template1.pages ++ template2.pages,
         page_count: total_pages,
         creation_time: min(template1.creation_time, template2.creation_time),
         last_updated: max(template1.last_updated, template2.last_updated),
         avg_similarity: (template1.avg_similarity + template2.avg_similarity) / 2.0,
-        domain_pattern: template1.domain_pattern  # Keep first domain pattern
+        # Keep first domain pattern
+        domain_pattern: template1.domain_pattern
       }
 
       # Update templates map
-      updated_templates = state.templates
+      updated_templates =
+        state.templates
         |> Map.put(template1_id, merged_template)
         |> Map.delete(template2_id)
 
       # Update embeddings and template_ids
       template2_index = Enum.find_index(state.template_ids, &(&1 == template2_id))
 
-      updated_embeddings = case template2_index do
-        nil -> state.embeddings
-        index ->
-          # Remove the embedding at index
-          embedding_size = state.embeddings |> Nx.shape() |> elem(0)
-          {before_slice, after_slice} = {
-            Nx.slice_along_axis(state.embeddings, 0, index, axis: 0),
-            Nx.slice_along_axis(state.embeddings, index + 1, embedding_size - index - 1, axis: 0)
-          }
+      updated_embeddings =
+        case template2_index do
+          nil ->
+            state.embeddings
 
-          case {Nx.shape(before_slice) |> elem(0), Nx.shape(after_slice) |> elem(0)} do
-            {0, 0} -> Nx.broadcast(0.0, {0, @fingerprint_size})
-            {0, _} -> after_slice
-            {_, 0} -> before_slice
-            {_, _} -> Nx.concatenate([before_slice, after_slice], axis: 0)
-          end
-      end
+          index ->
+            # Remove the embedding at index
+            embedding_size = state.embeddings |> Nx.shape() |> elem(0)
+
+            {before_slice, after_slice} = {
+              Nx.slice_along_axis(state.embeddings, 0, index, axis: 0),
+              Nx.slice_along_axis(state.embeddings, index + 1, embedding_size - index - 1,
+                axis: 0
+              )
+            }
+
+            case {Nx.shape(before_slice) |> elem(0), Nx.shape(after_slice) |> elem(0)} do
+              {0, 0} -> Nx.broadcast(0.0, {0, @fingerprint_size})
+              {0, _} -> after_slice
+              {_, 0} -> before_slice
+              {_, _} -> Nx.concatenate([before_slice, after_slice], axis: 0)
+            end
+        end
 
       updated_template_ids = List.delete(state.template_ids, template2_id)
 
-      %{state |
-        templates: updated_templates,
-        embeddings: updated_embeddings,
-        template_ids: updated_template_ids
+      %{
+        state
+        | templates: updated_templates,
+          embeddings: updated_embeddings,
+          template_ids: updated_template_ids
       }
     else
       state
@@ -826,11 +893,16 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   @spec calculate_memory_usage(state()) :: float()
   defp calculate_memory_usage(state) do
     # Estimate memory usage in MB
-    templates_size = map_size(state.templates) * 1024  # ~1KB per template
-    embeddings_size = case Nx.shape(state.embeddings) do
-      {rows, cols} -> rows * cols * 4  # 4 bytes per float32
-      _ -> 0
-    end
+    # ~1KB per template
+    templates_size = map_size(state.templates) * 1024
+
+    embeddings_size =
+      case Nx.shape(state.embeddings) do
+        # 4 bytes per float32
+        {rows, cols} -> rows * cols * 4
+        _ -> 0
+      end
+
     cache_size = :ets.info(state.fingerprint_cache, :memory) * :erlang.system_info(:wordsize)
 
     (templates_size + embeddings_size + cache_size) / (1024 * 1024)
@@ -838,6 +910,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
 
   @spec calculate_avg_cluster_size(map()) :: float()
   defp calculate_avg_cluster_size(templates) when map_size(templates) == 0, do: 0.0
+
   defp calculate_avg_cluster_size(templates) do
     total_pages = templates |> Map.values() |> Enum.map(& &1.page_count) |> Enum.sum()
     total_pages / map_size(templates)
@@ -846,11 +919,14 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   @spec update_stats_single(map(), non_neg_integer(), boolean()) :: map()
   defp update_stats_single(stats, elapsed_time_ms, is_duplicate) do
     new_total = stats.total_pages_analyzed + 1
-    new_avg_time = (stats.avg_clustering_time_ms * stats.total_pages_analyzed + elapsed_time_ms) / new_total
 
-    updated_stats = %{stats |
-      total_pages_analyzed: new_total,
-      avg_clustering_time_ms: new_avg_time
+    new_avg_time =
+      (stats.avg_clustering_time_ms * stats.total_pages_analyzed + elapsed_time_ms) / new_total
+
+    updated_stats = %{
+      stats
+      | total_pages_analyzed: new_total,
+        avg_clustering_time_ms: new_avg_time
     }
 
     if is_duplicate do
@@ -864,6 +940,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   defp update_avg_time(current_avg, count, new_time) when count > 0 do
     (current_avg * count + new_time) / (count + 1)
   end
+
   defp update_avg_time(_current_avg, 0, new_time) do
     new_time * 1.0
   end

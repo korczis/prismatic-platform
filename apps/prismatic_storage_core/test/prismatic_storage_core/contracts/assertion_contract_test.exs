@@ -43,10 +43,10 @@ defmodule PrismaticStorageCore.Contracts.AssertionContractTest do
 
       for field <- required_fields do
         assert Enum.any?(errors, fn
-          {:missing_required, ^field} -> true
-          {:missing_required, field_str} -> to_string(field) == field_str
-          _ -> false
-        end)
+                 {:missing_required, ^field} -> true
+                 {:missing_required, field_str} -> to_string(field) == field_str
+                 _ -> false
+               end)
       end
     end
 
@@ -55,9 +55,9 @@ defmodule PrismaticStorageCore.Contracts.AssertionContractTest do
       {:error, errors} = AssertionContract.validate(bad_assertion)
 
       assert Enum.any?(errors, fn
-        {:type_mismatch, msg} -> String.contains?(msg, "source_id")
-        _ -> false
-      end)
+               {:type_mismatch, msg} -> String.contains?(msg, "source_id")
+               _ -> false
+             end)
     end
 
     test "rejects invalid id format" do
@@ -65,9 +65,9 @@ defmodule PrismaticStorageCore.Contracts.AssertionContractTest do
       {:error, errors} = AssertionContract.validate(bad_assertion)
 
       assert Enum.any?(errors, fn
-        {:constraint_violation, msg} -> String.contains?(msg, "id")
-        _ -> false
-      end)
+               {:constraint_violation, msg} -> String.contains?(msg, "id")
+               _ -> false
+             end)
     end
 
     test "rejects invalid artifact_hash format" do
@@ -75,19 +75,25 @@ defmodule PrismaticStorageCore.Contracts.AssertionContractTest do
       {:error, errors} = AssertionContract.validate(bad_assertion)
 
       assert Enum.any?(errors, fn
-        {:constraint_violation, msg} -> String.contains?(msg, "artifact_hash")
-        _ -> false
-      end)
+               {:constraint_violation, msg} -> String.contains?(msg, "artifact_hash")
+               _ -> false
+             end)
     end
 
     test "rejects confidence out of range" do
       too_low = %{@valid_assertion | confidence: -0.1}
       {:error, errors1} = AssertionContract.validate(too_low)
-      assert Enum.any?(errors1, fn {:constraint_violation, msg} -> String.contains?(msg, "confidence") end)
+
+      assert Enum.any?(errors1, fn {:constraint_violation, msg} ->
+               String.contains?(msg, "confidence")
+             end)
 
       too_high = %{@valid_assertion | confidence: 1.5}
       {:error, errors2} = AssertionContract.validate(too_high)
-      assert Enum.any?(errors2, fn {:constraint_violation, msg} -> String.contains?(msg, "confidence") end)
+
+      assert Enum.any?(errors2, fn {:constraint_violation, msg} ->
+               String.contains?(msg, "confidence")
+             end)
     end
 
     test "accepts confidence at boundaries" do
@@ -113,10 +119,11 @@ defmodule PrismaticStorageCore.Contracts.AssertionContractTest do
     end
 
     test "preserves explicit values" do
-      assertion_with_extras = Map.merge(@valid_assertion, %{
-        metadata: %{custom: "value"},
-        extraction_path: "json.path.to.value"
-      })
+      assertion_with_extras =
+        Map.merge(@valid_assertion, %{
+          metadata: %{custom: "value"},
+          extraction_path: "json.path.to.value"
+        })
 
       {:ok, normalized} = AssertionContract.validate_and_normalize(assertion_with_extras)
 
@@ -142,14 +149,25 @@ defmodule PrismaticStorageCore.Contracts.AssertionContractTest do
 
     test "no conflict: different claims" do
       a1 = @valid_assertion
-      a2 = %{@valid_assertion | claim: :domain_has_mx, id: "assertion_67890", value: "mx.example.com"}
+
+      a2 = %{
+        @valid_assertion
+        | claim: :domain_has_mx,
+          id: "assertion_67890",
+          value: "mx.example.com"
+      }
 
       refute AssertionContract.conflicts?(a1, a2)
     end
 
     test "no conflict: different subjects" do
       a1 = @valid_assertion
-      a2 = %{@valid_assertion | subject: %{type: :domain, name: "other.com"}, id: "assertion_67890"}
+
+      a2 = %{
+        @valid_assertion
+        | subject: %{type: :domain, name: "other.com"},
+          id: "assertion_67890"
+      }
 
       refute AssertionContract.conflicts?(a1, a2)
     end
@@ -245,20 +263,22 @@ defmodule PrismaticStorageCore.Contracts.AssertionContractTest do
 
     test "combines confidences using corroboration formula" do
       # Two sources with 0.5 each: 1 - (0.5 * 0.5) = 0.75
-      combined = AssertionContract.combined_confidence([
-        %{confidence: 0.5},
-        %{confidence: 0.5}
-      ])
+      combined =
+        AssertionContract.combined_confidence([
+          %{confidence: 0.5},
+          %{confidence: 0.5}
+        ])
 
       assert_in_delta combined, 0.75, 0.001
     end
 
     test "caps at 1.0" do
-      combined = AssertionContract.combined_confidence([
-        %{confidence: 0.9},
-        %{confidence: 0.9},
-        %{confidence: 0.9}
-      ])
+      combined =
+        AssertionContract.combined_confidence([
+          %{confidence: 0.9},
+          %{confidence: 0.9},
+          %{confidence: 0.9}
+        ])
 
       assert combined <= 1.0
     end

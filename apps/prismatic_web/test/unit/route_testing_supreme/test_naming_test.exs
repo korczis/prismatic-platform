@@ -6,6 +6,7 @@ defmodule RouteTestingSupreme.TestNamingTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   alias RouteTestingSupreme.TestNaming
 
   @moduletag :unit
@@ -63,7 +64,9 @@ defmodule RouteTestingSupreme.TestNamingTest do
 
     test "follows_convention? validates integration test conventions" do
       assert TestNaming.follows_convention?("test/integration/api/user_integration_test.exs", :integration) == true
-      assert TestNaming.follows_convention?("test/integration/workflows/signup_integration_test.exs", :integration) == true
+
+      assert TestNaming.follows_convention?("test/integration/workflows/signup_integration_test.exs", :integration) ==
+               true
 
       # Should fail without integration in name
       assert TestNaming.follows_convention?("test/integration/api/user_test.exs", :integration) == false
@@ -74,11 +77,11 @@ defmodule RouteTestingSupreme.TestNamingTest do
     test "suggest_correct_name provides correct suggestions" do
       # Unit test suggestions
       assert TestNaming.suggest_correct_name("test/unit/contexts/user_context.exs") ==
-        "test/unit/contexts/user_context_test.exs"
+               "test/unit/contexts/user_context_test.exs"
 
       # Integration test suggestions
       assert TestNaming.suggest_correct_name("test/integration/api/user_test.exs") ==
-        "test/integration/api/user_integration_test.exs"
+               "test/integration/api/user_integration_test.exs"
     end
   end
 end

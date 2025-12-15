@@ -121,8 +121,8 @@ defmodule Mix.Tasks.Quality.Dx do
         ]
       )
 
-    level = parse_level(opts[:level])
-    category = parse_category(opts[:category])
+    level = parse_level(Map.get(opts, :level))
+    category = parse_category(Map.get(opts, :category))
     thresholds = Map.get(@thresholds, level)
 
     print_header(level)
@@ -147,9 +147,9 @@ defmodule Mix.Tasks.Quality.Dx do
     display_summary(summary, total_time, opts)
 
     # Exit with appropriate code
-    exit_code = determine_exit_code(summary, opts[:ci])
+    exit_code = determine_exit_code(summary, Map.get(opts, :ci))
 
-    if exit_code != 0 && opts[:ci] do
+    if exit_code != 0 && Map.get(opts, :ci) do
       exit({:shutdown, exit_code})
     end
 
@@ -737,7 +737,7 @@ defmodule Mix.Tasks.Quality.Dx do
 
         Mix.shell().info("   #{status_icon} #{name}: #{count}/#{threshold}")
 
-        if opts[:verbose] && Map.has_key?(data, :fix_hint) && count > threshold do
+        if Map.get(opts, :verbose) && Map.has_key?(data, :fix_hint) && count > threshold do
           Mix.shell().info("      💡 #{data.fix_hint}")
         end
       end)

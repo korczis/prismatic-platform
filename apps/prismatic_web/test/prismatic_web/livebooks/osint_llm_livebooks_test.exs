@@ -304,7 +304,7 @@ defmodule PrismaticWeb.OsintLlmLivebooksTest do
         |> Enum.filter(& &1.exists)
 
       Enum.each(parsed_livebooks, fn livebook ->
-        assert !Enum.empty?(livebook.code_cells)
+        refute Enum.empty?(livebook.code_cells)
         assert livebook.valid
       end)
     end
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.OsintLlmLivebooksTest do
         |> Enum.filter(& &1.exists)
 
       Enum.each(parsed_livebooks, fn livebook ->
-        assert !Enum.empty?(livebook.code_cells)
+        refute Enum.empty?(livebook.code_cells)
         assert livebook.valid
       end)
     end

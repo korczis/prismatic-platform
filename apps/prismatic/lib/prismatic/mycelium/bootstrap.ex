@@ -79,7 +79,10 @@ defmodule Prismatic.Mycelium.Bootstrap do
          :ok <- ensure_coordinator(),
          :ok <- ensure_telemetry_handlers(),
          :ok <- ensure_mcp_integration() do
-      Logger.info("[MyceliumBootstrap] Standalone mode initialized successfully with MCP integration")
+      Logger.info(
+        "[MyceliumBootstrap] Standalone mode initialized successfully with MCP integration"
+      )
+
       :ok
     else
       {:error, reason} = error ->
@@ -212,7 +215,8 @@ defmodule Prismatic.Mycelium.Bootstrap do
     case Process.whereis(EventProducer) do
       nil ->
         # Check if EventProducer module is available and has start_link
-        if Code.ensure_loaded?(EventProducer) and function_exported?(EventProducer, :start_link, 1) do
+        if Code.ensure_loaded?(EventProducer) and
+             function_exported?(EventProducer, :start_link, 1) do
           case EventProducer.start_link([]) do
             {:ok, _pid} ->
               Logger.info("[MyceliumBootstrap] Started EventProducer")
@@ -264,7 +268,10 @@ defmodule Prismatic.Mycelium.Bootstrap do
           end
         else
           # Coordinator not available
-          Logger.debug("[MyceliumBootstrap] Coordinator not available, signal propagation limited")
+          Logger.debug(
+            "[MyceliumBootstrap] Coordinator not available, signal propagation limited"
+          )
+
           :ok
         end
 
@@ -441,15 +448,24 @@ defmodule Prismatic.Mycelium.Bootstrap do
 
   @spec validate_mcp_health() :: :ok | {:error, term()}
   defp validate_mcp_health do
-    case :httpc.request(:get, {~c"http://localhost:4000/api/mcp/health", []}, [{:timeout, 5000}], []) do
+    case :httpc.request(
+           :get,
+           {~c"http://localhost:4000/api/mcp/health", []},
+           [{:timeout, 5000}],
+           []
+         ) do
       {:ok, {{_, 200, _}, _headers, body}} ->
         case Jason.decode(body) do
           {:ok, %{"status" => "healthy"}} -> :ok
           {:ok, response} -> {:error, {:degraded, response}}
           {:error, reason} -> {:error, {:decode_failed, reason}}
         end
-      {:ok, {{_, status, _}, _, _}} -> {:error, {:http_error, status}}
-      {:error, reason} -> {:error, {:connection_failed, reason}}
+
+      {:ok, {{_, status, _}, _, _}} ->
+        {:error, {:http_error, status}}
+
+      {:error, reason} ->
+        {:error, {:connection_failed, reason}}
     end
   end
 
@@ -459,8 +475,7 @@ defmodule Prismatic.Mycelium.Bootstrap do
     try do
       :httpc.request(
         :post,
-        {~c"http://localhost:4000/api/mcp/exec",
-         [{~c"Content-Type", ~c"application/json"}],
+        {~c"http://localhost:4000/api/mcp/exec", [{~c"Content-Type", ~c"application/json"}],
          ~c"application/json",
          Jason.encode!(%{
            tool: "blackboard.broadcast",

@@ -63,23 +63,25 @@ defmodule Prismatic.GitLab.Supervisor do
       {:orchestrator, fn -> Orchestrator.get_status() end}
     ]
 
-    results = Enum.map(component_checks, fn {component, check_fn} ->
-      try do
-        case check_fn.() do
-          {:ok, status} -> {component, :healthy, status}
-          :ok -> {component, :healthy, %{}}
-          {:error, reason} -> {component, :unhealthy, reason}
-          other -> {component, :unknown, other}
+    results =
+      Enum.map(component_checks, fn {component, check_fn} ->
+        try do
+          case check_fn.() do
+            {:ok, status} -> {component, :healthy, status}
+            :ok -> {component, :healthy, %{}}
+            {:error, reason} -> {component, :unhealthy, reason}
+            other -> {component, :unknown, other}
+          end
+        rescue
+          error -> {component, :error, inspect(error)}
         end
-      rescue
-        error -> {component, :error, inspect(error)}
-      end
-    end)
+      end)
 
-    overall_status = case Enum.any?(results, fn {_, status, _} -> status in [:unhealthy, :error] end) do
-      true -> :degraded
-      false -> :healthy
-    end
+    overall_status =
+      case Enum.any?(results, fn {_, status, _} -> status in [:unhealthy, :error] end) do
+        true -> :degraded
+        false -> :healthy
+      end
 
     %{
       overall_status: overall_status,
@@ -101,25 +103,34 @@ defmodule Prismatic.GitLab.Supervisor do
     children = Supervisor.which_children(__MODULE__)
 
     # Stop all children gracefully (in reverse dependency order)
-    stop_results = Enum.map([:orchestrator, :session_store, :token_coordinator, :bounded_coordinator], fn child_name ->
-      case Enum.find(children, fn {name, _pid, _type, _modules} -> name == child_name end) do
-        {^child_name, pid, _type, _modules} when is_pid(pid) ->
-          case Supervisor.terminate_child(__MODULE__, child_name) do
-            :ok -> {child_name, :stopped}
-            {:error, reason} -> {child_name, {:stop_error, reason}}
+    stop_results =
+      Enum.map(
+        [:orchestrator, :session_store, :token_coordinator, :bounded_coordinator],
+        fn child_name ->
+          case Enum.find(children, fn {name, _pid, _type, _modules} -> name == child_name end) do
+            {^child_name, pid, _type, _modules} when is_pid(pid) ->
+              case Supervisor.terminate_child(__MODULE__, child_name) do
+                :ok -> {child_name, :stopped}
+                {:error, reason} -> {child_name, {:stop_error, reason}}
+              end
+
+            _ ->
+              {child_name, :not_found}
           end
-        _ ->
-          {child_name, :not_found}
-      end
-    end)
+        end
+      )
 
     # Restart all children
-    restart_results = Enum.map([:bounded_coordinator, :token_coordinator, :session_store, :orchestrator], fn child_name ->
-      case Supervisor.restart_child(__MODULE__, child_name) do
-        {:ok, _pid} -> {child_name, :restarted}
-        {:error, reason} -> {child_name, {:restart_error, reason}}
-      end
-    end)
+    restart_results =
+      Enum.map(
+        [:bounded_coordinator, :token_coordinator, :session_store, :orchestrator],
+        fn child_name ->
+          case Supervisor.restart_child(__MODULE__, child_name) do
+            {:ok, _pid} -> {child_name, :restarted}
+            {:error, reason} -> {child_name, {:restart_error, reason}}
+          end
+        end
+      )
 
     Logger.info("[GitLab.Supervisor] Subsystem restart completed")
 
@@ -137,15 +148,16 @@ defmodule Prismatic.GitLab.Supervisor do
     children = Supervisor.which_children(__MODULE__)
     count_by_status = Supervisor.count_children(__MODULE__)
 
-    child_details = Enum.map(children, fn {name, pid, type, modules} ->
-      %{
-        name: name,
-        pid: pid,
-        type: type,
-        modules: modules,
-        status: if(is_pid(pid) and Process.alive?(pid), do: :alive, else: :dead)
-      }
-    end)
+    child_details =
+      Enum.map(children, fn {name, pid, type, modules} ->
+        %{
+          name: name,
+          pid: pid,
+          type: type,
+          modules: modules,
+          status: if(is_pid(pid) and Process.alive?(pid), do: :alive, else: :dead)
+        }
+      end)
 
     %{
       supervisor_pid: Process.whereis(__MODULE__),
@@ -168,6 +180,7 @@ defmodule Prismatic.GitLab.Supervisor do
     case Process.whereis(__MODULE__) do
       nil ->
         {:error, :not_running}
+
       pid ->
         Process.exit(pid, :kill)
         {:ok, :stopped}

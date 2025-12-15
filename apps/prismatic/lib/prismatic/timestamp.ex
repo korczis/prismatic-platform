@@ -195,7 +195,7 @@ defmodule Prismatic.Timestamp do
     ms_3_digits = div(milliseconds, 1000) |> Integer.to_string() |> String.pad_leading(3, "0")
 
     "#{dt.year}-#{String.pad_leading(to_string(dt.month), 2, "0")}-#{String.pad_leading(to_string(dt.day), 2, "0")} " <>
-    "#{String.pad_leading(to_string(dt.hour), 2, "0")}:#{String.pad_leading(to_string(dt.minute), 2, "0")}:#{String.pad_leading(to_string(dt.second), 2, "0")}.#{ms_3_digits} UTC"
+      "#{String.pad_leading(to_string(dt.hour), 2, "0")}:#{String.pad_leading(to_string(dt.minute), 2, "0")}:#{String.pad_leading(to_string(dt.second), 2, "0")}.#{ms_3_digits} UTC"
   end
 
   @doc """
@@ -233,10 +233,12 @@ defmodule Prismatic.Timestamp do
             utc_offset: 0,
             std_offset: 0
           }
+
           {:ok, datetime}
         rescue
           _ -> {:error, :invalid_datetime_components}
         end
+
       nil ->
         {:error, :missing_millisecond_precision}
     end
@@ -258,6 +260,7 @@ defmodule Prismatic.Timestamp do
         # Use midnight with 000ms for migration
         migrated = "#{year}-#{month}-#{day}T000000-000ms-#{description}.md"
         {:ok, migrated}
+
       nil ->
         {:error, :invalid_old_format}
     end

@@ -283,7 +283,7 @@ defmodule PrismaticWeb.PromptApiControllerTest do
       response = json_response(conn, 200)
 
       # Initial version should exist from creation
-      assert !Enum.empty?(response["data"])
+      refute Enum.empty?(response["data"])
     end
 
     test "returns list of versions ordered by creation date", %{conn: conn} do

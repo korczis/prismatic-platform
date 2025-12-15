@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   @test_visitor_id "test_visitor_detail_123"
@@ -33,7 +34,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLiveTest do
         %{
           type: "test",
           visitor_id: @test_visitor_id,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       })
 
@@ -99,7 +100,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLiveTest do
         %{
           type: "pageview",
           visitor_id: @test_visitor_id,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           data: %{"url" => "https://example.com/test"}
         }
       })
@@ -143,9 +144,9 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLiveTest do
       {:ok, view, _html} = live(conn, ~p"/labs/visitor-intelligence/detail/#{@test_visitor_id}")
 
       assert has_element?(view, "[phx-click='refresh']") or
-             has_element?(view, "button[title*='refresh' i]") or
-             has_element?(view, "button.refresh") or
-             has_element?(view, "[phx-click='load_visitor_data']")
+               has_element?(view, "button[title*='refresh' i]") or
+               has_element?(view, "button.refresh") or
+               has_element?(view, "[phx-click='load_visitor_data']")
     end
   end
 
@@ -300,7 +301,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLiveTest do
         %{
           type: "pageview",
           visitor_id: @test_visitor_id,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           data: %{"url" => "https://test.com"}
         }
       })
@@ -319,7 +320,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLiveTest do
         %{
           type: "pageview",
           visitor_id: "different_visitor_id",
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           data: %{"url" => "https://other.com"}
         }
       })
@@ -335,7 +336,18 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLiveTest do
       {:ok, view, _html} = live(conn, ~p"/labs/visitor-intelligence/detail/#{@test_visitor_id}")
 
       # Send different event types
-      event_types = ["pageview", "click", "scroll", "form", "heartbeat", "fingerprint_captured", "beacon", "pixel", "test_click", "unknown"]
+      event_types = [
+        "pageview",
+        "click",
+        "scroll",
+        "form",
+        "heartbeat",
+        "fingerprint_captured",
+        "beacon",
+        "pixel",
+        "test_click",
+        "unknown"
+      ]
 
       for event_type <- event_types do
         Phoenix.PubSub.broadcast(Prismatic.PubSub, "visitor_intelligence", {
@@ -343,7 +355,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLiveTest do
           %{
             type: event_type,
             visitor_id: @test_visitor_id,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             data: %{}
           }
         })

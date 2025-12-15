@@ -98,38 +98,38 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   @type pattern_type :: :sequence | :conjunction | :negation | :aggregation | :temporal
 
   @type pattern_spec :: %{
-    id: String.t(),
-    name: String.t(),
-    type: pattern_type(),
-    events: [event_condition()],
-    window_ms: pos_integer(),
-    action: atom() | function(),
-    priority: atom(),
-    enabled: boolean()
-  }
+          id: String.t(),
+          name: String.t(),
+          type: pattern_type(),
+          events: [event_condition()],
+          window_ms: pos_integer(),
+          action: atom() | function(),
+          priority: atom(),
+          enabled: boolean()
+        }
 
   @type event_condition :: %{
-    source_type: atom() | :any,
-    condition: (map() -> boolean()) | nil,
-    label: String.t() | nil
-  }
+          source_type: atom() | :any,
+          condition: (map() -> boolean()) | nil,
+          label: String.t() | nil
+        }
 
   @type pattern_match :: %{
-    pattern_id: String.t(),
-    pattern_name: String.t(),
-    matched_events: [map()],
-    match_timestamp: DateTime.t(),
-    window_start: DateTime.t(),
-    confidence: float()
-  }
+          pattern_id: String.t(),
+          pattern_name: String.t(),
+          matched_events: [map()],
+          match_timestamp: DateTime.t(),
+          window_start: DateTime.t(),
+          confidence: float()
+        }
 
   @type window :: %{
-    id: String.t(),
-    type: :sliding | :tumbling,
-    size_ms: pos_integer(),
-    events: [map()],
-    created_at: DateTime.t()
-  }
+          id: String.t(),
+          type: :sliding | :tumbling,
+          size_ms: pos_integer(),
+          events: [map()],
+          created_at: DateTime.t()
+        }
 
   # ============================================================================
   # Client API
@@ -288,13 +288,14 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
       new_patterns = Map.put(state.patterns, pattern_id, pattern)
       new_states = Map.put(state.pattern_states, pattern_id, initial_state)
 
-      new_metrics = %{state.metrics |
-        patterns_registered: state.metrics.patterns_registered + 1
-      }
+      new_metrics = %{state.metrics | patterns_registered: state.metrics.patterns_registered + 1}
 
-      Logger.info("[CEPProcessor] Registered pattern: #{pattern_id} (#{pattern.name}, type: #{pattern.type})")
+      Logger.info(
+        "[CEPProcessor] Registered pattern: #{pattern_id} (#{pattern.name}, type: #{pattern.type})"
+      )
 
-      {:reply, {:ok, pattern_id}, %{state | patterns: new_patterns, pattern_states: new_states, metrics: new_metrics}}
+      {:reply, {:ok, pattern_id},
+       %{state | patterns: new_patterns, pattern_states: new_states, metrics: new_metrics}}
     end
   end
 
@@ -330,10 +331,11 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
 
   @impl true
   def handle_call({:process_events, events}, _from, state) do
-    {all_matches, final_state} = Enum.reduce(events, {[], state}, fn event, {matches, s} ->
-      {new_matches, new_s} = do_process_event(event, s)
-      {matches ++ new_matches, new_s}
-    end)
+    {all_matches, final_state} =
+      Enum.reduce(events, {[], state}, fn event, {matches, s} ->
+        {new_matches, new_s} = do_process_event(event, s)
+        {matches ++ new_matches, new_s}
+      end)
 
     {:reply, {:ok, all_matches}, final_state}
   end
@@ -358,11 +360,12 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
     stats = %{
       processor_id: state.processor_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       patterns_count: map_size(state.patterns),
       active_states: map_size(state.pattern_states),
       windows_count: map_size(state.windows),
@@ -376,14 +379,16 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
 
   @impl true
   def handle_call(:reset, _from, state) do
-    new_pattern_states = state.patterns
-    |> Enum.map(fn {id, pattern} -> {id, initialize_pattern_state(pattern)} end)
-    |> Map.new()
+    new_pattern_states =
+      state.patterns
+      |> Enum.map(fn {id, pattern} -> {id, initialize_pattern_state(pattern)} end)
+      |> Map.new()
 
-    new_state = %{state |
-      pattern_states: new_pattern_states,
-      windows: %{},
-      event_buffer: :queue.new()
+    new_state = %{
+      state
+      | pattern_states: new_pattern_states,
+        windows: %{},
+        event_buffer: :queue.new()
     }
 
     {:reply, :ok, new_state}
@@ -406,27 +411,31 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
     trimmed_buffer = trim_buffer(new_buffer, 10_000)
 
     # Process event against all enabled patterns
-    {matches, new_states} = state.patterns
-    |> Enum.filter(fn {_, pattern} -> pattern.enabled end)
-    |> Enum.reduce({[], state.pattern_states}, fn {pattern_id, pattern}, {matches_acc, states_acc} ->
-      current_state = Map.get(states_acc, pattern_id)
+    {matches, new_states} =
+      state.patterns
+      |> Enum.filter(fn {_, pattern} -> pattern.enabled end)
+      |> Enum.reduce({[], state.pattern_states}, fn {pattern_id, pattern},
+                                                    {matches_acc, states_acc} ->
+        current_state = Map.get(states_acc, pattern_id)
 
-      {new_matches, new_pattern_state} = process_pattern(pattern, event, current_state)
+        {new_matches, new_pattern_state} = process_pattern(pattern, event, current_state)
 
-      new_states = Map.put(states_acc, pattern_id, new_pattern_state)
+        new_states = Map.put(states_acc, pattern_id, new_pattern_state)
 
-      {matches_acc ++ new_matches, new_states}
-    end)
+        {matches_acc ++ new_matches, new_states}
+      end)
 
-    new_metrics = %{state.metrics |
-      events_processed: state.metrics.events_processed + 1,
-      matches_found: state.metrics.matches_found + length(matches)
+    new_metrics = %{
+      state.metrics
+      | events_processed: state.metrics.events_processed + 1,
+        matches_found: state.metrics.matches_found + length(matches)
     }
 
-    new_state = %{state |
-      event_buffer: trimmed_buffer,
-      pattern_states: new_states,
-      metrics: new_metrics
+    new_state = %{
+      state
+      | event_buffer: trimmed_buffer,
+        pattern_states: new_states,
+        metrics: new_metrics
     }
 
     {matches, new_state}
@@ -480,6 +489,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
             matched_events: new_matched,
             window_start: window_start
           }
+
           {[], new_state}
         end
       else
@@ -501,6 +511,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
           matched_events: [event],
           window_start: DateTime.utc_now() |> DateTime.truncate(:second)
         }
+
         {[], new_state}
       else
         # Non-matching event interrupts the sequence - reset state
@@ -515,10 +526,11 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
     window_start = Map.get(state, :window_start)
 
     # Check which conditions this event matches
-    matching_indices = pattern.events
-    |> Enum.with_index()
-    |> Enum.filter(fn {condition, _idx} -> matches_condition?(event, condition) end)
-    |> Enum.map(fn {_, idx} -> idx end)
+    matching_indices =
+      pattern.events
+      |> Enum.with_index()
+      |> Enum.filter(fn {condition, _idx} -> matches_condition?(event, condition) end)
+      |> Enum.map(fn {_, idx} -> idx end)
 
     if matching_indices != [] do
       now = DateTime.utc_now() |> DateTime.truncate(:second)
@@ -526,9 +538,10 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
 
       if DateTime.diff(now, window_start, :millisecond) <= pattern.window_ms do
         # Update matched conditions
-        new_matched = Enum.reduce(matching_indices, matched_conditions, fn idx, acc ->
-          Map.put(acc, idx, event)
-        end)
+        new_matched =
+          Enum.reduce(matching_indices, matched_conditions, fn idx, acc ->
+            Map.put(acc, idx, event)
+          end)
 
         if map_size(new_matched) >= length(pattern.events) do
           # All conditions matched!
@@ -548,9 +561,11 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
         end
       else
         # Window expired, restart
-        new_matched = Enum.reduce(matching_indices, %{}, fn idx, acc ->
-          Map.put(acc, idx, event)
-        end)
+        new_matched =
+          Enum.reduce(matching_indices, %{}, fn idx, acc ->
+            Map.put(acc, idx, event)
+          end)
+
         new_state = %{matched_conditions: new_matched, window_start: now}
         {[], new_state}
       end
@@ -569,9 +584,10 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
     if window_start do
       if DateTime.diff(now, window_start, :millisecond) > pattern.window_ms do
         # Window completed - check if any expected events were seen
-        any_matched = Enum.any?(pattern.events, fn condition ->
-          Enum.any?(events_seen, &matches_condition?(&1, condition))
-        end)
+        any_matched =
+          Enum.any?(pattern.events, fn condition ->
+            Enum.any?(events_seen, &matches_condition?(&1, condition))
+          end)
 
         if not any_matched do
           # Negation pattern matched (events were absent)
@@ -607,10 +623,11 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
     window_start = window_start || now
 
     # Extract value to aggregate (from first condition's field)
-    value = case Enum.at(pattern.events, 0) do
-      %{field: field} -> get_in(event.data, List.wrap(field))
-      _ -> nil
-    end
+    value =
+      case Enum.at(pattern.events, 0) do
+        %{field: field} -> get_in(event.data, List.wrap(field))
+        _ -> nil
+      end
 
     if value && is_number(value) do
       if DateTime.diff(now, window_start, :millisecond) > pattern.window_ms do
@@ -691,29 +708,35 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   end
 
   defp matches_condition?(event, condition) do
-    source_matches = case Map.get(condition, :source_type) do
-      nil -> true
-      :any -> true
-      expected -> event.source_type == expected
-    end
+    source_matches =
+      case Map.get(condition, :source_type) do
+        nil -> true
+        :any -> true
+        expected -> event.source_type == expected
+      end
 
     custom_condition = Map.get(condition, :condition)
-    condition_matches = if is_function(custom_condition, 1) do
-      try do
-        custom_condition.(event)
-      rescue
-        _ -> false
+
+    condition_matches =
+      if is_function(custom_condition, 1) do
+        try do
+          custom_condition.(event)
+        rescue
+          _ -> false
+        end
+      else
+        true
       end
-    else
-      true
-    end
 
     source_matches and condition_matches
   end
 
   defp calculate_aggregation(:count, values), do: length(values)
   defp calculate_aggregation(:sum, values), do: Enum.sum(values)
-  defp calculate_aggregation(:avg, values) when values != [], do: Enum.sum(values) / length(values)
+
+  defp calculate_aggregation(:avg, values) when values != [],
+    do: Enum.sum(values) / length(values)
+
   defp calculate_aggregation(:avg, []), do: 0
   defp calculate_aggregation(:min, values) when values != [], do: Enum.min(values)
   defp calculate_aggregation(:min, []), do: 0
@@ -769,30 +792,32 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   defp cleanup_expired_states(state) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    new_pattern_states = state.pattern_states
-    |> Enum.map(fn {pattern_id, pattern_state} ->
-      pattern = Map.get(state.patterns, pattern_id)
-      window_ms = if pattern, do: pattern.window_ms, else: @default_window_ms
-      window_start = Map.get(pattern_state, :window_start)
+    new_pattern_states =
+      state.pattern_states
+      |> Enum.map(fn {pattern_id, pattern_state} ->
+        pattern = Map.get(state.patterns, pattern_id)
+        window_ms = if pattern, do: pattern.window_ms, else: @default_window_ms
+        window_start = Map.get(pattern_state, :window_start)
 
-      if window_start && DateTime.diff(now, window_start, :millisecond) > window_ms * 2 do
-        # State is stale, reset it
-        {pattern_id, initialize_pattern_state(pattern)}
-      else
-        {pattern_id, pattern_state}
-      end
-    end)
-    |> Map.new()
+        if window_start && DateTime.diff(now, window_start, :millisecond) > window_ms * 2 do
+          # State is stale, reset it
+          {pattern_id, initialize_pattern_state(pattern)}
+        else
+          {pattern_id, pattern_state}
+        end
+      end)
+      |> Map.new()
 
     %{state | pattern_states: new_pattern_states}
   end
 
   defp calculate_throughput(state) do
-    uptime_seconds = DateTime.diff(
-      DateTime.utc_now() |> DateTime.truncate(:second),
-      state.started_at,
-      :second
-    )
+    uptime_seconds =
+      DateTime.diff(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        state.started_at,
+        :second
+      )
 
     if uptime_seconds > 0 do
       state.metrics.events_processed / uptime_seconds

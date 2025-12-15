@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Live.Labs.ComprehensiveTileTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   alias Prismatic.Labs
@@ -241,12 +242,18 @@ defmodule PrismaticWeb.Live.Labs.ComprehensiveTileTest do
 
       # Test each tile with data that might cause backend errors
       error_test_cases = [
-        {:epistemic_ping, %{claim: String.duplicate("x", 10000)}},  # Very long input
-        {:llm_trace, %{prompt: String.duplicate("y", 10000)}},      # Very long input
-        {:blackboard_peek, %{session_id: "invalid-session"}},       # Invalid session
-        {:entity_signal, %{entity: "invalid-entity-format"}},       # Invalid format
-        {:replay_proof, %{session_id: "non-existent"}},            # Non-existent session
-        {:meilisearch_query, %{query: String.duplicate("z", 1000)}} # Very long query
+        # Very long input
+        {:epistemic_ping, %{claim: String.duplicate("x", 10_000)}},
+        # Very long input
+        {:llm_trace, %{prompt: String.duplicate("y", 10_000)}},
+        # Invalid session
+        {:blackboard_peek, %{session_id: "invalid-session"}},
+        # Invalid format
+        {:entity_signal, %{entity: "invalid-entity-format"}},
+        # Non-existent session
+        {:replay_proof, %{session_id: "non-existent"}},
+        # Very long query
+        {:meilisearch_query, %{query: String.duplicate("z", 1000)}}
       ]
 
       Enum.each(error_test_cases, fn {event, params} ->
@@ -284,13 +291,15 @@ defmodule PrismaticWeb.Live.Labs.ComprehensiveTileTest do
 
       # Trigger operation and wait for completion
       render_submit(view, :epistemic_ping, %{claim: "test claim"})
-      :timer.sleep(200) # Allow async processing
+      # Allow async processing
+      :timer.sleep(200)
 
       html = render(view)
 
       # Should not be in loading state after completion
       # Exact content depends on implementation, but should be stable
-      assert html =~ "Concept Labs" # Basic page structure maintained
+      # Basic page structure maintained
+      assert html =~ "Concept Labs"
     end
   end
 
@@ -310,6 +319,7 @@ defmodule PrismaticWeb.Live.Labs.ComprehensiveTileTest do
         case event do
           :system_health_check ->
             render_click(view, event)
+
           _ ->
             render_submit(view, event, params)
         end
@@ -348,9 +358,12 @@ defmodule PrismaticWeb.Live.Labs.ComprehensiveTileTest do
         # Test that function is actually callable (not just exported)
         case apply(Labs, function, args) do
           {:ok, _result} -> :ok
-          {:error, _reason} -> :ok  # Errors are acceptable, crashes are not
-          result when is_map(result) -> :ok  # Some functions return direct maps
-          result when is_list(result) -> :ok # Some functions return lists
+          # Errors are acceptable, crashes are not
+          {:error, _reason} -> :ok
+          # Some functions return direct maps
+          result when is_map(result) -> :ok
+          # Some functions return lists
+          result when is_list(result) -> :ok
         end
       end)
     end

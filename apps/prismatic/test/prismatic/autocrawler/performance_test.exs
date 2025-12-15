@@ -25,7 +25,8 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       max_pages: 25,
       concurrent_crawls: 2,
       rate_limit: 5,
-      expected_throughput: 3.0  # pages/second
+      # pages/second
+      expected_throughput: 3.0
     },
     medium_load: %{
       max_pages: 100,
@@ -43,9 +44,12 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
 
   # Resource limits
   @memory_limits %{
-    light_load: 200,    # MB
-    medium_load: 400,   # MB
-    heavy_load: 800     # MB
+    # MB
+    light_load: 200,
+    # MB
+    medium_load: 400,
+    # MB
+    heavy_load: 800
   }
 
   setup_all do
@@ -82,7 +86,9 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       assert results.peak_memory_mb <= memory_limit,
              "Memory usage exceeded limit: #{Float.round(results.peak_memory_mb, 1)} MB > #{memory_limit} MB"
 
-      Logger.info("✅ Light load: #{Float.round(results.average_throughput, 2)} pages/sec, #{Float.round(results.peak_memory_mb, 1)} MB peak")
+      Logger.info(
+        "✅ Light load: #{Float.round(results.average_throughput, 2)} pages/sec, #{Float.round(results.peak_memory_mb, 1)} MB peak"
+      )
     end
 
     test "medium load performance" do
@@ -97,7 +103,9 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       assert results.peak_memory_mb <= memory_limit,
              "Memory usage exceeded limit: #{Float.round(results.peak_memory_mb, 1)} MB > #{memory_limit} MB"
 
-      Logger.info("✅ Medium load: #{Float.round(results.average_throughput, 2)} pages/sec, #{Float.round(results.peak_memory_mb, 1)} MB peak")
+      Logger.info(
+        "✅ Medium load: #{Float.round(results.average_throughput, 2)} pages/sec, #{Float.round(results.peak_memory_mb, 1)} MB peak"
+      )
     end
 
     test "heavy load performance" do
@@ -113,7 +121,9 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       assert results.peak_memory_mb <= memory_limit,
              "Memory usage exceeded limit: #{Float.round(results.peak_memory_mb, 1)} MB > #{memory_limit} MB"
 
-      Logger.info("✅ Heavy load: #{Float.round(results.average_throughput, 2)} pages/sec, #{Float.round(results.peak_memory_mb, 1)} MB peak")
+      Logger.info(
+        "✅ Heavy load: #{Float.round(results.average_throughput, 2)} pages/sec, #{Float.round(results.peak_memory_mb, 1)} MB peak"
+      )
     end
   end
 
@@ -125,10 +135,11 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       start_time = System.monotonic_time(:microsecond)
 
       # Batch classify
-      results = Enum.map(test_features, fn features ->
-        {:ok, classification} = PageClassifier.classify(features)
-        classification
-      end)
+      results =
+        Enum.map(test_features, fn features ->
+          {:ok, classification} = PageClassifier.classify(features)
+          classification
+        end)
 
       end_time = System.monotonic_time(:microsecond)
       duration_ms = (end_time - start_time) / 1000
@@ -151,7 +162,9 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       assert accuracy_rate >= 0.8,
              "Classification accuracy too low: #{Float.round(accuracy_rate * 100, 1)}% < 80%"
 
-      Logger.info("✅ Page classifier: #{Float.round(classifications_per_second, 1)} ops/sec, #{Float.round(avg_latency_ms, 2)}ms avg latency")
+      Logger.info(
+        "✅ Page classifier: #{Float.round(classifications_per_second, 1)} ops/sec, #{Float.round(avg_latency_ms, 2)}ms avg latency"
+      )
     end
 
     test "relevance scorer performance" do
@@ -161,10 +174,11 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       start_time = System.monotonic_time(:microsecond)
 
       # Score relevance
-      results = Enum.map(test_data, fn {features, query} ->
-        {:ok, score} = RelevanceScorer.score_relevance(features, query)
-        score
-      end)
+      results =
+        Enum.map(test_data, fn {features, query} ->
+          {:ok, score} = RelevanceScorer.score_relevance(features, query)
+          score
+        end)
 
       end_time = System.monotonic_time(:microsecond)
       duration_ms = (end_time - start_time) / 1000
@@ -179,7 +193,9 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       assert avg_latency_ms <= 15,
              "Average latency too high: #{Float.round(avg_latency_ms, 2)} ms > 15 ms"
 
-      Logger.info("✅ Relevance scorer: #{Float.round(scores_per_second, 1)} ops/sec, #{Float.round(avg_latency_ms, 2)}ms avg latency")
+      Logger.info(
+        "✅ Relevance scorer: #{Float.round(scores_per_second, 1)} ops/sec, #{Float.round(avg_latency_ms, 2)}ms avg latency"
+      )
     end
 
     test "template clustering batch performance" do
@@ -190,21 +206,22 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
         generate_template_batch("search", 50)
       ]
 
-      results = Enum.map(template_batches, fn batch ->
-        start_time = System.monotonic_time(:microsecond)
-        {:ok, clusters} = TemplateClustering.cluster_templates(batch)
-        end_time = System.monotonic_time(:microsecond)
+      results =
+        Enum.map(template_batches, fn batch ->
+          start_time = System.monotonic_time(:microsecond)
+          {:ok, clusters} = TemplateClustering.cluster_templates(batch)
+          end_time = System.monotonic_time(:microsecond)
 
-        duration_ms = (end_time - start_time) / 1000
-        throughput = length(batch) / (duration_ms / 1000)
+          duration_ms = (end_time - start_time) / 1000
+          throughput = length(batch) / (duration_ms / 1000)
 
-        %{
-          batch_size: length(batch),
-          clusters_found: length(clusters),
-          duration_ms: duration_ms,
-          throughput: throughput
-        }
-      end)
+          %{
+            batch_size: length(batch),
+            clusters_found: length(clusters),
+            duration_ms: duration_ms,
+            throughput: throughput
+          }
+        end)
 
       # Verify performance across batch sizes
       for result <- results do
@@ -218,9 +235,11 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
                "No clusters found for batch of #{result.batch_size}"
       end
 
-      avg_throughput = Enum.map(results, & &1.throughput) |> Enum.sum() / length(results)
+      avg_throughput = Enum.map(results, & &1.throughput) |> (Enum.sum() / length(results))
 
-      Logger.info("✅ Template clustering: #{Float.round(avg_throughput, 1)} templates/sec average")
+      Logger.info(
+        "✅ Template clustering: #{Float.round(avg_throughput, 1)} templates/sec average"
+      )
     end
   end
 
@@ -230,20 +249,22 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       memory_samples = start_memory_monitoring()
 
       # Run sustained crawling
-      configs = Enum.map(1..3, fn i ->
-        %{
-          domains: ["httpbin.org"],
-          max_pages: 30,
-          rate_limit: 8,
-          run_id_suffix: "mem_test_#{i}"
-        }
-      end)
+      configs =
+        Enum.map(1..3, fn i ->
+          %{
+            domains: ["httpbin.org"],
+            max_pages: 30,
+            rate_limit: 8,
+            run_id_suffix: "mem_test_#{i}"
+          }
+        end)
 
       # Start multiple crawls
-      run_ids = Enum.map(configs, fn config ->
-        {:ok, run_id} = Orchestrator.start_crawl(config)
-        run_id
-      end)
+      run_ids =
+        Enum.map(configs, fn config ->
+          {:ok, run_id} = Orchestrator.start_crawl(config)
+          run_id
+        end)
 
       # Let them run for a while
       :timer.sleep(30_000)
@@ -270,7 +291,8 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
              "Memory peak too high: #{Float.round(memory_peak_ratio, 2)}x initial"
 
       # Verify memory cleanup after crawls
-      :timer.sleep(5000)  # Allow garbage collection
+      # Allow garbage collection
+      :timer.sleep(5000)
       :erlang.garbage_collect()
 
       cleanup_memory = :erlang.memory(:total) / 1_024 / 1_024
@@ -279,7 +301,9 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       assert cleanup_growth <= 50,
              "Poor memory cleanup: #{Float.round(cleanup_growth, 1)} MB remaining"
 
-      Logger.info("✅ Memory stability: #{Float.round(memory_growth, 1)} MB growth, #{Float.round(memory_peak_ratio, 2)}x peak ratio")
+      Logger.info(
+        "✅ Memory stability: #{Float.round(memory_growth, 1)} MB growth, #{Float.round(memory_peak_ratio, 2)}x peak ratio"
+      )
     end
 
     test "resource cleanup after errors" do
@@ -288,20 +312,23 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       initial_memory = :erlang.memory(:total)
 
       # Create crawls with intentional failures
-      configs = Enum.map(1..5, fn i ->
-        %{
-          domains: ["httpbin.org/status/500", "invalid-domain-#{i}.example"],
-          max_pages: 10,
-          rate_limit: 5,
-          timeout: 5000  # Short timeout to force failures
-        }
-      end)
+      configs =
+        Enum.map(1..5, fn i ->
+          %{
+            domains: ["httpbin.org/status/500", "invalid-domain-#{i}.example"],
+            max_pages: 10,
+            rate_limit: 5,
+            # Short timeout to force failures
+            timeout: 5000
+          }
+        end)
 
       # Start crawls (expect failures)
-      run_ids = Enum.map(configs, fn config ->
-        {:ok, run_id} = Orchestrator.start_crawl(config)
-        run_id
-      end)
+      run_ids =
+        Enum.map(configs, fn config ->
+          {:ok, run_id} = Orchestrator.start_crawl(config)
+          run_id
+        end)
 
       # Wait for all to complete/fail
       Enum.each(run_ids, fn run_id ->
@@ -326,7 +353,9 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       assert memory_growth_mb <= 30,
              "Memory not cleaned up: #{Float.round(memory_growth_mb, 1)} MB"
 
-      Logger.info("✅ Resource cleanup: #{process_growth} process growth, #{Float.round(memory_growth_mb, 1)} MB memory growth")
+      Logger.info(
+        "✅ Resource cleanup: #{process_growth} process growth, #{Float.round(memory_growth_mb, 1)} MB memory growth"
+      )
     end
 
     test "concurrent crawl resource isolation" do
@@ -341,20 +370,22 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
         %{domains: ["httpbin.org/xml"], max_pages: 18, rate_limit: 7}
       ]
 
-      run_ids = Enum.map(crawl_configs, fn config ->
-        {:ok, run_id} = Orchestrator.start_crawl(config)
-        run_id
-      end)
+      run_ids =
+        Enum.map(crawl_configs, fn config ->
+          {:ok, run_id} = Orchestrator.start_crawl(config)
+          run_id
+        end)
 
       # Monitor resource usage during concurrent execution
       resource_samples = []
 
       # Sample resources every 2 seconds for 30 seconds
-      resource_samples = Enum.reduce(1..15, [], fn _, acc ->
-        sample = capture_resource_state()
-        :timer.sleep(2000)
-        [sample | acc]
-      end)
+      resource_samples =
+        Enum.reduce(1..15, [], fn _, acc ->
+          sample = capture_resource_state()
+          :timer.sleep(2000)
+          [sample | acc]
+        end)
 
       # Wait for all crawls to complete
       Enum.each(run_ids, &wait_for_completion(&1, 90_000))
@@ -364,7 +395,8 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
 
       # Verify no resource contention issues
       max_memory_sample = Enum.map(resource_samples, & &1.memory_mb) |> Enum.max()
-      memory_efficiency = max_memory_sample / (initial_state.memory_mb + 300)  # Expected + overhead
+      # Expected + overhead
+      memory_efficiency = max_memory_sample / (initial_state.memory_mb + 300)
 
       assert memory_efficiency <= 2.0,
              "Poor memory efficiency with concurrent crawls: #{Float.round(memory_efficiency, 2)}x"
@@ -376,16 +408,19 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       assert process_efficiency <= 2.5,
              "Excessive process creation: #{Float.round(process_efficiency, 2)}x initial"
 
-      Logger.info("✅ Concurrent isolation: #{Float.round(memory_efficiency, 2)}x memory, #{Float.round(process_efficiency, 2)}x processes")
+      Logger.info(
+        "✅ Concurrent isolation: #{Float.round(memory_efficiency, 2)}x memory, #{Float.round(process_efficiency, 2)}x processes"
+      )
     end
   end
 
   describe "Scalability Benchmarks" do
     test "horizontal scaling simulation" do
       # Simulate scaling from 1 to 8 concurrent crawlers
-      scaling_results = Enum.map([1, 2, 4, 8], fn concurrency ->
-        run_scaling_test(concurrency)
-      end)
+      scaling_results =
+        Enum.map([1, 2, 4, 8], fn concurrency ->
+          run_scaling_test(concurrency)
+        end)
 
       # Analyze scaling efficiency
       base_throughput = List.first(scaling_results).throughput
@@ -404,7 +439,9 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
                  "Poor scaling efficiency at #{concurrency}x: #{Float.round(efficiency * 100, 1)}%"
         end
 
-        Logger.info("✅ #{concurrency}x concurrency: #{Float.round(result.throughput, 1)} pages/sec, #{Float.round(efficiency * 100, 1)}% efficiency")
+        Logger.info(
+          "✅ #{concurrency}x concurrency: #{Float.round(result.throughput, 1)} pages/sec, #{Float.round(efficiency * 100, 1)}% efficiency"
+        )
       end
     end
 
@@ -424,23 +461,28 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       queue_samples = []
 
       # Sample queue depth every second for 20 seconds
-      queue_samples = Enum.reduce(1..20, [], fn _, acc ->
-        {:ok, status} = Orchestrator.get_status(run_id)
-        sample = %{
-          timestamp: System.monotonic_time(:millisecond),
-          queue_depth: status.queue_depth || 0,
-          pages_crawled: status.pages_crawled || 0
-        }
-        :timer.sleep(1000)
-        [sample | acc]
-      end)
+      queue_samples =
+        Enum.reduce(1..20, [], fn _, acc ->
+          {:ok, status} = Orchestrator.get_status(run_id)
+
+          sample = %{
+            timestamp: System.monotonic_time(:millisecond),
+            queue_depth: status.queue_depth || 0,
+            pages_crawled: status.pages_crawled || 0
+          }
+
+          :timer.sleep(1000)
+          [sample | acc]
+        end)
 
       wait_for_completion(run_id, 120_000)
       end_time = System.monotonic_time(:millisecond)
 
       # Analyze queue behavior
       max_queue_depth = Enum.map(queue_samples, & &1.queue_depth) |> Enum.max()
-      avg_queue_depth = Enum.map(queue_samples, & &1.queue_depth) |> Enum.sum() / length(queue_samples)
+
+      avg_queue_depth =
+        Enum.map(queue_samples, & &1.queue_depth) |> (Enum.sum() / length(queue_samples))
 
       duration_sec = (end_time - start_time) / 1000
       {:ok, final_results} = Orchestrator.get_results(run_id)
@@ -457,7 +499,9 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
       assert final_throughput >= 10,
              "Throughput degraded under pressure: #{Float.round(final_throughput, 1)} pages/sec"
 
-      Logger.info("✅ Queue pressure: max #{max_queue_depth}, avg #{Float.round(avg_queue_depth, 1)}, throughput #{Float.round(final_throughput, 1)} pages/sec")
+      Logger.info(
+        "✅ Queue pressure: max #{max_queue_depth}, avg #{Float.round(avg_queue_depth, 1)}, throughput #{Float.round(final_throughput, 1)} pages/sec"
+      )
     end
   end
 
@@ -470,17 +514,18 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
     initial_memory = :erlang.memory(:total) / 1_024 / 1_024
 
     # Start concurrent crawls
-    run_ids = Enum.map(1..config.concurrent_crawls, fn i ->
-      crawl_config = %{
-        domains: ["httpbin.org"],
-        max_pages: div(config.max_pages, config.concurrent_crawls),
-        rate_limit: config.rate_limit,
-        run_id_suffix: "perf_#{test_name}_#{i}"
-      }
+    run_ids =
+      Enum.map(1..config.concurrent_crawls, fn i ->
+        crawl_config = %{
+          domains: ["httpbin.org"],
+          max_pages: div(config.max_pages, config.concurrent_crawls),
+          rate_limit: config.rate_limit,
+          run_id_suffix: "perf_#{test_name}_#{i}"
+        }
 
-      {:ok, run_id} = Orchestrator.start_crawl(crawl_config)
-      run_id
-    end)
+        {:ok, run_id} = Orchestrator.start_crawl(crawl_config)
+        run_id
+      end)
 
     # Monitor memory during execution
     memory_samples = start_memory_monitoring()
@@ -494,10 +539,11 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
     # Calculate metrics
     duration_sec = (end_time - start_time) / 1000
 
-    total_pages = Enum.reduce(run_ids, 0, fn run_id, acc ->
-      {:ok, results} = Orchestrator.get_results(run_id)
-      acc + results.pages_crawled
-    end)
+    total_pages =
+      Enum.reduce(run_ids, 0, fn run_id, acc ->
+        {:ok, results} = Orchestrator.get_results(run_id)
+        acc + results.pages_crawled
+      end)
 
     average_throughput = total_pages / duration_sec
     peak_memory_mb = Enum.map(final_memory_samples, & &1.memory_mb) |> Enum.max()
@@ -515,34 +561,37 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
   defp run_scaling_test(concurrency) do
     config = %{
       domains: ["httpbin.org"],
-      max_pages: 20,  # Per crawler
+      # Per crawler
+      max_pages: 20,
       rate_limit: 8,
       concurrent_crawls: concurrency
     }
 
     start_time = System.monotonic_time(:millisecond)
 
-    run_ids = Enum.map(1..concurrency, fn i ->
-      crawl_config = %{
-        domains: config.domains,
-        max_pages: config.max_pages,
-        rate_limit: config.rate_limit,
-        run_id_suffix: "scale_#{concurrency}_#{i}"
-      }
+    run_ids =
+      Enum.map(1..concurrency, fn i ->
+        crawl_config = %{
+          domains: config.domains,
+          max_pages: config.max_pages,
+          rate_limit: config.rate_limit,
+          run_id_suffix: "scale_#{concurrency}_#{i}"
+        }
 
-      {:ok, run_id} = Orchestrator.start_crawl(crawl_config)
-      run_id
-    end)
+        {:ok, run_id} = Orchestrator.start_crawl(crawl_config)
+        run_id
+      end)
 
     Enum.each(run_ids, &wait_for_completion(&1, 120_000))
 
     end_time = System.monotonic_time(:millisecond)
     duration_sec = (end_time - start_time) / 1000
 
-    total_pages = Enum.reduce(run_ids, 0, fn run_id, acc ->
-      {:ok, results} = Orchestrator.get_results(run_id)
-      acc + results.pages_crawled
-    end)
+    total_pages =
+      Enum.reduce(run_ids, 0, fn run_id, acc ->
+        {:ok, results} = Orchestrator.get_results(run_id)
+        acc + results.pages_crawled
+      end)
 
     %{
       concurrency: concurrency,
@@ -563,12 +612,19 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
     end
 
     case Orchestrator.get_status(run_id) do
-      {:ok, %{state: :completed}} -> :ok
-      {:ok, %{state: :failed}} -> flunk("Crawl #{run_id} failed")
-      {:ok, %{state: :shutdown}} -> :ok
+      {:ok, %{state: :completed}} ->
+        :ok
+
+      {:ok, %{state: :failed}} ->
+        flunk("Crawl #{run_id} failed")
+
+      {:ok, %{state: :shutdown}} ->
+        :ok
+
       {:ok, _} ->
         :timer.sleep(1000)
         wait_for_completion_loop(run_id, end_time)
+
       {:error, reason} ->
         flunk("Failed to get status for #{run_id}: #{inspect(reason)}")
     end
@@ -585,11 +641,16 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
     end
 
     case Orchestrator.get_status(run_id) do
-      {:ok, %{state: state}} when state in [:completed, :failed, :shutdown] -> :ok
+      {:ok, %{state: state}} when state in [:completed, :failed, :shutdown] ->
+        :ok
+
       {:ok, _} ->
         :timer.sleep(1000)
         wait_for_completion_or_failure_loop(run_id, end_time)
-      {:error, _} -> :ok  # Treat errors as completion for this test
+
+      # Treat errors as completion for this test
+      {:error, _} ->
+        :ok
     end
   end
 
@@ -702,29 +763,32 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
   end
 
   defp generate_template_batch(template_type, count) do
-    base_features = case template_type do
-      "product" ->
-        %{
-          dom_depth: 8 + Enum.random(-2..2),
-          form_elements: 1 + Enum.random(0..2),
-          image_elements: 5 + Enum.random(-2..5),
-          semantic_score: 0.7 + :rand.uniform() * 0.2
-        }
-      "article" ->
-        %{
-          dom_depth: 6 + Enum.random(-2..3),
-          heading_elements: 3 + Enum.random(-1..3),
-          paragraph_count: 8 + Enum.random(-3..5),
-          content_coherence: 0.8 + :rand.uniform() * 0.15
-        }
-      "search" ->
-        %{
-          form_elements: 1 + Enum.random(0..1),
-          link_elements: 15 + Enum.random(-5..10),
-          structural_complexity: 0.6 + :rand.uniform() * 0.3,
-          interactive_elements: 8 + Enum.random(-3..5)
-        }
-    end
+    base_features =
+      case template_type do
+        "product" ->
+          %{
+            dom_depth: 8 + Enum.random(-2..2),
+            form_elements: 1 + Enum.random(0..2),
+            image_elements: 5 + Enum.random(-2..5),
+            semantic_score: 0.7 + :rand.uniform() * 0.2
+          }
+
+        "article" ->
+          %{
+            dom_depth: 6 + Enum.random(-2..3),
+            heading_elements: 3 + Enum.random(-1..3),
+            paragraph_count: 8 + Enum.random(-3..5),
+            content_coherence: 0.8 + :rand.uniform() * 0.15
+          }
+
+        "search" ->
+          %{
+            form_elements: 1 + Enum.random(0..1),
+            link_elements: 15 + Enum.random(-5..10),
+            structural_complexity: 0.6 + :rand.uniform() * 0.3,
+            interactive_elements: 8 + Enum.random(-3..5)
+          }
+      end
 
     Enum.map(1..count, fn _ ->
       generated = hd(generate_test_features(1))
@@ -745,7 +809,8 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
           Logger.warn("High memory usage: #{Float.round(measurements.memory_mb, 1)} MB")
         end
 
-      _ -> :ok
+      _ ->
+        :ok
     end
 
     send(config.test_pid, {:telemetry_event, event, measurements, metadata})

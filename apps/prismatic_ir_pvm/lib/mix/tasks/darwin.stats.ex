@@ -80,13 +80,13 @@ defmodule Mix.Tasks.Darwin.Stats do
       ]
     )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
     else
       # Start necessary applications
       start_applications()
 
-      if opts[:watch] do
+      if Map.get(opts, :watch) do
         watch_mode(opts)
       else
         show_stats_once(opts)
@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Darwin.Stats do
   defp show_stats_once(opts) do
     stats = collect_stats()
 
-    case opts[:format] do
+    case Map.get(opts, :format) do
       "json" -> output_json(stats)
       _ -> output_table(stats, opts)
     end
@@ -318,7 +318,7 @@ defmodule Mix.Tasks.Darwin.Stats do
     show_general_stats(stats)
 
     cond do
-      opts[:all] ->
+      Map.get(opts, :all) ->
         show_health_status(stats)
         show_storage_info(stats)
         show_lineage_breakdown(stats)
@@ -326,16 +326,16 @@ defmodule Mix.Tasks.Darwin.Stats do
         show_performance_metrics(stats)
         show_task_type_breakdown(stats)
 
-      opts[:health] ->
+      Map.get(opts, :health) ->
         show_health_status(stats)
 
-      opts[:by_task_type] ->
+      Map.get(opts, :by_task_type) ->
         show_task_type_breakdown(stats)
 
-      opts[:fitness_distribution] ->
+      Map.get(opts, :fitness_distribution) ->
         show_fitness_distribution(stats)
 
-      opts[:performance] ->
+      Map.get(opts, :performance) ->
         show_performance_metrics(stats)
 
       true ->

@@ -112,7 +112,11 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   """
   @spec evolve_prioritization(String.t(), [ticket()]) :: {:ok, [ticket()]} | {:error, term()}
   def evolve_prioritization(milestone_id, tickets) do
-    GenServer.call(__MODULE__, {:evolve_prioritization, milestone_id, tickets}, :timer.seconds(30))
+    GenServer.call(
+      __MODULE__,
+      {:evolve_prioritization, milestone_id, tickets},
+      :timer.seconds(30)
+    )
   end
 
   @doc """
@@ -335,7 +339,8 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
       self_model: %{
         current_generation: state.generation,
         population_health: assess_population_health(state.populations),
-        prediction_accuracy: calculate_prediction_accuracy(state.introspection_state.learning_state),
+        prediction_accuracy:
+          calculate_prediction_accuracy(state.introspection_state.learning_state),
         decision_quality: assess_decision_quality(state.introspection_state.decision_history)
       },
       cognitive_patterns: %{
@@ -472,7 +477,8 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
     balance_bonus = if weight_sum > 0.5 and weight_sum < 2.0, do: 0.2, else: 0.0
 
     # Bonus for reasonable complexity handling
-    complexity_bonus = if params.complexity_factor > 0.3 and params.complexity_factor < 0.8, do: 0.15, else: 0.0
+    complexity_bonus =
+      if params.complexity_factor > 0.3 and params.complexity_factor < 0.8, do: 0.15, else: 0.0
 
     # Penalty for extreme values
     extreme_penalty =
@@ -481,7 +487,10 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
     # Ticket count bonus (more data = more reliable fitness)
     ticket_bonus = min(0.15, length(tickets) * 0.01)
 
-    min(1.0, max(0.0, base_score + balance_bonus + complexity_bonus + extreme_penalty + ticket_bonus))
+    min(
+      1.0,
+      max(0.0, base_score + balance_bonus + complexity_bonus + extreme_penalty + ticket_bonus)
+    )
   end
 
   defp calculate_validation_fitness(params, introspection_state) do
@@ -817,7 +826,11 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   defp detect_cognitive_biases(_state) do
     # Simulate bias detection
     [
-      %{type: :recency_bias, severity: :low, description: "Slight preference for recent patterns"},
+      %{
+        type: :recency_bias,
+        severity: :low,
+        description: "Slight preference for recent patterns"
+      },
       %{type: :confirmation_bias, severity: :minimal, description: "Within acceptable bounds"}
     ]
   end
@@ -907,9 +920,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   # === Private Functions - Evolution Cycle ===
 
   defp run_evolution_cycle(state) do
-    Logger.debug(
-      "Running Milestone Evolution cycle, generation #{state.generation}"
-    )
+    Logger.debug("Running Milestone Evolution cycle, generation #{state.generation}")
 
     # Evolve all populations
     new_populations =

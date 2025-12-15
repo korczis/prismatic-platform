@@ -110,7 +110,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   @circuit_timeout 60_000
 
   # ML-optimized rate limiting
-  @base_rate_limit 1500  # 1.5 seconds
+  # 1.5 seconds
+  @base_rate_limit 1500
   @adaptive_rate_limit true
 
   # State for GenServer
@@ -189,6 +190,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
       nil ->
         # Fallback to basic search if GenServer not started
         basic_search(query, opts)
+
       _pid ->
         search_enhanced(query, opts)
     end
@@ -200,6 +202,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
       nil ->
         # Fallback to basic details if GenServer not started
         basic_get_details(source_id, opts)
+
       _pid ->
         get_enhanced_details(source_id, opts)
     end
@@ -210,8 +213,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     case Req.get(@base_url, headers: [{"user-agent", @user_agent}], receive_timeout: 10_000) do
       {:ok, %Req.Response{status: status}} when status in 200..299 ->
         :ok
+
       {:ok, %Req.Response{status: status}} ->
         {:error, {:http_error, status}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -245,13 +250,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     ml_table = initialize_ml_table()
 
     # Initialize ML components if enabled
-    {ml_engine, pattern_engine} = if ml_enhancement do
-      {:ok, ml_eng} = initialize_ml_engine()
-      {:ok, pattern_eng} = initialize_pattern_engine()
-      {ml_eng, pattern_eng}
-    else
-      {nil, nil}
-    end
+    {ml_engine, pattern_engine} =
+      if ml_enhancement do
+        {:ok, ml_eng} = initialize_ml_engine()
+        {:ok, pattern_eng} = initialize_pattern_engine()
+        {ml_eng, pattern_eng}
+      else
+        {nil, nil}
+      end
 
     # Initialize adaptive components
     adaptive_cache = initialize_adaptive_cache(cache_table)
@@ -588,15 +594,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     # Check adaptive cache first
     cache_result = check_adaptive_cache("search:#{enhanced_query}", state)
 
-    result = case cache_result do
-      {:hit, cached_data} ->
-        Logger.debug("💾 Cache hit for search query")
-        {:ok, add_ml_enhancements(cached_data, state)}
+    result =
+      case cache_result do
+        {:hit, cached_data} ->
+          Logger.debug("💾 Cache hit for search query")
+          {:ok, add_ml_enhancements(cached_data, state)}
 
-      :miss ->
-        # Execute search with ML guidance
-        execute_ml_guided_search(enhanced_query, opts, state)
-    end
+        :miss ->
+          # Execute search with ML guidance
+          execute_ml_guided_search(enhanced_query, opts, state)
+      end
 
     # Update performance tracking
     end_time = System.monotonic_time(:microsecond)
@@ -610,10 +617,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
   defp enhance_query_with_ml(query, state) do
     # Use ML to enhance/normalize query for better results
-    enhanced = query
-    |> normalize_query()
-    |> apply_learned_corrections(state)
-    |> optimize_for_or_api(state)
+    enhanced =
+      query
+      |> normalize_query()
+      |> apply_learned_corrections(state)
+      |> optimize_for_or_api(state)
 
     Logger.debug("📈 Enhanced query: #{query} → #{enhanced}")
     enhanced
@@ -666,6 +674,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     case :ets.lookup(state.cache_table, cache_key) do
       [{^cache_key, data, timestamp, ttl}] ->
         current_time = System.monotonic_time(:millisecond)
+
         if current_time - timestamp < ttl do
           {:hit, data}
         else
@@ -710,33 +719,40 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     cond do
       String.match?(query, ~r/^\d{8}$/) ->
         :ico_search
+
       String.match?(query, ~r/^CZ\d{8,10}$/) ->
         :dic_search
+
       String.length(query) > 10 ->
         :name_search
+
       true ->
         :auto_detect
     end
   end
 
   defp build_optimized_params(query, search_type, state) do
-    base_params = case search_type do
-      :ico_search ->
-        [{"ico", String.replace(query, ~r/\D/, "")}]
-      :dic_search ->
-        [{"ico", String.replace(query, ~r/[^\d]/, "")}]
-      :name_search ->
-        [
-          {"subjektNazev", query},
-          {"typHledani", "STARTS_WITH"}
-        ]
-      :auto_detect ->
-        if String.match?(query, ~r/^\d+$/) do
-          [{"ico", query}]
-        else
-          [{"subjektNazev", query}]
-        end
-    end
+    base_params =
+      case search_type do
+        :ico_search ->
+          [{"ico", String.replace(query, ~r/\D/, "")}]
+
+        :dic_search ->
+          [{"ico", String.replace(query, ~r/[^\d]/, "")}]
+
+        :name_search ->
+          [
+            {"subjektNazev", query},
+            {"typHledani", "STARTS_WITH"}
+          ]
+
+        :auto_detect ->
+          if String.match?(query, ~r/^\d+$/) do
+            [{"ico", query}]
+          else
+            [{"subjektNazev", query}]
+          end
+      end
 
     # Apply ML optimizations
     apply_ml_param_optimizations(base_params, state)
@@ -806,9 +822,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     basic_results = parse_basic_or_response(html, query)
 
     # Enhance with ML
-    enhanced_results = Enum.map(basic_results, fn result ->
-      enhance_single_result(result, state)
-    end)
+    enhanced_results =
+      Enum.map(basic_results, fn result ->
+        enhance_single_result(result, state)
+      end)
 
     enhanced_results
   end
@@ -925,11 +942,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
   defp add_quality_score(result, state) do
     # Calculate ML-powered quality score
-    quality_score = if state.ml_engine do
-      calculate_ml_quality_score(result, state.ml_engine.quality_model)
-    else
-      calculate_heuristic_quality_score(result)
-    end
+    quality_score =
+      if state.ml_engine do
+        calculate_ml_quality_score(result, state.ml_engine.quality_model)
+      else
+        calculate_heuristic_quality_score(result)
+      end
 
     Map.put(result, :quality_score, quality_score)
   end
@@ -953,18 +971,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
     # Boost for confidence
     confidence = Map.get(result, :confidence, 0)
-    score = score + (confidence * 0.15)
+    score = score + confidence * 0.15
 
     Float.round(min(1.0, max(0.0, score)), 2)
   end
 
   defp add_ml_tags(result, state) do
     # Generate ML-powered tags
-    tags = if state.ml_engine do
-      generate_ml_tags(result, state.ml_engine)
-    else
-      generate_heuristic_tags(result)
-    end
+    tags =
+      if state.ml_engine do
+        generate_ml_tags(result, state.ml_engine)
+      else
+        generate_heuristic_tags(result)
+      end
 
     Map.put(result, :ml_tags, tags)
   end
@@ -980,24 +999,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
     # Add legal form tags
     legal_form = get_in(data, [:legal_form])
-    tags = case legal_form do
-      form when is_binary(form) ->
-        cond do
-          String.contains?(form, "s.r.o") -> ["limited_liability" | tags]
-          String.contains?(form, "a.s") -> ["joint_stock" | tags]
-          String.contains?(form, "v.o.s") -> ["unlimited_partnership" | tags]
-          true -> tags
-        end
-      _ -> tags
-    end
+
+    tags =
+      case legal_form do
+        form when is_binary(form) ->
+          cond do
+            String.contains?(form, "s.r.o") -> ["limited_liability" | tags]
+            String.contains?(form, "a.s") -> ["joint_stock" | tags]
+            String.contains?(form, "v.o.s") -> ["unlimited_partnership" | tags]
+            true -> tags
+          end
+
+        _ ->
+          tags
+      end
 
     # Add quality tags
     quality_score = Map.get(result, :quality_score, 0)
-    tags = case quality_score do
-      score when score > 0.8 -> ["high_quality" | tags]
-      score when score > 0.6 -> ["medium_quality" | tags]
-      _ -> ["requires_validation" | tags]
-    end
+
+    tags =
+      case quality_score do
+        score when score > 0.8 -> ["high_quality" | tags]
+        score when score > 0.6 -> ["medium_quality" | tags]
+        _ -> ["requires_validation" | tags]
+      end
 
     # Add status tags
     status = get_in(data, [:status])
@@ -1021,11 +1046,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
   defp add_risk_indicators(result, state) do
     # Add ML-powered risk indicators
-    risk_indicators = if state.ml_engine do
-      calculate_ml_risk_indicators(result, state.ml_engine.risk_model)
-    else
-      calculate_heuristic_risk_indicators(result)
-    end
+    risk_indicators =
+      if state.ml_engine do
+        calculate_ml_risk_indicators(result, state.ml_engine.risk_model)
+      else
+        calculate_heuristic_risk_indicators(result)
+      end
 
     Map.put(result, :risk_indicators, risk_indicators)
   end
@@ -1045,11 +1071,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
     # Check for unknown legal form
     legal_form = get_in(data, [:legal_form])
-    indicators = if legal_form == "unknown", do: ["unknown_legal_form" | indicators], else: indicators
+
+    indicators =
+      if legal_form == "unknown", do: ["unknown_legal_form" | indicators], else: indicators
 
     # Check for missing IČO
     ico = get_in(data, [:ico])
-    indicators = if !ico || !String.match?(ico, ~r/^\d{8}$/), do: ["invalid_ico" | indicators], else: indicators
+
+    indicators =
+      if !ico || !String.match?(ico, ~r/^\d{8}$/),
+        do: ["invalid_ico" | indicators],
+        else: indicators
 
     %{
       indicators: indicators,
@@ -1082,6 +1114,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
     # Suggest based on company name patterns
     company_name = get_in(data, [:company_name])
+
     if company_name do
       # Extract potential parent/subsidiary companies
       base_name = String.replace(company_name, ~r/\s+(s\.r\.o\.|a\.s\.|v\.o\.s\.).*$/, "")
@@ -1108,11 +1141,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
   defp cache_with_adaptive_ttl(cache_key, data, state) do
     # Calculate adaptive TTL based on content volatility
-    adaptive_ttl = if state.adaptive_cache.adaptive_ttl do
-      calculate_adaptive_ttl(data, state)
-    else
-      state.adaptive_cache.base_ttl
-    end
+    adaptive_ttl =
+      if state.adaptive_cache.adaptive_ttl do
+        calculate_adaptive_ttl(data, state)
+      else
+        state.adaptive_cache.base_ttl
+      end
 
     timestamp = System.monotonic_time(:millisecond)
     :ets.insert(state.cache_table, {cache_key, data, timestamp, adaptive_ttl})
@@ -1126,7 +1160,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
     # Adjust based on data quality
     quality_scores = Enum.map(data, &Map.get(&1, :quality_score, 0.5))
-    avg_quality = if !Enum.empty?(quality_scores), do: Enum.sum(quality_scores) / length(quality_scores), else: 0.5
+
+    avg_quality =
+      if !Enum.empty?(quality_scores),
+        do: Enum.sum(quality_scores) / length(quality_scores),
+        else: 0.5
 
     # High quality data can be cached longer
     quality_multiplier = 0.5 + avg_quality
@@ -1134,10 +1172,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     # Adjust based on result count (more results = more stable = longer cache)
     count_multiplier = min(2.0, 1.0 + length(data) * 0.1)
 
-    final_ttl = base_ttl * quality_multiplier * count_multiplier
-    |> min(@max_cache_ttl)
-    |> max(@min_cache_ttl)
-    |> round()
+    final_ttl =
+      (base_ttl * quality_multiplier * count_multiplier)
+      |> min(@max_cache_ttl)
+      |> max(@min_cache_ttl)
+      |> round()
 
     final_ttl
   end
@@ -1207,7 +1246,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
           registration_date: parse_date(extract_text(document, ".registration-date, .reg-date")),
           registration_court: extract_text(document, ".registration-court, .court") || "Unknown",
           registered_office: extract_text(document, ".registered-office, .address") || "Unknown",
-          business_activities: extract_text(document, ".business-activities, .activities") || "Not specified",
+          business_activities:
+            extract_text(document, ".business-activities, .activities") || "Not specified",
           share_capital: parse_share_capital(document),
           statutory_body: extract_statutory_body(document),
           shareholders: extract_shareholders_enhanced(document, :enhanced),
@@ -1247,6 +1287,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   end
 
   defp parse_date(nil), do: nil
+
   defp parse_date(date_string) when is_binary(date_string) do
     # Enhanced date parsing with multiple format support
     formats = [
@@ -1260,10 +1301,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
           # Determine if it's DD.MM.YYYY or YYYY-MM-DD
           if String.contains?(date_string, "-") do
             # ISO format: YYYY-MM-DD
-            try_create_date(String.to_integer(part1), String.to_integer(part2), String.to_integer(part3))
+            try_create_date(
+              String.to_integer(part1),
+              String.to_integer(part2),
+              String.to_integer(part3)
+            )
           else
             # European format: DD.MM.YYYY
-            try_create_date(String.to_integer(part3), String.to_integer(part2), String.to_integer(part1))
+            try_create_date(
+              String.to_integer(part3),
+              String.to_integer(part2),
+              String.to_integer(part1)
+            )
           end
 
         _ ->
@@ -1283,13 +1332,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     capital_text = extract_text(document, ".share-capital, .capital, .zakladni-kapital")
 
     case capital_text do
-      nil -> Decimal.new("0")
+      nil ->
+        Decimal.new("0")
+
       text ->
         case Regex.run(~r/([\d\s]+)/, text) do
           [_, number_str] ->
             number_str
             |> String.replace(~r/\s/, "")
             |> Decimal.new()
+
           _ ->
             Decimal.new("0")
         end
@@ -1297,10 +1349,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   end
 
   defp extract_statutory_body(document) do
-    executives = document
-    |> Floki.find(".executive, .statutory-body tr, .jednatel")
-    |> Enum.map(&extract_text_from_element/1)
-    |> Enum.reject(&is_nil/1)
+    executives =
+      document
+      |> Floki.find(".executive, .statutory-body tr, .jednatel")
+      |> Enum.map(&extract_text_from_element/1)
+      |> Enum.reject(&is_nil/1)
 
     %{executives: executives}
   end
@@ -1309,12 +1362,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     # Enhanced shareholder extraction with ML patterns
     vr_children = Floki.find(document, "div.vr-child")
 
-    shareholders = vr_children
-    |> Enum.filter(fn child ->
-      text = Floki.text(child)
-      String.contains?(text, "Společník")
-    end)
-    |> Enum.flat_map(&extract_enhanced_shareholder_data/1)
+    shareholders =
+      vr_children
+      |> Enum.filter(fn child ->
+        text = Floki.text(child)
+        String.contains?(text, "Společník")
+      end)
+      |> Enum.flat_map(&extract_enhanced_shareholder_data/1)
 
     %{
       owners: Enum.map(shareholders, & &1.name),
@@ -1334,19 +1388,21 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
       # Extract ownership details with ML patterns
       ownership_details = extract_enhanced_ownership_details(text)
 
-      [%{
-        name: name,
-        role: "společník",
-        shares: ownership_details.shares,
-        share_value: ownership_details.share_value,
-        ownership_pct: ownership_details.ownership_pct,
-        appointment_date: ownership_details.appointment_date,
-        verified: true,
-        verification_sources: [:or_enhanced],
-        confidence: :high,
-        extraction_method: :ml_enhanced,
-        raw_data: %{full_text: text}
-      }]
+      [
+        %{
+          name: name,
+          role: "společník",
+          shares: ownership_details.shares,
+          share_value: ownership_details.share_value,
+          ownership_pct: ownership_details.ownership_pct,
+          appointment_date: ownership_details.appointment_date,
+          verified: true,
+          verification_sources: [:or_enhanced],
+          confidence: :high,
+          extraction_method: :ml_enhanced,
+          raw_data: %{full_text: text}
+        }
+      ]
     else
       []
     end
@@ -1388,7 +1444,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   defp extract_share_count_enhanced(text) do
     case Regex.run(~r/základní č\.\s*(\d+)/, text) do
       [_, count] -> String.to_integer(count)
-      _ -> 1  # Default to 1 share if not specified
+      # Default to 1 share if not specified
+      _ -> 1
     end
   end
 
@@ -1452,18 +1509,21 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
       0.0
     else
       # Calculate confidence based on completeness
-      total_fields = length(shareholders) * 6  # 6 key fields per shareholder
-      complete_fields = Enum.reduce(shareholders, 0, fn shareholder, acc ->
-        fields = [
-          shareholder.name,
-          shareholder.shares,
-          shareholder.share_value,
-          shareholder.ownership_pct
-        ]
+      # 6 key fields per shareholder
+      total_fields = length(shareholders) * 6
 
-        complete_count = Enum.count(fields, &(&1 != nil))
-        acc + complete_count
-      end)
+      complete_fields =
+        Enum.reduce(shareholders, 0, fn shareholder, acc ->
+          fields = [
+            shareholder.name,
+            shareholder.shares,
+            shareholder.share_value,
+            shareholder.ownership_pct
+          ]
+
+          complete_count = Enum.count(fields, &(&1 != nil))
+          acc + complete_count
+        end)
 
       completeness = complete_fields / total_fields
       Float.round(completeness, 2)
@@ -1501,35 +1561,40 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   end
 
   defp execute_sequential_bulk_search(identifiers, opts, _state) do
-    results = Enum.map(identifiers, fn identifier ->
-      search_enhanced(identifier, opts)
-    end)
+    results =
+      Enum.map(identifiers, fn identifier ->
+        search_enhanced(identifier, opts)
+      end)
 
     consolidate_bulk_results(results)
   end
 
   defp consolidate_bulk_results(results) do
-    successful = Enum.filter(results, fn
-      {:ok, _} -> true
-      _ -> false
-    end)
+    successful =
+      Enum.filter(results, fn
+        {:ok, _} -> true
+        _ -> false
+      end)
 
-    failed = Enum.filter(results, fn
-      {:error, _} -> true
-      _ -> false
-    end)
+    failed =
+      Enum.filter(results, fn
+        {:error, _} -> true
+        _ -> false
+      end)
 
-    all_data = successful
-    |> Enum.map(fn {:ok, data} -> data end)
-    |> List.flatten()
+    all_data =
+      successful
+      |> Enum.map(fn {:ok, data} -> data end)
+      |> List.flatten()
 
-    {:ok, %{
-      total_requested: length(results),
-      successful_count: length(successful),
-      failed_count: length(failed),
-      results: all_data,
-      errors: Enum.map(failed, fn {:error, reason} -> reason end)
-    }}
+    {:ok,
+     %{
+       total_requested: length(results),
+       successful_count: length(successful),
+       failed_count: length(failed),
+       results: all_data,
+       errors: Enum.map(failed, fn {:error, reason} -> reason end)
+     }}
   end
 
   # Additional helper functions for learning and evolution
@@ -1569,10 +1634,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     case reason do
       {:http_error, status} when status in 400..499 ->
         :client_error
+
       {:http_error, status} when status in 500..599 ->
         :server_error
+
       :timeout ->
         :network_timeout
+
       _ ->
         :unknown_error
     end
@@ -1602,15 +1670,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   end
 
   defp update_request_stats(result, state) do
-    updated_stats = state.request_stats
-    |> Map.update!(:total_requests, &(&1 + 1))
+    updated_stats =
+      state.request_stats
+      |> Map.update!(:total_requests, &(&1 + 1))
 
-    updated_stats = case result do
-      {:ok, _} ->
-        Map.update!(updated_stats, :successful_requests, &(&1 + 1))
-      {:error, _} ->
-        Map.update!(updated_stats, :failed_requests, &(&1 + 1))
-    end
+    updated_stats =
+      case result do
+        {:ok, _} ->
+          Map.update!(updated_stats, :successful_requests, &(&1 + 1))
+
+        {:error, _} ->
+          Map.update!(updated_stats, :failed_requests, &(&1 + 1))
+      end
 
     %{state | request_stats: updated_stats}
   end
@@ -1618,10 +1689,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   defp update_bulk_stats(bulk_result, state) do
     case bulk_result do
       {:ok, %{total_requested: total, successful_count: success}} ->
-        updated_stats = state.request_stats
-        |> Map.update!(:total_requests, &(&1 + total))
-        |> Map.update!(:successful_requests, &(&1 + success))
-        |> Map.update!(:failed_requests, &(&1 + (total - success)))
+        updated_stats =
+          state.request_stats
+          |> Map.update!(:total_requests, &(&1 + total))
+          |> Map.update!(:successful_requests, &(&1 + success))
+          |> Map.update!(:failed_requests, &(&1 + (total - success)))
 
         %{state | request_stats: updated_stats}
 
@@ -1645,11 +1717,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   defp compile_performance_metrics(state) do
     stats = state.request_stats
 
-    success_rate = if stats.total_requests > 0 do
-      stats.successful_requests / stats.total_requests
-    else
-      0.0
-    end
+    success_rate =
+      if stats.total_requests > 0 do
+        stats.successful_requests / stats.total_requests
+      else
+        0.0
+      end
 
     %{
       total_requests: stats.total_requests,
@@ -1662,15 +1735,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
   defp compile_learning_metrics(state) do
     pattern_data = :ets.tab2list(state.pattern_table)
-    successful_patterns = Enum.count(pattern_data, fn {_key, data} ->
-      is_map(data) && Map.get(data, :success, false)
-    end)
+
+    successful_patterns =
+      Enum.count(pattern_data, fn {_key, data} ->
+        is_map(data) && Map.get(data, :success, false)
+      end)
 
     %{
       total_patterns: length(pattern_data),
       successful_patterns: successful_patterns,
       failed_patterns: length(pattern_data) - successful_patterns,
-      learning_rate: if(!Enum.empty?(pattern_data), do: successful_patterns / length(pattern_data), else: 0.0),
+      learning_rate:
+        if(!Enum.empty?(pattern_data), do: successful_patterns / length(pattern_data), else: 0.0),
       evolution_generation: state.evolution_generation
     }
   end
@@ -1682,7 +1758,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     %{
       cache_size: cache_size,
       cache_memory_words: cache_memory,
-      cache_memory_mb: Float.round(cache_memory * 8 / 1_000_000, 2),  # Rough conversion
+      # Rough conversion
+      cache_memory_mb: Float.round(cache_memory * 8 / 1_000_000, 2),
       adaptive_caching_enabled: state.adaptive_cache.adaptive_ttl
     }
   end
@@ -1698,7 +1775,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
     if !Enum.empty?(quality_scores) do
       %{
-        avg_quality_score: Enum.sum(quality_scores) / length(quality_scores) |> Float.round(3),
+        avg_quality_score: (Enum.sum(quality_scores) / length(quality_scores)) |> Float.round(3),
         min_quality_score: Enum.min(quality_scores),
         max_quality_score: Enum.max(quality_scores),
         samples: length(quality_scores)
@@ -1760,16 +1837,21 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     stats = state.request_stats
     learning_data = :ets.tab2list(state.pattern_table)
 
-    recent_requests = Enum.filter(learning_data, fn {_key, data} ->
-      if is_map(data) && Map.has_key?(data, :timestamp) do
-        DateTime.diff(DateTime.utc_now(), data.timestamp, :hour) < 24
-      else
-        false
-      end
-    end)
+    recent_requests =
+      Enum.filter(learning_data, fn {_key, data} ->
+        if is_map(data) && Map.has_key?(data, :timestamp) do
+          DateTime.diff(DateTime.utc_now(), data.timestamp, :hour) < 24
+        else
+          false
+        end
+      end)
 
     %{
-      success_rate: if(stats.total_requests > 0, do: stats.successful_requests / stats.total_requests, else: 0),
+      success_rate:
+        if(stats.total_requests > 0,
+          do: stats.successful_requests / stats.total_requests,
+          else: 0
+        ),
       avg_response_time: stats.avg_response_time,
       recent_requests: length(recent_requests),
       cache_hit_rate: calculate_cache_hit_rate(state),
@@ -1795,25 +1877,28 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     candidates = []
 
     # Generate cache optimization candidates
-    candidates = if performance.cache_hit_rate < 0.8 do
-      [%{type: :cache_ttl, adjustment: :increase, factor: 1.2} | candidates]
-    else
-      candidates
-    end
+    candidates =
+      if performance.cache_hit_rate < 0.8 do
+        [%{type: :cache_ttl, adjustment: :increase, factor: 1.2} | candidates]
+      else
+        candidates
+      end
 
     # Generate rate limit optimization candidates
-    candidates = if performance.success_rate > 0.95 do
-      [%{type: :rate_limit, adjustment: :decrease, factor: 0.8} | candidates]
-    else
-      candidates
-    end
+    candidates =
+      if performance.success_rate > 0.95 do
+        [%{type: :rate_limit, adjustment: :decrease, factor: 0.8} | candidates]
+      else
+        candidates
+      end
 
     # Generate quality threshold candidates
-    candidates = if performance.quality_trend == :improving do
-      [%{type: :quality_threshold, adjustment: :increase, factor: 1.1} | candidates]
-    else
-      candidates
-    end
+    candidates =
+      if performance.quality_trend == :improving do
+        [%{type: :quality_threshold, adjustment: :increase, factor: 1.1} | candidates]
+      else
+        candidates
+      end
 
     candidates
   end
@@ -1823,9 +1908,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     Enum.map(candidates, fn candidate ->
       # Simulate testing (in production, would run actual tests)
       test_result = %{
-        improvement_score: :rand.uniform() * 0.2,  # 0-20% improvement
-        risk_score: :rand.uniform() * 0.05,       # 0-5% risk
-        confidence: 0.7 + :rand.uniform() * 0.3   # 70-100% confidence
+        # 0-20% improvement
+        improvement_score: :rand.uniform() * 0.2,
+        # 0-5% risk
+        risk_score: :rand.uniform() * 0.05,
+        # 70-100% confidence
+        confidence: 0.7 + :rand.uniform() * 0.3
       }
 
       Map.put(candidate, :test_result, test_result)
@@ -1834,14 +1922,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
   defp apply_or_optimizations(tested_candidates, _state) do
     # Apply tested optimizations that show positive results
-    promising_candidates = Enum.filter(tested_candidates, fn candidate ->
-      test_result = Map.get(candidate, :test_result, %{})
-      improvement = Map.get(test_result, :improvement_score, 0)
-      risk = Map.get(test_result, :risk_score, 1)
-      confidence = Map.get(test_result, :confidence, 0)
+    promising_candidates =
+      Enum.filter(tested_candidates, fn candidate ->
+        test_result = Map.get(candidate, :test_result, %{})
+        improvement = Map.get(test_result, :improvement_score, 0)
+        risk = Map.get(test_result, :risk_score, 1)
+        confidence = Map.get(test_result, :confidence, 0)
 
-      improvement > risk && confidence > 0.8
-    end)
+        improvement > risk && confidence > 0.8
+      end)
 
     Enum.each(promising_candidates, fn candidate ->
       Logger.info("🔧 Applying OR optimization: #{inspect(candidate)}")
@@ -1872,10 +1961,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     # Basic implementation without ML enhancements
     search_type = if String.match?(query, ~r/^\d{8}$/), do: :ico, else: :name
 
-    params = case search_type do
-      :ico -> [{"ico", query}]
-      :name -> [{"subjektNazev", query}, {"typHledani", "STARTS_WITH"}]
-    end
+    params =
+      case search_type do
+        :ico -> [{"ico", query}]
+        :name -> [{"subjektNazev", query}, {"typHledani", "STARTS_WITH"}]
+      end
 
     case Req.get(@search_endpoint, params: params, receive_timeout: 30_000) do
       {:ok, %{status: 200, body: html}} ->

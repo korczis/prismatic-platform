@@ -705,9 +705,9 @@ defmodule PrismaticWeb.CerDashboardLive do
             <% "overview" -> %>
               <.overview_tab metrics={@metrics} alerts={@alerts} locale={@locale} />
             <% "screening" -> %>
-              <.screening_tab screenings={@screenings} last_screening={assigns[:last_screening]} locale={@locale} />
+              <.screening_tab screenings={@screenings} last_screening={Map.get(assigns, :last_screening)} locale={@locale} />
             <% "vetting" -> %>
-              <.vetting_tab vettings={@vettings} last_vetting={assigns[:last_vetting]} locale={@locale} />
+              <.vetting_tab vettings={@vettings} last_vetting={Map.get(assigns, :last_vetting)} locale={@locale} />
             <% "risk" -> %>
               <.risk_tab metrics={@metrics} locale={@locale} />
             <% "monitoring" -> %>
@@ -1717,7 +1717,7 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   defp compliance_badge(assigns) do
     # Handle locale (default to "cs" if not provided)
-    locale = assigns[:locale] || "cs"
+    locale = Map.get(assigns, :locale, "cs")
 
     {bg_class, text_class, label} =
       if assigns.compliant do
@@ -1917,7 +1917,7 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp source_card(assigns) do
-    locale = assigns[:locale] || "cs"
+    locale = Map.get(assigns, :locale, "cs")
 
     {status_class, status_label} =
       case assigns.status do

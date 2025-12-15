@@ -667,22 +667,23 @@ defmodule Prismatic.OSINT.SourcesLoader do
 
     case File.ls(@sources_dir) do
       {:ok, countries} ->
-        sources = if stream_mode do
-          # Stream mode: Memory-bounded lazy evaluation (~100MB)
-          countries
-          |> Stream.filter(&File.dir?(Path.join(@sources_dir, &1)))
-          |> Stream.flat_map(fn country ->
-            load_country_sources_stream(country, show_progress)
-          end)
-          |> Enum.to_list()
-        else
-          # Enum mode: Traditional eager evaluation (legacy compatibility)
-          countries
-          |> Enum.filter(&File.dir?(Path.join(@sources_dir, &1)))
-          |> Enum.flat_map(fn country ->
-            load_country_sources(country, show_progress)
-          end)
-        end
+        sources =
+          if stream_mode do
+            # Stream mode: Memory-bounded lazy evaluation (~100MB)
+            countries
+            |> Stream.filter(&File.dir?(Path.join(@sources_dir, &1)))
+            |> Stream.flat_map(fn country ->
+              load_country_sources_stream(country, show_progress)
+            end)
+            |> Enum.to_list()
+          else
+            # Enum mode: Traditional eager evaluation (legacy compatibility)
+            countries
+            |> Enum.filter(&File.dir?(Path.join(@sources_dir, &1)))
+            |> Enum.flat_map(fn country ->
+              load_country_sources(country, show_progress)
+            end)
+          end
 
         {:ok, sources}
 
@@ -720,9 +721,13 @@ defmodule Prismatic.OSINT.SourcesLoader do
         # Progress logging for completed stream
         if show_progress do
           sources_list = Enum.to_list(sources_stream)
+
           if sources_list != [] do
-            Logger.info("[OSINT Sources] Loaded #{length(sources_list)} sources from #{country_code}")
+            Logger.info(
+              "[OSINT Sources] Loaded #{length(sources_list)} sources from #{country_code}"
+            )
           end
+
           sources_list
         else
           sources_stream

@@ -449,7 +449,7 @@ defmodule Mix.Tasks.Darwinize do
           generation: gen,
           best_fitness: new_fitness,
           avg_fitness: new_fitness - :rand.uniform() * 0.1,
-          diversity: 1.0 - (gen / generations) * 0.5
+          diversity: 1.0 - gen / generations * 0.5
         }
 
         {new_fitness, [gen_result | traj]}
@@ -527,7 +527,9 @@ defmodule Mix.Tasks.Darwinize do
     # Simulate generations until convergence
     {final_fitness, generations_run, converged, target_achieved} =
       Enum.reduce_while(1..config.max_generations, {initial_fitness, 0, false, false}, fn gen,
-                                                                                          {fitness, _, _, _} ->
+                                                                                          {fitness,
+                                                                                           _, _,
+                                                                                           _} ->
         improvement = :rand.uniform() * 0.03 * (1 - fitness)
         new_fitness = min(fitness + improvement, 0.99)
 
@@ -742,17 +744,20 @@ defmodule Mix.Tasks.Darwinize do
   defp print_speciation_config(scope, config) do
     specializations = [:latency, :quality, :cost, :throughput]
 
-    spec_items = Enum.take(specializations, config.islands)
-    |> Enum.with_index()
-    |> Enum.map(fn {spec, idx} ->
-      desc = case spec do
-        :latency -> "speed"
-        :quality -> "accuracy"
-        :cost -> "efficiency"
-        :throughput -> "volume"
-      end
-      {"Island #{idx}", "#{String.upcase(to_string(spec))} (#{desc})"}
-    end)
+    spec_items =
+      Enum.take(specializations, config.islands)
+      |> Enum.with_index()
+      |> Enum.map(fn {spec, idx} ->
+        desc =
+          case spec do
+            :latency -> "speed"
+            :quality -> "accuracy"
+            :cost -> "efficiency"
+            :throughput -> "volume"
+          end
+
+        {"Island #{idx}", "#{String.upcase(to_string(spec))} (#{desc})"}
+      end)
 
     UI.panel("Coevolution Configuration", [
       {"Task Type", to_string(scope)},
@@ -785,16 +790,17 @@ defmodule Mix.Tasks.Darwinize do
       UI.newline()
       UI.section_header("Evolution Trajectory")
 
-      trajectory_rows = result.trajectory
-      |> Enum.filter(fn g -> rem(g.generation, max(1, div(result.generations_run, 5))) == 0 end)
-      |> Enum.map(fn g ->
-        [
-          to_string(g.generation),
-          Float.round(g.best_fitness, 3) |> to_string(),
-          Float.round(g.avg_fitness, 3) |> to_string(),
-          Float.round(g.diversity, 2) |> to_string()
-        ]
-      end)
+      trajectory_rows =
+        result.trajectory
+        |> Enum.filter(fn g -> rem(g.generation, max(1, div(result.generations_run, 5))) == 0 end)
+        |> Enum.map(fn g ->
+          [
+            to_string(g.generation),
+            Float.round(g.best_fitness, 3) |> to_string(),
+            Float.round(g.avg_fitness, 3) |> to_string(),
+            Float.round(g.diversity, 2) |> to_string()
+          ]
+        end)
 
       UI.table(["Gen", "Best", "Avg", "Diversity"], trajectory_rows)
     end
@@ -806,23 +812,26 @@ defmodule Mix.Tasks.Darwinize do
     UI.section_header("ISLAND EVOLUTION COMPLETE")
 
     # Island status table
-    island_rows = Enum.map(result.islands, fn island ->
-      spec_str = if island.specialization, do: "[#{island.specialization}]", else: "-"
-      [
-        to_string(island.id),
-        spec_str,
-        Float.round(island.best_fitness, 3) |> to_string(),
-        Float.round(island.avg_fitness, 3) |> to_string(),
-        Float.round(island.diversity, 2) |> to_string()
-      ]
-    end)
+    island_rows =
+      Enum.map(result.islands, fn island ->
+        spec_str = if island.specialization, do: "[#{island.specialization}]", else: "-"
+
+        [
+          to_string(island.id),
+          spec_str,
+          Float.round(island.best_fitness, 3) |> to_string(),
+          Float.round(island.avg_fitness, 3) |> to_string(),
+          Float.round(island.diversity, 2) |> to_string()
+        ]
+      end)
 
     UI.table(["Island", "Spec", "Best", "Avg", "Diversity"], island_rows)
 
     convergence_str = if result.convergence_achieved, do: "Yes", else: "No"
 
     UI.panel("Global Results", [
-      {"Global Best", "#{Float.round(result.global_best_fitness, 4)} (Island #{result.global_best_island})"},
+      {"Global Best",
+       "#{Float.round(result.global_best_fitness, 4)} (Island #{result.global_best_island})"},
       {"Migrations", result.migrations_performed},
       {"Final Diversity", Float.round(result.final_diversity, 3)},
       {"Convergence", convergence_str},
@@ -925,16 +934,17 @@ defmodule Mix.Tasks.Darwinize do
     ])
 
     # Genetic hotspots table
-    hotspot_rows = analysis.hotspots
-    |> Enum.with_index(1)
-    |> Enum.map(fn {hotspot, idx} ->
-      [
-        to_string(idx),
-        hotspot.gene,
-        "+#{Float.round(hotspot.impact * 100, 1)}%",
-        "#{Float.round(hotspot.prevalence * 100, 1)}%"
-      ]
-    end)
+    hotspot_rows =
+      analysis.hotspots
+      |> Enum.with_index(1)
+      |> Enum.map(fn {hotspot, idx} ->
+        [
+          to_string(idx),
+          hotspot.gene,
+          "+#{Float.round(hotspot.impact * 100, 1)}%",
+          "#{Float.round(hotspot.prevalence * 100, 1)}%"
+        ]
+      end)
 
     UI.newline()
     UI.table(["#", "Gene", "Impact", "Prevalence"], hotspot_rows)
@@ -949,8 +959,10 @@ defmodule Mix.Tasks.Darwinize do
 
     if config.detailed do
       UI.panel("Pressure Analysis", [
-        {"Selection Intensity", "#{Float.round(analysis.selection_pressure, 2)} (#{pressure_level(analysis.selection_pressure)})"},
-        {"Mutation Load", "#{Float.round(analysis.mutation_load, 3)} (#{mutation_level(analysis.mutation_load)})"}
+        {"Selection Intensity",
+         "#{Float.round(analysis.selection_pressure, 2)} (#{pressure_level(analysis.selection_pressure)})"},
+        {"Mutation Load",
+         "#{Float.round(analysis.mutation_load, 3)} (#{mutation_level(analysis.mutation_load)})"}
       ])
     end
 
@@ -958,12 +970,14 @@ defmodule Mix.Tasks.Darwinize do
   end
 
   defp print_component_status(name, status) do
-    state = case status do
-      :running -> :running
-      :not_started -> :not_started
-      :unavailable -> :error
-      _ -> :warning
-    end
+    state =
+      case status do
+        :running -> :running
+        :not_started -> :not_started
+        :unavailable -> :error
+        _ -> :warning
+      end
+
     UI.status(state, name)
   end
 
@@ -985,15 +999,16 @@ defmodule Mix.Tasks.Darwinize do
       {"Population", config.population}
     ]
 
-    extra_items = if action == "island" do
-      [
-        {"Islands", config.islands},
-        {"Topology", config.topology},
-        {"Migration Rate", config.migration_rate}
-      ]
-    else
-      []
-    end
+    extra_items =
+      if action == "island" do
+        [
+          {"Islands", config.islands},
+          {"Topology", config.topology},
+          {"Migration Rate", config.migration_rate}
+        ]
+      else
+        []
+      end
 
     UI.info_box("DRY RUN - No changes will be made", :warning)
     UI.panel("Would Execute", items ++ extra_items)

@@ -290,7 +290,8 @@ defmodule Prismatic.Collective.SelfOrganization do
       },
       config: %{
         rebalance_interval_ms: Keyword.get(opts, :rebalance_interval_ms, @rebalance_interval_ms),
-        health_check_interval_ms: Keyword.get(opts, :health_check_interval_ms, @health_check_interval_ms),
+        health_check_interval_ms:
+          Keyword.get(opts, :health_check_interval_ms, @health_check_interval_ms),
         max_cluster_size: Keyword.get(opts, :max_cluster_size, @max_cluster_size),
         min_cluster_size: Keyword.get(opts, :min_cluster_size, @min_cluster_size),
         load_threshold: Keyword.get(opts, :load_threshold, @load_imbalance_threshold)
@@ -352,7 +353,8 @@ defmodule Prismatic.Collective.SelfOrganization do
 
     Logger.info("[SelfOrganization] Registered agent: #{agent_id}")
 
-    {:reply, :ok, %{state | agents: new_agents, roles: new_roles, topology: new_topology, stats: new_stats}}
+    {:reply, :ok,
+     %{state | agents: new_agents, roles: new_roles, topology: new_topology, stats: new_stats}}
   end
 
   @impl true
@@ -381,7 +383,14 @@ defmodule Prismatic.Collective.SelfOrganization do
         new_topology = update_topology_remove(agent_id, state)
 
         {:reply, :ok,
-         %{state | agents: new_agents, roles: new_roles, clusters: new_clusters, topology: new_topology, stats: new_stats}}
+         %{
+           state
+           | agents: new_agents,
+             roles: new_roles,
+             clusters: new_clusters,
+             topology: new_topology,
+             stats: new_stats
+         }}
     end
   end
 
@@ -485,7 +494,8 @@ defmodule Prismatic.Collective.SelfOrganization do
 
     Logger.info("[SelfOrganization] Formed #{length(clusters)} clusters")
 
-    {:reply, {:ok, Map.values(new_clusters)}, %{state | clusters: new_clusters, agents: new_agents, stats: new_stats}}
+    {:reply, {:ok, Map.values(new_clusters)},
+     %{state | clusters: new_clusters, agents: new_agents, stats: new_stats}}
   end
 
   @impl true
@@ -499,7 +509,8 @@ defmodule Prismatic.Collective.SelfOrganization do
   @impl true
   def handle_call({:join_cluster, agent_id, cluster_id}, _from, state) do
     with {:agent, agent} when not is_nil(agent) <- {:agent, Map.get(state.agents, agent_id)},
-         {:cluster, cluster} when not is_nil(cluster) <- {:cluster, Map.get(state.clusters, cluster_id)} do
+         {:cluster, cluster} when not is_nil(cluster) <-
+           {:cluster, Map.get(state.clusters, cluster_id)} do
       # Update cluster
       updated_cluster = %{cluster | members: MapSet.put(cluster.members, agent_id)}
       :ets.insert(:self_org_clusters, {cluster_id, updated_cluster})
@@ -591,7 +602,8 @@ defmodule Prismatic.Collective.SelfOrganization do
   @impl true
   def handle_call({:rebalance, _opts}, _from, state) do
     # Calculate load imbalance
-    {overloaded, underloaded} = identify_imbalanced_agents(state.agents, state.config.load_threshold)
+    {overloaded, underloaded} =
+      identify_imbalanced_agents(state.agents, state.config.load_threshold)
 
     # Generate redistribution plan
     redistribution = calculate_redistribution(overloaded, underloaded)
@@ -706,10 +718,13 @@ defmodule Prismatic.Collective.SelfOrganization do
   @impl true
   def handle_info(:rebalance_periodic, state) do
     # Check for imbalance and rebalance if needed
-    {overloaded, underloaded} = identify_imbalanced_agents(state.agents, state.config.load_threshold)
+    {overloaded, underloaded} =
+      identify_imbalanced_agents(state.agents, state.config.load_threshold)
 
     if !Enum.empty?(overloaded) or !Enum.empty?(underloaded) do
-      Logger.debug("[SelfOrganization] Periodic rebalance: #{length(overloaded)} overloaded, #{length(underloaded)} underloaded")
+      Logger.debug(
+        "[SelfOrganization] Periodic rebalance: #{length(overloaded)} overloaded, #{length(underloaded)} underloaded"
+      )
     end
 
     schedule_rebalance(state.config.rebalance_interval_ms)
@@ -942,5 +957,3 @@ defmodule Prismatic.Collective.SelfOrganization do
     Process.send_after(self(), :health_check_periodic, interval_ms)
   end
 end
-
-

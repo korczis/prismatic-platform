@@ -69,7 +69,8 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
       metadata: artifact.metadata
     }
 
-    with {:ok, node} <- insert_observation_node(:content_artifact, artifact.id, content, artifact.observed_at) do
+    with {:ok, node} <-
+           insert_observation_node(:content_artifact, artifact.id, content, artifact.observed_at) do
       Logger.debug("Stored ContentArtifact: #{artifact.id}")
       {:ok, node.id}
     end
@@ -92,7 +93,8 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
       verification_source: metadata.verification_source
     }
 
-    with {:ok, node} <- insert_observation_node(:metadata, metadata.id, content, metadata.observed_at),
+    with {:ok, node} <-
+           insert_observation_node(:metadata, metadata.id, content, metadata.observed_at),
          :ok <- link_metadata_to_artifact(metadata.artifact_id, metadata.id) do
       Logger.debug("Stored Metadata: #{metadata.id} for artifact #{metadata.artifact_id}")
       {:ok, node.id}
@@ -116,7 +118,8 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
       requires_interpretation: signal.requires_interpretation
     }
 
-    with {:ok, node} <- insert_observation_node(:weak_signal, signal.id, content, signal.detected_at) do
+    with {:ok, node} <-
+           insert_observation_node(:weak_signal, signal.id, content, signal.detected_at) do
       # Link to source artifacts
       Enum.each(signal.source_artifact_ids, fn artifact_id ->
         link_signal_to_artifact(artifact_id, signal.id)
@@ -144,12 +147,13 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
 
     case get_graph_impl().list_nodes(filters) do
       {:ok, nodes} ->
-        artifacts = nodes
-        |> Enum.filter(fn node ->
-          Map.get(node.content, :subtype) == :content_artifact and
-          Map.get(node.content, :platform) == platform
-        end)
-        |> Enum.map(&node_to_artifact/1)
+        artifacts =
+          nodes
+          |> Enum.filter(fn node ->
+            Map.get(node.content, :subtype) == :content_artifact and
+              Map.get(node.content, :platform) == platform
+          end)
+          |> Enum.map(&node_to_artifact/1)
 
         {:ok, artifacts}
 
@@ -170,12 +174,13 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
 
     case get_graph_impl().list_nodes(filters) do
       {:ok, nodes} ->
-        artifacts = nodes
-        |> Enum.filter(fn node ->
-          Map.get(node.content, :subtype) == :content_artifact and
-          Map.get(node.content, :content_type) == content_type
-        end)
-        |> Enum.map(&node_to_artifact/1)
+        artifacts =
+          nodes
+          |> Enum.filter(fn node ->
+            Map.get(node.content, :subtype) == :content_artifact and
+              Map.get(node.content, :content_type) == content_type
+          end)
+          |> Enum.map(&node_to_artifact/1)
 
         {:ok, artifacts}
 
@@ -191,17 +196,19 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
   def get_signals_for_artifact(artifact_id) do
     case get_graph_impl().get_edges(artifact_id) do
       {:ok, edges} ->
-        signal_ids = edges
-        |> Enum.filter(&(&1.relation == :generates_signal))
-        |> Enum.map(&(&1.to))
+        signal_ids =
+          edges
+          |> Enum.filter(&(&1.relation == :generates_signal))
+          |> Enum.map(& &1.to)
 
-        signals = Enum.map(signal_ids, fn id ->
-          case get_graph_impl().get_node(id) do
-            {:ok, node} -> node_to_signal(node)
-            _ -> nil
-          end
-        end)
-        |> Enum.reject(&is_nil/1)
+        signals =
+          Enum.map(signal_ids, fn id ->
+            case get_graph_impl().get_node(id) do
+              {:ok, node} -> node_to_signal(node)
+              _ -> nil
+            end
+          end)
+          |> Enum.reject(&is_nil/1)
 
         {:ok, signals}
 
@@ -217,19 +224,21 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
   def find_correlated_signals(signal_id) do
     case get_graph_impl().get_edges(signal_id) do
       {:ok, edges} ->
-        correlated_ids = edges
-        |> Enum.filter(&(&1.relation == :correlated_with))
-        |> Enum.map(fn edge ->
-          if edge.from == signal_id, do: edge.to, else: edge.from
-        end)
+        correlated_ids =
+          edges
+          |> Enum.filter(&(&1.relation == :correlated_with))
+          |> Enum.map(fn edge ->
+            if edge.from == signal_id, do: edge.to, else: edge.from
+          end)
 
-        signals = Enum.map(correlated_ids, fn id ->
-          case get_graph_impl().get_node(id) do
-            {:ok, node} -> node_to_signal(node)
-            _ -> nil
-          end
-        end)
-        |> Enum.reject(&is_nil/1)
+        signals =
+          Enum.map(correlated_ids, fn id ->
+            case get_graph_impl().get_node(id) do
+              {:ok, node} -> node_to_signal(node)
+              _ -> nil
+            end
+          end)
+          |> Enum.reject(&is_nil/1)
 
         {:ok, signals}
 
@@ -245,17 +254,19 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
   def get_metadata_for_artifact(artifact_id) do
     case get_graph_impl().get_edges(artifact_id) do
       {:ok, edges} ->
-        metadata_ids = edges
-        |> Enum.filter(&(&1.relation == :has_metadata))
-        |> Enum.map(&(&1.to))
+        metadata_ids =
+          edges
+          |> Enum.filter(&(&1.relation == :has_metadata))
+          |> Enum.map(& &1.to)
 
-        metadata = Enum.map(metadata_ids, fn id ->
-          case get_graph_impl().get_node(id) do
-            {:ok, node} -> node_to_metadata(node)
-            _ -> nil
-          end
-        end)
-        |> Enum.reject(&is_nil/1)
+        metadata =
+          Enum.map(metadata_ids, fn id ->
+            case get_graph_impl().get_node(id) do
+              {:ok, node} -> node_to_metadata(node)
+              _ -> nil
+            end
+          end)
+          |> Enum.reject(&is_nil/1)
 
         {:ok, metadata}
 
@@ -271,19 +282,21 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
   def find_related_artifacts(artifact_id) do
     case get_graph_impl().get_edges(artifact_id) do
       {:ok, edges} ->
-        related_ids = edges
-        |> Enum.filter(&(&1.relation == :same_subject))
-        |> Enum.map(fn edge ->
-          if edge.from == artifact_id, do: edge.to, else: edge.from
-        end)
+        related_ids =
+          edges
+          |> Enum.filter(&(&1.relation == :same_subject))
+          |> Enum.map(fn edge ->
+            if edge.from == artifact_id, do: edge.to, else: edge.from
+          end)
 
-        artifacts = Enum.map(related_ids, fn id ->
-          case get_graph_impl().get_node(id) do
-            {:ok, node} -> node_to_artifact(node)
-            _ -> nil
-          end
-        end)
-        |> Enum.reject(&is_nil/1)
+        artifacts =
+          Enum.map(related_ids, fn id ->
+            case get_graph_impl().get_node(id) do
+              {:ok, node} -> node_to_artifact(node)
+              _ -> nil
+            end
+          end)
+          |> Enum.reject(&is_nil/1)
 
         {:ok, artifacts}
 
@@ -312,46 +325,50 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
       all_artifact_ids = expand_artifact_set(seed_artifact_ids, MapSet.new(seed_artifact_ids), 2)
 
       # Fetch all artifacts
-      artifacts = Enum.map(all_artifact_ids, fn id ->
-        case get_graph_impl().get_node(id) do
-          {:ok, node} -> node_to_artifact(node)
-          _ -> nil
-        end
-      end)
-      |> Enum.reject(&is_nil/1)
+      artifacts =
+        Enum.map(all_artifact_ids, fn id ->
+          case get_graph_impl().get_node(id) do
+            {:ok, node} -> node_to_artifact(node)
+            _ -> nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
 
       # Fetch metadata for all artifacts
-      metadata = Enum.flat_map(all_artifact_ids, fn id ->
-        case get_metadata_for_artifact(id) do
-          {:ok, md} -> md
-          _ -> []
-        end
-      end)
+      metadata =
+        Enum.flat_map(all_artifact_ids, fn id ->
+          case get_metadata_for_artifact(id) do
+            {:ok, md} -> md
+            _ -> []
+          end
+        end)
 
       # Fetch signals for all artifacts
-      signals = Enum.flat_map(all_artifact_ids, fn id ->
-        case get_signals_for_artifact(id) do
-          {:ok, sigs} -> sigs
-          _ -> []
-        end
-      end)
-      |> Enum.uniq_by(&Map.get(&1, :id))
+      signals =
+        Enum.flat_map(all_artifact_ids, fn id ->
+          case get_signals_for_artifact(id) do
+            {:ok, sigs} -> sigs
+            _ -> []
+          end
+        end)
+        |> Enum.uniq_by(&Map.get(&1, :id))
 
       # Collect edges
       edges = collect_all_edges(all_artifact_ids)
 
-      {:ok, %{
-        artifacts: artifacts,
-        metadata: metadata,
-        signals: signals,
-        edges: edges,
-        stats: %{
-          artifact_count: length(artifacts),
-          metadata_count: length(metadata),
-          signal_count: length(signals),
-          edge_count: length(edges)
-        }
-      }}
+      {:ok,
+       %{
+         artifacts: artifacts,
+         metadata: metadata,
+         signals: signals,
+         edges: edges,
+         stats: %{
+           artifact_count: length(artifacts),
+           metadata_count: length(metadata),
+           signal_count: length(signals),
+           edge_count: length(edges)
+         }
+       }}
     rescue
       error ->
         Logger.error("Failed to build evidence graph: #{Exception.message(error)}")
@@ -390,16 +407,18 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
   # ===========================================================================
 
   defp insert_observation_node(subtype, id, content, timestamp) do
-    full_content = Map.merge(content, %{
-      subtype: subtype,
-      epistemic_layer: :observation
-    })
+    full_content =
+      Map.merge(content, %{
+        subtype: subtype,
+        epistemic_layer: :observation
+      })
 
     # Use the EpistemicGraph behaviour implementation
     get_graph_impl().insert_node(
       :observation,
       full_content,
-      confidence: 1.0,  # Observations have high confidence
+      # Observations have high confidence
+      confidence: 1.0,
       entropy: 0.1,
       source: :self_deep,
       context: %{id: id, timestamp: timestamp}
@@ -439,6 +458,7 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
       metadata: Map.get(node.content, :metadata)
     }
   end
+
   defp node_to_artifact(_), do: nil
 
   defp node_to_metadata(%Node{} = node) do
@@ -451,6 +471,7 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
       verification_source: Map.get(node.content, :verification_source)
     }
   end
+
   defp node_to_metadata(_), do: nil
 
   defp node_to_signal(%Node{} = node) do
@@ -463,16 +484,19 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
       requires_interpretation: Map.get(node.content, :requires_interpretation)
     }
   end
+
   defp node_to_signal(_), do: nil
 
   defp expand_artifact_set(_to_visit, visited, 0), do: visited
   defp expand_artifact_set([], visited, _depth), do: visited
+
   defp expand_artifact_set([id | rest], visited, depth) do
     case find_related_artifacts(id) do
       {:ok, related} ->
-        new_ids = related
-        |> Enum.map(&Map.get(&1, :id))
-        |> Enum.reject(&MapSet.member?(visited, &1))
+        new_ids =
+          related
+          |> Enum.map(&Map.get(&1, :id))
+          |> Enum.reject(&MapSet.member?(visited, &1))
 
         new_visited = Enum.reduce(new_ids, visited, &MapSet.put(&2, &1))
         expand_artifact_set(rest ++ new_ids, new_visited, depth - 1)
@@ -489,7 +513,9 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
         _ -> []
       end
     end)
-    |> Enum.uniq_by(fn edge -> {Map.get(edge, :from), Map.get(edge, :to), Map.get(edge, :relation)} end)
+    |> Enum.uniq_by(fn edge ->
+      {Map.get(edge, :from), Map.get(edge, :to), Map.get(edge, :relation)}
+    end)
   end
 
   defp edge_to_map(%Edge{} = edge) do
@@ -501,6 +527,7 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
       metadata: edge.metadata
     }
   end
+
   defp edge_to_map(_), do: %{}
 
   # Get the graph implementation - allows for testing with mocks

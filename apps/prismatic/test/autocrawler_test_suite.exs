@@ -56,10 +56,22 @@ Enum.with_index(test_suites, 1)
   start_time = System.monotonic_time(:millisecond)
 
   # Run test suite
-  {output, exit_code} = System.cmd("mix", ["test", test_file, "--include", "integration", "--include", "performance", "--include", "validation"],
-    stderr_to_stdout: true,
-    env: [{"MIX_ENV", "test"}]
-  )
+  {output, exit_code} =
+    System.cmd(
+      "mix",
+      [
+        "test",
+        test_file,
+        "--include",
+        "integration",
+        "--include",
+        "performance",
+        "--include",
+        "validation"
+      ],
+      stderr_to_stdout: true,
+      env: [{"MIX_ENV", "test"}]
+    )
 
   end_time = System.monotonic_time(:millisecond)
   duration_sec = (end_time - start_time) / 1000
