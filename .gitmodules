@@ -67,3 +67,267 @@
 [submodule "happ"]
 	path = happ
 	url = git@gitlab.com:korczis/happ.git
+[submodule "garden/ApolloCrawler-github-io"]
+	path = garden/ApolloCrawler-github-io
+	url = git@gitlab.com:korczis/ApolloCrawler-github-io.git
+[submodule "garden/Zeus"]
+	path = garden/Zeus
+	url = git@gitlab.com:korczis/Zeus.git
+[submodule "garden/accelerate-repa"]
+	path = garden/accelerate-repa
+	url = git@gitlab.com:korczis/accelerate-repa.git
+[submodule "garden/edna"]
+	path = garden/edna
+	url = git@gitlab.com:korczis/edna.git
+[submodule "garden/microcrawler-couchapp"]
+	path = garden/microcrawler-couchapp
+	url = git@gitlab.com:korczis/microcrawler-couchapp.git
+[submodule "garden/apollo-crawler-extension"]
+	path = garden/apollo-crawler-extension
+	url = git@gitlab.com:korczis/apollo-crawler-extension.git
+[submodule "garden/meilisearch"]
+	path = garden/meilisearch
+	url = git@gitlab.com:korczis/meilisearch.git
+[submodule "garden/microcrawler-crawler-google-com"]
+	path = garden/microcrawler-crawler-google-com
+	url = git@gitlab.com:korczis/microcrawler-crawler-google-com.git
+[submodule "garden/triplex"]
+	path = garden/triplex
+	url = git@gitlab.com:korczis/triplex.git
+[submodule "garden/microcrawler-crawler-xkcd-com"]
+	path = garden/microcrawler-crawler-xkcd-com
+	url = git@gitlab.com:korczis/microcrawler-crawler-xkcd-com.git
+[submodule "garden/phoenix_socket"]
+	path = garden/phoenix_socket
+	url = git@gitlab.com:korczis/phoenix_socket.git
+[submodule "garden/charon"]
+	path = garden/charon
+	url = git@gitlab.com:korczis/charon.git
+[submodule "garden/microcrawler-elixir"]
+	path = garden/microcrawler-elixir
+	url = git@gitlab.com:korczis/microcrawler-elixir.git
+[submodule "garden/chat"]
+	path = garden/chat
+	url = git@gitlab.com:korczis/chat.git
+[submodule "garden/korczis-com"]
+	path = garden/korczis-com
+	url = git@gitlab.com:korczis/korczis-com.git
+[submodule "garden/codecademy"]
+	path = garden/codecademy
+	url = git@gitlab.com:korczis/codecademy.git
+[submodule "garden/clippy-js"]
+	path = garden/clippy-js
+	url = git@gitlab.com:korczis/clippy-js.git
+[submodule "garden/dependable"]
+	path = garden/dependable
+	url = git@gitlab.com:korczis/dependable.git
+[submodule "garden/korczis.gitlab.io"]
+	path = garden/korczis.gitlab.io
+	url = git@gitlab.com:korczis/korczis.gitlab.io.git
+[submodule "garden/the-shit"]
+	path = garden/the-shit
+	url = git@gitlab.com:korczis/the-shit.git
+[submodule "garden/meili_rsex"]
+	path = garden/meili_rsex
+	url = git@gitlab.com:korczis/meili_rsex.git
+[submodule "garden/keep-a-changelog"]
+	path = garden/keep-a-changelog
+	url = git@gitlab.com:korczis/keep-a-changelog.git
+[submodule "garden/distance-calculator"]
+	path = garden/distance-calculator
+	url = git@gitlab.com:korczis/distance-calculator.git
+[submodule "garden/marketing-ideas"]
+	path = garden/marketing-ideas
+	url = git@gitlab.com:korczis/marketing-ideas.git
+[submodule "garden/cluster-kubernetes"]
+	path = garden/cluster-kubernetes
+	url = git@gitlab.com:korczis/cluster-kubernetes.git
+[submodule "garden/corvidae"]
+	path = garden/corvidae
+	url = git@gitlab.com:korczis/corvidae.git
+[submodule "garden/pdf_renderer"]
+	path = garden/pdf_renderer
+	url = git@gitlab.com:korczis/pdf_renderer.git
+[submodule "garden/couchbase-cluster-go"]
+	path = garden/couchbase-cluster-go
+	url = git@gitlab.com:korczis/couchbase-cluster-go.git
+[submodule "garden/couchbase-rs"]
+	path = garden/couchbase-rs
+	url = git@gitlab.com:korczis/couchbase-rs.git
+[submodule "garden/cs-benchmark"]
+	path = garden/cs-benchmark
+	url = git@gitlab.com:korczis/cs-benchmark.git
+[submodule "garden/data-us-atlas"]
+	path = garden/data-us-atlas
+	url = git@gitlab.com:korczis/data-us-atlas.git
+[submodule "garden/dump1090"]
+	path = garden/dump1090
+	url = git@gitlab.com:korczis/dump1090.git
+[submodule "garden/data"]
+	path = garden/data
+	url = git@gitlab.com:korczis/data.git
+[submodule "garden/bevy"]
+	path = garden/bevy
+	url = git@gitlab.com:korczis/bevy.git
+[submodule "garden/optparse-js"]
+	path = garden/optparse-js
+	url = git@gitlab.com:korczis/optparse-js.git
+[submodule "garden/js-libp2p"]
+	path = garden/js-libp2p
+	url = git@gitlab.com:korczis/js-libp2p.git
+[submodule "garden/js-libp2p-websocket-star"]
+	path = garden/js-libp2p-websocket-star
+	url = git@gitlab.com:korczis/js-libp2p-websocket-star.git
+[submodule "garden/fast-js"]
+	path = garden/fast-js
+	url = git@gitlab.com:korczis/fast-js.git
+[submodule "garden/foremost"]
+	path = garden/foremost
+	url = git@gitlab.com:korczis/foremost.git
+[submodule "garden/annasabatova-cz"]
+	path = garden/annasabatova-cz
+	url = git@gitlab.com:korczis/annasabatova-cz.git
+[submodule "garden/happ"]
+	path = garden/happ
+	url = git@gitlab.com:korczis/happ.git
+[submodule "garden/good-csv-loader"]
+	path = garden/good-csv-loader
+	url = git@gitlab.com:korczis/good-csv-loader.git
+[submodule "garden/dj-schnapps"]
+	path = garden/dj-schnapps
+	url = git@gitlab.com:korczis/dj-schnapps.git
+[submodule "garden/microcrawler-crawler-all"]
+	path = garden/microcrawler-crawler-all
+	url = git@gitlab.com:korczis/microcrawler-crawler-all.git
+[submodule "garden/gooddata-fs"]
+	path = garden/gooddata-fs
+	url = git@gitlab.com:korczis/gooddata-fs.git
+[submodule "garden/ts-logger"]
+	path = garden/ts-logger
+	url = git@gitlab.com:korczis/ts-logger.git
+[submodule "garden/gooddata-proxy"]
+	path = garden/gooddata-proxy
+	url = git@gitlab.com:korczis/gooddata-proxy.git
+[submodule "garden/reading"]
+	path = garden/reading
+	url = git@gitlab.com:korczis/reading.git
+[submodule "garden/microcrawler-crawler-news-ycombinator-com"]
+	path = garden/microcrawler-crawler-news-ycombinator-com
+	url = git@gitlab.com:korczis/microcrawler-crawler-news-ycombinator-com.git
+[submodule "garden/gooddata-ruby"]
+	path = garden/gooddata-ruby
+	url = git@gitlab.com:korczis/gooddata-ruby.git
+[submodule "garden/gooddata_connectors_ads"]
+	path = garden/gooddata_connectors_ads
+	url = git@gitlab.com:korczis/gooddata_connectors_ads.git
+[submodule "garden/ares"]
+	path = garden/ares
+	url = git@gitlab.com:korczis/ares.git
+[submodule "garden/gooddata_connectors_downloader_dataxu"]
+	path = garden/gooddata_connectors_downloader_dataxu
+	url = git@gitlab.com:korczis/gooddata_connectors_downloader_dataxu.git
+[submodule "garden/rust"]
+	path = garden/rust
+	url = git@gitlab.com:korczis/rust.git
+[submodule "garden/rustas"]
+	path = garden/rustas
+	url = git@gitlab.com:korczis/rustas.git
+[submodule "garden/redis"]
+	path = garden/redis
+	url = git@gitlab.com:korczis/redis.git
+[submodule "garden/skull"]
+	path = garden/skull
+	url = git@gitlab.com:korczis/skull.git
+[submodule "garden/skull-cpp"]
+	path = garden/skull-cpp
+	url = git@gitlab.com:korczis/skull-cpp.git
+[submodule "garden/google-maps-api-threejs-layer"]
+	path = garden/google-maps-api-threejs-layer
+	url = git@gitlab.com:korczis/google-maps-api-threejs-layer.git
+[submodule "garden/sdk"]
+	path = garden/sdk
+	url = git@gitlab.com:korczis/sdk.git
+[submodule "garden/inotify-cxx"]
+	path = garden/inotify-cxx
+	url = git@gitlab.com:korczis/inotify-cxx.git
+[submodule "garden/rubydns"]
+	path = garden/rubydns
+	url = git@gitlab.com:korczis/rubydns.git
+[submodule "garden/iron-selector"]
+	path = garden/iron-selector
+	url = git@gitlab.com:korczis/iron-selector.git
+[submodule "garden/mimikatz"]
+	path = garden/mimikatz
+	url = git@gitlab.com:korczis/mimikatz.git
+[submodule "garden/jetel"]
+	path = garden/jetel
+	url = git@gitlab.com:korczis/jetel.git
+[submodule "garden/node-native"]
+	path = garden/node-native
+	url = git@gitlab.com:korczis/node-native.git
+[submodule "garden/jetel-modules"]
+	path = garden/jetel-modules
+	url = git@gitlab.com:korczis/jetel-modules.git
+[submodule "garden/past"]
+	path = garden/past
+	url = git@gitlab.com:korczis/past.git
+[submodule "garden/nano"]
+	path = garden/nano
+	url = git@gitlab.com:korczis/nano.git
+[submodule "garden/the-psycho"]
+	path = garden/the-psycho
+	url = git@gitlab.com:korczis/the-psycho.git
+[submodule "garden/server-nixos"]
+	path = garden/server-nixos
+	url = git@gitlab.com:korczis/server-nixos.git
+[submodule "garden/snabbswitch"]
+	path = garden/snabbswitch
+	url = git@gitlab.com:korczis/snabbswitch.git
+[submodule "garden/talkie"]
+	path = garden/talkie
+	url = git@gitlab.com:korczis/talkie.git
+[submodule "garden/twitter-analysis"]
+	path = garden/twitter-analysis
+	url = git@gitlab.com:korczis/twitter-analysis.git
+[submodule "garden/Test-Elixir"]
+	path = garden/Test-Elixir
+	url = git@gitlab.com:korczis/Test-Elixir.git
+[submodule "garden/the-scratch"]
+	path = garden/the-scratch
+	url = git@gitlab.com:korczis/the-scratch.git
+[submodule "garden/reflex"]
+	path = garden/reflex
+	url = git@gitlab.com:korczis/reflex.git
+[submodule "garden/ProgrammingAssignment2"]
+	path = garden/ProgrammingAssignment2
+	url = git@gitlab.com:korczis/ProgrammingAssignment2.git
+[submodule "garden/tiger-geocoder"]
+	path = garden/tiger-geocoder
+	url = git@gitlab.com:korczis/tiger-geocoder.git
+[submodule "garden/tinder-nomics"]
+	path = garden/tinder-nomics
+	url = git@gitlab.com:korczis/tinder-nomics.git
+[submodule "garden/node-webrtc"]
+	path = garden/node-webrtc
+	url = git@gitlab.com:korczis/node-webrtc.git
+[submodule "garden/u-tygra"]
+	path = garden/u-tygra
+	url = git@gitlab.com:korczis/u-tygra.git
+[submodule "garden/maze"]
+	path = garden/maze
+	url = git@gitlab.com:korczis/maze.git
+[submodule "garden/ucl"]
+	path = garden/ucl
+	url = git@gitlab.com:korczis/ucl.git
+[submodule "garden/malina"]
+	path = garden/malina
+	url = git@gitlab.com:korczis/malina.git
+[submodule "garden/wims"]
+	path = garden/wims
+	url = git@gitlab.com:korczis/wims.git
+[submodule "garden/pegjs-loader"]
+	path = garden/pegjs-loader
+	url = git@gitlab.com:korczis/pegjs-loader.git
+[submodule "garden/apollocrawler-com"]
+	path = garden/apollocrawler-com
+	url = git@gitlab.com:korczis/apollocrawler-com.git
