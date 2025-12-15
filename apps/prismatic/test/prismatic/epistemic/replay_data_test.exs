@@ -73,13 +73,15 @@ defmodule Prismatic.Epistemic.ReplayDataTest do
     end
 
     test "detects hash mismatch" do
-      replay_data = %{
-        input_snapshot: %{data: "test"},
-        output_snapshot: %{data: "result"},
-        input_hash: "hash1",
-        output_hash: "hash2",
-        execution_trace: []
+      # Create a real replay_data from Trinity Bridge, then verify
+      original = %{
+        claim: "Test claim for mismatch detection",
+        kuzu_result: %{data: "test"},
+        prolog_result: %{data: "result"},
+        lean4_result: %{}
       }
+
+      replay_data = ReplayData.from_trinity_bridge(original)
 
       result = ReplayData.verify_replay(replay_data)
 
@@ -103,17 +105,19 @@ defmodule Prismatic.Epistemic.ReplayDataTest do
     end
 
     test "includes execution trace in report" do
-      replay_data = %{
-        input_snapshot: %{},
-        output_snapshot: %{},
-        execution_trace: [
-          %{step: 1, action: "test"},
-          %{step: 2, action: "verify"}
-        ],
-        input_hash: "hash1",
-        output_hash: "hash2"
+      # Use a real replay_data struct from Trinity Bridge
+      original = %{
+        claim: "Test",
+        kuzu_result: %{},
+        prolog_result: %{},
+        lean4_result: %{},
+        steps: [
+          %{phase: :kuzu, duration: 100},
+          %{phase: :prolog, duration: 200}
+        ]
       }
 
+      replay_data = ReplayData.from_trinity_bridge(original)
       report = ReplayData.generate_replay_report(replay_data)
 
       assert is_map(report) or is_binary(report)

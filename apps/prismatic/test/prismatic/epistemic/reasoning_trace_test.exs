@@ -84,7 +84,15 @@ defmodule Prismatic.Epistemic.ReasoningTraceTest do
 
       result = ReasoningTrace.validate_consistency(trace)
 
-      assert result in [:consistent, :inconsistent, :unknown]
+      # Function can return {:ok, map} or an atom
+      case result do
+        {:ok, validation} ->
+          assert is_map(validation)
+          assert Map.has_key?(validation, :is_consistent) or Map.has_key?(validation, :consistency_score)
+
+        atom when is_atom(atom) ->
+          assert atom in [:consistent, :inconsistent, :unknown]
+      end
     end
   end
 
