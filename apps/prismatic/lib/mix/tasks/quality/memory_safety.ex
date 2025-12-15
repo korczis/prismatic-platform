@@ -38,6 +38,8 @@ defmodule Mix.Tasks.Quality.MemorySafety do
     ~r{^_build/},
     ~r{/deps/},
     ~r{/_build/},
+    # Exclude legacy garden/ code (archived, not actively maintained)
+    ~r{^garden/},
     # Exclude test files (not production code)
     ~r{^test/},
     ~r{/test/},

@@ -36,6 +36,8 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
     ~r{^_build/},
     ~r{/deps/},
     ~r{/_build/},
+    # Exclude legacy garden/ code (archived, not actively maintained)
+    ~r{^garden/},
     # Exclude quality tools themselves (documentation/examples)
     ~r{lib/mix/tasks/quality},
     ~r{lib/mix/tasks/evolution\.steroids\.ex$},

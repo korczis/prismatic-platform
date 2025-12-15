@@ -57,11 +57,48 @@ if ! MIX_ENV=test mix compile --warnings-as-errors 2>/dev/null; then
 fi
 
 # MANDATORY CHECK 4: All tests pass
-echo -e "${YELLOW}🎯 Running ALL tests...${NC}"
-if ! mix test --max-failures 1 2>/dev/null; then
-    echo -e "${RED}🚨 BLOCKING COMMIT: Test failures detected${NC}"
-    echo -e "${RED}Fix ALL test failures before committing${NC}"
-    exit 1
+# Infrastructure-aware test execution:
+# - Check if Docker services (PostgreSQL, Redis) are running
+# - If services unavailable, exclude integration/e2e/external tests
+# - Always run unit tests
+
+echo -e "${YELLOW}🎯 Checking infrastructure availability...${NC}"
+DOCKER_RUNNING=false
+POSTGRES_READY=false
+REDIS_READY=false
+
+# Check if Docker is running with our services
+if command -v docker >/dev/null 2>&1 && docker ps 2>/dev/null | grep -q "postgres\|timescale"; then
+    DOCKER_RUNNING=true
+    echo -e "${GREEN}✅ Docker PostgreSQL container detected${NC}"
+    # Verify PostgreSQL is actually accepting connections
+    if docker exec -it $(docker ps -qf "name=postgres" 2>/dev/null | head -1) pg_isready -U prismatic 2>/dev/null; then
+        POSTGRES_READY=true
+    fi
+fi
+
+if command -v docker >/dev/null 2>&1 && docker ps 2>/dev/null | grep -q redis; then
+    REDIS_READY=true
+    echo -e "${GREEN}✅ Docker Redis container detected${NC}"
+fi
+
+# Determine test mode
+if [ "$POSTGRES_READY" = true ] && [ "$REDIS_READY" = true ]; then
+    echo -e "${YELLOW}🎯 Running ALL tests (full infrastructure available)...${NC}"
+    if ! mix test --max-failures 3 2>/dev/null; then
+        echo -e "${RED}🚨 BLOCKING COMMIT: Test failures detected${NC}"
+        echo -e "${RED}Fix ALL test failures before committing${NC}"
+        exit 1
+    fi
+else
+    echo -e "${YELLOW}⚠️ Infrastructure not fully available${NC}"
+    echo -e "${YELLOW}🎯 Running unit tests only (excluding integration/e2e/external/requires_db)...${NC}"
+    if ! mix test --exclude integration --exclude e2e --exclude external --exclude requires_db --exclude skip --max-failures 3 2>/dev/null; then
+        echo -e "${RED}🚨 BLOCKING COMMIT: Unit test failures detected${NC}"
+        echo -e "${RED}Fix ALL unit test failures before committing${NC}"
+        exit 1
+    fi
+    echo -e "${YELLOW}⚠️ Note: Integration tests skipped - run 'docker-compose up -d' to test fully${NC}"
 fi
 
 # MANDATORY CHECK 5: Credo strict mode
