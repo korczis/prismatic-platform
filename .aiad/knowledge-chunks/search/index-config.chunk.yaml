@@ -1,0 +1,80 @@
+chunk_metadata:
+  id: garden-search-index-config
+  type: knowledge_chunk
+  domain: search_infrastructure
+  version: "1.0.0"
+  created: "2025-12-15"
+
+title: Meilisearch Index Configuration
+
+index_name: "gists"
+primary_key: "id"
+
+searchable_attributes:
+  order: # Priority order - higher priority first
+    - meta_description
+    - meta_filename
+    - body
+    - meta_language
+    - meta_gist_id
+    - meta_owner
+
+filterable_attributes:
+  - meta_language
+  - meta_language_api
+  - meta_file_type
+  - meta_extension
+  - meta_owner
+  - meta_public
+  - meta_gist_id
+
+sortable_attributes:
+  - meta_filename
+  - meta_indexed_at
+  - meta_created_at
+  - meta_updated_at
+  - meta_file_size
+  - meta_line_count
+  - meta_code_lines
+
+displayed_attributes:
+  - id
+  - meta_gist_id
+  - meta_filename
+  - meta_extension
+  - meta_description
+  - meta_language
+  - meta_language_api
+  - meta_file_type
+  - meta_mime_type
+  - meta_url
+  - meta_raw_url
+  - meta_owner
+  - meta_public
+  - meta_created_at
+  - meta_updated_at
+  - meta_indexed_at
+  - meta_file_size
+  - meta_line_count
+  - meta_code_lines
+  - meta_comment_lines
+  - meta_blank_lines
+  - meta_comments_count
+  - body
+
+ranking_rules:
+  - words # Number of matching words
+  - typo # Typo tolerance
+  - proximity # Distance between matching words
+  - attribute # Attribute importance (searchableAttributes order)
+  - sort # Custom sort
+  - exactness # Exact match bonus
+
+faceting:
+  maxValuesPerFacet: 100
+
+commands:
+  start_meilisearch: "brew services start meilisearch"
+  index_gists: "./scripts/index-gists-meilisearch.sh"
+  check_health: "curl -s http://localhost:7700/health"
+  get_stats: "curl -s http://localhost:7700/indexes/gists/stats | jq ."

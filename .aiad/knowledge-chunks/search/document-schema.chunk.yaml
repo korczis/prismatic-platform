@@ -1,0 +1,117 @@
+chunk_metadata:
+  id: garden-search-document-schema
+  type: knowledge_chunk
+  domain: search_infrastructure
+  version: "1.0.0"
+  created: "2025-12-15"
+
+title: Garden Search Document Schema
+
+structure:
+  convention: "meta_* prefix for metadata, body for content"
+
+fields:
+  # Core identification
+  id:
+    type: string
+    description: "Hash-based deterministic ID (32 chars)"
+    example: "0ZXyFc6-oPYqabalurxZSocv-PWwuvrt"
+
+  meta_gist_id:
+    type: string
+    description: "Original GitHub gist ID"
+
+  meta_filename:
+    type: string
+    description: "File name"
+
+  meta_extension:
+    type: string
+    description: "File extension"
+
+  # Content metadata
+  meta_description:
+    type: string
+    description: "Gist description"
+
+  meta_language:
+    type: string
+    description: "Detected programming language"
+
+  meta_language_api:
+    type: string
+    description: "GitHub API detected language"
+
+  meta_file_type:
+    type: string
+    enum: [code, config, docs, shell, data, web, other]
+    description: "Broader category"
+
+  meta_mime_type:
+    type: string
+    description: "MIME type from API"
+
+  # URLs
+  meta_url:
+    type: string
+    description: "Gist URL"
+
+  meta_raw_url:
+    type: string
+    description: "Raw file URL"
+
+  # Owner/visibility
+  meta_owner:
+    type: string
+    description: "GitHub username"
+
+  meta_public:
+    type: boolean
+    description: "Public visibility"
+
+  # Timestamps
+  meta_created_at:
+    type: string
+    format: ISO8601
+    description: "Creation timestamp"
+
+  meta_updated_at:
+    type: string
+    format: ISO8601
+    description: "Last update timestamp"
+
+  meta_indexed_at:
+    type: string
+    format: ISO8601
+    description: "Indexing timestamp"
+
+  # File metrics
+  meta_file_size:
+    type: integer
+    description: "File size in bytes"
+
+  meta_line_count:
+    type: integer
+    description: "Total line count"
+
+  meta_code_lines:
+    type: integer
+    description: "Non-comment code lines"
+
+  meta_comment_lines:
+    type: integer
+    description: "Comment lines"
+
+  meta_blank_lines:
+    type: integer
+    description: "Blank lines"
+
+  meta_comments_count:
+    type: integer
+    description: "Gist comment count"
+
+  # Body
+  body:
+    type: string
+    max_length: 15000
+    description: "File content"
