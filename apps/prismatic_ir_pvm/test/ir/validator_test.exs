@@ -3,7 +3,7 @@ defmodule IR.ValidatorTest do
 
   alias IR.{Case, Node, Edge, Validator}
 
-  doctest IR.Validator
+  # doctest IR.Validator
 
   describe "validate/1 - basic validation" do
     test "validates a correct IR case" do

@@ -3,7 +3,8 @@ defmodule IR.ArtifactBindingTest do
 
   alias IR.{ArtifactBinding, Case, Node, Edge}
 
-  doctest IR.ArtifactBinding
+  # Doctests disabled - examples use undefined variables (illustrative only)
+  # doctest IR.ArtifactBinding
 
   # === Test Fixtures ===
 

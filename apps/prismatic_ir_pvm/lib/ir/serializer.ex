@@ -76,13 +76,14 @@ defmodule IR.Serializer do
 
   ## Examples
 
-      iex> ir_case = %IR.Case{...}
-      iex> {:ok, json} = IR.Serializer.to_json(ir_case)
-      iex> is_binary(json)
-      true
+      # Convert an IR.Case to JSON
+      ir_case = %IR.Case{id: "case-1", nodes: [], edges: []}
+      {:ok, json} = IR.Serializer.to_json(ir_case)
+      # => {:ok, "{\"id\":\"case-1\",\"nodes\":[],\"edges\":[]}"}
 
-      iex> IR.Serializer.to_json(%{invalid: true})
-      {:error, "Invalid IR.Case struct"}
+      # Invalid input returns error
+      IR.Serializer.to_json(%{invalid: true})
+      # => {:error, "Invalid IR.Case struct"}
   """
   @spec to_json(Case.t()) :: {:ok, String.t()} | {:error, String.t()}
   def to_json(%Case{} = ir_case) do

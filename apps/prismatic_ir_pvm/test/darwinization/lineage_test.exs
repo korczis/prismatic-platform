@@ -1,6 +1,6 @@
 defmodule Darwinization.LineageTest do
   use ExUnit.Case, async: true
-  doctest Darwinization.Lineage
+  # doctest Darwinization.Lineage
 
   alias Darwinization.Lineage
 

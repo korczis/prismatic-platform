@@ -109,13 +109,13 @@ defmodule IR.Linter do
 
   ## Examples
 
-      iex> {:ok, issues} = IR.Linter.lint(ir_case)
-      iex> length(issues)
-      0  # No issues found
+      {:ok, issues} = IR.Linter.lint(ir_case)
+      length(issues)
+      # => 0  # No issues found
 
-      iex> {:ok, issues} = IR.Linter.lint(bad_case)
-      iex> length(issues)
-      3  # 3 issues found
+      {:ok, issues} = IR.Linter.lint(bad_case)
+      length(issues)
+      # => 3  # 3 issues found
 
   ## Performance
 
@@ -132,9 +132,9 @@ defmodule IR.Linter do
 
   ## Examples
 
-      iex> {:ok, issues} = IR.Linter.lint(ir_case, [:naming, :structure])
-      iex> Enum.all?(issues, fn issue -> issue.rule in [:naming, :structure] end)
-      true
+      {:ok, issues} = IR.Linter.lint(ir_case, [:naming, :structure])
+      Enum.all?(issues, fn issue -> issue.rule in [:naming, :structure] end)
+      # => true
 
   ## Returns
 
@@ -159,7 +159,8 @@ defmodule IR.Linter do
 
   ## Examples
 
-      iex> {:ok, issues} = IR.Linter.lint_file("priv/cases/example.json")
+      {:ok, issues} = IR.Linter.lint_file("priv/cases/example.json")
+      # Returns list of issues found
 
   ## Returns
 

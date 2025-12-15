@@ -320,6 +320,9 @@ apps/*/.cache/
 # CUSTOM PROJECT EXCLUSIONS
 # ------------------------------------------------------------------------------
 
+# External project garden (read-only inspiration repos)
+garden/
+
 # Sample data and fixtures
 sample_data/
 fixtures/

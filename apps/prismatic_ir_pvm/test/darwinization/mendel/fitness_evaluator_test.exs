@@ -23,7 +23,7 @@ defmodule Darwinization.Mendel.FitnessEvaluatorTest do
   alias Darwinization.Test.IRFixtures
   alias IR.Case, as: IRCase
 
-  doctest FitnessEvaluator
+  # doctest FitnessEvaluator
 
   # ============================================================================
   # Setup

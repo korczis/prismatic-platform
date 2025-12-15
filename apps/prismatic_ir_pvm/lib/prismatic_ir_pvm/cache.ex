@@ -129,11 +129,12 @@ defmodule PrismaticIrPvm.Cache do
 
   ## Examples
 
-      iex> Cache.fetch(:workflow, "case-123", fn ->
-      ...>   # Expensive database query
-      ...>   CaseStore.get_case!("case-123", "tenant-456")
-      ...> end)
-      %IRCase{}
+      # Fetch with fallback - returns cached value or calls fallback
+      Cache.fetch(:workflow, "case-123", fn ->
+        # Expensive database query
+        CaseStore.get_case!("case-123", "tenant-456")
+      end)
+
   """
   @spec fetch(atom(), term(), (-> term()), non_neg_integer()) :: term()
   def fetch(namespace, key, fallback_fn, ttl \\ @default_ttl) do

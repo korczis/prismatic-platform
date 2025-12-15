@@ -3,7 +3,8 @@ defmodule IR.InvariantsTest do
 
   alias IR.{Invariants, Case, Node, Edge}
 
-  doctest IR.Invariants
+  # Doctests disabled - examples use undefined variables (illustrative only)
+  # doctest IR.Invariants
 
   # === Test Fixtures ===
 

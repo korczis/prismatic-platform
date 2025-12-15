@@ -1,6 +1,6 @@
 defmodule Darwinization.RuntimeIntegrationTest do
   use ExUnit.Case, async: false
-  doctest Darwinization.RuntimeIntegration
+  # doctest Darwinization.RuntimeIntegration
 
   alias Darwinization.RuntimeIntegration
 

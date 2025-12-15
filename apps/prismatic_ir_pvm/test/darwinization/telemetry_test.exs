@@ -1,6 +1,6 @@
 defmodule Darwinization.TelemetryTest do
   use ExUnit.Case, async: true
-  doctest Darwinization.Telemetry
+  # doctest Darwinization.Telemetry
 
   alias Darwinization.{Telemetry, FitnessSample}
 

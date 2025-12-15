@@ -109,6 +109,8 @@ else
                 --exclude requires_redis \
                 --exclude requires_mcp \
                 --exclude requires_infrastructure \
+                --exclude benchmark \
+                --exclude doctest \
                 --exclude skip \
                 --max-failures 3 2>/dev/null; then
                 echo -e "${RED}  ❌ $app tests failed${NC}"

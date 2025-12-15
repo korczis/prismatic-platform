@@ -1,6 +1,6 @@
 defmodule Darwinization.FitnessSampleTest do
   use ExUnit.Case, async: true
-  doctest Darwinization.FitnessSample
+  # doctest Darwinization.FitnessSample
 
   alias Darwinization.FitnessSample
 

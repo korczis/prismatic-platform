@@ -73,17 +73,13 @@ defmodule LLM.MCPRegistry do
 
   ## Examples
 
-      iex> LLM.MCPRegistry.lookup("prismatic-mcp")
-      {:ok, %{
-        "description" => "Prismatic Platform Internal MCP Server",
-        "type" => "http",
-        "enabled" => true,
-        "baseUrl" => "http://localhost:4000/api/mcp",
-        ...
-      }}
+      # Lookup existing server
+      LLM.MCPRegistry.lookup("prismatic-mcp")
+      # => {:ok, %{"description" => "...", "type" => "http", "enabled" => true}}
 
-      iex> LLM.MCPRegistry.lookup("nonexistent-server")
-      :error
+      # Lookup nonexistent server
+      LLM.MCPRegistry.lookup("nonexistent-server")
+      # => :error
   """
   @spec lookup(String.t()) :: {:ok, map()} | :error
   def lookup(server_name) do

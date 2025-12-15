@@ -10,13 +10,14 @@ defmodule PVM.TypeSystemTest do
           id: "fetch",
           op: :http_fetch,
           args: [url: "https://example.com"],
-          registers: %{output: :r0}
+          outputs: [:r0]
         },
         %Instruction{
           id: "parse",
           op: :parse_html,
           args: [html: :r0],
-          registers: %{input: :r0, output: :r1}
+          inputs: [:r0],
+          outputs: [:r1]
         }
       ]
 
@@ -30,13 +31,14 @@ defmodule PVM.TypeSystemTest do
         %Instruction{
           id: "fetch",
           op: :http_fetch,
-          registers: %{output: :r0}
+          outputs: [:r0]
         },
         %Instruction{
           id: "invalid",
           op: :csv_parse,
           args: [csv: :r0],
-          registers: %{input: :r0, output: :r1}
+          inputs: [:r0],
+          outputs: [:r1]
         }
       ]
 
@@ -58,7 +60,7 @@ defmodule PVM.TypeSystemTest do
       instruction = %Instruction{
         op: :http_fetch,
         args: [url: "https://example.com"],
-        registers: %{output: :r0}
+        outputs: [:r0]
       }
 
       assert {:ok, :http_response} = TypeSystem.infer_instruction_type(instruction, %{})
@@ -68,7 +70,8 @@ defmodule PVM.TypeSystemTest do
       instruction = %Instruction{
         op: :transform,
         args: [operation: :map],
-        registers: %{input: :r0, output: :r1}
+        inputs: [:r0],
+        outputs: [:r1]
       }
 
       type_env = %{r0: {:list, :integer}}
@@ -101,19 +104,21 @@ defmodule PVM.TypeSystemTest do
             id: "fetch",
             op: :http_fetch,
             args: [url: "https://example.com"],
-            registers: %{output: :r0}
+            outputs: [:r0]
           },
           %Instruction{
             id: "parse",
             op: :parse_html,
             args: [html: :r0],
-            registers: %{input: :r0, output: :r1}
+            inputs: [:r0],
+            outputs: [:r1]
           },
           %Instruction{
             id: "extract",
             op: :extract_pattern,
             args: [text: :r1, patterns: %{}],
-            registers: %{input: :r1, output: :r2}
+            inputs: [:r1],
+            outputs: [:r2]
           }
         ]
       }

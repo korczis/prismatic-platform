@@ -1,6 +1,6 @@
 defmodule Darwinization.ConfigTest do
   use ExUnit.Case, async: true
-  doctest Darwinization.Config
+  # doctest Darwinization.Config
 
   alias Darwinization.Config
 

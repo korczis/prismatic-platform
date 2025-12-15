@@ -1,9 +1,12 @@
 # .aiad/ - AI-Assisted Development Standard
 
-**Version**: 2.2.0
+**Version**: 2.3.0
 **Status**: Production Ready (ABSOLUTE PERFECTION Achievement)
-**Last Updated**: 2025-12-13
-**Achievement**: 100/100 Quality Score, 13/13 PERFECT domains, 905 QDP eliminated, 285 agents, 138 commands, 37 pipelines, 21 workflows
+**Last Updated**: 2025-12-15
+**Achievement**: 100/100 Quality Score, 13/13 PERFECT domains, 905 QDP eliminated, 289 agents, 144 commands, 37 pipelines, 24 workflows
+
+### Garden Integration (NEW)
+**22 repositories** | **~3,050+ files** | **20+ years history** | **55+ patterns** | **14 extractable components**
 
 ---
 
@@ -38,22 +41,44 @@ It enables:
 .aiad/
 ├── manifest.toml            # Project configuration
 ├── schemas/                 # JSON Schema validation
-├── agents/                  # AI agent specifications (285 agents)
-│   ├── consolidation-architect-v2.agent.md  # 9.4x efficiency
-│   ├── evolution-analyzer-specialist.agent.md
-│   ├── evolution-executor-specialist.agent.md
+├── agents/                  # AI agent specifications (289 agents)
+│   ├── gardener-supreme.agent.md    # Garden orchestrator (NEW)
+│   ├── garden-explorer.agent.md     # Deep exploration (NEW)
+│   ├── garden-extractor.agent.md    # Code extraction (NEW)
+│   ├── garden-analyzer.agent.md     # Pattern analysis (NEW)
+│   ├── consolidation-architect-v2.agent.md
 │   └── ...
-├── commands/                # Slash command definitions (138 commands)
-│   ├── evolve.cmd.md        # Living evolution (v2.0.0)
+├── commands/                # Slash command definitions (144 commands)
+│   ├── gardener.cmd.md      # Garden orchestration (NEW)
+│   ├── garden-*.cmd.md      # Garden operations (NEW)
+│   ├── evolve.cmd.md
 │   └── ...
-├── pipelines/               # Multi-step workflows
+├── workflows/               # Multi-step workflows (24 workflows)
+│   ├── garden-cultivation.workflow.md   # Full cultivation (NEW)
+│   ├── garden-extraction.workflow.md    # Code extraction (NEW)
+│   ├── garden-inspiration.workflow.md   # Pattern discovery (NEW)
+│   └── ...
+├── pipelines/               # Multi-step pipelines (37 pipelines)
 │   └── estimation.pipe.md
-├── patterns/                # Transformation pattern libraries (NEW)
+├── knowledge/               # Knowledge bases
+│   ├── garden-knowledge-base.kb.md  # Garden KB (NEW)
+│   └── ...
+├── patterns/                # Transformation pattern libraries
+│   ├── garden-patterns.library.md   # 55+ patterns (NEW)
 │   ├── unsafe-map-access-transformations.md
 │   └── map-access-safety.md
-├── coordination/            # Squad coordination protocols (NEW)
+├── fragments/               # Reusable prompt fragments
+│   ├── garden-repos.frag.md           # 22 repos catalog (NEW)
+│   ├── garden-search-patterns.frag.md # Search patterns (NEW)
+│   ├── garden-extractable-components.frag.md # Components (NEW)
+│   └── ...
+├── prompts/                 # Prompt templates
+│   ├── garden-inspire.prompt.md     # Inspiration (NEW)
+│   ├── garden-compare.prompt.md     # Comparison (NEW)
+│   └── ...
+├── coordination/            # Squad coordination protocols
 │   └── parallel-squad-deployment.md
-├── quality/                 # QDP enforcement framework (NEW)
+├── quality/                 # QDP enforcement framework
 │   └── qpd-enforcement.md
 ├── policies/                # Quality & security policies
 │   ├── quality.md

@@ -76,11 +76,11 @@ defmodule PrismaticIrPvm.Workflows do
 
   ## Examples
 
-      iex> Workflows.get_workflow("tenant-123", "case-456")
-      %IRCase{...}
+      Workflows.get_workflow("tenant-123", "case-456")
+      # => %IRCase{id: "case-456", ...}
 
-      iex> Workflows.get_workflow("tenant-123", "nonexistent")
-      nil
+      Workflows.get_workflow("tenant-123", "nonexistent")
+      # => nil
   """
   @spec get_workflow(Ecto.UUID.t(), String.t()) :: IRCase.t() | nil
   def get_workflow(tenant_id, case_id) do
