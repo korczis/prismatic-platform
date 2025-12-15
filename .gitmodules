@@ -64,9 +64,6 @@
 [submodule "garden/v6"]
 	path = garden/v6
 	url = git@gitlab.com:korczis/v6.git
-[submodule "happ"]
-	path = happ
-	url = git@gitlab.com:korczis/happ.git
 [submodule "garden/ApolloCrawler-github-io"]
 	path = garden/ApolloCrawler-github-io
 	url = git@gitlab.com:korczis/ApolloCrawler-github-io.git

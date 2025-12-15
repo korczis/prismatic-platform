@@ -422,3 +422,8 @@ garden/prismatic/
 garden/sig/
 garden/simple_geocoder/
 garden/the-rock/
+
+# Garden cloned content (use git submodules for these)
+garden/gists/
+garden/gists-by-language/
+garden/github/
