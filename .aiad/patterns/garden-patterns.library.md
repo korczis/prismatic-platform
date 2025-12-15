@@ -1,9 +1,10 @@
 # Garden Pattern Library
 
-**Version**: 2.0.0
+**Version**: 3.0.0
 **Generated**: 2025-12-15
-**Source**: 22 garden repositories
+**Source**: 109 garden repositories (expanded GitLab portfolio)
 **Total Patterns**: 55+
+**AI-Optimized**: Yes (see AI-PATTERN-INDEX.yaml)
 
 ## Pattern Library Specification
 
