@@ -1,9 +1,10 @@
 # Garden Knowledge Base
 
-**Version**: 2.0.0
+**Version**: 3.0.0
 **Generated**: 2025-12-15
-**Total Repositories**: 22
-**Total Source Files**: ~3,050+
+**Total Repositories**: 109 (expanded from GitLab portfolio)
+**Total Source Files**: ~5,000+
+**Languages**: Elixir, Rust, Go, JavaScript/TypeScript, Ruby, Python
 **History Span**: 20+ years of programming evolution
 **Maintainer**: GARDENER SUPREME
 
@@ -24,36 +25,45 @@ mycelial_connected: true
 
 ## Garden Ecosystem Overview
 
-The garden is a curated collection of 22 repositories representing two decades of software development evolution. It serves as a living reference library for patterns, implementations, and architectural decisions.
+The garden is a curated collection of **109 repositories** representing two decades of software development evolution. It serves as a living reference library for patterns, implementations, and architectural decisions. The ecosystem was significantly expanded on 2025-12-15 with the complete GitLab portfolio.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                    GARDEN ECOSYSTEM                             │
-│                    22 Repositories                              │
+│                    109 Repositories                             │
 ├─────────────────────────────────────────────────────────────────┤
-│  PRODUCTION (2)    │  BETA (8)           │  ARCHIVE (6)        │
-│  ─────────────     │  ─────────────      │  ─────────────      │
-│  • prismatic       │  • code-weaver      │  • prismatic-legacy │
-│  • sig             │  • crisstal         │  • hydra            │
-│                    │  • browser-scout    │  • platform         │
-│                    │  • kuzu-ex          │  • GHT              │
-│                    │  • v6               │  • prism            │
-│                    │  • korczis.github.io│  • psychonautic     │
-│                    │  • grasp            │                     │
-│                    │  • the-con-one      │                     │
+│  TIER 1: PRODUCTION (2)  │  TIER 2: BETA (8+)                  │
+│  ────────────────────    │  ────────────────────               │
+│  • prismatic (AI, 179)   │  • code-weaver (LSP)                │
+│  • sig (OSINT, 770)      │  • crisstal (scraping)              │
+│                          │  • browser-scout (automation)        │
+│                          │  • kuzu-ex (graph DB)                │
+│                          │  • v6 (Rust NIFs)                    │
+│                          │  • grasp (Phoenix)                   │
 ├─────────────────────────────────────────────────────────────────┤
-│  LIBRARIES (4)     │  COMPLETE (3)       │  OTHER (2)          │
-│  ─────────────     │  ─────────────      │  ─────────────      │
-│  • kuzu-ex         │  • simple_geocoder  │  • comtesse (Rust)  │
-│  • browser-scout   │  • job-processor    │  • dispatcher (TS)  │
-│  • dispatcher      │  • prismatic-scrapper│                    │
-│  • simple_geocoder │                     │                     │
+│  TIER 3: LIBRARIES (4+)  │  TIER 4: ARCHIVE (6+)               │
+│  ────────────────────    │  ────────────────────               │
+│  • simple_geocoder       │  • prismatic-legacy (1,302)         │
+│  • job-processor         │  • platform (331)                   │
+│  • dispatcher (TS)       │  • hydra, GHT, prism                │
+├─────────────────────────────────────────────────────────────────┤
+│  TIER 5: GITLAB PORTFOLIO EXPANSION (89 NEW)                   │
+│  ─────────────────────────────────────────────                 │
+│  Categories:                                                    │
+│  • Crawlers: microcrawler-*, apollo-crawler-* (Elixir/JS)      │
+│  • Data: gooddata-*, data-* (Ruby/Elixir)                      │
+│  • Elixir: phoenix_socket, triplex, meili_rsex                 │
+│  • Rust: couchbase-rs, rust                                    │
+│  • Go: couchbase-cluster-go                                    │
+│  • TypeScript: ts-logger, clippy-js                            │
+│  • Infrastructure: cluster-kubernetes, server-nixos            │
+│  • Research: the-psycho, the-scratch, past                     │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Repository Index (22 Repositories)
+## Repository Index (109 Repositories)
 
 ### Tier 1: Production Ready
 
@@ -344,18 +354,20 @@ web:
 
 | Metric | Value | Trend |
 |--------|-------|-------|
-| Total Repositories | 22 | ↑ +10 |
-| Total Source Files | ~3,050 | ↑ +150 |
-| Elixir Files | ~2,900 | ↑ +100 |
-| Patterns Cataloged | 47+ | ↑ +5 |
-| Extractable Components | 12 | ↑ +4 |
+| Total Repositories | 109 | ↑ +87 (GitLab expansion) |
+| Total Source Files | ~5,000+ | ↑ +2,000 estimated |
+| Elixir Files | ~3,500 | ↑ +600 |
+| Other Languages | ~1,500 | Rust, Go, JS/TS, Ruby, Python |
+| Patterns Cataloged | 55+ | ↑ +8 |
+| Extractable Components | 14 | ↑ +2 |
 | Production Ready | 2 | = |
-| Active Development | 8 | ↑ +3 |
-| Libraries | 4 | ↑ +2 |
+| Active Development | 8+ | = |
+| Libraries | 4+ | = |
+| GitLab Portfolio | 89 | NEW |
 
 ---
 
-**Classification**: Knowledge Base v2.0
+**Classification**: Knowledge Base v3.0
 **Doctrine**: Prismatic Neuroevolution
 **Mycelial Status**: CONNECTED
 **Last Sync**: 2025-12-15

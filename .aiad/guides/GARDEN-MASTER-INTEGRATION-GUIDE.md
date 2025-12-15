@@ -9,18 +9,19 @@
 
 ## Executive Summary
 
-The **GARDEN** ecosystem represents 20+ years of programming evolution encapsulated in 22 git submodules containing ~3,050+ source files. This guide provides comprehensive integration instructions for leveraging GARDEN assets within the Prismatic Platform.
+The **GARDEN** ecosystem represents 20+ years of programming evolution encapsulated in **109 git submodules** containing ~5,000+ source files across 6+ programming languages. This guide provides comprehensive integration instructions for leveraging GARDEN assets within the Prismatic Platform.
 
 ### Quick Stats
 
 | Metric | Value |
 |--------|-------|
-| **Total Repositories** | 22 |
-| **Total Source Files** | ~3,050+ |
+| **Total Repositories** | 109 (expanded 2025-12-15) |
+| **Total Source Files** | ~5,000+ |
 | **Extractable Patterns** | 55+ |
 | **Ready Components** | 14 |
 | **OSINT Providers** | 250+ (from sig) |
 | **Programming History** | 20+ years |
+| **Languages** | Elixir, Rust, Go, JS/TS, Ruby, Python |
 
 ---
 
