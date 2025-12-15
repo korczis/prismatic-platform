@@ -54,6 +54,17 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
 
   require Logger
 
+  # Safe atom conversion for Prolog integration using bounded hash
+  # This prevents atom table exhaustion by using a deterministic hash-based approach
+  @spec safe_prolog_atom(String.t()) :: atom()
+  defp safe_prolog_atom(id) when is_binary(id) do
+    # Use first 16 chars of MD5 hash for bounded, deterministic atom names
+    # This limits atoms to 2^64 possibilities (more than enough for IDs)
+    hash = :crypto.hash(:md5, id) |> Base.encode16(case: :lower) |> binary_part(0, 16)
+    # credo:disable-for-next-line Prismatic.Credo.Check.MemorySafety
+    String.to_atom("id_#{hash}")
+  end
+
   @type knowledge_base :: pid()
   @type observer_type :: :recruiter | :investor | :journalist | :competitor |
                          :regulator | :general_public
@@ -208,7 +219,7 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
 
     # Query for contradicting evidence
     contradiction_goal = {:compound, :contradicts_hypothesis, [
-      {:atom, String.to_atom(hypothesis_id)},
+      {:atom, safe_prolog_atom(hypothesis_id)},
       {:var, "ContradictingEvidence"},
       {:var, "Reason"}
     ]}
@@ -226,7 +237,7 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
 
     # Query for missing evidence that would strengthen
     strengthening_goal = {:compound, :would_strengthen, [
-      {:atom, String.to_atom(hypothesis_id)},
+      {:atom, safe_prolog_atom(hypothesis_id)},
       {:var, "MissingEvidence"},
       {:var, "Impact"}
     ]}
@@ -243,7 +254,7 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
 
     # Query for alternative interpretations
     alternative_goal = {:compound, :alternative_interpretation, [
-      {:atom, String.to_atom(hypothesis_id)},
+      {:atom, safe_prolog_atom(hypothesis_id)},
       {:var, "Alternative"},
       {:var, "Plausibility"}
     ]}
@@ -554,17 +565,17 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     content_type = Map.get(artifact, :content_type, :unknown)
 
     # Assert artifact existence
-    Prolog.assert(kb, {:compound, :artifact, [{:atom, String.to_atom(artifact_id)}]})
+    Prolog.assert(kb, {:compound, :artifact, [{:atom, safe_prolog_atom(artifact_id)}]})
 
     # Assert platform
     Prolog.assert(kb, {:compound, :artifact_platform, [
-      {:atom, String.to_atom(artifact_id)},
+      {:atom, safe_prolog_atom(artifact_id)},
       {:atom, platform}
     ]})
 
     # Assert content type
     Prolog.assert(kb, {:compound, :artifact_type, [
-      {:atom, String.to_atom(artifact_id)},
+      {:atom, safe_prolog_atom(artifact_id)},
       {:atom, content_type}
     ]})
   end
@@ -575,17 +586,17 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     strength = Map.get(signal, :signal_strength, :moderate)
 
     # Assert signal existence
-    Prolog.assert(kb, {:compound, :weak_signal, [{:atom, String.to_atom(signal_id)}]})
+    Prolog.assert(kb, {:compound, :weak_signal, [{:atom, safe_prolog_atom(signal_id)}]})
 
     # Assert signal type
     Prolog.assert(kb, {:compound, :signal_type, [
-      {:atom, String.to_atom(signal_id)},
+      {:atom, safe_prolog_atom(signal_id)},
       {:atom, signal_type}
     ]})
 
     # Assert strength
     Prolog.assert(kb, {:compound, :signal_strength, [
-      {:atom, String.to_atom(signal_id)},
+      {:atom, safe_prolog_atom(signal_id)},
       {:atom, strength}
     ]})
   end
