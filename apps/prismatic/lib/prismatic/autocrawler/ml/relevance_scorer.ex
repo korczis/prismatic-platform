@@ -159,7 +159,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   @spec score_relevance(GenServer.server(), map(), query_context()) ::
           {:ok, relevance_result()} | {:error, atom()}
   def score_relevance(scorer, feature_vector, query_context) do
-    GenServer.call(scorer, {:score_relevance, feature_vector, query_context})
+    GenServer.call(scorer, {:score_relevance, feature_vector, query_context}, 10_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   @spec score_batch(GenServer.server(), [{map(), String.t()}], query_context()) ::
           {:ok, [relevance_result()]} | {:error, atom()}
   def score_batch(scorer, page_data, query_context) do
-    GenServer.call(scorer, {:score_batch, page_data, query_context})
+    GenServer.call(scorer, {:score_batch, page_data, query_context}, 30_000)
   end
 
   @doc """
@@ -184,7 +184,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   """
   @spec get_stats(GenServer.server()) :: map()
   def get_stats(scorer) do
-    GenServer.call(scorer, :get_stats)
+    GenServer.call(scorer, :get_stats, 5_000)
   end
 
   @doc """
@@ -530,13 +530,13 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
     dom_features = Map.get(feature_vector, :features, %{}) |> Map.get(:dom_structural, %{})
 
     base_values = [
-      normalize_value(Map.get(text_features, :word_count, 0), feature_stats[:word_count]),
+      normalize_value(Map.get(text_features, :word_count, 0), Map.get(feature_stats, :word_count)),
       normalize_value(
         Map.get(text_features, :readability_score, 50),
-        feature_stats[:readability_score]
+        Map.get(feature_stats, :readability_score)
       ),
-      normalize_value(Map.get(dom_features, :element_count, 0), feature_stats[:element_count]),
-      normalize_value(Map.get(dom_features, :heading_count, 0), feature_stats[:heading_count])
+      normalize_value(Map.get(dom_features, :element_count, 0), Map.get(feature_stats, :element_count)),
+      normalize_value(Map.get(dom_features, :heading_count, 0), Map.get(feature_stats, :heading_count))
     ]
 
     Nx.tensor(base_values)

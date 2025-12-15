@@ -121,7 +121,7 @@ defmodule Prismatic.Autoevolve.RealityArtifacts do
     verification_count = length(verified_artifacts)
 
     trust_score =
-      if length(artifacts) > 0 do
+      if not Enum.empty?(artifacts) do
         verification_count / length(artifacts)
       else
         0.0
@@ -156,7 +156,7 @@ defmodule Prismatic.Autoevolve.RealityArtifacts do
 
   defp verify_gitlab_comment(project, issue_iid, comment_id, artifact) do
     gitlab_config = Application.get_env(:prismatic, :gitlab, %{})
-    token = gitlab_config[:token] || System.get_env("GITLAB_TOKEN")
+    token = Map.get(gitlab_config, :token) || System.get_env("GITLAB_TOKEN")
     base_url = Map.get(gitlab_config, :base_url, "https://gitlab.com/api/v4")
 
     if is_nil(token) do

@@ -163,7 +163,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
   """
   @spec query_similar_patterns(atom(), map()) :: [map()]
   def query_similar_patterns(pattern_type, criteria) do
-    GenServer.call(__MODULE__, {:query_patterns, pattern_type, criteria})
+    GenServer.call(__MODULE__, {:query_patterns, pattern_type, criteria}, 10_000)
   end
 
   @doc """
@@ -184,7 +184,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   # Server Callbacks
@@ -242,7 +242,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
   @impl true
   def handle_cast({:pattern_received, pattern}, state) do
     # Cache received pattern
-    cache_key = {pattern.namespace, pattern.type, pattern[:timestamp] || DateTime.utc_now()}
+    cache_key = {pattern.namespace, pattern.type, Map.get(pattern, :timestamp) || DateTime.utc_now()}
     :ets.insert(state.pattern_cache, {cache_key, pattern})
 
     # Update metrics

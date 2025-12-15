@@ -264,8 +264,8 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapter do
   defp format_messages(messages) do
     Enum.map(messages, fn msg ->
       %{
-        role: to_string(msg[:role] || msg["role"]),
-        content: msg[:content] || msg["content"]
+        role: to_string(Map.get(msg, :role) || Map.get(msg, "role")),
+        content: Map.get(msg, :content) || Map.get(msg, "content")
       }
     end)
   end

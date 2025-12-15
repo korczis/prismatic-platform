@@ -138,7 +138,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
       Enum.reduce(args, {defaults, []}, fn arg, {opts, rem} ->
         cond do
           Map.has_key?(option_patterns, arg) ->
-            {option_patterns[arg].(opts), rem}
+            {Map.get(option_patterns, arg).(opts), rem}
 
           Regex.match?(timeout_pattern, arg) ->
             [_, timeout_str] = Regex.run(timeout_pattern, arg)
@@ -333,14 +333,14 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
     log_to_context(context, "⏱️  Duration: #{result.duration_ms}ms")
     log_to_context(context, "📦 Components reloaded: #{Enum.join(result.components_reloaded, ", ")}")
 
-    if result[:verification_passed] do
+    if Map.get(result, :verification_passed) do
       log_to_context(context, "✅ Post-reload verification: PASSED")
     end
 
-    if options[:verbose] do
+    if Keyword.get(options, :verbose) do
       log_to_context(context, "")
       log_to_context(context, "📊 **Detailed Results:**")
-      log_to_context(context, "   - Snapshot created: #{result[:snapshot_created] || false}")
+      log_to_context(context, "   - Snapshot created: #{Map.get(result, :snapshot_created, false)}")
       log_to_context(context, "   - Trinity Bridge compliance: VERIFIED")
       log_to_context(context, "   - MCP integration: OPERATIONAL")
     end
@@ -427,7 +427,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
     }
 
     if :all in components do
-      component_times[:all]
+      Map.get(component_times, :all)
     else
       Enum.reduce(components, base_time, fn component, acc ->
         acc + Map.get(component_times, component, 1_000)
@@ -486,12 +486,12 @@ defmodule PrismaticWeb.LLM.CLI.Commands.Reload do
     log_to_context(context, "")
     log_to_context(context, "✅ Reload completed successfully!")
 
-    if options[:verbose] do
+    if Keyword.get(options, :verbose) do
       log_to_context(context, "")
       log_to_context(context, "📊 **Performance Metrics:**")
       log_to_context(context, "   - Total duration: #{result.duration_ms}ms")
 
-      if result[:verification_passed] do
+      if Map.get(result, :verification_passed) do
         log_to_context(context, "   - Post-verification: PASSED")
       end
     end

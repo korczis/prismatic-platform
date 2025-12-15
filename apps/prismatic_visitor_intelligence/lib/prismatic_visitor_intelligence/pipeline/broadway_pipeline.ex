@@ -284,7 +284,11 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
       |> Map.put_new(:event_id, generate_event_id())
       |> Map.put_new(:session_id, generate_session_id(event))
       |> Map.update(:timestamp, DateTime.utc_now(), fn ts ->
-        if is_struct(ts, DateTime), do: DateTime.truncate(ts, :second), else: DateTime.utc_now() |> DateTime.truncate(:second)
+        if is_struct(ts, DateTime) do
+          DateTime.truncate(ts, :second)
+        else
+          DateTime.utc_now() |> DateTime.truncate(:second)
+        end
       end)
       |> Map.put_new(:metadata, %{})
       |> Map.put(:processed_at, DateTime.utc_now() |> DateTime.truncate(:second))
@@ -303,8 +307,11 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   end
 
   defp generate_fingerprint(event) do
+    ip_address = Map.get(event, :ip_address, "")
+    user_agent = Map.get(event, :user_agent, "")
+
     fingerprint =
-      :crypto.hash(:sha256, "#{event[:ip_address]}:#{event[:user_agent]}")
+      :crypto.hash(:sha256, "#{ip_address}:#{user_agent}")
       |> Base.encode16(case: :lower)
       |> binary_part(0, 16)
 

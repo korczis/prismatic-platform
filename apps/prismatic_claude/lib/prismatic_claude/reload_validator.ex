@@ -252,7 +252,9 @@ defmodule PrismaticClaude.ReloadValidator do
     start_time = System.monotonic_time(:millisecond)
 
     results = Enum.map(check_types, fn check_type ->
-      if elapsed_time = System.monotonic_time(:millisecond) - start_time > timeout do
+      elapsed_time = System.monotonic_time(:millisecond) - start_time
+
+      if elapsed_time > timeout do
         create_check_result(check_type, :failed, :error,
           "Validation timeout after #{elapsed_time}ms", nil)
       else
@@ -433,17 +435,18 @@ defmodule PrismaticClaude.ReloadValidator do
     if Process.alive?(reload_process) do
       case run_runtime_checks() do
         {:ok, _} ->
-          # Use timer for non-blocking wait instead of Process.sleep
-          :timer.sleep(interval)
-          monitor_reload_process(reload_process, interval, max_errors, 0)
+          # Use non-blocking timer for better concurrency
+          Process.send_after(self(), {:continue_monitoring, reload_process, interval, max_errors, 0}, interval)
+          :ok
 
         {:error, _reason} ->
           new_error_count = error_count + 1
           if new_error_count >= max_errors do
             {:error, :too_many_runtime_errors}
           else
-            :timer.sleep(interval)
-            monitor_reload_process(reload_process, interval, max_errors, new_error_count)
+            msg = {:continue_monitoring, reload_process, interval, max_errors, new_error_count}
+            Process.send_after(self(), msg, interval)
+            :ok
           end
       end
     else
@@ -473,7 +476,7 @@ defmodule PrismaticClaude.ReloadValidator do
 
   defp validate_memory_usage(_components, _opts) do
     memory_info = :erlang.memory()
-    total_mb = div(memory_info[:total], 1_024 * 1_024)
+    total_mb = div(Keyword.get(memory_info, :total, 0), 1_024 * 1_024)
 
     if total_mb < 1024 do  # Less than 1GB
       create_check_result("Memory Usage", :passed, :info,
@@ -568,7 +571,7 @@ defmodule PrismaticClaude.ReloadValidator do
   defp validate_snapshot_integrity(snapshot) do
     if snapshot && is_map(snapshot) do
       create_check_result("Snapshot Integrity", :passed, :info,
-        "Snapshot is valid", %{timestamp: snapshot[:timestamp]})
+        "Snapshot is valid", %{timestamp: Map.get(snapshot, :timestamp)})
     else
       create_check_result("Snapshot Integrity", :failed, :error,
         "Snapshot is invalid or missing", nil)

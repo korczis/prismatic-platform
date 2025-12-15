@@ -952,7 +952,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
               <% end %>
               
     <!-- Recommended Actions -->
-              <%= if @session.recommended_actions && length(@session.recommended_actions) > 0 do %>
+              <%= if @session.recommended_actions && not Enum.empty?(@session.recommended_actions) do %>
                 <div>
                   <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
                     Recommended Actions
@@ -1009,7 +1009,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                           />
                         </svg>
                         <span class="text-sm text-gray-600 dark:text-gray-400">
-                          {@session.geo[:city]}, {@session.geo[:country]}
+                          {Map.get(@session.geo, :city)}, {Map.get(@session.geo, :country)}
                         </span>
                       </div>
                     <% end %>

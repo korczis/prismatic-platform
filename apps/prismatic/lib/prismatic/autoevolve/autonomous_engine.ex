@@ -132,7 +132,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   """
   @spec start_evolution(pid()) :: :ok | {:error, term()}
   def start_evolution(pid \\ __MODULE__) do
-    GenServer.call(pid, :start_evolution, :infinity)
+    GenServer.call(pid, :start_evolution, 60_000)
   end
 
   @doc """
@@ -140,7 +140,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   """
   @spec stop_evolution(pid()) :: :ok
   def stop_evolution(pid \\ __MODULE__) do
-    GenServer.call(pid, :stop_evolution)
+    GenServer.call(pid, :stop_evolution, 30_000)
   end
 
   @doc """
@@ -148,7 +148,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   """
   @spec emergency_stop(pid(), String.t()) :: :ok
   def emergency_stop(pid \\ __MODULE__, reason \\ "Emergency stop activated") do
-    GenServer.call(pid, {:emergency_stop, reason})
+    GenServer.call(pid, {:emergency_stop, reason}, 60_000)
   end
 
   @doc """
@@ -156,7 +156,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   """
   @spec get_status(pid()) :: map()
   def get_status(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_status)
+    GenServer.call(pid, :get_status, 5_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   """
   @spec get_audit_trail(pid()) :: [map()]
   def get_audit_trail(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_audit_trail)
+    GenServer.call(pid, :get_audit_trail, 10_000)
   end
 
   @doc """
@@ -173,7 +173,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   """
   @spec subscribe(pid(), pid()) :: :ok
   def subscribe(pid \\ __MODULE__, observer_pid \\ self()) do
-    GenServer.call(pid, {:subscribe, observer_pid})
+    GenServer.call(pid, {:subscribe, observer_pid}, 5_000)
   end
 
   @doc """
@@ -181,7 +181,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   """
   @spec update_config(pid(), map()) :: :ok
   def update_config(pid \\ __MODULE__, config_updates) do
-    GenServer.call(pid, {:update_config, config_updates})
+    GenServer.call(pid, {:update_config, config_updates}, 10_000)
   end
 
   # ============================================================================
@@ -821,7 +821,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     mock_issue = %{
       id: "cycle-#{cycle_state.cycle_id}",
       title: "Autonomous Evolution Cycle",
-      project_path: engine_state.config.gitlab_config[:project_id] || "unknown"
+      project_path: Map.get(engine_state.config.gitlab_config, :project_id) || "unknown"
     }
 
     # Create writeback context
@@ -958,7 +958,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     end
   end
 
-  defp get_current_quality_score_safe() do
+  defp get_current_quality_score_safe do
     # Get real quality score with fallback
     {:ok, score} = QualityGates.get_current_quality_score()
     score
