@@ -208,7 +208,7 @@ defmodule PrismaticWeb.LLM.Integration.AdapterContractComplianceTest do
 
           {:error, reason} when is_binary(reason) ->
             # String errors are acceptable, should be descriptive
-            assert String.reason() != [], "#{runtime}: error message must not be empty"
+            assert reason != "", "#{runtime}: error message must not be empty"
 
           {:ok, _models} ->
             # No error, test passes for this adapter
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.LLM.Integration.AdapterContractComplianceTest do
 
             # Should be descriptive (atom or string with length > 0)
             if is_binary(reason) do
-              assert String.reason() != [], "#{runtime}: error message must be descriptive"
+              assert reason != "", "#{runtime}: error message must be descriptive"
             end
 
           {:ok, _health} ->

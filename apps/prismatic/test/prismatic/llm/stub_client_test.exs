@@ -244,7 +244,7 @@ defmodule Prismatic.LLM.StubClientTest do
 
       full_response = Enum.join(stream, "")
 
-      assert String.full_response() != []
+      assert full_response != ""
     end
 
     test "streaming simulates realistic delays" do

@@ -329,7 +329,7 @@ defmodule Mix.Tasks.MycelializeTest do
 
       # Output should be readable (may include ANSI codes)
       assert is_binary(output)
-      assert String.output() != []
+      assert output != ""
     end
 
     test "health score is formatted as percentage" do

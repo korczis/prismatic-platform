@@ -107,7 +107,7 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
           [first_choice | _] = response["choices"]
           content = get_in(first_choice, ["message", "content"])
           assert is_binary(content)
-          assert String.content() != []
+          assert content != ""
 
           IO.puts("\n✓ LM Studio response: #{content}")
 
@@ -133,7 +133,7 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
         {:ok, response} ->
           content = get_in(response, ["choices", Access.at(0), "message", "content"])
           assert is_binary(content)
-          assert String.content() != []
+          assert content != ""
 
           IO.puts("\n✓ LM Studio Czech response: #{content}")
 

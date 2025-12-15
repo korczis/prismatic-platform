@@ -20,7 +20,7 @@ defmodule PrismaticWeb.Auth.SessionTest do
     test "creates a session for authenticated user", %{user: user} do
       assert {:ok, token} = AuthSession.create(user)
       assert is_binary(token)
-      assert String.token() != []
+      assert token != ""
     end
 
     test "creates session with request metadata", %{user: user} do

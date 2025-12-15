@@ -80,7 +80,7 @@ defmodule PrismaticWeb.LLM.Client.OllamaOpenAITest do
 
           assert {:ok, response} = result
           assert is_binary(response)
-          assert String.response() != []
+          assert response != ""
 
         {:error, _} ->
           # Ollama not running, skip test

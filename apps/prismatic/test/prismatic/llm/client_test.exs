@@ -9,7 +9,7 @@ defmodule Prismatic.LLM.ClientTest do
       {:ok, response, usage} = Client.run(:local, "Hello, how are you?")
 
       assert is_binary(response)
-      assert String.response() != []
+      assert response != ""
 
       assert is_map(usage)
       assert Map.has_key?(usage, :input_tokens)

@@ -191,7 +191,7 @@ defmodule Mix.Tasks.Healing.StatusTest do
 
       # Should not crash and should provide some output
       assert is_binary(output)
-      assert String.output() != []
+      assert output != ""
     end
 
     test "handles service unavailable scenarios" do
@@ -270,7 +270,7 @@ defmodule Mix.Tasks.Healing.StatusTest do
 
       # Should contain a timestamp that's between before and after
       # (This is a basic sanity check that current data is being shown)
-      assert String.output() != []
+      assert output != ""
 
       # If we can parse any timestamps from the output, they should be recent
       # This is a general check that the command produces current data
@@ -305,7 +305,7 @@ defmodule Mix.Tasks.Healing.StatusTest do
 
       # All calls should succeed
       Enum.each(results, fn output ->
-        assert String.output() != []
+        assert output != ""
         assert output =~ ~r/(Status|Warning|Healing)/i
       end)
     end

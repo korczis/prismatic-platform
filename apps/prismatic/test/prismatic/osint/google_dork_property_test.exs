@@ -281,7 +281,7 @@ defmodule Prismatic.OSINT.GoogleDorkPropertyTest do
         # Should only contain valid variable names (if any)
         for var <- result do
           assert is_binary(var)
-          assert String.var() != []
+          assert var != ""
         end
       end
     end
@@ -346,7 +346,7 @@ defmodule Prismatic.OSINT.GoogleDorkPropertyTest do
         # All results should be non-empty strings
         for var <- result do
           assert is_binary(var)
-          assert String.var() != []
+          assert var != ""
         end
       end
     end

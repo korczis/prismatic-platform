@@ -228,7 +228,7 @@ defmodule PrismaticBlackboard.PropertyTest do
         string_repr = Builder.to_string(builder)
 
         assert is_binary(string_repr)
-        assert String.string_repr() != []
+        assert string_repr != ""
       end
     end
 

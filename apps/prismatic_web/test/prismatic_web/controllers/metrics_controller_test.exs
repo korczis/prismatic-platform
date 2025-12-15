@@ -95,7 +95,7 @@ defmodule PrismaticWeb.MetricsControllerTest do
       response_body = response(conn, 200)
 
       # Should return some metrics data, not empty
-      assert String.response_body() != []
+      assert response_body != ""
 
       # Should be valid text (no binary data)
       assert String.valid?(response_body)

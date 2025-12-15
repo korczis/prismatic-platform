@@ -406,7 +406,7 @@ defmodule Prismatic.Orchestrator.CrossComponentIntegrationTest do
 
       # Step 4: Visualization
       ascii_viz = DAGRenderer.render_ascii(composed_jobs)
-      assert String.ascii_viz() != []
+      assert ascii_viz != ""
 
       # Step 5: Execution
       state = %{

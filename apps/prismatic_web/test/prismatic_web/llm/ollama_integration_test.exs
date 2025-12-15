@@ -114,7 +114,7 @@ defmodule PrismaticWeb.LLM.OllamaIntegrationTest do
           [first_choice | _] = response["choices"]
           content = get_in(first_choice, ["message", "content"])
           assert is_binary(content)
-          assert String.content() != []
+          assert content != ""
 
           IO.puts("\n✓ Ollama response: #{content}")
 

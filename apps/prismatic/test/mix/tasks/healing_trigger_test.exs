@@ -179,7 +179,7 @@ defmodule Mix.Tasks.Healing.TriggerTest do
 
       # Should complete without errors
       assert is_binary(output)
-      assert String.output() != []
+      assert output != ""
     end
 
     test "integrates with health integration" do
@@ -350,7 +350,7 @@ defmodule Mix.Tasks.Healing.TriggerTest do
 
       # All should succeed
       Enum.each(results, fn output ->
-        assert String.output() != []
+        assert output != ""
         assert output =~ ~r/(trigger|healing)/i
       end)
     end
@@ -367,7 +367,7 @@ defmodule Mix.Tasks.Healing.TriggerTest do
 
       # Should reference the reason for auditing
       assert is_binary(output)
-      assert String.output() != []
+      assert output != ""
     end
 
     test "logs healing enablement changes" do
@@ -382,8 +382,8 @@ defmodule Mix.Tasks.Healing.TriggerTest do
         end)
 
       # Both operations should provide confirmation for audit purposes
-      assert String.enable_output() != []
-      assert String.disable_output() != []
+      assert enable_output != ""
+      assert disable_output != ""
     end
   end
 end

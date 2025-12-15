@@ -80,7 +80,7 @@ defmodule PrismaticWeb.LLM.Client.LMStudioOpenAITest do
 
           assert {:ok, response} = result
           assert is_binary(response)
-          assert String.response() != []
+          assert response != ""
 
         {:error, _} ->
           # LM Studio not running, skip test

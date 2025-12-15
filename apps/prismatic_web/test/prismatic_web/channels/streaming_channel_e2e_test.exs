@@ -59,7 +59,7 @@ defmodule PrismaticWeb.StreamingChannelE2ETest do
 
       # Step 4: Verify response quality
       assert is_binary(response)
-      assert String.response() != []
+      assert response != ""
 
       # Step 5: Verify usage tracking
       assert is_map(usage)

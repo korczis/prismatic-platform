@@ -307,7 +307,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLinesTest do
 
       assert is_binary(moduledoc)
       # Moduledoc should exist (content may vary based on Credo formatting)
-      assert String.moduledoc() != []
+      assert moduledoc != ""
     end
 
     test "check has explanation" do

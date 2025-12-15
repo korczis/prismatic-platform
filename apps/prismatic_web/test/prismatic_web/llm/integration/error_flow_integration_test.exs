@@ -283,7 +283,7 @@ defmodule PrismaticWeb.LLM.Integration.ErrorFlowIntegrationTest do
 
           {:error, reason} when is_binary(reason) ->
             # String errors should be descriptive (not empty)
-            assert String.reason() != [], "#{runtime}: error message must not be empty"
+            assert reason != "", "#{runtime}: error message must not be empty"
 
             # Should not contain implementation details like stack traces
             refute String.contains?(reason, "lib/"),

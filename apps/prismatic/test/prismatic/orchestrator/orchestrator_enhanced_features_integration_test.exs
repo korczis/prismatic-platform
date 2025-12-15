@@ -167,11 +167,11 @@ defmodule Prismatic.Orchestrator.EnhancedFeaturesIntegrationTest do
       mermaid_with_metadata = DAGRenderer.render_mermaid(jobs, show_metadata: true)
 
       # All should render successfully
-      assert String.ascii() != []
-      assert String.ascii_compact() != []
-      assert String.ascii_with_metadata() != []
-      assert String.mermaid() != []
-      assert String.mermaid_with_metadata() != []
+      assert ascii != ""
+      assert ascii_compact != ""
+      assert ascii_with_metadata != ""
+      assert mermaid != ""
+      assert mermaid_with_metadata != ""
 
       # Compact should be shorter than full
       assert String.length(ascii_compact) < String.length(ascii)
