@@ -141,12 +141,12 @@ defmodule Prismatic.Catch.RAG do
 
   defp format_retrieved_doc(hit) do
     %{
-      evidence_id: hit["id"],
-      text: hit["extracted_text"] || "",
-      type: hit["type"],
-      source_url: hit["source_url"],
-      metadata: hit["meta"] || %{},
-      score: hit["_rankingScore"]
+      evidence_id: Map.get(hit, "id"),
+      text: Map.get(hit, "extracted_text", ""),
+      type: Map.get(hit, "type"),
+      source_url: Map.get(hit, "source_url"),
+      metadata: Map.get(hit, "meta", %{}),
+      score: Map.get(hit, "_rankingScore")
     }
   end
 

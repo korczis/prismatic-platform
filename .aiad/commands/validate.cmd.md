@@ -16,7 +16,7 @@ command-spec:
   id: "validate"
   name: "/validate"
   version: "1.0.0"
-  agent: "unknown"
+  agent: "quality-gates-specialist"
 
   invocation:
     prefix: "/"
@@ -46,7 +46,7 @@ command-spec:
 
 ## Agent Association
 
-This command invokes the **unknown** agent, which provides:
+This command invokes the **quality-gates-specialist** agent, which provides:
 - Strategic execution capabilities
 - Expert domain knowledge
 - Coordinated multi-agent workflows

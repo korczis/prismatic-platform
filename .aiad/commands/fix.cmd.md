@@ -16,7 +16,7 @@ command-spec:
   id: "fix"
   name: "/fix"
   version: "1.0.0"
-  agent: "unknown"
+  agent: "fix-specialist"
 
   invocation:
     prefix: "/"
@@ -41,7 +41,7 @@ command-spec:
 
 ## Agent Association
 
-This command invokes the **unknown** agent, which provides:
+This command invokes the **fix-specialist** agent, which provides:
 - Strategic execution capabilities
 - Expert domain knowledge
 - Coordinated multi-agent workflows

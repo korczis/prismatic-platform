@@ -23,19 +23,19 @@ defmodule PrismaticWeb.Transcendental.QuantumCoordinator do
   end
 
   def get_state(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_state)
+    GenServer.call(pid, :get_state, 5_000)
   end
 
   def establish_entanglement(pid \\ __MODULE__, agent1, agent2) do
-    GenServer.call(pid, {:establish_entanglement, agent1, agent2})
+    GenServer.call(pid, {:establish_entanglement, agent1, agent2}, 10_000)
   end
 
   def coordinate_agents(pid \\ __MODULE__, agent_list) do
-    GenServer.call(pid, {:coordinate_agents, agent_list})
+    GenServer.call(pid, {:coordinate_agents, agent_list}, 10_000)
   end
 
   def measure_coherence(pid \\ __MODULE__) do
-    GenServer.call(pid, :measure_coherence)
+    GenServer.call(pid, :measure_coherence, 5_000)
   end
 
   def collapse_quantum_state(pid \\ __MODULE__, measurement) do

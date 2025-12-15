@@ -63,15 +63,15 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 5_000)
   end
 
   def sync_societies do
@@ -83,19 +83,19 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   def create_society(society_params) do
-    GenServer.call(__MODULE__, {:create_society, society_params})
+    GenServer.call(__MODULE__, {:create_society, society_params}, 10_000)
   end
 
   def distribute_task(task_params) do
-    GenServer.call(__MODULE__, {:distribute_task, task_params})
+    GenServer.call(__MODULE__, {:distribute_task, task_params}, 10_000)
   end
 
   def coordinate_collaboration(collaboration_params) do
-    GenServer.call(__MODULE__, {:coordinate_collaboration, collaboration_params})
+    GenServer.call(__MODULE__, {:coordinate_collaboration, collaboration_params}, 15_000)
   end
 
   def get_society_recommendations do
-    GenServer.call(__MODULE__, :get_society_recommendations)
+    GenServer.call(__MODULE__, :get_society_recommendations, 5_000)
   end
 
   # Server Implementation

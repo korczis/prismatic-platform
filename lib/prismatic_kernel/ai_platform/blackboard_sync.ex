@@ -29,15 +29,15 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   end
 
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 5_000)
   end
 
   def sync_knowledge_base do
@@ -49,15 +49,15 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   end
 
   def sync_agent_knowledge(agent_id, knowledge_data) do
-    GenServer.call(__MODULE__, {:sync_agent_knowledge, agent_id, knowledge_data})
+    GenServer.call(__MODULE__, {:sync_agent_knowledge, agent_id, knowledge_data}, 10_000)
   end
 
   def get_knowledge_for_agent(agent_id) do
-    GenServer.call(__MODULE__, {:get_knowledge_for_agent, agent_id})
+    GenServer.call(__MODULE__, {:get_knowledge_for_agent, agent_id}, 5_000)
   end
 
   def create_knowledge_frame(frame_data) do
-    GenServer.call(__MODULE__, {:create_knowledge_frame, frame_data})
+    GenServer.call(__MODULE__, {:create_knowledge_frame, frame_data}, 10_000)
   end
 
   # Server Implementation

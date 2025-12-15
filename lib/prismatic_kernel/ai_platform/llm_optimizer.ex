@@ -26,15 +26,15 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   end
 
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 5_000)
   end
 
   def sync_providers do
@@ -46,7 +46,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   end
 
   def get_optimal_provider(task_type, requirements \\ %{}) do
-    GenServer.call(__MODULE__, {:get_optimal_provider, task_type, requirements})
+    GenServer.call(__MODULE__, {:get_optimal_provider, task_type, requirements}, 5_000)
   end
 
   def report_provider_performance(provider, performance_data) do
@@ -54,7 +54,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   end
 
   def get_provider_recommendations do
-    GenServer.call(__MODULE__, :get_provider_recommendations)
+    GenServer.call(__MODULE__, :get_provider_recommendations, 5_000)
   end
 
   # Server Implementation

@@ -30,15 +30,15 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   end
 
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 5_000)
   end
 
   def sync_with_prompt_ide do
@@ -54,7 +54,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   end
 
   def analyze_prompt_performance(prompt_id) do
-    GenServer.call(__MODULE__, {:analyze_prompt_performance, prompt_id})
+    GenServer.call(__MODULE__, {:analyze_prompt_performance, prompt_id}, 10_000)
   end
 
   # Server Implementation

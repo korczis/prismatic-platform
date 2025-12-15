@@ -25,11 +25,11 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
   end
 
   def get_state(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_state)
+    GenServer.call(pid, :get_state, 5_000)
   end
 
   def synthesize_wisdom(pid \\ __MODULE__, time_context) do
-    GenServer.call(pid, {:synthesize_wisdom, time_context})
+    GenServer.call(pid, {:synthesize_wisdom, time_context}, 10_000)
   end
 
   def integrate_past_event(pid \\ __MODULE__, event_data) do
@@ -41,15 +41,15 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
   end
 
   def project_future_scenario(pid \\ __MODULE__, scenario_params) do
-    GenServer.call(pid, {:project_future_scenario, scenario_params})
+    GenServer.call(pid, {:project_future_scenario, scenario_params}, 10_000)
   end
 
   def analyze_causality(pid \\ __MODULE__, event_chain) do
-    GenServer.call(pid, {:analyze_causality, event_chain})
+    GenServer.call(pid, {:analyze_causality, event_chain}, 10_000)
   end
 
   def measure_temporal_coherence(pid \\ __MODULE__) do
-    GenServer.call(pid, :measure_temporal_coherence)
+    GenServer.call(pid, :measure_temporal_coherence, 5_000)
   end
 
   # GenServer Callbacks

@@ -34,7 +34,7 @@ defmodule PrismaticWeb.Transcendental.OmniscientCore do
   end
 
   def get_state(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_state)
+    GenServer.call(pid, :get_state, 5_000)
   end
 
   def achieve_omniscience(pid \\ __MODULE__) do
@@ -58,7 +58,7 @@ defmodule PrismaticWeb.Transcendental.OmniscientCore do
   end
 
   def get_omniscience_metrics(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_omniscience_metrics)
+    GenServer.call(pid, :get_omniscience_metrics, 5_000)
   end
 
   # GenServer Callbacks

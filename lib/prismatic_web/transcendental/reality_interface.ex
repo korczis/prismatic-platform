@@ -24,23 +24,23 @@ defmodule PrismaticWeb.Transcendental.RealityInterface do
   end
 
   def get_state(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_state)
+    GenServer.call(pid, :get_state, 5_000)
   end
 
   def modify_reality(pid \\ __MODULE__, modification_spec) do
-    GenServer.call(pid, {:modify_reality, modification_spec})
+    GenServer.call(pid, {:modify_reality, modification_spec}, 10_000)
   end
 
   def transcend_constraint(pid \\ __MODULE__, constraint_id) do
-    GenServer.call(pid, {:transcend_constraint, constraint_id})
+    GenServer.call(pid, {:transcend_constraint, constraint_id}, 10_000)
   end
 
   def validate_reality_coherence(pid \\ __MODULE__) do
-    GenServer.call(pid, :validate_reality_coherence)
+    GenServer.call(pid, :validate_reality_coherence, 5_000)
   end
 
   def revert_modification(pid \\ __MODULE__, modification_id) do
-    GenServer.call(pid, {:revert_modification, modification_id})
+    GenServer.call(pid, {:revert_modification, modification_id}, 5_000)
   end
 
   # GenServer Callbacks

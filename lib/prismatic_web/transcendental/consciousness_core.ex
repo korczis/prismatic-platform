@@ -28,15 +28,15 @@ defmodule PrismaticWeb.Transcendental.ConsciousnessCore do
   end
 
   def get_state(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_state)
+    GenServer.call(pid, :get_state, 5_000)
   end
 
   def observe_reality(pid \\ __MODULE__, reality_layer) do
-    GenServer.call(pid, {:observe_reality, reality_layer})
+    GenServer.call(pid, {:observe_reality, reality_layer}, 5_000)
   end
 
   def evolve_awareness(pid \\ __MODULE__) do
-    GenServer.call(pid, :evolve_awareness)
+    GenServer.call(pid, :evolve_awareness, 5_000)
   end
 
   def integrate_paradigm(pid \\ __MODULE__, paradigm_data) do

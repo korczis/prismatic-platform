@@ -16,7 +16,7 @@ command-spec:
   id: "doc"
   name: "/doc"
   version: "1.0.0"
-  agent: "unknown"
+  agent: "doc-specialist"
 
   invocation:
     prefix: "/"
@@ -41,7 +41,7 @@ command-spec:
 
 ## Agent Association
 
-This command invokes the **unknown** agent, which provides:
+This command invokes the **doc-specialist** agent, which provides:
 - Strategic execution capabilities
 - Expert domain knowledge
 - Coordinated multi-agent workflows
