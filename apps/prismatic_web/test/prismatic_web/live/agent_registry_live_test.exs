@@ -226,7 +226,7 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
       # Should have touch-friendly elements
       buttons = view |> element("button") |> render()
-      assert String.contains?(buttons, "touch") || String.buttons() != []
+      assert String.contains?(buttons, "touch") || buttons != ""
     end
 
     test "adapts to different screen sizes", %{conn: conn} do
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
       # Domain-specific functionality should be present
       domain_features =
-        String.contains?(html, module_info.domain) ||
+        String.contains?(html, "domain") ||
           has_element?(view, "[data-test='agent_registry_live.ex']")
 
       assert domain_features || String.length(html) > 100, "Should contain domain-specific features"

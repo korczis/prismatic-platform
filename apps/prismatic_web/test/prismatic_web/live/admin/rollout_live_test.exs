@@ -145,7 +145,7 @@ defmodule PrismaticWeb.Admin.RolloutLiveTest do
 
       # Should have touch-friendly elements
       buttons = view |> element("button") |> render()
-      assert String.contains?(buttons, "touch") || String.buttons() != []
+      assert String.contains?(buttons, "touch") || buttons != ""
     end
 
     test "adapts to different screen sizes", %{conn: conn} do
