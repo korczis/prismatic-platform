@@ -88,6 +88,10 @@ defmodule Prismatic.Credo.Check.ProcessSleepInLib do
   use Credo.Check,
     base_priority: :high,
     category: :warning,
+    param_defaults: [
+      allow_in_tests: true,
+      exclude_paths: ["test/", "priv/", "config/"]
+    ],
     explanations: [
       check: """
       Process.sleep/1 blocks the calling process, which can cause deadlocks.

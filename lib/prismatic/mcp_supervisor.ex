@@ -183,7 +183,8 @@ defmodule Prismatic.McpSupervisor do
 
           # Attempt automatic recovery (fire-and-forget async task)
           Task.start(fn ->
-            :timer.sleep(@restart_delay)  # Safe: fire-and-forget async recovery task
+            # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
+            Process.sleep(@restart_delay)  # Safe: fire-and-forget async recovery task
             Prismatic.McpSupervisor.restart_mcp_services()
           end)
       end

@@ -56,7 +56,17 @@ defmodule Prismatic.Credo.Check.UnsafeMapAccess do
     exclude_paths: ["test/", "priv/"]
   ]
 
-  use Credo.Check, category: :warning, base_priority: :high
+  use Credo.Check,
+    category: :warning,
+    base_priority: :high,
+    param_defaults: [
+      safe_variable_patterns: ~w(
+        assigns params opts options socket conn context meta config
+        keyword attrs properties attributes settings env
+        headers query_params path_params body_params
+      ),
+      exclude_paths: ["test/", "priv/"]
+    ]
 
   alias Credo.Check.Params
   alias Credo.IssueMeta

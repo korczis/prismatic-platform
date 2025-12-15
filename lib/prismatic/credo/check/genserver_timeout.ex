@@ -60,6 +60,9 @@ defmodule Prismatic.Credo.Check.GenServerTimeout do
   use Credo.Check,
     base_priority: :high,
     category: :warning,
+    param_defaults: [
+      exclude_paths: ["test/"]
+    ],
     explanations: [
       check: """
       GenServer.call/2 without explicit timeout can cause deadlocks.

@@ -58,6 +58,9 @@ defmodule Prismatic.Credo.Check.ImplMissing do
   use Credo.Check,
     base_priority: :low,
     category: :readability,
+    param_defaults: [
+      behaviors: [:GenServer, :Supervisor, :GenStage, :Application, :Task]
+    ],
     explanations: [
       check: """
       Callback functions should have @impl true annotations.
