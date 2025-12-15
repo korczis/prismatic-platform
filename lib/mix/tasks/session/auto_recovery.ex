@@ -124,7 +124,7 @@ defmodule Mix.Tasks.Session.AutoRecovery do
     # Step 1: Detect issues (2-3 minutes max)
     issues = detect_session_issues()
 
-    if length(issues) == 0 do
+    if Enum.empty?(issues) do
       Mix.shell().info("✅ No session issues detected - system healthy")
       %{success: true, issues_found: 0, actions_taken: []}
     else
@@ -185,7 +185,7 @@ defmodule Mix.Tasks.Session.AutoRecovery do
 
     recommendations = generate_recovery_recommendations(assessment_data)
 
-    if length(recommendations) > 0 do
+    if not Enum.empty?(recommendations) do
       Mix.shell().info("\n🔮 Recommendations:")
       Enum.each(recommendations, fn rec ->
         Mix.shell().info("   • #{rec}")
@@ -340,7 +340,7 @@ defmodule Mix.Tasks.Session.AutoRecovery do
       {output, 0} ->
         changes = String.split(String.trim(output), "\n") |> Enum.reject(&(&1 == ""))
         cond do
-          length(changes) == 0 -> 100
+          Enum.empty?(changes) -> 100
           length(changes) < 5 -> 80
           length(changes) < 15 -> 60
           true -> 40
@@ -729,7 +729,7 @@ defmodule Mix.Tasks.Session.AutoRecovery do
       recommendations
     end
 
-    if length(recommendations) == 0 do
+    if Enum.empty?(recommendations) do
       ["Session recovery system is well configured"]
     else
       recommendations

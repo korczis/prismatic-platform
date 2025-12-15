@@ -193,7 +193,7 @@ defmodule Prismatic.CrossDomain.WorkflowEngine do
   @spec get_workflow_status(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_workflow_status(workflow_id) do
     case lookup_workflow(workflow_id) do
-      {:ok, pid} -> {:ok, GenServer.call(pid, :get_status)}
+      {:ok, pid} -> {:ok, GenServer.call(pid, :get_status, 5_000)}
       error -> error
     end
   end

@@ -144,7 +144,7 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
   """
   @spec get_stats(GenServer.server()) :: map()
   def get_stats(worker) do
-    GenServer.call(worker, :get_stats)
+    GenServer.call(worker, :get_stats, 5_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
   """
   @spec get_status(GenServer.server()) :: map()
   def get_status(worker) do
-    GenServer.call(worker, :get_status)
+    GenServer.call(worker, :get_status, 5_000)
   end
 
   @doc """

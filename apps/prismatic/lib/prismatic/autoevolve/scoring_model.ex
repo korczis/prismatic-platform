@@ -891,7 +891,7 @@ defmodule Prismatic.Autoevolve.ScoringModel do
     confidence_factors = [description_quality | confidence_factors]
 
     # Labels quality
-    labels_quality = if length(issue.labels) > 0, do: 0.2, else: 0.05
+    labels_quality = if not Enum.empty?(issue.labels), do: 0.2, else: 0.05
     confidence_factors = [labels_quality | confidence_factors]
 
     # Context data quality

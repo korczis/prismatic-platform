@@ -241,7 +241,7 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   """
   @spec estimate_coverage(test_spec(), map()) :: {:ok, map()}
   def estimate_coverage(test_spec, module_spec) do
-    GenServer.call(__MODULE__, {:estimate_coverage, test_spec, module_spec})
+    GenServer.call(__MODULE__, {:estimate_coverage, test_spec, module_spec}, 10_000)
   end
 
   @doc """
@@ -249,7 +249,7 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   # ============================================================================
@@ -995,7 +995,7 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
         setup: "{:ok, pid} = #{module_name}.start_link([])",
         assertions: [
           "assert Process.alive?(pid)",
-          "assert {:ok, _} = GenServer.call(pid, :get_state)",
+          "assert {:ok, _} = GenServer.call(pid, :get_state, 5_000)",
           "assert :ok = GenServer.stop(pid)"
         ],
         tags: [:contract, :genserver],

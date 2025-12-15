@@ -182,7 +182,7 @@ defmodule PrismaticWeb.LLM.CLI.Session do
       "  #{IO.ANSI.green()}#{IO.ANSI.bright()}✓ #{IO.ANSI.reset()}Connected to #{format_backend_name(name)} at #{host}"
     )
 
-    if length(models) > 0 do
+    if not Enum.empty?(models) do
       IO.puts("  #{IO.ANSI.faint()}#{length(models)} model(s) available#{IO.ANSI.reset()}")
     end
 

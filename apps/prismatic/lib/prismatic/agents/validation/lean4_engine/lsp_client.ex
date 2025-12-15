@@ -79,7 +79,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
   """
   @spec initialize(GenServer.server()) :: :ok | {:error, term()}
   def initialize(client) do
-    GenServer.call(client, :initialize)
+    GenServer.call(client, :initialize, 30_000)
   end
 
   @doc """

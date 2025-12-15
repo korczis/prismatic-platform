@@ -191,7 +191,7 @@ defmodule Prismatic.Performance.Patterns.AsyncQueue do
   """
   @spec get_stats(atom()) :: map()
   def get_stats(name) do
-    GenServer.call(via_tuple(name), :get_stats)
+    GenServer.call(via_tuple(name), :get_stats, 5_000)
   end
 
   @doc """

@@ -411,7 +411,7 @@ defmodule Prismatic.Autoevolve.FormalTypes do
       end
 
     errors =
-      if length(plan.failure_criteria) == 0 do
+      if Enum.empty?(plan.failure_criteria) do
         ["Must specify failure criteria" | errors]
       else
         errors

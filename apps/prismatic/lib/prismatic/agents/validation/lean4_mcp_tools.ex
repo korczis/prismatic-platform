@@ -443,7 +443,7 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
   end
 
   defp handle_get_stats(_params, lean4_agent) do
-    case GenServer.call(lean4_agent, :health_check) do
+    case GenServer.call(lean4_agent, :health_check, 5_000) do
       {:ok, health} ->
         {:ok,
          %{

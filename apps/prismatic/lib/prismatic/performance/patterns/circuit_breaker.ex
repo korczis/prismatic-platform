@@ -195,7 +195,7 @@ defmodule Prismatic.Performance.Patterns.CircuitBreaker do
   """
   @spec get_state(circuit_name()) :: state()
   def get_state(name) do
-    GenServer.call(via_tuple(name), :get_state)
+    GenServer.call(via_tuple(name), :get_state, 5_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule Prismatic.Performance.Patterns.CircuitBreaker do
   """
   @spec get_stats(circuit_name()) :: map()
   def get_stats(name) do
-    GenServer.call(via_tuple(name), :get_stats)
+    GenServer.call(via_tuple(name), :get_stats, 5_000)
   end
 
   @doc """

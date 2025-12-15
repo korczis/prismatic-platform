@@ -72,7 +72,7 @@ defmodule Prismatic.Healing.WarningStore do
   """
   @spec get_warning(String.t()) :: {:ok, runtime_warning()} | {:error, :not_found}
   def get_warning(id) do
-    GenServer.call(__MODULE__, {:get_warning, id})
+    GenServer.call(__MODULE__, {:get_warning, id}, 5_000)
   end
 
   @doc """
@@ -89,7 +89,7 @@ defmodule Prismatic.Healing.WarningStore do
   @spec update_status(String.t(), warning_status(), map()) ::
           {:ok, runtime_warning()} | {:error, term()}
   def update_status(id, status, attrs \\ %{}) do
-    GenServer.call(__MODULE__, {:update_status, id, status, attrs})
+    GenServer.call(__MODULE__, {:update_status, id, status, attrs}, 10_000)
   end
 
   @doc """
@@ -155,7 +155,7 @@ defmodule Prismatic.Healing.WarningStore do
   """
   @spec get_stats() :: {:ok, map()} | {:error, term()}
   def get_stats do
-    result = GenServer.call(__MODULE__, :get_stats)
+    result = GenServer.call(__MODULE__, :get_stats, 5_000)
     {:ok, result}
   rescue
     _ -> {:error, :not_running}
@@ -168,7 +168,7 @@ defmodule Prismatic.Healing.WarningStore do
   """
   @spec cleanup_old_warnings(non_neg_integer()) :: {:ok, non_neg_integer()}
   def cleanup_old_warnings(days_old \\ 30) do
-    GenServer.call(__MODULE__, {:cleanup, days_old})
+    GenServer.call(__MODULE__, {:cleanup, days_old}, 30_000)
   end
 
   # GenServer Implementation

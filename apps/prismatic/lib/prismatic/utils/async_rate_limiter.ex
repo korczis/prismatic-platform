@@ -107,7 +107,7 @@ defmodule Prismatic.Utils.AsyncRateLimiter do
   """
   @spec acquire_token(source_name()) :: :ok | {:error, :rate_limited | :circuit_open}
   def acquire_token(source_name) do
-    GenServer.call(registry_name(source_name), :acquire_token)
+    GenServer.call(registry_name(source_name), :acquire_token, 5_000)
   end
 
   @doc """
@@ -123,7 +123,7 @@ defmodule Prismatic.Utils.AsyncRateLimiter do
   """
   @spec get_status(source_name()) :: rate_limit_config()
   def get_status(source_name) do
-    GenServer.call(registry_name(source_name), :get_status)
+    GenServer.call(registry_name(source_name), :get_status, 5_000)
   end
 
   @doc """
@@ -131,7 +131,7 @@ defmodule Prismatic.Utils.AsyncRateLimiter do
   """
   @spec reset(source_name()) :: :ok
   def reset(source_name) do
-    GenServer.call(registry_name(source_name), :reset)
+    GenServer.call(registry_name(source_name), :reset, 10_000)
   end
 
   # Server Implementation

@@ -156,7 +156,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
   defp handle_models(state) do
     models = Map.get(state.backend_info, :models) || []
 
-    if length(models) > 0 do
+    if not Enum.empty?(models) do
       IO.puts(
         "\n  #{IO.ANSI.yellow()}Available models for #{format_backend(state.backend_info.name)}:#{IO.ANSI.reset()}"
       )
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
   defp handle_history(state) do
     messages = Enum.reject(state.messages, &(&1.role == :system))
 
-    if length(messages) > 0 do
+    if not Enum.empty?(messages) do
       IO.puts("\n  #{IO.ANSI.yellow()}Conversation history:#{IO.ANSI.reset()}\n")
 
       Enum.each(messages, fn msg ->

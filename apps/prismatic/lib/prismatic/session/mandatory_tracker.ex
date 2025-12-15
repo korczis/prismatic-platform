@@ -79,7 +79,7 @@ defmodule Prismatic.Session.MandatoryTracker do
         {:error, :tracker_not_found}
 
       pid ->
-        GenServer.call(pid, {:track_action, action, metadata})
+        GenServer.call(pid, {:track_action, action, metadata}, 10_000)
     end
   end
 
@@ -93,7 +93,7 @@ defmodule Prismatic.Session.MandatoryTracker do
         {:error, :tracker_not_found}
 
       pid ->
-        GenServer.call(pid, {:complete_session, summary})
+        GenServer.call(pid, {:complete_session, summary}, 30_000)
     end
   end
 
@@ -106,7 +106,7 @@ defmodule Prismatic.Session.MandatoryTracker do
         {:error, :tracker_not_found}
 
       pid ->
-        GenServer.call(pid, :get_status)
+        GenServer.call(pid, :get_status, 5_000)
     end
   end
 

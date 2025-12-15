@@ -1707,7 +1707,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
       <% end %>
       
     <!-- Recent Events (from PubSub) -->
-      <%= if length(@recent_visitors) > 0 do %>
+      <%= if not Enum.empty?(@recent_visitors) do %>
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 mb-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Recent Events</span>
@@ -1800,7 +1800,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <% end %>
         </div>
       <% else %>
-        <%= if @visitor_connections.count == 0 && length(@recent_visitors) == 0 do %>
+        <%= if @visitor_connections.count == 0 && Enum.empty?(@recent_visitors) do %>
           <div class="text-center py-4">
             <%= if @tile_state.loading do %>
               <svg class="animate-spin mx-auto h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24">

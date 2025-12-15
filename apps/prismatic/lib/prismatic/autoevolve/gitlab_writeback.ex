@@ -275,7 +275,7 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
         else: ""
 
     commits_text =
-      if length(context.commits) > 0 do
+      if not Enum.empty?(context.commits) do
         commits_list = Enum.join(context.commits, ", ")
         "**COMMITS**: #{commits_list}\n"
       else

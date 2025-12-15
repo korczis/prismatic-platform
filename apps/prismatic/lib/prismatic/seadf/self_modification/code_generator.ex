@@ -264,7 +264,7 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   """
   @spec get_templates() :: {:ok, map()}
   def get_templates do
-    GenServer.call(__MODULE__, :get_templates)
+    GenServer.call(__MODULE__, :get_templates, 5_000)
   end
 
   @doc """
@@ -272,7 +272,7 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   # ============================================================================
@@ -875,7 +875,7 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
         params: [:pid],
         body:
           quote do
-            GenServer.call(pid, :get_status)
+            GenServer.call(pid, :get_status, 5_000)
           end,
         spec: "get_status(pid()) :: map()"
       }

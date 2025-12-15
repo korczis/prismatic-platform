@@ -62,14 +62,14 @@ defmodule Prismatic.Healing.WarningAggregator do
   Get recent warnings for analysis.
   """
   def get_warnings(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_warnings, opts})
+    GenServer.call(__MODULE__, {:get_warnings, opts}, 10_000)
   end
 
   @doc """
   Get warning statistics.
   """
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -83,7 +83,7 @@ defmodule Prismatic.Healing.WarningAggregator do
   Enable/disable self-healing triggers.
   """
   def set_self_healing(enabled) do
-    GenServer.call(__MODULE__, {:set_self_healing, enabled})
+    GenServer.call(__MODULE__, {:set_self_healing, enabled}, 5_000)
   end
 
   # GenServer implementation

@@ -63,7 +63,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   def sync_document(document_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:sync_document, document_type, opts})
+    GenServer.call(__MODULE__, {:sync_document, document_type, opts}, 30_000)
   end
 
   def learn_pattern(pattern_data) do

@@ -258,7 +258,7 @@ defmodule Prismatic.Autoevolve.IssueScanner do
     # Skip assigned issues unless explicitly requested
     Enum.filter(issues, fn issue ->
       assignees = issue["assignees"] || []
-      length(assignees) == 0
+      Enum.empty?(assignees)
     end)
   end
 
@@ -533,7 +533,7 @@ defmodule Prismatic.Autoevolve.IssueScanner do
         # Skip short words
         |> Enum.filter(&(String.length(&1) > 3))
 
-      if length(title_words) > 0 do
+      if not Enum.empty?(title_words) do
         search_query = Enum.join(title_words, " ")
 
         case GitLabClient.search_issues(gitlab_config, %{

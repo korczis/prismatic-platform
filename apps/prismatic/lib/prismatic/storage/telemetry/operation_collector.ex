@@ -122,7 +122,7 @@ defmodule Prismatic.Storage.Telemetry.OperationCollector do
   """
   @spec get_metrics() :: map()
   def get_metrics do
-    GenServer.call(:prismatic_telemetry_collector, :get_metrics)
+    GenServer.call(:prismatic_telemetry_collector, :get_metrics, 5_000)
   end
 
   ## Server Callbacks

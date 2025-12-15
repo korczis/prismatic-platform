@@ -156,7 +156,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   """
   @spec register_pattern(map()) :: {:ok, String.t()} | {:error, term()}
   def register_pattern(pattern_spec) do
-    GenServer.call(__MODULE__, {:register_pattern, pattern_spec})
+    GenServer.call(__MODULE__, {:register_pattern, pattern_spec}, 10_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   """
   @spec unregister_pattern(String.t()) :: :ok | {:error, term()}
   def unregister_pattern(pattern_id) do
-    GenServer.call(__MODULE__, {:unregister_pattern, pattern_id})
+    GenServer.call(__MODULE__, {:unregister_pattern, pattern_id}, 5_000)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   """
   @spec set_pattern_enabled(String.t(), boolean()) :: :ok | {:error, term()}
   def set_pattern_enabled(pattern_id, enabled) do
-    GenServer.call(__MODULE__, {:set_pattern_enabled, pattern_id, enabled})
+    GenServer.call(__MODULE__, {:set_pattern_enabled, pattern_id, enabled}, 5_000)
   end
 
   @doc """
@@ -204,7 +204,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   """
   @spec get_matches(keyword()) :: {:ok, [pattern_match()]}
   def get_matches(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_matches, opts})
+    GenServer.call(__MODULE__, {:get_matches, opts}, 10_000)
   end
 
   @doc """
@@ -212,7 +212,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   """
   @spec get_patterns() :: {:ok, [pattern_spec()]}
   def get_patterns do
-    GenServer.call(__MODULE__, :get_patterns)
+    GenServer.call(__MODULE__, :get_patterns, 5_000)
   end
 
   @doc """
@@ -220,7 +220,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -228,7 +228,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 10_000)
   end
 
   # ============================================================================

@@ -208,7 +208,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   """
   @spec get_stats(GenServer.server()) :: map()
   def get_stats(ledger) do
-    GenServer.call(ledger, :get_stats)
+    GenServer.call(ledger, :get_stats, 5_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   @spec export_evidence_chain(GenServer.server(), String.t(), keyword()) ::
           {:ok, map()} | {:error, atom()}
   def export_evidence_chain(ledger, evidence_id, opts \\ []) do
-    GenServer.call(ledger, {:export_evidence_chain, evidence_id, opts})
+    GenServer.call(ledger, {:export_evidence_chain, evidence_id, opts}, 30_000)
   end
 
   @doc """

@@ -634,7 +634,7 @@ defmodule PrismaticCer.Storage.SearchIntelligence do
       String.contains?(company_name, term)
     end)
 
-    if length(query_terms) > 0, do: matches / length(query_terms), else: 0.0
+    if not Enum.empty?(query_terms), do: matches / length(query_terms), else: 0.0
   end
 
   defp calculate_content_relevance(hit, query_terms) do

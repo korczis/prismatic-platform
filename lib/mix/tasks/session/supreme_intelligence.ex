@@ -187,7 +187,7 @@ defmodule Mix.Tasks.Session.SupremeIntelligence do
     Mix.shell().info("   Quality Score: #{state.quality.score}/100")
     Mix.shell().info("   Rigidity Score: #{state.rigidity_score}/100")
 
-    if length(state.health.issues) > 0 do
+    if not Enum.empty?(state.health.issues) do
       Mix.shell().info("\n⚠️  Health Issues Detected:")
       Enum.each(state.health.issues, fn issue ->
         Mix.shell().info("   • #{issue}")
@@ -247,7 +247,7 @@ defmodule Mix.Tasks.Session.SupremeIntelligence do
 
     %{
       actions_taken: healing_actions,
-      success: length(healing_actions) > 0,
+      success: not Enum.empty?(healing_actions),
       session_health_improvement: calculate_health_improvement(healing_actions)
     }
   end
@@ -306,7 +306,7 @@ defmodule Mix.Tasks.Session.SupremeIntelligence do
       checks: validation_checks,
       failed: failed_validations,
       success_rate: success_rate,
-      rigidity_maintained: length(failed_validations) == 0,
+      rigidity_maintained: Enum.empty?(failed_validations),
       recommendations: generate_validation_recommendations(failed_validations)
     }
   end
@@ -356,7 +356,7 @@ defmodule Mix.Tasks.Session.SupremeIntelligence do
       {output, 0} ->
         changes = String.split(String.trim(output), "\n") |> Enum.reject(&(&1 == ""))
         cond do
-          length(changes) == 0 -> 100  # Clean repo
+          Enum.empty?(changes) -> 100  # Clean repo
           length(changes) < 5 -> 80    # Few changes
           length(changes) < 15 -> 60   # Some changes
           true -> 40                   # Many changes
@@ -408,7 +408,7 @@ defmodule Mix.Tasks.Session.SupremeIntelligence do
   # Utility Functions
 
   defp calculate_health_score(health_checks) do
-    if length(health_checks) > 0 do
+    if not Enum.empty?(health_checks) do
       Enum.sum(health_checks) / length(health_checks)
     else
       0
@@ -751,7 +751,7 @@ defmodule Mix.Tasks.Session.SupremeIntelligence do
 
   defp format_result(%{success: true}), do: "✅ SUCCESS"
   defp format_result(%{success: false}), do: "❌ FAILED"
-  defp format_result(%{actions_taken: actions}) when length(actions) > 0, do: "✅ #{length(actions)} actions completed"
+  defp format_result(%{actions_taken: actions}) when actions != [], do: "✅ #{length(actions)} actions completed"
   defp format_result(_), do: "✅ COMPLETED"
 end
 

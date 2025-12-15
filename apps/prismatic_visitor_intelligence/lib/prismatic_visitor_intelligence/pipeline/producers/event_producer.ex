@@ -95,7 +95,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.Producers.EventProducer do
 
     new_state = %{state | demand: remaining_demand, buffer: new_buffer}
 
-    if length(events) > 0 do
+    if not Enum.empty?(events) do
       new_metrics = update_emitted_metrics(new_state.metrics, length(events))
       emit_demand_telemetry(length(events), remaining_demand)
       {:noreply, events, %{new_state | metrics: new_metrics}}
@@ -152,7 +152,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.Producers.EventProducer do
 
     new_state = %{state | buffer: final_buffer, demand: remaining_demand}
 
-    if length(to_emit) > 0 do
+    if not Enum.empty?(to_emit) do
       new_metrics = update_emitted_metrics(new_state.metrics, length(to_emit))
       {:noreply, to_emit, %{new_state | metrics: new_metrics}}
     else

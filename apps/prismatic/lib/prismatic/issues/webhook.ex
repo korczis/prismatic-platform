@@ -147,7 +147,7 @@ defmodule Prismatic.Issues.Webhook do
   """
   @spec get_config() :: map()
   def get_config do
-    GenServer.call(__MODULE__, :get_config)
+    GenServer.call(__MODULE__, :get_config, 5_000)
   end
 
   @doc """
@@ -155,7 +155,7 @@ defmodule Prismatic.Issues.Webhook do
   """
   @spec update_config(map()) :: :ok
   def update_config(new_config) do
-    GenServer.call(__MODULE__, {:update_config, new_config})
+    GenServer.call(__MODULE__, {:update_config, new_config}, 10_000)
   end
 
   @doc """

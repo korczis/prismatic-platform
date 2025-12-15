@@ -147,7 +147,7 @@ defmodule Mix.Tasks.Cer.Audit do
   end
 
   defp determine_mode(options) do
-    IO.inspect(options, label: "DEBUG: parsed options")
+    Logger.debug("DEBUG: parsed options: #{inspect(options)}")
 
     cond do
       Map.has_key?(options, :ico) -> :supplier_vetting

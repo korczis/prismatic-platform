@@ -327,7 +327,8 @@ defmodule Prismatic.Orchestrator.IntegrationDAGReplayTest do
 
         {:error, :inconsistent, details} ->
           # Log details for debugging
-          IO.inspect(details, label: "Inconsistency details")
+          require Logger
+          Logger.debug("Inconsistency details: #{inspect(details)}")
           # Allow inconsistencies due to parallel execution timing
           assert true
       end

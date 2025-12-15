@@ -115,8 +115,9 @@ defmodule Mix.Tasks.Qdp.Monitor do
       end
     end
 
-    :timer.sleep(30_000)
-    continuous_loop(opts)
+    # Use non-blocking timer for better performance
+    Process.send_after(self(), {:continue_loop, opts}, 30_000)
+    :ok
   end
 
   defp generate_report(opts) do

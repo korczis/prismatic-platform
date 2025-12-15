@@ -142,21 +142,21 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
   Get current healing status across all domains.
   """
   def get_healing_status do
-    GenServer.call(__MODULE__, :get_healing_status)
+    GenServer.call(__MODULE__, :get_healing_status, 5_000)
   end
 
   @doc """
   Force escalation to system evolution (bypass normal escalation).
   """
   def escalate_to_evolution(reason) do
-    GenServer.call(__MODULE__, {:escalate_to_evolution, reason})
+    GenServer.call(__MODULE__, {:escalate_to_evolution, reason}, 60_000)
   end
 
   @doc """
   Emergency stop all healing operations.
   """
   def emergency_stop(reason) do
-    GenServer.call(__MODULE__, {:emergency_stop, reason})
+    GenServer.call(__MODULE__, {:emergency_stop, reason}, 60_000)
   end
 
   @doc """
@@ -170,14 +170,14 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
   Get escalation recommendations for current system state.
   """
   def get_escalation_recommendations do
-    GenServer.call(__MODULE__, :get_escalation_recommendations)
+    GenServer.call(__MODULE__, :get_escalation_recommendations, 10_000)
   end
 
   @doc """
   Reset circuit breaker and resume healing operations.
   """
   def reset_circuit_breaker do
-    GenServer.call(__MODULE__, :reset_circuit_breaker)
+    GenServer.call(__MODULE__, :reset_circuit_breaker, 10_000)
   end
 
   # GenServer Implementation

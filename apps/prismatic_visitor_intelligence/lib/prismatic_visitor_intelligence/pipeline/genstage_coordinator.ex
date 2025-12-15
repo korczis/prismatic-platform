@@ -116,7 +116,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.GenStageCoordinator do
 
     successful = Enum.filter(results, &match?({:ok, _}, &1))
 
-    if length(successful) > 0 do
+    if not Enum.empty?(successful) do
       {:ok, Enum.map(successful, fn {:ok, r} -> r end)}
     else
       {:error, :all_enrichments_failed}

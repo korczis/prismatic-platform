@@ -308,7 +308,7 @@ defmodule Prismatic.Agents.Eliminator do
   @impl PrismaticCore.Behaviour.Agent
   @spec get_capabilities(term()) :: {:ok, term()} | {:error, term()}
   def get_capabilities(agent) do
-    GenServer.call(agent, :get_capabilities)
+    GenServer.call(agent, :get_capabilities, 5_000)
   end
 
   @doc """
@@ -318,7 +318,7 @@ defmodule Prismatic.Agents.Eliminator do
   @impl PrismaticCore.Behaviour.Agent
   @spec health_check(term()) :: term()
   def health_check(agent) do
-    GenServer.call(agent, :health_check)
+    GenServer.call(agent, :health_check, 5_000)
   end
 
   @doc """
@@ -328,7 +328,7 @@ defmodule Prismatic.Agents.Eliminator do
   @impl PrismaticCore.Behaviour.Agent
   @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(agent) do
-    GenServer.call(agent, :get_status)
+    GenServer.call(agent, :get_status, 5_000)
   end
 
   # Private Functions - Lifecycle Execution

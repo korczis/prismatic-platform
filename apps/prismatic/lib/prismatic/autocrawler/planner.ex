@@ -177,7 +177,7 @@ defmodule Prismatic.AutoCrawler.Planner do
   """
   @spec get_next_url(GenServer.server()) :: {:ok, String.t(), url_metadata()} | {:empty}
   def get_next_url(planner) do
-    GenServer.call(planner, :get_next_url)
+    GenServer.call(planner, :get_next_url, 10_000)
   end
 
   @doc """
@@ -192,7 +192,7 @@ defmodule Prismatic.AutoCrawler.Planner do
   """
   @spec mark_completed(GenServer.server(), String.t(), crawl_result()) :: :ok
   def mark_completed(planner, url, result) do
-    GenServer.call(planner, {:mark_completed, url, result})
+    GenServer.call(planner, {:mark_completed, url, result}, 10_000)
   end
 
   @doc """
@@ -200,7 +200,7 @@ defmodule Prismatic.AutoCrawler.Planner do
   """
   @spec mark_failed(GenServer.server(), String.t(), String.t()) :: :ok
   def mark_failed(planner, url, error_reason) do
-    GenServer.call(planner, {:mark_failed, url, error_reason})
+    GenServer.call(planner, {:mark_failed, url, error_reason}, 10_000)
   end
 
   @doc """
@@ -208,7 +208,7 @@ defmodule Prismatic.AutoCrawler.Planner do
   """
   @spec get_stats(GenServer.server()) :: map()
   def get_stats(planner) do
-    GenServer.call(planner, :get_stats)
+    GenServer.call(planner, :get_stats, 5_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule Prismatic.AutoCrawler.Planner do
   @spec get_domain_budget(GenServer.server(), String.t()) ::
           {:ok, domain_budget()} | {:error, :not_found}
   def get_domain_budget(planner, domain) do
-    GenServer.call(planner, {:get_domain_budget, domain})
+    GenServer.call(planner, {:get_domain_budget, domain}, 5_000)
   end
 
   @doc """
@@ -225,7 +225,7 @@ defmodule Prismatic.AutoCrawler.Planner do
   """
   @spec clear_frontier(GenServer.server()) :: :ok
   def clear_frontier(planner) do
-    GenServer.call(planner, :clear_frontier)
+    GenServer.call(planner, :clear_frontier, 30_000)
   end
 
   ## GenServer Implementation

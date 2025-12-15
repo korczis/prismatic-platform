@@ -191,7 +191,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
   """
   @spec clear_knowledge_base(GenServer.server()) :: :ok | {:error, term()}
   def clear_knowledge_base(engine) do
-    GenServer.call(engine, :clear_knowledge_base)
+    GenServer.call(engine, :clear_knowledge_base, 30_000)
   end
 
   @doc """
@@ -211,7 +211,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
   """
   @spec get_stats(GenServer.server()) :: {:ok, map()} | {:error, term()}
   def get_stats(engine) do
-    GenServer.call(engine, :get_stats)
+    GenServer.call(engine, :get_stats, 5_000)
   end
 
   @doc """

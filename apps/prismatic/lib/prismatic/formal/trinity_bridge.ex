@@ -239,7 +239,7 @@ defmodule Prismatic.Formal.TrinityBridge do
   """
   @spec get_metrics(pid()) :: {:ok, map()}
   def get_metrics(bridge) do
-    GenServer.call(bridge, :get_metrics)
+    GenServer.call(bridge, :get_metrics, 5_000)
   end
 
   @doc """
@@ -247,7 +247,7 @@ defmodule Prismatic.Formal.TrinityBridge do
   """
   @spec reset_cache(pid()) :: :ok
   def reset_cache(bridge) do
-    GenServer.call(bridge, :reset_cache)
+    GenServer.call(bridge, :reset_cache, 10_000)
   end
 
   # ============================================================================

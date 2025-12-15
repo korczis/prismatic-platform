@@ -205,7 +205,7 @@ defmodule Prismatic.StreamProcessing.Supervisor do
   defp get_total_events_processed do
     # Aggregate from all processors
     try do
-      GenServer.call(Prismatic.StreamProcessing.EventProcessor, :get_processed_count)
+      GenServer.call(Prismatic.StreamProcessing.EventProcessor, :get_processed_count, 5_000)
     rescue
       _ -> 0
     end
@@ -214,7 +214,7 @@ defmodule Prismatic.StreamProcessing.Supervisor do
   defp get_current_throughput do
     # Calculate events per second
     try do
-      GenServer.call(Prismatic.StreamProcessing.TelemetryReporter, :get_throughput)
+      GenServer.call(Prismatic.StreamProcessing.TelemetryReporter, :get_throughput, 5_000)
     rescue
       _ -> 0
     end
@@ -223,7 +223,7 @@ defmodule Prismatic.StreamProcessing.Supervisor do
   defp get_average_latency do
     # Get average processing latency
     try do
-      GenServer.call(Prismatic.StreamProcessing.TelemetryReporter, :get_avg_latency)
+      GenServer.call(Prismatic.StreamProcessing.TelemetryReporter, :get_avg_latency, 5_000)
     rescue
       _ -> 0
     end
@@ -232,7 +232,7 @@ defmodule Prismatic.StreamProcessing.Supervisor do
   defp get_backpressure_count do
     # Get backpressure event count
     try do
-      GenServer.call(Prismatic.StreamProcessing.BackpressureManager, :get_event_count)
+      GenServer.call(Prismatic.StreamProcessing.BackpressureManager, :get_event_count, 5_000)
     rescue
       _ -> 0
     end
@@ -241,7 +241,7 @@ defmodule Prismatic.StreamProcessing.Supervisor do
   defp get_circuit_breaker_state do
     # Get circuit breaker status
     try do
-      GenServer.call(Prismatic.StreamProcessing.BackpressureManager, :get_circuit_state)
+      GenServer.call(Prismatic.StreamProcessing.BackpressureManager, :get_circuit_state, 5_000)
     rescue
       _ -> :unknown
     end

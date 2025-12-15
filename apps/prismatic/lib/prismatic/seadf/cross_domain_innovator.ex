@@ -102,7 +102,7 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   end
 
   def get_innovation_status do
-    GenServer.call(__MODULE__, :get_innovation_status)
+    GenServer.call(__MODULE__, :get_innovation_status, 5_000)
   end
 
   def trigger_innovation_discovery do
@@ -110,11 +110,11 @@ defmodule Prismatic.SEADF.CrossDomainInnovator do
   end
 
   def list_active_innovations do
-    GenServer.call(__MODULE__, :list_active_innovations)
+    GenServer.call(__MODULE__, :list_active_innovations, 5_000)
   end
 
   def get_pattern_library do
-    GenServer.call(__MODULE__, :get_pattern_library)
+    GenServer.call(__MODULE__, :get_pattern_library, 10_000)
   end
 
   def force_innovation_cycle do

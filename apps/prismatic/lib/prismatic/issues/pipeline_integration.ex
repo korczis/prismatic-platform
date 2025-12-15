@@ -114,7 +114,7 @@ defmodule Prismatic.Issues.PipelineIntegration do
   """
   @spec list_triggers() :: map()
   def list_triggers do
-    GenServer.call(__MODULE__, :list_triggers)
+    GenServer.call(__MODULE__, :list_triggers, 5_000)
   end
 
   @doc """

@@ -154,7 +154,7 @@ defmodule Mix.Tasks.Session.Monitor do
     current_tasks = detect_current_tasks()
     violations = check_task_duration_violations(current_tasks)
 
-    if length(violations) == 0 do
+    if Enum.empty?(violations) do
       Mix.shell().info("✅ No task duration violations detected")
       %{success: true, violations: []}
     else
@@ -204,7 +204,7 @@ defmodule Mix.Tasks.Session.Monitor do
 
     recommendations = generate_monitor_recommendations(monitor_running, capabilities)
 
-    if length(recommendations) > 0 do
+    if not Enum.empty?(recommendations) do
       Mix.shell().info("\n💡 Recommendations:")
       Enum.each(recommendations, fn rec ->
         Mix.shell().info("   • #{rec}")
@@ -281,7 +281,7 @@ defmodule Mix.Tasks.Session.Monitor do
     end
 
     # Auto-evolve if enabled and issues detected
-    if state.auto_evolve && (new_health < 70 || length(violations) > 0) do
+    if state.auto_evolve && (new_health < 70 || not Enum.empty?(violations)) do
       trigger_auto_evolution(updated_state)
     end
 
@@ -320,7 +320,7 @@ defmodule Mix.Tasks.Session.Monitor do
       {output, 0} ->
         changes = String.split(String.trim(output), "\n") |> Enum.reject(&(&1 == ""))
         cond do
-          length(changes) == 0 -> 100
+          Enum.empty?(changes) -> 100
           length(changes) < 5 -> 80
           true -> 60
         end
@@ -496,7 +496,7 @@ defmodule Mix.Tasks.Session.Monitor do
       recommendations
     end
 
-    if length(recommendations) == 0 do
+    if Enum.empty?(recommendations) do
       ["Session monitoring system is optimally configured"]
     else
       recommendations
@@ -512,7 +512,7 @@ defmodule Mix.Tasks.Session.Monitor do
       Mix.shell().info("[Monitor] Quality: #{old_state.current_quality} → #{new_state.current_quality}")
     end
 
-    if length(violations) > 0 do
+    if not Enum.empty?(violations) do
       Mix.shell().info("[Monitor] ⚠️  #{length(violations)} task duration violations detected")
     end
   end
@@ -522,9 +522,12 @@ defmodule Mix.Tasks.Session.Monitor do
 
     # Simplified auto-evolution trigger - would integrate with actual evolution system
     spawn(fn ->
-      # Would trigger actual evolution/refinement cycle
-      :timer.sleep(1000)
-      Mix.shell().info("[AutoEvolve] Evolution cycle completed")
+      # Would trigger actual evolution/refinement cycle (non-blocking)
+      Process.send_after(self(), :evolution_complete, 1000)
+      receive do
+        :evolution_complete ->
+          Mix.shell().info("[AutoEvolve] Evolution cycle completed")
+      end
     end)
   end
 

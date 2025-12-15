@@ -80,35 +80,35 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   Get current quality status for all providers.
   """
   def get_quality_status do
-    GenServer.call(__MODULE__, :get_quality_status)
+    GenServer.call(__MODULE__, :get_quality_status, 5_000)
   end
 
   @doc """
   Get quality metrics for specific provider.
   """
   def get_provider_quality(provider_id) do
-    GenServer.call(__MODULE__, {:get_provider_quality, provider_id})
+    GenServer.call(__MODULE__, {:get_provider_quality, provider_id}, 5_000)
   end
 
   @doc """
   Get current storage efficiency metrics.
   """
   def get_storage_efficiency do
-    GenServer.call(__MODULE__, :get_storage_efficiency)
+    GenServer.call(__MODULE__, :get_storage_efficiency, 5_000)
   end
 
   @doc """
   Get quality trend analysis for time period.
   """
   def get_quality_trends(hours_back \\ 24) do
-    GenServer.call(__MODULE__, {:get_quality_trends, hours_back})
+    GenServer.call(__MODULE__, {:get_quality_trends, hours_back}, 10_000)
   end
 
   @doc """
   Get active quality alerts.
   """
   def get_active_alerts do
-    GenServer.call(__MODULE__, :get_active_alerts)
+    GenServer.call(__MODULE__, :get_active_alerts, 5_000)
   end
 
   @doc """

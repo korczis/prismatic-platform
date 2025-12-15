@@ -145,7 +145,7 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
 
   def validate_invariant(:inv_3_plan_contract, state) do
     # INV_3: ImplementationChanges ⊆ Plan.change_scope
-    if state.plan && length(state.commits) > 0 do
+    if state.plan && not Enum.empty?(state.commits) do
       plan_scope = Map.get(state.plan, :change_scope, %{})
 
       # Check if all commits are within planned scope
@@ -168,7 +168,7 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
 
   def validate_invariant(:inv_4_every_change_has_gate, state) do
     # INV_4: ∀ commit ∈ Commits : ∃ gate ∈ Gates : gate.hard_stop = true ∧ gate.executed = true ∧ gate.passed = true
-    if length(state.commits) > 0 do
+    if not Enum.empty?(state.commits) do
       gate_passed =
         Enum.any?(state.gate_results, fn gate ->
           gate.status == :pass and Map.get(gate, :hard_stop, false)
@@ -197,7 +197,7 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
         gate.status in [:fail, :error, :timeout]
       end)
 
-    if length(failed_gates) > 0 and state.decision != :fail do
+    if not Enum.empty?(failed_gates) and state.decision != :fail do
       create_violation(
         :inv_5_fail_fast_on_gate_failure,
         "Gate failure detected but decision is not FAIL",
@@ -236,7 +236,7 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
   def validate_invariant(:inv_7_critique_produces_debt_or_cap, state) do
     # INV_7: self_critique.done = true ⇒ (epistemic_debt.logged = true) ∨ (confidence_cap.decreased = true)
     if state.current_state == :critique do
-      has_epistemic_debt = length(state.epistemic_debt) > 0
+      has_epistemic_debt = not Enum.empty?(state.epistemic_debt)
       has_confidence_cap = not is_nil(state.confidence_cap)
 
       if has_epistemic_debt or has_confidence_cap do

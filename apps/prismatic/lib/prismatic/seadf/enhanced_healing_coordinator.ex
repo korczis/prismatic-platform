@@ -105,7 +105,7 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
   """
   @spec activate_predictive_healing() :: :ok | {:error, term()}
   def activate_predictive_healing do
-    GenServer.call(__MODULE__, :activate_predictive_healing)
+    GenServer.call(__MODULE__, :activate_predictive_healing, 10_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
   """
   @spec get_healing_status() :: {:ok, map()} | {:error, term()}
   def get_healing_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """

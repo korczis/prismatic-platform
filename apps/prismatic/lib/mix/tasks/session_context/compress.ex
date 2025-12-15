@@ -406,7 +406,7 @@ defmodule Mix.Tasks.SessionContext.Compress do
       Mix.shell().info("  Total archives: #{length(archives)}")
       Mix.shell().info("  Total size: #{format_size(archive_size)}")
 
-      if length(archives) > 0 do
+      if not Enum.empty?(archives) do
         avg_size = div(archive_size, length(archives))
         Mix.shell().info("  Average size: #{format_size(avg_size)}")
       end

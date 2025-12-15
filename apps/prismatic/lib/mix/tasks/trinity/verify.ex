@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Trinity.Verify do
 
     invalid = Enum.filter(domains, fn d -> d not in @valid_domains end)
 
-    if length(invalid) > 0 do
+    if not Enum.empty?(invalid) do
       Mix.shell().error("Error: Invalid domains: #{Enum.join(invalid, ", ")}")
       Mix.shell().info("Valid domains: #{Enum.join(@valid_domains, ", ")}")
       exit({:shutdown, 1})
@@ -146,7 +146,7 @@ defmodule Mix.Tasks.Trinity.Verify do
         content = File.read!(path)
         issues = validate_prolog_content(content, agent_name)
 
-        if length(issues) == 0 do
+        if Enum.empty?(issues) do
           %{
             status: :passed,
             message: "Prolog verification passed",
@@ -185,7 +185,7 @@ defmodule Mix.Tasks.Trinity.Verify do
         content = File.read!(path)
         issues = validate_lean4_content(content, agent_name)
 
-        if length(issues) == 0 do
+        if Enum.empty?(issues) do
           %{
             status: :passed,
             message: "Lean4 verification passed",
@@ -224,7 +224,7 @@ defmodule Mix.Tasks.Trinity.Verify do
         content = File.read!(path)
         issues = validate_kuzudb_content(content, agent_name)
 
-        if length(issues) == 0 do
+        if Enum.empty?(issues) do
           %{
             status: :passed,
             message: "KuzuDB verification passed",
@@ -263,7 +263,7 @@ defmodule Mix.Tasks.Trinity.Verify do
         content = File.read!(path)
         issues = validate_monte_carlo_content(content, agent_name)
 
-        if length(issues) == 0 do
+        if Enum.empty?(issues) do
           %{
             status: :passed,
             message: "Monte Carlo verification passed",

@@ -103,7 +103,7 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
   """
   @spec get_stats(Supervisor.supervisor()) :: pool_stats()
   def get_stats(supervisor) do
-    GenServer.call(supervisor, :get_stats)
+    GenServer.call(supervisor, :get_stats, 5_000)
   end
 
   @doc """

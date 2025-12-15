@@ -110,7 +110,7 @@ defmodule Prismatic.CircuitBreaker do
   """
   @spec status(service_name()) :: circuit_state()
   def status(service_name) do
-    GenServer.call(via_tuple(service_name), :get_status)
+    GenServer.call(via_tuple(service_name), :get_status, 5_000)
   end
 
   @doc """
@@ -126,7 +126,7 @@ defmodule Prismatic.CircuitBreaker do
   """
   @spec stats(service_name()) :: map()
   def stats(service_name) do
-    GenServer.call(via_tuple(service_name), :get_stats)
+    GenServer.call(via_tuple(service_name), :get_stats, 5_000)
   end
 
   # Server Callbacks

@@ -749,7 +749,7 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
   end
 
   defp handle_get_stats(_params, nabla_agent) do
-    case GenServer.call(nabla_agent, :health_check) do
+    case GenServer.call(nabla_agent, :health_check, 5_000) do
       {:ok, health} ->
         {:ok,
          %{

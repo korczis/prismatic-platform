@@ -140,7 +140,7 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   """
   @spec get_stats(GenServer.server()) :: map()
   def get_stats(classifier) do
-    GenServer.call(classifier, :get_stats)
+    GenServer.call(classifier, :get_stats, 5_000)
   end
 
   @doc """
@@ -148,7 +148,7 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   """
   @spec update_model(GenServer.server(), map()) :: :ok | {:error, atom()}
   def update_model(classifier, new_params) do
-    GenServer.call(classifier, {:update_model, new_params})
+    GenServer.call(classifier, {:update_model, new_params}, 10_000)
   end
 
   @doc """

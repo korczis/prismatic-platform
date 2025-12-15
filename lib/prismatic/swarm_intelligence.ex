@@ -330,7 +330,7 @@ defmodule Prismatic.SwarmIntelligence do
       :ets.delete(:swarm_signals, signal_id)
     end)
 
-    if length(expired_signals) > 0 do
+    if not Enum.empty?(expired_signals) do
       Logger.info("🧹 Decayed #{length(expired_signals)} expired signals")
     end
 
@@ -412,7 +412,7 @@ defmodule Prismatic.SwarmIntelligence do
   end
 
   defp consensus_reached?(signal) do
-    if length(signal.solutions) == 0 do
+    if Enum.empty?(signal.solutions) do
       false
     else
       # Check if top solution has enough votes
@@ -495,7 +495,7 @@ defmodule Prismatic.SwarmIntelligence do
     # Remove agent from all capability lists
     Enum.reduce(matrix, %{}, fn {capability, agents}, acc ->
       updated_agents = List.delete(agents, agent_id)
-      if length(updated_agents) > 0 do
+      if not Enum.empty?(updated_agents) do
         Map.put(acc, capability, updated_agents)
       else
         acc
@@ -523,7 +523,7 @@ defmodule Prismatic.SwarmIntelligence do
       |> Enum.filter(fn record -> record.winning_agent == agent_id end)
       |> Enum.take(10)
 
-    if length(recent_events) == 0 do
+    if Enum.empty?(recent_events) do
       0.5  # Neutral for new agents
     else
       # Performance based on solution scores
@@ -577,7 +577,7 @@ defmodule Prismatic.SwarmIntelligence do
   end
 
   defp calculate_consensus_success_rate(consensus_history) do
-    if length(consensus_history) == 0 do
+    if Enum.empty?(consensus_history) do
       0.0
     else
       successful = Enum.count(consensus_history, fn record ->

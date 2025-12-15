@@ -173,7 +173,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   """
   @spec get_template_stats(GenServer.server()) :: map()
   def get_template_stats(clustering) do
-    GenServer.call(clustering, :get_template_stats)
+    GenServer.call(clustering, :get_template_stats, 5_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   @spec get_template_info(GenServer.server(), String.t()) ::
           {:ok, template_cluster()} | {:error, :not_found}
   def get_template_info(clustering, template_id) do
-    GenServer.call(clustering, {:get_template_info, template_id})
+    GenServer.call(clustering, {:get_template_info, template_id}, 5_000)
   end
 
   @doc """

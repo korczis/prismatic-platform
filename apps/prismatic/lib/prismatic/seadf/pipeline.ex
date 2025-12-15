@@ -62,7 +62,7 @@ defmodule Prismatic.SEADF.Pipeline do
   end
 
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   def force_execute(opportunity_id) do
@@ -70,7 +70,7 @@ defmodule Prismatic.SEADF.Pipeline do
   end
 
   def emergency_stop do
-    GenServer.call(__MODULE__, :emergency_stop)
+    GenServer.call(__MODULE__, :emergency_stop, 60_000)
   end
 
   ## GenServer Implementation

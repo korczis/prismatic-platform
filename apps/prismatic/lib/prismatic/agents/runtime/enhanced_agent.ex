@@ -97,7 +97,7 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
   """
   @spec get_state(GenServer.server()) :: {:ok, state()}
   def get_state(agent) do
-    GenServer.call(agent, :get_state)
+    GenServer.call(agent, :get_state, 5_000)
   end
 
   @doc """

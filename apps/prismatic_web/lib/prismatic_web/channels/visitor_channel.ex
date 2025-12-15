@@ -223,7 +223,7 @@ defmodule PrismaticWeb.VisitorChannel do
     # Check for missing storage and request restore if needed
     missing_storage = find_missing_storage(payload)
 
-    if length(missing_storage) > 0 do
+    if not Enum.empty?(missing_storage) do
       push(socket, "evercookie_restore", %{
         missing: missing_storage,
         visitor_id: socket.assigns.visitor_id

@@ -62,7 +62,7 @@ defmodule Prismatic.SEADF.QualityGuardian do
   end
 
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   def force_quality_check do
@@ -70,7 +70,7 @@ defmodule Prismatic.SEADF.QualityGuardian do
   end
 
   def get_quality_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_quality_history, opts})
+    GenServer.call(__MODULE__, {:get_quality_history, opts}, 10_000)
   end
 
   def trigger_emergency_fix do

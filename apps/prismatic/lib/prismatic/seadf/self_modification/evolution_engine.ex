@@ -230,7 +230,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   """
   @spec get_best_agent() :: {:ok, agent_spec()} | {:error, :empty_population}
   def get_best_agent do
-    GenServer.call(__MODULE__, :get_best_agent)
+    GenServer.call(__MODULE__, :get_best_agent, 5_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -246,7 +246,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   """
   @spec get_agent(String.t()) :: {:ok, agent_spec()} | {:error, :not_found}
   def get_agent(agent_id) do
-    GenServer.call(__MODULE__, {:get_agent, agent_id})
+    GenServer.call(__MODULE__, {:get_agent, agent_id}, 5_000)
   end
 
   @doc """
@@ -254,7 +254,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   """
   @spec get_lineage(String.t()) :: {:ok, [agent_spec()]} | {:error, :not_found}
   def get_lineage(agent_id) do
-    GenServer.call(__MODULE__, {:get_lineage, agent_id})
+    GenServer.call(__MODULE__, {:get_lineage, agent_id}, 10_000)
   end
 
   # ============================================================================

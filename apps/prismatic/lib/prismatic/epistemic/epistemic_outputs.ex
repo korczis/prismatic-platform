@@ -187,7 +187,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   end
 
   defp calculate_overall_risk(analyses) do
-    if length(analyses) == 0 do
+    if Enum.empty?(analyses) do
       :unknown
     else
       scores = Enum.map(analyses, fn {_, a} -> a.risk_score end)
@@ -227,7 +227,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   """
   @spec consistency_score([Hypothesis.t()]) :: map()
   def consistency_score(hypotheses) when is_list(hypotheses) do
-    if length(hypotheses) == 0 do
+    if Enum.empty?(hypotheses) do
       %{status: :no_data, score: nil}
     else
       # Calculate internal consistency
@@ -272,7 +272,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
         end
       end)
 
-    score = if length(ratios) > 0, do: Enum.sum(ratios) / length(ratios), else: 0.5
+    score = if not Enum.empty?(ratios), do: Enum.sum(ratios) / length(ratios), else: 0.5
 
     %{
       score: Float.round(score, 3),
@@ -450,11 +450,11 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
       hypotheses
       |> Enum.filter(fn h ->
         h.current_confidence < 0.5 and
-          length(h.contradicting_evidence || []) > 0
+          not Enum.empty?(h.contradicting_evidence || [])
       end)
 
     suggestions =
-      if length(need_explain) > 0 do
+      if not Enum.empty?(need_explain) do
         explain_suggestions =
           Enum.map(need_explain, fn h ->
             %{
@@ -479,7 +479,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
       |> Enum.filter(fn {_, group} -> length(group) > 1 end)
 
     suggestions =
-      if length(groups) > 0 do
+      if not Enum.empty?(groups) do
         unify_suggestions =
           Enum.map(groups, fn {_, group} ->
             %{
@@ -506,7 +506,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
       end)
 
     suggestions =
-      if length(ignore_candidates) > 0 do
+      if not Enum.empty?(ignore_candidates) do
         ignore_suggestions =
           Enum.map(ignore_candidates, fn h ->
             %{
@@ -537,7 +537,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
     Enum.map(observer_types, fn observer ->
       observer_hypotheses = Enum.filter(hypotheses, &(&1.observer_model == observer))
 
-      if length(observer_hypotheses) > 0 do
+      if not Enum.empty?(observer_hypotheses) do
         avg_confidence =
           observer_hypotheses
           |> Enum.map(& &1.current_confidence)
@@ -568,7 +568,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   # ============================================================================
 
   defp confidence_assessment(hypotheses) do
-    if length(hypotheses) == 0 do
+    if Enum.empty?(hypotheses) do
       %{status: :no_data}
     else
       confidences = Enum.map(hypotheses, & &1.current_confidence)
@@ -738,7 +738,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
     Enum.sum(squared_diffs) / length(values)
   end
 
-  defp median(values) when length(values) == 0, do: 0.0
+  defp median([]), do: 0.0
 
   defp median(values) do
     sorted = Enum.sort(values)

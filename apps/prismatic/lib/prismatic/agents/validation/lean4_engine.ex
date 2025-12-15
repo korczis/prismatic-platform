@@ -249,7 +249,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
   """
   @spec get_stats(GenServer.server()) :: {:ok, map()} | {:error, term()}
   def get_stats(engine) do
-    GenServer.call(engine, :get_stats)
+    GenServer.call(engine, :get_stats, 5_000)
   end
 
   @doc """

@@ -599,7 +599,7 @@ defmodule Mix.Tasks.Evolution.Emergency do
     Logger.error("[SUPREME_AUTHORITY] #{authority_level} authority activated: #{reason}")
 
     # This would also log to audit database in production
-    IO.inspect(audit_entry, label: "SUPREME AUTHORITY AUDIT")
+    Logger.info("SUPREME AUTHORITY AUDIT: #{inspect(audit_entry)}")
   end
 
   # Utility functions

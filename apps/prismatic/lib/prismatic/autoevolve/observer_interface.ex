@@ -111,7 +111,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   @spec emergency_kill_switch(pid(), String.t()) :: :ok
   def emergency_kill_switch(observer_pid \\ __MODULE__, reason \\ "Manual emergency stop") do
     Logger.critical("EMERGENCY KILL SWITCH ACTIVATED: #{reason}")
-    GenServer.call(observer_pid, {:emergency_kill_switch, reason})
+    GenServer.call(observer_pid, {:emergency_kill_switch, reason}, 60_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   """
   @spec pause_evolution(pid(), String.t()) :: :ok | {:error, term()}
   def pause_evolution(observer_pid \\ __MODULE__, reason \\ "Manual pause") do
-    GenServer.call(observer_pid, {:pause_evolution, reason})
+    GenServer.call(observer_pid, {:pause_evolution, reason}, 30_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   """
   @spec resume_evolution(pid()) :: :ok | {:error, term()}
   def resume_evolution(observer_pid \\ __MODULE__) do
-    GenServer.call(observer_pid, :resume_evolution)
+    GenServer.call(observer_pid, :resume_evolution, 30_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   """
   @spec get_dashboard_view(pid()) :: dashboard_view()
   def get_dashboard_view(observer_pid \\ __MODULE__) do
-    GenServer.call(observer_pid, :get_dashboard_view)
+    GenServer.call(observer_pid, :get_dashboard_view, 5_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   """
   @spec get_complete_audit_trail(pid()) :: [map()]
   def get_complete_audit_trail(observer_pid \\ __MODULE__) do
-    GenServer.call(observer_pid, :get_complete_audit_trail)
+    GenServer.call(observer_pid, :get_complete_audit_trail, 10_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   """
   @spec prioritize_issue(pid(), integer(), String.t()) :: :ok | {:error, term()}
   def prioritize_issue(observer_pid \\ __MODULE__, issue_id, reason) do
-    GenServer.call(observer_pid, {:prioritize_issue, issue_id, reason})
+    GenServer.call(observer_pid, {:prioritize_issue, issue_id, reason}, 10_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   """
   @spec update_engine_config(pid(), map()) :: :ok | {:error, term()}
   def update_engine_config(observer_pid \\ __MODULE__, config_updates) do
-    GenServer.call(observer_pid, {:update_engine_config, config_updates})
+    GenServer.call(observer_pid, {:update_engine_config, config_updates}, 10_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   """
   @spec set_alert_thresholds(pid(), map()) :: :ok
   def set_alert_thresholds(observer_pid \\ __MODULE__, thresholds) do
-    GenServer.call(observer_pid, {:set_alert_thresholds, thresholds})
+    GenServer.call(observer_pid, {:set_alert_thresholds, thresholds}, 5_000)
   end
 
   @doc """
@@ -584,7 +584,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   end
 
   defp calculate_failure_rate(cycle_results) do
-    if length(cycle_results) == 0 do
+    if Enum.empty?(cycle_results) do
       0.0
     else
       failed_count = Enum.count(cycle_results, &(&1.status in [:failed, :error]))
@@ -665,7 +665,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
     IO.puts("  Avg Cycle Time: #{format_duration(dashboard.cycle_progress.avg_cycle_time)}")
 
     # Alerts section
-    if length(dashboard.alerts) > 0 do
+    if not Enum.empty?(dashboard.alerts) do
       IO.puts("\n🚨 ACTIVE ALERTS:")
 
       for alert <- Enum.take(dashboard.alerts, 5) do
@@ -681,7 +681,7 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
     end
 
     # Recent activities
-    if length(dashboard.recent_activities) > 0 do
+    if not Enum.empty?(dashboard.recent_activities) do
       IO.puts("\n📝 RECENT ACTIVITIES:")
 
       for activity <- Enum.take(dashboard.recent_activities, 3) do

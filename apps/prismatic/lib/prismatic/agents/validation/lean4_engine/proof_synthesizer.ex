@@ -127,7 +127,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.ProofSynthesizer do
   """
   @spec get_stats(GenServer.server()) :: {:ok, map()}
   def get_stats(synthesizer) do
-    GenServer.call(synthesizer, :get_stats)
+    GenServer.call(synthesizer, :get_stats, 5_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.ProofSynthesizer do
   """
   @spec reset(GenServer.server()) :: :ok
   def reset(synthesizer) do
-    GenServer.call(synthesizer, :reset)
+    GenServer.call(synthesizer, :reset, 10_000)
   end
 
   ## GenServer Callbacks

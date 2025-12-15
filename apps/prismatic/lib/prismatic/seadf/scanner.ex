@@ -56,11 +56,11 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   def get_opportunities(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_opportunities, opts})
+    GenServer.call(__MODULE__, {:get_opportunities, opts}, 10_000)
   end
 
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """

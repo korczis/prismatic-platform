@@ -298,7 +298,7 @@ defmodule Prismatic.AutonomousReasoning do
       end
     end)
 
-    if length(new_investigations) > 0 do
+    if not Enum.empty?(new_investigations) do
       Logger.info("🎯 Generated #{length(new_investigations)} autonomous investigation plans")
     end
 

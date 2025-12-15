@@ -44,7 +44,7 @@ defmodule Prismatic.Healing.HealthIntegration do
   Get current health trends and warning correlation.
   """
   def get_health_trends do
-    GenServer.call(__MODULE__, :get_health_trends)
+    GenServer.call(__MODULE__, :get_health_trends, 10_000)
   end
 
   @doc """

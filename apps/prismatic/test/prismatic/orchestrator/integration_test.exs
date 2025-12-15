@@ -83,7 +83,8 @@ defmodule Prismatic.Orchestrator.IntegrationTest do
 
       # Debug output for failed job
       if ir_job.status == :failed do
-        IO.inspect(ir_job.error, label: "JOB ERROR")
+        require Logger
+        Logger.debug("JOB ERROR: #{inspect(ir_job.error)}")
       end
 
       # IR job should either complete successfully or fail gracefully due to JSON encoding

@@ -102,7 +102,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   end
 
   def get_real_time_status do
-    GenServer.call(__MODULE__, :get_real_time_status)
+    GenServer.call(__MODULE__, :get_real_time_status, 5_000)
   end
 
   def force_documentation_sync do
@@ -110,11 +110,11 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   end
 
   def get_performance_analytics do
-    GenServer.call(__MODULE__, :get_performance_analytics)
+    GenServer.call(__MODULE__, :get_performance_analytics, 10_000)
   end
 
   def get_innovation_summary do
-    GenServer.call(__MODULE__, :get_innovation_summary)
+    GenServer.call(__MODULE__, :get_innovation_summary, 10_000)
   end
 
   def trigger_pattern_documentation(pattern) do

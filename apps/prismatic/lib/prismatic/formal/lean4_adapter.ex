@@ -165,7 +165,7 @@ defmodule Prismatic.Formal.Lean4Adapter do
   """
   @spec list_theorems(pid()) :: {:ok, [map()]} | {:error, term()}
   def list_theorems(adapter) do
-    GenServer.call(adapter, :list_theorems)
+    GenServer.call(adapter, :list_theorems, 10_000)
   end
 
   @doc """
@@ -239,7 +239,7 @@ defmodule Prismatic.Formal.Lean4Adapter do
   """
   @spec get_metrics(pid()) :: {:ok, map()}
   def get_metrics(adapter) do
-    GenServer.call(adapter, :get_metrics)
+    GenServer.call(adapter, :get_metrics, 5_000)
   end
 
   @doc """

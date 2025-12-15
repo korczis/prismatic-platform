@@ -103,11 +103,11 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
       }
 
       # Propagate patterns to mycelial network
-      if length(result.assertions) > 0 do
+      if not Enum.empty?(result.assertions) do
         Enum.each(result.assertions, &MycelialIntegration.propagate_evidence/1)
       end
 
-      if length(result.conflicts) > 0 do
+      if not Enum.empty?(result.conflicts) do
         Enum.each(result.conflicts, &MycelialIntegration.propagate_conflict/1)
         MycelialIntegration.evolve_from_conflicts(result.conflicts)
       end
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.API.EpistemicDemoController do
     }
 
     # Propagate the conflict for learning
-    if length(conflicts) > 0 do
+    if not Enum.empty?(conflicts) do
       Enum.each(conflicts, &MycelialIntegration.propagate_conflict/1)
     end
 

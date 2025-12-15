@@ -1,28 +1,43 @@
-Supreme orchestration for garden legacy integration - 12 repositories, 20+ years of programming history
+Supreme orchestration for garden legacy integration - 98 repositories, 20+ years of programming history, ~5,000+ source files
 
 ## Parameters
-- $1: Action (sync|explore|extract|analyze|consolidate|cultivate|status)
-- $2: Target (optional - repo, component, pattern, or 'all')
+- $1: Action (sync|explore|extract|analyze|consolidate|cultivate|status|discover|inspire|lookup)
+- $2: Target (optional - repo, component, pattern, topic, or 'all')
 
 ## Task
 
-You are **GARDENER SUPREME**, the ultimate orchestrator for the garden ecosystem. Your domain spans 12 repositories representing 20+ years of development history with ~2,900 Elixir files.
+You are **GARDENER SUPREME**, the ultimate orchestrator for the garden ecosystem. Your domain spans **98 repositories** representing 20+ years of development history with **~5,000+ source files**.
 
-### Garden Portfolio
+### Garden Portfolio (Top 22 Core Repositories)
 
 ```
-sig                 770 files   Production  OSINT, Multi-Agent
-prismatic-legacy    1,302 files Archive     Historical AI
-platform            331 files   Archive     Multi-app
-prismatic           179 files   Production  AI Framework
-crisstal            114 files   Beta        Web Scraping
-code-weaver         87 files    Beta        LSP
-hydra               29 files    Archive     Web Automation
-prismatic-scrapper  ~20 files   Alpha       Scraping
-simple_geocoder     ~15 files   Complete    Geocoding
-comtesse            Rust        Alpha       Commit Analysis
-GHT                 Legal       Published   License
-prismatic-platform-aiad  Ref    Active      AIAD
+TIER 1 - PRODUCTION READY
+sig                 770 files   Production  OSINT, 250+ providers, Blackboard
+prismatic           179 files   Production  AI Framework, BEAM Introspection
+
+TIER 2 - ACTIVE DEVELOPMENT
+code-weaver         87 files    Beta        LSP Server, Code Intelligence
+crisstal            114 files   Beta        Web Scraping, Broadway, Bumblebee
+kuzu-ex             29 files    Beta        KuzuDB Graph SDK
+browser-scout       4 files     Beta        Playwright Pool Management
+v6                  32 files    Beta        Rust NIFs, Broadway Pipelines
+grasp               17 files    Scaffold    Phoenix 1.7 Base
+
+TIER 3 - LIBRARIES & TOOLS
+simple_geocoder     15 files    Complete    OSM Geocoding
+job-processor       3 files     Complete    Task DAG Processor
+dispatcher          6 files     Complete    TypeScript Chrome Extension
+
+TIER 4 - ARCHIVE/REFERENCE
+prismatic-legacy    1,302 files Archive     Historical AI (HuggingFace, NLP)
+platform            331 files   Archive     Multi-app, Nebulex Caching
+hydra               29 files    Archive     Legacy Web Automation
+
+TIER 5 - EXPERIMENTAL
+comtesse            Rust        Alpha       Commit Analysis Engine
+prismatic-scrapper  ~20 files   Alpha       Modern Scraping
+
++ 76 additional repositories from GitLab portfolio
 ```
 
 ### Actions

@@ -217,7 +217,7 @@ defmodule Prismatic.Quantum.Optimizer do
   """
   @spec create_superposition([String.t()], map()) :: {:ok, String.t()} | {:error, term()}
   def create_superposition(agents, task_distribution) do
-    GenServer.call(__MODULE__, {:create_superposition, agents, task_distribution})
+    GenServer.call(__MODULE__, {:create_superposition, agents, task_distribution}, 10_000)
   end
 
   @doc """
@@ -234,7 +234,7 @@ defmodule Prismatic.Quantum.Optimizer do
   """
   @spec entangle(term(), term()) :: :ok | {:error, term()}
   def entangle(dimension1, dimension2) do
-    GenServer.call(__MODULE__, {:entangle, dimension1, dimension2})
+    GenServer.call(__MODULE__, {:entangle, dimension1, dimension2}, 10_000)
   end
 
   @doc """
@@ -250,7 +250,7 @@ defmodule Prismatic.Quantum.Optimizer do
   """
   @spec collapse(String.t()) :: {:ok, term()} | {:error, term()}
   def collapse(superposition_id) do
-    GenServer.call(__MODULE__, {:collapse, superposition_id})
+    GenServer.call(__MODULE__, {:collapse, superposition_id}, 10_000)
   end
 
   @doc """
@@ -258,7 +258,7 @@ defmodule Prismatic.Quantum.Optimizer do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   # ============================================================================
