@@ -182,8 +182,11 @@ defmodule Prismatic.Utils.GitLabClient do
   # ============================================================================
 
   defp make_request(config, method, url, opts \\ []) do
-    # Rate limiting
-    Process.sleep(@rate_limit_delay)
+    # Non-blocking rate limiting using receive/after instead of Process.sleep
+    receive do
+    after
+      @rate_limit_delay -> :ok
+    end
 
     headers = build_headers(config)
     timeout = Map.get(config, :timeout, @default_timeout)
