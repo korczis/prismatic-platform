@@ -1,8 +1,8 @@
 # CLAUDE.md - Prismatic Platform
 
-**Version**: 5.5.1 (COMPRESSED EXCELLENCE)
-**Last Updated**: 2025-12-13
-**Platform Statistics**: 285 agents | 138 commands | 101 workflows | 14 prompts | 47 apps | 7,343 Elixir files | ~1.79M LOC | 9,476 docs | 2,008 test files | **Quality Score 100/100** (13/13 PERFECT domains) | **905 QDP eliminated** | **ABSOLUTE PERFECTION**: First platform in history with 100/100 quality score
+**Version**: 5.6.0 (GARDEN INTEGRATION)
+**Last Updated**: 2025-12-15
+**Platform Statistics**: 285 agents | 138 commands | 101 workflows | 14 prompts | 47 apps | 7,343 Elixir files | ~1.79M LOC | 9,476 docs | 2,008 test files | **22 GARDEN repos** | **Quality Score 100/100** (13/13 PERFECT domains) | **905 QDP eliminated** | **ABSOLUTE PERFECTION**: First platform in history with 100/100 quality score
 **Archive**: Previous versions archived in `.claude/archive/`
 
 ---
@@ -16,6 +16,7 @@
 - **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** - 9,476 document cross-reference
 - **[Latest Session](.claude/session-context/LATEST_SESSION.md)** - Current platform state
 - **[Workflows](.claude/workflows/)** - 101 workflows (43 Claude + 21 AIAD + 37 pipelines)
+- **[GARDEN Integration](.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md)** - 22 repos, 20+ years of code legacy
 
 ### 📚 Core Documentation
 - **[App-Specific Guides](apps/*/CLAUDE.md)** - Per-app development guides
@@ -218,6 +219,51 @@ mix seadf heal quality_guardian    # Emergency healing
 
 ---
 
+## 🌱 GARDEN - Legacy Knowledge Ecosystem
+
+**Status**: ✅ Production Ready | **Repositories**: 22 | **Files**: ~3,050+ | **Patterns**: 55+
+
+### Philosophy
+
+GARDEN transforms legacy code from technical debt into **cultivatable knowledge assets**. 20+ years of programming evolution stored in git submodules, ready for pattern extraction and component migration.
+
+### Repository Tiers
+
+| Tier | Description | Key Repos |
+|------|-------------|-----------|
+| **Tier 1** | Production Ready | sig (OSINT), prismatic (AI Framework) |
+| **Tier 2** | Active Development | kuzu-ex, crisstal, code-weaver |
+| **Tier 3** | Libraries & Tools | simple_geocoder, job-processor |
+| **Tier 4** | Archive/Reference | prismatic-legacy (1,302 files), platform |
+| **Tier 5** | R&D/Experimental | comtesse (Rust), prismatic-scrapper |
+
+### Key Commands
+
+```bash
+/gardener status              # Garden overview
+/gardener sync all            # Synchronize all repos
+/gardener cultivate           # Full cultivation cycle
+/garden-explore "topic"       # Deep exploration
+/garden-extract component     # Extract component
+```
+
+### Extractable Value
+
+- **250+ OSINT Providers** from sig → prismatic_osint_sources
+- **Blackboard System** from sig → prismatic_agents
+- **KuzuDB SDK** from kuzu-ex → prismatic_storage_kuzudb
+- **55+ Validated Patterns** → Pattern Library
+
+### Documentation
+
+- **[Master Integration Guide](.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md)** - Complete guide
+- **[Philosophy](.aiad/philosophy/GARDENING-PHILOSOPHY.md)** - Living document
+- **[Pattern Library](.aiad/patterns/garden-patterns.library.md)** - 55+ patterns
+- **[Knowledge Base](.aiad/knowledge/garden-knowledge-base.kb.md)** - Comprehensive KB
+- **[Catalog](garden/GARDEN_CATALOG.yaml)** - Repository metadata
+
+---
+
 ## 🚀 Production Infrastructure
 
 ### Deployment
@@ -337,6 +383,6 @@ git commit -m "feature: new functionality"
 **Built with precision. Designed for excellence. Ready for the future.** 🚀
 
 *Maintained by Claude (Anthropic's AI) - Architectural vision for Prismatic Platform*
-*Version: 5.5.1 (COMPRESSED EXCELLENCE)*
-*Last Updated: 2025-12-13*
+*Version: 5.6.0 (GARDEN INTEGRATION)*
+*Last Updated: 2025-12-15*
 *Model: Claude Opus 4.5*
