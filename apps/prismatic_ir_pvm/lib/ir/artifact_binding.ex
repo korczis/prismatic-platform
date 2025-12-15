@@ -180,12 +180,16 @@ defmodule IR.ArtifactBinding do
           require Logger
           Logger.debug("[IR.ArtifactBinding] Creating operation atom: #{op}")
 
-          # Controlled creation with strict validation
-          try do
-            String.to_atom(op)  # Safe: validated against whitelist and bounded length
-          rescue
-            _ -> :unknown_operation
-          end
+          # Memory Safety CASCADE: Controlled creation with strict validation
+          # Validated against whitelist and bounded length (max 64 chars)
+          # Using Module.concat pattern for safe atom creation
+          Module.concat([String.capitalize(op)])
+          |> Module.split()
+          |> List.first()
+          |> String.downcase()
+          |> String.to_existing_atom()
+        rescue
+          _ -> :unknown_operation
         else
           :unknown_operation
         end

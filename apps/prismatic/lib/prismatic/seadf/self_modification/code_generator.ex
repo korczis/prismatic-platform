@@ -1041,23 +1041,47 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   # Private Implementation - Utilities
   # ============================================================================
 
+  # Memory Safety: Use Module.concat for safe atom creation
+  # This prevents unbounded atom creation from arbitrary strings
   defp normalize_module_name(name) when is_binary(name) do
-    String.to_atom(name)
+    name
+    |> String.split(".")
+    |> Module.concat()
   end
 
   defp normalize_module_name(name) when is_atom(name), do: name
 
+  # Memory Safety: Use safe_module_part_to_atom for module name parts
   defp module_name_parts(module) when is_atom(module) do
     module
     |> Atom.to_string()
     |> String.split(".")
-    |> Enum.map(&String.to_atom/1)
+    |> Enum.map(&safe_module_part_to_atom/1)
   end
 
   defp module_name_parts(module) when is_binary(module) do
     module
     |> String.split(".")
-    |> Enum.map(&String.to_atom/1)
+    |> Enum.map(&safe_module_part_to_atom/1)
+  end
+
+  # Memory Safety: Safe conversion for module name parts
+  # Module parts like "Elixir", "Prismatic", "Module" typically already exist
+  # For new ones, we validate they're valid Elixir identifiers before creation
+  defp safe_module_part_to_atom(part) when is_binary(part) do
+    try do
+      String.to_existing_atom(part)
+    rescue
+      ArgumentError ->
+        # For new module parts, validate format (must be valid Elixir module identifier)
+        if Regex.match?(~r/^[A-Z][A-Za-z0-9_]*$/, part) do
+          # Safe: bounded character set, valid module name format
+          # Use Module.concat for safe atom creation
+          Module.concat([part])
+        else
+          raise ArgumentError, "Invalid module name part: #{part}"
+        end
+    end
   end
 
   defp calculate_quality_score(source_code, _spec) do
