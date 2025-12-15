@@ -67,7 +67,7 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic_kernel, in_umbrella: true},
       {:prismatic_storage_duckdb, in_umbrella: true},
       {:prismatic_cer, in_umbrella: true},
-      {:prismatic_visitor_intelligence, in_umbrella: true},
+      # {:prismatic_visitor_intelligence, in_umbrella: true},  # Temporarily disabled - not fully implemented yet
       # {:prismatic_storage_ecto, in_umbrella: true},  # Temporarily disabled
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},
