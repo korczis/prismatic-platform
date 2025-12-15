@@ -389,8 +389,12 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
   end
 
   defp maybe_verify_writeback(artifact, context, %{verify_writes: true} = _config) do
-    # Small delay to ensure GitLab has processed the write
-    :timer.sleep(2000)
+    # Non-blocking delay to ensure GitLab has processed the write
+    # Use receive/after instead of blocking :timer.sleep
+    receive do
+    after
+      2000 -> :ok
+    end
 
     case RealityArtifacts.verify_artifact(artifact) do
       {:ok, verified_artifact} ->

@@ -613,6 +613,13 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
     end
   end
 
+  defp extract_contact_list(data, key) when is_atom(key) do
+    case Map.get(data, key) do
+      list when is_list(list) -> list
+      _ -> nil
+    end
+  end
+
   # Helper functions for operational data
   defp extract_licenses_list(data) do
     (Map.get(data, :licenses) || Map.get(data, :business_licenses) || [])

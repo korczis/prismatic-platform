@@ -332,7 +332,13 @@ defmodule Prismatic.Application do
 
           # Issues Tracker - GenServer-based issue lifecycle management
           # State management, event broadcasting, external sync (GitLab, GitHub, Jira)
-          Prismatic.Issues.Tracker
+          Prismatic.Issues.Tracker,
+
+          # SUPREME COMMAND: Bidirectional Commit-Issue Linking (2025-12-15)
+          # GenServer for intelligent commit-to-issue linking with ETS caching
+          # Provides: sync_all(), link_commit_to_issue(), get_commits_for_issue()
+          # MCP Blackboard integration for background sync and coordination
+          Prismatic.Issues.CommitLinker
         ] ++
         if Application.get_env(:prismatic, :env, :prod) != :test do
           [

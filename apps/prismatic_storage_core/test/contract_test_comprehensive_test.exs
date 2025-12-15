@@ -547,7 +547,7 @@ defmodule PrismaticStorageCore.ContractTestComprehensiveTest do
       assert MockMultiTraitAdapter.normalize_key("UPPERCASE") == "uppercase"
       generated_key = MockMultiTraitAdapter.generate_key()
       assert is_binary(generated_key)
-      assert String.generated_key() != []
+      assert generated_key != ""
     end
 
     test "validates trait independence" do

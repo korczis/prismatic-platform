@@ -813,6 +813,8 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   end
 
   # Verdict consensus calculation
+  defp calculate_verdict_consensus([]), do: {:undecidable, 0.0}
+
   defp calculate_verdict_consensus(verdicts) do
     decision_weights = %{accept: 1.0, reject: -1.0, undecidable: 0.0, escalate: 0.5}
 
@@ -827,8 +829,9 @@ defmodule Prismatic.Epistemic.VerdictSchema do
                   |> Enum.map(&(&1.confidence))
                   |> Enum.sum()
 
-    average_confidence = total_weight / length(verdicts)
-    normalized_score = total_weighted_score / total_weight
+    count = length(verdicts)
+    average_confidence = if count > 0, do: total_weight / count, else: 0.0
+    normalized_score = if total_weight > 0, do: total_weighted_score / total_weight, else: 0.0
 
     decision = cond do
       normalized_score > 0.7 -> :accept

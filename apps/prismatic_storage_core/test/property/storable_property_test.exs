@@ -89,10 +89,10 @@ defmodule PrismaticStorageCore.Property.StorablePropertyTest do
 
     property "generated keys are non-empty when string" do
       check all(
-              _key <- string(:alphanumeric, min_length: 1, max_length: 100),
+              key <- string(:alphanumeric, min_length: 1, max_length: 100),
               max_runs: 100
             ) do
-        assert String.key() != []
+        assert key != ""
       end
     end
   end

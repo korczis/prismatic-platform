@@ -369,7 +369,8 @@ defmodule Prismatic.Epistemic.ReplayData do
     # Combine timing data
     combined_timing = %{
       total_duration_ms: Enum.sum(Enum.map(replay_list, fn r ->
-        get_in(r, [:timing_data, :total_duration_ms]) || 0
+        timing = r.timing_data || %{}
+        Map.get(timing, :total_duration_ms, 0)
       end)),
       source_timings: Enum.map(replay_list, fn r ->
         %{id: r.id, timing: r.timing_data}
