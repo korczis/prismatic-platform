@@ -3842,8 +3842,8 @@ Hooks.VisitorTrackerHook = {
   _initialized: false,
   _dataSent: false,
   _retryCount: 0,
-  _maxRetries: 5,
-  _retryIntervals: [100, 250, 500, 1000, 2000], // Progressive backoff
+  _maxRetries: 8,
+  _retryIntervals: [100, 250, 500, 750, 1000, 1500, 2000, 3000], // Progressive backoff - extended for comprehensive fingerprinting
   _eventListeners: [],
   _timeouts: [],
 
