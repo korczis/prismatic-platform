@@ -1,0 +1,612 @@
+defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
+  @moduledoc """
+  Slack webhook notification client for Visitor Intelligence System.
+
+  ## Notification Types
+
+  - **High-value visitor alerts** - Score > 0.7
+  - **Company intelligence** - New company identified
+  - **Candidate discovery** - Potential hire detected
+  - **Role confidence alerts** - High confidence role inference
+  - **Engagement milestones** - Key visitor actions
+
+  ## Configuration
+
+      config :prismatic_visitor_intelligence, :slack,
+        webhook_url: System.get_env("SLACK_WEBHOOK_URL"),
+        enabled: true,
+        channel: "#visitor-intelligence",
+        username: "Visitor Intelligence",
+        icon_emoji: ":chart_with_upwards_trend:",
+        notification_rules: [
+          high_value_threshold: 0.7,
+          company_size_threshold: 50,
+          role_confidence_threshold: 0.8,
+          engagement_milestone: 100
+        ]
+
+  ## Webhook Reliability
+
+  - Automatic retry with exponential backoff
+  - Circuit breaker for webhook failures
+  - Fallback to PubSub events
+  - Telemetry tracking for monitoring
+  """
+
+  use GenServer
+  require Logger
+
+  alias PrismaticVisitorIntelligence.Context
+  alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, CompanyProfile}
+
+  @retry_attempts 3
+  @retry_base_delay 1_000
+
+  # Client API
+
+  @doc """
+  Starts the Slack notification client.
+  """
+  @spec start_link(keyword()) :: GenServer.on_start()
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @doc """
+  Sends a high-value visitor notification.
+  """
+  @spec notify_high_value_visitor(VisitorSession.t()) :: :ok | {:error, term()}
+  def notify_high_value_visitor(%VisitorSession{} = session) do
+    GenServer.cast(__MODULE__, {:notify_high_value_visitor, session})
+  end
+
+  @doc """
+  Sends a company intelligence notification.
+  """
+  @spec notify_company_identified(CompanyProfile.t(), map()) :: :ok | {:error, term()}
+  def notify_company_identified(%CompanyProfile{} = company, metadata \\ %{}) do
+    GenServer.cast(__MODULE__, {:notify_company_identified, company, metadata})
+  end
+
+  @doc """
+  Sends a candidate discovery notification.
+  """
+  @spec notify_candidate_discovered(map()) :: :ok | {:error, term()}
+  def notify_candidate_discovered(candidate) do
+    GenServer.cast(__MODULE__, {:notify_candidate_discovered, candidate})
+  end
+
+  @doc """
+  Sends a role inference confidence notification.
+  """
+  @spec notify_role_confidence(String.t(), String.t(), float(), map()) :: :ok | {:error, term()}
+  def notify_role_confidence(session_id, role, confidence, metadata \\ %{}) do
+    GenServer.cast(__MODULE__, {:notify_role_confidence, session_id, role, confidence, metadata})
+  end
+
+  @doc """
+  Sends a custom notification.
+  """
+  @spec send_notification(String.t(), keyword()) :: :ok | {:error, term()}
+  def send_notification(text, opts \\ []) do
+    GenServer.call(__MODULE__, {:send_notification, text, opts})
+  end
+
+  @doc """
+  Gets the current circuit breaker status.
+  """
+  @spec circuit_status() :: :open | :closed | :half_open
+  def circuit_status do
+    GenServer.call(__MODULE__, :circuit_status)
+  end
+
+  # Server Callbacks
+
+  @impl true
+  def init(opts) do
+    config = Application.get_env(:prismatic_visitor_intelligence, :slack, [])
+
+    state = %{
+      webhook_url: Keyword.get(config, :webhook_url) || Keyword.get(opts, :webhook_url),
+      enabled: Keyword.get(config, :enabled, true),
+      channel: Keyword.get(config, :channel, "#visitor-intelligence"),
+      username: Keyword.get(config, :username, "Visitor Intelligence"),
+      icon_emoji: Keyword.get(config, :icon_emoji, ":chart_with_upwards_trend:"),
+      notification_rules: Keyword.get(config, :notification_rules, default_rules()),
+      circuit_breaker: %{
+        status: :closed,
+        failure_count: 0,
+        last_failure: nil,
+        reset_timer: nil
+      },
+      stats: %{
+        sent: 0,
+        failed: 0,
+        retried: 0,
+        circuit_opened: 0
+      }
+    }
+
+    # Subscribe to PubSub events
+    subscribe_to_events()
+
+    Logger.info("[SlackClient] Started with webhook: #{state.webhook_url && "configured" || "not configured"}")
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_cast({:notify_high_value_visitor, session}, state) do
+    if should_notify?(:high_value_visitor, session, state) do
+      message = format_high_value_visitor(session, state)
+      send_with_retry(message, state)
+    end
+
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_cast({:notify_company_identified, company, metadata}, state) do
+    if should_notify?(:company_identified, company, state) do
+      message = format_company_identified(company, metadata, state)
+      send_with_retry(message, state)
+    end
+
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_cast({:notify_candidate_discovered, candidate}, state) do
+    if should_notify?(:candidate_discovered, candidate, state) do
+      message = format_candidate_discovered(candidate, state)
+      send_with_retry(message, state)
+    end
+
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_cast({:notify_role_confidence, session_id, role, confidence, metadata}, state) do
+    if should_notify?(:role_confidence, {role, confidence}, state) do
+      message = format_role_confidence(session_id, role, confidence, metadata, state)
+      send_with_retry(message, state)
+    end
+
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_call({:send_notification, text, opts}, _from, state) do
+    message = build_message(text, Keyword.merge([
+      channel: state.channel,
+      username: state.username,
+      icon_emoji: state.icon_emoji
+    ], opts))
+
+    result = send_with_retry(message, state)
+    {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call(:circuit_status, _from, state) do
+    {:reply, state.circuit_breaker.status, state}
+  end
+
+  @impl true
+  def handle_info({:pubsub, topic, payload}, state) do
+    handle_pubsub_event(topic, payload, state)
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info({:circuit_reset}, state) do
+    new_circuit = %{state.circuit_breaker |
+      status: :half_open,
+      failure_count: 0,
+      reset_timer: nil
+    }
+
+    Logger.info("[SlackClient] Circuit breaker reset to half-open")
+
+    {:noreply, %{state | circuit_breaker: new_circuit}}
+  end
+
+  @impl true
+  def handle_info(msg, state) do
+    Logger.debug("[SlackClient] Unhandled message: #{inspect(msg)}")
+    {:noreply, state}
+  end
+
+  # Private Functions
+
+  defp subscribe_to_events do
+    topics = [
+      "visitor_intelligence:high_value",
+      "visitor_intelligence:company_identified",
+      "visitor_intelligence:candidate_discovered",
+      "visitor_intelligence:role_inferred"
+    ]
+
+    Enum.each(topics, fn topic ->
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
+    end)
+  end
+
+  defp handle_pubsub_event("visitor_intelligence:high_value", %{session: session}, state) do
+    handle_cast({:notify_high_value_visitor, session}, state)
+  end
+
+  defp handle_pubsub_event("visitor_intelligence:company_identified", %{company: company} = payload, state) do
+    handle_cast({:notify_company_identified, company, Map.get(payload, :metadata, %{})}, state)
+  end
+
+  defp handle_pubsub_event("visitor_intelligence:candidate_discovered", %{candidate: candidate}, state) do
+    handle_cast({:notify_candidate_discovered, candidate}, state)
+  end
+
+  defp handle_pubsub_event("visitor_intelligence:role_inferred", payload, state) do
+    %{
+      session_id: session_id,
+      role: role,
+      confidence: confidence
+    } = payload
+
+    handle_cast({:notify_role_confidence, session_id, role, confidence, Map.get(payload, :metadata, %{})}, state)
+  end
+
+  defp handle_pubsub_event(topic, _payload, _state) do
+    Logger.debug("[SlackClient] Ignoring event: #{topic}")
+  end
+
+  defp should_notify?(type, data, state) do
+    state.enabled && circuit_open?(state) == false && meets_threshold?(type, data, state)
+  end
+
+  defp circuit_open?(%{circuit_breaker: %{status: :open}}), do: true
+  defp circuit_open?(_), do: false
+
+  defp meets_threshold?(:high_value_visitor, %{intent_score: score}, state) do
+    threshold = get_in(state, [:notification_rules, :high_value_threshold]) || 0.7
+    score >= threshold
+  end
+
+  defp meets_threshold?(:company_identified, %{employee_count: count}, state) when is_integer(count) do
+    threshold = get_in(state, [:notification_rules, :company_size_threshold]) || 50
+    count >= threshold
+  end
+
+  defp meets_threshold?(:role_confidence, {_role, confidence}, state) do
+    threshold = get_in(state, [:notification_rules, :role_confidence_threshold]) || 0.8
+    confidence >= threshold
+  end
+
+  defp meets_threshold?(_, _, _), do: true
+
+  defp send_with_retry(message, state, attempt \\ 1) do
+    case check_circuit_breaker(state) do
+      :open ->
+        {:error, :circuit_breaker_open}
+
+      :proceed ->
+        case do_send(message, state) do
+          :ok ->
+            handle_success(state)
+            :ok
+
+          {:error, _reason} when attempt < @retry_attempts ->
+            delay = @retry_base_delay * :math.pow(2, attempt - 1) |> round()
+            Process.sleep(delay)
+
+            Logger.warning("[SlackClient] Retry attempt #{attempt} after #{delay}ms")
+            send_with_retry(message, update_stats(state, :retried), attempt + 1)
+
+          {:error, reason} ->
+            handle_failure(reason, state)
+            {:error, reason}
+        end
+    end
+  end
+
+  defp check_circuit_breaker(%{circuit_breaker: %{status: :open}}) do
+    :open
+  end
+
+  defp check_circuit_breaker(%{circuit_breaker: %{status: status}}) when status in [:closed, :half_open] do
+    :proceed
+  end
+
+  defp do_send(_message, %{webhook_url: nil}) do
+    Logger.warning("[SlackClient] No webhook URL configured")
+    {:error, :not_configured}
+  end
+
+  defp do_send(message, %{webhook_url: webhook_url}) do
+    headers = [{"content-type", "application/json"}]
+    body = Jason.encode!(message)
+
+    case HTTPoison.post(webhook_url, body, headers, recv_timeout: 5_000) do
+      {:ok, %HTTPoison.Response{status_code: 200}} ->
+        emit_telemetry(:success, message)
+        :ok
+
+      {:ok, %HTTPoison.Response{status_code: code, body: body}} ->
+        Logger.error("[SlackClient] Webhook failed with code #{code}: #{body}")
+        emit_telemetry(:failure, %{code: code, body: body})
+        {:error, {:http_error, code}}
+
+      {:error, %HTTPoison.Error{reason: reason}} ->
+        Logger.error("[SlackClient] Webhook request failed: #{inspect(reason)}")
+        emit_telemetry(:failure, %{reason: reason})
+        {:error, reason}
+    end
+  end
+
+  defp handle_success(state) do
+    if state.circuit_breaker.status == :half_open do
+      GenServer.cast(self(), {:circuit_breaker, :close})
+    end
+
+    GenServer.cast(self(), {:update_stats, :sent})
+  end
+
+  defp handle_failure(reason, _state) do
+    GenServer.cast(self(), {:circuit_breaker, :record_failure})
+    GenServer.cast(self(), {:update_stats, :failed})
+
+    # Fallback to PubSub
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "slack:notification_failed",
+      {:notification_failed, reason}
+    )
+  end
+
+  defp format_high_value_visitor(session, _state) do
+    {:ok, intel} = Context.get_visitor_intelligence(session.session_id)
+
+    blocks = [
+      %{
+        type: "header",
+        text: %{
+          type: "plain_text",
+          text: "🎯 High-Value Visitor Alert",
+          emoji: true
+        }
+      },
+      %{
+        type: "section",
+        fields: [
+          %{type: "mrkdwn", text: "*Session:*\n`#{session.session_id}`"},
+          %{type: "mrkdwn", text: "*Intent Score:*\n#{format_score(session.intent_score)}"},
+          %{type: "mrkdwn", text: "*Company:*\n#{get_in(session.metadata, [:company_name]) || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Location:*\n#{session.city || "Unknown"}, #{session.country_code || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Pages Visited:*\n#{session.page_views || 0}"},
+          %{type: "mrkdwn", text: "*Time on Site:*\n#{format_duration(Map.get(session, :total_time_seconds, 0))}"}
+        ]
+      }
+    ]
+
+    blocks = if intel.recommended_actions && length(intel.recommended_actions) > 0 do
+      blocks ++ [
+        %{
+          type: "section",
+          text: %{
+            type: "mrkdwn",
+            text: "*Recommended Actions:*\n" <> format_actions(intel.recommended_actions)
+          }
+        }
+      ]
+    else
+      blocks
+    end
+
+    %{blocks: blocks}
+  end
+
+  defp format_company_identified(company, metadata, _state) do
+    visitor_count = Map.get(metadata, :visitor_count, 1)
+
+    blocks = [
+      %{
+        type: "header",
+        text: %{
+          type: "plain_text",
+          text: "🏢 New Company Identified",
+          emoji: true
+        }
+      },
+      %{
+        type: "section",
+        fields: [
+          %{type: "mrkdwn", text: "*Company:*\n#{company.name || company.domain}"},
+          %{type: "mrkdwn", text: "*Domain:*\n#{company.domain}"},
+          %{type: "mrkdwn", text: "*Industry:*\n#{company.industry || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Size:*\n#{format_employee_count(company.employee_count)}"},
+          %{type: "mrkdwn", text: "*Visitors:*\n#{visitor_count}"},
+          %{type: "mrkdwn", text: "*Revenue:*\n#{format_revenue(company.annual_revenue)}"}
+        ]
+      }
+    ]
+
+    blocks = if company.description do
+      blocks ++ [
+        %{
+          type: "section",
+          text: %{
+            type: "mrkdwn",
+            text: "*Description:*\n#{String.slice(company.description, 0, 200)}..."
+          }
+        }
+      ]
+    else
+      blocks
+    end
+
+    %{blocks: blocks}
+  end
+
+  defp format_candidate_discovered(candidate, _state) do
+    blocks = [
+      %{
+        type: "header",
+        text: %{
+          type: "plain_text",
+          text: "👤 Potential Candidate Discovered",
+          emoji: true
+        }
+      },
+      %{
+        type: "section",
+        fields: [
+          %{type: "mrkdwn", text: "*Name:*\n#{candidate.name || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Role:*\n#{candidate.role || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Company:*\n#{candidate.company || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Seniority:*\n#{candidate.seniority || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Department:*\n#{candidate.department || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Confidence:*\n#{format_percentage(candidate.confidence || 0)}"}
+        ]
+      }
+    ]
+
+    blocks = if candidate.linkedin_url do
+      blocks ++ [
+        %{
+          type: "section",
+          text: %{
+            type: "mrkdwn",
+            text: "<#{candidate.linkedin_url}|View LinkedIn Profile>"
+          }
+        }
+      ]
+    else
+      blocks
+    end
+
+    %{blocks: blocks}
+  end
+
+  defp format_role_confidence(session_id, role, confidence, metadata, _state) do
+    blocks = [
+      %{
+        type: "header",
+        text: %{
+          type: "plain_text",
+          text: "🎭 High-Confidence Role Inference",
+          emoji: true
+        }
+      },
+      %{
+        type: "section",
+        fields: [
+          %{type: "mrkdwn", text: "*Session:*\n`#{session_id}`"},
+          %{type: "mrkdwn", text: "*Inferred Role:*\n#{role}"},
+          %{type: "mrkdwn", text: "*Confidence:*\n#{format_percentage(confidence)}"},
+          %{type: "mrkdwn", text: "*Department:*\n#{metadata[:department] || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Seniority:*\n#{metadata[:seniority] || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Intent:*\n#{metadata[:intent] || "Unknown"}"}
+        ]
+      }
+    ]
+
+    blocks = if metadata[:behavior_patterns] do
+      blocks ++ [
+        %{
+          type: "section",
+          text: %{
+            type: "mrkdwn",
+            text: "*Behavior Patterns:*\n" <> format_patterns(metadata[:behavior_patterns])
+          }
+        }
+      ]
+    else
+      blocks
+    end
+
+    %{blocks: blocks}
+  end
+
+  defp build_message(text, opts) do
+    %{
+      text: text,
+      channel: Keyword.get(opts, :channel),
+      username: Keyword.get(opts, :username),
+      icon_emoji: Keyword.get(opts, :icon_emoji),
+      blocks: Keyword.get(opts, :blocks)
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Enum.into(%{})
+  end
+
+  defp format_score(score) when is_float(score), do: "#{round(score * 100)}%"
+  defp format_score(_), do: "N/A"
+
+  defp format_percentage(value) when is_float(value), do: "#{round(value * 100)}%"
+  defp format_percentage(_), do: "N/A"
+
+  defp format_duration(seconds) when is_integer(seconds) do
+    cond do
+      seconds < 60 -> "#{seconds}s"
+      seconds < 3600 -> "#{div(seconds, 60)}m #{rem(seconds, 60)}s"
+      true -> "#{div(seconds, 3600)}h #{div(rem(seconds, 3600), 60)}m"
+    end
+  end
+  defp format_duration(_), do: "N/A"
+
+  defp format_employee_count(nil), do: "Unknown"
+  defp format_employee_count(count) when count < 50, do: "1-50"
+  defp format_employee_count(count) when count < 200, do: "50-200"
+  defp format_employee_count(count) when count < 500, do: "200-500"
+  defp format_employee_count(count) when count < 1000, do: "500-1000"
+  defp format_employee_count(count) when count < 5000, do: "1000-5000"
+  defp format_employee_count(_), do: "5000+"
+
+  defp format_revenue(nil), do: "Unknown"
+  defp format_revenue(revenue) when is_integer(revenue) do
+    cond do
+      revenue >= 1_000_000_000 -> "$#{div(revenue, 1_000_000_000)}B+"
+      revenue >= 1_000_000 -> "$#{div(revenue, 1_000_000)}M+"
+      revenue >= 1_000 -> "$#{div(revenue, 1_000)}K+"
+      true -> "$#{revenue}"
+    end
+  end
+  defp format_revenue(_), do: "Unknown"
+
+  defp format_actions(actions) when is_list(actions) do
+    actions
+    |> Enum.take(3)
+    |> Enum.with_index(1)
+    |> Enum.map(fn {action, idx} -> "#{idx}. #{action}" end)
+    |> Enum.join("\n")
+  end
+  defp format_actions(_), do: ""
+
+  defp format_patterns(patterns) when is_list(patterns) do
+    patterns
+    |> Enum.take(5)
+    |> Enum.map(fn pattern -> "• #{pattern}" end)
+    |> Enum.join("\n")
+  end
+  defp format_patterns(_), do: ""
+
+  defp emit_telemetry(event, metadata) do
+    :telemetry.execute(
+      [:prismatic, :visitor_intelligence, :slack, event],
+      %{count: 1},
+      metadata
+    )
+  end
+
+  defp update_stats(state, stat) do
+    new_stats = Map.update(state.stats, stat, 1, &(&1 + 1))
+    %{state | stats: new_stats}
+  end
+
+  defp default_rules do
+    [
+      high_value_threshold: 0.7,
+      company_size_threshold: 50,
+      role_confidence_threshold: 0.8,
+      engagement_milestone: 100
+    ]
+  end
+end

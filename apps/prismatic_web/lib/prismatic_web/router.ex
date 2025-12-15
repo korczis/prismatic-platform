@@ -1078,6 +1078,21 @@ defmodule PrismaticWeb.Router do
     get "/health", VisitorIntelligenceApiController, :health
   end
 
+  # Candidate API - People Intelligence Pipeline (Issues #179-182)
+  # ARCHER SUPREME Implementation
+  scope "/api/candidates", PrismaticWeb.API do
+    pipe_through :authenticated_api  # Requires API key authentication
+
+    # Candidate search and retrieval
+    get "/search", CandidatesController, :search
+    get "/:id", CandidatesController, :show
+
+    # Shortlist management
+    post "/shortlist", CandidatesController, :create_shortlist
+    get "/shortlist/:list_id", CandidatesController, :get_shortlist
+    put "/shortlist/:list_id/candidates/:candidate_id", CandidatesController, :update_candidate_status
+  end
+
   # Enhanced Beacon API - High-frequency event capture with TimescaleDB (Issue #169)
   # ARCHER SUPREME COSMIC IMPLEMENTATION
   scope "/api/beacon", PrismaticWeb do

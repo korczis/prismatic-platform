@@ -113,6 +113,16 @@ defmodule PrismaticWeb.VisitorChannel do
 
     broadcast_visitor_event(socket, event)
 
+    # Broadcast session started event for visitor intelligence
+    broadcast_intelligence_event(socket, %{
+      type: "visitor:session_started",
+      visitor_id: socket.assigns.visitor_id,
+      session_id: socket.assigns.session_id,
+      client_ip: socket.assigns.client_ip,
+      user_agent: socket.assigns.user_agent,
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+    })
+
     # Post to Blackboard for cross-system coordination
     post_to_blackboard(:visitor_joined, event)
 
@@ -141,6 +151,65 @@ defmodule PrismaticWeb.VisitorChannel do
     {:noreply, socket}
   end
 
+  # Handle async visitor pattern analysis
+  def handle_info({:analyze_visitor_pattern, event}, socket) do
+    Task.start(fn ->
+      # Analyze visitor behavior patterns for link analysis
+      patterns = analyze_behavior_patterns(event)
+
+      if patterns[:is_significant] do
+        broadcast_intelligence_event(socket, %{
+          type: "visitor:pattern_detected",
+          visitor_id: event.visitor_id,
+          pattern_type: patterns[:type],
+          confidence: patterns[:confidence],
+          details: patterns[:details],
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        })
+      end
+    end)
+
+    {:noreply, socket}
+  end
+
+  # Handle async lead signal processing
+  def handle_info({:process_lead_signal, event}, socket) do
+    Task.start(fn ->
+      # Process potential lead signals
+      if lead_signal = extract_lead_signal(event) do
+        broadcast_intelligence_event(socket, %{
+          type: "visitor:lead_signal_detected",
+          visitor_id: event.visitor_id,
+          signal_type: lead_signal[:type],
+          strength: lead_signal[:strength],
+          data: lead_signal[:data],
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        })
+      end
+    end)
+
+    {:noreply, socket}
+  end
+
+  # Handle async interaction pattern analysis
+  def handle_info({:analyze_interaction_pattern, event}, socket) do
+    Task.start(fn ->
+      # Analyze interaction patterns for visitor intelligence
+      if pattern = detect_interaction_pattern(event) do
+        broadcast_intelligence_event(socket, %{
+          type: "visitor:interaction_pattern",
+          visitor_id: event.visitor_id,
+          pattern: pattern[:name],
+          elements: pattern[:elements],
+          intent: pattern[:intent],
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        })
+      end
+    end)
+
+    {:noreply, socket}
+  end
+
   # ============================================================================
   # Client Events
   # ============================================================================
@@ -155,6 +224,9 @@ defmodule PrismaticWeb.VisitorChannel do
     # Broadcast to dashboard
     broadcast_visitor_event(socket, event)
 
+    # Process specific event types for link analysis
+    process_intelligence_event(socket, event)
+
     {:reply, {:ok, %{received: true}}, socket}
   end
 
@@ -165,7 +237,112 @@ defmodule PrismaticWeb.VisitorChannel do
     store_event(event)
     broadcast_visitor_event(socket, event)
 
+    # Trigger session analysis for pageview
+    broadcast_intelligence_event(socket, %{
+      type: "visitor:activity_detected",
+      visitor_id: socket.assigns.visitor_id,
+      activity_type: "pageview",
+      url: payload["url"],
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+    })
+
     {:reply, {:ok, %{received: true}}, socket}
+  end
+
+  # Handle company identification event
+  def handle_in("company_identified", payload, socket) do
+    Logger.info("[VisitorChannel] Company identified for visitor",
+      visitor_id: socket.assigns.visitor_id,
+      company: payload["company"]
+    )
+
+    # Store company identification
+    store_company_identification(socket.assigns.visitor_id, payload)
+
+    # Broadcast company intelligence event
+    broadcast_intelligence_event(socket, %{
+      type: "visitor:company_identified",
+      visitor_id: socket.assigns.visitor_id,
+      company: payload["company"],
+      confidence: payload["confidence"],
+      sources: payload["sources"],
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+    })
+
+    # Update socket assigns with company data
+    socket = assign(socket, :company, payload["company"])
+
+    {:reply, {:ok, %{company_identified: true}}, socket}
+  end
+
+  # Handle role inference event
+  def handle_in("role_inferred", payload, socket) do
+    Logger.info("[VisitorChannel] Role inferred for visitor",
+      visitor_id: socket.assigns.visitor_id,
+      role: payload["role"]
+    )
+
+    # Store role inference
+    store_role_inference(socket.assigns.visitor_id, payload)
+
+    # Broadcast role inference event
+    broadcast_intelligence_event(socket, %{
+      type: "visitor:role_inferred",
+      visitor_id: socket.assigns.visitor_id,
+      role: payload["role"],
+      confidence: payload["confidence"],
+      signals: payload["signals"],
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+    })
+
+    # Update socket assigns
+    socket = assign(socket, :inferred_role, payload["role"])
+
+    {:reply, {:ok, %{role_inferred: true}}, socket}
+  end
+
+  # Handle candidates discovered event
+  def handle_in("candidates_discovered", payload, socket) do
+    Logger.info("[VisitorChannel] Candidates discovered for visitor",
+      visitor_id: socket.assigns.visitor_id,
+      count: length(payload["candidates"])
+    )
+
+    # Store discovered candidates
+    store_discovered_candidates(socket.assigns.visitor_id, payload)
+
+    # Broadcast candidate discovery event
+    broadcast_intelligence_event(socket, %{
+      type: "visitor:candidates_discovered",
+      visitor_id: socket.assigns.visitor_id,
+      candidates: payload["candidates"],
+      discovery_method: payload["method"],
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+    })
+
+    {:reply, {:ok, %{candidates_count: length(payload["candidates"])}}, socket}
+  end
+
+  # Handle shortlist generation event
+  def handle_in("shortlist_generated", payload, socket) do
+    Logger.info("[VisitorChannel] Shortlist generated for visitor",
+      visitor_id: socket.assigns.visitor_id,
+      shortlist_count: length(payload["shortlist"])
+    )
+
+    # Store shortlist
+    store_shortlist(socket.assigns.visitor_id, payload)
+
+    # Broadcast shortlist event
+    broadcast_intelligence_event(socket, %{
+      type: "visitor:shortlist_generated",
+      visitor_id: socket.assigns.visitor_id,
+      shortlist: payload["shortlist"],
+      criteria: payload["criteria"],
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+    })
+
+    {:reply, {:ok, %{shortlist_count: length(payload["shortlist"])}}, socket}
   end
 
   # Handle fingerprint submission.
@@ -464,6 +641,87 @@ defmodule PrismaticWeb.VisitorChannel do
     PubSub.broadcast(Prismatic.PubSub, @pubsub_topic, {:visitor_event, event})
   end
 
+  defp broadcast_intelligence_event(_socket, event) do
+    # Broadcast to multiple topics for different consumers
+    PubSub.broadcast(Prismatic.PubSub, "visitor_intelligence", {:intelligence_event, event})
+    PubSub.broadcast(Prismatic.PubSub, "link_analysis", {:visitor_intelligence, event})
+    PubSub.broadcast(Prismatic.PubSub, "real_time_analytics", {:visitor_event, event})
+
+    # Post to Blackboard for system-wide coordination
+    post_to_blackboard(:intelligence_event, event)
+  end
+
+  defp process_intelligence_event(_socket, event) do
+    case event.type do
+      "pageview" ->
+        # Trigger async link analysis
+        send(self(), {:analyze_visitor_pattern, event})
+
+      "form_submission" ->
+        # Process potential lead signal
+        send(self(), {:process_lead_signal, event})
+
+      "click" ->
+        # Analyze interaction patterns if target is present
+        if is_map(event.data) and Map.has_key?(event.data, "target") do
+          send(self(), {:analyze_interaction_pattern, event})
+        end
+
+      _ ->
+        :ok
+    end
+  end
+
+  defp store_company_identification(visitor_id, payload) do
+    table = ensure_ets_table(:visitor_companies)
+    company_data = %{
+      visitor_id: visitor_id,
+      company: payload["company"],
+      confidence: payload["confidence"],
+      sources: payload["sources"],
+      identified_at: DateTime.truncate(DateTime.utc_now(), :second),
+      metadata: payload["metadata"]
+    }
+    :ets.insert(table, {visitor_id, company_data})
+  end
+
+  defp store_role_inference(visitor_id, payload) do
+    table = ensure_ets_table(:visitor_roles)
+    role_data = %{
+      visitor_id: visitor_id,
+      role: payload["role"],
+      confidence: payload["confidence"],
+      signals: payload["signals"],
+      inferred_at: DateTime.truncate(DateTime.utc_now(), :second),
+      metadata: payload["metadata"]
+    }
+    :ets.insert(table, {visitor_id, role_data})
+  end
+
+  defp store_discovered_candidates(visitor_id, payload) do
+    table = ensure_ets_table(:visitor_candidates)
+    candidates_data = %{
+      visitor_id: visitor_id,
+      candidates: payload["candidates"],
+      discovery_method: payload["method"],
+      discovered_at: DateTime.truncate(DateTime.utc_now(), :second),
+      metadata: payload["metadata"]
+    }
+    :ets.insert(table, {visitor_id, candidates_data})
+  end
+
+  defp store_shortlist(visitor_id, payload) do
+    table = ensure_ets_table(:visitor_shortlists)
+    shortlist_data = %{
+      visitor_id: visitor_id,
+      shortlist: payload["shortlist"],
+      criteria: payload["criteria"],
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second),
+      metadata: payload["metadata"]
+    }
+    :ets.insert(table, {visitor_id, shortlist_data})
+  end
+
   defp find_missing_storage(payload) do
     storage_types = ["localStorage", "sessionStorage", "cookie", "indexedDB", "windowName"]
 
@@ -622,5 +880,216 @@ defmodule PrismaticWeb.VisitorChannel do
     end
   rescue
     _ -> %{count: 0, unique_hashes: 0}
+  end
+
+  # ============================================================================
+  # Pattern Analysis Functions
+  # ============================================================================
+
+  defp analyze_behavior_patterns(event) do
+    # Analyze visitor behavior for significant patterns
+    patterns = %{
+      is_significant: false,
+      type: nil,
+      confidence: 0.0,
+      details: %{}
+    }
+
+    cond do
+      # Check for rapid navigation pattern (bot-like)
+      event.type == "pageview" and is_rapid_navigation?(event) ->
+        %{patterns |
+          is_significant: true,
+          type: "rapid_navigation",
+          confidence: 0.85,
+          details: %{speed: "high", behavior: "automated"}
+        }
+
+      # Check for deep engagement pattern
+      event.type == "pageview" and is_deep_engagement_pattern?(event) ->
+        %{patterns |
+          is_significant: true,
+          type: "deep_engagement",
+          confidence: 0.75,
+          details: %{engagement: "high", intent: "research"}
+        }
+
+      # Check for conversion funnel pattern
+      is_funnel_progression?(event) ->
+        %{patterns |
+          is_significant: true,
+          type: "funnel_progression",
+          confidence: 0.90,
+          details: %{stage: detect_funnel_stage(event)}
+        }
+
+      true ->
+        patterns
+    end
+  end
+
+  defp extract_lead_signal(event) do
+    # Extract potential lead signals from form submissions
+    if event.type == "form_submission" and is_map(event.data) do
+      form_data = event.data
+
+      cond do
+        # Contact form submission
+        Map.has_key?(form_data, "email") and Map.has_key?(form_data, "message") ->
+          %{
+            type: "contact_form",
+            strength: 0.95,
+            data: %{
+              email: form_data["email"],
+              intent: "direct_contact"
+            }
+          }
+
+        # Newsletter signup
+        Map.has_key?(form_data, "email") and Map.get(form_data, "newsletter") == true ->
+          %{
+            type: "newsletter_signup",
+            strength: 0.60,
+            data: %{
+              email: form_data["email"],
+              intent: "information_seeking"
+            }
+          }
+
+        # Demo request
+        String.contains?(to_string(form_data["action"] || ""), "demo") ->
+          %{
+            type: "demo_request",
+            strength: 0.90,
+            data: %{
+              intent: "evaluation"
+            }
+          }
+
+        true ->
+          nil
+      end
+    else
+      nil
+    end
+  end
+
+  defp detect_interaction_pattern(event) do
+    # Detect meaningful interaction patterns
+    if event.type == "click" and is_map(event.data) do
+      target = event.data["target"] || ""
+
+      cond do
+        # CTA click pattern
+        String.contains?(target, ["cta", "button", "signup", "get-started"]) ->
+          %{
+            name: "cta_interaction",
+            elements: [target],
+            intent: "conversion"
+          }
+
+        # Documentation exploration
+        String.contains?(target, ["docs", "help", "guide", "tutorial"]) ->
+          %{
+            name: "documentation_exploration",
+            elements: [target],
+            intent: "learning"
+          }
+
+        # Feature exploration
+        String.contains?(target, ["feature", "capability", "benefit"]) ->
+          %{
+            name: "feature_exploration",
+            elements: [target],
+            intent: "evaluation"
+          }
+
+        # Pricing investigation
+        String.contains?(target, ["pricing", "plan", "cost"]) ->
+          %{
+            name: "pricing_investigation",
+            elements: [target],
+            intent: "purchase_consideration"
+          }
+
+        true ->
+          nil
+      end
+    else
+      nil
+    end
+  end
+
+  defp is_rapid_navigation?(event) do
+    # Check if navigation speed indicates automated behavior
+    table = ensure_ets_table(:visitor_events)
+    visitor_id = event.visitor_id
+
+    # Get recent pageviews
+    recent_events =
+      :ets.select(table, [
+        {{{visitor_id, :_}, :"$1"},
+         [{:"=:=", {:map_get, :type, :"$1"}, "pageview"}],
+         [:"$1"]}
+      ])
+      |> Enum.take(-5)  # Last 5 pageviews
+
+    if length(recent_events) >= 3 do
+      # Calculate average time between pageviews
+      timestamps = Enum.map(recent_events, & &1.timestamp)
+      time_diffs =
+        timestamps
+        |> Enum.chunk_every(2, 1, :discard)
+        |> Enum.map(fn [t1, t2] ->
+          DateTime.diff(t2, t1, :second)
+        end)
+
+      avg_time = if length(time_diffs) > 0 do
+        Enum.sum(time_diffs) / length(time_diffs)
+      else
+        999
+      end
+
+      # Less than 2 seconds average indicates rapid navigation
+      avg_time < 2
+    else
+      false
+    end
+  rescue
+    _ -> false
+  end
+
+  defp is_deep_engagement_pattern?(_event) do
+    # Check for deep engagement patterns
+    # This would typically analyze time on page, scroll depth, etc.
+    # Simplified for this implementation
+    false
+  end
+
+  defp is_funnel_progression?(event) do
+    # Check if visitor is progressing through conversion funnel
+    if event.data && is_map(event.data) do
+      url = event.data["url"] || ""
+      String.contains?(url, ["signup", "checkout", "payment", "confirm"])
+    else
+      false
+    end
+  end
+
+  defp detect_funnel_stage(event) do
+    # Detect which stage of funnel visitor is in
+    if event.data && is_map(event.data) do
+      url = event.data["url"] || ""
+
+      cond do
+        String.contains?(url, "signup") -> "registration"
+        String.contains?(url, "checkout") -> "checkout"
+        String.contains?(url, "payment") -> "payment"
+        String.contains?(url, "confirm") -> "confirmation"
+        true -> "unknown"
+      end
+    else
+      "unknown"
+    end
   end
 end

@@ -50,6 +50,7 @@ defmodule PrismaticVisitorIntelligence.MixProject do
       # HTTP Client
       {:req, "~> 0.5"},
       {:finch, "~> 0.18"},
+      {:httpoison, "~> 2.0"},
 
       # JSON
       {:jason, "~> 1.4"},
@@ -65,6 +66,7 @@ defmodule PrismaticVisitorIntelligence.MixProject do
       # Testing
       {:ex_machina, "~> 2.7", only: :test},
       {:mox, "~> 1.1", only: :test},
+      {:bypass, "~> 2.1", only: :test},
       {:stream_data, "~> 1.1", only: [:dev, :test]},
 
       # Benchmarking

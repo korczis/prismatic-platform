@@ -60,6 +60,9 @@ defmodule PrismaticVisitorIntelligence.Application do
       # Mycelial network bridge
       {PrismaticVisitorIntelligence.Mycelial.Bridge, []},
 
+      # Notification services
+      {PrismaticVisitorIntelligence.Notifications.SlackClient, []},
+
       # Telemetry supervisor
       {PrismaticVisitorIntelligence.Telemetry, []}
     ]

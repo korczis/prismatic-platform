@@ -20,6 +20,12 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
     visitor_id =
       "v_#{:microsecond |> System.system_time() |> Integer.to_string(36)}_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
 
+    # Subscribe to people intelligence updates if connected
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "people_intelligence:updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "visitor_intelligence:#{visitor_id}")
+    end
+
     {:ok,
      socket
      |> assign(:page_title, "Visitor Intelligence Demo")
@@ -28,7 +34,13 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
      |> assign(:visitor_id, visitor_id)
      |> assign(:session_id, "s_#{:microsecond |> System.system_time() |> Integer.to_string(36)}")
      |> assign(:events_sent, 0)
-     |> assign(:api_base, "")}
+     |> assign(:api_base, "")
+     # New assigns for enhanced features
+     |> assign(:company_intelligence, %{})
+     |> assign(:role_inference, %{})
+     |> assign(:candidate_shortlist, [])
+     |> assign(:people_data, %{})
+     |> assign(:active_panel, :overview)}
   end
 
   @impl true
@@ -78,6 +90,55 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
     end)
 
     {:noreply, assign(socket, :events_sent, socket.assigns.events_sent + 1)}
+  end
+
+  # New event handlers for enhanced panels
+  def handle_event("switch_panel", %{"panel" => panel}, socket) do
+    panel_atom = String.to_existing_atom(panel)
+
+    # Load data for the selected panel
+    socket = case panel_atom do
+      :company -> load_company_intelligence(socket)
+      :roles -> load_role_inference(socket)
+      :candidates -> load_candidate_shortlist(socket)
+      _ -> socket
+    end
+
+    {:noreply, assign(socket, :active_panel, panel_atom)}
+  end
+
+  def handle_event("refresh_company_data", _params, socket) do
+    {:noreply, load_company_intelligence(socket)}
+  end
+
+  def handle_event("infer_role", _params, socket) do
+    {:noreply, perform_role_inference(socket)}
+  end
+
+  def handle_event("generate_shortlist", %{"role" => role}, socket) do
+    {:noreply, generate_candidate_shortlist(socket, role)}
+  end
+
+  def handle_event("score_candidate", %{"candidate_id" => id}, socket) do
+    {:noreply, score_candidate(socket, id)}
+  end
+
+  # PubSub handlers for real-time updates
+  @impl true
+  def handle_info({:people_intelligence, :company_update, data}, socket) do
+    {:noreply, assign(socket, :company_intelligence, data)}
+  end
+
+  def handle_info({:people_intelligence, :role_update, data}, socket) do
+    {:noreply, assign(socket, :role_inference, data)}
+  end
+
+  def handle_info({:people_intelligence, :candidate_update, data}, socket) do
+    candidates = [data | socket.assigns.candidate_shortlist]
+    |> Enum.uniq_by(& &1.id)
+    |> Enum.take(20)
+
+    {:noreply, assign(socket, :candidate_shortlist, candidates)}
   end
 
   # Helper functions for tracker_ready event handling
@@ -947,4 +1008,165 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
   end
 
   defp format_value(value), do: inspect(value)
+
+  # Enhanced panel helper functions
+
+  defp load_company_intelligence(socket) do
+    visitor_id = socket.assigns.visitor_id
+
+    # Mock company intelligence data - would connect to real enrichment service
+    company_data = %{
+      domain: "techcorp.com",
+      name: "TechCorp Industries",
+      industry: "Software Development",
+      employee_count: 500,
+      revenue: "$50M - $100M",
+      technologies: ["React", "Node.js", "AWS", "PostgreSQL"],
+      recent_visitors: [
+        %{name: "John Smith", title: "CTO", visits: 5, last_seen: "2 hours ago"},
+        %{name: "Jane Doe", title: "VP Engineering", visits: 3, last_seen: "1 day ago"},
+        %{name: "Bob Wilson", title: "Senior Developer", visits: 8, last_seen: "3 hours ago"}
+      ],
+      hunter_io_data: %{
+        pattern: "{first}.{last}@techcorp.com",
+        confidence: 0.85,
+        verified_emails: 42
+      },
+      clearbit_data: %{
+        description: "Leading provider of enterprise software solutions",
+        founded: 2015,
+        location: "San Francisco, CA",
+        social: %{
+          linkedin: "linkedin.com/company/techcorp",
+          twitter: "@techcorp"
+        }
+      }
+    }
+
+    assign(socket, :company_intelligence, company_data)
+  end
+
+  defp load_role_inference(socket) do
+    fingerprint = socket.assigns.fingerprint
+
+    # Mock role inference data
+    role_data = %{
+      primary_role: %{
+        role: "Engineering Manager",
+        confidence: 0.78,
+        signals: [
+          "Viewed technical documentation",
+          "Spent 15 min on API docs",
+          "Downloaded SDK",
+          "Visited pricing page"
+        ]
+      },
+      secondary_roles: [
+        %{role: "Technical Lead", confidence: 0.65},
+        %{role: "Solutions Architect", confidence: 0.52}
+      ],
+      behavior_patterns: %{
+        technical_interest: 0.85,
+        decision_maker: 0.72,
+        budget_authority: 0.68
+      },
+      department: "Engineering",
+      seniority: "Manager/Director"
+    }
+
+    assign(socket, :role_inference, role_data)
+  end
+
+  defp load_candidate_shortlist(socket) do
+    # Mock candidate shortlist data
+    candidates = [
+      %{
+        id: "cand_001",
+        name: "Alice Johnson",
+        title: "Senior Software Engineer",
+        company: "TechCorp",
+        email: "alice.johnson@techcorp.com",
+        score: 0.92,
+        match_reasons: [
+          "Strong technical background",
+          "5+ years relevant experience",
+          "Active GitHub contributor"
+        ],
+        engagement: %{
+          page_views: 12,
+          session_duration: "25 min",
+          last_visit: "2 hours ago"
+        }
+      },
+      %{
+        id: "cand_002",
+        name: "David Chen",
+        title: "Engineering Manager",
+        company: "StartupXYZ",
+        email: "dchen@startupxyz.io",
+        score: 0.87,
+        match_reasons: [
+          "Leadership experience",
+          "Full-stack expertise",
+          "Previously hired similar roles"
+        ],
+        engagement: %{
+          page_views: 8,
+          session_duration: "18 min",
+          last_visit: "1 day ago"
+        }
+      },
+      %{
+        id: "cand_003",
+        name: "Sarah Martinez",
+        title: "DevOps Engineer",
+        company: "CloudCo",
+        email: "smartinez@cloudco.com",
+        score: 0.75,
+        match_reasons: [
+          "Cloud infrastructure expert",
+          "Kubernetes certified",
+          "Viewed multiple case studies"
+        ],
+        engagement: %{
+          page_views: 6,
+          session_duration: "12 min",
+          last_visit: "3 days ago"
+        }
+      }
+    ]
+
+    assign(socket, :candidate_shortlist, candidates)
+  end
+
+  defp perform_role_inference(socket) do
+    # Simulate role inference processing
+    Process.send_after(self(), {:people_intelligence, :role_update, %{
+      updated_at: DateTime.utc_now(),
+      confidence_increased: true
+    }}, 500)
+
+    socket
+    |> assign(:role_inference, Map.put(socket.assigns.role_inference, :inferring, true))
+  end
+
+  defp generate_candidate_shortlist(socket, role) do
+    # Simulate shortlist generation
+    socket
+    |> load_candidate_shortlist()
+    |> assign(:generating_shortlist, true)
+  end
+
+  defp score_candidate(socket, candidate_id) do
+    # Update candidate score
+    updated_candidates = Enum.map(socket.assigns.candidate_shortlist, fn candidate ->
+      if candidate.id == candidate_id do
+        Map.put(candidate, :score, Float.round(:rand.uniform() * 0.3 + 0.7, 2))
+      else
+        candidate
+      end
+    end)
+
+    assign(socket, :candidate_shortlist, updated_candidates)
+  end
 end
