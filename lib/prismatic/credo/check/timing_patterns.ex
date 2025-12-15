@@ -67,7 +67,16 @@ defmodule Prismatic.Credo.Check.TimingPatterns do
 
   @default_params [
     priority: :high,
-    exclude_paths: ["test/", "config/", "priv/repo/migrations/"],
+    exclude_paths: [
+      "test/",
+      "config/",
+      "priv/repo/migrations/",
+      # Exclude deps/ directories (third-party code)
+      "/deps/",
+      "deps/",
+      # Exclude build artifacts
+      "_build/"
+    ],
     whitelist_modules: [],
     max_violations: 0
   ]

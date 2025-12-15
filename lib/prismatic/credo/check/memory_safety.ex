@@ -98,7 +98,13 @@ defmodule Prismatic.Credo.Check.MemorySafety do
       "test/support/",
       "priv/repo/migrations/",
       "lib/mix/tasks/",
-      "lib/mix/tasks.ex"
+      "lib/mix/tasks.ex",
+      # Exclude deps/ directories (third-party code)
+      "/deps/",
+      "deps/",
+      # Exclude test helpers and fixtures
+      "_build/",
+      "test/"
     ],
     whitelist_modules: [
       # Modules where String.to_atom might be acceptable

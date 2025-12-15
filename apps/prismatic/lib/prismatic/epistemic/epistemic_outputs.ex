@@ -574,7 +574,8 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
         "Consistency score: #{Float.round((consistency.overall_score || 0) * 100, 1)}%",
         "Average confidence: #{format_percent(confidence.average || 0)}"
       ],
-      action_required: if(risk_level in [:high, :critical] or consistency.overall_score < 0.5,
+      # Note: risk_level can be :high, :medium, :low, :minimal, or :unknown (no :critical level)
+      action_required: if(risk_level == :high or consistency.overall_score < 0.5,
         do: true, else: false)
     }
   end

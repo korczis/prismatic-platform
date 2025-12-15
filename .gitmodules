@@ -1,3 +1,69 @@
 [submodule "data/reference"]
 	path = data/reference
 	url = https://github.com/korczis/data.git
+[submodule "garden/platform"]
+	path = garden/platform
+	url = git@gitlab.com:korczis/platform.git
+[submodule "garden/prismatic"]
+	path = garden/prismatic
+	url = git@gitlab.com:korczis/prismatic.git
+[submodule "garden/prismatic-legacy"]
+	path = garden/prismatic-legacy
+	url = git@gitlab.com:korczis/prismatic-legacy.git
+[submodule "garden/prismatic-scrapper"]
+	path = garden/prismatic-scrapper
+	url = git@gitlab.com:korczis/prismatic-scrapper.git
+[submodule "garden/code-weaver"]
+	path = garden/code-weaver
+	url = git@gitlab.com:korczis/code-weaver.git
+[submodule "garden/crisstal"]
+	path = garden/crisstal
+	url = git@gitlab.com:korczis/crisstal.git
+[submodule "garden/comtesse"]
+	path = garden/comtesse
+	url = git@gitlab.com:korczis/comtesse.git
+[submodule "garden/GHT"]
+	path = garden/GHT
+	url = git@gitlab.com:korczis/GHT.git
+[submodule "garden/sig"]
+	path = garden/sig
+	url = git@gitlab.com:korczis/sig.git
+[submodule "garden/hydra"]
+	path = garden/hydra
+	url = git@gitlab.com:korczis/hydra.git
+[submodule "garden/simple_geocoder"]
+	path = garden/simple_geocoder
+	url = git@gitlab.com:korczis/simple_geocoder.git
+[submodule "garden/job-processor"]
+	path = garden/job-processor
+	url = git@gitlab.com:korczis/job-processor.git
+[submodule "garden/psychonautic"]
+	path = garden/psychonautic
+	url = git@gitlab.com:korczis/psychonautic.git
+[submodule "garden/korczis.github.io"]
+	path = garden/korczis.github.io
+	url = git@gitlab.com:korczis/korczis.github.io.git
+[submodule "garden/browser-scout"]
+	path = garden/browser-scout
+	url = git@gitlab.com:korczis/browser-scout.git
+[submodule "garden/the-con-one"]
+	path = garden/the-con-one
+	url = git@gitlab.com:korczis/the-con-one.git
+[submodule "garden/prism"]
+	path = garden/prism
+	url = git@gitlab.com:korczis/prism.git
+[submodule "garden/kuzu-ex"]
+	path = garden/kuzu-ex
+	url = git@gitlab.com:korczis/kuzu-ex.git
+[submodule "garden/grasp"]
+	path = garden/grasp
+	url = git@gitlab.com:korczis/grasp.git
+[submodule "garden/dispatcher"]
+	path = garden/dispatcher
+	url = git@gitlab.com:korczis/dispatcher.git
+[submodule "garden/v6"]
+	path = garden/v6
+	url = git@gitlab.com:korczis/v6.git
+[submodule "happ"]
+	path = happ
+	url = git@gitlab.com:korczis/happ.git

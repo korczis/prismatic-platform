@@ -20,18 +20,18 @@ defmodule PrismaticStorage.Registry do
 
   ## Doctests
 
-      iex> defmodule TestAdapter do
+      iex> defmodule TestAdapterDoc do
       ...>   defstruct [:name]
       ...>   def new(name), do: %__MODULE__{name: name}
       ...> end
-      iex> adapter = TestAdapter.new("test")
-      iex> PrismaticStorage.Registry.register(:test, adapter)
+      iex> adapter = TestAdapterDoc.new("doctest_adapter")
+      iex> PrismaticStorage.Registry.register(:doctest_adapter, adapter)
       :ok
-      iex> {:ok, retrieved} = PrismaticStorage.Registry.get_adapter(:test)
+      iex> {:ok, retrieved} = PrismaticStorage.Registry.get_adapter(:doctest_adapter)
       iex> retrieved.name
-      "test"
-      iex> PrismaticStorage.Registry.list_adapters()
-      [:test]
+      "doctest_adapter"
+      iex> :doctest_adapter in PrismaticStorage.Registry.list_adapters()
+      true
 
   """
 
@@ -43,9 +43,14 @@ defmodule PrismaticStorage.Registry do
   @doc """
   Starts the registry.
 
+  Returns `{:ok, pid}` if successful, or `{:error, {:already_started, pid}}`
+  if the registry is already running (which is normal in test environments).
+
   ## Examples
 
-      iex> {:ok, _pid} = PrismaticStorage.Registry.start_link([])
+      iex> result = PrismaticStorage.Registry.start_link([])
+      iex> match?({:ok, _}, result) or match?({:error, {:already_started, _}}, result)
+      true
       iex> is_pid(Process.whereis(PrismaticStorage.Registry))
       true
 
@@ -132,10 +137,11 @@ defmodule PrismaticStorage.Registry do
 
   ## Examples
 
-      iex> PrismaticStorage.Registry.register(:test1, %{})
-      iex> PrismaticStorage.Registry.register(:test2, %{})
-      iex> PrismaticStorage.Registry.adapter_count()
-      2
+      iex> initial_count = PrismaticStorage.Registry.adapter_count()
+      iex> PrismaticStorage.Registry.register(:count_test1, %{})
+      iex> PrismaticStorage.Registry.register(:count_test2, %{})
+      iex> PrismaticStorage.Registry.adapter_count() >= initial_count + 2
+      true
 
   """
   @spec adapter_count() :: non_neg_integer()

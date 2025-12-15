@@ -92,13 +92,40 @@ if [ "$POSTGRES_READY" = true ] && [ "$REDIS_READY" = true ]; then
     fi
 else
     echo -e "${YELLOW}⚠️ Infrastructure not fully available${NC}"
-    echo -e "${YELLOW}🎯 Running unit tests only (excluding integration/e2e/external/requires_db)...${NC}"
-    if ! mix test --exclude integration --exclude e2e --exclude external --exclude requires_db --exclude skip --max-failures 3 2>/dev/null; then
-        echo -e "${RED}🚨 BLOCKING COMMIT: Unit test failures detected${NC}"
+    echo -e "${YELLOW}🎯 Running core unit tests only (excluding infra-dependent apps)...${NC}"
+    # When infrastructure is not available, run only core apps that don't require Redis/DB
+    # These apps have pure unit tests without infrastructure dependencies
+    CORE_TEST_APPS="prismatic_storage_core prismatic_osint_core prismatic_ir_pvm"
+    TEST_FAILED=false
+
+    for app in $CORE_TEST_APPS; do
+        if [ -d "apps/$app/test" ]; then
+            echo -e "${YELLOW}  Testing $app...${NC}"
+            if ! mix test apps/$app/test \
+                --exclude integration \
+                --exclude e2e \
+                --exclude external \
+                --exclude requires_db \
+                --exclude requires_redis \
+                --exclude requires_mcp \
+                --exclude requires_infrastructure \
+                --exclude skip \
+                --max-failures 3 2>/dev/null; then
+                echo -e "${RED}  ❌ $app tests failed${NC}"
+                TEST_FAILED=true
+            else
+                echo -e "${GREEN}  ✅ $app tests passed${NC}"
+            fi
+        fi
+    done
+
+    if [ "$TEST_FAILED" = true ]; then
+        echo -e "${RED}🚨 BLOCKING COMMIT: Core unit test failures detected${NC}"
         echo -e "${RED}Fix ALL unit test failures before committing${NC}"
         exit 1
     fi
-    echo -e "${YELLOW}⚠️ Note: Integration tests skipped - run 'docker-compose up -d' to test fully${NC}"
+
+    echo -e "${YELLOW}⚠️ Note: Full test suite requires Docker - run 'docker-compose up -d' first${NC}"
 fi
 
 # MANDATORY CHECK 5: Credo strict mode

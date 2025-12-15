@@ -493,10 +493,16 @@ defmodule Darwinization.IntegrationTest do
     end
 
     test "validates fitness samples", %{engine: engine} do
-      # Invalid sample (missing required fields)
-      invalid_sample = %FitnessSample{
-        # Missing required lineage_id, task_type, success?, timestamp
-        latency_ms: 1000.0
+      # Invalid sample - use a map to bypass struct enforcement
+      # This tests the runtime validation in the engine
+      invalid_sample = %{
+        __struct__: Darwinization.FitnessSample,
+        # Missing required: lineage_id, task_type, success?, timestamp
+        latency_ms: 1000.0,
+        lineage_id: nil,
+        task_type: nil,
+        success?: nil,
+        timestamp: nil
       }
 
       assert {:error, _reason} = GenServer.call(engine, {:record_outcome, invalid_sample})

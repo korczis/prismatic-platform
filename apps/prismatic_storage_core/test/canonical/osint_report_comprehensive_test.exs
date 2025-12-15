@@ -14,8 +14,6 @@ defmodule PrismaticStorageCore.Canonical.OsintReportComprehensiveTest do
   use ExUnit.Case, async: true
   use PropCheck
 
-  alias PrismaticStorageCore.Canonical.OsintReport
-
   # Test data generators for property-based testing
   defp datetime_generator do
     let {year, month, day, hour, min, sec} <- {
@@ -31,23 +29,25 @@ defmodule PrismaticStorageCore.Canonical.OsintReportComprehensiveTest do
   end
 
   defp source_info_generator do
-    let {type, url, name, reliability, confidence, method} <- {
-          oneof(["web", "social_media", "database", "api", "manual"]),
-          oneof([nil, url_generator()]),
-          non_empty(utf8()),
-          oneof([:high, :medium, :low, :unknown]),
-          float(0.0, 1.0),
-          oneof(["automated", "manual", "hybrid"])
-        } do
-      %{
-        type: type,
-        url: url,
-        name: name,
-        reliability: reliability,
-        confidence: confidence,
-        collected_at: datetime_generator(),
-        collection_method: method
-      }
+    let collected_at <- datetime_generator() do
+      let {type, url, name, reliability, confidence, method} <- {
+            oneof(["web", "social_media", "database", "api", "manual"]),
+            oneof([nil, url_generator()]),
+            non_empty(utf8()),
+            oneof([:high, :medium, :low, :unknown]),
+            float(0.0, 1.0),
+            oneof(["automated", "manual", "hybrid"])
+          } do
+        %{
+          type: type,
+          url: url,
+          name: name,
+          reliability: reliability,
+          confidence: confidence,
+          collected_at: collected_at,
+          collection_method: method
+        }
+      end
     end
   end
 
@@ -58,31 +58,37 @@ defmodule PrismaticStorageCore.Canonical.OsintReportComprehensiveTest do
   end
 
   defp intelligence_finding_generator do
-    let {id, category, title, description, confidence, severity, tags, evidence, entities} <- {
-          binary(),
-          oneof(["identity", "financial", "communication", "location", "association"]),
-          non_empty(utf8()),
-          non_empty(utf8()),
-          float(0.0, 1.0),
-          oneof([:critical, :high, :medium, :low, :info]),
-          list(binary()),
-          list(binary()),
-          list(binary())
-        } do
-      %{
-        id: id,
-        category: category,
-        title: title,
-        description: description,
-        confidence: confidence,
-        severity: severity,
-        tags: tags,
-        sources: [source_info_generator()],
-        evidence: evidence,
-        related_entities: entities,
-        created_at: datetime_generator(),
-        updated_at: datetime_generator()
-      }
+    let source <- source_info_generator() do
+      let created_at <- datetime_generator() do
+        let updated_at <- datetime_generator() do
+          let {id, category, title, description, confidence, severity, tags, evidence, entities} <- {
+                binary(),
+                oneof(["identity", "financial", "communication", "location", "association"]),
+                non_empty(utf8()),
+                non_empty(utf8()),
+                float(0.0, 1.0),
+                oneof([:critical, :high, :medium, :low, :info]),
+                list(binary()),
+                list(binary()),
+                list(binary())
+              } do
+            %{
+              id: id,
+              category: category,
+              title: title,
+              description: description,
+              confidence: confidence,
+              severity: severity,
+              tags: tags,
+              sources: [source],
+              evidence: evidence,
+              related_entities: entities,
+              created_at: created_at,
+              updated_at: updated_at
+            }
+          end
+        end
+      end
     end
   end
 
