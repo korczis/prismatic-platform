@@ -200,6 +200,12 @@ config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
   enabled: false,
   os_mon_enabled: false
 
+# ============================================================================
+# DUCKDB TEST CONFIGURATION
+# ============================================================================
+# Use in-memory database for tests to avoid file lock contention
+config :prismatic_storage_duckdb, use_memory_db: true
+
 # PrismaticTooling test configuration
 config :prismatic_tooling,
   env: :test,
@@ -257,12 +263,6 @@ config :stripity_stripe,
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
 
-# ============================================================================
-# DUCKDB TEST CONFIGURATION
-# ============================================================================
-# Use in-memory database for tests to avoid file lock contention
-config :prismatic_storage_duckdb, use_memory_db: true
-
 # Wallaby browser automation configuration for E2E tests
 config :wallaby,
   # Use Chrome for browser automation
@@ -284,4 +284,3 @@ config :wallaby,
   endpoint: PrismaticWeb.Endpoint,
   # Enable SQL sandbox for E2E tests
   sql_sandbox: true
-

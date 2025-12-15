@@ -202,18 +202,66 @@ if is_prod do
   # Includes: WebFetch, MicroCrawler, HtmlExtract, Meilisearch, WebDocument, SearchQuery
   _m3_config_path = Path.join(__DIR__, "m3_production.exs")
 
+  # NOTE: import_config is not allowed in runtime.exs
+  # if File.exists?(m3_config_path) do
+  #   import_config "m3_production.exs"
+  # end
+
+  # Issues system configuration
+  config :prismatic, Prismatic.Issues,
+    auto_start: true,
+    extraction_mode: :hybrid,
+    default_external_system: :gitlab,
+    auto_sync_on_completion: System.get_env("GITLAB_AUTO_SYNC_ON_COMPLETION", "true") == "true",
+    external_systems: [
+      gitlab: [
+        enabled: System.get_env("GITLAB_ENABLED", "true") == "true",
+        project_id: System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform",
+        token: System.get_env("GITLAB_TOKEN")
+      ]
+    ],
+    webhooks: [
+      enabled: System.get_env("ISSUES_WEBHOOKS_ENABLED", "false") == "true",
+      url: System.get_env("ISSUES_WEBHOOK_URL")
+    ],
+    telemetry: [enabled: true]
+
   # ============================================================================
-  # OSINT SOURCES API KEYS CONFIGURATION
+  # GITLAB ISSUE TRACKING CONFIGURATION (ARCHER SUPREME - 2025-12-11)
   # ============================================================================
-  # Hlídač státu (Czech State Watchdog) - Public contracts and transparency data
-  config :prismatic_osint_sources,
-    hlidac_statu_api_key: System.get_env("HLIDAC_STATU_API_KEY")
+  # Bidirectional issue synchronization with GitLab
+  # Provides: Create, Update, Close, Comment sync, Label mapping, MR linking
+  config :prismatic, Prismatic.Issues.Adapters.GitLab,
+    enabled: System.get_env("GITLAB_ENABLED", "true") == "true",
+    token: System.get_env("GITLAB_TOKEN"),
+    project_id: System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform",
+    api_base: System.get_env("GITLAB_API_BASE") || "https://gitlab.com/api/v4",
+    auto_sync: System.get_env("GITLAB_AUTO_SYNC", "true") == "true",
+    sync_interval_ms: String.to_integer(System.get_env("GITLAB_SYNC_INTERVAL") || "300000"),
+    label_mapping: %{
+      architecture: "type::architecture",
+      implementation: "type::implementation",
+      testing: "type::testing",
+      documentation: "type::documentation",
+      bug: "type::bug",
+      enhancement: "type::enhancement",
+      osint: "domain::osint",
+      compliance: "domain::compliance",
+      quality: "domain::quality"
+    }
 
   # ============================================================================
   # PRISMATIC IR/PVM REPO CONFIGURATION
   # ============================================================================
   # PrismaticIrPvm shares the same database as the main repos
   config :prismatic_ir_pvm, PrismaticIrPvm.Repo, db_config
+
+  # ============================================================================
+  # OSINT SOURCES API KEYS CONFIGURATION
+  # ============================================================================
+  # Hlídač státu (Czech State Watchdog) - Public contracts and transparency data
+  config :prismatic_osint_sources,
+    hlidac_statu_api_key: System.get_env("HLIDAC_STATU_API_KEY")
 
   # ============================================================================
   # DUCKDB CONFIGURATION (PRODUCTION)
@@ -265,58 +313,11 @@ if is_prod do
   # STRIPE BILLING CONFIGURATION
   # ============================================================================
   # Stripe integration for subscription billing and payment processing
+  # Add PrismaticDark endpoint configuration if needed
   config :stripity_stripe,
     api_key: System.get_env("STRIPE_SECRET_KEY")
-
-  # NOTE: import_config is not allowed in runtime.exs
-  # if File.exists?(m3_config_path) do
-  #   import_config "m3_production.exs"
-  # end
-
-  # Issues system configuration
-  config :prismatic, Prismatic.Issues,
-    auto_start: true,
-    extraction_mode: :hybrid,
-    default_external_system: :gitlab,
-    auto_sync_on_completion: System.get_env("GITLAB_AUTO_SYNC_ON_COMPLETION", "true") == "true",
-    external_systems: [
-      gitlab: [
-        enabled: System.get_env("GITLAB_ENABLED", "true") == "true",
-        project_id: System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform",
-        token: System.get_env("GITLAB_TOKEN")
-      ]
-    ],
-    webhooks: [
-      enabled: System.get_env("ISSUES_WEBHOOKS_ENABLED", "false") == "true",
-      url: System.get_env("ISSUES_WEBHOOK_URL")
-    ],
-    telemetry: [enabled: true]
-
-  # ============================================================================
-  # GITLAB ISSUE TRACKING CONFIGURATION (ARCHER SUPREME - 2025-12-11)
-  # ============================================================================
-  # Bidirectional issue synchronization with GitLab
-  # Provides: Create, Update, Close, Comment sync, Label mapping, MR linking
-  config :prismatic, Prismatic.Issues.Adapters.GitLab,
-    enabled: System.get_env("GITLAB_ENABLED", "true") == "true",
-    token: System.get_env("GITLAB_TOKEN"),
-    project_id: System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform",
-    api_base: System.get_env("GITLAB_API_BASE") || "https://gitlab.com/api/v4",
-    auto_sync: System.get_env("GITLAB_AUTO_SYNC", "true") == "true",
-    sync_interval_ms: String.to_integer(System.get_env("GITLAB_SYNC_INTERVAL") || "300000"),
-    label_mapping: %{
-      architecture: "type::architecture",
-      implementation: "type::implementation",
-      testing: "type::testing",
-      documentation: "type::documentation",
-      bug: "type::bug",
-      enhancement: "type::enhancement",
-      osint: "domain::osint",
-      compliance: "domain::compliance",
-      quality: "domain::quality"
-    }
 end
-# Add PrismaticDark endpoint configuration if needed
+
 if is_prod do
   config :prismatic_dark, PrismaticDarkWeb.Endpoint,
     http: [:inet6, port: String.to_integer(System.get_env("PORT") || "4000")]
