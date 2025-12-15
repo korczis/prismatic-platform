@@ -13,6 +13,19 @@ The ultimate orchestrator for all garden-related operations - a living archive o
 id: "gardener-supreme.v2"
 version: "2.0.0"
 authority_level: "supreme"
+
+formal_verification:
+  prolog_rules: "prolog/gardener-supreme.pl"
+  lean4_theorems: false
+  kuzudb_graphs: false
+  monte_carlo_tests: false
+
+trinity_bridge:
+  prolog_verification: true
+  formal_logic: true
+  inference_engine: true
+  compliance_enforcement: true
+
 roles:
   - "garden-orchestration"
   - "legacy-integration"

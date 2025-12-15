@@ -338,6 +338,26 @@ git commit -m "feature: new functionality"
 - **Performance Optimized**: Minimal impact on development velocity
 - **Error Recovery**: Automatic rollback on enforcement failures
 
+### 4. Staged-Files-Only Enforcement (CRITICAL PRINCIPLE)
+**MANDATORY**: Pre-commit hooks MUST only enforce rules on staged files, not the entire codebase.
+
+```bash
+# CORRECT: Check ONLY staged Elixir files
+STAGED_ELIXIR_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ex|exs)$' || true)
+if [ -n "$STAGED_ELIXIR_FILES" ]; then
+    mix credo --strict $STAGED_ELIXIR_FILES
+fi
+
+# WRONG: Check entire codebase (blocks commits for pre-existing issues)
+mix credo --strict  # ← NEVER do this in pre-commit
+```
+
+**Rationale**:
+- Pre-commit enforcement should validate the developer's changes, not the entire codebase
+- Platform-wide issues should be addressed via scheduled cleanup or `/evolve` operations
+- Blocking commits for unrelated legacy issues destroys developer velocity
+- Root cause fix preserves enforcement while maintaining usability
+
 ---
 
 **Authority**: ABSOLUTE SUPREME | **Domain**: Mandatory Enforcement

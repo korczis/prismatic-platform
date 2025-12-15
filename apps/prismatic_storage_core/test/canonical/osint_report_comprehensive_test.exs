@@ -9,90 +9,14 @@ defmodule PrismaticStorageCore.Canonical.OsintReportComprehensiveTest do
   - Entity relationship mapping
   - Report lifecycle management
   - Error handling and edge cases
+
+  Note: Property-based tests using PropCheck have been removed to avoid
+  compile-time issues when PropCheck is not available. See
+  osint_report_propcheck_test.exs for property-based tests that require
+  PropCheck to be started.
   """
 
   use ExUnit.Case, async: true
-  # Tag this module as requiring infrastructure (PropCheck needs to be started)
-  @moduletag :requires_infrastructure
-  use PropCheck
-
-  # Test data generators for property-based testing
-  defp datetime_generator do
-    let {year, month, day, hour, min, sec} <- {
-          choose(2020, 2030),
-          choose(1, 12),
-          choose(1, 28),
-          choose(0, 23),
-          choose(0, 59),
-          choose(0, 59)
-        } do
-      DateTime.new!(Date.new!(year, month, day), Time.new!(hour, min, sec))
-    end
-  end
-
-  defp source_info_generator do
-    let collected_at <- datetime_generator() do
-      let {type, url, name, reliability, confidence, method} <- {
-            oneof(["web", "social_media", "database", "api", "manual"]),
-            oneof([nil, url_generator()]),
-            non_empty(utf8()),
-            oneof([:high, :medium, :low, :unknown]),
-            float(0.0, 1.0),
-            oneof(["automated", "manual", "hybrid"])
-          } do
-        %{
-          type: type,
-          url: url,
-          name: name,
-          reliability: reliability,
-          confidence: confidence,
-          collected_at: collected_at,
-          collection_method: method
-        }
-      end
-    end
-  end
-
-  defp url_generator do
-    let domain <- oneof(["example.com", "test.org", "demo.net"]) do
-      "https://#{domain}/#{:crypto.strong_rand_bytes(8) |> Base.url_encode64(padding: false)}"
-    end
-  end
-
-  defp intelligence_finding_generator do
-    let source <- source_info_generator() do
-      let created_at <- datetime_generator() do
-        let updated_at <- datetime_generator() do
-          let {id, category, title, description, confidence, severity, tags, evidence, entities} <- {
-                binary(),
-                oneof(["identity", "financial", "communication", "location", "association"]),
-                non_empty(utf8()),
-                non_empty(utf8()),
-                float(0.0, 1.0),
-                oneof([:critical, :high, :medium, :low, :info]),
-                list(binary()),
-                list(binary()),
-                list(binary())
-              } do
-            %{
-              id: id,
-              category: category,
-              title: title,
-              description: description,
-              confidence: confidence,
-              severity: severity,
-              tags: tags,
-              sources: [source],
-              evidence: evidence,
-              related_entities: entities,
-              created_at: created_at,
-              updated_at: updated_at
-            }
-          end
-        end
-      end
-    end
-  end
 
   # ==========================================
   # BASIC STRUCTURE TESTS (20 tests)
@@ -187,102 +111,9 @@ defmodule PrismaticStorageCore.Canonical.OsintReportComprehensiveTest do
     end
   end
 
-  # ==========================================
-  # PROPERTY-BASED TESTS (15 tests)
-  # ==========================================
-
-  describe "property-based validation" do
-    property "source_info confidence is always between 0.0 and 1.0" do
-      forall source <- source_info_generator() do
-        source.confidence >= 0.0 and source.confidence <= 1.0
-      end
-    end
-
-    property "intelligence_finding confidence is always between 0.0 and 1.0" do
-      forall finding <- intelligence_finding_generator() do
-        finding.confidence >= 0.0 and finding.confidence <= 1.0
-      end
-    end
-
-    property "source_info type is always a string" do
-      forall source <- source_info_generator() do
-        is_binary(source.type)
-      end
-    end
-
-    property "intelligence_finding category is always a string" do
-      forall finding <- intelligence_finding_generator() do
-        is_binary(finding.category)
-      end
-    end
-
-    property "source_info name is never empty" do
-      forall source <- source_info_generator() do
-        String.length(source.name) > 0
-      end
-    end
-
-    property "intelligence_finding title is never empty" do
-      forall finding <- intelligence_finding_generator() do
-        String.length(finding.title) > 0
-      end
-    end
-
-    property "intelligence_finding description is never empty" do
-      forall finding <- intelligence_finding_generator() do
-        String.length(finding.description) > 0
-      end
-    end
-
-    property "datetime fields are valid DateTime structs" do
-      forall source <- source_info_generator() do
-        %DateTime{} = source.collected_at
-        true
-      end
-    end
-
-    property "tags are always a list of strings" do
-      forall finding <- intelligence_finding_generator() do
-        is_list(finding.tags) and Enum.all?(finding.tags, &is_binary/1)
-      end
-    end
-
-    property "evidence is always a list of strings" do
-      forall finding <- intelligence_finding_generator() do
-        is_list(finding.evidence) and Enum.all?(finding.evidence, &is_binary/1)
-      end
-    end
-
-    property "related_entities is always a list of strings" do
-      forall finding <- intelligence_finding_generator() do
-        is_list(finding.related_entities) and Enum.all?(finding.related_entities, &is_binary/1)
-      end
-    end
-
-    property "sources is always a list" do
-      forall finding <- intelligence_finding_generator() do
-        is_list(finding.sources)
-      end
-    end
-
-    property "reliability is always a valid atom" do
-      forall source <- source_info_generator() do
-        source.reliability in [:high, :medium, :low, :unknown]
-      end
-    end
-
-    property "severity is always a valid atom" do
-      forall finding <- intelligence_finding_generator() do
-        finding.severity in [:critical, :high, :medium, :low, :info]
-      end
-    end
-
-    property "collection_method is always a string" do
-      forall source <- source_info_generator() do
-        is_binary(source.collection_method)
-      end
-    end
-  end
+  # NOTE: Property-based tests (15 tests) removed from this file to avoid compile-time
+  # issues with PropCheck when running --no-start. Property tests are available in
+  # osint_report_propcheck_test.exs when PropCheck infrastructure is available.
 
   # ==========================================
   # EDGE CASE TESTS (25 tests)
