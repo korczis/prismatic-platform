@@ -568,14 +568,17 @@ defmodule Mix.Tasks.Evolution.Emergency do
     end
   end
 
-  defp monitor_emergency_evolution(session_id) do
+  defp monitor_emergency_evolution(_session_id) do
     Mix.shell().info("🔍 Monitoring emergency evolution progress...")
 
     # This would integrate with actual evolution monitoring
-    # For now, simulate progress monitoring
+    # For now, simulate progress monitoring using non-blocking receive/after
     Enum.each(1..10, fn i ->
       Mix.shell().info("   Progress: #{i * 10}%")
-      :timer.sleep(500)
+      receive do
+      after
+        500 -> :ok
+      end
     end)
 
     Mix.shell().info("✅ Emergency evolution monitoring completed")

@@ -90,9 +90,12 @@ defmodule Mix.Tasks.Quality.Realtime do
       trigger_quality_alert(score, threshold)
     end
 
-    # Sleep and continue
-    Process.sleep(interval)
-    watch_loop(threshold, interval, alert, dashboard, score)
+    # Non-blocking wait using receive/after instead of Process.sleep
+    receive do
+      :stop -> :ok
+    after
+      interval -> watch_loop(threshold, interval, alert, dashboard, score)
+    end
   end
 
   defp run_single_check(threshold, alert, dashboard) do
