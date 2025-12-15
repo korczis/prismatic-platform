@@ -354,7 +354,7 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
     case HTTPoison.get(url, [], recv_timeout: 5000) do
       {:ok, %{status_code: 200, body: body}} ->
         case Jason.decode(body) do
-          {:ok, %{"data" => models}} when is_list(models) and !Enum.empty?(models) ->
+          {:ok, %{"data" => models}} when is_list(models) and models != [] ->
             # Get first available model
             [first_model | _] = models
             model_id = Map.get(first_model, "id")

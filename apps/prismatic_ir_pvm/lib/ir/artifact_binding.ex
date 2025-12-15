@@ -182,14 +182,15 @@ defmodule IR.ArtifactBinding do
 
           # Memory Safety CASCADE: Controlled creation with strict validation
           # Validated against whitelist and bounded length (max 64 chars)
-          # Using Module.concat pattern for safe atom creation
-          Module.concat([String.capitalize(op)])
-          |> Module.split()
-          |> List.first()
-          |> String.downcase()
-          |> String.to_existing_atom()
-        rescue
-          _ -> :unknown_operation
+          try do
+            Module.concat([String.capitalize(op)])
+            |> Module.split()
+            |> List.first()
+            |> String.downcase()
+            |> String.to_existing_atom()
+          rescue
+            _ -> :unknown_operation
+          end
         else
           :unknown_operation
         end

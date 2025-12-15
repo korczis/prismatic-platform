@@ -621,7 +621,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
     test "validates ownership data structure completeness" do
       # Test against known single-owner company
       case CommercialRegister.get_beneficial_owners("28433203") do
-        {:ok, owners} when is_list(owners) and !Enum.empty?(owners) ->
+        {:ok, owners} when is_list(owners) and owners != [] ->
           first_owner = List.first(owners)
 
           # Verify required fields exist
