@@ -181,26 +181,16 @@ defmodule IRPipeline.NextGenTest do
 
   describe "propagate_pattern/2 - unit tests" do
     test "propagates successful pattern to mycelial network", %{server: server, sample_ir_case: sample_ir_case} do
-      pattern = %{
-        ir_case: sample_ir_case,
-        fitness_score: 0.85,
-        execution_success: true
-      }
-
-      result = NextGen.propagate_pattern(pattern, server: server)
+      # propagate_pattern expects %IR.Case{} struct directly
+      result = NextGen.propagate_pattern(sample_ir_case, server: server)
 
       assert result == :ok or match?({:ok, _}, result)
     end
 
     test "includes propagation metadata", %{server: server, sample_ir_case: sample_ir_case} do
-      pattern = %{
-        ir_case: sample_ir_case,
-        fitness_score: 0.90,
-        execution_success: true
-      }
-
+      # propagate_pattern expects %IR.Case{} struct directly
       {:ok, propagation_result} = NextGen.propagate_pattern(
-        pattern,
+        sample_ir_case,
         server: server,
         include_metadata: true
       )
@@ -209,10 +199,9 @@ defmodule IRPipeline.NextGenTest do
     end
 
     test "respects propagation scope", %{server: server, sample_ir_case: sample_ir_case} do
-      pattern = %{ir_case: sample_ir_case, fitness_score: 0.80}
-
+      # propagate_pattern expects %IR.Case{} struct directly
       result = NextGen.propagate_pattern(
-        pattern,
+        sample_ir_case,
         server: server,
         scope: :local
       )
@@ -341,13 +330,8 @@ defmodule IRPipeline.NextGenTest do
       # First execution
       {:ok, result1} = NextGen.execute(@sample_intent, server: server)
 
-      # Propagate pattern
-      pattern = %{
-        ir_case: result1.ir_case,
-        fitness_score: 0.85,
-        execution_success: true
-      }
-      NextGen.propagate_pattern(pattern, server: server)
+      # Propagate pattern (propagate_pattern expects %IR.Case{} struct)
+      NextGen.propagate_pattern(result1.ir_case, server: server)
 
       # Second execution might benefit from propagated pattern
       {:ok, result2} = NextGen.execute(@sample_intent, server: server)
@@ -380,10 +364,10 @@ defmodule IRPipeline.NextGenTest do
         NextGen.execute("intent_#{i}", server: server)
       end
 
-      # Get statistics
-      stats = NextGen.get_stats(server)
+      # Get status (get_status returns {:ok, status})
+      {:ok, status} = NextGen.get_status(server)
 
-      assert stats.total_executions >= 3 or is_map(stats)
+      assert is_map(status)
     end
   end
 
@@ -493,15 +477,8 @@ defmodule IRPipeline.NextGenTest do
         evolution_enabled: false
       )
 
-      # Phase 4: Propagate successful pattern
-      pattern = %{
-        ir_case: evolved_result.ir_case,
-        fitness_score: 0.85,
-        execution_success: true,
-        workflow: :investigation
-      }
-
-      NextGen.propagate_pattern(pattern, server: server)
+      # Phase 4: Propagate successful pattern (expects %IR.Case{} struct)
+      NextGen.propagate_pattern(evolved_result.ir_case, server: server)
 
       # Verify end-to-end completion
       assert Map.has_key?(evolved_result, :ir_case)
@@ -577,18 +554,12 @@ defmodule IRPipeline.NextGenTest do
     end
 
     test "complete mycelial network integration", %{server: server} do
-      # Execute and propagate multiple patterns
+      # Execute and propagate multiple patterns (propagate_pattern expects %IR.Case{})
       patterns_propagated = for i <- 1..5 do
         {:ok, result} = NextGen.execute("mycelial_test_#{i}", server: server)
 
-        pattern = %{
-          ir_case: result.ir_case,
-          fitness_score: 0.7 + i * 0.05,
-          domain: "test_domain_#{i}"
-        }
-
-        NextGen.propagate_pattern(pattern, server: server)
-        pattern
+        NextGen.propagate_pattern(result.ir_case, server: server)
+        result.ir_case
       end
 
       # Verify propagation

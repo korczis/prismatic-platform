@@ -30,7 +30,7 @@ defmodule LLM.ClaudeClientTest do
 
           assert {:ok, response} = ClaudeClient.generate(prompt, timeout: 30_000)
           assert is_binary(response)
-          assert String.response != []
+          assert response != ""
       end
     end
   end

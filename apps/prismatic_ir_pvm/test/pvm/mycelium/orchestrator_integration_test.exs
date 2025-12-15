@@ -239,20 +239,13 @@ defmodule PVM.Mycelium.OrchestratorIntegrationTest do
     test "recommend_resources includes agent count" do
       program = create_test_program()
 
-      result = Orchestrator.recommend_resources(program)
+      {:ok, recommendations} = Orchestrator.recommend_resources(program)
 
-      case result do
-        {:ok, recommendations} ->
-          assert is_map(recommendations)
-          assert Map.has_key?(recommendations, :agent_count)
-          assert Map.has_key?(recommendations, :cpu_cores)
-          assert Map.has_key?(recommendations, :memory_mb)
-          assert Map.has_key?(recommendations, :estimated_time_ms)
-
-        {:error, _reason} ->
-          # May fail if program analysis has issues, acceptable in test env
-          :ok
-      end
+      assert is_map(recommendations)
+      assert Map.has_key?(recommendations, :agent_count)
+      assert Map.has_key?(recommendations, :cpu_cores)
+      assert Map.has_key?(recommendations, :memory_mb)
+      assert Map.has_key?(recommendations, :estimated_time_ms)
     end
   end
 

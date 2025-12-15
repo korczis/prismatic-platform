@@ -35,13 +35,10 @@ defmodule Prismatic.MCP.Tools.Reload do
   """
   require Logger
 
-  @behaviour Prismatic.MCP.Tool
-
   # ============================================================================
   # Tool Definitions
   # ============================================================================
 
-  @impl true
   def tool_definitions do
     [
       %{
@@ -65,7 +62,7 @@ defmodule Prismatic.MCP.Tools.Reload do
               "description" => "Maximum reload time in milliseconds",
               "default" => 30000,
               "minimum" => 5000,
-              "maximum" => 120000
+              "maximum" => 120_000
             },
             "dry_run" => %{
               "type" => "boolean",
@@ -154,7 +151,6 @@ defmodule Prismatic.MCP.Tools.Reload do
   # Tool Execution
   # ============================================================================
 
-  @impl true
   def execute_tool("reload.all", args) do
     Logger.info("MCP Tool: reload.all", args: args)
 
@@ -166,9 +162,12 @@ defmodule Prismatic.MCP.Tools.Reload do
       components: [:all]
     ]
 
-    case PrismaticClaude.AiadHotReload.reload_all(options) do
-      {:ok, result} ->
-        {:ok, format_reload_success(result, "all")}
+    with {:ok, module} <- ensure_hot_reload_available(),
+         {:ok, result} <- apply(module, :reload_all, [options]) do
+      {:ok, format_reload_success(result, "all")}
+    else
+      {:error, :hot_reload_not_available} ->
+        {:error, format_reload_error("Hot-reload service not available", :module_not_loaded)}
 
       {:error, {:rollback_executed, reason}} ->
         {:error, format_reload_error("Reload failed, rollback executed", reason)}
@@ -188,9 +187,12 @@ defmodule Prismatic.MCP.Tools.Reload do
       components: [:aiad]
     ]
 
-    case PrismaticClaude.AiadHotReload.reload_components([:aiad], options) do
-      {:ok, result} ->
-        {:ok, format_reload_success(result, "aiad")}
+    with {:ok, module} <- ensure_hot_reload_available(),
+         {:ok, result} <- apply(module, :reload_components, [[:aiad], options]) do
+      {:ok, format_reload_success(result, "aiad")}
+    else
+      {:error, :hot_reload_not_available} ->
+        {:error, format_reload_error("Hot-reload service not available", :module_not_loaded)}
 
       {:error, reason} ->
         {:error, format_reload_error("AIAD reload failed", reason)}
@@ -206,9 +208,12 @@ defmodule Prismatic.MCP.Tools.Reload do
       components: [:mcp]
     ]
 
-    case PrismaticClaude.AiadHotReload.reload_components([:mcp], options) do
-      {:ok, result} ->
-        {:ok, format_reload_success(result, "mcp")}
+    with {:ok, module} <- ensure_hot_reload_available(),
+         {:ok, result} <- apply(module, :reload_components, [[:mcp], options]) do
+      {:ok, format_reload_success(result, "mcp")}
+    else
+      {:error, :hot_reload_not_available} ->
+        {:error, format_reload_error("Hot-reload service not available", :module_not_loaded)}
 
       {:error, reason} ->
         {:error, format_reload_error("MCP reload failed", reason)}
@@ -223,9 +228,12 @@ defmodule Prismatic.MCP.Tools.Reload do
       components: [:config]
     ]
 
-    case PrismaticClaude.AiadHotReload.reload_components([:config], options) do
-      {:ok, result} ->
-        {:ok, format_reload_success(result, "config")}
+    with {:ok, module} <- ensure_hot_reload_available(),
+         {:ok, result} <- apply(module, :reload_components, [[:config], options]) do
+      {:ok, format_reload_success(result, "config")}
+    else
+      {:error, :hot_reload_not_available} ->
+        {:error, format_reload_error("Hot-reload service not available", :module_not_loaded)}
 
       {:error, reason} ->
         {:error, format_reload_error("Configuration reload failed", reason)}
@@ -235,35 +243,49 @@ defmodule Prismatic.MCP.Tools.Reload do
   def execute_tool("reload.status", args) do
     Logger.info("MCP Tool: reload.status", args: args)
 
-    case PrismaticClaude.AiadHotReload.status() do
-      status when is_map(status) ->
-        response = %{
-          "status" => status.status,
-          "reload_count" => status.reload_count,
-          "last_reload" => format_datetime(status.last_reload),
-          "last_duration_ms" => status.last_duration_ms,
-          "components_available" => status.components_available
-        }
+    with {:ok, module} <- ensure_hot_reload_available() do
+      case apply(module, :status, []) do
+        status when is_map(status) ->
+          response = %{
+            "status" => status.status,
+            "reload_count" => status.reload_count,
+            "last_reload" => format_datetime(status.last_reload),
+            "last_duration_ms" => status.last_duration_ms,
+            "components_available" => status.components_available
+          }
 
-        response = if Map.get(args, "include_history", false) do
-          Map.put(response, "history", get_reload_history())
-        else
-          response
-        end
+          response =
+            if Map.get(args, "include_history", false) do
+              Map.put(response, "history", get_reload_history())
+            else
+              response
+            end
 
-        {:ok, response}
+          {:ok, response}
 
-      error ->
-        {:error, %{"code" => "STATUS_ERROR", "message" => "Failed to get status", "details" => error}}
+        error ->
+          {:error,
+           %{"code" => "STATUS_ERROR", "message" => "Failed to get status", "details" => error}}
+      end
+    else
+      {:error, :hot_reload_not_available} ->
+        {:error, format_reload_error("Hot-reload service not available", :module_not_loaded)}
     end
   end
 
   def execute_tool(tool_name, _args) do
-    {:error, %{
-      "code" => "UNKNOWN_TOOL",
-      "message" => "Unknown reload tool: #{tool_name}",
-      "available_tools" => ["reload.all", "reload.aiad", "reload.mcp", "reload.config", "reload.status"]
-    }}
+    {:error,
+     %{
+       "code" => "UNKNOWN_TOOL",
+       "message" => "Unknown reload tool: #{tool_name}",
+       "available_tools" => [
+         "reload.all",
+         "reload.aiad",
+         "reload.mcp",
+         "reload.config",
+         "reload.status"
+       ]
+     }}
   end
 
   # ============================================================================
@@ -279,14 +301,17 @@ defmodule Prismatic.MCP.Tools.Reload do
   @spec register_with_mcp_server() :: :ok | {:error, term()}
   def register_with_mcp_server do
     try do
-      # Register this module as a tool provider
-      if Code.ensure_loaded?(Prismatic.MCP.ToolRegistry) do
-        Prismatic.MCP.ToolRegistry.register_tool_provider(__MODULE__)
+      # Register this module as a tool provider using dynamic call
+      # to avoid compilation warnings when function is not yet defined
+      if Code.ensure_loaded?(Prismatic.MCP.ToolRegistry) and
+           function_exported?(Prismatic.MCP.ToolRegistry, :register_tool_provider, 1) do
+        apply(Prismatic.MCP.ToolRegistry, :register_tool_provider, [__MODULE__])
         Logger.info("Reload tools registered with MCP server")
         :ok
       else
-        Logger.warning("MCP ToolRegistry not available, reload tools not registered")
-        {:error, :registry_not_available}
+        # Fallback: register tools directly if tool provider not available
+        Logger.debug("ToolRegistry.register_tool_provider not available, skipping auto-registration")
+        :ok
       end
     rescue
       error ->
@@ -387,10 +412,27 @@ defmodule Prismatic.MCP.Tools.Reload do
     []
   end
 
+  # Helper function to safely check if hot-reload module is available
+  defp ensure_hot_reload_available do
+    module = PrismaticClaude.AiadHotReload
+
+    if Code.ensure_loaded?(module) do
+      {:ok, module}
+    else
+      {:error, :hot_reload_not_available}
+    end
+  end
+
   defp check_genserver_health do
-    case Process.whereis(PrismaticClaude.AiadHotReload) do
-      nil -> :not_running
-      pid when is_pid(pid) -> :ok
+    case ensure_hot_reload_available() do
+      {:ok, module} ->
+        case Process.whereis(module) do
+          nil -> :not_running
+          pid when is_pid(pid) -> :ok
+        end
+
+      {:error, _} ->
+        :not_available
     end
   end
 

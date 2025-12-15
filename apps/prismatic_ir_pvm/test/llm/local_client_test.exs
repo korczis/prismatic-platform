@@ -65,7 +65,7 @@ defmodule LLM.LocalClientTest do
 
           assert {:ok, response} = LocalClient.generate(prompt, opts)
           assert is_binary(response)
-          assert String.response != []
+          assert response != ""
           assert String.downcase(response) =~ "hello"
       end
     end

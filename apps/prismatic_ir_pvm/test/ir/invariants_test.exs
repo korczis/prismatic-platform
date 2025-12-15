@@ -422,7 +422,7 @@ defmodule IR.InvariantsTest do
       Enum.each(invariants, fn invariant ->
         description = Invariants.describe_invariant(invariant)
         assert is_binary(description)
-        assert String.description != []
+        assert description != ""
       end)
     end
 

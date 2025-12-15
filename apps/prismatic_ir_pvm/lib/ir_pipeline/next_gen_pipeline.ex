@@ -267,7 +267,7 @@ defmodule IRPipeline.NextGen do
   """
   @spec execute(String.t() | atom(), keyword()) :: {:ok, pipeline_result()} | {:error, any()}
   def execute(intent, opts \\ []) do
-    GenServer.call(__MODULE__, {:execute, intent, opts}, :infinity)
+    GenServer.call(__MODULE__, {:execute, intent, opts}, 300_000)
   end
 
   @doc """
@@ -287,7 +287,7 @@ defmodule IRPipeline.NextGen do
   """
   @spec evolve_best_case(atom(), keyword()) :: {:ok, IRCase.t()} | {:error, any()}
   def evolve_best_case(task_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:evolve_best_case, task_type, opts}, :infinity)
+    GenServer.call(__MODULE__, {:evolve_best_case, task_type, opts}, 300_000)
   end
 
   @doc """
@@ -310,10 +310,14 @@ defmodule IRPipeline.NextGen do
 
   @doc """
   Gets current pipeline status and metrics.
+
+  ## Parameters
+
+  - `server` - Optional server reference (defaults to __MODULE__)
   """
-  @spec get_status() :: {:ok, map()}
-  def get_status do
-    GenServer.call(__MODULE__, :get_status, 5_000)
+  @spec get_status(GenServer.server()) :: {:ok, map()}
+  def get_status(server \\ __MODULE__) do
+    GenServer.call(server, :get_status, 5_000)
   end
 
   @doc """

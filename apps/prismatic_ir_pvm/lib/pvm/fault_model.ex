@@ -305,9 +305,9 @@ defmodule PVM.FaultModel do
       strategy: strategy,
       error: error,
       context: context,
-      retry_count: Map.get(opts, :retry_count),
-      max_retries: Map.get(opts, :max_retries),
-      backoff_ms: Map.get(opts, :backoff_ms),
+      retry_count: Keyword.get(opts, :retry_count),
+      max_retries: Keyword.get(opts, :max_retries),
+      backoff_ms: Keyword.get(opts, :backoff_ms),
       recoverable?: category == :recoverable,
       metadata: %{
         classified_at: DateTime.utc_now() |> DateTime.truncate(:second),

@@ -243,10 +243,10 @@ defmodule Darwinization.RuntimeIntegrationTest do
         model: "claude-3-5-sonnet"
       }
 
-      # Should always return the same result for same input
-      type1 = RuntimeIntegration.determine_task_type(context)
-      type2 = RuntimeIntegration.determine_task_type(context)
-      type3 = RuntimeIntegration.determine_task_type(context)
+      # Should always return the same result for same input (returns {:ok, type})
+      {:ok, type1} = RuntimeIntegration.determine_task_type(context)
+      {:ok, type2} = RuntimeIntegration.determine_task_type(context)
+      {:ok, type3} = RuntimeIntegration.determine_task_type(context)
 
       assert type1 == type2
       assert type2 == type3

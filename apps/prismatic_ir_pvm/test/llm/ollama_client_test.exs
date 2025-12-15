@@ -38,7 +38,7 @@ defmodule LLM.OllamaClientTest do
 
         assert {:ok, response} = OllamaClient.generate(prompt, opts)
         assert is_binary(response)
-        assert String.response != []
+        assert response != ""
       else
         IO.puts("Skipping: Set OLLAMA_AVAILABLE=1 and OLLAMA_MODEL to run")
       end
@@ -231,7 +231,7 @@ defmodule LLM.OllamaClientTest do
 
         {:error, error} ->
           assert is_binary(error)
-          assert String.error != []
+          assert error != ""
       end
     end
 
@@ -272,7 +272,7 @@ defmodule LLM.OllamaClientTest do
 
         {:error, error} ->
           assert is_binary(error)
-          assert String.error != []
+          assert error != ""
       end
     end
 

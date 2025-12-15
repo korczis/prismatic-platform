@@ -30,7 +30,7 @@ defmodule LLM.GPT4ClientTest do
 
           assert {:ok, response} = GPT4Client.generate(prompt, timeout: 30_000)
           assert is_binary(response)
-          assert String.response != []
+          assert response != ""
       end
     end
 
