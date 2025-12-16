@@ -58,10 +58,27 @@ defmodule PrismaticAgents.Telemetry.Handler do
     [:prismatic_agents, :health_check, :exit]
   ]
 
+  # GP-008 Enhanced Events
+  @gp008_execution_events [
+    [:prismatic, :agents, :execute, :start],
+    [:prismatic, :agents, :execute, :stop],
+    [:prismatic, :agents, :execute, :exception]
+  ]
+
+  @gp008_pool_events [
+    [:prismatic, :agents, :pool, :checkout],
+    [:prismatic, :agents, :pool, :checkin]
+  ]
+
+  @gp008_state_events [
+    [:prismatic, :agents, :state, :transition]
+  ]
+
   @doc """
   Attaches all telemetry event handlers.
 
   Should be called during application startup to enable metrics collection.
+  Includes both legacy events and GP-008 enhanced events.
 
   ## Examples
 
@@ -70,7 +87,9 @@ defmodule PrismaticAgents.Telemetry.Handler do
   """
   @spec attach() :: :ok
   def attach do
-    all_events = @agent_lifecycle_events ++ @task_execution_events ++ @health_events
+    legacy_events = @agent_lifecycle_events ++ @task_execution_events ++ @health_events
+    gp008_events = @gp008_execution_events ++ @gp008_pool_events ++ @gp008_state_events
+    all_events = legacy_events ++ gp008_events
 
     :telemetry.attach_many(
       @handler_id,
@@ -79,7 +98,7 @@ defmodule PrismaticAgents.Telemetry.Handler do
       %{collector: PrismaticAgents.Telemetry.MetricsCollector}
     )
 
-    Logger.info("Telemetry handlers attached for #{length(all_events)} events")
+    Logger.info("Telemetry handlers attached for #{length(all_events)} events (#{length(legacy_events)} legacy + #{length(gp008_events)} GP-008)")
     :ok
   end
 
@@ -153,6 +172,25 @@ defmodule PrismaticAgents.Telemetry.Handler do
 
       [:prismatic_agents, :health_check, type] when type in [:timeout, :exception, :exit] ->
         handle_health_check_error(type, measurements, metadata, collector, timestamp)
+
+      # GP-008 Enhanced Events
+      [:prismatic, :agents, :execute, :start] ->
+        handle_gp008_execute_start(measurements, metadata, collector, timestamp)
+
+      [:prismatic, :agents, :execute, :stop] ->
+        handle_gp008_execute_stop(measurements, metadata, collector, timestamp)
+
+      [:prismatic, :agents, :execute, :exception] ->
+        handle_gp008_execute_exception(measurements, metadata, collector, timestamp)
+
+      [:prismatic, :agents, :pool, :checkout] ->
+        handle_gp008_pool_checkout(measurements, metadata, collector, timestamp)
+
+      [:prismatic, :agents, :pool, :checkin] ->
+        handle_gp008_pool_checkin(measurements, metadata, collector, timestamp)
+
+      [:prismatic, :agents, :state, :transition] ->
+        handle_gp008_state_transition(measurements, metadata, collector, timestamp)
 
       _ ->
         Logger.debug("Unhandled telemetry event: #{inspect(event)}")
@@ -325,6 +363,115 @@ defmodule PrismaticAgents.Telemetry.Handler do
     })
 
     Logger.error("[Telemetry] Health check #{error_type} for agent: #{agent_id}")
+  end
+
+  # GP-008 Enhanced Event Handlers
+
+  defp handle_gp008_execute_start(measurements, metadata, collector, timestamp) do
+    agent_id = Map.get(metadata, :agent_id, "unknown")
+    task_type = Map.get(metadata, :task_type, :unknown)
+
+    record_metric(collector, %{
+      event: :gp008_execute_start,
+      agent_id: agent_id,
+      task_type: task_type,
+      system_time: Map.get(measurements, :system_time, System.system_time()),
+      monotonic_time: Map.get(measurements, :monotonic_time, System.monotonic_time()),
+      timestamp: timestamp
+    })
+
+    Logger.debug("[Telemetry] GP-008 Execute start: #{agent_id}/#{task_type}")
+  end
+
+  defp handle_gp008_execute_stop(measurements, metadata, collector, timestamp) do
+    agent_id = Map.get(metadata, :agent_id, "unknown")
+    task_type = Map.get(metadata, :task_type, :unknown)
+    duration_ms = Map.get(measurements, :duration_ms, 0)
+
+    record_metric(collector, %{
+      event: :task_executed,
+      agent_id: agent_id,
+      task_type: task_type,
+      duration_ms: duration_ms,
+      status: :success,
+      timestamp: timestamp
+    })
+
+    Logger.debug("[Telemetry] GP-008 Execute stop: #{agent_id}/#{task_type} in #{duration_ms}ms")
+  end
+
+  defp handle_gp008_execute_exception(measurements, metadata, collector, timestamp) do
+    agent_id = Map.get(metadata, :agent_id, "unknown")
+    task_type = Map.get(metadata, :task_type, :unknown)
+    duration_ms = Map.get(measurements, :duration_ms, 0)
+    error_kind = Map.get(metadata, :kind, :error)
+    reason = Map.get(metadata, :reason)
+
+    record_metric(collector, %{
+      event: :task_failed,
+      agent_id: agent_id,
+      task_type: task_type,
+      duration_ms: duration_ms,
+      status: :error,
+      error_kind: error_kind,
+      error_reason: inspect(reason),
+      timestamp: timestamp
+    })
+
+    Logger.warning("[Telemetry] GP-008 Execute exception: #{agent_id}/#{task_type} after #{duration_ms}ms - #{inspect(reason)}")
+  end
+
+  defp handle_gp008_pool_checkout(measurements, metadata, collector, timestamp) do
+    agent_id = Map.get(metadata, :agent_id, "unknown")
+    pool_size = Map.get(measurements, :pool_size, 0)
+    available = Map.get(measurements, :available, 0)
+    queue_length = Map.get(measurements, :queue_length, 0)
+
+    record_metric(collector, %{
+      event: :pool_checkout,
+      agent_id: agent_id,
+      pool_size: pool_size,
+      available: available,
+      queue_length: queue_length,
+      timestamp: timestamp
+    })
+
+    Logger.debug("[Telemetry] GP-008 Pool checkout: #{agent_id}, pool: #{pool_size}, available: #{available}")
+  end
+
+  defp handle_gp008_pool_checkin(measurements, metadata, collector, timestamp) do
+    agent_id = Map.get(metadata, :agent_id, "unknown")
+    pool_size = Map.get(measurements, :pool_size, 0)
+    available = Map.get(measurements, :available, 0)
+    idle_time = Map.get(measurements, :idle_time, 0)
+
+    record_metric(collector, %{
+      event: :pool_checkin,
+      agent_id: agent_id,
+      pool_size: pool_size,
+      available: available,
+      idle_time: idle_time,
+      timestamp: timestamp
+    })
+
+    Logger.debug("[Telemetry] GP-008 Pool checkin: #{agent_id}, pool: #{pool_size}, available: #{available}")
+  end
+
+  defp handle_gp008_state_transition(measurements, metadata, collector, timestamp) do
+    agent_id = Map.get(metadata, :agent_id, "unknown")
+    from_state = Map.get(metadata, :from_state, :unknown)
+    to_state = Map.get(metadata, :to_state, :unknown)
+
+    record_metric(collector, %{
+      event: :state_transition,
+      agent_id: agent_id,
+      from_state: from_state,
+      to_state: to_state,
+      count: Map.get(measurements, :count, 1),
+      timestamp: timestamp
+    })
+
+    Logger.debug("[Telemetry] GP-008 State transition: #{agent_id} #{from_state} -> #{to_state}")
   end
 
   # Helper to record metrics

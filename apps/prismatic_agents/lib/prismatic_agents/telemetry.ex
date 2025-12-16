@@ -1,10 +1,14 @@
 defmodule PrismaticAgents.Telemetry do
   @moduledoc """
-  Telemetry integration for Prismatic Agents.
+  Comprehensive telemetry integration for Prismatic Agents.
 
-  Provides instrumentation and metrics collection for agent lifecycle events,
-  task execution, and performance monitoring. Integrates with Phoenix Telemetry
-  for observability across the platform.
+  Provides full instrumentation and metrics collection for agent lifecycle events,
+  task execution, pool management, state transitions, and performance monitoring.
+  Integrates with Phoenix Telemetry for observability across the platform.
+
+  ## Event Prefix
+
+  All events use the prefix `[:prismatic, :agents]` for consistency.
 
   ## Event Types
 
@@ -14,12 +18,24 @@ defmodule PrismaticAgents.Telemetry do
   - `[:prismatic_agents, :agent, :registered]` - Agent registered in Registry
   - `[:prismatic_agents, :agent, :unregistered]` - Agent unregistered
 
+  ### Execution Events (GP-008 Enhancement)
+  - `[:prismatic, :agents, :execute, :start]` - Execution begins
+  - `[:prismatic, :agents, :execute, :stop]` - Execution completes successfully
+  - `[:prismatic, :agents, :execute, :exception]` - Execution raised an exception
+
   ### Task Execution Events
   - `[:prismatic_agents, :task, :start]` - Task execution begins
   - `[:prismatic_agents, :task, :stop]` - Task execution completes
   - `[:prismatic_agents, :task, :executed]` - Task completed successfully
   - `[:prismatic_agents, :task, :failed]` - Task execution failed
   - `[:prismatic_agents, :task, :exception]` - Task raised an exception
+
+  ### Pool Events (GP-008 Enhancement)
+  - `[:prismatic, :agents, :pool, :checkout]` - Agent checked out from pool
+  - `[:prismatic, :agents, :pool, :checkin]` - Agent checked back into pool
+
+  ### State Transition Events (GP-008 Enhancement)
+  - `[:prismatic, :agents, :state, :transition]` - Agent state changed
 
   ### Performance Events
   - `[:prismatic_agents, :metrics, :collected]` - Performance metrics gathered
@@ -28,11 +44,14 @@ defmodule PrismaticAgents.Telemetry do
 
   ## Usage
 
+      # Setup telemetry handlers (call once at application start)
+      Telemetry.setup()
+
       # Record agent startup
       Telemetry.agent_started("osint-specialist")
 
-      # Execute task with telemetry span
-      Telemetry.span([:agent, :task, :execute], metadata, fn ->
+      # Execute with telemetry span (automatic timing and error handling)
+      result = Telemetry.execute_span("agent-id", :task_type, %{data: "value"}, fn ->
         # Task execution logic
         {:ok, result}
       end)
@@ -40,15 +59,27 @@ defmodule PrismaticAgents.Telemetry do
       # Record task completion
       Telemetry.task_completed("agent-id", duration_ms, :success)
 
+      # Pool operations
+      Telemetry.pool_checkout("agent-id", pool_size: 10, available: 5)
+      Telemetry.pool_checkin("agent-id", pool_size: 10, available: 6)
+
+      # State transitions
+      Telemetry.state_transition("agent-id", :idle, :busy)
+
       # Get execution percentiles
       {:ok, percentiles} = Telemetry.get_percentiles("agent-id")
 
       # Get resource usage
       {:ok, resources} = Telemetry.get_resource_usage()
 
-  ## Metrics
+  ## Metrics Tracked
 
-  This module tracks:
+  - `agent.execute.duration` - Execution time (native time units)
+  - `agent.execute.count` - Total executions
+  - `agent.execute.success` - Successful executions
+  - `agent.execute.failure` - Failed executions
+  - `agent.pool.size` - Current pool size
+  - `agent.pool.available` - Available workers
   - Agent count (active, idle, busy)
   - Task execution duration (p50, p75, p90, p95, p99)
   - Task success/failure rates
@@ -65,10 +96,17 @@ defmodule PrismaticAgents.Telemetry do
 
   alias PrismaticAgents.Telemetry.MetricsCollector
 
+  # Event prefix for GP-008 enhanced telemetry
+  @prefix [:prismatic, :agents]
+
+  # Legacy prefix for backward compatibility
+  @legacy_prefix [:prismatic_agents]
+
   @type agent_id :: String.t() | atom()
   @type duration :: non_neg_integer()
   @type status :: :success | :error | :timeout
   @type event_metadata :: map()
+  @type state :: :idle | :busy | :error | :stopped | atom()
 
   ## Agent Lifecycle
 
@@ -208,6 +246,321 @@ defmodule PrismaticAgents.Telemetry do
 
         reraise error, __STACKTRACE__
     end
+  end
+
+  ## GP-008 Enhanced Telemetry Functions
+
+  @doc """
+  Sets up all telemetry event handlers for agent operations.
+
+  Attaches handlers for all agent telemetry events including:
+  - Execute start/stop/exception
+  - Pool checkout/checkin
+  - State transitions
+  - Agent lifecycle events
+  - Task execution events
+
+  This function should be called once during application startup.
+
+  ## Examples
+
+      iex> Telemetry.setup()
+      :ok
+  """
+  @spec setup() :: :ok
+  def setup do
+    events = [
+      @prefix ++ [:execute, :start],
+      @prefix ++ [:execute, :stop],
+      @prefix ++ [:execute, :exception],
+      @prefix ++ [:pool, :checkout],
+      @prefix ++ [:pool, :checkin],
+      @prefix ++ [:state, :transition]
+    ]
+
+    :telemetry.attach_many(
+      "prismatic-agents-gp008-telemetry",
+      events,
+      &handle_gp008_event/4,
+      nil
+    )
+
+    Logger.info("[Telemetry] GP-008 enhanced telemetry handlers attached for #{length(events)} events")
+    :ok
+  end
+
+  @doc """
+  Executes a function within a telemetry span using the standard prefix.
+
+  This is the recommended way to instrument agent task execution. It automatically:
+  - Emits start event with system time
+  - Measures execution duration
+  - Emits stop event on success
+  - Emits exception event on error (and re-raises)
+  - Records metrics to MetricsCollector
+
+  Uses the `[:prismatic, :agents, :execute]` event prefix.
+
+  ## Parameters
+
+  - `agent_id` - Agent identifier
+  - `task_type` - Type of task being executed
+  - `metadata` - Additional metadata map
+  - `fun` - Function to execute
+
+  ## Returns
+
+  The result of the function execution.
+
+  ## Examples
+
+      iex> Telemetry.execute_span("osint-agent", :domain_analysis, %{target: "example.com"}, fn ->
+      ...>   {:ok, %{result: "data"}}
+      ...> end)
+      {:ok, %{result: "data"}}
+  """
+  @spec execute_span(agent_id(), atom(), event_metadata(), (-> term())) :: term()
+  def execute_span(agent_id, task_type, metadata \\ %{}, fun) when is_function(fun, 0) do
+    normalized_id = normalize_agent_id(agent_id)
+    start_time = System.monotonic_time()
+
+    full_metadata =
+      Map.merge(metadata, %{
+        agent_id: normalized_id,
+        task_type: task_type,
+        start_time: start_time
+      })
+
+    # Emit start event
+    :telemetry.execute(
+      @prefix ++ [:execute, :start],
+      %{system_time: System.system_time(), monotonic_time: start_time},
+      full_metadata
+    )
+
+    try do
+      result = fun.()
+      duration = System.monotonic_time() - start_time
+      duration_ms = System.convert_time_unit(duration, :native, :millisecond)
+
+      # Emit stop event
+      :telemetry.execute(
+        @prefix ++ [:execute, :stop],
+        %{duration: duration, duration_ms: duration_ms},
+        Map.put(full_metadata, :result, :success)
+      )
+
+      # Record success in MetricsCollector
+      emit([:execute, :success], %{count: 1, duration_ms: duration_ms}, full_metadata)
+
+      result
+    rescue
+      error ->
+        duration = System.monotonic_time() - start_time
+        duration_ms = System.convert_time_unit(duration, :native, :millisecond)
+
+        # Emit exception event
+        :telemetry.execute(
+          @prefix ++ [:execute, :exception],
+          %{duration: duration, duration_ms: duration_ms},
+          Map.merge(full_metadata, %{
+            kind: :error,
+            reason: error,
+            stacktrace: __STACKTRACE__
+          })
+        )
+
+        # Record failure in MetricsCollector
+        emit([:execute, :failure], %{count: 1, duration_ms: duration_ms}, full_metadata)
+
+        reraise error, __STACKTRACE__
+    end
+  end
+
+  @doc """
+  Records a pool checkout event.
+
+  Emits telemetry event: `[:prismatic, :agents, :pool, :checkout]`
+
+  ## Parameters
+
+  - `agent_id` - Agent identifier being checked out
+  - `opts` - Keyword list with pool metrics:
+    - `:pool_size` - Total pool size
+    - `:available` - Available workers after checkout
+    - `:queue_length` - Current queue length (optional)
+
+  ## Examples
+
+      iex> Telemetry.pool_checkout("worker-1", pool_size: 10, available: 5)
+      :ok
+  """
+  @spec pool_checkout(agent_id(), keyword()) :: :ok
+  def pool_checkout(agent_id, opts \\ []) do
+    normalized_id = normalize_agent_id(agent_id)
+
+    measurements = %{
+      pool_size: Keyword.get(opts, :pool_size, 0),
+      available: Keyword.get(opts, :available, 0),
+      queue_length: Keyword.get(opts, :queue_length, 0),
+      timestamp: System.system_time()
+    }
+
+    metadata = %{
+      agent_id: normalized_id,
+      operation: :checkout
+    }
+
+    :telemetry.execute(@prefix ++ [:pool, :checkout], measurements, metadata)
+
+    Logger.debug("[Telemetry] Pool checkout: #{normalized_id}, available: #{measurements.available}")
+    :ok
+  end
+
+  @doc """
+  Records a pool checkin event.
+
+  Emits telemetry event: `[:prismatic, :agents, :pool, :checkin]`
+
+  ## Parameters
+
+  - `agent_id` - Agent identifier being checked in
+  - `opts` - Keyword list with pool metrics:
+    - `:pool_size` - Total pool size
+    - `:available` - Available workers after checkin
+    - `:idle_time` - Time agent was idle (optional, in ms)
+
+  ## Examples
+
+      iex> Telemetry.pool_checkin("worker-1", pool_size: 10, available: 6)
+      :ok
+  """
+  @spec pool_checkin(agent_id(), keyword()) :: :ok
+  def pool_checkin(agent_id, opts \\ []) do
+    normalized_id = normalize_agent_id(agent_id)
+
+    measurements = %{
+      pool_size: Keyword.get(opts, :pool_size, 0),
+      available: Keyword.get(opts, :available, 0),
+      idle_time: Keyword.get(opts, :idle_time, 0),
+      timestamp: System.system_time()
+    }
+
+    metadata = %{
+      agent_id: normalized_id,
+      operation: :checkin
+    }
+
+    :telemetry.execute(@prefix ++ [:pool, :checkin], measurements, metadata)
+
+    Logger.debug("[Telemetry] Pool checkin: #{normalized_id}, available: #{measurements.available}")
+    :ok
+  end
+
+  @doc """
+  Records an agent state transition event.
+
+  Emits telemetry event: `[:prismatic, :agents, :state, :transition]`
+
+  ## Parameters
+
+  - `agent_id` - Agent identifier
+  - `from_state` - Previous state
+  - `to_state` - New state
+
+  ## Examples
+
+      iex> Telemetry.state_transition("worker-1", :idle, :busy)
+      :ok
+  """
+  @spec state_transition(agent_id(), state(), state()) :: :ok
+  def state_transition(agent_id, from_state, to_state) do
+    normalized_id = normalize_agent_id(agent_id)
+
+    measurements = %{
+      count: 1,
+      timestamp: System.system_time()
+    }
+
+    metadata = %{
+      agent_id: normalized_id,
+      from_state: from_state,
+      to_state: to_state
+    }
+
+    :telemetry.execute(@prefix ++ [:state, :transition], measurements, metadata)
+
+    Logger.debug("[Telemetry] State transition: #{normalized_id} #{from_state} -> #{to_state}")
+    :ok
+  end
+
+  @doc """
+  Emits a telemetry event with the standard prefix.
+
+  Low-level function for emitting custom telemetry events.
+
+  ## Parameters
+
+  - `event_name` - Event name components (appended to `[:prismatic, :agents]`)
+  - `measurements` - Measurements map
+  - `metadata` - Metadata map (optional)
+
+  ## Examples
+
+      iex> Telemetry.emit([:custom, :event], %{count: 1}, %{agent_id: "test"})
+      :ok
+  """
+  @spec emit([atom()], map(), map()) :: :ok
+  def emit(event_name, measurements, metadata \\ %{}) do
+    :telemetry.execute(@prefix ++ event_name, measurements, metadata)
+    :ok
+  end
+
+  # GP-008 event handler
+  @doc false
+  @spec handle_gp008_event([atom()], map(), map(), term()) :: :ok
+  def handle_gp008_event(event, measurements, metadata, _config) do
+    Logger.debug("[Telemetry] GP-008 event: #{inspect(event)} - #{inspect(measurements)}")
+
+    # Route to MetricsCollector if running
+    if Process.whereis(MetricsCollector) do
+      case event do
+        [:prismatic, :agents, :execute, :stop] ->
+          GenServer.cast(MetricsCollector, {:record, %{
+            event: :task_executed,
+            agent_id: Map.get(metadata, :agent_id, "unknown"),
+            task_type: Map.get(metadata, :task_type, :unknown),
+            duration_ms: Map.get(measurements, :duration_ms, 0),
+            status: :success,
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          }})
+
+        [:prismatic, :agents, :execute, :exception] ->
+          GenServer.cast(MetricsCollector, {:record, %{
+            event: :task_failed,
+            agent_id: Map.get(metadata, :agent_id, "unknown"),
+            task_type: Map.get(metadata, :task_type, :unknown),
+            duration_ms: Map.get(measurements, :duration_ms, 0),
+            status: :error,
+            error_kind: Map.get(metadata, :kind),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          }})
+
+        [:prismatic, :agents, :state, :transition] ->
+          GenServer.cast(MetricsCollector, {:record, %{
+            event: :state_transition,
+            agent_id: Map.get(metadata, :agent_id, "unknown"),
+            from_state: Map.get(metadata, :from_state),
+            to_state: Map.get(metadata, :to_state),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          }})
+
+        _ ->
+          :ok
+      end
+    end
+
+    :ok
   end
 
   ## Metrics Collection
