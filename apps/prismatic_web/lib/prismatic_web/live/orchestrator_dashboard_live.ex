@@ -597,34 +597,66 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
 
   defp format_uptime(_), do: "0h 0m"
 
-  # Safe wrapper functions for Orchestrator operations
-  # These use apply/3 to avoid compile-time warnings for not-yet-implemented functions
-  # This allows the UI to work even when full orchestrator is not yet implemented
+  # Job control functions - delegate to Orchestrator module
+  # These functions are now fully implemented in Prismatic.Orchestrator
 
   defp safe_pause_job(job_id) do
-    if function_exported?(Orchestrator, :pause_job, 1) do
-      apply(Orchestrator, :pause_job, [job_id])
-    else
-      Logger.warning("Orchestrator.pause_job/1 not yet implemented, job_id: #{job_id}")
-      {:error, :not_implemented}
+    Logger.info("Pausing job: #{job_id}")
+
+    case Orchestrator.pause_job(job_id) do
+      :ok ->
+        # Broadcast the job status change for real-time UI updates
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "orchestrator:jobs",
+          {:job_updated, %{id: job_id, status: :paused}}
+        )
+
+        :ok
+
+      {:error, reason} = error ->
+        Logger.warning("Failed to pause job #{job_id}: #{inspect(reason)}")
+        error
     end
   end
 
   defp safe_resume_job(job_id) do
-    if function_exported?(Orchestrator, :resume_job, 1) do
-      apply(Orchestrator, :resume_job, [job_id])
-    else
-      Logger.warning("Orchestrator.resume_job/1 not yet implemented, job_id: #{job_id}")
-      {:error, :not_implemented}
+    Logger.info("Resuming job: #{job_id}")
+
+    case Orchestrator.resume_job(job_id) do
+      :ok ->
+        # Broadcast the job status change for real-time UI updates
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "orchestrator:jobs",
+          {:job_updated, %{id: job_id, status: :running}}
+        )
+
+        :ok
+
+      {:error, reason} = error ->
+        Logger.warning("Failed to resume job #{job_id}: #{inspect(reason)}")
+        error
     end
   end
 
   defp safe_cancel_job(job_id) do
-    if function_exported?(Orchestrator, :cancel_job, 1) do
-      apply(Orchestrator, :cancel_job, [job_id])
-    else
-      Logger.warning("Orchestrator.cancel_job/1 not yet implemented, job_id: #{job_id}")
-      {:error, :not_implemented}
+    Logger.info("Cancelling job: #{job_id}")
+
+    case Orchestrator.cancel_job(job_id) do
+      :ok ->
+        # Broadcast the job removal for real-time UI updates
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "orchestrator:jobs",
+          {:job_completed, job_id}
+        )
+
+        :ok
+
+      {:error, reason} = error ->
+        Logger.warning("Failed to cancel job #{job_id}: #{inspect(reason)}")
+        error
     end
   end
 end
