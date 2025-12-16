@@ -1,0 +1,294 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+      Visitor Intelligence Dashboard
+    </h1>
+    <p class="mt-2 text-gray-600 dark:text-gray-400">
+      Real-time visitor monitoring with epistemic role inference
+    </p>
+  </div>
+
+  <!-- Controls Bar -->
+  <div class="mb-6 flex justify-between items-center">
+    <div class="flex items-center space-x-4">
+      <span class="text-sm text-gray-500 dark:text-gray-400">
+        Showing <%= length(@visitors) %> recent visitors
+      </span>
+      <span :if={@customer_id} class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+        Customer: <%= @customer_id %>
+      </span>
+    </div>
+    <button
+      phx-click="refresh"
+      class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+    >
+      <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Visitor List Panel (Left) -->
+    <div class="lg:col-span-8">
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+        <!-- Panel Header -->
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+            Active Visitors
+          </h2>
+        </div>
+
+        <!-- Table -->
+        <div :if={length(@visitors) > 0} class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50 dark:bg-gray-700">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Role
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Company
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Confidence
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Last Seen
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Status
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+              <%= for visitor <- @visitors do %>
+                <tr
+                  class={"hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors #{if @selected_visitor && @selected_visitor.session_id == visitor.session_id, do: "bg-blue-50 dark:bg-blue-900/20"}"}
+                  phx-click="select_visitor"
+                  phx-value-session-id={visitor.session_id}
+                >
+                  <!-- Role Badge -->
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <span :if={visitor.role} class={"inline-flex text-xs font-medium px-2.5 py-0.5 rounded #{confidence_badge_classes(visitor.confidence)}"}>
+                      <%= visitor.role %>
+                    </span>
+                    <span :if={!visitor.role && visitor.status == :analyzing} class="inline-flex text-xs font-medium px-2.5 py-0.5 rounded bg-gray-100 text-gray-600">
+                      Analyzing...
+                    </span>
+                    <span :if={!visitor.role && visitor.status == :failed} class="inline-flex text-xs font-medium px-2.5 py-0.5 rounded bg-red-100 text-red-600">
+                      Failed
+                    </span>
+                    <span :if={visitor.epistemic_status == :abstained} class="ml-2 text-xs text-gray-500">
+                      (abstained)
+                    </span>
+                  </td>
+
+                  <!-- Company -->
+                  <td class="px-6 py-4">
+                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <%= visitor.company %>
+                    </div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                      <%= visitor.domain %>
+                    </div>
+                  </td>
+
+                  <!-- Confidence Bar -->
+                  <td class="px-6 py-4">
+                    <div :if={visitor.confidence > 0}>
+                      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 mb-1">
+                        <div
+                          class={"h-2.5 rounded-full #{
+                            case confidence_color(visitor.confidence) do
+                              "green" -> "bg-green-600"
+                              "yellow" -> "bg-yellow-400"
+                              "red" -> "bg-red-500"
+                              _ -> "bg-gray-400"
+                            end
+                          }"}
+                          style={"width: #{round(visitor.confidence * 100)}%"}
+                        >
+                        </div>
+                      </div>
+                      <span class="text-xs text-gray-600 dark:text-gray-400">
+                        <%= round(visitor.confidence * 100) %>% confidence
+                      </span>
+                    </div>
+                    <div :if={visitor.confidence == 0} class="text-sm text-gray-400">
+                      -
+                    </div>
+                  </td>
+
+                  <!-- Time Ago -->
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <%= format_time_ago(visitor.last_seen) %>
+                  </td>
+
+                  <!-- Status Indicator -->
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <span class={"inline-flex w-6 h-6 items-center justify-center rounded-full text-xs font-bold #{
+                        case visitor.status do
+                          :complete -> "bg-green-100 text-green-600"
+                          :enriching -> "bg-yellow-100 text-yellow-600 animate-pulse"
+                          :analyzing -> "bg-blue-100 text-blue-600 animate-pulse"
+                          _ -> "bg-gray-100 text-gray-600"
+                        end
+                      }"}>
+                        <%= status_icon(visitor.status) %>
+                      </span>
+                      <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">
+                        <%= visitor.status %>
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div :if={length(@visitors) == 0} class="px-6 py-12 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No visitors yet</h3>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Embed the beacon script on your website to start tracking visitors.
+          </p>
+          <div class="mt-6">
+            <details class="text-left">
+              <summary class="cursor-pointer text-sm text-blue-600 hover:text-blue-800">
+                Show beacon script
+              </summary>
+              <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                <pre class="text-xs text-gray-800 dark:text-gray-200 overflow-x-auto"><code>&lt;script&gt;
+  (function() <%= "{" %>
+    var beacon = document.createElement('script');
+    beacon.src = 'https://your-domain.com/beacon.js';
+    beacon.setAttribute('data-customer-id', '<%= @customer_id %>');
+    document.head.appendChild(beacon);
+  <%= "}" %>)();
+&lt;/script&gt;</code></pre>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selected Visitor Details (Right) -->
+    <div class="lg:col-span-4">
+      <!-- Visitor Details Panel -->
+      <div :if={@selected_visitor} class="bg-white dark:bg-gray-800 shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            Visitor Details
+          </h3>
+        </div>
+        <div class="p-6">
+          <dl class="space-y-4">
+            <div>
+              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Session ID</dt>
+              <dd class="mt-1 text-sm text-gray-900 dark:text-white font-mono">
+                <%= @selected_visitor.session_id %>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Company</dt>
+              <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                <%= @selected_visitor.company %>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Inferred Role</dt>
+              <dd class="mt-1">
+                <span :if={@selected_visitor.role} class={"inline-flex text-sm font-medium px-3 py-1 rounded #{confidence_badge_classes(@selected_visitor.confidence)}"}>
+                  <%= @selected_visitor.role %>
+                </span>
+                <span :if={!@selected_visitor.role} class="text-sm text-gray-500">
+                  Not yet determined
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Confidence Score</dt>
+              <dd class="mt-1">
+                <div class="flex items-center">
+                  <span class="text-2xl font-bold text-gray-900 dark:text-white">
+                    <%= round(@selected_visitor.confidence * 100) %>%
+                  </span>
+                  <span class="ml-2 text-xs text-gray-500">
+                    <%= @selected_visitor.epistemic_status %>
+                  </span>
+                </div>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">First Seen</dt>
+              <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                <%= Calendar.strftime(@selected_visitor.created_at, "%B %d, %Y at %I:%M %p") %>
+              </dd>
+            </div>
+          </dl>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+            <button class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+              View Full Profile
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Epistemic Status Card -->
+      <div :if={!@selected_visitor} class="bg-white dark:bg-gray-800 shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            Epistemic Hardening
+          </h3>
+        </div>
+        <div class="p-6">
+          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+            Our inference system includes confidence scoring and abstention mechanisms for GDPR Article 22 compliance.
+          </p>
+          <div class="space-y-3">
+            <div class="flex items-start">
+              <span class="inline-flex w-2 h-2 mt-1.5 bg-green-500 rounded-full mr-3"></span>
+              <div>
+                <div class="text-sm font-medium text-gray-900 dark:text-white">High Confidence (&gt;80%)</div>
+                <div class="text-xs text-gray-500">Role inference highly reliable</div>
+              </div>
+            </div>
+            <div class="flex items-start">
+              <span class="inline-flex w-2 h-2 mt-1.5 bg-yellow-500 rounded-full mr-3"></span>
+              <div>
+                <div class="text-sm font-medium text-gray-900 dark:text-white">Medium Confidence (50-80%)</div>
+                <div class="text-xs text-gray-500">Role likely but verify manually</div>
+              </div>
+            </div>
+            <div class="flex items-start">
+              <span class="inline-flex w-2 h-2 mt-1.5 bg-red-500 rounded-full mr-3"></span>
+              <div>
+                <div class="text-sm font-medium text-gray-900 dark:text-white">Low Confidence (&lt;50%)</div>
+                <div class="text-xs text-gray-500">PII redacted via SafeCandidate</div>
+              </div>
+            </div>
+            <div class="flex items-start">
+              <span class="inline-flex w-2 h-2 mt-1.5 bg-gray-500 rounded-full mr-3"></span>
+              <div>
+                <div class="text-sm font-medium text-gray-900 dark:text-white">Abstained</div>
+                <div class="text-xs text-gray-500">Insufficient data for inference</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

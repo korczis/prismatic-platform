@@ -14,3 +14,7 @@ Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
 
 # Set up ETS tables for all tests
 PrismaticVisitorIntelligence.TestHelpers.setup_test_tables()
+
+# Ensure Cache GenServer is started once for all tests (idempotent)
+# This prevents "already_started" errors when individual tests try to start_supervised!(Cache)
+PrismaticVisitorIntelligence.TestHelpers.ensure_cache_started()

@@ -52,8 +52,8 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
 
   alias Broadway.Message
   alias PrismaticVisitorIntelligence.{Cache, Compliance.DecisionEngine}
-  alias PrismaticVisitorIntelligence.Pipeline.FlowTransformer
-  alias PrismaticVisitorIntelligence.Enrichment.IPInfoClient
+  alias PrismaticVisitorIntelligence.Pipeline.{FlowTransformer, DatabaseStorage}
+  alias PrismaticVisitorIntelligence.Enrichment.{IPInfoClient, CompanyEnricher, PeopleDataFetcher}
   alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
   alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
   alias Phoenix.PubSub
@@ -211,8 +211,11 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     # Broadcast enriched events to PubSub for real-time updates
     broadcast_enriched_events(enriched_messages)
 
-    # Store enriched visitor sessions
-    store_enriched_sessions(enriched_messages)
+    # Store enriched visitor sessions first to database
+    store_enriched_sessions_to_db(enriched_messages)
+
+    # Trigger async company and people enrichment for high-value sessions
+    trigger_async_enrichment(enriched_messages)
 
     duration = System.monotonic_time(:millisecond) - start_time
     emit_batch_telemetry(:enrichment, :success, length(messages), duration)
@@ -227,11 +230,20 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
 
     events = Enum.map(messages, & &1.data)
 
-    # Store events in database
-    {:ok, _count} = store_events_batch(events)
-    duration = System.monotonic_time(:millisecond) - start_time
-    emit_batch_telemetry(:storage, :success, length(messages), duration)
-    messages
+    # Store events in database using the new DatabaseStorage module
+    case DatabaseStorage.store_batch(events) do
+      {:ok, count} ->
+        Logger.info("[BroadwayPipeline] Stored #{count} sessions to database")
+        duration = System.monotonic_time(:millisecond) - start_time
+        emit_batch_telemetry(:storage, :success, length(messages), duration)
+        messages
+
+      {:error, reason} ->
+        Logger.error("[BroadwayPipeline] Database storage failed: #{inspect(reason)}")
+        duration = System.monotonic_time(:millisecond) - start_time
+        emit_batch_telemetry(:storage, :failure, length(messages), duration)
+        Enum.map(messages, &Message.failed(&1, reason))
+    end
   end
 
   @impl Broadway
@@ -391,11 +403,64 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     end
   end
 
+  # Store enriched sessions to database
+  defp store_enriched_sessions_to_db(messages) do
+    events = Enum.map(messages, & &1.data)
+
+    case DatabaseStorage.store_batch(events) do
+      {:ok, count} ->
+        Logger.debug("[BroadwayPipeline] Stored #{count} enriched sessions to database")
+        {:ok, count}
+
+      {:error, reason} ->
+        Logger.error("[BroadwayPipeline] Failed to store enriched sessions: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  # Trigger async enrichment for high-value sessions
+  defp trigger_async_enrichment(messages) do
+    # Filter for high-value sessions (high engagement, multiple page views)
+    high_value_sessions = messages
+    |> Enum.filter(fn msg ->
+      data = msg.data
+      data[:page_views] >= 3 &&
+      data[:engagement_score] > 0.5 &&
+      data[:session_id] != nil
+    end)
+    |> Enum.map(& &1.data[:session_id])
+    |> Enum.uniq()
+
+    if length(high_value_sessions) > 0 do
+      Task.start(fn ->
+        Logger.info("[BroadwayPipeline] Triggering enrichment for #{length(high_value_sessions)} high-value sessions")
+
+        # Company enrichment
+        Enum.each(high_value_sessions, &CompanyEnricher.enrich_session/1)
+
+        # People data enrichment (will check if company data exists)
+        Enum.each(high_value_sessions, &PeopleDataFetcher.fetch_people_for_session/1)
+
+        # HAWKEYE-5: Role inference stage (after company and people enrichment)
+        # Note: Enrichment data is saved synchronously, no delay needed
+        Enum.each(high_value_sessions, fn session_id ->
+          case PrismaticVisitorIntelligence.Pipeline.RoleInferenceStage.process_session(session_id) do
+            {:ok, inference} ->
+              Logger.info("[BroadwayPipeline] Role inference completed for #{session_id}: #{inference.primary_role || "abstained"}")
+            {:error, reason} ->
+              Logger.warning("[BroadwayPipeline] Role inference failed for #{session_id}: #{inspect(reason)}")
+          end
+        end)
+      end)
+    end
+
+    :ok
+  end
+
   @spec store_events_batch(list()) :: {:ok, non_neg_integer()} | {:error, term()}
   defp store_events_batch(events) do
-    # This would be implemented with Ecto.Multi for batched inserts
-    # For now, we'll just acknowledge success
-    {:ok, length(events)}
+    # Legacy function - now uses DatabaseStorage module
+    DatabaseStorage.store_batch(events)
   end
 
   defp generate_event_id do

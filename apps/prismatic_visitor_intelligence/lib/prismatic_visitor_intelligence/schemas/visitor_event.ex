@@ -20,6 +20,8 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEvent do
   use Ecto.Schema
   import Ecto.Changeset
 
+  alias PrismaticVisitorIntelligence.Schemas.VisitorSession
+
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
@@ -51,7 +53,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEvent do
 
   schema "visitor_events" do
     field :event_id, :string
-    field :session_id, :string
+    field :session_id, :binary_id
     field :event_type, Ecto.Enum, values: @event_types, default: :pageview
     field :page_url, :string
     field :page_path, :string
@@ -69,6 +71,12 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEvent do
     field :utm_term, :string
     field :utm_content, :string
     field :metadata, :map, default: %{}
+
+    # Add association to VisitorSession
+    belongs_to :visitor_session, VisitorSession,
+               foreign_key: :session_id,
+               references: :session_id,
+               define_field: false
 
     timestamps(type: :utc_datetime, updated_at: false)
   end

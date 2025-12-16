@@ -24,7 +24,7 @@ defmodule PrismaticVisitorIntelligence.Integration.E2EPipelineTest do
 
   setup do
     # Start required services
-    start_supervised!(Cache)
+    # Cache is started globally in test_helper.exs - no need to start_supervised!
     start_supervised!(SlackClient)
     start_supervised!(BroadwayPipeline)
 

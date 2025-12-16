@@ -18,9 +18,8 @@ defmodule PrismaticVisitorIntelligence.Integration.PerformanceBenchmarkTest do
   @moduletag timeout: 300_000  # 5 minutes for benchmark tests
 
   setup do
-    start_supervised!(Cache)
-    start_supervised!(BroadwayPipeline)
-
+    # Cache is started globally in test_helper.exs - no need to start_supervised!
+    # BroadwayPipeline is started by application supervision tree
     setup_test_tables()
 
     on_exit(fn ->
@@ -113,7 +112,26 @@ defmodule PrismaticVisitorIntelligence.Integration.PerformanceBenchmarkTest do
 
       {time_micros, _} = :timer.tc(fn ->
         Enum.each(sessions, fn session_id ->
-          RoleHypothesisEngine.infer_visitor_role(session_id)
+          # Get session and extract behavioral data for role inference
+          case Context.get_session(session_id) do
+            {:ok, session} ->
+              visitor_data = %{
+                pages_visited: session.pages_visited || [],
+                intent_features: %{
+                  intent_score: session.intent_score || 0.0,
+                  intent_category: "informational",
+                  intent_phase: "research"
+                },
+                timing_features: %{
+                  business_hours_classification: "working_hours",
+                  session_timing: %{duration_category: "medium"}
+                },
+                company: %{}
+              }
+              RoleHypothesisEngine.infer_role(visitor_data)
+            _ ->
+              :skip
+          end
         end)
       end)
 
@@ -344,7 +362,24 @@ defmodule PrismaticVisitorIntelligence.Integration.PerformanceBenchmarkTest do
         Context.get_visitor_intelligence(session_id)
 
         # Role inference
-        RoleHypothesisEngine.infer_visitor_role(session_id)
+        case Context.get_session(session_id) do
+          {:ok, session} ->
+            visitor_data = %{
+              pages_visited: session.pages_visited || [],
+              intent_features: %{
+                intent_score: session.intent_score || 0.0,
+                intent_category: "informational",
+                intent_phase: "research"
+              },
+              timing_features: %{
+                business_hours_classification: "working_hours"
+              },
+              company: %{}
+            }
+            RoleHypothesisEngine.infer_role(visitor_data)
+          _ ->
+            :skip
+        end
       end
 
       final_reductions = Process.info(self(), :reductions) |> elem(1)

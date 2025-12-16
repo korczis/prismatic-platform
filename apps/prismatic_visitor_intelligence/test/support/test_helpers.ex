@@ -12,6 +12,25 @@ defmodule PrismaticVisitorIntelligence.TestHelpers do
   alias PrismaticVisitorIntelligence.Schemas.VisitorEvent
 
   @doc """
+  Ensures Cache GenServer is started (idempotent).
+
+  Safe to call multiple times - checks if Cache is already running before attempting to start.
+  Used in test_helper.exs to start Cache once for all tests.
+  """
+  def ensure_cache_started do
+    case Process.whereis(PrismaticVisitorIntelligence.Cache) do
+      nil ->
+        # Cache not running, start it
+        {:ok, _pid} = PrismaticVisitorIntelligence.Cache.start_link([])
+        :ok
+
+      _pid ->
+        # Cache already running, do nothing
+        :ok
+    end
+  end
+
+  @doc """
   Sets up test ETS tables for caching.
   """
   def setup_test_tables do

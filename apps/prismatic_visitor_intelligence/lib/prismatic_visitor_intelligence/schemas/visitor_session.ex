@@ -9,7 +9,13 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorSession do
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias PrismaticVisitorIntelligence.Schemas.{VisitorEvent, CompanyProfile, VisitorEnrichment}
+  alias PrismaticVisitorIntelligence.Schemas.{
+    VisitorEvent,
+    CompanyProfile,
+    VisitorEnrichment,
+    VisitorCandidate,
+    VisitorInference
+  }
 
   @primary_key {:session_id, :binary_id, autogenerate: false}
   @foreign_key_type :binary_id
@@ -42,6 +48,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorSession do
     field :company_size, :string
     field :company_revenue_range, :string
     field :company_confidence, :float
+    field :company_data, :map, default: %{}  # JSONB field for enriched company data
     field :utm_source, :string
     field :utm_medium, :string
     field :utm_campaign, :string
@@ -60,9 +67,15 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorSession do
     field :session_ended_at, :naive_datetime
     field :is_active, :boolean, default: true
 
+    # Epistemic metadata (HAWKEYE)
+    field :enrichment_status, :string, default: "pending"  # pending, enriching, enriched, failed
+    field :abstention_state, :string  # null, insufficient_data, low_confidence
+
     belongs_to :company_profile, CompanyProfile, define_field: false
     has_many :events, VisitorEvent, foreign_key: :session_id, references: :session_id
     has_one :enrichment, VisitorEnrichment, foreign_key: :session_id, references: :session_id
+    has_many :candidates, VisitorCandidate, foreign_key: :session_id, references: :session_id
+    has_many :inferences, VisitorInference, foreign_key: :session_id, references: :session_id
 
     timestamps(type: :naive_datetime)
   end
@@ -94,6 +107,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorSession do
     :company_size,
     :company_revenue_range,
     :company_confidence,
+    :company_data,
     :utm_source,
     :utm_medium,
     :utm_campaign,
@@ -108,7 +122,9 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorSession do
     :metadata,
     :tags,
     :session_ended_at,
-    :is_active
+    :is_active,
+    :enrichment_status,
+    :abstention_state
   ]
 
   @doc """
@@ -125,6 +141,8 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorSession do
     |> validate_number(:longitude, greater_than_or_equal_to: -180.0, less_than_or_equal_to: 180.0)
     |> validate_length(:country_code, is: 2)
     |> validate_number(:company_confidence, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> validate_inclusion(:enrichment_status, ["pending", "enriching", "enriched", "failed"])
+    |> validate_inclusion(:abstention_state, ["insufficient_data", "low_confidence", nil])
     |> unique_constraint(:session_id, name: :visitor_sessions_pkey)
   end
 

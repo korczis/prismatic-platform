@@ -186,6 +186,25 @@ defmodule PrismaticWeb.Router do
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
+  # HAWKEYE Visitor Intelligence API - Protected with API key + rate limiting
+  pipeline :hawkeye_api do
+    plug RequestLogger
+    plug CORS
+    plug :accepts, ["json"]
+    plug PrismaticWeb.Plugs.ApiAuthPlug
+    plug PrismaticWeb.Plugs.HawkeyeRateLimiter, type: :visitor
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
+  end
+
+  # HAWKEYE Beacon API - Public but rate limited per domain
+  pipeline :hawkeye_beacon do
+    plug RequestLogger
+    plug CORS
+    plug :accepts, ["json"]
+    plug PrismaticWeb.Plugs.HawkeyeRateLimiter, type: :beacon
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
+  end
+
   # Public landing page scope - NO authentication required
   scope "/", PrismaticWeb do
     pipe_through :browser
@@ -301,6 +320,9 @@ defmodule PrismaticWeb.Router do
 
   scope "/", PrismaticWeb do
     pipe_through :secure_authenticated_browser
+
+    # HAWKEYE-7 Visitor Intelligence Dashboard - Real-time visitor monitoring with epistemic hardening
+    live "/dashboard/visitors", VisitorsDashboardLive, :index
 
     # Block B - Observability Dashboard
     live "/observability", ObservabilityLive, :index
@@ -1047,10 +1069,27 @@ defmodule PrismaticWeb.Router do
     get "/stats", VisitorIntelligenceController, :stats
   end
 
-  # Visitor Intelligence API v1 - Complete RESTful API (Issue #175)
-  # COSMIC CLEARANCE - MVP COMPLETION
-  scope "/api/v1/intelligence", PrismaticWeb do
-    pipe_through :authenticated_api  # Requires API key authentication
+  # HAWKEYE-2 Beacon API routes (public but rate limited per domain - Issue #226 HAWKEYE-3)
+  scope "/api/v1", PrismaticWeb.API do
+    pipe_through :hawkeye_beacon  # Rate limiting per domain
+
+    # JavaScript beacon script serving
+    get "/beacon.js", BeaconController, :script
+
+    # Beacon data ingestion endpoint
+    post "/beacon", BeaconController, :beacon
+    options "/beacon", BeaconController, :options
+
+    # 1x1 pixel tracking fallback
+    get "/beacon/pixel", BeaconController, :pixel
+
+    # Test page for beacon verification (development only)
+    get "/beacon-test", BeaconController, :test_page
+  end
+
+  # HAWKEYE Visitor Intelligence API v1 - Protected with API key auth (Issue #226 HAWKEYE-3)
+  scope "/api/v1/visitors", PrismaticWeb do
+    pipe_through :hawkeye_api  # API key auth + rate limiting
 
     # Session endpoints
     get "/sessions", VisitorIntelligenceApiController, :list_sessions
@@ -1076,6 +1115,15 @@ defmodule PrismaticWeb.Router do
 
     # Health check
     get "/health", VisitorIntelligenceApiController, :health
+  end
+
+  # HAWKEYE-6 Customer-Facing Visitor API - Protected with Bearer token auth
+  scope "/api/v1", PrismaticWeb.API do
+    pipe_through :hawkeye_api  # API key auth + rate limiting
+
+    # Customer-facing visitor endpoints with epistemic metadata
+    get "/visitors", VisitorsController, :index  # List recent visitors
+    get "/visitors/:session_id", VisitorsController, :show  # Get visitor profile with PII protection
   end
 
   # Candidate API - People Intelligence Pipeline (Issues #179-182)

@@ -17,9 +17,8 @@ defmodule PrismaticVisitorIntelligence.Integration.APIEndpointsTest do
   @moduletag :integration_api
 
   setup do
-    start_supervised!(Cache)
-    start_supervised!(BroadwayPipeline)
-
+    # Cache is started globally in test_helper.exs - no need to start_supervised!
+    # BroadwayPipeline is started by application supervision tree
     setup_test_tables()
 
     on_exit(fn ->

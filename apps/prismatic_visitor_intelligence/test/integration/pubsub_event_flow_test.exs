@@ -19,7 +19,7 @@ defmodule PrismaticVisitorIntelligence.Integration.PubSubEventFlowTest do
   @moduletag :integration_pubsub
 
   setup do
-    start_supervised!(Cache)
+    # Cache is started globally in test_helper.exs - no need to start_supervised!
     start_supervised!(BroadwayPipeline)
     start_supervised!(SlackClient)
 
