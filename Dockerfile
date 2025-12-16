@@ -78,6 +78,7 @@ COPY apps/prismatic_storage_meilisearch/mix.exs apps/prismatic_storage_meilisear
 COPY apps/prismatic_storage_redis/mix.exs apps/prismatic_storage_redis/
 COPY apps/prismatic_tidewave/mix.exs apps/prismatic_tidewave/
 COPY apps/prismatic_tooling/mix.exs apps/prismatic_tooling/
+COPY apps/prismatic_visitor_intelligence/mix.exs apps/prismatic_visitor_intelligence/
 COPY apps/prismatic_web/mix.exs apps/prismatic_web/
 COPY apps/social_agents/mix.exs apps/social_agents/
 COPY apps/social_core/mix.exs apps/social_core/
