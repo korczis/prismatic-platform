@@ -631,20 +631,29 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
     description = Keyword.get(opts, :description)
     decision_type = Keyword.get(opts, :decision_type, :general)
 
-    # TODO(PLAT-13005): Implement decision creation logic [priority:medium]
-    decision = %{
-      id: Ecto.UUID.generate(),
-      session_id: session_id,
-      title: title,
-      description: description,
-      decision_type: decision_type,
-      proposer_id: proposer_id,
-      status: :pending,
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      votes: []
-    }
+    case SessionCollaboration.get_by_session_id(session_id) do
+      nil ->
+        {:error, :session_not_found}
 
-    Logger.info("Creating decision #{decision.id} in session #{session_id}")
-    {:ok, decision}
+      collaboration ->
+        decision_data = %{
+          title: title,
+          description: description,
+          decision_type: to_string(decision_type),
+          proposer_id: proposer_id
+        }
+
+        case SessionCollaboration.propose_decision(collaboration, decision_data) do
+          {:ok, updated_collab} ->
+            # Find the newly created decision (last one added)
+            decision = List.last(updated_collab.decisions)
+            Logger.info("Created decision #{decision["id"]} in session #{session_id}")
+            {:ok, decision}
+
+          {:error, changeset} ->
+            Logger.error("Failed to create decision: #{inspect(changeset.errors)}")
+            {:error, :decision_creation_failed}
+        end
+    end
   end
 end

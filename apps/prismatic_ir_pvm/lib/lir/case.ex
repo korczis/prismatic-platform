@@ -205,7 +205,7 @@ defmodule LIR.Case do
 
   defp convert_ir_metadata(metadata) do
     %{
-      compiled_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      compiled_at: PrismaticStorage.Core.DeterministicIds.compiled_at(metadata),
       compiler_version: "1.0.0",
       strategy: nil,
       phase_count: nil,

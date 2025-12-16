@@ -641,29 +641,27 @@ defmodule PrismaticClaude.SessionContext.CompressionPipeline do
   end
 
   @spec broadcast_compression_results(atom(), compression_result()) :: :ok
-  defp broadcast_compression_results(_compression_type, _results) do
-    # TODO(PLAT-13013): Implement Prismatic.Mycelium.DirectChannel.broadcast/2 [priority:medium]
-    # message = %{
-    #   source: :compression_pipeline,
-    #   event: compression_type,
-    #   data: results,
-    #   timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    # }
-    #
-    # case Code.ensure_loaded?(Prismatic.Mycelium.DirectChannel) do
-    #   true ->
-    #     try do
-    #       Prismatic.Mycelium.DirectChannel.broadcast("session_compression", message)
-    #     rescue
-    #       e ->
-    #         Logger.warning("[CompressionPipeline] Mycelium broadcast failed: #{inspect(e)}")
-    #     end
-    #
-    #   false ->
-    #     Logger.debug("[CompressionPipeline] Mycelium not available (feature in development)")
-    # end
-    Logger.debug("[CompressionPipeline] Mycelium not available (feature in development)")
+  defp broadcast_compression_results(compression_type, results) do
+    message = %{
+      source: :compression_pipeline,
+      event: compression_type,
+      data: results,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-    :ok
+    # Broadcast via Phoenix.PubSub for system-wide notifications
+    try do
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "session:compression",
+        {:compression_complete, message}
+      )
+
+      :ok
+    rescue
+      e ->
+        Logger.warning("[CompressionPipeline] PubSub broadcast failed: #{inspect(e)}")
+        :ok
+    end
   end
 end

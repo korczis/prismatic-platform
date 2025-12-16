@@ -586,17 +586,98 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
   end
 
   @spec add_impact_edges([IR.Edge.t()], [IR.Node.t()], [node_context()]) :: [IR.Edge.t()]
-  defp add_impact_edges(edges, _nodes, _contexts) do
-    # TODO(PLAT-12070): Infer impact edges from decisions → actions [priority:low]
-    # For Phase 1, we only use sequence edges
-    edges
+  defp add_impact_edges(edges, nodes, contexts) do
+    # Infer impact edges from decisions to actions
+    # Strategy: Find all decision nodes, then connect them to subsequent action nodes
+    # within a reasonable temporal window (next 5 actions)
+
+    decision_nodes =
+      nodes
+      |> Enum.filter(fn n -> String.contains?(n.id, "decision_") end)
+
+    action_nodes =
+      nodes
+      |> Enum.filter(fn n -> String.contains?(n.id, "action_") end)
+
+    # For each decision, find actions that logically follow
+    decision_nodes
+    |> Enum.reduce(edges, fn decision_node, acc ->
+      # Get decision index from context
+      decision_ctx = Enum.find(contexts, fn ctx -> ctx.id == decision_node.id end)
+      decision_idx = get_in(decision_ctx, [:data, :index]) || 0
+
+      # Find actions within temporal window (next 5 actions after decision)
+      impacted_actions =
+        action_nodes
+        |> Enum.filter(fn action_node ->
+          action_ctx = Enum.find(contexts, fn ctx -> ctx.id == action_node.id end)
+          action_idx = get_in(action_ctx, [:data, :index]) || 0
+          # Action must come after decision and within window
+          action_idx > decision_idx and action_idx <= decision_idx + 5
+        end)
+
+      # Create impact edges from decision to each impacted action
+      impacted_actions
+      |> Enum.reduce(acc, fn action_node, acc2 ->
+        [
+          IR.Edge.new(
+            from: decision_node.id,
+            to: action_node.id,
+            artifacts: [EdgeTypes.default_artifact(:impact)],
+            kind: EdgeTypes.to_ir_kind(:impact)
+          )
+          | acc2
+        ]
+      end)
+    end)
   end
 
   @spec add_validation_edges([IR.Edge.t()], [IR.Node.t()], [node_context()]) :: [IR.Edge.t()]
-  defp add_validation_edges(edges, _nodes, _contexts) do
-    # TODO(PLAT-12071): Infer validation edges from quality_checks → file_changes [priority:low]
-    # For Phase 1, we only use sequence edges
-    edges
+  defp add_validation_edges(edges, nodes, contexts) do
+    # Infer validation edges from quality_checks to file_changes
+    # Strategy: Quality checks validate file changes, so connect quality_check nodes
+    # to all preceding file_change nodes within a reasonable window
+
+    quality_check_nodes =
+      nodes
+      |> Enum.filter(fn n -> String.contains?(n.id, "quality_check_") end)
+
+    file_change_nodes =
+      nodes
+      |> Enum.filter(fn n -> String.contains?(n.id, "file_") end)
+
+    # For each quality check, connect to file changes it validates
+    quality_check_nodes
+    |> Enum.reduce(edges, fn check_node, acc ->
+      # Get check index from context
+      check_ctx = Enum.find(contexts, fn ctx -> ctx.id == check_node.id end)
+      check_idx = get_in(check_ctx, [:data, :index]) || 0
+
+      # Find file changes that precede this quality check (validated files)
+      # Look back up to 10 file changes before this check
+      validated_files =
+        file_change_nodes
+        |> Enum.filter(fn file_node ->
+          file_ctx = Enum.find(contexts, fn ctx -> ctx.id == file_node.id end)
+          file_idx = get_in(file_ctx, [:data, :index]) || 0
+          # File must come before check and within lookback window
+          file_idx < check_idx and file_idx >= check_idx - 10
+        end)
+
+      # Create validation edges from each file to this quality check
+      validated_files
+      |> Enum.reduce(acc, fn file_node, acc2 ->
+        [
+          IR.Edge.new(
+            from: file_node.id,
+            to: check_node.id,
+            artifacts: [EdgeTypes.default_artifact(:validates)],
+            kind: EdgeTypes.to_ir_kind(:validates)
+          )
+          | acc2
+        ]
+      end)
+    end)
   end
 
   @spec build_adjacency_map([IR.Edge.t()]) :: %{String.t() => [String.t()]}
@@ -684,9 +765,86 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
   end
 
   @spec extract_timestamp(String.t()) :: DateTime.t() | nil
-  defp extract_timestamp(_action_str) do
-    # TODO(PLAT-12072): Extract timestamp from action description if present [priority:low]
-    # For now, return nil
-    nil
+  defp extract_timestamp(action_str) when is_binary(action_str) do
+    # Extract timestamp from action description if present
+    # Common formats:
+    # - "[2025-12-16 14:30:45] Action description"
+    # - "(2025-12-16T14:30:45Z) Action description"
+    # - "Action description [14:30:45]"
+    # - "Action description (2025-12-16)"
+
+    cond do
+      # ISO8601 with brackets: [2025-12-16T14:30:45Z]
+      match = Regex.run(~r/\[(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)\]/, action_str) ->
+        parse_iso8601_timestamp(Enum.at(match, 1))
+
+      # ISO8601 with parentheses: (2025-12-16T14:30:45Z)
+      match = Regex.run(~r/\((\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)\)/, action_str) ->
+        parse_iso8601_timestamp(Enum.at(match, 1))
+
+      # Date and time with brackets: [2025-12-16 14:30:45]
+      match = Regex.run(~r/\[(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})\]/, action_str) ->
+        parse_datetime_timestamp(Enum.at(match, 1))
+
+      # Date and time with parentheses: (2025-12-16 14:30:45)
+      match = Regex.run(~r/\((\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})\)/, action_str) ->
+        parse_datetime_timestamp(Enum.at(match, 1))
+
+      # Date only with brackets: [2025-12-16]
+      match = Regex.run(~r/\[(\d{4}-\d{2}-\d{2})\]/, action_str) ->
+        parse_date_timestamp(Enum.at(match, 1))
+
+      # Date only with parentheses: (2025-12-16)
+      match = Regex.run(~r/\((\d{4}-\d{2}-\d{2})\)/, action_str) ->
+        parse_date_timestamp(Enum.at(match, 1))
+
+      # Time only with brackets: [14:30:45]
+      match = Regex.run(~r/\[(\d{2}:\d{2}:\d{2})\]/, action_str) ->
+        parse_time_only_timestamp(Enum.at(match, 1))
+
+      # No recognizable timestamp format
+      true ->
+        nil
+    end
+  end
+
+  defp extract_timestamp(_), do: nil
+
+  @spec parse_iso8601_timestamp(String.t()) :: DateTime.t() | nil
+  defp parse_iso8601_timestamp(timestamp_str) do
+    # Add 'Z' suffix if not present
+    timestamp_str = if String.ends_with?(timestamp_str, "Z"), do: timestamp_str, else: timestamp_str <> "Z"
+
+    case DateTime.from_iso8601(timestamp_str) do
+      {:ok, dt, _offset} -> dt
+      _ -> nil
+    end
+  end
+
+  @spec parse_datetime_timestamp(String.t()) :: DateTime.t() | nil
+  defp parse_datetime_timestamp(timestamp_str) do
+    # Convert "YYYY-MM-DD HH:MM:SS" to ISO8601
+    iso_str = String.replace(timestamp_str, " ", "T") <> "Z"
+    parse_iso8601_timestamp(iso_str)
+  end
+
+  @spec parse_date_timestamp(String.t()) :: DateTime.t() | nil
+  defp parse_date_timestamp(date_str) do
+    # Convert "YYYY-MM-DD" to DateTime at midnight UTC
+    case DateTime.from_iso8601(date_str <> "T00:00:00Z") do
+      {:ok, dt, _offset} -> dt
+      _ -> nil
+    end
+  end
+
+  @spec parse_time_only_timestamp(String.t()) :: DateTime.t() | nil
+  defp parse_time_only_timestamp(time_str) do
+    # Time-only timestamp: use today's date
+    today = Date.utc_today() |> Date.to_iso8601()
+
+    case DateTime.from_iso8601("#{today}T#{time_str}Z") do
+      {:ok, dt, _offset} -> dt
+      _ -> nil
+    end
   end
 end

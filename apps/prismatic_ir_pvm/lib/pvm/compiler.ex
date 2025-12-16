@@ -53,7 +53,7 @@ defmodule PVM.Compiler do
       program = %Program{
         version: "1.0.0",
         source_ir_id: ir_case.case_id,
-        compiled_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        compiled_at: PrismaticStorage.Core.DeterministicIds.compiled_at(ir_case),
         instructions: instructions,
         registers: registers,
         parallel_groups: parallel_groups,

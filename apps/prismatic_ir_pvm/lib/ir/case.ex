@@ -165,7 +165,7 @@ defmodule IR.Case do
   """
   @spec new(keyword()) :: t()
   def new(attrs \\ []) do
-    struct!(__MODULE__, [created_at: DateTime.utc_now() |> DateTime.truncate(:second)] ++ attrs)
+    struct!(__MODULE__, [created_at: PrismaticStorage.Core.DeterministicIds.compiled_at(attrs)] ++ attrs)
   end
 
   @doc """

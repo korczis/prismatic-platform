@@ -515,6 +515,7 @@ defmodule PrismaticClaude.SessionContext.Storage do
   @spec store_ir(struct(), keyword()) :: {:ok, String.t()} | {:error, any()}
   def store_ir(ir_case, opts \\ []) do
     file_path = Keyword.get(opts, :file_path, generate_ir_file_path(ir_case))
+    session_id = Keyword.get(opts, :session_id)
 
     # Ensure IR directory exists
     File.mkdir_p!(@ir_dir)
@@ -525,8 +526,21 @@ defmodule PrismaticClaude.SessionContext.Storage do
     # Write to filesystem
     case File.write(file_path, json_content) do
       :ok ->
-        # TODO(PLAT-13006): Update SessionMetadata with IR file path [priority:medium]
-        {:ok, file_path}
+        # Update SessionMetadata with IR file path if session_id provided
+        if session_id do
+          case get_session(session_id) do
+            nil ->
+              {:ok, file_path}
+
+            session_metadata ->
+              case promote_to_level_3(session_metadata, %{ir_file_path: file_path}) do
+                {:ok, _updated} -> {:ok, file_path}
+                {:error, _} -> {:ok, file_path}
+              end
+          end
+        else
+          {:ok, file_path}
+        end
 
       {:error, reason} ->
         {:error, {:file_write_failed, reason}}

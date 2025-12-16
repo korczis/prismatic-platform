@@ -126,7 +126,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   use GenServer
   require Logger
 
-  # TODO(PLAT-12076): Implement error handling for analytics computation failure paths [priority:low]
   # TODO(PLAT-12077): Implement real analytics (health, debt, sessions, agents, reports, broadcasting) [priority:low]
   # TODO(PLAT-12078): Implement ML/AI features (forecasting, anomaly detection, insights, recommendations) [priority:low]
 
@@ -320,8 +319,20 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
       cache_table: :analytics_cache
     }
 
-    # Create ETS cache
-    :ets.new(state.cache_table, [:named_table, :set, :public, read_concurrency: true])
+    # Create ETS cache with error handling
+    try do
+      # Check if table already exists (in case of restart)
+      case :ets.whereis(state.cache_table) do
+        :undefined ->
+          :ets.new(state.cache_table, [:named_table, :set, :public, read_concurrency: true])
+        _tid ->
+          Logger.info("[AnalyticsEngine] Reusing existing ETS table: #{state.cache_table}")
+      end
+    rescue
+      error ->
+        Logger.error("[AnalyticsEngine] Failed to create ETS cache: #{Exception.message(error)}")
+        {:stop, {:ets_error, error}}
+    end
 
     # Schedule periodic collection
     schedule_collection(state.collection_interval)
@@ -355,9 +366,13 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   def handle_call({:analyze_sessions, opts}, _from, state) do
     time_range = Keyword.get(opts, :time_range, :last_24h)
 
-    # See module-level TODO(CLAUDE-12000) for error handling implementation
     case compute_session_analytics(time_range, state) do
-      {:ok, analytics} -> {:reply, {:ok, analytics}, state}
+      {:ok, analytics} ->
+        {:reply, {:ok, analytics}, state}
+
+      {:error, reason} = error ->
+        Logger.error("[AnalyticsEngine] Failed to analyze sessions: #{inspect(reason)}")
+        {:reply, error, state}
     end
   end
 
@@ -376,9 +391,23 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
     metric = Keyword.get(opts, :metric, :session_completion)
     horizon = Keyword.get(opts, :horizon, :next_7d)
 
-    # See module-level TODO(CLAUDE-12000) for error handling implementation
-    case compute_forecast(metric, horizon, state) do
-      {:ok, forecast} -> {:reply, {:ok, forecast}, state}
+    # Wrap in try/rescue for robustness against future changes
+    result =
+      try do
+        compute_forecast(metric, horizon, state)
+      rescue
+        error ->
+          Logger.error("[AnalyticsEngine] Exception in forecast computation: #{Exception.message(error)}")
+          {:error, {:exception, Exception.message(error)}}
+      end
+
+    case result do
+      {:ok, forecast} ->
+        {:reply, {:ok, forecast}, state}
+
+      {:error, reason} = error ->
+        Logger.error("[AnalyticsEngine] Failed to forecast metrics: #{inspect(reason)}")
+        {:reply, error, state}
     end
   end
 
@@ -386,15 +415,35 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   def handle_call({:detect_anomalies, opts}, _from, state) do
     threshold = Keyword.get(opts, :threshold, state.anomaly_threshold)
 
-    # See module-level TODO(CLAUDE-12000) for error handling implementation
-    case detect_platform_anomalies(threshold, state) do
+    # Wrap in try/rescue for robustness against future changes
+    result =
+      try do
+        detect_platform_anomalies(threshold, state)
+      rescue
+        error ->
+          Logger.error("[AnalyticsEngine] Exception in anomaly detection: #{Exception.message(error)}")
+          {:error, {:exception, Exception.message(error)}}
+      end
+
+    case result do
       {:ok, anomalies} ->
         # Send alerts if anomalies detected
         if state.enable_pubsub and not Enum.empty?(anomalies) do
-          broadcast_anomalies(anomalies)
+          try do
+            broadcast_anomalies(anomalies)
+          rescue
+            error ->
+              Logger.error(
+                "[AnalyticsEngine] Failed to broadcast anomalies: #{Exception.message(error)}"
+              )
+          end
         end
 
         {:reply, {:ok, anomalies}, state}
+
+      {:error, reason} = error ->
+        Logger.error("[AnalyticsEngine] Failed to detect anomalies: #{inspect(reason)}")
+        {:reply, error, state}
     end
   end
 
@@ -427,10 +476,17 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
   @impl true
   def handle_info(:collect_analytics, state) do
-    # Collect analytics data
-    collect_analytics_data(state)
+    # Collect analytics data with error handling
+    try do
+      collect_analytics_data(state)
+    rescue
+      error ->
+        Logger.error(
+          "[AnalyticsEngine] Analytics collection failed: #{Exception.message(error)}\n#{Exception.format_stacktrace(__STACKTRACE__)}"
+        )
+    end
 
-    # Schedule next collection
+    # Schedule next collection (always schedule, even on error)
     schedule_collection(state.collection_interval)
 
     {:noreply, %{state | last_collection_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
@@ -445,20 +501,40 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   defp get_or_compute_cached(table, key, compute_fn, ttl \\ 30_000) do
     now = System.monotonic_time(:millisecond)
 
-    case :ets.lookup(table, key) do
-      [{^key, value, expires_at}] when expires_at > now ->
-        {:ok, value}
+    try do
+      case :ets.lookup(table, key) do
+        [{^key, value, expires_at}] when expires_at > now ->
+          {:ok, value}
 
-      _ ->
-        case compute_fn.() do
-          {:ok, value} ->
-            expires_at = now + ttl
-            :ets.insert(table, {key, value, expires_at})
-            {:ok, value}
+        _ ->
+          case compute_fn.() do
+            {:ok, value} ->
+              expires_at = now + ttl
+              :ets.insert(table, {key, value, expires_at})
+              {:ok, value}
 
-          {:error, _reason} = error ->
-            error
-        end
+            {:error, _reason} = error ->
+              # Check if we have stale cached data we can return as fallback
+              case :ets.lookup(table, key) do
+                [{^key, stale_value, _expires_at}] ->
+                  Logger.warning(
+                    "[AnalyticsEngine] Using stale cache for #{key} due to computation error"
+                  )
+
+                  {:ok, stale_value}
+
+                [] ->
+                  error
+              end
+          end
+      end
+    rescue
+      error ->
+        Logger.error(
+          "[AnalyticsEngine] Cache operation failed for #{key}: #{Exception.message(error)}"
+        )
+
+        {:error, {:cache_error, error}}
     end
   end
 
@@ -616,37 +692,102 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   defp generate_report(period, state) do
     # See module-level TODO(CLAUDE-12001) for analytics implementation
 
-    with {:ok, health} <- compute_platform_health(state),
-         {:ok, debt} <- compute_quality_debt_analysis(state),
-         {:ok, sessions} <- compute_session_analytics(period, state),
-         {:ok, agents} <- compute_agent_performance(state),
-         {:ok, anomalies} <- detect_platform_anomalies(state.anomaly_threshold, state) do
-      report = %{
-        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        period: period,
-        platform_health: health,
-        quality_debt: debt,
-        sessions: sessions,
-        top_agents: Enum.take(agents, 10),
-        anomalies: anomalies,
-        insights: generate_insights(health, debt, sessions, agents),
-        recommendations: generate_recommendations(health, debt, sessions, agents),
-        forecasts: %{}
-      }
+    # Use a more fault-tolerant approach - collect what we can
+    # Wrap optional operations in try/rescue for robustness
+    health_result = compute_platform_health(state)
+    debt_result = compute_quality_debt_analysis(state)
+    sessions_result = compute_session_analytics(period, state)
 
-      {:ok, report}
+    agents_result =
+      try do
+        compute_agent_performance(state)
+      rescue
+        error ->
+          Logger.warning("[AnalyticsEngine] Exception computing agent performance: #{Exception.message(error)}")
+          {:error, {:exception, Exception.message(error)}}
+      end
+
+    anomalies_result =
+      try do
+        detect_platform_anomalies(state.anomaly_threshold, state)
+      rescue
+        error ->
+          Logger.warning("[AnalyticsEngine] Exception detecting anomalies: #{Exception.message(error)}")
+          {:error, {:exception, Exception.message(error)}}
+      end
+
+    # Check if we have at least some data to generate a report
+    case {health_result, debt_result, sessions_result} do
+      {{:ok, health}, {:ok, debt}, {:ok, sessions}} ->
+        # Core data available, include optional data if available
+        agents = case agents_result do
+          {:ok, agent_list} -> Enum.take(agent_list, 10)
+          {:error, reason} ->
+            Logger.warning("[AnalyticsEngine] Agent performance unavailable: #{inspect(reason)}")
+            []
+        end
+
+        anomalies = case anomalies_result do
+          {:ok, anomaly_list} -> anomaly_list
+          {:error, reason} ->
+            Logger.warning("[AnalyticsEngine] Anomaly detection failed: #{inspect(reason)}")
+            []
+        end
+
+        report = %{
+          generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          period: period,
+          platform_health: health,
+          quality_debt: debt,
+          sessions: sessions,
+          top_agents: agents,
+          anomalies: anomalies,
+          insights: generate_insights(health, debt, sessions, agents),
+          recommendations: generate_recommendations(health, debt, sessions, agents),
+          forecasts: %{}
+        }
+
+        {:ok, report}
+
+      {health_result, debt_result, sessions_result} ->
+        # Log which components failed
+        log_report_failures(health_result, debt_result, sessions_result)
+        {:error, :insufficient_data}
+    end
+  end
+
+  defp log_report_failures(health_result, debt_result, sessions_result) do
+    if match?({:error, _}, health_result) do
+      Logger.error("[AnalyticsEngine] Health computation failed: #{inspect(health_result)}")
+    end
+
+    if match?({:error, _}, debt_result) do
+      Logger.error("[AnalyticsEngine] Debt analysis failed: #{inspect(debt_result)}")
+    end
+
+    if match?({:error, _}, sessions_result) do
+      Logger.error("[AnalyticsEngine] Session analytics failed: #{inspect(sessions_result)}")
     end
   end
 
   defp generate_insights(health, debt, sessions, agents) do
     # See module-level TODO(CLAUDE-12002) for ML/AI implementation
 
-    [
+    base_insights = [
       "Platform health score: #{health.score}/100 (#{health.status})",
       "Session success rate: #{Float.round(sessions.success_rate * 100, 1)}%",
-      "Quality debt decreasing at #{debt.velocity} points/day",
-      "Top performing agent: #{List.first(agents).agent_id} (#{List.first(agents).performance_score} score)"
+      "Quality debt decreasing at #{debt.velocity} points/day"
     ]
+
+    # Add agent insight if available
+    agent_insight = case agents do
+      [top_agent | _] ->
+        ["Top performing agent: #{top_agent.agent_id} (#{top_agent.performance_score} score)"]
+      [] ->
+        ["No agent performance data available"]
+    end
+
+    base_insights ++ agent_insight
   end
 
   defp generate_recommendations(health, debt, _sessions, _agents) do

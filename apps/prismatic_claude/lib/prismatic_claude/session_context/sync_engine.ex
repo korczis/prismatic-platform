@@ -751,16 +751,21 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   """
   @spec release_lock(String.t(), String.t(), String.t()) :: {:ok, map()} | {:error, atom()}
   def release_lock(session_id, section, user_id) do
-    # TODO(PLAT-13003): Implement lock release logic [priority:medium]
     Logger.info("Releasing lock for session #{session_id}, section #{section}, user #{user_id}")
 
-    {:ok,
-     %{
-       session_id: session_id,
-       section: section,
-       user_id: user_id,
-       released_at: DateTime.utc_now() |> DateTime.truncate(:second)
-     }}
+    case unlock_session_section(session_id, section, user_id) do
+      {:ok, released_section} ->
+        {:ok,
+         %{
+           session_id: session_id,
+           section: released_section,
+           user_id: user_id,
+           released_at: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   @doc """
@@ -778,8 +783,32 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   """
   @spec release_user_locks(String.t(), String.t()) :: {:ok, non_neg_integer()} | {:error, atom()}
   def release_user_locks(session_id, user_id) do
-    # TODO(PLAT-13004): Implement bulk lock release logic [priority:medium]
     Logger.info("Releasing all locks for session #{session_id}, user #{user_id}")
-    {:ok, 0}
+
+    case SessionCollaboration.get_by_session_id(session_id) do
+      nil ->
+        {:error, :session_not_found}
+
+      collaboration ->
+        # Find all locks held by this user
+        user_locks =
+          Enum.filter(collaboration.section_locks, fn lock ->
+            lock["locked_by"] == user_id
+          end)
+
+        # Release each lock
+        released_count =
+          Enum.reduce(user_locks, 0, fn lock, count ->
+            section = lock["section"]
+
+            case SessionCollaboration.unlock_section(collaboration, section, user_id) do
+              {:ok, _} -> count + 1
+              {:error, _} -> count
+            end
+          end)
+
+        Logger.info("Released #{released_count} locks for user #{user_id} in session #{session_id}")
+        {:ok, released_count}
+    end
   end
 end
