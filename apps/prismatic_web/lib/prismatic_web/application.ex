@@ -54,6 +54,8 @@ defmodule PrismaticWeb.Application do
         PrismaticWeb.Repo,
       # Phoenix.PubSub already started by prismatic app - reuse it
       # {Phoenix.PubSub, name: Prismatic.PubSub},
+      # Session Collaboration Presence tracking
+      PrismaticWeb.SessionCollaborationPresence,
       # Redis connection pool for caching and session storage (PLAT-2040)
       PrismaticWeb.Redis,
       # User authentication ETS cache (10x performance improvement)

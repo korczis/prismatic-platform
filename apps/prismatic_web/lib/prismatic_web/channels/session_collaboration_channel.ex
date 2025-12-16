@@ -67,17 +67,11 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
 
   use PrismaticWeb, :channel
 
-  # TODO(PLAT-12089): Implement Presence module and SessionCollaboration schema for real-time collaboration [priority:medium]
-  # Includes: Phoenix.Presence tracking, SessionCollaboration schema, participant management, annotation system
-
-  # Re-enable when Presence module is implemented (see TODO(PLAT-12089))
-  # alias Phoenix.Presence
   alias Phoenix.PubSub
   alias PrismaticClaude.SessionContext.CollaborativeDecisions
   alias PrismaticClaude.SessionContext.SyncEngine
-
-  # Re-enable when SessionCollaboration schema is implemented (see TODO(PLAT-12089))
-  # alias PrismaticIrPvm.Schemas.SessionCollaboration
+  alias PrismaticIrPvm.Schemas.SessionCollaboration
+  alias PrismaticWeb.SessionCollaborationPresence
 
   require Logger
 
@@ -92,107 +86,83 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     user_id = Map.get(payload, "user_id") || generate_user_id()
     user_name = Map.get(payload, "user_name") || "User #{String.slice(user_id, 0, 8)}"
 
-    # See module-level TODO(PLAT-12089) for SessionCollaboration schema implementation
-    case stub_get_by_session_id(session_id) do
-      {:ok, _collaboration} ->
-        # Add user to collaboration
-        {:ok, updated_collaboration} =
-          stub_add_participant(session_id, %{
-            user_id: user_id,
-            name: user_name,
-            joined_at: DateTime.truncate(DateTime.utc_now(), :second)
-          })
+    # Get or create collaboration
+    collaboration =
+      case SessionCollaboration.get_by_session_id(session_id) do
+        nil ->
+          # Create new collaboration
+          {:ok, collab} =
+            SessionCollaboration.create(%{
+              session_id: session_id,
+              status: "active",
+              participants: [user_id],
+              coordinator_id: user_id,
+              started_at: DateTime.truncate(DateTime.utc_now(), :second)
+            })
 
-        # Track presence - see module-level TODO(PLAT-12089) for Presence implementation
-        # _presence_data = %{
-        #   user_id: user_id,
-        #   name: user_name,
-        #   joined_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-        #   cursor_position: nil,
-        #   active_section: nil
-        # }
+          collab
 
-        send(self(), :after_join)
+        existing_collab ->
+          # Add user to existing collaboration if not already present
+          if user_id in existing_collab.participants do
+            existing_collab
+          else
+            updated_participants = existing_collab.participants ++ [user_id]
 
-        socket =
-          socket
-          |> assign(:session_id, session_id)
-          |> assign(:user_id, user_id)
-          |> assign(:user_name, user_name)
+            {:ok, updated_collab} =
+              SessionCollaboration.update(existing_collab, %{
+                participants: updated_participants,
+                last_activity_at: DateTime.truncate(DateTime.utc_now(), :second)
+              })
 
-        # Subscribe to session events
-        PubSub.subscribe(PrismaticWeb.PubSub, "session_collab:#{session_id}")
+            updated_collab
+          end
+      end
 
-        # Track presence - see module-level TODO(PLAT-12089) for Presence implementation
-        # Presence.track(socket, user_id, presence_data)
+    # Assign socket values
+    socket =
+      socket
+      |> assign(:session_id, session_id)
+      |> assign(:user_id, user_id)
+      |> assign(:user_name, user_name)
+      |> assign(:collaboration_id, collaboration.id)
 
-        # Send current state
-        collaboration_state = %{
-          session_id: session_id,
-          content: updated_collaboration.content,
-          participants: updated_collaboration.participants,
-          decisions: updated_collaboration.decisions,
-          annotations: updated_collaboration.annotations,
-          locks: updated_collaboration.locks,
-          version: updated_collaboration.version
-        }
+    # Subscribe to session events
+    PubSub.subscribe(PrismaticWeb.PubSub, "session_collab:#{session_id}")
 
-        {:ok, collaboration_state, socket}
+    # Track presence
+    {:ok, _ref} =
+      SessionCollaborationPresence.track_user(socket, user_id, %{
+        user_id: user_id,
+        name: user_name,
+        joined_at: DateTime.truncate(DateTime.utc_now(), :second),
+        cursor_position: nil,
+        active_section: nil
+      })
 
-      {:error, :not_found} ->
-        # Create new collaboration
-        {:ok, collaboration} =
-          stub_create_collaboration(%{
-            session_id: session_id,
-            status: :active,
-            participants: [
-              %{
-                user_id: user_id,
-                name: user_name,
-                joined_at: DateTime.truncate(DateTime.utc_now(), :second)
-              }
-            ],
-            content: load_session_content(session_id),
-            decisions: [],
-            annotations: [],
-            locks: [],
-            events: []
-          })
+    send(self(), :after_join)
 
-        # Track presence - see module-level TODO(PLAT-12089) for Presence implementation
-        # _presence_data = %{
-        #   user_id: user_id,
-        #   name: user_name,
-        #   joined_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        # }
+    # Send current collaboration state
+    collaboration_state = %{
+      session_id: session_id,
+      collaboration_id: collaboration.id,
+      content: Map.get(collaboration.merged_content, "content", load_session_content(session_id)),
+      participants: collaboration.participants,
+      decisions: collaboration.decisions,
+      annotations: collaboration.annotations,
+      locks: collaboration.section_locks,
+      version: collaboration.sync_version,
+      status: collaboration.status
+    }
 
-        send(self(), :after_join)
+    {:ok, collaboration_state, socket}
+  rescue
+    error ->
+      Logger.error(
+        "[SessionCollaboration] Failed to join session #{session_id}: #{inspect(error)}"
+      )
 
-        socket =
-          socket
-          |> assign(:session_id, session_id)
-          |> assign(:user_id, user_id)
-          |> assign(:user_name, user_name)
-
-        # See module-level TODO(PLAT-12089) for Presence implementation
-        # Presence.track(socket, user_id, presence_data)
-
-        collaboration_state = %{
-          session_id: session_id,
-          content: collaboration.content,
-          participants: collaboration.participants,
-          decisions: collaboration.decisions,
-          annotations: collaboration.annotations,
-          locks: collaboration.locks,
-          version: collaboration.version
-        }
-
-        {:ok, collaboration_state, socket}
-
-      {:error, reason} ->
-        Logger.error("[SessionCollaboration] Failed to join session #{session_id}: #{inspect(reason)}")
-        {:error, %{reason: "Unable to join session"}}
-    end
+      {:error, %{reason: "Unable to join session"}}
   end
 
   def join(_topic, _payload, _socket) do
@@ -306,10 +276,11 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     user_id = socket.assigns.user_id
     user_name = socket.assigns.user_name
 
-    # Update presence with cursor position - TODO(PLAT-12087): Implement Presence module
-    # Presence.update(socket, user_id, fn presence ->
-    #   %{presence | cursor_position: position}
-    # end)
+    # Update presence with cursor position
+    SessionCollaborationPresence.update_user_meta(socket, user_id, %{
+      cursor_position: position,
+      online_at: System.system_time(:second)
+    })
 
     # Throttled broadcast (only send every 100ms)
     if should_broadcast_cursor?(socket) do
@@ -388,20 +359,29 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   end
 
   def handle_in("annotation:add", %{"annotation" => annotation_data}, socket) do
-    _session_id = socket.assigns.session_id
+    collaboration_id = socket.assigns.collaboration_id
     user_id = socket.assigns.user_id
 
-    annotation =
-      Map.merge(annotation_data, %{
-        "user_id" => user_id,
-        "user_name" => socket.assigns.user_name,
-        "created_at" => DateTime.truncate(DateTime.utc_now(), :second)
-      })
+    # Get collaboration and add annotation
+    collaboration = SessionCollaboration.get!(collaboration_id)
 
-    # See module-level TODO(PLAT-12089) for add_annotation implementation
-    # Broadcast annotation to all participants
-    broadcast!(socket, "annotation:added", annotation)
-    {:reply, :ok, socket}
+    annotation_attrs =
+      annotation_data
+      |> Map.put("user_id", user_id)
+      |> Map.put("user_name", socket.assigns.user_name)
+
+    case SessionCollaboration.add_annotation(collaboration, annotation_attrs) do
+      {:ok, updated_collab} ->
+        # Get the newly added annotation
+        new_annotation = List.last(updated_collab.annotations)
+
+        # Broadcast annotation to all participants
+        broadcast!(socket, "annotation:added", new_annotation)
+        {:reply, :ok, socket}
+
+      {:error, _changeset} ->
+        {:reply, {:error, %{reason: "Failed to add annotation"}}, socket}
+    end
   end
 
   def handle_in("lock:request", %{"section" => section_data}, socket) do
@@ -490,20 +470,24 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   """
   @impl true
   def handle_info(:after_join, socket) do
-    # See module-level TODO(PLAT-12089) for Presence module implementation
     # Get current presence list
-    # presences = Presence.list(socket)
+    topic = "session_collaboration:#{socket.assigns.session_id}"
+    presences = SessionCollaborationPresence.list_users(topic)
+    participant_count = SessionCollaborationPresence.count_users(topic)
 
     # Broadcast user joined to other participants
     broadcast_from!(socket, "user:joined", %{
       user_id: socket.assigns.user_id,
       user_name: socket.assigns.user_name,
       joined_at: DateTime.truncate(DateTime.utc_now(), :second),
-      total_participants: 1
+      total_participants: participant_count
     })
 
     # Send presence list to new user
-    # push(socket, "presence:state", presences)
+    push(socket, "presence:state", %{
+      presences: presences,
+      count: participant_count
+    })
 
     {:noreply, socket}
   end
@@ -523,10 +507,21 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   def terminate(reason, socket) do
     session_id = Map.get(socket.assigns, :session_id)
     user_id = Map.get(socket.assigns, :user_id)
+    collaboration_id = Map.get(socket.assigns, :collaboration_id)
 
     if session_id && user_id do
-      # Remove user from collaboration - TODO(PLAT-12087): Implement SessionCollaboration.remove_participant
-      # SessionCollaboration.remove_participant(session_id, user_id)
+      # Update collaboration to mark last activity
+      if collaboration_id do
+        try do
+          collaboration = SessionCollaboration.get!(collaboration_id)
+
+          SessionCollaboration.update(collaboration, %{
+            last_activity_at: DateTime.truncate(DateTime.utc_now(), :second)
+          })
+        rescue
+          _ -> :ok
+        end
+      end
 
       # Broadcast user left
       broadcast_from!(socket, "user:left", %{
@@ -561,42 +556,5 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
 
     # Throttle to max 10 cursor broadcasts per second (100ms minimum interval)
     current_time - last_broadcast >= 100
-  end
-
-  # Stub functions - TODO(PLAT-12087): Replace with real SessionCollaboration schema
-  # Returns {:ok, collaboration} if session exists (e.g. session_id starts with "existing-")
-  # Returns {:error, :not_found} for new sessions
-  defp stub_get_by_session_id(session_id) do
-    # Check if there's an existing collaboration for this session
-    # For now, use simple logic: sessions starting with "existing-" are found
-    if String.starts_with?(session_id, "existing-") do
-      {:ok,
-       %{
-         content: load_session_content(session_id),
-         participants: [],
-         decisions: [],
-         annotations: [],
-         locks: [],
-         version: 1
-       }}
-    else
-      {:error, :not_found}
-    end
-  end
-
-  defp stub_add_participant(_session_id, participant) do
-    {:ok,
-     %{
-       content: "",
-       participants: [participant],
-       decisions: [],
-       annotations: [],
-       locks: [],
-       version: 1
-     }}
-  end
-
-  defp stub_create_collaboration(attrs) do
-    {:ok, Map.merge(attrs, %{version: 1, id: generate_user_id()})}
   end
 end
