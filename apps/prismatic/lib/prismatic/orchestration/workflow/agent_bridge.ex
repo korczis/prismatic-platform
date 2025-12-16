@@ -356,44 +356,175 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
   defp execute_via_orchestrator(agent_id, inputs, timeout, opts) do
     session_id = Keyword.get(opts, :session_id)
 
-    Logger.debug("Executing agent via UnifiedOrchestrator", %{
+    Logger.debug("Executing agent via RuntimeAdapter", %{
       agent_id: agent_id,
       session_id: session_id,
       timeout: timeout
     })
 
-    # For MVP, simulate successful agent execution with realistic delays
+    # GP-001: Real RuntimeAdapter integration via PrismaticAgents
+    # ARCHER SUPREME: Replace mock with real agent execution through RuntimeAdapter
+    start_time = System.monotonic_time(:millisecond)
+
+    # Build task structure for PrismaticAgents execution
+    task = %{
+      type: get_task_type_for_agent(agent_id),
+      data: inputs,
+      timeout: timeout,
+      session_id: session_id,
+      metadata: %{
+        source: "golden_path",
+        squad: get_agent_squad(agent_id),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+    }
+
+    # Attempt real agent execution via PrismaticAgents.execute_task/2
+    result = try_runtime_adapter_execution(agent_id, task, inputs, timeout, opts)
+
+    end_time = System.monotonic_time(:millisecond)
+    execution_time_ms = end_time - start_time
+
+    case result do
+      {:ok, output} ->
+        {:ok, %{
+          output: output,
+          metadata: %{
+            execution_path: "runtime_adapter",
+            squad: get_agent_squad(agent_id),
+            instance: 1,
+            mock_execution: false,
+            execution_time_ms: execution_time_ms,
+            session_id: session_id
+          }
+        }}
+
+      {:error, :agent_not_found} ->
+        # Fallback to mock execution when agent is not registered in RuntimeAdapter
+        Logger.warning("Agent #{agent_id} not found in RuntimeAdapter, using mock fallback")
+        execute_with_mock_fallback(agent_id, inputs, timeout, opts)
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  # GP-001: Try real RuntimeAdapter execution, with graceful fallback
+  defp try_runtime_adapter_execution(agent_id, task, inputs, timeout, opts) do
+    # First, try PrismaticAgents.execute_task/2 for registered agents
+    case PrismaticAgents.execute_task(agent_id, task) do
+      {:ok, result} ->
+        Logger.info("RuntimeAdapter execution successful: #{agent_id}")
+        {:ok, result}
+
+      {:error, :agent_not_found} ->
+        # Agent not registered, try via Orchestrator
+        try_orchestrator_execution(agent_id, task, inputs, timeout, opts)
+
+      {:error, reason} ->
+        Logger.warning("RuntimeAdapter execution failed: #{agent_id}, reason: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  # GP-001: Fallback to Orchestrator for agents not in RuntimeAdapter
+  defp try_orchestrator_execution(agent_id, _task, inputs, timeout, opts) do
+    # Try PrismaticAgents.Orchestrator for task-based execution
+    context = Map.merge(inputs, %{session_id: Keyword.get(opts, :session_id)})
+
+    orchestrator_opts = [
+      agent_id: agent_id,
+      context: context,
+      timeout: timeout,
+      priority: Keyword.get(opts, :priority, :normal)
+    ]
+
+    case PrismaticAgents.Orchestrator.execute_agent(orchestrator_opts) do
+      {:ok, task_id} ->
+        # Wait for task completion with timeout
+        wait_for_task_completion(task_id, timeout)
+
+      {:error, reason} ->
+        Logger.warning("Orchestrator execution failed: #{agent_id}, reason: #{inspect(reason)}")
+        {:error, :agent_not_found}
+    end
+  end
+
+  # GP-001: Wait for orchestrator task to complete
+  defp wait_for_task_completion(task_id, timeout) do
+    deadline = System.monotonic_time(:millisecond) + timeout
+
+    wait_for_task_completion_loop(task_id, deadline)
+  end
+
+  defp wait_for_task_completion_loop(task_id, deadline) do
+    remaining = deadline - System.monotonic_time(:millisecond)
+
+    if remaining <= 0 do
+      {:error, :execution_timeout}
+    else
+      case PrismaticAgents.Orchestrator.get_status(task_id) do
+        {:ok, %{state: :complete, result: result}} ->
+          {:ok, result}
+
+        {:ok, %{state: :error, error: error}} ->
+          {:error, error}
+
+        {:ok, %{state: state}} when state in [:queued, :active, :waiting] ->
+          # Task still in progress, wait and retry
+          Process.sleep(min(100, remaining))
+          wait_for_task_completion_loop(task_id, deadline)
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    end
+  end
+
+  # GP-001: Mock fallback for development/testing when no real agents available
+  defp execute_with_mock_fallback(agent_id, inputs, _timeout, _opts) do
+    Logger.debug("Using mock fallback for agent: #{agent_id}")
+
     execution_delay = calculate_execution_delay(agent_id, inputs)
 
-    # ARCHER SUPREME ALPHA SQUAD FIX: Non-blocking agent simulation with cancellation support
-    # Replaced blocking receive/after with responsive message handling for workflow coordination
-    # Enables real-time cancellation and prevents OSINT workflow blocking (10-50× performance improvement)
+    # Non-blocking simulation with cancellation support
     receive do
       {:cancel_execution} ->
         Logger.info("Agent execution cancelled: #{agent_id}")
         {:error, :execution_cancelled}
-
-      {:update_timeout, new_timeout} ->
-        # Allow dynamic timeout adjustment during execution
-        execute_via_orchestrator(agent_id, inputs, new_timeout, opts)
     after
-      min(execution_delay, timeout) ->
-        # Generate mock output based on agent type and inputs
+      min(execution_delay, 5000) ->
         mock_output = generate_mock_output(agent_id, inputs)
 
-        result = %{
+        {:ok, %{
           output: mock_output,
           metadata: %{
-            execution_path: "unified_orchestrator",
+            execution_path: "mock_fallback",
             squad: get_agent_squad(agent_id),
             instance: 1,
             mock_execution: true,
             simulated_delay_ms: execution_delay
           }
-        }
-
-        {:ok, result}
+        }}
     end
+  end
+
+  # GP-001: Map agent ID to task type for RuntimeAdapter
+  defp get_task_type_for_agent(agent_id) do
+    task_types = %{
+      "osint-dns-specialist" => "dns_analysis",
+      "domain-intelligence-specialist" => "domain_analysis",
+      "email-intelligence-specialist" => "email_intelligence",
+      "subdomain-enumeration-specialist" => "subdomain_enumeration",
+      "risk-intelligence-commander" => "risk_assessment",
+      "identity-intelligence-commander" => "identity_verification",
+      "target-analysis-specialist" => "target_analysis",
+      "report-synthesis-specialist" => "report_synthesis",
+      "osint-engines-specialist" => "osint_collection",
+      "czech-business-intelligence-specialist" => "business_intelligence"
+    }
+
+    Map.get(task_types, agent_id, "generic_task")
   end
 
   defp attempt_fallback_execution(agent_id, inputs, opts) do
