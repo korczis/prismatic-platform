@@ -131,7 +131,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_society", %{"society" => society_params}, socket) do
     # Generate unique case ID for the society
-    case_id = "case-#{System.unique_integer([:positive])}"
+    case_id = PrismaticStorage.Core.DeterministicIds.case_id(society_params)
 
     # Use real MCP tool for society creation
     result =
