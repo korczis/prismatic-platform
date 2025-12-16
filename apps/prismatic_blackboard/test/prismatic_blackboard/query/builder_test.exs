@@ -428,10 +428,8 @@ defmodule PrismaticBlackboard.Query.BuilderTest do
       assert validated_builder.conditions == builder.conditions
     end
 
-    @tag :skip
-    @tag :future_validation
     test "returns error for invalid condition operator" do
-      # TODO(PLAT-12050): Implement operator validation in Builder.validate/1
+      # Operator validation implemented (PLAT-12050)
       builder = %Builder{
         conditions: [{:field, :invalid_op, "value"}],
         logical_operators: [],
@@ -441,20 +439,21 @@ defmodule PrismaticBlackboard.Query.BuilderTest do
         ordering: [],
         limit: nil,
         skip: nil,
+        grouping: [],
         search_query: nil,
-        search_options: %{}
+        search_options: %{},
+        search_terms: [],
+        validated: false
       }
 
-      {:error, reason} = Builder.validate(builder)
-      assert reason =~ "Invalid operator"
+      {:error, reasons} = Builder.validate(builder)
+      assert Enum.any?(reasons, &String.contains?(&1, "Invalid operator"))
     end
 
-    @tag :skip
-    @tag :future_validation
     test "returns error for invalid memory tier" do
-      # TODO(PLAT-12051): Implement memory tier validation in Builder.validate/1
+      # Memory tier validation implemented (PLAT-12051)
       builder = %Builder{
-        conditions: [],
+        conditions: [{:status, :eq, "active"}],
         logical_operators: [],
         memory_tiers: [:invalid_tier],
         temporal_filters: %{},
@@ -462,20 +461,21 @@ defmodule PrismaticBlackboard.Query.BuilderTest do
         ordering: [],
         limit: nil,
         skip: nil,
+        grouping: [],
         search_query: nil,
-        search_options: %{}
+        search_options: %{},
+        search_terms: [],
+        validated: false
       }
 
       {:error, reasons} = Builder.validate(builder)
       assert Enum.any?(reasons, &String.contains?(&1, "Invalid memory tier"))
     end
 
-    @tag :skip
-    @tag :future_validation
     test "returns error for negative limit" do
-      # TODO(PLAT-12052): Implement negative limit validation in Builder.validate/1
+      # Negative limit validation implemented (PLAT-12052)
       builder = %Builder{
-        conditions: [],
+        conditions: [{:status, :eq, "active"}],
         logical_operators: [],
         memory_tiers: [],
         temporal_filters: %{},
@@ -483,12 +483,15 @@ defmodule PrismaticBlackboard.Query.BuilderTest do
         ordering: [],
         limit: -1,
         skip: nil,
+        grouping: [],
         search_query: nil,
-        search_options: %{}
+        search_options: %{},
+        search_terms: [],
+        validated: false
       }
 
       {:error, reasons} = Builder.validate(builder)
-      assert Enum.any?(reasons, &String.contains?(&1, "Limit must be positive"))
+      assert Enum.any?(reasons, &String.contains?(&1, "LIMIT must be a non-negative integer"))
     end
   end
 

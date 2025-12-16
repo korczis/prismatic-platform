@@ -833,11 +833,17 @@ defmodule PrismaticBlackboard.Query.Builder do
       |> Builder.where(:type, "task")
       |> Builder.validate()
   """
+  # Valid operators for condition validation
+  @valid_operators [:eq, :ne, :gt, :gte, :lt, :lte, :in, :nin, :regex, :exists, :size, :contains]
+
+  # Valid memory tiers for tier validation
+  @valid_memory_tiers [:hot, :warm, :cold, :pattern, :stats]
+
   @spec validate(t()) :: {:ok, t()} | {:error, [String.t()]}
   def validate(%Builder{} = builder) do
     errors = []
 
-    # Validate conditions
+    # Validate conditions exist (skip if search_query is present)
     errors =
       if builder.conditions == [] and builder.logical_operators == [] and
            builder.search_query == nil do
@@ -845,6 +851,12 @@ defmodule PrismaticBlackboard.Query.Builder do
       else
         errors
       end
+
+    # Validate condition operators (PLAT-12050)
+    errors = validate_condition_operators(builder.conditions, errors)
+
+    # Validate memory tiers (PLAT-12051)
+    errors = validate_memory_tiers(builder.memory_tiers, errors)
 
     # Validate aggregations
     errors =
@@ -854,12 +866,30 @@ defmodule PrismaticBlackboard.Query.Builder do
         errors
       end
 
-    # Validate pagination
+    # Validate pagination - negative limit (PLAT-12052)
+    errors =
+      case builder.limit do
+        nil -> errors
+        limit when is_integer(limit) and limit < 0 ->
+          ["LIMIT must be a non-negative integer, got: #{limit}" | errors]
+        _ -> errors
+      end
+
+    # Validate pagination - skip without limit
     errors =
       if builder.skip != nil and builder.limit == nil do
         ["SKIP requires LIMIT to be set" | errors]
       else
         errors
+      end
+
+    # Validate skip is non-negative
+    errors =
+      case builder.skip do
+        nil -> errors
+        skip when is_integer(skip) and skip < 0 ->
+          ["SKIP must be a non-negative integer, got: #{skip}" | errors]
+        _ -> errors
       end
 
     # Validate temporal filters
@@ -879,6 +909,39 @@ defmodule PrismaticBlackboard.Query.Builder do
     case errors do
       [] -> {:ok, %{builder | validated: true}}
       errors -> {:error, Enum.reverse(errors)}
+    end
+  end
+
+  # Validates that all condition operators are valid
+  @spec validate_condition_operators([condition()], [String.t()]) :: [String.t()]
+  defp validate_condition_operators(conditions, errors) do
+    invalid_ops =
+      conditions
+      |> Enum.filter(fn {_field, op, _value} -> op not in @valid_operators end)
+      |> Enum.map(fn {field, op, _value} -> {field, op} end)
+
+    case invalid_ops do
+      [] -> errors
+      invalid ->
+        messages = Enum.map(invalid, fn {field, op} ->
+          "Invalid operator '#{op}' for field '#{field}'. Valid operators: #{inspect(@valid_operators)}"
+        end)
+        messages ++ errors
+    end
+  end
+
+  # Validates that all memory tiers are valid
+  @spec validate_memory_tiers([memory_tier()], [String.t()]) :: [String.t()]
+  defp validate_memory_tiers(tiers, errors) do
+    invalid_tiers = Enum.filter(tiers, fn tier -> tier not in @valid_memory_tiers end)
+
+    case invalid_tiers do
+      [] -> errors
+      invalid ->
+        messages = Enum.map(invalid, fn tier ->
+          "Invalid memory tier '#{tier}'. Valid tiers: #{inspect(@valid_memory_tiers)}"
+        end)
+        messages ++ errors
     end
   end
 
