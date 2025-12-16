@@ -1240,24 +1240,34 @@ defmodule Prismatic.LLM.RouterV2 do
   end
 
   defp perform_genetic_evolution(state) do
-    # Calculate current fitness
-    current_fitness = calculate_fitness(state)
+    # ENHANCED GENETIC OPTIMIZATION - ARCHER SUPREME Issue #212
+    alias Prismatic.LLM.RouterV2.EnhancedGenetics
 
-    # Apply mutation to current config
-    mutated_config = mutate_config(state.config, state.config.mutation_rate)
+    # Calculate current fitness with enhanced cost optimization
+    current_fitness = EnhancedGenetics.calculate_enhanced_fitness(state.config, extract_performance_data(state))
 
-    # Test mutated config fitness (hypothetical - would need A/B testing in production)
-    # For now, we use historical performance data
-    mutated_fitness = estimate_fitness(mutated_config, state)
+    # Apply adaptive mutation with plateau detection
+    mutated_config = EnhancedGenetics.adaptive_mutate_config(state.config, state.genetic_config)
 
-    # Select better configuration
+    # Attempt cross-instance crossover for genetic diversity
+    {crossover_config, crossover_applied} = case EnhancedGenetics.cross_instance_crossover(mutated_config, state.genetic_config) do
+      {:ok, crossed_config} -> {crossed_config, true}
+      {:error, _reason} -> {mutated_config, false}
+    end
+
+    # Test enhanced config fitness with real performance data
+    enhanced_fitness = EnhancedGenetics.calculate_enhanced_fitness(crossover_config, extract_performance_data(state))
+
+    # Select better configuration with enhanced fitness evaluation
     {new_config, new_fitness} =
-      if mutated_fitness > current_fitness do
+      if enhanced_fitness > current_fitness do
         Logger.info(
-          "[RouterV2] Genetic mutation improved fitness: #{current_fitness} → #{mutated_fitness}"
+          "[RouterV2] Enhanced genetic optimization improved fitness: #{current_fitness} → #{enhanced_fitness}",
+          crossover_applied: crossover_applied,
+          cost_optimization: true
         )
 
-        {mutated_config, mutated_fitness}
+        {crossover_config, enhanced_fitness}
       else
         {state.config, current_fitness}
       end
@@ -1460,5 +1470,31 @@ defmodule Prismatic.LLM.RouterV2 do
   @spec record_response_performance(String.t(), map()) :: :ok
   def record_response_performance(request_id, performance_data) do
     GenServer.cast(__MODULE__, {:record_response, request_id, performance_data})
+  end
+
+  # ARCHER SUPREME Enhancement - Extract performance data for enhanced fitness calculation
+  defp extract_performance_data(state) do
+    window = state.mycelial_state.performance_window
+
+    if Enum.empty?(window) do
+      %{
+        total_requests: 0,
+        successful_requests: 0,
+        total_cost: 0.0,
+        avg_latency_ms: 0.0
+      }
+    else
+      total_requests = length(window)
+      successful_requests = Enum.count(window, & &1.success)
+      total_cost = Enum.sum(Enum.map(window, & &1.cost || 0.0))
+      total_latency = Enum.sum(Enum.map(window, & &1.response_time_ms || 0))
+
+      %{
+        total_requests: total_requests,
+        successful_requests: successful_requests,
+        total_cost: total_cost,
+        avg_latency_ms: if(total_requests > 0, do: total_latency / total_requests, else: 0.0)
+      }
+    end
   end
 end
