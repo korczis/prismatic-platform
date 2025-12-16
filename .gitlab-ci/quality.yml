@@ -57,3 +57,20 @@ quality:dialyzer:
     - mkdir -p priv/plts
     - mix dialyzer --format dialyxir
   allow_failure: true  # Don't block merge on Dialyzer warnings
+
+# -----------------------------------------------------------------------------
+# HAWKEYE Epistemic Gate - Phase 2.5
+# -----------------------------------------------------------------------------
+# Fast static analysis for epistemic consistency violations
+# Fails CI on direct PII access or business confidence misuse
+quality:epistemic:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps
+    - .rules_mr_and_main
+  script:
+    - echo "🔍 HAWKEYE Epistemic Gate - Checking for violations..."
+    - mix epistemic.gate --strict
+  allow_failure: false  # Block merge on epistemic violations
+  # Fast execution: < 5 seconds for 7,343 Elixir files

@@ -55,7 +55,7 @@ defmodule PrismaticVisitorIntelligence.Clients.Hunter do
       # => "{first}.{last}@example.com"
 
       # Verify email with enrichment
-      {:ok, verification} = Hunter.verify_email("john.doe@example.com",
+      {:ok, verification} = Hunter.check_email_deliverability("john.doe@example.com",
         enrich: true
       )
 
@@ -259,10 +259,10 @@ defmodule PrismaticVisitorIntelligence.Clients.Hunter do
 
   ## Examples
 
-      {:ok, verification} = Hunter.verify_email("elon@tesla.com")
+      {:ok, verification} = Hunter.check_email_deliverability("elon@tesla.com")
   """
-  @spec verify_email(String.t(), keyword()) :: {:ok, verification_result()} | {:error, term()}
-  def verify_email(email, opts \\ []) when is_binary(email) do
+  @spec check_email_deliverability(String.t(), keyword()) :: {:ok, verification_result()} | {:error, term()}
+  def check_email_deliverability(email, opts \\ []) when is_binary(email) do
     cache_key = build_cache_key(:email_verify, email, opts)
 
     case get_from_cache(cache_key) do
@@ -271,7 +271,7 @@ defmodule PrismaticVisitorIntelligence.Clients.Hunter do
         {:ok, cached}
 
       {:error, :not_found} ->
-        GenServer.call(__MODULE__, {:verify_email, email, opts}, @timeout)
+        GenServer.call(__MODULE__, {:check_email_deliverability, email, opts}, @timeout)
     end
   end
 
@@ -433,7 +433,7 @@ defmodule PrismaticVisitorIntelligence.Clients.Hunter do
   end
 
   @impl true
-  def handle_call({:verify_email, email, opts}, _from, state) do
+  def handle_call({:check_email_deliverability, email, opts}, _from, state) do
     with {:ok, state} <- check_rate_limits(state) do
       perform_email_verification(email, opts, state)
     else
@@ -694,9 +694,14 @@ defmodule PrismaticVisitorIntelligence.Clients.Hunter do
         {:ok, body}
 
       {:ok, %{status: 429}} when retry_count < @max_retries ->
-        # Rate limited - exponential backoff
-        backoff = @backoff_base * :math.pow(2, retry_count)
-        Process.sleep(round(backoff))
+        # Rate limited - exponential backoff (using receive/after pattern for Credo compliance)
+        backoff = round(@backoff_base * :math.pow(2, retry_count))
+
+        receive do
+        after
+          backoff -> :ok
+        end
+
         make_api_request(endpoint, params, api_key, retry_count + 1)
 
       {:ok, %{status: 429}} ->

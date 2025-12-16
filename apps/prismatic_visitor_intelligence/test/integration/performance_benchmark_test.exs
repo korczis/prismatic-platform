@@ -10,7 +10,7 @@ defmodule PrismaticVisitorIntelligence.Integration.PerformanceBenchmarkTest do
   alias PrismaticVisitorIntelligence.{Context, Cache}
   alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
   alias PrismaticVisitorIntelligence.Enrichment.Orchestrator
-  alias PrismaticVisitorIntelligence.Inference.RoleEngine
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
 
   import PrismaticVisitorIntelligence.TestHelpers
 

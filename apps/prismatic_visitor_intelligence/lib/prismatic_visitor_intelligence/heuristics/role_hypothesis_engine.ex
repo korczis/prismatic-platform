@@ -1,65 +1,95 @@
-defmodule PrismaticVisitorIntelligence.Inference.RoleEngine do
+defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
   @moduledoc """
-  Role Inference Engine - The Crown Jewel of Visitor Intelligence (Issue #174).
+  Role Hypothesis Engine - Behavioral Pattern Matching for B2B Visitors (Issue #174).
 
-  This is the MOST CRITICAL component that transforms raw behavioral patterns into
-  actionable B2B role intelligence. It uses probabilistic inference with machine learning
-  techniques to identify WHO is visiting your site and their likely organizational role.
+  ⚠️ **EPISTEMIC BOUNDARIES**: This module generates ROLE HYPOTHESES from behavioral patterns.
+  It CANNOT identify individuals or verify actual job roles. All outputs are heuristic guesses.
 
-  ## Role Categories
+  ## What This Module Does
 
-  ### Executive Roles (C-Suite)
-  - **CEO/President**: Strategic overview, company vision
-  - **CTO/VP Engineering**: Technical evaluation, architecture
-  - **CFO/VP Finance**: ROI, pricing, budget considerations
-  - **CMO/VP Marketing**: Brand, messaging, market positioning
-  - **COO/VP Operations**: Process, efficiency, implementation
+  Matches observable behavioral patterns (page visits, timing, session depth) against
+  predefined role archetypes using fixed-weight scoring. Returns HYPOTHESES about possible
+  visitor roles - NOT confirmed identifications.
 
-  ### Management Roles
-  - **Director/Senior Manager**: Department-level decisions
-  - **Product Manager**: Feature evaluation, roadmap alignment
-  - **Engineering Manager**: Technical team considerations
-  - **Marketing Manager**: Campaign and growth potential
+  ## What This Module CANNOT Do
 
-  ### Individual Contributors
-  - **Software Engineer**: Technical deep-dives, API/docs
-  - **Data Analyst**: Analytics capabilities, integrations
-  - **Sales Rep**: Pricing, competitive comparison
-  - **Marketing Specialist**: Content, SEO, campaigns
+  - ❌ Identify specific individuals
+  - ❌ Verify job titles or roles
+  - ❌ Determine actual decision-making authority
+  - ❌ Confirm organizational hierarchy
+  - ❌ Learn or adapt patterns (no ML - fixed weights only)
 
-  ### Specialized Roles
-  - **Procurement**: Vendor evaluation, compliance
-  - **IT/Security**: Infrastructure, security, compliance
-  - **Consultant**: Multi-client evaluation patterns
-  - **Researcher**: Academic or market research patterns
+  ## Methodology
 
-  ## Inference Methodology
+  **Fixed-Weight Heuristic Matching** (NOT machine learning):
+  1. Compare page visit patterns to predefined role templates
+  2. Score matches using manually-set weights
+  3. Return highest-scoring role hypothesis with heuristic score
+  4. Scores represent pattern similarity - NOT validated accuracy
 
-  1. **Behavioral Pattern Analysis**: Page visit sequences, dwell times
-  2. **Content Affinity**: Types of content consumed
-  3. **Timing Patterns**: Business hours, decision urgency
-  4. **Company Context**: Company size, industry, tech stack
-  5. **Intent Signals**: Transactional vs investigational behavior
-  6. **Session Depth**: Technical vs business focus
+  ## Role Hypothesis Categories
 
-  ## Confidence Scoring
+  ### Executive Patterns (C-Suite)
+  - **CEO/President hypothesis**: Strategic pages, leadership content
+  - **CTO/VP Engineering hypothesis**: Technical architecture, engineering pages
+  - **CFO/VP Finance hypothesis**: Pricing, ROI, financial content
+  - **CMO/VP Marketing hypothesis**: Brand, marketing, positioning pages
+  - **COO/VP Operations hypothesis**: Process, efficiency content
 
-  Each inference includes confidence scores:
-  - **High (>0.8)**: Strong behavioral signals, multiple indicators
-  - **Medium (0.5-0.8)**: Good signals, some ambiguity
-  - **Low (<0.5)**: Limited data, conflicting signals
+  ### Management Patterns
+  - **Director/Manager hypothesis**: Department-level content consumption
+  - **Product Manager hypothesis**: Feature, roadmap evaluation patterns
+  - **Engineering Manager hypothesis**: Technical + team management pages
 
-  ## Real-time Updates
+  ### Individual Contributor Patterns
+  - **Software Engineer hypothesis**: Documentation, API, technical deep-dives
+  - **Data Analyst hypothesis**: Analytics, integration content
+  - **Sales Rep hypothesis**: Pricing, competitive comparison pages
 
-  Role inference evolves as more behavioral data arrives:
-  - Initial inference from first few pages
-  - Refinement with each interaction
-  - Cross-session pattern recognition
-  - Historical pattern learning
+  ### Specialized Patterns
+  - **Procurement hypothesis**: Vendor evaluation, compliance pages
+  - **IT/Security hypothesis**: Infrastructure, security content
+  - **Consultant hypothesis**: Multi-client evaluation patterns
+
+  ## Heuristic Scores (NOT Confidence)
+
+  Scores indicate pattern match strength - NOT validated accuracy:
+  - **>0.8**: Strong pattern match (multiple indicators align)
+  - **0.5-0.8**: Moderate pattern match (some indicators align)
+  - **<0.5**: Weak pattern match (limited/conflicting signals)
+
+  ⚠️ **These scores are NOT calibrated probabilities**. They have not been validated
+  against ground truth data. Use as rough signal only.
+
+  ## Epistemic Status
+
+  - **Reliability Tier**: Tier 3 (Heuristic/Unvalidated)
+  - **Method**: Fixed-weight pattern matching
+  - **Validation**: None (no ground truth dataset)
+  - **Accuracy**: Unknown (never measured)
+  - **Updates**: Static patterns (no learning)
+
+  ## Safe Usage
+
+  ✅ DO: Use as rough behavioral signal for internal prioritization
+  ✅ DO: Combine with other data sources for context
+  ✅ DO: Treat as unvalidated hypothesis requiring verification
+
+  ❌ DON'T: Present to users as "identified role"
+  ❌ DON'T: Make automated decisions based solely on this
+  ❌ DON'T: Claim validated accuracy without measurement
+
+  ## Legal Compliance
+
+  - GDPR compliant (processes behavioral data only, no PII required)
+  - No identification of individuals (heuristic pattern matching only)
+  - No automated decision-making (advisory output only)
+  - User consent required for tracking (handled by DecisionEngine)
   """
 
   require Logger
   alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
+  alias PrismaticVisitorIntelligence.Heuristics.AbstentionEngine
 
   # Role pattern definitions with behavioral indicators
   @role_patterns %{
@@ -388,7 +418,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngine do
 
   ## Examples
 
-      iex> RoleEngine.infer_role(%{
+      iex> RoleHypothesisEngine.infer_role(%{
       ...>   intent_features: %{intent_score: 0.8, intent_category: "transactional"},
       ...>   timing_features: %{business_hours_classification: "working_hours"},
       ...>   pages_visited: ["/features", "/pricing", "/demo"],
@@ -414,40 +444,206 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngine do
   """
   @spec infer_role(map()) :: map()
   def infer_role(visitor_data) when is_map(visitor_data) do
+    # Step 1: Check abstention conditions (epistemic honesty)
+    abstention_decision = AbstentionEngine.should_abstain?(visitor_data)
+
+    case abstention_decision.state do
+      :proceed ->
+        # Quality sufficient - proceed with normal inference
+        perform_role_inference(visitor_data, abstention_decision)
+
+      abstention_state when abstention_state in [:unknown, :insufficient_confidence, :legal_risk_threshold] ->
+        # Hard abstention - cannot make any role inference
+        %{
+          abstention: abstention_decision,
+          primary_role: nil,
+          secondary_roles: [],
+          confidence_level: "abstained",
+          reasoning: [abstention_decision.reason],
+          indicators: %{},
+          recommendations: generate_abstention_recommendations(abstention_state),
+          feature_scores: %{},
+          inferred_at: DateTime.utc_now()
+        }
+
+      :role_cluster_only ->
+        # Partial abstention - return cluster but not specific role
+        %{
+          abstention: abstention_decision,
+          primary_role: nil,
+          secondary_roles: [],
+          role_cluster: abstention_decision.role_cluster,
+          candidate_roles: abstention_decision.candidate_roles,
+          confidence_level: "cluster_only",
+          reasoning: [abstention_decision.reason],
+          indicators: %{decision_authority: "ambiguous"},
+          recommendations: generate_cluster_recommendations(abstention_decision.role_cluster),
+          feature_scores: %{},
+          inferred_at: DateTime.utc_now()
+        }
+    end
+  end
+
+  # Private function to perform normal role inference
+  @spec perform_role_inference(map(), map()) :: map()
+  defp perform_role_inference(visitor_data, _abstention_decision) do
     # Extract features
     features = extract_role_features(visitor_data)
 
-    # Score each role pattern
+    # Prepare role hypotheses for entropy calculation
     role_scores = score_all_roles(features, visitor_data)
-
-    # Apply machine learning adjustments
     adjusted_scores = apply_ml_adjustments(role_scores, features)
 
-    # Determine primary and secondary roles
-    {primary_role, secondary_roles} = identify_roles(adjusted_scores)
+    # Add role hypotheses to visitor data for abstention engine
+    role_hypotheses =
+      adjusted_scores
+      |> Enum.map(fn {role, score} ->
+        %{role: Atom.to_string(role), confidence: score}
+      end)
+      |> Enum.sort_by(& &1.confidence, :desc)
 
-    # Generate reasoning
-    reasoning = generate_reasoning(primary_role, features, visitor_data)
+    visitor_data_with_roles = Map.put(visitor_data, :role_hypotheses, role_hypotheses)
 
-    # Calculate overall confidence
-    confidence_level = calculate_confidence_level(primary_role.confidence)
+    # Recheck abstention with role scores (for entropy-based abstention)
+    final_abstention = AbstentionEngine.should_abstain?(visitor_data_with_roles)
 
-    # Extract key indicators
-    indicators = extract_role_indicators(primary_role, features)
+    case final_abstention.state do
+      :proceed ->
+        # Determine primary and secondary roles
+        {primary_role, secondary_roles} = identify_roles(adjusted_scores)
 
-    # Build recommendation
-    recommendations = generate_role_recommendations(primary_role, confidence_level)
+        # Generate reasoning
+        reasoning = generate_reasoning(primary_role, features, visitor_data)
 
-    %{
-      primary_role: primary_role,
-      secondary_roles: secondary_roles,
-      confidence_level: confidence_level,
-      reasoning: reasoning,
-      indicators: indicators,
-      recommendations: recommendations,
-      feature_scores: features,
-      inferred_at: DateTime.utc_now()
-    }
+        # Calculate overall confidence
+        confidence_level = calculate_confidence_level(primary_role.confidence)
+
+        # Extract key indicators
+        indicators = extract_role_indicators(primary_role, features)
+
+        # Build recommendation
+        recommendations = generate_role_recommendations(primary_role, confidence_level)
+
+        %{
+          abstention: final_abstention,
+          primary_role: primary_role,
+          secondary_roles: secondary_roles,
+          confidence_level: confidence_level,
+          reasoning: reasoning,
+          indicators: indicators,
+          recommendations: recommendations,
+          feature_scores: features,
+          inferred_at: DateTime.utc_now()
+        }
+
+      :role_cluster_only ->
+        # Partial abstention after scoring
+        %{
+          abstention: final_abstention,
+          primary_role: nil,
+          secondary_roles: [],
+          role_cluster: final_abstention.role_cluster,
+          candidate_roles: final_abstention.candidate_roles,
+          confidence_level: "cluster_only",
+          reasoning: [final_abstention.reason],
+          indicators: %{decision_authority: "ambiguous"},
+          recommendations: generate_cluster_recommendations(final_abstention.role_cluster),
+          feature_scores: features,
+          inferred_at: DateTime.utc_now()
+        }
+
+      _other_abstention ->
+        # Shouldn't happen (already checked), but handle defensively
+        %{
+          abstention: final_abstention,
+          primary_role: nil,
+          secondary_roles: [],
+          confidence_level: "abstained",
+          reasoning: [final_abstention.reason],
+          indicators: %{},
+          recommendations: ["Insufficient data quality for inference"],
+          feature_scores: features,
+          inferred_at: DateTime.utc_now()
+        }
+    end
+  end
+
+  # Generate recommendations for abstention states
+  @spec generate_abstention_recommendations(atom()) :: [String.t()]
+  defp generate_abstention_recommendations(abstention_state) do
+    case abstention_state do
+      :unknown ->
+        [
+          "Gather more behavioral data (requires 3+ page views)",
+          "Enable enrichment providers for company identification",
+          "Wait for visitor to demonstrate clear intent signals"
+        ]
+
+      :insufficient_confidence ->
+        [
+          "Data quality below reliability threshold",
+          "Monitor for additional behavioral signals",
+          "Resolve provider disagreements before inference",
+          "Refresh stale enrichment data"
+        ]
+
+      :legal_risk_threshold ->
+        [
+          "GDPR compliance requires abstention",
+          "Provide self-service resources only",
+          "Do not attempt individual identification",
+          "Respect visitor privacy preferences"
+        ]
+
+      _ ->
+        ["Continue monitoring visitor behavior"]
+    end
+  end
+
+  @spec generate_cluster_recommendations(String.t() | nil) :: [String.t()]
+  defp generate_cluster_recommendations(nil), do: ["Insufficient data for recommendations"]
+
+  defp generate_cluster_recommendations(cluster) do
+    case cluster do
+      "technical_decision_makers" ->
+        [
+          "Provide technical documentation and API references",
+          "Offer technical deep-dive session",
+          "Share architecture and integration guides",
+          "Monitor for role disambiguation signals"
+        ]
+
+      "executive_decision_makers" ->
+        [
+          "Share strategic value proposition",
+          "Provide ROI and business case materials",
+          "Offer executive briefing",
+          "Monitor for specific executive role signals"
+        ]
+
+      "marketing_professionals" ->
+        [
+          "Share marketing analytics capabilities",
+          "Provide campaign integration guides",
+          "Offer marketing automation demo",
+          "Monitor for role-specific behavior"
+        ]
+
+      "sales_professionals" ->
+        [
+          "Provide competitive comparison materials",
+          "Share sales enablement resources",
+          "Offer quick qualification call",
+          "Monitor for purchase intent signals"
+        ]
+
+      _ ->
+        [
+          "Provide general information resources",
+          "Monitor for clearer role signals",
+          "Wait for behavioral pattern to emerge"
+        ]
+    end
   end
 
   @doc """

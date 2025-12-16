@@ -176,30 +176,188 @@ defmodule PrismaticVisitorIntelligence.Context do
       # Extract metadata fields
       metadata = session.metadata || %{}
 
-      intel = %{
-        session_id: session_id,
-        visitor: %{
-          fingerprint: Map.get(metadata, :fingerprint),
-          ip_address: session.ip_address,
-          user_agent: session.user_agent,
-          device_type: Map.get(metadata, :device_type, "unknown"),
-          is_bot: Map.get(metadata, :is_bot, false),
-          first_seen: session.first_seen_at,
-          last_seen: session.last_seen_at,
-          page_views: session.page_views,
-          pages_visited: Map.get(metadata, :pages_visited, [])
-        },
-        company: company,
-        enrichment: enrichment,
-        intent_score: session.intent_score,
-        engagement_score: session.engagement_score,
-        intent_classification: IntentAnalyzer.classify_intent(session.intent_score),
-        recommended_actions: IntentAnalyzer.recommended_actions(session.intent_score),
-        geo: Map.get(enrichment, :geo)
-      }
+      # Get role inference from session metadata (set by Broadway pipeline)
+      role_inference = Map.get(metadata, :role_inference, %{})
+
+      # Check for abstention in role inference
+      abstention = Map.get(role_inference, :abstention)
+
+      intel = build_intelligence_response(
+        session_id,
+        session,
+        metadata,
+        company,
+        enrichment,
+        role_inference,
+        abstention
+      )
 
       {:ok, intel}
     end
+  end
+
+  # Helper function to build intelligence response with abstention handling
+  defp build_intelligence_response(
+         session_id,
+         session,
+         metadata,
+         company,
+         enrichment,
+         role_inference,
+         abstention
+       ) do
+    base_response = %{
+      session_id: session_id,
+      visitor: %{
+        fingerprint: Map.get(metadata, :fingerprint),
+        ip_address: session.ip_address,
+        user_agent: session.user_agent,
+        device_type: Map.get(metadata, :device_type, "unknown"),
+        is_bot: Map.get(metadata, :is_bot, false),
+        first_seen: session.first_seen_at,
+        last_seen: session.last_seen_at,
+        page_views: session.page_views,
+        pages_visited: Map.get(metadata, :pages_visited, [])
+      },
+      company: company,
+      enrichment: enrichment,
+      intent_score: session.intent_score,
+      engagement_score: session.engagement_score,
+      intent_classification: IntentAnalyzer.classify_intent(session.intent_score),
+      recommended_actions: IntentAnalyzer.recommended_actions(session.intent_score),
+      geo: Map.get(enrichment, :geo)
+    }
+
+    # Add role inference or abstention information
+    response_with_role =
+      case abstention do
+        %{state: abstention_state}
+        when abstention_state in [:unknown, :insufficient_confidence, :legal_risk_threshold] ->
+          # Hard abstention - no role inference available
+          Map.merge(base_response, %{
+            abstention: %{
+              state: abstention_state,
+              reason: abstention.reason,
+              signal_density: abstention.signal_density,
+              quality_score: abstention.quality_score,
+              conflicts: abstention.conflicts,
+              entropy: abstention.entropy,
+              epistemic_status: abstention.epistemic_status
+            },
+            role_inference: nil,
+            primary_role: nil
+          })
+
+        %{state: :role_cluster_only} ->
+          # Partial abstention - cluster available but not specific role
+          Map.merge(base_response, %{
+            abstention: %{
+              state: :role_cluster_only,
+              reason: abstention.reason,
+              role_cluster: abstention.role_cluster,
+              candidate_roles: abstention.candidate_roles,
+              signal_density: abstention.signal_density,
+              entropy: abstention.entropy,
+              epistemic_status: abstention.epistemic_status
+            },
+            role_inference: nil,
+            primary_role: nil,
+            role_cluster: abstention.role_cluster,
+            candidate_roles: abstention.candidate_roles
+          })
+
+        _ ->
+          # No abstention or :proceed - include role inference if available
+          if role_inference != %{} and Map.get(role_inference, :primary_role) do
+            Map.merge(base_response, %{
+              abstention: Map.get(role_inference, :abstention),
+              role_inference: role_inference,
+              primary_role: Map.get(role_inference, :primary_role),
+              role_confidence: Map.get(role_inference.primary_role, :confidence),
+              role_indicators: Map.get(role_inference, :indicators),
+              role_recommendations: Map.get(role_inference, :recommendations)
+            })
+          else
+            # No role inference yet (data still being processed)
+            Map.put(base_response, :role_inference, :processing)
+          end
+      end
+
+    # Add epistemic provenance metadata
+    Map.put(response_with_role, :_provenance, build_provenance(company, enrichment, abstention, role_inference))
+  end
+
+  defp build_provenance(company, enrichment, abstention, role_inference) do
+    base_provenance = %{
+      company_data: %{
+        source: "ip_lookup",
+        reliability: "tier_3_heuristic",
+        accuracy: "~40-50%",
+        method: "IP address geolocation + business registry match",
+        epistemic_status: (company && "inferred") || "unavailable",
+        notes: "Company association based on IP lookup. Not confirmed identification."
+      },
+      intent_score: %{
+        source: "behavioral_heuristics",
+        reliability: "tier_3_heuristic",
+        method: "Fixed-weight scoring algorithm (not ML)",
+        epistemic_status: "heuristic_calculation",
+        notes: "Score derived from page visit patterns. Not validated with ground truth."
+      },
+      engagement_score: %{
+        source: "behavioral_heuristics",
+        reliability: "tier_3_heuristic",
+        method: "Time-on-site + interaction patterns",
+        epistemic_status: "heuristic_calculation",
+        notes: "Calculated from observable behavior. Cannot determine actual interest."
+      },
+      enrichment_data: %{
+        source: (enrichment && "external_api") || "unavailable",
+        reliability: (enrichment && "tier_2_external_api") || "tier_4_abstain",
+        provider: enrichment && Map.get(enrichment, :provider),
+        epistemic_status: (enrichment && "external_claim") || "unavailable",
+        notes: "Third-party data. Not independently verified."
+      },
+      generated_at: DateTime.utc_now()
+    }
+
+    # Add role inference provenance if available
+    role_provenance =
+      cond do
+        abstention && abstention.state != :proceed ->
+          %{
+            source: "abstention_engine",
+            reliability: "tier_4_abstain",
+            epistemic_status: "abstained",
+            abstention_reason: abstention.reason,
+            abstention_state: abstention.state,
+            signal_density: abstention.signal_density,
+            quality_score: abstention.quality_score,
+            notes:
+              "Insufficient data quality for role inference. System abstained to prevent false claims."
+          }
+
+        role_inference != %{} and Map.get(role_inference, :primary_role) ->
+          %{
+            source: "role_hypothesis_engine",
+            reliability: "tier_3_heuristic",
+            method: "Fixed-weight behavioral pattern matching (not ML)",
+            epistemic_status: "heuristic_hypothesis",
+            confidence: Map.get(role_inference.primary_role, :confidence),
+            notes:
+              "Role hypothesis from behavioral patterns. Not validated. Cannot identify individuals or verify job titles."
+          }
+
+        true ->
+          %{
+            source: "role_hypothesis_engine",
+            reliability: "tier_4_abstain",
+            epistemic_status: "processing",
+            notes: "Role inference not yet available - data still being processed."
+          }
+      end
+
+    Map.put(base_provenance, :role_inference, role_provenance)
   end
 
   # Company Profiles

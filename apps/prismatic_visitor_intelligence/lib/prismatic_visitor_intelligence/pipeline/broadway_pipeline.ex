@@ -55,7 +55,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   alias PrismaticVisitorIntelligence.Pipeline.FlowTransformer
   alias PrismaticVisitorIntelligence.Enrichment.IPInfoClient
   alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
-  alias PrismaticVisitorIntelligence.Inference.RoleEngine
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
   alias Phoenix.PubSub
 
   @default_concurrency 10
@@ -508,15 +508,28 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     }
 
     # Perform role inference with confidence scoring
-    role_inference = RoleEngine.infer_role(visitor_data)
+    role_inference = RoleHypothesisEngine.infer_role(visitor_data)
 
-    # Add role intelligence to event
-    event
-    |> Map.put(:role_inference, role_inference)
-    |> Map.put(:primary_role, role_inference.primary_role.role)
-    |> Map.put(:role_confidence, role_inference.primary_role.confidence)
-    |> Map.put(:is_decision_maker, is_decision_maker?(role_inference))
-    |> Map.put(:role_recommendations, role_inference.recommendations)
+    # P0 FIX: Check abstention before accessing primary_role
+    # Only include role data if abstention.state == :proceed
+    case role_inference.abstention.state do
+      :proceed ->
+        # Add role intelligence to event
+        event
+        |> Map.put(:role_inference, role_inference)
+        |> Map.put(:primary_role, role_inference.primary_role.role)
+        |> Map.put(:role_heuristic_score, role_inference.primary_role.confidence)
+        |> Map.put(:is_decision_maker, is_decision_maker?(role_inference))
+        |> Map.put(:role_recommendations, role_inference.recommendations)
+
+      _ ->
+        # Abstained - do not include role data
+        event
+        |> Map.put(:role_inference, :abstained)
+        |> Map.put(:primary_role, nil)
+        |> Map.put(:role_heuristic_score, 0.0)
+        |> Map.put(:is_decision_maker, false)
+    end
   end
 
   defp get_pages_from_session(event) do
@@ -546,10 +559,10 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     # Calculate combined visitor intelligence score
     intent_score = Map.get(event, :intent_score, 0.0)
     timing_score = Map.get(event, :timing_score, 0.0)
-    role_confidence = Map.get(event, :role_confidence, 0.0)
+    role_heuristic_score = Map.get(event, :role_heuristic_score, 0.0)
 
-    # Weight scores based on importance (now includes role confidence)
-    composite_score = (intent_score * 0.4 + timing_score * 0.3 + role_confidence * 0.3)
+    # Weight scores based on importance (now includes role heuristic score)
+    composite_score = (intent_score * 0.4 + timing_score * 0.3 + role_heuristic_score * 0.3)
       |> Float.round(3)
 
     # Classify visitor priority (enhanced with role consideration)
@@ -668,7 +681,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
           visitor_priority: event[:visitor_priority],
           # Include role intelligence
           primary_role: event[:primary_role],
-          role_confidence: event[:role_confidence],
+          role_confidence: event[:role_heuristic_score],
           is_decision_maker: event[:is_decision_maker],
           role_recommendations: event[:role_recommendations]
         }}
@@ -705,7 +718,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
             visitor_priority: event[:visitor_priority],
             # Enhanced with role intelligence
             primary_role: event[:primary_role],
-            role_confidence: event[:role_confidence],
+            role_confidence: event[:role_heuristic_score],
             is_decision_maker: event[:is_decision_maker],
             role_recommendations: event[:role_recommendations],
             page_url: event[:page_url],

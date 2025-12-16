@@ -21,7 +21,7 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
         cache_ttl: :timer.hours(48),
         rate_limit: 100,  # Per hour
         timeout: 8_000,
-        verify_emails: true
+        check_email_deliverabilitys: true
 
   ## Usage
 
@@ -32,7 +32,7 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
       {:ok, employees} = Lusha.get_company_employees("company.com")
 
       # Verify email
-      {:ok, verified} = Lusha.verify_email("john.doe@company.com")
+      {:ok, verified} = Lusha.check_email_deliverability("john.doe@company.com")
   """
 
   use GenServer
@@ -183,7 +183,7 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
 
   ## Examples
 
-      {:ok, verification} = Lusha.verify_email("john.doe@company.com")
+      {:ok, verification} = Lusha.check_email_deliverability("john.doe@company.com")
       %{
         email: "john.doe@company.com",
         valid: true,
@@ -192,9 +192,9 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
         type: "professional"
       }
   """
-  @spec verify_email(String.t()) :: {:ok, map()} | {:error, term()}
-  def verify_email(email) when is_binary(email) do
-    GenServer.call(__MODULE__, {:verify_email, email}, @timeout)
+  @spec check_email_deliverability(String.t()) :: {:ok, map()} | {:error, term()}
+  def check_email_deliverability(email) when is_binary(email) do
+    GenServer.call(__MODULE__, {:check_email_deliverability, email}, @timeout)
   end
 
   @doc """
@@ -377,7 +377,7 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
   end
 
   @impl true
-  def handle_call({:verify_email, email}, _from, state) do
+  def handle_call({:check_email_deliverability, email}, _from, state) do
     case check_rate_limits(state) do
       {:ok, state} ->
         perform_email_verification(email, state)

@@ -174,3 +174,13 @@ config :telemetry_poller,
   ],
   # 10 seconds for production
   period: 10_000
+
+# ============================================================================
+# EPISTEMIC ASSERTIONS - PRODUCTION (SAMPLED MODE)
+# ============================================================================
+# HAWKEYE Epistemic Hardening - Phase 2.5
+# Sampled mode for minimal performance impact with monitoring coverage
+config :prismatic_visitor_intelligence, :epistemic_assertions,
+  enabled: true,
+  mode: :sampled,    # Only check sampled requests
+  sample_rate: 0.01  # 1% of requests (adjustable via env var)

@@ -33,7 +33,8 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
 
   require Logger
 
-  alias PrismaticVisitorIntelligence.Inference.RoleEngine
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
+  alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
 
   # Scoring weights (must sum to 1.0)
   @role_weight 0.40
@@ -69,6 +70,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     candidate_id: String.t(),
     composite_score: float(),
     confidence_level: :high | :medium | :low,
+    epistemic_confidence: float(),
     factor_scores: %{
       role_inference: float(),
       experience: float(),
@@ -126,6 +128,10 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
          {:ok, contact_score} <- calculate_contact_quality_score(candidate),
          {:ok, social_score} <- calculate_social_presence_score(candidate) do
 
+      # STEP A FIX: Extract epistemic confidence from role inference (not business score)
+      # This is the confidence from RoleHypothesisEngine about visitor identity, not match quality
+      epistemic_confidence = extract_epistemic_confidence(candidate)
+
       # Calculate composite score
       composite = calculate_composite_score(%{
         role_inference: role_score,
@@ -172,6 +178,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
         candidate_id: candidate.id,
         composite_score: Float.round(composite, 3),
         confidence_level: confidence_level,
+        epistemic_confidence: Float.round(epistemic_confidence, 3),
         factor_scores: %{
           role_inference: Float.round(role_score, 3),
           experience: Float.round(exp_score, 3),
@@ -251,7 +258,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     {:ok, float()} | {:error, String.t()}
   defp infer_role_from_behavior(candidate, criteria) do
     # Use RoleEngine for advanced inference
-    result = RoleEngine.infer_role(candidate.behavioral_data)
+    result = RoleHypothesisEngine.infer_role(candidate.behavioral_data)
 
     # RoleEngine returns a map with primary_role field
     if result[:primary_role] do
@@ -271,6 +278,31 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     else
       # Fallback to role title matching
       match_explicit_role(candidate[:role] || "Unknown", criteria.target_role)
+    end
+  end
+
+  # STEP A: Extract epistemic confidence from candidate data.
+  #
+  # This returns the RoleHypothesisEngine confidence about WHO the visitor is,
+  # NOT the business match score. Used for PII redaction threshold.
+  #
+  # Returns:
+  # - Role inference confidence from RoleHypothesisEngine if behavioral_data present
+  # - 0.0 (fail closed) if no epistemic confidence available
+  #
+  # NOTE: This is different from composite_score (business match) or
+  # factor_scores.role_inference (role similarity).
+  @spec extract_epistemic_confidence(candidate()) :: float()
+  defp extract_epistemic_confidence(candidate) do
+    cond do
+      # Best case: behavioral data available, run role inference
+      candidate[:behavioral_data] != nil ->
+        result = RoleHypothesisEngine.infer_role(candidate.behavioral_data)
+        get_in(result, [:primary_role, :confidence]) || 0.0
+
+      # No behavioral data: fail closed
+      true ->
+        0.0
     end
   end
 
@@ -954,6 +986,11 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
   @spec generate_scoring_report(scoring_result(), candidate(), scoring_criteria()) ::
     {:ok, String.t()} | {:error, String.t()}
   def generate_scoring_report(result, candidate, criteria) do
+    # STEP A FIX: Use epistemic_confidence (identity confidence) not composite_score (business match)
+    # epistemic_confidence comes from RoleHypothesisEngine, indicates confidence in WHO visitor is
+    # composite_score is business metric, indicates match quality for target role
+    redacted_candidate = EpistemicGuard.redact_pii_if_needed(candidate, result.epistemic_confidence)
+
     report = """
     # Candidate Scoring Report
 
@@ -1002,16 +1039,17 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
 
     ## Candidate Profile Summary
 
-    - **Name**: #{candidate.name}
-    - **Current Role**: #{candidate[:role] || "Not specified"}
-    - **Company**: #{candidate[:company][:name] || "Not specified"} (#{candidate[:company][:size] || "Unknown size"})
-    - **Experience**: #{candidate[:experience][:years] || "Unknown"} years
-    - **Contact Verified**: #{if candidate[:contact_data][:verified], do: "Yes", else: "No"}
+    - **Name**: #{redacted_candidate.name}
+    - **Current Role**: #{redacted_candidate[:role] || "Not specified"}
+    - **Company**: #{redacted_candidate[:company][:name] || "Not specified"} (#{redacted_candidate[:company][:size] || "Unknown size"})
+    - **Experience**: #{redacted_candidate[:experience][:years] || "Unknown"} years
+    - **Contact Verified**: #{if redacted_candidate[:contact_data][:verified], do: "Yes", else: "No"}
 
     ---
 
     *This report was generated using the Prismatic Visitor Intelligence Candidate Scoring Algorithm v1.0*
     *Scoring methodology implements risk-based multi-factor assessment with explainable AI principles*
+    #{if result.epistemic_confidence < 0.70, do: "\n⚠️ **EPISTEMIC NOTICE**: PII redacted due to epistemic confidence below 70% threshold (current: #{round(result.epistemic_confidence * 100)}%). This is a hypothesis, not verified identification.", else: ""}
     """
 
     {:ok, report}

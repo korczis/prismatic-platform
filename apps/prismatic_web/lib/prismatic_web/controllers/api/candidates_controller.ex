@@ -26,8 +26,10 @@ defmodule PrismaticWeb.API.CandidatesController do
   use PrismaticWeb.ApiBaseController
 
   alias PrismaticVisitorIntelligence.Context
-  alias PrismaticVisitorIntelligence.Inference.RoleEngine
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
   alias PrismaticVisitorIntelligence.Scoring.EngagementScorer
+  alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
+  alias PrismaticVisitorIntelligence.SafeCandidate
   # alias PrismaticVisitorIntelligence.Enrichment.CompanyLookup  # Will be used when enrichment is configured
   # Temporarily disabled - will integrate after MVP
   # alias PrismaticWeb.PeopleIntelligence.{CandidateScorer, CandidateAggregator}
@@ -101,7 +103,17 @@ defmodule PrismaticWeb.API.CandidatesController do
         |> add_role_inference()
         |> add_activity_timeline()
 
-        render_success(conn, enriched_profile, %{
+        # STEP B FIX: Add epistemic metadata to response if role_inference present
+        response_data = case enriched_profile.role_inference do
+          inference when is_map(inference) and not is_atom(inference) ->
+            EpistemicGuard.add_epistemic_metadata(%{data: enriched_profile}, inference)
+
+          _ ->
+            # No role inference or abstained
+            %{data: enriched_profile, _epistemic: %{epistemic_status: "no_inference"}}
+        end
+
+        render_success(conn, response_data, %{
           enrichment_sources: get_enrichment_sources(enriched_profile),
           gdpr_compliant: true
         })
@@ -281,7 +293,7 @@ defmodule PrismaticWeb.API.CandidatesController do
   defp filter_by_role(sessions, target_role) do
     sessions
     |> Enum.map(fn session ->
-      role_inference = RoleEngine.infer_role(session)
+      role_inference = RoleHypothesisEngine.infer_role(session)
       primary_role = role_inference.primary_role
 
       Map.put(session, :role_match, %{
@@ -361,8 +373,20 @@ defmodule PrismaticWeb.API.CandidatesController do
   end
 
   defp add_role_inference(profile) do
-    inference = RoleEngine.infer_role(profile)
-    Map.put(profile, :role_inference, inference)
+    # P0 FIX: Check abstention before exposing role inference
+    inference = RoleHypothesisEngine.infer_role(profile)
+
+    case EpistemicGuard.safe_role_inference(inference) do
+      {:ok, safe_inference} ->
+        Map.put(profile, :role_inference, safe_inference)
+
+      {:partial, partial_data} ->
+        Map.put(profile, :role_inference, partial_data)
+
+      {:abstained, abstention_data} ->
+        Map.put(profile, :role_inference, :abstained)
+        |> Map.put(:abstention_reason, abstention_data.reason)
+    end
   end
 
   defp add_activity_timeline(profile) do
@@ -404,13 +428,36 @@ defmodule PrismaticWeb.API.CandidatesController do
   end
 
   defp extract_contact_info(candidate) do
+    # PHASE 3.1: Migrated to SafeCandidate for type-level PII protection
+    # SafeCandidate enforces epistemic confidence thresholds via opaque type
+
+    # Extract epistemic confidence from role_match (epistemic source)
+    confidence = get_in(candidate, [:role_match, :confidence]) || 0.0
+
+    # Extract abstention context (if available)
+    abstention = get_in(candidate, [:role_inference, :abstention])
+
+    # Create SafeCandidate (bakes in epistemic confidence)
+    safe = SafeCandidate.new(candidate, confidence, abstention)
+
+    # Use SafeCandidate's display functions (automatic redaction)
     %{
-      email: candidate[:email],
-      name: candidate[:name],
-      title: candidate[:title],
-      company: candidate[:company],
-      linkedin: candidate[:linkedin_url]
+      email: SafeCandidate.display_email(safe),
+      name: SafeCandidate.display_name(safe),
+      title: SafeCandidate.display_title(safe),
+      company: SafeCandidate.company(safe),
+      linkedin: SafeCandidate.linkedin_url(safe)
     }
+
+    # OLD CODE (kept for reference during migration):
+    # redacted = EpistemicGuard.redact_pii_if_needed(candidate, confidence)
+    # %{
+    #   email: redacted[:email],
+    #   name: redacted[:name],
+    #   title: redacted[:title],
+    #   company: redacted[:company],
+    #   linkedin: redacted[:linkedin_url]
+    # }
   end
 
   defp extract_qualifications(_candidate) do

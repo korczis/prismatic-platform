@@ -1,7 +1,7 @@
-defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
+defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticVisitorIntelligence.Inference.RoleEngine
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
 
   describe "infer_role/1" do
     test "identifies CEO/President from strategic overview behavior" do
@@ -20,7 +20,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{size: "enterprise", industry: "technology"}
       }
 
-      result = RoleEngine.infer_role(visitor_data)
+      result = RoleHypothesisEngine.infer_role(visitor_data)
 
       assert result.primary_role.role_key in [:ceo_president, :cfo_vp_finance]
       assert result.confidence_level in ["high", "medium"]
@@ -47,7 +47,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{size: "large", industry: "software"}
       }
 
-      result = RoleEngine.infer_role(visitor_data)
+      result = RoleHypothesisEngine.infer_role(visitor_data)
 
       assert result.primary_role.role_key == :cto_vp_engineering
       assert result.confidence_level in ["high", "medium"]
@@ -78,7 +78,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{size: "medium", industry: "technology"}
       }
 
-      result = RoleEngine.infer_role(visitor_data)
+      result = RoleHypothesisEngine.infer_role(visitor_data)
 
       assert result.primary_role.role_key == :software_engineer
       assert result.indicators.technical_depth == "very_high"
@@ -104,7 +104,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{size: "large", industry: "saas"}
       }
 
-      result = RoleEngine.infer_role(visitor_data)
+      result = RoleHypothesisEngine.infer_role(visitor_data)
 
       assert result.primary_role.role_key in [:product_manager, :engineering_manager]
       assert result.indicators.technical_depth in ["medium", "medium_high"]
@@ -132,7 +132,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{size: "enterprise", industry: "finance"}
       }
 
-      result = RoleEngine.infer_role(visitor_data)
+      result = RoleHypothesisEngine.infer_role(visitor_data)
 
       assert result.primary_role.role_key == :cfo_vp_finance
       assert result.indicators.pricing_sensitivity in ["high", "very_high"]
@@ -160,7 +160,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{size: "large", industry: "healthcare"}
       }
 
-      result = RoleEngine.infer_role(visitor_data)
+      result = RoleHypothesisEngine.infer_role(visitor_data)
 
       assert result.primary_role.role_key in [:procurement_specialist, :it_security_admin]
       assert result.indicators.decision_authority == "medium"
@@ -182,7 +182,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{}
       }
 
-      result = RoleEngine.infer_role(visitor_data)
+      result = RoleHypothesisEngine.infer_role(visitor_data)
 
       assert result.confidence_level in ["very_low", "low"]
       assert "Gather more behavioral data" in result.recommendations
@@ -205,7 +205,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{size: "medium", industry: "technology"}
       }
 
-      result = RoleEngine.infer_role(visitor_data)
+      result = RoleHypothesisEngine.infer_role(visitor_data)
 
       assert length(result.secondary_roles) > 0
       assert Enum.all?(result.secondary_roles, &Map.has_key?(&1, :confidence))
@@ -371,7 +371,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{industry: "software"}
       }
 
-      tech_result = RoleEngine.infer_role(tech_data)
+      tech_result = RoleHypothesisEngine.infer_role(tech_data)
 
       # Business role data
       business_data = %{
@@ -386,7 +386,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{size: "enterprise"}
       }
 
-      business_result = RoleEngine.infer_role(business_data)
+      business_result = RoleHypothesisEngine.infer_role(business_data)
 
       # Technical role should have high technical depth
       assert tech_result.indicators.technical_depth in ["high", "very_high"]
@@ -405,7 +405,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         timing_features: %{}
       }
 
-      minimal_result = RoleEngine.infer_role(minimal_data)
+      minimal_result = RoleHypothesisEngine.infer_role(minimal_data)
 
       # Rich data
       rich_data = %{
@@ -430,7 +430,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         }
       }
 
-      rich_result = RoleEngine.infer_role(rich_data)
+      rich_result = RoleHypothesisEngine.infer_role(rich_data)
 
       # Rich data should have higher confidence
       assert rich_result.primary_role.confidence > minimal_result.primary_role.confidence
@@ -455,7 +455,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{size: "enterprise"}
       }
 
-      result = RoleEngine.infer_role(c_suite_data)
+      result = RoleHypothesisEngine.infer_role(c_suite_data)
 
       assert "Schedule executive briefing" in result.recommendations ||
              "Connect with senior leadership" in result.recommendations ||
@@ -471,7 +471,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{size: "enterprise", industry: "technology"}
       }
 
-      high_result = RoleEngine.infer_role(high_conf_data)
+      high_result = RoleHypothesisEngine.infer_role(high_conf_data)
 
       # Low confidence scenario
       low_conf_data = %{
@@ -481,7 +481,7 @@ defmodule PrismaticVisitorIntelligence.Inference.RoleEngineTest do
         company: %{}
       }
 
-      low_result = RoleEngine.infer_role(low_conf_data)
+      low_result = RoleHypothesisEngine.infer_role(low_conf_data)
 
       # High confidence should trigger immediate action
       assert "Prioritize for immediate outreach" in high_result.recommendations ||

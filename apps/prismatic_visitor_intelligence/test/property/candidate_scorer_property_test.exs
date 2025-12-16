@@ -9,14 +9,14 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorerPropertyTest do
   describe "score_candidate/2 properties" do
     property "score is always between 0.0 and 1.0" do
       check all(
-              role_confidence <- float(min: 0.0, max: 1.0),
+              role_heuristic_score <- float(min: 0.0, max: 1.0),
               experience_years <- integer(0..50),
               company_size <- integer(1..100_000),
               contact_quality <- float(min: 0.0, max: 1.0),
               social_score <- float(min: 0.0, max: 1.0)
             ) do
         candidate_data = %{
-          role_match: %{confidence: role_confidence},
+          role_match: %{confidence: role_heuristic_score},
           experience: %{years: experience_years},
           company: %{size: company_size},
           contact_quality: contact_quality,
@@ -179,11 +179,11 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorerPropertyTest do
 
     property "score is deterministic for same input" do
       check all(
-              role_confidence <- float(min: 0.0, max: 1.0),
+              role_heuristic_score <- float(min: 0.0, max: 1.0),
               experience_years <- integer(0..30)
             ) do
         candidate_data = %{
-          role_match: %{confidence: role_confidence},
+          role_match: %{confidence: role_heuristic_score},
           experience: %{years: experience_years},
           company: %{size: 100},
           contact_quality: 0.5,
@@ -277,15 +277,15 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorerPropertyTest do
 
     property "extreme values are bounded" do
       check all(
-              role_confidence <- one_of([constant(0.0), constant(1.0), float(min: -1.0, max: 2.0)]),
+              role_heuristic_score <- one_of([constant(0.0), constant(1.0), float(min: -1.0, max: 2.0)]),
               experience_years <- one_of([constant(-5), constant(0), constant(100), integer(-10..150)])
             ) do
         # Clamp values to expected ranges
-        role_confidence = max(0.0, min(1.0, role_confidence))
+        role_heuristic_score = max(0.0, min(1.0, role_heuristic_score))
         experience_years = max(0, experience_years)
 
         candidate_data = %{
-          role_match: %{confidence: role_confidence},
+          role_match: %{confidence: role_heuristic_score},
           experience: %{years: experience_years},
           company: %{size: 100},
           contact_quality: 0.5,

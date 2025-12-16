@@ -10,7 +10,7 @@ defmodule PrismaticVisitorIntelligence.Integration.PubSubEventFlowTest do
 
   alias PrismaticVisitorIntelligence.{Context, Cache}
   alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
-  alias PrismaticVisitorIntelligence.Inference.RoleEngine
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
   alias PrismaticVisitorIntelligence.Notifications.SlackClient
   alias Phoenix.PubSub
 
@@ -81,8 +81,8 @@ defmodule PrismaticVisitorIntelligence.Integration.PubSubEventFlowTest do
       assert visitor.intent_score == 0.85
     end
 
-    test "broadcasts company identification events" do
-      PubSub.subscribe(Prismatic.PubSub, "visitor_intelligence:company_identified")
+    test "broadcasts business IP detection events" do
+      PubSub.subscribe(Prismatic.PubSub, "visitor_intelligence:business_ip_detected")
 
       {:ok, company} = Context.get_or_create_company(%{
         domain: "pubsub-test.com",
@@ -92,11 +92,11 @@ defmodule PrismaticVisitorIntelligence.Integration.PubSubEventFlowTest do
 
       PubSub.broadcast(
         Prismatic.PubSub,
-        "visitor_intelligence:company_identified",
-        {:company_identified, company, %{visitor_count: 5}}
+        "visitor_intelligence:business_ip_detected",
+        {:business_ip_detected, company, %{visitor_count: 5}}
       )
 
-      assert_receive {:company_identified, received_company, metadata}, 1000
+      assert_receive {:business_ip_detected, received_company, metadata}, 1000
       assert received_company.domain == "pubsub-test.com"
       assert metadata.visitor_count == 5
     end
@@ -245,7 +245,7 @@ defmodule PrismaticVisitorIntelligence.Integration.PubSubEventFlowTest do
       # May trigger notification
       receive do
         {:notification_sent, type, _data} ->
-          assert type == :role_confidence
+          assert type == :role_heuristic_score
       after
         500 -> :ok  # Notification is optional based on threshold
       end

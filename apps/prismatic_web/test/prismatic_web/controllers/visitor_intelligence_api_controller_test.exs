@@ -17,7 +17,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
 
   alias Prismatic.VisitorIntelligence
   alias PrismaticVisitorIntelligence.Cache.SimpleAPI, as: Cache
-  alias PrismaticVisitorIntelligence.Inference.RoleEngine
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
   alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
 
   setup :verify_on_exit!

@@ -219,8 +219,8 @@ defmodule PrismaticVisitorIntelligence.Clients.PeopleDataLabs do
   @doc """
   Identify decision makers at a company.
   """
-  @spec identify_decision_makers(String.t(), keyword()) :: {:ok, [person_data()]} | {:error, term()}
-  def identify_decision_makers(company_domain, opts \\ []) do
+  @spec list_potential_contacts(String.t(), keyword()) :: {:ok, [person_data()]} | {:error, term()}
+  def list_potential_contacts(company_domain, opts \\ []) do
     departments = opts[:departments] || ["sales", "marketing", "executive", "product"]
     min_seniority = opts[:min_seniority] || "director"
 

@@ -284,3 +284,12 @@ config :wallaby,
   endpoint: PrismaticWeb.Endpoint,
   # Enable SQL sandbox for E2E tests
   sql_sandbox: true
+
+# ============================================================================
+# EPISTEMIC ASSERTIONS - TEST (STRICT MODE)
+# ============================================================================
+# HAWKEYE Epistemic Hardening - Phase 2.5
+# Strict mode ensures test suite catches epistemic violations
+config :prismatic_visitor_intelligence, :epistemic_assertions,
+  enabled: true,
+  mode: :strict  # Raises EpistemicAssertionError on violations

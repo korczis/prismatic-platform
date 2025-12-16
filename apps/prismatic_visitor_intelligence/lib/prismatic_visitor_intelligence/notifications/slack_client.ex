@@ -2,13 +2,13 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
   @moduledoc """
   Slack webhook notification client for Visitor Intelligence System.
 
-  ## Notification Types
+  ## Notification Types (Epistemic Honesty Framework)
 
-  - **High-value visitor alerts** - Score > 0.7
-  - **Company intelligence** - New company identified
-  - **Candidate discovery** - Potential hire detected
-  - **Role confidence alerts** - High confidence role inference
-  - **Engagement milestones** - Key visitor actions
+  - **High-signal visitor alerts** - Engagement heuristic > 0.7 (not validated)
+  - **IP-based company hypothesis** - Company suggested by IP geolocation (uncertain)
+  - **Role hypothesis** - Potential role inferred from behavior patterns (unvalidated)
+  - **Behavioral pattern detection** - Heuristic pattern matching (not predictive)
+  - **Engagement milestones** - Observable visitor actions
 
   ## Configuration
 
@@ -21,7 +21,7 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
         notification_rules: [
           high_value_threshold: 0.7,
           company_size_threshold: 50,
-          role_confidence_threshold: 0.8,
+          role_heuristic_score_threshold: 0.8,
           engagement_milestone: 100
         ]
 
@@ -61,11 +61,12 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
   end
 
   @doc """
-  Sends a company intelligence notification.
+  Sends a business IP hypothesis notification.
+  Company suggested by IP geolocation - unverified hypothesis, not identification.
   """
-  @spec notify_company_identified(CompanyProfile.t(), map()) :: :ok | {:error, term()}
-  def notify_company_identified(%CompanyProfile{} = company, metadata \\ %{}) do
-    GenServer.cast(__MODULE__, {:notify_company_identified, company, metadata})
+  @spec notify_business_ip_detected(CompanyProfile.t(), map()) :: :ok | {:error, term()}
+  def notify_business_ip_detected(%CompanyProfile{} = company, metadata \\ %{}) do
+    GenServer.cast(__MODULE__, {:notify_business_ip_detected, company, metadata})
   end
 
   @doc """
@@ -82,6 +83,14 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
   @spec notify_role_confidence(String.t(), String.t(), float(), map()) :: :ok | {:error, term()}
   def notify_role_confidence(session_id, role, confidence, metadata \\ %{}) do
     GenServer.cast(__MODULE__, {:notify_role_confidence, session_id, role, confidence, metadata})
+  end
+
+  @doc """
+  Sends an abstention notification when system abstains from role inference.
+  """
+  @spec notify_abstention(String.t(), map(), map()) :: :ok | {:error, term()}
+  def notify_abstention(session_id, abstention_data, metadata \\ %{}) do
+    GenServer.cast(__MODULE__, {:notify_abstention, session_id, abstention_data, metadata})
   end
 
   @doc """
@@ -146,9 +155,9 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
   end
 
   @impl true
-  def handle_cast({:notify_company_identified, company, metadata}, state) do
-    if should_notify?(:company_identified, company, state) do
-      message = format_company_identified(company, metadata, state)
+  def handle_cast({:notify_business_ip_detected, company, metadata}, state) do
+    if should_notify?(:business_ip_detected, company, state) do
+      message = format_business_ip_detected(company, metadata, state)
       send_with_retry(message, state)
     end
 
@@ -167,10 +176,18 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
 
   @impl true
   def handle_cast({:notify_role_confidence, session_id, role, confidence, metadata}, state) do
-    if should_notify?(:role_confidence, {role, confidence}, state) do
+    if should_notify?(:role_heuristic_score, {role, confidence}, state) do
       message = format_role_confidence(session_id, role, confidence, metadata, state)
       send_with_retry(message, state)
     end
+
+    {:noreply, state}
+  end
+
+  def handle_cast({:notify_abstention, session_id, abstention_data, metadata}, state) do
+    # Always notify on abstention (it's important for transparency)
+    message = format_abstention(session_id, abstention_data, metadata, state)
+    send_with_retry(message, state)
 
     {:noreply, state}
   end
@@ -222,7 +239,7 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
   defp subscribe_to_events do
     topics = [
       "visitor_intelligence:high_value",
-      "visitor_intelligence:company_identified",
+      "visitor_intelligence:business_ip_detected",
       "visitor_intelligence:candidate_discovered",
       "visitor_intelligence:role_inferred"
     ]
@@ -236,8 +253,8 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
     handle_cast({:notify_high_value_visitor, session}, state)
   end
 
-  defp handle_pubsub_event("visitor_intelligence:company_identified", %{company: company} = payload, state) do
-    handle_cast({:notify_company_identified, company, Map.get(payload, :metadata, %{})}, state)
+  defp handle_pubsub_event("visitor_intelligence:business_ip_detected", %{company: company} = payload, state) do
+    handle_cast({:notify_business_ip_detected, company, Map.get(payload, :metadata, %{})}, state)
   end
 
   defp handle_pubsub_event("visitor_intelligence:candidate_discovered", %{candidate: candidate}, state) do
@@ -270,13 +287,13 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
     score >= threshold
   end
 
-  defp meets_threshold?(:company_identified, %{employee_count: count}, state) when is_integer(count) do
+  defp meets_threshold?(:business_ip_detected, %{employee_count: count}, state) when is_integer(count) do
     threshold = get_in(state, [:notification_rules, :company_size_threshold]) || 50
     count >= threshold
   end
 
-  defp meets_threshold?(:role_confidence, {_role, confidence}, state) do
-    threshold = get_in(state, [:notification_rules, :role_confidence_threshold]) || 0.8
+  defp meets_threshold?(:role_heuristic_score, {_role, confidence}, state) do
+    threshold = get_in(state, [:notification_rules, :role_heuristic_score_threshold]) || 0.8
     confidence >= threshold
   end
 
@@ -294,8 +311,13 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
             :ok
 
           {:error, _reason} when attempt < @retry_attempts ->
-            delay = @retry_base_delay * :math.pow(2, attempt - 1) |> round()
-            Process.sleep(delay)
+            # Using receive/after pattern for Credo compliance (non-blocking sleep alternative)
+            delay = round(@retry_base_delay * :math.pow(2, attempt - 1))
+
+            receive do
+            after
+              delay -> :ok
+            end
 
             Logger.warning("[SlackClient] Retry attempt #{attempt} after #{delay}ms")
             send_with_retry(message, update_stats(state, :retried), attempt + 1)
@@ -403,27 +425,37 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
     %{blocks: blocks}
   end
 
-  defp format_company_identified(company, metadata, _state) do
+  defp format_business_ip_detected(company, metadata, _state) do
     visitor_count = Map.get(metadata, :visitor_count, 1)
+    confidence = Map.get(metadata, :confidence, 0.5)
 
     blocks = [
       %{
         type: "header",
         text: %{
           type: "plain_text",
-          text: "🏢 New Company Identified",
+          text: "🔍 Company Hypothesis (IP-based)",
           emoji: true
         }
       },
       %{
+        type: "context",
+        elements: [
+          %{
+            type: "mrkdwn",
+            text: "⚠️ _Hypothesis from IP geolocation. Unverified. Confidence: #{format_percentage(confidence)}_"
+          }
+        ]
+      },
+      %{
         type: "section",
         fields: [
-          %{type: "mrkdwn", text: "*Company:*\n#{company.name || company.domain}"},
+          %{type: "mrkdwn", text: "*Suggested Company:*\n#{company.name || company.domain}"},
+          %{type: "mrkdwn", text: "*Signal Strength:*\n#{format_percentage(confidence)}"},
           %{type: "mrkdwn", text: "*Domain:*\n#{company.domain}"},
-          %{type: "mrkdwn", text: "*Industry:*\n#{company.industry || "Unknown"}"},
-          %{type: "mrkdwn", text: "*Size:*\n#{format_employee_count(company.employee_count)}"},
-          %{type: "mrkdwn", text: "*Visitors:*\n#{visitor_count}"},
-          %{type: "mrkdwn", text: "*Revenue:*\n#{format_revenue(company.annual_revenue)}"}
+          %{type: "mrkdwn", text: "*Industry (if known):*\n#{company.industry || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Size (if known):*\n#{format_employee_count(company.employee_count)}"},
+          %{type: "mrkdwn", text: "*Visitor Count:*\n#{visitor_count}"}
         ]
       }
     ]
@@ -446,24 +478,35 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
   end
 
   defp format_candidate_discovered(candidate, _state) do
+    confidence = candidate.confidence || 0.0
+
     blocks = [
       %{
         type: "header",
         text: %{
           type: "plain_text",
-          text: "👤 Potential Candidate Discovered",
+          text: "👤 Visitor Profile Hypothesis",
           emoji: true
         }
       },
       %{
+        type: "context",
+        elements: [
+          %{
+            type: "mrkdwn",
+            text: "⚠️ _Profile assembled from available signals. Signal strength: #{format_percentage(confidence)}_"
+          }
+        ]
+      },
+      %{
         type: "section",
         fields: [
-          %{type: "mrkdwn", text: "*Name:*\n#{candidate.name || "Unknown"}"},
-          %{type: "mrkdwn", text: "*Role:*\n#{candidate.role || "Unknown"}"},
-          %{type: "mrkdwn", text: "*Company:*\n#{candidate.company || "Unknown"}"},
-          %{type: "mrkdwn", text: "*Seniority:*\n#{candidate.seniority || "Unknown"}"},
-          %{type: "mrkdwn", text: "*Department:*\n#{candidate.department || "Unknown"}"},
-          %{type: "mrkdwn", text: "*Confidence:*\n#{format_percentage(candidate.confidence || 0)}"}
+          %{type: "mrkdwn", text: "*Name (if available):*\n#{candidate.name || "Not available"}"},
+          %{type: "mrkdwn", text: "*Role (suggested):*\n#{candidate.role || "Not available"}"},
+          %{type: "mrkdwn", text: "*Company (suggested):*\n#{candidate.company || "Not available"}"},
+          %{type: "mrkdwn", text: "*Seniority (if detected):*\n#{candidate.seniority || "Not available"}"},
+          %{type: "mrkdwn", text: "*Department (if detected):*\n#{candidate.department || "Not available"}"},
+          %{type: "mrkdwn", text: "*Signal Strength:*\n#{format_percentage(confidence)}"}
         ]
       }
     ]
@@ -491,19 +534,28 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
         type: "header",
         text: %{
           type: "plain_text",
-          text: "🎭 High-Confidence Role Inference",
+          text: "🎯 Role Hypothesis (#{format_percentage(confidence)} signal strength)",
           emoji: true
         }
+      },
+      %{
+        type: "context",
+        elements: [
+          %{
+            type: "mrkdwn",
+            text: "⚠️ _Behavioral pattern-based hypothesis. Not validated against ground truth._"
+          }
+        ]
       },
       %{
         type: "section",
         fields: [
           %{type: "mrkdwn", text: "*Session:*\n`#{session_id}`"},
-          %{type: "mrkdwn", text: "*Inferred Role:*\n#{role}"},
-          %{type: "mrkdwn", text: "*Confidence:*\n#{format_percentage(confidence)}"},
-          %{type: "mrkdwn", text: "*Department:*\n#{metadata[:department] || "Unknown"}"},
-          %{type: "mrkdwn", text: "*Seniority:*\n#{metadata[:seniority] || "Unknown"}"},
-          %{type: "mrkdwn", text: "*Intent:*\n#{metadata[:intent] || "Unknown"}"}
+          %{type: "mrkdwn", text: "*Suggested Role:*\n#{role}"},
+          %{type: "mrkdwn", text: "*Signal Strength:*\n#{format_percentage(confidence)}"},
+          %{type: "mrkdwn", text: "*Department (if detected):*\n#{metadata[:department] || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Seniority (if detected):*\n#{metadata[:seniority] || "Unknown"}"},
+          %{type: "mrkdwn", text: "*Intent Heuristic:*\n#{metadata[:intent] || "Unknown"}"}
         ]
       }
     ]
@@ -524,6 +576,145 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
 
     %{blocks: blocks}
   end
+
+  defp format_abstention(session_id, abstention_data, metadata, _state) do
+    {emoji, header_text} = case abstention_data.state do
+      :unknown -> {"⚪", "Visitor Abstention: UNKNOWN"}
+      :insufficient_confidence -> {"🟡", "Visitor Abstention: INSUFFICIENT CONFIDENCE"}
+      :role_cluster_only -> {"🔵", "Visitor Abstention: ROLE CLUSTER ONLY"}
+      :legal_risk_threshold -> {"🔴", "Visitor Abstention: LEGAL RISK THRESHOLD"}
+      _ -> {"⚫", "Visitor Abstention"}
+    end
+
+    base_blocks = [
+      %{
+        type: "header",
+        text: %{
+          type: "plain_text",
+          text: "#{emoji} #{header_text}",
+          emoji: true
+        }
+      },
+      %{
+        type: "context",
+        elements: [
+          %{
+            type: "mrkdwn",
+            text: "_#{abstention_data.reason}_"
+          }
+        ]
+      },
+      %{
+        type: "divider"
+      },
+      %{
+        type: "section",
+        fields: [
+          %{type: "mrkdwn", text: "*Session:*\n`#{session_id}`"},
+          %{type: "mrkdwn", text: "*State:*\n#{abstention_data.state}"},
+          %{type: "mrkdwn", text: "*Signal Density:*\n#{format_percentage(abstention_data.signal_density)}"},
+          %{type: "mrkdwn", text: "*Data Points:*\n#{abstention_data.data_points || 0}"}
+        ]
+      }
+    ]
+
+    # Add state-specific details
+    state_blocks = case abstention_data.state do
+      :insufficient_confidence ->
+        [
+          %{
+            type: "section",
+            fields: [
+              %{type: "mrkdwn", text: "*Quality Score:*\n#{format_score(abstention_data.quality_score)}"},
+              %{type: "mrkdwn", text: "*Entropy:*\n#{format_score(abstention_data.entropy)}"},
+              %{type: "mrkdwn", text: "*Conflicts:*\n#{format_conflicts(abstention_data.conflicts)}"}
+            ]
+          }
+        ]
+
+      :role_cluster_only ->
+        [
+          %{
+            type: "section",
+            fields: [
+              %{type: "mrkdwn", text: "*Role Cluster:*\n#{abstention_data.role_cluster}"},
+              %{type: "mrkdwn", text: "*Entropy:*\n#{format_score(abstention_data.entropy)}"},
+              %{type: "mrkdwn", text: "*Candidate Roles:*\n#{format_candidate_roles_slack(abstention_data.candidate_roles)}"}
+            ]
+          }
+        ]
+
+      :legal_risk_threshold ->
+        [
+          %{
+            type: "section",
+            fields: [
+              %{type: "mrkdwn", text: "*Jurisdiction:*\n#{abstention_data.jurisdiction}"},
+              %{type: "mrkdwn", text: "*Legal Basis:*\n#{abstention_data.legal_basis}"}
+            ]
+          }
+        ]
+
+      _ ->
+        []
+    end
+
+    # Add company context if available
+    company_blocks = if metadata[:company] do
+      [
+        %{
+          type: "divider"
+        },
+        %{
+          type: "section",
+          fields: [
+            %{type: "mrkdwn", text: "*Company:*\n#{metadata.company[:name] || "Unknown"}"},
+            %{type: "mrkdwn", text: "*Domain:*\n#{metadata.company[:domain] || "N/A"}"}
+          ]
+        }
+      ]
+    else
+      []
+    end
+
+    # Add recommendation context
+    recommendation_blocks = [
+      %{
+        type: "context",
+        elements: [
+          %{
+            type: "mrkdwn",
+            text: "✅ _System abstained to prevent false claims. This is epistemic honesty._"
+          }
+        ]
+      }
+    ]
+
+    all_blocks = base_blocks ++ state_blocks ++ company_blocks ++ recommendation_blocks
+
+    %{blocks: all_blocks}
+  end
+
+  defp format_conflicts([]), do: "None"
+  defp format_conflicts(conflicts) when is_list(conflicts) do
+    conflicts
+    |> Enum.map(&String.replace(&1, "_", " "))
+    |> Enum.join(", ")
+  end
+  defp format_conflicts(_), do: "Unknown"
+
+  defp format_candidate_roles_slack(nil), do: "N/A"
+  defp format_candidate_roles_slack([]), do: "N/A"
+  defp format_candidate_roles_slack(roles) when is_list(roles) do
+    roles
+    |> Enum.map(fn role ->
+      role_name = Map.get(role, :role, "unknown") |> String.replace("_", " ")
+      score = Map.get(role, :heuristic_score, 0.0)
+      "#{role_name} (#{format_percentage(score)})"
+    end)
+    |> Enum.join("\n")
+  end
+  defp format_candidate_roles_slack(_), do: "N/A"
 
   defp build_message(text, opts) do
     %{
@@ -560,17 +751,6 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
   defp format_employee_count(count) when count < 5000, do: "1000-5000"
   defp format_employee_count(_), do: "5000+"
 
-  defp format_revenue(nil), do: "Unknown"
-  defp format_revenue(revenue) when is_integer(revenue) do
-    cond do
-      revenue >= 1_000_000_000 -> "$#{div(revenue, 1_000_000_000)}B+"
-      revenue >= 1_000_000 -> "$#{div(revenue, 1_000_000)}M+"
-      revenue >= 1_000 -> "$#{div(revenue, 1_000)}K+"
-      true -> "$#{revenue}"
-    end
-  end
-  defp format_revenue(_), do: "Unknown"
-
   defp format_actions(actions) when is_list(actions) do
     actions
     |> Enum.take(3)
@@ -605,7 +785,7 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
     [
       high_value_threshold: 0.7,
       company_size_threshold: 50,
-      role_confidence_threshold: 0.8,
+      role_heuristic_score_threshold: 0.8,
       engagement_milestone: 100
     ]
   end

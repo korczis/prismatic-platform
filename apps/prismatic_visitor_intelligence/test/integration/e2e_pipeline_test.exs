@@ -12,7 +12,7 @@ defmodule PrismaticVisitorIntelligence.Integration.E2EPipelineTest do
   alias PrismaticVisitorIntelligence.{Context, Cache}
   alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
   alias PrismaticVisitorIntelligence.Enrichment.Orchestrator
-  alias PrismaticVisitorIntelligence.Inference.RoleEngine
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
   alias PrismaticVisitorIntelligence.Notifications.SlackClient
   alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, VisitorEvent, CompanyProfile}
 
@@ -347,7 +347,7 @@ defmodule PrismaticVisitorIntelligence.Integration.E2EPipelineTest do
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         payload = Jason.decode!(body)
 
-        assert Enum.any?(payload["blocks"], & &1["text"]["text"] =~ "Company Identified")
+        assert Enum.any?(payload["blocks"], & &1["text"]["text"] =~ "Business IP Detected")
         Plug.Conn.resp(conn, 200, "ok")
       end)
 
@@ -365,7 +365,7 @@ defmodule PrismaticVisitorIntelligence.Integration.E2EPipelineTest do
         annual_revenue: 50_000_000
       }
 
-      assert :ok = SlackClient.notify_company_identified(company, %{visitor_count: 5})
+      assert :ok = SlackClient.notify_business_ip_detected(company, %{visitor_count: 5})
       Process.sleep(100)
     end
 

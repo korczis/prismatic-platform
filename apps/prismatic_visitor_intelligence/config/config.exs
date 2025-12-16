@@ -56,7 +56,7 @@ config :prismatic_visitor_intelligence, :slack,
   notification_rules: [
     high_value_threshold: 0.7,
     company_size_threshold: 50,
-    role_confidence_threshold: 0.8,
+    role_heuristic_score_threshold: 0.8,
     engagement_milestone: 100
   ]
 

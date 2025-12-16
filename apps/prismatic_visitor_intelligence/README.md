@@ -1,12 +1,15 @@
 # Prismatic Visitor Intelligence
 
+**Code Name**: 🦅 **HAWKEYE** (Hawkeye Lite)
 **Status**: ✅ MVP COMPLETE (Issues #168-#175)
 **Version**: 1.0.0
 **Authority**: COSMIC CLEARANCE
 
 ## Overview
 
-Prismatic Visitor Intelligence is a comprehensive B2B visitor tracking and intelligence system that provides real-time identification, behavioral analysis, and actionable insights about website visitors. The system combines advanced fingerprinting, IP enrichment, machine learning-based role inference, and intent scoring to deliver enterprise-grade visitor intelligence.
+**HAWKEYE** (Prismatic Visitor Intelligence) is a comprehensive B2B visitor tracking and intelligence system that provides real-time identification, behavioral analysis, and actionable insights about website visitors. The system combines advanced fingerprinting, IP enrichment, machine learning-based role inference, and intent scoring to deliver enterprise-grade visitor intelligence.
+
+**Core Innovation**: EU/Global B2B Decision-Maker Inference from Visit-Only Data — probabilistic candidate identification WITHOUT email capture required.
 
 ## Features
 

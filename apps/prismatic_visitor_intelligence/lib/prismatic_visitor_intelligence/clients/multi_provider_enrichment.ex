@@ -146,9 +146,9 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
   @doc """
   Get decision makers using all available sources.
   """
-  @spec identify_decision_makers(String.t(), keyword()) :: {:ok, [enriched_person()]} | {:error, term()}
-  def identify_decision_makers(company_domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:identify_decision_makers, company_domain, opts}, 20_000)
+  @spec list_potential_contacts(String.t(), keyword()) :: {:ok, [enriched_person()]} | {:error, term()}
+  def list_potential_contacts(company_domain, opts \\ []) do
+    GenServer.call(__MODULE__, {:list_potential_contacts, company_domain, opts}, 20_000)
   end
 
   @doc """
@@ -247,8 +247,8 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
   end
 
   @impl true
-  def handle_call({:identify_decision_makers, company_domain, opts}, _from, state) do
-    result = aggregate_decision_makers(company_domain, opts, state)
+  def handle_call({:list_potential_contacts, company_domain, opts}, _from, state) do
+    result = aggregate_potential_contacts(company_domain, opts, state)
     {:reply, result, state}
   end
 
@@ -743,13 +743,13 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
     }}
   end
 
-  defp aggregate_decision_makers(company_domain, opts, state) do
+  defp aggregate_potential_contacts(company_domain, opts, state) do
     providers = select_providers(:most_complete, state.providers)
 
     all_decision_makers = providers
       |> Enum.flat_map(fn
         :people_data_labs ->
-          case PeopleDataLabs.identify_decision_makers(company_domain, opts) do
+          case PeopleDataLabs.list_potential_contacts(company_domain, opts) do
             {:ok, dms} -> dms
             _ -> []
           end

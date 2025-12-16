@@ -91,7 +91,7 @@ config :prismatic_visitor_intelligence, :slack,
 ### PubSub Topics
 - `visitor_intelligence:events` - General visitor updates
 - `visitor_intelligence:high_value` - High-value visitor alerts
-- `visitor_intelligence:company_identified` - New company detection
+- `visitor_intelligence:business_ip_detected` - Business IP detection (company data from IP lookup)
 - `visitor_intelligence:candidate_discovered` - Potential hire found
 - `visitor_intelligence:role_inferred` - Role inference events
 

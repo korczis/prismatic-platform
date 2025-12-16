@@ -17,6 +17,10 @@
 - **[Latest Session](.claude/session-context/LATEST_SESSION.md)** - Current platform state
 - **[Workflows](.claude/workflows/)** - 101 workflows (43 Claude + 21 AIAD + 37 pipelines)
 - **[GARDEN Integration](.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md)** - 22 repos, 20+ years of code legacy
+- **[Project Code Names](.claude/PROJECT_CODE_NAMES.md)** - Quick reference registry for all project aliases
+
+### 🦅 Active Projects (Code Names)
+- **[HAWKEYE](apps/prismatic_visitor_intelligence/)** - Visitor Intelligence (Probabilistic Decision-Maker Inference)
 
 ### 📚 Core Documentation
 - **[App-Specific Guides](apps/*/CLAUDE.md)** - Per-app development guides

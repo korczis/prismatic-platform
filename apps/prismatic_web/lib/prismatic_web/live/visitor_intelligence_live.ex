@@ -23,6 +23,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticVisitorIntelligence.Context
+  alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
 
   require Logger
 
@@ -270,7 +271,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   Visitor Intelligence
                 </h1>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                  B2B visitor identification and analytics
+                  B2B visitor analytics and behavioral signals
                 </p>
               </div>
             </div>
@@ -335,25 +336,28 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             trend="+12%"
           />
           <.visitor_stat_card
-            title="Companies Identified"
+            title="Company Signals"
             value={@analytics.companies_identified}
             icon="building"
             color="green"
             trend="+8%"
+            tooltip="Companies suggested by IP geolocation. Signal strength varies 40-70%. Verify before outreach."
           />
           <.visitor_stat_card
-            title="High Intent"
+            title="High Signal Visitors"
             value={@analytics.high_intent_visitors}
             icon="fire"
             color="orange"
             trend="+15%"
+            tooltip="Visitors with engagement heuristic >0.7. Not predictive. Use as prioritization signal."
           />
           <.visitor_stat_card
-            title="Avg. Engagement"
+            title="Engagement Heuristic"
             value={format_score(@analytics.avg_engagement_score)}
             icon="chart"
             color="purple"
             trend="+5%"
+            tooltip="Unvalidated behavioral score. Not calibrated probability. Shows relative engagement patterns."
           />
         </div>
         
@@ -380,7 +384,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                     phx-value-type="high_intent"
                   />
                   <.filter_button
-                    label="Identified"
+                    label="With Company Signal"
                     active={@filter == :identified}
                     phx-click="filter"
                     phx-value-type="identified"
@@ -494,6 +498,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   attr :icon, :string, required: true
   attr :color, :string, required: true
   attr :trend, :string, default: nil
+  attr :tooltip, :string, default: nil
 
   defp visitor_stat_card(assigns) do
     color_classes =
@@ -508,7 +513,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     assigns = assign(assigns, :color_classes, color_classes)
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 group relative">
       <div class="flex items-center justify-between">
         <div class={["p-2 rounded-lg", @color_classes]}>
           <.stat_icon icon={@icon} />
@@ -521,7 +526,20 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
       </div>
       <div class="mt-3">
         <p class="text-2xl font-bold text-gray-900 dark:text-white">{@value}</p>
-        <p class="text-sm text-gray-500 dark:text-gray-400">{@title}</p>
+        <div class="flex items-center gap-1.5">
+          <p class="text-sm text-gray-500 dark:text-gray-400">{@title}</p>
+          <%= if @tooltip do %>
+            <div class="relative inline-flex items-center group/tooltip">
+              <svg class="w-4 h-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 cursor-help" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+              </svg>
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 dark:bg-gray-700 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover/tooltip:opacity-100 group-hover/tooltip:visible transition-all duration-200 whitespace-nowrap max-w-xs z-50 pointer-events-none">
+                {@tooltip}
+                <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-900 dark:border-t-gray-700"></div>
+              </div>
+            </div>
+          <% end %>
+        </div>
       </div>
     </div>
     """
@@ -934,21 +952,40 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
               
     <!-- Company Info -->
               <%= if @session.company do %>
-                <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
-                  <div class="flex items-center space-x-3">
-                    <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
-                      {String.first(@session.company.name || "?")}
+                <%
+                  # P0 FIX: Use format_company_safe to display with confidence indicator
+                  company_confidence = @session.company[:confidence] || 0.5
+                  formatted_company = EpistemicGuard.format_company_safe(@session.company.name, company_confidence)
+                %>
+                <%= if formatted_company do %>
+                  <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border-l-4 border-purple-600">
+                    <div class="flex items-center justify-between mb-2">
+                      <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                          {String.first(formatted_company.raw_name || "?")}
+                        </div>
+                        <div>
+                          <p class="font-semibold text-gray-900 dark:text-white">
+                            {formatted_company.display_name}
+                          </p>
+                          <p class="text-sm text-gray-500 dark:text-gray-400">
+                            {@session.company.industry || "Unknown industry"}
+                          </p>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <p class="text-xs font-medium text-purple-600 dark:text-purple-400">
+                          Signal: {round(company_confidence * 100)}%
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p class="font-semibold text-gray-900 dark:text-white">
-                        {@session.company.name}
-                      </p>
-                      <p class="text-sm text-gray-500 dark:text-gray-400">
-                        {@session.company.industry || "Unknown industry"}
-                      </p>
-                    </div>
+                    <%= if formatted_company.warning do %>
+                      <div class="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900/20 rounded text-xs text-yellow-800 dark:text-yellow-200">
+                        ⚠️ {formatted_company.warning}
+                      </div>
+                    <% end %>
                   </div>
-                </div>
+                <% end %>
               <% end %>
               
     <!-- Recommended Actions -->
