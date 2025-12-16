@@ -73,16 +73,21 @@ defmodule PrismaticVisitorIntelligence.Enrichment.IPIntelligence do
 
   """
   @spec lookup(String.t()) :: {:ok, ip_data()} | {:error, term()}
-  def lookup(ip_address) when is_binary(ip_address) do
-    cache_key = "ip:#{ip_address}"
+  def lookup(ip_address) when is_binary(ip_address) and ip_address != "" do
+    # Validate IP is not private/reserved
+    if is_private_ip?(ip_address) do
+      {:error, :private_ip}
+    else
+      cache_key = "ip:#{ip_address}"
 
-    # Check cache first
-    case Cache.get(@cache_table, cache_key) do
-      {:ok, cached} ->
-        {:ok, cached}
+      # Check cache first
+      case Cache.get(@cache_table, cache_key) do
+        {:ok, cached} ->
+          {:ok, cached}
 
-      {:error, :not_found} ->
-        GenServer.call(__MODULE__, {:lookup, ip_address}, 10_000)
+        {:error, :not_found} ->
+          GenServer.call(__MODULE__, {:lookup, ip_address}, 10_000)
+      end
     end
   end
 
@@ -188,6 +193,24 @@ defmodule PrismaticVisitorIntelligence.Enrichment.IPIntelligence do
   end
 
   # Private functions
+
+  defp is_private_ip?(ip_address) do
+    # Check for private and reserved IP ranges
+    case :inet.parse_address(String.to_charlist(ip_address)) do
+      {:ok, {a, b, _c, _d}} ->
+        # RFC 1918 private ranges
+        (a == 10) or
+        (a == 172 and b >= 16 and b <= 31) or
+        (a == 192 and b == 168) or
+        # Loopback
+        (a == 127) or
+        # Link-local
+        (a == 169 and b == 254)
+
+      _ ->
+        false
+    end
+  end
 
   defp perform_lookup(ip_address) do
     # Use ip-api.com (free tier)

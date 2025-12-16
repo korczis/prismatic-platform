@@ -14,99 +14,102 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
   alias PrismaticVisitorIntelligence.Schemas.{VisitorEvent, VisitorSession}
   alias Prismatic.Repo
 
-  @valid_session_attrs %{
-    session_id: "ses_test_events",
-    fingerprint: "fp_test_events",
-    visitor_id: "visitor_test_events",
-    first_seen_at: DateTime.utc_now(),
-    last_activity_at: DateTime.utc_now()
-  }
-
-  @valid_attrs %{
-    event_id: "evt_test_#{System.unique_integer([:positive])}",
-    session_id: "ses_test_events",
-    event_type: "pageview",
-    timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-    page_url: "https://example.com/products",
-    page_path: "/products",
-    page_title: "Products - Example",
-    page_category: "product_catalog",
-    referrer_url: "https://google.com",
-    referrer_domain: "google.com",
-    metadata: %{}
-  }
-
   setup do
-    # Create a session for foreign key constraint
+    # Create a session for foreign key constraint with unique attrs each time
+    session_id = Ecto.UUID.generate()
+
+    valid_session_attrs = %{
+      session_id: session_id,
+      fingerprint: "fp_test_events_#{System.unique_integer([:positive])}",
+      ip_address: "192.168.1.100",
+      user_agent: "Mozilla/5.0 (Test Browser)",
+      first_seen_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second),
+      last_activity_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+    }
+
     {:ok, session} = %VisitorSession{}
-    |> VisitorSession.changeset(@valid_session_attrs)
+    |> VisitorSession.changeset(valid_session_attrs)
     |> Repo.insert()
 
-    %{session: session}
+    valid_event_attrs = %{
+      event_id: "evt_test_#{System.unique_integer([:positive])}",
+      session_id: session_id,
+      event_type: "pageview",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      page_url: "https://example.com/products",
+      page_path: "/products",
+      page_title: "Products - Example",
+      page_category: "product_catalog",
+      referrer_url: "https://google.com",
+      referrer_domain: "google.com",
+      metadata: %{}
+    }
+
+    %{session: session, session_id: session_id, valid_attrs: valid_event_attrs}
   end
 
   describe "changeset/2" do
-    test "valid attributes create valid changeset", %{session: session} do
-      changeset = VisitorEvent.changeset(%VisitorEvent{}, @valid_attrs)
+    test "valid attributes create valid changeset", %{session: _session, valid_attrs: valid_attrs} do
+      changeset = VisitorEvent.changeset(%VisitorEvent{}, valid_attrs)
       assert changeset.valid?
     end
 
-    test "requires event_id" do
-      attrs = Map.delete(@valid_attrs, :event_id)
+    test "requires event_id", %{valid_attrs: valid_attrs} do
+      attrs = Map.delete(valid_attrs, :event_id)
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
       assert {_msg, _opts} = changeset.errors[:event_id]
     end
 
-    test "requires session_id" do
-      attrs = Map.delete(@valid_attrs, :session_id)
+    test "requires session_id", %{valid_attrs: valid_attrs} do
+      attrs = Map.delete(valid_attrs, :session_id)
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
       assert {_msg, _opts} = changeset.errors[:session_id]
     end
 
-    test "validates event_id uniqueness" do
+    test "validates event_id uniqueness", %{valid_attrs: valid_attrs} do
       # Insert first event
       {:ok, _} = %VisitorEvent{}
-      |> VisitorEvent.changeset(@valid_attrs)
+      |> VisitorEvent.changeset(valid_attrs)
       |> Repo.insert()
 
       # Try to insert duplicate
       {:error, changeset} = %VisitorEvent{}
-      |> VisitorEvent.changeset(@valid_attrs)
+      |> VisitorEvent.changeset(valid_attrs)
       |> Repo.insert()
 
       refute changeset.valid?
       assert {_msg, _opts} = changeset.errors[:event_id]
     end
 
-    test "validates event_type enum" do
+    test "validates event_type enum", %{valid_attrs: valid_attrs} do
       valid_types = ["pageview", "click", "scroll", "form_submit", "form_start",
                      "content_interaction", "video_play", "file_download", "custom"]
 
       for event_type <- valid_types do
-        attrs = Map.put(@valid_attrs, :event_type, event_type)
+        attrs = Map.put(valid_attrs, :event_type, event_type)
         changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
         assert changeset.valid?, "Should accept #{event_type}"
       end
 
       # Invalid type
-      attrs = Map.put(@valid_attrs, :event_type, "invalid_type")
+      attrs = Map.put(valid_attrs, :event_type, "invalid_type")
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
       assert {_msg, _opts} = changeset.errors[:event_type]
     end
 
-    test "validates URL format" do
-      attrs = Map.put(@valid_attrs, :page_url, "not-a-url")
+    test "validates URL format", %{valid_attrs: valid_attrs} do
+      attrs = Map.put(valid_attrs, :page_url, "not-a-url")
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
       assert {_msg, _opts} = changeset.errors[:page_url]
     end
 
-    test "validates URL length" do
+    test "validates URL length", %{valid_attrs: valid_attrs} do
       long_url = "https://example.com/" <> String.duplicate("a", 2001)
-      attrs = Map.put(@valid_attrs, :page_url, long_url)
+      attrs = Map.put(valid_attrs, :page_url, long_url)
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
       assert {_msg, _opts} = changeset.errors[:page_url]
@@ -114,8 +117,8 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
   end
 
   describe "event type specific validations" do
-    test "click event with interaction data", %{session: session} do
-      attrs = @valid_attrs
+    test "click event with interaction data", %{session: _session, valid_attrs: valid_attrs} do
+      attrs = valid_attrs
       |> Map.put(:event_type, "click")
       |> Map.put(:interaction_element, "button.cta-primary")
       |> Map.put(:interaction_text, "Get Started")
@@ -132,8 +135,8 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert event.click_y == 320
     end
 
-    test "scroll event with depth tracking", %{session: session} do
-      attrs = @valid_attrs
+    test "scroll event with depth tracking", %{session: _session, valid_attrs: valid_attrs} do
+      attrs = valid_attrs
       |> Map.put(:event_type, "scroll")
       |> Map.put(:scroll_depth, 0.75)
       |> Map.put(:scroll_percentage, 75)
@@ -147,8 +150,8 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert event.time_on_page_ms == 15000
     end
 
-    test "form submission event", %{session: session} do
-      attrs = @valid_attrs
+    test "form submission event", %{session: _session, valid_attrs: valid_attrs} do
+      attrs = valid_attrs
       |> Map.put(:event_type, "form_submit")
       |> Map.put(:form_id, "contact-form")
       |> Map.put(:form_name, "Contact Us")
@@ -165,8 +168,8 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert event.submission_success == true
     end
 
-    test "content interaction event", %{session: session} do
-      attrs = @valid_attrs
+    test "content interaction event", %{session: _session, valid_attrs: valid_attrs} do
+      attrs = valid_attrs
       |> Map.put(:event_type, "content_interaction")
       |> Map.put(:content_id, "article-123")
       |> Map.put(:content_type, "blog_post")
@@ -181,8 +184,8 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert event.consumption_percentage == 100
     end
 
-    test "video play event", %{session: session} do
-      attrs = @valid_attrs
+    test "video play event", %{session: _session, valid_attrs: valid_attrs} do
+      attrs = valid_attrs
       |> Map.put(:event_type, "video_play")
       |> Map.put(:video_id, "demo-video")
       |> Map.put(:video_title, "Product Demo")
@@ -198,9 +201,9 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert event.video_percentage_watched == 33
     end
 
-    test "validates numeric ranges" do
+    test "validates numeric ranges", %{valid_attrs: valid_attrs} do
       # Invalid scroll depth
-      attrs = Map.merge(@valid_attrs, %{
+      attrs = Map.merge(valid_attrs, %{
         event_type: "scroll",
         scroll_depth: 1.5  # Should be 0.0 to 1.0
       })
@@ -209,7 +212,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert {_msg, _opts} = changeset.errors[:scroll_depth]
 
       # Invalid percentage
-      attrs = Map.merge(@valid_attrs, %{
+      attrs = Map.merge(valid_attrs, %{
         event_type: "content_interaction",
         consumption_percentage: 150  # Should be 0 to 100
       })
@@ -220,8 +223,8 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
   end
 
   describe "performance metrics" do
-    test "stores page load performance data", %{session: session} do
-      attrs = @valid_attrs
+    test "stores page load performance data", %{session: _session, valid_attrs: valid_attrs} do
+      attrs = valid_attrs
       |> Map.put(:page_load_time_ms, 850)
       |> Map.put(:dom_ready_time_ms, 450)
       |> Map.put(:first_paint_time_ms, 200)
@@ -235,8 +238,8 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert event.first_paint_time_ms == 200
     end
 
-    test "validates non-negative performance metrics" do
-      attrs = Map.put(@valid_attrs, :page_load_time_ms, -100)
+    test "validates non-negative performance metrics", %{valid_attrs: valid_attrs} do
+      attrs = Map.put(valid_attrs, :page_load_time_ms, -100)
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
       assert {_msg, _opts} = changeset.errors[:page_load_time_ms]
@@ -245,10 +248,10 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
 
   describe "TimescaleDB hypertable functionality" do
     @tag :timescale
-    test "events are partitioned by time", %{session: session} do
+    test "events are partitioned by time", %{session: _session, valid_attrs: valid_attrs} do
       # Insert events across different time periods
       events = for hours_ago <- [48, 24, 12, 6, 1] do
-        attrs = @valid_attrs
+        attrs = valid_attrs
         |> Map.put(:event_id, "evt_#{hours_ago}")
         |> Map.put(:timestamp, DateTime.utc_now() |> DateTime.add(-hours_ago * 3600, :second))
 
@@ -273,10 +276,10 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
     end
 
     @tag :timescale
-    test "efficient time-range queries", %{session: session} do
+    test "efficient time-range queries", %{session: _session, valid_attrs: valid_attrs} do
       # Insert many events
       for i <- 1..100 do
-        attrs = @valid_attrs
+        attrs = valid_attrs
         |> Map.put(:event_id, "evt_range_#{i}")
         |> Map.put(:timestamp, DateTime.utc_now() |> DateTime.add(-i * 60, :second))
 
@@ -304,17 +307,17 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
     setup %{session: session} do
       # Create various events for querying
       events = [
-        create_event(%{event_type: "pageview", page_path: "/home"}),
-        create_event(%{event_type: "click", page_path: "/home", interaction_element: "nav.menu"}),
-        create_event(%{event_type: "pageview", page_path: "/pricing"}),
-        create_event(%{event_type: "form_submit", page_path: "/contact", form_id: "contact"}),
-        create_event(%{event_type: "scroll", page_path: "/blog", scroll_depth: 0.8})
+        create_event(session.session_id, %{event_type: "pageview", page_path: "/home"}),
+        create_event(session.session_id, %{event_type: "click", page_path: "/home", interaction_element: "nav.menu"}),
+        create_event(session.session_id, %{event_type: "pageview", page_path: "/pricing"}),
+        create_event(session.session_id, %{event_type: "form_submit", page_path: "/contact", form_id: "contact"}),
+        create_event(session.session_id, %{event_type: "scroll", page_path: "/blog", scroll_depth: 0.8})
       ]
 
       %{events: events}
     end
 
-    test "query by session_id uses index", %{session: session} do
+    test "query by session_id uses index", %{session: session, valid_attrs: _valid_attrs} do
       query = from e in VisitorEvent,
         where: e.session_id == ^session.session_id,
         order_by: [asc: e.timestamp]
@@ -324,7 +327,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert Enum.all?(results, &(&1.session_id == session.session_id))
     end
 
-    test "query by event_type uses index" do
+    test "query by event_type uses index", %{valid_attrs: valid_attrs} do
       query = from e in VisitorEvent,
         where: e.event_type == "pageview"
 
@@ -332,7 +335,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert Enum.all?(results, &(&1.event_type == "pageview"))
     end
 
-    test "query by page_path pattern" do
+    test "query by page_path pattern", %{valid_attrs: valid_attrs} do
       query = from e in VisitorEvent,
         where: like(e.page_path, "/blog%")
 
@@ -340,7 +343,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert Enum.all?(results, &String.starts_with?(&1.page_path, "/blog"))
     end
 
-    test "aggregation queries for analytics" do
+    test "aggregation queries for analytics", %{valid_attrs: valid_attrs} do
       # Page view counts by path
       query = from e in VisitorEvent,
         where: e.event_type == "pageview",
@@ -356,7 +359,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       end
     end
 
-    test "complex analytical query" do
+    test "complex analytical query", %{valid_attrs: valid_attrs} do
       # Average time on page by page category
       query = from e in VisitorEvent,
         where: not is_nil(e.time_on_page_ms) and not is_nil(e.page_category),
@@ -374,11 +377,11 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
   end
 
   describe "event sequences and user journey" do
-    test "tracks sequential page views", %{session: session} do
+    test "tracks sequential page views", %{session: session, valid_attrs: valid_attrs} do
       pages = ["/home", "/features", "/pricing", "/signup"]
 
-      events = for {path, index} <- Enum.with_index(pages) do
-        attrs = @valid_attrs
+      _events = for {path, index} <- Enum.with_index(pages) do
+        attrs = valid_attrs
         |> Map.put(:event_id, "evt_seq_#{index}")
         |> Map.put(:event_type, "pageview")
         |> Map.put(:page_path, path)
@@ -401,14 +404,14 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert journey == pages ++ ["/products"]  # Including the default event
     end
 
-    test "calculates time between events", %{session: session} do
+    test "calculates time between events", %{session: session, valid_attrs: _valid_attrs} do
       # Create two events with known time gap
-      {:ok, event1} = create_event(%{
+      {:ok, event1} = create_event(session.session_id, %{
         event_id: "evt_time_1",
         timestamp: DateTime.utc_now() |> DateTime.add(-300, :second)
       })
 
-      {:ok, event2} = create_event(%{
+      {:ok, event2} = create_event(session.session_id, %{
         event_id: "evt_time_2",
         timestamp: DateTime.utc_now()
       })
@@ -420,7 +423,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
   end
 
   describe "metadata and custom properties" do
-    test "stores arbitrary metadata", %{session: session} do
+    test "stores arbitrary metadata", %{session: _session, valid_attrs: valid_attrs} do
       metadata = %{
         "utm_source" => "google",
         "utm_medium" => "cpc",
@@ -429,7 +432,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
         "custom_dimension_1" => "value1"
       }
 
-      attrs = Map.put(@valid_attrs, :metadata, metadata)
+      attrs = Map.put(valid_attrs, :metadata, metadata)
 
       {:ok, event} = %VisitorEvent{}
       |> VisitorEvent.changeset(attrs)
@@ -439,7 +442,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       assert event.metadata["ab_test_variant"] == "variant_b"
     end
 
-    test "metadata supports nested structures" do
+    test "metadata supports nested structures", %{valid_attrs: valid_attrs} do
       metadata = %{
         "user_properties" => %{
           "account_type" => "premium",
@@ -451,7 +454,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
         }
       }
 
-      attrs = Map.put(@valid_attrs, :metadata, metadata)
+      attrs = Map.put(valid_attrs, :metadata, metadata)
 
       {:ok, event} = %VisitorEvent{}
       |> VisitorEvent.changeset(attrs)
@@ -464,7 +467,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
 
   describe "performance and bulk operations" do
     @tag :performance
-    test "bulk event insertion", %{session: session} do
+    test "bulk event insertion", %{session: session, valid_attrs: _valid_attrs} do
       events = for i <- 1..1000 do
         %{
           event_id: "evt_bulk_#{i}",
@@ -493,12 +496,12 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
     end
 
     @tag :performance
-    test "concurrent event processing", %{session: session} do
+    test "concurrent event processing", %{session: _session, valid_attrs: valid_attrs} do
       # Simulate multiple concurrent event streams
       tasks = for stream_id <- 1..10 do
         Task.async(fn ->
           for i <- 1..10 do
-            attrs = @valid_attrs
+            attrs = valid_attrs
             |> Map.put(:event_id, "evt_concurrent_#{stream_id}_#{i}")
             |> Map.put(:timestamp, DateTime.utc_now())
 
@@ -525,11 +528,19 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
 
   # Helper functions
 
-  defp create_event(attrs \\ %{}) do
-    merged_attrs = Map.merge(@valid_attrs, %{
-      event_id: "evt_#{System.unique_integer([:positive])}"
-    })
-    |> Map.merge(attrs)
+  defp create_event(session_id, attrs \\ %{}) do
+    base_attrs = %{
+      event_id: "evt_#{System.unique_integer([:positive])}",
+      session_id: session_id,
+      event_type: "pageview",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      page_url: "https://example.com/test",
+      page_path: "/test",
+      page_title: "Test Page",
+      metadata: %{}
+    }
+
+    merged_attrs = Map.merge(base_attrs, attrs)
 
     %VisitorEvent{}
     |> VisitorEvent.changeset(merged_attrs)

@@ -53,27 +53,24 @@ defmodule PrismaticVisitorIntelligence.Context do
         {:ok, session}
 
       {:error, :not_found} ->
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+        fingerprint = attrs[:visitor_fingerprint] || generate_fingerprint(attrs)
         session = %VisitorSession{
-          id: Ecto.UUID.generate(),
           session_id: session_id,
+          fingerprint: fingerprint,
           ip_address: Map.get(attrs, :ip_address),
           user_agent: Map.get(attrs, :user_agent),
-          user_agent_parsed: parse_user_agent(Map.get(attrs, :user_agent)),
+          device_type: detect_device_type(Map.get(attrs, :user_agent)),
           first_seen_at: now,
-          last_seen_at: now,
+          last_activity_at: now,
           page_views: 0,
-          unique_pages: 0,
-          total_time_seconds: 0,
+          total_duration_ms: 0,
           engagement_score: 0.0,
           intent_score: 0.0,
-          status: :active,
+          is_active: true,
           referrer_domain: Map.get(attrs, :referrer_domain),
-          entry_page: Map.get(attrs, :entry_page),
           metadata: %{
-            fingerprint: attrs[:visitor_fingerprint] || generate_fingerprint(attrs),
             is_bot: detect_bot(Map.get(attrs, :user_agent)),
-            device_type: detect_device_type(Map.get(attrs, :user_agent)),
             pages_visited: []
           }
         }
@@ -81,15 +78,6 @@ defmodule PrismaticVisitorIntelligence.Context do
         Cache.put(@cache_table, cache_key, session, ttl: :timer.hours(24))
         {:ok, session}
     end
-  end
-
-  defp parse_user_agent(nil), do: %{}
-  defp parse_user_agent(user_agent) do
-    %{
-      raw: user_agent,
-      is_bot: detect_bot(user_agent),
-      device_type: detect_device_type(user_agent)
-    }
   end
 
   @doc """
@@ -107,12 +95,10 @@ defmodule PrismaticVisitorIntelligence.Context do
     updated_metadata = Map.put(session.metadata || %{}, :pages_visited, updated_pages)
 
     updated_session = %{session |
-      last_seen_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      last_activity_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second),
       page_views: session.page_views + 1,
-      unique_pages: length(updated_pages),
       engagement_score: engagement_score,
       intent_score: intent_score,
-      exit_page: Map.get(event_data, :page_url),
       metadata: updated_metadata
     }
 
@@ -150,7 +136,7 @@ defmodule PrismaticVisitorIntelligence.Context do
     |> Enum.filter(fn session ->
       is_struct(session, VisitorSession) and session.engagement_score >= min_engagement
     end)
-    |> Enum.sort_by(& &1.last_seen_at, {:desc, DateTime})
+    |> Enum.sort_by(& &1.last_activity_at, {:desc, NaiveDateTime})
     |> Enum.take(limit)
   end
 
@@ -209,13 +195,13 @@ defmodule PrismaticVisitorIntelligence.Context do
     base_response = %{
       session_id: session_id,
       visitor: %{
-        fingerprint: Map.get(metadata, :fingerprint),
+        fingerprint: session.fingerprint,
         ip_address: session.ip_address,
         user_agent: session.user_agent,
-        device_type: Map.get(metadata, :device_type, "unknown"),
+        device_type: session.device_type || Map.get(metadata, :device_type, "unknown"),
         is_bot: Map.get(metadata, :is_bot, false),
         first_seen: session.first_seen_at,
-        last_seen: session.last_seen_at,
+        last_seen: session.last_activity_at,
         page_views: session.page_views,
         pages_visited: Map.get(metadata, :pages_visited, [])
       },
@@ -375,9 +361,8 @@ defmodule PrismaticVisitorIntelligence.Context do
         {:ok, company}
 
       {:error, :not_found} ->
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
         company = %CompanyProfile{
-          id: Ecto.UUID.generate(),
           company_id: CompanyProfile.generate_company_id(domain),
           domain: domain,
           name: attrs[:name] || domain,
@@ -424,7 +409,7 @@ defmodule PrismaticVisitorIntelligence.Context do
       |> Enum.filter(fn session ->
         is_struct(session, VisitorSession) and session.company_profile_id == company_id
       end)
-      |> Enum.sort_by(& &1.last_seen_at, {:desc, DateTime})
+      |> Enum.sort_by(& &1.last_activity_at, {:desc, NaiveDateTime})
       |> Enum.take(limit)
       |> Enum.map(&session_to_visitor_summary/1)
 
@@ -439,12 +424,12 @@ defmodule PrismaticVisitorIntelligence.Context do
   @spec get_realtime_analytics(keyword()) :: {:ok, map()}
   def get_realtime_analytics(opts \\ []) do
     time_window = Keyword.get(opts, :time_window, :timer.minutes(30))
-    cutoff = DateTime.add(DateTime.utc_now(), -div(time_window, 1000), :second)
+    cutoff = NaiveDateTime.add(NaiveDateTime.utc_now(), -div(time_window, 1000), :second)
 
     sessions = list_active_sessions(limit: 10000)
 
     active_sessions = Enum.filter(sessions, fn s ->
-      DateTime.compare(s.last_seen_at, cutoff) == :gt
+      NaiveDateTime.compare(s.last_activity_at, cutoff) == :gt
     end)
 
     analytics = %{
@@ -535,7 +520,7 @@ defmodule PrismaticVisitorIntelligence.Context do
       export = %{
         company: company,
         visitors: visitors,
-        exported_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+        exported_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second) |> NaiveDateTime.to_iso8601(),
         format_version: "1.0"
       }
 
@@ -637,11 +622,11 @@ defmodule PrismaticVisitorIntelligence.Context do
     metadata = session.metadata || %{}
     %{
       session_id: session.session_id,
-      fingerprint: Map.get(metadata, :fingerprint),
+      fingerprint: session.fingerprint,
       ip_address: session.ip_address,
-      device_type: Map.get(metadata, :device_type, "unknown"),
+      device_type: session.device_type || Map.get(metadata, :device_type, "unknown"),
       first_seen: session.first_seen_at,
-      last_seen: session.last_seen_at,
+      last_seen: session.last_activity_at,
       page_views: session.page_views,
       engagement_score: session.engagement_score,
       intent_score: session.intent_score,
@@ -760,7 +745,7 @@ defmodule PrismaticVisitorIntelligence.Context do
       sessions = get_all_sessions_from_cache()
       companies = get_all_companies_from_cache()
 
-      active_sessions = Enum.count(sessions, & &1.status == :active)
+      active_sessions = Enum.count(sessions, & &1.is_active == true)
       high_intent = Enum.count(sessions, & &1.intent_score >= 0.6)
       total_page_views = sessions |> Enum.map(& &1.page_views) |> Enum.sum()
       bot_count = sessions |> Enum.count(fn s ->
@@ -771,7 +756,7 @@ defmodule PrismaticVisitorIntelligence.Context do
       # Calculate events per minute (approximation from recent sessions)
       recent_sessions = sessions
         |> Enum.filter(fn s ->
-          DateTime.diff(DateTime.utc_now(), s.last_seen_at, :minute) < 5
+          NaiveDateTime.diff(NaiveDateTime.utc_now(), s.last_activity_at, :minute) < 5
         end)
       events_per_minute = if not Enum.empty?(recent_sessions) do
         (recent_sessions |> Enum.map(& &1.page_views) |> Enum.sum()) / 5.0
@@ -814,7 +799,7 @@ defmodule PrismaticVisitorIntelligence.Context do
     try do
       sessions = get_all_sessions_from_cache()
         |> Enum.filter(& &1.ip_address == ip_address)
-        |> Enum.sort_by(& &1.last_seen_at, {:desc, DateTime})
+        |> Enum.sort_by(& &1.last_activity_at, {:desc, NaiveDateTime})
 
       {:ok, sessions}
     rescue

@@ -1,5 +1,9 @@
 import Config
 
+# Configure Ecto repos
+config :prismatic_visitor_intelligence,
+  ecto_repos: [Prismatic.Repo]
+
 # Reduce concurrency for tests
 config :prismatic_visitor_intelligence, :broadway,
   producer_concurrency: 1,

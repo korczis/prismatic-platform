@@ -1,7 +1,7 @@
 defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine, as: RoleEngine
 
   describe "infer_role/1" do
     test "identifies CEO/President from strategic overview behavior" do

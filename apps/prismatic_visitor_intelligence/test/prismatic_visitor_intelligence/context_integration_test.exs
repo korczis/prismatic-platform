@@ -229,12 +229,13 @@ defmodule PrismaticVisitorIntelligence.ContextIntegrationTest do
   describe "edge cases" do
     test "handles sessions with nil metadata" do
       session = %VisitorSession{
-        id: Ecto.UUID.generate(),
         session_id: "nil_metadata_session",
+        fingerprint: "fp_nil_metadata",
         ip_address: "192.168.1.1",
-        status: :active,
-        first_seen_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        last_seen_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        user_agent: "Mozilla/5.0 Test",
+        is_active: true,
+        first_seen_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second),
+        last_activity_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second),
         page_views: 0,
         engagement_score: 0.0,
         intent_score: 0.0,

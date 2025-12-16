@@ -12,7 +12,7 @@ defmodule PrismaticVisitorIntelligence.Integration.E2EPipelineTest do
   alias PrismaticVisitorIntelligence.{Context, Cache}
   alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
   alias PrismaticVisitorIntelligence.Enrichment.Orchestrator
-  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine, as: RoleEngine
   alias PrismaticVisitorIntelligence.Notifications.SlackClient
   alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, VisitorEvent, CompanyProfile}
 
@@ -321,13 +321,16 @@ defmodule PrismaticVisitorIntelligence.Integration.E2EPipelineTest do
       # Create high-value visitor
       session = %VisitorSession{
         session_id: "slack_test_" <> random_string(12),
+        fingerprint: "fp_slack_test",
+        ip_address: "192.168.1.100",
+        user_agent: "Mozilla/5.0 Test",
         intent_score: 0.85,
         engagement_score: 0.75,
         page_views: 20,
-        total_time_seconds: 1200,
-        metadata: %{
-          company_name: "Test Corp"
-        },
+        total_duration_ms: 1_200_000,
+        first_seen_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second),
+        last_activity_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second),
+        company_name: "Test Corp",
         city: "San Francisco",
         country_code: "US"
       }

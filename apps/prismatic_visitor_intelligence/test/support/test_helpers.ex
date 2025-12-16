@@ -16,12 +16,21 @@ defmodule PrismaticVisitorIntelligence.TestHelpers do
   """
   def setup_test_tables do
     # Ensure cache tables exist - only create if not already created
-    tables = [:visitor_sessions, :visitor_intelligence, :company_profiles, :test]
+    tables = [
+      :visitor_sessions,
+      :visitor_intelligence,
+      :visitor_enrichment_cache,
+      :company_profiles,
+      :ipinfo_cache,
+      :test
+    ]
+
     Enum.each(tables, fn table ->
       if :ets.whereis(table) == :undefined do
         :ets.new(table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true])
       end
     end)
+
     :ok
   end
 
@@ -30,7 +39,14 @@ defmodule PrismaticVisitorIntelligence.TestHelpers do
   """
   def cleanup_test_tables do
     # Clear cache tables
-    [:visitor_sessions, :visitor_intelligence, :company_profiles, :test]
+    [
+      :visitor_sessions,
+      :visitor_intelligence,
+      :visitor_enrichment_cache,
+      :company_profiles,
+      :ipinfo_cache,
+      :test
+    ]
     |> Enum.each(fn table ->
       if :ets.whereis(table) != :undefined do
         :ets.delete_all_objects(table)
@@ -75,6 +91,52 @@ defmodule PrismaticVisitorIntelligence.TestHelpers do
     |> then(fn data ->
       struct(VisitorEvent, data)
     end)
+  end
+
+  @doc """
+  Builds a test visitor session with default values.
+  """
+  def build_session(attrs \\ %{}) do
+    now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+
+    defaults = %{
+      session_id: "sess_" <> random_string(12),
+      fingerprint: "fp_" <> random_string(16),
+      ip_address: random_ip(),
+      user_agent: random_user_agent(),
+      device_type: "desktop",
+      first_seen_at: now,
+      last_activity_at: now,
+      page_views: 0,
+      total_duration_ms: 0,
+      engagement_score: 0.0,
+      intent_score: 0.0,
+      is_active: true,
+      metadata: %{}
+    }
+
+    merged = Map.merge(defaults, attrs)
+    struct(PrismaticVisitorIntelligence.Schemas.VisitorSession, merged)
+  end
+
+  @doc """
+  Builds a test company profile with default values.
+  """
+  def build_company(attrs \\ %{}) do
+    defaults = %{
+      company_id: "comp_" <> random_string(12),
+      domain: "company-#{random_string(6)}.com",
+      name: "Test Company #{:rand.uniform(1000)}",
+      industry: "Technology",
+      employee_count: Enum.random([50, 100, 500, 1000]),
+      revenue_range: "$10M-$50M",
+      lead_score: 0.5,
+      technologies: [],
+      metadata: %{}
+    }
+
+    merged = Map.merge(defaults, attrs)
+    struct(PrismaticVisitorIntelligence.Schemas.CompanyProfile, merged)
   end
 
   @doc """
