@@ -16,8 +16,9 @@ defmodule Prismatic.Repo.Migrations.CreateVisitorIntelligenceTimescaledbSchema d
     end
 
     # 1. Create visitor_sessions hypertable for session tracking
+    # NOTE: Primary key includes first_seen_at for TimescaleDB hypertable compatibility
     create table(:visitor_sessions, primary_key: false) do
-      add :session_id, :uuid, primary_key: true, null: false
+      add :session_id, :uuid, null: false
       add :fingerprint, :string, null: false
       add :visitor_id, :uuid
       add :company_profile_id, :uuid
@@ -77,7 +78,7 @@ defmodule Prismatic.Repo.Migrations.CreateVisitorIntelligenceTimescaledbSchema d
       add :metadata, :jsonb, default: "{}"
       add :tags, {:array, :string}, default: []
 
-      # Session lifecycle
+      # Session lifecycle - first_seen_at is partitioning key for TimescaleDB
       add :first_seen_at, :utc_datetime, null: false
       add :last_activity_at, :utc_datetime, null: false
       add :session_ended_at, :utc_datetime
@@ -85,6 +86,9 @@ defmodule Prismatic.Repo.Migrations.CreateVisitorIntelligenceTimescaledbSchema d
 
       timestamps(type: :utc_datetime)
     end
+
+    # Composite primary key required for TimescaleDB hypertable
+    create unique_index(:visitor_sessions, [:session_id, :first_seen_at], primary: true)
 
     # Create essential indexes for visitor_sessions
     create index(:visitor_sessions, [:fingerprint])
@@ -107,8 +111,9 @@ defmodule Prismatic.Repo.Migrations.CreateVisitorIntelligenceTimescaledbSchema d
     create index(:visitor_sessions, [:intent_classification, :engagement_score])
 
     # 2. Create session_events hypertable for behavioral tracking
+    # NOTE: Primary key includes timestamp for TimescaleDB hypertable compatibility
     create table(:session_events, primary_key: false) do
-      add :event_id, :uuid, primary_key: true, null: false
+      add :event_id, :uuid, null: false
       add :session_id, references(:visitor_sessions, column: :session_id, type: :uuid, on_delete: :delete_all), null: false
       add :visitor_id, :uuid
 
@@ -174,10 +179,13 @@ defmodule Prismatic.Repo.Migrations.CreateVisitorIntelligenceTimescaledbSchema d
       add :custom_properties, :jsonb, default: "{}"
       add :metadata, :jsonb, default: "{}"
 
-      # Timestamp - critical for time-series
+      # Timestamp - critical for time-series and TimescaleDB partitioning key
       add :timestamp, :utc_datetime, null: false
       add :inserted_at, :utc_datetime, null: false
     end
+
+    # Composite primary key required for TimescaleDB hypertable
+    create unique_index(:session_events, [:event_id, :timestamp], primary: true)
 
     # Create essential indexes for session_events
     create index(:session_events, [:session_id])
