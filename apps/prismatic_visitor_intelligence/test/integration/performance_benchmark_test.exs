@@ -113,7 +113,7 @@ defmodule PrismaticVisitorIntelligence.Integration.PerformanceBenchmarkTest do
 
       {time_micros, _} = :timer.tc(fn ->
         Enum.each(sessions, fn session_id ->
-          RoleEngine.infer_visitor_role(session_id)
+          RoleHypothesisEngine.infer_visitor_role(session_id)
         end)
       end)
 
@@ -344,7 +344,7 @@ defmodule PrismaticVisitorIntelligence.Integration.PerformanceBenchmarkTest do
         Context.get_visitor_intelligence(session_id)
 
         # Role inference
-        RoleEngine.infer_visitor_role(session_id)
+        RoleHypothesisEngine.infer_visitor_role(session_id)
       end
 
       final_reductions = Process.info(self(), :reductions) |> elem(1)
@@ -546,23 +546,5 @@ defmodule PrismaticVisitorIntelligence.Integration.PerformanceBenchmarkTest do
     end
   end
 
-  defp random_pages(count \\ 5) do
-    pages = [
-      "/", "/features", "/pricing", "/demo", "/contact",
-      "/docs", "/api", "/blog", "/about", "/careers",
-      "/enterprise", "/solutions", "/case-studies", "/resources"
-    ]
-
-    Enum.take_random(pages, count)
-  end
-
-  defp random_ip do
-    "#{:rand.uniform(255)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}"
-  end
-
-  defp random_string(length) do
-    :crypto.strong_rand_bytes(length)
-    |> Base.url_encode64()
-    |> binary_part(0, length)
-  end
+  # Note: random_ip/0, random_string/1, and random_pages/1 are provided by TestHelpers
 end

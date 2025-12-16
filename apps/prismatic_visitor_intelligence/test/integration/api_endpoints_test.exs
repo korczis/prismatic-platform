@@ -422,13 +422,5 @@ defmodule PrismaticVisitorIntelligence.Integration.APIEndpointsTest do
   end
 
   # Helper functions
-  defp random_ip do
-    "#{:rand.uniform(255)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}.#{:rand.uniform(255)}"
-  end
-
-  defp random_string(length) do
-    :crypto.strong_rand_bytes(length)
-    |> Base.url_encode64()
-    |> binary_part(0, length)
-  end
+  # Note: random_ip/0 and random_string/1 are provided by TestHelpers
 end

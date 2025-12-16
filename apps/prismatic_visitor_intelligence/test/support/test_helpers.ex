@@ -9,15 +9,19 @@ defmodule PrismaticVisitorIntelligence.TestHelpers do
   # import ExUnit.Assertions  # Unused - tests use assertions directly
   import ExUnit.Callbacks, only: [on_exit: 1]
 
-  alias PrismaticVisitorIntelligence.Cache
   alias PrismaticVisitorIntelligence.Schemas.VisitorEvent
 
   @doc """
   Sets up test ETS tables for caching.
   """
   def setup_test_tables do
-    # Ensure cache tables exist
-    Cache.init([])
+    # Ensure cache tables exist - only create if not already created
+    tables = [:visitor_sessions, :visitor_intelligence, :company_profiles, :test]
+    Enum.each(tables, fn table ->
+      if :ets.whereis(table) == :undefined do
+        :ets.new(table, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true])
+      end
+    end)
     :ok
   end
 

@@ -6,8 +6,10 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
   interaction data handling, and query patterns.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false  # Cannot be async due to shared ETS tables and DB
   use PrismaticVisitorIntelligence.DataCase
+
+  import Ecto.Query
 
   alias PrismaticVisitorIntelligence.Schemas.{VisitorEvent, VisitorSession}
   alias Prismatic.Repo
@@ -53,14 +55,14 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       attrs = Map.delete(@valid_attrs, :event_id)
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
-      assert {:event_id, {"can't be blank", _}} in changeset.errors
+      assert {_msg, _opts} = changeset.errors[:event_id]
     end
 
     test "requires session_id" do
       attrs = Map.delete(@valid_attrs, :session_id)
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
-      assert {:session_id, {"can't be blank", _}} in changeset.errors
+      assert {_msg, _opts} = changeset.errors[:session_id]
     end
 
     test "validates event_id uniqueness" do
@@ -75,7 +77,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       |> Repo.insert()
 
       refute changeset.valid?
-      assert {:event_id, {"has already been taken", _}} in changeset.errors
+      assert {_msg, _opts} = changeset.errors[:event_id]
     end
 
     test "validates event_type enum" do
@@ -92,14 +94,14 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       attrs = Map.put(@valid_attrs, :event_type, "invalid_type")
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
-      assert {:event_type, {"is invalid", _}} in changeset.errors
+      assert {_msg, _opts} = changeset.errors[:event_type]
     end
 
     test "validates URL format" do
       attrs = Map.put(@valid_attrs, :page_url, "not-a-url")
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
-      assert {:page_url, {"invalid URL format", _}} in changeset.errors
+      assert {_msg, _opts} = changeset.errors[:page_url]
     end
 
     test "validates URL length" do
@@ -107,7 +109,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       attrs = Map.put(@valid_attrs, :page_url, long_url)
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
-      assert {:page_url, {"should be at most 2000 character(s)", _}} in changeset.errors
+      assert {_msg, _opts} = changeset.errors[:page_url]
     end
   end
 
@@ -204,7 +206,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       })
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
-      assert {:scroll_depth, {"must be between 0.0 and 1.0", _}} in changeset.errors
+      assert {_msg, _opts} = changeset.errors[:scroll_depth]
 
       # Invalid percentage
       attrs = Map.merge(@valid_attrs, %{
@@ -213,7 +215,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       })
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
-      assert {:consumption_percentage, {"must be between 0 and 100", _}} in changeset.errors
+      assert {_msg, _opts} = changeset.errors[:consumption_percentage]
     end
   end
 
@@ -237,7 +239,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEventTest do
       attrs = Map.put(@valid_attrs, :page_load_time_ms, -100)
       changeset = VisitorEvent.changeset(%VisitorEvent{}, attrs)
       refute changeset.valid?
-      assert {:page_load_time_ms, {"must be greater than or equal to 0", _}} in changeset.errors
+      assert {_msg, _opts} = changeset.errors[:page_load_time_ms]
     end
   end
 

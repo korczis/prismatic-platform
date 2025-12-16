@@ -90,6 +90,9 @@ defmodule Prismatic.Repo.Migrations.CreateVisitorIntelligenceTimescaledbSchema d
     # Composite primary key required for TimescaleDB hypertable
     create unique_index(:visitor_sessions, [:session_id, :first_seen_at], primary: true)
 
+    # Unique constraint on session_id alone (required for foreign key references)
+    create unique_index(:visitor_sessions, [:session_id])
+
     # Create essential indexes for visitor_sessions
     create index(:visitor_sessions, [:fingerprint])
     create index(:visitor_sessions, [:visitor_id])
