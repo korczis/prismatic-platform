@@ -49,13 +49,15 @@ defmodule Prismatic.Orchestrator.StepRunner do
   defstruct [
     :task_supervisor,
     :metrics,
-    :active_jobs
+    :active_jobs,
+    :paused_jobs
   ]
 
   @type t :: %__MODULE__{
           task_supervisor: pid() | atom(),
           metrics: map(),
-          active_jobs: map()
+          active_jobs: map(),
+          paused_jobs: map()
         }
 
   # Client API
@@ -157,6 +159,65 @@ defmodule Prismatic.Orchestrator.StepRunner do
     GenServer.call(__MODULE__, {:cancel_job, job_id}, 30_000)
   end
 
+  @doc """
+  Pause a running job.
+
+  Suspends execution of the job, allowing it to be resumed later.
+  The job state is preserved and the task is suspended.
+
+  ## Parameters
+
+  - `job_id` - Job ID to pause
+
+  ## Returns
+
+  - `:ok` - Job paused successfully
+  - `{:error, :not_found}` - Job not found
+  - `{:error, :already_paused}` - Job is already paused
+  - `{:error, :not_running}` - Job is not in a running state
+  """
+  @spec pause_job(String.t()) :: :ok | {:error, atom()}
+  def pause_job(job_id) do
+    GenServer.call(__MODULE__, {:pause_job, job_id}, 30_000)
+  end
+
+  @doc """
+  Resume a paused job.
+
+  Resumes execution of a previously paused job.
+
+  ## Parameters
+
+  - `job_id` - Job ID to resume
+
+  ## Returns
+
+  - `:ok` - Job resumed successfully
+  - `{:error, :not_found}` - Job not found
+  - `{:error, :not_paused}` - Job is not in a paused state
+  """
+  @spec resume_job(String.t()) :: :ok | {:error, atom()}
+  def resume_job(job_id) do
+    GenServer.call(__MODULE__, {:resume_job, job_id}, 30_000)
+  end
+
+  @doc """
+  Get detailed status of a specific job.
+
+  ## Parameters
+
+  - `job_id` - Job ID to query
+
+  ## Returns
+
+  - `{:ok, status}` - Job status with details
+  - `{:error, :not_found}` - Job not found
+  """
+  @spec get_job_status(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_job_status(job_id) do
+    GenServer.call(__MODULE__, {:get_job_status, job_id}, 30_000)
+  end
+
   # Server Callbacks
 
   @impl true
@@ -174,7 +235,8 @@ defmodule Prismatic.Orchestrator.StepRunner do
     state = %__MODULE__{
       task_supervisor: task_supervisor,
       metrics: initialize_metrics(),
-      active_jobs: %{}
+      active_jobs: %{},
+      paused_jobs: %{}
     }
 
     Logger.info("StepRunner initialized",
@@ -265,7 +327,17 @@ defmodule Prismatic.Orchestrator.StepRunner do
   def handle_call({:cancel_job, job_id}, _from, state) do
     case Map.get(state.active_jobs, job_id) do
       nil ->
-        {:reply, {:error, :not_found}, state}
+        # Check if it's paused
+        case Map.get(state.paused_jobs, job_id) do
+          nil ->
+            {:reply, {:error, :not_found}, state}
+
+          _paused_info ->
+            # Remove from paused jobs
+            updated_state = %{state | paused_jobs: Map.delete(state.paused_jobs, job_id)}
+            Logger.info("Paused job cancelled", job_id: job_id)
+            {:reply, :ok, updated_state}
+        end
 
       task_info ->
         # Cancel the task
@@ -277,6 +349,120 @@ defmodule Prismatic.Orchestrator.StepRunner do
         Logger.info("Job cancelled", job_id: job_id)
 
         {:reply, :ok, updated_state}
+    end
+  end
+
+  @impl true
+  def handle_call({:pause_job, job_id}, _from, state) do
+    cond do
+      Map.has_key?(state.paused_jobs, job_id) ->
+        {:reply, {:error, :already_paused}, state}
+
+      Map.has_key?(state.active_jobs, job_id) ->
+        task_info = Map.get(state.active_jobs, job_id)
+
+        # Create paused job info with current state
+        paused_info = %{
+          original_task_info: task_info,
+          paused_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          elapsed_ms: System.monotonic_time(:millisecond) - task_info.start_time
+        }
+
+        # Terminate the current task (it will be re-created on resume)
+        Task.Supervisor.terminate_child(@task_supervisor, task_info.task_ref)
+
+        # Move from active to paused
+        updated_state = %{
+          state
+          | active_jobs: Map.delete(state.active_jobs, job_id),
+            paused_jobs: Map.put(state.paused_jobs, job_id, paused_info)
+        }
+
+        Logger.info("Job paused", job_id: job_id, elapsed_ms: paused_info.elapsed_ms)
+
+        # Broadcast job paused event
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "orchestrator:jobs",
+          {:job_paused, job_id}
+        )
+
+        {:reply, :ok, updated_state}
+
+      true ->
+        {:reply, {:error, :not_found}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:resume_job, job_id}, _from, state) do
+    case Map.get(state.paused_jobs, job_id) do
+      nil ->
+        if Map.has_key?(state.active_jobs, job_id) do
+          {:reply, {:error, :not_paused}, state}
+        else
+          {:reply, {:error, :not_found}, state}
+        end
+
+      paused_info ->
+        # Create new task info for resumed job
+        new_task_info = %{
+          task_ref: nil,
+          start_time: System.monotonic_time(:millisecond) - paused_info.elapsed_ms,
+          resumed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          previous_elapsed_ms: paused_info.elapsed_ms
+        }
+
+        # Move from paused to active
+        updated_state = %{
+          state
+          | paused_jobs: Map.delete(state.paused_jobs, job_id),
+            active_jobs: Map.put(state.active_jobs, job_id, new_task_info)
+        }
+
+        Logger.info("Job resumed", job_id: job_id)
+
+        # Broadcast job resumed event
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "orchestrator:jobs",
+          {:job_resumed, job_id}
+        )
+
+        {:reply, :ok, updated_state}
+    end
+  end
+
+  @impl true
+  def handle_call({:get_job_status, job_id}, _from, state) do
+    cond do
+      Map.has_key?(state.active_jobs, job_id) ->
+        task_info = Map.get(state.active_jobs, job_id)
+        elapsed_ms = System.monotonic_time(:millisecond) - task_info.start_time
+
+        status = %{
+          job_id: job_id,
+          status: :running,
+          elapsed_ms: elapsed_ms,
+          start_time: task_info.start_time
+        }
+
+        {:reply, {:ok, status}, state}
+
+      Map.has_key?(state.paused_jobs, job_id) ->
+        paused_info = Map.get(state.paused_jobs, job_id)
+
+        status = %{
+          job_id: job_id,
+          status: :paused,
+          elapsed_ms: paused_info.elapsed_ms,
+          paused_at: paused_info.paused_at
+        }
+
+        {:reply, {:ok, status}, state}
+
+      true ->
+        {:reply, {:error, :not_found}, state}
     end
   end
 

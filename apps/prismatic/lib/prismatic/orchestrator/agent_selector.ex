@@ -649,19 +649,36 @@ defmodule Prismatic.Orchestrator.AgentSelector do
     end
   end
 
-  # TODO(PLAT-6789): Enhanced agent load monitoring with telemetry needed [priority:medium]
-
   @spec update_agent_load(String.t(), float()) :: :ok | {:error, term()}
   def update_agent_load(agent_id, load_percentage)
       when is_binary(agent_id) and is_float(load_percentage) do
-    # Basic implementation - store load in ETS with safety check
+    # Enhanced agent load monitoring with telemetry
     try do
       ensure_ets_table()
 
+      now = DateTime.utc_now()
+      load_data = %{load: load_percentage, updated_at: now}
+
       :ets.insert(
         :prismatic_agent_selector,
-        {{:agent_load, agent_id}, %{load: load_percentage, updated_at: DateTime.utc_now()}}
+        {{:agent_load, agent_id}, load_data}
       )
+
+      # Emit telemetry event for load monitoring
+      :telemetry.execute(
+        [:prismatic, :agent, :load, :update],
+        %{load_percentage: load_percentage},
+        %{agent_id: agent_id, timestamp: now}
+      )
+
+      # Emit warning telemetry if load is high
+      if load_percentage > 0.8 do
+        :telemetry.execute(
+          [:prismatic, :agent, :load, :warning],
+          %{load_percentage: load_percentage, threshold: 0.8},
+          %{agent_id: agent_id, severity: :high}
+        )
+      end
 
       :ok
     rescue

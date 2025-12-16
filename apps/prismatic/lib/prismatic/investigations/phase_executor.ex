@@ -45,7 +45,8 @@ defmodule Prismatic.Investigations.PhaseExecutor do
   require Logger
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.MCPContextManager
+  alias Prismatic.Investigations.{MCPContextManager, AgentFailureHandler}
+  alias Prismatic.Investigations.ProgressTracker
   alias Prismatic.Agents.Executor
 
   @type run_id :: Ecto.UUID.t()
@@ -93,10 +94,17 @@ defmodule Prismatic.Investigations.PhaseExecutor do
     agents = Map.get(opts, :agents, [:email_intelligence_specialist, :osint_engines_specialist])
 
     try do
-      # Broadcast phase start
+      # Broadcast phase start via MCP and ProgressTracker
       MCPContextManager.broadcast_phase_start(run_id, :osint_collection, %{
         agents: agents,
         identifier: identifier
+      })
+
+      ProgressTracker.broadcast_progress(run_id, %{
+        stage: :gathering,
+        percentage: 10,
+        message: "Starting OSINT collection with #{length(agents)} agents...",
+        metadata: %{agents: agents, identifier: identifier}
       })
 
       # Execute real OSINT agents for data collection
@@ -138,10 +146,17 @@ defmodule Prismatic.Investigations.PhaseExecutor do
         )
         |> Prismatic.Repo.update()
 
-      # Broadcast phase completion
+      # Broadcast phase completion via MCP and ProgressTracker
       MCPContextManager.broadcast_phase_complete(run_id, :osint_collection, %{
         artifacts_collected: length(ir_results),
         agents_completed: agents_active
+      })
+
+      ProgressTracker.broadcast_progress(run_id, %{
+        stage: :gathering,
+        percentage: 35,
+        message: "OSINT collection complete: #{length(ir_results)} artifacts gathered",
+        metadata: %{artifacts_collected: length(ir_results), agents_completed: agents_active}
       })
 
       Logger.info("OSINT collection phase complete: #{length(ir_results)} artifacts collected")
@@ -150,6 +165,13 @@ defmodule Prismatic.Investigations.PhaseExecutor do
     rescue
       error ->
         Logger.error("OSINT collection phase failed: #{inspect(error)}")
+
+        ProgressTracker.broadcast_progress(run_id, %{
+          stage: :failed,
+          percentage: 0,
+          message: "OSINT collection failed: #{inspect(error)}"
+        })
+
         {:error, {:phase_execution_failed, :osint_collection, error}}
     end
   end
@@ -200,10 +222,17 @@ defmodule Prismatic.Investigations.PhaseExecutor do
       ])
 
     try do
-      # Broadcast phase start
+      # Broadcast phase start via MCP and ProgressTracker
       MCPContextManager.broadcast_phase_start(run_id, :ir_analysis, %{
         agents: reasoning_agents,
         osint_artifacts: length(osint_results)
+      })
+
+      ProgressTracker.broadcast_progress(run_id, %{
+        stage: :analyzing,
+        percentage: 40,
+        message: "Starting IR analysis with #{length(reasoning_agents)} reasoning agents...",
+        metadata: %{agents: reasoning_agents, osint_artifacts: length(osint_results)}
       })
 
       # NEW: Analyze OSINT findings with Detection Engine
@@ -265,10 +294,17 @@ defmodule Prismatic.Investigations.PhaseExecutor do
         )
         |> Prismatic.Repo.update()
 
-      # Broadcast phase completion
+      # Broadcast phase completion via MCP and ProgressTracker
       MCPContextManager.broadcast_phase_complete(run_id, :ir_analysis, %{
         analysis_results: length(analysis_results),
         total_artifacts: total_artifacts
+      })
+
+      ProgressTracker.broadcast_progress(run_id, %{
+        stage: :analyzing,
+        percentage: 65,
+        message: "IR analysis complete: #{length(analysis_results)} analyses generated",
+        metadata: %{analysis_results: length(analysis_results), total_artifacts: total_artifacts}
       })
 
       Logger.info("IR analysis phase complete: #{length(analysis_results)} analyses generated")
@@ -277,6 +313,13 @@ defmodule Prismatic.Investigations.PhaseExecutor do
     rescue
       error ->
         Logger.error("IR analysis phase failed: #{inspect(error)}")
+
+        ProgressTracker.broadcast_progress(run_id, %{
+          stage: :failed,
+          percentage: 0,
+          message: "IR analysis failed: #{inspect(error)}"
+        })
+
         {:error, {:phase_execution_failed, :ir_analysis, error}}
     end
   end
@@ -313,9 +356,16 @@ defmodule Prismatic.Investigations.PhaseExecutor do
     Logger.info("Starting quality validation phase for run: #{run_id} (STUBBED FOR MVP)")
 
     try do
-      # Broadcast phase start
+      # Broadcast phase start via MCP and ProgressTracker
       MCPContextManager.broadcast_phase_start(run_id, :quality_validation, %{
         artifacts_to_validate: length(all_results)
+      })
+
+      ProgressTracker.broadcast_progress(run_id, %{
+        stage: :analyzing,
+        percentage: 70,
+        message: "Validating #{length(all_results)} artifacts...",
+        metadata: %{artifacts_to_validate: length(all_results)}
       })
 
       # Update run progress
@@ -335,10 +385,17 @@ defmodule Prismatic.Investigations.PhaseExecutor do
         )
         |> Prismatic.Repo.update()
 
-      # Broadcast phase completion
+      # Broadcast phase completion via MCP and ProgressTracker
       MCPContextManager.broadcast_phase_complete(run_id, :quality_validation, %{
         status: "passed",
         artifacts_validated: length(all_results)
+      })
+
+      ProgressTracker.broadcast_progress(run_id, %{
+        stage: :analyzing,
+        percentage: 85,
+        message: "Validation complete: #{length(all_results)} artifacts validated",
+        metadata: %{validation_status: "passed", artifacts_validated: length(all_results)}
       })
 
       Logger.info("Quality validation phase complete (stub): all artifacts passed")
@@ -348,6 +405,13 @@ defmodule Prismatic.Investigations.PhaseExecutor do
     rescue
       error ->
         Logger.error("Quality validation phase failed: #{inspect(error)}")
+
+        ProgressTracker.broadcast_progress(run_id, %{
+          stage: :failed,
+          percentage: 0,
+          message: "Quality validation failed: #{inspect(error)}"
+        })
+
         {:error, {:phase_execution_failed, :quality_validation, error}}
     end
   end
@@ -389,9 +453,16 @@ defmodule Prismatic.Investigations.PhaseExecutor do
     case_id = Map.get(opts, :case_id)
 
     try do
-      # Broadcast phase start
+      # Broadcast phase start via MCP and ProgressTracker
       MCPContextManager.broadcast_phase_start(run_id, :report_synthesis, %{
         total_artifacts: length(all_results)
+      })
+
+      ProgressTracker.broadcast_progress(run_id, %{
+        stage: :reporting,
+        percentage: 87,
+        message: "Starting report synthesis from #{length(all_results)} artifacts...",
+        metadata: %{total_artifacts: length(all_results)}
       })
 
       # Fetch fresh IRResults from database (in case all_results is stale)
@@ -426,10 +497,17 @@ defmodule Prismatic.Investigations.PhaseExecutor do
                 )
                 |> Prismatic.Repo.update()
 
-              # Broadcast phase completion
+              # Broadcast phase completion via MCP and ProgressTracker
               MCPContextManager.broadcast_phase_complete(run_id, :report_synthesis, %{
                 report_id: report.id,
                 summary_length: String.length(report.summary)
+              })
+
+              ProgressTracker.broadcast_progress(run_id, %{
+                stage: :reporting,
+                percentage: 95,
+                message: "Report generated successfully",
+                metadata: %{report_id: report.id, summary_length: String.length(report.summary)}
               })
 
               Logger.info("Report synthesis phase complete: report #{report.id}")
@@ -438,16 +516,37 @@ defmodule Prismatic.Investigations.PhaseExecutor do
 
             {:error, changeset} ->
               Logger.error("Failed to create EpistemicReport: #{inspect(changeset.errors)}")
+
+              ProgressTracker.broadcast_progress(run_id, %{
+                stage: :failed,
+                percentage: 0,
+                message: "Report creation failed"
+              })
+
               {:error, {:report_creation_failed, changeset}}
           end
 
         {:error, reason} ->
           Logger.error("Report synthesis failed: #{inspect(reason)}")
+
+          ProgressTracker.broadcast_progress(run_id, %{
+            stage: :failed,
+            percentage: 0,
+            message: "Report synthesis failed: #{inspect(reason)}"
+          })
+
           {:error, {:report_synthesis_failed, reason}}
       end
     rescue
       error ->
         Logger.error("Report synthesis phase failed: #{inspect(error)}")
+
+        ProgressTracker.broadcast_progress(run_id, %{
+          stage: :failed,
+          percentage: 0,
+          message: "Report synthesis phase failed: #{inspect(error)}"
+        })
+
         {:error, {:phase_execution_failed, :report_synthesis, error}}
     end
   end
@@ -481,6 +580,13 @@ defmodule Prismatic.Investigations.PhaseExecutor do
   def execute_full_pipeline(run_id, opts) do
     Logger.info("Executing full epistemic pipeline for run: #{run_id}")
 
+    # Broadcast pipeline start
+    ProgressTracker.broadcast_progress(run_id, %{
+      stage: :initializing,
+      percentage: 0,
+      message: "Starting epistemic investigation pipeline..."
+    })
+
     with {:ok, osint_results} <- execute_osint_collection(run_id, opts),
          {:ok, analysis_results} <-
            execute_ir_analysis(run_id, osint_results, opts),
@@ -488,10 +594,18 @@ defmodule Prismatic.Investigations.PhaseExecutor do
          {:ok, _validation} <- execute_quality_validation(run_id, all_results, opts),
          {:ok, report} <- execute_report_synthesis(run_id, all_results, opts) do
       Logger.info("Full pipeline complete for run #{run_id}: report #{report.id}")
+
+      # Broadcast completion
+      ProgressTracker.broadcast_completion(run_id, true, "Investigation completed successfully")
+
       {:ok, report}
     else
       {:error, reason} = error ->
         Logger.error("Pipeline failed at phase: #{inspect(reason)}")
+
+        # Broadcast failure
+        ProgressTracker.broadcast_completion(run_id, false, "Pipeline failed: #{inspect(reason)}")
+
         error
     end
   end

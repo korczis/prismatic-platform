@@ -857,17 +857,92 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
 
   @doc false
   @spec apply_events_to_jobs(map(), [Event.t()]) :: {:ok, [Job.t()]} | {:error, term()}
-  defp apply_events_to_jobs(_snapshot_jobs, _events) do
-    # TODO(PLAT-13020): Apply job events to snapshot jobs [priority:low]
-    {:ok, []}
+  defp apply_events_to_jobs(snapshot_jobs, events) when is_map(snapshot_jobs) do
+    try do
+      # Filter job-related events
+      job_events = Enum.filter(events, &job_event?/1)
+
+      # Group events by job_id
+      events_by_job = group_events_by_job(job_events)
+
+      # Apply updates to existing snapshot jobs or create new ones
+      updated_jobs =
+        events_by_job
+        |> Enum.map(fn {job_id, job_events} ->
+          case Map.get(snapshot_jobs, job_id) do
+            nil ->
+              # New job created after snapshot, reconstruct from events
+              session_id = extract_session_id_from_events(job_events)
+              build_single_job(job_id, job_events, session_id)
+
+            existing_job ->
+              # Apply incremental updates to snapshot job
+              sorted_events = Enum.sort_by(job_events, &get_event_sequence/1)
+              apply_job_updates(existing_job, sorted_events)
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+
+      # Include snapshot jobs that weren't modified
+      snapshot_only_jobs =
+        snapshot_jobs
+        |> Map.keys()
+        |> Enum.reject(&Map.has_key?(events_by_job, &1))
+        |> Enum.map(&Map.get(snapshot_jobs, &1))
+
+      all_jobs = updated_jobs ++ snapshot_only_jobs
+      sorted_jobs = Enum.sort_by(all_jobs, & &1.seq)
+
+      {:ok, sorted_jobs}
+    rescue
+      error ->
+        {:error, {:job_event_application_failed, error}}
+    end
+  end
+
+  @doc false
+  @spec extract_session_id_from_events([Event.t()]) :: String.t() | nil
+  defp extract_session_id_from_events([]), do: nil
+
+  defp extract_session_id_from_events([event | _rest]) do
+    metadata = event.metadata
+    Map.get(metadata, :session_id, Map.get(metadata, "session_id"))
   end
 
   @doc false
   @spec apply_events_to_artifacts(map(), [Event.t()]) ::
           {:ok, [Artifact.t()]} | {:error, term()}
-  defp apply_events_to_artifacts(_snapshot_artifacts, _events) do
-    # TODO(PLAT-13021): Apply artifact events to snapshot artifacts [priority:low]
-    {:ok, []}
+  defp apply_events_to_artifacts(snapshot_artifacts, events) when is_map(snapshot_artifacts) do
+    try do
+      # Filter artifact-related events
+      artifact_events =
+        events
+        |> Enum.filter(&artifact_event?/1)
+        |> Enum.sort_by(&get_event_sequence/1)
+
+      # Create new artifacts from events
+      new_artifacts = build_artifacts_from_events(artifact_events)
+
+      # Combine snapshot artifacts with new ones
+      snapshot_artifact_list = Map.values(snapshot_artifacts)
+      all_artifacts = snapshot_artifact_list ++ new_artifacts
+
+      # Remove duplicates (prefer newer artifacts from events)
+      artifact_map =
+        all_artifacts
+        |> Enum.map(fn artifact -> {artifact.id, artifact} end)
+        |> Map.new()
+
+      final_artifacts =
+        artifact_map
+        |> Map.values()
+        |> Enum.sort_by(& &1.seq)
+
+      {:ok, final_artifacts}
+    rescue
+      error ->
+        {:error, {:artifact_event_application_failed, error}}
+    end
   end
 
   # ============================================================================
@@ -913,16 +988,309 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
 
   @doc false
   @spec verify_uuid_consistency(replay_result(), replay_result()) :: boolean()
-  defp verify_uuid_consistency(_original, _replayed) do
-    # TODO(PLAT-13022): Verify deterministic UUID generation [priority:low]
-    true
+  defp verify_uuid_consistency(original, replayed) do
+    alias Prismatic.Orchestrator.DeterministicUUID
+
+    try do
+      # Verify session UUID consistency
+      session_consistent =
+        if original.session.id == replayed.session.id do
+          # Verify session UUID is deterministic
+          expected_uuid =
+            DeterministicUUID.session_uuid(
+              original.session.request || %{},
+              original.session.created_at
+            )
+
+          original.session.id == expected_uuid
+        else
+          false
+        end
+
+      # Verify job UUID consistency
+      jobs_consistent =
+        original.jobs
+        |> Enum.zip(replayed.jobs)
+        |> Enum.all?(fn {orig_job, repl_job} ->
+          if orig_job.id == repl_job.id do
+            # Verify job UUID is deterministic
+            expected_uuid =
+              DeterministicUUID.job_uuid(
+                orig_job.session_id,
+                orig_job.seq,
+                orig_job.payload || %{},
+                orig_job.created_at
+              )
+
+            orig_job.id == expected_uuid
+          else
+            false
+          end
+        end)
+
+      # Verify artifact UUID consistency
+      artifacts_consistent =
+        original.artifacts
+        |> Enum.zip(replayed.artifacts)
+        |> Enum.all?(fn {orig_artifact, repl_artifact} ->
+          if orig_artifact.id == repl_artifact.id do
+            # Verify artifact UUID is deterministic
+            expected_uuid =
+              DeterministicUUID.artifact_uuid(
+                orig_artifact.job_id,
+                orig_artifact.seq,
+                orig_artifact.data || %{},
+                orig_artifact.created_at
+              )
+
+            orig_artifact.id == expected_uuid
+          else
+            false
+          end
+        end)
+
+      session_consistent and jobs_consistent and artifacts_consistent
+    rescue
+      error ->
+        Logger.warning("UUID consistency verification failed: #{inspect(error)}")
+        false
+    end
   end
 
   @doc false
   @spec collect_differences(replay_result(), replay_result()) :: [term()]
-  defp collect_differences(_original, _replayed) do
-    # TODO(PLAT-13023): Collect detailed differences for replay verification [priority:low]
-    []
+  defp collect_differences(original, replayed) do
+    differences = []
+
+    # Collect session differences
+    differences =
+      if original.session.id != replayed.session.id do
+        [
+          {:session_id_mismatch,
+           %{original: original.session.id, replayed: replayed.session.id}}
+          | differences
+        ]
+      else
+        differences
+      end
+
+    differences =
+      if original.session.status != replayed.session.status do
+        [
+          {:session_status_mismatch,
+           %{original: original.session.status, replayed: replayed.session.status}}
+          | differences
+        ]
+      else
+        differences
+      end
+
+    # Collect job differences
+    differences =
+      if length(original.jobs) != length(replayed.jobs) do
+        [
+          {:job_count_mismatch,
+           %{original: length(original.jobs), replayed: length(replayed.jobs)}}
+          | differences
+        ]
+      else
+        differences
+      end
+
+    # Compare individual jobs
+    job_diffs =
+      original.jobs
+      |> Enum.zip(replayed.jobs)
+      |> Enum.with_index()
+      |> Enum.flat_map(fn {{orig_job, repl_job}, index} ->
+        collect_job_differences(orig_job, repl_job, index)
+      end)
+
+    differences = differences ++ job_diffs
+
+    # Collect artifact differences
+    differences =
+      if length(original.artifacts) != length(replayed.artifacts) do
+        [
+          {:artifact_count_mismatch,
+           %{original: length(original.artifacts), replayed: length(replayed.artifacts)}}
+          | differences
+        ]
+      else
+        differences
+      end
+
+    # Compare individual artifacts
+    artifact_diffs =
+      original.artifacts
+      |> Enum.zip(replayed.artifacts)
+      |> Enum.with_index()
+      |> Enum.flat_map(fn {{orig_artifact, repl_artifact}, index} ->
+        collect_artifact_differences(orig_artifact, repl_artifact, index)
+      end)
+
+    differences = differences ++ artifact_diffs
+
+    # Collect metadata differences
+    metadata_diffs = collect_metadata_differences(original.metadata, replayed.metadata)
+    differences = differences ++ metadata_diffs
+
+    differences
+  end
+
+  @doc false
+  @spec collect_job_differences(Job.t(), Job.t(), non_neg_integer()) :: [term()]
+  defp collect_job_differences(orig_job, repl_job, index) do
+    diffs = []
+
+    diffs =
+      if orig_job.id != repl_job.id do
+        [{:job_id_mismatch, %{index: index, original: orig_job.id, replayed: repl_job.id}} | diffs]
+      else
+        diffs
+      end
+
+    diffs =
+      if orig_job.status != repl_job.status do
+        [
+          {:job_status_mismatch,
+           %{index: index, job_id: orig_job.id, original: orig_job.status, replayed: repl_job.status}}
+          | diffs
+        ]
+      else
+        diffs
+      end
+
+    diffs =
+      if orig_job.type != repl_job.type do
+        [
+          {:job_type_mismatch,
+           %{index: index, job_id: orig_job.id, original: orig_job.type, replayed: repl_job.type}}
+          | diffs
+        ]
+      else
+        diffs
+      end
+
+    diffs =
+      if orig_job.seq != repl_job.seq do
+        [
+          {:job_seq_mismatch,
+           %{index: index, job_id: orig_job.id, original: orig_job.seq, replayed: repl_job.seq}}
+          | diffs
+        ]
+      else
+        diffs
+      end
+
+    diffs
+  end
+
+  @doc false
+  @spec collect_artifact_differences(Artifact.t(), Artifact.t(), non_neg_integer()) :: [term()]
+  defp collect_artifact_differences(orig_artifact, repl_artifact, index) do
+    diffs = []
+
+    diffs =
+      if orig_artifact.id != repl_artifact.id do
+        [
+          {:artifact_id_mismatch,
+           %{index: index, original: orig_artifact.id, replayed: repl_artifact.id}}
+          | diffs
+        ]
+      else
+        diffs
+      end
+
+    diffs =
+      if orig_artifact.type != repl_artifact.type do
+        [
+          {:artifact_type_mismatch,
+           %{
+             index: index,
+             artifact_id: orig_artifact.id,
+             original: orig_artifact.type,
+             replayed: repl_artifact.type
+           }}
+          | diffs
+        ]
+      else
+        diffs
+      end
+
+    diffs =
+      if orig_artifact.seq != repl_artifact.seq do
+        [
+          {:artifact_seq_mismatch,
+           %{
+             index: index,
+             artifact_id: orig_artifact.id,
+             original: orig_artifact.seq,
+             replayed: repl_artifact.seq
+           }}
+          | diffs
+        ]
+      else
+        diffs
+      end
+
+    # Compare data checksums for efficiency
+    orig_checksum = calculate_artifact_checksum(orig_artifact)
+    repl_checksum = calculate_artifact_checksum(repl_artifact)
+
+    diffs =
+      if orig_checksum != repl_checksum do
+        [
+          {:artifact_data_mismatch,
+           %{
+             index: index,
+             artifact_id: orig_artifact.id,
+             original_checksum: orig_checksum,
+             replayed_checksum: repl_checksum
+           }}
+          | diffs
+        ]
+      else
+        diffs
+      end
+
+    diffs
+  end
+
+  @doc false
+  @spec collect_metadata_differences(map(), map()) :: [term()]
+  defp collect_metadata_differences(orig_metadata, repl_metadata) do
+    diffs = []
+
+    diffs =
+      if Map.get(orig_metadata, :event_count) != Map.get(repl_metadata, :event_count) do
+        [
+          {:metadata_event_count_mismatch,
+           %{
+             original: Map.get(orig_metadata, :event_count),
+             replayed: Map.get(repl_metadata, :event_count)
+           }}
+          | diffs
+        ]
+      else
+        diffs
+      end
+
+    diffs =
+      if Map.get(orig_metadata, :snapshot_used) != Map.get(repl_metadata, :snapshot_used) do
+        [
+          {:metadata_snapshot_used_mismatch,
+           %{
+             original: Map.get(orig_metadata, :snapshot_used),
+             replayed: Map.get(repl_metadata, :snapshot_used)
+           }}
+          | diffs
+        ]
+      else
+        diffs
+      end
+
+    diffs
   end
 
   # ============================================================================

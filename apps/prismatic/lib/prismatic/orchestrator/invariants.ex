@@ -354,8 +354,7 @@ defmodule Prismatic.Orchestrator.Invariants do
   end
 
   defp validate_orchestration_invariants(data, opts) do
-    # TODO(PLAT-12085): Enhanced orchestration-level validation needed [priority:medium]
-    # Basic implementation for common validation checks
+    # Enhanced orchestration-level validation with cross-cutting concerns
 
     with :ok <- validate_resource_constraints(data, opts),
          :ok <- validate_timeline_consistency(data, opts),
@@ -366,19 +365,82 @@ defmodule Prismatic.Orchestrator.Invariants do
     end
   end
 
-  defp validate_resource_constraints(_data, _opts) do
-    # Basic resource constraint validation
-    :ok
+  defp validate_resource_constraints(data, _opts) do
+    # Validate resource constraints for orchestration
+    cond do
+      # Check max concurrent agents
+      Map.get(data, :concurrent_agents, 0) > Map.get(data, :max_concurrent_agents, 100) ->
+        {:error, :max_concurrent_agents_exceeded}
+
+      # Check memory limit
+      Map.get(data, :memory_usage_mb, 0) > Map.get(data, :memory_limit_mb, 4096) ->
+        {:error, :memory_limit_exceeded}
+
+      # Check task queue depth
+      Map.get(data, :pending_tasks, 0) > Map.get(data, :max_queue_depth, 10_000) ->
+        {:error, :task_queue_overflow}
+
+      true ->
+        :ok
+    end
   end
 
-  defp validate_timeline_consistency(_data, _opts) do
-    # Basic timeline consistency validation
-    :ok
+  defp validate_timeline_consistency(data, _opts) do
+    # Validate timeline consistency for events
+    case Map.get(data, :events) do
+      nil ->
+        :ok
+
+      events when is_list(events) ->
+        # Verify events are in chronological order
+        timestamps =
+          events
+          |> Enum.map(&Map.get(&1, :timestamp))
+          |> Enum.reject(&is_nil/1)
+
+        if Enum.sort(timestamps, DateTime) == timestamps do
+          :ok
+        else
+          {:error, :timeline_out_of_order}
+        end
+
+      _ ->
+        :ok
+    end
   end
 
-  defp validate_event_ordering(_data, _opts) do
-    # Basic event ordering validation
-    :ok
+  defp validate_event_ordering(data, _opts) do
+    # Validate event dependency ordering
+    case Map.get(data, :events) do
+      nil ->
+        :ok
+
+      events when is_list(events) ->
+        # Build dependency graph and check for cycles
+        deps =
+          events
+          |> Enum.map(fn event ->
+            {Map.get(event, :id), Map.get(event, :depends_on, [])}
+          end)
+          |> Map.new()
+
+        event_ids = Map.keys(deps)
+
+        # Check all dependencies reference existing events
+        invalid_deps =
+          deps
+          |> Enum.flat_map(fn {_id, dep_list} -> dep_list end)
+          |> Enum.reject(&(&1 in event_ids))
+
+        if Enum.empty?(invalid_deps) do
+          :ok
+        else
+          {:error, {:invalid_dependencies, invalid_deps}}
+        end
+
+      _ ->
+        :ok
+    end
   end
 
   defp validate_complete_pipeline_invariants(data, opts) do

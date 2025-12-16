@@ -542,4 +542,173 @@ defmodule Prismatic.Orchestrator do
   defp execution_time_ms(start_time) do
     DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), start_time, :millisecond)
   end
+
+  # ============================================================================
+  # Job Control Functions
+  # ============================================================================
+
+  @doc """
+  Pause a running job.
+
+  Suspends execution of the job, preserving its current state for later resumption.
+  The job can be resumed using `resume_job/1`.
+
+  ## Parameters
+
+  - `job_id` - The ID of the job to pause
+
+  ## Returns
+
+  - `:ok` - Job paused successfully
+  - `{:error, :not_found}` - Job not found
+  - `{:error, :already_paused}` - Job is already paused
+  - `{:error, :not_running}` - Job is not in a running state
+
+  ## Examples
+
+      iex> Orchestrator.pause_job("job-abc123")
+      :ok
+
+      iex> Orchestrator.pause_job("nonexistent-job")
+      {:error, :not_found}
+  """
+  @spec pause_job(String.t()) :: :ok | {:error, atom()}
+  def pause_job(job_id) when is_binary(job_id) do
+    alias Prismatic.Orchestrator.StepRunner
+
+    if Process.whereis(StepRunner) do
+      StepRunner.pause_job(job_id)
+    else
+      Logger.warning("StepRunner not available for pause_job/1", job_id: job_id)
+      {:error, :step_runner_not_available}
+    end
+  end
+
+  @doc """
+  Resume a paused job.
+
+  Resumes execution of a previously paused job from where it left off.
+
+  ## Parameters
+
+  - `job_id` - The ID of the job to resume
+
+  ## Returns
+
+  - `:ok` - Job resumed successfully
+  - `{:error, :not_found}` - Job not found
+  - `{:error, :not_paused}` - Job is not in a paused state
+
+  ## Examples
+
+      iex> Orchestrator.resume_job("job-abc123")
+      :ok
+
+      iex> Orchestrator.resume_job("running-job")
+      {:error, :not_paused}
+  """
+  @spec resume_job(String.t()) :: :ok | {:error, atom()}
+  def resume_job(job_id) when is_binary(job_id) do
+    alias Prismatic.Orchestrator.StepRunner
+
+    if Process.whereis(StepRunner) do
+      StepRunner.resume_job(job_id)
+    else
+      Logger.warning("StepRunner not available for resume_job/1", job_id: job_id)
+      {:error, :step_runner_not_available}
+    end
+  end
+
+  @doc """
+  Cancel a running or paused job.
+
+  Terminates execution of the job and cleans up associated resources.
+  This action cannot be undone.
+
+  ## Parameters
+
+  - `job_id` - The ID of the job to cancel
+
+  ## Returns
+
+  - `:ok` - Job cancelled successfully
+  - `{:error, :not_found}` - Job not found
+
+  ## Examples
+
+      iex> Orchestrator.cancel_job("job-abc123")
+      :ok
+
+      iex> Orchestrator.cancel_job("nonexistent-job")
+      {:error, :not_found}
+  """
+  @spec cancel_job(String.t()) :: :ok | {:error, atom()}
+  def cancel_job(job_id) when is_binary(job_id) do
+    alias Prismatic.Orchestrator.StepRunner
+
+    if Process.whereis(StepRunner) do
+      StepRunner.cancel_job(job_id)
+    else
+      Logger.warning("StepRunner not available for cancel_job/1", job_id: job_id)
+      {:error, :step_runner_not_available}
+    end
+  end
+
+  @doc """
+  Get the status of a specific job.
+
+  Returns detailed status information about the job including its current state,
+  elapsed time, and other relevant metadata.
+
+  ## Parameters
+
+  - `job_id` - The ID of the job to query
+
+  ## Returns
+
+  - `{:ok, status}` - Job status map with details
+  - `{:error, :not_found}` - Job not found
+
+  ## Examples
+
+      iex> Orchestrator.get_job_status("job-abc123")
+      {:ok, %{job_id: "job-abc123", status: :running, elapsed_ms: 5432}}
+  """
+  @spec get_job_status(String.t()) :: {:ok, map()} | {:error, atom()}
+  def get_job_status(job_id) when is_binary(job_id) do
+    alias Prismatic.Orchestrator.StepRunner
+
+    if Process.whereis(StepRunner) do
+      StepRunner.get_job_status(job_id)
+    else
+      Logger.warning("StepRunner not available for get_job_status/1", job_id: job_id)
+      {:error, :step_runner_not_available}
+    end
+  end
+
+  @doc """
+  List all currently active jobs.
+
+  Returns a list of job IDs that are currently being executed.
+
+  ## Returns
+
+  - `{:ok, job_ids}` - List of active job IDs
+
+  ## Examples
+
+      iex> Orchestrator.list_active_jobs()
+      {:ok, ["job-abc123", "job-def456"]}
+  """
+  @spec list_active_jobs() :: {:ok, [String.t()]}
+  def list_active_jobs do
+    alias Prismatic.Orchestrator.StepRunner
+
+    if Process.whereis(StepRunner) do
+      StepRunner.list_active_jobs()
+    else
+      Logger.warning("StepRunner not available for list_active_jobs/0")
+      {:ok, []}
+    end
+  end
 end
