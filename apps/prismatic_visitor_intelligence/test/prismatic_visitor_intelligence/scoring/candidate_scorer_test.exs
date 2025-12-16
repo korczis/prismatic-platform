@@ -365,6 +365,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorerTest do
         candidate_id: "report_123",
         composite_score: 0.85,
         confidence_level: :high,
+        epistemic_confidence: 0.85,
         factor_scores: %{
           role_inference: 0.9,
           experience: 0.85,
