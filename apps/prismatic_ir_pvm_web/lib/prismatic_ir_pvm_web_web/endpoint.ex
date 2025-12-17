@@ -5,7 +5,7 @@ defmodule PrismaticIrPvmWebWeb.Endpoint do
   This app appears to be a skeleton/incomplete Phoenix application.
   Creating minimal endpoint to allow tests to run.
 
-  TODO: Fully implement this Phoenix application or remove it from the umbrella.
+  TODO(2025-12-17): Fully implement this Phoenix application or remove it from the umbrella. [priority:low]
   """
 
   use Phoenix.Endpoint, otp_app: :prismatic_ir_pvm_web

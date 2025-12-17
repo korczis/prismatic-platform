@@ -1,0 +1,48 @@
+version: "1.0.0"
+engine: "turbo-intelligence-specialist"
+
+timeouts:
+  flash:
+    target: 30000
+    hard_limit: 60000
+  rapid:
+    target: 120000
+    hard_limit: 180000
+  normal:
+    target: 240000
+    hard_limit: 300000
+
+trends:
+  enabled: true
+  cache_ttl_hours: 24
+  max_searches_per_run: 5
+  relevance_threshold: 0.7
+
+patterns:
+  enabled: true
+  min_effectiveness: 0.5
+  prune_after_days: 30
+
+learning:
+  enabled: true
+  effectiveness_decay: 0.95
+
+chaining:
+  auto:
+    enabled: true
+    impact_threshold: 0.7
+    default_flags: "--scope=local --mode=stabilize --iter=1"
+  evolve:
+    enabled: true
+    cross_domain_threshold: 0.6
+    default_flags: "plan --scope=affected_domains"
+
+integration:
+  seadf:
+    enabled: true
+    share_patterns: true
+  mcp:
+    topics:
+      - "mcp:turbo:execution"
+      - "mcp:turbo:trends"
+      - "mcp:turbo:learning"
