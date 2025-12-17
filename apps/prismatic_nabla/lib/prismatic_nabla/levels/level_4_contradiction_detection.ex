@@ -6,28 +6,104 @@ defmodule PrismaticNabla.Levels.ContradictionDetection do
   Critical: Contradictions are preserved as evidence (Axiom 2),
   not hidden or averaged away.
 
+  ## Overview
+
+  Contradiction Detection is where NABLA's epistemic discipline becomes most
+  visible. Unlike systems that average away conflicts, NABLA treats every
+  contradiction as valuable information about the complexity of the world.
+
+  ## CRITICAL DESIGN PRINCIPLE (AXIOM 2)
+
+  ```
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  CONTRADICTION IS EVIDENCE.                                     │
+  │                                                                 │
+  │  When beliefs conflict:                                         │
+  │  - DO NOT average them                                          │
+  │  - DO NOT hide the weaker one                                   │
+  │  - DO NOT force resolution                                      │
+  │                                                                 │
+  │  Instead: PRESERVE the contradiction as valuable data.          │
+  │  Contradictions reveal complexity we must not ignore.           │
+  └─────────────────────────────────────────────────────────────────┘
+  ```
+
   ## Core Functions
 
-  - Logical contradiction detection
-  - Semantic inconsistency identification
-  - Temporal contradiction tracking
-  - Contradiction severity assessment
-
-  ## Axiom 2: Contradiction is Evidence
-
-  This level implements the critical principle that contradictions
-  are valuable signals, not noise to be eliminated. We:
-  - Preserve all contradictions
-  - Track their severity and context
-  - Use them to inform confidence adjustments
-  - Never average or hide conflicting beliefs
+  | Function | Description | Output |
+  |----------|-------------|--------|
+  | **Logical Detection** | P and NOT P | :logical contradiction |
+  | **Semantic Detection** | Incompatible predicates | :semantic contradiction |
+  | **Temporal Detection** | Same subject, different values over time | :temporal contradiction |
+  | **Value Detection** | Conflicting normative claims | :value contradiction |
+  | **Severity Assessment** | Weight by confidence product | :critical/:high/:medium/:low |
 
   ## Contradiction Types
 
-  - **Logical**: Direct P and NOT P
-  - **Semantic**: Incompatible predicates
-  - **Temporal**: Beliefs inconsistent over time
-  - **Value**: Conflicting normative claims
+  | Type | Detection Pattern | Example | Severity Weight |
+  |------|-------------------|---------|-----------------|
+  | **Logical** | Same subject/predicate, opposite value | "X is true" vs "X is false" | 1.0 |
+  | **Semantic** | Incompatible predicates (alive/dead) | "X is alive" vs "X is dead" | 0.8 |
+  | **Temporal** | Same subject, different values, time gap | "X was A at t1" vs "X was B at t2" | 0.6 |
+  | **Value** | Opposing normative claims | "X should Y" vs "X should not Y" | 0.7 |
+
+  ## Severity Calculation
+
+  ```
+  confidence_product = confidence_a * confidence_b
+  severity_score = confidence_product * type_weight
+
+  | Score Range | Severity |
+  |-------------|----------|
+  | > 0.7       | :critical |
+  | > 0.5       | :high     |
+  | > 0.3       | :medium   |
+  | <= 0.3      | :low      |
+  ```
+
+  ## Usage Example
+
+      # Detect contradictions in beliefs
+      iex> beliefs = [belief_a, belief_b]
+      iex> {:ok, result} = ContradictionDetection.process(%{beliefs: beliefs}, %{})
+      iex> result.contradiction_count
+      1
+      iex> hd(result.contradictions).type
+      :logical
+
+      # Check consistency score
+      iex> result.consistency_score
+      0.85
+
+  ## Cross-References
+
+  - `PrismaticNabla.Levels.EmotionalModulation` - Level 3, provides beliefs
+  - `PrismaticNabla.Levels.SocialInference` - Level 5, uses contradiction data
+  - `PrismaticNabla.Axioms` - Axiom 2 implemented here
+  - `PrismaticNabla.TrinityGate` - Uses contradiction density in Layer 2
+  - `PrismaticNabla.Confidence` - Contradiction density factor
+
+  ## Output Schema
+
+  ```elixir
+  {:ok, %{
+    beliefs: [...],                    # Annotated with contradictions
+    contradictions: [%{
+      belief_a_id: "bel-...",
+      belief_b_id: "bel-...",
+      type: :logical,
+      severity: :high,
+      confidence_a: 0.8,
+      confidence_b: 0.7,
+      detected_at: ~U[...]
+    }, ...],
+    contradiction_count: 3,
+    consistency_score: 0.75,           # 1.0 = no contradictions
+    contradiction_types: %{logical: 2, semantic: 1}
+  }}
+  ```
+
+  See: NABLA-Infinity Architecture Specification, Section 1.4 (Contradiction Detection)
   """
 
   @behaviour PrismaticNabla.Levels.LevelBehaviour

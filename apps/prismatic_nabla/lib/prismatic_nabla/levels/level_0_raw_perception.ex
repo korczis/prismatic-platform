@@ -6,26 +6,99 @@ defmodule PrismaticNabla.Levels.RawPerception do
   sensory data before semantic encoding. This is the entry point for
   all external stimuli into the NABLA-Infinity framework.
 
+  ## Overview
+
+  Raw Perception is the first processing level in the NABLA hierarchy. It receives
+  unstructured input (binary data, text, structures) and converts it into normalized
+  signals that higher levels can process. No interpretation happens here - only
+  extraction and normalization.
+
+  ## CRITICAL DESIGN PRINCIPLE
+
+  ```
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  Level 0 does NOT interpret. Level 0 EXTRACTS.                  │
+  │                                                                 │
+  │  Input: Raw binary, text, or structured data                    │
+  │  Output: Normalized signals with modality tags                  │
+  │                                                                 │
+  │  No beliefs formed here. No conclusions drawn.                  │
+  │  Just clean signal extraction with timestamps.                  │
+  └─────────────────────────────────────────────────────────────────┘
+  ```
+
   ## Responsibilities
-  - Sensory data processing
-  - Pre-semantic encoding
-  - Multi-modal input normalization
-  - Signal extraction from raw data
+
+  | Function | Description | Axiom Enforced |
+  |----------|-------------|----------------|
+  | **Modality Detection** | Classify input type | None (pre-axiom) |
+  | **Normalization** | Convert to standard format | None |
+  | **Signal Extraction** | Extract atomic signals | Axiom 4 (timestamps) |
+  | **Encoding** | Package for Level 1 | None |
 
   ## Modalities Supported
-  - Visual (images, video frames)
-  - Textual (raw text, tokens)
-  - Auditory (audio features)
-  - Structured (JSON, XML, data structures)
-  - Temporal (time-series, sequences)
 
-  ## Output to Level 1
+  | Modality | Detection Method | Examples |
+  |----------|------------------|----------|
+  | `:visual` | Magic bytes (JPEG, PNG, GIF) | Images, video frames |
+  | `:textual` | UTF-8 string detection | Raw text, tokens |
+  | `:auditory` | Magic bytes (WAV, MP3) | Audio features |
+  | `:structured` | Map/list type check | JSON, XML, data structures |
+  | `:temporal` | Timestamp field presence | Time-series, sequences |
+  | `:unknown` | Fallback | Unrecognized formats |
 
-  Produces normalized signals with:
-  - Modality classification
-  - Feature extraction
-  - Confidence scoring
-  - Timestamp for time decay
+  ## Processing Pipeline
+
+  ```
+  Input → Detect Modality → Normalize → Extract Signals → Encode → Output
+
+  1. detect_modality/2  - Classify the input type
+  2. normalize_input/2  - Convert to standard format
+  3. extract_signals/2  - Extract atomic signal units
+  4. encode_perception/2 - Package with metadata
+  ```
+
+  ## Usage Example
+
+      # Process textual input
+      iex> {:ok, result} = RawPerception.process("Hello world", %{})
+      iex> result.modalities_detected
+      [:textual]
+      iex> length(result.signals) > 0
+      true
+
+      # Process structured input
+      iex> {:ok, result} = RawPerception.process(%{key: "value"}, %{})
+      iex> result.modalities_detected
+      [:structured]
+
+      # Detect modality directly
+      iex> RawPerception.detect_modality("some text")
+      {:ok, :textual}
+
+  ## Cross-References
+
+  - `PrismaticNabla.Types.Signal` - Signal struct definition
+  - `PrismaticNabla.Types.Modality` - Modality type definitions
+  - `PrismaticNabla.Levels.BeliefFormation` - Level 1, receives our output
+  - `PrismaticNabla.Levels.LevelBehaviour` - Behaviour we implement
+  - `PrismaticNabla.Axioms` - Axiom 4 (time decay) requires timestamps
+
+  ## Output Schema
+
+  The `process/2` function returns:
+
+  ```elixir
+  {:ok, %{
+    signals: [%Signal{...}, ...],      # Extracted signals
+    modalities_detected: [:textual],    # What modalities found
+    encoding: %{...},                   # Encoding metadata
+    confidence: 0.85,                   # Average signal confidence
+    timestamp: ~U[2024-01-01 00:00:00Z] # Processing timestamp
+  }}
+  ```
+
+  See: NABLA-Infinity Architecture Specification, Section 1.0 (Raw Perception)
   """
 
   @behaviour PrismaticNabla.Levels.LevelBehaviour

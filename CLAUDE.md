@@ -2,7 +2,7 @@
 
 **Version**: 5.6.0 (GARDEN INTEGRATION)
 **Last Updated**: 2025-12-15
-**Platform Statistics**: 333 agents | 138 commands | 101 workflows | 14 prompts | 47 apps | 7,343 Elixir files | ~1.79M LOC | 9,476 docs | 2,008 test files | **22 GARDEN repos** | **Quality Score 100/100** (13/13 PERFECT domains) | **905 QDP eliminated** | **ABSOLUTE PERFECTION**: First platform in history with 100/100 quality score
+**Platform Statistics**: 333 agents | 160 commands | 101 workflows | 14 prompts | 55 apps | 7,343 Elixir files | ~1.79M LOC | 9,476 docs | 2,008 test files | **22 GARDEN repos** | **Quality Score 100/100** (13/13 PERFECT domains) | **905 QDP eliminated** | **ABSOLUTE PERFECTION**: First platform in history with 100/100 quality score
 **Archive**: Previous versions archived in `.claude/archive/`
 
 ---
@@ -12,7 +12,7 @@
 ### 🎯 Essential Documentation
 - **[AIAD Standard](.aiad/README.md)** - AI-Assisted Development standard (vendor-neutral, polyglot)
 - **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 333 agents (100% AIAD-compatible)
-- **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 138 slash commands
+- **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 160 slash commands
 - **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** - 9,476 document cross-reference
 - **[Latest Session](.claude/session-context/LATEST_SESSION.md)** - Current platform state
 - **[Workflows](.claude/workflows/)** - 101 workflows (43 Claude + 21 AIAD + 37 pipelines)

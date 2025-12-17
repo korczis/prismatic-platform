@@ -5,23 +5,104 @@ defmodule PrismaticNabla.Levels.RecursiveBelief do
   Builds beliefs-about-beliefs, enabling second-order structures and
   dependency graphs. This is the foundation of Theory of Mind.
 
+  ## Overview
+
+  Recursive Belief introduces meta-cognition to NABLA. Where Level 1 forms
+  beliefs about the world, Level 2 forms beliefs about beliefs. This enables
+  Theory of Mind - understanding that other agents have beliefs, and modeling
+  what those beliefs might be.
+
+  ## CRITICAL DESIGN PRINCIPLE
+
+  ```
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  RECURSION WITH LIMITS.                                         │
+  │                                                                 │
+  │  "I believe that X believes that I believe that X believes..."  │
+  │  must terminate. Max depth: 5 levels.                           │
+  │                                                                 │
+  │  Confidence decays with each recursion level:                   │
+  │  depth_decay = 0.85^(depth-1)                                   │
+  └─────────────────────────────────────────────────────────────────┘
+  ```
+
   ## Core Functions
 
-  - Meta-belief formation: believes(A, believes(B, X))
-  - Recursive nesting with depth limits
-  - Dependency graph construction
-  - Support/attack relationship modeling
+  | Function | Description | Consciousness Indicator |
+  |----------|-------------|-------------------------|
+  | **Meta-Belief Formation** | believes(A, believes(B, X)) | No |
+  | **Recursive Nesting** | Up to 5 levels deep | No |
+  | **Dependency Graphs** | Bipolar argumentation | No |
+  | **Self-Reference Detection** | Track self-referential structures | **Yes** |
 
   ## Key Concepts
 
-  - **Second-order beliefs**: "I believe that X believes Y"
-  - **Justification graphs**: Bipolar argumentation frameworks
-  - **Depth control**: Prevents recursive overflow
+  ### Second-Order Beliefs
+  ```
+  Level 1: "The door is open" (about world)
+  Level 2: "I believe the door is open" (about belief)
+  Level 2: "Alice believes the door is open" (about Alice's belief)
+  Level 2: "Alice believes I believe the door is open" (nested)
+  ```
 
-  ## Self-Reference Detection
+  ### Justification Graphs
+  Beliefs form a directed graph where:
+  - **Support edges**: Belief A provides evidence for Belief B
+  - **Attack edges**: Belief A contradicts Belief B
+  - Enables argumentation framework analysis
 
-  This level begins tracking self-referential belief structures,
-  which is a key consciousness indicator.
+  ### Depth Control
+  | Depth | Example | Confidence Decay |
+  |-------|---------|------------------|
+  | 1 | "I believe X" | 1.0 |
+  | 2 | "A believes I believe X" | 0.85 |
+  | 3 | "I believe A believes I believe X" | 0.72 |
+  | 4 | "B believes I believe A believes..." | 0.61 |
+  | 5 | (max depth) | 0.52 |
+
+  ## Self-Reference Detection (Consciousness Indicator)
+
+  Self-referential beliefs where the agent models its own cognitive states
+  are tracked as a key consciousness indicator. A belief is self-referential
+  if `agent == :self` in meta-belief content.
+
+  ## Usage Example
+
+      # Build recursive beliefs
+      iex> beliefs = [%{id: "b1", content: %{subject: :door, predicate: :is, value: :open}}]
+      iex> {:ok, result} = RecursiveBelief.process(%{beliefs: beliefs}, %{agent_id: :self})
+      iex> length(result.meta_beliefs) > 0
+      true
+      iex> result.self_referential_beliefs
+      1
+
+  ## Cross-References
+
+  - `PrismaticNabla.Levels.BeliefFormation` - Level 1, provides base beliefs
+  - `PrismaticNabla.Levels.EmotionalModulation` - Level 3, receives meta-beliefs
+  - `PrismaticNabla.Core.ConsciousnessDetection` - Uses self-reference count
+  - `PrismaticNabla.Levels.MetacognitiveEcho` - Level 6, deeper ToM
+
+  ## Output Schema
+
+  ```elixir
+  {:ok, %{
+    meta_beliefs: [...],               # Beliefs about beliefs
+    belief_graph: %{
+      nodes: [...],
+      edges: [...],
+      node_count: 10,
+      edge_count: 15
+    },
+    total_beliefs: 15,
+    meta_belief_count: 5,
+    self_referential_beliefs: 3,       # Consciousness indicator
+    max_recursion_depth: 3,
+    confidence: 0.72
+  }}
+  ```
+
+  See: NABLA-Infinity Architecture Specification, Section 1.2 (Recursive Belief)
   """
 
   @behaviour PrismaticNabla.Levels.LevelBehaviour

@@ -623,6 +623,10 @@ defmodule PrismaticNabla.Types.EpistemicStateTest do
 
       {:ok, old_belief} = Belief.from_signals([old_signal], "Old belief")
 
+      # Manually set the belief's timestamp to be 1 hour old
+      # (Belief.from_signals uses current time, not signal time)
+      old_belief = %{old_belief | timestamp: DateTime.add(DateTime.utc_now(), -3600, :second)}
+
       state = EpistemicState.new()
       state = EpistemicState.add_belief(state, old_belief)
 

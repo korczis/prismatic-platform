@@ -5,24 +5,99 @@ defmodule PrismaticNabla.Levels.BeliefFormation do
   Transforms raw signals from Level 0 into first-order propositional beliefs
   with confidence, provenance, and decay tracking.
 
+  ## Overview
+
+  Belief Formation is the first level where meaning is assigned. Raw signals
+  become structured beliefs with subjects, predicates, and values. This is
+  where NABLA begins to "understand" input, but with strict adherence to
+  Axiom 1 (Signal Plurality) - at least 2 signals required.
+
+  ## CRITICAL DESIGN PRINCIPLE
+
+  ```
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  Axiom 1 ENFORCED: No single signal is meaningful.              │
+  │                                                                 │
+  │  < 2 signals → No beliefs formed, warning returned              │
+  │  >= 2 signals → Beliefs formed with fused confidence            │
+  │                                                                 │
+  │  Every belief tracks its provenance (which signals support it). │
+  └─────────────────────────────────────────────────────────────────┘
+  ```
+
   ## Core Functions
 
-  - Proposition extraction from signals
-  - Confidence scoring based on signal quality
-  - Provenance tracking for auditability
-  - Time decay initialization
+  | Function | Description | Axiom |
+  |----------|-------------|-------|
+  | **Signal Grouping** | Group related signals | N/A |
+  | **Proposition Extraction** | Convert to subject-predicate-value | N/A |
+  | **Confidence Fusion** | Dempster-Shafer combination | N/A |
+  | **Provenance Tracking** | Record signal sources | N/A |
+  | **Modal Bonus** | Multi-modal signals boost confidence | Axiom 2 |
 
-  ## Output Schema
+  ## Belief Schema
+
+  ```elixir
+  %{
+    id: "bel-...",                    # Unique identifier
+    content: %{                        # Propositional content
+      subject: :user_123,
+      predicate: :has_value,
+      value: "active"
+    },
+    level: 1,                          # Formation level
+    type: :factual,                    # Belief type
+    confidence: 0.75,                  # Fused confidence
+    supporting_signals: [...],         # Provenance
+    contradicting_signals: [],         # For Axiom 2
+    derived_from: ["sig-1", "sig-2"],  # Signal IDs
+    timestamp: ~U[...],                # Axiom 4
+    decay_rate: 0.01                   # Time decay rate
+  }
+  ```
+
+  ## Belief Types
+
+  | Type | Predicate Patterns | Example |
+  |------|-------------------|---------|
+  | `:factual` | Default | "X is Y" |
+  | `:goal` | wants, desires, intends | "User wants Z" |
+  | `:meta` | believes, thinks | "A believes B" |
+  | `:normative` | should, must, ought | "X should Y" |
+  | `:hypothetical` | might, could, possibly | "X might be Y" |
+
+  ## Confidence Fusion Algorithm
+
+  Uses Dempster-Shafer inspired combination:
 
   ```
-  belief(subject, predicate, value, timestamp, confidence, source, decay_rate)
+  combined = 1 - (1-a)(1-b)   # Mass function combination
+  modal_bonus = min(0.1, (modality_count - 1) * 0.05)
+  final = min(1.0, combined + modal_bonus)
   ```
 
-  ## Algorithms
+  ## Usage Example
 
-  - Segmentation-to-symbols via pattern matching
-  - Confidence fusion using Dempster-Shafer / Bayesian updates
-  - Provenance graph construction
+      # Process signals into beliefs
+      iex> signals = [%{modality: :textual, content: %{key: "name"}}, ...]
+      iex> {:ok, result} = BeliefFormation.process(%{signals: signals}, %{})
+      iex> length(result.beliefs) > 0
+      true
+
+      # Insufficient signals returns warning
+      iex> {:ok, result} = BeliefFormation.process(%{signals: [%{}]}, %{})
+      iex> result.warning
+      :insufficient_signals
+
+  ## Cross-References
+
+  - `PrismaticNabla.Levels.RawPerception` - Level 0, provides input signals
+  - `PrismaticNabla.Levels.RecursiveBelief` - Level 2, builds on our beliefs
+  - `PrismaticNabla.Types.Signal` - Input signal structure
+  - `PrismaticNabla.Types.Belief` - Output belief structure
+  - `PrismaticNabla.Axioms` - Axiom 1 enforced here
+
+  See: NABLA-Infinity Architecture Specification, Section 1.1 (Belief Formation)
   """
 
   @behaviour PrismaticNabla.Levels.LevelBehaviour
