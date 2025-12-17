@@ -43,9 +43,10 @@ defmodule PrismaticNabla.Types.Belief do
   Create a new belief from signals.
   """
   @spec from_signals([Signal.t()], term(), keyword()) :: {:ok, t()} | {:error, term()}
+  def from_signals(signals, content, opts \\ [])
   def from_signals([], _content, _opts), do: {:error, :no_signals}
 
-  def from_signals(signals, content, opts \\ []) do
+  def from_signals(signals, content, opts) do
     now = DateTime.utc_now()
 
     {:ok,
