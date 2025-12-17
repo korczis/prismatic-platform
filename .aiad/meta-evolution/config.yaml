@@ -1,0 +1,299 @@
+# Meta-Evolution Configuration
+# Centralized configuration for self-evolving AIAD ecosystem
+# Version: 1.0.0
+# Last Updated: 2025-12-18
+
+meta_evolution:
+  version: "1.0.0"
+  enabled: true
+
+  # =============================================================================
+  # SELF-AWARENESS SETTINGS
+  # =============================================================================
+  self_awareness:
+    # Enable agent introspection - agents know their role and effectiveness
+    agent_introspection: true
+
+    # Track effectiveness metrics for all components
+    effectiveness_tracking: true
+
+    # Enable fitness scoring across domains
+    fitness_scoring: true
+
+    # Introspection depth (shallow, medium, deep)
+    introspection_depth: deep
+
+    # Self-awareness refresh interval (seconds)
+    refresh_interval: 3600
+
+  # =============================================================================
+  # BIDIRECTIONAL EVOLUTION LOOPS
+  # =============================================================================
+  bidirectional_loops:
+    # Commands can influence their own evolution
+    command_evolution: true
+
+    # Workflows contribute fitness back to agents
+    workflow_fitness_contribution: true
+
+    # Agents learn from execution traces
+    agent_learning: true
+
+    # Parameters become genetic material
+    parameter_genetics: true
+
+    # Success patterns propagate automatically
+    auto_propagation: true
+
+  # =============================================================================
+  # GENETIC INTEGRATION (MENDELIZE)
+  # =============================================================================
+  genetic_integration:
+    # Capture emergence as genetic material
+    emergence_to_genetics: true
+
+    # Enable automatic breeding of successful patterns
+    auto_breeding_enabled: true
+
+    # Fitness threshold for auto-breeding (0.0-1.0)
+    breeding_threshold: 0.85
+
+    # Population size for genetic operations
+    population_size: 50
+
+    # Mutation rate for genetic variation
+    mutation_rate: 0.1
+
+    # Crossover rate for combining traits
+    crossover_rate: 0.7
+
+    # Selection pressure (tournament_size)
+    selection_pressure: 3
+
+    # Track evolutionary lineages
+    genealogy_tracking: true
+
+    # Maximum generations to track
+    max_generations: 100
+
+  # =============================================================================
+  # MYCELIAL INTEGRATION (MYCELIALIZE)
+  # =============================================================================
+  mycelial_integration:
+    # Enable pattern propagation network
+    pattern_propagation: true
+
+    # Network topology (mesh, star, hierarchical)
+    network_topology: mesh
+
+    # Propagation confidence threshold
+    confidence_threshold: 0.7
+
+    # Cross-domain adaptation
+    cross_domain_adaptation: true
+
+    # Network healing enabled
+    network_healing: true
+
+    # Contamination prevention
+    contamination_prevention: true
+
+    # Spore distribution rate
+    spore_rate: 0.3
+
+  # =============================================================================
+  # FEEDBACK LOOPS
+  # =============================================================================
+  feedback_loops:
+    # Enable session-based learning
+    session_learning: true
+
+    # Learning interval (seconds)
+    learning_interval: 3600
+
+    # Pattern extraction from successful sessions
+    pattern_extraction: true
+
+    # Feedback propagation to agents
+    feedback_propagation: true
+
+    # Quality signal integration
+    quality_signals: true
+
+    # Performance regression detection
+    regression_detection: true
+
+  # =============================================================================
+  # OBSERVABILITY
+  # =============================================================================
+  observability:
+    # Enable effectiveness dashboard
+    effectiveness_dashboard: true
+
+    # Track agent genealogy
+    genealogy_tracking: true
+
+    # Map fitness landscape
+    fitness_landscape_mapping: true
+
+    # Real-time evolution monitoring
+    real_time_monitoring: true
+
+    # Evolution history retention (days)
+    history_retention_days: 90
+
+    # Metrics export format (json, yaml, prometheus)
+    metrics_format: json
+
+  # =============================================================================
+  # FITNESS DIMENSIONS
+  # =============================================================================
+  fitness_dimensions:
+    # Core fitness metrics for agents
+    agent_fitness:
+      - task_completion_rate
+      - quality_score
+      - execution_time
+      - error_rate
+      - user_satisfaction
+      - emergence_contribution
+      - integration_success
+      - innovation_rate
+
+    # Fitness metrics for commands
+    command_fitness:
+      - success_rate
+      - parameter_effectiveness
+      - routing_efficiency
+      - user_adoption
+      - error_recovery
+
+    # Fitness metrics for workflows
+    workflow_fitness:
+      - execution_success_rate
+      - quality_gates_passed
+      - performance_metrics
+      - coordination_efficiency
+      - resource_utilization
+
+    # Fitness metrics for patterns
+    pattern_fitness:
+      - propagation_success
+      - adaptation_rate
+      - domain_effectiveness
+      - stability_score
+      - reuse_frequency
+
+  # =============================================================================
+  # EVOLUTION TRIGGERS
+  # =============================================================================
+  evolution_triggers:
+    # Trigger evolution on quality threshold
+    quality_threshold: 0.8
+
+    # Minimum sessions before evolution
+    min_sessions_for_evolution: 10
+
+    # Evolution cooldown (seconds)
+    evolution_cooldown: 86400
+
+    # Emergency evolution on critical failures
+    emergency_evolution: true
+
+    # Scheduled evolution (cron expression)
+    scheduled_evolution: "0 0 * * 0"  # Weekly on Sunday
+
+  # =============================================================================
+  # KNOWLEDGE GRAPH
+  # =============================================================================
+  knowledge_graph:
+    enabled: true
+
+    nodes:
+      - type: agent
+        properties:
+          - id
+          - fitness
+          - effectiveness
+          - generation
+          - parent_ids
+      - type: command
+        properties:
+          - id
+          - success_rate
+          - parameter_genetics
+          - routing_patterns
+      - type: pattern
+        properties:
+          - id
+          - fitness
+          - domains_effective_in
+          - propagation_count
+      - type: emergence
+        properties:
+          - id
+          - capability
+          - genetic_encoding
+          - timestamp
+      - type: workflow
+        properties:
+          - id
+          - success_rate
+          - fitness_contribution
+          - coordination_patterns
+
+    edges:
+      - agent_learns_from_agent
+      - command_executed_by_agent
+      - pattern_propagated_to_domain
+      - emergence_creates_genetic_material
+      - workflow_produces_fitness
+      - agent_inherits_from_agent
+      - pattern_adapts_to_domain
+      - command_evolves_from_feedback
+
+  # =============================================================================
+  # QUALITY GATES FOR EVOLUTION
+  # =============================================================================
+  quality_gates:
+    # Minimum fitness for promotion
+    min_fitness_for_promotion: 0.7
+
+    # Required test coverage
+    min_test_coverage: 0.8
+
+    # Maximum error rate allowed
+    max_error_rate: 0.05
+
+    # Stability requirement (successful runs)
+    stability_threshold: 10
+
+    # Regression tolerance
+    regression_tolerance: 0.1
+
+  # =============================================================================
+  # INTEGRATION POINTS
+  # =============================================================================
+  integrations:
+    # GitLab integration for tracking
+    gitlab:
+      enabled: true
+      issue_tracking: true
+      milestone_sync: true
+
+    # MCP server integration
+    mcp:
+      enabled: true
+      tools_exposure: true
+
+    # Session context integration
+    session_context:
+      enabled: true
+      auto_save: true
+      learning_extraction: true
+
+    # SEADF integration
+    seadf:
+      enabled: true
+      quality_guardian: true
+      autonomous_healing: true
