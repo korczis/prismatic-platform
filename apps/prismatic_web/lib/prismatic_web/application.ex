@@ -39,11 +39,12 @@ defmodule PrismaticWeb.Application do
     end
 
     children = if hawkeye_only_dashboard? do
-      Logger.info("🎯 HAWKEYE DASHBOARD MODE: Starting minimal web infrastructure")
+      Logger.info("🎯 HAWKEYE DASHBOARD MODE: Starting minimal web infrastructure with database")
 
       [
         PrismaticWeb.Telemetry,
-        # Start to serve requests (dashboard endpoint)
+        PrismaticWeb.Repo,
+        # Start to serve requests (dashboard endpoint at /dashboard/visitors)
         PrismaticWeb.Endpoint
       ]
     else
