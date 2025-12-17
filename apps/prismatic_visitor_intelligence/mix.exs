@@ -72,7 +72,8 @@ defmodule PrismaticVisitorIntelligence.MixProject do
       {:cowboy, "~> 2.10", only: [:test, :dev]},
 
       # Benchmarking
-      {:benchee, "~> 1.3", only: [:dev, :test]}
+      {:benchee, "~> 1.3", only: [:dev, :test]},
+      {:benchee_html, "~> 1.0", only: [:dev, :test]}
     ]
   end
 

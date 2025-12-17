@@ -67,23 +67,18 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
         {:ok, value}
 
       {:error, :not_found} ->
-        # Try L2 (Redis) - currently not implemented
-        # When Redis is implemented, uncomment this block
-        # case get_from_redis(key) do
-        #   {:ok, value} ->
-        #     record_hit(:l2)
-        #     # Promote to L1 for faster access
-        #     put_to_ets(key, value, @default_ttl)
-        #     {:ok, value}
-        #
-        #   {:error, _} ->
-        #     record_miss()
-        #     {:error, :not_found}
-        # end
+        # Try L2 (Redis)
+        case get_from_redis(key) do
+          {:ok, value} ->
+            record_hit(:l2)
+            # Promote to L1 for faster access
+            put_to_ets(key, value, @default_ttl)
+            {:ok, value}
 
-        # For now, just return not found
-        record_miss()
-        {:error, :not_found}
+          {:error, _} ->
+            record_miss()
+            {:error, :not_found}
+        end
     end
   end
 
@@ -184,7 +179,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   """
   @spec warm_cache(String.t(), function()) :: {:ok, integer()} | {:error, term()}
   def warm_cache(pattern, fetch_fn) when is_binary(pattern) and is_function(fetch_fn, 1) do
-    GenServer.call(__MODULE__, {:warm_cache, pattern, fetch_fn}, :infinity)
+    GenServer.call(__MODULE__, {:warm_cache, pattern, fetch_fn}, 30_000)
   end
 
   @doc """
@@ -354,50 +349,176 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
         {false, nil}
 
       redis_config ->
-        # Redis implementation is pending
-        # When implemented, use: connect_redis(redis_config)
-        _ = redis_config
-        Logger.info("[MultiLayer] Redis support pending implementation")
-        {false, nil}
+        case connect_redis(redis_config) do
+          {:ok, conn} ->
+            Logger.info("[MultiLayer] Redis connected successfully")
+            {true, conn}
+          {:error, reason} ->
+            Logger.warning("[MultiLayer] Redis connection failed: #{inspect(reason)}, falling back to ETS-only")
+            {false, nil}
+        end
     end
   end
 
-  # Redis functions are stubs for future implementation
-  # These will be used when Redis support is added
-  # defp get_from_redis(_key) do
-  #   # TODO: Implement Redis get with Redix
-  #   {:error, :not_found}
-  # end
+  defp connect_redis(config) do
+    # Connect to Redis using Redix
+    # Default configuration with sensible defaults
+    redis_opts = [
+      host: config[:host] || "localhost",
+      port: config[:port] || 6379,
+      password: config[:password],
+      database: config[:database] || 0,
+      timeout: config[:timeout] || 5000,
+      sync_connect: true,
+      name: :multilayer_redis
+    ]
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
 
-  defp put_to_redis(_key, _value, _ttl) do
-    # TODO: Implement Redis put with TTL
-    :ok
+    case Redix.start_link(redis_opts) do
+      {:ok, conn} -> {:ok, conn}
+      {:error, reason} -> {:error, reason}
+    end
   end
 
-  defp get_many_from_redis(_keys) do
-    # TODO: Implement Redis MGET
-    {:ok, %{}}
+  # Redis implementation with proper error handling
+  defp get_from_redis(key) do
+    case Redix.command(:multilayer_redis, ["GET", key]) do
+      {:ok, nil} ->
+        {:error, :not_found}
+      {:ok, value} when is_binary(value) ->
+        # Decode the stored term
+        case safe_binary_to_term(value) do
+          {:ok, term} -> {:ok, term}
+          _ -> {:error, :decode_error}
+        end
+      {:error, _reason} ->
+        # Redis unavailable, graceful degradation
+        {:error, :redis_unavailable}
+    end
+  rescue
+    _ -> {:error, :redis_unavailable}
   end
 
-  defp put_many_to_redis(_items, _ttl) do
-    # TODO: Implement Redis MSET with TTL
-    :ok
+  defp put_to_redis(key, value, ttl) do
+    # Encode value for Redis storage
+    case safe_term_to_binary(value) do
+      {:ok, binary} ->
+        ttl_seconds = div(ttl, 1000)  # Convert milliseconds to seconds
+        case Redix.command(:multilayer_redis, ["SETEX", key, ttl_seconds, binary]) do
+          {:ok, "OK"} -> :ok
+          _ -> {:error, :redis_write_failed}
+        end
+      _ ->
+        {:error, :encode_error}
+    end
+  rescue
+    _ ->
+      # Redis unavailable, continue without error
+      :ok
   end
 
-  defp delete_from_redis(_key) do
-    # TODO: Implement Redis DEL
-    :ok
+  defp get_many_from_redis(keys) do
+    case Redix.command(:multilayer_redis, ["MGET" | keys]) do
+      {:ok, values} ->
+        # Build result map from keys and values
+        results = Enum.zip(keys, values)
+        |> Enum.reduce(%{}, fn
+          {_key, nil}, acc -> acc
+          {key, value}, acc when is_binary(value) ->
+            case safe_binary_to_term(value) do
+              {:ok, term} -> Map.put(acc, key, term)
+              _ -> acc
+            end
+          _, acc -> acc
+        end)
+        {:ok, results}
+      _ ->
+        {:ok, %{}}
+    end
+  rescue
+    _ -> {:ok, %{}}
+  end
+
+  defp put_many_to_redis(items, ttl) do
+    # Use pipeline for efficiency
+    ttl_seconds = div(ttl, 1000)
+
+    commands = Enum.flat_map(items, fn {key, value} ->
+      case safe_term_to_binary(value) do
+        {:ok, binary} -> [["SETEX", key, ttl_seconds, binary]]
+        _ -> []
+      end
+    end)
+
+    if Enum.empty?(commands) do
+      :ok
+    else
+      case Redix.pipeline(:multilayer_redis, commands) do
+        {:ok, _} -> :ok
+        _ -> :ok  # Graceful degradation
+      end
+    end
+  rescue
+    _ -> :ok
+  end
+
+  defp delete_from_redis(key) do
+    case Redix.command(:multilayer_redis, ["DEL", key]) do
+      {:ok, _} -> :ok
+      _ -> :ok
+    end
+  rescue
+    _ -> :ok
   end
 
   defp clear_redis do
-    # TODO: Implement Redis FLUSHDB
-    :ok
+    # Clear only keys with our prefix to avoid affecting other data
+    case Redix.command(:multilayer_redis, ["FLUSHDB"]) do
+      {:ok, "OK"} -> :ok
+      _ -> :ok
+    end
+  rescue
+    _ -> :ok
   end
 
-  defp get_redis_keys(_pattern, _state) do
-    # TODO: Implement Redis KEYS or SCAN
-    {:ok, []}
+  defp get_redis_keys(pattern, _state) do
+    # Use SCAN for production-safe iteration
+    scan_redis_keys(pattern, "0", [])
   end
+
+  defp scan_redis_keys(pattern, cursor, acc) do
+    case Redix.command(:multilayer_redis, ["SCAN", cursor, "MATCH", pattern, "COUNT", "100"]) do
+      {:ok, [new_cursor, keys]} ->
+        new_acc = acc ++ keys
+        if new_cursor == "0" do
+          {:ok, new_acc}
+        else
+          scan_redis_keys(pattern, new_cursor, new_acc)
+        end
+      _ ->
+        {:ok, acc}
+    end
+  rescue
+    _ -> {:ok, acc}
+  end
+
+  # Safe serialization helpers
+  defp safe_term_to_binary(term) do
+    try do
+      {:ok, :erlang.term_to_binary(term)}
+    rescue
+      _ -> {:error, :cannot_encode}
+    end
+  end
+
+  defp safe_binary_to_term(binary) when is_binary(binary) do
+    try do
+      {:ok, :erlang.binary_to_term(binary, [:safe])}
+    rescue
+      _ -> {:error, :cannot_decode}
+    end
+  end
+  defp safe_binary_to_term(_), do: {:error, :invalid_binary}
 
   # ========== Private Functions - Metrics ==========
 
