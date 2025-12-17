@@ -43,7 +43,6 @@ defmodule PrismaticWeb.Application do
 
       [
         PrismaticWeb.Telemetry,
-        PrismaticWeb.Repo,
         # Start to serve requests (dashboard endpoint)
         PrismaticWeb.Endpoint
       ]
