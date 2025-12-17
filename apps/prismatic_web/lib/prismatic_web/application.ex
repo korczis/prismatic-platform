@@ -8,35 +8,50 @@ defmodule PrismaticWeb.Application do
   @spec start(term(), term()) :: term()
   @impl true
   def start(_type, _args) do
+    # HAWKEYE STANDALONE MODE: Check if running in dashboard-only mode
+    hawkeye_only_dashboard? = System.get_env("HAWKEYE_ONLY_DASHBOARD") == "true"
+
     # Validate critical secrets are configured in production
-    if prod_env?() do
+    if prod_env?() and not hawkeye_only_dashboard? do
       validate_secrets!()
     end
 
     # Store startup time for uptime calculation
     Application.put_env(:prismatic_web, :start_time, System.system_time(:second))
 
-    # Initialize ETS tables for performance tracking (with existence checks)
-    create_ets_table(:performance_metrics)
-    create_ets_table(:route_statistics)
-    create_ets_table(:apps_cache)
-    create_ets_table(:system_health)
+    # Initialize ETS tables only if not in dashboard-only mode
+    unless hawkeye_only_dashboard? do
+      create_ets_table(:performance_metrics)
+      create_ets_table(:route_statistics)
+      create_ets_table(:apps_cache)
+      create_ets_table(:system_health)
 
-    # Initialize Flowbite knowledge cache for LLM-powered UI generation
-    PrismaticWeb.LLM.FlowbiteKnowledge.start_link()
+      # Initialize Flowbite knowledge cache for LLM-powered UI generation
+      PrismaticWeb.LLM.FlowbiteKnowledge.start_link()
 
-    # Initialize ETS tables for MCP inter-instance communication
-    create_ets_table(:mcp_instances)
-    create_ets_table(:mcp_subscriptions)
-    # Note: :mcp_blackboard is created by Prismatic.MCP.Blackboard module
+      # Initialize ETS tables for MCP inter-instance communication
+      create_ets_table(:mcp_instances)
+      create_ets_table(:mcp_subscriptions)
 
-    # Initialize Ops subsystem ETS tables
-    PrismaticWeb.Ops.CommandBroker.init()
-    PrismaticWeb.Ops.AuditStore.init()
+      # Initialize Ops subsystem ETS tables
+      PrismaticWeb.Ops.CommandBroker.init()
+      PrismaticWeb.Ops.AuditStore.init()
+    end
 
-    children = [
-      PrismaticWeb.Telemetry,
-      PrismaticWeb.Repo,
+    children = if hawkeye_only_dashboard? do
+      Logger.info("🎯 HAWKEYE DASHBOARD MODE: Starting minimal web infrastructure")
+
+      [
+        PrismaticWeb.Telemetry,
+        PrismaticWeb.Repo,
+        # Start to serve requests (dashboard endpoint)
+        PrismaticWeb.Endpoint
+      ]
+    else
+      # FULL APPLICATION MODE: Start all services
+      [
+        PrismaticWeb.Telemetry,
+        PrismaticWeb.Repo,
       # Phoenix.PubSub already started by prismatic app - reuse it
       # {Phoenix.PubSub, name: Prismatic.PubSub},
       # Redis connection pool for caching and session storage (PLAT-2040)
@@ -103,6 +118,7 @@ defmodule PrismaticWeb.Application do
       # Start to serve requests, typically the last entry
       PrismaticWeb.Endpoint
     ]
+    end  # End of HAWKEYE dashboard mode conditional
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
