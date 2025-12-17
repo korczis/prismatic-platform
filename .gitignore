@@ -142,6 +142,10 @@ backup_*
 kuzu_temp/
 # KuzuDB test catalog files (auto-regenerated during tests)
 **/test_kuzu_*/catalog.kz
+# KuzuDB runtime catalog files (auto-generated during operations)
+**/priv/kuzudb/catalog.kz
+**/priv/kuzudb/*.wal
+**/priv/kuzudb/lock
 
 # Meilisearch data directory
 meili_data/
