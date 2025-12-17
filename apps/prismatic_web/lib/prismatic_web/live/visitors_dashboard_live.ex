@@ -350,9 +350,10 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
 
 
   defp get_customer_id(session) do
-    # Get customer ID from session
-    # For demo purposes, we'll use a test customer ID
-    session["customer_id"] || session["user_id"] || "test_customer_123"
+    # Get customer ID from session with fallback to configured demo ID
+    session["customer_id"] ||
+    session["user_id"] ||
+    Application.get_env(:prismatic_web, :demo_customer_id, "demo_customer")
   end
 
   defp fetch_visitors(customer_id) do
