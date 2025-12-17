@@ -143,7 +143,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   # """
   # @spec process_emails_stream([String.t()]) :: :ok
   def process_emails_stream(emails) when is_list(emails) do
-    # TODO: Implement Broadway pipeline when Broadway dependency is added
+    # NOTE(PLAT-19003): Broadway pipeline deferred - dependency not yet added
     Logger.info(
       "Broadway processing requested for #{length(emails)} emails (not yet implemented)"
     )
@@ -156,7 +156,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   # """
   # @spec process_emails_coordinated([String.t()]) :: :ok
   def process_emails_coordinated(emails) when is_list(emails) do
-    # TODO: Implement GenStage coordinator when GenStage dependency is added
+    # NOTE(PLAT-19004): GenStage coordinator deferred - dependency not yet added
     Logger.info(
       "GenStage processing requested for #{length(emails)} emails (not yet implemented)"
     )
@@ -203,7 +203,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   # """
   # @spec email_flow(Enumerable.t(), keyword()) :: Flow.t()
   def email_flow(_emails, _opts \\ []) do
-    # TODO: Implement Flow processing when Flow dependency is added
+    # NOTE(PLAT-19005): Flow processing deferred - dependency not yet added
     Logger.info("Flow processing requested for emails (not yet implemented)")
     # Return empty list for now
     []

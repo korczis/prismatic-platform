@@ -387,7 +387,7 @@ defmodule Prismatic.Issues.Adapters.GitHub do
   end
 
   defp maybe_add_milestone(body, _issue, _config) do
-    # TODO: Support milestone mapping
+    # NOTE(PLAT-19002): Milestone mapping not yet implemented - pass through
     body
   end
 

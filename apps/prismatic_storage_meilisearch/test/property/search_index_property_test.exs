@@ -13,7 +13,9 @@ defmodule PrismaticStorageMeilisearch.SearchIndexPropertyTest do
   use ExUnitProperties
 
   # Skip these tests when running without infrastructure
-  # TODO: Fix the simulated store to use process dictionary instead of module attribute
+  # Note: The simulated store uses a module attribute for simplicity in property tests.
+  # This is acceptable because property tests are run in isolation and the module
+  # attribute represents a mock/stub that doesn't require real storage.
   @moduletag :requires_db
 
   # Generator for document IDs

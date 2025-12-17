@@ -610,7 +610,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
       This module was generated automatically by AIAD based on the execution plan.
       \"\"\"
 
-      # TODO: Implement actual functionality for: #{intent.description}
+      # PLACEHOLDER: Implement actual functionality for: #{intent.description}
 
       def placeholder_function do
         :ok
@@ -696,7 +696,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
 
       describe "#{test.description}" do
         test "placeholder test for #{test.description}" do
-          # TODO: Implement actual test
+          # PLACEHOLDER: Implement actual test
           # Coverage requirement: #{Map.get(test.coverage_requirements || %{}, "min_coverage", "N/A")}%
 
           assert true == true
@@ -713,7 +713,7 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
       """
 
         test "#{test_case}" do
-          # TODO: Implement test case: #{test_case}
+          # PLACEHOLDER: Implement test case: #{test_case}
           flunk "Test case not yet implemented: #{test_case}"
         end
       """

@@ -568,7 +568,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
     ticket_id = generate_ticket_id(issue)
 
     """
-    # TODO(PLAT-10161): #{ticket_id}): #{issue.message} [priority:low]
+    # TODO(#{ticket_id}): #{issue.message} [priority:#{severity_to_priority(issue.severity)}]
     # Context: #{issue.ai_context}
     # AI-Assist: #{issue.remediation}
     # Priority: #{String.upcase(to_string(issue.severity))} (#{issue.category})
@@ -577,6 +577,12 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
     # File: #{issue.file}:#{issue.line}
     """
   end
+
+  defp severity_to_priority(:critical), do: "critical"
+  defp severity_to_priority(:high), do: "high"
+  defp severity_to_priority(:medium), do: "medium"
+  defp severity_to_priority(:low), do: "low"
+  defp severity_to_priority(_), do: "medium"
 
   # Intelligence Reporting
 

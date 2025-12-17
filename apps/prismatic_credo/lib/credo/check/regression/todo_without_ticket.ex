@@ -26,9 +26,9 @@ defmodule Credo.Check.Regression.TodoWithoutTicket do
 
   @explanation [check: @moduledoc]
   # Pattern matches TODO with ticket reference in these formats:
-  # TODO(PLAT-1000): # - "# TODO(PLAT-123): description" - primary format [priority:medium]
+  # - "# TODO(PLAT-123): description" - primary format with ticket reference
   # - "See module-level TODO(CLAUDE-123) for implementation" - reference format
-  # TODO(PLAT-1001): # - "# TODO(TICKET-456) something" - ticket without colon [priority:medium]
+  # - "# TODO(TICKET-456) something" - ticket without colon (also valid)
   @default_params [
     ticket_pattern: ~r/TODO\([A-Z]+-\d+\)/
   ]
@@ -57,7 +57,7 @@ defmodule Credo.Check.Regression.TodoWithoutTicket do
 
   defp has_invalid_todo?(line, ticket_pattern) when is_binary(line) do
     # Only check lines that start with a comment and contain "TODO" followed by a colon
-    # TODO(PLAT-1002): # This targets actual TODO tasks like "# TODO: fix this" but NOT references like [priority:medium]
+    # This targets actual TODO tasks like "# TODO: fix this" but NOT references like
     # "See module-level TODO(PLAT-123)" or documentation mentioning TODO patterns
     has_actionable_todo =
       Regex.match?(~r/^\s*#\s*TODO\s*:/, line) or

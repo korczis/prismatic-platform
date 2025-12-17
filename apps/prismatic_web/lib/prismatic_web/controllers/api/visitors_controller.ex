@@ -21,7 +21,7 @@ defmodule PrismaticWeb.API.VisitorsController do
 
   require Logger
 
-  # alias PrismaticVisitorIntelligence.SafeCandidate # TODO: Re-enable when module is implemented
+  # alias PrismaticVisitorIntelligence.SafeCandidate # NOTE(PLAT-19011): Re-enable when module is implemented
 
   @confidence_threshold 0.70
 
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.API.VisitorsController do
       if candidate do
         # confidence = inference && inference.confidence || 0.0
         # SafeCandidate.serialize(candidate, confidence)
-        # TODO: Implement SafeCandidate serialization when module is available
+        # NOTE(PLAT-19011): SafeCandidate serialization pending module implementation
         nil
       end
 

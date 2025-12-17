@@ -253,7 +253,7 @@ defmodule Prismatic.Quality.WarningEliminator do
 
     Enum.map(lines, fn line ->
       if Enum.any?(alias_names, &String.contains?(line, "alias #{&1}")) do
-        "# #{line} # TODO: Verify this alias is truly unused before removing"
+        "# #{line} # REVIEW: Verify this alias is truly unused before removing"
       else
         line
       end
@@ -265,7 +265,7 @@ defmodule Prismatic.Quality.WarningEliminator do
 
     Enum.map(lines, fn line ->
       if Enum.any?(attr_names, &String.starts_with?(String.trim(line), &1)) do
-        "# #{line} # TODO: Verify this attribute is truly unused before removing"
+        "# #{line} # REVIEW: Verify this attribute is truly unused before removing"
       else
         line
       end

@@ -396,7 +396,7 @@ defmodule Mix.Tasks.Evolve do
 
     UI.panel("Credo #{UI.format_state(credo_state)}", credo_rows)
 
-    # TODO Metrics
+    # Display TODO Metrics
     todo_state = if analysis.todos.without_ticket == 0, do: :healthy, else: :degraded
 
     todo_rows =

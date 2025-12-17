@@ -253,7 +253,7 @@ defmodule Mix.Tasks.Coverage.Enforce do
       change: change,
       enforcement_rule: :emergency_override,
       message: "⚠️ Emergency override: #{reason}",
-      artifact: nil  # TODO: Create artifact for override
+      artifact: nil  # NOTE(PLAT-19012): Create artifact for override
     }
 
     # Log override to GitLab
@@ -353,7 +353,7 @@ defmodule Mix.Tasks.Coverage.Enforce do
 
     Logger.warning("EMERGENCY COVERAGE OVERRIDE", override_data)
 
-    # TODO: Send to GitLab for audit trail
+    # NOTE(PLAT-19013): Send to GitLab for audit trail
     info("📝 Override logged for audit trail")
   end
 

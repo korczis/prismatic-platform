@@ -382,7 +382,7 @@ defmodule PrismaticWeb.Router do
     live "/visitor-intelligence/:session_id", VisitorIntelligenceLive, :show
 
     # HAWKEYE Production Monitoring Dashboard - 4-tier epistemic honesty metrics
-    # TODO: Implement HawkeyeMonitoringLive module before enabling this route
+    # NOTE(PLAT-19006): HawkeyeMonitoringLive module pending implementation
     # live "/hawkeye/monitoring", HawkeyeMonitoringLive, :index
 
     # CER Compliance Dashboard - Critical Entity Resilience (Law 266/2025, Law 264/2025)

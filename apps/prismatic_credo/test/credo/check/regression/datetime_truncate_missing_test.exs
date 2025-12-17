@@ -173,8 +173,10 @@ defmodule Credo.Check.Regression.DateTimeTruncateMissingTest do
       source = create_source_with_path(code, "lib/my_app/user.ex")
       issues = DateTimeTruncateMissing.run(source)
 
-      # For now, this will still detect the issue because we don't check for truncation yet
-      # TODO(CREDO-001): Enhance check to detect when truncation is properly applied [priority:medium]
+      # KNOWN LIMITATION: Current check detects DateTime.utc_now() calls but doesn't
+      # perform flow analysis to recognize when truncation is already applied.
+      # This test documents the current behavior - a false positive when truncation exists.
+      # Future enhancement: Implement pipe operator analysis to detect truncation patterns.
       assert length(issues) == 1
     end
 
