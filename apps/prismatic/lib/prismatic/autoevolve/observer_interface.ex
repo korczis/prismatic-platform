@@ -324,9 +324,9 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   def handle_call({:prioritize_issue, issue_id, reason}, _from, state) do
     Logger.info("Observer prioritizing issue #{issue_id}: #{reason}")
 
-    # This would integrate with the scoring model to boost issue priority
+    # Record the intervention
     intervention = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       type: :prioritize_issue,
       issue_id: issue_id,
       reason: reason,
@@ -335,7 +335,19 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
 
     new_state = %{state | manual_interventions: [intervention | state.manual_interventions]}
 
-    # TODO: Integrate with IssueScanner to boost priority
+    # Integrate with IssueScanner to boost issue priority
+    boost_result = boost_issue_priority_in_scanner(issue_id, reason)
+
+    case boost_result do
+      :ok ->
+        Logger.info("Successfully boosted priority for issue #{issue_id} in IssueScanner")
+
+      {:error, error_reason} ->
+        Logger.warning(
+          "Could not boost issue #{issue_id} priority in IssueScanner: #{inspect(error_reason)}"
+        )
+    end
+
     {:reply, :ok, new_state}
   end
 
@@ -726,15 +738,383 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   # EMERGENCY NOTIFICATIONS
   # ============================================================================
 
+  @doc false
+  @spec send_emergency_alert(String.t(), [String.t()]) :: :ok
   defp send_emergency_alert(message, emergency_contacts) do
     Logger.critical("EMERGENCY ALERT: #{message}")
 
-    # In production, would send actual notifications
-    for contact <- emergency_contacts do
-      Logger.info("Emergency alert sent to: #{contact}")
-      # TODO: Implement actual notification sending (email, Slack, SMS, etc.)
-    end
+    # Emit telemetry event for observability
+    :telemetry.execute(
+      [:prismatic, :autoevolve, :observer, :emergency_alert],
+      %{count: length(emergency_contacts)},
+      %{message: message, contacts: emergency_contacts, timestamp: DateTime.utc_now()}
+    )
 
+    # Dispatch notifications to all contacts in parallel
+    Task.Supervisor.async_stream_nolink(
+      Prismatic.TaskSupervisor,
+      emergency_contacts,
+      fn contact -> dispatch_notification(contact, message) end,
+      max_concurrency: 10,
+      timeout: 30_000,
+      on_timeout: :kill_task
+    )
+    |> Stream.run()
+
+    :ok
+  end
+
+  @doc false
+  @spec dispatch_notification(String.t(), String.t()) :: {:ok, term()} | {:error, term()}
+  defp dispatch_notification(contact, message) do
+    notification_type = detect_notification_type(contact)
+
+    case notification_type do
+      :email ->
+        send_email_notification(contact, message)
+
+      :slack ->
+        send_slack_notification(contact, message)
+
+      :webhook ->
+        send_webhook_notification(contact, message)
+
+      :sms ->
+        send_sms_notification(contact, message)
+
+      :unknown ->
+        Logger.warning("Unknown notification type for contact: #{contact}")
+        {:error, :unknown_notification_type}
+    end
+  end
+
+  @doc false
+  @spec detect_notification_type(String.t()) :: :email | :slack | :webhook | :sms | :unknown
+  defp detect_notification_type(contact) do
+    cond do
+      String.contains?(contact, "@") and not String.starts_with?(contact, "http") ->
+        :email
+
+      String.starts_with?(contact, "https://hooks.slack.com/") ->
+        :slack
+
+      String.starts_with?(contact, "http://") or String.starts_with?(contact, "https://") ->
+        :webhook
+
+      Regex.match?(~r/^\+?[1-9]\d{6,14}$/, contact) ->
+        :sms
+
+      true ->
+        :unknown
+    end
+  end
+
+  @doc false
+  @spec send_email_notification(String.t(), String.t()) :: {:ok, term()} | {:error, term()}
+  defp send_email_notification(email, message) do
+    Logger.info("Sending emergency email notification", to: email)
+
+    # Use Prismatic.Mailer if available, otherwise log
+    if Code.ensure_loaded?(Prismatic.Mailer) do
+      email_struct = %{
+        to: email,
+        subject: "[CRITICAL] Prismatic AutoEvolve Emergency Alert",
+        body: """
+        EMERGENCY ALERT - AUTONOMOUS EVOLUTION SYSTEM
+
+        #{message}
+
+        Timestamp: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+        System: Prismatic Platform - AutoEvolve Observer
+
+        This is an automated emergency notification. Please investigate immediately.
+
+        --
+        ARCHER SUPREME Observer Interface
+        """,
+        from: "alerts@prismatic.ai"
+      }
+
+      case Prismatic.Mailer.deliver(email_struct) do
+        {:ok, _} = result ->
+          Logger.info("Emergency email sent successfully", to: email)
+          result
+
+        {:error, reason} = error ->
+          Logger.error("Failed to send emergency email", to: email, reason: inspect(reason))
+          error
+      end
+    else
+      Logger.info("Email notification logged (mailer not configured)", to: email, message: message)
+      {:ok, :logged}
+    end
+  end
+
+  @doc false
+  @spec send_slack_notification(String.t(), String.t()) :: {:ok, term()} | {:error, term()}
+  defp send_slack_notification(webhook_url, message) do
+    Logger.info("Sending emergency Slack notification")
+
+    payload =
+      Jason.encode!(%{
+        text: ":rotating_light: *EMERGENCY ALERT* :rotating_light:",
+        attachments: [
+          %{
+            color: "danger",
+            title: "AutoEvolve Emergency",
+            text: message,
+            fields: [
+              %{title: "System", value: "Prismatic Platform", short: true},
+              %{title: "Component", value: "AutoEvolve Observer", short: true},
+              %{title: "Timestamp", value: DateTime.utc_now() |> DateTime.to_iso8601(), short: false}
+            ],
+            footer: "ARCHER SUPREME Observer Interface"
+          }
+        ]
+      })
+
+    case :httpc.request(
+           :post,
+           {String.to_charlist(webhook_url), [], ~c"application/json", payload},
+           [{:timeout, 10_000}],
+           []
+         ) do
+      {:ok, {{_version, status, _reason}, _headers, _body}} when status in 200..299 ->
+        Logger.info("Slack notification sent successfully")
+        {:ok, :sent}
+
+      {:ok, {{_version, status, _reason}, _headers, body}} ->
+        Logger.error("Slack notification failed", status: status, body: to_string(body))
+        {:error, {:slack_error, status}}
+
+      {:error, reason} ->
+        Logger.error("Slack notification failed", reason: inspect(reason))
+        {:error, {:http_error, reason}}
+    end
+  end
+
+  @doc false
+  @spec send_webhook_notification(String.t(), String.t()) :: {:ok, term()} | {:error, term()}
+  defp send_webhook_notification(webhook_url, message) do
+    Logger.info("Sending emergency webhook notification", url: webhook_url)
+
+    payload =
+      Jason.encode!(%{
+        event: "emergency_alert",
+        severity: "critical",
+        source: "autoevolve_observer",
+        message: message,
+        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        metadata: %{
+          platform: "prismatic",
+          component: "observer_interface"
+        }
+      })
+
+    case :httpc.request(
+           :post,
+           {String.to_charlist(webhook_url), [], ~c"application/json", payload},
+           [{:timeout, 10_000}],
+           []
+         ) do
+      {:ok, {{_version, status, _reason}, _headers, _body}} when status in 200..299 ->
+        Logger.info("Webhook notification sent successfully")
+        {:ok, :sent}
+
+      {:ok, {{_version, status, _reason}, _headers, body}} ->
+        Logger.error("Webhook notification failed", status: status, body: to_string(body))
+        {:error, {:webhook_error, status}}
+
+      {:error, reason} ->
+        Logger.error("Webhook notification failed", reason: inspect(reason))
+        {:error, {:http_error, reason}}
+    end
+  end
+
+  @doc false
+  @spec send_sms_notification(String.t(), String.t()) :: {:ok, term()} | {:error, term()}
+  defp send_sms_notification(phone_number, message) do
+    Logger.info("Sending emergency SMS notification", to: phone_number)
+
+    # Check for Twilio configuration
+    twilio_config = Application.get_env(:prismatic, :twilio, [])
+    account_sid = Keyword.get(twilio_config, :account_sid)
+    auth_token = Keyword.get(twilio_config, :auth_token)
+    from_number = Keyword.get(twilio_config, :from_number)
+
+    if account_sid && auth_token && from_number do
+      # Truncate message for SMS (160 chars max for single SMS)
+      sms_message =
+        "[PRISMATIC EMERGENCY] " <> String.slice(message, 0, 130)
+
+      url =
+        "https://api.twilio.com/2010-04-01/Accounts/#{account_sid}/Messages.json"
+        |> String.to_charlist()
+
+      auth = Base.encode64("#{account_sid}:#{auth_token}")
+
+      body =
+        URI.encode_query(%{
+          "To" => phone_number,
+          "From" => from_number,
+          "Body" => sms_message
+        })
+
+      headers = [
+        {~c"Authorization", String.to_charlist("Basic #{auth}")},
+        {~c"Content-Type", ~c"application/x-www-form-urlencoded"}
+      ]
+
+      case :httpc.request(
+             :post,
+             {url, headers, ~c"application/x-www-form-urlencoded", body},
+             [{:timeout, 10_000}],
+             []
+           ) do
+        {:ok, {{_version, status, _reason}, _headers, _body}} when status in 200..299 ->
+          Logger.info("SMS notification sent successfully", to: phone_number)
+          {:ok, :sent}
+
+        {:ok, {{_version, status, _reason}, _headers, resp_body}} ->
+          Logger.error("SMS notification failed", status: status, body: to_string(resp_body))
+          {:error, {:sms_error, status}}
+
+        {:error, reason} ->
+          Logger.error("SMS notification failed", reason: inspect(reason))
+          {:error, {:http_error, reason}}
+      end
+    else
+      Logger.warning("SMS notification skipped (Twilio not configured)", to: phone_number)
+      {:ok, :skipped}
+    end
+  end
+
+  # ============================================================================
+  # ISSUE SCANNER INTEGRATION
+  # ============================================================================
+
+  @doc false
+  @spec boost_issue_priority_in_scanner(integer(), String.t()) :: :ok | {:error, term()}
+  defp boost_issue_priority_in_scanner(issue_id, reason) do
+    # Store the priority boost in a persistent location for IssueScanner to pick up
+    # This uses ETS for inter-process communication with the scanner
+
+    # Ensure the priority boost table exists
+    ensure_priority_boost_table()
+
+    # Create the priority boost entry
+    boost_entry = %{
+      issue_id: issue_id,
+      reason: reason,
+      boost_factor: calculate_boost_factor(reason),
+      boosted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      boosted_by: "human_observer",
+      expires_at: DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second)
+    }
+
+    try do
+      # Store in ETS for IssueScanner to read
+      :ets.insert(:autoevolve_priority_boosts, {issue_id, boost_entry})
+
+      # Also broadcast via PubSub for real-time scanner notification
+      broadcast_priority_boost(issue_id, boost_entry)
+
+      # Emit telemetry for observability
+      :telemetry.execute(
+        [:prismatic, :autoevolve, :observer, :priority_boost],
+        %{boost_factor: boost_entry.boost_factor},
+        %{issue_id: issue_id, reason: reason}
+      )
+
+      :ok
+    rescue
+      error ->
+        Logger.error("Failed to boost issue priority: #{inspect(error)}")
+        {:error, {:boost_failed, error}}
+    end
+  end
+
+  @doc false
+  defp ensure_priority_boost_table do
+    case :ets.info(:autoevolve_priority_boosts) do
+      :undefined ->
+        :ets.new(:autoevolve_priority_boosts, [
+          :set,
+          :public,
+          :named_table,
+          read_concurrency: true
+        ])
+
+      _ ->
+        :ok
+    end
+  end
+
+  @doc false
+  defp calculate_boost_factor(reason) do
+    reason_lower = String.downcase(reason)
+
+    cond do
+      # Critical/urgent reasons get maximum boost
+      String.contains?(reason_lower, ["critical", "urgent", "emergency", "security"]) ->
+        3.0
+
+      # High priority reasons
+      String.contains?(reason_lower, ["high priority", "important", "blocker", "production"]) ->
+        2.5
+
+      # Medium priority reasons
+      String.contains?(reason_lower, ["customer", "user", "regression", "broken"]) ->
+        2.0
+
+      # Standard manual prioritization
+      true ->
+        1.5
+    end
+  end
+
+  @doc false
+  defp broadcast_priority_boost(issue_id, boost_entry) do
+    # Broadcast to the autoevolve topic for real-time scanner notification
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "autoevolve:priority_updates",
+      {:priority_boost, issue_id, boost_entry}
+    )
+  rescue
+    _ ->
+      # PubSub may not be available in all contexts, log and continue
+      Logger.debug("Could not broadcast priority boost (PubSub not available)")
+      :ok
+  end
+
+  @doc """
+  Gets all active priority boosts for IssueScanner integration.
+
+  This function is called by IssueScanner to retrieve manually prioritized issues.
+  """
+  @spec get_active_priority_boosts() :: [map()]
+  def get_active_priority_boosts do
+    ensure_priority_boost_table()
+
+    now = DateTime.utc_now()
+
+    :ets.tab2list(:autoevolve_priority_boosts)
+    |> Enum.map(fn {_id, entry} -> entry end)
+    |> Enum.filter(fn entry ->
+      # Only return non-expired boosts
+      DateTime.compare(entry.expires_at, now) == :gt
+    end)
+    |> Enum.sort_by(& &1.boost_factor, :desc)
+  end
+
+  @doc """
+  Clears a priority boost after it has been processed.
+  """
+  @spec clear_priority_boost(integer()) :: :ok
+  def clear_priority_boost(issue_id) do
+    ensure_priority_boost_table()
+    :ets.delete(:autoevolve_priority_boosts, issue_id)
     :ok
   end
 end

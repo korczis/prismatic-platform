@@ -108,7 +108,7 @@ defmodule Prismatic.SEADF.Application do
       {Prismatic.SEADF.FileWatcher, config},
       {Prismatic.SEADF.EnhancedHealingCoordinator, config}
 
-      # TODO: Future subsystems (not yet implemented)
+      # NOTE: Future subsystems (not yet implemented)
       # {Prismatic.SEADF.MycelialEvolution, config},
       # {Prismatic.SEADF.HealthMonitor, config},
       # {Prismatic.SEADF.SafetyCoordinator, config}

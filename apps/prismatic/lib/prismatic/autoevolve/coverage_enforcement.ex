@@ -408,15 +408,16 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
 
     case Regex.run(coverage_regex, output) do
       [_, percentage, covered, total] ->
+        # Parse file-level coverage from detailed output
+        {files_total, files_covered} = parse_file_coverage_from_output(output)
+
         {:ok,
          %{
            percentage: String.to_float(percentage),
            lines_covered: String.to_integer(covered),
            lines_total: String.to_integer(total),
-           # TODO: Parse from detailed output
-           files_total: 0,
-           # TODO: Parse from detailed output
-           files_covered: 0
+           files_total: files_total,
+           files_covered: files_covered
          }}
 
       nil ->
@@ -426,6 +427,152 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
           {:error, _} -> {:error, :no_coverage_data_found}
         end
     end
+  end
+
+  @doc false
+  @spec parse_file_coverage_from_output(String.t()) :: {non_neg_integer(), non_neg_integer()}
+  defp parse_file_coverage_from_output(output) do
+    # Parse file-level coverage from ExCoveralls output
+    # Format varies but typically shows files with their coverage percentages
+    # Example patterns:
+    # - "lib/module.ex    85.6%"
+    # - "lib/module.ex: 85.6% (100/117)"
+    # - "[100.0%] lib/module.ex"
+
+    # Pattern 1: Standard table format "filename    percentage%"
+    file_pattern_standard = ~r/(?:lib|test)\/[\w\/]+\.exs?\s+(\d+\.?\d*)%/
+
+    # Pattern 2: JSON-style or bracketed format "[percentage%] filename"
+    file_pattern_bracketed = ~r/\[(\d+\.?\d*)%\]\s+(?:lib|test)\/[\w\/]+\.exs?/
+
+    # Pattern 3: Detailed format "filename: percentage% (covered/total)"
+    file_pattern_detailed = ~r/(?:lib|test)\/[\w\/]+\.exs?:\s*(\d+\.?\d*)%/
+
+    # Collect all file coverage entries
+    standard_matches = Regex.scan(file_pattern_standard, output)
+    bracketed_matches = Regex.scan(file_pattern_bracketed, output)
+    detailed_matches = Regex.scan(file_pattern_detailed, output)
+
+    all_percentages =
+      (standard_matches ++ bracketed_matches ++ detailed_matches)
+      |> Enum.map(fn [_, pct_str] ->
+        case Float.parse(pct_str) do
+          {pct, _} -> pct
+          :error -> 0.0
+        end
+      end)
+      |> Enum.uniq()
+
+    files_total = length(all_percentages)
+
+    # A file is considered "covered" if it has > 0% coverage
+    # Some projects use a higher threshold (e.g., 50% or 80%)
+    # We use > 0% as the minimum threshold for "covered"
+    files_covered = Enum.count(all_percentages, &(&1 > 0.0))
+
+    # If no files found in the output, try to extract from summary section
+    if files_total == 0 do
+      parse_file_summary_from_output(output)
+    else
+      {files_total, files_covered}
+    end
+  end
+
+  @doc false
+  @spec parse_file_summary_from_output(String.t()) :: {non_neg_integer(), non_neg_integer()}
+  defp parse_file_summary_from_output(output) do
+    # Try to find a summary line like "Files: 150 total, 142 covered"
+    # or "150 files analyzed"
+
+    # Pattern: "N files" or "N modules"
+    files_count_pattern = ~r/(\d+)\s+(?:files?|modules?)\s+(?:analyzed|total|covered)/i
+
+    # Pattern: Files summary "files: N total, M covered"
+    files_summary_pattern = ~r/[Ff]iles?:\s*(\d+)\s*(?:total)?,?\s*(\d+)?\s*(?:covered)?/
+
+    case Regex.run(files_summary_pattern, output) do
+      [_, total, covered] when covered != nil ->
+        {String.to_integer(total), String.to_integer(covered)}
+
+      [_, total] ->
+        # Only total found, estimate covered from overall percentage
+        total_int = String.to_integer(total)
+        estimated_covered = estimate_covered_files(output, total_int)
+        {total_int, estimated_covered}
+
+      nil ->
+        case Regex.run(files_count_pattern, output) do
+          [_, count] ->
+            count_int = String.to_integer(count)
+            estimated_covered = estimate_covered_files(output, count_int)
+            {count_int, estimated_covered}
+
+          nil ->
+            # Fallback: Try to count distinct file paths in output
+            count_file_paths(output)
+        end
+    end
+  end
+
+  @doc false
+  @spec estimate_covered_files(String.t(), non_neg_integer()) :: non_neg_integer()
+  defp estimate_covered_files(output, total_files) do
+    # Estimate covered files based on overall coverage percentage
+    # This is a fallback when detailed file data isn't available
+
+    coverage_regex = ~r/Coverage:\s+(\d+\.?\d*)%/
+
+    case Regex.run(coverage_regex, output) do
+      [_, pct_str] ->
+        case Float.parse(pct_str) do
+          {pct, _} ->
+            # Estimate: if overall coverage is X%, assume X% of files have some coverage
+            # This is a rough estimate but better than 0
+            round(total_files * pct / 100.0)
+
+          :error ->
+            0
+        end
+
+      nil ->
+        0
+    end
+  end
+
+  @doc false
+  @spec count_file_paths(String.t()) :: {non_neg_integer(), non_neg_integer()}
+  defp count_file_paths(output) do
+    # Last resort: count distinct .ex and .exs file paths in output
+    file_path_pattern = ~r/((?:lib|apps|test)\/[\w\/\-\.]+\.exs?)/
+
+    paths =
+      Regex.scan(file_path_pattern, output)
+      |> Enum.map(fn [_, path] -> path end)
+      |> Enum.uniq()
+
+    total = length(paths)
+
+    # Check if each path has associated coverage data
+    covered =
+      Enum.count(paths, fn path ->
+        # Check if there's coverage info next to this path
+        # Pattern: "path    XX%" or "path: XX%"
+        escaped_path = Regex.escape(path)
+        coverage_check = ~r/#{escaped_path}[:\s]+(\d+\.?\d*)%/
+
+        case Regex.run(coverage_check, output) do
+          [_, pct_str] ->
+            case Float.parse(pct_str) do
+              {pct, _} -> pct > 0.0
+              :error -> false
+            end
+
+          nil ->
+            false
+        end
+      end)
+
+    {total, covered}
   end
 
   defp parse_coveralls_json_output(output) do
