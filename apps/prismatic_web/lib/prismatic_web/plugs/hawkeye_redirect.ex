@@ -21,10 +21,10 @@ defmodule PrismaticWeb.Plugs.HawkeyeRedirect do
   def call(conn, _opts) do
     case get_req_header(conn, "host") do
       ["hawkeye-prod.fly.dev" <> _rest] ->
-        # Redirect to visitor intelligence dashboard on main platform
+        # Redirect to public visitor intelligence dashboard (no authentication required)
         conn
         |> put_status(:moved_permanently)
-        |> redirect(external: "https://prismatic-prod.fly.dev/dashboard/visitors")
+        |> redirect(external: "https://prismatic-prod.fly.dev/hawkeye")
         |> halt()
 
       _ ->
