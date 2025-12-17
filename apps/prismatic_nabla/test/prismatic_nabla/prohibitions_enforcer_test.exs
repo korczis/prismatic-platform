@@ -119,17 +119,18 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
     %{
       id: "forced-output",
       entity_estimate: %{confidence_level: :high, claims: []},
-      # 2 signals are enough to avoid single_source_belief but still insufficient
-      # for high confidence definitive conclusion (needs 3+ for medium justification)
-      # But we want to avoid triggering false_certainty first, so provide just enough
+      # 3 signals with 2 modalities give :medium justification, sufficient for :high confidence
+      # This avoids triggering :false_certainty first
       supporting_signals: [
         %{id: "s1", source: "web", modality: :a},
-        %{id: "s2", source: "api", modality: :b}
+        %{id: "s2", source: "api", modality: :b},
+        %{id: "s3", source: "sensor", modality: :a}
       ],
       # Active contradictions with high confidence triggers forcing_conclusion
+      # because we're concluding definitively despite contradictions
       contradictions: [%{belief_a: "b1", belief_b: "b2", severity: :high}],
       epistemic_state: %{current_state: :conflicted, confidence_level: :high},
-      # :ignore is also a definitive conclusion (actionable)
+      # :ignore is a definitive conclusion (actionable)
       recommendation: :ignore
     }
   end

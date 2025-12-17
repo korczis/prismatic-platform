@@ -6,8 +6,8 @@ defmodule PrismaticNabla.TestHelpers do
   and complex test scenarios across all 13 + infinity levels.
   """
 
-  alias PrismaticNabla.{Hypothesis, Confidence, TrinityGate}
-  alias PrismaticNabla.Types.{Signal, Belief, EpistemicState}
+  alias PrismaticNabla.Hypothesis
+  alias PrismaticNabla.Types.EpistemicState
 
   # ===========================================================================
   # Signal Factories

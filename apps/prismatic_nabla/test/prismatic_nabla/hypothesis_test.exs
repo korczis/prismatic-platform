@@ -303,35 +303,35 @@ defmodule PrismaticNabla.HypothesisTest do
 
   describe "struct field validation" do
     test "enforces required keys" do
-      # This tests the @enforce_keys behavior
+      # This tests the @enforce_keys behavior using struct!/2 to defer to runtime
       assert_raise ArgumentError, fn ->
-        %Hypothesis{}
+        struct!(Hypothesis, %{})
       end
-      
+
       assert_raise ArgumentError, fn ->
-        %Hypothesis{id: "hyp-123"}
+        struct!(Hypothesis, %{id: "hyp-123"})
       end
-      
+
       assert_raise ArgumentError, fn ->
-        %Hypothesis{id: "hyp-123", type: :existence}
+        struct!(Hypothesis, %{id: "hyp-123", type: :existence})
       end
-      
+
       # All required keys present - should work
-      hyp = %Hypothesis{
+      hyp = struct!(Hypothesis, %{
         id: "hyp-123",
-        type: :existence, 
+        type: :existence,
         subject: "test"
-      }
+      })
       assert hyp.id == "hyp-123"
     end
 
     test "has correct default values" do
-      hyp = %Hypothesis{
+      hyp = struct!(Hypothesis, %{
         id: "hyp-123",
         type: :existence,
         subject: "test"
-      }
-      
+      })
+
       assert hyp.statement == ""
       assert hyp.assumptions == []
       assert hyp.supporting_signals == []

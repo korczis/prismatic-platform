@@ -500,7 +500,7 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
   @spec extract_realtime(map()) :: map()
   def extract_realtime(event) when is_map(event) do
     # Quick feature extraction for real-time processing
-    pages_visited = event[:pages_visited] || []
+    pages_visited = Map.get(event, :pages_visited, [])
 
     page_intent =
       @page_intent_patterns
@@ -511,11 +511,11 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
 
     # Basic intensity features from event
     intensity = %{
-      pages_viewed: event[:page_views] || length(pages_visited),
+      pages_viewed: Map.get(event, :page_views, length(pages_visited)),
       time_on_site_seconds: extract_duration_seconds(event),
       depth_score: calculate_simple_depth_score(pages_visited),
-      return_visitor: event[:is_returning] || false,
-      scroll_depth_avg: event[:scroll_depth] || 0.5
+      return_visitor: Map.get(event, :is_returning, false),
+      scroll_depth_avg: Map.get(event, :scroll_depth, 0.5)
     }
 
     # Timing features from event timestamp
@@ -530,7 +530,7 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
   end
 
   defp extract_duration_seconds(event) do
-    case {event[:session_start], event[:timestamp]} do
+    case {Map.get(event, :session_start), Map.get(event, :timestamp)} do
       {%DateTime{} = start, %DateTime{} = current} ->
         DateTime.diff(current, start, :second)
       _ ->
@@ -546,8 +546,8 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
   end
 
   defp extract_timing_from_event(event) do
-    timestamp = event[:timestamp] || DateTime.utc_now()
-    timezone = event[:timezone] || "America/New_York"
+    timestamp = Map.get(event, :timestamp, DateTime.utc_now())
+    timezone = Map.get(event, :timezone, "America/New_York")
 
     local_time = shift_to_timezone(timestamp, timezone)
 
@@ -559,7 +559,7 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
   end
 
   defp extract_company_from_event(event) do
-    company = event[:company] || %{}
+    company = Map.get(event, :company, %{})
 
     %{
       company_size: get_company_size(company),
