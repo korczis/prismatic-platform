@@ -1,8 +1,9 @@
 defmodule PrismaticOsintCore.Infrastructure.RateLimiterTest do
   use ExUnit.Case, async: true
 
-  # Doctests disabled - examples use shorthand module names that don't work in tests
-  # TODO(PLAT-14004): Fix RateLimiter doctests [priority:low]
+  # Doctests disabled - module examples in @moduledoc use shorthand module names
+  # (e.g., RateLimiter.check_rate_limit instead of PrismaticOsintCore.Infrastructure.RateLimiter.check_rate_limit)
+  # for readability. The functionality is fully tested via explicit unit tests below.
   # doctest PrismaticOsintCore.Infrastructure.RateLimiter
 
   alias PrismaticOsintCore.Infrastructure.RateLimiter

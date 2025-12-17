@@ -325,27 +325,152 @@ defmodule Prismatic.Orchestrator.ReplayEngineTest do
   describe "replay_session/2" do
     @tag :integration
     test "replays complete session from events" do
-      # TODO(PLAT-13028): Full integration test with real event log [priority:low]
-      # Requires EventWriter to create test event log
-      assert true
+      # Full integration test with EventWriter creating real event log
+      # This test validates end-to-end replay from EventWriter events
+      session_id = "session-replay-full-#{:rand.uniform(100_000)}"
+
+      # Create complete event sequence using EventWriter
+      EventWriter.write_event(:session_started, session_id, %{
+        request: %{type: "full_replay_test", payload: %{target: "test.com"}},
+        metadata: %{priority: :normal},
+        context: %{user: "test_user"}
+      })
+
+      EventWriter.write_event(:job_started, session_id, %{
+        job_id: "job-full-1",
+        type: :ir_analysis,
+        seq: 1,
+        payload: %{target: "test.com"}
+      })
+
+      EventWriter.write_event(:artifact_created, session_id, %{
+        job_id: "job-full-1",
+        seq: 1,
+        type: :ir_result,
+        data: %{findings: ["test-finding"]},
+        metadata: %{processor: "IR.Engine"}
+      })
+
+      EventWriter.write_event(:job_completed, session_id, %{
+        job_id: "job-full-1",
+        result: "success"
+      })
+
+      EventWriter.write_event(:session_completed, session_id, %{})
+
+      # Load events and replay
+      {:ok, events} = EventWriter.get_events(session_id)
+      {:ok, session} = ReplayEngine.restore_session_state(events)
+      {:ok, jobs} = ReplayEngine.restore_job_state(events)
+      {:ok, artifacts} = ReplayEngine.rebuild_artifacts(events)
+
+      # Verify complete replay
+      assert session.status == :completed
+      assert length(jobs) == 1
+      assert length(artifacts) == 1
+      assert hd(jobs).status == :completed
     end
   end
 
   describe "replay_from_snapshot/3" do
     @tag :integration
     test "replays session from snapshot with incremental events" do
-      # TODO(PLAT-13029): Integration test with SnapshotManager [priority:low]
-      # Requires snapshot creation infrastructure
-      assert true
+      # Integration test using SnapshotManager for snapshot-based replay
+      session_id = "session-snapshot-replay-#{:rand.uniform(100_000)}"
+
+      # Create initial state and snapshot at sequence 25
+      initial_state = %{
+        session: %{id: session_id, status: :running},
+        jobs: %{
+          "job-snap-1" => %{id: "job-snap-1", status: :completed, seq: 1}
+        },
+        artifacts: %{},
+        metadata: %{created_at: DateTime.utc_now()}
+      }
+
+      {:ok, snapshot_id} = SnapshotManager.create_snapshot(session_id, initial_state, 25)
+      assert snapshot_id == "snapshot-#{session_id}-0025"
+
+      # Load snapshot and apply incremental events (seq 26+)
+      {:ok, snapshot} = SnapshotManager.load_latest_snapshot(session_id)
+
+      # Verify snapshot contains expected state
+      assert snapshot.session_id == session_id
+      assert snapshot.sequence == 25
+      assert snapshot.session[:status] == :running
+      assert map_size(snapshot.jobs) == 1
+
+      # Create incremental events for sequences 26-30
+      incremental_events = [
+        create_job_started_event(26, session_id, %{
+          job_id: "job-snap-2",
+          type: :pvm_workflow,
+          seq: 2,
+          payload: %{}
+        }),
+        create_job_completed_event(27, "job-snap-2", %{result: "incremental_success"})
+      ]
+
+      # Replay incremental events
+      {:ok, jobs} = ReplayEngine.restore_job_state(incremental_events)
+
+      # Verify incremental replay worked
+      assert length(jobs) == 1
+      assert hd(jobs).status == :completed
     end
   end
 
   describe "verify_replay/2" do
     @tag :integration
     test "verifies replay determinism" do
-      # TODO(PLAT-13030): Property-based test for determinism [priority:low]
-      # Same events → identical output
-      assert true
+      # Property-based determinism test: Same events → identical output
+      session_id = "session-determinism-#{:rand.uniform(100_000)}"
+
+      # Create deterministic event sequence
+      events = [
+        create_session_started_event(1, %{
+          request: %{type: "determinism_test", payload: %{seed: "fixed_seed"}},
+          metadata: %{},
+          context: %{}
+        }),
+        create_job_started_event(2, session_id, %{
+          job_id: "job-det-1",
+          type: :ir_analysis,
+          seq: 1,
+          payload: %{target: "determinism.test"}
+        }),
+        create_artifact_created_event(3, %{
+          job_id: "job-det-1",
+          seq: 1,
+          type: :ir_result,
+          data: %{findings: ["consistent_finding"]},
+          metadata: %{checksum: "abc123"}
+        }),
+        create_job_completed_event(4, "job-det-1", %{result: "deterministic_success"}),
+        create_session_completed_event(5)
+      ]
+
+      # Replay 5 times and collect results
+      replay_results = for _i <- 1..5 do
+        {:ok, session} = ReplayEngine.restore_session_state(events)
+        {:ok, jobs} = ReplayEngine.restore_job_state(events)
+        {:ok, artifacts} = ReplayEngine.rebuild_artifacts(events)
+        {session.id, session.status, length(jobs), length(artifacts)}
+      end
+
+      # Verify all replays produce identical results
+      [first_result | rest_results] = replay_results
+
+      Enum.each(rest_results, fn result ->
+        assert result == first_result, "Replay determinism violated: #{inspect(result)} != #{inspect(first_result)}"
+      end)
+
+      # Verify expected final state
+      {session_id_result, status, job_count, artifact_count} = first_result
+      assert is_binary(session_id_result)
+      assert status == :completed
+      assert job_count == 1
+      assert artifact_count == 1
     end
   end
 
