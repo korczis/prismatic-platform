@@ -168,6 +168,13 @@ defmodule PrismaticWeb.SessionCollaborationPresence do
   # ============================================================================
 
   @doc """
+  Initialize client state for presence tracking.
+
+  Required when implementing handle_metas/4 callback.
+  """
+  def init(_opts), do: {:ok, %{}}
+
+  @doc """
   Called when presence is fetched.
   Returns a map of presences to track.
   """

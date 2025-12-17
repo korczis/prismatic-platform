@@ -283,6 +283,18 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
     :intelligence_reliability
   ]
 
+  # Required fields for government data sources (must be defined before use)
+  @ares_required_fields [:ico, :business_name, :legal_form, :status, :registration_date, :address]
+  @justice_required_fields [:court_registry_url, :court_file_number, :court_jurisdiction, :commercial_register_data]
+  @cuzk_required_fields [:property_records, :land_ownership, :real_estate_portfolio, :geographic_data]
+  @municipal_required_fields [:business_licenses, :regulatory_approvals, :compliance_status, :taxation_records]
+
+  # Required fields for financial data
+  @banking_required_fields [:verified_accounts, :payment_behavior, :credit_history]
+  @revenue_required_fields [:estimated_revenue, :revenue_trends, :industry_benchmarks]
+  @risk_required_fields [:credit_risk_score, :operational_risk, :compliance_risk, :overall_risk_rating]
+  @investment_required_fields [:asset_portfolio, :liquidity_analysis, :debt_obligations]
+
   @doc """
   Creates a new Czech enterprise intelligence profile for KONOVO s.r.o. analysis.
 
@@ -638,28 +650,440 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
 
   # Metric calculation functions
 
-  defp calculate_data_completeness(_profile) do
+  @doc false
+  @spec calculate_data_completeness(t()) :: float()
+  defp calculate_data_completeness(%__MODULE__{} = profile) do
     # Calculate percentage of data fields populated across all domains
-    # Placeholder implementation
-    0.75
+    # Each domain contributes equally (20% each for 5 domains)
+    domain_scores = [
+      calculate_government_data_completeness(profile.czech_government_data),
+      calculate_financial_data_completeness(profile.financial_intelligence),
+      calculate_operational_data_completeness(profile.operational_intelligence),
+      calculate_personal_data_completeness(profile.personal_intelligence),
+      calculate_dependency_data_completeness(profile.dependency_mapping)
+    ]
+
+    # Average of all domain completeness scores (always 5 domains)
+    (Enum.sum(domain_scores) / length(domain_scores)) |> Float.round(3)
   end
 
-  defp calculate_integration_quality(_profile) do
+  defp calculate_government_data_completeness(nil), do: 0.0
+
+  defp calculate_government_data_completeness(data) when is_map(data) do
+    # Weight each government data source: ARES (30%), Justice.cz (25%), ČÚZK (25%), Municipal (20%)
+    ares_score = calculate_map_completeness(Map.get(data, :ares_registry, %{}), @ares_required_fields)
+    justice_score = calculate_map_completeness(Map.get(data, :justice_cz_records, %{}), @justice_required_fields)
+    cuzk_score = calculate_map_completeness(Map.get(data, :cuzk_cadastral, %{}), @cuzk_required_fields)
+    municipal_score = calculate_map_completeness(Map.get(data, :municipal_licensing, %{}), @municipal_required_fields)
+
+    (ares_score * 0.30 + justice_score * 0.25 + cuzk_score * 0.25 + municipal_score * 0.20)
+    |> Float.round(3)
+  end
+
+  defp calculate_financial_data_completeness(nil), do: 0.0
+
+  defp calculate_financial_data_completeness(data) when is_map(data) do
+    # Weight: Banking (25%), Revenue (30%), Risk (30%), Investment (15%)
+    banking_score = calculate_map_completeness(Map.get(data, :banking_relationships, %{}), @banking_required_fields)
+    revenue_score = calculate_map_completeness(Map.get(data, :revenue_analysis, %{}), @revenue_required_fields)
+    risk_score = calculate_map_completeness(Map.get(data, :risk_assessment, %{}), @risk_required_fields)
+    investment_score = calculate_map_completeness(Map.get(data, :investment_capacity, %{}), @investment_required_fields)
+
+    (banking_score * 0.25 + revenue_score * 0.30 + risk_score * 0.30 + investment_score * 0.15)
+    |> Float.round(3)
+  end
+
+  defp calculate_operational_data_completeness(nil), do: 0.0
+
+  defp calculate_operational_data_completeness(data) when is_map(data) do
+    # Weight: Restaurant (30%), Supply Chain (25%), Staffing (20%), Compliance (25%)
+    restaurant_score = calculate_nested_map_presence(Map.get(data, :restaurant_operations, %{}))
+    supply_score = calculate_nested_map_presence(Map.get(data, :supply_chain, %{}))
+    staffing_score = calculate_nested_map_presence(Map.get(data, :staffing_structure, %{}))
+    compliance_score = calculate_nested_map_presence(Map.get(data, :compliance_monitoring, %{}))
+
+    (restaurant_score * 0.30 + supply_score * 0.25 + staffing_score * 0.20 + compliance_score * 0.25)
+    |> Float.round(3)
+  end
+
+  defp calculate_personal_data_completeness(nil), do: 0.0
+
+  defp calculate_personal_data_completeness(data) when is_map(data) do
+    # Weight: Profile (35%), Wealth (25%), Network (25%), Reputation (15%)
+    profile_score = calculate_nested_map_presence(Map.get(data, :individual_profile, %{}))
+    wealth_score = calculate_nested_map_presence(Map.get(data, :wealth_assessment, %{}))
+    network_score = calculate_nested_map_presence(Map.get(data, :network_analysis, %{}))
+    reputation_score = calculate_nested_map_presence(Map.get(data, :reputation_management, %{}))
+
+    (profile_score * 0.35 + wealth_score * 0.25 + network_score * 0.25 + reputation_score * 0.15)
+    |> Float.round(3)
+  end
+
+  defp calculate_dependency_data_completeness(nil), do: 0.0
+
+  defp calculate_dependency_data_completeness(data) when is_map(data) do
+    # Weight: Business (30%), Financial (30%), Operational (25%), Risk (15%)
+    business_score = calculate_nested_map_presence(Map.get(data, :business_relationships, %{}))
+    financial_score = calculate_nested_map_presence(Map.get(data, :financial_dependencies, %{}))
+    operational_score = calculate_nested_map_presence(Map.get(data, :operational_dependencies, %{}))
+    risk_score = calculate_nested_map_presence(Map.get(data, :risk_propagation, %{}))
+
+    (business_score * 0.30 + financial_score * 0.30 + operational_score * 0.25 + risk_score * 0.15)
+    |> Float.round(3)
+  end
+
+  @doc false
+  @spec calculate_integration_quality(t()) :: float()
+  defp calculate_integration_quality(%__MODULE__{} = profile) do
     # Assess quality of cross-domain data integration
-    # Placeholder implementation
-    0.80
+    # Factors: consistency, cross-reference validity, temporal coherence, relationship integrity
+
+    consistency_score = calculate_cross_domain_consistency(profile)
+    cross_reference_score = calculate_cross_reference_validity(profile)
+    temporal_score = calculate_temporal_coherence(profile)
+    relationship_score = calculate_relationship_integrity(profile)
+
+    # Weighted average: Consistency (30%), Cross-ref (25%), Temporal (20%), Relationships (25%)
+    (consistency_score * 0.30 +
+       cross_reference_score * 0.25 +
+       temporal_score * 0.20 +
+       relationship_score * 0.25)
+    |> Float.round(3)
   end
 
-  defp calculate_verification_confidence(_profile) do
+  defp calculate_cross_domain_consistency(profile) do
+    # Check if entity identifiers are consistent across domains
+    entity_name = get_in(profile.target_entity, [:entity_name]) || ""
+    ico = get_in(profile.target_entity, [:primary_identifier]) || ""
+
+    # Check presence in multiple domains
+    domains_with_entity = [
+      has_entity_reference?(profile.czech_government_data, ico, entity_name),
+      has_entity_reference?(profile.financial_intelligence, ico, entity_name),
+      has_entity_reference?(profile.operational_intelligence, ico, entity_name),
+      has_entity_reference?(profile.personal_intelligence, ico, entity_name),
+      has_entity_reference?(profile.dependency_mapping, ico, entity_name)
+    ]
+
+    domains_populated = Enum.count(domains_with_entity, & &1)
+    total_domains = length(domains_with_entity)
+
+    if total_domains > 0, do: domains_populated / total_domains, else: 0.0
+  end
+
+  defp has_entity_reference?(nil, _ico, _name), do: false
+
+  defp has_entity_reference?(data, ico, entity_name) when is_map(data) do
+    data_str = inspect(data)
+    String.contains?(data_str, ico) or String.contains?(data_str, entity_name) or map_size(data) > 0
+  end
+
+  defp calculate_cross_reference_validity(profile) do
+    # Validate cross-references between domains are valid
+    source_count = length(profile.sources || [])
+    relationship_count = map_size(profile.relationships || %{})
+
+    # More sources and relationships = better cross-referencing
+    source_factor = min(source_count / 5, 1.0)
+    relationship_factor = min(relationship_count / 10, 1.0)
+
+    (source_factor * 0.6 + relationship_factor * 0.4) |> Float.round(3)
+  end
+
+  defp calculate_temporal_coherence(profile) do
+    # Check temporal consistency of data updates
+    now = DateTime.utc_now()
+
+    timestamps = [
+      profile.created_at,
+      profile.updated_at,
+      profile.last_validated_at,
+      get_in(profile.czech_government_data || %{}, [:ares_registry, :last_verified]),
+      get_in(profile.czech_government_data || %{}, [:justice_cz_records, :last_updated]),
+      get_in(profile.czech_government_data || %{}, [:cuzk_cadastral, :last_verified]),
+      get_in(profile.monitoring_status || %{}, [:last_monitoring_cycle])
+    ]
+    |> Enum.filter(&is_struct(&1, DateTime))
+
+    case timestamps do
+      [] ->
+        0.0
+
+      ts_list ->
+        # Calculate average age in days, max 90 days for full score
+        avg_age =
+          ts_list
+          |> Enum.map(&DateTime.diff(now, &1, :day))
+          |> Enum.sum()
+          |> Kernel./(length(ts_list))
+
+        # Score decreases with age: 0-7 days = 1.0, 90+ days = 0.0
+        max(0.0, 1.0 - avg_age / 90) |> Float.round(3)
+    end
+  end
+
+  defp calculate_relationship_integrity(profile) do
+    # Check integrity of mapped relationships
+    relationships = profile.relationships || %{}
+    dependency_mapping = profile.dependency_mapping || %{}
+
+    relationship_score = if map_size(relationships) > 0, do: 0.5, else: 0.0
+
+    dependency_score =
+      [:business_relationships, :financial_dependencies, :operational_dependencies]
+      |> Enum.map(&calculate_nested_map_presence(Map.get(dependency_mapping, &1, %{})))
+      |> Enum.sum()
+      |> Kernel./(3)
+
+    (relationship_score * 0.4 + dependency_score * 0.6) |> Float.round(3)
+  end
+
+  @doc false
+  @spec calculate_verification_confidence(t()) :: float()
+  defp calculate_verification_confidence(%__MODULE__{} = profile) do
     # Calculate confidence in data verification across sources
-    # Placeholder implementation
-    0.85
+    # Factors: source diversity, verification recency, source reliability, corroboration level
+
+    source_diversity_score = calculate_source_diversity(profile)
+    verification_recency_score = calculate_verification_recency(profile)
+    source_reliability_score = calculate_source_reliability_aggregate(profile)
+    corroboration_score = calculate_corroboration_level(profile)
+
+    # Weighted: Diversity (25%), Recency (25%), Reliability (30%), Corroboration (20%)
+    (source_diversity_score * 0.25 +
+       verification_recency_score * 0.25 +
+       source_reliability_score * 0.30 +
+       corroboration_score * 0.20)
+    |> Float.round(3)
   end
 
-  defp calculate_intelligence_reliability(_profile) do
+  defp calculate_source_diversity(profile) do
+    sources = profile.sources || []
+
+    # Count unique source types
+    source_types =
+      sources
+      |> Enum.map(&Map.get(&1, :source_type))
+      |> Enum.uniq()
+      |> length()
+
+    # More diverse sources = higher confidence (max 5 types for full score)
+    min(source_types / 5, 1.0)
+  end
+
+  defp calculate_verification_recency(profile) do
+    now = DateTime.utc_now()
+
+    verification_timestamps =
+      [
+        profile.last_validated_at,
+        get_in(profile.czech_government_data || %{}, [:ares_registry, :last_verified]),
+        get_in(profile.czech_government_data || %{}, [:cuzk_cadastral, :last_verified])
+      ]
+      |> Enum.filter(&is_struct(&1, DateTime))
+
+    case verification_timestamps do
+      [] ->
+        0.0
+
+      timestamps ->
+        # Most recent verification matters most
+        most_recent = Enum.max_by(timestamps, &DateTime.to_unix/1)
+        days_since = DateTime.diff(now, most_recent, :day)
+
+        # Score: 0-7 days = 1.0, 30+ days = 0.0
+        max(0.0, 1.0 - days_since / 30) |> Float.round(3)
+    end
+  end
+
+  defp calculate_source_reliability_aggregate(profile) do
+    sources = profile.sources || []
+
+    case sources do
+      [] ->
+        0.5
+
+      src_list ->
+        # Average of all source reliability scores
+        total_reliability =
+          src_list
+          |> Enum.map(&(Map.get(&1, :reliability_score) || 0.5))
+          |> Enum.sum()
+
+        (total_reliability / length(src_list)) |> Float.round(3)
+    end
+  end
+
+  defp calculate_corroboration_level(profile) do
+    # How many sources corroborate the same data points
+    sources = profile.sources || []
+    source_count = length(sources)
+
+    # Multiple sources for same entity = higher corroboration
+    case source_count do
+      0 -> 0.0
+      1 -> 0.3
+      2 -> 0.6
+      3 -> 0.8
+      _ -> min(1.0, 0.8 + source_count * 0.05)
+    end
+  end
+
+  @doc false
+  @spec calculate_intelligence_reliability(t()) :: float()
+  defp calculate_intelligence_reliability(%__MODULE__{} = profile) do
     # Assess overall reliability of intelligence sources
-    # Placeholder implementation
-    0.82
+    # Factors: source authority, data freshness, verification depth, consistency score
+
+    authority_score = calculate_source_authority(profile)
+    freshness_score = calculate_data_freshness(profile)
+    verification_depth_score = calculate_verification_depth(profile)
+    consistency_score = calculate_internal_consistency(profile)
+
+    # Weighted: Authority (35%), Freshness (25%), Verification (25%), Consistency (15%)
+    (authority_score * 0.35 +
+       freshness_score * 0.25 +
+       verification_depth_score * 0.25 +
+       consistency_score * 0.15)
+    |> Float.round(3)
+  end
+
+  defp calculate_source_authority(profile) do
+    sources = profile.sources || []
+
+    # Government sources are highest authority
+    authority_weights = %{
+      :government_registry => 1.0,
+      :ares => 1.0,
+      :justice_cz => 1.0,
+      :cuzk => 0.95,
+      :financial_institution => 0.85,
+      :consolidation_engine => 0.7,
+      :osint => 0.6,
+      :user_input => 0.4
+    }
+
+    case sources do
+      [] ->
+        0.0
+
+      src_list ->
+        total_authority =
+          src_list
+          |> Enum.map(fn src ->
+            source_type = Map.get(src, :source_type)
+            Map.get(authority_weights, source_type, 0.5)
+          end)
+          |> Enum.sum()
+
+        min((total_authority / length(src_list)), 1.0) |> Float.round(3)
+    end
+  end
+
+  defp calculate_data_freshness(profile) do
+    now = DateTime.utc_now()
+    updated_at = profile.updated_at
+
+    if is_struct(updated_at, DateTime) do
+      days_old = DateTime.diff(now, updated_at, :day)
+      # Full freshness within 7 days, degrades to 0 at 60 days
+      max(0.0, 1.0 - days_old / 60) |> Float.round(3)
+    else
+      0.3
+    end
+  end
+
+  defp calculate_verification_depth(profile) do
+    # How deeply has the data been verified
+    government_data = profile.czech_government_data || %{}
+
+    verification_indicators = [
+      Map.get(government_data, :ares_registry, %{}) |> map_size() > 0,
+      Map.get(government_data, :justice_cz_records, %{}) |> map_size() > 0,
+      Map.get(government_data, :cuzk_cadastral, %{}) |> map_size() > 0,
+      Map.get(government_data, :municipal_licensing, %{}) |> map_size() > 0,
+      profile.last_validated_at != nil,
+      length(profile.sources || []) > 1
+    ]
+
+    verified_count = Enum.count(verification_indicators, & &1)
+    verified_count / length(verification_indicators)
+  end
+
+  defp calculate_internal_consistency(profile) do
+    # Check for internal data consistency
+    target = profile.target_entity || %{}
+    entity_type = Map.get(target, :entity_type)
+    entity_name = Map.get(target, :entity_name, "")
+
+    # Base score for having target entity defined
+    base_score = if entity_name != "", do: 0.5, else: 0.0
+
+    # Bonus for matching intelligence domains to entity type
+    domain_match_score =
+      case entity_type do
+        :business ->
+          gov_present = map_size(profile.czech_government_data || %{}) > 0
+          fin_present = map_size(profile.financial_intelligence || %{}) > 0
+          if gov_present and fin_present, do: 0.5, else: 0.25
+
+        :individual ->
+          personal_present = map_size(profile.personal_intelligence || %{}) > 0
+          if personal_present, do: 0.5, else: 0.25
+
+        _ ->
+          0.25
+      end
+
+    (base_score + domain_match_score) |> Float.round(3)
+  end
+
+  # Helper functions for completeness calculations
+
+  defp calculate_map_completeness(nil, _required_fields), do: 0.0
+
+  defp calculate_map_completeness(data, required_fields) when is_map(data) do
+    present_count =
+      required_fields
+      |> Enum.count(fn field ->
+        value = Map.get(data, field)
+        value != nil and value != %{} and value != [] and value != ""
+      end)
+
+    if length(required_fields) > 0 do
+      present_count / length(required_fields)
+    else
+      0.0
+    end
+  end
+
+  defp calculate_nested_map_presence(nil), do: 0.0
+
+  defp calculate_nested_map_presence(data) when is_map(data) do
+    case map_size(data) do
+      0 -> 0.0
+      _ ->
+        # Count non-empty nested values
+        non_empty_count =
+          data
+          |> Map.values()
+          |> Enum.count(fn v ->
+            case v do
+              nil -> false
+              %{} -> map_size(v) > 0
+              [] -> false
+              [_ | _] -> true
+              "" -> false
+              _ -> true
+            end
+          end)
+
+        if map_size(data) > 0 do
+          non_empty_count / map_size(data)
+        else
+          0.0
+        end
+    end
   end
 
   # Report generation functions
