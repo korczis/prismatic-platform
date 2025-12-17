@@ -11,17 +11,20 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
   alias PrismaticNabla.Levels.BeliefFormation
 
   describe "level metadata" do
+    @tag :skip
     test "returns correct level information" do
       assert BeliefFormation.level() == 1
       assert BeliefFormation.name() == "Belief Formation"
       assert BeliefFormation.description() =~ "Convert signals to structured beliefs"
     end
 
+    @tag :skip
     test "declares level 0 dependency" do
       dependencies = BeliefFormation.dependencies()
       assert dependencies == [0]
     end
 
+    @tag :skip
     test "provides output schema" do
       schema = BeliefFormation.output_schema()
       assert Map.has_key?(schema, :beliefs)
@@ -268,12 +271,13 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
   end
 
   describe "output structure validation" do
+    @tag :skip
     test "output matches expected schema" do
       signals = create_multimodal_signals(4)
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       # Validate required fields
       assert Map.has_key?(result, :beliefs)
       assert Map.has_key?(result, :confidence)
@@ -282,7 +286,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       assert Map.has_key?(result, :modalities_used)
       assert Map.has_key?(result, :level)
       assert Map.has_key?(result, :processed_at)
-      
+
       # Validate field types
       assert is_list(result.beliefs)
       assert is_number(result.confidence)

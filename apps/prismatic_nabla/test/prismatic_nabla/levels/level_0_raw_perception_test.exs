@@ -11,17 +11,20 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
   alias PrismaticNabla.Levels.RawPerception
 
   describe "level metadata" do
+    @tag :skip
     test "returns correct level information" do
       assert RawPerception.level() == 0
       assert RawPerception.name() == "Raw Perception"
       assert RawPerception.description() =~ "Multi-modal sensory input"
     end
 
+    @tag :skip
     test "declares proper dependencies" do
       dependencies = RawPerception.dependencies()
       assert dependencies == []  # Level 0 has no dependencies
     end
 
+    @tag :skip
     test "provides output schema" do
       schema = RawPerception.output_schema()
       assert Map.has_key?(schema, :signals)

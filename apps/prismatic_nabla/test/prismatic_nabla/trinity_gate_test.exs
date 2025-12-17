@@ -485,7 +485,7 @@ defmodule PrismaticNabla.TrinityGateTest do
       
       # Should be very fast for 20 signals
       assert time_micro < 20_000  # < 20ms
-      assert match?({:passed, _} = result or {:blocked, _, _, _} = result, result)
+      assert match?({:passed, _}, result) or match?({:blocked, _, _, _}, result)
     end
 
     test "full pipeline scenario works with trinity gate" do
@@ -499,7 +499,7 @@ defmodule PrismaticNabla.TrinityGateTest do
       result = TrinityGate.evaluate(hypothesis)
       
       # Should process without errors
-      assert match?({:passed, _} = result or {:blocked, _, _, _} = result, result)
+      assert match?({:passed, _}, result) or match?({:blocked, _, _, _}, result)
     end
   end
 end
