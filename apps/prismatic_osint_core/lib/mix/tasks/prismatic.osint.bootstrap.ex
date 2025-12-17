@@ -141,14 +141,14 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     {:ok, results} = Engine.status()
 
     # Group by status
-    grouped = Enum.group_by(results, & &1[:status])
+    grouped = Enum.group_by(results, &Map.get(&1, :status))
 
     Mix.shell().info("")
     Mix.shell().info("📊 TOOL STATUS")
     Mix.shell().info(String.duplicate("-", 60))
 
     # Print installed
-    if installed = grouped[:installed] do
+    if installed = Map.get(grouped, :installed) do
       Mix.shell().info("")
       Mix.shell().info("#{IO.ANSI.green()}✅ Installed (#{length(installed)})#{IO.ANSI.reset()}")
 
@@ -158,7 +158,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     end
 
     # Print available in PATH
-    if skipped = grouped[:skipped] do
+    if skipped = Map.get(grouped, :skipped) do
       Mix.shell().info("")
       Mix.shell().info("#{IO.ANSI.blue()}📍 In PATH (#{length(skipped)})#{IO.ANSI.reset()}")
 
@@ -168,7 +168,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     end
 
     # Print manual required
-    if manual = grouped[:manual_required] do
+    if manual = Map.get(grouped, :manual_required) do
       Mix.shell().info("")
 
       Mix.shell().info(
@@ -181,7 +181,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     end
 
     # Print unavailable
-    if unavailable = grouped[:unavailable] do
+    if unavailable = Map.get(grouped, :unavailable) do
       Mix.shell().info("")
 
       Mix.shell().info(
@@ -198,8 +198,8 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
 
     # Summary counts
     total = length(results)
-    installed_count = length(grouped[:installed] || [])
-    available_count = installed_count + length(grouped[:skipped] || [])
+    installed_count = length(Map.get(grouped, :installed, []))
+    available_count = installed_count + length(Map.get(grouped, :skipped, []))
 
     Mix.shell().info(
       "Total: #{total} | Available: #{available_count} | Missing: #{total - available_count}"
@@ -249,7 +249,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     Mix.shell().info("Duration: #{summary.total_duration_ms}ms")
 
     # Show failed tools
-    failed = Enum.filter(summary.results, &(&1[:status] == :failed))
+    failed = Enum.filter(summary.results, &(Map.get(&1, :status) == :failed))
 
     if length(failed) > 0 do
       Mix.shell().info("")

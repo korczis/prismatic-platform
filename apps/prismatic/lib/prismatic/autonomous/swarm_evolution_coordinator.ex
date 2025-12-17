@@ -564,7 +564,7 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
     pending =
       state.proposals
       |> Map.values()
-      |> Enum.filter(&is_nil(&1[:applied_at]))
+      |> Enum.filter(&is_nil(Map.get(&1, :applied_at)))
       |> Enum.sort_by(& &1.priority, :desc)
 
     {:reply, {:ok, pending}, state}
@@ -576,7 +576,7 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
       state.conflicts
       |> Map.values()
       |> Enum.filter(&(&1.status in [:pending, :voting]))
-      |> Enum.sort_by(& &1[:created_at], {:desc, DateTime})
+      |> Enum.sort_by(&Map.get(&1, :created_at), {:desc, DateTime})
 
     {:reply, {:ok, active}, state}
   end
@@ -673,7 +673,7 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
     {resolved, pending} =
       Enum.split_with(state.conflicts, fn {_id, conflict} ->
         conflict.status == :pending and
-          DateTime.diff(current_time, conflict[:created_at] || current_time, :millisecond) >
+          DateTime.diff(current_time, Map.get(conflict, :created_at) || current_time, :millisecond) >
             state.config.conflict_timeout_ms
       end)
 
@@ -854,7 +854,7 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
       # Conflict if targeting same location with different changes
       existing.target == proposal.target and
         existing.agent_id != proposal.agent_id and
-        is_nil(existing[:applied_at])
+        is_nil(Map.get(existing, :applied_at))
     end)
     |> Enum.map(& &1.id)
   end
@@ -898,8 +898,8 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
       conflict.proposals
       |> Enum.max_by(fn prop_id ->
         proposal = Map.get(state.proposals, prop_id, %{})
-        vote_score = Map.get(conflict.votes, proposal[:agent_id], :abstain)
-        priority_score = priority_to_score(proposal[:priority])
+        vote_score = Map.get(conflict.votes, Map.get(proposal, :agent_id), :abstain)
+        priority_score = priority_to_score(Map.get(proposal, :priority))
 
         case vote_score do
           :approve -> 10 + priority_score
@@ -1140,7 +1140,7 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
   end
 
   defp count_pending_proposals(proposals) do
-    Enum.count(proposals, fn {_, prop} -> is_nil(prop[:applied_at]) end)
+    Enum.count(proposals, fn {_, prop} -> is_nil(Map.get(prop, :applied_at)) end)
   end
 
   defp count_active_conflicts(conflicts) do

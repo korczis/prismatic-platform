@@ -432,13 +432,13 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     high_value_sessions = messages
     |> Enum.filter(fn msg ->
       data = msg.data
-      data[:page_views] >= 3 &&
-      data[:engagement_score] > 0.5 &&
-      data[:session_id] != nil
+      Map.get(data, :page_views, 0) >= 3 &&
+      Map.get(data, :engagement_score, 0.0) > 0.5 &&
+      Map.get(data, :session_id) != nil
     end)
     |> Enum.map(fn msg ->
       # Return both session_id and customer_id for PubSub broadcasts
-      {msg.data[:session_id], get_customer_id_from_event(msg.data)}
+      {Map.get(msg.data, :session_id), get_customer_id_from_event(msg.data)}
     end)
     |> Enum.uniq()
 
@@ -895,7 +895,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   # HAWKEYE-9: Helper function to extract customer_id from event
   defp get_customer_id_from_event(event) do
     # Try multiple sources for customer_id
-    event[:customer_id] ||
+    Map.get(event, :customer_id) ||
       get_in(event, [:metadata, :customer_id]) ||
       get_in(event, [:headers, "x-customer-id"]) ||
       "test_customer_123" # Default for testing

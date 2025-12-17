@@ -45,7 +45,7 @@ defmodule PrismaticVisitorIntelligence.Context do
   """
   @spec get_or_create_session(map()) :: {:ok, VisitorSession.t()} | {:error, term()}
   def get_or_create_session(attrs) do
-    session_id = attrs[:session_id] || generate_session_id()
+    session_id = Map.get(attrs, :session_id) || generate_session_id()
     cache_key = "session:#{session_id}"
 
     case Cache.get(@cache_table, cache_key) do
@@ -54,7 +54,7 @@ defmodule PrismaticVisitorIntelligence.Context do
 
       {:error, :not_found} ->
         now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
-        fingerprint = attrs[:visitor_fingerprint] || generate_fingerprint(attrs)
+        fingerprint = Map.get(attrs, :visitor_fingerprint) || generate_fingerprint(attrs)
         session = %VisitorSession{
           session_id: session_id,
           fingerprint: fingerprint,
@@ -369,7 +369,7 @@ defmodule PrismaticVisitorIntelligence.Context do
         company = %CompanyProfile{
           company_id: CompanyProfile.generate_company_id(domain),
           domain: domain,
-          name: attrs[:name] || domain,
+          name: Map.get(attrs, :name, domain),
           industry: Map.get(attrs, :industry),
           employee_count: Map.get(attrs, :employee_count),
           revenue_range: Map.get(attrs, :revenue_range),

@@ -116,6 +116,13 @@ defmodule PrismaticNabla.Levels.BeliefFormation do
   end
 
   @doc """
+  Processes Level 0 output to form beliefs with empty context.
+  Convenience wrapper for process/2.
+  """
+  @spec process(map()) :: {:ok, map()} | {:error, atom()}
+  def process(input), do: process(input, %{})
+
+  @doc """
   Processes Level 0 output to form beliefs.
   """
   @impl true

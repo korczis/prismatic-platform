@@ -98,15 +98,15 @@ defmodule PrismaticVisitorIntelligence.SafeCandidate do
     confidence = epistemic_confidence || 0.0
 
     %__MODULE__{
-      id: candidate[:id] || candidate["id"] || "unknown",
+      id: Map.get(candidate, :id) || Map.get(candidate, "id", "unknown"),
       epistemic_confidence: confidence,
       abstention: abstention,
-      __raw_name: candidate[:name] || candidate["name"],
-      __raw_email: candidate[:email] || candidate["email"],
-      __raw_title: candidate[:title] || candidate["title"],
-      company: candidate[:company] || candidate["company"],
-      linkedin_url: candidate[:linkedin_url] || candidate["linkedin_url"],
-      role_inference: candidate[:role_inference] || candidate["role_inference"]
+      __raw_name: Map.get(candidate, :name) || Map.get(candidate, "name"),
+      __raw_email: Map.get(candidate, :email) || Map.get(candidate, "email"),
+      __raw_title: Map.get(candidate, :title) || Map.get(candidate, "title"),
+      company: Map.get(candidate, :company) || Map.get(candidate, "company"),
+      linkedin_url: Map.get(candidate, :linkedin_url) || Map.get(candidate, "linkedin_url"),
+      role_inference: Map.get(candidate, :role_inference) || Map.get(candidate, "role_inference")
     }
   end
 

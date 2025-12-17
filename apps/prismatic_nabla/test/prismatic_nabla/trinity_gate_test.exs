@@ -470,7 +470,7 @@ defmodule PrismaticNabla.TrinityGateTest do
       
       # May trigger various layer failures depending on implementation
       result = TrinityGate.evaluate(hypothesis)
-      assert match?({:blocked, _, _, _} = result or {:passed, _} = result, result)
+      assert match?({:blocked, _, _, _}, result) or match?({:passed, _}, result)
     end
 
     test "benchmark scenario processes efficiently" do

@@ -175,7 +175,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.IntentAnalyzer do
 
   defp calculate_recency_modifier(event) do
     # Higher score for recent high-intent activity
-    last_seen = event[:last_seen_at] || Map.get(event, :timestamp)
+    last_seen = Map.get(event, :last_seen_at) || Map.get(event, :timestamp)
 
     if is_struct(last_seen, DateTime) do
       hours_ago = DateTime.diff(DateTime.utc_now(), last_seen, :hour)

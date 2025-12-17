@@ -177,7 +177,7 @@ defmodule PrismaticOsintCore.Trinity.Gate do
   # Private helper functions
 
   defp tool_unavailable?(%Evidence{} = e) do
-    e.metadata[:signal_type] == :tool_unavailable
+    Map.get(e.metadata, :signal_type) == :tool_unavailable
   end
 
   defp has_structural_contradiction?(%Hypothesis{type: :existence}, evidence) do
@@ -226,8 +226,8 @@ defmodule PrismaticOsintCore.Trinity.Gate do
   def evaluate_hypothesis(hypothesis, context) do
     evaluate(%{
       hypothesis: hypothesis,
-      evidence: context[:evidence] || [],
-      conflicts: context[:conflicts] || []
+      evidence: Map.get(context, :evidence, []),
+      conflicts: Map.get(context, :conflicts, [])
     })
   end
 end

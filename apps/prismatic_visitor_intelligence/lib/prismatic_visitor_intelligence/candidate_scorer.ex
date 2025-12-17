@@ -244,13 +244,13 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
 
     # Check primary role match
     primary_score = if primary_role do
-      role_key = to_string(primary_role.role_key || primary_role["role_key"])
+      role_key = to_string(Map.get(primary_role, :role_key) || Map.get(primary_role, "role_key"))
       patterns = Map.get(@role_patterns, role_key, %{})
 
       cond do
-        patterns[:exact] && Regex.match?(patterns.exact, title) -> 1.0
-        patterns[:related] && Regex.match?(patterns.related, title) -> 0.7
-        patterns[:department] && Regex.match?(patterns.department, title) -> 0.5
+        Map.get(patterns, :exact) && Regex.match?(patterns.exact, title) -> 1.0
+        Map.get(patterns, :related) && Regex.match?(patterns.related, title) -> 0.7
+        Map.get(patterns, :department) && Regex.match?(patterns.department, title) -> 0.5
         true -> 0.0
       end
     else
@@ -261,13 +261,13 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
     secondary_score = if secondary_roles && length(secondary_roles) > 0 do
       secondary_roles
       |> Enum.map(fn role ->
-        role_key = to_string(role.role_key || role["role_key"])
+        role_key = to_string(Map.get(role, :role_key) || Map.get(role, "role_key"))
         patterns = Map.get(@role_patterns, role_key, %{})
 
         cond do
-          patterns[:exact] && Regex.match?(patterns.exact, title) -> 0.8
-          patterns[:related] && Regex.match?(patterns.related, title) -> 0.6
-          patterns[:department] && Regex.match?(patterns.department, title) -> 0.4
+          Map.get(patterns, :exact) && Regex.match?(patterns.exact, title) -> 0.8
+          Map.get(patterns, :related) && Regex.match?(patterns.related, title) -> 0.6
+          Map.get(patterns, :department) && Regex.match?(patterns.department, title) -> 0.4
           true -> 0.0
         end
       end)
@@ -282,7 +282,8 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
 
   defp calculate_seniority_score(candidate) do
     title = String.downcase(candidate.title || "")
-    metadata_seniority = candidate.metadata["seniority"] || candidate.metadata[:seniority]
+    metadata = candidate.metadata || %{}
+    metadata_seniority = Map.get(metadata, "seniority") || Map.get(metadata, :seniority)
 
     # Check title for seniority indicators
     title_seniority = detect_seniority_from_title(title)
@@ -337,8 +338,8 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
     metadata = candidate.metadata || %{}
 
     # Look for employment end date or status
-    end_date = metadata["employment_end_date"] || metadata[:employment_end_date]
-    is_current = metadata["is_current_role"] || metadata[:is_current_role]
+    end_date = Map.get(metadata, "employment_end_date") || Map.get(metadata, :employment_end_date)
+    is_current = Map.get(metadata, "is_current_role") || Map.get(metadata, :is_current_role)
 
     cond do
       # Explicitly marked as current
@@ -439,7 +440,7 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
         },
         reasoning: scored.reasoning,
         metadata: %{
-          seniority: candidate.metadata["seniority"] || detect_seniority_from_title(candidate.title || ""),
+          seniority: Map.get(candidate.metadata || %{}, "seniority") || detect_seniority_from_title(candidate.title || ""),
           is_current: scored.score_components.current_role == 1.0
         }
       }
@@ -447,11 +448,11 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
   end
 
   defp get_primary_role(role_inference) do
-    role_inference[:primary_role] || role_inference["primary_role"]
+    Map.get(role_inference, :primary_role) || Map.get(role_inference, "primary_role")
   end
 
   defp get_secondary_roles(role_inference) do
-    role_inference[:secondary_roles] || role_inference["secondary_roles"] || []
+    Map.get(role_inference, :secondary_roles) || Map.get(role_inference, "secondary_roles", [])
   end
 
   defp update_session_inference_cache(session, inference) do

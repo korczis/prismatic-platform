@@ -51,7 +51,8 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   Starts the multi-layer cache.
   """
   def start_link(opts \\ []) do
-    GenServer.start_link(__MODULE__, opts, name: opts[:name] || __MODULE__)
+    name = Keyword.get(opts, :name, __MODULE__)
+    GenServer.start_link(__MODULE__, opts, name: name)
   end
 
   @doc """
@@ -203,7 +204,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   @impl true
   def init(opts) do
     # Create ETS table
-    ets_table = opts[:ets_table] || @ets_table
+    ets_table = Map.get(opts, :ets_table, @ets_table)
     :ets.new(ets_table, [:set, :public, :named_table, {:read_concurrency, true}])
 
     # Initialize Redis connection if available
@@ -261,8 +262,8 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
     ets_info = :ets.info(state.ets_table)
 
     stats = Map.merge(state.metrics, %{
-      l1_size: ets_info[:size],
-      l1_memory: ets_info[:memory],
+      l1_size: Map.get(ets_info, :size),
+      l1_memory: Map.get(ets_info, :memory),
       redis_available: state.redis_enabled,
       hit_rate: calculate_hit_rate(state.metrics)
     })
@@ -344,7 +345,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   # ========== Private Functions - Redis ==========
 
   defp init_redis(opts) do
-    case opts[:redis] || Application.get_env(:prismatic_visitor_intelligence, :redis) do
+    case Map.get(opts, :redis) || Application.get_env(:prismatic_visitor_intelligence, :redis) do
       nil ->
         {false, nil}
 
@@ -364,11 +365,11 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
     # Connect to Redis using Redix
     # Default configuration with sensible defaults
     redis_opts = [
-      host: config[:host] || "localhost",
-      port: config[:port] || 6379,
-      password: config[:password],
-      database: config[:database] || 0,
-      timeout: config[:timeout] || 5000,
+      host: Map.get(config, :host, "localhost"),
+      port: Map.get(config, :port, 6379),
+      password: Map.get(config, :password),
+      database: Map.get(config, :database, 0),
+      timeout: Map.get(config, :timeout, 5000),
       sync_connect: true,
       name: :multilayer_redis
     ]

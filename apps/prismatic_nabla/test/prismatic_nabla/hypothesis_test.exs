@@ -18,12 +18,15 @@ defmodule PrismaticNabla.HypothesisTest do
       assert length(types) == 6
     end
 
-    test "type list is immutable" do
+    test "type list is consistent across calls" do
       types1 = Hypothesis.types()
       types2 = Hypothesis.types()
+      # Types should be identical across calls
       assert types1 == types2
-      # Ensure we get a fresh list each time (no mutation)
-      refute types1 === types2
+      # External modification shouldn't affect future calls
+      modified = types1 ++ [:fake_type]
+      assert Hypothesis.types() == [:existence, :identity, :relation, :control, :behavior, :risk]
+      refute modified == Hypothesis.types()
     end
   end
 

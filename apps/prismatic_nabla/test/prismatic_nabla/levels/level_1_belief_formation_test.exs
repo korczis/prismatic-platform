@@ -489,7 +489,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       
       # Should handle gracefully, not crash
       result = BeliefFormation.process(input)
-      assert match?({:ok, _} = result or {:error, _} = result, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 

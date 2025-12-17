@@ -100,6 +100,7 @@ defmodule PrismaticNabla.Hypothesis do
   - `supporting_signals` - Evidence supporting this hypothesis
   - `confidence` - Current confidence score (0.0-1.0)
   - `state` - Lifecycle state (:seeded, :validated, :refuted, :expired)
+  - `metadata` - Additional metadata (for cycle detection, etc.)
   - `created_at` - Creation timestamp
   - `updated_at` - Last modification timestamp
   """
@@ -112,6 +113,7 @@ defmodule PrismaticNabla.Hypothesis do
           supporting_signals: [map()],
           confidence: float(),
           state: atom(),
+          metadata: map(),
           created_at: DateTime.t(),
           updated_at: DateTime.t()
         }
@@ -130,6 +132,7 @@ defmodule PrismaticNabla.Hypothesis do
     supporting_signals: [],
     confidence: 0.0,
     state: :seeded,
+    metadata: %{},
     created_at: nil,
     updated_at: nil
   ]
