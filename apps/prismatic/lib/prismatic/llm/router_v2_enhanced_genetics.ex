@@ -31,7 +31,6 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   | Cost Efficiency | Baseline | Optimized | 15-25% savings |
   """
 
-  alias Prismatic.LLM.RouterV2
   alias Prismatic.Mycelium.Signals
 
   require Logger
@@ -108,7 +107,7 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   def cross_instance_crossover(local_config, genetic_state) do
     if :rand.uniform() < @crossover_probability do
       case fetch_remote_elite_configs() do
-        {:ok, remote_configs} when length(remote_configs) > 0 ->
+        {:ok, remote_configs} when remote_configs != [] ->
           best_remote = select_best_remote_config(remote_configs)
           crossed_config = perform_crossover(local_config, best_remote)
 
@@ -236,7 +235,7 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   end
 
   @spec calculate_cost_efficiency(map(), map()) :: float()
-  defp calculate_cost_efficiency(performance_data, config) do
+  defp calculate_cost_efficiency(performance_data, _config) do
     total_cost = performance_data[:total_cost] || 0.0
     total_requests = performance_data[:total_requests] || 0
 
@@ -285,7 +284,7 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   @spec adaptive_mutate_parameter(map(), atom(), float(), number(), number(), atom()) :: map()
   defp adaptive_mutate_parameter(config, key, mutation_rate, min_val, max_val, bias) do
     if :rand.uniform() < mutation_rate do
-      current_val = Map.get(config, key, (min_val + max_val) / 2)
+      _current_val = Map.get(config, key, (min_val + max_val) / 2)
 
       # Apply bias for cost optimization
       new_val = case bias do
