@@ -38,10 +38,10 @@ primary_region = 'fra'
   PORT = '8080'
 
   # ==========================================================================
-  # HAWKEYE Mode (Standalone Dashboard)
+  # HAWKEYE Mode (Redirect to Main Platform)
   # ==========================================================================
-  HAWKEYE_STANDALONE_MODE = 'true'
-  HAWKEYE_ONLY_DASHBOARD = 'true'
+  # No longer using standalone mode - full app with redirect plug
+  # hawkeye-prod.fly.dev redirects to prismatic-prod.fly.dev/dashboard/visitors
 
   # ==========================================================================
   # Database Connection Pool (Increased for Full App)

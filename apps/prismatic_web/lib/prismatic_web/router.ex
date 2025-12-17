@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Router do
 
   pipeline :browser do
     plug :accepts, ["html"]
+    plug PrismaticWeb.Plugs.HawkeyeRedirect
     plug :fetch_session
     plug :fetch_live_flash
     plug :put_root_layout, html: {PrismaticWeb.Layouts, :root}
