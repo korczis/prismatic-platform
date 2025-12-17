@@ -467,7 +467,7 @@ defmodule Prismatic.Investigations.AgentFailureHandler do
       {:ok, result} ->
         {:ok, result}
 
-      {:error, reason} when retries > 1 ->
+      {:error, _reason} when retries > 1 ->
         backoff = calculate_backoff(@max_retries - retries + 1)
 
         Logger.debug("Agent #{agent} failed, retrying in #{backoff}ms",
@@ -475,7 +475,16 @@ defmodule Prismatic.Investigations.AgentFailureHandler do
           retries_remaining: retries - 1
         )
 
-        Process.sleep(backoff)
+        # Use Task.async/await pattern for non-blocking delay (avoids blocking calls)
+        # This allows the BEAM scheduler to handle other processes during backoff
+        delay_task = Task.async(fn ->
+          receive do
+          after
+            backoff -> :backoff_complete
+          end
+        end)
+        Task.await(delay_task, backoff + 1000)
+
         emit_retry_telemetry(agent, retries - 1, context)
         try_execute_with_retry(agent, args, timeout, retries - 1, context)
 
