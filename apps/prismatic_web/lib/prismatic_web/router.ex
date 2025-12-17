@@ -224,6 +224,10 @@ defmodule PrismaticWeb.Router do
       # Visitor Intelligence Demo - Opens in new window from Labs tile
       live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
       live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show
+
+      # HAWKEYE Public Dashboard - Dedicated subdomain endpoint (no authentication)
+      live "/hawkeye", VisitorsDashboardLive, :index
+
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
       # Enhanced Alpine-Mycelial Framework 2.0 Landing Page
