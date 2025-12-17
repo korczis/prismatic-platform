@@ -288,6 +288,81 @@ defmodule Prismatic.Epistemic.Pipeline do
     end
   end
 
+  defp query_source(:github_public, %{type: :email, address: address} = entity, _opts) do
+    # Extract username from email if it's a GitHub user
+    username =
+      address
+      |> String.split("@")
+      |> hd()
+
+    url = "https://api.github.com/users/#{username}"
+
+    headers = [
+      {~c"User-Agent", ~c"Prismatic-Epistemic/1.0"},
+      {~c"Accept", ~c"application/vnd.github.v3+json"}
+    ]
+
+    case :httpc.request(:get, {String.to_charlist(url), headers}, [{:timeout, 10_000}], []) do
+      {:ok, {{_version, 200, _reason}, _headers, body}} ->
+        body_str = to_string(body)
+
+        artifact =
+          Artifact.new(:github_public, entity, body_str,
+            url: url,
+            content_type: "application/json",
+            metadata: %{username: username}
+          )
+
+        assertions =
+          case Jason.decode(body_str) do
+            {:ok, data} ->
+              [
+                Assertion.new(
+                  :email_linked_to_account,
+                  entity,
+                  true,
+                  :github_public,
+                  artifact.content_hash
+                ),
+                Assertion.new(
+                  :person_github_username,
+                  entity,
+                  data["login"],
+                  :github_public,
+                  artifact.content_hash
+                ),
+                Assertion.new(
+                  :person_has_public_code_activity,
+                  entity,
+                  data["public_repos"],
+                  :github_public,
+                  artifact.content_hash,
+                  extraction_path: "public_repos"
+                )
+              ]
+
+            _ ->
+              []
+          end
+
+        {:ok, [artifact], assertions}
+
+      {:ok, {{_version, 404, _reason}, _headers, _body}} ->
+        {:error, :user_not_found}
+
+      {:error, reason} ->
+        {:error, {:github_failed, reason}}
+    end
+  end
+
+  defp query_source(source_id, entity, _opts) do
+    Logger.warning(
+      "[Epistemic.Pipeline] No handler for #{source_id} with entity type #{entity.type}"
+    )
+
+    {:error, :not_implemented}
+  end
+
   @doc false
   @spec parse_or_justice_html(String.t(), map(), String.t()) :: [Assertion.t()]
   defp parse_or_justice_html(html, entity, content_hash) do
@@ -585,80 +660,5 @@ defmodule Prismatic.Epistemic.Pipeline do
       nil ->
         {:ok, nil}
     end
-  end
-
-  defp query_source(:github_public, %{type: :email, address: address} = entity, _opts) do
-    # Extract username from email if it's a GitHub user
-    username =
-      address
-      |> String.split("@")
-      |> hd()
-
-    url = "https://api.github.com/users/#{username}"
-
-    headers = [
-      {~c"User-Agent", ~c"Prismatic-Epistemic/1.0"},
-      {~c"Accept", ~c"application/vnd.github.v3+json"}
-    ]
-
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [{:timeout, 10_000}], []) do
-      {:ok, {{_version, 200, _reason}, _headers, body}} ->
-        body_str = to_string(body)
-
-        artifact =
-          Artifact.new(:github_public, entity, body_str,
-            url: url,
-            content_type: "application/json",
-            metadata: %{username: username}
-          )
-
-        assertions =
-          case Jason.decode(body_str) do
-            {:ok, data} ->
-              [
-                Assertion.new(
-                  :email_linked_to_account,
-                  entity,
-                  true,
-                  :github_public,
-                  artifact.content_hash
-                ),
-                Assertion.new(
-                  :person_github_username,
-                  entity,
-                  data["login"],
-                  :github_public,
-                  artifact.content_hash
-                ),
-                Assertion.new(
-                  :person_has_public_code_activity,
-                  entity,
-                  data["public_repos"],
-                  :github_public,
-                  artifact.content_hash,
-                  extraction_path: "public_repos"
-                )
-              ]
-
-            _ ->
-              []
-          end
-
-        {:ok, [artifact], assertions}
-
-      {:ok, {{_version, 404, _reason}, _headers, _body}} ->
-        {:error, :user_not_found}
-
-      {:error, reason} ->
-        {:error, {:github_failed, reason}}
-    end
-  end
-
-  defp query_source(source_id, entity, _opts) do
-    Logger.warning(
-      "[Epistemic.Pipeline] No handler for #{source_id} with entity type #{entity.type}"
-    )
-
-    {:error, :not_implemented}
   end
 end
