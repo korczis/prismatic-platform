@@ -36,8 +36,9 @@ defmodule PVM.ExecutorPool do
   require Logger
 
   # Connection pool configuration
-  @default_pool_size 4
-  @default_max_overflow 8
+  # Note: Pool sizing attributes reserved for future poolboy integration
+  # @default_pool_size 4
+  # @default_max_overflow 8
   @connection_cache_ttl :timer.minutes(5)
 
   @doc """

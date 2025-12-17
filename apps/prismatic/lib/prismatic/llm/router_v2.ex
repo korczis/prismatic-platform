@@ -1301,84 +1301,14 @@ defmodule Prismatic.LLM.RouterV2 do
     {:ok, new_state}
   end
 
-  defp calculate_fitness(state) do
-    # Fitness = Success Rate * 0.5 + (1 - Normalized Latency) * 0.3 + (1 - Normalized Cost) * 0.2
-    window = state.mycelial_state.performance_window
-
-    if Enum.empty?(window) do
-      0.0
-    else
-      success_rate =
-        window
-        |> Enum.count(fn r -> get_in(r, [:performance, :success]) == true end)
-        |> Kernel./(length(window))
-
-      avg_latency =
-        window
-        |> Enum.map(fn r -> get_in(r, [:performance, :latency_ms]) || 0 end)
-        |> Enum.sum()
-        |> Kernel./(length(window))
-
-      avg_cost =
-        window
-        |> Enum.map(fn r -> get_in(r, [:performance, :actual_cost]) || 0.0 end)
-        |> Enum.sum()
-        |> Kernel./(length(window))
-
-      # Normalize latency (assume 5000ms is worst case)
-      normalized_latency = min(avg_latency / 5000.0, 1.0)
-
-      # Normalize cost (assume $0.10 is worst case)
-      normalized_cost = min(avg_cost / 0.10, 1.0)
-
-      # Weighted fitness
-      success_rate * 0.5 + (1.0 - normalized_latency) * 0.3 + (1.0 - normalized_cost) * 0.2
-    end
-  end
-
-  defp mutate_config(config, mutation_rate) do
-    # Apply random mutations to config parameters
-    config
-    |> maybe_mutate(:threshold, mutation_rate, 0.05, 0.20)
-    |> maybe_mutate(:cooldown_min, mutation_rate, 100, 500)
-    |> maybe_mutate(:cooldown_max, mutation_rate, 500, 1500)
-    |> maybe_mutate(:sticky_lease_cycles, mutation_rate, 1, 3)
-    |> maybe_mutate(:max_backoff, mutation_rate, 3000, 10_000)
-    |> maybe_mutate(:backoff_multiplier, mutation_rate, 1.5, 3.0)
-    |> maybe_mutate(:circuit_breaker_threshold, mutation_rate, 3, 10)
-  end
-
-  defp maybe_mutate(config, key, mutation_rate, min_val, max_val) do
-    if :rand.uniform() < mutation_rate do
-      # Random value in range
-      new_val =
-        if is_float(min_val) do
-          min_val + :rand.uniform() * (max_val - min_val)
-        else
-          min_val + :rand.uniform(max(1, max_val - min_val))
-        end
-
-      Map.put(config, key, new_val)
-    else
-      config
-    end
-  end
-
-  defp estimate_fitness(config, state) do
-    # Estimate fitness based on historical data
-    # This is a simplified heuristic - full implementation would require A/B testing
-    base_fitness = calculate_fitness(state)
-
-    # Penalize extreme values
-    threshold_penalty = if config.threshold > 0.15 or config.threshold < 0.05, do: 0.1, else: 0.0
-
-    cooldown_penalty =
-      if config.cooldown_min < 200 or config.cooldown_max > 1200, do: 0.05, else: 0.0
-
-    backoff_penalty = if config.max_backoff > 8000, do: 0.05, else: 0.0
-
-    max(0.0, base_fitness - threshold_penalty - cooldown_penalty - backoff_penalty)
-  end
+  # Note: Legacy genetic functions migrated to EnhancedGenetics module
+  # See Prismatic.LLM.RouterV2.EnhancedGenetics for production genetic optimization
+  # These functions are preserved as documentation/reference but unused:
+  #
+  # defp calculate_fitness(state) - Moved to EnhancedGenetics.calculate_enhanced_fitness/2
+  # defp mutate_config(config, mutation_rate) - Moved to EnhancedGenetics.adaptive_mutate_config/2
+  # defp maybe_mutate(config, key, mutation_rate, min_val, max_val) - Moved to EnhancedGenetics.adaptive_mutate_parameter/6
+  # defp estimate_fitness(config, state) - Moved to EnhancedGenetics.calculate_enhanced_fitness/2
 
   ## Helper Functions
 

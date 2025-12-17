@@ -99,8 +99,8 @@ defmodule PrismaticAgents.Telemetry do
   # Event prefix for GP-008 enhanced telemetry
   @prefix [:prismatic, :agents]
 
-  # Legacy prefix for backward compatibility
-  @legacy_prefix [:prismatic_agents]
+  # Note: Legacy prefix reserved for backward compatibility but not currently used
+  # @legacy_prefix [:prismatic_agents]
 
   @type agent_id :: String.t() | atom()
   @type duration :: non_neg_integer()

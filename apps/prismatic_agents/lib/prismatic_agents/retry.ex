@@ -346,7 +346,7 @@ defmodule PrismaticAgents.Retry do
 
   # Private Functions
 
-  defp do_retry(fun, config, attempt, start_time) when attempt > config.max_retries do
+  defp do_retry(_fun, config, attempt, start_time) when attempt > config.max_retries do
     total_duration = System.monotonic_time(:millisecond) - start_time
 
     Logger.error(
@@ -462,28 +462,39 @@ defmodule PrismaticAgents.Retry do
   end
 
   defp check_circuit_breaker_status(circuit_name) do
-    # Try to check circuit breaker status
-    try do
-      Prismatic.CircuitBreaker.status(circuit_name)
-    rescue
-      # Circuit breaker not started or not available
-      _ -> {:error, :not_found}
-    catch
-      :exit, _ -> {:error, :not_found}
+    # Try to check circuit breaker status using dynamic module check
+    if Code.ensure_loaded?(Prismatic.CircuitBreaker) and
+       function_exported?(Prismatic.CircuitBreaker, :status, 1) do
+      try do
+        apply(Prismatic.CircuitBreaker, :status, [circuit_name])
+      rescue
+        _ -> {:error, :not_found}
+      catch
+        :exit, _ -> {:error, :not_found}
+      end
+    else
+      {:error, :not_found}
     end
   end
 
   defp execute_with_circuit_breaker(circuit_name, fun) do
-    try do
-      Prismatic.CircuitBreaker.call(circuit_name, fun)
-    rescue
-      e ->
-        Logger.error("[AgentRetry] Circuit breaker call failed: #{inspect(e)}")
-        {:error, :circuit_breaker_error}
-    catch
-      :exit, reason ->
-        Logger.error("[AgentRetry] Circuit breaker exit: #{inspect(reason)}")
-        {:error, :circuit_breaker_error}
+    # Execute through circuit breaker if available
+    if Code.ensure_loaded?(Prismatic.CircuitBreaker) and
+       function_exported?(Prismatic.CircuitBreaker, :call, 2) do
+      try do
+        apply(Prismatic.CircuitBreaker, :call, [circuit_name, fun])
+      rescue
+        e ->
+          Logger.error("[AgentRetry] Circuit breaker call failed: #{inspect(e)}")
+          {:error, :circuit_breaker_error}
+      catch
+        :exit, reason ->
+          Logger.error("[AgentRetry] Circuit breaker exit: #{inspect(reason)}")
+          {:error, :circuit_breaker_error}
+      end
+    else
+      # Fallback: execute function directly when circuit breaker not available
+      fun.()
     end
   end
 

@@ -1233,7 +1233,7 @@ defmodule Prismatic.SEADF.Pipeline do
     """
   end
 
-  defp generate_genserver_tests(module_alias) do
+  defp generate_genserver_tests(_module_alias) do
     """
       describe "GenServer behavior" do
         test "can be started" do
@@ -1264,7 +1264,7 @@ defmodule Prismatic.SEADF.Pipeline do
     """
   end
 
-  defp generate_agent_tests(module_alias) do
+  defp generate_agent_tests(_module_alias) do
     """
       describe "Agent behavior" do
         test "can be started and stopped" do

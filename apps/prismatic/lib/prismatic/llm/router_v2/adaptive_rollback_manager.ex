@@ -372,7 +372,7 @@ defmodule Prismatic.LLM.RouterV2.AdaptiveRollbackManager do
           {:ok, new_state} ->
             {:reply, :ok, new_state}
 
-          {:error, reason} = error ->
+          {:error, _reason} = error ->
             {:reply, error, state}
         end
     end
@@ -389,7 +389,7 @@ defmodule Prismatic.LLM.RouterV2.AdaptiveRollbackManager do
           {:ok, new_state} ->
             {:reply, :ok, new_state}
 
-          {:error, reason} = error ->
+          {:error, _reason} = error ->
             {:reply, error, state}
         end
     end
@@ -699,7 +699,7 @@ defmodule Prismatic.LLM.RouterV2.AdaptiveRollbackManager do
       :timer.cancel(state.schedulers.transition)
     end
 
-    completed_transition = %{transition | status: :completed, progress: 1.0}
+    _completed_transition = %{transition | status: :completed, progress: 1.0}
     new_version = generate_version_id()
 
     # Create completion checkpoint

@@ -51,7 +51,8 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
   require Logger
 
   @table_name :pool_metrics
-  @history_limit 1000
+  # Note: history_limit reserved for future pruning implementation
+  # @history_limit 1000
   @aggregation_interval 60_000
 
   defstruct [

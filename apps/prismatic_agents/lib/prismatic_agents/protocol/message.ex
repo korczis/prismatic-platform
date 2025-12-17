@@ -431,8 +431,8 @@ defmodule PrismaticAgents.Protocol.Message do
   # Private Functions
 
   defp generate_message_id do
-    # Generate UUID v4 with "msg-" prefix for easy identification
-    "msg-" <> UUID.uuid4()
+    # Generate unique message ID with "msg-" prefix for easy identification
+    "msg-#{System.unique_integer([:positive])}-#{:rand.uniform(1_000_000)}"
   end
 
   defp to_map(%__MODULE__{} = message) do
@@ -498,7 +498,7 @@ defmodule PrismaticAgents.Protocol.Message do
           {:error, reason} -> {:error, {:invalid_timestamp, reason}}
         end
 
-      %DateTime{} = ts ->
+      is_struct(ts, DateTime) ->
         {:ok, ts}
 
       true ->
