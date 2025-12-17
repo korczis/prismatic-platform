@@ -373,14 +373,14 @@ defmodule Prismatic.Issues.CommitLinker do
   def handle_info(:warm_cache, state) do
     Logger.info("[CommitLinker] Warming cache...")
 
-    # Load recent commits
+    # Load recent commits (returns empty list if git not available)
     commits = load_recent_commits(30)
 
     Enum.each(commits, fn commit ->
       :ets.insert(@ets_table, {{:commit, commit.hash}, commit})
     end)
 
-    # Load GitLab issues
+    # Load GitLab issues (gracefully handle failures)
     case load_gitlab_issues() do
       {:ok, issues} ->
         Enum.each(issues, fn issue ->
@@ -400,9 +400,29 @@ defmodule Prismatic.Issues.CommitLinker do
 
         {:noreply, %{state | stats: new_stats}}
 
+      {:error, :no_gitlab_token} ->
+        Logger.info("[CommitLinker] GitLab token not configured, skipping issue loading")
+
+        new_stats = %{
+          total_commits: length(commits),
+          total_issues: 0,
+          total_links: 0,
+          last_gitlab_update: nil
+        }
+
+        {:noreply, %{state | stats: new_stats}}
+
       {:error, reason} ->
-        Logger.error("[CommitLinker] Failed to load GitLab issues: #{inspect(reason)}")
-        {:noreply, state}
+        Logger.warning("[CommitLinker] Failed to load GitLab issues: #{inspect(reason)}, continuing without issue cache")
+
+        new_stats = %{
+          total_commits: length(commits),
+          total_issues: 0,
+          total_links: 0,
+          last_gitlab_update: nil
+        }
+
+        {:noreply, %{state | stats: new_stats}}
     end
   end
 
@@ -467,18 +487,34 @@ defmodule Prismatic.Issues.CommitLinker do
   defp load_recent_commits(days) do
     since_date = Date.add(Date.utc_today(), -days)
 
-    {output, 0} =
-      System.cmd("git", [
-        "log",
-        "--format=%H|%h|%s|%aI|%an",
-        "--since=#{since_date}",
-        "-100"
-      ])
+    try do
+      {output, 0} =
+        System.cmd("git", [
+          "log",
+          "--format=%H|%h|%s|%aI|%an",
+          "--since=#{since_date}",
+          "-100"
+        ])
 
-    output
-    |> String.split("\n", trim: true)
-    |> Enum.map(&parse_commit_line/1)
-    |> Enum.filter(&(&1 != nil))
+      output
+      |> String.split("\n", trim: true)
+      |> Enum.map(&parse_commit_line/1)
+      |> Enum.filter(&(&1 != nil))
+    rescue
+      e in ErlangError ->
+        case e.original do
+          :enoent ->
+            Logger.info("[CommitLinker] Git not available (production Docker environment), skipping commit loading")
+            []
+          _ ->
+            Logger.warning("[CommitLinker] Error loading commits: #{inspect(e)}")
+            []
+        end
+    catch
+      :error, :enoent ->
+        Logger.info("[CommitLinker] Git not available (production Docker environment), skipping commit loading")
+        []
+    end
   end
 
   defp parse_commit_line(line) do
