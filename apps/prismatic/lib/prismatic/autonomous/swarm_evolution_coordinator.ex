@@ -158,7 +158,6 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
   require Logger
 
   alias Prismatic.Autonomous.EvolutionCoordinator
-  alias Prismatic.Collective.SwarmCoordinator
 
   # =============================================================================
   # Type Definitions
@@ -1053,17 +1052,27 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
 
   defp share_pattern_with_swarm(pattern) do
     # Try to propagate through existing swarm infrastructure
+    # Note: SwarmCoordinator.add_agent/1 is not yet implemented
+    # This is a placeholder for future swarm integration
     try do
-      if Code.ensure_loaded?(SwarmCoordinator) do
-        SwarmCoordinator.add_agent(%{
-          ir_case: pattern,
-          lineage_id: "pattern-#{generate_id()}",
-          fitness: Map.get(pattern, :effectiveness, 0.8),
-          generation: 0,
-          parents: [],
-          mutations: [],
-          metadata: %{source: :swarm_evolution}
-        })
+      swarm_module = Prismatic.Collective.SwarmCoordinator
+
+      if Code.ensure_loaded?(swarm_module) and
+           function_exported?(swarm_module, :add_agent, 1) do
+        apply(swarm_module, :add_agent, [
+          %{
+            ir_case: pattern,
+            lineage_id: "pattern-#{generate_id()}",
+            fitness: Map.get(pattern, :effectiveness, 0.8),
+            generation: 0,
+            parents: [],
+            mutations: [],
+            metadata: %{source: :swarm_evolution}
+          }
+        ])
+      else
+        # Function not yet implemented, silently succeed
+        :ok
       end
     rescue
       _ -> :ok
