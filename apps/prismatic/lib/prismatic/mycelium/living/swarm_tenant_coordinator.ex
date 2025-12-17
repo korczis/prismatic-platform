@@ -291,9 +291,71 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
     end
   end
 
-  defp validate_agent_permissions(_tenant_id, _agent_types, _state) do
-    # TODO: Implement agent permission validation
-    :ok
+  defp validate_agent_permissions(tenant_id, agent_types, state) do
+    # Agent permission validation based on tenant configuration and security level
+    # Validates that the requested agents are permitted to operate in the tenant context
+
+    # Get tenant features/permissions (in production, this would query the database)
+    tenant_permissions = get_tenant_agent_permissions(tenant_id)
+
+    # Check each agent type against tenant permissions
+    validation_results =
+      Enum.map(agent_types, fn agent_type ->
+        cond do
+          # Check if agent type is in the blocked list for this tenant
+          agent_type in Map.get(tenant_permissions, :blocked_agents, []) ->
+            {:error, {:agent_blocked, agent_type}}
+
+          # Check if agent requires elevated security and tenant has it
+          requires_elevated_security?(agent_type) and
+              state.config.security_level != :maximum ->
+            {:error, {:insufficient_security_level, agent_type}}
+
+          # Check if agent type requires specific feature flags
+          requires_external_api?(agent_type) and
+              not Map.get(tenant_permissions, :external_api_access, false) ->
+            {:error, {:external_api_not_permitted, agent_type}}
+
+          # Agent is permitted
+          true ->
+            :ok
+        end
+      end)
+
+    # Return first error or :ok if all passed
+    case Enum.find(validation_results, fn result -> result != :ok end) do
+      nil -> :ok
+      error -> error
+    end
+  end
+
+  # Get tenant-specific agent permissions (mock implementation for now)
+  # In production, this would query the tenants table for features/permissions
+  defp get_tenant_agent_permissions(_tenant_id) do
+    %{
+      blocked_agents: [],
+      external_api_access: true,
+      max_concurrent_agents: 10
+    }
+  end
+
+  # Agents that require maximum security level
+  defp requires_elevated_security?(agent_type) do
+    agent_type in [
+      :security_audit_specialist,
+      :penetration_testing_agent,
+      :credential_validation_agent
+    ]
+  end
+
+  # Agents that require external API access permission
+  defp requires_external_api?(agent_type) do
+    agent_type in [
+      :gitlab_api_specialist,
+      :github_api_specialist,
+      :jira_api_specialist,
+      :issue_tracking_specialist
+    ]
   end
 
   defp validate_agent_availability(agent_types) do
@@ -425,8 +487,64 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
 
   defp terminate_swarm_agents(swarm_info) do
     Logger.info("Terminating swarm agents: #{inspect(swarm_info)}")
-    # TODO: Implement agent termination
+
+    # Terminate all agents in the swarm
+    agents = Map.get(swarm_info, :agents, [])
+
+    Enum.each(agents, fn agent ->
+      terminate_single_agent(agent)
+    end)
+
+    # Clear swarm state from tracking
+    swarm_id = Map.get(swarm_info, :swarm_id)
+
+    if swarm_id do
+      Logger.info("Swarm #{swarm_id} terminated successfully")
+    end
+
     :ok
+  end
+
+  # Terminate a single agent with graceful shutdown
+  defp terminate_single_agent(agent) do
+    agent_pid = Map.get(agent, :pid)
+    agent_type = Map.get(agent, :agent_type)
+
+    cond do
+      is_pid(agent_pid) and Process.alive?(agent_pid) ->
+        # Send shutdown signal with timeout
+        try do
+          # First try graceful shutdown
+          send(agent_pid, {:shutdown, :swarm_termination})
+
+          # Wait briefly for graceful shutdown
+          receive do
+            {:agent_terminated, ^agent_pid} -> :ok
+          after
+            1000 ->
+              # Force termination if graceful failed
+              Process.exit(agent_pid, :kill)
+              Logger.warning("Agent #{agent_type} required forced termination")
+          end
+        rescue
+          _ ->
+            Logger.error("Failed to terminate agent #{agent_type}")
+        end
+
+      is_atom(agent_type) ->
+        # Agent might be registered by name
+        case Process.whereis(agent_type) do
+          nil ->
+            Logger.debug("Agent #{agent_type} already terminated or not started")
+
+          pid when is_pid(pid) ->
+            Process.exit(pid, :shutdown)
+            Logger.info("Terminated registered agent #{agent_type}")
+        end
+
+      true ->
+        Logger.debug("No termination action needed for agent: #{inspect(agent)}")
+    end
   end
 
   defp generate_swarm_id do

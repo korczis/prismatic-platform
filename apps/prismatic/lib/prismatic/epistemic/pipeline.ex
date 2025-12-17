@@ -277,12 +277,313 @@ defmodule Prismatic.Epistemic.Pipeline do
               metadata: %{ico: ico}
             )
 
-          # TODO: Parse HTML for statutory representatives
-          {:ok, [artifact], []}
+          # Parse HTML for statutory representatives and company data
+          assertions = parse_or_justice_html(body_str, entity, artifact.content_hash)
+
+          {:ok, [artifact], assertions}
         end
 
       {:error, reason} ->
         {:error, {:or_failed, reason}}
+    end
+  end
+
+  @doc false
+  @spec parse_or_justice_html(String.t(), map(), String.t()) :: [Assertion.t()]
+  defp parse_or_justice_html(html, entity, content_hash) do
+    assertions = []
+
+    # Extract statutory representatives (jednatele, clenove predstavenstva)
+    # Pattern: Look for sections containing representative data
+    assertions =
+      case extract_statutory_representatives(html) do
+        {:ok, representatives} when representatives != [] ->
+          [
+            Assertion.new(
+              :company_statutory_representatives,
+              entity,
+              representatives,
+              :cz_or,
+              content_hash,
+              extraction_path: "statutory_body_section"
+            )
+            | assertions
+          ]
+
+        _ ->
+          assertions
+      end
+
+    # Extract registered address (sidlo)
+    assertions =
+      case extract_registered_address(html) do
+        {:ok, address} when address != nil ->
+          [
+            Assertion.new(
+              :company_registered_address,
+              entity,
+              address,
+              :cz_or,
+              content_hash,
+              extraction_path: "address_section"
+            )
+            | assertions
+          ]
+
+        _ ->
+          assertions
+      end
+
+    # Extract registration date
+    assertions =
+      case extract_registration_date(html) do
+        {:ok, date} when date != nil ->
+          [
+            Assertion.new(
+              :company_registration_date,
+              entity,
+              date,
+              :cz_or,
+              content_hash,
+              extraction_path: "registration_date"
+            )
+            | assertions
+          ]
+
+        _ ->
+          assertions
+      end
+
+    # Extract legal form
+    assertions =
+      case extract_legal_form(html) do
+        {:ok, legal_form} when legal_form != nil ->
+          [
+            Assertion.new(
+              :company_legal_form,
+              entity,
+              legal_form,
+              :cz_or,
+              content_hash,
+              extraction_path: "legal_form"
+            )
+            | assertions
+          ]
+
+        _ ->
+          assertions
+      end
+
+    # Extract share capital (zakladni kapital)
+    assertions =
+      case extract_share_capital(html) do
+        {:ok, capital} when capital != nil ->
+          [
+            Assertion.new(
+              :company_share_capital,
+              entity,
+              capital,
+              :cz_or,
+              content_hash,
+              extraction_path: "share_capital"
+            )
+            | assertions
+          ]
+
+        _ ->
+          assertions
+      end
+
+    assertions
+  end
+
+  @doc false
+  @spec extract_statutory_representatives(String.t()) :: {:ok, [map()]} | {:error, term()}
+  defp extract_statutory_representatives(html) do
+    # Pattern for OR.justice.cz HTML structure
+    # Representatives are typically in <div class="statutarni-organ"> or similar sections
+    # They follow patterns like: "Ing. Jan Novak, dat. nar. 1.1.1970"
+
+    # Try multiple extraction patterns
+    representatives =
+      []
+      |> extract_representatives_pattern_jednatel(html)
+      |> extract_representatives_pattern_predstavenstvo(html)
+      |> extract_representatives_pattern_general(html)
+      |> Enum.uniq_by(fn rep -> Map.get(rep, :name) end)
+
+    {:ok, representatives}
+  end
+
+  defp extract_representatives_pattern_jednatel(acc, html) do
+    # Pattern: "Jednatel: Jmeno Prijmeni"
+    # Unicode character classes for Czech names (uppercase and lowercase with diacritics)
+    regex = ~r/[Jj]ednatel[^\n<]*?:\s*([A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+(?:\s+[A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+)+)/u
+
+    case Regex.scan(regex, html) do
+      matches when matches != [] ->
+        new_reps =
+          Enum.map(matches, fn [_, name] ->
+            %{
+              name: String.trim(name),
+              role: "jednatel",
+              source: "or.justice.cz"
+            }
+          end)
+
+        acc ++ new_reps
+
+      _ ->
+        acc
+    end
+  end
+
+  defp extract_representatives_pattern_predstavenstvo(acc, html) do
+    # Pattern: Members of board (predstavenstvo)
+    # Unicode character classes for Czech names (uppercase and lowercase with diacritics)
+    regex = ~r/(?:[Pp]ředseda|[Mm]ístopředseda|[Čč]len)\s+představenstva[^\n<]*?:\s*([A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+(?:\s+[A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+)+)/u
+
+    case Regex.scan(regex, html) do
+      matches when matches != [] ->
+        new_reps =
+          Enum.map(matches, fn [full_match, name] ->
+            role =
+              cond do
+                String.contains?(String.downcase(full_match), "předseda") and
+                    not String.contains?(String.downcase(full_match), "místopředseda") ->
+                  "predseda_predstavenstva"
+
+                String.contains?(String.downcase(full_match), "místopředseda") ->
+                  "mistopredseda_predstavenstva"
+
+                true ->
+                  "clen_predstavenstva"
+              end
+
+            %{
+              name: String.trim(name),
+              role: role,
+              source: "or.justice.cz"
+            }
+          end)
+
+        acc ++ new_reps
+
+      _ ->
+        acc
+    end
+  end
+
+  defp extract_representatives_pattern_general(acc, html) do
+    # General pattern for names with titles and birth dates
+    # Pattern: "Ing. Jan Novak, dat. nar. 1.1.1970" or "Jan Novak, r.c. 700101/1234"
+    # Unicode character classes for Czech names (uppercase and lowercase with diacritics)
+    regex = ~r/(?:Ing\.|Mgr\.|JUDr\.|MUDr\.|PhDr\.|RNDr\.|doc\.|prof\.|Bc\.)\s*([A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+(?:\s+[A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+)+)(?:,\s*(?:dat\.\s*nar\.|r\.č\.))/u
+
+    case Regex.scan(regex, html) do
+      matches when matches != [] ->
+        new_reps =
+          Enum.map(matches, fn [_, name] ->
+            %{
+              name: String.trim(name),
+              role: "statutory_representative",
+              source: "or.justice.cz"
+            }
+          end)
+
+        acc ++ new_reps
+
+      _ ->
+        acc
+    end
+  end
+
+  @doc false
+  @spec extract_registered_address(String.t()) :: {:ok, String.t() | nil} | {:error, term()}
+  defp extract_registered_address(html) do
+    # Pattern: "Sidlo: ulice cislo, PSC mesto" or "Sídlo společnosti"
+    regex = ~r/[Ss]ídlo[^:]*:\s*([^<\n]{10,100})/u
+
+    case Regex.run(regex, html) do
+      [_, address] ->
+        cleaned_address =
+          address
+          |> String.trim()
+          |> String.replace(~r/\s+/, " ")
+          |> String.slice(0, 200)
+
+        {:ok, cleaned_address}
+
+      nil ->
+        {:ok, nil}
+    end
+  end
+
+  @doc false
+  @spec extract_registration_date(String.t()) :: {:ok, String.t() | nil} | {:error, term()}
+  defp extract_registration_date(html) do
+    # Pattern: "Datum zapisu: DD.MM.RRRR" or "Zapsano dne DD.MM.RRRR"
+    regex = ~r/(?:[Dd]atum\s+zápisu|[Zz]apsáno\s+dne)[^\d]*(\d{1,2}\.\s*\d{1,2}\.\s*\d{4})/u
+
+    case Regex.run(regex, html) do
+      [_, date] ->
+        {:ok, String.trim(date)}
+
+      nil ->
+        {:ok, nil}
+    end
+  end
+
+  @doc false
+  @spec extract_legal_form(String.t()) :: {:ok, String.t() | nil} | {:error, term()}
+  defp extract_legal_form(html) do
+    # Pattern: "Pravni forma: ..." or detect common legal forms
+    regex = ~r/[Pp]rávní\s+forma[^:]*:\s*([^<\n]{5,100})/u
+
+    case Regex.run(regex, html) do
+      [_, form] ->
+        {:ok, String.trim(form)}
+
+      nil ->
+        # Try to detect common legal forms directly
+        legal_forms = [
+          {"s.r.o.", "Spolecnost s rucenim omezenym"},
+          {"a.s.", "Akciova spolecnost"},
+          {"k.s.", "Komanditni spolecnost"},
+          {"v.o.s.", "Verejna obchodni spolecnost"},
+          {"z.s.", "Zapsany spolek"},
+          {"s.p.", "Statni podnik"}
+        ]
+
+        detected =
+          Enum.find_value(legal_forms, fn {abbrev, full_name} ->
+            if String.contains?(html, abbrev) or String.contains?(html, full_name) do
+              full_name
+            end
+          end)
+
+        {:ok, detected}
+    end
+  end
+
+  @doc false
+  @spec extract_share_capital(String.t()) :: {:ok, map() | nil} | {:error, term()}
+  defp extract_share_capital(html) do
+    # Pattern: "Zakladni kapital: 1 000 000 Kc" or "Základní kapitál"
+    regex = ~r/[Zz]ákladní\s+kapitál[^:]*:\s*([\d\s]+)\s*(Kč|CZK|EUR)/u
+
+    case Regex.run(regex, html) do
+      [_, amount, currency] ->
+        # Parse amount - remove spaces and convert to integer
+        parsed_amount =
+          amount
+          |> String.replace(~r/\s+/, "")
+          |> String.to_integer()
+
+        {:ok, %{amount: parsed_amount, currency: currency}}
+
+      nil ->
+        {:ok, nil}
     end
   end
 
