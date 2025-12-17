@@ -249,12 +249,19 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
   defp elevate_contradictions(contradictions) do
     # Elevate critical contradictions to paradox status
     contradictions
-    |> Enum.filter(&(&1.severity == :critical))
+    |> Enum.filter(fn c ->
+      severity = Map.get(c, :severity)
+      severity == :critical
+    end)
     |> Enum.map(fn c ->
+      belief_a_id = Map.get(c, :belief_a_id)
+      belief_b_id = Map.get(c, :belief_b_id)
+      involved = Enum.reject([belief_a_id, belief_b_id], &is_nil/1)
+
       %{
         id: generate_id(),
         type: :doxastic,
-        involved_beliefs: [c.belief_a_id, c.belief_b_id],
+        involved_beliefs: involved,
         description: "Critical contradiction elevated to paradox",
         severity: :high,
         source_contradiction: c,
@@ -305,6 +312,7 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
       beliefs
       |> Enum.map(fn b ->
         metadata = Map.get(b, :metadata, %{})
+        metadata = if is_map(metadata), do: metadata, else: %{}
         Map.get(metadata, :context, :general)
       end)
       |> Enum.uniq()
@@ -407,6 +415,7 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
 
   defp determine_belief_frame(belief, frames) do
     metadata = Map.get(belief, :metadata, %{})
+    metadata = if is_map(metadata), do: metadata, else: %{}
     context = Map.get(metadata, :context)
 
     # Check for context frame

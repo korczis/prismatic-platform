@@ -266,10 +266,18 @@ defmodule PrismaticNabla.Levels.EthicalResonance do
   defp identify_violations(content, value_system) do
     text = content_to_text(content)
 
+    # Map of prohibited actions to their related words/stems
+    action_variants = %{
+      deception: ["deception", "deceive", "deceiving", "deceived", "deceit"],
+      manipulation: ["manipulation", "manipulate", "manipulating", "manipulated"],
+      harm: ["harm", "harming", "harmed", "harmful", "hurt"],
+      exploitation: ["exploitation", "exploit", "exploiting", "exploited"]
+    }
+
     value_system.prohibited_actions
     |> Enum.filter(fn action ->
-      action_str = to_string(action)
-      String.contains?(text, action_str)
+      variants = Map.get(action_variants, action, [to_string(action)])
+      Enum.any?(variants, &String.contains?(text, &1))
     end)
   end
 

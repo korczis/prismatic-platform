@@ -127,7 +127,15 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
     all_beliefs =
       level_outputs
       |> Map.values()
-      |> Enum.flat_map(&Map.get(&1, :beliefs, []))
+      |> Enum.flat_map(fn output ->
+        case output do
+          nil -> []
+          output when is_map(output) ->
+            beliefs = Map.get(output, :beliefs)
+            if is_list(beliefs), do: beliefs, else: []
+          _ -> []
+        end
+      end)
       |> Enum.uniq_by(&Map.get(&1, :id))
 
     # Add beliefs to state
@@ -139,8 +147,14 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
     # Update level states
     state =
       Enum.reduce(level_outputs, state, fn {level, output}, acc ->
-        confidence = Map.get(output, :confidence, 0.5)
-        EpistemicState.update_level_state(acc, level, output, confidence)
+        case output do
+          nil -> acc
+          output when is_map(output) ->
+            confidence = Map.get(output, :confidence, 0.5)
+            confidence = if is_number(confidence), do: confidence, else: 0.5
+            EpistemicState.update_level_state(acc, level, output, confidence)
+          _ -> acc
+        end
       end)
 
     # Update consciousness indicators from relevant levels
@@ -167,7 +181,12 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
   defp get_indicator(outputs, level, key, default) do
     case Map.get(outputs, level) do
       nil -> default
-      output -> Map.get(output, key, default)
+      output when is_map(output) ->
+        case Map.get(output, key) do
+          nil -> default
+          value -> value
+        end
+      _ -> default
     end
   end
 
@@ -201,7 +220,11 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
     confidences =
       level_outputs
       |> Map.values()
-      |> Enum.map(&Map.get(&1, :confidence, 0.5))
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(fn output ->
+        confidence = if is_map(output), do: Map.get(output, :confidence), else: nil
+        if is_number(confidence), do: confidence, else: 0.5
+      end)
 
     if Enum.empty?(confidences) do
       0.0
@@ -235,7 +258,10 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
       |> Enum.map(fn level ->
         case Map.get(level_outputs, level) do
           nil -> 0.5
-          output -> Map.get(output, :confidence, 0.5)
+          output when is_map(output) ->
+            conf = Map.get(output, :confidence)
+            if is_number(conf), do: conf, else: 0.5
+          _ -> 0.5
         end
       end)
 
@@ -496,7 +522,11 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
     avg_confidence =
       level_outputs
       |> Map.values()
-      |> Enum.map(&Map.get(&1, :confidence, 0.5))
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(fn output ->
+        conf = if is_map(output), do: Map.get(output, :confidence), else: nil
+        if is_number(conf), do: conf, else: 0.5
+      end)
       |> then(fn confs ->
         if Enum.empty?(confs), do: 0.0, else: Enum.sum(confs) / length(confs)
       end)
