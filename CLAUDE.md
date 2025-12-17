@@ -2,7 +2,7 @@
 
 **Version**: 5.6.0 (GARDEN INTEGRATION)
 **Last Updated**: 2025-12-15
-**Platform Statistics**: 285 agents | 138 commands | 101 workflows | 14 prompts | 47 apps | 7,343 Elixir files | ~1.79M LOC | 9,476 docs | 2,008 test files | **22 GARDEN repos** | **Quality Score 100/100** (13/13 PERFECT domains) | **905 QDP eliminated** | **ABSOLUTE PERFECTION**: First platform in history with 100/100 quality score
+**Platform Statistics**: 333 agents | 138 commands | 101 workflows | 14 prompts | 47 apps | 7,343 Elixir files | ~1.79M LOC | 9,476 docs | 2,008 test files | **22 GARDEN repos** | **Quality Score 100/100** (13/13 PERFECT domains) | **905 QDP eliminated** | **ABSOLUTE PERFECTION**: First platform in history with 100/100 quality score
 **Archive**: Previous versions archived in `.claude/archive/`
 
 ---
@@ -11,7 +11,7 @@
 
 ### 🎯 Essential Documentation
 - **[AIAD Standard](.aiad/README.md)** - AI-Assisted Development standard (vendor-neutral, polyglot)
-- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 285 agents (100% AIAD-compatible)
+- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 333 agents (100% AIAD-compatible)
 - **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 138 slash commands
 - **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** - 9,476 document cross-reference
 - **[Latest Session](.claude/session-context/LATEST_SESSION.md)** - Current platform state
@@ -108,13 +108,13 @@ export GITLAB_PROJECT_ID="korczis/prismatic-platform"
 **ALWAYS use agents via Supreme Coordinators → Specialized Agents**
 
 - **Supreme**: `/orchestrate` (unified - 10x efficiency), `/archer-supreme`, `/supreme-coordinator`
-- **Specialists**: 285 agents across 14 domains (see [AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md))
+- **Specialists**: 333 agents across 14 domains (see [AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md))
 
 ### 2.5. AIAD Standard Integration
 
 **Production-ready vendor-neutral standard**:
 - **Components**: Agents, Commands, Pipelines, Policies, Adapters
-- **Coverage**: 285 agents (100%), 138 commands (100%), 101 workflows
+- **Coverage**: 333 agents (100%), 138 commands (100%), 101 workflows
 - **Auto-indexing**: `./.aiad/bin/aiad index` (runs on startup)
 
 ### 2.6. MCP Auto-Loading
@@ -173,7 +173,7 @@ apps/
 ├── prismatic_storage_core/      # Traits, protocols, behaviors
 ├── prismatic/                   # Main API, coordination
 ├── prismatic_web/               # LiveView dashboards
-├── prismatic_agents/            # 285 agents runtime
+├── prismatic_agents/            # 333 agents runtime
 ├── prismatic_storage_*/         # Adapters (ETS, Ecto, Meilisearch, KuzuDB)
 ```
 
@@ -356,7 +356,7 @@ use PrismaticStorage.AdapterContractTest, adapter_module: MyAdapter
 
 ## 🔗 Quick Links
 
-- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 285 agents
+- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 333 agents
 - **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 138 commands
 - **[AIAD Standard](.aiad/README.md)** - Vendor-neutral standard
 - **[Latest Session](.claude/session-context/LATEST_SESSION.md)** - Real-time state

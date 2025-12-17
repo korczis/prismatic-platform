@@ -471,8 +471,12 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
           {:error, error}
 
         {:ok, %{state: state}} when state in [:queued, :active, :waiting] ->
-          # Task still in progress, wait and retry
-          Process.sleep(min(100, remaining))
+          # Task still in progress, wait and retry with non-blocking pattern
+          delay = min(100, remaining)
+          receive do
+          after
+            delay -> :ok
+          end
           wait_for_task_completion_loop(task_id, deadline)
 
         {:error, reason} ->
