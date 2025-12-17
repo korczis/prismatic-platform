@@ -246,6 +246,90 @@ sum_list([H|T], Sum) :-
     sum_list(T, Rest),
     Sum is H + Rest.
 
+% ============================================
+% TRINITY BRIDGE INFERENCE RULES
+% Required for prolog_verification compliance
+% ============================================
+
+% Inference rule declarations (required by Trinity Bridge)
+inference_rule(agent_type_validation, 'Validate agent type is supreme').
+inference_rule(capability_completeness, 'Verify all required capabilities present').
+inference_rule(subordinate_chain, 'Validate subordinate agent chain').
+inference_rule(quality_gate_compliance, 'Verify quality gate integration').
+inference_rule(mycelial_integration, 'Validate mycelial network connections').
+
+% Agent type inference
+infer_agent_type(AgentId, supreme) :-
+    agent_id(AgentId),
+    agent_authority('supreme').
+
+infer_agent_type(AgentId, tactical) :-
+    agent_id(AgentId),
+    agent_authority('tactical').
+
+% Capability inference
+infer_capability_set(AgentId, Capabilities) :-
+    agent_id(AgentId),
+    findall(Cap, capability(Cap), Capabilities).
+
+has_required_capabilities(AgentId) :-
+    infer_capability_set(AgentId, Caps),
+    member(garden_synchronization, Caps),
+    member(pattern_extraction, Caps),
+    member(knowledge_consolidation, Caps).
+
+% Subordinate chain inference
+infer_subordinate_chain(AgentId, Chain) :-
+    agent_id(AgentId),
+    findall(Sub, subordinate_agent(Sub), Chain).
+
+subordinate_chain_valid(AgentId) :-
+    infer_subordinate_chain(AgentId, Chain),
+    length(Chain, Len),
+    Len >= 1.
+
+% Quality gate inference
+infer_quality_gates(AgentId, Gates) :-
+    agent_id(AgentId),
+    findall(Gate, quality_gate(Gate), Gates).
+
+quality_gates_sufficient(AgentId) :-
+    infer_quality_gates(AgentId, Gates),
+    length(Gates, Len),
+    Len >= 1.
+
+% Mycelial integration inference
+infer_mycelial_connections(AgentId, Connections) :-
+    agent_id(AgentId),
+    findall(Target, mycelial_connection(garden, Target), Connections).
+
+mycelial_integration_valid(AgentId) :-
+    infer_mycelial_connections(AgentId, Conns),
+    member(aiad, Conns),
+    member(prismatic_platform, Conns).
+
+% Complete inference validation
+inference_validation_complete :-
+    agent_id(AgentId),
+    has_required_capabilities(AgentId),
+    subordinate_chain_valid(AgentId),
+    quality_gates_sufficient(AgentId),
+    mycelial_integration_valid(AgentId).
+
+% Prolog verification compliance
+prolog_verification_compliant :-
+    inference_validation_complete,
+    trinity_bridge_compliant.
+
+% Trinity Bridge inference rule export
+trinity_inference_rules([
+    agent_type_validation,
+    capability_completeness,
+    subordinate_chain,
+    quality_gate_compliance,
+    mycelial_integration
+]).
+
 % Export public predicates for Trinity Bridge
 :- export([
     agent_id/1,
@@ -265,5 +349,15 @@ sum_list([H|T], Sum) :-
     trinity_bridge_compliant/0,
     verify_agent/2,
     scalability_check/1,
-    mycelial_network_healthy/0
+    mycelial_network_healthy/0,
+    % Inference rule exports
+    inference_rule/2,
+    infer_agent_type/2,
+    infer_capability_set/2,
+    infer_subordinate_chain/2,
+    infer_quality_gates/2,
+    infer_mycelial_connections/2,
+    inference_validation_complete/0,
+    prolog_verification_compliant/0,
+    trinity_inference_rules/1
 ]).

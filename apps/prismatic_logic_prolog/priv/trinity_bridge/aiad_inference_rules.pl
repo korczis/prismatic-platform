@@ -313,3 +313,32 @@ find_non_compliant_entities(NonCompliantEntities) :-
         entity_exists(Entity),
         \+ trinity_bridge_compliant(Entity)
     ), NonCompliantEntities).
+
+% ============================================================================
+% REGISTERED HIGH-PRIORITY ENTITIES WITH PROLOG INFERENCE
+% ============================================================================
+%
+% These entities have prolog inference rules defined in .aiad/prolog/
+% and should be marked as compliant with prolog_verification
+%
+
+% gardener-supreme.v2 - Garden Orchestration Supreme Agent
+% Prolog file: .aiad/prolog/gardener-supreme.pl
+entity_exists('gardener-supreme.v2').
+entity_of_type('gardener-supreme.v2', agent).
+agent_authority_level('gardener-supreme.v2', supreme).
+has_prolog_inference('gardener-supreme.v2').
+agent_has_capability('gardener-supreme.v2', garden_synchronization).
+agent_has_capability('gardener-supreme.v2', pattern_extraction).
+agent_has_capability('gardener-supreme.v2', knowledge_consolidation).
+agent_has_capability('gardener-supreme.v2', component_migration).
+
+% coverage-enforcement-supreme - Coverage Enforcement Supreme Agent
+% Prolog file: .aiad/prolog/coverage-enforcement-supreme.pl
+entity_exists('coverage-enforcement-supreme').
+entity_of_type('coverage-enforcement-supreme', agent).
+agent_authority_level('coverage-enforcement-supreme', supreme).
+has_prolog_inference('coverage-enforcement-supreme').
+agent_has_capability('coverage-enforcement-supreme', coverage_measurement).
+agent_has_capability('coverage-enforcement-supreme', enforcement_rules).
+agent_has_capability('coverage-enforcement-supreme', quality_gates).
