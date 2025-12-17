@@ -393,8 +393,8 @@ defmodule PVM.ExecutorEnhanced do
   defp execute_branch(runtime, instruction, _opts) do
     Logger.debug("branch: condition=#{instruction.args.condition}")
 
-    # TODO(PLAT-9619): Implement actual condition evaluation [priority:low]
-    condition_result = true
+    # Evaluate the condition expression
+    condition_result = evaluate_condition(runtime, instruction.args.condition)
 
     action = if condition_result, do: instruction.args.on_true, else: instruction.args.on_false
 
@@ -402,9 +402,159 @@ defmodule PVM.ExecutorEnhanced do
       "continue" -> {:ok, runtime}
       "skip_node" -> {:ok, runtime}
       "fail_case" -> {:error, "Branch condition failed"}
+      "goto:" <> label -> {:goto, label, runtime}
       _ -> {:ok, runtime}
     end
   end
+
+  # Evaluate a condition expression against the current runtime state
+  defp evaluate_condition(runtime, condition) when is_binary(condition) do
+    cond do
+      # Boolean literals
+      condition in ["true", "1", "yes"] ->
+        true
+
+      condition in ["false", "0", "no"] ->
+        false
+
+      # Register comparison: $reg1 == $reg2
+      String.contains?(condition, "==") ->
+        [left, right] = String.split(condition, "==", parts: 2) |> Enum.map(&String.trim/1)
+        evaluate_comparison(runtime, left, right, :eq)
+
+      # Register comparison: $reg1 != $reg2
+      String.contains?(condition, "!=") ->
+        [left, right] = String.split(condition, "!=", parts: 2) |> Enum.map(&String.trim/1)
+        not evaluate_comparison(runtime, left, right, :eq)
+
+      # Greater than: $reg1 > $reg2
+      String.contains?(condition, ">") and not String.contains?(condition, ">=") ->
+        [left, right] = String.split(condition, ">", parts: 2) |> Enum.map(&String.trim/1)
+        evaluate_comparison(runtime, left, right, :gt)
+
+      # Greater or equal: $reg1 >= $reg2
+      String.contains?(condition, ">=") ->
+        [left, right] = String.split(condition, ">=", parts: 2) |> Enum.map(&String.trim/1)
+        evaluate_comparison(runtime, left, right, :gte)
+
+      # Less than: $reg1 < $reg2
+      String.contains?(condition, "<") and not String.contains?(condition, "<=") ->
+        [left, right] = String.split(condition, "<", parts: 2) |> Enum.map(&String.trim/1)
+        evaluate_comparison(runtime, left, right, :lt)
+
+      # Less or equal: $reg1 <= $reg2
+      String.contains?(condition, "<=") ->
+        [left, right] = String.split(condition, "<=", parts: 2) |> Enum.map(&String.trim/1)
+        evaluate_comparison(runtime, left, right, :lte)
+
+      # Existence check: exists($reg)
+      String.starts_with?(condition, "exists(") ->
+        reg = extract_register_name(condition, "exists")
+        case Runtime.get_register(runtime, reg) do
+          {:ok, value} -> not is_nil(value)
+          {:error, _} -> false
+        end
+
+      # Empty check: empty($reg)
+      String.starts_with?(condition, "empty(") ->
+        reg = extract_register_name(condition, "empty")
+        case Runtime.get_register(runtime, reg) do
+          {:ok, value} -> is_nil(value) or value == "" or value == [] or value == %{}
+          {:error, _} -> true
+        end
+
+      # Single register truthy check: $reg
+      String.starts_with?(condition, "$") ->
+        reg = String.trim(condition)
+        case Runtime.get_register(runtime, reg) do
+          {:ok, value} -> truthy?(value)
+          {:error, _} -> false
+        end
+
+      # Default to true for unknown conditions (graceful degradation)
+      true ->
+        Logger.warning("Unknown condition format: #{condition}, defaulting to true")
+        true
+    end
+  end
+
+  defp evaluate_condition(_runtime, condition) when is_boolean(condition), do: condition
+  defp evaluate_condition(_runtime, _condition), do: true
+
+  # Evaluate a comparison between two operands
+  defp evaluate_comparison(runtime, left, right, operator) do
+    left_value = resolve_operand(runtime, left)
+    right_value = resolve_operand(runtime, right)
+
+    case operator do
+      :eq -> left_value == right_value
+      :gt -> compare_values(left_value, right_value) == :gt
+      :gte -> compare_values(left_value, right_value) in [:gt, :eq]
+      :lt -> compare_values(left_value, right_value) == :lt
+      :lte -> compare_values(left_value, right_value) in [:lt, :eq]
+    end
+  end
+
+  # Resolve an operand to its value (register or literal)
+  defp resolve_operand(runtime, operand) do
+    cond do
+      String.starts_with?(operand, "$") ->
+        case Runtime.get_register(runtime, operand) do
+          {:ok, value} -> value
+          {:error, _} -> nil
+        end
+
+      String.match?(operand, ~r/^-?\d+$/) ->
+        String.to_integer(operand)
+
+      String.match?(operand, ~r/^-?\d+\.\d+$/) ->
+        String.to_float(operand)
+
+      operand in ["true", "false"] ->
+        operand == "true"
+
+      true ->
+        # String literal
+        operand
+    end
+  end
+
+  # Compare two values, returning :gt, :lt, or :eq
+  defp compare_values(left, right) when is_number(left) and is_number(right) do
+    cond do
+      left > right -> :gt
+      left < right -> :lt
+      true -> :eq
+    end
+  end
+
+  defp compare_values(left, right) when is_binary(left) and is_binary(right) do
+    cond do
+      left > right -> :gt
+      left < right -> :lt
+      true -> :eq
+    end
+  end
+
+  defp compare_values(left, right), do: if(left == right, do: :eq, else: :lt)
+
+  # Extract register name from function-style condition
+  defp extract_register_name(condition, func_name) do
+    pattern = ~r/#{func_name}\(([^)]+)\)/
+    case Regex.run(pattern, condition) do
+      [_, reg] -> String.trim(reg)
+      _ -> ""
+    end
+  end
+
+  # Check if a value is truthy
+  defp truthy?(nil), do: false
+  defp truthy?(false), do: false
+  defp truthy?(0), do: false
+  defp truthy?(""), do: false
+  defp truthy?([]), do: false
+  defp truthy?(%{} = map) when map_size(map) == 0, do: false
+  defp truthy?(_), do: true
 
   defp execute_call_tool(runtime, instruction, opts) do
     Logger.debug("call_tool: #{instruction.args.server}.#{instruction.args.tool}")
@@ -444,10 +594,32 @@ defmodule PVM.ExecutorEnhanced do
 
   defp execute_assert(runtime, instruction, _opts) do
     condition = Map.get(instruction.args, :condition, "true")
+    message = Map.get(instruction.args, :message, "Assertion failed: #{condition}")
+    severity = Map.get(instruction.args, :severity, :error)
+
     Logger.debug("assert: #{condition}")
 
-    # TODO(PLAT-5064): Implement actual assertion evaluation [priority:low]
-    {:ok, runtime}
+    # Evaluate the assertion condition using the same logic as branch conditions
+    if evaluate_condition(runtime, condition) do
+      Logger.debug("Assertion passed: #{condition}")
+      {:ok, runtime}
+    else
+      # Assertion failed - handle based on severity
+      case severity do
+        :warning ->
+          Logger.warning("Assertion warning: #{message}")
+          {:ok, runtime}
+
+        :info ->
+          Logger.info("Assertion notice: #{message}")
+          {:ok, runtime}
+
+        _ ->
+          # Default to error - assertions are critical by default
+          Logger.error("Assertion failed: #{message}")
+          {:error, {:assertion_failed, message}}
+      end
+    end
   end
 
   # ============================================================================

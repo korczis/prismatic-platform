@@ -296,13 +296,11 @@ defmodule PVM.ExecutionSupervisor do
       end
       memory_usage_kb = div(memory_usage, 1024)
 
-      # Check restart count (simplified - in production, track this in ETS)
-    # TODO(PLAT-3910): Implement actual restart tracking [priority:low]
-      restart_count = 0  # Temporary: simplified for now
+      # Get restart count from ETS tracking table
+      restart_count = get_restart_count_from_ets()
 
-      # Calculate uptime (simplified)
-    # TODO(PLAT-3959): Track actual start time [priority:low]
-      uptime_seconds = 0  # Temporary: simplified for now
+      # Calculate uptime from supervisor start time stored in ETS
+      uptime_seconds = get_uptime_seconds()
 
       # Determine health status
       status = cond do
@@ -510,5 +508,141 @@ defmodule PVM.ExecutionSupervisor do
       runtime_ets_health: runtime_ets_health,
       detailed_processes: runtime_ets_processes
     }
+  end
+
+  # ============================================================================
+  # RESTART AND UPTIME TRACKING
+  # ============================================================================
+
+  @ets_table :pvm_execution_supervisor_metrics
+  @restart_counter_key :total_restarts
+  @start_time_key :supervisor_start_time
+
+  @doc false
+  # Initialize the ETS table for tracking supervisor metrics
+  # Called during supervisor initialization
+  def init_metrics_tracking do
+    # Create ETS table if it doesn't exist
+    case :ets.whereis(@ets_table) do
+      :undefined ->
+        :ets.new(@ets_table, [:set, :named_table, :public])
+        # Initialize start time
+        :ets.insert(@ets_table, {@start_time_key, System.monotonic_time(:second)})
+        # Initialize restart counter
+        :ets.insert(@ets_table, {@restart_counter_key, 0})
+        :ok
+
+      _table ->
+        :ok
+    end
+  end
+
+  @doc false
+  # Get the restart count from ETS tracking
+  defp get_restart_count_from_ets do
+    case :ets.whereis(@ets_table) do
+      :undefined ->
+        # Table doesn't exist, initialize it
+        init_metrics_tracking()
+        0
+
+      _table ->
+        case :ets.lookup(@ets_table, @restart_counter_key) do
+          [{@restart_counter_key, count}] -> count
+          [] -> 0
+        end
+    end
+  end
+
+  @doc false
+  # Get uptime in seconds from supervisor start time
+  defp get_uptime_seconds do
+    case :ets.whereis(@ets_table) do
+      :undefined ->
+        init_metrics_tracking()
+        0
+
+      _table ->
+        case :ets.lookup(@ets_table, @start_time_key) do
+          [{@start_time_key, start_time}] ->
+            current_time = System.monotonic_time(:second)
+            max(0, current_time - start_time)
+
+          [] ->
+            0
+        end
+    end
+  end
+
+  @doc """
+  Increment the restart counter.
+  Called by child process restart handlers to track restarts.
+  """
+  @spec increment_restart_count() :: :ok
+  def increment_restart_count do
+    case :ets.whereis(@ets_table) do
+      :undefined ->
+        init_metrics_tracking()
+        :ets.update_counter(@ets_table, @restart_counter_key, 1)
+
+      _table ->
+        :ets.update_counter(@ets_table, @restart_counter_key, 1)
+    end
+
+    :ok
+  rescue
+    ArgumentError ->
+      # Counter doesn't exist, initialize it
+      init_metrics_tracking()
+      :ok
+  end
+
+  @doc """
+  Reset supervisor metrics.
+  Useful for testing or after major system recovery.
+  """
+  @spec reset_metrics() :: :ok
+  def reset_metrics do
+    case :ets.whereis(@ets_table) do
+      :undefined ->
+        init_metrics_tracking()
+
+      _table ->
+        :ets.insert(@ets_table, {@start_time_key, System.monotonic_time(:second)})
+        :ets.insert(@ets_table, {@restart_counter_key, 0})
+    end
+
+    :ok
+  end
+
+  @doc """
+  Get all supervisor metrics as a map.
+  """
+  @spec get_metrics() :: map()
+  def get_metrics do
+    %{
+      restart_count: get_restart_count_from_ets(),
+      uptime_seconds: get_uptime_seconds(),
+      started_at: get_start_timestamp()
+    }
+  end
+
+  defp get_start_timestamp do
+    case :ets.whereis(@ets_table) do
+      :undefined ->
+        nil
+
+      _table ->
+        case :ets.lookup(@ets_table, @start_time_key) do
+          [{@start_time_key, monotonic_start}] ->
+            # Convert monotonic time to wall clock time (approximate)
+            current_mono = System.monotonic_time(:second)
+            uptime = current_mono - monotonic_start
+            DateTime.utc_now() |> DateTime.add(-uptime, :second)
+
+          [] ->
+            nil
+        end
+    end
   end
 end
