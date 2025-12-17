@@ -157,13 +157,13 @@ defmodule PrismaticWeb.VisitorChannel do
       # Analyze visitor behavior patterns for link analysis
       patterns = analyze_behavior_patterns(event)
 
-      if patterns[:is_significant] do
+      if Map.get(patterns, :is_significant) do
         broadcast_intelligence_event(socket, %{
           type: "visitor:pattern_detected",
           visitor_id: event.visitor_id,
-          pattern_type: patterns[:type],
-          confidence: patterns[:confidence],
-          details: patterns[:details],
+          pattern_type: Map.get(patterns, :type),
+          confidence: Map.get(patterns, :confidence),
+          details: Map.get(patterns, :details),
           timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
       end
@@ -180,9 +180,9 @@ defmodule PrismaticWeb.VisitorChannel do
         broadcast_intelligence_event(socket, %{
           type: "visitor:lead_signal_detected",
           visitor_id: event.visitor_id,
-          signal_type: lead_signal[:type],
-          strength: lead_signal[:strength],
-          data: lead_signal[:data],
+          signal_type: Map.get(lead_signal, :type),
+          strength: Map.get(lead_signal, :strength),
+          data: Map.get(lead_signal, :data),
           timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
       end
@@ -199,9 +199,9 @@ defmodule PrismaticWeb.VisitorChannel do
         broadcast_intelligence_event(socket, %{
           type: "visitor:interaction_pattern",
           visitor_id: event.visitor_id,
-          pattern: pattern[:name],
-          elements: pattern[:elements],
-          intent: pattern[:intent],
+          pattern: Map.get(pattern, :name),
+          elements: Map.get(pattern, :elements),
+          intent: Map.get(pattern, :intent),
           timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
       end

@@ -188,7 +188,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
     # In real implementation, this would render text to canvas and extract pixel data
     # Simulating based on user agent characteristics
 
-    base_hash = hash_user_agent(browser_data[:user_agent])
+    base_hash = hash_user_agent(Map.get(browser_data, :user_agent))
     text_variations = ["Hello, World!", "🌍🔒🎯", "测试文本", "مرحبا"]
 
     rendered_hashes =
@@ -210,7 +210,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
   # Simulate geometry rendering fingerprinting
   @spec simulate_geometry_rendering(map()) :: map()
   defp simulate_geometry_rendering(browser_data) do
-    base_hash = hash_user_agent(browser_data[:user_agent])
+    base_hash = hash_user_agent(Map.get(browser_data, :user_agent))
 
     geometry_tests = [
       {:circle, "#{base_hash}_circle_#{:rand.uniform(1000)}"},
@@ -229,7 +229,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
   # Simulate gradient rendering fingerprinting
   @spec simulate_gradient_rendering(map()) :: map()
   defp simulate_gradient_rendering(browser_data) do
-    base_hash = hash_user_agent(browser_data[:user_agent])
+    base_hash = hash_user_agent(Map.get(browser_data, :user_agent))
 
     gradient_tests = [
       {:linear_gradient, "#{base_hash}_linear_#{:rand.uniform(1000)}"},
@@ -247,7 +247,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
   # Simulate image operations fingerprinting
   @spec simulate_image_operations(map()) :: map()
   defp simulate_image_operations(browser_data) do
-    base_hash = hash_user_agent(browser_data[:user_agent])
+    base_hash = hash_user_agent(Map.get(browser_data, :user_agent))
 
     %{
       transform_hash: "#{base_hash}_transform_#{:rand.uniform(1000)}",
@@ -269,12 +269,12 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
 
     # Generate comprehensive hash
     all_hashes = [
-      text_data[:base_hash],
-      geometry_data[:geometry_hashes] |> Enum.map(fn {_type, hash} -> hash end),
-      gradient_data[:gradient_hashes] |> Enum.map(fn {_type, hash} -> hash end),
-      image_data[:transform_hash],
-      image_data[:composite_hash],
-      image_data[:filter_hash]
+      Map.get(text_data, :base_hash),
+      Map.get(geometry_data, :geometry_hashes, []) |> Enum.map(fn {_type, hash} -> hash end),
+      Map.get(gradient_data, :gradient_hashes, []) |> Enum.map(fn {_type, hash} -> hash end),
+      Map.get(image_data, :transform_hash),
+      Map.get(image_data, :composite_hash),
+      Map.get(image_data, :filter_hash)
     ] |> List.flatten() |> Enum.join("|")
 
     main_hash = :crypto.hash(:sha256, all_hashes) |> Base.encode16(case: :lower) |> String.slice(0, 32)
@@ -290,10 +290,10 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
 
     %{
       hash: main_hash,
-      text_metrics: text_data[:font_metrics] || %{},
+      text_metrics: Map.get(text_data, :font_metrics, %{}),
       geometry_hash: extract_geometry_hash(geometry_data),
       gradient_hash: extract_gradient_hash(gradient_data),
-      image_data_available: image_data[:image_data_access] || false,
+      image_data_available: Map.get(image_data, :image_data_access, false),
       webgl_available: detect_webgl_support(browser_data),
       spoofing_detected: spoofing_detected,
       entropy_bits: entropy_bits
@@ -313,7 +313,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
   @spec simulate_font_metrics(map()) :: map()
   defp simulate_font_metrics(browser_data) do
     # In real implementation, this would measure actual font rendering
-    os_type = detect_os_from_ua(browser_data[:user_agent])
+    os_type = detect_os_from_ua(Map.get(browser_data, :user_agent))
 
     base_metrics = case os_type do
       :windows -> %{baseline_offset: 2.1, line_height: 1.15}
@@ -329,7 +329,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
   @spec detect_subpixel_support(map()) :: boolean()
   defp detect_subpixel_support(browser_data) do
     # Subpixel rendering varies by OS and browser
-    case detect_os_from_ua(browser_data[:user_agent]) do
+    case detect_os_from_ua(Map.get(browser_data, :user_agent)) do
       :windows -> true   # ClearType
       :macos -> true     # Quartz
       :linux -> false    # Often disabled
@@ -341,7 +341,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
   @spec detect_webgl_support(map()) :: boolean()
   defp detect_webgl_support(browser_data) do
     # Most modern browsers support WebGL
-    ua = browser_data[:user_agent] || ""
+    ua = Map.get(browser_data, :user_agent, "")
     not String.contains?(String.downcase(ua), ["bot", "crawler", "spider"])
   end
 

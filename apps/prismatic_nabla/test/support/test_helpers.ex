@@ -292,7 +292,7 @@ defmodule PrismaticNabla.TestHelpers do
       name: "Full Pipeline Test",
       description: "Tests complete NABLA pipeline from perception to convergence",
       initial_input: level_0_input,
-      expected_levels: 0..12 ++ [:infinity],
+      expected_levels: Enum.to_list(0..12) ++ [:infinity],
       assertions: %{
         level_0: fn output ->
           length(output.signals) == 4 && :textual in output.modalities_detected
