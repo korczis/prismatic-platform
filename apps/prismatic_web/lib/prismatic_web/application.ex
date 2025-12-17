@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Application do
   @moduledoc false
 
   use Application
+  require Logger
 
   @spec start(term(), term()) :: term()
   @impl true

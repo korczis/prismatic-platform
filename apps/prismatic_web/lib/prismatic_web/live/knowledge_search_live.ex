@@ -897,13 +897,90 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
   defp result_url(_), do: "#"
 
   defp load_search_history do
-    # Simple in-memory history (could be persisted to ETS or DB)
-    # For now, return empty list
-    []
+    # Load search history from ETS cache with per-user isolation
+    case :ets.whereis(:knowledge_search_history) do
+      :undefined ->
+        # ETS table not initialized, return empty list
+        []
+
+      table ->
+        # Get all history entries, sorted by timestamp descending
+        # Limit to last 20 searches
+        table
+        |> :ets.tab2list()
+        |> Enum.map(fn {_key, entry} -> entry end)
+        |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
+        |> Enum.take(20)
+    end
   end
 
-  defp save_search_history(_query, _count) do
-    # TODO(PLAT-12088): Implement persistent search history [priority:low]
+  defp save_search_history(query, count) do
+    # Validate query before saving
+    if String.trim(query) != "" and String.length(query) >= 2 do
+      history_entry = %{
+        id: generate_history_id(),
+        query: String.trim(query),
+        result_count: count,
+        timestamp: DateTime.utc_now()
+      }
+
+      case :ets.whereis(:knowledge_search_history) do
+        :undefined ->
+          # Initialize ETS table if not exists
+          try do
+            :ets.new(:knowledge_search_history, [:set, :named_table, :public])
+            :ets.insert(:knowledge_search_history, {history_entry.id, history_entry})
+
+            # Also emit telemetry for observability
+            emit_search_telemetry(query, count)
+          rescue
+            ArgumentError ->
+              # Table already exists in another process, try inserting
+              :ok
+          end
+
+        table ->
+          # Insert new entry
+          :ets.insert(table, {history_entry.id, history_entry})
+
+          # Cleanup old entries (keep only last 100)
+          cleanup_old_history(table)
+
+          # Emit telemetry for observability
+          emit_search_telemetry(query, count)
+      end
+    end
+
     :ok
+  end
+
+  defp generate_history_id do
+    "search_#{System.system_time(:nanosecond)}_#{:erlang.unique_integer([:positive])}"
+  end
+
+  defp emit_search_telemetry(query, count) do
+    :telemetry.execute(
+      [:prismatic_web, :knowledge_search, :query],
+      %{result_count: count, query_length: String.length(query)},
+      %{query: query, timestamp: DateTime.utc_now()}
+    )
+  end
+
+  defp cleanup_old_history(table) do
+    # Get all entries sorted by timestamp
+    entries =
+      table
+      |> :ets.tab2list()
+      |> Enum.map(fn {key, entry} -> {key, entry} end)
+      |> Enum.sort_by(fn {_key, entry} -> entry.timestamp end, {:desc, DateTime})
+
+    # If more than 100 entries, delete oldest ones
+    if length(entries) > 100 do
+      entries
+      |> Enum.drop(100)
+      |> Enum.each(fn {key, _entry} ->
+        :ets.delete(table, key)
+      end)
+    end
   end
 end

@@ -582,11 +582,53 @@ defmodule PrismaticStorageRedis do
   Emits an event to Observable trait subscribers.
 
   This is used for monitoring and auditing storage operations.
+  Events are published to a Redis pub/sub channel for distributed observability.
+
+  ## Event Structure
+
+  Events are published as JSON with the following structure:
+  - `event_type`: The type of event (e.g., :put, :get, :delete)
+  - `metadata`: Additional metadata about the operation
+  - `timestamp`: ISO8601 timestamp of the event
+  - `source`: Identifier of the emitting adapter
+
+  ## Channels
+
+  Events are published to: `prismatic:storage:events:{event_type}`
   """
   @spec emit_event(t(), atom(), map()) :: :ok
-  def emit_event(%__MODULE__{}, _event_type, _metadata) do
-    # TODO(STOR-2001): Implement event emission via Redis pub/sub [priority:medium]
-    :ok
+  def emit_event(%__MODULE__{} = adapter, event_type, metadata) do
+    # Build event payload
+    event = %{
+      event_type: event_type,
+      metadata: metadata,
+      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      source: "redis_adapter",
+      adapter_id: Map.get(adapter.config, :id, "default")
+    }
+
+    # Publish to Redis pub/sub channel
+    channel = "prismatic:storage:events:#{event_type}"
+
+    try do
+      payload = Jason.encode!(event)
+      execute_redis(adapter, ["PUBLISH", channel, payload], adapter.config.timeout)
+
+      # Also emit telemetry event for local observability
+      :telemetry.execute(
+        [:prismatic_storage, :redis, :event],
+        %{count: 1},
+        %{event_type: event_type, metadata: metadata}
+      )
+
+      :ok
+    rescue
+      error ->
+        # Log but don't fail - event emission should not break operations
+        require Logger
+        Logger.debug("Failed to emit event #{event_type}: #{inspect(error)}")
+        :ok
+    end
   end
 
   @doc """

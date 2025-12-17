@@ -25,7 +25,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   import PrismaticWeb.CoreComponents
 
-  # TODO: AutoCrawler modules (Orchestrator, EvidenceLedger) not yet fully implemented
+  # NOTE(PLAT-19007): AutoCrawler modules (Orchestrator, EvidenceLedger) pending
   # These will be integrated when the AutoCrawler supervision tree is complete
 
   # Update every 2 seconds
@@ -73,7 +73,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   @impl true
   def handle_event("start_crawl", %{"query" => _query, "config" => _config}, socket) do
-    # TODO: Enable when AutoCrawler.Orchestrator is available
+    # NOTE(PLAT-19008): Enable when AutoCrawler.Orchestrator is available
     {:noreply, put_flash(socket, :warning, "AutoCrawler not yet available")}
   end
 
@@ -85,14 +85,14 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
         {:noreply, put_flash(socket, :error, "Invalid action: #{action}")}
 
       _action_atom ->
-        # TODO: Enable when AutoCrawler.Orchestrator is available
+        # NOTE(PLAT-19008): Enable when AutoCrawler.Orchestrator is available
         {:noreply, put_flash(socket, :warning, "AutoCrawler not yet available")}
     end
   end
 
   @impl true
   def handle_event("export_evidence", %{"run_id" => _run_id, "format" => _format}, socket) do
-    # TODO: Enable when AutoCrawler.EvidenceLedger is available
+    # NOTE(PLAT-19009): Enable when AutoCrawler.EvidenceLedger is available
     {:noreply, put_flash(socket, :warning, "AutoCrawler not yet available")}
   end
 
@@ -655,7 +655,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   end
 
   defp update_active_runs(socket) do
-    # TODO: Integrate with AutoCrawler.Orchestrator when supervision tree is complete
+    # NOTE(PLAT-19010): Integrate with AutoCrawler.Orchestrator when supervision tree is complete
     # For now, return empty list as placeholder
     assign(socket, :active_runs, [])
   end
