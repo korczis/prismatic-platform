@@ -685,13 +685,6 @@ defmodule Prismatic.Compiler.IRPVMBridge do
           end)
 
         {:ok, optimized_case, applied_passes, diagnostics}
-
-      # Note: optimization_phase always returns {:ok, ...} but we keep this
-      # clause for future extensibility when errors may be introduced
-      # coveralls-ignore-start
-      {:error, _} = error ->
-        error
-        # coveralls-ignore-stop
     end
   end
 
@@ -900,22 +893,14 @@ defmodule Prismatic.Compiler.IRPVMBridge do
   end
 
   defp get_cost_estimate(program) do
-    case PVM.CostModel.estimate_program(program) do
-      {:ok, estimate} ->
-        %{
-          time_ms: estimate.time_ms,
-          financial_usd: estimate.financial_usd,
-          api_calls: estimate.api_calls,
-          llm_tokens: estimate.llm_tokens,
-          confidence: estimate.confidence
-        }
+    {:ok, estimate} = PVM.CostModel.estimate_program(program)
 
-      # Note: estimate_program always returns {:ok, ...} but we keep this
-      # clause for defensive programming and future extensibility
-      # coveralls-ignore-start
-      {:error, _} ->
-        nil
-        # coveralls-ignore-stop
-    end
+    %{
+      time_ms: estimate.time_ms,
+      financial_usd: estimate.financial_usd,
+      api_calls: estimate.api_calls,
+      llm_tokens: estimate.llm_tokens,
+      confidence: estimate.confidence
+    }
   end
 end

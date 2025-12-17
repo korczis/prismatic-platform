@@ -148,7 +148,8 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
   @task_complete_event [:prismatic, :parallel, :coordinator_v2, :task_complete]
   @batch_complete_event [:prismatic, :parallel, :coordinator_v2, :batch_complete]
   @worker_scale_event [:prismatic, :parallel, :coordinator_v2, :worker_scale]
-  @work_stolen_event [:prismatic, :parallel, :coordinator_v2, :work_stolen]
+  # Reserved for future work-stealing implementation
+  # @work_stolen_event [:prismatic, :parallel, :coordinator_v2, :work_stolen]
 
   # State structure
   defstruct [
@@ -482,8 +483,6 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
 
         {:reply, {:ok, clamped_count}, updated_state}
 
-      {:error, _} = error ->
-        {:reply, error, state}
     end
   end
 
@@ -669,13 +668,6 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
 
             Logger.info("[CoordinatorV2] Scaling UP: #{state.worker_count} -> #{new_count} workers (load: #{Float.round(load, 2)})")
             updated_state
-
-          # Note: scale_worker_pool always returns {:ok, ...} but we keep this
-          # clause for defensive programming and future extensibility
-          # coveralls-ignore-start
-          {:error, _} ->
-            state
-            # coveralls-ignore-stop
         end
 
       load < @low_load_threshold and state.worker_count > @min_workers ->
@@ -693,13 +685,6 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
 
             Logger.info("[CoordinatorV2] Scaling DOWN: #{state.worker_count} -> #{new_count} workers (load: #{Float.round(load, 2)})")
             updated_state
-
-          # Note: scale_worker_pool always returns {:ok, ...} but we keep this
-          # clause for defensive programming and future extensibility
-          # coveralls-ignore-start
-          {:error, _} ->
-            state
-            # coveralls-ignore-stop
         end
 
       true ->
