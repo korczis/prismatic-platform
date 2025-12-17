@@ -7,11 +7,9 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher do
   """
 
   require Logger
-  alias PrismaticVisitorIntelligence.Context
   alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, VisitorCandidate}
   alias PrismaticVisitorIntelligence.Clients.{Hunter, PeopleDataLabs, Lusha}
   alias PrismaticVisitorIntelligence.SafeCandidate
-  alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
   alias Prismatic.Repo
   import Ecto.Query
 
@@ -88,7 +86,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher do
 
   defp fetch_candidates(domain, session) do
     # Try multiple sources with fallback chain
-    candidates = []
+    _candidates = []
 
     # Try Hunter.io email finder
     hunter_candidates = fetch_from_hunter(domain, session)
@@ -115,7 +113,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher do
   end
 
   defp fetch_from_hunter(domain, _session) do
-    case Hunter.email_finder(domain) do
+    case Hunter.search_domain(domain) do
       {:ok, %{"data" => %{"emails" => emails}}} when is_list(emails) ->
         emails
         |> Enum.map(&build_candidate_from_hunter/1)
@@ -144,14 +142,9 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher do
     }
   end
 
-  defp fetch_from_people_data_labs(domain, session) do
-    # Build query based on available information
-    query = %{
-      company_domain: domain,
-      company_name: session.company_name
-    }
-
-    case PeopleDataLabs.search_people(query) do
+  defp fetch_from_people_data_labs(domain, _session) do
+    # Search for employees using the domain
+    case PeopleDataLabs.search_employees(domain, %{}) do
       {:ok, %{"data" => people}} when is_list(people) ->
         people
         |> Enum.take(5)
@@ -181,7 +174,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher do
   end
 
   defp fetch_from_lusha(domain, _session) do
-    case Lusha.search_contacts(domain) do
+    case Lusha.search_company(domain) do
       {:ok, %{"data" => %{"contacts" => contacts}}} when is_list(contacts) ->
         contacts
         |> Enum.take(3)
@@ -210,22 +203,27 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher do
 
   defp save_candidates(%VisitorSession{} = session, candidates) do
     saved = Enum.map(candidates, fn candidate_data ->
-      # Apply SafeCandidate epistemic evaluation
-      safe_candidate = SafeCandidate.evaluate(candidate_data)
+      # Create SafeCandidate with epistemic protection
+      # Using confidence from the candidate data, no abstention for now
+      safe_candidate = SafeCandidate.new(
+        candidate_data,
+        candidate_data[:confidence] || candidate_data["confidence"] || 0.0,
+        nil
+      )
 
       # Determine epistemic state based on confidence
-      epistemic_state = determine_epistemic_state(safe_candidate.confidence)
+      epistemic_state = determine_epistemic_state(SafeCandidate.epistemic_confidence(safe_candidate))
 
       attrs = %{
         session_id: session.session_id,
-        email: candidate_data.email,
-        name: candidate_data.name,
-        title: candidate_data.title,
-        confidence: safe_candidate.confidence,
-        source_provider: candidate_data.source_provider,
+        email: SafeCandidate.display_email(safe_candidate),
+        name: SafeCandidate.display_name(safe_candidate),
+        title: SafeCandidate.display_title(safe_candidate),
+        confidence: SafeCandidate.epistemic_confidence(safe_candidate),
+        source_provider: candidate_data[:source_provider] || candidate_data["source_provider"],
         epistemic_state: epistemic_state,
-        reasoning: safe_candidate.reasoning,
-        metadata: Map.merge(candidate_data.metadata || %{}, %{
+        reasoning: nil,  # SafeCandidate doesn't have reasoning field
+        metadata: Map.merge(candidate_data[:metadata] || candidate_data["metadata"] || %{}, %{
           safe_candidate: safe_candidate,
           enrichment_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }),

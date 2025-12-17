@@ -7,7 +7,6 @@ defmodule PrismaticVisitorIntelligence.Enrichment.CompanyEnricher do
   """
 
   require Logger
-  alias PrismaticVisitorIntelligence.Context
   alias PrismaticVisitorIntelligence.Schemas.VisitorSession
   alias PrismaticVisitorIntelligence.Clients.Hunter
   alias PrismaticVisitorIntelligence.Enrichment.{DomainIntelligence, CompanyLookup}
@@ -94,7 +93,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.CompanyEnricher do
   end
 
   defp fetch_from_hunter(domain) do
-    case Hunter.domain_search(domain) do
+    case Hunter.search_domain(domain) do
       {:ok, %{"data" => data}} when is_map(data) ->
         company_data = %{
           source: "hunter.io",
@@ -124,7 +123,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.CompanyEnricher do
   end
 
   defp fetch_from_company_lookup(domain) do
-    case CompanyLookup.lookup_company(domain) do
+    case CompanyLookup.lookup_by_domain(domain) do
       {:ok, data} when is_map(data) ->
         company_data = %{
           source: "company_lookup",

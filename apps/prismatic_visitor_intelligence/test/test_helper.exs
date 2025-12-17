@@ -12,9 +12,23 @@ Application.put_env(:prismatic_visitor_intelligence, :enable_enrichment, false)
 # Set up Ecto sandbox for database isolation
 Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
 
-# Set up ETS tables for all tests
-PrismaticVisitorIntelligence.TestHelpers.setup_test_tables()
+# Load Mox for mock support
+Application.ensure_all_started(:mox)
+
+# Load test support files
+Code.require_file("support/mocks.ex", __DIR__)
+Code.require_file("support/test_helpers.exs", __DIR__)
+Code.require_file("support/data_case.ex", __DIR__)
+
+# Set up ETS tables for all tests (if helper exists)
+if Code.ensure_loaded?(PrismaticVisitorIntelligence.TestHelpers) and
+   function_exported?(PrismaticVisitorIntelligence.TestHelpers, :setup_test_tables, 0) do
+  PrismaticVisitorIntelligence.TestHelpers.setup_test_tables()
+end
 
 # Ensure Cache GenServer is started once for all tests (idempotent)
 # This prevents "already_started" errors when individual tests try to start_supervised!(Cache)
-PrismaticVisitorIntelligence.TestHelpers.ensure_cache_started()
+if Code.ensure_loaded?(PrismaticVisitorIntelligence.TestHelpers) and
+   function_exported?(PrismaticVisitorIntelligence.TestHelpers, :ensure_cache_started, 0) do
+  PrismaticVisitorIntelligence.TestHelpers.ensure_cache_started()
+end

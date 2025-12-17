@@ -231,19 +231,13 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     events = Enum.map(messages, & &1.data)
 
     # Store events in database using the new DatabaseStorage module
-    case DatabaseStorage.store_batch(events) do
-      {:ok, count} ->
-        Logger.info("[BroadwayPipeline] Stored #{count} sessions to database")
-        duration = System.monotonic_time(:millisecond) - start_time
-        emit_batch_telemetry(:storage, :success, length(messages), duration)
-        messages
+    # Store events in database
+    {:ok, count} = DatabaseStorage.store_batch(events)
 
-      {:error, reason} ->
-        Logger.error("[BroadwayPipeline] Database storage failed: #{inspect(reason)}")
-        duration = System.monotonic_time(:millisecond) - start_time
-        emit_batch_telemetry(:storage, :failure, length(messages), duration)
-        Enum.map(messages, &Message.failed(&1, reason))
-    end
+    Logger.info("[BroadwayPipeline] Stored #{count} sessions to database")
+    duration = System.monotonic_time(:millisecond) - start_time
+    emit_batch_telemetry(:storage, :success, length(messages), duration)
+    messages
   end
 
   @impl Broadway
@@ -407,15 +401,10 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   defp store_enriched_sessions_to_db(messages) do
     events = Enum.map(messages, & &1.data)
 
-    case DatabaseStorage.store_batch(events) do
-      {:ok, count} ->
-        Logger.debug("[BroadwayPipeline] Stored #{count} enriched sessions to database")
-        {:ok, count}
-
-      {:error, reason} ->
-        Logger.error("[BroadwayPipeline] Failed to store enriched sessions: #{inspect(reason)}")
-        {:error, reason}
-    end
+    # DatabaseStorage.store_batch always returns {:ok, count}, never {:error, _}
+    {:ok, count} = DatabaseStorage.store_batch(events)
+    Logger.debug("[BroadwayPipeline] Stored #{count} enriched sessions to database")
+    {:ok, count}
   end
 
   # Trigger async enrichment for high-value sessions
@@ -428,25 +417,55 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
       data[:engagement_score] > 0.5 &&
       data[:session_id] != nil
     end)
-    |> Enum.map(& &1.data[:session_id])
+    |> Enum.map(fn msg ->
+      # Return both session_id and customer_id for PubSub broadcasts
+      {msg.data[:session_id], get_customer_id_from_event(msg.data)}
+    end)
     |> Enum.uniq()
 
     if length(high_value_sessions) > 0 do
       Task.start(fn ->
         Logger.info("[BroadwayPipeline] Triggering enrichment for #{length(high_value_sessions)} high-value sessions")
 
-        # Company enrichment
-        Enum.each(high_value_sessions, &CompanyEnricher.enrich_session/1)
+        # Process each session with customer_id for PubSub broadcasts
+        Enum.each(high_value_sessions, fn {session_id, customer_id} ->
+          # Company enrichment
+          case CompanyEnricher.enrich_session(session_id) do
+            {:ok, company_data} ->
+              # HAWKEYE-9: Broadcast company enrichment update
+              broadcast_session_updated(session_id, customer_id, %{
+                company_enriched: true,
+                company_data: company_data
+              })
+            _ -> :ok
+          end
 
-        # People data enrichment (will check if company data exists)
-        Enum.each(high_value_sessions, &PeopleDataFetcher.fetch_people_for_session/1)
+          # People data enrichment (will check if company data exists)
+          case PeopleDataFetcher.fetch_people_for_session(session_id) do
+            {:ok, candidates} ->
+              # HAWKEYE-9: Broadcast candidates enriched event
+              broadcast_candidates_enriched(session_id, customer_id, candidates)
+            _ -> :ok
+          end
 
-        # HAWKEYE-5: Role inference stage (after company and people enrichment)
-        # Note: Enrichment data is saved synchronously, no delay needed
-        Enum.each(high_value_sessions, fn session_id ->
+          # HAWKEYE-5: Role inference stage (after company and people enrichment)
+          # Note: Enrichment data is saved synchronously, no delay needed
           case PrismaticVisitorIntelligence.Pipeline.RoleInferenceStage.process_session(session_id) do
             {:ok, inference} ->
               Logger.info("[BroadwayPipeline] Role inference completed for #{session_id}: #{inference.primary_role || "abstained"}")
+
+              # HAWKEYE-9: Broadcast role inference event
+              role_data = %{
+                primary_role: inference.primary_role,
+                confidence: inference.confidence,
+                epistemic_status: inference.epistemic_status,
+                is_decision_maker: inference.is_decision_maker
+              }
+              broadcast_role_inferred(session_id, customer_id, role_data)
+
+              # HAWKEYE-9: Broadcast complete inference event
+              broadcast_inference_completed(session_id, customer_id, inference)
+
             {:error, reason} ->
               Logger.warning("[BroadwayPipeline] Role inference failed for #{session_id}: #{inspect(reason)}")
           end
@@ -457,11 +476,6 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     :ok
   end
 
-  @spec store_events_batch(list()) :: {:ok, non_neg_integer()} | {:error, term()}
-  defp store_events_batch(events) do
-    # Legacy function - now uses DatabaseStorage module
-    DatabaseStorage.store_batch(events)
-  end
 
   defp generate_event_id do
     "evt_" <> Base.encode32(:crypto.strong_rand_bytes(12), padding: false, case: :lower)
@@ -725,6 +739,64 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     Enum.each(messages, fn message ->
       event = message.data
 
+      # Extract customer_id from event (assuming it's available in event metadata or headers)
+      customer_id = get_customer_id_from_event(event)
+
+      # HAWKEYE-9: Broadcast to customer-specific topic for LiveView subscriptions
+      customer_topic = "visitor_intelligence:customer_#{customer_id}"
+
+      # 1. :session_created - New visitor session detected
+      # Broadcast when a new session is first created
+      if event[:is_returning] == false do
+        PubSub.broadcast(
+          Prismatic.PubSub,
+          customer_topic,
+          {:session_created, %{
+            session_id: event[:session_id],
+            customer_id: customer_id,
+            visitor_fingerprint: event[:visitor_fingerprint],
+            page_url: event[:page_url],
+            timestamp: event[:timestamp],
+            ip_address: event[:ip_address],
+            user_agent: event[:user_agent]
+          }}
+        )
+      end
+
+      # 2. :company_identified - Domain/company resolved
+      if event[:company] && event[:company][:name] do
+        PubSub.broadcast(
+          Prismatic.PubSub,
+          customer_topic,
+          {:company_identified, %{
+            session_id: event[:session_id],
+            customer_id: customer_id,
+            company_name: event[:company][:name],
+            domain: event[:company][:domain],
+            company_type: event[:company][:type],
+            network: event[:company][:network],
+            timestamp: event[:enrichment_timestamp] || event[:timestamp]
+          }}
+        )
+      end
+
+      # Broadcast to legacy company channel for backward compatibility
+      if event[:company] && event[:company][:name] do
+        PubSub.broadcast(
+          Prismatic.PubSub,
+          "visitor_intelligence:companies",
+          {:company_identified, %{
+            company_name: event[:company][:name],
+            company_domain: event[:company][:domain],
+            session_id: event[:session_id],
+            timestamp: event[:timestamp],
+            intent_score: event[:intent_score],
+            visitor_priority: event[:visitor_priority]
+          }}
+        )
+      end
+
+      # Legacy broadcasts for backward compatibility
       # Broadcast to visitor intelligence channel for real-time dashboard updates
       PubSub.broadcast(
         Prismatic.PubSub,
@@ -751,22 +823,6 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
           role_recommendations: event[:role_recommendations]
         }}
       )
-
-      # Broadcast company identification if detected
-      if event[:company] && event[:company][:name] do
-        PubSub.broadcast(
-          Prismatic.PubSub,
-          "visitor_intelligence:companies",
-          {:company_identified, %{
-            company_name: event[:company][:name],
-            company_domain: event[:company][:domain],
-            session_id: event[:session_id],
-            timestamp: event[:timestamp],
-            intent_score: event[:intent_score],
-            visitor_priority: event[:visitor_priority]
-          }}
-        )
-      end
 
       # Broadcast high-intent alerts for sales team
       if event[:sales_alert_triggered] do
@@ -817,37 +873,81 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     end)
   end
 
-  defp store_enriched_sessions(messages) do
-    # Group events by session for batch updates
-    sessions_data =
-      messages
-      |> Enum.map(& &1.data)
-      |> Enum.group_by(&Map.get(&1, :session_id))
-      |> Enum.map(fn {session_id, events} ->
-        latest_event = Enum.max_by(events, &Map.get(&1, :timestamp, DateTime.utc_now()))
-
-        %{
-          session_id: session_id,
-          visitor_fingerprint: latest_event[:visitor_fingerprint],
-          ip_address: latest_event[:ip_address],
-          company: latest_event[:company],
-          location: latest_event[:location],
-          threat_assessment: latest_event[:threat_assessment],
-          first_seen_at: Enum.min_by(events, &Map.get(&1, :timestamp, DateTime.utc_now()))[:timestamp],
-          last_seen_at: latest_event[:timestamp],
-          page_views: length(events),
-          enriched_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
-      end)
-
-    # Store enriched sessions in cache (would be TimescaleDB in production)
-    Enum.each(sessions_data, fn session ->
-      Cache.put(:visitor_sessions, session.session_id, session, ttl: :timer.hours(24))
-    end)
-
-    Logger.info("[BroadwayPipeline] Stored #{length(sessions_data)} enriched sessions")
-  rescue
-    error ->
-      Logger.error("[BroadwayPipeline] Session storage error: #{inspect(error)}")
+  # HAWKEYE-9: Helper function to extract customer_id from event
+  defp get_customer_id_from_event(event) do
+    # Try multiple sources for customer_id
+    event[:customer_id] ||
+      get_in(event, [:metadata, :customer_id]) ||
+      get_in(event, [:headers, "x-customer-id"]) ||
+      "test_customer_123" # Default for testing
   end
+
+  # HAWKEYE-9: Broadcast additional events for company and people enrichment phases
+  def broadcast_candidates_enriched(session_id, customer_id, candidates_data) do
+    customer_topic = "visitor_intelligence:customer_#{customer_id}"
+
+    PubSub.broadcast(
+      Prismatic.PubSub,
+      customer_topic,
+      {:candidates_enriched, %{
+        session_id: session_id,
+        customer_id: customer_id,
+        candidates_count: length(candidates_data),
+        candidates: candidates_data,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }}
+    )
+  end
+
+  # HAWKEYE-9: Broadcast role inference completion
+  def broadcast_role_inferred(session_id, customer_id, role_data) do
+    customer_topic = "visitor_intelligence:customer_#{customer_id}"
+
+    PubSub.broadcast(
+      Prismatic.PubSub,
+      customer_topic,
+      {:role_inferred, %{
+        session_id: session_id,
+        customer_id: customer_id,
+        role: role_data[:primary_role],
+        confidence: role_data[:confidence],
+        epistemic_status: role_data[:epistemic_status],
+        is_decision_maker: role_data[:is_decision_maker],
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }}
+    )
+  end
+
+  # HAWKEYE-9: Broadcast complete inference with all data
+  def broadcast_inference_completed(session_id, customer_id, full_inference) do
+    customer_topic = "visitor_intelligence:customer_#{customer_id}"
+
+    PubSub.broadcast(
+      Prismatic.PubSub,
+      customer_topic,
+      {:inference_completed, %{
+        session_id: session_id,
+        customer_id: customer_id,
+        data: full_inference,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }}
+    )
+  end
+
+  # HAWKEYE-9: Broadcast any session update
+  def broadcast_session_updated(session_id, customer_id, update_data) do
+    customer_topic = "visitor_intelligence:customer_#{customer_id}"
+
+    PubSub.broadcast(
+      Prismatic.PubSub,
+      customer_topic,
+      {:session_updated, %{
+        session_id: session_id,
+        customer_id: customer_id,
+        update: update_data,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }}
+    )
+  end
+
 end

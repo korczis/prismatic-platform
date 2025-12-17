@@ -67,7 +67,15 @@
             <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
               <%= for visitor <- @visitors do %>
                 <tr
-                  class={"hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors #{if @selected_visitor && @selected_visitor.session_id == visitor.session_id, do: "bg-blue-50 dark:bg-blue-900/20"}"}
+                  class={"hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-all duration-500 ease-in-out #{
+                    # HAWKEYE-9: Progressive color states based on enrichment
+                    case Map.get(visitor, :transition_state, "gray") do
+                      "gray" -> "bg-gray-50/50 dark:bg-gray-800/50"  # Session created, no data
+                      "yellow" -> "bg-yellow-50/50 dark:bg-yellow-900/20"  # Company identified, enriching
+                      "green" -> "bg-green-50/50 dark:bg-green-900/20"  # Full profile with role inference
+                      _ -> ""
+                    end
+                  } #{if @selected_visitor && @selected_visitor.session_id == visitor.session_id, do: "ring-2 ring-blue-500 dark:ring-blue-400"}"}
                   phx-click="select_visitor"
                   phx-value-session-id={visitor.session_id}
                 >
@@ -91,9 +99,17 @@
                   <td class="px-6 py-4">
                     <div class="text-sm font-medium text-gray-900 dark:text-white">
                       <%= visitor.company %>
+                      <!-- HAWKEYE-9: Show enrichment indicator -->
+                      <span :if={Map.get(visitor, :candidates_count)} class="ml-2 text-xs text-gray-500">
+                        (<%= visitor.candidates_count %> candidates)
+                      </span>
                     </div>
                     <div class="text-sm text-gray-500 dark:text-gray-400">
                       <%= visitor.domain %>
+                      <!-- HAWKEYE-9: Show decision maker badge -->
+                      <span :if={Map.get(visitor, :is_decision_maker)} class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">
+                        Decision Maker
+                      </span>
                     </div>
                   </td>
 
@@ -131,19 +147,37 @@
                   <!-- Status Indicator -->
                   <td class="px-6 py-4 whitespace-nowrap">
                     <div class="flex items-center">
-                      <span class={"inline-flex w-6 h-6 items-center justify-center rounded-full text-xs font-bold #{
-                        case visitor.status do
-                          :complete -> "bg-green-100 text-green-600"
-                          :enriching -> "bg-yellow-100 text-yellow-600 animate-pulse"
-                          :analyzing -> "bg-blue-100 text-blue-600 animate-pulse"
-                          _ -> "bg-gray-100 text-gray-600"
-                        end
-                      }"}>
-                        <%= status_icon(visitor.status) %>
-                      </span>
-                      <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">
-                        <%= visitor.status %>
-                      </span>
+                      <!-- HAWKEYE-9: Enhanced status with transition state -->
+                      <div class="relative">
+                        <span class={"inline-flex w-6 h-6 items-center justify-center rounded-full text-xs font-bold transition-all duration-500 #{
+                          case visitor.status do
+                            :complete -> "bg-green-100 text-green-600"
+                            :enriching -> "bg-yellow-100 text-yellow-600 animate-pulse"
+                            :analyzing -> "bg-blue-100 text-blue-600 animate-pulse"
+                            _ -> "bg-gray-100 text-gray-600"
+                          end
+                        }"}>
+                          <%= status_icon(visitor.status) %>
+                        </span>
+                        <!-- HAWKEYE-9: Progress ring for enriching state -->
+                        <div :if={visitor.status == :enriching} class="absolute inset-0">
+                          <svg class="w-6 h-6 animate-spin" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="40" stroke-dashoffset="10" class="text-yellow-400 opacity-30"/>
+                          </svg>
+                        </div>
+                      </div>
+                      <div class="ml-2">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                          <%= visitor.status %>
+                        </span>
+                        <!-- HAWKEYE-9: Show enrichment progress details -->
+                        <div :if={Map.get(visitor, :enrichment_progress)} class="text-xs text-gray-400">
+                          <%= Map.get(visitor, :enrichment_progress) %>
+                        </div>
+                        <div :if={Map.get(visitor, :inference_completed)} class="text-xs text-green-600 dark:text-green-400">
+                          ✓ Complete
+                        </div>
+                      </div>
                     </div>
                   </td>
                 </tr>

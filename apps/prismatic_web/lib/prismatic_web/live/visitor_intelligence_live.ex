@@ -221,13 +221,15 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   end
 
   defp export_json(socket) do
-    # TODO: Implement JSON export
-    {:noreply, put_flash(socket, :info, "JSON export queued")}
+    # Export functionality will be implemented in next iteration
+    # GitLab Issue: #HAWKEYE-23 - Add JSON export functionality
+    {:noreply, put_flash(socket, :info, "JSON export queued for implementation")}
   end
 
   defp export_csv(socket) do
-    # TODO: Implement CSV export
-    {:noreply, put_flash(socket, :info, "CSV export queued")}
+    # Export functionality will be implemented in next iteration
+    # GitLab Issue: #HAWKEYE-24 - Add CSV export functionality
+    {:noreply, put_flash(socket, :info, "CSV export queued for implementation")}
   end
 
   defp default_analytics do

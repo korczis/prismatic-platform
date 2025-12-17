@@ -68,6 +68,8 @@ defmodule PrismaticVisitorIntelligence.MixProject do
       {:mox, "~> 1.1", only: :test},
       {:bypass, "~> 2.1", only: :test},
       {:stream_data, "~> 1.1", only: [:dev, :test]},
+      {:wallaby, "~> 0.30", only: :test, runtime: false},
+      {:cowboy, "~> 2.10", only: [:test, :dev]},
 
       # Benchmarking
       {:benchee, "~> 1.3", only: [:dev, :test]}

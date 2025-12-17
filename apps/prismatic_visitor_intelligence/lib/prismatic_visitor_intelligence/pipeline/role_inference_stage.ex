@@ -18,7 +18,6 @@ defmodule PrismaticVisitorIntelligence.Pipeline.RoleInferenceStage do
   alias Prismatic.Repo
   alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, VisitorInference, VisitorCandidate}
   alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
-  alias PrismaticVisitorIntelligence.Guards.{EpistemicGuard, EpistemicAssertions}
   alias PrismaticVisitorIntelligence.SafeCandidate
 
   @confidence_threshold 0.70
@@ -160,33 +159,40 @@ defmodule PrismaticVisitorIntelligence.Pipeline.RoleInferenceStage do
     # Use RoleHypothesisEngine
     role_result = RoleHypothesisEngine.infer_role(visitor_data)
 
-    # Apply EpistemicGuard for abstention logic
-    epistemic_validation = EpistemicGuard.validate_inference(role_result)
+    # Get confidence value - confidence_level is a string, need to parse it
+    confidence = case role_result.confidence_level do
+      "high" -> 0.85
+      "medium" -> 0.60
+      "low" -> 0.35
+      _ -> 0.0
+    end
 
-    case epistemic_validation do
-      {:ok, validated_result} ->
-        # Apply SafeCandidate if candidate data exists
-        final_result = if visitor_data.candidate do
-          apply_safe_candidate(validated_result, visitor_data.candidate)
-        else
-          validated_result
-        end
+    # Check if we should abstain based on confidence
+    if confidence < 0.35 do
+      Logger.info("[RoleInferenceStage] Abstaining for session #{visitor_data.session_id}: low confidence")
+      {:ok, build_abstention("LOW_CONFIDENCE", role_result)}
+    else
+      # Apply SafeCandidate if candidate data exists
+      final_result = if visitor_data.candidate do
+        apply_safe_candidate(role_result, visitor_data.candidate, confidence)
+      else
+        role_result
+      end
 
-        {:ok, final_result}
-
-      {:abstain, reason} ->
-        Logger.info("[RoleInferenceStage] Abstaining for session #{visitor_data.session_id}: #{reason}")
-        {:ok, build_abstention(reason, role_result)}
+      {:ok, final_result}
     end
   end
 
-  defp apply_safe_candidate(role_result, candidate) do
-    # Use SafeCandidate to serialize with PII protection
-    safe_candidate = SafeCandidate.serialize(candidate, role_result.confidence || 0.0)
+  defp apply_safe_candidate(role_result, candidate, confidence) do
+    # Use SafeCandidate to create safe version with PII protection
+    safe_candidate = SafeCandidate.new(candidate, confidence, nil)
+
+    # Check if PII would be redacted based on confidence
+    is_redacted = confidence < 0.70
 
     role_result
     |> Map.put(:candidate, safe_candidate)
-    |> Map.put(:pii_redacted, safe_candidate.redacted)
+    |> Map.put(:pii_redacted, is_redacted)
   end
 
   defp build_abstention(reason, partial_result) do

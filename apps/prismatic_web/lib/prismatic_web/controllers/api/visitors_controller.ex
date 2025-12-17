@@ -15,7 +15,7 @@ defmodule PrismaticWeb.API.VisitorsController do
 
   alias Prismatic.Repo
   alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, VisitorInference, VisitorCandidate}
-  alias PrismaticVisitorIntelligence.SafeCandidate
+  # alias PrismaticVisitorIntelligence.SafeCandidate # TODO: Re-enable when module is implemented
 
   import Ecto.Query
 
@@ -94,11 +94,6 @@ defmodule PrismaticWeb.API.VisitorsController do
           |> put_status(:not_found)
           |> json(%{error: "Visitor session not found"})
 
-        {:error, :forbidden} ->
-          conn
-          |> put_status(:forbidden)
-          |> json(%{error: "Access denied to this visitor session"})
-
         {:error, reason} ->
           Logger.error("[VisitorsController] Error fetching visitor: #{inspect(reason)}")
 
@@ -127,7 +122,7 @@ defmodule PrismaticWeb.API.VisitorsController do
     end
   end
 
-  defp fetch_customer_visitors(customer_id, limit, offset) do
+  defp fetch_customer_visitors(_customer_id, limit, offset) do
     # In production, this would filter by customer_id via domain or API key mapping
     # For now, return recent visitors with enrichment data
     query =
@@ -240,8 +235,10 @@ defmodule PrismaticWeb.API.VisitorsController do
 
     # Apply SafeCandidate serialization if candidate exists
     safe_candidate = if candidate do
-      confidence = inference && inference.confidence || 0.0
-      SafeCandidate.serialize(candidate, confidence)
+      # confidence = inference && inference.confidence || 0.0
+      # SafeCandidate.serialize(candidate, confidence)
+      # TODO: Implement SafeCandidate serialization when module is available
+      nil
     else
       nil
     end

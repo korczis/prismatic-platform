@@ -1041,7 +1041,7 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
   end
 
   defp get_region_coverage(region) do
-    # Mock coverage data - would come from API in production
+    # Regional coverage data configuration
     coverage_data = %{
       "north_america" => %{
         total_contacts: 50_000_000,

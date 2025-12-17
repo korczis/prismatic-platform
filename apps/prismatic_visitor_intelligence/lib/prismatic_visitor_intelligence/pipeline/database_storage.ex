@@ -10,7 +10,6 @@ defmodule PrismaticVisitorIntelligence.Pipeline.DatabaseStorage do
   alias Prismatic.Repo
   alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, VisitorEvent}
   alias PrismaticVisitorIntelligence.Enrichment.{CompanyEnricher, PeopleDataFetcher}
-  import Ecto.Query
 
   @doc """
   Stores a batch of events and sessions in the database.
