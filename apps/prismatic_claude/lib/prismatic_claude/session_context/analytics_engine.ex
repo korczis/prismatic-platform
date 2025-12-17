@@ -366,7 +366,17 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   def handle_call({:analyze_sessions, opts}, _from, state) do
     time_range = Keyword.get(opts, :time_range, :last_24h)
 
-    case compute_session_analytics(time_range, state) do
+    # Wrap in try/rescue for robustness against future changes
+    result =
+      try do
+        compute_session_analytics(time_range, state)
+      rescue
+        error ->
+          Logger.error("[AnalyticsEngine] Exception in session analytics: #{Exception.message(error)}")
+          {:error, {:exception, Exception.message(error)}}
+      end
+
+    case result do
       {:ok, analytics} ->
         {:reply, {:ok, analytics}, state}
 

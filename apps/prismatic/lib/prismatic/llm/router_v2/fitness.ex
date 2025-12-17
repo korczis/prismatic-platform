@@ -62,7 +62,7 @@ defmodule Prismatic.LLM.RouterV2.Fitness do
             latency_ms: non_neg_integer(),
             actual_cost: float(),
             provider: atom(),
-            optional(:complexity) => :simple | :moderate | :complex
+            complexity: :simple | :moderate | :complex | nil
           },
           timestamp: DateTime.t()
         }
