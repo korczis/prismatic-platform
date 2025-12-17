@@ -170,12 +170,22 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
     if Enum.empty?(beliefs) do
       false
     else
-      confidences = Enum.map(beliefs, &Map.get(&1, :confidence, 0.5))
+      # Safe extraction: handle nil confidence values explicitly
+      confidences =
+        beliefs
+        |> Enum.map(&Map.get(&1, :confidence))
+        |> Enum.map(fn
+          nil -> 0.5
+          val when is_number(val) -> val
+          _ -> 0.5
+        end)
+
       avg = Enum.sum(confidences) / length(confidences)
       low_confidence_count = Enum.count(confidences, &(&1 < 0.3))
       low_ratio = low_confidence_count / length(beliefs)
 
-      avg < 0.4 or low_ratio > 0.5
+      # Only collapse if average is truly low AND significant portion is low confidence
+      avg < 0.4 and low_ratio > 0.5
     end
   end
 
@@ -230,13 +240,20 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
   end
 
   defp calculate_crisis_severity(contradiction_ratio, confidence_collapse, identity_fragmentation) do
+    # Calculate weighted score from indicators
+    # - contradiction_ratio: high contradictions indicate crisis
+    # - confidence_collapse: boolean, indicates systemic low confidence
+    # - identity_fragmentation: 0.0-1.0, high values indicate identity crisis
     score = contradiction_ratio * 0.4 + (if confidence_collapse, do: 0.3, else: 0.0) + identity_fragmentation * 0.3
 
+    # Thresholds adjusted for realistic detection:
+    # - Stable beliefs (high confidence, few contradictions) should yield :none
+    # - Mild baseline fragmentation (0.5 avg) alone should not trigger crisis
     cond do
       score >= 0.7 -> :severe
       score >= 0.5 -> :significant
-      score >= 0.3 -> :moderate
-      score >= 0.1 -> :mild
+      score >= 0.35 -> :moderate
+      score >= 0.2 -> :mild
       true -> :none
     end
   end
@@ -276,9 +293,11 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
 
   defp calculate_structural_integrity(core, dependency_map) do
     if Enum.empty?(core) do
-      0.5
+      # Empty beliefs = no structure to fragment, treat as stable baseline
+      0.8
     else
-      # Core beliefs should have dependencies
+      # Core beliefs with high confidence represent structural integrity
+      # A well-structured belief system has connected core beliefs
       core_ids = Enum.map(core, &Map.get(&1, :id))
 
       connected_core =
@@ -286,23 +305,46 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
           Map.has_key?(dependency_map, id)
         end)
 
-      connected_core / length(core_ids)
+      # Calculate average confidence of core beliefs as integrity factor
+      avg_core_confidence =
+        core
+        |> Enum.map(&(Map.get(&1, :confidence) || 0.5))
+        |> Enum.map(fn
+          val when is_number(val) -> val
+          _ -> 0.5
+        end)
+        |> then(fn confidences ->
+          if Enum.empty?(confidences), do: 0.5, else: Enum.sum(confidences) / length(confidences)
+        end)
+
+      # Integrity = combination of connectivity and core confidence
+      # High confidence core beliefs = good integrity even without connections
+      connection_ratio = if length(core_ids) > 0, do: connected_core / length(core_ids), else: 0.0
+
+      # Weighted: 40% connectivity, 60% core confidence
+      connection_ratio * 0.4 + avg_core_confidence * 0.6
     end
   end
 
   defp assess_decomposition(crisis_analysis, belief_structure) do
+    # Map severity to score - :none should contribute nothing
     severity_score =
       case crisis_analysis.severity do
         :severe -> 0.9
         :significant -> 0.7
         :moderate -> 0.5
         :mild -> 0.3
-        _ -> 0.1
+        :none -> 0.0
+        _ -> 0.0
       end
 
+    # Integrity factor: low integrity = high decomposition risk
+    # But high integrity (stable beliefs) should strongly resist decomposition
     integrity_factor = 1.0 - belief_structure.structural_integrity
 
-    score = severity_score * 0.6 + integrity_factor * 0.4
+    # Weighted score: severity is primary driver (70%), integrity secondary (30%)
+    # This ensures stable beliefs with high confidence yield minimal decomposition
+    score = severity_score * 0.7 + integrity_factor * 0.3
 
     level =
       cond do

@@ -168,6 +168,7 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
 
   defp self_referential_paradox?(belief) do
     content = Map.get(belief, :content, %{})
+    content = if is_map(content), do: content, else: %{}
     type = Map.get(belief, :type)
 
     # Check for beliefs about their own truth
@@ -198,6 +199,7 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
     actions =
       Enum.filter(beliefs, fn b ->
         content = Map.get(b, :content, %{})
+        content = if is_map(content), do: content, else: %{}
         pred = Map.get(content, :predicate) |> to_string()
         String.contains?(pred, ["does", "did", "acts", "performs"])
       end)
@@ -207,7 +209,9 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
       conflicting =
         Enum.filter(actions, fn action ->
           intention_content = Map.get(intention, :content, %{})
+          intention_content = if is_map(intention_content), do: intention_content, else: %{}
           action_content = Map.get(action, :content, %{})
+          action_content = if is_map(action_content), do: action_content, else: %{}
 
           same_subject?(intention_content, action_content) and
             contradictory_values?(intention_content, action_content)
@@ -431,7 +435,10 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
           0.5
         else
           containment
-          |> Enum.map(& &1.strategy.effectiveness_estimate)
+          |> Enum.map(fn c ->
+            strategy = Map.get(c, :strategy, %{})
+            Map.get(strategy, :effectiveness_estimate, 0.5)
+          end)
           |> Enum.sum()
           |> Kernel./(length(containment))
         end

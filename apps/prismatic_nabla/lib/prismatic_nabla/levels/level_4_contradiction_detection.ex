@@ -188,7 +188,9 @@ defmodule PrismaticNabla.Levels.ContradictionDetection do
 
   defp logical_contradiction?(belief_a, belief_b) do
     content_a = Map.get(belief_a, :content, %{})
+    content_a = if is_map(content_a), do: content_a, else: %{}
     content_b = Map.get(belief_b, :content, %{})
+    content_b = if is_map(content_b), do: content_b, else: %{}
 
     subject_a = Map.get(content_a, :subject)
     subject_b = Map.get(content_b, :subject)
@@ -222,7 +224,9 @@ defmodule PrismaticNabla.Levels.ContradictionDetection do
 
   defp semantic_contradiction?(belief_a, belief_b) do
     content_a = Map.get(belief_a, :content, %{})
+    content_a = if is_map(content_a), do: content_a, else: %{}
     content_b = Map.get(belief_b, :content, %{})
+    content_b = if is_map(content_b), do: content_b, else: %{}
 
     subject_a = Map.get(content_a, :subject)
     subject_b = Map.get(content_b, :subject)
@@ -252,7 +256,9 @@ defmodule PrismaticNabla.Levels.ContradictionDetection do
 
   defp temporal_contradiction?(belief_a, belief_b) do
     content_a = Map.get(belief_a, :content, %{})
+    content_a = if is_map(content_a), do: content_a, else: %{}
     content_b = Map.get(belief_b, :content, %{})
+    content_b = if is_map(content_b), do: content_b, else: %{}
     timestamp_a = Map.get(belief_a, :timestamp)
     timestamp_b = Map.get(belief_b, :timestamp)
 
@@ -283,7 +289,9 @@ defmodule PrismaticNabla.Levels.ContradictionDetection do
 
     if both_normative do
       content_a = Map.get(belief_a, :content, %{})
+      content_a = if is_map(content_a), do: content_a, else: %{}
       content_b = Map.get(belief_b, :content, %{})
+      content_b = if is_map(content_b), do: content_b, else: %{}
 
       predicate_a = Map.get(content_a, :predicate) |> to_string()
       predicate_b = Map.get(content_b, :predicate) |> to_string()

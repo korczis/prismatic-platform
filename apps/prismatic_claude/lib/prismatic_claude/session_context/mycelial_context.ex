@@ -411,7 +411,7 @@ defmodule PrismaticClaude.SessionContext.MycelialContext do
     ### Files Modified
     #{format_list(get_in(ir, ["critical_facts", "files"]) || [])}
 
-    # TODO(PLAT-1000): ### TODO Tickets [priority:medium]
+    ### Action Items
     #{format_list(get_in(ir, ["critical_facts", "tickets"]) || [])}
 
     ## Quality Metrics

@@ -370,7 +370,24 @@ defmodule PrismaticNabla.Levels.RawPerception do
     end
   end
 
-  defp flatten_map(map, prefix \\ "") when is_map(map) do
+  defp flatten_map(map, prefix \\ "")
+
+  defp flatten_map(list, _prefix) when is_list(list) do
+    # Handle list input - convert to indexed map structure
+    list
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {item, idx} ->
+      case item do
+        item when is_map(item) ->
+          flatten_map(item, "item_#{idx}")
+
+        _ ->
+          [{"item_#{idx}", item}]
+      end
+    end)
+  end
+
+  defp flatten_map(map, prefix) when is_map(map) do
     Enum.flat_map(map, fn {k, v} ->
       key = if prefix == "", do: to_string(k), else: "#{prefix}.#{k}"
 

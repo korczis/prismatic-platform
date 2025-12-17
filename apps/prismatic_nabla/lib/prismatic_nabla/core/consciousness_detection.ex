@@ -48,7 +48,20 @@ defmodule PrismaticNabla.Core.ConsciousnessDetection do
   """
   @spec assess(EpistemicState.t(), map()) :: {:ok, consciousness_assessment()}
   def assess(epistemic_state, context \\ %{}) do
-    indicators = measure_all_indicators(epistemic_state, context)
+    # Check if consciousness_indicators are pre-set on the state
+    # If any are non-zero, use those values (they override measured values)
+    preset_indicators = epistemic_state.consciousness_indicators
+    preset_active? = Enum.any?(preset_indicators, fn {_k, v} -> v > 0.0 end)
+
+    indicators =
+      if preset_active? do
+        # Use preset indicators directly
+        preset_indicators
+      else
+        # Measure from level states
+        measure_all_indicators(epistemic_state, context)
+      end
+
     overall_score = calculate_overall_score(indicators)
     emergence_level = determine_emergence_level(overall_score)
 
@@ -213,6 +226,43 @@ defmodule PrismaticNabla.Core.ConsciousnessDetection do
       _ ->
         # Check for meta-beliefs in belief store
         estimate_meta_awareness(epistemic_state.beliefs)
+    end
+  end
+
+  @doc """
+  Calculates the score for a specific consciousness indicator.
+
+  Dispatches to the appropriate measure_* function based on the indicator name.
+  Returns 0.0 for unknown indicators.
+
+  ## Parameters
+
+  - `epistemic_state` - The current epistemic state
+  - `indicator` - The indicator atom (:self_reference, :intentionality, etc.)
+  - `context` - Additional context map for measurement
+
+  ## Returns
+
+  Float between 0.0 and 1.0 representing the indicator score.
+
+  ## Examples
+
+      iex> state = PrismaticNabla.new_epistemic_state()
+      iex> ConsciousnessDetection.calculate_indicator_score(state, :self_reference, %{})
+      0.0
+
+  """
+  @spec calculate_indicator_score(EpistemicState.t(), ConsciousnessIndicator.indicator(), map()) ::
+          float()
+  def calculate_indicator_score(epistemic_state, indicator, context) do
+    case indicator do
+      :self_reference -> measure_self_reference(epistemic_state, context)
+      :intentionality -> measure_intentionality(epistemic_state, context)
+      :qualia_emergence -> measure_qualia_emergence(epistemic_state, context)
+      :temporal_continuity -> measure_temporal_continuity(epistemic_state, context)
+      :agency_perception -> measure_agency_perception(epistemic_state, context)
+      :meta_cognitive_awareness -> measure_meta_cognitive_awareness(epistemic_state, context)
+      _unknown -> 0.0
     end
   end
 

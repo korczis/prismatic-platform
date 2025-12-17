@@ -58,7 +58,7 @@ defmodule PrismaticNabla.Types.Belief do
        confidence: calculate_confidence(signals),
        supporting_signals: signals,
        contradicting_signals: [],
-       derived_from: Enum.map(signals, & &1.id),
+       derived_from: Enum.map(signals, &Signal.get_id/1),
        timestamp: now,
        last_updated: now,
        metadata: Keyword.get(opts, :metadata, %{})
@@ -139,7 +139,7 @@ defmodule PrismaticNabla.Types.Belief do
   def multi_modal?(belief) do
     modalities =
       belief.supporting_signals
-      |> Enum.map(& &1.modality)
+      |> Enum.map(&get_modality/1)
       |> Enum.uniq()
 
     length(modalities) >= 2
@@ -152,11 +152,15 @@ defmodule PrismaticNabla.Types.Belief do
   def modal_convergence(belief) do
     modalities =
       belief.supporting_signals
-      |> Enum.map(& &1.modality)
+      |> Enum.map(&get_modality/1)
       |> Enum.uniq()
 
     Modality.combined_weight(modalities)
   end
+
+  # Extract modality from signal struct or raw map
+  defp get_modality(%Signal{modality: modality}), do: modality
+  defp get_modality(%{modality: modality}), do: modality
 
   defp calculate_confidence(signals) do
     if Enum.empty?(signals) do

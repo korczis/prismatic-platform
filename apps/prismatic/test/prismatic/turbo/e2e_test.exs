@@ -443,7 +443,10 @@ defmodule Prismatic.Turbo.E2ETest do
         status = Engine.status()
         duration = System.monotonic_time(:microsecond) - start
 
-        assert status.status == :running
+        # Status can be :running (idle) or :executing (during active cycle)
+        assert status.status in [:running, :executing],
+               "Expected status to be :running or :executing, got #{inspect(status.status)}"
+
         assert duration < 5000, "Status took #{duration}us"
         Process.sleep(50)
       end

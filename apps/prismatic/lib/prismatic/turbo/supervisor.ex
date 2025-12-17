@@ -27,24 +27,43 @@ defmodule Prismatic.Turbo.Supervisor do
 
   @doc """
   Returns the status of all Turbo children.
+
+  Returns a map with supervisor status and children information.
+  Handles the case where the supervisor is not running gracefully.
   """
   @spec status() :: map()
   def status do
-    children = Supervisor.which_children(__MODULE__)
+    case Process.whereis(__MODULE__) do
+      nil ->
+        %{supervisor: :not_running, children: []}
 
-    %{
-      supervisor: :running,
-      children:
-        Enum.map(children, fn {id, pid, type, _modules} ->
-          %{
-            id: id,
-            pid: pid,
-            type: type,
-            status: if(is_pid(pid) and Process.alive?(pid), do: :running, else: :stopped)
-          }
-        end)
-    }
-  rescue
-    _ -> %{supervisor: :not_running, children: []}
+      pid when is_pid(pid) ->
+        if Process.alive?(pid) do
+          try do
+            children = Supervisor.which_children(__MODULE__)
+
+            %{
+              supervisor: :running,
+              children:
+                Enum.map(children, fn {id, child_pid, type, _modules} ->
+                  %{
+                    id: id,
+                    pid: child_pid,
+                    type: type,
+                    status:
+                      if(is_pid(child_pid) and Process.alive?(child_pid),
+                        do: :running,
+                        else: :stopped
+                      )
+                  }
+                end)
+            }
+          catch
+            :exit, _ -> %{supervisor: :not_running, children: []}
+          end
+        else
+          %{supervisor: :not_running, children: []}
+        end
+    end
   end
 end

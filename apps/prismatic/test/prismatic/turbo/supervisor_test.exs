@@ -72,11 +72,14 @@ defmodule Prismatic.Turbo.SupervisorTest do
       Process.sleep(100)
 
       engine_pid = Process.whereis(Engine)
+      assert is_pid(engine_pid)
       assert Process.alive?(engine_pid)
 
       Supervisor.stop(sup_pid, :normal, 5000)
       Process.sleep(100)
 
+      # Engine pid should be dead after supervisor stops
+      # Note: We captured the pid before stop, so we can safely check it
       refute Process.alive?(engine_pid)
     end
 
@@ -336,13 +339,17 @@ defmodule Prismatic.Turbo.SupervisorTest do
       Process.sleep(100)
 
       assert Process.alive?(sup_pid)
-      assert Process.alive?(Process.whereis(Engine))
+      engine_pid = Process.whereis(Engine)
+      assert is_pid(engine_pid)
+      assert Process.alive?(engine_pid)
 
       Supervisor.stop(sup_pid, :normal, 5000)
       Process.sleep(100)
 
       refute Process.alive?(sup_pid)
-      refute Process.alive?(Process.whereis(Engine))
+      # After supervisor stops, Engine is unregistered (nil) or dead
+      engine_pid_after = Process.whereis(Engine)
+      refute is_pid(engine_pid_after) and Process.alive?(engine_pid_after)
     end
 
     test "concurrent access during restart" do

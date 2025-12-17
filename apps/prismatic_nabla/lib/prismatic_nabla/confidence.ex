@@ -2,29 +2,102 @@ defmodule PrismaticNabla.Confidence do
   @moduledoc """
   # Level 3: Confidence Calculator
 
-  Multi-factor confidence assessment. **Low confidence is the DEFAULT.**
+  Multi-factor confidence assessment for NABLA epistemic framework.
+  **Low confidence is the DEFAULT** - this is a core design principle.
+
+  ## Overview
+
+  This module implements Bayesian-inspired confidence scoring that combines
+  three orthogonal factors to determine how much trust to place in a hypothesis.
+  Unlike naive confidence systems, NABLA defaults to skepticism.
 
   ## Confidence Rules
 
-  **High confidence** requires:
-  - Persistence over time
-  - Multi-modal convergence
-  - Minimal contradiction
+  | Level    | Score Range | Requirements                                  |
+  |----------|-------------|-----------------------------------------------|
+  | **High** | >= 0.75     | Time persistence + Multi-modal + Low conflict |
+  | **Medium** | >= 0.45   | Partial convergence + Acknowledged gaps       |
+  | **Low**  | < 0.45      | **DEFAULT** - Insufficient evidence           |
 
-  **Medium confidence** requires:
-  - Partial convergence
-  - Acknowledged gaps
+  ## Three Confidence Factors
 
-  **Low confidence** is the **DEFAULT**
+  1. **Time Persistence** (weight: 0.3)
+     - Measures how long the hypothesis has been supported
+     - Requires observations across multiple time points
+     - Resists flash-in-the-pan signals
+
+  2. **Modal Convergence** (weight: 0.4)
+     - Counts distinct signal modalities (visual, textual, etc.)
+     - Multi-modal agreement = higher confidence
+     - Single-source evidence stays low confidence
+
+  3. **Contradiction Density** (weight: 0.3)
+     - Measures conflicting evidence ratio
+     - Zero contradictions = full score
+     - High contradiction = confidence penalty
+
+  ## Usage Example
+
+      iex> hypothesis = %Hypothesis{supporting_signals: signals}
+      iex> confidence = Confidence.calculate(hypothesis)
+      iex> confidence.level
+      :medium
+      iex> confidence.score
+      0.52
+
+  ## Cross-References
+
+  - `PrismaticNabla.Hypothesis` - Input hypothesis structure
+  - `PrismaticNabla.TrinityGate` - Validation gate (reduces confidence)
+  - `PrismaticNabla.Refusal` - Uses confidence for refusal decisions
+  - `PrismaticNabla.Levels.BeliefFormation` - Creates beliefs with confidence
+
+  ## Design Philosophy
+
+  > "Confidence must be EARNED through convergent evidence over time.
+  > Single observations, single modalities, or contradicted claims
+  > remain at low confidence regardless of source authority."
+
+  See: NABLA-Infinity Architecture Specification, Section 3.2
   """
 
+  # ---------------------------------------------------------------------------
+  # Type Definitions
+  # ---------------------------------------------------------------------------
+
+  @typedoc "Confidence level classification"
   @type level :: :low | :medium | :high
+
+  @typedoc "Numeric confidence score (0.0 to 1.0)"
   @type score :: float()
 
+  # ---------------------------------------------------------------------------
+  # Module Constants
+  # ---------------------------------------------------------------------------
+
+  # Default to skepticism - core NABLA principle
   @default_level :low
+
+  # Threshold for HIGH confidence (requires strong multi-factor support)
   @high_threshold 0.75
+
+  # Threshold for MEDIUM confidence (partial evidence)
   @medium_threshold 0.45
 
+  # ---------------------------------------------------------------------------
+  # Struct Definition
+  # ---------------------------------------------------------------------------
+
+  @typedoc """
+  Confidence assessment result.
+
+  ## Fields
+
+  - `level` - Categorical confidence (:low, :medium, :high)
+  - `score` - Numeric score (0.0-1.0)
+  - `factors` - Individual factor scores for debugging
+  - `boundaries` - What would change the confidence level
+  """
   @type t :: %__MODULE__{
           level: level(),
           score: score(),
@@ -39,8 +112,41 @@ defmodule PrismaticNabla.Confidence do
 
   alias PrismaticNabla.Hypothesis
 
+  # ---------------------------------------------------------------------------
+  # Public API
+  # ---------------------------------------------------------------------------
+
   @doc """
-  Calculates confidence for a hypothesis. Low is the default.
+  Calculates multi-factor confidence for a hypothesis.
+
+  Combines three orthogonal factors with weighted scoring:
+  - Time persistence (30%): How long has evidence existed?
+  - Modal convergence (40%): How many signal types agree?
+  - Contradiction density (30%): How much conflicting evidence?
+
+  ## Parameters
+
+  - `hypothesis` - The hypothesis to evaluate (see `PrismaticNabla.Hypothesis`)
+
+  ## Returns
+
+  A `%Confidence{}` struct with:
+  - `level` - :low (default), :medium, or :high
+  - `score` - Numeric score 0.0-1.0
+  - `factors` - Individual factor breakdowns
+  - `boundaries` - Paths to increase/decrease confidence
+
+  ## Examples
+
+      # New hypothesis with single signal - stays LOW
+      iex> h = %Hypothesis{supporting_signals: [%{timestamp: now}]}
+      iex> Confidence.calculate(h).level
+      :low
+
+      # Multi-modal, time-persistent hypothesis - can reach HIGH
+      iex> h = %Hypothesis{supporting_signals: diverse_signals}
+      iex> Confidence.calculate(h).level
+      :high
   """
   @spec calculate(Hypothesis.t()) :: t()
   def calculate(hypothesis) do
@@ -62,15 +168,52 @@ defmodule PrismaticNabla.Confidence do
   end
 
   @doc """
-  Converts a score to a confidence level.
+  Converts a numeric confidence score to a categorical level.
+
+  Uses fixed thresholds to ensure consistent classification across the system.
+  The thresholds are intentionally conservative - high confidence is hard to achieve.
+
+  ## Thresholds
+
+  - HIGH: >= 0.75 (requires strong multi-factor support)
+  - MEDIUM: >= 0.45 (partial evidence, acknowledged gaps)
+  - LOW: < 0.45 (default, insufficient evidence)
+
+  ## Examples
+
+      iex> Confidence.score_to_level(0.82)
+      :high
+
+      iex> Confidence.score_to_level(0.55)
+      :medium
+
+      iex> Confidence.score_to_level(0.30)
+      :low
   """
   @spec score_to_level(score()) :: level()
   def score_to_level(score) when score >= @high_threshold, do: :high
   def score_to_level(score) when score >= @medium_threshold, do: :medium
   def score_to_level(_score), do: :low
 
-  # Factor calculations
+  # ---------------------------------------------------------------------------
+  # Private: Factor Calculations
+  # ---------------------------------------------------------------------------
+  # Each factor returns a score from 0.0 to 1.0.
+  # These are combined with weights in weighted_score/1.
+  # ---------------------------------------------------------------------------
 
+  # Time Persistence Factor (weight: 0.3)
+  #
+  # Measures temporal spread of supporting evidence. Hypotheses supported by
+  # observations over longer time periods score higher. This resists "flash"
+  # evidence that appears once and never again.
+  #
+  # Scoring:
+  # - 30+ days with 5+ observations: 1.0
+  # - 7+ days with 3+ observations: 0.7
+  # - 1+ day with 2+ observations: 0.4
+  # - Single observation: 0.2
+  # - No timestamps: 0.1 (penalized)
   defp calculate_persistence(hypothesis) do
     signals = hypothesis.supporting_signals
     timestamps = Enum.map(signals, &Map.get(&1, :timestamp)) |> Enum.reject(&is_nil/1)

@@ -84,11 +84,13 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
   @spec build_recursive_tom([map()], [map()], map()) :: [map()]
   def build_recursive_tom(agents, beliefs, context) do
     max_depth = Map.get(context, :max_tom_depth, @max_tom_depth)
-    self_agent = Enum.find(agents, &(&1.id == :self)) || %{id: :self}
+    self_agent = Enum.find(agents, &(Map.get(&1, :id) == :self)) || %{id: :self}
 
     # Build ToM for each agent pair
     Enum.flat_map(agents, fn agent ->
-      if agent.id != :self do
+      agent_id = Map.get(agent, :id)
+
+      if agent_id != :self and agent_id != nil do
         build_tom_for_agent(self_agent, agent, beliefs, 1, max_depth)
       else
         []
@@ -101,17 +103,18 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
   """
   @spec model_self_in_other([map()], [map()], [map()]) :: [map()]
   def model_self_in_other(agents, beliefs, tom_models) do
-    other_agents = Enum.filter(agents, &(&1.id != :self))
+    other_agents = Enum.filter(agents, &(Map.get(&1, :id) != :self))
 
     Enum.map(other_agents, fn agent ->
+      agent_id = Map.get(agent, :id)
       # What does this agent likely believe about self?
-      agent_tom = Enum.filter(tom_models, &(&1.modeler == agent.id))
+      agent_tom = Enum.filter(tom_models, &(&1.modeler == agent_id))
 
       attributed_beliefs = infer_attributed_beliefs(agent, beliefs)
       accuracy = estimate_attribution_accuracy(agent_tom, attributed_beliefs)
 
       %{
-        agent_id: agent.id,
+        agent_id: agent_id,
         attributed_beliefs_about_self: attributed_beliefs,
         estimated_accuracy: accuracy,
         perspective_model: summarize_perspective(agent_tom),
@@ -145,11 +148,14 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
     # Level 1: What does target believe?
     target_beliefs = infer_agent_beliefs(target_agent, beliefs)
 
+    self_id = Map.get(self_agent, :id, :unknown)
+    target_id = Map.get(target_agent, :id, :unknown)
+
     # Create ToM model at this depth
     tom_model = %{
       id: generate_id(),
-      modeler: self_agent.id,
-      target: target_agent.id,
+      modeler: self_id,
+      target: target_id,
       depth: depth,
       inferred_beliefs: target_beliefs,
       confidence: calculate_tom_confidence(target_beliefs, depth),
@@ -169,14 +175,16 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
   end
 
   defp infer_agent_beliefs(agent, beliefs) do
+    agent_id = Map.get(agent, :id)
     # Filter and transform beliefs likely held by this agent
     relevant =
       Enum.filter(beliefs, fn belief ->
         content = Map.get(belief, :content, %{})
+        content = if is_map(content), do: content, else: %{}
         subject = Map.get(content, :subject)
 
         # Include beliefs where agent is subject or involved
-        subject == agent.id or mentions_in_value?(belief, agent)
+        subject == agent_id or mentions_in_value?(belief, agent_id)
       end)
 
     Enum.map(relevant, fn belief ->
@@ -184,27 +192,30 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
         original_id: Map.get(belief, :id),
         content: Map.get(belief, :content),
         confidence: Map.get(belief, :confidence, 0.5) * 0.85,
-        attributed_to: agent.id
+        attributed_to: agent_id
       }
     end)
   end
 
-  defp mentions_in_value?(belief, agent) do
+  defp mentions_in_value?(belief, agent_id) do
     content = Map.get(belief, :content, %{})
+    content = if is_map(content), do: content, else: %{}
     value = Map.get(content, :value)
 
     cond do
-      is_binary(value) -> String.contains?(value, to_string(agent.id))
-      is_atom(value) -> value == agent.id
+      is_binary(value) and agent_id != nil -> String.contains?(value, to_string(agent_id))
+      is_atom(value) -> value == agent_id
       true -> false
     end
   end
 
   defp infer_attributed_beliefs(agent, beliefs) do
+    agent_id = Map.get(agent, :id)
     # What might this agent believe about self based on available information?
     self_visible_beliefs =
       Enum.filter(beliefs, fn belief ->
         content = Map.get(belief, :content, %{})
+        content = if is_map(content), do: content, else: %{}
         subject = Map.get(content, :subject)
 
         subject == :self or subject == "self"
@@ -214,17 +225,18 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
     Enum.map(self_visible_beliefs, fn belief ->
       %{
         original_belief: Map.get(belief, :id),
-        attributed_content: transform_to_attribution(belief, agent),
+        attributed_content: transform_to_attribution(belief, agent_id),
         confidence: Map.get(belief, :confidence, 0.5) * 0.7
       }
     end)
   end
 
-  defp transform_to_attribution(belief, agent) do
+  defp transform_to_attribution(belief, agent_id) do
     content = Map.get(belief, :content, %{})
+    content = if is_map(content), do: content, else: %{}
 
     %{
-      observer: agent.id,
+      observer: agent_id,
       observed: :self,
       believes: content
     }

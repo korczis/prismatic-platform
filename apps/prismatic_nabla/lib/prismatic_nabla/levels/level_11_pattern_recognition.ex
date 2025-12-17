@@ -187,6 +187,7 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
       Enum.filter(beliefs, fn belief ->
         type = Map.get(belief, :type)
         content = Map.get(belief, :content, %{})
+        content = if is_map(content), do: content, else: %{}
         pred = Map.get(content, :predicate) |> to_string()
 
         type in [:goal, :intention] or
@@ -198,6 +199,7 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
     # Repetitive action pattern
     grouped = Enum.group_by(action_beliefs, fn b ->
       content = Map.get(b, :content, %{})
+      content = if is_map(content), do: content, else: %{}
       Map.get(content, :predicate)
     end)
 
@@ -546,6 +548,7 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
     beliefs
     |> Enum.group_by(fn belief ->
       content = Map.get(belief, :content, %{})
+      content = if is_map(content), do: content, else: %{}
       subject = Map.get(content, :subject, :unknown)
       to_string(subject)
     end)
@@ -554,7 +557,11 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
 
   defp beliefs_to_text(beliefs) do
     beliefs
-    |> Enum.map(fn b -> Map.get(b, :content, %{}) |> inspect() end)
+    |> Enum.map(fn b ->
+      content = Map.get(b, :content, %{})
+      content = if is_map(content), do: content, else: %{}
+      inspect(content)
+    end)
     |> Enum.join(" ")
     |> String.downcase()
   end

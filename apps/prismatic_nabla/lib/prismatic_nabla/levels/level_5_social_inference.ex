@@ -137,7 +137,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
   defp extract_contradictions(_), do: []
 
   defp extract_agent_references(belief) do
-    content = Map.get(belief, :content, %{})
+    content = Map.get(belief, :content) || %{}
     subject = Map.get(content, :subject)
     value = Map.get(content, :value)
 
@@ -198,7 +198,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
 
   defp filter_beliefs_for_agent(beliefs, agent) do
     Enum.filter(beliefs, fn belief ->
-      content = Map.get(belief, :content, %{})
+      content = Map.get(belief, :content) || %{}
       subject = Map.get(content, :subject)
 
       subject == agent.id or subject == agent.name
@@ -210,7 +210,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
     goal_beliefs =
       Enum.filter(beliefs, fn belief ->
         type = Map.get(belief, :type)
-        content = Map.get(belief, :content, %{})
+        content = Map.get(belief, :content) || %{}
         predicate = Map.get(content, :predicate) |> to_string()
 
         type in [:goal, :intention] or
@@ -218,7 +218,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
       end)
 
     Enum.map(goal_beliefs, fn belief ->
-      content = Map.get(belief, :content, %{})
+      content = Map.get(belief, :content) || %{}
 
       %{
         agent_id: agent.id,
@@ -242,7 +242,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
 
     belief_text =
       beliefs
-      |> Enum.map(fn b -> Map.get(b, :content, %{}) end)
+      |> Enum.map(fn b -> Map.get(b, :content) || %{} end)
       |> Enum.map(&inspect/1)
       |> Enum.join(" ")
       |> String.downcase()
@@ -287,7 +287,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
     # Find beliefs connecting the two agents
     connecting_beliefs =
       Enum.filter(beliefs, fn belief ->
-        content = Map.get(belief, :content, %{})
+        content = Map.get(belief, :content) || %{}
         subject = Map.get(content, :subject)
         value = Map.get(content, :value)
 
@@ -326,7 +326,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
   defp determine_relationship_type(beliefs) do
     text =
       beliefs
-      |> Enum.map(fn b -> Map.get(b, :content, %{}) |> inspect() end)
+      |> Enum.map(fn b -> (Map.get(b, :content) || %{}) |> inspect() end)
       |> Enum.join(" ")
       |> String.downcase()
 
@@ -343,7 +343,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
     # Find self-referential beliefs and goals
     self_beliefs =
       Enum.filter(beliefs, fn belief ->
-        content = Map.get(belief, :content, %{})
+        content = Map.get(belief, :content) || %{}
         subject = Map.get(content, :subject)
         subject == :self or subject == "self" or subject == "I"
       end)
@@ -356,7 +356,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
     # Calculate causal beliefs about self
     causal_beliefs =
       Enum.count(self_beliefs, fn belief ->
-        content = Map.get(belief, :content, %{})
+        content = Map.get(belief, :content) || %{}
         predicate = Map.get(content, :predicate) |> to_string()
 
         String.contains?(predicate, ["causes", "creates", "produces", "affects", "changes"])

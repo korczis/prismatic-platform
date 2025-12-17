@@ -177,7 +177,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
     # Connection-based meaning
     relationship_beliefs =
       Enum.filter(beliefs, fn b ->
-        content = Map.get(b, :content, %{})
+        content = Map.get(b, :content) || %{}
         pred = Map.get(content, :predicate) |> to_string()
         String.contains?(pred, ["with", "to", "connect", "relate", "belong"])
       end)
@@ -366,10 +366,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
     purpose_structure =
       Enum.find(meaning_structures, fn s -> s.type == :purpose end)
 
-    if purpose_structure do
-      goals = if identity_model, do: Map.get(identity_model, :goals, []), else: []
-      goal_beliefs = Enum.filter(beliefs, &(Map.get(&1, :type) == :goal))
+    goals = if identity_model, do: Map.get(identity_model, :goals, []), else: []
+    goal_beliefs = Enum.filter(beliefs, &(Map.get(&1, :type) == :goal))
 
+    if purpose_structure do
       %{
         aligned: true,
         goal_count: length(goals),
@@ -379,8 +379,8 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
     else
       %{
         aligned: false,
-        goal_count: 0,
-        goal_belief_count: 0,
+        goal_count: length(goals),
+        goal_belief_count: length(goal_beliefs),
         strength: 0.0
       }
     end
@@ -428,7 +428,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
 
   defp beliefs_to_text(beliefs) do
     beliefs
-    |> Enum.map(fn b -> Map.get(b, :content, %{}) |> inspect() end)
+    |> Enum.map(fn b -> (Map.get(b, :content) || %{}) |> inspect() end)
     |> Enum.join(" ")
     |> String.downcase()
   end

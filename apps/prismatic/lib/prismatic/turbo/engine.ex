@@ -34,6 +34,9 @@ defmodule Prismatic.Turbo.Engine do
 
   @vsn "1.0.0"
 
+  # ETS table for non-blocking status reads
+  @status_table :turbo_engine_status
+
   # Speed mode timeouts (milliseconds)
   @flash_timeout 60_000
   @rapid_timeout 180_000
@@ -102,12 +105,18 @@ defmodule Prismatic.Turbo.Engine do
 
   @doc """
   Returns current engine status.
+
+  Uses ETS for non-blocking reads to ensure < 5ms response time
+  even during heavy execution cycles.
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status, 5_000)
-  catch
-    :exit, _ -> %{status: :unavailable, message: "Turbo Engine not running"}
+    case :ets.lookup(@status_table, :status) do
+      [{:status, status_map}] -> status_map
+      [] -> %{status: :unavailable, message: "Turbo Engine not running"}
+    end
+  rescue
+    ArgumentError -> %{status: :unavailable, message: "Turbo Engine not running"}
   end
 
   ## GenServer Callbacks
@@ -115,6 +124,11 @@ defmodule Prismatic.Turbo.Engine do
   @impl true
   def init(_opts) do
     Logger.info("[Turbo.Engine] Starting Turbo Intelligence Engine v#{@vsn}")
+
+    # Create ETS table for non-blocking status reads
+    # Using :named_table allows lookup by atom name
+    # :public allows reads from any process without message passing
+    :ets.new(@status_table, [:set, :named_table, :public, read_concurrency: true])
 
     state = %__MODULE__{
       config: @default_config,
@@ -125,6 +139,9 @@ defmodule Prismatic.Turbo.Engine do
       metrics: %{}
     }
 
+    # Initialize status in ETS
+    update_ets_status(state)
+
     {:ok, state}
   end
 
@@ -134,6 +151,9 @@ defmodule Prismatic.Turbo.Engine do
     timeout = get_timeout(config.speed)
 
     Logger.info("[Turbo.Engine] Starting #{config.speed} cycle")
+
+    # Update ETS status to reflect execution in progress
+    update_ets_status(state, :executing)
 
     result =
       Task.async(fn -> execute_cycle(config, state) end)
@@ -148,21 +168,12 @@ defmodule Prismatic.Turbo.Engine do
         last_execution: DateTime.utc_now()
     }
 
+    # Update ETS status after execution completes
+    update_ets_status(new_state)
+
     Logger.info("[Turbo.Engine] Cycle completed in #{duration}ms")
 
     {:reply, result, new_state}
-  end
-
-  @impl true
-  def handle_call(:status, _from, state) do
-    status = %{
-      status: :running,
-      version: @vsn,
-      execution_count: state.execution_count,
-      last_execution: state.last_execution
-    }
-
-    {:reply, status, state}
   end
 
   @impl true
@@ -273,5 +284,18 @@ defmodule Prismatic.Turbo.Engine do
     end
   rescue
     _ -> []
+  end
+
+  # Updates ETS status table for non-blocking status reads
+  defp update_ets_status(state, status \\ :running) do
+    status_map = %{
+      status: status,
+      execution_count: state.execution_count,
+      last_execution: state.last_execution,
+      config: state.config,
+      version: @vsn
+    }
+
+    :ets.insert(@status_table, {:status, status_map})
   end
 end
