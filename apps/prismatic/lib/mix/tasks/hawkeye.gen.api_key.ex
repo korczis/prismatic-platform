@@ -21,6 +21,7 @@ defmodule Mix.Tasks.Hawkeye.Gen.ApiKey do
 
   @shortdoc "Generates a HAWKEYE API key"
 
+  @impl Mix.Task
   def run(args) do
     case parse_args(args) do
       {customer_id, name, opts} ->

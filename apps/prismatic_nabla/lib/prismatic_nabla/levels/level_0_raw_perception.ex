@@ -1,9 +1,10 @@
 defmodule PrismaticNabla.Levels.RawPerception do
   @moduledoc """
-  # ∇⁰ Raw Perception Level
+  # Level 0 - Raw Perception
 
   Subsymbolic input processing - the foundational layer that processes
-  sensory data before semantic encoding.
+  sensory data before semantic encoding. This is the entry point for
+  all external stimuli into the NABLA-Infinity framework.
 
   ## Responsibilities
   - Sensory data processing
@@ -17,7 +18,17 @@ defmodule PrismaticNabla.Levels.RawPerception do
   - Auditory (audio features)
   - Structured (JSON, XML, data structures)
   - Temporal (time-series, sequences)
+
+  ## Output to Level 1
+
+  Produces normalized signals with:
+  - Modality classification
+  - Feature extraction
+  - Confidence scoring
+  - Timestamp for time decay
   """
+
+  @behaviour PrismaticNabla.Levels.LevelBehaviour
 
   alias PrismaticNabla.Types.{Signal, Modality}
 
@@ -49,11 +60,21 @@ defmodule PrismaticNabla.Levels.RawPerception do
           processed_at: DateTime.t()
         }
 
+  @impl PrismaticNabla.Levels.LevelBehaviour
   @doc """
   Process raw input and extract signals.
   """
-  @spec process(raw_input(), keyword()) :: {:ok, perception_result()} | {:error, term()}
-  def process(input, opts \\ []) do
+  @spec process(raw_input(), map() | keyword()) :: {:ok, perception_result()} | {:error, term()}
+  def process(input, _context \\ %{})
+
+  def process(input, context) when is_map(context) do
+    opts = Map.get(context, :opts, [])
+    do_process(input, opts)
+  end
+
+  def process(input, opts) when is_list(opts), do: do_process(input, opts)
+
+  defp do_process(input, opts) do
     with {:ok, modality} <- detect_modality(input, opts),
          {:ok, normalized} <- normalize_input(input, modality),
          {:ok, signals} <- extract_signals(normalized, modality),
@@ -138,6 +159,39 @@ defmodule PrismaticNabla.Levels.RawPerception do
   """
   @spec modalities() :: [Modality.t()]
   def modalities, do: @modalities
+
+  # Behaviour callbacks
+
+  @impl PrismaticNabla.Levels.LevelBehaviour
+  @doc """
+  Returns the level number (0 for raw perception).
+  """
+  @spec level() :: non_neg_integer()
+  def level, do: 0
+
+  @impl PrismaticNabla.Levels.LevelBehaviour
+  @doc """
+  Returns the human-readable name for this level.
+  """
+  @spec name() :: String.t()
+  def name, do: "Raw Perception"
+
+  @impl PrismaticNabla.Levels.LevelBehaviour
+  @doc """
+  Returns a description of what this level does.
+  """
+  @spec description() :: String.t()
+  def description, do: "Subsymbolic input processing - the foundational layer that processes sensory data before semantic encoding"
+
+  @impl PrismaticNabla.Levels.LevelBehaviour
+  @doc """
+  Validates input before processing.
+  """
+  @spec validate_input(raw_input()) :: :ok | {:error, term()}
+  def validate_input(input) when is_binary(input), do: :ok
+  def validate_input(input) when is_map(input), do: :ok
+  def validate_input(input) when is_list(input), do: :ok
+  def validate_input(_input), do: {:error, :unsupported_input_type}
 
   # Private functions
 

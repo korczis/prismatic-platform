@@ -106,8 +106,8 @@ defmodule Prismatic.Turbo.Engine do
   @spec status() :: map()
   def status do
     GenServer.call(__MODULE__, :status, 5_000)
-  rescue
-    _ -> %{status: :unavailable, message: "Turbo Engine not running"}
+  catch
+    :exit, _ -> %{status: :unavailable, message: "Turbo Engine not running"}
   end
 
   ## GenServer Callbacks

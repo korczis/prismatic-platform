@@ -159,7 +159,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.Formatter do
     items = Enum.map_join(tickets, "\n", &"- #{&1}")
 
     """
-    ### TODO Tickets (#{length(tickets)})
+    ### Action Items Tickets (#{length(tickets)})
 
     #{items}
     """

@@ -25,7 +25,17 @@ defmodule Prismatic.Turbo.EngineTest do
     case Process.whereis(Engine) do
       nil ->
         {:ok, pid} = Engine.start_link([])
-        on_exit(fn -> GenServer.stop(pid, :normal, 5000) end)
+
+        on_exit(fn ->
+          if Process.alive?(pid) do
+            try do
+              GenServer.stop(pid, :normal, 5000)
+            catch
+              :exit, _ -> :ok
+            end
+          end
+        end)
+
         {:ok, engine_pid: pid}
 
       pid ->
