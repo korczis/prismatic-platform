@@ -19,12 +19,22 @@ defmodule PrismaticNabla.Integration.NablaIntegrationTest do
       assert {:infinity, _} = Enum.find(levels, fn {level, _} -> level == :infinity end)
     end
 
-    test "axioms/0 returns the 5 non-negotiable axioms" do
+    test "axioms/0 returns the 7 non-negotiable axioms" do
       axioms = PrismaticNabla.axioms()
 
       assert is_list(axioms)
-      # There should be 5 axioms
-      assert length(axioms) >= 5
+      # There should be 7 axioms (7±2 cognitive limit compliant)
+      assert length(axioms) == 7
+
+      # Verify all 7 axioms are present
+      axiom_ids = Enum.map(axioms, fn {id, _desc} -> id end)
+      assert :signal_plurality in axiom_ids
+      assert :contradiction_evidence in axiom_ids
+      assert :absence_informative in axiom_ids
+      assert :time_decay in axiom_ids
+      assert :unknown_valid in axiom_ids
+      assert :source_independence in axiom_ids
+      assert :provenance_mandatory in axiom_ids
     end
 
     test "consciousness_indicators/0 returns all tracked indicators" do

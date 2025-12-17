@@ -302,6 +302,8 @@ defmodule PrismaticIRPVM.MCPClientAdapter do
   # Private - Stub Tool Execution
   # ============================================================================
 
+  # GITLAB-244: [ST-002][P1] Implement real MCP client adapter
+  # See: https://gitlab.com/korczis/prismatic-platform/-/issues/244
   defp execute_stub_tool(tool_name, params) do
     Logger.debug("[MCPClientAdapter] Executing stub for tool: #{tool_name}")
 

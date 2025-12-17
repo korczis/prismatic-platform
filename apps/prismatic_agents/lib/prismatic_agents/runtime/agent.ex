@@ -76,6 +76,8 @@ defmodule PrismaticAgents.Runtime.Agent do
         PrismaticAgents.Runtime.Agent.terminate_impl(reason, state)
       end
 
+      # GITLAB-242: [NI-008][P1] Complete agent runtime coordination implementation
+      # See: https://gitlab.com/korczis/prismatic-platform/-/issues/242
       # Implement required callbacks with defaults
       def handle_task(task, state) do
         {:error, %{status: "error", reason: "handle_task/2 not implemented"}, state}

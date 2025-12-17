@@ -582,6 +582,8 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
 
   ## Private Functions - Workflow Control
 
+  # GITLAB-240: [NI-002][P0] Implement workflow pause/resume/cancel controls
+  # See: https://gitlab.com/korczis/prismatic-platform/-/issues/240
   defp safe_pause_workflow(session_id) do
     if function_exported?(WorkflowEngine, :pause_session, 1) do
       apply(WorkflowEngine, :pause_session, [session_id])

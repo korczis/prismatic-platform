@@ -96,6 +96,8 @@ defmodule PrismaticWeb.ReportExportController do
           message: "No report found with ID: #{report_id}"
         })
 
+      # GITLAB-239: [NI-001][P0] Implement PDF export in ReportExportController
+      # See: https://gitlab.com/korczis/prismatic-platform/-/issues/239
       {:error, :not_implemented} ->
         conn
         |> put_status(:not_implemented)

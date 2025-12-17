@@ -285,6 +285,8 @@ defmodule Prismatic.Enforcement.MigrationGuard do
     end
   end
 
+  # GITLAB-241: [NI-010][P0] Implement migration rollback mechanism
+  # See: https://gitlab.com/korczis/prismatic-platform/-/issues/241
   defp attempt_rollback(_state) do
     Logger.warning("[MigrationGuard] Rollback not implemented - manual intervention required")
     :ok

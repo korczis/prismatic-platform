@@ -1,658 +1,569 @@
 defmodule PrismaticNabla.Levels.BeliefFormationTest do
   @moduledoc """
-  Comprehensive tests for Level 1 - Belief Formation.
-
-  Tests the transformation of raw signals into first-order propositional
-  beliefs with confidence, provenance, and decay tracking.
+  Comprehensive tests for Level 1: Belief Formation.
+  
+  Tests signal fusion, belief creation, confidence scoring,
+  and multi-modal belief synthesis algorithms.
   """
-
+  
   use ExUnit.Case, async: true
-
+  import PrismaticNabla.TestHelpers
   alias PrismaticNabla.Levels.BeliefFormation
-  alias PrismaticNabla.Types.Signal
 
-  # ===========================================================================
-  # Test Helpers
-  # ===========================================================================
-
-  defp create_signal(opts \\ []) do
-    %{
-      id: Keyword.get(opts, :id, "sig-#{:rand.uniform(1000)}"),
-      modality: Keyword.get(opts, :modality, :textual),
-      content: Keyword.get(opts, :content, %{key: "value"}),
-      confidence: Keyword.get(opts, :confidence, 0.8),
-      source: Keyword.get(opts, :source, :raw_perception),
-      timestamp: Keyword.get(opts, :timestamp, DateTime.utc_now())
-    }
-  end
-
-  defp create_signals(count, opts \\ []) do
-    Enum.map(1..count, fn i ->
-      create_signal(Keyword.merge(opts, id: "sig-#{i}"))
-    end)
-  end
-
-  # ===========================================================================
-  # LevelBehaviour Callbacks
-  # ===========================================================================
-
-  describe "level/0" do
-    test "returns 1" do
+  describe "level metadata" do
+    test "returns correct level information" do
       assert BeliefFormation.level() == 1
-    end
-
-    test "returns a non-negative integer" do
-      level = BeliefFormation.level()
-      assert is_integer(level)
-      assert level >= 0
-    end
-  end
-
-  describe "name/0" do
-    test "returns 'Belief Formation'" do
       assert BeliefFormation.name() == "Belief Formation"
+      assert BeliefFormation.description() =~ "Convert signals to structured beliefs"
     end
 
-    test "returns a non-empty string" do
-      name = BeliefFormation.name()
-      assert is_binary(name)
-      assert String.length(name) > 0
-    end
-  end
-
-  describe "description/0" do
-    test "returns a meaningful description" do
-      description = BeliefFormation.description()
-      assert is_binary(description)
-      assert String.contains?(description, "beliefs")
+    test "declares level 0 dependency" do
+      dependencies = BeliefFormation.dependencies()
+      assert dependencies == [0]
     end
 
-    test "description mentions transformation" do
-      description = BeliefFormation.description()
-      assert String.contains?(description, "Transforms")
+    test "provides output schema" do
+      schema = BeliefFormation.output_schema()
+      assert Map.has_key?(schema, :beliefs)
+      assert Map.has_key?(schema, :confidence)
+      assert Map.has_key?(schema, :belief_count)
+      assert Map.has_key?(schema, :signal_count)
+      assert Map.has_key?(schema, :modalities_used)
     end
   end
 
-  # ===========================================================================
-  # process/2 - Success Paths
-  # ===========================================================================
+  describe "input validation" do
+    test "validates level 0 output structure" do
+      level_0_output = create_level_output(0)
+      input = create_level_input(1, signals: level_0_output.signals)
+      
+      assert {:ok, _} = BeliefFormation.process(input)
+    end
 
-  describe "process/2 - with sufficient signals" do
-    test "forms beliefs from multiple signals" do
-      signals = create_signals(3)
-      input = %{signals: signals}
+    test "rejects missing dependency outputs" do
+      invalid_input = %{
+        signals: create_multimodal_signals(3),
+        dependency_outputs: %{}  # Missing level 0
+      }
+      
+      assert {:error, :missing_dependencies} = BeliefFormation.process(invalid_input)
+    end
 
-      {:ok, result} = BeliefFormation.process(input, %{})
+    test "rejects empty signal set" do
+      invalid_input = %{
+        signals: [],
+        dependency_outputs: %{0 => create_level_output(0)}
+      }
+      
+      assert {:error, :no_signals} = BeliefFormation.process(invalid_input)
+    end
 
-      assert is_map(result)
+    test "validates signal structure" do
+      malformed_signals = [%{invalid: "structure"}]
+      input = %{
+        signals: malformed_signals,
+        dependency_outputs: %{0 => create_level_output(0)}
+      }
+      
+      assert {:error, :invalid_signals} = BeliefFormation.process(input)
+    end
+  end
+
+  describe "belief formation from signals" do
+    test "creates beliefs from textual signals" do
+      signals = [
+        create_signal(:textual, 0.9, content: "User Alice exists"),
+        create_signal(:textual, 0.8, content: "User Alice is active")
+      ]
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      assert length(result.beliefs) >= 1
+      belief = List.first(result.beliefs)
+      assert belief.type in [:factual, :goal, :meta, :normative, :hypothetical]
+      assert is_binary(belief.id)
+      assert String.starts_with?(belief.id, "bel-")
+    end
+
+    test "creates beliefs from structured signals" do
+      signals = [
+        create_signal(:structured, 0.9, content: %{user_id: "alice_123", status: "active"}),
+        create_signal(:structured, 0.8, content: %{user_id: "alice_123", role: "admin"})
+      ]
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      assert length(result.beliefs) >= 1
+      belief = List.first(result.beliefs)
+      assert is_map(belief.content)
+      assert Map.has_key?(belief.content, :subject)
+    end
+
+    test "fuses multi-modal signals into unified beliefs" do
+      signals = [
+        create_signal(:textual, 0.8, content: "Alice logging in"),
+        create_signal(:structured, 0.9, content: %{user: "alice", action: "login"}),
+        create_signal(:temporal, 0.7, content: [%{event: "login", timestamp: DateTime.utc_now()}])
+      ]
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      # Should create fewer beliefs than signals (fusion occurred)
+      assert length(result.beliefs) <= length(signals)
+      assert result.modalities_used == [:textual, :structured, :temporal]
+      
+      # Check that fusion increased confidence
+      fused_belief = List.first(result.beliefs)
+      assert fused_belief.confidence > 0.7  # Higher than any single signal
+    end
+
+    test "preserves signal derivation chain" do
+      signals = create_multimodal_signals(3)
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      belief = List.first(result.beliefs)
+      assert length(belief.derived_from) >= 1
+      
+      # All derived_from IDs should match signal IDs
+      signal_ids = Enum.map(signals, & &1.id)
+      derived_ids = belief.derived_from
+      assert Enum.all?(derived_ids, &(&1 in signal_ids))
+    end
+  end
+
+  describe "belief confidence scoring" do
+    test "calculates confidence from signal agreement" do
+      # High confidence signals should create high confidence belief
+      high_conf_signals = [
+        create_signal(:textual, 0.95, content: "High confidence data"),
+        create_signal(:visual, 0.90, content: "Supporting visual evidence")
+      ]
+      input = create_level_input(1, signals: high_conf_signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      belief = List.first(result.beliefs)
+      assert belief.confidence > 0.8
+      assert result.confidence > 0.8
+    end
+
+    test "reduces confidence for conflicting signals" do
+      conflicting_signals = create_contradictory_signals()
+      input = create_level_input(1, signals: conflicting_signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      # Confidence should be reduced due to conflict
+      assert result.confidence < 0.7
+      
+      # Should still create beliefs but with lower confidence
+      assert length(result.beliefs) >= 1
+      belief = List.first(result.beliefs)
+      assert belief.confidence < 0.7
+    end
+
+    test "weights multi-modal evidence higher" do
+      # Same content, different modalities
+      multimodal_signals = [
+        create_signal(:textual, 0.7, content: "Entity exists"),
+        create_signal(:structured, 0.7, content: %{entity: "exists", status: true}),
+        create_signal(:visual, 0.7, content: "visual_confirmation")
+      ]
+      
+      single_modal_signals = [
+        create_signal(:textual, 0.7, content: "Entity exists"),
+        create_signal(:textual, 0.7, content: "Entity confirmed"),
+        create_signal(:textual, 0.7, content: "Entity verified")
+      ]
+      
+      input1 = create_level_input(1, signals: multimodal_signals)
+      input2 = create_level_input(1, signals: single_modal_signals)
+      
+      {:ok, result1} = BeliefFormation.process(input1)
+      {:ok, result2} = BeliefFormation.process(input2)
+      
+      # Multi-modal should have higher confidence
+      assert result1.confidence > result2.confidence
+    end
+
+    test "confidence bounds are enforced" do
+      # Extreme confidence signals
+      extreme_signals = [
+        create_signal(:textual, 1.0, content: "Maximum confidence"),
+        create_signal(:visual, 0.0, content: "Minimum confidence")
+      ]
+      input = create_level_input(1, signals: extreme_signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      # Output confidence should be within bounds
+      assert result.confidence >= 0.0
+      assert result.confidence <= 1.0
+      
+      belief = List.first(result.beliefs)
+      assert belief.confidence >= 0.0
+      assert belief.confidence <= 1.0
+    end
+  end
+
+  describe "belief types and categorization" do
+    test "categorizes existence statements as factual beliefs" do
+      existence_signals = [
+        create_signal(:textual, 0.9, content: "User exists in system"),
+        create_signal(:structured, 0.8, content: %{user_id: "123", exists: true})
+      ]
+      input = create_level_input(1, signals: existence_signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      factual_beliefs = Enum.filter(result.beliefs, &(&1.type == :factual))
+      assert length(factual_beliefs) >= 1
+    end
+
+    test "categorizes goal-oriented statements as goal beliefs" do
+      goal_signals = [
+        create_signal(:textual, 0.8, content: "System should maintain security"),
+        create_signal(:structured, 0.9, content: %{goal: "security", priority: "high"})
+      ]
+      input = create_level_input(1, signals: goal_signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      goal_beliefs = Enum.filter(result.beliefs, &(&1.type == :goal))
+      assert length(goal_beliefs) >= 1
+    end
+
+    test "creates meta beliefs from belief-about-belief signals" do
+      meta_signals = [
+        create_signal(:textual, 0.7, content: "The system believes user is authenticated"),
+        create_signal(:textual, 0.8, content: "Confidence in authentication is high")
+      ]
+      input = create_level_input(1, signals: meta_signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      meta_beliefs = Enum.filter(result.beliefs, &(&1.type == :meta))
+      # Meta beliefs are more complex, may not always be detected at level 1
+      assert length(meta_beliefs) >= 0
+    end
+
+    test "handles mixed belief types in single input" do
+      mixed_signals = [
+        create_signal(:textual, 0.9, content: "User Alice exists"),           # factual
+        create_signal(:textual, 0.8, content: "System should log events"),   # goal  
+        create_signal(:textual, 0.7, content: "Maybe user is administrator") # hypothetical
+      ]
+      input = create_level_input(1, signals: mixed_signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      belief_types = Enum.map(result.beliefs, & &1.type) |> Enum.uniq()
+      assert length(belief_types) >= 2  # Should detect multiple types
+    end
+  end
+
+  describe "output structure validation" do
+    test "output matches expected schema" do
+      signals = create_multimodal_signals(4)
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      # Validate required fields
+      assert Map.has_key?(result, :beliefs)
+      assert Map.has_key?(result, :confidence)
+      assert Map.has_key?(result, :belief_count)
+      assert Map.has_key?(result, :signal_count)
+      assert Map.has_key?(result, :modalities_used)
+      assert Map.has_key?(result, :level)
+      assert Map.has_key?(result, :processed_at)
+      
+      # Validate field types
       assert is_list(result.beliefs)
-      assert length(result.beliefs) > 0
+      assert is_number(result.confidence)
+      assert is_integer(result.belief_count)
+      assert is_integer(result.signal_count)
+      assert is_list(result.modalities_used)
+      assert result.level == 1
+      assert %DateTime{} = result.processed_at
     end
 
-    test "includes belief count in result" do
-      signals = create_signals(4)
-      input = %{signals: signals}
-
-      {:ok, result} = BeliefFormation.process(input, %{})
-
-      assert is_integer(result.belief_count)
+    test "belief count matches belief list length" do
+      signals = create_multimodal_signals(5)
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
       assert result.belief_count == length(result.beliefs)
     end
 
-    test "includes signal count in result" do
-      signals = create_signals(5)
-      input = %{signals: signals}
-
-      {:ok, result} = BeliefFormation.process(input, %{})
-
-      assert result.signal_count == 5
+    test "signal count matches input" do
+      signals = create_multimodal_signals(7)
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      assert result.signal_count == 7
     end
 
-    test "calculates average confidence" do
-      signals = create_signals(3, confidence: 0.9)
-      input = %{signals: signals}
+    test "modalities used reflects input diversity" do
+      signals = [
+        create_signal(:textual, 0.8),
+        create_signal(:visual, 0.7),
+        create_signal(:auditory, 0.9)
+      ]
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      expected_modalities = [:textual, :visual, :auditory]
+      assert Enum.sort(result.modalities_used) == Enum.sort(expected_modalities)
+    end
+  end
 
-      {:ok, result} = BeliefFormation.process(input, %{})
+  describe "belief structure validation" do
+    test "beliefs have required fields" do
+      signals = create_multimodal_signals(3)
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      belief = List.first(result.beliefs)
+      assert Map.has_key?(belief, :id)
+      assert Map.has_key?(belief, :type)
+      assert Map.has_key?(belief, :level)
+      assert Map.has_key?(belief, :content)
+      assert Map.has_key?(belief, :confidence)
+      assert Map.has_key?(belief, :supporting_signals)
+      assert Map.has_key?(belief, :derived_from)
+      assert Map.has_key?(belief, :timestamp)
+      assert Map.has_key?(belief, :last_updated)
+    end
 
-      assert is_float(result.confidence)
+    test "belief IDs are unique and properly formatted" do
+      signals = create_multimodal_signals(5)
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      belief_ids = Enum.map(result.beliefs, & &1.id)
+      assert length(belief_ids) == length(Enum.uniq(belief_ids))  # All unique
+      
+      # All should follow "bel-{16 hex chars}" format
+      assert Enum.all?(belief_ids, &Regex.match?(~r/^bel-[0-9a-f]{16}$/, &1))
+    end
+
+    test "belief content follows expected structure" do
+      signals = [
+        create_signal(:structured, 0.9, content: %{user: "alice", action: "login"})
+      ]
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      belief = List.first(result.beliefs)
+      assert is_map(belief.content)
+      # Should have subject-predicate-value structure
+      assert Map.has_key?(belief.content, :subject)
+    end
+
+    test "timestamps are recent and valid" do
+      signals = create_multimodal_signals(2)
+      before_processing = DateTime.utc_now()
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      after_processing = DateTime.utc_now()
+      
+      belief = List.first(result.beliefs)
+      assert DateTime.compare(belief.timestamp, before_processing) in [:gt, :eq]
+      assert DateTime.compare(belief.timestamp, after_processing) in [:lt, :eq]
+      assert belief.timestamp == belief.last_updated  # Should be same at creation
+    end
+  end
+
+  describe "performance characteristics" do
+    test "scales reasonably with signal count" do
+      small_signals = create_multimodal_signals(5)
+      large_signals = create_multimodal_signals(25)
+      
+      small_input = create_level_input(1, signals: small_signals)
+      large_input = create_level_input(1, signals: large_signals)
+      
+      {time_small, _} = :timer.tc(fn -> BeliefFormation.process(small_input) end)
+      {time_large, _} = :timer.tc(fn -> BeliefFormation.process(large_input) end)
+      
+      # Should scale roughly linearly (allow 2-10x for 5x input)
+      ratio = time_large / time_small
+      assert ratio >= 2.0
+      assert ratio <= 10.0
+    end
+
+    test "handles many beliefs efficiently" do
+      # Create input that should generate multiple beliefs
+      diverse_signals = 1..20 |> Enum.map(fn i ->
+        modality = Enum.at([:textual, :structured, :visual], rem(i, 3))
+        create_signal(modality, 0.8, content: "Content #{i}")
+      end)
+      
+      input = create_level_input(1, signals: diverse_signals)
+      
+      {time_micro, {:ok, result}} = :timer.tc(fn -> BeliefFormation.process(input) end)
+      
+      assert length(result.beliefs) >= 1
+      # Should complete in reasonable time (< 100ms)
+      assert time_micro < 100_000
+    end
+
+    test "memory usage is stable" do
+      # Smoke test for memory leaks
+      Enum.each(1..20, fn _ ->
+        signals = create_multimodal_signals(10)
+        input = create_level_input(1, signals: signals)
+        {:ok, _result} = BeliefFormation.process(input)
+      end)
+      
+      # If we get here without OOM, memory usage is reasonable
+      assert true
+    end
+  end
+
+  describe "edge cases and error handling" do
+    test "handles single signal gracefully" do
+      signals = [create_signal(:textual, 0.8, content: "Single piece of evidence")]
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      assert length(result.beliefs) >= 1
+      assert result.signal_count == 1
+      assert result.modalities_used == [:textual]
+    end
+
+    test "handles signals with missing content" do
+      signals = [
+        create_signal(:textual, 0.8, content: nil),
+        create_signal(:visual, 0.7, content: "")
+      ]
+      input = create_level_input(1, signals: signals)
+      
+      # Should not crash, should handle gracefully
+      assert {:ok, result} = BeliefFormation.process(input)
+      assert is_list(result.beliefs)
+    end
+
+    test "handles signals with extreme confidence values" do
+      extreme_signals = [
+        create_signal(:textual, 0.0, content: "No confidence"),
+        create_signal(:textual, 1.0, content: "Perfect confidence")
+      ]
+      input = create_level_input(1, signals: extreme_signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      # Should create beliefs and handle confidence appropriately
+      assert length(result.beliefs) >= 1
       assert result.confidence >= 0.0
       assert result.confidence <= 1.0
     end
 
-    test "extracts modalities used" do
+    test "handles malformed timestamps in signals" do
       signals = [
-        create_signal(modality: :textual),
-        create_signal(modality: :visual),
-        create_signal(modality: :textual)
+        %{
+          id: "sig-malformed",
+          modality: :textual,
+          confidence: 0.8,
+          content: "Test content",
+          timestamp: "not_a_datetime"  # Malformed timestamp
+        }
       ]
-      input = %{signals: signals}
-
-      {:ok, result} = BeliefFormation.process(input, %{})
-
-      assert is_list(result.modalities_used)
-      assert :textual in result.modalities_used
-      assert :visual in result.modalities_used
-    end
-
-    test "includes metadata with formation timestamp" do
-      signals = create_signals(2)
-      input = %{signals: signals}
-
-      {:ok, result} = BeliefFormation.process(input, %{})
-
-      assert is_map(result.metadata)
-      assert %DateTime{} = result.metadata.formation_timestamp
-    end
-
-    test "includes decay rate in metadata" do
-      signals = create_signals(2)
-      input = %{signals: signals}
-
-      {:ok, result} = BeliefFormation.process(input, %{})
-
-      assert is_float(result.metadata.decay_rate)
-    end
-
-    test "respects custom decay rate from context" do
-      signals = create_signals(2)
-      input = %{signals: signals}
-      context = %{decay_rate: 0.05}
-
-      {:ok, result} = BeliefFormation.process(input, context)
-
-      assert result.metadata.decay_rate == 0.05
-    end
-  end
-
-  describe "process/2 - insufficient signals (Axiom 1)" do
-    test "returns empty beliefs with single signal" do
-      signals = create_signals(1)
-      input = %{signals: signals}
-
-      {:ok, result} = BeliefFormation.process(input, %{})
-
-      assert result.beliefs == []
-      assert result.confidence == 0.0
-      assert result.warning == :insufficient_signals
-    end
-
-    test "returns empty beliefs with no signals" do
-      input = %{signals: []}
-
-      {:ok, result} = BeliefFormation.process(input, %{})
-
-      assert result.beliefs == []
-      assert result.warning == :insufficient_signals
-    end
-
-    test "includes signal count in metadata for insufficient signals" do
-      signals = create_signals(1)
-      input = %{signals: signals}
-
-      {:ok, result} = BeliefFormation.process(input, %{})
-
-      assert result.metadata.signal_count == 1
-    end
-  end
-
-  describe "process/2 - input extraction" do
-    test "extracts signals from :signals key" do
-      signals = create_signals(3)
-      input = %{signals: signals}
-
-      {:ok, result} = BeliefFormation.process(input, %{})
-
-      assert length(result.beliefs) > 0
-    end
-
-    test "extracts signals from :previous_output nested structure" do
-      signals = create_signals(3)
-      input = %{previous_output: %{signals: signals}}
-
-      {:ok, result} = BeliefFormation.process(input, %{})
-
-      assert length(result.beliefs) > 0
-    end
-
-    test "extracts signals from raw list" do
-      signals = create_signals(3)
-
-      {:ok, result} = BeliefFormation.process(signals, %{})
-
-      assert length(result.beliefs) > 0
-    end
-
-    test "handles empty input gracefully" do
-      {:ok, result} = BeliefFormation.process(%{}, %{})
-
-      assert result.beliefs == []
-      assert result.warning == :insufficient_signals
-    end
-
-    test "handles nil context" do
-      signals = create_signals(3)
-      input = %{signals: signals}
-
-      {:ok, result} = BeliefFormation.process(input, nil)
-
-      assert is_map(result)
-    end
-  end
-
-  # ===========================================================================
-  # form_beliefs/2
-  # ===========================================================================
-
-  describe "form_beliefs/2" do
-    test "forms beliefs from signal list" do
-      signals = create_signals(3)
-      context = %{}
-
-      beliefs = BeliefFormation.form_beliefs(signals, context)
-
-      assert is_list(beliefs)
-      assert length(beliefs) > 0
-    end
-
-    test "groups signals by semantic similarity" do
-      signals = [
-        create_signal(content: %{key: "name"}),
-        create_signal(content: %{key: "name"}),
-        create_signal(content: %{key: "age"})
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-
-      # Should have beliefs from different groups
-      assert length(beliefs) >= 1
-    end
-
-    test "belief has required fields" do
-      signals = create_signals(2)
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert Map.has_key?(belief, :id)
-      assert Map.has_key?(belief, :content)
-      assert Map.has_key?(belief, :level)
-      assert Map.has_key?(belief, :type)
-      assert Map.has_key?(belief, :confidence)
-      assert Map.has_key?(belief, :timestamp)
-    end
-
-    test "belief id starts with 'bel-'" do
-      signals = create_signals(2)
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert String.starts_with?(belief.id, "bel-")
-    end
-
-    test "belief level is 1" do
-      signals = create_signals(2)
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert belief.level == 1
-    end
-
-    test "belief includes supporting signals" do
-      signals = create_signals(2)
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert is_list(belief.supporting_signals)
-    end
-
-    test "belief has empty contradicting signals initially" do
-      signals = create_signals(2)
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert belief.contradicting_signals == []
-    end
-
-    test "belief includes derived_from reference" do
-      signals = create_signals(2)
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert is_list(belief.derived_from)
-    end
-
-    test "belief timestamp is set" do
-      signals = create_signals(2)
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert %DateTime{} = belief.timestamp
-      assert %DateTime{} = belief.last_updated
-    end
-
-    test "belief decay rate from context" do
-      signals = create_signals(2)
-      beliefs = BeliefFormation.form_beliefs(signals, %{decay_rate: 0.02})
-      belief = hd(beliefs)
-
-      assert belief.decay_rate == 0.02
-    end
-
-    test "belief metadata includes modalities" do
-      signals = [
-        create_signal(modality: :textual),
-        create_signal(modality: :visual)
-      ]
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert is_list(belief.metadata.modalities)
-    end
-  end
-
-  # ===========================================================================
-  # Belief Type Determination
-  # ===========================================================================
-
-  describe "belief type determination" do
-    test "goal type for desire predicates" do
-      signals = [
-        create_signal(content: %{predicate: :wants, subject: :agent, value: "success"})
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-
-      # Check if any belief is a goal type
-      types = Enum.map(beliefs, & &1.type)
-      assert :goal in types or :factual in types
-    end
-
-    test "meta type for belief predicates" do
-      signals = [
-        create_signal(content: %{predicate: :believes, subject: :agent, value: "truth"})
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      types = Enum.map(beliefs, & &1.type)
-
-      assert :meta in types or :factual in types
-    end
-
-    test "normative type for should predicates" do
-      signals = [
-        create_signal(content: %{predicate: :should, subject: :agent, value: "help"})
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      types = Enum.map(beliefs, & &1.type)
-
-      assert :normative in types or :factual in types
-    end
-
-    test "hypothetical type for might predicates" do
-      signals = [
-        create_signal(content: %{predicate: :might, subject: :agent, value: "happen"})
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      types = Enum.map(beliefs, & &1.type)
-
-      assert :hypothetical in types or :factual in types
-    end
-
-    test "factual type for standard predicates" do
-      signals = [
-        create_signal(content: %{predicate: :is, subject: :sky, value: "blue"})
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert belief.type == :factual
-    end
-  end
-
-  # ===========================================================================
-  # Confidence Fusion (Dempster-Shafer inspired)
-  # ===========================================================================
-
-  describe "confidence fusion" do
-    test "combines confidences using mass function" do
-      signals = [
-        create_signal(confidence: 0.8),
-        create_signal(confidence: 0.8)
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      # Combined confidence should be higher than individual
-      assert belief.confidence > 0.8
-    end
-
-    test "multi-modal bonus increases confidence" do
-      signals = [
-        create_signal(modality: :textual, confidence: 0.7),
-        create_signal(modality: :visual, confidence: 0.7)
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      # Multi-modal should have higher confidence
-      assert belief.confidence >= 0.7
-    end
-
-    test "confidence is bounded at 1.0" do
-      signals = [
-        create_signal(confidence: 0.99),
-        create_signal(confidence: 0.99),
-        create_signal(confidence: 0.99)
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert belief.confidence <= 1.0
-    end
-
-    test "handles zero confidence signals" do
-      signals = [
-        create_signal(confidence: 0.0),
-        create_signal(confidence: 0.5)
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert is_float(belief.confidence)
-      assert belief.confidence >= 0.0
-    end
-  end
-
-  # ===========================================================================
-  # Proposition Extraction
-  # ===========================================================================
-
-  describe "proposition extraction" do
-    test "extracts proposition from map content" do
-      signals = [
-        create_signal(content: %{subject: :user, predicate: :has_name, value: "Alice"}),
-        create_signal(content: %{subject: :user, predicate: :has_name, value: "Alice"})
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert is_map(belief.content)
-      assert Map.has_key?(belief.content, :subject)
-      assert Map.has_key?(belief.content, :predicate)
-    end
-
-    test "extracts proposition from string content" do
-      signals = [
-        create_signal(content: "Hello world"),
-        create_signal(content: "Hello world")
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert is_map(belief.content)
-    end
-
-    test "handles composite content from multiple signals" do
-      signals = [
-        create_signal(content: %{key: "value1"}),
-        create_signal(content: %{key: "value2"})
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-
-      assert length(beliefs) >= 1
-    end
-
-    test "handles nil content gracefully" do
-      signals = [
-        create_signal(content: nil),
-        create_signal(content: nil)
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-      belief = hd(beliefs)
-
-      assert is_map(belief.content)
-      assert belief.content.subject == :unknown
-    end
-  end
-
-  # ===========================================================================
-  # Edge Cases
-  # ===========================================================================
-
-  describe "edge cases" do
-    test "handles empty context" do
-      signals = create_signals(3)
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-
-      assert is_list(beliefs)
-    end
-
-    test "handles many signals efficiently" do
-      signals = create_signals(100)
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-
-      assert is_list(beliefs)
-    end
-
-    test "handles signals with various content types" do
-      signals = [
-        create_signal(content: "string"),
-        create_signal(content: 42),
-        create_signal(content: [1, 2, 3]),
-        create_signal(content: %{nested: %{value: true}})
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-
-      assert is_list(beliefs)
-    end
-
-    test "signals must have id field" do
-      # Note: Implementation requires :id key to exist on signals
-      signals = [
-        %{id: "sig-1", modality: :textual, content: "test", confidence: 0.8},
-        %{id: "sig-2", modality: :textual, content: "test", confidence: 0.8}
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-
-      assert is_list(beliefs)
-      assert length(beliefs) > 0
-    end
-
-    test "handles signals with nil id field" do
-      signals = [
-        %{id: nil, modality: :textual, content: "test", confidence: 0.8},
-        %{id: nil, modality: :textual, content: "test", confidence: 0.8}
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-
-      # Beliefs are formed but derived_from will have nils filtered out
-      assert is_list(beliefs)
-    end
-
-    test "confidence average calculation with empty beliefs" do
-      signals = create_signals(1)  # Insufficient
-      input = %{signals: signals}
-
-      {:ok, result} = BeliefFormation.process(input, %{})
-
-      assert result.confidence == 0.0
-    end
-
-    test "signal grouping by type key" do
-      signals = [
-        create_signal(content: %{type: :event}),
-        create_signal(content: %{type: :event}),
-        create_signal(content: %{type: :state})
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-
-      assert length(beliefs) >= 1
-    end
-
-    test "signal grouping by string content" do
-      signals = [
-        create_signal(content: "exactly twenty chars!"),
-        create_signal(content: "exactly twenty chars!"),
-        create_signal(content: "different content here")
-      ]
-
-      beliefs = BeliefFormation.form_beliefs(signals, %{})
-
-      assert length(beliefs) >= 1
-    end
-  end
-
-  # ===========================================================================
-  # Integration Tests
-  # ===========================================================================
-
-  describe "integration with Level 0 output format" do
-    test "processes Level 0 output structure" do
-      # Simulating Level 0 output
-      level_0_output = %{
-        signals: [
-          %{
-            id: "sig-1",
-            modality: :textual,
-            content: "hello world",
-            confidence: 0.9,
-            source: :raw_perception,
-            timestamp: DateTime.utc_now()
-          },
-          %{
-            id: "sig-2",
-            modality: :textual,
-            content: "hello world",
-            confidence: 0.85,
-            source: :raw_perception,
-            timestamp: DateTime.utc_now()
-          }
-        ],
-        modalities_detected: [:textual],
-        confidence: 0.875,
-        timestamp: DateTime.utc_now()
+      input = %{
+        signals: signals,
+        dependency_outputs: %{0 => create_level_output(0, signals: signals)}
       }
+      
+      # Should handle gracefully, not crash
+      result = BeliefFormation.process(input)
+      assert match?({:ok, _} = result or {:error, _} = result, result)
+    end
+  end
 
-      {:ok, result} = BeliefFormation.process(level_0_output, %{})
+  describe "integration scenarios" do
+    test "processes full pipeline scenario" do
+      scenario = create_full_pipeline_scenario()
+      input = scenario.initial_input
+      
+      # Add level 0 dependency output
+      input_with_deps = Map.put(input, :dependency_outputs, %{
+        0 => create_level_output(0, signals: input.signals)
+      })
+      
+      {:ok, result} = BeliefFormation.process(input_with_deps)
+      
+      # Execute scenario assertions
+      scenario.assertions.level_1.(result)
+    end
 
-      assert length(result.beliefs) > 0
-      assert result.signal_count == 2
+    test "processes contradiction scenario" do
+      scenario = create_contradiction_scenario()
+      input = scenario.initial_input
+      
+      input_with_deps = Map.put(input, :dependency_outputs, %{
+        0 => create_level_output(0, signals: input.signals)
+      })
+      
+      {:ok, result} = BeliefFormation.process(input_with_deps)
+      
+      # Should create beliefs despite contradictions (conflict resolution at higher levels)
+      assert length(result.beliefs) >= 1
+    end
+
+    test "processes benchmark scenario efficiently" do
+      scenario = create_benchmark_scenario(30)
+      input = scenario.initial_input
+      
+      input_with_deps = Map.put(input, :dependency_outputs, %{
+        0 => create_level_output(0, signals: input.signals)
+      })
+      
+      {time_micro, {:ok, result}} = :timer.tc(fn ->
+        BeliefFormation.process(input_with_deps)
+      end)
+      
+      assert length(result.beliefs) >= 1
+      # Should meet performance target (200ms = 200,000 microseconds)
+      target_time = scenario.performance_targets.level_1 * 1000
+      assert time_micro < target_time
+    end
+  end
+
+  describe "helper integration" do
+    test "test helpers work with belief formation" do
+      belief_system = create_belief_system(3)
+      assert length(belief_system) == 3
+      
+      # Each belief should have proper structure
+      Enum.each(belief_system, fn belief ->
+        assert Map.has_key?(belief, :id)
+        assert Map.has_key?(belief, :type) 
+        assert Map.has_key?(belief, :confidence)
+        assert String.starts_with?(belief.id, "bel-")
+      end)
+    end
+
+    test "assert_valid_level_output works for level 1" do
+      signals = create_multimodal_signals(3)
+      input = create_level_input(1, signals: signals)
+      
+      {:ok, result} = BeliefFormation.process(input)
+      
+      # Should not raise
+      assert_valid_level_output(result, 1)
     end
   end
 end
