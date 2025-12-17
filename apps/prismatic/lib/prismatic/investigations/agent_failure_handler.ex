@@ -58,7 +58,10 @@ defmodule Prismatic.Investigations.AgentFailureHandler do
 
   require Logger
 
-  alias Prismatic.Investigations.{ErrorHandler, AgentSelector}
+  alias Prismatic.Investigations.ErrorHandler
+
+  # Note: AgentSelector is available for advanced selection but not used in current implementation
+  # alias Prismatic.Investigations.AgentSelector
 
   @type agent_id :: atom() | String.t()
   @type execution_args :: map()

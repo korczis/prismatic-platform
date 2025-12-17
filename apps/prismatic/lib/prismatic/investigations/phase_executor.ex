@@ -45,7 +45,10 @@ defmodule Prismatic.Investigations.PhaseExecutor do
   require Logger
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{MCPContextManager, AgentFailureHandler}
+  alias Prismatic.Investigations.MCPContextManager
+
+  # Note: AgentFailureHandler is available for error recovery but not used in current phase
+  # alias Prismatic.Investigations.AgentFailureHandler
   alias Prismatic.Investigations.ProgressTracker
   alias Prismatic.Agents.Executor
 

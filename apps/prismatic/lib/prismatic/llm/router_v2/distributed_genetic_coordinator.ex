@@ -154,7 +154,8 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
   @coordination_topic "mycelial:genetic:coordination"
 
   # Blackboard prefixes
-  @pheromone_prefix "genetic:pheromones"
+  # Note: @pheromone_prefix reserved for future distributed pheromone storage
+  # @pheromone_prefix "genetic:pheromones"
   @consensus_prefix "genetic:consensus"
   @genetic_pool_prefix "genetic:pool"
 
@@ -488,8 +489,8 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
         Logger.info("[DistributedGeneticCoordinator] Broadcast #{count} elite chromosomes")
         {:reply, :ok, state}
 
-      {:error, reason} = error ->
-        Logger.warning("[DistributedGeneticCoordinator] Failed to broadcast: #{inspect(reason)}")
+      {:error, _reason} = error ->
+        Logger.warning("[DistributedGeneticCoordinator] Failed to broadcast: #{inspect(error)}")
         {:reply, error, state}
     end
   end
@@ -500,7 +501,7 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
       {:ok, child_config, new_state} ->
         {:reply, {:ok, child_config}, new_state}
 
-      {:error, reason} = error ->
+      {:error, _reason} = error ->
         {:reply, error, state}
     end
   end
@@ -605,13 +606,9 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
 
   @impl true
   def handle_call(:sync_network, _from, state) do
-    case do_network_sync(state) do
-      {:ok, new_state} ->
-        {:reply, :ok, new_state}
-
-      {:error, reason} = error ->
-        {:reply, error, state}
-    end
+    # do_network_sync always returns {:ok, state} per type analysis
+    {:ok, new_state} = do_network_sync(state)
+    {:reply, :ok, new_state}
   end
 
   @impl true
@@ -653,13 +650,9 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
 
   @impl true
   def handle_info(:sync_network, state) do
-    case do_network_sync(state) do
-      {:ok, new_state} ->
-        {:noreply, new_state}
-
-      {:error, _reason} ->
-        {:noreply, state}
-    end
+    # do_network_sync always returns {:ok, state} per type analysis
+    {:ok, new_state} = do_network_sync(state)
+    {:noreply, new_state}
   end
 
   @impl true
