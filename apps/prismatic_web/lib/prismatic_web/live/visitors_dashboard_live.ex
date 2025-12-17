@@ -30,15 +30,19 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
     end
 
     # Fetch initial visitor data
-    visitors = fetch_visitors(customer_id)
+    socket =
+      socket
+      |> assign(:customer_id, customer_id)
+      |> assign(:visitors, [])
+      |> assign(:selected_visitor, nil)
+      |> assign(:loading, true)
+      |> assign(:error, nil)
+      |> assign(:show_company_panel, true)
+      |> assign(:show_role_panel, true)
+      |> assign(:page_title, "Visitor Intelligence Dashboard")
+      |> load_visitors()
 
-    {:ok,
-     socket
-     |> assign(:customer_id, customer_id)
-     |> assign(:visitors, visitors)
-     |> assign(:selected_visitor, nil)
-     |> assign(:loading, false)
-     |> assign(:page_title, "Visitor Intelligence Dashboard")}
+    {:ok, socket}
   end
 
   @impl true
@@ -64,14 +68,32 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
 
   @impl true
   def handle_event("refresh", _params, socket) do
-    # Manual refresh button
-    customer_id = socket.assigns.customer_id
-    visitors = fetch_visitors(customer_id)
-
+    # Manual refresh button with loading state
     {:noreply,
      socket
-     |> assign(:visitors, visitors)
+     |> assign(:loading, true)
+     |> assign(:error, nil)
+     |> load_visitors()
      |> put_flash(:info, "Visitor list refreshed")}
+  end
+
+  @impl true
+  def handle_event("toggle_company_panel", _params, socket) do
+    {:noreply, Phoenix.Component.update(socket, :show_company_panel, &(!&1))}
+  end
+
+  @impl true
+  def handle_event("toggle_role_panel", _params, socket) do
+    {:noreply, Phoenix.Component.update(socket, :show_role_panel, &(!&1))}
+  end
+
+  @impl true
+  def handle_event("retry_load", _params, socket) do
+    {:noreply,
+     socket
+     |> assign(:loading, true)
+     |> assign(:error, nil)
+     |> load_visitors()}
   end
 
   # Real-time PubSub event handlers - HAWKEYE-9 Implementation
@@ -278,7 +300,54 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
      |> assign(:selected_visitor, selected_visitor)}
   end
 
+  @impl true
+  def handle_info({:visitors_loaded, visitors}, socket) do
+    {:noreply,
+     socket
+     |> assign(:visitors, visitors)
+     |> assign(:loading, false)
+     |> assign(:error, nil)}
+  end
+
+  @impl true
+  def handle_info({:visitors_error, reason}, socket) do
+    error_message = case reason do
+      :network_error -> "Network error. Please check your connection and try again."
+      :rate_limited -> "Rate limit exceeded. Please wait a moment before refreshing."
+      :invalid_session -> "Invalid session. Please log in again."
+      _ -> "An unexpected error occurred. Please try again."
+    end
+
+    {:noreply,
+     socket
+     |> assign(:loading, false)
+     |> assign(:error, error_message)
+     |> put_flash(:error, error_message)}
+  end
+
+  @impl true
+  def handle_info({:load_visitors_async, customer_id}, socket) do
+    # fetch_visitors always returns {:ok, visitors} now
+    {:ok, visitors} = fetch_visitors(customer_id)
+
+    {:noreply,
+     socket
+     |> assign(:visitors, visitors)
+     |> assign(:loading, false)
+     |> assign(:error, nil)}
+  end
+
   # Private helper functions
+
+  defp load_visitors(socket) do
+    customer_id = socket.assigns.customer_id
+
+    # Schedule async loading with Process.send_after for non-blocking behavior
+    Process.send_after(self(), {:load_visitors_async, customer_id}, 500)
+
+    socket
+  end
+
 
   defp get_customer_id(session) do
     # Get customer ID from session
@@ -318,36 +387,81 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
         |> Repo.all()
         |> Enum.map(&format_visitor/1)
 
-      visitors
+      {:ok, visitors}
     rescue
       error ->
         Logger.error("Failed to fetch visitors: #{inspect(error)}")
         # Return demo data for development
-        [
-          %{
-            session_id: "sess_demo_1",
-            company: "Acme Corp",
-            domain: "acme-corp.com",
-            role: "VP Engineering",
-            confidence: 0.89,
-            status: :complete,
-            epistemic_status: :high_confidence,
-            created_at: DateTime.utc_now() |> DateTime.add(-300, :second),
-            last_seen: DateTime.utc_now() |> DateTime.add(-60, :second)
-          },
-          %{
-            session_id: "sess_demo_2",
-            company: "TechStartup Inc",
-            domain: "techstartup.io",
-            role: "CTO",
-            confidence: 0.75,
-            status: :complete,
-            epistemic_status: :medium_confidence,
-            created_at: DateTime.utc_now() |> DateTime.add(-600, :second),
-            last_seen: DateTime.utc_now() |> DateTime.add(-120, :second)
-          }
-        ]
+        {:ok, get_demo_visitors()}
     end
+  end
+
+  defp get_demo_visitors do
+    [
+      %{
+        session_id: "sess_demo_1",
+        company: "Acme Corp",
+        domain: "acme-corp.com",
+        company_industry: "Technology",
+        company_size: "500-1000",
+        company_logo: nil,
+        linkedin_url: "https://linkedin.com/company/acme-corp",
+        role: "VP Engineering",
+        confidence: 0.89,
+        status: :complete,
+        epistemic_status: :high_confidence,
+        epistemic_quality: 0.92,
+        gdpr_article_22: true,
+        inference_reasoning: "High behavioral match with engineering leadership patterns. Multiple visits to technical documentation and pricing pages indicate decision-making authority.",
+        inference_sources: [
+          "Behavioral pattern analysis (12 page views)",
+          "Company profile matching (500+ employees, Tech sector)",
+          "Time spent on technical documentation (>15 minutes)",
+          "Decision-maker indicators (pricing page access)"
+        ],
+        data_sources: ["Hunter.io", "PeopleDataLabs", "Clearbit"],
+        created_at: DateTime.utc_now() |> DateTime.add(-300, :second),
+        last_seen: DateTime.utc_now() |> DateTime.add(-60, :second)
+      },
+      %{
+        session_id: "sess_demo_2",
+        company: "TechStartup Inc",
+        domain: "techstartup.io",
+        company_industry: "SaaS",
+        company_size: "50-100",
+        company_logo: nil,
+        linkedin_url: "https://linkedin.com/company/techstartup",
+        role: "CTO",
+        confidence: 0.75,
+        status: :complete,
+        epistemic_status: :medium_confidence,
+        epistemic_quality: 0.78,
+        gdpr_article_22: true,
+        inference_reasoning: "Moderate confidence based on startup profile and technical engagement patterns. Limited data points but consistent with C-level technical leadership.",
+        inference_sources: [
+          "Startup ecosystem indicators",
+          "Technical content engagement (API docs)",
+          "Company size match (<100 employees)"
+        ],
+        data_sources: ["Hunter.io", "Lusha"],
+        created_at: DateTime.utc_now() |> DateTime.add(-600, :second),
+        last_seen: DateTime.utc_now() |> DateTime.add(-120, :second)
+      },
+      %{
+        session_id: "sess_demo_3",
+        company: "Enterprise Solutions Ltd",
+        domain: "enterprise-solutions.com",
+        company_industry: "Enterprise Software",
+        company_size: "10000+",
+        role: nil,
+        confidence: 0.45,
+        status: :enriching,
+        epistemic_status: :abstained,
+        abstention_state: :insufficient_confidence,
+        created_at: DateTime.utc_now() |> DateTime.add(-900, :second),
+        last_seen: DateTime.utc_now() |> DateTime.add(-180, :second)
+      }
+    ]
   end
 
   defp format_visitor(visitor) do
