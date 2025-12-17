@@ -279,6 +279,16 @@ config :prismatic_kernel,
     metrics_window_seconds: 600
   ]
 
+# ============================================================================
+# EPISTEMIC ASSERTIONS - DEVELOPMENT (STRICT MODE)
+# ============================================================================
+# HAWKEYE Epistemic Hardening - Phase 2.5
+# Strict mode for immediate feedback on epistemic violations
+config :prismatic_visitor_intelligence, :epistemic_assertions,
+  enabled: true,
+  # Raises EpistemicAssertionError on violations
+  mode: :strict
+
 # For development, we disable any cache and enable
 # debugging and code reloading.
 #
@@ -526,12 +536,3 @@ config :telemetry_poller, :default,
   # Poll VM metrics every 5 seconds for monitoring
   vm_measurements: [:total_run_queue_lengths],
   period: 5_000
-
-# ============================================================================
-# EPISTEMIC ASSERTIONS - DEVELOPMENT (STRICT MODE)
-# ============================================================================
-# HAWKEYE Epistemic Hardening - Phase 2.5
-# Strict mode for immediate feedback on epistemic violations
-config :prismatic_visitor_intelligence, :epistemic_assertions,
-  enabled: true,
-  mode: :strict  # Raises EpistemicAssertionError on violations

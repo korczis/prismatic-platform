@@ -5,10 +5,12 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
-  import Phoenix.ConnTest
-  import Mox
 
-  alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, VisitorCandidate}
+  import Mox
+  import Phoenix.ConnTest
+
+  alias PrismaticVisitorIntelligence.Schemas.VisitorCandidate
+  alias PrismaticVisitorIntelligence.Schemas.VisitorSession
 
   setup :verify_on_exit!
 
@@ -32,34 +34,35 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
         assert params.page == 1
         assert params.page_size == 25
 
-        {:ok, %{
-          data: [
-            %{
-              session_id: Ecto.UUID.generate(),
-              visitor_id: "visitor_1",
-              first_seen: ~U[2024-01-15 10:00:00Z],
-              last_seen: ~U[2024-01-15 11:00:00Z],
-              page_views: 5,
-              company: "TechCorp",
-              inferred_role: "Engineering Manager"
-            },
-            %{
-              session_id: Ecto.UUID.generate(),
-              visitor_id: "visitor_2",
-              first_seen: ~U[2024-01-15 09:00:00Z],
-              last_seen: ~U[2024-01-15 09:30:00Z],
-              page_views: 3,
-              company: nil,
-              inferred_role: nil
-            }
-          ],
-          meta: %{
-            total: 2,
-            page: 1,
-            page_size: 25,
-            total_pages: 1
-          }
-        }}
+        {:ok,
+         %{
+           data: [
+             %{
+               session_id: Ecto.UUID.generate(),
+               visitor_id: "visitor_1",
+               first_seen: ~U[2024-01-15 10:00:00Z],
+               last_seen: ~U[2024-01-15 11:00:00Z],
+               page_views: 5,
+               company: "TechCorp",
+               inferred_role: "Engineering Manager"
+             },
+             %{
+               session_id: Ecto.UUID.generate(),
+               visitor_id: "visitor_2",
+               first_seen: ~U[2024-01-15 09:00:00Z],
+               last_seen: ~U[2024-01-15 09:30:00Z],
+               page_views: 3,
+               company: nil,
+               inferred_role: nil
+             }
+           ],
+           meta: %{
+             total: 2,
+             page: 1,
+             page_size: 25,
+             total_pages: 1
+           }
+         }}
       end)
 
       conn = get(conn, "/api/visitors")
@@ -75,16 +78,18 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
         assert params.from == ~U[2024-01-01 00:00:00Z]
         assert params.to == ~U[2024-01-31 23:59:59Z]
 
-        {:ok, %{
-          data: [],
-          meta: %{total: 0, page: 1, page_size: 25, total_pages: 0}
-        }}
+        {:ok,
+         %{
+           data: [],
+           meta: %{total: 0, page: 1, page_size: 25, total_pages: 0}
+         }}
       end)
 
-      conn = get(conn, "/api/visitors", %{
-        "from" => "2024-01-01",
-        "to" => "2024-01-31"
-      })
+      conn =
+        get(conn, "/api/visitors", %{
+          "from" => "2024-01-01",
+          "to" => "2024-01-31"
+        })
 
       assert json_response(conn, 200)
     end
@@ -93,16 +98,17 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
       expect(VisitorContextMock, :list_visitors, fn params ->
         assert params.company == "TechCorp"
 
-        {:ok, %{
-          data: [
-            %{
-              session_id: Ecto.UUID.generate(),
-              visitor_id: "visitor_techcorp",
-              company: "TechCorp"
-            }
-          ],
-          meta: %{total: 1, page: 1, page_size: 25, total_pages: 1}
-        }}
+        {:ok,
+         %{
+           data: [
+             %{
+               session_id: Ecto.UUID.generate(),
+               visitor_id: "visitor_techcorp",
+               company: "TechCorp"
+             }
+           ],
+           meta: %{total: 1, page: 1, page_size: 25, total_pages: 1}
+         }}
       end)
 
       conn = get(conn, "/api/visitors", %{"company" => "TechCorp"})
@@ -116,18 +122,19 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
       expect(VisitorContextMock, :list_visitors, fn params ->
         assert params.identified == true
 
-        {:ok, %{
-          data: [
-            %{
-              session_id: Ecto.UUID.generate(),
-              visitor_id: "visitor_identified",
-              email: "john@techcorp.com",
-              name: "John Doe",
-              identified: true
-            }
-          ],
-          meta: %{total: 1, page: 1, page_size: 25, total_pages: 1}
-        }}
+        {:ok,
+         %{
+           data: [
+             %{
+               session_id: Ecto.UUID.generate(),
+               visitor_id: "visitor_identified",
+               email: "john@techcorp.com",
+               name: "John Doe",
+               identified: true
+             }
+           ],
+           meta: %{total: 1, page: 1, page_size: 25, total_pages: 1}
+         }}
       end)
 
       conn = get(conn, "/api/visitors", %{"identified" => "true"})
@@ -152,23 +159,26 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
           {:ok, %{data: [], meta: %{total: 0, page: 1, page_size: 25, total_pages: 0}}}
         end)
 
-        conn = get(build_conn() |> put_req_header("x-api-key", "test-api-key"),
-                  "/api/visitors", %{"sort_by" => sort_by, "order" => order})
+        conn =
+          build_conn()
+          |> put_req_header("x-api-key", "test-api-key")
+          |> get("/api/visitors", %{"sort_by" => sort_by, "order" => order})
 
         assert json_response(conn, 200)
       end
     end
 
     test "handles invalid parameters gracefully", %{conn: conn} do
-      conn = get(conn, "/api/visitors", %{
-        "page" => "not-a-number",
-        "from" => "invalid-date"
-      })
+      conn =
+        get(conn, "/api/visitors", %{
+          "page" => "not-a-number",
+          "from" => "invalid-date"
+        })
 
       assert response = json_response(conn, 422)
       assert response["error"] == "validation_error"
-      assert response["errors"]["page"] != nil
-      assert response["errors"]["from"] != nil
+      assert response["errors"]["page"]
+      assert response["errors"]["from"]
     end
   end
 
@@ -177,47 +187,49 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
       session_id = Ecto.UUID.generate()
 
       expect(VisitorContextMock, :get_visitor, fn ^session_id ->
-        {:ok, %{
-          session_id: session_id,
-          visitor_id: "visitor_123",
-          first_seen: ~U[2024-01-15 10:00:00Z],
-          last_seen: ~U[2024-01-15 11:30:00Z],
-          page_views: 12,
-          total_duration: 5400,  # seconds
-          company: %{
-            name: "TechCorp",
-            domain: "techcorp.com",
-            industry: "Technology",
-            size: "1000-5000"
-          },
-          candidates: [
-            %{
-              email: "john.doe@techcorp.com",
-              name: "John Doe",
-              title: "VP Engineering",
-              confidence: 0.85,
-              provider: "hunter"
-            }
-          ],
-          inferences: %{
-            role: "Technical Decision Maker",
-            intent: "Product Evaluation",
-            stage: "Consideration"
-          },
-          events: [
-            %{
-              type: "page_view",
-              url: "/pricing",
-              timestamp: ~U[2024-01-15 10:05:00Z],
-              duration: 120
-            },
-            %{
-              type: "download",
-              url: "/whitepapers/roi-guide.pdf",
-              timestamp: ~U[2024-01-15 10:15:00Z]
-            }
-          ]
-        }}
+        {:ok,
+         %{
+           session_id: session_id,
+           visitor_id: "visitor_123",
+           first_seen: ~U[2024-01-15 10:00:00Z],
+           last_seen: ~U[2024-01-15 11:30:00Z],
+           page_views: 12,
+           # seconds
+           total_duration: 5400,
+           company: %{
+             name: "TechCorp",
+             domain: "techcorp.com",
+             industry: "Technology",
+             size: "1000-5000"
+           },
+           candidates: [
+             %{
+               email: "john.doe@techcorp.com",
+               name: "John Doe",
+               title: "VP Engineering",
+               confidence: 0.85,
+               provider: "hunter"
+             }
+           ],
+           inferences: %{
+             role: "Technical Decision Maker",
+             intent: "Product Evaluation",
+             stage: "Consideration"
+           },
+           events: [
+             %{
+               type: "page_view",
+               url: "/pricing",
+               timestamp: ~U[2024-01-15 10:05:00Z],
+               duration: 120
+             },
+             %{
+               type: "download",
+               url: "/whitepapers/roi-guide.pdf",
+               timestamp: ~U[2024-01-15 10:15:00Z]
+             }
+           ]
+         }}
       end)
 
       conn = get(conn, "/api/visitors/#{session_id}")
@@ -256,28 +268,29 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
       session_id = Ecto.UUID.generate()
 
       expect(VisitorContextMock, :get_visitor_timeline, fn ^session_id ->
-        {:ok, [
-          %{
-            timestamp: ~U[2024-01-15 10:00:00Z],
-            type: "session_start",
-            details: %{referrer: "google.com"}
-          },
-          %{
-            timestamp: ~U[2024-01-15 10:01:00Z],
-            type: "page_view",
-            details: %{url: "/", duration: 30}
-          },
-          %{
-            timestamp: ~U[2024-01-15 10:05:00Z],
-            type: "enrichment",
-            details: %{company: "TechCorp", confidence: 0.9}
-          },
-          %{
-            timestamp: ~U[2024-01-15 10:10:00Z],
-            type: "identification",
-            details: %{email: "john@techcorp.com", confidence: 0.85}
-          }
-        ]}
+        {:ok,
+         [
+           %{
+             timestamp: ~U[2024-01-15 10:00:00Z],
+             type: "session_start",
+             details: %{referrer: "google.com"}
+           },
+           %{
+             timestamp: ~U[2024-01-15 10:01:00Z],
+             type: "page_view",
+             details: %{url: "/", duration: 30}
+           },
+           %{
+             timestamp: ~U[2024-01-15 10:05:00Z],
+             type: "enrichment",
+             details: %{company: "TechCorp", confidence: 0.9}
+           },
+           %{
+             timestamp: ~U[2024-01-15 10:10:00Z],
+             type: "identification",
+             details: %{email: "john@techcorp.com", confidence: 0.85}
+           }
+         ]}
       end)
 
       conn = get(conn, "/api/visitors/#{session_id}/timeline")
@@ -322,13 +335,14 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
       expect(VisitorContextMock, :export_visitors, fn params ->
         assert params.format == :json
 
-        {:ok, [
-          %{
-            session_id: Ecto.UUID.generate(),
-            visitor_id: "visitor_1",
-            company: "TechCorp"
-          }
-        ]}
+        {:ok,
+         [
+           %{
+             session_id: Ecto.UUID.generate(),
+             visitor_id: "visitor_1",
+             company: "TechCorp"
+           }
+         ]}
       end)
 
       conn =
@@ -342,7 +356,8 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
 
     test "limits export size to prevent abuse", %{conn: conn} do
       expect(VisitorContextMock, :count_visitors, fn _params ->
-        100_001  # Over limit
+        # Over limit
+        100_001
       end)
 
       conn =
@@ -359,39 +374,42 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
   describe "GET /api/visitors/stats" do
     test "returns aggregated visitor statistics", %{conn: conn} do
       expect(VisitorContextMock, :get_visitor_stats, fn params ->
-        assert params.from != nil
-        assert params.to != nil
+        assert params.from
+        assert params.to
 
-        {:ok, %{
-          summary: %{
-            total_visitors: 1523,
-            identified_visitors: 342,
-            total_page_views: 8745,
-            average_session_duration: 245.7,  # seconds
-            bounce_rate: 0.32
-          },
-          top_companies: [
-            %{name: "TechCorp", visitors: 45, page_views: 523},
-            %{name: "StartupInc", visitors: 32, page_views: 287},
-            %{name: "Enterprise Co", visitors: 28, page_views: 412}
-          ],
-          top_pages: [
-            %{url: "/pricing", views: 823, avg_duration: 145},
-            %{url: "/features", views: 687, avg_duration: 98},
-            %{url: "/", views: 1245, avg_duration: 32}
-          ],
-          visitor_trends: [
-            %{date: ~D[2024-01-01], visitors: 52, page_views: 287},
-            %{date: ~D[2024-01-02], visitors: 48, page_views: 312},
-            %{date: ~D[2024-01-03], visitors: 61, page_views: 398}
-          ]
-        }}
+        {:ok,
+         %{
+           summary: %{
+             total_visitors: 1523,
+             identified_visitors: 342,
+             total_page_views: 8745,
+             # seconds
+             average_session_duration: 245.7,
+             bounce_rate: 0.32
+           },
+           top_companies: [
+             %{name: "TechCorp", visitors: 45, page_views: 523},
+             %{name: "StartupInc", visitors: 32, page_views: 287},
+             %{name: "Enterprise Co", visitors: 28, page_views: 412}
+           ],
+           top_pages: [
+             %{url: "/pricing", views: 823, avg_duration: 145},
+             %{url: "/features", views: 687, avg_duration: 98},
+             %{url: "/", views: 1245, avg_duration: 32}
+           ],
+           visitor_trends: [
+             %{date: ~D[2024-01-01], visitors: 52, page_views: 287},
+             %{date: ~D[2024-01-02], visitors: 48, page_views: 312},
+             %{date: ~D[2024-01-03], visitors: 61, page_views: 398}
+           ]
+         }}
       end)
 
-      conn = get(conn, "/api/visitors/stats", %{
-        "from" => "2024-01-01",
-        "to" => "2024-01-31"
-      })
+      conn =
+        get(conn, "/api/visitors/stats", %{
+          "from" => "2024-01-01",
+          "to" => "2024-01-31"
+        })
 
       assert response = json_response(conn, 200)
       assert response["summary"]["total_visitors"] == 1523
@@ -401,15 +419,16 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
 
     test "calculates conversion funnel", %{conn: conn} do
       expect(VisitorContextMock, :get_conversion_funnel, fn _params ->
-        {:ok, %{
-          steps: [
-            %{name: "Landing Page", visitors: 1000, conversion_rate: 1.0},
-            %{name: "Product Page", visitors: 650, conversion_rate: 0.65},
-            %{name: "Pricing Page", visitors: 320, conversion_rate: 0.32},
-            %{name: "Contact/Demo", visitors: 85, conversion_rate: 0.085}
-          ],
-          overall_conversion: 0.085
-        }}
+        {:ok,
+         %{
+           steps: [
+             %{name: "Landing Page", visitors: 1000, conversion_rate: 1.0},
+             %{name: "Product Page", visitors: 650, conversion_rate: 0.65},
+             %{name: "Pricing Page", visitors: 320, conversion_rate: 0.32},
+             %{name: "Contact/Demo", visitors: 85, conversion_rate: 0.085}
+           ],
+           overall_conversion: 0.085
+         }}
       end)
 
       conn = get(conn, "/api/visitors/funnel")
@@ -431,10 +450,11 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
     end
 
     test "validates API key permissions", %{conn: _conn} do
-      conn = build_conn() |> put_req_header("x-api-key", "limited-key")
+      conn = put_req_header(build_conn(), "x-api-key", "limited-key")
 
       expect(AuthMock, :validate_api_key, fn "limited-key" ->
-        {:ok, %{account_id: "acc_limited", permissions: []}}  # No permissions
+        # No permissions
+        {:ok, %{account_id: "acc_limited", permissions: []}}
       end)
 
       conn = get(conn, "/api/visitors")
@@ -443,7 +463,7 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
     end
 
     test "enforces account-level data isolation", %{conn: _conn} do
-      conn = build_conn() |> put_req_header("x-api-key", "account-a-key")
+      conn = put_req_header(build_conn(), "x-api-key", "account-a-key")
 
       expect(AuthMock, :validate_api_key, fn "account-a-key" ->
         {:ok, %{account_id: "acc_a", permissions: [:read_visitors]}}
@@ -466,12 +486,14 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
       session_id = Ecto.UUID.generate()
 
       expect(VisitorContextMock, :get_visitor, 1, fn ^session_id ->
-        {:ok, %{
-          session_id: session_id,
-          visitor_id: "cached_visitor",
-          cache_key: "visitor:#{session_id}",
-          ttl: 300  # 5 minutes
-        }}
+        {:ok,
+         %{
+           session_id: session_id,
+           visitor_id: "cached_visitor",
+           cache_key: "visitor:#{session_id}",
+           # 5 minutes
+           ttl: 300
+         }}
       end)
 
       # First request - hits database
@@ -479,9 +501,10 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
       assert json_response(conn, 200)
 
       # Second request - should use cache (mock expects only 1 call)
-      conn = build_conn()
-             |> put_req_header("x-api-key", "test-api-key")
-             |> get("/api/visitors/#{session_id}")
+      conn =
+        build_conn()
+        |> put_req_header("x-api-key", "test-api-key")
+        |> get("/api/visitors/#{session_id}")
 
       assert json_response(conn, 200)
       assert get_resp_header(conn, "x-cache") == ["HIT"]
@@ -512,14 +535,16 @@ defmodule PrismaticWeb.Api.VisitorsControllerTest do
 
       assert response = json_response(conn, 500)
       assert response["error"] == "internal_server_error"
-      refute response["details"]  # Don't leak internal details
+      # Don't leak internal details
+      refute response["details"]
     end
 
     test "validates query parameters", %{conn: conn} do
-      conn = get(conn, "/api/visitors", %{
-        "page" => -1,
-        "page_size" => 1001
-      })
+      conn =
+        get(conn, "/api/visitors", %{
+          "page" => -1,
+          "page_size" => 1001
+        })
 
       assert response = json_response(conn, 422)
       assert response["errors"]["page"] =~ "must be greater than 0"

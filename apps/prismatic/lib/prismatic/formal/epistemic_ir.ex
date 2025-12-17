@@ -213,7 +213,9 @@ defmodule Prismatic.Formal.EpistemicIR do
               verification_systems: [:kuzu, :prolog, :lean4]
             }
           },
-          dependencies, confidence: Map.get(result, :confidence_score, 0.0))
+          dependencies,
+          confidence: Map.get(result, :confidence_score, 0.0)
+        )
 
       {:ok, [verdict_ir | ir_nodes]}
     rescue
@@ -245,7 +247,10 @@ defmodule Prismatic.Formal.EpistemicIR do
         proof_summary: summarize_proofs(proof_nodes),
         recommendation: generate_recommendation(status, confidence)
       },
-      dependencies, confidence: confidence, status: status)
+      dependencies,
+      confidence: confidence,
+      status: status
+    )
   end
 
   @doc """

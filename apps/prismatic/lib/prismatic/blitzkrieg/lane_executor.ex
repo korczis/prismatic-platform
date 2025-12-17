@@ -74,7 +74,11 @@ defmodule Prismatic.Blitzkrieg.LaneExecutor do
           phase: :osint,
           depends_on: ["target-analysis-specialist"]
         },
-        %{id: "subdomain-enumeration-specialist", phase: :osint, depends_on: ["osint-dns-specialist"]},
+        %{
+          id: "subdomain-enumeration-specialist",
+          phase: :osint,
+          depends_on: ["osint-dns-specialist"]
+        },
         %{
           id: "risk-intelligence-commander",
           phase: :assessment,
@@ -109,7 +113,11 @@ defmodule Prismatic.Blitzkrieg.LaneExecutor do
           phase: :osint,
           depends_on: ["target-analysis-specialist"]
         },
-        %{id: "subdomain-enumeration-specialist", phase: :osint, depends_on: ["osint-dns-specialist"]},
+        %{
+          id: "subdomain-enumeration-specialist",
+          phase: :osint,
+          depends_on: ["osint-dns-specialist"]
+        },
         %{
           id: "risk-intelligence-commander",
           phase: :assessment,
@@ -229,7 +237,15 @@ defmodule Prismatic.Blitzkrieg.LaneExecutor do
       timeout_ms = Keyword.get(opts, :timeout_ms, lane_def.timeout_ms)
 
       result =
-        execute_with_timeout(run_id, lane_id, execution_plan, params, opts, timeout_ms, start_time)
+        execute_with_timeout(
+          run_id,
+          lane_id,
+          execution_plan,
+          params,
+          opts,
+          timeout_ms,
+          start_time
+        )
 
       # Record final result
       emit_lane_completed_event(run_id, lane_id, result)

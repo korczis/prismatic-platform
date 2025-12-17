@@ -156,7 +156,9 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
   defp handle_models(state) do
     models = Map.get(state.backend_info, :models) || []
 
-    if not Enum.empty?(models) do
+    if Enum.empty?(models) do
+      IO.puts("\n  #{IO.ANSI.faint()}No models available or backend not connected#{IO.ANSI.reset()}\n")
+    else
       IO.puts(
         "\n  #{IO.ANSI.yellow()}Available models for #{format_backend(state.backend_info.name)}:#{IO.ANSI.reset()}"
       )
@@ -167,8 +169,6 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
       end)
 
       IO.puts("")
-    else
-      IO.puts("\n  #{IO.ANSI.faint()}No models available or backend not connected#{IO.ANSI.reset()}\n")
     end
 
     :continue
@@ -185,7 +185,9 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
   defp handle_history(state) do
     messages = Enum.reject(state.messages, &(&1.role == :system))
 
-    if not Enum.empty?(messages) do
+    if Enum.empty?(messages) do
+      IO.puts("\n  #{IO.ANSI.faint()}No conversation history#{IO.ANSI.reset()}\n")
+    else
       IO.puts("\n  #{IO.ANSI.yellow()}Conversation history:#{IO.ANSI.reset()}\n")
 
       Enum.each(messages, fn msg ->
@@ -198,8 +200,6 @@ defmodule PrismaticWeb.LLM.CLI.Commands do
       end)
 
       IO.puts("")
-    else
-      IO.puts("\n  #{IO.ANSI.faint()}No conversation history#{IO.ANSI.reset()}\n")
     end
 
     :continue

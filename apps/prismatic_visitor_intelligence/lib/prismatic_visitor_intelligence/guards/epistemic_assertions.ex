@@ -135,7 +135,7 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicAssertions do
   @spec assert_abstention_honored(inference :: map(), response :: map()) :: :ok | :violation
   def assert_abstention_honored(inference, response) do
     with_assertion_context(:abstention_honored, fn ->
-      case inference[:abstention] do
+      case Map.get(inference, :abstention, nil) do
         %{state: :proceed} ->
           # Abstention cleared, primary_role can be exposed
           :ok
@@ -148,7 +148,7 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicAssertions do
               "Response exposes primary_role despite abstention.state = #{state}",
               %{
                 abstention_state: state,
-                abstention_reason: inference[:abstention][:reason],
+                abstention_reason: get_in(inference, [:abstention, :reason]),
                 response: sanitize_for_logging(response)
               }
             )
@@ -299,8 +299,8 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicAssertions do
             "Confidence nil/0.0 but PII exposed. System must fail closed.",
             %{
               confidence: confidence,
-              candidate_name: candidate[:name],
-              candidate_email: candidate[:email]
+              candidate_name: Map.get(candidate, :name, nil),
+              candidate_email: Map.get(candidate, :email, nil)
             }
           )
         else
@@ -318,25 +318,25 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicAssertions do
 
   defp assert_not_redacted(candidate, confidence) do
     cond do
-      is_redacted?(candidate[:name]) ->
+      is_redacted?(Map.get(candidate, :name, nil)) ->
         violation(
           :unnecessary_redaction,
           "PII redacted despite high confidence (#{confidence}). Threshold: #{@pii_redaction_threshold}",
-          %{confidence: confidence, field: :name, value: candidate[:name]}
+          %{confidence: confidence, field: :name, value: Map.get(candidate, :name, nil)}
         )
 
-      is_redacted?(candidate[:email]) ->
+      is_redacted?(Map.get(candidate, :email, nil)) ->
         violation(
           :unnecessary_redaction,
           "Email redacted despite high confidence (#{confidence})",
-          %{confidence: confidence, field: :email, value: candidate[:email]}
+          %{confidence: confidence, field: :email, value: Map.get(candidate, :email, nil)}
         )
 
-      is_redacted?(candidate[:title]) ->
+      is_redacted?(Map.get(candidate, :title, nil)) ->
         violation(
           :unnecessary_redaction,
           "Title redacted despite high confidence (#{confidence})",
-          %{confidence: confidence, field: :title, value: candidate[:title]}
+          %{confidence: confidence, field: :title, value: Map.get(candidate, :title, nil)}
         )
 
       true ->
@@ -346,25 +346,25 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicAssertions do
 
   defp assert_redacted(candidate, confidence) do
     cond do
-      not is_redacted?(candidate[:name]) and candidate[:name] not in [nil, "", "[NO DATA]"] ->
+      not is_redacted?(Map.get(candidate, :name, nil)) and Map.get(candidate, :name, nil) not in [nil, "", "[NO DATA]"] ->
         violation(
           :missing_pii_redaction,
           "Name NOT redacted despite low confidence (#{confidence}). Threshold: #{@pii_redaction_threshold}",
-          %{confidence: confidence, field: :name, value: candidate[:name]}
+          %{confidence: confidence, field: :name, value: Map.get(candidate, :name, nil)}
         )
 
-      not is_redacted?(candidate[:email]) and candidate[:email] not in [nil, "", "[NO DATA]"] ->
+      not is_redacted?(Map.get(candidate, :email, nil)) and Map.get(candidate, :email, nil) not in [nil, "", "[NO DATA]"] ->
         violation(
           :missing_pii_redaction,
           "Email NOT redacted despite low confidence (#{confidence})",
-          %{confidence: confidence, field: :email, value: candidate[:email]}
+          %{confidence: confidence, field: :email, value: Map.get(candidate, :email, nil)}
         )
 
-      not is_redacted?(candidate[:title]) and candidate[:title] not in [nil, "", "[NO DATA]"] ->
+      not is_redacted?(Map.get(candidate, :title, nil)) and Map.get(candidate, :title, nil) not in [nil, "", "[NO DATA]"] ->
         violation(
           :missing_pii_redaction,
           "Title NOT redacted despite low confidence (#{confidence})",
-          %{confidence: confidence, field: :title, value: candidate[:title]}
+          %{confidence: confidence, field: :title, value: Map.get(candidate, :title, nil)}
         )
 
       true ->
@@ -404,9 +404,9 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicAssertions do
   defp is_redacted?(_), do: false
 
   defp has_exposed_pii?(candidate) do
-    (candidate[:name] not in [nil, ""] and not is_redacted?(candidate[:name])) or
-      (candidate[:email] not in [nil, ""] and not is_redacted?(candidate[:email])) or
-      (candidate[:title] not in [nil, ""] and not is_redacted?(candidate[:title]))
+    (Map.get(candidate, :name, nil) not in [nil, ""] and not is_redacted?(Map.get(candidate, :name, nil))) or
+      (Map.get(candidate, :email, nil) not in [nil, ""] and not is_redacted?(Map.get(candidate, :email, nil))) or
+      (Map.get(candidate, :title, nil) not in [nil, ""] and not is_redacted?(Map.get(candidate, :title, nil)))
   end
 
   defp has_primary_role_in_response?(response) do

@@ -241,11 +241,11 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
   defp calculate_role_inference_score(candidate, criteria) do
     cond do
       # Use behavioral data if available
-      candidate[:behavioral_data] != nil ->
+      Map.get(candidate, :behavioral_data, %{}) != nil ->
         infer_role_from_behavior(candidate, criteria)
 
       # Use explicit role if available
-      candidate[:role] != nil ->
+      Map.get(candidate, :role, nil) != nil ->
         match_explicit_role(candidate.role, criteria.target_role)
 
       # Fallback to basic inference
@@ -262,8 +262,8 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
 
     # RoleEngine returns a map with primary_role field
     if result[:primary_role] do
-      inferred_role = result.primary_role[:role] || "Unknown"
-      confidence_score = result.primary_role[:confidence] || 0.5
+      inferred_role = Map.get(result.primary_role, :role, "Unknown")
+      confidence_score = Map.get(result.primary_role, :confidence, 0.5)
 
       base_score = calculate_role_similarity(inferred_role, criteria.target_role)
 
@@ -277,7 +277,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
       {:ok, adjusted_score}
     else
       # Fallback to role title matching
-      match_explicit_role(candidate[:role] || "Unknown", criteria.target_role)
+      match_explicit_role(Map.get(candidate, :role, "Unknown"), criteria.target_role)
     end
   end
 
@@ -296,7 +296,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
   defp extract_epistemic_confidence(candidate) do
     cond do
       # Best case: behavioral data available, run role inference
-      candidate[:behavioral_data] != nil ->
+      Map.get(candidate, :behavioral_data, %{}) != nil ->
         result = RoleHypothesisEngine.infer_role(candidate.behavioral_data)
         get_in(result, [:primary_role, :confidence]) || 0.0
 
@@ -396,32 +396,32 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
   @spec calculate_experience_score(candidate(), scoring_criteria()) ::
     {:ok, float()} | {:error, String.t()}
   defp calculate_experience_score(candidate, criteria) do
-    experience = candidate[:experience] || %{}
+    experience = Map.get(candidate, :experience, %{})
     required = criteria.required_experience
 
     # Calculate years of experience score
     years_score = calculate_years_score(
-      experience[:years] || 0,
-      required[:min_years] || 0,
-      required[:ideal_years] || required[:min_years] || 5
+      Map.get(experience, :years, 0),
+      Map.get(required, :min_years, 0),
+      Map.get(required, :ideal_years, required[:min_years] || 5)
     )
 
     # Calculate domain expertise score
     domain_score = calculate_domain_score(
-      experience[:domains] || [],
-      required[:domains] || []
+      Map.get(experience, :domains, []),
+      Map.get(required, :domains, [])
     )
 
     # Calculate skills match score
     skills_score = calculate_skills_score(
-      experience[:skills] || [],
-      required[:skills] || []
+      Map.get(experience, :skills, []),
+      Map.get(required, :skills, [])
     )
 
     # Calculate industry experience score
     industry_score = calculate_industry_score(
-      experience[:industries] || [],
-      required[:industries] || []
+      Map.get(experience, :industries, []),
+      Map.get(required, :industries, [])
     )
 
     # Weighted average of experience factors
@@ -521,31 +521,31 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
   @spec calculate_company_fit_score(candidate(), scoring_criteria()) ::
     {:ok, float()} | {:error, String.t()}
   defp calculate_company_fit_score(candidate, criteria) do
-    company = candidate[:company] || %{}
+    company = Map.get(candidate, :company, %{})
     ideal_profile = criteria.ideal_company_profile || %{}
 
     # Calculate company size match
     size_score = calculate_company_size_score(
-      company[:size],
-      ideal_profile[:size]
+      Map.get(company, :size, nil),
+      Map.get(ideal_profile, :size, nil)
     )
 
     # Calculate industry match
     industry_score = calculate_company_industry_score(
-      company[:industry],
-      ideal_profile[:industry]
+      Map.get(company, :industry, nil),
+      Map.get(ideal_profile, :industry, nil)
     )
 
     # Calculate company type match (startup, enterprise, etc.)
     type_score = calculate_company_type_score(
-      company[:type],
-      ideal_profile[:type]
+      Map.get(company, :type, nil),
+      Map.get(ideal_profile, :type, nil)
     )
 
     # Calculate tech stack compatibility
     tech_score = calculate_tech_stack_score(
-      company[:tech_stack] || [],
-      ideal_profile[:tech_stack] || []
+      Map.get(company, :tech_stack, []),
+      Map.get(ideal_profile, :tech_stack, [])
     )
 
     # Weighted average
@@ -637,16 +637,16 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
 
   @spec calculate_contact_quality_score(candidate()) :: {:ok, float()} | {:error, String.t()}
   defp calculate_contact_quality_score(candidate) do
-    contact_data = candidate[:contact_data] || %{}
+    contact_data = Map.get(candidate, :contact_data, %{})
 
     # Score components
-    email_score = score_email_quality(contact_data[:email])
-    phone_score = score_phone_quality(contact_data[:phone])
-    linkedin_score = score_linkedin_quality(contact_data[:linkedin])
-    verified_score = if contact_data[:verified], do: 1.0, else: 0.5
+    email_score = score_email_quality(Map.get(contact_data, :email, nil))
+    phone_score = score_phone_quality(Map.get(contact_data, :phone, nil))
+    linkedin_score = score_linkedin_quality(Map.get(contact_data, :linkedin, nil))
+    verified_score = if Map.get(contact_data, :verified, nil), do: 1.0, else: 0.5
 
     # Check data freshness
-    freshness_score = calculate_data_freshness(contact_data[:last_updated])
+    freshness_score = calculate_data_freshness(Map.get(contact_data, :last_updated, nil))
 
     # Weighted average
     final_score =
@@ -712,18 +712,18 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
 
   @spec calculate_social_presence_score(candidate()) :: {:ok, float()} | {:error, String.t()}
   defp calculate_social_presence_score(candidate) do
-    profiles = candidate[:social_profiles] || []
+    profiles = Map.get(candidate, :social_profiles, [])
 
     # Professional networks
     professional_networks = ["linkedin", "github", "stackoverflow", "angel"]
     professional_score = Enum.count(profiles, &(&1 in professional_networks)) / 4
 
     # Activity indicators
-    activity = candidate[:social_activity] || %{}
+    activity = Map.get(candidate, :social_activity, %{})
     activity_score = calculate_activity_score(activity)
 
     # Network size and influence
-    influence_score = calculate_influence_score(candidate[:social_metrics] || %{})
+    influence_score = calculate_influence_score(Map.get(candidate, :social_metrics, %{}))
 
     # Weighted average
     final_score =
@@ -736,8 +736,8 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
 
   @spec calculate_activity_score(map()) :: float()
   defp calculate_activity_score(activity) do
-    recent_posts = activity[:recent_posts] || 0
-    recent_engagement = activity[:recent_engagement] || 0
+    recent_posts = Map.get(activity, :recent_posts, 0)
+    recent_engagement = Map.get(activity, :recent_engagement, 0)
 
     cond do
       recent_posts > 10 and recent_engagement > 50 -> 1.0
@@ -749,8 +749,8 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
 
   @spec calculate_influence_score(map()) :: float()
   defp calculate_influence_score(metrics) do
-    followers = metrics[:followers] || 0
-    connections = metrics[:connections] || 0
+    followers = Map.get(metrics, :followers, 0)
+    connections = Map.get(metrics, :connections, 0)
 
     cond do
       followers > 5000 or connections > 1000 -> 1.0
@@ -818,7 +818,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
 
     # Experience explanation
     explanations = if factor_scores.experience > 0.8 do
-      experience_years = candidate[:experience][:years] || 0
+      experience_years = get_in(candidate, [:experience, :years]) || 0
       ["#{experience_years} years of relevant experience" | explanations]
     else
       explanations
@@ -826,7 +826,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
 
     # Company fit explanation
     explanations = if factor_scores.company_fit > 0.8 do
-      company_size = candidate[:company][:size] || "unknown"
+      company_size = get_in(candidate, [:company, :size]) || "unknown"
       ["Excellent company profile match (#{company_size})" | explanations]
     else
       explanations
@@ -867,7 +867,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     risks = []
 
     # Data quality risks
-    risks = if candidate[:contact_data] == nil or map_size(candidate[:contact_data] || %{}) == 0 do
+    risks = if Map.get(candidate, :contact_data, %{}) == nil or map_size(Map.get(candidate, :contact_data, %{})) == 0 do
       [:missing_contact_data | risks]
     else
       risks
@@ -888,8 +888,8 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     end
 
     # Stale data risk
-    risks = if candidate[:contact_data] && candidate[:contact_data][:last_updated] do
-      days_old = DateTime.diff(DateTime.utc_now(), candidate[:contact_data][:last_updated], :day)
+    risks = if Map.get(candidate, :contact_data, %{}) && get_in(candidate, [:contact_data, :last_updated]) do
+      days_old = DateTime.diff(DateTime.utc_now(), get_in(candidate, [:contact_data, :last_updated]), :day)
       if days_old > 180 do
         [:stale_data | risks]
       else
@@ -907,7 +907,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     end
 
     # Unverified candidate risk
-    risks = if candidate[:contact_data] && not candidate[:contact_data][:verified] do
+    risks = if Map.get(candidate, :contact_data, %{}) && not get_in(candidate, [:contact_data, :verified]) do
       [:unverified_candidate | risks]
     else
       risks
@@ -960,8 +960,8 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     end
 
     # Experience-based recommendations
-    recommendations = if candidate[:experience] && criteria.required_experience do
-      years_gap = (criteria.required_experience[:min_years] || 0) - (candidate[:experience][:years] || 0)
+    recommendations = if Map.get(candidate, :experience, nil) && criteria.required_experience do
+      years_gap = (Map.get(criteria.required_experience, :min_years, 0) - (get_in(candidate, [:experience, :years]) || 0))
       if years_gap > 2 do
         ["Consider for more junior position or mentorship program" | recommendations]
       else
@@ -990,6 +990,13 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     # epistemic_confidence comes from RoleHypothesisEngine, indicates confidence in WHO visitor is
     # composite_score is business metric, indicates match quality for target role
     redacted_candidate = EpistemicGuard.redact_pii_if_needed(candidate, result.epistemic_confidence)
+
+    # Extract complex expressions to avoid heredoc interpolation issues
+    candidate_role = Map.get(redacted_candidate, :role, "Not specified")
+    candidate_company_name = get_in(redacted_candidate, [:company, :name]) || "Not specified"
+    candidate_company_size = get_in(redacted_candidate, [:company, :size]) || "Unknown size"
+    candidate_experience_years = get_in(redacted_candidate, [:experience, :years]) || "Unknown"
+    candidate_contact_verified = if get_in(redacted_candidate, [:company, :verified]), do: "Yes", else: "No"
 
     report = """
     # Candidate Scoring Report
@@ -1040,10 +1047,10 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     ## Candidate Profile Summary
 
     - **Name**: #{redacted_candidate.name}
-    - **Current Role**: #{redacted_candidate[:role] || "Not specified"}
-    - **Company**: #{redacted_candidate[:company][:name] || "Not specified"} (#{redacted_candidate[:company][:size] || "Unknown size"})
-    - **Experience**: #{redacted_candidate[:experience][:years] || "Unknown"} years
-    - **Contact Verified**: #{if redacted_candidate[:contact_data][:verified], do: "Yes", else: "No"}
+    - **Current Role**: #{candidate_role}
+    - **Company**: #{candidate_company_name} (#{candidate_company_size})
+    - **Experience**: #{candidate_experience_years} years
+    - **Contact Verified**: #{candidate_contact_verified}
 
     ---
 

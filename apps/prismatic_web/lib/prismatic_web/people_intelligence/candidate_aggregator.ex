@@ -56,17 +56,19 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   """
   @spec enrich_profile(map(), list(atom())) :: {:ok, map()} | {:error, term()}
   def enrich_profile(profile, sources \\ @enrichment_providers) do
-    enrichments = Enum.map(sources, fn source ->
-      Task.async(fn ->
-        {source, enrich_from_source(profile, source)}
+    enrichments =
+      Enum.map(sources, fn source ->
+        Task.async(fn ->
+          {source, enrich_from_source(profile, source)}
+        end)
       end)
-    end)
 
     results = Task.await_many(enrichments, 5000)
 
-    merged = Enum.reduce(results, profile, fn {source, data}, acc ->
-      merge_source_data(acc, data, source)
-    end)
+    merged =
+      Enum.reduce(results, profile, fn {source, data}, acc ->
+        merge_source_data(acc, data, source)
+      end)
 
     {:ok, merged}
   end
@@ -82,15 +84,16 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
       &find_pattern_based_emails/1
     ]
 
-    emails = sources
-    |> Enum.flat_map(fn finder ->
-      case finder.(candidate) do
-        {:ok, emails} -> emails
-        _ -> []
-      end
-    end)
-    |> Enum.uniq_by(& &1.email)
-    |> verify_emails()
+    emails =
+      sources
+      |> Enum.flat_map(fn finder ->
+        case finder.(candidate) do
+          {:ok, emails} -> emails
+          _ -> []
+        end
+      end)
+      |> Enum.uniq_by(& &1.email)
+      |> verify_emails()
 
     {:ok, emails}
   end
@@ -111,8 +114,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   # Private functions - Enrichment
 
   defp start_enrichment_tasks(identifier) do
-    @enrichment_providers
-    |> Enum.map(fn provider ->
+    Enum.map(@enrichment_providers, fn provider ->
       Task.async(fn ->
         {provider, fetch_from_provider(provider, identifier)}
       end)
@@ -143,11 +145,11 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   end
 
   defp collect_enrichment_results(tasks) do
-    Task.await_many(tasks, 5000)
-    |> Enum.map(fn {provider, result} ->
+    tasks
+    |> Task.await_many(5000)
+    |> Map.new(fn {provider, result} ->
       {provider, result || %{}}
     end)
-    |> Map.new()
   end
 
   # Data merging
@@ -202,21 +204,22 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   end
 
   defp merge_company_data(results) do
-    company_data = Enum.reduce(results, %{}, fn {_provider, data}, acc ->
-      company = Map.get(data, :company_data, %{})
-      Map.merge(acc, company)
-    end)
+    company_data =
+      Enum.reduce(results, %{}, fn {_provider, data}, acc ->
+        company = Map.get(data, :company_data, %{})
+        Map.merge(acc, company)
+      end)
 
     # Ensure consistent structure
     %{
-      name: company_data[:name],
-      domain: company_data[:domain],
-      industry: company_data[:industry],
-      employee_count: company_data[:employee_count],
-      revenue: company_data[:revenue],
-      funding_stage: company_data[:funding_stage],
-      technologies: company_data[:technologies] || [],
-      description: company_data[:description]
+      name: Map.get(company_data, :name, nil),
+      domain: Map.get(company_data, :domain, nil),
+      industry: Map.get(company_data, :industry, nil),
+      employee_count: Map.get(company_data, :employee_count, 0),
+      revenue: Map.get(company_data, :revenue, nil),
+      funding_stage: Map.get(company_data, :funding_stage, nil),
+      technologies: Map.get(company_data, :technologies, []),
+      description: Map.get(company_data, :description, nil)
     }
   end
 
@@ -241,7 +244,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
         _ -> []
       end
     end)
-    |> Enum.uniq_by(& &1[:email])
+    |> Enum.uniq_by(fn email_map -> Map.get(email_map, :email, nil) end)
   end
 
   defp merge_phones(results) do
@@ -271,18 +274,20 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   end
 
   defp calculate_field_confidence(results, field) do
-    sources_with_field = Enum.count(results, fn {_provider, data} ->
-      Map.has_key?(data, field) && !is_nil(data[field])
-    end)
+    sources_with_field =
+      Enum.count(results, fn {_provider, data} ->
+        Map.has_key?(data, field) && !is_nil(data[field])
+      end)
 
     # More sources = higher confidence
     min(sources_with_field / length(Map.keys(results)), 1.0)
   end
 
   defp calculate_overall_confidence(results) do
-    valid_results = Enum.count(results, fn {_provider, data} ->
-      !Map.has_key?(data, :error)
-    end)
+    valid_results =
+      Enum.count(results, fn {_provider, data} ->
+        !Map.has_key?(data, :error)
+      end)
 
     valid_results / length(Map.keys(results))
   end
@@ -290,17 +295,16 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   # Metadata
 
   defp add_aggregation_metadata(profile, results) do
-    successful_sources = results
-    |> Enum.reject(fn {_provider, data} -> Map.has_key?(data, :error) end)
-    |> Enum.map(fn {provider, _} -> provider end)
+    successful_sources =
+      results
+      |> Enum.reject(fn {_provider, data} -> Map.has_key?(data, :error) end)
+      |> Enum.map(fn {provider, _} -> provider end)
 
-    Map.merge(profile, %{
-      _metadata: %{
-        aggregated_at: DateTime.utc_now(),
-        sources_used: successful_sources,
-        source_count: length(successful_sources),
-        aggregation_version: "1.0.0"
-      }
+    Map.put(profile, :_metadata, %{
+      aggregated_at: DateTime.utc_now(),
+      sources_used: successful_sources,
+      source_count: length(successful_sources),
+      aggregation_version: "1.0.0"
     })
   end
 
@@ -318,8 +322,8 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
 
   defp find_pattern_based_emails(candidate) do
     domain = get_in(candidate, [:company, :domain])
-    first_name = extract_first_name(candidate[:name])
-    last_name = extract_last_name(candidate[:name])
+    first_name = extract_first_name(Map.get(candidate, :name, nil))
+    last_name = extract_last_name(Map.get(candidate, :name, nil))
 
     if domain && first_name && last_name do
       patterns = [
@@ -329,14 +333,15 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
         "#{first_name}@#{domain}"
       ]
 
-      emails = Enum.map(patterns, fn pattern ->
-        %{
-          email: String.downcase(pattern),
-          confidence: 0.3,
-          source: "pattern",
-          verified: false
-        }
-      end)
+      emails =
+        Enum.map(patterns, fn pattern ->
+          %{
+            email: String.downcase(pattern),
+            confidence: 0.3,
+            source: "pattern",
+            verified: false
+          }
+        end)
 
       {:ok, emails}
     else
@@ -389,6 +394,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
 
   defp choose_better_value(nil, new, _source), do: new
   defp choose_better_value(old, nil, _source), do: old
+
   defp choose_better_value(old, new, source) do
     # Prefer data from higher quality sources
     source_priority = %{
@@ -417,6 +423,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   end
 
   defp extract_first_name(nil), do: nil
+
   defp extract_first_name(name) do
     name
     |> String.split(" ")
@@ -424,6 +431,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   end
 
   defp extract_last_name(nil), do: nil
+
   defp extract_last_name(name) do
     name
     |> String.split(" ")

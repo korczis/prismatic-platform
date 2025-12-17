@@ -16,19 +16,21 @@ defmodule PrismaticOsintCore.Hypothesis.EvidenceTest do
     end
 
     test "creates evidence with parsed data" do
-      e = Evidence.new("H-123", "httpx", "raw",
-        parsed_data: %{status: 200, url: "https://example.com"}
-      )
+      e =
+        Evidence.new("H-123", "httpx", "raw",
+          parsed_data: %{status: 200, url: "https://example.com"}
+        )
 
       assert e.parse_status == :parsed
       assert e.parsed_data.status == 200
     end
 
     test "creates evidence with support indicator" do
-      e = Evidence.new("H-123", "httpx", "raw",
-        supports: true,
-        trust: 0.5
-      )
+      e =
+        Evidence.new("H-123", "httpx", "raw",
+          supports: true,
+          trust: 0.5
+        )
 
       assert e.supports == true
       assert e.trust == 0.5
@@ -41,7 +43,8 @@ defmodule PrismaticOsintCore.Hypothesis.EvidenceTest do
 
       assert e.source == "amass"
       assert e.parse_status == :parsed
-      assert e.trust == 1.0  # High trust for meta-signals
+      # High trust for meta-signals
+      assert e.trust == 1.0
       assert e.supports == nil
       assert e.metadata.signal_type == :tool_unavailable
       assert e.parsed_data.type == :tool_unavailable
@@ -87,9 +90,7 @@ defmodule PrismaticOsintCore.Hypothesis.EvidenceTest do
 
   describe "to_dsl/1" do
     test "encodes to DSL format" do
-      e = Evidence.new("H-123", "httpx", "raw",
-        predicate: "http_ok(domain#example.com)"
-      )
+      e = Evidence.new("H-123", "httpx", "raw", predicate: "http_ok(domain#example.com)")
 
       dsl = Evidence.to_dsl(e)
       assert String.contains?(dsl, "E{for=H-123,source=httpx")

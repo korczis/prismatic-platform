@@ -55,7 +55,8 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.InstallerBehaviourTest do
         repo: "owner/test",
         install_method: :github_release,
         category: :glue,
-        platforms: [:linux]  # Only linux
+        # Only linux
+        platforms: [:linux]
       }
 
       assert {:error, _} = GithubRelease.validate(tool, {:darwin, :amd64})
@@ -147,7 +148,9 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.InstallerBehaviourTest do
 
   describe "System installer" do
     test "implements InstallerBehaviour" do
-      behaviours = PrismaticOsintCore.Bootstrap.Installers.System.__info__(:attributes)[:behaviour] || []
+      behaviours =
+        PrismaticOsintCore.Bootstrap.Installers.System.__info__(:attributes)[:behaviour] || []
+
       assert PrismaticOsintCore.Bootstrap.InstallerBehaviour in behaviours
     end
 
@@ -158,7 +161,8 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.InstallerBehaviourTest do
     test "validate always returns :ok" do
       tool = %{name: "test", version: "system", binary_name: "test"}
 
-      assert :ok = PrismaticOsintCore.Bootstrap.Installers.System.validate(tool, {:darwin, :amd64})
+      assert :ok =
+               PrismaticOsintCore.Bootstrap.Installers.System.validate(tool, {:darwin, :amd64})
     end
 
     test "check_installed finds system tools" do
@@ -167,7 +171,8 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.InstallerBehaviourTest do
 
       case PrismaticOsintCore.Bootstrap.Installers.System.check_installed(tool) do
         {:ok, "system"} -> assert true
-        :not_installed -> assert true  # Might not be in PATH in some environments
+        # Might not be in PATH in some environments
+        :not_installed -> assert true
       end
     end
 
@@ -195,12 +200,13 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.InstallerBehaviourTest do
     test "github release tools use GithubRelease installer" do
       for tool <- Catalog.auto_installable() do
         assert tool[:install_method] == :github_release,
-          "Auto-installable tool #{tool[:name]} should use github_release method"
+               "Auto-installable tool #{tool[:name]} should use github_release method"
       end
     end
 
     test "pip tools use Pip installer" do
-      pip_tools = Catalog.all()
+      pip_tools =
+        Catalog.all()
         |> Enum.filter(&(&1[:install_method] == :pip_install))
 
       for tool <- pip_tools do
@@ -210,7 +216,8 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.InstallerBehaviourTest do
     end
 
     test "system tools use System installer" do
-      system_tools = Catalog.all()
+      system_tools =
+        Catalog.all()
         |> Enum.filter(&(&1[:install_method] == :system))
 
       for tool <- system_tools do
@@ -237,17 +244,19 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.InstallerBehaviourTest do
 
       github_result = GithubRelease.install(tool, {:darwin, :amd64})
       pip_result = Pip.install(Map.put(tool, :install_method, :pip_install), {:darwin, :amd64})
-      system_result = PrismaticOsintCore.Bootstrap.Installers.System.install(
-        Map.put(tool, :install_method, :system),
-        {:darwin, :amd64}
-      )
+
+      system_result =
+        PrismaticOsintCore.Bootstrap.Installers.System.install(
+          Map.put(tool, :install_method, :system),
+          {:darwin, :amd64}
+        )
 
       required_keys = [:tool, :status, :version, :message, :duration_ms]
 
       for result <- [github_result, pip_result, system_result] do
         for key <- required_keys do
           assert Map.has_key?(result, key),
-            "Result #{inspect(result)} missing key #{key}"
+                 "Result #{inspect(result)} missing key #{key}"
         end
       end
     end
@@ -269,7 +278,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.InstallerBehaviourTest do
       result = GithubRelease.install(tool, {:darwin, :amd64})
 
       assert result.status in valid_statuses,
-        "Status #{result.status} not in valid set"
+             "Status #{result.status} not in valid set"
     end
 
     test "duration_ms is non-negative integer" do

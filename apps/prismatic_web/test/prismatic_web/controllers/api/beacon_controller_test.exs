@@ -5,8 +5,9 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
-  import Phoenix.ConnTest
+
   import Mox
+  import Phoenix.ConnTest
 
   alias PrismaticVisitorIntelligence.Pipeline.Broadway
 
@@ -19,7 +20,7 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
         "visitor_id" => "visitor_123",
         "event_type" => "page_view",
         "page_url" => "/products/feature",
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
         "metadata" => %{
           "referrer" => "https://google.com",
           "user_agent" => "Mozilla/5.0",
@@ -40,22 +41,23 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
 
       assert response = json_response(conn, 200)
       assert response["status"] == "success"
-      assert response["event_id"] != nil
+      assert response["event_id"]
     end
 
     test "accepts batch events", %{conn: conn} do
       session_id = Ecto.UUID.generate()
 
-      events = for i <- 1..5 do
-        %{
-          "session_id" => session_id,
-          "visitor_id" => "visitor_batch",
-          "event_type" => "click",
-          "page_url" => "/page-#{i}",
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
-          "element" => "button-#{i}"
-        }
-      end
+      events =
+        for i <- 1..5 do
+          %{
+            "session_id" => session_id,
+            "visitor_id" => "visitor_batch",
+            "event_type" => "click",
+            "page_url" => "/page-#{i}",
+            "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
+            "element" => "button-#{i}"
+          }
+        end
 
       expect(BroadwayMock, :process_batch, fn batch ->
         assert length(batch) == 5
@@ -94,7 +96,7 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
         "session_id" => Ecto.UUID.generate(),
         "visitor_id" => "visitor_123",
         "event_type" => "invalid_type",
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
       }
 
       conn =
@@ -103,7 +105,7 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
         |> post("/api/beacon/track", event_data)
 
       assert response = json_response(conn, 422)
-      assert response["errors"]["event_type"] != nil
+      assert response["errors"]["event_type"]
       assert response["errors"]["event_type"] =~ "invalid" || response["errors"]["event_type"] =~ "not allowed"
     end
 
@@ -130,7 +132,7 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
           "session_id" => Ecto.UUID.generate(),
           "visitor_id" => visitor_id,
           "event_type" => "click",
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+          "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
         })
       end
 
@@ -142,12 +144,12 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
           "session_id" => Ecto.UUID.generate(),
           "visitor_id" => visitor_id,
           "event_type" => "click",
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+          "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
         })
 
       assert response = json_response(conn, 429)
       assert response["error"] == "rate_limit_exceeded"
-      assert response["retry_after"] != nil
+      assert response["retry_after"]
     end
 
     test "handles malformed JSON", %{conn: conn} do
@@ -166,7 +168,7 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
         "visitor_id" => "visitor_get",
         "event_type" => "page_view",
         "page_url" => "/test",
-        "timestamp" => DateTime.utc_now() |> DateTime.to_unix()
+        "timestamp" => DateTime.to_unix(DateTime.utc_now())
       }
 
       expect(BroadwayMock, :process_event, fn _event ->
@@ -188,7 +190,7 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
         "visitor_id" => "visitor<script>alert('xss')</script>",
         "event_type" => "page_view",
         "page_url" => "javascript:alert('xss')",
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
         "metadata" => %{
           "custom" => "<img src=x onerror=alert('xss')>"
         }
@@ -252,21 +254,22 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
         |> post("/api/beacon/identify", identify_data)
 
       assert response = json_response(conn, 422)
-      assert response["errors"]["traits"]["email"] != nil
+      assert response["errors"]["traits"]["email"]
     end
   end
 
   describe "performance and reliability" do
     test "handles high-volume burst traffic", %{conn: conn} do
-      events = for i <- 1..100 do
-        %{
-          "session_id" => Ecto.UUID.generate(),
-          "visitor_id" => "visitor_#{i}",
-          "event_type" => "page_view",
-          "page_url" => "/page-#{i}",
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
-        }
-      end
+      events =
+        for i <- 1..100 do
+          %{
+            "session_id" => Ecto.UUID.generate(),
+            "visitor_id" => "visitor_#{i}",
+            "event_type" => "page_view",
+            "page_url" => "/page-#{i}",
+            "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
+          }
+        end
 
       expect(BroadwayMock, :process_batch, fn batch ->
         assert length(batch) == 100
@@ -287,7 +290,7 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
         "session_id" => Ecto.UUID.generate(),
         "visitor_id" => "retry_visitor",
         "event_type" => "page_view",
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
       }
 
       attempt = :counters.new(1, [])
@@ -314,14 +317,15 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
     test "gracefully degrades under load", %{conn: conn} do
       # Simulate system under load
       expect(BroadwayMock, :check_system_load, fn ->
-        {:high_load, 0.95}  # 95% capacity
+        # 95% capacity
+        {:high_load, 0.95}
       end)
 
       event_data = %{
         "session_id" => Ecto.UUID.generate(),
         "visitor_id" => "visitor_load",
         "event_type" => "page_view",
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
       }
 
       conn =
@@ -330,7 +334,8 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
         |> post("/api/beacon/track", event_data)
 
       # Should accept but potentially with degraded processing
-      assert response = json_response(conn, 202)  # Accepted
+      # Accepted
+      assert response = json_response(conn, 202)
       assert response["status"] == "queued"
       assert response["degraded_mode"] == true
     end
@@ -342,14 +347,15 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
         "session_id" => Ecto.UUID.generate(),
         "visitor_id" => "visitor_auth",
         "event_type" => "page_view",
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
       }
 
       # Without API key
       conn =
         conn
         |> put_req_header("content-type", "application/json")
-        |> post("/api/v2/beacon/track", event_data)  # v2 requires auth
+        # v2 requires auth
+        |> post("/api/v2/beacon/track", event_data)
 
       assert json_response(conn, 401)["error"] == "unauthorized"
 
@@ -373,18 +379,19 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
       end)
 
       expect(QuotaMock, :check_quota, fn "acc_over_quota" ->
-        {:error, :quota_exceeded, %{
-          limit: 10000,
-          used: 10500,
-          reset_at: DateTime.utc_now() |> DateTime.add(3600, :second)
-        }}
+        {:error, :quota_exceeded,
+         %{
+           limit: 10_000,
+           used: 10_500,
+           reset_at: DateTime.add(DateTime.utc_now(), 3600, :second)
+         }}
       end)
 
       event_data = %{
         "session_id" => Ecto.UUID.generate(),
         "visitor_id" => "visitor_quota",
         "event_type" => "page_view",
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
       }
 
       conn =
@@ -395,8 +402,8 @@ defmodule PrismaticWeb.Api.BeaconControllerTest do
 
       assert response = json_response(conn, 429)
       assert response["error"] == "quota_exceeded"
-      assert response["quota"]["limit"] == 10000
-      assert response["quota"]["used"] == 10500
+      assert response["quota"]["limit"] == 10_000
+      assert response["quota"]["used"] == 10_500
     end
   end
 end

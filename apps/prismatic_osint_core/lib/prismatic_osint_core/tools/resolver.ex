@@ -52,7 +52,8 @@ defmodule PrismaticOsintCore.Tools.Resolver do
         {:ok, path}
 
       # Check bin/external
-      project_root != nil and File.exists?(Path.join([project_root, "bin", "external", tool_name])) ->
+      project_root != nil and
+          File.exists?(Path.join([project_root, "bin", "external", tool_name])) ->
         {:ok, Path.join([project_root, "bin", "external", tool_name])}
 
       # Tool unavailable
@@ -134,7 +135,8 @@ defmodule PrismaticOsintCore.Tools.Resolver do
   @doc """
   Get tool version if available.
   """
-  @spec get_version(String.t(), keyword()) :: {:ok, String.t()} | :unknown | {:tool_unavailable, map()}
+  @spec get_version(String.t(), keyword()) ::
+          {:ok, String.t()} | :unknown | {:tool_unavailable, map()}
   def get_version(tool_name, opts \\ []) do
     case resolve(tool_name, opts) do
       {:ok, path} ->
@@ -151,10 +153,31 @@ defmodule PrismaticOsintCore.Tools.Resolver do
   @spec availability_summary(keyword()) :: map()
   def availability_summary(opts \\ []) do
     tools = [
-      "httpx", "nuclei", "amass", "subfinder", "naabu", "dnsx",
-      "katana", "ffuf", "jq", "yq", "rg", "gh", "gau", "gowitness",
-      "tlsx", "uncover", "theHarvester", "sherlock", "maigret",
-      "holehe", "nmap", "exiftool", "pdftotext", "whois", "dig"
+      "httpx",
+      "nuclei",
+      "amass",
+      "subfinder",
+      "naabu",
+      "dnsx",
+      "katana",
+      "ffuf",
+      "jq",
+      "yq",
+      "rg",
+      "gh",
+      "gau",
+      "gowitness",
+      "tlsx",
+      "uncover",
+      "theHarvester",
+      "sherlock",
+      "maigret",
+      "holehe",
+      "nmap",
+      "exiftool",
+      "pdftotext",
+      "whois",
+      "dig"
     ]
 
     results =
@@ -173,7 +196,10 @@ defmodule PrismaticOsintCore.Tools.Resolver do
       total: length(tools),
       available: length(available),
       unavailable: length(unavailable),
-      tools: Enum.into(results, %{}, fn {name, status, path} -> {name, %{status: status, path: path}} end)
+      tools:
+        Enum.into(results, %{}, fn {name, status, path} ->
+          {name, %{status: status, path: path}}
+        end)
     }
   end
 

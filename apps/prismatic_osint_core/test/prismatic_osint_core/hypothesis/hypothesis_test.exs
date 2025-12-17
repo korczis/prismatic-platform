@@ -5,10 +5,11 @@ defmodule PrismaticOsintCore.Hypothesis.HypothesisTest do
 
   describe "new/3" do
     test "creates hypothesis with required fields" do
-      h = Hypothesis.new(:existence, "domain#example.com",
-        tenant_id: "t1",
-        case_id: "c42"
-      )
+      h =
+        Hypothesis.new(:existence, "domain#example.com",
+          tenant_id: "t1",
+          case_id: "c42"
+        )
 
       assert h.type == :existence
       assert h.subject == "domain#example.com"
@@ -20,13 +21,14 @@ defmodule PrismaticOsintCore.Hypothesis.HypothesisTest do
     end
 
     test "creates hypothesis with optional fields" do
-      h = Hypothesis.new(:identity, "email#test@example.com",
-        tenant_id: "t1",
-        case_id: "c42",
-        predicate: "belongs_to(email#test@example.com)?",
-        description: "Who owns this email?",
-        ttl_days: 7
-      )
+      h =
+        Hypothesis.new(:identity, "email#test@example.com",
+          tenant_id: "t1",
+          case_id: "c42",
+          predicate: "belongs_to(email#test@example.com)?",
+          description: "Who owns this email?",
+          ttl_days: 7
+        )
 
       assert h.predicate == "belongs_to(email#test@example.com)?"
       assert h.description == "Who owns this email?"
@@ -77,11 +79,13 @@ defmodule PrismaticOsintCore.Hypothesis.HypothesisTest do
     end
 
     test "returns false when not expired" do
-      h = Hypothesis.new(:existence, "test",
-        tenant_id: "t1",
-        case_id: "c1",
-        ttl_days: 7
-      )
+      h =
+        Hypothesis.new(:existence, "test",
+          tenant_id: "t1",
+          case_id: "c1",
+          ttl_days: 7
+        )
+
       refute Hypothesis.expired?(h)
     end
 
@@ -91,6 +95,7 @@ defmodule PrismaticOsintCore.Hypothesis.HypothesisTest do
         Hypothesis.new(:existence, "test", tenant_id: "t1", case_id: "c1")
         | expires_at: DateTime.add(DateTime.utc_now(), -1, :hour)
       }
+
       assert Hypothesis.expired?(h)
     end
   end

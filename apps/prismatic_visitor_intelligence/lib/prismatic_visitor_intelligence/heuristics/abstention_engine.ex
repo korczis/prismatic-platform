@@ -313,7 +313,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
   """
   @spec calculate_signal_density(map()) :: float()
   def calculate_signal_density(visitor_data) do
-    ip_available = visitor_data[:ip_data] != nil and visitor_data.ip_data != %{}
+    ip_available = Map.get(visitor_data, :ip_data, %{}) != nil and visitor_data.ip_data != %{}
     behavioral_points = count_behavioral_points(visitor_data)
     enrichment_available = has_enrichment_data?(visitor_data)
     email_found = has_email?(visitor_data)
@@ -538,7 +538,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
   @spec count_data_points(map()) :: non_neg_integer()
   defp count_data_points(visitor_data) do
     points = 0
-    points = if visitor_data[:ip_data], do: points + 1, else: points
+    points = if Map.get(visitor_data, :ip_data, %{}), do: points + 1, else: points
     points = points + count_behavioral_points(visitor_data)
     points = if has_enrichment_data?(visitor_data), do: points + 1, else: points
     points = if has_email?(visitor_data), do: points + 1, else: points
@@ -547,7 +547,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
 
   @spec count_behavioral_points(map()) :: non_neg_integer()
   defp count_behavioral_points(visitor_data) do
-    behavioral = visitor_data[:behavioral_data] || %{}
+    behavioral = Map.get(visitor_data, :behavioral_data, %{})
     page_views = Map.get(behavioral, :page_views, 0)
     visits = Map.get(behavioral, :visits, 0)
     time_on_site = Map.get(behavioral, :time_on_site, 0)
@@ -561,14 +561,14 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
 
   @spec has_enrichment_data?(map()) :: boolean()
   defp has_enrichment_data?(visitor_data) do
-    enrichment = visitor_data[:enrichment_data]
+    enrichment = Map.get(visitor_data, :enrichment_data, %{})
     enrichment != nil and enrichment != %{} and map_size(enrichment) > 0
   end
 
   @spec has_email?(map()) :: boolean()
   defp has_email?(visitor_data) do
-    email = visitor_data[:email] || get_in(visitor_data, [:enrichment_data, :email])
-    email != nil and String.length(email) > 0
+    email = Map.get(visitor_data, :email) || get_in(visitor_data, [:enrichment_data, :email])
+    email != nil and is_binary(email) and String.length(email) > 0
   end
 
   @spec calculate_data_age(map()) :: non_neg_integer()
@@ -624,7 +624,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
 
   @spec extract_role_scores(map()) :: [float()]
   defp extract_role_scores(visitor_data) do
-    role_hypotheses = visitor_data[:role_hypotheses] || []
+    role_hypotheses = Map.get(visitor_data, :role_hypotheses, [])
 
     role_hypotheses
     |> Enum.map(fn hypothesis ->
@@ -635,7 +635,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
 
   @spec extract_role_cluster(map()) :: String.t() | nil
   defp extract_role_cluster(visitor_data) do
-    role_hypotheses = visitor_data[:role_hypotheses] || []
+    role_hypotheses = Map.get(visitor_data, :role_hypotheses, [])
 
     if length(role_hypotheses) > 0 do
       # Group by role category
@@ -678,7 +678,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
 
   @spec extract_candidate_roles(map()) :: [map()] | nil
   defp extract_candidate_roles(visitor_data) do
-    role_hypotheses = visitor_data[:role_hypotheses] || []
+    role_hypotheses = Map.get(visitor_data, :role_hypotheses, [])
 
     if length(role_hypotheses) > 0 do
       role_hypotheses
@@ -709,7 +709,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
 
   @spec get_all_enrichment_companies(map()) :: [String.t()]
   defp get_all_enrichment_companies(visitor_data) do
-    enrichment = visitor_data[:enrichment_data] || %{}
+    enrichment = Map.get(visitor_data, :enrichment_data, %{})
 
     [
       get_in(enrichment, [:hunter, :company]),
@@ -721,7 +721,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
 
   @spec log_abstention(abstention_decision(), map()) :: :ok
   defp log_abstention(decision, visitor_data) do
-    session_id = visitor_data[:session_id] || "unknown"
+    session_id = Map.get(visitor_data, :session_id, "unknown")
 
     Logger.info("Visitor abstention decision",
       abstention_state: decision.state,

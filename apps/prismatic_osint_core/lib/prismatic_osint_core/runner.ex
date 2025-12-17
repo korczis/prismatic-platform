@@ -81,7 +81,8 @@ defmodule PrismaticOsintCore.Runner do
     conflicts = detect_conflicts(evidence, verbose)
 
     # Phase 5: Gate evaluation
-    {final_hypotheses, gate_results} = evaluate_gates(updated_hypotheses, evidence, conflicts, verbose)
+    {final_hypotheses, gate_results} =
+      evaluate_gates(updated_hypotheses, evidence, conflicts, verbose)
 
     # Summary
     summary = generate_summary(final_hypotheses, evidence, conflicts, gate_results)
@@ -275,7 +276,9 @@ defmodule PrismaticOsintCore.Runner do
             {ev_acc ++ [evidence], Lifecycle.process_evidence(h, evidence, []).hypothesis}
 
           {:tool_unavailable, signal} ->
-            evidence = Evidence.tool_unavailable(hypothesis.id, tool, signal.required_version, signal.hint)
+            evidence =
+              Evidence.tool_unavailable(hypothesis.id, tool, signal.required_version, signal.hint)
+
             if verbose, do: IO.puts("  ⚠ #{tool}: unavailable")
             {ev_acc ++ [evidence], h}
         end
@@ -299,19 +302,22 @@ defmodule PrismaticOsintCore.Runner do
     case Map.get(tool_status.tools, tool) do
       %{status: :available} ->
         # MVP: Create mock evidence (real implementation would run tool)
-        evidence = Evidence.new(
-          hypothesis.id,
-          tool,
-          "mock_output",
-          predicate: "#{tool}_ran(#{hypothesis.subject})",
-          parsed_data: %{mock: true},
-          trust: 0.1,
-          supports: nil
-        )
+        evidence =
+          Evidence.new(
+            hypothesis.id,
+            tool,
+            "mock_output",
+            predicate: "#{tool}_ran(#{hypothesis.subject})",
+            parsed_data: %{mock: true},
+            trust: 0.1,
+            supports: nil
+          )
+
         {:ok, evidence}
 
       _ ->
-        {:tool_unavailable, %{required_version: "latest", hint: "Run ./scripts/bootstrap_osint_tools.sh"}}
+        {:tool_unavailable,
+         %{required_version: "latest", hint: "Run ./scripts/bootstrap_osint_tools.sh"}}
     end
   end
 
@@ -324,12 +330,17 @@ defmodule PrismaticOsintCore.Runner do
       evidence
       |> Enum.group_by(& &1.hypothesis_id)
       |> Enum.flat_map(fn {hyp_id, ev_list} ->
-        supporting = Enum.filter(ev_list, & &1.supports == true)
-        refuting = Enum.filter(ev_list, & &1.supports == false)
+        supporting = Enum.filter(ev_list, &(&1.supports == true))
+        refuting = Enum.filter(ev_list, &(&1.supports == false))
 
         if length(supporting) > 0 and length(refuting) > 0 do
           evidence_ids = Enum.map(supporting ++ refuting, & &1.id)
-          [Conflict.new(hyp_id, Enum.take(evidence_ids, 2), :direct, description: "Contradictory support values")]
+
+          [
+            Conflict.new(hyp_id, Enum.take(evidence_ids, 2), :direct,
+              description: "Contradictory support values"
+            )
+          ]
         else
           []
         end
@@ -353,8 +364,8 @@ defmodule PrismaticOsintCore.Runner do
     {final_hypotheses, gate_results} =
       hypotheses
       |> Enum.map_reduce([], fn h, acc ->
-        hyp_evidence = Enum.filter(evidence, & &1.hypothesis_id == h.id)
-        hyp_conflicts = Enum.filter(conflicts, & &1.hypothesis_id == h.id)
+        hyp_evidence = Enum.filter(evidence, &(&1.hypothesis_id == h.id))
+        hyp_conflicts = Enum.filter(conflicts, &(&1.hypothesis_id == h.id))
 
         result = Lifecycle.evaluate_gate(h, hyp_evidence, hyp_conflicts)
 
@@ -380,7 +391,7 @@ defmodule PrismaticOsintCore.Runner do
 
     decision_counts =
       gate_results
-      |> Enum.filter(& &1 != nil)
+      |> Enum.filter(&(&1 != nil))
       |> Enum.group_by(& &1.aggregate)
       |> Enum.into(%{}, fn {k, v} -> {k, length(v)} end)
 
@@ -403,14 +414,18 @@ defmodule PrismaticOsintCore.Runner do
     IO.puts("Conflicts: #{summary.total_conflicts}")
     IO.puts("")
     IO.puts("State distribution:")
+
     Enum.each(summary.states, fn {state, count} ->
       IO.puts("  #{state}: #{count}")
     end)
+
     IO.puts("")
     IO.puts("Gate decisions:")
+
     Enum.each(summary.gate_decisions, fn {decision, count} ->
       IO.puts("  #{decision}: #{count}")
     end)
+
     IO.puts("")
     IO.puts("⚠️  Remember: This is EPISTEMIC UNCERTAINTY, not truth.")
     IO.puts(String.duplicate("=", 60))

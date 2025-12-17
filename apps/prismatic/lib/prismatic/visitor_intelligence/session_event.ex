@@ -149,10 +149,11 @@ defmodule Prismatic.VisitorIntelligence.SessionEvent do
   Creates a pageview event.
   """
   def pageview_changeset(attrs) do
-    base_attrs = Map.merge(attrs, %{
-      event_type: "pageview",
-      event_category: "navigation"
-    })
+    base_attrs =
+      Map.merge(attrs, %{
+        event_type: "pageview",
+        event_category: "navigation"
+      })
 
     %__MODULE__{}
     |> changeset(base_attrs)
@@ -162,10 +163,11 @@ defmodule Prismatic.VisitorIntelligence.SessionEvent do
   Creates a click event.
   """
   def click_changeset(attrs) do
-    base_attrs = Map.merge(attrs, %{
-      event_type: "click",
-      event_category: "interaction"
-    })
+    base_attrs =
+      Map.merge(attrs, %{
+        event_type: "click",
+        event_category: "interaction"
+      })
 
     %__MODULE__{}
     |> changeset(base_attrs)
@@ -175,10 +177,11 @@ defmodule Prismatic.VisitorIntelligence.SessionEvent do
   Creates a conversion event.
   """
   def conversion_changeset(attrs) do
-    base_attrs = Map.merge(attrs, %{
-      event_type: "conversion",
-      event_category: "conversion"
-    })
+    base_attrs =
+      Map.merge(attrs, %{
+        event_type: "conversion",
+        event_category: "conversion"
+      })
 
     %__MODULE__{}
     |> changeset(base_attrs)
@@ -189,10 +192,11 @@ defmodule Prismatic.VisitorIntelligence.SessionEvent do
   Creates a form submission event.
   """
   def form_submission_changeset(attrs) do
-    base_attrs = Map.merge(attrs, %{
-      event_type: "form_submit",
-      event_category: "engagement"
-    })
+    base_attrs =
+      Map.merge(attrs, %{
+        event_type: "form_submit",
+        event_category: "engagement"
+      })
 
     %__MODULE__{}
     |> changeset(base_attrs)
@@ -234,8 +238,7 @@ defmodule Prismatic.VisitorIntelligence.SessionEvent do
     total = get_field(changeset, :form_fields_total)
 
     if completed && total && completed > total do
-      add_error(changeset, :form_fields_completed,
-        "cannot be greater than form_fields_total")
+      add_error(changeset, :form_fields_completed, "cannot be greater than form_fields_total")
     else
       changeset
     end
@@ -262,9 +265,16 @@ defmodule Prismatic.VisitorIntelligence.SessionEvent do
   end
 
   defp infer_category(event_type) when event_type in ~w(pageview navigation), do: "navigation"
-  defp infer_category(event_type) when event_type in ~w(click scroll search share bookmark), do: "interaction"
-  defp infer_category(event_type) when event_type in ~w(form_submit form_start form_abandon), do: "engagement"
-  defp infer_category(event_type) when event_type in ~w(download video_play video_complete), do: "engagement"
+
+  defp infer_category(event_type) when event_type in ~w(click scroll search share bookmark),
+    do: "interaction"
+
+  defp infer_category(event_type) when event_type in ~w(form_submit form_start form_abandon),
+    do: "engagement"
+
+  defp infer_category(event_type) when event_type in ~w(download video_play video_complete),
+    do: "engagement"
+
   defp infer_category("conversion"), do: "conversion"
   defp infer_category("error"), do: "error"
   defp infer_category(_), do: "custom"

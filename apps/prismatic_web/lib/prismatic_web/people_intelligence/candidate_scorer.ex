@@ -11,8 +11,9 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorer do
   ARCHER SUPREME Implementation #178
   """
 
+  alias PrismaticVisitorIntelligence.Features.IntentExtractor
+  alias PrismaticVisitorIntelligence.Features.TimingExtractor
   alias PrismaticVisitorIntelligence.Scoring.EngagementScorer
-  alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
 
   @doc """
   Calculate comprehensive candidate score.
@@ -67,7 +68,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorer do
     ]
 
     Enum.reduce(factors, 0.0, fn {weight, score}, acc ->
-      acc + (weight * score)
+      acc + weight * score
     end)
   end
 
@@ -248,19 +249,20 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorer do
     company_size = get_in(data, [:company, :employee_count]) || 0
 
     # Smaller companies = more decision authority at lower levels
-    size_factor = cond do
-      company_size < 50 -> 1.2
-      company_size < 200 -> 1.0
-      company_size < 1000 -> 0.8
-      true -> 0.6
-    end
+    size_factor =
+      cond do
+        company_size < 50 -> 1.2
+        company_size < 200 -> 1.0
+        company_size < 1000 -> 0.8
+        true -> 0.6
+      end
 
     min(seniority * size_factor, 1.0)
   end
 
   defp score_company_size(data) do
     actual_size = get_in(data, [:company, :employee_count]) || 0
-    target_size = get_in(data, [:target, :company_size]) || {1, 100000}
+    target_size = get_in(data, [:target, :company_size]) || {1, 100_000}
 
     {min_size, max_size} = target_size
 
@@ -295,17 +297,19 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorer do
     required_matches = Enum.count(required_tech, &(&1 in company_tech))
     preferred_matches = Enum.count(preferred_tech, &(&1 in company_tech))
 
-    required_score = if length(required_tech) > 0 do
-      required_matches / length(required_tech) * 0.7
-    else
-      0.7
-    end
+    required_score =
+      if length(required_tech) > 0 do
+        required_matches / length(required_tech) * 0.7
+      else
+        0.7
+      end
 
-    preferred_score = if length(preferred_tech) > 0 do
-      preferred_matches / length(preferred_tech) * 0.3
-    else
-      0.3
-    end
+    preferred_score =
+      if length(preferred_tech) > 0 do
+        preferred_matches / length(preferred_tech) * 0.3
+      else
+        0.3
+      end
 
     required_score + preferred_score
   end
@@ -351,9 +355,11 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorer do
       "started_trial" => 0.6
     }
 
-    Enum.reduce(signals, 0.0, fn signal, acc ->
+    signals
+    |> Enum.reduce(0.0, fn signal, acc ->
       acc + Map.get(signal_scores, signal, 0.1)
-    end) |> min(1.0)
+    end)
+    |> min(1.0)
   end
 
   defp score_urgency_indicators(data) do
@@ -367,9 +373,11 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorer do
       "budget_page_view" => 0.3
     }
 
-    Enum.reduce(indicators, 0.0, fn indicator, acc ->
+    indicators
+    |> Enum.reduce(0.0, fn indicator, acc ->
       acc + Map.get(urgency_scores, indicator, 0.1)
-    end) |> min(1.0)
+    end)
+    |> min(1.0)
   end
 
   defp score_location_match(candidate, requirements) do
@@ -435,7 +443,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorer do
   defp weighted_average(factors, weights) do
     Enum.reduce(factors, 0.0, fn {key, value}, acc ->
       weight = Map.get(weights, key, 0)
-      acc + (value * weight)
+      acc + value * weight
     end)
   end
 
@@ -488,7 +496,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorer do
     ranked_candidates
     |> Enum.with_index(1)
     |> Enum.map(fn {candidate, rank} ->
-      percentile = ((total - rank + 1) / total * 100) |> Float.round(1)
+      percentile = Float.round((total - rank + 1) / total * 100, 1)
 
       candidate
       |> put_in([:scoring, :rank], rank)

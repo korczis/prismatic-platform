@@ -21,6 +21,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorCandidate do
     field :title, :string
     field :confidence, :float
     field :source_provider, :string
+    field :match_score, :decimal  # NEW: Score from CandidateScorer
 
     # Epistemic metadata
     field :epistemic_state, :string, default: "candidate"  # candidate, verified, rejected
@@ -36,7 +37,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorCandidate do
   end
 
   @required_fields [:session_id, :email, :confidence, :source_provider]
-  @optional_fields [:name, :title, :epistemic_state, :reasoning, :metadata]
+  @optional_fields [:name, :title, :match_score, :epistemic_state, :reasoning, :metadata]
 
   @doc """
   Creates a changeset for a new visitor candidate.
@@ -97,6 +98,21 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorCandidate do
     from(c in __MODULE__,
       where: c.session_id == ^session_id,
       order_by: [desc: c.confidence]
+    )
+  end
+
+  @doc """
+  Returns top scored candidates for a session.
+  Orders by match_score first, then confidence.
+  """
+  def top_scored_candidates_query(session_id, limit \\ 10) do
+    import Ecto.Query
+
+    from(c in __MODULE__,
+      where: c.session_id == ^session_id,
+      where: not is_nil(c.match_score),
+      order_by: [desc: c.match_score, desc: c.confidence],
+      limit: ^limit
     )
   end
 end

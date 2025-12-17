@@ -68,7 +68,10 @@ defmodule Prismatic.Repo.Migrations.CreateHawkeyeCustomerTables do
     # Create customer usage tracking table
     create table(:hawkeye_customer_usage, primary_key: false) do
       add :id, :uuid, primary_key: true
-      add :customer_id, references(:hawkeye_customers, type: :uuid, on_delete: :delete_all), null: false
+
+      add :customer_id, references(:hawkeye_customers, type: :uuid, on_delete: :delete_all),
+        null: false
+
       add :date, :date, null: false
       add :hour, :integer
 

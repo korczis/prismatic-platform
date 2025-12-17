@@ -55,8 +55,14 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
       :ok ->
         case check_installed(tool) do
           {:ok, version} ->
-            result(name, :skipped, version, Path.join(Platform.bin_dir(), binary_name),
-              "Already installed", start_time)
+            result(
+              name,
+              :skipped,
+              version,
+              Path.join(Platform.bin_dir(), binary_name),
+              "Already installed",
+              start_time
+            )
 
           :not_installed ->
             do_install(tool, platform, start_time)
@@ -91,7 +97,6 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
          dest_path = Path.join(Platform.bin_dir(), binary_name),
          :ok <- Downloader.move(binary_path, dest_path),
          :ok <- Downloader.make_executable(dest_path) do
-
       # Cleanup
       Downloader.cleanup(archive_path)
       Downloader.cleanup(extract_dir)

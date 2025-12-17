@@ -88,11 +88,7 @@ defmodule PrismaticOsintCore.Hypothesis.Conflict do
   """
   @spec resolve(t(), String.t()) :: t()
   def resolve(%__MODULE__{} = c, resolution) when is_binary(resolution) do
-    %{c |
-      resolved: true,
-      resolved_at: DateTime.utc_now(),
-      resolution: resolution
-    }
+    %{c | resolved: true, resolved_at: DateTime.utc_now(), resolution: resolution}
   end
 
   @doc """
@@ -114,7 +110,10 @@ defmodule PrismaticOsintCore.Hypothesis.Conflict do
 
   defp generate_id(hypothesis_id, evidence_ids) do
     hash =
-      :crypto.hash(:sha256, "#{hypothesis_id}:#{Enum.join(evidence_ids, ":")}:#{System.system_time(:nanosecond)}")
+      :crypto.hash(
+        :sha256,
+        "#{hypothesis_id}:#{Enum.join(evidence_ids, ":")}:#{System.system_time(:nanosecond)}"
+      )
       |> Base.encode16(case: :lower)
       |> String.slice(0, 12)
 

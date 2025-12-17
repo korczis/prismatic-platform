@@ -131,8 +131,12 @@ defmodule PrismaticVisitorIntelligence.Context do
     min_engagement = Keyword.get(opts, :min_engagement, 0.0)
 
     # Get from cache (in production, would query database)
+    # Handle both {key, session} tuples and {key, session, timestamp} tuples
     :ets.tab2list(@cache_table)
-    |> Enum.map(fn {_key, session} -> session end)
+    |> Enum.map(fn
+      {_key, session} -> session
+      {_key, session, _timestamp} -> session
+    end)
     |> Enum.filter(fn session ->
       is_struct(session, VisitorSession) and session.engagement_score >= min_engagement
     end)

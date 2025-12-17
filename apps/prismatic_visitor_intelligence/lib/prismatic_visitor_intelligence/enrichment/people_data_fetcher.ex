@@ -21,10 +21,11 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher do
     with {:ok, session} <- get_session_with_company(session_id),
          {:ok, domain} <- extract_company_domain(session),
          {:ok, candidates} <- fetch_candidates(domain, session),
-         {:ok, saved_candidates} <- save_candidates(session, candidates) do
+         {:ok, saved_candidates} <- save_candidates(session, candidates),
+         {:ok, scored_candidates} <- score_candidates_if_roles_inferred(session_id) do
 
-      Logger.info("[PeopleDataFetcher] Found #{length(saved_candidates)} candidates for session #{session_id}")
-      {:ok, saved_candidates}
+      Logger.info("[PeopleDataFetcher] Found #{length(saved_candidates)} candidates for session #{session_id}, scored: #{length(scored_candidates || [])}")
+      {:ok, scored_candidates || saved_candidates}
     else
       {:error, :no_company_data} ->
         Logger.debug("[PeopleDataFetcher] No company data available for session #{session_id}")
@@ -298,5 +299,15 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher do
     )
 
     Repo.all(query)
+  end
+
+  # Private helper to score candidates after role inference
+  defp score_candidates_if_roles_inferred(session_id) do
+    # Check if we have inferred roles for this session
+    # If yes, run the candidate scorer
+    case PrismaticVisitorIntelligence.CandidateScorer.enrich_with_scores(session_id) do
+      {:ok, scored} -> {:ok, scored}
+      {:error, _} -> {:ok, nil}  # Don't fail if scoring fails
+    end
   end
 end

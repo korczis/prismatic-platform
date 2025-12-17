@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Router do
   alias PrismaticWeb.Plugs.CerApiAuth
   alias PrismaticWeb.Plugs.CerRateLimiter
   alias PrismaticWeb.Plugs.CORS
+  alias PrismaticWeb.Plugs.HawkeyeRateLimiter
   alias PrismaticWeb.Plugs.InputValidator
   alias PrismaticWeb.Plugs.RateLimiter
   alias PrismaticWeb.Plugs.RBAC
@@ -192,7 +193,7 @@ defmodule PrismaticWeb.Router do
     plug CORS
     plug :accepts, ["json"]
     plug PrismaticWeb.Plugs.ApiAuthPlug
-    plug PrismaticWeb.Plugs.HawkeyeRateLimiter, type: :visitor
+    plug HawkeyeRateLimiter, type: :visitor
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
@@ -201,7 +202,7 @@ defmodule PrismaticWeb.Router do
     plug RequestLogger
     plug CORS
     plug :accepts, ["json"]
-    plug PrismaticWeb.Plugs.HawkeyeRateLimiter, type: :beacon
+    plug HawkeyeRateLimiter, type: :beacon
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
@@ -1075,7 +1076,8 @@ defmodule PrismaticWeb.Router do
 
   # HAWKEYE-2 Beacon API routes (public but rate limited per domain - Issue #226 HAWKEYE-3)
   scope "/api/v1", PrismaticWeb.API do
-    pipe_through :hawkeye_beacon  # Rate limiting per domain
+    # Rate limiting per domain
+    pipe_through :hawkeye_beacon
 
     # JavaScript beacon script serving
     get "/beacon.js", BeaconController, :script
@@ -1093,7 +1095,8 @@ defmodule PrismaticWeb.Router do
 
   # HAWKEYE Visitor Intelligence API v1 - Protected with API key auth (Issue #226 HAWKEYE-3)
   scope "/api/v1/visitors", PrismaticWeb do
-    pipe_through :hawkeye_api  # API key auth + rate limiting
+    # API key auth + rate limiting
+    pipe_through :hawkeye_api
 
     # Session endpoints
     get "/sessions", VisitorIntelligenceApiController, :list_sessions
@@ -1123,17 +1126,21 @@ defmodule PrismaticWeb.Router do
 
   # HAWKEYE-6 Customer-Facing Visitor API - Protected with Bearer token auth
   scope "/api/v1", PrismaticWeb.API do
-    pipe_through :hawkeye_api  # API key auth + rate limiting
+    # API key auth + rate limiting
+    pipe_through :hawkeye_api
 
     # Customer-facing visitor endpoints with epistemic metadata
-    get "/visitors", VisitorsController, :index  # List recent visitors
-    get "/visitors/:session_id", VisitorsController, :show  # Get visitor profile with PII protection
+    # List recent visitors
+    get "/visitors", VisitorsController, :index
+    # Get visitor profile with PII protection
+    get "/visitors/:session_id", VisitorsController, :show
   end
 
   # Candidate API - People Intelligence Pipeline (Issues #179-182)
   # ARCHER SUPREME Implementation
   scope "/api/candidates", PrismaticWeb.API do
-    pipe_through :authenticated_api  # Requires API key authentication
+    # Requires API key authentication
+    pipe_through :authenticated_api
 
     # Candidate search and retrieval
     get "/search", CandidatesController, :search

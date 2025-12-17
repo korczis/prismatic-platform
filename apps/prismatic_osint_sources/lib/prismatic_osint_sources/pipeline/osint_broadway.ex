@@ -224,6 +224,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
   # Entity extraction helpers
   defp extract_emails(data) do
     text = data[:content] || ""
+
     Regex.scan(~r/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/, text)
     |> Enum.map(&List.first/1)
     |> Enum.uniq()
@@ -231,6 +232,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
 
   defp extract_domains(data) do
     text = data[:content] || ""
+
     Regex.scan(~r/(?:https?:\/\/)?(?:www\.)?([a-zA-Z0-9-]+\.[a-zA-Z]{2,})/, text)
     |> Enum.map(&List.last/1)
     |> Enum.uniq()
@@ -238,6 +240,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
 
   defp extract_ips(data) do
     text = data[:content] || ""
+
     Regex.scan(~r/\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b/, text)
     |> Enum.map(&List.first/1)
     |> Enum.uniq()
@@ -245,6 +248,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
 
   defp extract_social_handles(data) do
     text = data[:content] || ""
+
     %{
       twitter: Regex.scan(~r/@[a-zA-Z0-9_]{1,15}/, text) |> Enum.map(&List.first/1),
       github: Regex.scan(~r/github\.com\/([a-zA-Z0-9-]+)/, text) |> Enum.map(&List.last/1)

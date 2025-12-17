@@ -674,6 +674,7 @@ defmodule PrismaticWeb.VisitorChannel do
 
   defp store_company_identification(visitor_id, payload) do
     table = ensure_ets_table(:visitor_companies)
+
     company_data = %{
       visitor_id: visitor_id,
       company: payload["company"],
@@ -682,11 +683,13 @@ defmodule PrismaticWeb.VisitorChannel do
       identified_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: payload["metadata"]
     }
+
     :ets.insert(table, {visitor_id, company_data})
   end
 
   defp store_role_inference(visitor_id, payload) do
     table = ensure_ets_table(:visitor_roles)
+
     role_data = %{
       visitor_id: visitor_id,
       role: payload["role"],
@@ -695,11 +698,13 @@ defmodule PrismaticWeb.VisitorChannel do
       inferred_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: payload["metadata"]
     }
+
     :ets.insert(table, {visitor_id, role_data})
   end
 
   defp store_discovered_candidates(visitor_id, payload) do
     table = ensure_ets_table(:visitor_candidates)
+
     candidates_data = %{
       visitor_id: visitor_id,
       candidates: payload["candidates"],
@@ -707,11 +712,13 @@ defmodule PrismaticWeb.VisitorChannel do
       discovered_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: payload["metadata"]
     }
+
     :ets.insert(table, {visitor_id, candidates_data})
   end
 
   defp store_shortlist(visitor_id, payload) do
     table = ensure_ets_table(:visitor_shortlists)
+
     shortlist_data = %{
       visitor_id: visitor_id,
       shortlist: payload["shortlist"],
@@ -719,6 +726,7 @@ defmodule PrismaticWeb.VisitorChannel do
       generated_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: payload["metadata"]
     }
+
     :ets.insert(table, {visitor_id, shortlist_data})
   end
 
@@ -898,11 +906,12 @@ defmodule PrismaticWeb.VisitorChannel do
     cond do
       # Check for rapid navigation pattern (bot-like)
       event.type == "pageview" and is_rapid_navigation?(event) ->
-        %{patterns |
-          is_significant: true,
-          type: "rapid_navigation",
-          confidence: 0.85,
-          details: %{speed: "high", behavior: "automated"}
+        %{
+          patterns
+          | is_significant: true,
+            type: "rapid_navigation",
+            confidence: 0.85,
+            details: %{speed: "high", behavior: "automated"}
         }
 
       # Deep engagement pattern handled by is_rapid_navigation? above
@@ -910,11 +919,12 @@ defmodule PrismaticWeb.VisitorChannel do
 
       # Check for conversion funnel pattern
       is_funnel_progression?(event) ->
-        %{patterns |
-          is_significant: true,
-          type: "funnel_progression",
-          confidence: 0.90,
-          details: %{stage: detect_funnel_stage(event)}
+        %{
+          patterns
+          | is_significant: true,
+            type: "funnel_progression",
+            confidence: 0.90,
+            details: %{stage: detect_funnel_stage(event)}
         }
 
       true ->
@@ -963,8 +973,6 @@ defmodule PrismaticWeb.VisitorChannel do
         true ->
           nil
       end
-    else
-      nil
     end
   end
 
@@ -1009,8 +1017,6 @@ defmodule PrismaticWeb.VisitorChannel do
         true ->
           nil
       end
-    else
-      nil
     end
   end
 
@@ -1021,16 +1027,17 @@ defmodule PrismaticWeb.VisitorChannel do
 
     # Get recent pageviews
     recent_events =
-      :ets.select(table, [
-        {{{visitor_id, :_}, :"$1"},
-         [{:"=:=", {:map_get, :type, :"$1"}, "pageview"}],
-         [:"$1"]}
+      table
+      |> :ets.select([
+        {{{visitor_id, :_}, :"$1"}, [{:"=:=", {:map_get, :type, :"$1"}, "pageview"}], [:"$1"]}
       ])
-      |> Enum.take(-5)  # Last 5 pageviews
+      # Last 5 pageviews
+      |> Enum.take(-5)
 
     if length(recent_events) >= 3 do
       # Calculate average time between pageviews
       timestamps = Enum.map(recent_events, & &1.timestamp)
+
       time_diffs =
         timestamps
         |> Enum.chunk_every(2, 1, :discard)
@@ -1038,11 +1045,12 @@ defmodule PrismaticWeb.VisitorChannel do
           DateTime.diff(t2, t1, :second)
         end)
 
-      avg_time = if length(time_diffs) > 0 do
-        Enum.sum(time_diffs) / length(time_diffs)
-      else
-        999
-      end
+      avg_time =
+        if length(time_diffs) > 0 do
+          Enum.sum(time_diffs) / length(time_diffs)
+        else
+          999
+        end
 
       # Less than 2 seconds average indicates rapid navigation
       avg_time < 2

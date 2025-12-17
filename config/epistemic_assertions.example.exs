@@ -10,7 +10,8 @@
 # config/dev.exs
 config :prismatic_visitor_intelligence, :epistemic_assertions,
   enabled: true,
-  mode: :strict  # Raises EpistemicAssertionError on violations
+  # Raises EpistemicAssertionError on violations
+  mode: :strict
 
 # ============================================================================
 # Test Environment - Strict Mode
@@ -21,7 +22,8 @@ config :prismatic_visitor_intelligence, :epistemic_assertions,
 # config/test.exs
 config :prismatic_visitor_intelligence, :epistemic_assertions,
   enabled: true,
-  mode: :strict  # Raises EpistemicAssertionError on violations
+  # Raises EpistemicAssertionError on violations
+  mode: :strict
 
 # ============================================================================
 # Staging Environment - Warning Mode
@@ -32,7 +34,8 @@ config :prismatic_visitor_intelligence, :epistemic_assertions,
 # config/staging.exs
 config :prismatic_visitor_intelligence, :epistemic_assertions,
   enabled: true,
-  mode: :warning  # Logs violations, continues execution
+  # Logs violations, continues execution
+  mode: :warning
 
 # ============================================================================
 # Production Environment - Sampled Mode
@@ -43,14 +46,17 @@ config :prismatic_visitor_intelligence, :epistemic_assertions,
 # config/prod.exs
 config :prismatic_visitor_intelligence, :epistemic_assertions,
   enabled: true,
-  mode: :sampled,    # Only check sampled requests
-  sample_rate: 0.01  # 1% of requests (adjustable based on traffic)
+  # Only check sampled requests
+  mode: :sampled,
+  # 1% of requests (adjustable based on traffic)
+  sample_rate: 0.01
 
 # Higher sample rate for critical paths (optional)
 config :prismatic_visitor_intelligence, :epistemic_assertions_critical,
   enabled: true,
   mode: :sampled,
-  sample_rate: 0.10  # 10% of requests for critical endpoints
+  # 10% of requests for critical endpoints
+  sample_rate: 0.10
 
 # ============================================================================
 # Production Environment - Silent Mode (Alternative)
@@ -60,7 +66,8 @@ config :prismatic_visitor_intelligence, :epistemic_assertions_critical,
 # config/prod.exs
 config :prismatic_visitor_intelligence, :epistemic_assertions,
   enabled: true,
-  mode: :silent  # No logs, only telemetry events
+  # No logs, only telemetry events
+  mode: :silent
 
 # ============================================================================
 # Disabled Mode
@@ -68,8 +75,7 @@ config :prismatic_visitor_intelligence, :epistemic_assertions,
 # Completely disable assertions (not recommended except for debugging).
 
 # config/prod.exs  # Only if absolutely necessary
-config :prismatic_visitor_intelligence, :epistemic_assertions,
-  enabled: false
+config :prismatic_visitor_intelligence, :epistemic_assertions, enabled: false
 
 # ============================================================================
 # Telemetry Integration
@@ -78,6 +84,7 @@ config :prismatic_visitor_intelligence, :epistemic_assertions,
 
 # config/prod.exs or lib/prismatic_application.ex
 defmodule Prismatic.Telemetry do
+  @moduledoc false
   def setup_epistemic_monitoring do
     :telemetry.attach_many(
       "epistemic-assertion-monitoring",
@@ -137,6 +144,7 @@ Prismatic.Telemetry.setup_epistemic_monitoring()
 
 # In telemetry.ex or prometheus_exporter.ex
 defmodule Prismatic.PrometheusMetrics do
+  @moduledoc false
   use Prometheus.Metric
 
   def setup_epistemic_metrics do
@@ -223,7 +231,7 @@ defmodule Prismatic.EpistemicAssertionController do
     )
 
     # Schedule sample rate adjustments every 5 minutes
-    :timer.send_interval(:timer.minutes(5), self(), :adjust_sample_rate)
+    :timer.send_interval(to_timeout(minute: 5), self(), :adjust_sample_rate)
 
     {:ok, state}
   end
@@ -232,19 +240,20 @@ defmodule Prismatic.EpistemicAssertionController do
     # Get violation rate from telemetry
     violation_rate = get_recent_violation_rate()
 
-    new_sample_rate = cond do
-      # High violation rate: increase sampling
-      violation_rate > 0.05 ->
-        0.10
+    new_sample_rate =
+      cond do
+        # High violation rate: increase sampling
+        violation_rate > 0.05 ->
+          0.10
 
-      # Medium violation rate: baseline sampling
-      violation_rate > 0.01 ->
-        0.05
+        # Medium violation rate: baseline sampling
+        violation_rate > 0.01 ->
+          0.05
 
-      # Low violation rate: reduce sampling
-      true ->
-        0.01
-    end
+        # Low violation rate: reduce sampling
+        true ->
+          0.01
+      end
 
     current_config = Application.get_env(:prismatic_visitor_intelligence, :epistemic_assertions)
 
@@ -262,7 +271,8 @@ defmodule Prismatic.EpistemicAssertionController do
   defp get_recent_violation_rate do
     # Query telemetry metrics for last 5 minutes
     # Return violation_count / total_checks
-    0.01  # Placeholder
+    # Placeholder
+    0.01
   end
 end
 
@@ -279,6 +289,7 @@ children = [
 
 # In monitoring setup (DataDog, New Relic, etc.)
 defmodule Prismatic.Alerting do
+  @moduledoc false
   def setup_epistemic_alerts do
     # DataDog statsd integration
     :telemetry.attach(

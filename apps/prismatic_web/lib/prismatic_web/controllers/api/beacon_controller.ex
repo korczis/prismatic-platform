@@ -12,9 +12,10 @@ defmodule PrismaticWeb.API.BeaconController do
   """
 
   use PrismaticWeb, :controller
-  require Logger
 
   alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
+
+  require Logger
 
   # Action for POST /api/v1/beacon
   @doc """
@@ -119,7 +120,7 @@ defmodule PrismaticWeb.API.BeaconController do
       %{
         "session_id" => params["sid"] || generate_session_id(),
         "page_url" => params["url"] || get_referer(conn),
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
         "event_type" => "pixel",
         "referrer" => params["ref"] || get_referer(conn)
       }
@@ -184,7 +185,7 @@ defmodule PrismaticWeb.API.BeaconController do
   defp ensure_timestamp(params) do
     case Map.get(params, "timestamp") do
       nil ->
-        Map.put(params, "timestamp", DateTime.utc_now() |> DateTime.to_iso8601())
+        Map.put(params, "timestamp", DateTime.to_iso8601(DateTime.utc_now()))
 
       timestamp when is_binary(timestamp) ->
         # Validate and normalize timestamp format
@@ -193,11 +194,11 @@ defmodule PrismaticWeb.API.BeaconController do
             Map.put(params, "timestamp", DateTime.to_iso8601(dt))
 
           _ ->
-            Map.put(params, "timestamp", DateTime.utc_now() |> DateTime.to_iso8601())
+            Map.put(params, "timestamp", DateTime.to_iso8601(DateTime.utc_now()))
         end
 
       _ ->
-        Map.put(params, "timestamp", DateTime.utc_now() |> DateTime.to_iso8601())
+        Map.put(params, "timestamp", DateTime.to_iso8601(DateTime.utc_now()))
     end
   end
 
@@ -261,9 +262,9 @@ defmodule PrismaticWeb.API.BeaconController do
     # Add server-side collected metadata
     params
     |> Map.put("ip_address", get_client_ip(conn))
-    |> Map.put("server_timestamp", DateTime.utc_now() |> DateTime.to_iso8601())
-    |> Map.put_new("user_agent", get_req_header(conn, "user-agent") |> List.first())
-    |> Map.put("origin", get_req_header(conn, "origin") |> List.first())
+    |> Map.put("server_timestamp", DateTime.to_iso8601(DateTime.utc_now()))
+    |> Map.put_new("user_agent", conn |> get_req_header("user-agent") |> List.first())
+    |> Map.put("origin", conn |> get_req_header("origin") |> List.first())
   end
 
   defp add_event_id(params) do
@@ -407,11 +408,13 @@ defmodule PrismaticWeb.API.BeaconController do
   defp get_client_ip(conn) do
     # Check for forwarded IP headers (in order of preference)
     forwarded_for =
-      get_req_header(conn, "x-forwarded-for")
+      conn
+      |> get_req_header("x-forwarded-for")
       |> List.first()
 
     real_ip =
-      get_req_header(conn, "x-real-ip")
+      conn
+      |> get_req_header("x-real-ip")
       |> List.first()
 
     # Parse the first IP from x-forwarded-for if present
@@ -439,7 +442,7 @@ defmodule PrismaticWeb.API.BeaconController do
   end
 
   defp get_referer(conn) do
-    get_req_header(conn, "referer") |> List.first()
+    conn |> get_req_header("referer") |> List.first()
   end
 
   defp generate_event_id do

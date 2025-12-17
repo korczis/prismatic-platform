@@ -51,14 +51,12 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   use PrismaticWeb, :controller
 
   alias Prismatic.VisitorIntelligence
-  alias PrismaticVisitorIntelligence.{
-    Heuristics.RoleHypothesisEngine,
-    Features.IntentExtractor,
-    Features.TimingExtractor,
-    Enrichment.IPInfoClient
-  }
   alias PrismaticVisitorIntelligence.Cache.SimpleAPI, as: Cache
+  alias PrismaticVisitorIntelligence.Enrichment.IPInfoClient
+  alias PrismaticVisitorIntelligence.Features.IntentExtractor
+  alias PrismaticVisitorIntelligence.Features.TimingExtractor
   alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
 
   require Logger
 
@@ -70,9 +68,9 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   @max_page_size 500
 
   # Cache TTLs
-  @visitor_profile_ttl :timer.hours(1)
-  @analytics_ttl :timer.minutes(1)
-  @company_data_ttl :timer.minutes(15)
+  @visitor_profile_ttl to_timeout(hour: 1)
+  @analytics_ttl to_timeout(minute: 1)
+  @company_data_ttl to_timeout(minute: 15)
 
   # ============================================================================
   # Session Endpoints
@@ -128,12 +126,13 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
 
       session ->
         # Enrich with all intelligence features
-        enriched_session = session
-        |> enrich_with_role_inference()
-        |> enrich_with_intent_analysis()
-        |> enrich_with_timing_patterns()
-        |> enrich_with_company_data()
-        |> enrich_with_recommendations()
+        enriched_session =
+          session
+          |> enrich_with_role_inference()
+          |> enrich_with_intent_analysis()
+          |> enrich_with_timing_patterns()
+          |> enrich_with_company_data()
+          |> enrich_with_recommendations()
 
         conn
         |> put_status(:ok)
@@ -165,16 +164,17 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     # Check cache first
     cache_key = "visitor_profile:#{fingerprint}"
 
-    profile = case Cache.get(cache_key) do
-      {:ok, cached_profile} ->
-        cached_profile
+    profile =
+      case Cache.get(cache_key) do
+        {:ok, cached_profile} ->
+          cached_profile
 
-      {:error, :not_found} ->
-        # Build comprehensive profile
-        profile = build_visitor_profile(fingerprint)
-        Cache.put(cache_key, profile, ttl: @visitor_profile_ttl)
-        profile
-    end
+        {:error, :not_found} ->
+          # Build comprehensive profile
+          profile = build_visitor_profile(fingerprint)
+          Cache.put(cache_key, profile, ttl: @visitor_profile_ttl)
+          profile
+      end
 
     conn
     |> put_status(:ok)
@@ -197,32 +197,36 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   def get_company_visitors(conn, %{"domain" => domain}) do
     cache_key = "company_visitors:#{domain}"
 
-    visitors = case Cache.get(cache_key) do
-      {:ok, cached} -> cached
-      {:error, :not_found} ->
-        # Get all sessions for this company
-        sessions = VisitorIntelligence.list_sessions_by_company(domain, limit: 100)
+    visitors =
+      case Cache.get(cache_key) do
+        {:ok, cached} ->
+          cached
 
-        # Group by visitor and enrich
-        visitors = sessions
-        |> Enum.group_by(& &1.fingerprint)
-        |> Enum.map(fn {fingerprint, visitor_sessions} ->
-          %{
-            fingerprint: fingerprint,
-            first_seen: Enum.min_by(visitor_sessions, & &1.first_seen_at).first_seen_at,
-            last_seen: Enum.max_by(visitor_sessions, & &1.last_activity_at).last_activity_at,
-            total_sessions: length(visitor_sessions),
-            total_page_views: Enum.sum(Enum.map(visitor_sessions, & &1.page_views)),
-            avg_engagement_score: calculate_avg_score(visitor_sessions, :engagement_score),
-            avg_intent_score: calculate_avg_score(visitor_sessions, :intent_score),
-            roles_identified: extract_unique_roles(visitor_sessions),
-            key_pages_visited: extract_key_pages(visitor_sessions)
-          }
-        end)
+        {:error, :not_found} ->
+          # Get all sessions for this company
+          sessions = VisitorIntelligence.list_sessions_by_company(domain, limit: 100)
 
-        Cache.put(cache_key, visitors, ttl: @company_data_ttl)
-        visitors
-    end
+          # Group by visitor and enrich
+          visitors =
+            sessions
+            |> Enum.group_by(& &1.fingerprint)
+            |> Enum.map(fn {fingerprint, visitor_sessions} ->
+              %{
+                fingerprint: fingerprint,
+                first_seen: Enum.min_by(visitor_sessions, & &1.first_seen_at).first_seen_at,
+                last_seen: Enum.max_by(visitor_sessions, & &1.last_activity_at).last_activity_at,
+                total_sessions: length(visitor_sessions),
+                total_page_views: Enum.sum(Enum.map(visitor_sessions, & &1.page_views)),
+                avg_engagement_score: calculate_avg_score(visitor_sessions, :engagement_score),
+                avg_intent_score: calculate_avg_score(visitor_sessions, :intent_score),
+                roles_identified: extract_unique_roles(visitor_sessions),
+                key_pages_visited: extract_key_pages(visitor_sessions)
+              }
+            end)
+
+          Cache.put(cache_key, visitors, ttl: @company_data_ttl)
+          visitors
+      end
 
     conn
     |> put_status(:ok)
@@ -251,25 +255,29 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     # Use short cache for real-time data
     cache_key = "analytics:#{inspect(params)}"
 
-    analytics = case Cache.get(cache_key) do
-      {:ok, cached} -> cached
-      {:error, :not_found} ->
-        analytics = VisitorIntelligence.get_realtime_analytics()
+    analytics =
+      case Cache.get(cache_key) do
+        {:ok, cached} ->
+          cached
 
-        # Enhance with additional metrics
-        enhanced = Map.merge(analytics, %{
-          traffic_sources: get_traffic_distribution(),
-          device_breakdown: get_device_breakdown(),
-          geographic_distribution: get_geographic_distribution(),
-          intent_distribution: get_intent_distribution(),
-          role_distribution: get_role_distribution(),
-          top_companies: get_top_companies(10),
-          conversion_funnel: get_conversion_funnel()
-        })
+        {:error, :not_found} ->
+          analytics = VisitorIntelligence.get_realtime_analytics()
 
-        Cache.put(cache_key, enhanced, ttl: @analytics_ttl)
-        enhanced
-    end
+          # Enhance with additional metrics
+          enhanced =
+            Map.merge(analytics, %{
+              traffic_sources: get_traffic_distribution(),
+              device_breakdown: get_device_breakdown(),
+              geographic_distribution: get_geographic_distribution(),
+              intent_distribution: get_intent_distribution(),
+              role_distribution: get_role_distribution(),
+              top_companies: get_top_companies(10),
+              conversion_funnel: get_conversion_funnel()
+            })
+
+          Cache.put(cache_key, enhanced, ttl: @analytics_ttl)
+          enhanced
+      end
 
     conn
     |> put_status(:ok)
@@ -294,18 +302,20 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     min_intent = get_float_param(params, "min_intent", 0.7)
     limit = get_int_param(params, "limit", 25)
 
-    visitors = VisitorIntelligence.list_high_intent_visitors(
-      min_intent: min_intent,
-      limit: limit
-    )
+    visitors =
+      VisitorIntelligence.list_high_intent_visitors(
+        min_intent: min_intent,
+        limit: limit
+      )
 
     # Enrich with sales intelligence
-    enriched = Enum.map(visitors, fn visitor ->
-      visitor
-      |> Map.put(:sales_insights, generate_sales_insights(visitor))
-      |> Map.put(:recommended_actions, generate_sales_actions(visitor))
-      |> Map.put(:contact_priority, calculate_contact_priority(visitor))
-    end)
+    enriched =
+      Enum.map(visitors, fn visitor ->
+        visitor
+        |> Map.put(:sales_insights, generate_sales_insights(visitor))
+        |> Map.put(:recommended_actions, generate_sales_actions(visitor))
+        |> Map.put(:contact_priority, calculate_contact_priority(visitor))
+      end)
 
     conn
     |> put_status(:ok)
@@ -351,18 +361,21 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     page_size = get_int_param(params, "page_size", @default_page_size)
 
     # Perform multi-dimensional search
-    results = VisitorIntelligence.search_visitors(query, filters)
-    |> apply_sorting(sort_by, query)
-    |> paginate_results(page, page_size)
+    results =
+      query
+      |> VisitorIntelligence.search_visitors(filters)
+      |> apply_sorting(sort_by, query)
+      |> paginate_results(page, page_size)
 
     # Apply requested enrichments
-    enriched_results = if Enum.empty?(include) do
-      results.entries
-    else
-      Enum.map(results.entries, fn result ->
-        apply_includes(result, include)
-      end)
-    end
+    enriched_results =
+      if Enum.empty?(include) do
+        results.entries
+      else
+        Enum.map(results.entries, fn result ->
+          apply_includes(result, include)
+        end)
+      end
 
     conn
     |> put_status(:ok)
@@ -650,9 +663,10 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     total_pages = div(total_count + page_size - 1, page_size)
     offset = (page - 1) * page_size
 
-    entries = items
-    |> Enum.drop(offset)
-    |> Enum.take(page_size)
+    entries =
+      items
+      |> Enum.drop(offset)
+      |> Enum.take(page_size)
 
     %{
       entries: entries,
@@ -753,8 +767,6 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   defp format_coordinates(session) do
     if session.latitude && session.longitude do
       %{lat: session.latitude, lng: session.longitude}
-    else
-      nil
     end
   end
 
@@ -768,8 +780,6 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
         revenue_range: session.company_revenue_range,
         confidence: session.company_confidence
       }
-    else
-      nil
     end
   end
 
@@ -883,9 +893,10 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   defp categorize_engagement(_score), do: "low_engagement"
 
   defp calculate_avg_score(sessions, field) do
-    scores = sessions
-    |> Enum.map(&Map.get(&1, field))
-    |> Enum.reject(&is_nil/1)
+    scores =
+      sessions
+      |> Enum.map(&Map.get(&1, field))
+      |> Enum.reject(&is_nil/1)
 
     if Enum.empty?(scores) do
       nil
@@ -909,20 +920,20 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   defp calculate_conversion_probability(_features), do: 0.0
   defp estimate_decision_timeline(_features), do: "30-60 days"
   defp generate_timing_insights(_features), do: []
-  defp check_database_health(), do: "healthy"
-  defp check_cache_health(), do: "healthy"
-  defp check_pipeline_health(), do: "healthy"
-  defp check_ipinfo_health(), do: "healthy"
-  defp get_active_session_count(), do: :rand.uniform(100)
-  defp get_api_request_rate(), do: :rand.uniform(1000)
-  defp get_avg_response_time(), do: :rand.uniform(200)
-  defp get_traffic_distribution(), do: %{direct: 40, organic: 35, paid: 25}
-  defp get_device_breakdown(), do: %{desktop: 65, mobile: 30, tablet: 5}
-  defp get_geographic_distribution(), do: %{us: 45, eu: 35, asia: 20}
-  defp get_intent_distribution(), do: %{hot: 15, warm: 25, cool: 35, cold: 25}
-  defp get_role_distribution(), do: %{executive: 20, manager: 35, ic: 45}
+  defp check_database_health, do: "healthy"
+  defp check_cache_health, do: "healthy"
+  defp check_pipeline_health, do: "healthy"
+  defp check_ipinfo_health, do: "healthy"
+  defp get_active_session_count, do: :rand.uniform(100)
+  defp get_api_request_rate, do: :rand.uniform(1000)
+  defp get_avg_response_time, do: :rand.uniform(200)
+  defp get_traffic_distribution, do: %{direct: 40, organic: 35, paid: 25}
+  defp get_device_breakdown, do: %{desktop: 65, mobile: 30, tablet: 5}
+  defp get_geographic_distribution, do: %{us: 45, eu: 35, asia: 20}
+  defp get_intent_distribution, do: %{hot: 15, warm: 25, cool: 35, cold: 25}
+  defp get_role_distribution, do: %{executive: 20, manager: 35, ic: 45}
   defp get_top_companies(limit), do: Enum.take(["acme.com", "example.com"], limit)
-  defp get_conversion_funnel(), do: %{awareness: 100, consideration: 45, decision: 15, purchase: 5}
+  defp get_conversion_funnel, do: %{awareness: 100, consideration: 45, decision: 15, purchase: 5}
   defp apply_sorting(results, _sort_by, _query), do: results
   defp apply_includes(result, _includes), do: result
   defp generate_sales_insights(_visitor), do: %{potential: "high", timing: "good"}
@@ -936,8 +947,11 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   defp get_last_seen([]), do: nil
   defp get_last_seen(sessions), do: Enum.max_by(sessions, & &1.last_activity_at).last_activity_at
   defp sum_page_views(sessions), do: Enum.sum(Enum.map(sessions, & &1.page_views))
-  defp sum_duration(sessions), do: Enum.sum(Enum.map(sessions, & (&1.duration_ms || 0)))
-  defp extract_companies(sessions), do: sessions |> Enum.map(& &1.company_domain) |> Enum.uniq() |> Enum.reject(&is_nil/1)
+  defp sum_duration(sessions), do: Enum.sum(Enum.map(sessions, &(&1.duration_ms || 0)))
+
+  defp extract_companies(sessions),
+    do: sessions |> Enum.map(& &1.company_domain) |> Enum.uniq() |> Enum.reject(&is_nil/1)
+
   defp aggregate_roles(_sessions), do: []
   defp identify_key_interests(_sessions), do: []
   defp find_conversion_events(_sessions), do: []

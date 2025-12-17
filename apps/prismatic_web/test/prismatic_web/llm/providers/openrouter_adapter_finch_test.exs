@@ -117,6 +117,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
         {:error, error} ->
           # Log for debugging but don't fail - network issues are expected in CI
           require Logger
+
           Logger.debug("Integration test error (expected in CI): #{inspect(error)}")
           assert true
       end

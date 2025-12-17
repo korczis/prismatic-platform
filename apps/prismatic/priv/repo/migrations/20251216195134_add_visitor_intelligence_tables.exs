@@ -179,8 +179,11 @@ defmodule Prismatic.Repo.Migrations.AddVisitorIntelligenceTables do
 
     # Add comments for documentation
     execute "COMMENT ON TABLE visitor_sessions IS 'Visitor session data with 30-day retention policy';"
+
     execute "COMMENT ON TABLE visitor_events IS 'Visitor event stream with 30-day retention policy';"
+
     execute "COMMENT ON TABLE visitor_candidates IS 'Identified visitor candidates with SafeCandidate epistemic confidence';"
+
     execute "COMMENT ON TABLE visitor_inferences IS 'Behavioral inferences with EpistemicGuard thresholds';"
   end
 

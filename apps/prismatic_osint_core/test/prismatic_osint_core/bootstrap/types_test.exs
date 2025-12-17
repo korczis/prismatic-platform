@@ -26,6 +26,7 @@ defmodule PrismaticOsintCore.Bootstrap.TypesTest do
         :manual,
         :system
       ]
+
       assert is_list(valid_methods)
     end
 
@@ -38,6 +39,7 @@ defmodule PrismaticOsintCore.Bootstrap.TypesTest do
         :noisy_collectors,
         :glue
       ]
+
       assert is_list(valid_categories)
     end
 
@@ -49,6 +51,7 @@ defmodule PrismaticOsintCore.Bootstrap.TypesTest do
         :manual_required,
         :unavailable
       ]
+
       assert is_list(valid_statuses)
     end
   end

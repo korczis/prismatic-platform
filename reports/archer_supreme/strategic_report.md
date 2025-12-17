@@ -1,11 +1,9 @@
 # Strategic Report
 
-## ListTest
+## Test
 
-**Summary:** ListSummary
+**Summary:** Test
 
 ## Actions
 
-- Item1
-- Item2
-- Item3
+- Action1

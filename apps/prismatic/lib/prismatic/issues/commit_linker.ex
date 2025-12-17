@@ -328,7 +328,8 @@ defmodule Prismatic.Issues.CommitLinker do
       total_links: length(links),
       valid_bidirectional_links: length(valid_links),
       orphaned_links: length(orphaned_links),
-      integrity_score: if(not Enum.empty?(links), do: length(valid_links) / length(links), else: 1.0),
+      integrity_score:
+        if(not Enum.empty?(links), do: length(valid_links) / length(links), else: 1.0),
       orphaned_details: Enum.take(orphaned_links, 10)
     }
 
@@ -413,7 +414,9 @@ defmodule Prismatic.Issues.CommitLinker do
         {:noreply, %{state | stats: new_stats}}
 
       {:error, reason} ->
-        Logger.warning("[CommitLinker] Failed to load GitLab issues: #{inspect(reason)}, continuing without issue cache")
+        Logger.warning(
+          "[CommitLinker] Failed to load GitLab issues: #{inspect(reason)}, continuing without issue cache"
+        )
 
         new_stats = %{
           total_commits: length(commits),
@@ -504,15 +507,22 @@ defmodule Prismatic.Issues.CommitLinker do
       e in ErlangError ->
         case e.original do
           :enoent ->
-            Logger.info("[CommitLinker] Git not available (production Docker environment), skipping commit loading")
+            Logger.info(
+              "[CommitLinker] Git not available (production Docker environment), skipping commit loading"
+            )
+
             []
+
           _ ->
             Logger.warning("[CommitLinker] Error loading commits: #{inspect(e)}")
             []
         end
     catch
       :error, :enoent ->
-        Logger.info("[CommitLinker] Git not available (production Docker environment), skipping commit loading")
+        Logger.info(
+          "[CommitLinker] Git not available (production Docker environment), skipping commit loading"
+        )
+
         []
     end
   end

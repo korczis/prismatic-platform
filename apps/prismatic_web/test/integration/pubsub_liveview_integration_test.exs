@@ -9,17 +9,16 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
   use PrismaticWeb.ConnCase, async: false
   use Phoenix.LiveViewTest
 
-  import Phoenix.LiveViewTest
   import ExUnit.CaptureLog
+  import Phoenix.LiveViewTest
 
   alias Phoenix.PubSub
+  alias Phoenix.PubSub.Local
   alias Prismatic.Repo
-  alias PrismaticVisitorIntelligence.{
-    Schemas.Visitor,
-    Schemas.Session,
-    Schemas.Event,
-    Schemas.Customer
-  }
+  alias PrismaticVisitorIntelligence.Schemas.Customer
+  alias PrismaticVisitorIntelligence.Schemas.Event
+  alias PrismaticVisitorIntelligence.Schemas.Session
+  alias PrismaticVisitorIntelligence.Schemas.Visitor
 
   @pubsub PrismaticWeb.PubSub
 
@@ -36,10 +35,12 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
 
     # Create authenticated connection
     conn = build_conn()
-    conn = Phoenix.ConnTest.init_test_session(conn, %{
-      customer_id: customer.id,
-      authenticated: true
-    })
+
+    conn =
+      Phoenix.ConnTest.init_test_session(conn, %{
+        customer_id: customer.id,
+        authenticated: true
+      })
 
     on_exit(fn ->
       # Cleanup
@@ -64,7 +65,7 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
       # Verify LiveView process is subscribed to correct topic
-      topics = Registry.keys(Phoenix.PubSub.Local, view.pid)
+      topics = Registry.keys(Local, view.pid)
       assert "visitors:#{customer.id}" in topics
     end
 
@@ -89,7 +90,7 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       view_pid = view.pid
 
       # Verify subscription exists
-      topics_before = Registry.keys(Phoenix.PubSub.Local, view_pid)
+      topics_before = Registry.keys(Local, view_pid)
       assert "visitors:#{customer.id}" in topics_before
 
       # Terminate LiveView
@@ -98,7 +99,7 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
 
       # Verify process and subscription are gone
       refute Process.alive?(view_pid)
-      assert Registry.keys(Phoenix.PubSub.Local, view_pid) == []
+      assert Registry.keys(Local, view_pid) == []
     end
 
     test "customer isolation - LiveView only receives own customer's events", %{conn: conn, customer: customer} do
@@ -108,12 +109,10 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
       # Broadcast to our customer
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:new_visitor, %{visitor_id: "our_visitor"}})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:new_visitor, %{visitor_id: "our_visitor"}})
 
       # Broadcast to other customer
-      PubSub.broadcast(@pubsub, "visitors:#{other_customer.id}",
-        {:new_visitor, %{visitor_id: "their_visitor"}})
+      PubSub.broadcast(@pubsub, "visitors:#{other_customer.id}", {:new_visitor, %{visitor_id: "their_visitor"}})
 
       Process.sleep(100)
 
@@ -181,8 +180,7 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       initial_active = extract_metric(view, "active-now")
 
       # Broadcast visitor becoming active
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:visitor_active, %{visitor_id: visitor.visitor_id}})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:visitor_active, %{visitor_id: visitor.visitor_id}})
 
       Process.sleep(100)
 
@@ -191,7 +189,7 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       assert new_active == initial_active + 1
 
       # Visual indicator should update
-      visitor_element = view |> element("#visitor-#{visitor.visitor_id}")
+      visitor_element = element(view, "#visitor-#{visitor.visitor_id}")
       assert render(visitor_element) =~ "active"
     end
 
@@ -200,13 +198,11 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
 
       # Create and activate a visitor
       visitor_id = "status_test_visitor"
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:new_visitor, %{visitor_id: visitor_id}})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:new_visitor, %{visitor_id: visitor_id}})
 
       Process.sleep(50)
 
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:visitor_active, %{visitor_id: visitor_id}})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:visitor_active, %{visitor_id: visitor_id}})
 
       Process.sleep(50)
 
@@ -214,13 +210,12 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       assert render(view) =~ "active"
 
       # Send inactive event
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:visitor_inactive, %{visitor_id: visitor_id}})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:visitor_inactive, %{visitor_id: visitor_id}})
 
       Process.sleep(100)
 
       # Should no longer be active
-      visitor_element = view |> element("#visitor-#{visitor_id}")
+      visitor_element = element(view, "#visitor-#{visitor_id}")
       refute render(visitor_element) =~ "active"
     end
 
@@ -245,8 +240,7 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
         }
       }
 
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:enrichment_complete, enrichment_data})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:enrichment_complete, enrichment_data})
 
       Process.sleep(100)
 
@@ -257,7 +251,7 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       assert html =~ "CTO"
 
       # Should show enrichment indicator
-      visitor_element = view |> element("#visitor-#{visitor.visitor_id}")
+      visitor_element = element(view, "#visitor-#{visitor.visitor_id}")
       assert render(visitor_element) =~ "enriched"
     end
 
@@ -273,8 +267,7 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
         engagement_score: 98
       }
 
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:high_value_visitor, high_value})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:high_value_visitor, high_value})
 
       Process.sleep(100)
 
@@ -304,7 +297,8 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       assert extract_metric(view, "total-visitors") == 150
       assert extract_metric(view, "active-now") == 12
       assert render(view) =~ "3.5%"
-      assert render(view) =~ "4:05"  # 245 seconds formatted
+      # 245 seconds formatted
+      assert render(view) =~ "4:05"
     end
   end
 
@@ -313,16 +307,16 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
       # Send batch update
-      batch_visitors = for i <- 1..50 do
-        %{
-          visitor_id: "batch_visitor_#{i}",
-          company_name: "Batch Co #{i}",
-          first_seen: DateTime.utc_now()
-        }
-      end
+      batch_visitors =
+        for i <- 1..50 do
+          %{
+            visitor_id: "batch_visitor_#{i}",
+            company_name: "Batch Co #{i}",
+            first_seen: DateTime.utc_now()
+          }
+        end
 
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:batch_update, %{visitors: batch_visitors}})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:batch_update, %{visitors: batch_visitors}})
 
       Process.sleep(200)
 
@@ -337,11 +331,15 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
 
       # Send many rapid updates for same visitor
       for i <- 1..100 do
-        PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-          {:visitor_update, %{
-            visitor_id: "rapid_visitor",
-            page_views: i
-          }})
+        PubSub.broadcast(
+          @pubsub,
+          "visitors:#{customer.id}",
+          {:visitor_update,
+           %{
+             visitor_id: "rapid_visitor",
+             page_views: i
+           }}
+        )
       end
 
       Process.sleep(500)
@@ -349,7 +347,8 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       # Should only render final state (not 100 intermediate states)
       html = render(view)
       assert html =~ "rapid_visitor"
-      assert html =~ "100"  # Final page view count
+      # Final page view count
+      assert html =~ "100"
 
       # Check that we didn't render 100 times
       # (This is implicit - if we had, the test would be much slower)
@@ -363,7 +362,8 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
 
       # Send overlapping batch updates
       batch1 = for i <- 1..25, do: %{visitor_id: "batch1_#{i}"}
-      batch2 = for i <- 20..45, do: %{visitor_id: "batch1_#{i}"}  # Overlaps with batch1
+      # Overlaps with batch1
+      batch2 = for i <- 20..45, do: %{visitor_id: "batch1_#{i}"}
 
       PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:batch_new_visitors, batch1})
       Process.sleep(50)
@@ -397,11 +397,10 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
       # Simulate PubSub disconnection by unsubscribing
-      Phoenix.PubSub.unsubscribe(@pubsub, "visitors:#{customer.id}")
+      PubSub.unsubscribe(@pubsub, "visitors:#{customer.id}")
 
       # Try to send event (won't be received)
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:new_visitor, %{visitor_id: "lost_visitor"}})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:new_visitor, %{visitor_id: "lost_visitor"}})
 
       Process.sleep(100)
 
@@ -409,11 +408,10 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       refute render(view) =~ "lost_visitor"
 
       # Resubscribe (simulating reconnection)
-      Phoenix.PubSub.subscribe(@pubsub, "visitors:#{customer.id}")
+      PubSub.subscribe(@pubsub, "visitors:#{customer.id}")
 
       # Send new event
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:new_visitor, %{visitor_id: "recovered_visitor"}})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:new_visitor, %{visitor_id: "recovered_visitor"}})
 
       Process.sleep(100)
 
@@ -425,22 +423,26 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
       # Send many concurrent messages
-      tasks = for i <- 1..100 do
-        Task.async(fn ->
-          event_type = Enum.random([:new_visitor, :visitor_update, :visitor_active])
+      tasks =
+        for i <- 1..100 do
+          Task.async(fn ->
+            event_type = Enum.random([:new_visitor, :visitor_update, :visitor_active])
 
-          message = case event_type do
-            :new_visitor ->
-              {:new_visitor, %{visitor_id: "concurrent_#{i}"}}
-            :visitor_update ->
-              {:visitor_update, %{visitor_id: "concurrent_#{i}", page_views: i}}
-            :visitor_active ->
-              {:visitor_active, %{visitor_id: "concurrent_#{i}"}}
-          end
+            message =
+              case event_type do
+                :new_visitor ->
+                  {:new_visitor, %{visitor_id: "concurrent_#{i}"}}
 
-          PubSub.broadcast(@pubsub, "visitors:#{customer.id}", message)
-        end)
-      end
+                :visitor_update ->
+                  {:visitor_update, %{visitor_id: "concurrent_#{i}", page_views: i}}
+
+                :visitor_active ->
+                  {:visitor_active, %{visitor_id: "concurrent_#{i}"}}
+              end
+
+            PubSub.broadcast(@pubsub, "visitors:#{customer.id}", message)
+          end)
+        end
 
       Task.await_many(tasks, 5000)
       Process.sleep(500)
@@ -470,14 +472,14 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
 
       # Send message with timestamp
       start_time = System.monotonic_time(:microsecond)
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:test_latency, %{timestamp: start_time}})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:test_latency, %{timestamp: start_time}})
 
       # Measure time to receive
       assert_receive {:pubsub_latency, latency}, 1000
 
       # Latency should be reasonable (< 10ms)
-      assert latency < 10_000  # microseconds
+      # microseconds
+      assert latency < 10_000
 
       :telemetry.detach("test-pubsub-latency")
     end
@@ -488,9 +490,9 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       # Send high-frequency updates
       spawn(fn ->
         for i <- 1..100 do
-          PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-            {:metrics_update, %{active_now: i}})
-          Process.sleep(10)  # 100 updates per second
+          PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:metrics_update, %{active_now: i}})
+          # 100 updates per second
+          Process.sleep(10)
         end
       end)
 
@@ -514,8 +516,7 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
 
       # Send many updates
       for i <- 1..1000 do
-        PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-          {:visitor_update, %{visitor_id: "mem_test", counter: i}})
+        PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:visitor_update, %{visitor_id: "mem_test", counter: i}})
 
         if rem(i, 100) == 0, do: Process.sleep(10)
       end
@@ -527,7 +528,8 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
 
       # Memory growth should be reasonable (< 10MB)
       memory_growth = final_memory - initial_memory
-      assert memory_growth < 10_000_000  # bytes
+      # bytes
+      assert memory_growth < 10_000_000
     end
   end
 
@@ -536,11 +538,15 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
       # Send potentially malicious content
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:new_visitor, %{
-          visitor_id: "<script>alert('xss')</script>",
-          company_name: "'; DROP TABLE visitors; --"
-        }})
+      PubSub.broadcast(
+        @pubsub,
+        "visitors:#{customer.id}",
+        {:new_visitor,
+         %{
+           visitor_id: "<script>alert('xss')</script>",
+           company_name: "'; DROP TABLE visitors; --"
+         }}
+      )
 
       Process.sleep(100)
 
@@ -555,11 +561,12 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
       # Try to send message with spoofed customer_id
-      PubSub.broadcast(@pubsub, "visitors:#{customer.id}",
-        {:new_visitor, %{
-          visitor_id: "spoofed",
-          customer_id: "different_customer"  # Wrong customer
-        }})
+      PubSub.broadcast(@pubsub, "visitors:#{customer.id}", {:new_visitor,
+       %{
+         visitor_id: "spoofed",
+         # Wrong customer
+         customer_id: "different_customer"
+       }})
 
       Process.sleep(100)
 
@@ -576,22 +583,24 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
       name: "#{name}_customer",
       domain: "#{name}.com",
       settings: %{},
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
     |> Repo.insert()
   end
 
   defp create_test_visitors(customer, count) do
-    visitors = for i <- 1..count do
-      %Visitor{
-        customer_id: customer.id,
-        visitor_id: "visitor_#{i}",
-        first_seen: DateTime.utc_now() |> DateTime.truncate(:second),
-        last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
-        page_views: :rand.uniform(20)
-      } |> Repo.insert!()
-    end
+    visitors =
+      for i <- 1..count do
+        Repo.insert!(%Visitor{
+          customer_id: customer.id,
+          visitor_id: "visitor_#{i}",
+          first_seen: DateTime.truncate(DateTime.utc_now(), :second),
+          last_seen: DateTime.truncate(DateTime.utc_now(), :second),
+          page_views: :rand.uniform(20)
+        })
+      end
+
     {:ok, visitors}
   end
 

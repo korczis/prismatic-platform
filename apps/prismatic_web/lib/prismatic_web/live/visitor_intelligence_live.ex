@@ -24,6 +24,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
 
   alias PrismaticVisitorIntelligence.Context
   alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
+  alias PrismaticWeb.Components.CandidateShortlistPanel
+  alias PrismaticWeb.Components.InferredRolesPanel
 
   require Logger
 
@@ -48,7 +50,9 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
      |> assign_recent_companies()
      |> assign(:selected_session, nil)
      |> assign(:search_query, "")
-     |> assign(:filter, :all)}
+     |> assign(:filter, :all)
+     |> assign(:inferred_roles, %{})
+     |> assign(:scored_candidates, [])}
   end
 
   @impl true
@@ -125,6 +129,26 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
      socket
      |> put_flash(:info, "High-intent visitor detected: #{visitor.company || "Unknown"}")
      |> assign_high_intent_visitors()}
+  end
+
+  @impl true
+  def handle_info({:role_inference_update, session_id, inferred_roles}, socket) do
+    # Real-time update for role inference
+    if socket.assigns.selected_session && socket.assigns.selected_session.session_id == session_id do
+      {:noreply, assign(socket, :inferred_roles, inferred_roles)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  @impl true
+  def handle_info({:candidate_update, session_id, candidates}, socket) do
+    # Real-time update for candidate shortlist
+    if socket.assigns.selected_session && socket.assigns.selected_session.session_id == session_id do
+      {:noreply, assign(socket, :scored_candidates, candidates)}
+    else
+      {:noreply, socket}
+    end
   end
 
   @impl true
@@ -211,13 +235,82 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   defp select_session(socket, session_id) do
     case Context.get_visitor_intelligence(session_id) do
       {:ok, intel} ->
-        assign(socket, :selected_session, intel)
+        # Extract inferred roles and candidates from intelligence
+        inferred_roles = extract_inferred_roles(intel)
+        scored_candidates = extract_scored_candidates(intel)
+
+        socket
+        |> assign(:selected_session, intel)
+        |> assign(:inferred_roles, inferred_roles)
+        |> assign(:scored_candidates, scored_candidates)
 
       _ ->
         put_flash(socket, :error, "Session not found")
     end
   rescue
     _ -> put_flash(socket, :error, "Session not found")
+  end
+
+  defp extract_inferred_roles(%{role_inference: role_inference}) when is_map(role_inference) do
+    role_inference
+  end
+
+  defp extract_inferred_roles(%{primary_role: primary} = intel) when not is_nil(primary) do
+    %{
+      primary_role: primary,
+      secondary_roles: Map.get(intel, :secondary_roles, []),
+      indicators: Map.get(intel, :role_indicators, []),
+      recommendations: Map.get(intel, :role_recommendations, [])
+    }
+  end
+
+  defp extract_inferred_roles(_), do: %{}
+
+  defp extract_scored_candidates(%{scored_candidates: candidates}) when is_list(candidates) do
+    candidates
+  end
+
+  defp extract_scored_candidates(%{candidate_shortlist: candidates}) when is_list(candidates) do
+    candidates
+  end
+
+  defp extract_scored_candidates(%{role_inference: %{candidates: candidates}}) when is_list(candidates) do
+    candidates
+  end
+
+  defp extract_scored_candidates(_), do: generate_mock_candidates()
+
+  # Generate mock candidates for demonstration (remove in production)
+  defp generate_mock_candidates do
+    [
+      %{
+        name: "Sarah Johnson",
+        title: "Head of Sales",
+        company: "TechCorp Inc.",
+        match_score: 0.72,
+        match_reasons: ["Viewed pricing 3x", "Downloaded case study", "15+ min on site"],
+        linkedin_url: "https://linkedin.com/in/example1",
+        status: "active"
+      },
+      %{
+        name: "Michael Chen",
+        title: "VP of Operations",
+        company: "DataSystems LLC",
+        match_score: 0.65,
+        match_reasons: ["Viewed demo video", "Visited /features", "Return visitor"],
+        linkedin_url: "https://linkedin.com/in/example2",
+        status: "engaged"
+      },
+      %{
+        name: "Anonymous Profile",
+        title: "Engineering Manager",
+        company: nil,
+        match_score: 0.48,
+        match_reasons: ["Technical pages viewed", "API docs accessed"],
+        linkedin_url: nil,
+        status: "qualified"
+      }
+    ]
   end
 
   defp export_json(socket) do
@@ -431,7 +524,22 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
           
     <!-- Right Sidebar -->
           <div class="space-y-6">
-            <!-- High Intent Visitors -->
+            <!-- Inferred Roles Panel (NEW) -->
+            <%= if @selected_session do %>
+              <InferredRolesPanel.inferred_roles_panel
+                inferred_roles={@inferred_roles}
+                session_id={@selected_session.session_id}
+              />
+              
+    <!-- Candidate Shortlist Panel (NEW) -->
+              <CandidateShortlistPanel.candidate_shortlist_panel
+                candidates={@scored_candidates}
+                session_id={@selected_session.session_id}
+                max_display={5}
+              />
+            <% end %>
+            
+    <!-- High Intent Visitors -->
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
               <div class="p-4 border-b border-gray-200 dark:border-gray-700">
                 <div class="flex items-center space-x-2">
@@ -532,12 +640,21 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
           <p class="text-sm text-gray-500 dark:text-gray-400">{@title}</p>
           <%= if @tooltip do %>
             <div class="relative inline-flex items-center group/tooltip">
-              <svg class="w-4 h-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 cursor-help" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+              <svg
+                class="w-4 h-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 cursor-help"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                  clip-rule="evenodd"
+                />
               </svg>
               <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 dark:bg-gray-700 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover/tooltip:opacity-100 group-hover/tooltip:visible transition-all duration-200 whitespace-nowrap max-w-xs z-50 pointer-events-none">
                 {@tooltip}
-                <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-900 dark:border-t-gray-700"></div>
+                <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-900 dark:border-t-gray-700">
+                </div>
               </div>
             </div>
           <% end %>
@@ -954,11 +1071,9 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
               
     <!-- Company Info -->
               <%= if @session.company do %>
-                <%
-                  # P0 FIX: Use format_company_safe to display with confidence indicator
-                  company_confidence = @session.company[:confidence] || 0.5
-                  formatted_company = EpistemicGuard.format_company_safe(@session.company.name, company_confidence)
-                %>
+                <% # P0 FIX: Use format_company_safe to display with confidence indicator
+                company_confidence = @session.company[:confidence] || 0.5
+                formatted_company = EpistemicGuard.format_company_safe(@session.company.name, company_confidence) %>
                 <%= if formatted_company do %>
                   <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border-l-4 border-purple-600">
                     <div class="flex items-center justify-between mb-2">

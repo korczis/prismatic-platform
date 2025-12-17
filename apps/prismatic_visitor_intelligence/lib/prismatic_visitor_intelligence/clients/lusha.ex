@@ -284,11 +284,11 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
       company_fit: 0.15,
       engagement_potential: 0.1,
       data_freshness: 0.1
-    }, criteria[:weights] || %{})
+    }, Map.get(criteria, :weights, %{}))
 
     scores = %{
       data_completeness: calculate_completeness_score(contact),
-      title_match: calculate_title_match(contact, criteria[:target_titles] || []),
+      title_match: calculate_title_match(contact, Map.get(criteria, :target_titles, [])),
       seniority_level: calculate_seniority_score(contact.seniority),
       company_fit: calculate_company_fit_score(contact.company, criteria),
       engagement_potential: calculate_engagement_potential(contact),
@@ -637,7 +637,7 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
         contact = parse_contact_response(person_data)
 
         # Then get their company colleagues
-        if contact.company && contact.company[:domain] do
+        if contact.company && Map.get(contact.company, :domain, nil) do
           case make_api_request("/company/search", %{
             domain: contact.company.domain,
             department: contact.department,
@@ -811,10 +811,10 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
     end
 
     base_params
-    |> maybe_add_param(:department, filters[:department])
-    |> maybe_add_param(:seniority, filters[:seniority])
-    |> maybe_add_param(:title, filters[:title])
-    |> maybe_add_param(:limit, filters[:limit] || 100)
+    |> maybe_add_param(:department, Map.get(filters, :department, nil))
+    |> maybe_add_param(:seniority, Map.get(filters, :seniority, nil))
+    |> maybe_add_param(:title, Map.get(filters, :title, nil))
+    |> maybe_add_param(:limit, Map.get(filters, :limit, 100))
   end
 
   defp maybe_add_param(params, _key, nil), do: params
@@ -969,16 +969,16 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
     factors = []
 
     # Check industry match
-    factors = if criteria[:target_industries] && company.industry do
-      industry_match = Enum.member?(criteria[:target_industries], company.industry)
+    factors = if Map.get(criteria, :target_industries, nil) && company.industry do
+      industry_match = Enum.member?(Map.get(criteria, :target_industries, nil), company.industry)
       [{:industry, if(industry_match, do: 1.0, else: 0.0)} | factors]
     else
       factors
     end
 
     # Check company size
-    factors = if criteria[:company_size] && company.size do
-      size_match = company_size_match?(company.size, criteria[:company_size])
+    factors = if Map.get(criteria, :company_size, nil) && company.size do
+      size_match = company_size_match?(company.size, Map.get(criteria, :company_size, nil))
       [{:size, if(size_match, do: 1.0, else: 0.5)} | factors]
     else
       factors

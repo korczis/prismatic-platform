@@ -51,7 +51,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   require Logger
 
   alias Broadway.Message
-  alias PrismaticVisitorIntelligence.{Cache, Compliance.DecisionEngine}
+  alias PrismaticVisitorIntelligence.{Cache, Compliance.DecisionEngine, FeatureExtractor}
   alias PrismaticVisitorIntelligence.Pipeline.{FlowTransformer, DatabaseStorage}
   alias PrismaticVisitorIntelligence.Enrichment.{IPInfoClient, CompanyEnricher, PeopleDataFetcher}
   alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
@@ -373,14 +373,18 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   end
 
   defp extract_features(event) do
-    # Extract intent features in real-time
+    # Extract all 25 behavioral features using FeatureExtractor
+    behavioral_features = FeatureExtractor.extract_realtime(event)
+
+    # Extract intent features in real-time (legacy compatibility)
     intent_features = IntentExtractor.classify_realtime(event)
 
-    # Extract timing features in real-time
+    # Extract timing features in real-time (legacy compatibility)
     timing_features = TimingExtractor.classify_realtime(event)
 
-    # Merge features into event
+    # Merge all features into event
     enriched = event
+      |> Map.put(:behavioral_features, behavioral_features)
       |> Map.put(:intent_features, intent_features)
       |> Map.put(:timing_features, timing_features)
       |> Map.put(:features_extracted_at, DateTime.utc_now())
@@ -400,6 +404,21 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   # Store enriched sessions to database
   defp store_enriched_sessions_to_db(messages) do
     events = Enum.map(messages, & &1.data)
+
+    # Extract and store behavioral features for each session
+    Enum.each(events, fn event ->
+      if session_id = Map.get(event, :session_id, nil) do
+        Task.start(fn ->
+          # Extract full features from session and store in database
+          case FeatureExtractor.extract_and_store(session_id) do
+            {:ok, features} ->
+              Logger.debug("[BroadwayPipeline] Stored #{map_size(features)} features for session #{session_id}")
+            {:error, reason} ->
+              Logger.warning("[BroadwayPipeline] Failed to store features for session #{session_id}: #{inspect(reason)}")
+          end
+        end)
+      end
+    end)
 
     # DatabaseStorage.store_batch always returns {:ok, count}, never {:error, _}
     {:ok, count} = DatabaseStorage.store_batch(events)
@@ -665,7 +684,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
 
   defp extract_company_from_ip_info(ip_info) do
     %{
-      name: get_in(ip_info, [:company, "name"]) || extract_org_name(ip_info[:org]),
+      name: get_in(ip_info, [:company, "name"]) || extract_org_name(Map.get(ip_info, :org, nil)),
       domain: get_in(ip_info, [:company, "domain"]),
       type: get_in(ip_info, [:company, "type"]) || determine_org_type(ip_info),
       asn: get_in(ip_info, [:asn, "asn"]),
@@ -677,20 +696,20 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
 
   defp extract_location_from_ip_info(ip_info) do
     %{
-      city: ip_info[:city],
-      region: ip_info[:region],
-      country: ip_info[:country],
-      postal: ip_info[:postal],
-      timezone: ip_info[:timezone],
-      latitude: ip_info[:latitude],
-      longitude: ip_info[:longitude]
+      city: Map.get(ip_info, :city, nil),
+      region: Map.get(ip_info, :region, nil),
+      country: Map.get(ip_info, :country, nil),
+      postal: Map.get(ip_info, :postal, nil),
+      timezone: Map.get(ip_info, :timezone, nil),
+      latitude: Map.get(ip_info, :latitude, nil),
+      longitude: Map.get(ip_info, :longitude, nil)
     }
     |> Enum.reject(fn {_, v} -> is_nil(v) end)
     |> Map.new()
   end
 
   defp assess_threat_from_ip_info(ip_info) do
-    privacy = ip_info[:privacy] || %{}
+    privacy = Map.get(ip_info, :privacy, %{})
 
     %{
       is_vpn: privacy["vpn"] == true,
@@ -747,51 +766,51 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
 
       # 1. :session_created - New visitor session detected
       # Broadcast when a new session is first created
-      if event[:is_returning] == false do
+      if Map.get(event, :is_returning, nil) == false do
         PubSub.broadcast(
           Prismatic.PubSub,
           customer_topic,
           {:session_created, %{
-            session_id: event[:session_id],
+            session_id: Map.get(event, :session_id, nil),
             customer_id: customer_id,
-            visitor_fingerprint: event[:visitor_fingerprint],
-            page_url: event[:page_url],
-            timestamp: event[:timestamp],
-            ip_address: event[:ip_address],
-            user_agent: event[:user_agent]
+            visitor_fingerprint: Map.get(event, :visitor_fingerprint, nil),
+            page_url: Map.get(event, :page_url, nil),
+            timestamp: Map.get(event, :timestamp, nil),
+            ip_address: Map.get(event, :ip_address, nil),
+            user_agent: Map.get(event, :user_agent, nil)
           }}
         )
       end
 
       # 2. :company_identified - Domain/company resolved
-      if event[:company] && event[:company][:name] do
+      if Map.get(event, :company, nil) && get_in(event, [:company, :name]) do
         PubSub.broadcast(
           Prismatic.PubSub,
           customer_topic,
           {:company_identified, %{
-            session_id: event[:session_id],
+            session_id: Map.get(event, :session_id, nil),
             customer_id: customer_id,
-            company_name: event[:company][:name],
-            domain: event[:company][:domain],
-            company_type: event[:company][:type],
-            network: event[:company][:network],
-            timestamp: event[:enrichment_timestamp] || event[:timestamp]
+            company_name: get_in(event, [:company, :name]),
+            domain: get_in(event, [:company, :domain]),
+            company_type: get_in(event, [:company, :type]),
+            network: get_in(event, [:company, :network]),
+            timestamp: Map.get(event, :enrichment_timestamp, Map.get(event, :timestamp, nil))
           }}
         )
       end
 
       # Broadcast to legacy company channel for backward compatibility
-      if event[:company] && event[:company][:name] do
+      if Map.get(event, :company, nil) && get_in(event, [:company, :name]) do
         PubSub.broadcast(
           Prismatic.PubSub,
           "visitor_intelligence:companies",
           {:company_identified, %{
-            company_name: event[:company][:name],
-            company_domain: event[:company][:domain],
-            session_id: event[:session_id],
-            timestamp: event[:timestamp],
-            intent_score: event[:intent_score],
-            visitor_priority: event[:visitor_priority]
+            company_name: get_in(event, [:company, :name]),
+            company_domain: get_in(event, [:company, :domain]),
+            session_id: Map.get(event, :session_id, nil),
+            timestamp: Map.get(event, :timestamp, nil),
+            intent_score: Map.get(event, :intent_score, 0.0),
+            visitor_priority: Map.get(event, :visitor_priority, nil)
           }}
         )
       end
@@ -802,58 +821,58 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
         Prismatic.PubSub,
         "visitor_intelligence:events",
         {:visitor_enriched, %{
-          session_id: event[:session_id],
-          visitor_fingerprint: event[:visitor_fingerprint],
-          company: event[:company],
-          location: event[:location],
-          threat_assessment: event[:threat_assessment],
-          page_url: event[:page_url],
-          timestamp: event[:timestamp],
+          session_id: Map.get(event, :session_id, nil),
+          visitor_fingerprint: Map.get(event, :visitor_fingerprint, nil),
+          company: Map.get(event, :company, nil),
+          location: Map.get(event, :location, nil),
+          threat_assessment: Map.get(event, :threat_assessment, nil),
+          page_url: Map.get(event, :page_url, nil),
+          timestamp: Map.get(event, :timestamp, nil),
           # Include feature scores
-          intent_score: event[:intent_score],
-          intent_category: event[:intent_category],
-          timing_score: event[:timing_score],
-          business_hours_class: event[:business_hours_class],
-          visitor_score: event[:visitor_score],
-          visitor_priority: event[:visitor_priority],
+          intent_score: Map.get(event, :intent_score, 0.0),
+          intent_category: Map.get(event, :intent_category, nil),
+          timing_score: Map.get(event, :timing_score, 0.0),
+          business_hours_class: Map.get(event, :business_hours_class, nil),
+          visitor_score: Map.get(event, :visitor_score, 0.0),
+          visitor_priority: Map.get(event, :visitor_priority, nil),
           # Include role intelligence
-          primary_role: event[:primary_role],
-          role_confidence: event[:role_heuristic_score],
-          is_decision_maker: event[:is_decision_maker],
-          role_recommendations: event[:role_recommendations]
+          primary_role: Map.get(event, :primary_role, nil),
+          role_confidence: Map.get(event, :role_heuristic_score, 0.0),
+          is_decision_maker: Map.get(event, :is_decision_maker, nil),
+          role_recommendations: Map.get(event, :role_recommendations, nil)
         }}
       )
 
       # Broadcast high-intent alerts for sales team
-      if event[:sales_alert_triggered] do
+      if Map.get(event, :sales_alert_triggered, nil) do
         PubSub.broadcast(
           Prismatic.PubSub,
           "visitor_intelligence:alerts",
           {:high_intent_visitor, %{
-            session_id: event[:session_id],
-            company: event[:company],
-            intent_score: event[:intent_score],
-            intent_category: event[:intent_category],
-            intent_recommendations: event[:intent_recommendations],
-            timing_insights: event[:timing_insights],
-            visitor_priority: event[:visitor_priority],
+            session_id: Map.get(event, :session_id, nil),
+            company: Map.get(event, :company, nil),
+            intent_score: Map.get(event, :intent_score, 0.0),
+            intent_category: Map.get(event, :intent_category, nil),
+            intent_recommendations: Map.get(event, :intent_recommendations, nil),
+            timing_insights: Map.get(event, :timing_insights, nil),
+            visitor_priority: Map.get(event, :visitor_priority, nil),
             # Enhanced with role intelligence
-            primary_role: event[:primary_role],
-            role_confidence: event[:role_heuristic_score],
-            is_decision_maker: event[:is_decision_maker],
-            role_recommendations: event[:role_recommendations],
-            page_url: event[:page_url],
-            timestamp: event[:timestamp]
+            primary_role: Map.get(event, :primary_role, nil),
+            role_confidence: Map.get(event, :role_heuristic_score, 0.0),
+            is_decision_maker: Map.get(event, :is_decision_maker, nil),
+            role_recommendations: Map.get(event, :role_recommendations, nil),
+            page_url: Map.get(event, :page_url, nil),
+            timestamp: Map.get(event, :timestamp, nil)
           }}
         )
 
-        role_info = if event[:is_decision_maker] do
-          " (#{event[:primary_role]} - Decision Maker)"
+        role_info = if Map.get(event, :is_decision_maker, nil) do
+          " (#{Map.get(event, :primary_role, nil)} - Decision Maker)"
         else
-          " (#{event[:primary_role]})"
+          " (#{Map.get(event, :primary_role, nil)})"
         end
 
-        Logger.info("[BroadwayPipeline] High-intent alert triggered for session #{event[:session_id]}#{role_info}")
+        Logger.info("[BroadwayPipeline] High-intent alert triggered for session #{Map.get(event, :session_id, nil)}#{role_info}")
       end
 
       # Broadcast real-time analytics updates
@@ -861,13 +880,13 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
         Prismatic.PubSub,
         "visitor_intelligence:analytics",
         {:visitor_scored, %{
-          session_id: event[:session_id],
-          visitor_score: event[:visitor_score],
-          intent_score: event[:intent_score],
-          timing_score: event[:timing_score],
-          intent_category: event[:intent_category],
-          business_hours_class: event[:business_hours_class],
-          visitor_priority: event[:visitor_priority]
+          session_id: Map.get(event, :session_id, nil),
+          visitor_score: Map.get(event, :visitor_score, 0.0),
+          intent_score: Map.get(event, :intent_score, 0.0),
+          timing_score: Map.get(event, :timing_score, 0.0),
+          intent_category: Map.get(event, :intent_category, nil),
+          business_hours_class: Map.get(event, :business_hours_class, nil),
+          visitor_priority: Map.get(event, :visitor_priority, nil)
         }}
       )
     end)
@@ -909,10 +928,10 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
       {:role_inferred, %{
         session_id: session_id,
         customer_id: customer_id,
-        role: role_data[:primary_role],
-        confidence: role_data[:confidence],
-        epistemic_status: role_data[:epistemic_status],
-        is_decision_maker: role_data[:is_decision_maker],
+        role: Map.get(role_data, :primary_role, nil),
+        confidence: Map.get(role_data, :confidence, 0.0),
+        epistemic_status: Map.get(role_data, :epistemic_status, nil),
+        is_decision_maker: Map.get(role_data, :is_decision_maker, nil),
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }}
     )

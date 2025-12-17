@@ -14,11 +14,12 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
 
   @moduletag :integration
   @moduletag :external
-  @moduletag timeout: 300_000  # 5 minutes per test
+  # 5 minutes per test
+  @moduletag timeout: 300_000
 
   setup_all do
     # Create a dedicated test directory
-    test_dir = Path.join(System.tmp_dir!(), "prismatic_bootstrap_test_#{:rand.uniform(100000)}")
+    test_dir = Path.join(System.tmp_dir!(), "prismatic_bootstrap_test_#{:rand.uniform(100_000)}")
     File.mkdir_p!(test_dir)
 
     on_exit(fn ->
@@ -41,10 +42,14 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
     @tag :httpx
     test "can probe a URL", %{test_dir: test_dir} do
       binary_path = Path.join(test_dir, "httpx")
+
       if File.exists?(binary_path) do
         # Test with echo to stdin
-        {output, code} = System.cmd(binary_path, ["-silent", "-sc", "-title"],
-          input: "https://example.com\n", stderr_to_stdout: true)
+        {output, code} =
+          System.cmd(binary_path, ["-silent", "-sc", "-title"],
+            input: "https://example.com\n",
+            stderr_to_stdout: true
+          )
 
         # httpx might timeout but should produce some output
         assert code in [0, 1] or String.length(output) > 0
@@ -82,9 +87,14 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
     @tag :dnsx
     test "can resolve DNS", %{test_dir: test_dir} do
       binary_path = Path.join(test_dir, "dnsx")
+
       if File.exists?(binary_path) do
-        {output, code} = System.cmd(binary_path, ["-silent", "-a"],
-          input: "example.com\n", stderr_to_stdout: true)
+        {output, code} =
+          System.cmd(binary_path, ["-silent", "-a"],
+            input: "example.com\n",
+            stderr_to_stdout: true
+          )
+
         # Should return IP addresses
         assert code == 0 or String.contains?(output, ".")
       end
@@ -165,6 +175,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
     @tag :gh
     test "can list commands", %{test_dir: test_dir} do
       binary_path = Path.join(test_dir, "gh")
+
       if File.exists?(binary_path) do
         {output, code} = System.cmd(binary_path, ["help"], stderr_to_stdout: true)
         assert code == 0
@@ -186,9 +197,13 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
     @tag :jq
     test "can process JSON", %{test_dir: test_dir} do
       binary_path = Path.join(test_dir, "jq")
+
       if File.exists?(binary_path) do
         json_input = ~s({"name": "test", "value": 42})
-        {output, code} = System.cmd(binary_path, [".name"], input: json_input, stderr_to_stdout: true)
+
+        {output, code} =
+          System.cmd(binary_path, [".name"], input: json_input, stderr_to_stdout: true)
+
         assert code == 0
         assert String.contains?(output, "test")
       end
@@ -204,9 +219,13 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
     @tag :yq
     test "can process YAML", %{test_dir: test_dir} do
       binary_path = Path.join(test_dir, "yq")
+
       if File.exists?(binary_path) do
         yaml_input = "name: test\nvalue: 42"
-        {output, code} = System.cmd(binary_path, [".name"], input: yaml_input, stderr_to_stdout: true)
+
+        {output, code} =
+          System.cmd(binary_path, [".name"], input: yaml_input, stderr_to_stdout: true)
+
         assert code == 0
         assert String.contains?(output, "test")
       end
@@ -222,6 +241,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
     @tag :ripgrep
     test "can search files", %{test_dir: test_dir} do
       binary_path = Path.join(test_dir, "rg")
+
       if File.exists?(binary_path) do
         test_file = Path.join(test_dir, "test_search.txt")
         File.write!(test_file, "Hello World\nTest Line\nAnother Test")
@@ -350,7 +370,8 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
 
   describe "bulk installation" do
     @tag :bulk
-    @tag timeout: 900_000  # 15 minutes
+    # 15 minutes
+    @tag timeout: 900_000
     test "all github tools can be installed and run", %{test_dir: test_dir} do
       github_tools = Catalog.auto_installable()
 
@@ -376,7 +397,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
 
       # Allow some failures for tools that might have URL issues
       assert length(successes) >= length(results) * 0.7,
-        "At least 70% of tools should install successfully"
+             "At least 70% of tools should install successfully"
     end
   end
 
@@ -387,6 +408,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
 
       # GitHub tools
       IO.puts("--- GitHub Release Tools ---")
+
       for tool <- Catalog.auto_installable() do
         binary_name = tool[:binary_name]
         binary_path = Path.join(test_dir, binary_name)
@@ -403,7 +425,10 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
 
       # System tools
       IO.puts("\n--- System Tools ---")
-      for tool <- Catalog.by_category(:core_reality) ++ Catalog.by_category(:infrastructure) ++ Catalog.by_category(:artifacts) do
+
+      for tool <-
+            Catalog.by_category(:core_reality) ++
+              Catalog.by_category(:infrastructure) ++ Catalog.by_category(:artifacts) do
         if tool[:install_method] == :system do
           if binary = System.find_executable(tool[:binary_name]) do
             IO.puts("  #{tool[:name]}: AVAILABLE at #{binary}")
@@ -415,6 +440,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
 
       # Pip tools
       IO.puts("\n--- Pip Tools ---")
+
       for tool <- Catalog.all() |> Enum.filter(&(&1[:install_method] == :pip_install)) do
         if binary = System.find_executable(tool[:binary_name]) do
           IO.puts("  #{tool[:name]}: AVAILABLE at #{binary}")
@@ -443,7 +469,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
     result = install_tool_to_custom_dir(tool, test_dir)
 
     assert result.status in [:installed, :skipped],
-      "#{name} installation failed: #{result.message}"
+           "#{name} installation failed: #{result.message}"
 
     if result.status == :installed do
       binary_path = Path.join(test_dir, binary_name)
@@ -519,6 +545,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
 
       if code in [0, 1, 2] and String.length(output) > 0 do
         version = extract_version(output, tool)
+
         %{
           status: :success,
           version: version,
@@ -557,11 +584,13 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
     File.mkdir_p!(cache_dir)
 
     archive_type = Map.get(tool, :archive_type, :zip)
-    archive_ext = case archive_type do
-      :zip -> ".zip"
-      :tar_gz -> ".tar.gz"
-      :binary -> ""
-    end
+
+    archive_ext =
+      case archive_type do
+        :zip -> ".zip"
+        :tar_gz -> ".tar.gz"
+        :binary -> ""
+      end
 
     archive_path = Path.join(cache_dir, "#{tool[:name]}#{archive_ext}")
 
@@ -571,6 +600,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
       with {:ok, _} <- download_file(url, archive_path),
            {:ok, binary_path} <- extract_and_find_binary(tool, archive_path, cache_dir, dir) do
         duration = System.monotonic_time(:millisecond) - start_time
+
         %{
           tool: tool[:name],
           status: :installed,
@@ -582,6 +612,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
       else
         {:error, reason} ->
           duration = System.monotonic_time(:millisecond) - start_time
+
           %{
             tool: tool[:name],
             status: :failed,
@@ -606,6 +637,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
       true -> :standard
     end
   end
+
   defp get_naming_style(_), do: :standard
 
   defp build_download_url(tool, os_name, arch_name, platform) do
@@ -614,12 +646,15 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
 
     case Map.get(tool, :asset_pattern) do
       nil ->
-        ext = case archive_type do
-          :zip -> "zip"
-          :tar_gz -> "tar.gz"
-          :binary -> ""
-        end
+        ext =
+          case archive_type do
+            :zip -> "zip"
+            :tar_gz -> "tar.gz"
+            :binary -> ""
+          end
+
         base_name = tool[:name]
+
         if ext == "" do
           "https://github.com/#{repo}/releases/download/v#{version}/#{base_name}_#{version}_#{os_name}_#{arch_name}"
         else
@@ -644,6 +679,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
     case System.cmd("curl", args, stderr_to_stdout: true) do
       {_, 0} ->
         if File.exists?(output_path), do: {:ok, output_path}, else: {:error, :file_not_created}
+
       {output, code} ->
         {:error, {:curl_failed, code, String.trim(output)}}
     end
@@ -664,9 +700,12 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
         extract_dir = Path.join(cache_dir, "extract")
         File.mkdir_p!(extract_dir)
 
-        case System.cmd("unzip", ["-o", "-q", archive_path, "-d", extract_dir], stderr_to_stdout: true) do
+        case System.cmd("unzip", ["-o", "-q", archive_path, "-d", extract_dir],
+               stderr_to_stdout: true
+             ) do
           {_, 0} ->
             find_and_move_binary(tool, extract_dir, dest_dir)
+
           {output, code} ->
             {:error, {:unzip_failed, code, output}}
         end
@@ -678,6 +717,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
         case System.cmd("tar", ["-xzf", archive_path, "-C", extract_dir], stderr_to_stdout: true) do
           {_, 0} ->
             find_and_move_binary(tool, extract_dir, dest_dir)
+
           {output, code} ->
             {:error, {:tar_failed, code, output}}
         end
@@ -725,10 +765,10 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolInstallationTest do
 
     # Some tools return non-zero for version
     assert code in [0, 1, 2],
-      "#{tool_name} version command failed with code #{code}: #{output}"
+           "#{tool_name} version command failed with code #{code}: #{output}"
 
     assert String.length(output) > 0,
-      "#{tool_name} version output should not be empty"
+           "#{tool_name} version output should not be empty"
 
     IO.puts("  ✓ #{tool_name} version: #{String.trim(String.slice(output, 0, 80))}...")
   end

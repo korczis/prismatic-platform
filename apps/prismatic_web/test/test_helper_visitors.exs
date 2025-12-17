@@ -18,8 +18,8 @@ end
 
 # Configure property test settings
 ExUnit.configure(
-  max_runs: System.get_env("PROPERTY_TEST_RUNS", "100") |> String.to_integer(),
-  seed: System.get_env("TEST_SEED", "0") |> String.to_integer()
+  max_runs: "PROPERTY_TEST_RUNS" |> System.get_env("100") |> String.to_integer(),
+  seed: "TEST_SEED" |> System.get_env("0") |> String.to_integer()
 )
 
 IO.puts("\n🏹 ARCHER SUPREME: Visitors Dashboard Test Suite Initialized")

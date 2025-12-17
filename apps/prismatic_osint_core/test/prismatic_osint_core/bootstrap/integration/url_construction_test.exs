@@ -23,6 +23,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       nil ->
         ext = if archive_type == :zip, do: "zip", else: "tar.gz"
         base_name = tool[:name]
+
         "https://github.com/#{repo}/releases/download/v#{version}/#{base_name}_#{version}_#{os_name}_#{arch_name}.#{ext}"
 
       pattern ->
@@ -44,7 +45,16 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
   end
 
   describe "ProjectDiscovery tools URL construction" do
-    @projectdiscovery_tools ["httpx", "nuclei", "subfinder", "naabu", "dnsx", "katana", "tlsx", "uncover"]
+    @projectdiscovery_tools [
+      "httpx",
+      "nuclei",
+      "subfinder",
+      "naabu",
+      "dnsx",
+      "katana",
+      "tlsx",
+      "uncover"
+    ]
 
     for tool_name <- @projectdiscovery_tools do
       test "#{tool_name} URL uses macOS for darwin" do
@@ -54,9 +64,10 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
         url = build_url(tool, :darwin, :amd64)
 
         assert String.contains?(url, "macOS"),
-          "#{unquote(tool_name)} URL should contain 'macOS' for darwin, got: #{url}"
+               "#{unquote(tool_name)} URL should contain 'macOS' for darwin, got: #{url}"
+
         refute String.contains?(url, "darwin"),
-          "#{unquote(tool_name)} URL should not contain 'darwin', got: #{url}"
+               "#{unquote(tool_name)} URL should not contain 'darwin', got: #{url}"
       end
 
       test "#{tool_name} URL uses linux for linux" do
@@ -66,7 +77,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
         url = build_url(tool, :linux, :amd64)
 
         assert String.contains?(url, "linux"),
-          "#{unquote(tool_name)} URL should contain 'linux', got: #{url}"
+               "#{unquote(tool_name)} URL should contain 'linux', got: #{url}"
       end
 
       test "#{tool_name} URL has correct version" do
@@ -76,7 +87,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
         url = build_url(tool, :darwin, :amd64)
 
         assert String.contains?(url, tool[:version]),
-          "#{unquote(tool_name)} URL should contain version #{tool[:version]}, got: #{url}"
+               "#{unquote(tool_name)} URL should contain version #{tool[:version]}, got: #{url}"
       end
 
       test "#{tool_name} URL points to projectdiscovery repo" do
@@ -86,7 +97,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
         url = build_url(tool, :darwin, :amd64)
 
         assert String.contains?(url, "projectdiscovery/#{unquote(tool_name)}"),
-          "#{unquote(tool_name)} URL should point to projectdiscovery repo, got: #{url}"
+               "#{unquote(tool_name)} URL should point to projectdiscovery repo, got: #{url}"
       end
 
       test "#{tool_name} URL ends with .zip" do
@@ -96,7 +107,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
         url = build_url(tool, :darwin, :amd64)
 
         assert String.ends_with?(url, ".zip"),
-          "#{unquote(tool_name)} URL should end with .zip, got: #{url}"
+               "#{unquote(tool_name)} URL should end with .zip, got: #{url}"
       end
     end
   end
@@ -109,7 +120,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.contains?(url, "owasp-amass/amass"),
-        "amass URL should use owasp-amass repo, got: #{url}"
+             "amass URL should use owasp-amass repo, got: #{url}"
     end
 
     test "uses standard darwin naming" do
@@ -118,7 +129,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
 
       # amass uses standard naming with asset_pattern
       assert String.contains?(url, "darwin") or String.contains?(url, "amass_darwin"),
-        "amass URL should use darwin naming, got: #{url}"
+             "amass URL should use darwin naming, got: #{url}"
     end
   end
 
@@ -130,7 +141,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.contains?(url, "macOS") or String.contains?(url, "darwin"),
-        "ffuf URL should contain OS name, got: #{url}"
+             "ffuf URL should contain OS name, got: #{url}"
     end
 
     test "ends with .tar.gz" do
@@ -140,7 +151,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.ends_with?(url, ".tar.gz"),
-        "ffuf URL should end with .tar.gz, got: #{url}"
+             "ffuf URL should end with .tar.gz, got: #{url}"
     end
   end
 
@@ -152,7 +163,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.contains?(url, "macOS"),
-        "gh URL should contain 'macOS' for darwin, got: #{url}"
+             "gh URL should contain 'macOS' for darwin, got: #{url}"
     end
 
     test "uses cli/cli repo" do
@@ -160,7 +171,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.contains?(url, "cli/cli"),
-        "gh URL should use cli/cli repo, got: #{url}"
+             "gh URL should use cli/cli repo, got: #{url}"
     end
 
     test "ends with .tar.gz" do
@@ -168,7 +179,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.ends_with?(url, ".tar.gz"),
-        "gh URL should end with .tar.gz, got: #{url}"
+             "gh URL should end with .tar.gz, got: #{url}"
     end
   end
 
@@ -180,7 +191,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.contains?(url, "jqlang/jq"),
-        "jq URL should use jqlang/jq repo, got: #{url}"
+             "jq URL should use jqlang/jq repo, got: #{url}"
     end
 
     test "darwin arm64 uses correct naming" do
@@ -189,7 +200,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
 
       # jq uses its own naming convention
       assert String.contains?(url, "macos") or String.contains?(url, "darwin"),
-        "jq URL should contain OS indicator, got: #{url}"
+             "jq URL should contain OS indicator, got: #{url}"
     end
   end
 
@@ -201,7 +212,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.contains?(url, "mikefarah/yq"),
-        "yq URL should use mikefarah/yq repo, got: #{url}"
+             "yq URL should use mikefarah/yq repo, got: #{url}"
     end
 
     test "uses standard darwin naming" do
@@ -209,7 +220,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.contains?(url, "darwin"),
-        "yq URL should contain 'darwin', got: #{url}"
+             "yq URL should contain 'darwin', got: #{url}"
     end
   end
 
@@ -221,7 +232,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.contains?(url, "BurntSushi/ripgrep"),
-        "ripgrep URL should use BurntSushi/ripgrep repo, got: #{url}"
+             "ripgrep URL should use BurntSushi/ripgrep repo, got: #{url}"
     end
 
     test "ends with .tar.gz" do
@@ -229,7 +240,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.ends_with?(url, ".tar.gz"),
-        "ripgrep URL should end with .tar.gz, got: #{url}"
+             "ripgrep URL should end with .tar.gz, got: #{url}"
     end
   end
 
@@ -241,7 +252,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.contains?(url, "lc/gau"),
-        "gau URL should use lc/gau repo, got: #{url}"
+             "gau URL should use lc/gau repo, got: #{url}"
     end
   end
 
@@ -253,36 +264,43 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
       url = build_url(tool, :darwin, :amd64)
 
       assert String.contains?(url, "sensepost/gowitness"),
-        "gowitness URL should use sensepost/gowitness repo, got: #{url}"
+             "gowitness URL should use sensepost/gowitness repo, got: #{url}"
     end
 
     test "is a direct binary (no archive)" do
       tool = Catalog.find("gowitness")
+
       assert tool[:archive_type] == :binary,
-        "gowitness should be a direct binary download"
+             "gowitness should be a direct binary download"
     end
   end
 
   describe "architecture support" do
     test "all github tools support amd64" do
-      github_tools = Catalog.auto_installable()
-        |> Enum.reject(&(&1[:name] == "ripgrep"))  # ripgrep uses rust target, tested separately
+      github_tools =
+        Catalog.auto_installable()
+        # ripgrep uses rust target, tested separately
+        |> Enum.reject(&(&1[:name] == "ripgrep"))
 
       for tool <- github_tools do
         url = build_url(tool, :darwin, :amd64)
+
         assert String.contains?(url, "amd64") or String.contains?(url, "x86_64"),
-          "Tool '#{tool[:name]}' URL should support amd64, got: #{url}"
+               "Tool '#{tool[:name]}' URL should support amd64, got: #{url}"
       end
     end
 
     test "all github tools support arm64" do
-      github_tools = Catalog.auto_installable()
-        |> Enum.reject(&(&1[:name] == "ripgrep"))  # ripgrep uses rust target, tested separately
+      github_tools =
+        Catalog.auto_installable()
+        # ripgrep uses rust target, tested separately
+        |> Enum.reject(&(&1[:name] == "ripgrep"))
 
       for tool <- github_tools do
         url = build_url(tool, :darwin, :arm64)
+
         assert String.contains?(url, "arm64") or String.contains?(url, "aarch64"),
-          "Tool '#{tool[:name]}' URL should support arm64, got: #{url}"
+               "Tool '#{tool[:name]}' URL should support arm64, got: #{url}"
       end
     end
 
@@ -292,8 +310,9 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
 
       # ripgrep uses rust target like x86_64-apple-darwin
       pattern = tool[:asset_pattern]
+
       assert String.contains?(pattern, "rust_target"),
-        "ripgrep should use rust_target pattern"
+             "ripgrep should use rust_target pattern"
     end
   end
 
@@ -303,8 +322,9 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
 
       for tool <- github_tools do
         url = build_url(tool, :darwin, :amd64)
+
         assert String.starts_with?(url, "https://github.com/"),
-          "Tool '#{tool[:name]}' URL should start with https://github.com/, got: #{url}"
+               "Tool '#{tool[:name]}' URL should start with https://github.com/, got: #{url}"
       end
     end
 
@@ -313,8 +333,9 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
 
       for tool <- github_tools do
         url = build_url(tool, :darwin, :amd64)
+
         assert String.contains?(url, "/releases/download/"),
-          "Tool '#{tool[:name]}' URL should contain /releases/download/, got: #{url}"
+               "Tool '#{tool[:name]}' URL should contain /releases/download/, got: #{url}"
       end
     end
 
@@ -325,7 +346,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.UrlConstructionTest do
         url = build_url(tool, :darwin, :amd64)
         # Version tag should be v + version
         assert String.contains?(url, "/v#{tool[:version]}/"),
-          "Tool '#{tool[:name]}' URL should contain version tag v#{tool[:version]}, got: #{url}"
+               "Tool '#{tool[:name]}' URL should contain version tag v#{tool[:version]}, got: #{url}"
       end
     end
   end

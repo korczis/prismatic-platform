@@ -139,7 +139,8 @@ defmodule Prismatic.VisitorIntelligence do
     min_engagement = Keyword.get(opts, :min_engagement, 0.0)
 
     # Active = activity within last 5 minutes
-    active_threshold = DateTime.utc_now() |> DateTime.add(-5 * 60, :second) |> DateTime.truncate(:second)
+    active_threshold =
+      DateTime.utc_now() |> DateTime.add(-5 * 60, :second) |> DateTime.truncate(:second)
 
     VisitorSession
     |> where([s], s.is_active == true)
@@ -197,50 +198,54 @@ defmodule Prismatic.VisitorIntelligence do
     thirty_minutes_ago = DateTime.add(now, -1800, :second)
 
     # Get active sessions count
-    active_sessions = VisitorSession
-    |> where([s], s.last_activity_at > ^five_minutes_ago)
-    |> where([s], s.is_active == true)
-    |> Repo.aggregate(:count, :id)
+    active_sessions =
+      VisitorSession
+      |> where([s], s.last_activity_at > ^five_minutes_ago)
+      |> where([s], s.is_active == true)
+      |> Repo.aggregate(:count, :id)
 
     # Get recent high-intent visitors
-    high_intent_visitors = VisitorSession
-    |> where([s], s.last_activity_at > ^thirty_minutes_ago)
-    |> where([s], s.intent_score >= 0.7)
-    |> select([s], %{
-      fingerprint: s.fingerprint,
-      company_domain: s.company_domain,
-      intent_score: s.intent_score,
-      last_activity: s.last_activity_at
-    })
-    |> limit(10)
-    |> Repo.all()
+    high_intent_visitors =
+      VisitorSession
+      |> where([s], s.last_activity_at > ^thirty_minutes_ago)
+      |> where([s], s.intent_score >= 0.7)
+      |> select([s], %{
+        fingerprint: s.fingerprint,
+        company_domain: s.company_domain,
+        intent_score: s.intent_score,
+        last_activity: s.last_activity_at
+      })
+      |> limit(10)
+      |> Repo.all()
 
     # Get company activity
-    company_activity = VisitorSession
-    |> where([s], s.last_activity_at > ^thirty_minutes_ago)
-    |> where([s], not is_nil(s.company_domain))
-    |> group_by([s], s.company_domain)
-    |> select([s], %{
-      domain: s.company_domain,
-      visitor_count: count(s.id),
-      avg_intent_score: avg(s.intent_score),
-      total_page_views: sum(s.page_views)
-    })
-    |> order_by([s], desc: count(s.id))
-    |> limit(10)
-    |> Repo.all()
+    company_activity =
+      VisitorSession
+      |> where([s], s.last_activity_at > ^thirty_minutes_ago)
+      |> where([s], not is_nil(s.company_domain))
+      |> group_by([s], s.company_domain)
+      |> select([s], %{
+        domain: s.company_domain,
+        visitor_count: count(s.id),
+        avg_intent_score: avg(s.intent_score),
+        total_page_views: sum(s.page_views)
+      })
+      |> order_by([s], desc: count(s.id))
+      |> limit(10)
+      |> Repo.all()
 
     # Calculate engagement metrics
-    engagement_stats = VisitorSession
-    |> where([s], s.last_activity_at > ^thirty_minutes_ago)
-    |> select([s], %{
-      avg_engagement: avg(s.engagement_score),
-      avg_intent: avg(s.intent_score),
-      total_sessions: count(s.id),
-      total_page_views: sum(s.page_views),
-      avg_session_duration: avg(s.session_duration_seconds)
-    })
-    |> Repo.one()
+    engagement_stats =
+      VisitorSession
+      |> where([s], s.last_activity_at > ^thirty_minutes_ago)
+      |> select([s], %{
+        avg_engagement: avg(s.engagement_score),
+        avg_intent: avg(s.intent_score),
+        total_sessions: count(s.id),
+        total_page_views: sum(s.page_views),
+        avg_session_duration: avg(s.session_duration_seconds)
+      })
+      |> Repo.one()
 
     %{
       timestamp: now,
@@ -352,61 +357,61 @@ defmodule Prismatic.VisitorIntelligence do
   # @doc """
   # Gets real-time visitor analytics.
   # """
-#   # def get_realtime_analytics do
-#   #   now = DateTime.utc_now() |> DateTime.truncate(:second)
-#   #   five_minutes_ago = DateTime.add(now, -5 * 60, :second)
-#   #   one_hour_ago = DateTime.add(now, -60 * 60, :second)
-# 
-#     active_visitors =
-#       VisitorSession
-#       |> where([s], s.last_activity_at > ^five_minutes_ago)
-#       |> where([s], s.is_active == true)
-#       |> Repo.aggregate(:count, :session_id)
-# 
-#     total_sessions_today =
-#       VisitorSession
-#       |> where([s], s.first_seen_at > ^one_hour_ago)
-#       |> Repo.aggregate(:count, :session_id)
-# 
-#     avg_engagement =
-#       VisitorSession
-#       |> where([s], s.last_activity_at > ^one_hour_ago)
-#       |> where([s], not is_nil(s.engagement_score))
-#       |> Repo.aggregate(:avg, :engagement_score) || 0.0
-# 
-#     avg_intent =
-#       VisitorSession
-#       |> where([s], s.last_activity_at > ^one_hour_ago)
-#       |> where([s], not is_nil(s.intent_score))
-#       |> Repo.aggregate(:avg, :intent_score) || 0.0
-# 
-#     high_intent_count =
-#       VisitorSession
-#       |> where([s], s.last_activity_at > ^five_minutes_ago)
-#       |> where([s], s.intent_score >= 0.7)
-#       |> Repo.aggregate(:count, :session_id)
-# 
-#     companies_identified =
-#       VisitorSession
-#       |> where([s], s.last_activity_at > ^one_hour_ago)
-#       |> where([s], not is_nil(s.company_domain))
-#       |> select([s], s.company_domain)
-#       |> distinct(true)
-#       |> Repo.aggregate(:count)
-# 
-#     {:ok, %{
-#       active_visitors: active_visitors,
-#       total_sessions: total_sessions_today,
-#       avg_engagement_score: Float.round(avg_engagement, 2),
-#       avg_intent_score: Float.round(avg_intent, 2),
-#       high_intent_visitors: high_intent_count,
-#       companies_identified: companies_identified,
-#       top_pages: get_top_pages(one_hour_ago),
-#       traffic_sources: get_traffic_distribution(),
-#       device_breakdown: get_device_breakdown(),
-#       intent_distribution: get_intent_distribution()
-#     }}
-#   end
+  #   # def get_realtime_analytics do
+  #   #   now = DateTime.utc_now() |> DateTime.truncate(:second)
+  #   #   five_minutes_ago = DateTime.add(now, -5 * 60, :second)
+  #   #   one_hour_ago = DateTime.add(now, -60 * 60, :second)
+  # 
+  #     active_visitors =
+  #       VisitorSession
+  #       |> where([s], s.last_activity_at > ^five_minutes_ago)
+  #       |> where([s], s.is_active == true)
+  #       |> Repo.aggregate(:count, :session_id)
+  # 
+  #     total_sessions_today =
+  #       VisitorSession
+  #       |> where([s], s.first_seen_at > ^one_hour_ago)
+  #       |> Repo.aggregate(:count, :session_id)
+  # 
+  #     avg_engagement =
+  #       VisitorSession
+  #       |> where([s], s.last_activity_at > ^one_hour_ago)
+  #       |> where([s], not is_nil(s.engagement_score))
+  #       |> Repo.aggregate(:avg, :engagement_score) || 0.0
+  # 
+  #     avg_intent =
+  #       VisitorSession
+  #       |> where([s], s.last_activity_at > ^one_hour_ago)
+  #       |> where([s], not is_nil(s.intent_score))
+  #       |> Repo.aggregate(:avg, :intent_score) || 0.0
+  # 
+  #     high_intent_count =
+  #       VisitorSession
+  #       |> where([s], s.last_activity_at > ^five_minutes_ago)
+  #       |> where([s], s.intent_score >= 0.7)
+  #       |> Repo.aggregate(:count, :session_id)
+  # 
+  #     companies_identified =
+  #       VisitorSession
+  #       |> where([s], s.last_activity_at > ^one_hour_ago)
+  #       |> where([s], not is_nil(s.company_domain))
+  #       |> select([s], s.company_domain)
+  #       |> distinct(true)
+  #       |> Repo.aggregate(:count)
+  # 
+  #     {:ok, %{
+  #       active_visitors: active_visitors,
+  #       total_sessions: total_sessions_today,
+  #       avg_engagement_score: Float.round(avg_engagement, 2),
+  #       avg_intent_score: Float.round(avg_intent, 2),
+  #       high_intent_visitors: high_intent_count,
+  #       companies_identified: companies_identified,
+  #       top_pages: get_top_pages(one_hour_ago),
+  #       traffic_sources: get_traffic_distribution(),
+  #       device_breakdown: get_device_breakdown(),
+  #       intent_distribution: get_intent_distribution()
+  #     }}
+  #   end
 
   @doc """
   Gets visitor intelligence for a specific session.
@@ -415,29 +420,30 @@ defmodule Prismatic.VisitorIntelligence do
     with %VisitorSession{} = session <- get_session_with_events(session_id) do
       recommended_actions = recommend_actions(session)
 
-      {:ok, %{
-        session_id: session.session_id,
-        visitor: %{
-          fingerprint: session.fingerprint,
-          ip_address: to_string(session.ip_address),
-          page_views: session.page_views,
-          total_duration_ms: session.total_duration_ms
-        },
-        scores: %{
-          engagement_score: session.engagement_score,
-          intent_score: session.intent_score,
-          intent_classification: session.intent_classification
-        },
-        company: build_company_info(session),
-        geo: build_geo_info(session),
-        enrichment: %{
-          device_type: session.device_type,
-          os: session.os,
-          browser: session.browser,
-          traffic_source: session.traffic_source
-        },
-        recommended_actions: recommended_actions
-      }}
+      {:ok,
+       %{
+         session_id: session.session_id,
+         visitor: %{
+           fingerprint: session.fingerprint,
+           ip_address: to_string(session.ip_address),
+           page_views: session.page_views,
+           total_duration_ms: session.total_duration_ms
+         },
+         scores: %{
+           engagement_score: session.engagement_score,
+           intent_score: session.intent_score,
+           intent_classification: session.intent_classification
+         },
+         company: build_company_info(session),
+         geo: build_geo_info(session),
+         enrichment: %{
+           device_type: session.device_type,
+           os: session.os,
+           browser: session.browser,
+           traffic_source: session.traffic_source
+         },
+         recommended_actions: recommended_actions
+       }}
     else
       nil -> {:error, :not_found}
     end
@@ -480,8 +486,8 @@ defmodule Prismatic.VisitorIntelligence do
 
       avg_time_on_page =
         events
-        |> Enum.filter(&(&1.time_on_page_ms))
-        |> Enum.map(&(&1.time_on_page_ms))
+        |> Enum.filter(& &1.time_on_page_ms)
+        |> Enum.map(& &1.time_on_page_ms)
         |> case do
           [] -> 0
           times -> Enum.sum(times) / length(times)
@@ -489,8 +495,8 @@ defmodule Prismatic.VisitorIntelligence do
 
       avg_scroll_depth =
         events
-        |> Enum.filter(&(&1.scroll_depth_percentage))
-        |> Enum.map(&(&1.scroll_depth_percentage))
+        |> Enum.filter(& &1.scroll_depth_percentage)
+        |> Enum.map(& &1.scroll_depth_percentage)
         |> case do
           [] -> 0
           depths -> Enum.sum(depths) / length(depths)
@@ -498,11 +504,11 @@ defmodule Prismatic.VisitorIntelligence do
 
       # Weighted scoring
       score =
-        (min(page_views / 10, 1.0) * 0.2) +
-        (min(interactions / 20, 1.0) * 0.2) +
-        (min(forms, 1.0) * 0.3) +
-        (min(avg_time_on_page / 60_000, 1.0) * 0.15) +
-        (avg_scroll_depth / 100 * 0.15)
+        min(page_views / 10, 1.0) * 0.2 +
+          min(interactions / 20, 1.0) * 0.2 +
+          min(forms, 1.0) * 0.3 +
+          min(avg_time_on_page / 60_000, 1.0) * 0.15 +
+          avg_scroll_depth / 100 * 0.15
 
       Float.round(score, 2)
     end
@@ -520,9 +526,11 @@ defmodule Prismatic.VisitorIntelligence do
       events = session.events
 
       # High-value page indicators
-      pricing_views = Enum.count(events, &(String.contains?(&1.page_path || "", "pricing")))
-      demo_views = Enum.count(events, &(String.contains?(&1.page_path || "", ["demo", "trial"])))
-      contact_views = Enum.count(events, &(String.contains?(&1.page_path || "", ["contact", "sales"])))
+      pricing_views = Enum.count(events, &String.contains?(&1.page_path || "", "pricing"))
+      demo_views = Enum.count(events, &String.contains?(&1.page_path || "", ["demo", "trial"]))
+
+      contact_views =
+        Enum.count(events, &String.contains?(&1.page_path || "", ["contact", "sales"]))
 
       # Form engagement
       form_starts = Enum.count(events, &(&1.event_type == "form_start"))
@@ -534,13 +542,13 @@ defmodule Prismatic.VisitorIntelligence do
 
       # Calculate score
       score =
-        (min(pricing_views, 3) / 3 * 0.25) +
-        (min(demo_views, 2) / 2 * 0.2) +
-        (min(contact_views, 2) / 2 * 0.15) +
-        (min(form_starts, 3) / 3 * 0.1) +
-        (min(form_submits, 1) * 0.15) +
-        (min(downloads, 2) / 2 * 0.1) +
-        (min(video_completes, 1) * 0.05)
+        min(pricing_views, 3) / 3 * 0.25 +
+          min(demo_views, 2) / 2 * 0.2 +
+          min(contact_views, 2) / 2 * 0.15 +
+          min(form_starts, 3) / 3 * 0.1 +
+          min(form_submits, 1) * 0.15 +
+          min(downloads, 2) / 2 * 0.1 +
+          min(video_completes, 1) * 0.05
 
       # Boost for identified companies
       if session.company_domain do
@@ -570,45 +578,45 @@ defmodule Prismatic.VisitorIntelligence do
     end
   end
 
-#   defp get_top_pages(since) do
-#     SessionEvent
-#     |> where([e], e.timestamp > ^since)
-#     |> where([e], e.event_type == "pageview")
-#     |> group_by([e], e.page_path)
-#     |> select([e], {e.page_path, count(e.event_id)})
-#     |> order_by([e], desc: count(e.event_id))
-#     |> limit(10)
-#     |> Repo.all()
-#     |> Map.new()
-#   end
-# 
-#   defp get_traffic_distribution do
-#     VisitorSession
-#     |> where([s], not is_nil(s.traffic_source))
-#     |> group_by([s], s.traffic_source)
-#     |> select([s], {s.traffic_source, count(s.session_id)})
-#     |> Repo.all()
-#     |> Map.new()
-#   end
-# 
-#   defp get_device_breakdown do
-#     VisitorSession
-#     |> where([s], not is_nil(s.device_type))
-#     |> group_by([s], s.device_type)
-#     |> select([s], {s.device_type, count(s.session_id)})
-#     |> Repo.all()
-#     |> Map.new()
-#   end
-# 
-#   defp get_intent_distribution do
-#     VisitorSession
-#     |> where([s], not is_nil(s.intent_classification))
-#     |> group_by([s], s.intent_classification)
-#     |> select([s], {s.intent_classification, count(s.session_id)})
-#     |> Repo.all()
-#     |> Map.new()
-#   end
-# 
+  #   defp get_top_pages(since) do
+  #     SessionEvent
+  #     |> where([e], e.timestamp > ^since)
+  #     |> where([e], e.event_type == "pageview")
+  #     |> group_by([e], e.page_path)
+  #     |> select([e], {e.page_path, count(e.event_id)})
+  #     |> order_by([e], desc: count(e.event_id))
+  #     |> limit(10)
+  #     |> Repo.all()
+  #     |> Map.new()
+  #   end
+  # 
+  #   defp get_traffic_distribution do
+  #     VisitorSession
+  #     |> where([s], not is_nil(s.traffic_source))
+  #     |> group_by([s], s.traffic_source)
+  #     |> select([s], {s.traffic_source, count(s.session_id)})
+  #     |> Repo.all()
+  #     |> Map.new()
+  #   end
+  # 
+  #   defp get_device_breakdown do
+  #     VisitorSession
+  #     |> where([s], not is_nil(s.device_type))
+  #     |> group_by([s], s.device_type)
+  #     |> select([s], {s.device_type, count(s.session_id)})
+  #     |> Repo.all()
+  #     |> Map.new()
+  #   end
+  # 
+  #   defp get_intent_distribution do
+  #     VisitorSession
+  #     |> where([s], not is_nil(s.intent_classification))
+  #     |> group_by([s], s.intent_classification)
+  #     |> select([s], {s.intent_classification, count(s.session_id)})
+  #     |> Repo.all()
+  #     |> Map.new()
+  #   end
+  # 
   defp build_company_info(session) do
     if session.company_name || session.company_domain do
       %{
@@ -638,9 +646,11 @@ defmodule Prismatic.VisitorIntelligence do
     end
   end
 
-  defp build_coordinates(%{latitude: lat, longitude: lng}) when not is_nil(lat) and not is_nil(lng) do
+  defp build_coordinates(%{latitude: lat, longitude: lng})
+       when not is_nil(lat) and not is_nil(lng) do
     %{latitude: lat, longitude: lng}
   end
+
   defp build_coordinates(_), do: nil
 
   defp recommend_actions(session) do

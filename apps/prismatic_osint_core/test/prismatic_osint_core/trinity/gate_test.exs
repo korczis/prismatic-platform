@@ -7,20 +7,22 @@ defmodule PrismaticOsintCore.Trinity.GateTest do
 
   describe "evaluate/1" do
     test "returns results from all three layers" do
-      hypothesis = Hypothesis.new(:existence, "domain#example.com",
-        tenant_id: "t1",
-        case_id: "c42"
-      )
+      hypothesis =
+        Hypothesis.new(:existence, "domain#example.com",
+          tenant_id: "t1",
+          case_id: "c42"
+        )
 
       evidence = [
         Evidence.new(hypothesis.id, "httpx", "raw", parsed_data: %{status: 200})
       ]
 
-      result = Gate.evaluate(%{
-        hypothesis: hypothesis,
-        evidence: evidence,
-        conflicts: []
-      })
+      result =
+        Gate.evaluate(%{
+          hypothesis: hypothesis,
+          evidence: evidence,
+          conflicts: []
+        })
 
       assert Map.has_key?(result, :kuzu)
       assert Map.has_key?(result, :prolog)
@@ -32,10 +34,11 @@ defmodule PrismaticOsintCore.Trinity.GateTest do
 
   describe "evaluate_kuzu/3" do
     test "holds when no evidence" do
-      hypothesis = Hypothesis.new(:existence, "test",
-        tenant_id: "t1",
-        case_id: "c42"
-      )
+      hypothesis =
+        Hypothesis.new(:existence, "test",
+          tenant_id: "t1",
+          case_id: "c42"
+        )
 
       result = Gate.evaluate_kuzu(hypothesis, [], [])
 
@@ -45,10 +48,11 @@ defmodule PrismaticOsintCore.Trinity.GateTest do
     end
 
     test "holds when all tools unavailable" do
-      hypothesis = Hypothesis.new(:existence, "test",
-        tenant_id: "t1",
-        case_id: "c42"
-      )
+      hypothesis =
+        Hypothesis.new(:existence, "test",
+          tenant_id: "t1",
+          case_id: "c42"
+        )
 
       evidence = [
         Evidence.tool_unavailable(hypothesis.id, "httpx", "1.0.0", "run bootstrap")
@@ -61,10 +65,11 @@ defmodule PrismaticOsintCore.Trinity.GateTest do
     end
 
     test "holds when active conflicts exist" do
-      hypothesis = Hypothesis.new(:existence, "test",
-        tenant_id: "t1",
-        case_id: "c42"
-      )
+      hypothesis =
+        Hypothesis.new(:existence, "test",
+          tenant_id: "t1",
+          case_id: "c42"
+        )
 
       evidence = [
         Evidence.new(hypothesis.id, "httpx", "raw")
@@ -81,10 +86,11 @@ defmodule PrismaticOsintCore.Trinity.GateTest do
 
   describe "evaluate_prolog/3" do
     test "drops when only refuting evidence" do
-      hypothesis = Hypothesis.new(:existence, "test",
-        tenant_id: "t1",
-        case_id: "c42"
-      )
+      hypothesis =
+        Hypothesis.new(:existence, "test",
+          tenant_id: "t1",
+          case_id: "c42"
+        )
 
       evidence = [
         Evidence.new(hypothesis.id, "httpx", "raw",
@@ -100,10 +106,11 @@ defmodule PrismaticOsintCore.Trinity.GateTest do
     end
 
     test "escalates when contradictory evidence" do
-      hypothesis = Hypothesis.new(:existence, "test",
-        tenant_id: "t1",
-        case_id: "c42"
-      )
+      hypothesis =
+        Hypothesis.new(:existence, "test",
+          tenant_id: "t1",
+          case_id: "c42"
+        )
 
       evidence = [
         Evidence.new(hypothesis.id, "httpx", "raw",
@@ -141,10 +148,11 @@ defmodule PrismaticOsintCore.Trinity.GateTest do
 
   describe "evaluate_lean/3" do
     test "holds by default (conservative)" do
-      hypothesis = Hypothesis.new(:existence, "test",
-        tenant_id: "t1",
-        case_id: "c42"
-      )
+      hypothesis =
+        Hypothesis.new(:existence, "test",
+          tenant_id: "t1",
+          case_id: "c42"
+        )
 
       evidence = [
         Evidence.new(hypothesis.id, "httpx", "raw")
@@ -160,10 +168,11 @@ defmodule PrismaticOsintCore.Trinity.GateTest do
 
   describe "gate decisions" do
     test "NEVER outputs 'approved' or 'true'" do
-      hypothesis = Hypothesis.new(:existence, "test",
-        tenant_id: "t1",
-        case_id: "c42"
-      )
+      hypothesis =
+        Hypothesis.new(:existence, "test",
+          tenant_id: "t1",
+          case_id: "c42"
+        )
 
       evidence = [
         Evidence.new(hypothesis.id, "httpx", "raw",
@@ -173,15 +182,16 @@ defmodule PrismaticOsintCore.Trinity.GateTest do
         )
       ]
 
-      result = Gate.evaluate(%{
-        hypothesis: hypothesis,
-        evidence: evidence,
-        conflicts: []
-      })
+      result =
+        Gate.evaluate(%{
+          hypothesis: hypothesis,
+          evidence: evidence,
+          conflicts: []
+        })
 
       # Philosophy: Gate NEVER approves
       refute result.aggregate == :approved
-      refute result.aggregate == :true
+      refute result.aggregate == true
       refute result.aggregate == :validated
       refute result.aggregate == :confirmed
 

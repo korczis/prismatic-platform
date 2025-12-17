@@ -912,10 +912,51 @@ defmodule PrismaticVisitorIntelligence.Telemetry do
   end
 
   defp calculate_median(distribution) when is_map(distribution) do
-    # Simple median approximation from histogram buckets
+    # Calculate median from histogram buckets using cumulative distribution
     total = distribution |> Map.values() |> Enum.sum()
-    if total == 0, do: 0.0, else: 0.5  # Placeholder - full implementation would walk buckets to find 50th percentile
+
+    if total == 0 do
+      0.0
+    else
+      target = total / 2
+
+      # Sort buckets by their range midpoint and find median
+      distribution
+      |> Enum.sort_by(fn {bucket, _count} -> parse_bucket_midpoint(bucket) end)
+      |> Enum.reduce_while({0, 0.0}, fn {bucket, count}, {cumulative, _median} ->
+        new_cumulative = cumulative + count
+        if new_cumulative >= target do
+          {:halt, {new_cumulative, parse_bucket_midpoint(bucket)}}
+        else
+          {:cont, {new_cumulative, 0.0}}
+        end
+      end)
+      |> elem(1)
+    end
   end
+
+  defp parse_bucket_midpoint(bucket) when is_binary(bucket) do
+    # Parse bucket format like "0.0-0.1", "0.5-0.6", etc.
+    case String.split(bucket, "-") do
+      [low, high] ->
+        {low_val, _} = Float.parse(low)
+        {high_val, _} = Float.parse(high)
+        (low_val + high_val) / 2
+      _ ->
+        # Fallback for unexpected format
+        0.5
+    end
+  end
+  defp parse_bucket_midpoint(bucket) when is_atom(bucket) do
+    # Handle atom buckets like :low, :medium, :high
+    case bucket do
+      :low -> 0.25
+      :medium -> 0.5
+      :high -> 0.75
+      _ -> 0.5
+    end
+  end
+  defp parse_bucket_midpoint(_), do: 0.5
 
   defp log_metrics_summary(metrics) do
     Logger.info("""

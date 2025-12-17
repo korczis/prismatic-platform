@@ -17,19 +17,21 @@ defmodule PrismaticOsintCore.Bootstrap.EngineTest do
       bin_dir = PrismaticOsintCore.Bootstrap.Platform.bin_dir()
       before_exists = File.exists?(bin_dir)
       # Filter out .cache directory - it's metadata, not a tool
-      before_files = if before_exists do
-        File.ls!(bin_dir) |> Enum.reject(&(&1 == ".cache")) |> Enum.sort()
-      else
-        []
-      end
+      before_files =
+        if before_exists do
+          File.ls!(bin_dir) |> Enum.reject(&(&1 == ".cache")) |> Enum.sort()
+        else
+          []
+        end
 
       {:ok, _summary} = Engine.bootstrap(dry_run: true, tools: ["httpx"])
 
       # Verify no tools were installed (directory may already exist with tools)
       if before_exists do
         after_files = File.ls!(bin_dir) |> Enum.reject(&(&1 == ".cache")) |> Enum.sort()
+
         assert before_files == after_files,
-          "Tools changed during dry run: before=#{inspect(before_files)}, after=#{inspect(after_files)}"
+               "Tools changed during dry run: before=#{inspect(before_files)}, after=#{inspect(after_files)}"
       end
     end
 
@@ -53,6 +55,7 @@ defmodule PrismaticOsintCore.Bootstrap.EngineTest do
       core_tools = Catalog.by_category(:core_reality) |> Enum.map(& &1[:name])
 
       assert length(summary.results) == length(core_tools)
+
       for name <- tool_names do
         assert name in core_tools
       end
@@ -112,7 +115,7 @@ defmodule PrismaticOsintCore.Bootstrap.EngineTest do
 
       for result <- results do
         assert result[:status] in valid_statuses,
-          "Invalid status #{result[:status]} for tool #{result[:tool]}"
+               "Invalid status #{result[:status]} for tool #{result[:tool]}"
       end
     end
   end

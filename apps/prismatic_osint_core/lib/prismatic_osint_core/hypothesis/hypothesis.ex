@@ -83,7 +83,8 @@ defmodule PrismaticOsintCore.Hypothesis do
       ...> )
   """
   @spec new(Types.hypothesis_type(), Types.subject(), keyword()) :: t()
-  def new(type, subject, opts) when type in [:existence, :identity, :relation, :control, :behavior, :risk] do
+  def new(type, subject, opts)
+      when type in [:existence, :identity, :relation, :control, :behavior, :risk] do
     tenant_id = Keyword.fetch!(opts, :tenant_id)
     case_id = Keyword.fetch!(opts, :case_id)
     now = DateTime.utc_now()

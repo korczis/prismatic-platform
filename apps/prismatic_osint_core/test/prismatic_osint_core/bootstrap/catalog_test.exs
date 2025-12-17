@@ -89,7 +89,7 @@ defmodule PrismaticOsintCore.Bootstrap.CatalogTest do
 
       for tool <- tools do
         assert tool[:install_method] in auto_methods,
-          "Tool #{tool[:name]} has non-auto method #{tool[:install_method]}"
+               "Tool #{tool[:name]} has non-auto method #{tool[:install_method]}"
       end
     end
 
@@ -107,7 +107,7 @@ defmodule PrismaticOsintCore.Bootstrap.CatalogTest do
 
       for tool <- tools do
         assert tool[:install_method] in manual_methods,
-          "Tool #{tool[:name]} has non-manual method #{tool[:install_method]}"
+               "Tool #{tool[:name]} has non-manual method #{tool[:install_method]}"
       end
     end
 
@@ -160,12 +160,13 @@ defmodule PrismaticOsintCore.Bootstrap.CatalogTest do
 
   describe "tool definitions quality" do
     test "github release tools have repo field" do
-      github_tools = Catalog.all()
+      github_tools =
+        Catalog.all()
         |> Enum.filter(&(&1[:install_method] == :github_release))
 
       for tool <- github_tools do
         assert Map.has_key?(tool, :repo),
-          "GitHub release tool #{tool[:name]} missing :repo field"
+               "GitHub release tool #{tool[:name]} missing :repo field"
       end
     end
 
@@ -182,7 +183,7 @@ defmodule PrismaticOsintCore.Bootstrap.CatalogTest do
 
       for tool <- manual_tools do
         assert Map.has_key?(tool, :hint),
-          "Manual tool #{tool[:name]} should have :hint field"
+               "Manual tool #{tool[:name]} should have :hint field"
       end
     end
   end

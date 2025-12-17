@@ -3,8 +3,9 @@ defmodule PrismaticWeb.Plugs.ApiAuthPlug do
   Plug for API key authentication. Validates Bearer token format API keys
   and assigns customer_id to conn.assigns.
   """
-  import Plug.Conn
   import Phoenix.Controller, only: [json: 2]
+  import Plug.Conn
+
   alias Prismatic.Auth.ApiKey
 
   def init(opts), do: opts

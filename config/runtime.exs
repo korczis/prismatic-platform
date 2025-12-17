@@ -282,16 +282,6 @@ if is_prod do
     max_results: String.to_integer(System.get_env("MEILISEARCH_MAX_RESULTS") || "1000"),
     primary_key: "id"
 
-  # ============================================================================
-  # VISITOR INTELLIGENCE CONFIGURATION (PLAT-170, PLAT-171)
-  # ============================================================================
-  # IPinfo.io API for IP geolocation and company identification
-  config :prismatic_visitor_intelligence, :ipinfo,
-    api_key: System.get_env("IPINFO_API_KEY"),
-    cache_ttl: String.to_integer(System.get_env("IPINFO_CACHE_TTL") || "86400000"),  # 24 hours
-    rate_limit: String.to_integer(System.get_env("IPINFO_RATE_LIMIT") || "50000"),   # Monthly limit
-    timeout: String.to_integer(System.get_env("IPINFO_TIMEOUT") || "5000")
-
   # Multi-layer caching configuration for visitor intelligence
   config :prismatic_visitor_intelligence, :cache,
     redis: [
@@ -300,8 +290,22 @@ if is_prod do
       password: System.get_env("REDIS_PASSWORD"),
       database: String.to_integer(System.get_env("VISITOR_REDIS_DB") || "2")
     ],
-    ets_ttl: String.to_integer(System.get_env("VISITOR_ETS_TTL") || "3600000"),      # 1 hour
-    redis_ttl: String.to_integer(System.get_env("VISITOR_REDIS_TTL") || "86400000")  # 24 hours
+    # 1 hour
+    ets_ttl: String.to_integer(System.get_env("VISITOR_ETS_TTL") || "3600000"),
+    # 24 hours
+    redis_ttl: String.to_integer(System.get_env("VISITOR_REDIS_TTL") || "86400000")
+
+  # ============================================================================
+  # VISITOR INTELLIGENCE CONFIGURATION (PLAT-170, PLAT-171)
+  # ============================================================================
+  # IPinfo.io API for IP geolocation and company identification
+  config :prismatic_visitor_intelligence, :ipinfo,
+    api_key: System.get_env("IPINFO_API_KEY"),
+    # 24 hours
+    cache_ttl: String.to_integer(System.get_env("IPINFO_CACHE_TTL") || "86400000"),
+    # Monthly limit
+    rate_limit: String.to_integer(System.get_env("IPINFO_RATE_LIMIT") || "50000"),
+    timeout: String.to_integer(System.get_env("IPINFO_TIMEOUT") || "5000")
 
   # ============================================================================
   # SECURITY CONFIGURATION

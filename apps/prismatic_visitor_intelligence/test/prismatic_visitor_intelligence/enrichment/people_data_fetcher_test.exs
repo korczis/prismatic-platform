@@ -444,7 +444,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcherTest do
 
       # Email should be partially redacted
       refute log =~ email
-      assert log =~ "sen******@data.com" || log !~ email
+      assert log =~ "sen******@data.com" || not String.contains?(log, email)
 
       # SSN should never appear
       refute log =~ "123-45-6789"

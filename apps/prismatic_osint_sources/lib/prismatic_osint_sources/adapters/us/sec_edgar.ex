@@ -244,13 +244,15 @@ defmodule PrismaticOsintSources.Adapters.US.SecEdgar do
 
     case make_request(url) do
       {:ok, %{"entityName" => name, "cik" => company_cik} = facts} ->
-        [format_as_search_result(%{
-          cik: company_cik,
-          name: name,
-          tickers: facts["tickers"] || [],
-          sic: facts["sic"],
-          sic_description: facts["sicDescription"]
-        })]
+        [
+          format_as_search_result(%{
+            cik: company_cik,
+            name: name,
+            tickers: facts["tickers"] || [],
+            sic: facts["sic"],
+            sic_description: facts["sicDescription"]
+          })
+        ]
 
       {:ok, _} ->
         []
@@ -334,7 +336,8 @@ defmodule PrismaticOsintSources.Adapters.US.SecEdgar do
   defp parse_atom_search_response(xml_body) do
     # Simple regex-based parsing for Atom feed
     # SEC returns company entries in Atom format
-    company_pattern = ~r/<company[^>]*>.*?<conformed-name>([^<]+)<\/conformed-name>.*?<cik>(\d+)<\/cik>.*?<\/company>/s
+    company_pattern =
+      ~r/<company[^>]*>.*?<conformed-name>([^<]+)<\/conformed-name>.*?<cik>(\d+)<\/cik>.*?<\/company>/s
 
     Regex.scan(company_pattern, xml_body)
     |> Enum.map(fn [_full, name, cik] ->

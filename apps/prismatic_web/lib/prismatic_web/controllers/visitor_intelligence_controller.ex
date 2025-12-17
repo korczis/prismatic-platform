@@ -830,10 +830,13 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
             case Map.get(event, :type) do
               "pageview" ->
                 Prismatic.VisitorIntelligence.record_pageview(session.session_id, event_attrs)
+
               "click" ->
                 Prismatic.VisitorIntelligence.record_click(session.session_id, event_attrs)
+
               "conversion" when is_map_key(event_attrs, :conversion_type) ->
                 Prismatic.VisitorIntelligence.record_conversion(session.session_id, event_attrs)
+
               _ ->
                 Prismatic.VisitorIntelligence.record_event(Map.put(event_attrs, :session_id, session.session_id))
             end
@@ -900,9 +903,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         })
 
       "scroll" ->
-        Map.merge(base_attrs, %{
-          scroll_depth: Map.get(data, :depth)
-        })
+        Map.put(base_attrs, :scroll_depth, Map.get(data, :depth))
 
       "form" ->
         Map.merge(base_attrs, %{
@@ -924,37 +925,38 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         })
 
       _ ->
-        Map.merge(base_attrs, %{
-          custom_properties: Map.drop(data, ["url", "path", "title", "timestamp"])
-        })
+        Map.put(base_attrs, :custom_properties, Map.drop(data, ["url", "path", "title", "timestamp"]))
     end
   end
 
   # Simple user agent parser (can be enhanced with a library like ua_parser)
   defp parse_user_agent(user_agent) when is_binary(user_agent) do
-    os = cond do
-      user_agent =~ "Windows" -> "Windows"
-      user_agent =~ "Mac" -> "macOS"
-      user_agent =~ "Linux" -> "Linux"
-      user_agent =~ "Android" -> "Android"
-      user_agent =~ "iOS" or user_agent =~ "iPhone" or user_agent =~ "iPad" -> "iOS"
-      true -> "Unknown"
-    end
+    os =
+      cond do
+        user_agent =~ "Windows" -> "Windows"
+        user_agent =~ "Mac" -> "macOS"
+        user_agent =~ "Linux" -> "Linux"
+        user_agent =~ "Android" -> "Android"
+        user_agent =~ "iOS" or user_agent =~ "iPhone" or user_agent =~ "iPad" -> "iOS"
+        true -> "Unknown"
+      end
 
-    browser = cond do
-      user_agent =~ "Chrome" and not (user_agent =~ "Edge") -> "Chrome"
-      user_agent =~ "Safari" and not (user_agent =~ "Chrome") -> "Safari"
-      user_agent =~ "Firefox" -> "Firefox"
-      user_agent =~ "Edge" -> "Edge"
-      user_agent =~ "Opera" -> "Opera"
-      true -> "Unknown"
-    end
+    browser =
+      cond do
+        user_agent =~ "Chrome" and not (user_agent =~ "Edge") -> "Chrome"
+        user_agent =~ "Safari" and not (user_agent =~ "Chrome") -> "Safari"
+        user_agent =~ "Firefox" -> "Firefox"
+        user_agent =~ "Edge" -> "Edge"
+        user_agent =~ "Opera" -> "Opera"
+        true -> "Unknown"
+      end
 
-    device_type = cond do
-      user_agent =~ "Mobile" or user_agent =~ "Android" or user_agent =~ "iPhone" -> "mobile"
-      user_agent =~ "iPad" or user_agent =~ "Tablet" -> "tablet"
-      true -> "desktop"
-    end
+    device_type =
+      cond do
+        user_agent =~ "Mobile" or user_agent =~ "Android" or user_agent =~ "iPhone" -> "mobile"
+        user_agent =~ "iPad" or user_agent =~ "Tablet" -> "tablet"
+        true -> "desktop"
+      end
 
     {os, browser, device_type}
   end

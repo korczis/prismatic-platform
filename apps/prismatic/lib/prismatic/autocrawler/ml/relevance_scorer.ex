@@ -530,13 +530,22 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
     dom_features = Map.get(feature_vector, :features, %{}) |> Map.get(:dom_structural, %{})
 
     base_values = [
-      normalize_value(Map.get(text_features, :word_count, 0), Map.get(feature_stats, :word_count)),
+      normalize_value(
+        Map.get(text_features, :word_count, 0),
+        Map.get(feature_stats, :word_count)
+      ),
       normalize_value(
         Map.get(text_features, :readability_score, 50),
         Map.get(feature_stats, :readability_score)
       ),
-      normalize_value(Map.get(dom_features, :element_count, 0), Map.get(feature_stats, :element_count)),
-      normalize_value(Map.get(dom_features, :heading_count, 0), Map.get(feature_stats, :heading_count))
+      normalize_value(
+        Map.get(dom_features, :element_count, 0),
+        Map.get(feature_stats, :element_count)
+      ),
+      normalize_value(
+        Map.get(dom_features, :heading_count, 0),
+        Map.get(feature_stats, :heading_count)
+      )
     ]
 
     Nx.tensor(base_values)

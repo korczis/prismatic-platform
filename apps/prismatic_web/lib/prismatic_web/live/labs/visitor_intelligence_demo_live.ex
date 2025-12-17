@@ -97,12 +97,13 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
     panel_atom = String.to_existing_atom(panel)
 
     # Load data for the selected panel
-    socket = case panel_atom do
-      :company -> load_company_intelligence(socket)
-      :roles -> load_role_inference(socket)
-      :candidates -> load_candidate_shortlist(socket)
-      _ -> socket
-    end
+    socket =
+      case panel_atom do
+        :company -> load_company_intelligence(socket)
+        :roles -> load_role_inference(socket)
+        :candidates -> load_candidate_shortlist(socket)
+        _ -> socket
+      end
 
     {:noreply, assign(socket, :active_panel, panel_atom)}
   end
@@ -134,9 +135,10 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
   end
 
   def handle_info({:people_intelligence, :candidate_update, data}, socket) do
-    candidates = [data | socket.assigns.candidate_shortlist]
-    |> Enum.uniq_by(& &1.id)
-    |> Enum.take(20)
+    candidates =
+      [data | socket.assigns.candidate_shortlist]
+      |> Enum.uniq_by(& &1.id)
+      |> Enum.take(20)
 
     {:noreply, assign(socket, :candidate_shortlist, candidates)}
   end
@@ -1141,13 +1143,17 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
 
   defp perform_role_inference(socket) do
     # Simulate role inference processing
-    Process.send_after(self(), {:people_intelligence, :role_update, %{
-      updated_at: DateTime.utc_now(),
-      confidence_increased: true
-    }}, 500)
+    Process.send_after(
+      self(),
+      {:people_intelligence, :role_update,
+       %{
+         updated_at: DateTime.utc_now(),
+         confidence_increased: true
+       }},
+      500
+    )
 
-    socket
-    |> assign(:role_inference, Map.put(socket.assigns.role_inference, :inferring, true))
+    assign(socket, :role_inference, Map.put(socket.assigns.role_inference, :inferring, true))
   end
 
   defp generate_candidate_shortlist(socket, _role) do
@@ -1159,13 +1165,14 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
 
   defp score_candidate(socket, candidate_id) do
     # Update candidate score
-    updated_candidates = Enum.map(socket.assigns.candidate_shortlist, fn candidate ->
-      if candidate.id == candidate_id do
-        Map.put(candidate, :score, Float.round(:rand.uniform() * 0.3 + 0.7, 2))
-      else
-        candidate
-      end
-    end)
+    updated_candidates =
+      Enum.map(socket.assigns.candidate_shortlist, fn candidate ->
+        if candidate.id == candidate_id do
+          Map.put(candidate, :score, Float.round(:rand.uniform() * 0.3 + 0.7, 2))
+        else
+          candidate
+        end
+      end)
 
     assign(socket, :candidate_shortlist, updated_candidates)
   end

@@ -12,8 +12,8 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
 
   use PrismaticWeb.AcceptanceCase, async: false
 
-  import Wallaby.Query
   import Wallaby.Browser
+  import Wallaby.Query
 
   @auth_email Application.compile_env(:prismatic_web, :test_auth_email, "test@example.com")
   @auth_password Application.compile_env(:prismatic_web, :test_auth_password, "test_password_123")
@@ -35,12 +35,10 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     |> assert_has(css("[data-panel='role-inference']"))
 
     # Wait for visitor to appear (may be populated from background)
-    session
-    |> assert_has(css("[data-session-id]"), count: :any)
+    assert_has(session, css("[data-session-id]"), count: :any)
 
     # Click on first visitor
-    session
-    |> click(css("[data-session-id]:first-child"))
+    click(session, css("[data-session-id]:first-child"))
 
     # Verify Panel 2 (Company Intelligence) expanded
     session
@@ -82,18 +80,21 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
 
     # Tab through interface elements
     session
-    |> send_keys([:tab])  # Focus first visitor
+    # Focus first visitor
+    |> send_keys([:tab])
     |> assert_has(css("[data-session-id]:focus"))
-    |> send_keys([:enter])  # Select visitor with Enter key
+    # Select visitor with Enter key
+    |> send_keys([:enter])
 
     # Verify selection worked
-    session
-    |> assert_has(css("#company-panel-content"))
+    assert_has(session, css("#company-panel-content"))
 
     # Tab to toggle buttons
     session
-    |> send_keys([:tab, :tab])  # Tab to company toggle
-    |> send_keys([:space])  # Toggle with spacebar
+    # Tab to company toggle
+    |> send_keys([:tab, :tab])
+    # Toggle with spacebar
+    |> send_keys([:space])
     |> refute_has(css("#company-panel-content[style*='display: block']"))
 
     # Test escape key to close panels
@@ -104,7 +105,8 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     # Test arrow key navigation between visitors
     session
     |> click(css("[data-session-id]:first-child"))
-    |> send_keys([:arrow_down])  # Move to next visitor
+    # Move to next visitor
+    |> send_keys([:arrow_down])
     |> assert_has(css("[data-session-id]:nth-child(2).selected"))
   end
 
@@ -114,7 +116,7 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     |> visit("/dashboard/visitors")
 
     # Look for low-confidence visitor (if exists)
-    if session |> has?(css("[data-confidence-level='low']")) do
+    if has?(session, css("[data-confidence-level='low']")) do
       session
       |> click(css("[data-confidence-level='low']"))
       |> assert_has(text("PII Redacted"))
@@ -123,7 +125,7 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     end
 
     # Look for high-confidence visitor
-    if session |> has?(css("[data-confidence-level='high']")) do
+    if has?(session, css("[data-confidence-level='high']")) do
       session
       |> click(css("[data-confidence-level='high']"))
       |> refute_has(text("PII Redacted"))
@@ -135,7 +137,8 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
   feature "Responsive design on mobile viewport", %{session: session} do
     # Set mobile viewport
     session
-    |> resize_window(375, 667)  # iPhone 8 dimensions
+    # iPhone 8 dimensions
+    |> resize_window(375, 667)
     |> authenticate_user()
     |> visit("/dashboard/visitors")
 
@@ -161,7 +164,7 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     |> assert_has(css("#role-panel-content"))
 
     # Reset viewport
-    session |> resize_window(1280, 800)
+    resize_window(session, 1280, 800)
   end
 
   feature "Real-time updates are reflected in UI", %{session: session} do
@@ -169,26 +172,28 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     |> authenticate_user()
     |> visit("/dashboard/visitors")
 
-    initial_visitor_count = session
-    |> all(css("[data-session-id]"))
-    |> Enum.count()
+    initial_visitor_count =
+      session
+      |> all(css("[data-session-id]"))
+      |> Enum.count()
 
     # Wait for potential real-time update (simulate with timer)
     Process.sleep(3000)
 
     # Check if new visitors appeared
-    current_visitor_count = session
-    |> all(css("[data-session-id]"))
-    |> Enum.count()
+    current_visitor_count =
+      session
+      |> all(css("[data-session-id]"))
+      |> Enum.count()
 
     if current_visitor_count > initial_visitor_count do
-      session
-      |> assert_has(css(".visitor-state-gray"), count: :any)  # New visitors start gray
+      assert_has(session, css(".visitor-state-gray"), count: :any)
+
+      # New visitors start gray
     end
 
     # Look for state transitions (gray -> yellow -> green)
-    session
-    |> assert_has(css("[data-transition-state]"), count: :any)
+    assert_has(session, css("[data-transition-state]"), count: :any)
   end
 
   feature "Confidence bar visualization", %{session: session} do
@@ -198,24 +203,24 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     |> click(css("[data-session-id]:first-child"))
 
     # Check confidence bar exists and has correct color
-    if session |> has?(css("[data-testid='confidence-bar']")) do
+    if has?(session, css("[data-testid='confidence-bar']")) do
       # High confidence (>= 80%) should be green
-      if session |> has?(css("[data-confidence='high']")) do
-        session |> assert_has(css(".confidence-bar.bg-green-500"))
+      if has?(session, css("[data-confidence='high']")) do
+        assert_has(session, css(".confidence-bar.bg-green-500"))
       end
 
       # Medium confidence (60-79%) should be yellow
-      if session |> has?(css("[data-confidence='medium']")) do
-        session |> assert_has(css(".confidence-bar.bg-yellow-500"))
+      if has?(session, css("[data-confidence='medium']")) do
+        assert_has(session, css(".confidence-bar.bg-yellow-500"))
       end
 
       # Low confidence (< 60%) should be red
-      if session |> has?(css("[data-confidence='low']")) do
-        session |> assert_has(css(".confidence-bar.bg-red-500"))
+      if has?(session, css("[data-confidence='low']")) do
+        assert_has(session, css(".confidence-bar.bg-red-500"))
       end
 
       # Verify percentage display
-      session |> assert_has(css(".confidence-percentage"))
+      assert_has(session, css(".confidence-percentage"))
     end
   end
 
@@ -225,7 +230,7 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     |> visit("/dashboard/visitors")
 
     # Look for visitors with decision maker badge
-    if session |> has?(css("[data-decision-maker='true']")) do
+    if has?(session, css("[data-decision-maker='true']")) do
       session
       |> click(css("[data-decision-maker='true']:first-child"))
       |> assert_has(css(".decision-maker-badge"))
@@ -264,7 +269,7 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     |> visit("/dashboard/visitors")
 
     # If error state exists, test retry
-    if session |> has?(css("[data-testid='error-message']")) do
+    if has?(session, css("[data-testid='error-message']")) do
       session
       |> assert_has(text("error"))
       |> click(button("Retry"))
@@ -280,9 +285,10 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     |> assert_has(css("[phx-click='refresh']"))
 
     # Get initial visitor
-    initial_first_visitor = session
-    |> find(css("[data-session-id]:first-child"))
-    |> attr("data-session-id")
+    initial_first_visitor =
+      session
+      |> find(css("[data-session-id]:first-child"))
+      |> attr("data-session-id")
 
     # Click refresh
     session
@@ -291,12 +297,13 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     |> refute_has(css("[data-testid='loading-indicator']"), wait: 3000)
 
     # Check if list updated (first visitor might change)
-    current_first_visitor = session
-    |> find(css("[data-session-id]:first-child"))
-    |> attr("data-session-id")
+    current_first_visitor =
+      session
+      |> find(css("[data-session-id]:first-child"))
+      |> attr("data-session-id")
 
     # List should be refreshed (though first visitor might be same)
-    session |> assert_has(text("Visitor list refreshed"))
+    assert_has(session, text("Visitor list refreshed"))
   end
 
   feature "Multi-select visitor comparison", %{session: session} do
@@ -317,10 +324,11 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
       session
       |> send_keys([:ctrl])
       |> click(css("[data-session-id]:nth-child(2)"))
-      |> send_keys([])  # Release modifier
+      # Release modifier
+      |> send_keys([])
 
       # Check if comparison view appears (feature dependent)
-      if session |> has?(css("[data-testid='comparison-view']")) do
+      if has?(session, css("[data-testid='comparison-view']")) do
         session
         |> assert_has(text("Compare"))
         |> take_screenshot(name: "visitor_comparison")
@@ -334,23 +342,23 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     |> visit("/dashboard/visitors")
 
     # If search exists
-    if session |> has?(css("[data-testid='visitor-search']")) do
+    if has?(session, css("[data-testid='visitor-search']")) do
       session
       |> fill_in(text_field("search"), with: "Sales")
       |> send_keys([:enter])
 
       # Should filter to visitors with "Sales" in role
-      session |> assert_has(text("Sales"), count: :any)
+      assert_has(session, text("Sales"), count: :any)
     end
 
     # If filters exist
-    if session |> has?(css("[data-testid='confidence-filter']")) do
+    if has?(session, css("[data-testid='confidence-filter']")) do
       session
       |> click(css("[data-testid='confidence-filter']"))
       |> click(option("High Confidence"))
 
       # Should show only high confidence visitors
-      session |> assert_has(css("[data-confidence='high']"), count: :any)
+      assert_has(session, css("[data-confidence='high']"), count: :any)
     end
   end
 
@@ -360,7 +368,7 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     |> visit("/dashboard/visitors")
 
     # If export button exists
-    if session |> has?(css("[data-testid='export-visitors']")) do
+    if has?(session, css("[data-testid='export-visitors']")) do
       session
       |> click(css("[data-testid='export-visitors']"))
       |> assert_has(css("[data-testid='export-modal']"))
@@ -369,7 +377,7 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
 
       # Should trigger download (browser-specific behavior)
       Process.sleep(1000)
-      session |> assert_has(text("Export started"))
+      assert_has(session, text("Export started"))
     end
   end
 

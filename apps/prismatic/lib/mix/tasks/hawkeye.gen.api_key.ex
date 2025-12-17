@@ -69,7 +69,11 @@ defmodule Mix.Tasks.Hawkeye.Gen.ApiKey do
         Mix.shell().info("=====================================")
         Mix.shell().info("Customer ID: #{api_key.customer_id}")
         Mix.shell().info("Name: #{api_key.name}")
-        Mix.shell().info("Rate Limits: #{api_key.rate_limit_per_minute}/min, #{api_key.rate_limit_per_hour}/hr")
+
+        Mix.shell().info(
+          "Rate Limits: #{api_key.rate_limit_per_minute}/min, #{api_key.rate_limit_per_hour}/hr"
+        )
+
         Mix.shell().info("")
         Mix.shell().info("🔑 API Key (SAVE THIS - IT CANNOT BE RECOVERED):")
         Mix.shell().info("")
@@ -82,6 +86,7 @@ defmodule Mix.Tasks.Hawkeye.Gen.ApiKey do
 
       {:error, changeset} ->
         Mix.shell().error("Failed to generate API key:")
+
         Enum.each(changeset.errors, fn {field, {msg, _}} ->
           Mix.shell().error("  #{field}: #{msg}")
         end)

@@ -9,16 +9,15 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
   use PrismaticWeb.ConnCase, async: false
   use Phoenix.LiveViewTest
 
-  import Phoenix.LiveViewTest
   import ExUnit.CaptureLog
+  import Phoenix.LiveViewTest
 
   alias Prismatic.Repo
-  alias PrismaticVisitorIntelligence.{
-    Schemas.Visitor,
-    Schemas.Session,
-    Schemas.Event,
-    Schemas.Customer
-  }
+  alias PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment
+  alias PrismaticVisitorIntelligence.Schemas.Customer
+  alias PrismaticVisitorIntelligence.Schemas.Event
+  alias PrismaticVisitorIntelligence.Schemas.Session
+  alias PrismaticVisitorIntelligence.Schemas.Visitor
 
   setup do
     # Clean database
@@ -110,6 +109,7 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
     test "shows loading state for slow queries", %{conn: conn} do
       # Mock slow database query
       :meck.new(Repo, [:passthrough])
+
       :meck.expect(Repo, :all, fn query ->
         Process.sleep(100)
         :meck.passthrough([query])
@@ -136,13 +136,14 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       refute render(view) =~ "new_visitor_realtime"
 
       # Create new visitor event
-      new_visitor = %Visitor{
-        customer_id: customer.id,
-        visitor_id: "new_visitor_realtime",
-        first_seen: DateTime.utc_now() |> DateTime.truncate(:second),
-        last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
-        page_views: 1
-      } |> Repo.insert!()
+      new_visitor =
+        Repo.insert!(%Visitor{
+          customer_id: customer.id,
+          visitor_id: "new_visitor_realtime",
+          first_seen: DateTime.truncate(DateTime.utc_now(), :second),
+          last_seen: DateTime.truncate(DateTime.utc_now(), :second),
+          page_views: 1
+        })
 
       # Broadcast update
       Phoenix.PubSub.broadcast(
@@ -162,7 +163,8 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
       # Get initial active count
-      initial_active = view
+      initial_active =
+        view
         |> element("[data-metric='active-now']")
         |> render()
         |> extract_number()
@@ -178,7 +180,8 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       Process.sleep(100)
 
       # Active count should increase
-      new_active = view
+      new_active =
+        view
         |> element("[data-metric='active-now']")
         |> render()
         |> extract_number()
@@ -220,7 +223,7 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       visitor = List.first(visitors)
 
       # Verify visitor is shown as inactive initially
-      visitor_row = view |> element("#visitor-#{visitor.visitor_id}")
+      visitor_row = element(view, "#visitor-#{visitor.visitor_id}")
       assert render(visitor_row) =~ "status-inactive"
 
       # Broadcast visitor becoming active
@@ -259,15 +262,16 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       view
       |> element("form#date-filter")
       |> render_submit(%{
-        from_date: Date.add(Date.utc_today(), -7) |> Date.to_string(),
-        to_date: Date.utc_today() |> Date.to_string()
+        from_date: Date.utc_today() |> Date.add(-7) |> Date.to_string(),
+        to_date: Date.to_string(Date.utc_today())
       })
 
       # Should show filtered results
       assert has_element?(view, ".filter-badge", "Last 7 days")
 
       # Results should be within date range
-      visitor_dates = view
+      visitor_dates =
+        view
         |> element("table tbody")
         |> render()
         |> extract_dates()
@@ -277,7 +281,8 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
 
     test "filters by company", %{conn: conn} do
       # Add company data to some visitors
-      Repo.all(from v in Visitor, limit: 3)
+      from(v in Visitor, limit: 3)
+      |> Repo.all()
       |> Enum.each(fn v ->
         v |> Ecto.Changeset.change(company_name: "Acme Corp") |> Repo.update!()
       end)
@@ -300,7 +305,8 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
 
     test "filters by identified status", %{conn: conn} do
       # Mark some visitors as identified
-      Repo.all(from v in Visitor, limit: 5)
+      from(v in Visitor, limit: 5)
+      |> Repo.all()
       |> Enum.each(fn v ->
         v
         |> Ecto.Changeset.change(%{
@@ -332,12 +338,13 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
 
     test "combines multiple filters", %{conn: conn} do
       # Setup test data with specific attributes
-      target_visitor = Repo.all(from v in Visitor, limit: 1) |> List.first()
+      target_visitor = from(v in Visitor, limit: 1) |> Repo.all() |> List.first()
+
       target_visitor
       |> Ecto.Changeset.change(%{
         company_name: "Target Corp",
         person_email: "target@example.com",
-        last_seen: DateTime.utc_now() |> DateTime.truncate(:second)
+        last_seen: DateTime.truncate(DateTime.utc_now(), :second)
       })
       |> Repo.update!()
 
@@ -395,10 +402,10 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       visitor_ids = extract_visitor_ids(view)
 
       # Should be sorted by last_seen descending (most recent first)
-      visitors = Repo.all(from v in Visitor, where: v.visitor_id in ^visitor_ids)
+      visitors = Repo.all(from(v in Visitor, where: v.visitor_id in ^visitor_ids))
       sorted_visitors = Enum.sort_by(visitors, & &1.last_seen, {:desc, DateTime})
 
-      expected_order = Enum.map(sorted_visitors, & &1.visitor_id) |> Enum.take(20)
+      expected_order = sorted_visitors |> Enum.map(& &1.visitor_id) |> Enum.take(20)
       actual_order = Enum.take(visitor_ids, 20)
 
       assert actual_order == expected_order
@@ -406,7 +413,8 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
 
     test "sorts by company name", %{conn: conn} do
       # Add company names
-      Repo.all(Visitor)
+      Visitor
+      |> Repo.all()
       |> Enum.with_index()
       |> Enum.each(fn {v, i} ->
         company = if rem(i, 3) == 0, do: "Acme Corp", else: "Zeta Inc"
@@ -438,7 +446,8 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       |> render_click()
 
       # Extract page view counts
-      page_views = view
+      page_views =
+        view
         |> element("table tbody")
         |> render()
         |> extract_page_views()
@@ -455,14 +464,14 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       |> element("th[phx-click='sort'][phx-value-field='visitor_id']")
       |> render_click()
 
-      first_asc = extract_visitor_ids(view) |> List.first()
+      first_asc = view |> extract_visitor_ids() |> List.first()
 
       # Click again to sort descending
       view
       |> element("th[phx-click='sort'][phx-value-field='visitor_id']")
       |> render_click()
 
-      first_desc = extract_visitor_ids(view) |> List.first()
+      first_desc = view |> extract_visitor_ids() |> List.first()
 
       # First items should be different
       assert first_asc != first_desc
@@ -518,8 +527,9 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       assert has_element?(view, "button[phx-click='enrich-visitor']")
 
       # Mock enrichment service
-      :meck.new(PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment, [:passthrough])
-      :meck.expect(PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment, :enrich, fn _ ->
+      :meck.new(MultiProviderEnrichment, [:passthrough])
+
+      :meck.expect(MultiProviderEnrichment, :enrich, fn _ ->
         {:ok, %{company: %{name: "Enriched Corp"}}}
       end)
 
@@ -593,8 +603,9 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       |> render_click()
 
       # Mock enrichment
-      :meck.new(PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment, [:passthrough])
-      :meck.expect(PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment, :enrich, fn _ ->
+      :meck.new(MultiProviderEnrichment, [:passthrough])
+
+      :meck.expect(MultiProviderEnrichment, :enrich, fn _ ->
         {:ok, %{company: %{name: "Bulk Enriched"}}}
       end)
 
@@ -670,21 +681,23 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
     test "handles large datasets efficiently", %{conn: conn, customer: customer} do
       # Create additional visitors for performance test
       for i <- 31..200 do
-        %Visitor{
+        Repo.insert!(%Visitor{
           customer_id: customer.id,
           visitor_id: "visitor_#{i}",
-          first_seen: DateTime.utc_now() |> DateTime.truncate(:second),
-          last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
+          first_seen: DateTime.truncate(DateTime.utc_now(), :second),
+          last_seen: DateTime.truncate(DateTime.utc_now(), :second),
           page_views: :rand.uniform(100)
-        } |> Repo.insert!()
+        })
       end
 
-      {time, {:ok, view, _html}} = :timer.tc(fn ->
-        live(conn, "/dashboard/visitors")
-      end)
+      {time, {:ok, view, _html}} =
+        :timer.tc(fn ->
+          live(conn, "/dashboard/visitors")
+        end)
 
       # Should load within reasonable time (< 2 seconds)
-      assert time < 2_000_000  # microseconds
+      # microseconds
+      assert time < 2_000_000
 
       # Should handle pagination properly
       assert has_element?(view, ".pagination")
@@ -710,17 +723,19 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
     test "handles database errors gracefully", %{conn: conn} do
       # Mock database error
       :meck.new(Repo, [:passthrough])
+
       :meck.expect(Repo, :all, fn _query ->
         raise Ecto.QueryError
       end)
 
-      log = capture_log(fn ->
-        {:ok, view, _html} = live(conn, "/dashboard/visitors")
+      log =
+        capture_log(fn ->
+          {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
-        # Should show error state
-        assert render(view) =~ "Unable to load visitors"
-        assert render(view) =~ "retry"
-      end)
+          # Should show error state
+          assert render(view) =~ "Unable to load visitors"
+          assert render(view) =~ "retry"
+        end)
 
       assert log =~ "Ecto.QueryError"
 
@@ -731,21 +746,23 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
       # Send multiple concurrent updates
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          Phoenix.PubSub.broadcast(
-            PrismaticWeb.PubSub,
-            "visitors:#{customer.id}",
-            {:new_visitor, %{visitor_id: "concurrent_#{i}"}}
-          )
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            Phoenix.PubSub.broadcast(
+              PrismaticWeb.PubSub,
+              "visitors:#{customer.id}",
+              {:new_visitor, %{visitor_id: "concurrent_#{i}"}}
+            )
+          end)
+        end
 
       Task.await_many(tasks)
       Process.sleep(500)
 
       # All updates should be reflected
       html = render(view)
+
       for i <- 1..20 do
         assert html =~ "concurrent_#{i}"
       end
@@ -760,61 +777,66 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
       name: "Test Customer",
       domain: "test.com",
       settings: %{},
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
     |> Repo.insert()
   end
 
   defp create_test_visitors(customer, count) do
-    visitors = for i <- 1..count do
-      %Visitor{
-        customer_id: customer.id,
-        visitor_id: "visitor_#{i}",
-        first_seen: DateTime.add(DateTime.utc_now(), -i * 3600, :second) |> DateTime.truncate(:second),
-        last_seen: DateTime.add(DateTime.utc_now(), -i * 60, :second) |> DateTime.truncate(:second),
-        page_views: :rand.uniform(50),
-        sessions_count: :rand.uniform(10)
-      } |> Repo.insert!()
-    end
+    visitors =
+      for i <- 1..count do
+        Repo.insert!(%Visitor{
+          customer_id: customer.id,
+          visitor_id: "visitor_#{i}",
+          first_seen: DateTime.utc_now() |> DateTime.add(-i * 3600, :second) |> DateTime.truncate(:second),
+          last_seen: DateTime.utc_now() |> DateTime.add(-i * 60, :second) |> DateTime.truncate(:second),
+          page_views: :rand.uniform(50),
+          sessions_count: :rand.uniform(10)
+        })
+      end
+
     {:ok, visitors}
   end
 
   defp create_test_sessions(visitors) do
-    sessions = Enum.flat_map(visitors, fn visitor ->
-      for i <- 1..2 do
-        %Session{
-          visitor_id: visitor.id,
-          session_id: "session_#{visitor.visitor_id}_#{i}",
-          start_time: DateTime.add(DateTime.utc_now(), -i * 3600, :second) |> DateTime.truncate(:second),
-          end_time: DateTime.add(DateTime.utc_now(), -i * 3600 + 1800, :second) |> DateTime.truncate(:second),
-          page_views: :rand.uniform(10),
-          duration: 1800
-        } |> Repo.insert!()
-      end
-    end)
+    sessions =
+      Enum.flat_map(visitors, fn visitor ->
+        for i <- 1..2 do
+          Repo.insert!(%Session{
+            visitor_id: visitor.id,
+            session_id: "session_#{visitor.visitor_id}_#{i}",
+            start_time: DateTime.utc_now() |> DateTime.add(-i * 3600, :second) |> DateTime.truncate(:second),
+            end_time: DateTime.utc_now() |> DateTime.add(-i * 3600 + 1800, :second) |> DateTime.truncate(:second),
+            page_views: :rand.uniform(10),
+            duration: 1800
+          })
+        end
+      end)
+
     {:ok, sessions}
   end
 
   defp create_test_events(sessions) do
-    events = Enum.flat_map(sessions, fn session ->
-      for i <- 1..3 do
-        %Event{
-          session_id: session.id,
-          visitor_id: session.visitor_id,
-          event_id: "event_#{session.session_id}_#{i}",
-          type: Enum.random(["pageview", "click", "form_submit"]),
-          page_url: "https://example.com/page#{i}",
-          timestamp: DateTime.add(session.start_time, i * 300, :second) |> DateTime.truncate(:second)
-        } |> Repo.insert!()
-      end
-    end)
+    events =
+      Enum.flat_map(sessions, fn session ->
+        for i <- 1..3 do
+          Repo.insert!(%Event{
+            session_id: session.id,
+            visitor_id: session.visitor_id,
+            event_id: "event_#{session.session_id}_#{i}",
+            type: Enum.random(["pageview", "click", "form_submit"]),
+            page_url: "https://example.com/page#{i}",
+            timestamp: session.start_time |> DateTime.add(i * 300, :second) |> DateTime.truncate(:second)
+          })
+        end
+      end)
+
     {:ok, events}
   end
 
   defp init_test_session(conn, session_data) do
-    conn
-    |> Phoenix.ConnTest.init_test_session(session_data)
+    Phoenix.ConnTest.init_test_session(conn, session_data)
   end
 
   defp extract_visitor_ids(view) do
@@ -823,7 +845,7 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
     |> render()
     |> String.split("visitor_")
     |> tl()
-    |> Enum.map(&String.split(&1, "\"") |> List.first())
+    |> Enum.map(&(&1 |> String.split("\"") |> List.first()))
     |> Enum.filter(&(&1 != ""))
     |> Enum.map(&("visitor_" <> &1))
   end

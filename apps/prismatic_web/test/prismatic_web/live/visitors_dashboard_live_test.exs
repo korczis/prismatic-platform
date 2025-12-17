@@ -13,6 +13,7 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
   use PrismaticWeb.ConnCase
 
   import Phoenix.LiveViewTest
+
   alias Phoenix.PubSub
 
   describe "PubSub event integration" do
@@ -25,11 +26,12 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
         customer_id: "test_customer_123"
       }
 
-      conn = conn
-             |> init_test_session(%{})
-             |> put_session(:user_token, "test_token")
-             |> put_session(:customer_id, "test_customer_123")
-             |> assign(:current_user, test_user)
+      conn =
+        conn
+        |> init_test_session(%{})
+        |> put_session(:user_token, "test_token")
+        |> put_session(:customer_id, "test_customer_123")
+        |> assign(:current_user, test_user)
 
       # Start a LiveView session
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
@@ -48,13 +50,14 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:session_created, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          page_url: "/pricing",
-          ip_address: "192.168.1.1",
-          timestamp: DateTime.utc_now()
-        }}
+        {:session_created,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           page_url: "/pricing",
+           ip_address: "192.168.1.1",
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       # Wait for LiveView to process the event
@@ -74,11 +77,12 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:session_created, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          timestamp: DateTime.utc_now()
-        }}
+        {:session_created,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(50)
@@ -87,14 +91,15 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:company_identified, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          company_name: "Acme Corp",
-          domain: "acme.com",
-          company_type: "business",
-          timestamp: DateTime.utc_now()
-        }}
+        {:company_identified,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           company_name: "Acme Corp",
+           domain: "acme.com",
+           company_type: "business",
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(100)
@@ -112,11 +117,12 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:session_created, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          timestamp: DateTime.utc_now()
-        }}
+        {:session_created,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(50)
@@ -125,13 +131,14 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:candidates_enriched, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          candidates_count: 5,
-          candidates: [],
-          timestamp: DateTime.utc_now()
-        }}
+        {:candidates_enriched,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           candidates_count: 5,
+           candidates: [],
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(100)
@@ -148,11 +155,12 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:session_created, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          timestamp: DateTime.utc_now()
-        }}
+        {:session_created,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(50)
@@ -161,15 +169,16 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:role_inferred, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          role: "VP Engineering",
-          confidence: 0.85,
-          epistemic_status: :high_confidence,
-          is_decision_maker: true,
-          timestamp: DateTime.utc_now()
-        }}
+        {:role_inferred,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           role: "VP Engineering",
+           confidence: 0.85,
+           epistemic_status: :high_confidence,
+           is_decision_maker: true,
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(100)
@@ -187,11 +196,12 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:session_created, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          timestamp: DateTime.utc_now()
-        }}
+        {:session_created,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(50)
@@ -200,19 +210,20 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:inference_completed, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          data: %{
-            primary_role: "CTO",
-            confidence: 0.92,
-            company_name: "TechCorp",
-            domain: "techcorp.io",
-            epistemic_status: :high_confidence,
-            is_decision_maker: true
-          },
-          timestamp: DateTime.utc_now()
-        }}
+        {:inference_completed,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           data: %{
+             primary_role: "CTO",
+             confidence: 0.92,
+             company_name: "TechCorp",
+             domain: "techcorp.io",
+             epistemic_status: :high_confidence,
+             is_decision_maker: true
+           },
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(100)
@@ -231,11 +242,12 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:session_created, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          timestamp: DateTime.utc_now()
-        }}
+        {:session_created,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(50)
@@ -244,15 +256,16 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:session_updated, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          update: %{
-            company: "UpdatedCorp",
-            domain: "updated.com"
-          },
-          timestamp: DateTime.utc_now()
-        }}
+        {:session_updated,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           update: %{
+             company: "UpdatedCorp",
+             domain: "updated.com"
+           },
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(100)
@@ -269,11 +282,12 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:session_created, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          timestamp: DateTime.utc_now()
-        }}
+        {:session_created,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(50)
@@ -285,13 +299,14 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:company_identified, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          company_name: "Progressive Corp",
-          domain: "progressive.com",
-          timestamp: DateTime.utc_now()
-        }}
+        {:company_identified,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           company_name: "Progressive Corp",
+           domain: "progressive.com",
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(50)
@@ -303,14 +318,15 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:role_inferred, %{
-          session_id: session_id,
-          customer_id: "test_customer_123",
-          role: "CEO",
-          confidence: 0.95,
-          is_decision_maker: true,
-          timestamp: DateTime.utc_now()
-        }}
+        {:role_inferred,
+         %{
+           session_id: session_id,
+           customer_id: "test_customer_123",
+           role: "CEO",
+           confidence: 0.95,
+           is_decision_maker: true,
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(50)
@@ -329,11 +345,12 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
         PubSub.broadcast(
           Prismatic.PubSub,
           topic,
-          {:session_created, %{
-            session_id: session_id,
-            customer_id: "test_customer_123",
-            timestamp: DateTime.utc_now()
-          }}
+          {:session_created,
+           %{
+             session_id: session_id,
+             customer_id: "test_customer_123",
+             timestamp: DateTime.utc_now()
+           }}
         )
       end)
 
@@ -350,13 +367,14 @@ defmodule PrismaticWeb.VisitorsDashboardLiveTest do
       PubSub.broadcast(
         Prismatic.PubSub,
         topic,
-        {:role_inferred, %{
-          session_id: "session_multi_002",
-          customer_id: "test_customer_123",
-          role: "Product Manager",
-          confidence: 0.75,
-          timestamp: DateTime.utc_now()
-        }}
+        {:role_inferred,
+         %{
+           session_id: "session_multi_002",
+           customer_id: "test_customer_123",
+           role: "Product Manager",
+           confidence: 0.75,
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       :timer.sleep(100)

@@ -10,13 +10,16 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
   - Error recovery and resilience
   """
 
-  use PrismaticWeb.ConnCase, async: false  # Non-async for PubSub testing
+  # Non-async for PubSub testing
+  use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   alias Phoenix.PubSub
 
   @customer_id "integration_test_customer"
-  @pubsub_timeout 500  # milliseconds to wait for PubSub propagation
+  # milliseconds to wait for PubSub propagation
+  @pubsub_timeout 500
 
   # Use the standard authentication helper
   setup :register_and_log_in_user
@@ -36,12 +39,17 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       session_id = "journey_visitor_#{System.unique_integer()}"
 
       # Step 1: Session created (gray state)
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-        session_id: session_id,
-        page_url: "/products",
-        ip_address: "192.168.1.1",
-        timestamp: DateTime.utc_now()
-      }})
+      PubSub.broadcast!(
+        Prismatic.PubSub,
+        topic,
+        {:session_created,
+         %{
+           session_id: session_id,
+           page_url: "/products",
+           ip_address: "192.168.1.1",
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       Process.sleep(@pubsub_timeout)
       html = render(view)
@@ -49,14 +57,19 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       assert html =~ "Detecting..."
 
       # Step 2: Company identified (yellow state)
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:company_identified, %{
-        session_id: session_id,
-        company_name: "Journey Corp",
-        domain: "journey-corp.com",
-        company_type: "Enterprise",
-        network: "Corporate Network",
-        timestamp: DateTime.utc_now()
-      }})
+      PubSub.broadcast!(
+        Prismatic.PubSub,
+        topic,
+        {:company_identified,
+         %{
+           session_id: session_id,
+           company_name: "Journey Corp",
+           domain: "journey-corp.com",
+           company_type: "Enterprise",
+           network: "Corporate Network",
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       Process.sleep(@pubsub_timeout)
       html = render(view)
@@ -64,29 +77,39 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       assert html =~ "journey-corp.com"
 
       # Step 3: Candidates enriched
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:candidates_enriched, %{
-        session_id: session_id,
-        candidates_count: 7,
-        candidates: [
-          %{name: "John Doe", role: "VP Sales"},
-          %{name: "Jane Smith", role: "Sales Director"}
-        ],
-        timestamp: DateTime.utc_now()
-      }})
+      PubSub.broadcast!(
+        Prismatic.PubSub,
+        topic,
+        {:candidates_enriched,
+         %{
+           session_id: session_id,
+           candidates_count: 7,
+           candidates: [
+             %{name: "John Doe", role: "VP Sales"},
+             %{name: "Jane Smith", role: "Sales Director"}
+           ],
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       Process.sleep(@pubsub_timeout)
       html = render(view)
       assert html =~ "7"
 
       # Step 4: Role inferred (transitioning to green)
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:role_inferred, %{
-        session_id: session_id,
-        role: "VP Sales",
-        confidence: 0.82,
-        epistemic_status: :high_confidence,
-        is_decision_maker: true,
-        timestamp: DateTime.utc_now()
-      }})
+      PubSub.broadcast!(
+        Prismatic.PubSub,
+        topic,
+        {:role_inferred,
+         %{
+           session_id: session_id,
+           role: "VP Sales",
+           confidence: 0.82,
+           epistemic_status: :high_confidence,
+           is_decision_maker: true,
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       Process.sleep(@pubsub_timeout)
       html = render(view)
@@ -94,18 +117,23 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       assert html =~ "82%"
 
       # Step 5: Inference completed (full green state)
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:inference_completed, %{
-        session_id: session_id,
-        data: %{
-          primary_role: "VP Sales",
-          confidence: 0.85,
-          company_name: "Journey Corp",
-          domain: "journey-corp.com",
-          epistemic_status: :high_confidence,
-          is_decision_maker: true
-        },
-        timestamp: DateTime.utc_now()
-      }})
+      PubSub.broadcast!(
+        Prismatic.PubSub,
+        topic,
+        {:inference_completed,
+         %{
+           session_id: session_id,
+           data: %{
+             primary_role: "VP Sales",
+             confidence: 0.85,
+             company_name: "Journey Corp",
+             domain: "journey-corp.com",
+             epistemic_status: :high_confidence,
+             is_decision_maker: true
+           },
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       Process.sleep(@pubsub_timeout)
       html = render(view)
@@ -116,34 +144,50 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
     test "multiple visitors are handled independently", %{conn: conn, topic: topic} do
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
-      visitors = for i <- 1..5 do
-        %{
-          session_id: "multi_visitor_#{i}",
-          company_name: "Company #{i}",
-          role: "Role #{i}",
-          confidence: 0.5 + (i * 0.1)
-        }
-      end
+      visitors =
+        for i <- 1..5 do
+          %{
+            session_id: "multi_visitor_#{i}",
+            company_name: "Company #{i}",
+            role: "Role #{i}",
+            confidence: 0.5 + i * 0.1
+          }
+        end
 
       # Create all visitors
       for visitor <- visitors do
-        PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-          session_id: visitor.session_id,
-          timestamp: DateTime.utc_now()
-        }})
+        PubSub.broadcast!(
+          Prismatic.PubSub,
+          topic,
+          {:session_created,
+           %{
+             session_id: visitor.session_id,
+             timestamp: DateTime.utc_now()
+           }}
+        )
 
-        PubSub.broadcast!(Prismatic.PubSub, topic, {:company_identified, %{
-          session_id: visitor.session_id,
-          company_name: visitor.company_name,
-          timestamp: DateTime.utc_now()
-        }})
+        PubSub.broadcast!(
+          Prismatic.PubSub,
+          topic,
+          {:company_identified,
+           %{
+             session_id: visitor.session_id,
+             company_name: visitor.company_name,
+             timestamp: DateTime.utc_now()
+           }}
+        )
 
-        PubSub.broadcast!(Prismatic.PubSub, topic, {:role_inferred, %{
-          session_id: visitor.session_id,
-          role: visitor.role,
-          confidence: visitor.confidence,
-          timestamp: DateTime.utc_now()
-        }})
+        PubSub.broadcast!(
+          Prismatic.PubSub,
+          topic,
+          {:role_inferred,
+           %{
+             session_id: visitor.session_id,
+             role: visitor.role,
+             confidence: visitor.confidence,
+             timestamp: DateTime.utc_now()
+           }}
+        )
       end
 
       Process.sleep(@pubsub_timeout)
@@ -179,23 +223,38 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       }
 
       for visitor <- [visitor1, visitor2] do
-        PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-          session_id: visitor.session_id,
-          timestamp: DateTime.utc_now()
-        }})
+        PubSub.broadcast!(
+          Prismatic.PubSub,
+          topic,
+          {:session_created,
+           %{
+             session_id: visitor.session_id,
+             timestamp: DateTime.utc_now()
+           }}
+        )
 
-        PubSub.broadcast!(Prismatic.PubSub, topic, {:company_identified, %{
-          session_id: visitor.session_id,
-          company_name: visitor.company_name,
-          timestamp: DateTime.utc_now()
-        }})
+        PubSub.broadcast!(
+          Prismatic.PubSub,
+          topic,
+          {:company_identified,
+           %{
+             session_id: visitor.session_id,
+             company_name: visitor.company_name,
+             timestamp: DateTime.utc_now()
+           }}
+        )
 
-        PubSub.broadcast!(Prismatic.PubSub, topic, {:role_inferred, %{
-          session_id: visitor.session_id,
-          role: visitor.role,
-          confidence: visitor.confidence,
-          timestamp: DateTime.utc_now()
-        }})
+        PubSub.broadcast!(
+          Prismatic.PubSub,
+          topic,
+          {:role_inferred,
+           %{
+             session_id: visitor.session_id,
+             role: visitor.role,
+             confidence: visitor.confidence,
+             timestamp: DateTime.utc_now()
+           }}
+        )
       end
 
       Process.sleep(@pubsub_timeout)
@@ -204,7 +263,7 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       send(view.pid, {:handle_event, "select_visitor", %{"session-id" => visitor1.session_id}, view.assigns})
       Process.sleep(100)
 
-      assert view.assigns.selected_visitor != nil
+      assert view.assigns.selected_visitor
       assert view.assigns.selected_visitor.session_id == visitor1.session_id
 
       # Select second visitor
@@ -224,7 +283,8 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
         {:session_created, %{session_id: session_id, timestamp: DateTime.utc_now()}},
         {:company_identified, %{session_id: session_id, company_name: "Rapid Corp", timestamp: DateTime.utc_now()}},
         {:candidates_enriched, %{session_id: session_id, candidates_count: 3, timestamp: DateTime.utc_now()}},
-        {:role_inferred, %{session_id: session_id, role: "Speed Demon", confidence: 0.99, timestamp: DateTime.utc_now()}},
+        {:role_inferred,
+         %{session_id: session_id, role: "Speed Demon", confidence: 0.99, timestamp: DateTime.utc_now()}},
         {:inference_completed, %{session_id: session_id, data: %{confidence: 0.99}, timestamp: DateTime.utc_now()}}
       ]
 
@@ -233,11 +293,12 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
         PubSub.broadcast!(Prismatic.PubSub, topic, event)
       end
 
-      Process.sleep(@pubsub_timeout * 2)  # Extra time for all events
+      # Extra time for all events
+      Process.sleep(@pubsub_timeout * 2)
 
       # Final state should reflect all updates
       visitor = Enum.find(view.assigns.visitors, &(&1.session_id == session_id))
-      assert visitor != nil
+      assert visitor
       assert visitor.company == "Rapid Corp"
       assert visitor.role == "Speed Demon"
       assert visitor.confidence == 0.99
@@ -250,23 +311,33 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       session_id = "update_visitor"
 
       # Create initial visitor
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-        session_id: session_id,
-        timestamp: DateTime.utc_now()
-      }})
+      PubSub.broadcast!(
+        Prismatic.PubSub,
+        topic,
+        {:session_created,
+         %{
+           session_id: session_id,
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       Process.sleep(@pubsub_timeout)
 
       # Send update event
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:session_updated, %{
-        session_id: session_id,
-        update: %{
-          page_views: 5,
-          time_on_site: 300,
-          last_page: "/pricing"
-        },
-        timestamp: DateTime.utc_now()
-      }})
+      PubSub.broadcast!(
+        Prismatic.PubSub,
+        topic,
+        {:session_updated,
+         %{
+           session_id: session_id,
+           update: %{
+             page_views: 5,
+             time_on_site: 300,
+             last_page: "/pricing"
+           },
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       Process.sleep(@pubsub_timeout)
 
@@ -281,10 +352,15 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
 
       # Create 60 visitors
       for i <- 1..60 do
-        PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-          session_id: "overflow_visitor_#{i}",
-          timestamp: DateTime.utc_now()
-        }})
+        PubSub.broadcast!(
+          Prismatic.PubSub,
+          topic,
+          {:session_created,
+           %{
+             session_id: "overflow_visitor_#{i}",
+             timestamp: DateTime.utc_now()
+           }}
+        )
       end
 
       Process.sleep(@pubsub_timeout * 2)
@@ -296,7 +372,8 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       html = render(view)
       assert html =~ "overflow_visitor_60"
       assert html =~ "overflow_visitor_55"
-      refute html =~ "overflow_visitor_5"  # Old visitors dropped
+      # Old visitors dropped
+      refute html =~ "overflow_visitor_5"
     end
   end
 
@@ -305,15 +382,17 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
 
       # Send incomplete events
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-        session_id: "incomplete_visitor"
-        # Missing timestamp and other fields
-      }})
+      PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created,
+       %{
+         session_id: "incomplete_visitor"
+         # Missing timestamp and other fields
+       }})
 
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:company_identified, %{
-        session_id: "incomplete_visitor"
-        # Missing company_name
-      }})
+      PubSub.broadcast!(Prismatic.PubSub, topic, {:company_identified,
+       %{
+         session_id: "incomplete_visitor"
+         # Missing company_name
+       }})
 
       Process.sleep(@pubsub_timeout)
 
@@ -330,23 +409,34 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       PubSub.unsubscribe(Prismatic.PubSub, topic)
 
       # Send event while disconnected
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-        session_id: "disconnected_visitor",
-        timestamp: DateTime.utc_now()
-      }})
+      PubSub.broadcast!(
+        Prismatic.PubSub,
+        topic,
+        {:session_created,
+         %{
+           session_id: "disconnected_visitor",
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       Process.sleep(@pubsub_timeout)
       html = render(view)
-      refute html =~ "disconnected_visitor"  # Should not receive
+      # Should not receive
+      refute html =~ "disconnected_visitor"
 
       # Resubscribe (simulating reconnection)
       PubSub.subscribe(Prismatic.PubSub, topic)
 
       # Send new event after reconnection
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-        session_id: "reconnected_visitor",
-        timestamp: DateTime.utc_now()
-      }})
+      PubSub.broadcast!(
+        Prismatic.PubSub,
+        topic,
+        {:session_created,
+         %{
+           session_id: "reconnected_visitor",
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       Process.sleep(@pubsub_timeout)
 
@@ -362,7 +452,8 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
         {:unknown_event_type, %{data: "random"}},
         {:session_created, "not a map"},
         {:company_identified, nil},
-        {:role_inferred, %{session_id: 123}},  # Wrong type for session_id
+        # Wrong type for session_id
+        {:role_inferred, %{session_id: 123}}
       ]
 
       for event <- malformed_events do
@@ -391,10 +482,15 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       initial_role_state = view.assigns.show_role_panel
 
       # Send visitor update
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-        session_id: "state_test_visitor",
-        timestamp: DateTime.utc_now()
-      }})
+      PubSub.broadcast!(
+        Prismatic.PubSub,
+        topic,
+        {:session_created,
+         %{
+           session_id: "state_test_visitor",
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       Process.sleep(@pubsub_timeout)
 
@@ -409,10 +505,15 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       # Create and select a visitor
       selected_id = "persistent_visitor"
 
-      PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-        session_id: selected_id,
-        timestamp: DateTime.utc_now()
-      }})
+      PubSub.broadcast!(
+        Prismatic.PubSub,
+        topic,
+        {:session_created,
+         %{
+           session_id: selected_id,
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       Process.sleep(@pubsub_timeout)
 
@@ -420,16 +521,21 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
 
       # Add more visitors
       for i <- 1..5 do
-        PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-          session_id: "new_visitor_#{i}",
-          timestamp: DateTime.utc_now()
-        }})
+        PubSub.broadcast!(
+          Prismatic.PubSub,
+          topic,
+          {:session_created,
+           %{
+             session_id: "new_visitor_#{i}",
+             timestamp: DateTime.utc_now()
+           }}
+        )
       end
 
       Process.sleep(@pubsub_timeout)
 
       # Selected visitor should remain selected
-      assert view.assigns.selected_visitor != nil
+      assert view.assigns.selected_visitor
       assert view.assigns.selected_visitor.session_id == selected_id
     end
   end
@@ -443,18 +549,23 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
 
       # Send 100 rapid updates
       for i <- 1..100 do
-        PubSub.broadcast!(Prismatic.PubSub, topic, {:session_updated, %{
-          session_id: session_id,
-          update: %{counter: i},
-          timestamp: DateTime.utc_now()
-        }})
+        PubSub.broadcast!(
+          Prismatic.PubSub,
+          topic,
+          {:session_updated,
+           %{
+             session_id: session_id,
+             update: %{counter: i},
+             timestamp: DateTime.utc_now()
+           }}
+        )
       end
 
       Process.sleep(@pubsub_timeout * 2)
       end_time = System.monotonic_time(:millisecond)
 
       # Should complete within reasonable time (< 5 seconds for 100 updates)
-      assert (end_time - start_time) < 5000
+      assert end_time - start_time < 5000
 
       # View should still be responsive
       assert Process.alive?(view.pid)
@@ -466,15 +577,21 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
       session_id = "batch_visitor"
 
       # Send multiple concurrent updates
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          PubSub.broadcast!(Prismatic.PubSub, topic, {:session_updated, %{
-            session_id: session_id,
-            update: %{"field_#{i}" => "value_#{i}"},
-            timestamp: DateTime.utc_now()
-          }})
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            PubSub.broadcast!(
+              Prismatic.PubSub,
+              topic,
+              {:session_updated,
+               %{
+                 session_id: session_id,
+                 update: %{"field_#{i}" => "value_#{i}"},
+                 timestamp: DateTime.utc_now()
+               }}
+            )
+          end)
+        end
 
       Task.await_many(tasks, 5000)
       Process.sleep(@pubsub_timeout * 2)
@@ -499,24 +616,28 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
 
       # Send events in random order
       events = [
-        {:role_inferred, %{
-          session_id: session_id,
-          role: "Consistency Tester",
-          confidence: 0.77,
-          timestamp: DateTime.utc_now()
-        }},
-        {:session_created, %{
-          session_id: session_id,
-          timestamp: DateTime.utc_now()
-        }},
-        {:company_identified, %{
-          session_id: session_id,
-          company_name: "Consistency Corp",
-          timestamp: DateTime.utc_now()
-        }}
+        {:role_inferred,
+         %{
+           session_id: session_id,
+           role: "Consistency Tester",
+           confidence: 0.77,
+           timestamp: DateTime.utc_now()
+         }},
+        {:session_created,
+         %{
+           session_id: session_id,
+           timestamp: DateTime.utc_now()
+         }},
+        {:company_identified,
+         %{
+           session_id: session_id,
+           company_name: "Consistency Corp",
+           timestamp: DateTime.utc_now()
+         }}
       ]
 
-      Enum.shuffle(events)
+      events
+      |> Enum.shuffle()
       |> Enum.each(fn event ->
         PubSub.broadcast!(Prismatic.PubSub, topic, event)
         Process.sleep(100)
@@ -526,7 +647,7 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
 
       # Final state should be consistent regardless of order
       visitor = Enum.find(view.assigns.visitors, &(&1.session_id == session_id))
-      assert visitor != nil
+      assert visitor
       assert visitor.company == "Consistency Corp"
       assert visitor.role == "Consistency Tester"
       assert visitor.confidence == 0.77
@@ -539,10 +660,16 @@ defmodule PrismaticWeb.VisitorsDashboardIntegrationTest do
 
       # Send same session_created event multiple times
       for _ <- 1..5 do
-        PubSub.broadcast!(Prismatic.PubSub, topic, {:session_created, %{
-          session_id: session_id,
-          timestamp: DateTime.utc_now()
-        }})
+        PubSub.broadcast!(
+          Prismatic.PubSub,
+          topic,
+          {:session_created,
+           %{
+             session_id: session_id,
+             timestamp: DateTime.utc_now()
+           }}
+        )
+
         Process.sleep(50)
       end
 

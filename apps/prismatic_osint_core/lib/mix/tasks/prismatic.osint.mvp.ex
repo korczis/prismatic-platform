@@ -77,30 +77,42 @@ defmodule Mix.Tasks.Prismatic.Osint.Mvp do
     cond do
       is_nil(tenant) ->
         Mix.shell().error("Error: --tenant is required")
-        Mix.shell().info("Usage: mix prismatic.osint.mvp --tenant t1 --case c42 --target domain#example.com")
+
+        Mix.shell().info(
+          "Usage: mix prismatic.osint.mvp --tenant t1 --case c42 --target domain#example.com"
+        )
 
       is_nil(case_id) ->
         Mix.shell().error("Error: --case is required")
-        Mix.shell().info("Usage: mix prismatic.osint.mvp --tenant t1 --case c42 --target domain#example.com")
+
+        Mix.shell().info(
+          "Usage: mix prismatic.osint.mvp --tenant t1 --case c42 --target domain#example.com"
+        )
 
       is_nil(target) ->
         Mix.shell().error("Error: --target is required")
-        Mix.shell().info("Usage: mix prismatic.osint.mvp --tenant t1 --case c42 --target domain#example.com")
+
+        Mix.shell().info(
+          "Usage: mix prismatic.osint.mvp --tenant t1 --case c42 --target domain#example.com"
+        )
 
       not valid_target?(target) ->
-        Mix.shell().error("Error: --target must be in format 'type#value' (e.g., domain#example.com)")
+        Mix.shell().error(
+          "Error: --target must be in format 'type#value' (e.g., domain#example.com)"
+        )
 
       true ->
         # Start any required applications
         {:ok, _} = Application.ensure_all_started(:logger)
 
         # Run the investigation
-        result = PrismaticOsintCore.Runner.run(
-          tenant_id: tenant,
-          case_id: case_id,
-          target: target,
-          verbose: opts[:verbose] || false
-        )
+        result =
+          PrismaticOsintCore.Runner.run(
+            tenant_id: tenant,
+            case_id: case_id,
+            target: target,
+            verbose: opts[:verbose] || false
+          )
 
         # Return exit code based on result
         if length(result.hypotheses) > 0 do

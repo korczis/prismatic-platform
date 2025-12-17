@@ -162,7 +162,11 @@ defmodule PrismaticOsintCore.Trinity.Gate do
 
       # Very high trust evidence (rare)
       has_high_trust_evidence?(evidence) ->
-        GateResult.hold(hypothesis.id, :lean, "High-trust evidence present, requires verification")
+        GateResult.hold(
+          hypothesis.id,
+          :lean,
+          "High-trust evidence present, requires verification"
+        )
 
       # Default: hold (Lean is maximally conservative)
       true ->
@@ -207,10 +211,8 @@ defmodule PrismaticOsintCore.Trinity.Gate do
     cond do
       # Any escalate -> escalate
       :escalate in decisions -> :escalate
-
       # Any drop -> drop
       :drop in decisions -> :drop
-
       # All hold -> hold
       true -> :hold
     end
@@ -222,6 +224,10 @@ defmodule PrismaticOsintCore.Trinity.Gate do
 
   @impl PrismaticOsintCore.Trinity.LayerBehaviour
   def evaluate_hypothesis(hypothesis, context) do
-    evaluate(%{hypothesis: hypothesis, evidence: context[:evidence] || [], conflicts: context[:conflicts] || []})
+    evaluate(%{
+      hypothesis: hypothesis,
+      evidence: context[:evidence] || [],
+      conflicts: context[:conflicts] || []
+    })
   end
 end

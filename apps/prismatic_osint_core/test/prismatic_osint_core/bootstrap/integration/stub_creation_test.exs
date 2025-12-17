@@ -14,7 +14,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.StubCreationTest do
 
   setup do
     # Create a dedicated test directory
-    test_dir = Path.join(System.tmp_dir!(), "prismatic_stub_test_#{:rand.uniform(100000)}")
+    test_dir = Path.join(System.tmp_dir!(), "prismatic_stub_test_#{:rand.uniform(100_000)}")
     File.mkdir_p!(test_dir)
 
     on_exit(fn ->
@@ -33,8 +33,9 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.StubCreationTest do
       assert File.exists?(stub_path)
 
       content = File.read!(stub_path)
+
       assert String.starts_with?(content, "#!/bin/sh"),
-        "Stub should start with shebang"
+             "Stub should start with shebang"
     end
 
     test "stub is executable", %{test_dir: test_dir} do
@@ -64,6 +65,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.StubCreationTest do
           assert json["required_version"] == "1.0.0"
           assert json["hint"] == "pip install test_tool"
           assert Map.has_key?(json, "timestamp")
+
         {:error, reason} ->
           flunk("Stub output is not valid JSON: #{inspect(reason)}\nOutput: #{output}")
       end
@@ -77,11 +79,13 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.StubCreationTest do
       content = File.read!(stub_path)
 
       assert String.contains?(content, "sherlock"),
-        "Stub should contain tool name"
+             "Stub should contain tool name"
+
       assert String.contains?(content, "tool_unavailable"),
-        "Stub should contain unavailable signal type"
+             "Stub should contain unavailable signal type"
+
       assert String.contains?(content, "sherlock-project"),
-        "Stub should contain install hint"
+             "Stub should contain install hint"
     end
   end
 
@@ -101,13 +105,20 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.StubCreationTest do
     test "creates system tool stub", %{test_dir: test_dir} do
       stub_path = Path.join(test_dir, "nmap")
 
-      create_stub(stub_path, "nmap", "system", "brew install nmap (macOS) / apt install nmap (Linux)")
+      create_stub(
+        stub_path,
+        "nmap",
+        "system",
+        "brew install nmap (macOS) / apt install nmap (Linux)"
+      )
 
       {output, 127} = System.cmd(stub_path, [])
       {:ok, json} = Jason.decode(output)
 
       assert json["tool"] == "nmap"
-      assert String.contains?(json["hint"], "brew install") or String.contains?(json["hint"], "apt install")
+
+      assert String.contains?(json["hint"], "brew install") or
+               String.contains?(json["hint"], "apt install")
     end
 
     test "creates failed download stub", %{test_dir: test_dir} do
@@ -138,7 +149,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.StubCreationTest do
 
       # Should be a valid ISO8601 timestamp
       assert Regex.match?(~r/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/, timestamp),
-        "Timestamp should be ISO8601 format, got: #{timestamp}"
+             "Timestamp should be ISO8601 format, got: #{timestamp}"
     end
   end
 
@@ -151,7 +162,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.StubCreationTest do
       {_output, exit_code} = System.cmd(stub_path, [], stderr_to_stdout: true)
 
       assert exit_code == 127,
-        "Stub should exit with 127 (command not found convention)"
+             "Stub should exit with 127 (command not found convention)"
     end
   end
 
@@ -215,7 +226,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.StubCreationTest do
       # 0o755 = rwxr-xr-x
       # We at least need owner execute
       assert (stat.mode &&& 0o100) != 0,
-        "Stub should be executable by owner"
+             "Stub should be executable by owner"
     end
   end
 

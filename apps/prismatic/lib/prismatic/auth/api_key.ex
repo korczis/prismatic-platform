@@ -51,17 +51,25 @@ defmodule Prismatic.Auth.ApiKey do
       rate_limit_per_hour: Keyword.get(opts, :rate_limit_per_hour, 1000)
     }
 
-    result = %__MODULE__{}
-    |> cast(attrs, [:key_hash, :customer_id, :name, :rate_limit_per_minute, :rate_limit_per_hour])
-    |> validate_required([:key_hash, :customer_id, :name])
-    |> validate_number(:rate_limit_per_minute, greater_than: 0)
-    |> validate_number(:rate_limit_per_hour, greater_than: 0)
-    |> Repo.insert()
+    result =
+      %__MODULE__{}
+      |> cast(attrs, [
+        :key_hash,
+        :customer_id,
+        :name,
+        :rate_limit_per_minute,
+        :rate_limit_per_hour
+      ])
+      |> validate_required([:key_hash, :customer_id, :name])
+      |> validate_number(:rate_limit_per_minute, greater_than: 0)
+      |> validate_number(:rate_limit_per_hour, greater_than: 0)
+      |> Repo.insert()
 
     case result do
       {:ok, api_key} ->
         # Return the raw key in the virtual field
         {:ok, %{api_key | raw_key: "api_#{raw_key}"}}
+
       error ->
         error
     end
@@ -73,7 +81,8 @@ defmodule Prismatic.Auth.ApiKey do
   def validate_key(raw_api_key) do
     with "api_" <> raw_key <- raw_api_key,
          key_hash <- hash_key(raw_key),
-         api_key when not is_nil(api_key) <- Repo.get_by(__MODULE__, key_hash: key_hash, active: true) do
+         api_key when not is_nil(api_key) <-
+           Repo.get_by(__MODULE__, key_hash: key_hash, active: true) do
       # Update last_used_at and request_count
       api_key
       |> Ecto.Changeset.change(%{
@@ -101,10 +110,12 @@ defmodule Prismatic.Auth.ApiKey do
   Lists all API keys for a customer.
   """
   def list_for_customer(customer_id) do
-    query = from(k in __MODULE__,
-      where: k.customer_id == ^customer_id,
-      order_by: [desc: k.inserted_at]
-    )
+    query =
+      from(k in __MODULE__,
+        where: k.customer_id == ^customer_id,
+        order_by: [desc: k.inserted_at]
+      )
+
     Repo.all(query)
   end
 

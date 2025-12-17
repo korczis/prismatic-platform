@@ -9,18 +9,17 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
   use PrismaticWeb.ConnCase, async: false
   use Phoenix.LiveViewTest
 
-  import Phoenix.LiveViewTest
   import ExUnit.CaptureLog
+  import Phoenix.LiveViewTest
 
-  alias Prismatic.Repo
   alias Prismatic.Accounts
-  alias PrismaticVisitorIntelligence.{
-    Schemas.Customer,
-    Schemas.Visitor,
-    Schemas.Session,
-    Schemas.Event,
-    Auth.APIKey
-  }
+  alias Prismatic.Repo
+  alias PrismaticVisitorIntelligence.Auth.APIKey
+  alias PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment
+  alias PrismaticVisitorIntelligence.Schemas.Customer
+  alias PrismaticVisitorIntelligence.Schemas.Event
+  alias PrismaticVisitorIntelligence.Schemas.Session
+  alias PrismaticVisitorIntelligence.Schemas.Visitor
 
   setup do
     # Clean database
@@ -73,7 +72,8 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
       assert_redirect(view, "/dashboard")
 
       # Follow redirect
-      conn = conn
+      conn =
+        conn
         |> recycle()
         |> Map.put(:assigns, %{current_user: user})
 
@@ -102,7 +102,8 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
     end
 
     test "logout flow works correctly", %{user: user} do
-      conn = build_conn()
+      conn =
+        build_conn()
         |> Plug.Test.init_test_session(user_id: user.id)
         |> Map.put(:assigns, %{current_user: user})
 
@@ -207,12 +208,14 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
 
       # Step 3: Trigger enrichment
       # Mock enrichment service
-      :meck.new(PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment, [:passthrough])
-      :meck.expect(PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment, :enrich, fn _ ->
-        {:ok, %{
-          company: %{name: "Investigation Corp", domain: "investigation.com"},
-          person: %{name: "Jane Investigator", email: "jane@investigation.com"}
-        }}
+      :meck.new(MultiProviderEnrichment, [:passthrough])
+
+      :meck.expect(MultiProviderEnrichment, :enrich, fn _ ->
+        {:ok,
+         %{
+           company: %{name: "Investigation Corp", domain: "investigation.com"},
+           person: %{name: "Jane Investigator", email: "jane@investigation.com"}
+         }}
       end)
 
       view
@@ -299,11 +302,12 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
       Phoenix.PubSub.broadcast(
         PrismaticWeb.PubSub,
         "visitors:#{customer.id}",
-        {:visitor_active, %{
-          visitor_id: "realtime_visitor",
-          page_url: "https://example.com/pricing",
-          timestamp: DateTime.utc_now()
-        }}
+        {:visitor_active,
+         %{
+           visitor_id: "realtime_visitor",
+           page_url: "https://example.com/pricing",
+           timestamp: DateTime.utc_now()
+         }}
       )
 
       Process.sleep(100)
@@ -333,13 +337,14 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
       Phoenix.PubSub.broadcast(
         PrismaticWeb.PubSub,
         "visitors:#{customer.id}",
-        {:high_value_visitor, %{
-          visitor_id: "high_value_alert",
-          company_name: "Enterprise Corp",
-          company_size: "5000+",
-          person_title: "VP of Technology",
-          current_page: "/pricing"
-        }}
+        {:high_value_visitor,
+         %{
+           visitor_id: "high_value_alert",
+           company_name: "Enterprise Corp",
+           company_size: "5000+",
+           person_title: "VP of Technology",
+           current_page: "/pricing"
+         }}
       )
 
       Process.sleep(100)
@@ -482,6 +487,7 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
         filename: csv_file,
         content_type: "text/csv"
       })
+
       assert csv_file =~ ".csv"
 
       # Export as JSON
@@ -493,6 +499,7 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
         filename: json_file,
         content_type: "application/json"
       })
+
       assert json_file =~ ".json"
 
       # Export as Excel
@@ -504,6 +511,7 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
         filename: excel_file,
         content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       })
+
       assert excel_file =~ ".xlsx"
     end
 
@@ -563,6 +571,7 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
 
       # Mock API error
       :meck.new(PrismaticVisitorIntelligence.API, [:passthrough])
+
       :meck.expect(PrismaticVisitorIntelligence.API, :get_visitors, fn _ ->
         {:error, :service_unavailable}
       end)
@@ -602,7 +611,8 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
       |> element("form#profile-form")
       |> render_change(%{
         name: "Test User",
-        email: "invalid-email",  # Invalid
+        # Invalid
+        email: "invalid-email",
         company: "Test Corp"
       })
 
@@ -622,7 +632,9 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
 
   describe "Mobile Responsive Flow" do
     test "adapts UI for mobile viewport", %{user: user} do
-      conn = authenticated_conn(user)
+      conn =
+        user
+        |> authenticated_conn()
         |> put_req_header("user-agent", "Mobile Safari")
 
       {:ok, view, html} = live(conn, "/dashboard/visitors")
@@ -643,7 +655,9 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
     end
 
     test "swipe gestures on mobile", %{user: user} do
-      conn = authenticated_conn(user)
+      conn =
+        user
+        |> authenticated_conn()
         |> put_req_header("user-agent", "Mobile Safari")
 
       {:ok, view, _html} = live(conn, "/dashboard/visitors")
@@ -674,8 +688,8 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
       name: "Test Customer",
       domain: "test.com",
       settings: %{},
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
     |> Repo.insert()
   end
@@ -687,21 +701,23 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
       password: "password123",
       customer_id: customer.id,
       role: "admin",
-      confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      confirmed_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
     |> Repo.insert()
   end
 
   defp create_test_visitors(customer, count) do
-    visitors = for i <- 1..count do
-      %Visitor{
-        customer_id: customer.id,
-        visitor_id: "visitor_#{i}",
-        first_seen: DateTime.utc_now() |> DateTime.truncate(:second),
-        last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
-        page_views: :rand.uniform(20)
-      } |> Repo.insert!()
-    end
+    visitors =
+      for i <- 1..count do
+        Repo.insert!(%Visitor{
+          customer_id: customer.id,
+          visitor_id: "visitor_#{i}",
+          first_seen: DateTime.truncate(DateTime.utc_now(), :second),
+          last_seen: DateTime.truncate(DateTime.utc_now(), :second),
+          page_views: :rand.uniform(20)
+        })
+      end
+
     {:ok, visitors}
   end
 

@@ -252,14 +252,14 @@ defmodule PrismaticVisitorIntelligence.Clients.PeopleDataLabs do
       seniority_match: 0.2,
       company_fit: 0.15,
       education_match: 0.1
-    }, criteria[:weights] || %{})
+    }, Map.get(criteria, :weights, %{}))
 
     scores = %{
-      skills_match: calculate_skills_match(person_data, criteria[:required_skills] || []),
-      experience_fit: calculate_experience_fit(person_data, criteria[:min_experience] || 0),
-      seniority_match: calculate_seniority_match(person_data, criteria[:seniority_level]),
-      company_fit: calculate_company_fit(person_data, criteria[:target_companies] || []),
-      education_match: calculate_education_match(person_data, criteria[:education_level])
+      skills_match: calculate_skills_match(person_data, Map.get(criteria, :required_skills, [])),
+      experience_fit: calculate_experience_fit(person_data, Map.get(criteria, :min_experience, 0)),
+      seniority_match: calculate_seniority_match(person_data, Map.get(criteria, :seniority_level, nil)),
+      company_fit: calculate_company_fit(person_data, Map.get(criteria, :target_companies, [])),
+      education_match: calculate_education_match(person_data, Map.get(criteria, :education_level, nil))
     }
 
     Enum.reduce(weights, 0.0, fn {factor, weight}, acc ->
@@ -729,26 +729,26 @@ defmodule PrismaticVisitorIntelligence.Clients.PeopleDataLabs do
   defp build_company_search_query(company_domain, filters) do
     base_query = %{
       "job_company_website" => company_domain,
-      "size" => filters[:limit] || 100
+      "size" => Map.get(filters, :limit, 100)
     }
 
     # Add role filters
-    query = if filters[:job_title_role] do
-      Map.put(base_query, "job_title_role", filters[:job_title_role])
+    query = if Map.get(filters, :job_title_role, nil) do
+      Map.put(base_query, "job_title_role", Map.get(filters, :job_title_role, nil))
     else
       base_query
     end
 
     # Add seniority filters
-    query = if filters[:seniority] do
-      Map.put(query, "job_title_levels", filters[:seniority])
+    query = if Map.get(filters, :seniority, nil) do
+      Map.put(query, "job_title_levels", Map.get(filters, :seniority, nil))
     else
       query
     end
 
     # Add department filters
-    if filters[:department] do
-      Map.put(query, "job_title_sub_role", filters[:department])
+    if Map.get(filters, :department, nil) do
+      Map.put(query, "job_title_sub_role", Map.get(filters, :department, nil))
     else
       query
     end

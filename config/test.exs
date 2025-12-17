@@ -211,6 +211,16 @@ config :prismatic_tooling,
   env: :test,
   health_timeout: 1_000
 
+# ============================================================================
+# EPISTEMIC ASSERTIONS - TEST (STRICT MODE)
+# ============================================================================
+# HAWKEYE Epistemic Hardening - Phase 2.5
+# Strict mode ensures test suite catches epistemic violations
+config :prismatic_visitor_intelligence, :epistemic_assertions,
+  enabled: true,
+  # Raises EpistemicAssertionError on violations
+  mode: :strict
+
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 # For E2E tests with Wallaby, server needs to be running
@@ -284,12 +294,3 @@ config :wallaby,
   endpoint: PrismaticWeb.Endpoint,
   # Enable SQL sandbox for E2E tests
   sql_sandbox: true
-
-# ============================================================================
-# EPISTEMIC ASSERTIONS - TEST (STRICT MODE)
-# ============================================================================
-# HAWKEYE Epistemic Hardening - Phase 2.5
-# Strict mode ensures test suite catches epistemic violations
-config :prismatic_visitor_intelligence, :epistemic_assertions,
-  enabled: true,
-  mode: :strict  # Raises EpistemicAssertionError on violations

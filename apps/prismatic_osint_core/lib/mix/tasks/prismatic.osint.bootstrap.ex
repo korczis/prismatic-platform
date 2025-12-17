@@ -126,7 +126,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
 
   defp maybe_add_tools(opts) do
     case Keyword.get(opts, :tools) do
-      nil -> opts
+      nil ->
+        opts
+
       tools_str ->
         tools = String.split(tools_str, ",") |> Enum.map(&String.trim/1)
         Keyword.put(opts, :tools, tools)
@@ -149,6 +151,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     if installed = grouped[:installed] do
       Mix.shell().info("")
       Mix.shell().info("#{IO.ANSI.green()}✅ Installed (#{length(installed)})#{IO.ANSI.reset()}")
+
       Enum.each(installed, fn r ->
         Mix.shell().info("   #{r.tool}")
       end)
@@ -158,6 +161,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     if skipped = grouped[:skipped] do
       Mix.shell().info("")
       Mix.shell().info("#{IO.ANSI.blue()}📍 In PATH (#{length(skipped)})#{IO.ANSI.reset()}")
+
       Enum.each(skipped, fn r ->
         Mix.shell().info("   #{r.tool}")
       end)
@@ -166,7 +170,11 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     # Print manual required
     if manual = grouped[:manual_required] do
       Mix.shell().info("")
-      Mix.shell().info("#{IO.ANSI.yellow()}📦 Manual Install (#{length(manual)})#{IO.ANSI.reset()}")
+
+      Mix.shell().info(
+        "#{IO.ANSI.yellow()}📦 Manual Install (#{length(manual)})#{IO.ANSI.reset()}"
+      )
+
       Enum.each(manual, fn r ->
         Mix.shell().info("   #{r.tool}")
       end)
@@ -175,7 +183,11 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     # Print unavailable
     if unavailable = grouped[:unavailable] do
       Mix.shell().info("")
-      Mix.shell().info("#{IO.ANSI.red()}❌ Not Installed (#{length(unavailable)})#{IO.ANSI.reset()}")
+
+      Mix.shell().info(
+        "#{IO.ANSI.red()}❌ Not Installed (#{length(unavailable)})#{IO.ANSI.reset()}"
+      )
+
       Enum.each(unavailable, fn r ->
         Mix.shell().info("   #{r.tool}")
       end)
@@ -189,7 +201,10 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     installed_count = length(grouped[:installed] || [])
     available_count = installed_count + length(grouped[:skipped] || [])
 
-    Mix.shell().info("Total: #{total} | Available: #{available_count} | Missing: #{total - available_count}")
+    Mix.shell().info(
+      "Total: #{total} | Available: #{available_count} | Missing: #{total - available_count}"
+    )
+
     Mix.shell().info("")
   end
 
@@ -211,7 +226,11 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     Mix.shell().info("Install directory: #{Platform.bin_dir()}")
 
     summary = Catalog.summary()
-    Mix.shell().info("Catalog: #{summary.total} tools (#{summary.auto_installable} auto, #{summary.manual_required} manual)")
+
+    Mix.shell().info(
+      "Catalog: #{summary.total} tools (#{summary.auto_installable} auto, #{summary.manual_required} manual)"
+    )
+
     Mix.shell().info("")
   end
 
@@ -231,9 +250,11 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
 
     # Show failed tools
     failed = Enum.filter(summary.results, &(&1[:status] == :failed))
+
     if length(failed) > 0 do
       Mix.shell().info("")
       Mix.shell().info("#{IO.ANSI.red()}Failed tools:#{IO.ANSI.reset()}")
+
       Enum.each(failed, fn r ->
         Mix.shell().info("  - #{r.tool}: #{r.message}")
       end)
@@ -245,7 +266,11 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     Mix.shell().info("#{IO.ANSI.yellow()}Manual installation hints:#{IO.ANSI.reset()}")
     Mix.shell().info("")
     Mix.shell().info("  # Python tools")
-    Mix.shell().info("  pip install theHarvester sherlock-project maigret holehe spiderfoot recon-ng")
+
+    Mix.shell().info(
+      "  pip install theHarvester sherlock-project maigret holehe spiderfoot recon-ng"
+    )
+
     Mix.shell().info("")
     Mix.shell().info("  # System tools (macOS)")
     Mix.shell().info("  brew install nmap exiftool poppler")

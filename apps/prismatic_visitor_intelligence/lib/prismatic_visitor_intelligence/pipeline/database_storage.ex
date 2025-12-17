@@ -17,7 +17,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.DatabaseStorage do
   """
   def store_batch(events) when is_list(events) do
     # Group events by session ID
-    events_by_session = Enum.group_by(events, & &1[:session_id])
+    events_by_session = Enum.group_by(events, &Map.get(&1, :session_id))
 
     # Process each session
     results = Enum.map(events_by_session, fn {session_id, session_events} ->
@@ -41,13 +41,16 @@ defmodule PrismaticVisitorIntelligence.Pipeline.DatabaseStorage do
   # Upsert visitor session with aggregated data
   defp upsert_session(session_id, events) do
     # Get the latest event for session metadata
-    latest_event = Enum.max_by(events, & &1[:timestamp], DateTime, fn -> List.first(events) end)
-    first_event = Enum.min_by(events, & &1[:timestamp], DateTime, fn -> List.first(events) end)
+    latest_event = Enum.max_by(events, &Map.get(&1, :timestamp), DateTime, fn -> List.first(events) end)
+    first_event = Enum.min_by(events, &Map.get(&1, :timestamp), DateTime, fn -> List.first(events) end)
 
     # Calculate session metrics
     page_views = length(events)
-    duration_ms = if first_event[:timestamp] && latest_event[:timestamp] do
-      DateTime.diff(latest_event[:timestamp], first_event[:timestamp], :millisecond)
+    first_timestamp = Map.get(first_event, :timestamp)
+    latest_timestamp = Map.get(latest_event, :timestamp)
+
+    duration_ms = if first_timestamp && latest_timestamp do
+      DateTime.diff(latest_timestamp, first_timestamp, :millisecond)
     else
       0
     end
@@ -83,9 +86,9 @@ defmodule PrismaticVisitorIntelligence.Pipeline.DatabaseStorage do
 
     %{
       session_id: session_id,
-      fingerprint: event[:fingerprint] || generate_fingerprint(event),
-      ip_address: parse_ip_address(event[:ip_address]),
-      user_agent: event[:user_agent],
+      fingerprint: Map.get(event, :fingerprint, generate_fingerprint(event)),
+      ip_address: parse_ip_address(Map.get(event, :ip_address, nil)),
+      user_agent: Map.get(event, :user_agent, nil),
 
       # Location data from IP enrichment
       country_code: get_in(event, [:location, :country]),
@@ -102,41 +105,41 @@ defmodule PrismaticVisitorIntelligence.Pipeline.DatabaseStorage do
       screen_resolution: get_in(event, [:screen_resolution]),
 
       # Metrics
-      page_views: metrics[:page_views],
-      total_duration_ms: metrics[:total_duration_ms],
-      engagement_score: event[:engagement_score] || 0.0,
-      intent_score: event[:intent_score] || 0.0,
-      intent_classification: event[:intent_category],
+      page_views: Map.get(metrics, :page_views, nil),
+      total_duration_ms: Map.get(metrics, :total_duration_ms, nil),
+      engagement_score: Map.get(event, :engagement_score, 0.0),
+      intent_score: Map.get(event, :intent_score, 0.0),
+      intent_classification: Map.get(event, :intent_category, nil),
 
       # Company data (if available from IP enrichment)
       company_name: get_in(event, [:company, :name]),
       company_domain: get_in(event, [:company, :domain]),
-      company_data: event[:company],
+      company_data: Map.get(event, :company, nil),
 
       # UTM parameters
-      utm_source: event[:utm_source],
-      utm_medium: event[:utm_medium],
-      utm_campaign: event[:utm_campaign],
-      utm_term: event[:utm_term],
-      utm_content: event[:utm_content],
+      utm_source: Map.get(event, :utm_source, nil),
+      utm_medium: Map.get(event, :utm_medium, nil),
+      utm_campaign: Map.get(event, :utm_campaign, nil),
+      utm_term: Map.get(event, :utm_term, nil),
+      utm_content: Map.get(event, :utm_content, nil),
 
       # Traffic source
-      referrer_url: event[:referrer],
-      referrer_domain: extract_domain(event[:referrer]),
+      referrer_url: Map.get(event, :referrer, nil),
+      referrer_domain: extract_domain(Map.get(event, :referrer, nil)),
       traffic_source: classify_traffic_source(event),
 
       # Consent and compliance
-      consent_given: event[:consent_given] || false,
-      consent_timestamp: event[:consent_timestamp],
+      consent_given: Map.get(event, :consent_given, false),
+      consent_timestamp: Map.get(event, :consent_timestamp, nil),
 
       # Status
       enrichment_status: "pending",
-      metadata: event[:metadata] || %{},
-      tags: event[:tags] || [],
+      metadata: Map.get(event, :metadata, %{}),
+      tags: Map.get(event, :tags, []),
 
       # Timestamps
-      first_seen_at: metrics[:first_event][:timestamp] || now,
-      last_activity_at: event[:timestamp] || now,
+      first_seen_at: get_in(metrics, [:first_event, :timestamp]) || now,
+      last_activity_at: Map.get(event, :timestamp, now),
       is_active: true,
       inserted_at: now,
       updated_at: now
@@ -147,19 +150,19 @@ defmodule PrismaticVisitorIntelligence.Pipeline.DatabaseStorage do
   defp merge_session_attrs(existing, new_attrs) do
     %{
       # Update metrics (accumulate)
-      page_views: existing.page_views + (new_attrs[:page_views] || 0),
-      total_duration_ms: existing.total_duration_ms + (new_attrs[:total_duration_ms] || 0),
+      page_views: existing.page_views + (Map.get(new_attrs, :page_views, 0)),
+      total_duration_ms: existing.total_duration_ms + (Map.get(new_attrs, :total_duration_ms, 0)),
 
       # Update scores (take latest)
-      engagement_score: new_attrs[:engagement_score] || existing.engagement_score,
-      intent_score: new_attrs[:intent_score] || existing.intent_score,
-      intent_classification: new_attrs[:intent_classification] || existing.intent_classification,
+      engagement_score: Map.get(new_attrs, :engagement_score, existing.engagement_score),
+      intent_score: Map.get(new_attrs, :intent_score, existing.intent_score),
+      intent_classification: Map.get(new_attrs, :intent_classification, existing.intent_classification),
 
       # Update activity timestamp
-      last_activity_at: new_attrs[:last_activity_at] || existing.last_activity_at,
+      last_activity_at: Map.get(new_attrs, :last_activity_at, existing.last_activity_at),
 
       # Merge metadata
-      metadata: Map.merge(existing.metadata || %{}, new_attrs[:metadata] || %{}),
+      metadata: Map.merge(existing.metadata || %{}, Map.get(new_attrs, :metadata, %{})),
 
       updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
@@ -171,27 +174,27 @@ defmodule PrismaticVisitorIntelligence.Pipeline.DatabaseStorage do
       %{
         id: Ecto.UUID.generate(),
         session_id: session.session_id,
-        event_id: event[:event_id] || generate_event_id(),
-        event_type: event[:type] || "pageview",
-        page_url: event[:url] || event[:page_url],
-        page_path: extract_path(event[:url] || event[:page_url]),
-        page_title: event[:page_title],
-        referrer: event[:referrer],
-        referrer_domain: extract_domain(event[:referrer]),
-        timestamp: event[:timestamp] || DateTime.utc_now() |> DateTime.truncate(:second),
-        time_on_page_seconds: event[:time_on_page],
-        scroll_depth_percent: event[:scroll_depth],
-        click_target: event[:click_target],
-        form_id: event[:form_id],
-        utm_source: event[:utm_source],
-        utm_medium: event[:utm_medium],
-        utm_campaign: event[:utm_campaign],
-        utm_term: event[:utm_term],
-        utm_content: event[:utm_content],
-        screen_width: event[:screen_width],
-        screen_height: event[:screen_height],
-        user_agent: event[:user_agent],
-        metadata: event[:metadata] || %{},
+        event_id: Map.get(event, :event_id, generate_event_id()),
+        event_type: Map.get(event, :type, "pageview"),
+        page_url: Map.get(event, :url, Map.get(event, :page_url, nil)),
+        page_path: extract_path(Map.get(event, :url, Map.get(event, :page_url, nil))),
+        page_title: Map.get(event, :page_title, nil),
+        referrer: Map.get(event, :referrer, nil),
+        referrer_domain: extract_domain(Map.get(event, :referrer, nil)),
+        timestamp: Map.get(event, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second)),
+        time_on_page_seconds: Map.get(event, :time_on_page, nil),
+        scroll_depth_percent: Map.get(event, :scroll_depth, nil),
+        click_target: Map.get(event, :click_target, nil),
+        form_id: Map.get(event, :form_id, nil),
+        utm_source: Map.get(event, :utm_source, nil),
+        utm_medium: Map.get(event, :utm_medium, nil),
+        utm_campaign: Map.get(event, :utm_campaign, nil),
+        utm_term: Map.get(event, :utm_term, nil),
+        utm_content: Map.get(event, :utm_content, nil),
+        screen_width: Map.get(event, :screen_width, nil),
+        screen_height: Map.get(event, :screen_height, nil),
+        user_agent: Map.get(event, :user_agent, nil),
+        metadata: Map.get(event, :metadata, %{}),
         inserted_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end)
@@ -229,7 +232,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.DatabaseStorage do
   # Helper functions
 
   defp generate_fingerprint(event) do
-    data = "#{event[:ip_address]}:#{event[:user_agent]}:#{event[:screen_resolution]}"
+    data = "#{Map.get(event, :ip_address, nil)}:#{Map.get(event, :user_agent, nil)}:#{Map.get(event, :screen_resolution, nil)}"
     :crypto.hash(:sha256, data) |> Base.encode16(case: :lower) |> binary_part(0, 16)
   end
 

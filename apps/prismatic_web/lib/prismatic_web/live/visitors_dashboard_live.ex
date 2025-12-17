@@ -11,11 +11,13 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  import Ecto.Query
+
   alias Phoenix.PubSub
   alias Prismatic.Repo
-  alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, VisitorInference}
+  alias PrismaticVisitorIntelligence.Schemas.VisitorInference
+  alias PrismaticVisitorIntelligence.Schemas.VisitorSession
 
-  import Ecto.Query
   require Logger
 
   @impl true
@@ -53,8 +55,6 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
     selected_visitor =
       if selected_id do
         Enum.find(socket.assigns.visitors, fn v -> v.session_id == selected_id end)
-      else
-        nil
       end
 
     {:noreply, assign(socket, :selected_visitor, selected_visitor)}
@@ -108,9 +108,11 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
 
     if existing do
       # Session already exists, just update last_seen
-      visitors = update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
-        %{visitor | last_seen: DateTime.utc_now()}
-      end)
+      visitors =
+        update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
+          %{visitor | last_seen: DateTime.utc_now()}
+        end)
+
       {:noreply, assign(socket, :visitors, visitors)}
     else
       # Create new visitor entry with gray state
@@ -122,15 +124,16 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
         confidence: 0,
         status: :analyzing,
         epistemic_status: :unknown,
-        page_url: payload[:page_url],
-        ip_address: payload[:ip_address],
-        created_at: payload[:timestamp] || DateTime.utc_now(),
-        last_seen: payload[:timestamp] || DateTime.utc_now(),
-        transition_state: "gray" # For CSS transitions
+        page_url: Map.get(payload, :page_url, nil),
+        ip_address: Map.get(payload, :ip_address, nil),
+        created_at: Map.get(payload, :timestamp, DateTime.utc_now()),
+        last_seen: Map.get(payload, :timestamp, DateTime.utc_now()),
+        # For CSS transitions
+        transition_state: "gray"
       }
 
       # Add to top of list, keep only 50 most recent
-      visitors = [new_visitor | socket.assigns.visitors] |> Enum.take(50)
+      visitors = Enum.take([new_visitor | socket.assigns.visitors], 50)
 
       # If this is the selected visitor, update it
       selected_visitor =
@@ -150,19 +153,22 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
   @impl true
   def handle_info({:company_identified, %{session_id: session_id} = payload}, socket) do
     # 2. Company identified - transition to yellow state
-    Logger.debug("[HAWKEYE-9] Company identified event: #{session_id} - #{payload[:company_name]}")
+    Logger.debug("[HAWKEYE-9] Company identified event: #{session_id} - #{Map.get(payload, :company_name, nil)}")
 
-    visitors = update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
-      %{visitor |
-        company: payload[:company_name] || "Unknown Company",
-        domain: payload[:domain] || visitor.domain,
-        company_type: payload[:company_type],
-        network: payload[:network],
-        status: :enriching,
-        transition_state: "yellow", # For CSS transitions
-        last_seen: payload[:timestamp] || DateTime.utc_now()
-      }
-    end)
+    visitors =
+      update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
+        %{
+          visitor
+          | company: Map.get(payload, :company_name, "Unknown Company"),
+            domain: Map.get(payload, :domain, visitor.domain),
+            company_type: Map.get(payload, :company_type, nil),
+            network: Map.get(payload, :network, nil),
+            status: :enriching,
+            # For CSS transitions
+            transition_state: "yellow",
+            last_seen: Map.get(payload, :timestamp, DateTime.utc_now())
+        }
+      end)
 
     # Update selected visitor if it matches
     selected_visitor =
@@ -181,22 +187,24 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
   @impl true
   def handle_info({:candidates_enriched, %{session_id: session_id} = payload}, socket) do
     # 3. People data fetched - update with candidate count
-    Logger.debug("[HAWKEYE-9] Candidates enriched event: #{session_id} - #{payload[:candidates_count]} candidates")
+    Logger.debug("[HAWKEYE-9] Candidates enriched event: #{session_id} - #{Map.get(payload, :candidates_count, 0)} candidates")
 
-    visitors = update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
-      %{visitor |
-        candidates_count: payload[:candidates_count],
-        status: :enriching,
-        enrichment_progress: "people_data",
-        last_seen: payload[:timestamp] || DateTime.utc_now()
-      }
-    end)
+    visitors =
+      update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
+        %{
+          visitor
+          | candidates_count: Map.get(payload, :candidates_count, 0),
+            status: :enriching,
+            enrichment_progress: "people_data",
+            last_seen: Map.get(payload, :timestamp, DateTime.utc_now())
+        }
+      end)
 
     # Update selected visitor if it matches
     selected_visitor =
       if socket.assigns.selected_visitor && socket.assigns.selected_visitor.session_id == session_id do
         updated = Enum.find(visitors, fn v -> v.session_id == session_id end)
-        Map.put(updated || socket.assigns.selected_visitor, :candidates, payload[:candidates])
+        Map.put(updated || socket.assigns.selected_visitor, :candidates, Map.get(payload, :candidates, []))
       else
         socket.assigns.selected_visitor
       end
@@ -210,19 +218,27 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
   @impl true
   def handle_info({:role_inferred, %{session_id: session_id} = payload}, socket) do
     # 4. Role hypothesis generated - transition toward green state
-    Logger.debug("[HAWKEYE-9] Role inferred event: #{session_id} - #{payload[:role]} (#{round((payload[:confidence] || 0) * 100)}%)")
+    role = Map.get(payload, :role)
+    confidence_pct = round(Map.get(payload, :confidence, 0) * 100)
 
-    visitors = update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
-      %{visitor |
-        role: payload[:role],
-        confidence: payload[:confidence] || 0,
-        epistemic_status: payload[:epistemic_status] || :unknown,
-        is_decision_maker: payload[:is_decision_maker] || false,
-        status: :complete,
-        transition_state: "green", # For CSS transitions
-        last_seen: payload[:timestamp] || DateTime.utc_now()
-      }
-    end)
+    Logger.debug(
+      "[HAWKEYE-9] Role inferred event: #{session_id} - #{role} (#{confidence_pct}%)"
+    )
+
+    visitors =
+      update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
+        %{
+          visitor
+          | role: Map.get(payload, :role, nil),
+            confidence: Map.get(payload, :confidence, 0),
+            epistemic_status: Map.get(payload, :epistemic_status, :unknown),
+            is_decision_maker: Map.get(payload, :is_decision_maker, false),
+            status: :complete,
+            # For CSS transitions
+            transition_state: "green",
+            last_seen: Map.get(payload, :timestamp, DateTime.utc_now())
+        }
+      end)
 
     # Update selected visitor if it matches
     selected_visitor =
@@ -243,22 +259,25 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
     # 5. Full profile ready - complete green state
     Logger.debug("[HAWKEYE-9] Inference completed event: #{session_id}")
 
-    full_data = payload[:data] || %{}
+    full_data = Map.get(payload, :data, %{})
 
-    visitors = update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
-      %{visitor |
-        role: full_data[:primary_role] || visitor.role,
-        confidence: full_data[:confidence] || visitor.confidence,
-        company: full_data[:company_name] || visitor.company,
-        domain: full_data[:domain] || visitor.domain,
-        epistemic_status: full_data[:epistemic_status] || visitor.epistemic_status,
-        is_decision_maker: full_data[:is_decision_maker] || visitor.is_decision_maker,
-        status: :complete,
-        transition_state: "green", # Final green state
-        inference_completed: true,
-        last_seen: payload[:timestamp] || DateTime.utc_now()
-      }
-    end)
+    visitors =
+      update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
+        %{
+          visitor
+          | role: Map.get(full_data, :primary_role, visitor.role),
+            confidence: Map.get(full_data, :confidence, visitor.confidence),
+            company: Map.get(full_data, :company_name, visitor.company),
+            domain: Map.get(full_data, :domain, visitor.domain),
+            epistemic_status: Map.get(full_data, :epistemic_status, visitor.epistemic_status),
+            is_decision_maker: Map.get(full_data, :is_decision_maker, visitor.is_decision_maker),
+            status: :complete,
+            # Final green state
+            transition_state: "green",
+            inference_completed: true,
+            last_seen: Map.get(payload, :timestamp, DateTime.utc_now())
+        }
+      end)
 
     # Update selected visitor if it matches
     selected_visitor =
@@ -279,12 +298,14 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
     # 6. Any profile change - incremental update
     Logger.debug("[HAWKEYE-9] Session updated event: #{session_id}")
 
-    update_data = payload[:update] || %{}
+    update_data = Map.get(payload, :update, %{})
 
-    visitors = update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
-      Map.merge(visitor, update_data)
-      |> Map.put(:last_seen, payload[:timestamp] || DateTime.utc_now())
-    end)
+    visitors =
+      update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
+        visitor
+        |> Map.merge(update_data)
+        |> Map.put(:last_seen, Map.get(payload, :timestamp, DateTime.utc_now()))
+      end)
 
     # Update selected visitor if it matches
     selected_visitor =
@@ -311,12 +332,13 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
 
   @impl true
   def handle_info({:visitors_error, reason}, socket) do
-    error_message = case reason do
-      :network_error -> "Network error. Please check your connection and try again."
-      :rate_limited -> "Rate limit exceeded. Please wait a moment before refreshing."
-      :invalid_session -> "Invalid session. Please log in again."
-      _ -> "An unexpected error occurred. Please try again."
-    end
+    error_message =
+      case reason do
+        :network_error -> "Network error. Please check your connection and try again."
+        :rate_limited -> "Rate limit exceeded. Please wait a moment before refreshing."
+        :invalid_session -> "Invalid session. Please log in again."
+        _ -> "An unexpected error occurred. Please try again."
+      end
 
     {:noreply,
      socket
@@ -348,53 +370,51 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
     socket
   end
 
-
   defp get_customer_id(session) do
     # Get customer ID from session with fallback to configured demo ID
     session["customer_id"] ||
-    session["user_id"] ||
-    Application.get_env(:prismatic_web, :demo_customer_id, "demo_customer")
+      session["user_id"] ||
+      Application.get_env(:prismatic_web, :demo_customer_id, "demo_customer")
   end
 
+  # Fetch visitors directly from database
+  # Query recent sessions with inferences
   defp fetch_visitors(customer_id) do
-    # Fetch visitors directly from database
-    try do
-      # Query recent sessions with inferences
-      visitors =
-        from(s in VisitorSession,
-          where: s.customer_id == ^customer_id,
-          left_join: i in VisitorInference, on: i.session_id == s.session_id,
-          order_by: [desc: s.inserted_at],
-          limit: 50,
-          select: %{
-            session_id: s.session_id,
-            company: s.company_name,
-            domain: s.domain,
-            role: i.role,
-            confidence: i.confidence,
-            epistemic_status: i.epistemic_status,
-            created_at: s.inserted_at,
-            last_seen: s.updated_at,
-            status:
-              fragment(
-                "CASE WHEN ? IS NOT NULL THEN 'complete'
+    visitors =
+      from(s in VisitorSession,
+        where: s.customer_id == ^customer_id,
+        left_join: i in VisitorInference,
+        on: i.session_id == s.session_id,
+        order_by: [desc: s.inserted_at],
+        limit: 50,
+        select: %{
+          session_id: s.session_id,
+          company: s.company_name,
+          domain: s.domain,
+          role: i.role,
+          confidence: i.confidence,
+          epistemic_status: i.epistemic_status,
+          created_at: s.inserted_at,
+          last_seen: s.updated_at,
+          status:
+            fragment(
+              "CASE WHEN ? IS NOT NULL THEN 'complete'
                       WHEN ? IS NOT NULL THEN 'enriching'
                       ELSE 'analyzing' END",
-                i.role,
-                s.company_name
-              )
-          }
-        )
-        |> Repo.all()
-        |> Enum.map(&format_visitor/1)
+              i.role,
+              s.company_name
+            )
+        }
+      )
+      |> Repo.all()
+      |> Enum.map(&format_visitor/1)
 
-      {:ok, visitors}
-    rescue
-      error ->
-        Logger.error("Failed to fetch visitors: #{inspect(error)}")
-        # Return demo data for development
-        {:ok, get_demo_visitors()}
-    end
+    {:ok, visitors}
+  rescue
+    error ->
+      Logger.error("Failed to fetch visitors: #{inspect(error)}")
+      # Return demo data for development
+      {:ok, get_demo_visitors()}
   end
 
   defp get_demo_visitors do
@@ -413,7 +433,8 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
         epistemic_status: :high_confidence,
         epistemic_quality: 0.92,
         gdpr_article_22: true,
-        inference_reasoning: "High behavioral match with engineering leadership patterns. Multiple visits to technical documentation and pricing pages indicate decision-making authority.",
+        inference_reasoning:
+          "High behavioral match with engineering leadership patterns. Multiple visits to technical documentation and pricing pages indicate decision-making authority.",
         inference_sources: [
           "Behavioral pattern analysis (12 page views)",
           "Company profile matching (500+ employees, Tech sector)",
@@ -421,8 +442,8 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
           "Decision-maker indicators (pricing page access)"
         ],
         data_sources: ["Hunter.io", "PeopleDataLabs", "Clearbit"],
-        created_at: DateTime.utc_now() |> DateTime.add(-300, :second),
-        last_seen: DateTime.utc_now() |> DateTime.add(-60, :second)
+        created_at: DateTime.add(DateTime.utc_now(), -300, :second),
+        last_seen: DateTime.add(DateTime.utc_now(), -60, :second)
       },
       %{
         session_id: "sess_demo_2",
@@ -438,15 +459,16 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
         epistemic_status: :medium_confidence,
         epistemic_quality: 0.78,
         gdpr_article_22: true,
-        inference_reasoning: "Moderate confidence based on startup profile and technical engagement patterns. Limited data points but consistent with C-level technical leadership.",
+        inference_reasoning:
+          "Moderate confidence based on startup profile and technical engagement patterns. Limited data points but consistent with C-level technical leadership.",
         inference_sources: [
           "Startup ecosystem indicators",
           "Technical content engagement (API docs)",
           "Company size match (<100 employees)"
         ],
         data_sources: ["Hunter.io", "Lusha"],
-        created_at: DateTime.utc_now() |> DateTime.add(-600, :second),
-        last_seen: DateTime.utc_now() |> DateTime.add(-120, :second)
+        created_at: DateTime.add(DateTime.utc_now(), -600, :second),
+        last_seen: DateTime.add(DateTime.utc_now(), -120, :second)
       },
       %{
         session_id: "sess_demo_3",
@@ -459,8 +481,8 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
         status: :enriching,
         epistemic_status: :abstained,
         abstention_state: :insufficient_confidence,
-        created_at: DateTime.utc_now() |> DateTime.add(-900, :second),
-        last_seen: DateTime.utc_now() |> DateTime.add(-180, :second)
+        created_at: DateTime.add(DateTime.utc_now(), -900, :second),
+        last_seen: DateTime.add(DateTime.utc_now(), -180, :second)
       }
     ]
   end
@@ -486,12 +508,12 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
 
   defp parse_epistemic_status(nil), do: :unknown
   defp parse_epistemic_status(status) when is_atom(status), do: status
+
   defp parse_epistemic_status(status) when is_binary(status) do
     String.to_existing_atom(status)
   rescue
     _ -> :unknown
   end
-
 
   defp update_visitor_in_list(visitors, session_id, update_fn) do
     Enum.map(visitors, fn visitor ->
@@ -526,8 +548,8 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
     cond do
       diff_seconds < 60 -> "Just now"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)} min ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)} hours ago"
-      true -> "#{div(diff_seconds, 86400)} days ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)} hours ago"
+      true -> "#{div(diff_seconds, 86_400)} days ago"
     end
   end
 

@@ -12,13 +12,14 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
 
   use PrismaticWeb.ConnCase, async: true
 
-  import Mox
   import ExUnit.CaptureLog
+  import Mox
 
   alias Prismatic.VisitorIntelligence
   alias PrismaticVisitorIntelligence.Cache.SimpleAPI, as: Cache
+  alias PrismaticVisitorIntelligence.Features.IntentExtractor
+  alias PrismaticVisitorIntelligence.Features.TimingExtractor
   alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
-  alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
 
   setup :verify_on_exit!
 
@@ -41,7 +42,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
         |> get("/api/v1/intelligence/sessions")
 
       assert json = json_response(conn, 200)
-      assert json["data"] |> is_list()
+      assert is_list(json["data"])
       assert json["meta"]["api_version"] == "1.0.0"
       assert Map.has_key?(json["meta"], "total_count")
     end
@@ -58,7 +59,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
         |> get("/api/v1/intelligence/sessions", company: "acme.com")
 
       assert json = json_response(conn, 200)
-      assert json["data"] |> is_list()
+      assert is_list(json["data"])
     end
 
     test "filters by minimum intent score", %{conn: conn} do
@@ -68,7 +69,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
         |> get("/api/v1/intelligence/sessions", intent_min: "0.7")
 
       assert json = json_response(conn, 200)
-      assert json["data"] |> is_list()
+      assert is_list(json["data"])
     end
 
     test "paginates results", %{conn: conn} do
@@ -95,7 +96,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
       assert Map.has_key?(json["data"], "visitor")
       assert Map.has_key?(json["data"], "device")
       assert Map.has_key?(json["data"], "behavior")
-      assert json["meta"]["enrichments_applied"] |> is_list()
+      assert is_list(json["meta"]["enrichments_applied"])
     end
 
     test "returns 404 for non-existent session", %{conn: conn} do
@@ -154,7 +155,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
       assert json = json_response(conn, 200)
       assert json["data"]["domain"] == "acme.com"
       assert Map.has_key?(json["data"], "total_visitors")
-      assert json["data"]["visitors"] |> is_list()
+      assert is_list(json["data"]["visitors"])
       assert Map.has_key?(json["data"], "company_insights")
     end
   end
@@ -194,7 +195,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
         |> get("/api/v1/intelligence/high-intent")
 
       assert json = json_response(conn, 200)
-      assert json["data"] |> is_list()
+      assert is_list(json["data"])
       assert json["meta"]["min_intent_threshold"] == 0.7
     end
 
@@ -246,7 +247,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
         |> post("/api/v1/intelligence/search", search_params)
 
       assert json = json_response(conn, 200)
-      assert json["data"] |> is_list()
+      assert is_list(json["data"])
       assert json["meta"]["query"] == "pricing"
       assert json["meta"]["page"] == 1
     end
@@ -375,9 +376,9 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
 
   defp create_test_session do
     VisitorIntelligence.create_session(%{
-      session_id: "ses_test_#{:rand.uniform(10000)}",
-      fingerprint: "fp_test_#{:rand.uniform(10000)}",
-      visitor_id: "v_test_#{:rand.uniform(10000)}",
+      session_id: "ses_test_#{:rand.uniform(10_000)}",
+      fingerprint: "fp_test_#{:rand.uniform(10_000)}",
+      visitor_id: "v_test_#{:rand.uniform(10_000)}",
       ip_address: "192.168.1.1",
       user_agent: "Mozilla/5.0 Test Browser",
       country_code: "US",
@@ -410,7 +411,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
         page_url: "https://example.com/features",
         page_path: "/features",
         page_title: "Product Features",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         time_on_page_ms: 45_000
       },
       %{
@@ -419,7 +420,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
         page_url: "https://example.com/pricing",
         page_path: "/pricing",
         page_title: "Pricing Plans",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         time_on_page_ms: 60_000
       },
       %{
@@ -429,7 +430,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
         interaction_element: "button.signup",
         click_x: 500,
         click_y: 300,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     ]
 
@@ -439,9 +440,9 @@ defmodule PrismaticWeb.VisitorIntelligenceApiControllerTest do
 
   defp create_high_intent_session do
     VisitorIntelligence.create_session(%{
-      session_id: "ses_high_intent_#{:rand.uniform(10000)}",
-      fingerprint: "fp_high_intent_#{:rand.uniform(10000)}",
-      visitor_id: "v_high_intent_#{:rand.uniform(10000)}",
+      session_id: "ses_high_intent_#{:rand.uniform(10_000)}",
+      fingerprint: "fp_high_intent_#{:rand.uniform(10_000)}",
+      visitor_id: "v_high_intent_#{:rand.uniform(10_000)}",
       ip_address: "192.168.1.2",
       user_agent: "Mozilla/5.0 High Intent Browser",
       engagement_score: 0.9,

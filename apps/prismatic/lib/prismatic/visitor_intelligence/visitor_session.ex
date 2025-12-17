@@ -120,9 +120,15 @@ defmodule Prismatic.VisitorIntelligence.VisitorSession do
     |> validate_inclusion(:intent_classification, @intent_classifications)
     |> validate_inclusion(:device_type, @device_types)
     |> validate_inclusion(:traffic_source, @traffic_sources)
-    |> validate_number(:engagement_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> validate_number(:engagement_score,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
     |> validate_number(:intent_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
-    |> validate_number(:company_confidence, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> validate_number(:company_confidence,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
     |> validate_number(:bounce_rate, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
     |> validate_number(:page_views, greater_than_or_equal_to: 0)
     |> validate_number(:total_duration_ms, greater_than_or_equal_to: 0)
@@ -137,8 +143,17 @@ defmodule Prismatic.VisitorIntelligence.VisitorSession do
   """
   def update_metrics(session, attrs) do
     session
-    |> cast(attrs, [:page_views, :total_duration_ms, :bounce_rate, :engagement_score, :intent_score])
-    |> validate_number(:engagement_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> cast(attrs, [
+      :page_views,
+      :total_duration_ms,
+      :bounce_rate,
+      :engagement_score,
+      :intent_score
+    ])
+    |> validate_number(:engagement_score,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
     |> validate_number(:intent_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
     |> classify_intent()
     |> put_change(:last_activity_at, DateTime.utc_now() |> DateTime.truncate(:second))
@@ -159,10 +174,19 @@ defmodule Prismatic.VisitorIntelligence.VisitorSession do
   """
   def update_company_data(session, company_data) do
     session
-    |> cast(company_data, [:company_name, :company_domain, :company_industry,
-                           :company_size, :company_revenue_range, :company_confidence,
-                           :company_profile_id])
-    |> validate_number(:company_confidence, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> cast(company_data, [
+      :company_name,
+      :company_domain,
+      :company_industry,
+      :company_size,
+      :company_revenue_range,
+      :company_confidence,
+      :company_profile_id
+    ])
+    |> validate_number(:company_confidence,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
   end
 
   # Private functions

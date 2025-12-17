@@ -431,10 +431,10 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
     profiles = acc.social_profiles || %{}
 
     new_profiles = %{
-      linkedin: get_field(data, [:linkedin_url]) || profiles[:linkedin],
-      twitter: get_field(data, [:twitter_url]) || profiles[:twitter],
-      github: get_field(data, [:github_url]) || profiles[:github],
-      facebook: get_field(data, [:facebook_url]) || profiles[:facebook],
+      linkedin: get_field(data, [:linkedin_url]) || Map.get(profiles, :linkedin, nil),
+      twitter: get_field(data, [:twitter_url]) || Map.get(profiles, :twitter, nil),
+      github: get_field(data, [:github_url]) || Map.get(profiles, :github, nil),
+      facebook: get_field(data, [:facebook_url]) || Map.get(profiles, :facebook, nil),
       other: merge_other_profiles(profiles[:other] || [], data[:social_profiles] || %{})
     }
 
@@ -551,7 +551,7 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
     |> Enum.map(fn {_, duplicates} ->
       # Merge duplicates, preferring verified data
       Enum.reduce(duplicates, fn contact, acc ->
-        if contact[:verified] && !acc[:verified] do
+        if Map.get(contact, :verified, nil) && !Map.get(acc, :verified, nil) do
           contact
         else
           acc
@@ -583,12 +583,12 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
 
   defp calculate_confidence_score(person) do
     factors = [
-      sources_count: length(person[:sources] || []),
-      has_verified_email: Enum.any?(person[:emails] || [], & &1[:verified]),
-      has_verified_phone: Enum.any?(person[:phones] || [], & &1[:verified]),
+      sources_count: length(Map.get(person, :sources, [])),
+      has_verified_email: Enum.any?(Map.get(person, :emails, []), fn email -> Map.get(email, :verified, nil) end),
+      has_verified_phone: Enum.any?(Map.get(person, :phones, []), fn phone -> Map.get(phone, :verified, nil) end),
       has_linkedin: !is_nil(get_in(person, [:social_profiles, :linkedin])),
-      has_job_info: !is_nil(person[:job_title]),
-      has_company: !is_nil(person[:company])
+      has_job_info: !is_nil(Map.get(person, :job_title, nil)),
+      has_company: !is_nil(Map.get(person, :company, nil))
     ]
 
     score = Enum.reduce(factors, 0, fn
@@ -617,12 +617,12 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
 
   defp calculate_completeness(person) do
     fields = [
-      person[:full_name],
-      person[:primary_email],
-      person[:primary_phone],
-      person[:job_title],
-      person[:company],
-      person[:location],
+      Map.get(person, :full_name, nil),
+      Map.get(person, :primary_email, nil),
+      Map.get(person, :primary_phone, nil),
+      Map.get(person, :job_title, nil),
+      Map.get(person, :company, nil),
+      Map.get(person, :location, nil),
       get_in(person, [:social_profiles, :linkedin])
     ]
 
@@ -631,19 +631,19 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
   end
 
   defp select_primary_contacts(person) do
-    primary_email = person[:emails]
-      |> Enum.filter(& &1[:verified])
+    primary_email = Map.get(person, :emails, nil)
+      |> Enum.filter(fn email -> Map.get(email, :verified, nil) end)
       |> List.first()
-      |> Kernel.||(List.first(person[:emails]))
+      |> Kernel.||(List.first(Map.get(person, :emails, nil)))
 
-    primary_phone = person[:phones]
-      |> Enum.filter(& &1[:type] == "direct")
+    primary_phone = Map.get(person, :phones, nil)
+      |> Enum.filter(fn phone -> Map.get(phone, :type, nil) == "direct" end)
       |> List.first()
-      |> Kernel.||(List.first(person[:phones]))
+      |> Kernel.||(List.first(Map.get(person, :phones, nil)))
 
     person
-    |> Map.put(:primary_email, primary_email && primary_email[:address])
-    |> Map.put(:primary_phone, primary_phone && primary_phone[:number])
+    |> Map.put(:primary_email, primary_email && Map.get(primary_email, :address, nil))
+    |> Map.put(:primary_phone, primary_phone && Map.get(primary_phone, :number, nil))
   end
 
   defp select_providers(strategy, available_providers) do
@@ -687,7 +687,7 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
           end
 
         :lusha ->
-          case Lusha.get_company_employees(company_domain, department: filters[:department]) do
+          case Lusha.get_company_employees(company_domain, department: Map.get(filters, :department, nil)) do
             {:ok, %{contacts: contacts}} -> contacts
             _ -> []
           end
@@ -786,13 +786,13 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
     # Score each candidate
     scored = enriched_candidates
       |> Enum.map(fn candidate ->
-        pdl_score = if candidate[:sources] && :people_data_labs in candidate[:sources] do
+        pdl_score = if Map.get(candidate, :sources, nil) && :people_data_labs in Map.get(candidate, :sources, nil) do
           PeopleDataLabs.score_candidate(candidate, criteria)
         else
           0.5
         end
 
-        lusha_score = if candidate[:sources] && :lusha in candidate[:sources] do
+        lusha_score = if Map.get(candidate, :sources, nil) && :lusha in Map.get(candidate, :sources, nil) do
           Lusha.score_lead(candidate, criteria)
         else
           0.5
@@ -812,7 +812,7 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
     employees
     |> Enum.group_by(fn emp ->
       # Group by email or name+company
-      emp[:email] || emp[:primary_email] || "#{emp[:full_name]}:#{get_in(emp, [:company, :name])}"
+      Map.get(emp, :email, emp[:primary_email] || "#{Map.get(emp, :full_name, nil)}:#{get_in(emp, [:company, :name])}")
     end)
     |> Enum.map(fn {_, duplicates} ->
       # Merge duplicate records, keeping most complete
@@ -834,14 +834,14 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
 
   defp analyze_departments(employees) do
     employees
-    |> Enum.group_by(& &1[:department])
+    |> Enum.group_by(fn employee -> Map.get(employee, :department, nil) end)
     |> Enum.map(fn {dept, emps} -> {dept || "unknown", length(emps)} end)
     |> Map.new()
   end
 
   defp analyze_seniority(employees) do
     employees
-    |> Enum.map(& &1[:seniority])
+    |> Enum.map(fn employee -> Map.get(employee, :seniority, nil) end)
     |> Enum.reject(&is_nil/1)
     |> Enum.frequencies()
   end
@@ -858,10 +858,10 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
       "partner" => 8, "vp" => 7, "director" => 6, "head" => 5
     }
 
-    base_score = seniority_scores[String.downcase(person[:seniority] || "")] || 0
+    base_score = seniority_scores[String.downcase(Map.get(person, :seniority, ""))] || 0
 
     # Bonus for verified contact info
-    verified_bonus = if Enum.any?(person[:emails] || [], & &1[:verified]) do
+    verified_bonus = if Enum.any?(Map.get(person, :emails, []), fn email -> Map.get(email, :verified, nil) end) do
       1
     else
       0
@@ -965,7 +965,7 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
   defp maybe_set(map, key, value), do: Map.put(map, key, value)
 
   defp add_source(person, provider) do
-    sources = (person[:sources] || []) ++ [provider]
+    sources = (Map.get(person, :sources, []) ++ [provider])
     Map.put(person, :sources, Enum.uniq(sources))
   end
 

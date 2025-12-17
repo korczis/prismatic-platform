@@ -310,7 +310,10 @@ defmodule Prismatic.MCP.Tools.Reload do
         :ok
       else
         # Fallback: register tools directly if tool provider not available
-        Logger.debug("ToolRegistry.register_tool_provider not available, skipping auto-registration")
+        Logger.debug(
+          "ToolRegistry.register_tool_provider not available, skipping auto-registration"
+        )
+
         :ok
       end
     rescue

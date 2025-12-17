@@ -71,11 +71,12 @@ defmodule PrismaticOsintCore.Lifecycle.Engine do
   """
   @spec evaluate_gate(Hypothesis.t(), [Evidence.t()], [Conflict.t()]) :: lifecycle_result()
   def evaluate_gate(hypothesis, evidence, conflicts) do
-    gate_result = Gate.evaluate(%{
-      hypothesis: hypothesis,
-      evidence: evidence,
-      conflicts: conflicts
-    })
+    gate_result =
+      Gate.evaluate(%{
+        hypothesis: hypothesis,
+        evidence: evidence,
+        conflicts: conflicts
+      })
 
     # Apply gate decision to hypothesis state
     {new_hypothesis, transitions} =
@@ -186,7 +187,10 @@ defmodule PrismaticOsintCore.Lifecycle.Engine do
         case Hypothesis.transition(hypothesis, :conflicted) do
           {:ok, new_h} ->
             new_h = Hypothesis.add_conflict(new_h)
-            transition = make_transition(:accumulating, :conflicted, "Contradictory evidence detected")
+
+            transition =
+              make_transition(:accumulating, :conflicted, "Contradictory evidence detected")
+
             {new_h, [transition]}
 
           {:error, _} ->

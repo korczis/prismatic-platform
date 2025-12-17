@@ -36,13 +36,19 @@ defmodule PrismaticVisitorIntelligence.DataCase do
       {:ok, _} = PrismaticVisitorIntelligence.Cache.start_link([])
     end
 
-    # Setup test tables
-    PrismaticVisitorIntelligence.TestHelpers.setup_test_tables()
+    # Setup test tables (only if TestHelpers module is available)
+    if Code.ensure_loaded?(PrismaticVisitorIntelligence.TestHelpers) do
+      if function_exported?(PrismaticVisitorIntelligence.TestHelpers, :setup_test_tables, 0) do
+        PrismaticVisitorIntelligence.TestHelpers.setup_test_tables()
 
-    # Clean up after test
-    on_exit(fn ->
-      PrismaticVisitorIntelligence.TestHelpers.cleanup_test_tables()
-    end)
+        # Clean up after test
+        on_exit(fn ->
+          if function_exported?(PrismaticVisitorIntelligence.TestHelpers, :cleanup_test_tables, 0) do
+            PrismaticVisitorIntelligence.TestHelpers.cleanup_test_tables()
+          end
+        end)
+      end
+    end
 
     :ok
   end

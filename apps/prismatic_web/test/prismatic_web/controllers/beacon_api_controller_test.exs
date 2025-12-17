@@ -170,11 +170,12 @@ defmodule PrismaticWeb.BeaconApiControllerTest do
   describe "POST /api/beacon/identify" do
     setup do
       # Create a session first
-      {:ok, session} = VisitorIntelligence.create_or_update_session(%{
-        fingerprint: "fp_identify",
-        visitor_id: "visitor_identify",
-        ip_address: "127.0.0.1"
-      })
+      {:ok, session} =
+        VisitorIntelligence.create_or_update_session(%{
+          fingerprint: "fp_identify",
+          visitor_id: "visitor_identify",
+          ip_address: "127.0.0.1"
+        })
 
       %{session_id: session.session_id}
     end
@@ -239,11 +240,13 @@ defmodule PrismaticWeb.BeaconApiControllerTest do
   describe "POST /api/beacon/enrich" do
     setup do
       # Create a session first
-      {:ok, session} = VisitorIntelligence.create_or_update_session(%{
-        fingerprint: "fp_enrich",
-        visitor_id: "visitor_enrich",
-        ip_address: "8.8.8.8"  # Public IP for enrichment
-      })
+      {:ok, session} =
+        VisitorIntelligence.create_or_update_session(%{
+          fingerprint: "fp_enrich",
+          visitor_id: "visitor_enrich",
+          # Public IP for enrichment
+          ip_address: "8.8.8.8"
+        })
 
       %{session_id: session.session_id}
     end
@@ -301,11 +304,15 @@ defmodule PrismaticWeb.BeaconApiControllerTest do
       large_batch = %{
         "fingerprint" => "fp_perf",
         "visitor_id" => "visitor_perf",
-        "events" => for(i <- 1..100, do: %{
-          "type" => "pageview",
-          "url" => "/page#{i}",
-          "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
-        })
+        "events" =>
+          for(
+            i <- 1..100,
+            do: %{
+              "type" => "pageview",
+              "url" => "/page#{i}",
+              "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
+            }
+          )
       }
 
       conn = post(conn, ~p"/api/beacon/batch", large_batch)

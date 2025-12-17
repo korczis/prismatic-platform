@@ -6,8 +6,8 @@ defmodule PrismaticWeb.Plugs.HawkeyeRateLimiter do
   - 100 requests/min per API key for visitor endpoints
   - 1000 beacon events/hr per domain
   """
-  import Plug.Conn
   import Phoenix.Controller, only: [json: 2]
+  import Plug.Conn
 
   @visitor_rate_limit_per_minute 100
   @beacon_rate_limit_per_hour 1000
@@ -42,11 +42,13 @@ defmodule PrismaticWeb.Plugs.HawkeyeRateLimiter do
       api_key ->
         key = {:visitor, api_key.id}
         limit = api_key.rate_limit_per_minute || @visitor_rate_limit_per_minute
-        window_ms = 60_000  # 1 minute
+        # 1 minute
+        window_ms = 60_000
 
         case check_rate_limit(key, limit, window_ms) do
           :ok ->
             conn
+
           {:error, retry_after} ->
             conn
             |> put_resp_header("retry-after", "#{retry_after}")
@@ -71,11 +73,13 @@ defmodule PrismaticWeb.Plugs.HawkeyeRateLimiter do
       domain ->
         key = {:beacon, domain}
         limit = @beacon_rate_limit_per_hour
-        window_ms = 3_600_000  # 1 hour
+        # 1 hour
+        window_ms = 3_600_000
 
         case check_rate_limit(key, limit, window_ms) do
           :ok ->
             conn
+
           {:error, retry_after} ->
             conn
             |> put_resp_header("retry-after", "#{retry_after}")
@@ -99,9 +103,10 @@ defmodule PrismaticWeb.Plugs.HawkeyeRateLimiter do
 
       [{^key, requests}] ->
         # Filter out requests outside the window
-        recent_requests = Enum.filter(requests, fn {timestamp, _count} ->
-          timestamp > window_start
-        end)
+        recent_requests =
+          Enum.filter(requests, fn {timestamp, _count} ->
+            timestamp > window_start
+          end)
 
         # Count total requests in window
         total = Enum.reduce(recent_requests, 0, fn {_ts, count}, acc -> acc + count end)
@@ -132,6 +137,7 @@ defmodule PrismaticWeb.Plugs.HawkeyeRateLimiter do
       case Plug.Conn.get_req_header(conn, "referer") do
         [referer] ->
           URI.parse(referer).host
+
         _ ->
           nil
       end
@@ -145,16 +151,20 @@ defmodule PrismaticWeb.Plugs.HawkeyeRateLimiter do
     now = System.system_time(:millisecond)
     cutoff = now - max_age_ms
 
-    :ets.foldl(fn {key, requests}, acc ->
-      recent = Enum.filter(requests, fn {timestamp, _} -> timestamp > cutoff end)
+    :ets.foldl(
+      fn {key, requests}, acc ->
+        recent = Enum.filter(requests, fn {timestamp, _} -> timestamp > cutoff end)
 
-      if Enum.empty?(recent) do
-        :ets.delete(@ets_table, key)
-      else
-        :ets.insert(@ets_table, {key, recent})
-      end
+        if Enum.empty?(recent) do
+          :ets.delete(@ets_table, key)
+        else
+          :ets.insert(@ets_table, {key, recent})
+        end
 
-      acc + 1
-    end, 0, @ets_table)
+        acc + 1
+      end,
+      0,
+      @ets_table
+    )
   end
 end

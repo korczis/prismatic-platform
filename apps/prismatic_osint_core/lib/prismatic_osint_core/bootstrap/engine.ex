@@ -79,7 +79,9 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
     # Build summary
     summary = build_summary(results, start_time)
 
-    Logger.info("Bootstrap complete: #{summary.installed} installed, #{summary.skipped} skipped, #{summary.failed} failed, #{summary.manual_required} manual")
+    Logger.info(
+      "Bootstrap complete: #{summary.installed} installed, #{summary.skipped} skipped, #{summary.failed} failed, #{summary.manual_required} manual"
+    )
 
     {:ok, summary}
   end
@@ -96,9 +98,9 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
         status = check_tool_status(tool, installer)
 
         %{
-          tool: tool[:name],
+          tool: Map.get(tool, :name, nil),
           status: status,
-          version: tool[:version],
+          version: Map.get(tool, :version, nil),
           path: get_tool_path(tool),
           message: status_message(status),
           duration_ms: 0
@@ -146,7 +148,7 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
     cond do
       Keyword.has_key?(opts, :tools) ->
         tool_names = Keyword.get(opts, :tools)
-        Enum.filter(Catalog.all(), &(&1[:name] in tool_names))
+        Enum.filter(Catalog.all(), fn tool -> Map.get(tool, :name, nil) in tool_names end)
 
       Keyword.has_key?(opts, :category) ->
         Catalog.by_category(Keyword.get(opts, :category))
@@ -161,7 +163,7 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
 
     Enum.map(tools, fn tool ->
       if verbose do
-        Logger.info("Installing #{tool[:name]}...")
+        Logger.info("Installing #{Map.get(tool, :name, nil)}...")
       end
 
       installer = get_installer(tool)
@@ -180,8 +182,11 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
       timeout: 120_000
     )
     |> Enum.map(fn
-      {:ok, result} -> result
-      {:exit, reason} -> %{tool: "unknown", status: :failed, message: "Task failed: #{inspect(reason)}"}
+      {:ok, result} ->
+        result
+
+      {:exit, reason} ->
+        %{tool: "unknown", status: :failed, message: "Task failed: #{inspect(reason)}"}
     end)
   end
 
@@ -192,7 +197,7 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
       case installer.check_installed(tool) do
         {:ok, version} ->
           %{
-            tool: tool[:name],
+            tool: Map.get(tool, :name, nil),
             status: :skipped,
             version: version,
             path: get_tool_path(tool),
@@ -202,9 +207,9 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
 
         :not_installed ->
           %{
-            tool: tool[:name],
+            tool: Map.get(tool, :name, nil),
             status: :pending,
-            version: tool[:version],
+            version: Map.get(tool, :version, nil),
             path: nil,
             message: "Would install",
             duration_ms: 0
@@ -214,7 +219,7 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
   end
 
   defp get_installer(tool) do
-    case tool[:install_method] do
+    case Map.get(tool, :install_method, nil) do
       method when method in [:github_release, :github_release_zip, :github_release_binary] ->
         Installers.GithubRelease
 
@@ -231,9 +236,11 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
 
   defp check_tool_status(tool, installer) do
     case installer.check_installed(tool) do
-      {:ok, _version} -> :installed
+      {:ok, _version} ->
+        :installed
+
       :not_installed ->
-        if tool[:install_method] in [:pip_install, :system, :manual] do
+        if Map.get(tool, :install_method, nil) in [:pip_install, :system, :manual] do
           :manual_required
         else
           :unavailable
@@ -242,8 +249,8 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
   end
 
   defp get_tool_path(tool) do
-    path = Path.join(Platform.bin_dir(), tool[:binary_name])
-    if File.exists?(path), do: path, else: System.find_executable(tool[:binary_name])
+    path = Path.join(Platform.bin_dir(), Map.get(tool, :binary_name, nil))
+    if File.exists?(path), do: path, else: System.find_executable(Map.get(tool, :binary_name, nil))
   end
 
   defp status_message(status) do
@@ -263,7 +270,7 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
 
     counts =
       results
-      |> Enum.group_by(& &1[:status])
+      |> Enum.group_by(fn result -> Map.get(result, :status, nil) end)
       |> Map.new(fn {status, items} -> {status, length(items)} end)
 
     %{

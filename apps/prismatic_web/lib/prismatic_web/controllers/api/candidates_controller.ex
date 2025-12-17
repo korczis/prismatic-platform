@@ -26,10 +26,11 @@ defmodule PrismaticWeb.API.CandidatesController do
   use PrismaticWeb.ApiBaseController
 
   alias PrismaticVisitorIntelligence.Context
-  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
-  alias PrismaticVisitorIntelligence.Scoring.EngagementScorer
   alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
   alias PrismaticVisitorIntelligence.SafeCandidate
+  alias PrismaticVisitorIntelligence.Scoring.EngagementScorer
+
   # alias PrismaticVisitorIntelligence.Enrichment.CompanyLookup  # Will be used when enrichment is configured
   # Temporarily disabled - will integrate after MVP
   # alias PrismaticWeb.PeopleIntelligence.{CandidateScorer, CandidateAggregator}
@@ -55,17 +56,17 @@ defmodule PrismaticWeb.API.CandidatesController do
   def search(conn, params) do
     with :ok <- validate_search_params(params),
          {:ok, candidates} <- search_candidates(params) do
-
       # Apply pagination
       page_info = pagination_info(length(candidates), params)
       paginated = paginate_list(candidates, params)
 
       # Enrich with scores if requested
-      enriched = if params["include_enrichment"] == "true" do
-        enrich_candidates(paginated)
-      else
-        paginated
-      end
+      enriched =
+        if params["include_enrichment"] == "true" do
+          enrich_candidates(paginated)
+        else
+          paginated
+        end
 
       render_paginated(conn, enriched, page_info, %{
         search_params: sanitize_params(params),
@@ -97,21 +98,23 @@ defmodule PrismaticWeb.API.CandidatesController do
   def show(conn, %{"id" => candidate_id}) do
     case get_candidate_profile(candidate_id) do
       {:ok, profile} ->
-        enriched_profile = profile
-        |> enrich_with_company_data()
-        |> add_scoring_metrics()
-        |> add_role_inference()
-        |> add_activity_timeline()
+        enriched_profile =
+          profile
+          |> enrich_with_company_data()
+          |> add_scoring_metrics()
+          |> add_role_inference()
+          |> add_activity_timeline()
 
         # STEP B FIX: Add epistemic metadata to response if role_inference present
-        response_data = case enriched_profile.role_inference do
-          inference when is_map(inference) and not is_atom(inference) ->
-            EpistemicGuard.add_epistemic_metadata(%{data: enriched_profile}, inference)
+        response_data =
+          case enriched_profile.role_inference do
+            inference when is_map(inference) and not is_atom(inference) ->
+              EpistemicGuard.add_epistemic_metadata(%{data: enriched_profile}, inference)
 
-          _ ->
-            # No role inference or abstained
-            %{data: enriched_profile, _epistemic: %{epistemic_status: "no_inference"}}
-        end
+            _ ->
+              # No role inference or abstained
+              %{data: enriched_profile, _epistemic: %{epistemic_status: "no_inference"}}
+          end
 
         render_success(conn, response_data, %{
           enrichment_sources: get_enrichment_sources(enriched_profile),
@@ -149,7 +152,6 @@ defmodule PrismaticWeb.API.CandidatesController do
     with :ok <- validate_shortlist_params(params),
          {:ok, candidates} <- generate_shortlist(params),
          {:ok, shortlist_id} <- save_shortlist(candidates, params) do
-
       render_success(conn, %{
         shortlist_id: shortlist_id,
         candidates: format_shortlist(candidates),
@@ -208,7 +210,6 @@ defmodule PrismaticWeb.API.CandidatesController do
   def update_candidate_status(conn, params) do
     with :ok <- validate_status_update(params),
          {:ok, _} <- update_shortlist_status(params) do
-
       render_success(conn, %{
         message: "Status updated successfully",
         candidate_id: params["candidate_id"],
@@ -265,29 +266,29 @@ defmodule PrismaticWeb.API.CandidatesController do
   end
 
   defp search_candidates(params) do
-    try do
-      # Get visitor sessions matching criteria
-      sessions = Context.search_visitors(%{
+    # Get visitor sessions matching criteria
+    sessions =
+      Context.search_visitors(%{
         company_domain: params["company_domain"],
         min_engagement: params["min_score"] || 0.3
       })
 
-      # Filter by role if specified
-      candidates = if params["role"] do
+    # Filter by role if specified
+    candidates =
+      if params["role"] do
         filter_by_role(sessions, params["role"])
       else
         sessions
       end
 
-      # Sort by score
-      sorted = Enum.sort_by(candidates, &(&1.score), :desc)
+    # Sort by score
+    sorted = Enum.sort_by(candidates, & &1.score, :desc)
 
-      {:ok, sorted}
-    rescue
-      e ->
-        Logger.error("Candidate search failed: #{inspect(e)}")
-        {:error, "Search failed"}
-    end
+    {:ok, sorted}
+  rescue
+    e ->
+      Logger.error("Candidate search failed: #{inspect(e)}")
+      {:error, "Search failed"}
   end
 
   defp filter_by_role(sessions, target_role) do
@@ -331,7 +332,7 @@ defmodule PrismaticWeb.API.CandidatesController do
 
     Enum.any?(similarities, fn {key, values} ->
       (role1 == key && role2 in values) ||
-      (role2 == key && role1 in values)
+        (role2 == key && role1 in values)
     end)
   end
 
@@ -367,7 +368,8 @@ defmodule PrismaticWeb.API.CandidatesController do
   defp add_scoring_metrics(profile) do
     Map.put(profile, :scores, %{
       engagement: EngagementScorer.calculate(profile),
-      intent: 0.5,  # Placeholder until intent analyzer is implemented
+      # Placeholder until intent analyzer is implemented
+      intent: 0.5,
       overall: calculate_overall_score(profile)
     })
   end
@@ -384,7 +386,8 @@ defmodule PrismaticWeb.API.CandidatesController do
         Map.put(profile, :role_inference, partial_data)
 
       {:abstained, abstention_data} ->
-        Map.put(profile, :role_inference, :abstained)
+        profile
+        |> Map.put(:role_inference, :abstained)
         |> Map.put(:abstention_reason, abstention_data.reason)
     end
   end
@@ -412,9 +415,10 @@ defmodule PrismaticWeb.API.CandidatesController do
 
   defp generate_shortlist(params) do
     with {:ok, candidates} <- search_candidates(params) do
-      shortlist = candidates
-      |> Enum.take(String.to_integer(params["max_candidates"] || "10"))
-      |> Enum.map(&enrich_for_shortlist/1)
+      shortlist =
+        candidates
+        |> Enum.take(String.to_integer(params["max_candidates"] || "10"))
+        |> Enum.map(&enrich_for_shortlist/1)
 
       {:ok, shortlist}
     end
@@ -484,6 +488,7 @@ defmodule PrismaticWeb.API.CandidatesController do
 
     # Save to cache for quick retrieval
     key = "shortlist:#{shortlist_id}"
+
     value = %{
       id: shortlist_id,
       candidates: candidates,
@@ -491,7 +496,7 @@ defmodule PrismaticWeb.API.CandidatesController do
       created_at: DateTime.utc_now()
     }
 
-    case Cachex.put(:visitor_cache, key, value, ttl: :timer.hours(24)) do
+    case Cachex.put(:visitor_cache, key, value, ttl: to_timeout(day: 1)) do
       {:ok, _} -> {:ok, shortlist_id}
       error -> error
     end
@@ -509,27 +514,29 @@ defmodule PrismaticWeb.API.CandidatesController do
 
   defp update_shortlist_status(params) do
     with {:ok, shortlist} <- retrieve_shortlist(params["list_id"]) do
-      updated_candidates = Enum.map(shortlist.candidates, fn candidate ->
-        if candidate.id == params["candidate_id"] do
-          Map.put(candidate, :status, params["status"])
-        else
-          candidate
-        end
-      end)
+      updated_candidates =
+        Enum.map(shortlist.candidates, fn candidate ->
+          if candidate.id == params["candidate_id"] do
+            Map.put(candidate, :status, params["status"])
+          else
+            candidate
+          end
+        end)
 
       updated = %{shortlist | candidates: updated_candidates}
       key = "shortlist:#{params["list_id"]}"
 
-      Cachex.put(:visitor_cache, key, updated, ttl: :timer.hours(24))
+      Cachex.put(:visitor_cache, key, updated, ttl: to_timeout(day: 1))
     end
   end
 
   defp update_candidate_statuses(shortlist) do
     # Update each candidate with their current status
-    updated_candidates = Enum.map(shortlist.candidates, fn candidate ->
-      current_status = get_current_candidate_status(candidate.id)
-      Map.put(candidate, :current_status, current_status)
-    end)
+    updated_candidates =
+      Enum.map(shortlist.candidates, fn candidate ->
+        current_status = get_current_candidate_status(candidate.id)
+        Map.put(candidate, :current_status, current_status)
+      end)
 
     %{shortlist | candidates: updated_candidates}
   end
@@ -579,11 +586,13 @@ defmodule PrismaticWeb.API.CandidatesController do
   defp calculate_engagement_score(session) do
     # Simple engagement calculation
     page_views = length(session.events || [])
-    duration = if session.started_at && session.last_activity_at do
-      DateTime.diff(session.last_activity_at, session.started_at)
-    else
-      0
-    end
+
+    duration =
+      if session.started_at && session.last_activity_at do
+        DateTime.diff(session.last_activity_at, session.started_at)
+      else
+        0
+      end
 
     # Normalize to 0.0-1.0
     page_score = min(page_views / 10, 1.0) * 0.5
@@ -598,15 +607,16 @@ defmodule PrismaticWeb.API.CandidatesController do
     engagement = Map.get(scores, :engagement, 0.5)
     intent = Map.get(scores, :intent, 0.5)
 
-    (engagement * 0.6 + intent * 0.4)
+    engagement * 0.6 + intent * 0.4
   end
 
   defp extract_intent_signals(session) do
     events = session.events || []
 
-    high_value_pages = Enum.filter(events, fn e ->
-      String.contains?(e.page_url || "", ["/pricing", "/demo", "/contact"])
-    end)
+    high_value_pages =
+      Enum.filter(events, fn e ->
+        String.contains?(e.page_url || "", ["/pricing", "/demo", "/contact"])
+      end)
 
     %{
       high_value_page_views: length(high_value_pages),
@@ -670,5 +680,6 @@ defmodule PrismaticWeb.API.CandidatesController do
       _ -> false
     end
   end
+
   defp valid_score?(_), do: false
 end

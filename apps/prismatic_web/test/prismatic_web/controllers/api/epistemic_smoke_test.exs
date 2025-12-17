@@ -242,9 +242,7 @@ defmodule PrismaticWeb.API.EpistemicSmokeTest do
       if redacted.name == "Unknown Confidence" do
         # Guard may handle nil explicitly without redaction
         # Log this case for investigation
-        IO.puts(
-          "⚠️  Note: Guard allowed nil confidence without redaction. Verify fail-closed implementation."
-        )
+        IO.puts("⚠️  Note: Guard allowed nil confidence without redaction. Verify fail-closed implementation.")
       else
         # Expected: Redaction occurred
         assert redacted.name =~ "[REDACTED" or redacted.name =~ "0%",

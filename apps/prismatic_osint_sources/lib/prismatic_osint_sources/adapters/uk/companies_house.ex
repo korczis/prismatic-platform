@@ -212,7 +212,10 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
 
       api_key ->
         with :ok <- RateLimiter.check_rate_limit(@source_name) do
-          case make_request("/company/#{company_number}/persons-with-significant-control", api_key) do
+          case make_request(
+                 "/company/#{company_number}/persons-with-significant-control",
+                 api_key
+               ) do
             {:ok, %{"items" => pscs}} when is_list(pscs) ->
               {:ok, Enum.map(pscs, &format_psc(&1, company_number))}
 
@@ -386,7 +389,8 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
       undeliverable_registered_office_address: company["undeliverable_registered_office_address"],
       previous_company_names: company["previous_company_names"] || [],
       source_url: "#{@base_url}/company/#{company_number}",
-      public_url: "https://find-and-update.company-information.service.gov.uk/company/#{company_number}",
+      public_url:
+        "https://find-and-update.company-information.service.gov.uk/company/#{company_number}",
       fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end

@@ -11,13 +11,17 @@ defmodule PrismaticWeb.API.VisitorsController do
   """
 
   use PrismaticWeb, :controller
-  require Logger
-
-  alias Prismatic.Repo
-  alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, VisitorInference, VisitorCandidate}
-  # alias PrismaticVisitorIntelligence.SafeCandidate # TODO: Re-enable when module is implemented
 
   import Ecto.Query
+
+  alias Prismatic.Repo
+  alias PrismaticVisitorIntelligence.Schemas.VisitorCandidate
+  alias PrismaticVisitorIntelligence.Schemas.VisitorInference
+  alias PrismaticVisitorIntelligence.Schemas.VisitorSession
+
+  require Logger
+
+  # alias PrismaticVisitorIntelligence.SafeCandidate # TODO: Re-enable when module is implemented
 
   @confidence_threshold 0.70
 
@@ -54,7 +58,7 @@ defmodule PrismaticWeb.API.VisitorsController do
         _epistemic: %{
           status: "list_view",
           disclaimer: "Summary data only. Individual visitor profiles may contain probabilistic inferences.",
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+          timestamp: DateTime.to_iso8601(DateTime.utc_now())
         }
       }
 
@@ -126,32 +130,38 @@ defmodule PrismaticWeb.API.VisitorsController do
     # In production, this would filter by customer_id via domain or API key mapping
     # For now, return recent visitors with enrichment data
     query =
-      from s in VisitorSession,
-        left_join: i in VisitorInference, on: i.session_id == s.session_id,
-        left_join: c in VisitorCandidate, on: c.session_id == s.session_id,
-        where: s.page_views >= 2,  # Only show engaged visitors
+      from(s in VisitorSession,
+        left_join: i in VisitorInference,
+        on: i.session_id == s.session_id,
+        left_join: c in VisitorCandidate,
+        on: c.session_id == s.session_id,
+        # Only show engaged visitors
+        where: s.page_views >= 2,
         order_by: [desc: s.last_activity_at],
         limit: ^limit,
         offset: ^offset,
         preload: [visitor_inference: i, visitor_candidate: c]
+      )
 
     Repo.all(query)
   end
 
   defp count_customer_visitors(_customer_id) do
     # In production, filter by customer_id
-    from(s in VisitorSession, where: s.page_views >= 2)
-    |> Repo.aggregate(:count, :session_id)
+    Repo.aggregate(from(s in VisitorSession, where: s.page_views >= 2), :count, :session_id)
   end
 
   defp fetch_visitor_profile(session_id, _customer_id) do
     # In production, verify customer owns this session via domain mapping
     query =
-      from s in VisitorSession,
+      from(s in VisitorSession,
         where: s.session_id == ^session_id,
-        left_join: i in VisitorInference, on: i.session_id == s.session_id,
-        left_join: c in VisitorCandidate, on: c.session_id == s.session_id,
+        left_join: i in VisitorInference,
+        on: i.session_id == s.session_id,
+        left_join: c in VisitorCandidate,
+        on: c.session_id == s.session_id,
         preload: [visitor_inference: i, visitor_candidate: c]
+      )
 
     case Repo.one(query) do
       nil ->
@@ -180,6 +190,7 @@ defmodule PrismaticWeb.API.VisitorsController do
   end
 
   defp format_company_summary(nil), do: %{name: "Unknown", domain: nil}
+
   defp format_company_summary(company_data) when is_map(company_data) do
     %{
       name: company_data["name"] || "Unknown",
@@ -190,6 +201,7 @@ defmodule PrismaticWeb.API.VisitorsController do
     |> Enum.reject(fn {_, v} -> is_nil(v) end)
     |> Map.new()
   end
+
   defp format_company_summary(_), do: %{name: "Unknown", domain: nil}
 
   defp format_location_summary(visitor) do
@@ -203,6 +215,7 @@ defmodule PrismaticWeb.API.VisitorsController do
   end
 
   defp format_role_summary(nil), do: nil
+
   defp format_role_summary(inference) do
     if inference.abstention_reason do
       "Unknown"
@@ -213,12 +226,15 @@ defmodule PrismaticWeb.API.VisitorsController do
 
   defp calculate_overall_confidence(visitor) do
     # Average of available confidence scores
-    scores = [
-      visitor.engagement_score,
-      visitor.intent_score,
-      visitor.visitor_inference && visitor.visitor_inference.confidence
-    ]
-    |> Enum.filter(&(&1 != nil))
+    scores =
+      Enum.filter(
+        [
+          visitor.engagement_score,
+          visitor.intent_score,
+          visitor.visitor_inference && visitor.visitor_inference.confidence
+        ],
+        &(&1 != nil)
+      )
 
     if length(scores) > 0 do
       avg = Enum.sum(scores) / length(scores)
@@ -234,14 +250,13 @@ defmodule PrismaticWeb.API.VisitorsController do
     candidate = visitor.visitor_candidate
 
     # Apply SafeCandidate serialization if candidate exists
-    safe_candidate = if candidate do
-      # confidence = inference && inference.confidence || 0.0
-      # SafeCandidate.serialize(candidate, confidence)
-      # TODO: Implement SafeCandidate serialization when module is available
-      nil
-    else
-      nil
-    end
+    safe_candidate =
+      if candidate do
+        # confidence = inference && inference.confidence || 0.0
+        # SafeCandidate.serialize(candidate, confidence)
+        # TODO: Implement SafeCandidate serialization when module is available
+        nil
+      end
 
     # Build epistemic metadata
     epistemic = build_epistemic_metadata(inference, safe_candidate)
@@ -275,21 +290,27 @@ defmodule PrismaticWeb.API.VisitorsController do
       },
 
       # Traffic source
-      traffic_source: %{
-        referrer_domain: visitor.referrer_domain,
-        traffic_source: visitor.traffic_source,
-        utm_source: visitor.utm_source,
-        utm_medium: visitor.utm_medium,
-        utm_campaign: visitor.utm_campaign
-      } |> Enum.reject(fn {_, v} -> is_nil(v) end) |> Map.new(),
+      traffic_source:
+        %{
+          referrer_domain: visitor.referrer_domain,
+          traffic_source: visitor.traffic_source,
+          utm_source: visitor.utm_source,
+          utm_medium: visitor.utm_medium,
+          utm_campaign: visitor.utm_campaign
+        }
+        |> Enum.reject(fn {_, v} -> is_nil(v) end)
+        |> Map.new(),
 
       # Device info
-      device: %{
-        device_type: visitor.device_type,
-        os: visitor.os,
-        browser: visitor.browser,
-        screen_resolution: visitor.screen_resolution
-      } |> Enum.reject(fn {_, v} -> is_nil(v) end) |> Map.new(),
+      device:
+        %{
+          device_type: visitor.device_type,
+          os: visitor.os,
+          browser: visitor.browser,
+          screen_resolution: visitor.screen_resolution
+        }
+        |> Enum.reject(fn {_, v} -> is_nil(v) end)
+        |> Map.new(),
 
       # Enrichment status
       enrichment: %{
@@ -303,6 +324,7 @@ defmodule PrismaticWeb.API.VisitorsController do
   end
 
   defp format_company_details(nil), do: nil
+
   defp format_company_details(company_data) when is_map(company_data) do
     %{
       name: company_data["name"],
@@ -317,6 +339,7 @@ defmodule PrismaticWeb.API.VisitorsController do
     |> Enum.reject(fn {_, v} -> is_nil(v) || (is_list(v) && v == []) end)
     |> Map.new()
   end
+
   defp format_company_details(_), do: nil
 
   defp format_location_details(visitor) do
@@ -333,6 +356,7 @@ defmodule PrismaticWeb.API.VisitorsController do
   end
 
   defp format_candidate_response(nil), do: nil
+
   defp format_candidate_response(safe_candidate) do
     # Use SafeCandidate serialized data
     %{
@@ -349,6 +373,7 @@ defmodule PrismaticWeb.API.VisitorsController do
   end
 
   defp format_role_inference(nil), do: nil
+
   defp format_role_inference(inference) do
     if inference.abstention_reason do
       # Abstained case
@@ -379,36 +404,43 @@ defmodule PrismaticWeb.API.VisitorsController do
 
   defp build_epistemic_metadata(inference, safe_candidate) do
     # Determine overall status
-    status = cond do
-      is_nil(inference) ->
-        "no_inference"
-      inference.abstention_reason ->
-        "abstained"
-      inference.confidence >= @confidence_threshold ->
-        "inferred"
-      true ->
-        "low_confidence"
-    end
+    status =
+      cond do
+        is_nil(inference) ->
+          "no_inference"
+
+        inference.abstention_reason ->
+          "abstained"
+
+        inference.confidence >= @confidence_threshold ->
+          "inferred"
+
+        true ->
+          "low_confidence"
+      end
 
     # Calculate confidence
     confidence = if inference, do: Float.round(inference.confidence || 0.0, 3), else: 0.0
 
     # Build reasoning array
     reasoning = []
-    reasoning = if inference && inference.reasoning do
-      [
-        "Role signals: #{inspect(inference.reasoning["role_signals"] || [])}",
-        "Confidence factors: #{inspect(inference.reasoning["confidence_factors"] || [])}"
-      ]
-    else
-      reasoning
-    end
 
-    reasoning = if safe_candidate && safe_candidate.redacted do
-      reasoning ++ ["PII redacted due to confidence < #{@confidence_threshold}"]
-    else
-      reasoning
-    end
+    reasoning =
+      if inference && inference.reasoning do
+        [
+          "Role signals: #{inspect(inference.reasoning["role_signals"] || [])}",
+          "Confidence factors: #{inspect(inference.reasoning["confidence_factors"] || [])}"
+        ]
+      else
+        reasoning
+      end
+
+    reasoning =
+      if safe_candidate && safe_candidate.redacted do
+        reasoning ++ ["PII redacted due to confidence < #{@confidence_threshold}"]
+      else
+        reasoning
+      end
 
     %{
       status: status,
@@ -416,16 +448,17 @@ defmodule PrismaticWeb.API.VisitorsController do
       signal_strength: calculate_signal_strength(inference),
       reasoning: reasoning,
       pii_protection: %{
-        applied: safe_candidate && safe_candidate.redacted || false,
+        applied: (safe_candidate && safe_candidate.redacted) || false,
         threshold: @confidence_threshold,
         method: "SafeCandidate"
       },
       disclaimer: "PROBABILISTIC INFERENCE - Not verified identity. Data subject to GDPR Article 22.",
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.to_iso8601(DateTime.utc_now())
     }
   end
 
   defp calculate_signal_strength(nil), do: 0.0
+
   defp calculate_signal_strength(inference) do
     # Signal strength based on available data points
     signals = [

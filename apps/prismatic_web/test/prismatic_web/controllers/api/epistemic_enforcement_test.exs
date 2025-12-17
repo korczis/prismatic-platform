@@ -22,19 +22,24 @@ defmodule PrismaticWeb.API.EpistemicEnforcementTest do
       # 3. Verify _epistemic field is present
 
       # For now, verify the helper function works
-      profile = %{id: "test", role_inference: %{
-        abstention: %{state: :proceed},
-        confidence_level: 0.8,
-        primary_role: %{role: "CTO", confidence: 0.8}
-      }}
+      profile = %{
+        id: "test",
+        role_inference: %{
+          abstention: %{state: :proceed},
+          confidence_level: 0.8,
+          primary_role: %{role: "CTO", confidence: 0.8}
+        }
+      }
 
       # Simulate what the endpoint does
-      result = case profile.role_inference do
-        inference when is_map(inference) ->
-          EpistemicGuard.add_epistemic_metadata(%{data: profile}, inference)
-        _ ->
-          %{data: profile}
-      end
+      result =
+        case profile.role_inference do
+          inference when is_map(inference) ->
+            EpistemicGuard.add_epistemic_metadata(%{data: profile}, inference)
+
+          _ ->
+            %{data: profile}
+        end
 
       assert Map.has_key?(result, :_epistemic)
       assert result._epistemic.epistemic_status in ["inferred", "hypothesis", "abstained"]
@@ -174,7 +179,7 @@ defmodule PrismaticWeb.API.EpistemicEnforcementTest do
       candidate = %{
         id: "test",
         name: "Unknown Confidence",
-        email: "unknown@example.com",
+        email: "unknown@example.com"
         # No role_match field - confidence will be 0.0
       }
 

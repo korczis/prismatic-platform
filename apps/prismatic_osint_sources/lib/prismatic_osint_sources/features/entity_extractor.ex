@@ -156,9 +156,9 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
 
     Enum.filter(domains, fn domain ->
       suspicious_tld?(domain) ||
-      dga_pattern?(domain) ||
-      typosquatting?(domain) ||
-      blacklisted?(domain)
+        dga_pattern?(domain) ||
+        typosquatting?(domain) ||
+        blacklisted?(domain)
     end)
   end
 
@@ -167,9 +167,9 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
 
     Enum.filter(ips, fn ip ->
       tor_exit_node?(ip) ||
-      known_c2_server?(ip) ||
-      suspicious_geolocation?(ip) ||
-      abnormal_port_activity?(ip)
+        known_c2_server?(ip) ||
+        suspicious_geolocation?(ip) ||
+        abnormal_port_activity?(ip)
     end)
   end
 
@@ -177,9 +177,18 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
     content = Map.get(entity, :content, "")
 
     threat_terms = [
-      "exploit", "vulnerability", "zero-day", "backdoor",
-      "trojan", "ransomware", "phishing", "malware",
-      "command and control", "c2", "exfiltration", "breach"
+      "exploit",
+      "vulnerability",
+      "zero-day",
+      "backdoor",
+      "trojan",
+      "ransomware",
+      "phishing",
+      "malware",
+      "command and control",
+      "c2",
+      "exfiltration",
+      "breach"
     ]
 
     Enum.filter(threat_terms, &String.contains?(String.downcase(content), &1))
@@ -220,10 +229,10 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
     base_score = 0.5
 
     adjustments = [
-      if(connection[:verified], do: 0.2, else: 0),
-      if(connection[:bidirectional], do: 0.1, else: 0),
-      if(connection[:frequency] > 5, do: 0.1, else: 0),
-      if(connection[:recent], do: 0.1, else: 0)
+      if(Map.get(connection, :verified, nil), do: 0.2, else: 0),
+      if(Map.get(connection, :bidirectional, nil), do: 0.1, else: 0),
+      if(Map.get(connection, :frequency, nil) > 5, do: 0.1, else: 0),
+      if(Map.get(connection, :recent, nil), do: 0.1, else: 0)
     ]
 
     min(base_score + Enum.sum(adjustments), 1.0)
@@ -295,6 +304,7 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
         0.0
       else
         mean = Enum.sum(intervals) / length(intervals)
+
         variance =
           intervals
           |> Enum.map(fn x -> :math.pow(x - mean, 2) end)
@@ -344,13 +354,15 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
 
   defp automated_behavior?(entity) do
     patterns = Map.get(entity, :behavioral_patterns, %{})
-    patterns[:request_frequency] > 100 ||
-    patterns[:user_agent_consistency] == 1.0 ||
-    patterns[:timing_precision] > 0.95
+
+    Map.get(patterns, :request_frequency, nil) > 100 ||
+      Map.get(patterns, :user_agent_consistency, nil) == 1.0 ||
+      Map.get(patterns, :timing_precision, nil) > 0.95
   end
 
   defp reconnaissance_pattern?(entity) do
     activities = Map.get(entity, :activities, [])
+
     Enum.any?(activities, fn act ->
       String.contains?(act, ["scan", "probe", "enumerate", "discovery"])
     end)
@@ -358,19 +370,22 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
 
   defp data_exfiltration_pattern?(entity) do
     network = Map.get(entity, :network_activity, %{})
-    network[:outbound_volume] > 1_000_000 ||
-    network[:suspicious_destinations] > 0 ||
-    network[:encrypted_channels] && network[:unusual_hours]
+
+    Map.get(network, :outbound_volume, nil) > 1_000_000 ||
+      Map.get(network, :suspicious_destinations, nil) > 0 ||
+      (Map.get(network, :encrypted_channels, nil) && Map.get(network, :unusual_hours, nil))
   end
 
   defp lateral_movement_pattern?(entity) do
     connections = Map.get(entity, :internal_connections, [])
+
     length(connections) > 5 &&
-    Enum.any?(connections, &(&1[:privileged]))
+      Enum.any?(connections, fn conn -> Map.get(conn, :privileged, nil) end)
   end
 
   defp persistence_mechanism?(entity) do
     indicators = Map.get(entity, :persistence_indicators, [])
+
     Enum.any?(indicators, fn ind ->
       ind in ["scheduled_task", "registry_run_key", "service_creation", "startup_folder"]
     end)
@@ -432,28 +447,32 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
 
   defp extract_file_hashes(entity) do
     content = Map.get(entity, :content, "")
+
     Regex.scan(~r/\b[a-f0-9]{32}\b|\b[a-f0-9]{40}\b|\b[a-f0-9]{64}\b/i, content)
     |> Enum.map(&List.first/1)
   end
 
   defp extract_registry_keys(entity) do
     content = Map.get(entity, :content, "")
+
     Regex.scan(~r/HKEY_[A-Z_]+\\[\\a-zA-Z0-9_]+/i, content)
     |> Enum.map(&List.first/1)
   end
 
   defp extract_mutex_names(entity) do
     content = Map.get(entity, :content, "")
+
     Regex.scan(~r/Global\\[a-zA-Z0-9_-]+|Local\\[a-zA-Z0-9_-]+/i, content)
     |> Enum.map(&List.first/1)
   end
 
   defp extract_suspicious_user_agents(entity) do
     user_agents = Map.get(entity, :user_agents, [])
+
     Enum.filter(user_agents, fn ua ->
       String.contains?(ua, ["bot", "crawler", "spider"]) ||
-      String.length(ua) < 10 ||
-      String.length(ua) > 500
+        String.length(ua) < 10 ||
+        String.length(ua) > 500
     end)
   end
 
@@ -463,16 +482,19 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
       _ -> nil
     end
   end
+
   defp parse_timestamp(%DateTime{} = dt), do: dt
   defp parse_timestamp(_), do: nil
 
   defp calculate_time_span([]), do: 0
   defp calculate_time_span([_]), do: 0
+
   defp calculate_time_span(timestamps) do
     sorted = Enum.sort(timestamps, DateTime)
     first = List.first(sorted)
     last = List.last(sorted)
-    DateTime.diff(last, first, :second) / 3600  # Convert to hours
+    # Convert to hours
+    DateTime.diff(last, first, :second) / 3600
   end
 
   defp calculate_burst_score(timestamps) do
@@ -491,6 +513,7 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
 
   defp calculate_consonant_ratio(domain) do
     letters = String.replace(domain, ~r/[^a-zA-Z]/, "")
+
     if String.length(letters) == 0 do
       0.0
     else

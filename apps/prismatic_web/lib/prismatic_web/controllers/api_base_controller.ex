@@ -34,6 +34,7 @@ defmodule PrismaticWeb.ApiBaseController do
   defmacro __using__(_opts) do
     quote do
       use PrismaticWeb, :controller
+
       import Ecto.Query, only: [limit: 2, offset: 2, order_by: 2, where: 3]
 
       @api_version "1.0.0"
@@ -204,8 +205,7 @@ defmodule PrismaticWeb.ApiBaseController do
       """
       def validate_required_params(params, required_fields) do
         missing_fields =
-          required_fields
-          |> Enum.filter(fn field -> is_nil(Map.get(params, field)) end)
+          Enum.filter(required_fields, fn field -> is_nil(Map.get(params, field)) end)
 
         if Enum.empty?(missing_fields) do
           :ok
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.ApiBaseController do
 
           _ ->
             # Initialize with TTL of 1 minute
-            Cachex.put(:rate_limiter, key, 1, ttl: :timer.minutes(1))
+            Cachex.put(:rate_limiter, key, 1, ttl: to_timeout(minute: 1))
             :ok
         end
       end
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.ApiBaseController do
         Map.merge(
           %{
             api_version: @api_version,
-            timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+            timestamp: DateTime.to_iso8601(DateTime.utc_now()),
             request_id: generate_request_id()
           },
           additional
@@ -283,6 +283,7 @@ defmodule PrismaticWeb.ApiBaseController do
       end
 
       defp apply_date_from(query, nil, _field), do: query
+
       defp apply_date_from(query, date_string, field) do
         case DateTime.from_iso8601(date_string) do
           {:ok, datetime, _} ->
@@ -294,6 +295,7 @@ defmodule PrismaticWeb.ApiBaseController do
       end
 
       defp apply_date_to(query, nil, _field), do: query
+
       defp apply_date_to(query, date_string, field) do
         case DateTime.from_iso8601(date_string) do
           {:ok, datetime, _} ->
@@ -315,18 +317,21 @@ defmodule PrismaticWeb.ApiBaseController do
       end
 
       defp validate_param_type(nil, _field, _type), do: :ok
+
       defp validate_param_type(value, field, :integer) do
         case Integer.parse(value) do
           {_, ""} -> :ok
           _ -> "#{field} must be an integer"
         end
       end
+
       defp validate_param_type(value, field, :float) do
         case Float.parse(value) do
           {_, ""} -> :ok
           _ -> "#{field} must be a number"
         end
       end
+
       defp validate_param_type(value, field, :boolean) do
         if value in ["true", "false", "1", "0"] do
           :ok
@@ -334,6 +339,7 @@ defmodule PrismaticWeb.ApiBaseController do
           "#{field} must be a boolean"
         end
       end
+
       defp validate_param_type(_value, _field, :string), do: :ok
 
       defp error_code_from_status(400), do: "BAD_REQUEST"
@@ -346,7 +352,8 @@ defmodule PrismaticWeb.ApiBaseController do
       defp error_code_from_status(_), do: "ERROR"
 
       defp generate_request_id do
-        :crypto.strong_rand_bytes(16)
+        16
+        |> :crypto.strong_rand_bytes()
         |> Base.encode16(case: :lower)
       end
 
@@ -354,7 +361,7 @@ defmodule PrismaticWeb.ApiBaseController do
         conn
         |> get_req_header("x-api-key")
         |> List.first()
-        |> Kernel.||(&(remote_ip(&1)))
+        |> Kernel.||(&remote_ip(&1))
       end
 
       defp remote_ip(conn) do
@@ -369,8 +376,8 @@ defmodule PrismaticWeb.ApiBaseController do
 
       # Overrideable functions
       defoverridable render_success: 3,
-                    render_error: 4,
-                    validate_api_key: 1
+                     render_error: 4,
+                     validate_api_key: 1
     end
   end
 end

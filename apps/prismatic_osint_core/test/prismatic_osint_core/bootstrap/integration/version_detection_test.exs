@@ -16,10 +16,12 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
 
       for tool <- github_tools do
         version_cmd = Map.get(tool, :version_cmd, ["-version"])
+
         assert is_list(version_cmd),
-          "Tool '#{tool[:name]}' version_cmd should be a list"
+               "Tool '#{tool[:name]}' version_cmd should be a list"
+
         assert length(version_cmd) > 0,
-          "Tool '#{tool[:name]}' version_cmd should not be empty"
+               "Tool '#{tool[:name]}' version_cmd should not be empty"
       end
     end
 
@@ -28,8 +30,9 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
 
       for tool <- github_tools do
         version_regex = Map.get(tool, :version_regex, ~r/v?(\d+\.\d+\.\d+)/)
+
         assert is_struct(version_regex, Regex),
-          "Tool '#{tool[:name]}' version_regex should be a Regex"
+               "Tool '#{tool[:name]}' version_regex should be a Regex"
       end
     end
   end
@@ -49,7 +52,8 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case Regex.run(regex, output, capture: :all_but_first) do
           [version | _] ->
             assert Regex.match?(~r/^\d+\.\d+\.\d+$/, version),
-              "Extracted version '#{version}' from '#{output}' should be semver format"
+                   "Extracted version '#{version}' from '#{output}' should be semver format"
+
           nil ->
             flunk("Failed to extract version from '#{output}' using regex #{inspect(regex)}")
         end
@@ -70,6 +74,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case Regex.run(regex, output, capture: :all_but_first) do
           [version | _] ->
             assert Regex.match?(~r/^\d+\.\d+\.\d+$/, version)
+
           nil ->
             flunk("Failed to extract version from '#{output}'")
         end
@@ -90,6 +95,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case Regex.run(regex, output, capture: :all_but_first) do
           [version | _] ->
             assert Regex.match?(~r/^\d+\.\d+\.\d+$/, version)
+
           nil ->
             flunk("Failed to extract version from '#{output}'")
         end
@@ -109,6 +115,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case Regex.run(regex, output, capture: :all_but_first) do
           [version | _] ->
             assert Regex.match?(~r/^\d+\.\d+\.?\d*$/, version)
+
           nil ->
             flunk("Failed to extract version from '#{output}'")
         end
@@ -129,6 +136,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case Regex.run(regex, output, capture: :all_but_first) do
           [version | _] ->
             assert Regex.match?(~r/^\d+\.\d+\.\d+$/, version)
+
           nil ->
             flunk("Failed to extract version from '#{output}'")
         end
@@ -149,6 +157,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case Regex.run(regex, output, capture: :all_but_first) do
           [version | _] ->
             assert Regex.match?(~r/^\d+\.\d+\.\d+$/, version)
+
           nil ->
             flunk("Failed to extract version from '#{output}'")
         end
@@ -169,6 +178,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case Regex.run(regex, output, capture: :all_but_first) do
           [version | _] ->
             assert Regex.match?(~r/^\d+\.\d+\.\d+$/, version)
+
           nil ->
             flunk("Failed to extract version from '#{output}'")
         end
@@ -189,6 +199,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case Regex.run(regex, output, capture: :all_but_first) do
           [version | _] ->
             assert Regex.match?(~r/^\d+\.\d+\.\d+$/, version)
+
           nil ->
             flunk("Failed to extract version from '#{output}'")
         end
@@ -213,7 +224,8 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
           case Regex.run(regex, output, capture: :all_but_first) do
             [version | _] ->
               assert Regex.match?(~r/^\d+\.\d+\.?\d*$/, version),
-                "Detected httpx version: #{version}"
+                     "Detected httpx version: #{version}"
+
             nil ->
               # Version might not match expected format
               assert true, "Could not extract version from: #{output}"
@@ -231,11 +243,12 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case Regex.run(regex, output, capture: :all_but_first) do
           [version | _] ->
             assert Regex.match?(~r/^\d+\.\d+\.?\d*$/, version),
-              "Detected jq version: #{version}"
+                   "Detected jq version: #{version}"
+
           nil ->
             # jq might output just a version number
             assert String.contains?(output, "jq"),
-              "jq output should contain 'jq': #{output}"
+                   "jq output should contain 'jq': #{output}"
         end
       end
     end
@@ -249,7 +262,8 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case Regex.run(regex, output, capture: :all_but_first) do
           [version | _] ->
             assert Regex.match?(~r/^\d+\.\d+\.\d+$/, version),
-              "Detected ripgrep version: #{version}"
+                   "Detected ripgrep version: #{version}"
+
           nil ->
             flunk("Could not extract ripgrep version from: #{output}")
         end
@@ -265,7 +279,8 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case Regex.run(regex, output, capture: :all_but_first) do
           [version | _] ->
             assert Regex.match?(~r/^\d+\.\d+\.\d+$/, version),
-              "Detected gh version: #{version}"
+                   "Detected gh version: #{version}"
+
           nil ->
             flunk("Could not extract gh version from: #{output}")
         end
@@ -281,15 +296,15 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         case tool[:install_method] do
           method when method in [:pip_install, :manual] ->
             assert version in ["latest", "system"],
-              "Pip/manual tool '#{tool[:name]}' should have 'latest' or 'system' version"
+                   "Pip/manual tool '#{tool[:name]}' should have 'latest' or 'system' version"
 
           :system ->
             assert version == "system",
-              "System tool '#{tool[:name]}' should have 'system' version"
+                   "System tool '#{tool[:name]}' should have 'system' version"
 
           _github ->
             assert Regex.match?(~r/^\d+\.\d+\.?\d*$/, version),
-              "GitHub tool '#{tool[:name]}' should have semver version, got: #{version}"
+                   "GitHub tool '#{tool[:name]}' should have semver version, got: #{version}"
         end
       end
     end

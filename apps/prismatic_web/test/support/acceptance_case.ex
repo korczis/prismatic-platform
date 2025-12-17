@@ -8,12 +8,14 @@ defmodule PrismaticWeb.AcceptanceCase do
 
   use ExUnit.CaseTemplate
 
+  alias Ecto.Adapters.SQL.Sandbox
+
   using do
     quote do
       use Wallaby.Feature
 
-      import PrismaticWeb.Router.Helpers
       import PrismaticWeb.AcceptanceCase
+      import PrismaticWeb.Router.Helpers
 
       alias PrismaticWeb.Repo
 
@@ -23,10 +25,10 @@ defmodule PrismaticWeb.AcceptanceCase do
 
   setup tags do
     # Start database transaction for test isolation
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
+    :ok = Sandbox.checkout(Prismatic.Repo)
 
-    unless tags[:async] do
-      Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, {:shared, self()})
+    if !tags[:async] do
+      Sandbox.mode(Prismatic.Repo, {:shared, self()})
     end
 
     # Create test user if needed
