@@ -254,8 +254,11 @@ defmodule PrismaticPresales.OpportunityScorer do
         score
       end
 
-    # Ensure score stays within bounds
-    max(0, min(100, score))
+    # Ensure score stays within bounds and is always a float
+    score
+    |> max(0)
+    |> min(100)
+    |> Kernel./(1)  # Convert to float
   end
 
   defp assess_risk_factors(data) do
