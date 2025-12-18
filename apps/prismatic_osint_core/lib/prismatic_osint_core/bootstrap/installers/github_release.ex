@@ -131,7 +131,7 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
       nil ->
         # Use standard pattern
         ext = if archive_type == :zip, do: "zip", else: "tar.gz"
-        base_name = tool[:name]
+        base_name = Map.get(tool, :name)
 
         "https://github.com/#{repo}/releases/download/v#{version}/#{base_name}_#{version}_#{os_name}_#{arch_name}.#{ext}"
 
@@ -146,7 +146,7 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
   end
 
   defp find_binary(tool, extract_dir) do
-    binary_name = tool[:binary_name]
+    binary_name = Map.get(tool, :binary_name)
     binary_path_in_archive = Map.get(tool, :binary_path_in_archive)
 
     # Search for binary in various locations
@@ -212,7 +212,7 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
     bin_dir = Platform.bin_dir()
     File.mkdir_p!(bin_dir)
     stub_path = Path.join(bin_dir, binary_name)
-    hint = Map.get(tool, :hint, "Run bootstrap again")
+    hint = Map.get(tool, :hint) || "Run bootstrap again"
 
     stub_content = """
     #!/bin/sh

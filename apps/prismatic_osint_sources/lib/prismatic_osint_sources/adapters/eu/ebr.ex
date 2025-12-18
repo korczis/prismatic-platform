@@ -38,10 +38,13 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
   to achieve 98% ownership coverage for CER compliance.
   """
 
-  # Note: @behaviour PrismaticOsintCore.Adapter will be added when the behaviour is defined
-  # Note: alias PrismaticOsintCore.Document will be added when Document schema is available
+  @behaviour PrismaticOsintCore.Behaviours.Source
+
+  alias PrismaticOsintCore.Behaviours.Source
 
   require Logger
+
+  @source_name "european_business_register"
 
   @type ownership_info :: %{
           company_id: String.t(),
@@ -88,13 +91,95 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
   # Public API
   # ============================================================================
 
-  # @impl PrismaticOsintCore.Adapter
+  @doc """
+  Search for companies by name across the EBR network.
+  """
+  @impl Source
   def search(query, opts \\ []) do
     country = Keyword.get(opts, :country)
-    search_by_name(query, country: country)
+    limit = Keyword.get(opts, :limit, 20)
+
+    case search_by_name(query, country: country, limit: limit) do
+      {:ok, results} ->
+        formatted =
+          Enum.map(results, fn r ->
+            %{
+              id: r.company_id,
+              title: r.company_name,
+              source: @source_name,
+              url: "#{@base_url}/companies/#{r.country}/#{r.company_id}",
+              snippet: "#{r.legal_form} - #{r.status} (#{r.country})",
+              metadata: r
+            }
+          end)
+
+        {:ok, formatted}
+
+      error ->
+        error
+    end
   end
 
-  # @impl PrismaticOsintCore.Adapter
+  @doc """
+  Get detailed information for a specific company.
+  """
+  @impl Source
+  def get_details(source_id, opts \\ []) do
+    country = Keyword.get(opts, :country, "CZ")
+
+    case get_company_details(source_id, country) do
+      {:ok, company} ->
+        {:ok,
+         %{
+           id: source_id,
+           source: @source_name,
+           data: company,
+           retrieved_at: DateTime.utc_now()
+         }}
+
+      error ->
+        error
+    end
+  end
+
+  @doc """
+  Check if the EBR API service is available.
+  """
+  @impl Source
+  def health_check do
+    # For EBR, we check if we can reach the API base
+    # In production, this would validate API key and connectivity
+    case Req.get("#{@base_url}/health",
+           headers: [{"Authorization", "Bearer #{@api_key}"}],
+           receive_timeout: 5_000
+         ) do
+      {:ok, %{status: status}} when status in [200, 401, 403] ->
+        # 401/403 means API is up but auth issue - still consider healthy
+        :ok
+
+      {:ok, %{status: status}} ->
+        {:error, {:http_status, status}}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  rescue
+    e -> {:error, {:health_check_error, e}}
+  end
+
+  @doc """
+  Get rate limit information for this source.
+  """
+  @impl Source
+  def rate_limit_info do
+    %Source.RateLimitStatus{
+      limit: 1000,
+      remaining: 1000,
+      reset_at: DateTime.utc_now() |> DateTime.add(3600, :second),
+      current_usage: 0.0
+    }
+  end
+
   def get_by_id(id, opts \\ []) do
     country = Keyword.get(opts, :country, "CZ")
 
@@ -294,7 +379,7 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
         # Rate limited - retry with exponential backoff
         if retry_count < @max_retries do
           wait_time = (:math.pow(2, retry_count) * 1000) |> round()
-          # Use receive with timeout instead of Process.sleep to avoid blocking scheduler
+          # Non-blocking wait using receive/after pattern
           receive do
           after
             wait_time -> :ok
@@ -319,7 +404,7 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
       {:error, reason} ->
         if retry_count < @max_retries do
           wait_time = (:math.pow(2, retry_count) * 1000) |> round()
-          # Use receive with timeout instead of Process.sleep to avoid blocking scheduler
+          # Non-blocking wait using receive/after pattern
           receive do
           after
             wait_time -> :ok

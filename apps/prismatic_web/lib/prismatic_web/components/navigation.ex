@@ -194,6 +194,12 @@ defmodule PrismaticWeb.Components.Navigation do
                 badge: "NEW"
               },
               %{
+                label: "🎯 OSINT Investigation",
+                href: "/osint/investigations",
+                description: "Multi-source orchestrated intelligence",
+                badge: "OSINT"
+              },
+              %{
                 label: "Investigations Dashboard",
                 href: "/investigations",
                 description: "Triple-verified investigation reports"
@@ -1199,6 +1205,13 @@ defmodule PrismaticWeb.Components.Navigation do
           <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
             Intelligence & OSINT
           </h3>
+          <.mobile_nav_link
+            href={~p"/osint/investigations"}
+            current_page={@current_page}
+            page={:osint_investigations}
+          >
+            🎯 OSINT Investigation
+          </.mobile_nav_link>
           <.mobile_nav_link
             href={~p"/investigations"}
             current_page={@current_page}

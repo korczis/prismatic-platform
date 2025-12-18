@@ -23,11 +23,11 @@ defmodule PrismaticNablaTest do
   alias PrismaticNabla.Core.ConsciousnessDetection
 
   describe "levels/0" do
-    test "returns all 14 nabla levels" do
+    test "returns all 15 nabla levels (0-13 + infinity)" do
       levels = PrismaticNabla.levels()
 
       assert is_list(levels)
-      assert length(levels) == 14
+      assert length(levels) == 15
     end
 
     test "includes level 0 (Raw Perception)" do
@@ -127,11 +127,11 @@ defmodule PrismaticNablaTest do
   end
 
   describe "axioms/0" do
-    test "returns the 5 non-negotiable axioms" do
+    test "returns the 7 non-negotiable axioms" do
       axioms = PrismaticNabla.axioms()
 
       assert is_list(axioms)
-      assert length(axioms) == 5
+      assert length(axioms) == 7
     end
 
     test "includes signal plurality axiom" do

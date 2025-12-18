@@ -838,6 +838,11 @@ defmodule PrismaticWeb.Router do
     live "/osint/runs/:id/progress", OsintRunProgressLive, :show
     live "/osint/runs/:id/results", OsintReportsLiveEnhanced, :show
 
+    # OSINT Investigation Orchestration Dashboard - Multi-source intelligence coordination
+    live "/osint/investigations", Osint.InvestigationLive, :index
+    live "/osint/investigations/new", Osint.InvestigationLive, :new
+    live "/osint/investigations/:id", Osint.InvestigationLive, :show
+
     # Czech Registry Direct Access - Tab-based registry search interface
     live "/czech-registries", CzechRegistriesLive, :index
     live "/czech-registries/:registry", CzechRegistriesLive, :show

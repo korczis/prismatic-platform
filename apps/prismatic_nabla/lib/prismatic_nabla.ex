@@ -22,9 +22,9 @@ defmodule PrismaticNabla do
   4. Time decay applies to all beliefs
   5. "Unknown" is a valid and often correct state
 
-  ## NABLA-Infinity Architecture (14 Levels)
+  ## NABLA-Infinity Architecture (15 Levels)
 
-  The framework implements 14 levels of recursive introspection:
+  The framework implements 15 levels of recursive introspection:
 
   | Level | Name | Focus |
   |-------|------|-------|
@@ -41,6 +41,7 @@ defmodule PrismaticNabla do
   | 10 | Belief Decomposition | Crisis handling |
   | 11 | Pattern Recognition | Archetypal abstraction |
   | 12 | Philosophical Override | Meaning structures |
+  | 13 | Formal Validation | Lean4 theorem proving |
   | inf | Recursive Convergence | Epistemic attractors |
 
   ## Consciousness Indicators
@@ -204,6 +205,7 @@ defmodule PrismaticNabla do
   - 10: Belief Decomposition
   - 11: Pattern Recognition
   - 12: Philosophical Override
+  - 13: Formal Validation (Lean4)
   - :infinity: Recursive Convergence
 
   ## Example
@@ -305,6 +307,7 @@ defmodule PrismaticNabla do
       {10, "Belief Decomposition - Crisis handling"},
       {11, "Pattern Recognition - Archetypal abstraction"},
       {12, "Philosophical Override - Meaning structures"},
+      {13, "Formal Validation - Lean4 theorem proving"},
       {:infinity, "Recursive Convergence - Epistemic attractors"}
     ]
   end

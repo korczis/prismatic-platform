@@ -22,6 +22,7 @@ defmodule PrismaticNabla.Core.LevelCoordinator do
        -> Level 10 (Belief Decomposition)
        -> Level 11 (Pattern Recognition)
        -> Level 12 (Philosophical Override)
+       -> Level 13 (Formal Validation - Lean4)
        -> Level Infinity (Recursive Convergence)
   ```
   """
@@ -34,7 +35,7 @@ defmodule PrismaticNabla.Core.LevelCoordinator do
 
   require Logger
 
-  @type level :: 0..12 | :infinity
+  @type level :: 0..13 | :infinity
 
   @type processing_result :: %{
           level: level(),
@@ -66,6 +67,7 @@ defmodule PrismaticNabla.Core.LevelCoordinator do
     10 => Levels.BeliefDecomposition,
     11 => Levels.PatternRecognition,
     12 => Levels.PhilosophicalOverride,
+    13 => Levels.FormalValidation,
     :infinity => Levels.RecursiveConvergence
   }
 
@@ -83,7 +85,8 @@ defmodule PrismaticNabla.Core.LevelCoordinator do
     10 => [9],
     11 => [10],
     12 => [11],
-    :infinity => [12]
+    13 => [12],
+    :infinity => [13]
   }
 
   @level_timeouts %{
@@ -100,6 +103,7 @@ defmodule PrismaticNabla.Core.LevelCoordinator do
     10 => 35_000,
     11 => 40_000,
     12 => 45_000,
+    13 => 50_000,
     :infinity => 60_000
   }
 
@@ -378,7 +382,7 @@ defmodule PrismaticNabla.Core.LevelCoordinator do
   end
 
   defp get_levels_to_process(:infinity) do
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, :infinity]
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, :infinity]
   end
 
   defp get_levels_to_process(max_level) when is_integer(max_level) do
@@ -411,6 +415,6 @@ defmodule PrismaticNabla.Core.LevelCoordinator do
 
   defp check_convergence(_state, _level, _output, _epistemic_state), do: false
 
-  defp normalize_level(:infinity), do: 13
+  defp normalize_level(:infinity), do: 14
   defp normalize_level(level), do: level
 end

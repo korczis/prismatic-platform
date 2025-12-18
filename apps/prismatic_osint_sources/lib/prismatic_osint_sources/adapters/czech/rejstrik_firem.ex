@@ -23,10 +23,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       {:ok, owners} = RejstrikFirem.get_ownership("28433203")
   """
 
+  @behaviour PrismaticOsintCore.Behaviours.Source
+
+  alias PrismaticOsintCore.Behaviours.Source
+
   require Logger
 
   @base_url "https://rejstrik-firem.kurzy.cz"
   @timeout 15_000
+  @source_name "rejstrik_firem"
 
   @type company_info :: %{
           ico: String.t(),
@@ -432,5 +437,91 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       _ ->
         nil
     end
+  end
+
+  # ============================================================================
+  # Source Behaviour Implementation
+  # ============================================================================
+
+  @doc """
+  Search for companies by query (ICO or name).
+  """
+  @impl Source
+  def search(query, opts \\ []) do
+    limit = Keyword.get(opts, :limit, 10)
+
+    case get_company(query) do
+      {:ok, company} ->
+        result = %{
+          id: company.ico,
+          title: company.name,
+          source: @source_name,
+          url: build_company_url(company.ico),
+          snippet: "Legal form: #{company.legal_form || "N/A"}, Status: #{company.status || "N/A"}",
+          metadata: company
+        }
+
+        {:ok, [result] |> Enum.take(limit)}
+
+      {:error, _reason} ->
+        {:ok, []}
+    end
+  end
+
+  @doc """
+  Get detailed information for a specific company by ICO.
+  """
+  @impl Source
+  def get_details(source_id, _opts \\ []) do
+    case get_company(source_id) do
+      {:ok, company} ->
+        {:ok,
+         %{
+           id: company.ico,
+           source: @source_name,
+           data: company,
+           retrieved_at: DateTime.utc_now()
+         }}
+
+      error ->
+        error
+    end
+  end
+
+  @doc """
+  Check if the rejstrik-firem.kurzy.cz service is available.
+  """
+  @impl Source
+  def health_check do
+    headers = [
+      {"User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
+      {"Accept", "text/html"}
+    ]
+
+    case Req.get(@base_url, headers: headers, receive_timeout: 5_000, max_redirects: 3) do
+      {:ok, %Req.Response{status: status}} when status in [200, 301, 302] ->
+        :ok
+
+      {:ok, %Req.Response{status: status}} ->
+        {:error, {:http_status, status}}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  rescue
+    e -> {:error, {:health_check_error, e}}
+  end
+
+  @doc """
+  Get rate limit information for this source.
+  """
+  @impl Source
+  def rate_limit_info do
+    %Source.RateLimitStatus{
+      limit: 100,
+      remaining: 100,
+      reset_at: DateTime.utc_now() |> DateTime.add(3600, :second),
+      current_usage: 0.0
+    }
   end
 end

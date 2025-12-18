@@ -1,0 +1,493 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            OSINT Investigation Dashboard
+          </h1>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            Comprehensive intelligence gathering from multiple sources
+          </p>
+        </div>
+
+        <!-- Status Badge -->
+        <div class="flex items-center gap-3">
+          <%= case @status do %>
+            <% :idle -> %>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                <span class="w-2 h-2 bg-gray-400 rounded-full mr-2"></span>
+                Ready
+              </span>
+            <% :running -> %>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                <span class="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span>
+                Investigating...
+              </span>
+            <% :completed -> %>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+                <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                Completed
+              </span>
+            <% :error -> %>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
+                <span class="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
+                Error
+              </span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left Column: Investigation Form -->
+      <div class="lg:col-span-1 space-y-6">
+        <!-- Subject Information Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+              <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              Subject Information
+            </h2>
+          </div>
+
+          <.form
+            for={@form}
+            id="investigation-form"
+            phx-change="validate"
+            phx-submit="start_investigation"
+            class="p-6 space-y-4"
+          >
+            <!-- Name Input -->
+            <div>
+              <label for="investigation_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Person Name
+              </label>
+              <input
+                type="text"
+                name="investigation[name]"
+                id="investigation_name"
+                value={@form[:name].value}
+                placeholder="Jan Novak"
+                disabled={@status == :running}
+                class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 dark:disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
+              />
+            </div>
+
+            <!-- Company Input -->
+            <div>
+              <label for="investigation_company" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Company Name
+              </label>
+              <input
+                type="text"
+                name="investigation[company]"
+                id="investigation_company"
+                value={@form[:company].value}
+                placeholder="ABC Corp s.r.o."
+                disabled={@status == :running}
+                class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 dark:disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
+              />
+            </div>
+
+            <!-- Email Input -->
+            <div>
+              <label for="investigation_email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Email Address
+              </label>
+              <input
+                type="email"
+                name="investigation[email]"
+                id="investigation_email"
+                value={@form[:email].value}
+                placeholder="jan.novak@example.cz"
+                disabled={@status == :running}
+                class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 dark:disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
+              />
+            </div>
+
+            <!-- Domain Input -->
+            <div>
+              <label for="investigation_domain" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Domain
+              </label>
+              <input
+                type="text"
+                name="investigation[domain]"
+                id="investigation_domain"
+                value={@form[:domain].value}
+                placeholder="example.cz"
+                disabled={@status == :running}
+                class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 dark:disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
+              />
+            </div>
+          </.form>
+        </div>
+
+        <!-- Source Selection Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+              <svg class="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              Intelligence Sources
+            </h2>
+          </div>
+
+          <div class="p-6 space-y-3">
+            <%= for {source_id, source_config} <- @source_categories do %>
+              <div
+                phx-click="toggle_source"
+                phx-value-source={source_id}
+                class={"flex items-start p-4 rounded-lg border-2 cursor-pointer transition-all #{if source_id in @selected_sources, do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20", else: "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"} #{if @status == :running, do: "pointer-events-none opacity-60"}"}
+              >
+                <div class="flex items-center h-5">
+                  <input
+                    type="checkbox"
+                    checked={source_id in @selected_sources}
+                    disabled={@status == :running}
+                    class="h-4 w-4 text-blue-600 border-gray-300 dark:border-gray-600 rounded focus:ring-blue-500"
+                    readonly
+                  />
+                </div>
+                <div class="ml-3">
+                  <label class="text-sm font-medium text-gray-900 dark:text-white">
+                    {source_config.label}
+                  </label>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    {source_config.description}
+                  </p>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-3">
+          <%= if @status == :running do %>
+            <button
+              type="button"
+              phx-click="cancel_investigation"
+              class="w-full inline-flex items-center justify-center px-4 py-3 border border-red-300 dark:border-red-600 text-sm font-medium rounded-lg text-red-700 dark:text-red-300 bg-white dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+            >
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              Cancel Investigation
+            </button>
+          <% else %>
+            <button
+              type="submit"
+              form="investigation-form"
+              disabled={Enum.empty?(@selected_sources)}
+              class={"w-full inline-flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white transition-colors #{if Enum.empty?(@selected_sources), do: "bg-gray-400 cursor-not-allowed", else: "bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"}"}
+            >
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              Start Investigation
+            </button>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Right Column: Progress & Results -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Progress Card (visible when running) -->
+        <%= if @status == :running do %>
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Investigation Progress</h3>
+              <span class="text-sm text-gray-500 dark:text-gray-400">{@progress}%</span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 mb-4">
+              <div
+                class="bg-blue-600 h-3 rounded-full transition-all duration-500"
+                style={"width: #{@progress}%"}
+              ></div>
+            </div>
+
+            <!-- Current Source -->
+            <%= if @current_source do %>
+              <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                <svg class="animate-spin w-4 h-4 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Querying: {@current_source}
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
+        <!-- Findings Section -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+                <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Investigation Findings
+                <%= if length(@findings) > 0 do %>
+                  <span class="ml-2 px-2 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full">
+                    {length(@findings)}
+                  </span>
+                <% end %>
+              </h2>
+
+              <!-- Export Buttons -->
+              <%= if length(@findings) > 0 do %>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    phx-click="export_json"
+                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                  >
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    JSON
+                  </button>
+                  <button
+                    type="button"
+                    phx-click="export_csv"
+                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                  >
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    CSV
+                  </button>
+                  <button
+                    type="button"
+                    phx-click="clear_findings"
+                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-700 dark:text-red-300 bg-white dark:bg-gray-700 border border-red-300 dark:border-red-600 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+                  >
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    Clear
+                  </button>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- Findings List -->
+          <div class="p-6">
+            <%= if Enum.empty?(@findings) do %>
+              <div class="text-center py-12">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+                <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No findings yet</h3>
+                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                  Start an investigation to discover intelligence from selected sources.
+                </p>
+              </div>
+            <% else %>
+              <div class="space-y-4">
+                <%= for finding <- Enum.reverse(@findings) do %>
+                  <div class="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+                    <!-- Finding Header -->
+                    <div
+                      phx-click="toggle_finding_details"
+                      phx-value-id={finding.id}
+                      class="p-4 cursor-pointer bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
+                    >
+                      <div class="flex items-start justify-between">
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-2 mb-2">
+                            <!-- Risk Level Badge -->
+                            <span class={"inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{risk_badge_class(finding.risk_level)}"}>
+                              {finding.risk_level |> to_string() |> String.upcase()}
+                            </span>
+                            <!-- Category Badge -->
+                            <span class={"inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{category_badge_class(finding.category)}"}>
+                              {format_category(finding.category)}
+                            </span>
+                            <!-- Confidence -->
+                            <span class="text-xs text-gray-500 dark:text-gray-400">
+                              {confidence_percentage(finding.confidence)} confidence
+                            </span>
+                          </div>
+
+                          <h4 class="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                            {finding.title}
+                          </h4>
+                        </div>
+
+                        <!-- Expand/Collapse Icon -->
+                        <div class="ml-4 flex-shrink-0">
+                          <svg class={"w-5 h-5 text-gray-400 transition-transform #{if finding.id in @expanded_findings, do: "rotate-180"}"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Finding Details (Expandable) -->
+                    <%= if finding.id in @expanded_findings do %>
+                      <div class="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                        <!-- Snippet -->
+                        <%= if finding.snippet do %>
+                          <div class="mb-4">
+                            <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                              Details
+                            </h5>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">
+                              {finding.snippet}
+                            </p>
+                          </div>
+                        <% end %>
+
+                        <!-- Metadata Grid -->
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                          <!-- Source Type -->
+                          <%= if finding.source_type do %>
+                            <div>
+                              <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                                Source Type
+                              </h5>
+                              <p class="text-gray-700 dark:text-gray-300">
+                                {finding.source_type |> to_string() |> String.replace("_", " ") |> String.capitalize()}
+                              </p>
+                            </div>
+                          <% end %>
+
+                          <!-- Source Reference -->
+                          <%= if finding.source_ref do %>
+                            <div>
+                              <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                                Source
+                              </h5>
+                              <a
+                                href={finding.source_ref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-blue-600 dark:text-blue-400 hover:underline truncate block"
+                              >
+                                {finding.source_ref}
+                              </a>
+                            </div>
+                          <% end %>
+
+                          <!-- Timestamp -->
+                          <%= if finding.inserted_at do %>
+                            <div>
+                              <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                                Discovered At
+                              </h5>
+                              <p class="text-gray-700 dark:text-gray-300">
+                                {Calendar.strftime(finding.inserted_at, "%Y-%m-%d %H:%M:%S")}
+                              </p>
+                            </div>
+                          <% end %>
+
+                          <!-- Finding ID -->
+                          <div>
+                            <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                              Finding ID
+                            </h5>
+                            <p class="text-gray-700 dark:text-gray-300 font-mono text-xs">
+                              {String.slice(finding.id, 0..7)}...
+                            </p>
+                          </div>
+                        </div>
+
+                        <!-- Additional Metadata -->
+                        <%= if map_size(finding.metadata) > 0 do %>
+                          <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                              Additional Information
+                            </h5>
+                            <div class="flex flex-wrap gap-2">
+                              <%= for {key, value} <- finding.metadata do %>
+                                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                                  <span class="font-semibold mr-1">{key |> to_string() |> String.replace("_", " ")}:</span>
+                                  {inspect(value)}
+                                </span>
+                              <% end %>
+                            </div>
+                          </div>
+                        <% end %>
+                      </div>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Summary Statistics (visible when completed) -->
+        <%= if @status == :completed and length(@findings) > 0 do %>
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Investigation Summary</h3>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <!-- Total Findings -->
+              <div class="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                  {length(@findings)}
+                </div>
+                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Total Findings</div>
+              </div>
+
+              <!-- Risk Distribution -->
+              <% critical_count = Enum.count(@findings, & &1.risk_level == :critical) %>
+              <% high_count = Enum.count(@findings, & &1.risk_level == :high) %>
+              <% medium_count = Enum.count(@findings, & &1.risk_level == :medium) %>
+              <% low_count = Enum.count(@findings, & &1.risk_level == :low) %>
+
+              <div class="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                <div class="text-2xl font-bold text-red-600 dark:text-red-400">
+                  {critical_count + high_count}
+                </div>
+                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">High Risk</div>
+              </div>
+
+              <div class="text-center p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+                  {medium_count}
+                </div>
+                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Medium Risk</div>
+              </div>
+
+              <div class="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+                  {low_count}
+                </div>
+                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Low Risk</div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript for file download -->
+<script>
+  window.addEventListener('phx:download_file', (e) => {
+    const { filename, content, mime_type } = e.detail;
+    const blob = new Blob([content], { type: mime_type });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  });
+</script>

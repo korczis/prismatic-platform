@@ -27,12 +27,12 @@ defmodule PrismaticWeb.AcceptanceCase do
     # Start database transaction for test isolation
     :ok = Sandbox.checkout(Prismatic.Repo)
 
-    if !tags[:async] do
+    if !Map.get(tags, :async) do
       Sandbox.mode(Prismatic.Repo, {:shared, self()})
     end
 
     # Create test user if needed
-    if tags[:authenticated] do
+    if Map.get(tags, :authenticated) do
       create_test_user()
     end
 

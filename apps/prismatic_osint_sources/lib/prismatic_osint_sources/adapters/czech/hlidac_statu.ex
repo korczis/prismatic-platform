@@ -29,10 +29,92 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
       {:ok, politicians} = HlidacStatu.get_politician_connections("00014915")
   """
 
+  @behaviour PrismaticOsintCore.Behaviours.Source
+
   require Logger
+
+  alias PrismaticOsintCore.Behaviours.Source
 
   @base_url "https://api.hlidacstatu.cz/api/v2"
   @timeout 30_000
+
+  # ============================================================================
+  # Source Behaviour Implementation
+  # ============================================================================
+
+  @impl Source
+  @spec search(String.t(), keyword()) ::
+          {:ok, [Source.search_result()]} | {:error, Source.error_reason()}
+  def search(query, opts \\ []) do
+    limit = Keyword.get(opts, :limit, 10)
+
+    with {:ok, contracts} <- search_contracts(query, limit: limit) do
+      formatted_results =
+        contracts.results
+        |> Enum.take(limit)
+        |> Enum.map(&format_as_search_result/1)
+
+      {:ok, formatted_results}
+    end
+  end
+
+  @impl Source
+  @spec get_details(String.t(), keyword()) ::
+          {:ok, Source.detail_result()} | {:error, Source.error_reason()}
+  def get_details(source_id, _opts \\ []) do
+    with {:ok, profile} <- get_company_profile(source_id) do
+      {:ok, format_as_detail_result(source_id, profile)}
+    end
+  end
+
+  @impl Source
+  @spec health_check() :: :ok | {:error, Source.error_reason()}
+  def health_check do
+    # Test API connectivity with a simple request
+    case http_get("#{@base_url}/") do
+      {:ok, %{status: status}} when status in [200, 401, 403] ->
+        :ok
+
+      {:ok, %{status: status}} ->
+        {:error, {:http_status, status}}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @impl Source
+  @spec rate_limit_info() :: Source.RateLimitStatus.t()
+  def rate_limit_info do
+    %Source.RateLimitStatus{
+      limit: 1000,
+      remaining: 1000,
+      reset_at: DateTime.utc_now() |> DateTime.add(3600, :second),
+      current_usage: 0.0
+    }
+  end
+
+  defp format_as_search_result(contract) when is_map(contract) do
+    %{
+      source: :czech_hlidac_statu,
+      source_id: Map.get(contract, "id", "unknown"),
+      title: Map.get(contract, "predmet", "Public Contract"),
+      data: contract,
+      confidence: 0.9,
+      timestamp: DateTime.utc_now()
+    }
+  end
+
+  defp format_as_detail_result(ico, profile) do
+    %{
+      source: :czech_hlidac_statu,
+      source_id: ico,
+      title: get_in(profile, [:company, "jmeno"]) || "Company #{ico}",
+      data: profile,
+      confidence: 0.9,
+      timestamp: DateTime.utc_now()
+    }
+  end
 
   # ============================================================================
   # Public API

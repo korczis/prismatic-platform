@@ -1,19 +1,38 @@
 defmodule PrismaticOsintCore.Application do
-  # See https://hexdocs.pm/elixir/Application.html
-  # for more information on OTP Applications
-  @moduledoc false
+  @moduledoc """
+  OTP Application for PrismaticOsintCore.
+
+  This application provides the core OSINT investigation infrastructure including:
+  - Investigation orchestration and coordination
+  - Rate limiting for external API calls
+  - Source behaviour definitions
+  - Finding schema management
+
+  ## Supervision Tree
+
+  ```
+  PrismaticOsintCore.Supervisor
+  └── Investigation.Supervisor
+      ├── Registry (investigation_registry)
+      ├── Registry (rate_limiter_registry)
+      ├── DynamicSupervisor (investigation_dynamic)
+      └── Task.Supervisor (investigation_tasks)
+  ```
+  """
 
   use Application
+
+  require Logger
 
   @impl true
   def start(_type, _args) do
     children = [
-      # Starts a worker by calling: PrismaticOsintCore.Worker.start_link(arg)
-      # {PrismaticOsintCore.Worker, arg}
+      # Investigation subsystem supervisor - manages investigation orchestration
+      PrismaticOsintCore.Investigation.Supervisor
     ]
 
-    # See https://hexdocs.pm/elixir/Supervisor.html
-    # for other strategies and supported options
+    Logger.info("Starting PrismaticOsintCore application with #{length(children)} children")
+
     opts = [strategy: :one_for_one, name: PrismaticOsintCore.Supervisor]
     Supervisor.start_link(children, opts)
   end

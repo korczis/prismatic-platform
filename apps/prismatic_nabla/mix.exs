@@ -28,6 +28,7 @@ defmodule PrismaticNabla.MixProject do
     [
       {:jason, "~> 1.4"},
       {:uuid, "~> 1.1"},
+      {:phoenix_pubsub, "~> 2.1"},
       {:prismatic_storage_core, in_umbrella: true}
     ]
   end

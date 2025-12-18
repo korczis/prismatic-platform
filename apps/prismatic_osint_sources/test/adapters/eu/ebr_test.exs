@@ -128,13 +128,36 @@ defmodule PrismaticOsintSources.Adapters.EU.EBRTest do
       assert is_list(results)
     end
 
-    test "get_by_id/2 returns Document struct" do
-      {:ok, document} = EBR.get_by_id("12345678", country: "CZ")
+    test "get_by_id/2 returns company data" do
+      {:ok, company} = EBR.get_by_id("12345678", country: "CZ")
 
-      assert %PrismaticOsintCore.Document{} = document
-      assert document.source == "ebr"
-      assert document.source_id == "CZ:12345678"
-      assert document.data
+      assert is_map(company)
+      assert company.company_id == "12345678"
+      assert company.country
+    end
+
+    test "get_details/2 returns Source-compliant response" do
+      {:ok, details} = EBR.get_details("12345678", country: "CZ")
+
+      assert is_map(details)
+      assert details.id == "12345678"
+      assert details.source == "european_business_register"
+      assert is_map(details.data)
+      assert %DateTime{} = details.retrieved_at
+    end
+
+    test "health_check/0 returns health status" do
+      result = EBR.health_check()
+      assert result == :ok or match?({:error, _}, result)
+    end
+
+    test "rate_limit_info/0 returns rate limit status" do
+      info = EBR.rate_limit_info()
+
+      assert %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{} = info
+      assert is_integer(info.limit)
+      assert is_integer(info.remaining)
+      assert %DateTime{} = info.reset_at
     end
   end
 

@@ -326,19 +326,22 @@ defmodule PrismaticNabla.Levels.FormalValidation do
   end
 
   defp attempt_lean4_proof(theorem_name, validation_context, _context) do
-    case Process.whereis(Prismatic.Formal.Lean4Adapter) do
-      nil ->
-        nil
+    # Check if Lean4Adapter module is available (cross-app dependency)
+    # Using Module.concat to avoid compile-time resolution warning
+    adapter_module = Module.concat([Prismatic, Formal, Lean4Adapter])
 
-      adapter_pid ->
-        proof_context = %{
-          entities: Map.get(validation_context, :beliefs, []),
-          relationships: [],
-          constraints: [],
-          variables: %{}
-        }
+    with true <- Code.ensure_loaded?(adapter_module),
+         pid when is_pid(pid) <- Process.whereis(adapter_module) do
+      proof_context = %{
+        entities: Map.get(validation_context, :beliefs, []),
+        relationships: [],
+        constraints: [],
+        variables: %{}
+      }
 
-        case Prismatic.Formal.Lean4Adapter.prove_theorem(adapter_pid, theorem_name, proof_context) do
+      try do
+        # Use apply/3 for runtime dispatch to avoid compile-time warnings
+        case apply(adapter_module, :prove_theorem, [pid, theorem_name, proof_context]) do
           {:ok, proof} ->
             %{
               theorem: theorem_name,
@@ -351,6 +354,11 @@ defmodule PrismaticNabla.Levels.FormalValidation do
           {:error, _reason} ->
             nil
         end
+      rescue
+        _ -> nil
+      end
+    else
+      _ -> nil
     end
   end
 
@@ -624,9 +632,14 @@ defmodule PrismaticNabla.Levels.FormalValidation do
   end
 
   defp lean4_available? do
-    case Process.whereis(Prismatic.Formal.Lean4Adapter) do
-      nil -> false
-      _pid -> true
+    # Using Module.concat to avoid compile-time resolution
+    adapter_module = Module.concat([Prismatic, Formal, Lean4Adapter])
+
+    with true <- Code.ensure_loaded?(adapter_module),
+         pid when is_pid(pid) <- Process.whereis(adapter_module) do
+      true
+    else
+      _ -> false
     end
   end
 end

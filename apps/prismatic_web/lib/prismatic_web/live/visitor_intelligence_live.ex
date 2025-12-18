@@ -1072,7 +1072,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     <!-- Company Info -->
               <%= if @session.company do %>
                 <% # P0 FIX: Use format_company_safe to display with confidence indicator
-                company_confidence = @session.company[:confidence] || 0.5
+                company_confidence = Map.get(@session.company, :confidence, 0.5)
                 formatted_company = EpistemicGuard.format_company_safe(@session.company.name, company_confidence) %>
                 <%= if formatted_company do %>
                   <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border-l-4 border-purple-600">

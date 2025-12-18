@@ -1,0 +1,14 @@
+defmodule Prismatic.Commands do
+  @moduledoc """
+  Stub module for command management.
+  
+  This provides list_all/0 for the MetaEvolution framework.
+  """
+
+  @doc "Lists all commands."
+  @spec list_all() :: list()
+  def list_all do
+    # Stub: Returns empty list
+    []
+  end
+end

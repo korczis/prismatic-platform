@@ -11,11 +11,12 @@ defmodule PrismaticNabla.Integration.NablaIntegrationTest do
       levels = PrismaticNabla.levels()
 
       assert is_list(levels)
-      assert length(levels) == 14  # 0-12 plus :infinity
+      assert length(levels) == 15  # 0-13 plus :infinity
 
       # Verify level structure
       assert {0, _} = Enum.find(levels, fn {level, _} -> level == 0 end)
       assert {12, _} = Enum.find(levels, fn {level, _} -> level == 12 end)
+      assert {13, _} = Enum.find(levels, fn {level, _} -> level == 13 end)
       assert {:infinity, _} = Enum.find(levels, fn {level, _} -> level == :infinity end)
     end
 
