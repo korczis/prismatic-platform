@@ -16,8 +16,8 @@ defmodule PrismaticBlackboard.MemoryTest do
   various load conditions and data patterns.
   """
 
-  # async: false - Uses shared ETS tables (:blackboard_hot, :blackboard_warm, etc.)
-  use ExUnit.Case, async: false
+  # async: true - Each instance now has unique ETS table names
+  use ExUnit.Case, async: true
   doctest PrismaticBlackboard.Memory
 
   alias PrismaticBlackboard.Memory
@@ -58,24 +58,20 @@ defmodule PrismaticBlackboard.MemoryTest do
   ]
 
   setup do
-    # Start a fresh Memory instance for each test
+    # Start a fresh Memory instance for each test with unique table prefix
     {:ok, memory} = Memory.start_link(name: nil)
 
+    # Get instance-specific table references
+    tables = Memory.get_tables(memory)
+
     on_exit(fn ->
-      # Clean up ETS tables if process crashes
-      try do
-        :ets.delete_all_objects(:blackboard_hot)
-        :ets.delete_all_objects(:blackboard_warm)
-        :ets.delete_all_objects(:blackboard_cold)
-        :ets.delete_all_objects(:blackboard_pattern)
-        :ets.delete_all_objects(:blackboard_stats)
-      rescue
-        # Tables already deleted
-        ArgumentError -> :ok
+      # Clean up is automatic - ETS tables are cleaned up when process terminates
+      if Process.alive?(memory) do
+        GenServer.stop(memory, :normal, 5000)
       end
     end)
 
-    %{memory: memory}
+    %{memory: memory, tables: tables}
   end
 
   describe "GenServer lifecycle and initialization" do

@@ -156,7 +156,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Orchestrator do
   defp run_3nl_orchestration_cycle(state, opts) do
     max_iterations = Map.get(opts, :max_iterations, 10)
 
-    Logger.info("Starting 3NL orchestration cycle (max: #{max_iterations} iterations)")
+    Logger.info("Starting 3NL orchestration cycle (max: #{inspect(max_iterations)} iterations)")
 
     # Simulate a complete 3NL orchestration cycle
     # In reality, this would coordinate all three levels according to the specification

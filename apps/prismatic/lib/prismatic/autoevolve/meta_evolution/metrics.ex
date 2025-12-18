@@ -405,6 +405,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
 
       stats = calculate_statistics(window_metrics)
 
+      # Ensure the metric name key exists before using put_in
+      acc = Map.put_new(acc, metric.name, %{})
       put_in(acc, [metric.name, window], stats)
     end)
   end

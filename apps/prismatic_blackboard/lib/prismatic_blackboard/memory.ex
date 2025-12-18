@@ -12,35 +12,35 @@ defmodule PrismaticBlackboard.Memory do
   - **Access Time**: <1ms
   - **Use Case**: Active processing, real-time queries
   - **Eviction**: Age-based (1 hour) or LRU when capacity reached
-  - **ETS Table**: `:blackboard_hot` (ordered_set, read_concurrency)
+  - **ETS Table**: Instance-specific (ordered_set, read_concurrency)
 
   ### Warm Memory (Short-term Memory)
   - **Capacity**: Last 24 hours or 100,000 frames
   - **Access Time**: <5ms
   - **Use Case**: Recent history, trend analysis
   - **Eviction**: Age-based (24 hours) or size-based
-  - **ETS Table**: `:blackboard_warm` (ordered_set, read_concurrency)
+  - **ETS Table**: Instance-specific (ordered_set, read_concurrency)
 
   ### Cold Memory (Long-term Memory)
   - **Capacity**: Last 30 days or 1,000,000 frames
   - **Access Time**: <50ms
   - **Use Case**: Historical analysis, compliance
   - **Eviction**: Age-based (30 days) or size-based
-  - **ETS Table**: `:blackboard_cold` (ordered_set, read_concurrency)
+  - **ETS Table**: Instance-specific (ordered_set, read_concurrency)
 
   ### Pattern Memory (Semantic Memory)
   - **Capacity**: Unlimited (patterns, not raw data)
   - **Access Time**: <10ms
   - **Use Case**: Learned patterns, frequent queries
   - **Eviction**: Relevance-based (rarely used patterns)
-  - **ETS Table**: `:blackboard_pattern` (set, read_concurrency)
+  - **ETS Table**: Instance-specific (set, read_concurrency)
 
   ### Statistics Memory (Procedural Memory)
   - **Capacity**: Unlimited (aggregated stats)
   - **Access Time**: <5ms
   - **Use Case**: Performance metrics, summaries
   - **Eviction**: Never (compact representation)
-  - **ETS Table**: `:blackboard_stats` (set, read_concurrency)
+  - **ETS Table**: Instance-specific (set, read_concurrency)
 
   ## Memory Frame Structure
 
@@ -141,7 +141,8 @@ defmodule PrismaticBlackboard.Memory do
     @moduledoc false
     defstruct breathing_cycles: 0,
               last_breathing_cycle: nil,
-              breathing_timer: nil
+              breathing_timer: nil,
+              tables: %{}
   end
 
   # Client API
@@ -152,6 +153,7 @@ defmodule PrismaticBlackboard.Memory do
   ## Options
   - `:name` - Registered name for the GenServer (default: `__MODULE__`)
   - `:breathing_interval` - Breathing cycle interval in ms (default: 300_000)
+  - `:table_prefix` - Custom prefix for ETS table names (default: auto-generated)
 
   ## Examples
 
@@ -253,16 +255,45 @@ defmodule PrismaticBlackboard.Memory do
     GenServer.call(server, :clear_all, 30_000)
   end
 
+  @doc """
+  Get the ETS table references for this Memory instance.
+
+  Returns a map with keys `:hot`, `:warm`, `:cold`, `:pattern`, `:stats`
+  mapping to the actual ETS table atoms.
+
+  Primarily useful for testing and debugging.
+
+  ## Examples
+
+      tables = Memory.get_tables(pid)
+      :ets.lookup(tables.hot, "frame-id")
+  """
+  @spec get_tables(GenServer.server()) :: %{atom() => atom()}
+  def get_tables(server) do
+    GenServer.call(server, :get_tables, 30_000)
+  end
+
   # Server Callbacks
 
   @impl true
   def init(opts) do
-    # Create ETS tables for each memory tier
-    :ets.new(:blackboard_hot, [:ordered_set, :named_table, :public, read_concurrency: true])
-    :ets.new(:blackboard_warm, [:ordered_set, :named_table, :public, read_concurrency: true])
-    :ets.new(:blackboard_cold, [:ordered_set, :named_table, :public, read_concurrency: true])
-    :ets.new(:blackboard_pattern, [:set, :named_table, :public, read_concurrency: true])
-    :ets.new(:blackboard_stats, [:set, :named_table, :public, read_concurrency: true])
+    # Generate unique table names based on prefix or PID
+    table_prefix = Keyword.get(opts, :table_prefix) || generate_table_prefix()
+
+    tables = %{
+      hot: :"blackboard_hot_#{table_prefix}",
+      warm: :"blackboard_warm_#{table_prefix}",
+      cold: :"blackboard_cold_#{table_prefix}",
+      pattern: :"blackboard_pattern_#{table_prefix}",
+      stats: :"blackboard_stats_#{table_prefix}"
+    }
+
+    # Create ETS tables for each memory tier with unique names
+    :ets.new(tables.hot, [:ordered_set, :named_table, :public, read_concurrency: true])
+    :ets.new(tables.warm, [:ordered_set, :named_table, :public, read_concurrency: true])
+    :ets.new(tables.cold, [:ordered_set, :named_table, :public, read_concurrency: true])
+    :ets.new(tables.pattern, [:set, :named_table, :public, read_concurrency: true])
+    :ets.new(tables.stats, [:set, :named_table, :public, read_concurrency: true])
 
     # Schedule first breathing cycle
     breathing_interval = Keyword.get(opts, :breathing_interval, @breathing_interval)
@@ -271,14 +302,21 @@ defmodule PrismaticBlackboard.Memory do
     state = %State{
       breathing_timer: timer,
       last_breathing_cycle: nil,
-      breathing_cycles: 0
+      breathing_cycles: 0,
+      tables: tables
     }
 
     Logger.info("Blackboard Memory system started",
-      tables: [:hot, :warm, :cold, :pattern, :stats]
+      tables: Map.values(tables)
     )
 
     {:ok, state}
+  end
+
+  defp generate_table_prefix do
+    # Generate unique prefix based on process PID and timestamp
+    pid_str = self() |> :erlang.pid_to_list() |> to_string() |> String.replace(~r/[<>.]/, "_")
+    "#{pid_str}_#{System.unique_integer([:positive, :monotonic])}"
   end
 
   @impl true
@@ -294,7 +332,7 @@ defmodule PrismaticBlackboard.Memory do
             |> Map.put(:last_accessed, DateTime.utc_now() |> DateTime.truncate(:second))
             |> Map.put_new(:created_at, DateTime.utc_now() |> DateTime.truncate(:second))
 
-          :ets.insert(:blackboard_hot, {frame_with_metadata.id, frame_with_metadata})
+          :ets.insert(state.tables.hot, {frame_with_metadata.id, frame_with_metadata})
           :ok
         end,
         %{tier: :hot}
@@ -310,7 +348,7 @@ defmodule PrismaticBlackboard.Memory do
         [:blackboard, :memory, :get],
         fn ->
           # Search tiers in order: hot → warm → cold → pattern
-          case find_in_tiers(id, [:hot, :warm, :cold, :pattern]) do
+          case find_in_tiers(id, [:hot, :warm, :cold, :pattern], state.tables) do
             {:ok, frame, tier} ->
               # Update access metadata
               updated_frame =
@@ -319,7 +357,7 @@ defmodule PrismaticBlackboard.Memory do
                 |> Map.put(:last_accessed, DateTime.utc_now() |> DateTime.truncate(:second))
 
               # Write back to same tier
-              table = tier_to_table(tier)
+              table = tier_to_table(tier, state.tables)
               :ets.insert(table, {id, updated_frame})
 
               {:ok, updated_frame}
@@ -337,10 +375,10 @@ defmodule PrismaticBlackboard.Memory do
   @impl true
   def handle_call({:delete, id}, _from, state) do
     # Delete from all tiers
-    :ets.delete(:blackboard_hot, id)
-    :ets.delete(:blackboard_warm, id)
-    :ets.delete(:blackboard_cold, id)
-    :ets.delete(:blackboard_pattern, id)
+    :ets.delete(state.tables.hot, id)
+    :ets.delete(state.tables.warm, id)
+    :ets.delete(state.tables.cold, id)
+    :ets.delete(state.tables.pattern, id)
 
     {:reply, :ok, state}
   end
@@ -348,18 +386,18 @@ defmodule PrismaticBlackboard.Memory do
   @impl true
   def handle_call(:get_statistics, _from, state) do
     stats = %{
-      hot_count: :ets.info(:blackboard_hot, :size),
-      warm_count: :ets.info(:blackboard_warm, :size),
-      cold_count: :ets.info(:blackboard_cold, :size),
-      pattern_count: :ets.info(:blackboard_pattern, :size),
-      stats_count: :ets.info(:blackboard_stats, :size),
+      hot_count: :ets.info(state.tables.hot, :size),
+      warm_count: :ets.info(state.tables.warm, :size),
+      cold_count: :ets.info(state.tables.cold, :size),
+      pattern_count: :ets.info(state.tables.pattern, :size),
+      stats_count: :ets.info(state.tables.stats, :size),
       total_count:
-        :ets.info(:blackboard_hot, :size) + :ets.info(:blackboard_warm, :size) +
-          :ets.info(:blackboard_cold, :size),
+        :ets.info(state.tables.hot, :size) + :ets.info(state.tables.warm, :size) +
+          :ets.info(state.tables.cold, :size),
       total_memory_bytes:
-        :ets.info(:blackboard_hot, :memory) + :ets.info(:blackboard_warm, :memory) +
-          :ets.info(:blackboard_cold, :memory) + :ets.info(:blackboard_pattern, :memory) +
-          :ets.info(:blackboard_stats, :memory),
+        :ets.info(state.tables.hot, :memory) + :ets.info(state.tables.warm, :memory) +
+          :ets.info(state.tables.cold, :memory) + :ets.info(state.tables.pattern, :memory) +
+          :ets.info(state.tables.stats, :memory),
       breathing_cycles: state.breathing_cycles,
       last_breathing_cycle: state.last_breathing_cycle
     }
@@ -369,15 +407,20 @@ defmodule PrismaticBlackboard.Memory do
 
   @impl true
   def handle_call(:clear_all, _from, state) do
-    :ets.delete_all_objects(:blackboard_hot)
-    :ets.delete_all_objects(:blackboard_warm)
-    :ets.delete_all_objects(:blackboard_cold)
-    :ets.delete_all_objects(:blackboard_pattern)
-    :ets.delete_all_objects(:blackboard_stats)
+    :ets.delete_all_objects(state.tables.hot)
+    :ets.delete_all_objects(state.tables.warm)
+    :ets.delete_all_objects(state.tables.cold)
+    :ets.delete_all_objects(state.tables.pattern)
+    :ets.delete_all_objects(state.tables.stats)
 
     Logger.warning("Blackboard Memory: All tiers cleared")
 
     {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_call(:get_tables, _from, state) do
+    {:reply, state.tables, state}
   end
 
   @impl true
@@ -391,7 +434,7 @@ defmodule PrismaticBlackboard.Memory do
     start_time = System.monotonic_time(:nanosecond)
 
     # Perform breathing cycle operations
-    perform_breathing_cycle()
+    perform_breathing_cycle(state.tables)
 
     duration = System.monotonic_time(:nanosecond) - start_time
 
@@ -415,9 +458,9 @@ defmodule PrismaticBlackboard.Memory do
 
   # Private Functions
 
-  defp find_in_tiers(id, tiers) do
+  defp find_in_tiers(id, tiers, tables) do
     Enum.reduce_while(tiers, :not_found, fn tier, _acc ->
-      table = tier_to_table(tier)
+      table = tier_to_table(tier, tables)
 
       case :ets.lookup(table, id) do
         [{^id, frame}] -> {:halt, {:ok, frame, tier}}
@@ -426,41 +469,41 @@ defmodule PrismaticBlackboard.Memory do
     end)
   end
 
-  defp tier_to_table(:hot), do: :blackboard_hot
-  defp tier_to_table(:warm), do: :blackboard_warm
-  defp tier_to_table(:cold), do: :blackboard_cold
-  defp tier_to_table(:pattern), do: :blackboard_pattern
-  defp tier_to_table(:stats), do: :blackboard_stats
+  defp tier_to_table(:hot, tables), do: tables.hot
+  defp tier_to_table(:warm, tables), do: tables.warm
+  defp tier_to_table(:cold, tables), do: tables.cold
+  defp tier_to_table(:pattern, tables), do: tables.pattern
+  defp tier_to_table(:stats, tables), do: tables.stats
 
-  defp perform_breathing_cycle do
+  defp perform_breathing_cycle(tables) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # 1. Move aged frames: hot → warm
-    move_aged_frames(:hot, :warm, @hot_max_age, now)
+    move_aged_frames(:hot, :warm, @hot_max_age, now, tables)
 
     # 2. Move aged frames: warm → cold
-    move_aged_frames(:warm, :cold, @warm_max_age, now)
+    move_aged_frames(:warm, :cold, @warm_max_age, now, tables)
 
     # 3. Evict old frames from cold
-    evict_old_frames(:cold, @cold_max_age, now)
+    evict_old_frames(:cold, @cold_max_age, now, tables)
 
     # 4. Enforce capacity limits
-    enforce_capacity_limit(:hot, @hot_max_frames)
-    enforce_capacity_limit(:warm, @warm_max_frames)
-    enforce_capacity_limit(:cold, @cold_max_frames)
+    enforce_capacity_limit(:hot, @hot_max_frames, tables)
+    enforce_capacity_limit(:warm, @warm_max_frames, tables)
+    enforce_capacity_limit(:cold, @cold_max_frames, tables)
 
     # 5. Extract patterns from cold memory (future enhancement)
     # extract_patterns()
 
     # 6. Update statistics
-    update_statistics()
+    update_statistics(tables)
 
     Telemetry.execute([:blackboard, :memory, :breathing], %{}, %{})
   end
 
-  defp move_aged_frames(from_tier, to_tier, max_age_seconds, now) do
-    from_table = tier_to_table(from_tier)
-    to_table = tier_to_table(to_tier)
+  defp move_aged_frames(from_tier, to_tier, max_age_seconds, now, tables) do
+    from_table = tier_to_table(from_tier, tables)
+    to_table = tier_to_table(to_tier, tables)
 
     cutoff_time = DateTime.add(now, -max_age_seconds, :second)
 
@@ -492,8 +535,8 @@ defmodule PrismaticBlackboard.Memory do
     moved_count
   end
 
-  defp evict_old_frames(tier, max_age_seconds, now) do
-    table = tier_to_table(tier)
+  defp evict_old_frames(tier, max_age_seconds, now, tables) do
+    table = tier_to_table(tier, tables)
     cutoff_time = DateTime.add(now, -max_age_seconds, :second)
 
     # Find frames older than cutoff
@@ -521,8 +564,8 @@ defmodule PrismaticBlackboard.Memory do
     evicted_count
   end
 
-  defp enforce_capacity_limit(tier, max_frames) do
-    table = tier_to_table(tier)
+  defp enforce_capacity_limit(tier, max_frames, tables) do
+    table = tier_to_table(tier, tables)
     current_size = :ets.info(table, :size)
 
     if current_size > max_frames do
@@ -551,19 +594,19 @@ defmodule PrismaticBlackboard.Memory do
     end
   end
 
-  defp update_statistics do
+  defp update_statistics(tables) do
     # Update global statistics in stats tier
     stats = %{
       updated_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      hot_count: :ets.info(:blackboard_hot, :size),
-      warm_count: :ets.info(:blackboard_warm, :size),
-      cold_count: :ets.info(:blackboard_cold, :size),
+      hot_count: :ets.info(tables.hot, :size),
+      warm_count: :ets.info(tables.warm, :size),
+      cold_count: :ets.info(tables.cold, :size),
       total_memory_bytes:
-        :ets.info(:blackboard_hot, :memory) + :ets.info(:blackboard_warm, :memory) +
-          :ets.info(:blackboard_cold, :memory)
+        :ets.info(tables.hot, :memory) + :ets.info(tables.warm, :memory) +
+          :ets.info(tables.cold, :memory)
     }
 
-    :ets.insert(:blackboard_stats, {:global_stats, stats})
+    :ets.insert(tables.stats, {:global_stats, stats})
   end
 
   @impl true
