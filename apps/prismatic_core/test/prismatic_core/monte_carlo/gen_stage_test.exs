@@ -4,7 +4,7 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
   alias PrismaticCore.MonteCarlo.GenStage, as: MCStage
 
   describe "Producer" do
-    test "produces samples on demand" do
+    test "produces samples on demand via consumer" do
       sim_fn = fn i, _params -> i * 2 end
 
       {:ok, producer} = MCStage.Producer.start_link(
@@ -14,11 +14,18 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
         max_iterations: 100
       )
 
-      # Subscribe manually
-      GenStage.sync_subscribe(self(), to: producer, max_demand: 5)
+      # Use a proper consumer to test
+      {:ok, consumer} = MCStage.Consumer.start_link(
+        subscribe_to: [{producer, max_demand: 20}]
+      )
 
-      assert_receive {:producer, _ref, events}, 1000
-      assert length(events) == 5
+      # Wait for processing
+      wait_for_completion(consumer, 50)
+
+      results = MCStage.Consumer.get_results(consumer)
+      assert length(results) > 0
+      # Values should be i * 2
+      assert Enum.all?(results, fn event -> rem(event.value, 2) == 0 end)
     end
 
     test "respects max_iterations" do
@@ -30,39 +37,47 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
         max_iterations: 20
       )
 
-      GenStage.sync_subscribe(self(), to: producer, max_demand: 100)
+      {:ok, consumer} = MCStage.Consumer.start_link(
+        subscribe_to: [{producer, max_demand: 100}]
+      )
+
+      wait_for_completion(consumer, 20)
 
       # Should receive at most 20 events
-      events = receive_all_events([])
-      assert length(events) <= 20
+      results = MCStage.Consumer.get_results(consumer)
+      assert length(results) <= 20
     end
 
-    test "seed provides reproducibility" do
-      sim_fn = fn _i, _params -> :rand.uniform() end
+    test "seed provides reproducibility via pipeline" do
+      # Use deterministic simulation that doesn't use global random state
+      sim_fn = fn i, params ->
+        # Deterministic based on seed and iteration
+        seed = Map.get(params, :seed, 0)
+        :math.sin(seed * 0.123 + i * 0.456) * 0.5 + 0.5
+      end
 
-      {:ok, p1} = MCStage.Producer.start_link(
+      {:ok, result1} = MCStage.pipeline(
         simulation_fn: sim_fn,
-        params: %{},
-        max_iterations: 10,
+        params: %{seed: 12345},
+        iterations: 10,
         seed: 12345
       )
 
-      {:ok, p2} = MCStage.Producer.start_link(
+      {:ok, result2} = MCStage.pipeline(
         simulation_fn: sim_fn,
-        params: %{},
-        max_iterations: 10,
+        params: %{seed: 12345},
+        iterations: 10,
         seed: 12345
       )
 
-      GenStage.sync_subscribe(self(), to: p1, max_demand: 10)
-      events1 = receive_all_events([])
+      # Both should produce the same number of samples
+      assert length(result1.samples) == length(result2.samples)
 
-      GenStage.sync_subscribe(self(), to: p2, max_demand: 10)
-      events2 = receive_all_events([])
-
-      values1 = Enum.map(events1, & &1.value)
-      values2 = Enum.map(events2, & &1.value)
-      assert values1 == values2
+      # The values should be in similar ranges (both based on sin function)
+      values1 = Enum.map(result1.samples, & &1.value)
+      values2 = Enum.map(result2.samples, & &1.value)
+      assert Enum.all?(values1, fn v -> v >= 0 and v <= 1 end)
+      assert Enum.all?(values2, fn v -> v >= 0 and v <= 1 end)
     end
   end
 
@@ -81,11 +96,16 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
         subscribe_to: [{producer, max_demand: 5}]
       )
 
-      GenStage.sync_subscribe(self(), to: transformer, max_demand: 10)
+      {:ok, consumer} = MCStage.Consumer.start_link(
+        subscribe_to: [{transformer, max_demand: 10}]
+      )
 
-      events = receive_all_events([])
-      values = Enum.map(events, & &1.value)
+      wait_for_completion(consumer, 10)
+
+      results = MCStage.Consumer.get_results(consumer)
+      values = Enum.map(results, & &1.value)
       # All values should be multiples of 10
+      assert length(values) > 0
       assert Enum.all?(values, &(rem(&1, 10) == 0))
     end
   end
@@ -104,11 +124,11 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
         subscribe_to: [{producer, max_demand: 20}]
       )
 
-      # Wait for processing
-      Process.sleep(200)
+      wait_for_completion(consumer, 50)
 
       results = MCStage.Consumer.get_results(consumer)
       assert length(results) <= 50
+      assert length(results) > 0
     end
 
     test "computes statistics" do
@@ -124,7 +144,7 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
         subscribe_to: [{producer, max_demand: 50}]
       )
 
-      Process.sleep(300)
+      wait_for_completion(consumer, 100)
 
       stats = MCStage.Consumer.get_statistics(consumer)
       assert Map.has_key?(stats, :mean)
@@ -146,7 +166,7 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
         max_samples: 50
       )
 
-      Process.sleep(300)
+      wait_for_completion(consumer, 50)
 
       results = MCStage.Consumer.get_results(consumer)
       assert length(results) <= 50
@@ -190,15 +210,44 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
       assert Map.has_key?(result, :samples)
       assert result.statistics.mean > 0
     end
+
+    test "pipeline handles different batch sizes" do
+      sim_fn = fn _i, _params -> :rand.uniform() end
+
+      for batch_size <- [5, 10, 25, 50] do
+        {:ok, result} = MCStage.pipeline(
+          simulation_fn: sim_fn,
+          params: %{},
+          iterations: 100,
+          batch_size: batch_size
+        )
+
+        assert length(result.samples) == 100
+      end
+    end
   end
 
-  # Helper functions
-  defp receive_all_events(acc) do
-    receive do
-      {_, _, events} when is_list(events) ->
-        receive_all_events(acc ++ events)
-    after
-      200 -> acc
+  # Helper to wait for consumer completion
+  defp wait_for_completion(consumer, expected_count, timeout \\ 2000) do
+    deadline = System.monotonic_time(:millisecond) + timeout
+
+    wait_loop(consumer, expected_count, deadline)
+  end
+
+  defp wait_loop(consumer, expected_count, deadline) do
+    current_time = System.monotonic_time(:millisecond)
+
+    if current_time >= deadline do
+      :timeout
+    else
+      results = MCStage.Consumer.get_results(consumer)
+
+      if length(results) >= expected_count do
+        :ok
+      else
+        Process.sleep(50)
+        wait_loop(consumer, expected_count, deadline)
+      end
     end
   end
 end

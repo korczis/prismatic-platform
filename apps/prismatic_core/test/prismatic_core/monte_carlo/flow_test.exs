@@ -81,17 +81,27 @@ defmodule PrismaticCore.MonteCarlo.FlowTest do
     test "min/max reducer" do
       sim_fn = fn _i, _params -> :rand.uniform() * 100 end
 
+      # Use very large/small numbers as initial values for proper min/max
       reducer = fn value, {min_v, max_v} ->
-        {min(value, min_v), max(value, max_v)}
+        new_min = if min_v == :infinity, do: value, else: min(value, min_v)
+        new_max = if max_v == :neg_infinity, do: value, else: max(value, max_v)
+        {new_min, new_max}
       end
 
       {:ok, results} = MCFlow.reduce_simulate(
-        sim_fn, %{}, reducer, {100, 0}, iterations: 1000
+        sim_fn, %{}, reducer, {:infinity, :neg_infinity}, iterations: 1000
       )
 
-      [{min_v, max_v} | _] = results
-      assert min_v < 50
-      assert max_v > 50
+      # Merge results from all partitions
+      {min_v, max_v} = Enum.reduce(results, {:infinity, :neg_infinity}, fn
+        {:infinity, :neg_infinity}, acc -> acc
+        {pmin, pmax}, {amin, amax} ->
+          {min_value(pmin, amin), max_value(pmax, amax)}
+      end)
+
+      # With 1000 uniform samples from 0-100, we should have good min/max coverage
+      assert is_number(min_v) and min_v < 50
+      assert is_number(max_v) and max_v > 50
     end
   end
 
@@ -140,6 +150,15 @@ defmodule PrismaticCore.MonteCarlo.FlowTest do
       assert Enum.all?(items, &Map.has_key?(&1, :value))
     end
   end
+
+  # Helper functions for min/max with infinity handling
+  defp min_value(:infinity, v), do: v
+  defp min_value(v, :infinity), do: v
+  defp min_value(a, b) when is_number(a) and is_number(b), do: min(a, b)
+
+  defp max_value(:neg_infinity, v), do: v
+  defp max_value(v, :neg_infinity), do: v
+  defp max_value(a, b) when is_number(a) and is_number(b), do: max(a, b)
 
   # Property tests
   describe "properties" do
