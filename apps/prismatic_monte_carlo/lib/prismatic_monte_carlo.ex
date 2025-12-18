@@ -113,10 +113,17 @@ defmodule PrismaticMonteCarlo do
   @type distribution ::
           :uniform
           | :normal
+          | :log_normal
           | :beta
           | :exponential
           | :poisson
           | :bernoulli
+          | :triangular
+          | :weibull
+          | :pareto
+          | :cauchy
+          | :students_t
+          | :chi_squared
           | {:custom, (keyword() -> float())}
 
   @typedoc "Simulation result"
@@ -171,12 +178,24 @@ defmodule PrismaticMonteCarlo do
 
   ## Distributions
 
+  ### Continuous Distributions
   - `:uniform` - Uniform distribution (opts: `min`, `max`)
   - `:normal` - Normal/Gaussian distribution (opts: `mean`, `std`)
+  - `:log_normal` - Log-normal distribution (opts: `mu`, `sigma`)
   - `:beta` - Beta distribution (opts: `alpha`, `beta`)
   - `:exponential` - Exponential distribution (opts: `lambda`)
+  - `:triangular` - Triangular distribution (opts: `min`, `mode`, `max`)
+  - `:weibull` - Weibull distribution (opts: `shape`, `scale`)
+  - `:pareto` - Pareto distribution (opts: `alpha`, `x_min`)
+  - `:cauchy` - Cauchy distribution (opts: `location`, `scale`)
+  - `:students_t` - Student's t distribution (opts: `df`)
+  - `:chi_squared` - Chi-squared distribution (opts: `df`)
+
+  ### Discrete Distributions
   - `:poisson` - Poisson distribution (opts: `lambda`)
   - `:bernoulli` - Bernoulli distribution (opts: `p`)
+
+  ### Custom Distributions
   - `{:custom, fn}` - Custom distribution function
 
   ## Examples
@@ -186,6 +205,15 @@ defmodule PrismaticMonteCarlo do
 
       iex> MonteCarlo.sample(:normal, mean: 100, std: 15)
       112.5...
+
+      iex> MonteCarlo.sample(:triangular, min: 0, mode: 50, max: 100)
+      45.2...
+
+      iex> MonteCarlo.sample(:weibull, shape: 2, scale: 1)
+      0.89...
+
+      iex> MonteCarlo.sample(:students_t, df: 5)
+      -0.34...
   """
   @spec sample(distribution(), keyword()) :: float()
   def sample(distribution, opts \\ [])
@@ -221,6 +249,48 @@ defmodule PrismaticMonteCarlo do
   def sample(:bernoulli, opts) do
     p = Keyword.get(opts, :p, 0.5)
     if :rand.uniform() < p, do: 1.0, else: 0.0
+  end
+
+  def sample(:log_normal, opts) do
+    mu = Keyword.get(opts, :mu, 0.0)
+    sigma = Keyword.get(opts, :sigma, 1.0)
+    :math.exp(mu + sigma * box_muller_normal())
+  end
+
+  def sample(:triangular, opts) do
+    a = Keyword.get(opts, :min, 0.0)
+    c = Keyword.get(opts, :mode, 0.5)
+    b = Keyword.get(opts, :max, 1.0)
+    sample_triangular(a, b, c)
+  end
+
+  def sample(:weibull, opts) do
+    shape = Keyword.get(opts, :shape, 1.0)
+    scale = Keyword.get(opts, :scale, 1.0)
+    scale * :math.pow(-:math.log(1 - :rand.uniform()), 1 / shape)
+  end
+
+  def sample(:pareto, opts) do
+    alpha = Keyword.get(opts, :alpha, 1.0)
+    x_min = Keyword.get(opts, :x_min, 1.0)
+    x_min / :math.pow(:rand.uniform(), 1 / alpha)
+  end
+
+  def sample(:cauchy, opts) do
+    x0 = Keyword.get(opts, :location, 0.0)
+    gamma = Keyword.get(opts, :scale, 1.0)
+    x0 + gamma * :math.tan(:math.pi() * (:rand.uniform() - 0.5))
+  end
+
+  def sample(:students_t, opts) do
+    df = Keyword.get(opts, :df, 1.0)
+    sample_students_t(df)
+  end
+
+  def sample(:chi_squared, opts) do
+    df = Keyword.get(opts, :df, 1.0)
+    # Chi-squared is a special case of gamma distribution
+    sample_gamma(df / 2) * 2
   end
 
   def sample({:custom, sampler_fn}, opts) when is_function(sampler_fn, 1) do
@@ -641,6 +711,26 @@ defmodule PrismaticMonteCarlo do
     else
       k
     end
+  end
+
+  # Triangular distribution
+  defp sample_triangular(a, b, c) do
+    u = :rand.uniform()
+    fc = (c - a) / (b - a)
+
+    if u < fc do
+      a + :math.sqrt(u * (b - a) * (c - a))
+    else
+      b - :math.sqrt((1 - u) * (b - a) * (b - c))
+    end
+  end
+
+  # Student's t distribution
+  defp sample_students_t(df) when df > 0 do
+    # Using the ratio of normal to chi-squared
+    z = box_muller_normal()
+    chi2 = sample_gamma(df / 2) * 2
+    z / :math.sqrt(chi2 / df)
   end
 
   # ===========================================================================

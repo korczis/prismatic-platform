@@ -185,7 +185,7 @@ defmodule Mix.Tasks.MonteCarlo do
           }
         }
 
-        Mix.shell().info(Jason.encode!(json_output, pretty: true))
+        Mix.shell().info(json_encode!(json_output))
 
       _ ->
         stats = result.statistics
@@ -272,7 +272,7 @@ defmodule Mix.Tasks.MonteCarlo do
             end)
         }
 
-        Mix.shell().info(Jason.encode!(json_output, pretty: true))
+        Mix.shell().info(json_encode!(json_output))
 
       _ ->
         print_divider()
@@ -424,7 +424,7 @@ defmodule Mix.Tasks.MonteCarlo do
       statistics: result.statistics
     }
 
-    Mix.shell().info(Jason.encode!(json_output, pretty: true))
+    Mix.shell().info(json_encode!(json_output))
   end
 
   defp output_results(result, duration, _) do
@@ -488,4 +488,9 @@ defmodule Mix.Tasks.MonteCarlo do
   end
 
   defp format_percent(_), do: "N/A"
+
+  # Use apply/3 to avoid compile-time warning about Jason not being loaded
+  defp json_encode!(data) do
+    apply(Jason, :encode!, [data, [pretty: true]])
+  end
 end
