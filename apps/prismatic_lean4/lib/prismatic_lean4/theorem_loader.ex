@@ -126,22 +126,12 @@ defmodule PrismaticLean4.TheoremLoader do
   # Private Functions
 
   defp load_all_theorems do
-    # Try multiple paths to find the theorem files
-    app_dirs = [
-      # Source directory (development)
-      Path.join([File.cwd!(), "apps", "prismatic_lean4"]),
-      # Try Application.app_dir (release mode)
-      try_app_dir()
-    ] |> Enum.filter(&(&1 != nil))
+    # Use :code.priv_dir to robustly find the app's priv directory,
+    # which is the standard place for assets like theorems.
+    priv_dir = :code.priv_dir(:prismatic_lean4)
 
-    # Find first directory that has theorems
-    app_dir = Enum.find(app_dirs, List.first(app_dirs), fn dir ->
-      File.exists?(Path.join(dir, "theorems")) or
-      File.exists?(Path.join(dir, "trinity_bridge"))
-    end)
-
-    theorems_dir = Path.join(app_dir, "theorems")
-    trinity_bridge_dir = Path.join(app_dir, "trinity_bridge")
+    theorems_dir = Path.join(priv_dir, "theorems")
+    trinity_bridge_dir = Path.join(priv_dir, "trinity_bridge")
 
     directories = [
       {"theorems", theorems_dir},
@@ -185,11 +175,4 @@ defmodule PrismaticLean4.TheoremLoader do
     end
   end
 
-  defp try_app_dir do
-    try do
-      Application.app_dir(:prismatic_lean4)
-    rescue
-      ArgumentError -> nil
-    end
-  end
 end
