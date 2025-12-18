@@ -77,6 +77,10 @@ defmodule PrismaticStorageKuzudb do
     check_write_read_operations: 1, get_batch: 3, initialize_schema: 1
   ]}
 
+  # Suppress warnings for optional KuzuNif module (NIF driver for KuzuDB)
+  # The module is detected at runtime and fallback mode is used when unavailable
+  @compile {:no_warn_undefined, KuzuNif}
+
   use PrismaticStorageCore.Adapter,
     traits: [
       PrismaticStorageCore.Traits.Storable,

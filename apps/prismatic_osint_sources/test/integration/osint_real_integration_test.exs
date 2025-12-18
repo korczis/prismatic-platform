@@ -10,6 +10,9 @@ defmodule PrismaticOsintSources.Integration.OsintRealIntegrationTest do
   - Real cross-system coordination
   - Real rate limiting
   - Real health checks
+  - Real Blackboard integration
+  - Real Trinity Gate evaluation
+  - Real Hypothesis/Evidence workflows
 
   Created: 2025-12-18
   Authority: ARCHER SUPREME - Zero Mock Policy
@@ -21,6 +24,13 @@ defmodule PrismaticOsintSources.Integration.OsintRealIntegrationTest do
 
   # Core modules
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintCore.Hypothesis
+  alias PrismaticOsintCore.Hypothesis.Evidence
+  alias PrismaticOsintCore.Trinity.Gate
+
+  # Blackboard integration
+  alias PrismaticBlackboard.Memory, as: BlackboardMemory
+  alias PrismaticOsintSources.Integration.BlackboardPublisher
 
   # OSINT adapters
   alias PrismaticOsintSources.Adapters.Czech.Ares
@@ -37,6 +47,8 @@ defmodule PrismaticOsintSources.Integration.OsintRealIntegrationTest do
   @test_ico "21893641"
   @test_company "Navigara"
   @test_investigation_id "real-e2e-test-#{:erlang.system_time(:millisecond)}"
+  @test_tenant_id "test-tenant-001"
+  @test_case_id "test-case-001"
 
   # ============================================================================
   # SECTION 1: Real PubSub Integration Tests
@@ -495,6 +507,640 @@ defmodule PrismaticOsintSources.Integration.OsintRealIntegrationTest do
 
       # Rate limit info should be nearly instant (< 100ms for 5 adapters)
       assert time < 100_000, "Rate limit info took too long: #{time}us"
+    end
+  end
+
+  # ============================================================================
+  # SECTION 8: Real Blackboard Integration Tests
+  # ============================================================================
+
+  describe "Real Blackboard Integration" do
+    setup do
+      # Start real Blackboard Memory
+      blackboard_name = :"blackboard_#{:erlang.unique_integer([:positive])}"
+
+      {:ok, blackboard} = BlackboardMemory.start_link(name: blackboard_name)
+
+      on_exit(fn ->
+        if Process.alive?(blackboard), do: GenServer.stop(blackboard, :normal, 5_000)
+      end)
+
+      {:ok, blackboard: blackboard}
+    end
+
+    test "BlackboardPublisher stores OSINT results in memory", %{blackboard: blackboard} do
+      investigation_id = "bb-test-#{:erlang.system_time(:millisecond)}"
+
+      # Publish a search result
+      {:ok, frame_id} =
+        BlackboardPublisher.publish_search_result(
+          investigation_id,
+          :ares,
+          %{company_name: @test_company, ico: @test_ico},
+          blackboard: blackboard
+        )
+
+      assert is_binary(frame_id)
+      assert String.starts_with?(frame_id, "osint_result_")
+
+      # Retrieve from blackboard
+      {:ok, frame} = BlackboardMemory.get(blackboard, frame_id)
+
+      assert frame.type == :osint_search_result
+      assert frame.data.investigation_id == investigation_id
+      assert frame.data.source == :ares
+      assert frame.data.result.company_name == @test_company
+    end
+
+    test "BlackboardPublisher publishes investigation lifecycle events", %{blackboard: blackboard} do
+      investigation_id = "lifecycle-#{:erlang.system_time(:millisecond)}"
+
+      # Publish investigation started
+      :ok =
+        BlackboardPublisher.publish_investigation_started(
+          investigation_id,
+          [:ares, :isir, :court_cases],
+          [ico: @test_ico],
+          blackboard: blackboard
+        )
+
+      # Publish investigation completed
+      :ok =
+        BlackboardPublisher.publish_investigation_completed(
+          investigation_id,
+          %{
+            ares: {:ok, [%{name: "Test"}]},
+            isir: {:ok, []},
+            court_cases: {:error, :rate_limited}
+          },
+          [duration_ms: 1234],
+          blackboard: blackboard
+        )
+
+      # Check statistics
+      stats = BlackboardMemory.get_statistics(blackboard)
+      assert stats.hot_count >= 2
+    end
+
+    test "Blackboard memory tiers work correctly", %{blackboard: blackboard} do
+      # Store multiple frames
+      for i <- 1..10 do
+        frame = %{
+          id: "frame-#{i}",
+          type: :test_frame,
+          data: %{index: i},
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
+        :ok = BlackboardMemory.put(blackboard, frame)
+      end
+
+      # Verify all stored in hot tier
+      stats = BlackboardMemory.get_statistics(blackboard)
+      assert stats.hot_count >= 10
+
+      # Retrieve a frame
+      {:ok, frame} = BlackboardMemory.get(blackboard, "frame-5")
+      assert frame.data.index == 5
+      assert frame.access_count >= 1
+    end
+  end
+
+  # ============================================================================
+  # SECTION 9: Real Hypothesis and Evidence Integration Tests
+  # ============================================================================
+
+  describe "Real Hypothesis and Evidence" do
+    test "create real hypothesis for company existence" do
+      # Create hypothesis - subject is a string reference
+      hypothesis =
+        Hypothesis.new(
+          :existence,
+          "company##{@test_ico}:#{@test_company}",
+          tenant_id: @test_tenant_id,
+          case_id: @test_case_id,
+          description: "Company #{@test_company} exists in Czech registry"
+        )
+
+      assert is_binary(hypothesis.id)
+      assert String.starts_with?(hypothesis.id, "H-")
+      assert hypothesis.type == :existence
+      assert hypothesis.state == :seeded
+      assert hypothesis.tenant_id == @test_tenant_id
+      assert hypothesis.case_id == @test_case_id
+    end
+
+    test "create evidence from real OSINT search" do
+      # First create a hypothesis - subject is string reference
+      hypothesis =
+        Hypothesis.new(
+          :existence,
+          "company##{@test_ico}",
+          tenant_id: @test_tenant_id,
+          case_id: @test_case_id
+        )
+
+      # Search real OSINT source
+      search_result = Ares.search(@test_ico, limit: 1)
+
+      # Create evidence from result
+      evidence =
+        case search_result do
+          {:ok, results} ->
+            Evidence.new(
+              hypothesis.id,
+              "czech_ares",
+              :erlang.term_to_binary(results),
+              parsed_data: results,
+              supports: length(results) > 0,
+              trust: 0.9
+            )
+
+          {:error, reason} ->
+            Evidence.tool_unavailable(
+              hypothesis.id,
+              "czech_ares",
+              reason,
+              %{}
+            )
+        end
+
+      assert evidence.id != nil
+      assert evidence.hypothesis_id == hypothesis.id
+      assert evidence.source == "czech_ares"
+      assert evidence.trust >= 0.0 and evidence.trust <= 1.0
+    end
+
+    test "hypothesis state transitions work correctly" do
+      hypothesis =
+        Hypothesis.new(
+          :identity,
+          "person#test-person-123",
+          tenant_id: @test_tenant_id,
+          case_id: @test_case_id
+        )
+
+      # Transition seeded -> accumulating (valid)
+      {:ok, accumulating} = Hypothesis.transition(hypothesis, :accumulating)
+      assert accumulating.state == :accumulating
+
+      # Transition accumulating -> conflicted (valid)
+      {:ok, conflicted} = Hypothesis.transition(accumulating, :conflicted)
+      assert conflicted.state == :conflicted
+
+      # Transition conflicted -> held (valid)
+      {:ok, held} = Hypothesis.transition(conflicted, :held)
+      assert held.state == :held
+    end
+
+    test "hypothesis expiration works" do
+      # Create hypothesis with short TTL
+      hypothesis =
+        Hypothesis.new(
+          :existence,
+          "company#12345678",
+          tenant_id: @test_tenant_id,
+          case_id: @test_case_id,
+          ttl_seconds: 1
+        )
+
+      # Should not be expired immediately
+      refute Hypothesis.expired?(hypothesis)
+
+      # Wait for expiration
+      Process.sleep(1100)
+
+      # Should be expired now
+      assert Hypothesis.expired?(hypothesis)
+    end
+  end
+
+  # ============================================================================
+  # SECTION 10: Real Trinity Gate Integration Tests
+  # ============================================================================
+
+  describe "Real Trinity Gate Evaluation" do
+    test "Trinity Gate evaluates hypothesis with no evidence" do
+      hypothesis =
+        Hypothesis.new(
+          :existence,
+          "company##{@test_ico}",
+          tenant_id: @test_tenant_id,
+          case_id: @test_case_id
+        )
+
+      result =
+        Gate.evaluate(%{
+          hypothesis: hypothesis,
+          evidence: [],
+          conflicts: []
+        })
+
+      # With no evidence, should hold
+      assert result.aggregate == :hold
+      assert result.kuzu.decision == :hold
+      assert result.prolog.decision == :hold
+      assert result.lean.decision == :hold
+    end
+
+    test "Trinity Gate evaluates hypothesis with supporting evidence" do
+      hypothesis =
+        Hypothesis.new(
+          :existence,
+          "company##{@test_ico}",
+          tenant_id: @test_tenant_id,
+          case_id: @test_case_id
+        )
+
+      # Create supporting evidence
+      evidence =
+        Evidence.new(
+          hypothesis.id,
+          "czech_ares",
+          "raw data",
+          parsed_data: %{found: true},
+          supports: true,
+          trust: 0.9
+        )
+
+      result =
+        Gate.evaluate(%{
+          hypothesis: hypothesis,
+          evidence: [evidence],
+          conflicts: []
+        })
+
+      # With supporting evidence, decision depends on layer logic
+      # Trinity Gate NEVER approves - only hold, drop, or escalate
+      assert result.aggregate in [:hold, :drop, :escalate]
+    end
+
+    test "Trinity Gate evaluates hypothesis with refuting evidence" do
+      hypothesis =
+        Hypothesis.new(
+          :existence,
+          "company#99999999",
+          tenant_id: @test_tenant_id,
+          case_id: @test_case_id
+        )
+
+      # Create refuting evidence
+      evidence1 =
+        Evidence.new(
+          hypothesis.id,
+          "czech_ares",
+          "not found",
+          parsed_data: %{found: false},
+          supports: false,
+          trust: 0.9
+        )
+
+      evidence2 =
+        Evidence.new(
+          hypothesis.id,
+          "czech_or",
+          "not found",
+          parsed_data: %{found: false},
+          supports: false,
+          trust: 0.85
+        )
+
+      result =
+        Gate.evaluate(%{
+          hypothesis: hypothesis,
+          evidence: [evidence1, evidence2],
+          conflicts: []
+        })
+
+      # With all refuting evidence, prolog should drop
+      # Structural contradiction with 2+ refuting evidence
+      assert result.prolog.decision == :drop
+    end
+
+    test "Trinity Gate handles mixed evidence with escalation" do
+      hypothesis =
+        Hypothesis.new(
+          :relation,
+          "ownership#CompanyA:CompanyB",
+          tenant_id: @test_tenant_id,
+          case_id: @test_case_id
+        )
+
+      # Create conflicting evidence
+      supporting =
+        Evidence.new(
+          hypothesis.id,
+          "source_a",
+          "found",
+          parsed_data: %{ownership: true},
+          supports: true,
+          trust: 0.8
+        )
+
+      refuting =
+        Evidence.new(
+          hypothesis.id,
+          "source_b",
+          "not found",
+          parsed_data: %{ownership: false},
+          supports: false,
+          trust: 0.75
+        )
+
+      result =
+        Gate.evaluate(%{
+          hypothesis: hypothesis,
+          evidence: [supporting, refuting],
+          conflicts: []
+        })
+
+      # Mixed evidence should escalate for human review
+      assert result.prolog.decision == :escalate
+      assert result.aggregate == :escalate
+    end
+
+    test "full OSINT to Trinity Gate pipeline" do
+      # Create hypothesis - subject is string reference
+      hypothesis =
+        Hypothesis.new(
+          :existence,
+          "company##{@test_ico}:#{@test_company}",
+          tenant_id: @test_tenant_id,
+          case_id: @test_case_id
+        )
+
+      # Execute real OSINT search
+      search_result = Ares.search(@test_ico, limit: 1)
+
+      # Create evidence based on result
+      evidence =
+        case search_result do
+          {:ok, results} when results != [] ->
+            Evidence.new(
+              hypothesis.id,
+              "czech_ares",
+              Jason.encode!(results),
+              parsed_data: results,
+              supports: true,
+              trust: 0.9
+            )
+
+          {:ok, []} ->
+            Evidence.new(
+              hypothesis.id,
+              "czech_ares",
+              "[]",
+              parsed_data: [],
+              supports: false,
+              trust: 0.9
+            )
+
+          {:error, reason} ->
+            Evidence.tool_unavailable(
+              hypothesis.id,
+              "czech_ares",
+              reason,
+              %{}
+            )
+        end
+
+      # Evaluate through Trinity Gate
+      result =
+        Gate.evaluate(%{
+          hypothesis: hypothesis,
+          evidence: [evidence],
+          conflicts: []
+        })
+
+      # Verify we get a valid decision
+      assert result.aggregate in [:hold, :drop, :escalate]
+      assert result.kuzu != nil
+      assert result.prolog != nil
+      assert result.lean != nil
+
+      Logger.info("Trinity Gate evaluation complete",
+        hypothesis_id: hypothesis.id,
+        decision: result.aggregate,
+        kuzu: result.kuzu.decision,
+        prolog: result.prolog.decision,
+        lean: result.lean.decision
+      )
+    end
+  end
+
+  # ============================================================================
+  # SECTION 11: Real BlackboardPublisher with PubSub Integration
+  # ============================================================================
+
+  describe "Real BlackboardPublisher with PubSub" do
+    setup do
+      pubsub_name = :"publisher_pubsub_#{:erlang.unique_integer([:positive])}"
+      blackboard_name = :"publisher_bb_#{:erlang.unique_integer([:positive])}"
+
+      {:ok, _} =
+        Phoenix.PubSub.Supervisor.start_link(
+          name: pubsub_name,
+          adapter: Phoenix.PubSub.PG2
+        )
+
+      {:ok, blackboard} = BlackboardMemory.start_link(name: blackboard_name)
+
+      on_exit(fn ->
+        if pid = Process.whereis(pubsub_name), do: Process.exit(pid, :normal)
+        if Process.alive?(blackboard), do: GenServer.stop(blackboard, :normal, 5_000)
+      end)
+
+      {:ok, pubsub: pubsub_name, blackboard: blackboard}
+    end
+
+    test "publishes to both blackboard and PubSub", %{pubsub: pubsub, blackboard: blackboard} do
+      investigation_id = "dual-#{:erlang.system_time(:millisecond)}"
+      topic = "osint:events:#{investigation_id}"
+
+      # Subscribe to topic
+      Phoenix.PubSub.subscribe(pubsub, topic)
+
+      # Publish search result
+      {:ok, frame_id} =
+        BlackboardPublisher.publish_search_result(
+          investigation_id,
+          :ares,
+          %{company_name: @test_company, ico: @test_ico},
+          blackboard: blackboard,
+          pubsub: pubsub
+        )
+
+      # Verify stored in blackboard
+      {:ok, frame} = BlackboardMemory.get(blackboard, frame_id)
+      assert frame.type == :osint_search_result
+
+      # Verify received via PubSub
+      assert_receive {:blackboard_frame, received_frame}, 5_000
+      assert received_frame.id == frame_id
+      assert received_frame.data.source == :ares
+    end
+
+    test "run_investigation publishes all results", %{pubsub: pubsub, blackboard: blackboard} do
+      investigation_id = "run-inv-#{:erlang.system_time(:millisecond)}"
+      topic = "osint:events:#{investigation_id}"
+
+      Phoenix.PubSub.subscribe(pubsub, topic)
+
+      # Run investigation with just one adapter for speed
+      {:ok, result} =
+        BlackboardPublisher.run_investigation(
+          @test_ico,
+          investigation_id: investigation_id,
+          adapters: [Ares],
+          blackboard: blackboard,
+          pubsub: pubsub,
+          timeout: 30_000
+        )
+
+      assert result.investigation_id == investigation_id
+      assert is_map(result.results)
+      assert result.duration_ms > 0
+
+      # Should receive events via PubSub
+      # At minimum: investigation_started, result, investigation_completed
+      received =
+        Enum.take_while(1..10, fn _ ->
+          receive do
+            {:blackboard_frame, _frame} -> true
+          after
+            1_000 -> false
+          end
+        end)
+
+      assert length(received) >= 1
+    end
+  end
+
+  # ============================================================================
+  # SECTION 12: Full E2E OSINT → Blackboard → Trinity Gate Pipeline
+  # ============================================================================
+
+  describe "Full E2E Pipeline" do
+    setup do
+      blackboard_name = :"e2e_bb_#{:erlang.unique_integer([:positive])}"
+      {:ok, blackboard} = BlackboardMemory.start_link(name: blackboard_name)
+
+      on_exit(fn ->
+        if Process.alive?(blackboard), do: GenServer.stop(blackboard, :normal, 5_000)
+      end)
+
+      {:ok, blackboard: blackboard}
+    end
+
+    test "complete OSINT investigation with hypothesis evaluation", %{blackboard: blackboard} do
+      investigation_id = "e2e-#{:erlang.system_time(:millisecond)}"
+
+      # Step 1: Create hypothesis - subject is string reference
+      hypothesis =
+        Hypothesis.new(
+          :existence,
+          "company##{@test_ico}:#{@test_company}",
+          tenant_id: @test_tenant_id,
+          case_id: @test_case_id,
+          description: "Verify #{@test_company} exists"
+        )
+
+      # Step 2: Publish investigation started
+      :ok =
+        BlackboardPublisher.publish_investigation_started(
+          investigation_id,
+          [:ares, :isir],
+          [ico: @test_ico],
+          blackboard: blackboard,
+          hypothesis_id: hypothesis.id
+        )
+
+      # Step 3: Execute real OSINT searches
+      adapters = [
+        {:ares, Ares},
+        {:isir, ISIR}
+      ]
+
+      evidence_list =
+        Enum.map(adapters, fn {name, adapter} ->
+          result = adapter.search(@test_ico, limit: 1)
+
+          # Publish to blackboard
+          BlackboardPublisher.publish_search_result(
+            investigation_id,
+            name,
+            result,
+            blackboard: blackboard
+          )
+
+          # Create evidence
+          case result do
+            {:ok, data} ->
+              Evidence.new(
+                hypothesis.id,
+                Atom.to_string(name),
+                inspect(data),
+                parsed_data: data,
+                supports: length(data) > 0,
+                trust: 0.85
+              )
+
+            {:error, reason} ->
+              Evidence.tool_unavailable(
+                hypothesis.id,
+                Atom.to_string(name),
+                reason,
+                %{}
+              )
+          end
+        end)
+
+      # Step 4: Evaluate through Trinity Gate
+      gate_result =
+        Gate.evaluate(%{
+          hypothesis: hypothesis,
+          evidence: evidence_list,
+          conflicts: []
+        })
+
+      # Step 5: Publish hypothesis evaluation
+      :ok =
+        BlackboardPublisher.publish_hypothesis_evaluation(
+          hypothesis.id,
+          gate_result,
+          blackboard: blackboard
+        )
+
+      # Step 6: Publish investigation completed
+      results_map =
+        Enum.zip([:ares, :isir], evidence_list)
+        |> Enum.map(fn {name, evidence} ->
+          case evidence.metadata do
+            %{signal_type: :tool_unavailable} -> {name, {:error, :unavailable}}
+            _ -> {name, {:ok, evidence.parsed_data}}
+          end
+        end)
+        |> Enum.into(%{})
+
+      :ok =
+        BlackboardPublisher.publish_investigation_completed(
+          investigation_id,
+          results_map,
+          [],
+          blackboard: blackboard
+        )
+
+      # Step 7: Verify blackboard state
+      stats = BlackboardMemory.get_statistics(blackboard)
+      assert stats.hot_count >= 4  # started + 2 results + completed + eval
+
+      # Log final state
+      Logger.info("E2E Pipeline complete",
+        investigation_id: investigation_id,
+        hypothesis_id: hypothesis.id,
+        gate_decision: gate_result.aggregate,
+        frames_stored: stats.hot_count
+      )
     end
   end
 end

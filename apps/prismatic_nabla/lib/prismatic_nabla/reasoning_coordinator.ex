@@ -317,10 +317,18 @@ defmodule PrismaticNabla.ReasoningCoordinator do
   - `{:ok, updated_coordinator}` - Hypothesis added
   - `{:error, reason}` - Addition failed
   """
-  @spec add_hypothesis(t(), String.t(), map()) :: {:ok, t()} | {:error, term()}
+  @spec add_hypothesis(t(), String.t(), map() | keyword()) :: {:ok, t()} | {:error, term()}
   def add_hypothesis(coordinator, hypothesis_id, hypothesis_opts \\ %{}) do
+    # Convert map to keyword list for BFL compatibility
+    opts_as_keyword =
+      cond do
+        is_list(hypothesis_opts) -> hypothesis_opts
+        is_map(hypothesis_opts) -> Map.to_list(hypothesis_opts)
+        true -> []
+      end
+
     # Add to Bayesian network
-    case BFL.add_hypothesis(coordinator.bayesian, hypothesis_id, hypothesis_opts) do
+    case BFL.add_hypothesis(coordinator.bayesian, hypothesis_id, opts_as_keyword) do
       {:ok, updated_bayesian} ->
         updated_coordinator = %{
           coordinator

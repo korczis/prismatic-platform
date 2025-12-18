@@ -13,6 +13,7 @@ This library provides:
 - **Core Utilities** - UUID generation, logging, configuration, and telemetry helpers
 - **Type Definitions** - Comprehensive type system for platform-wide consistency
 - **Test Infrastructure** - Shared test patterns and helpers
+- **Monte Carlo Engine** - Probabilistic simulations, risk analysis, and uncertainty quantification
 
 ## Architecture
 
@@ -154,6 +155,112 @@ end
 def handle_llm_request(messages, options) do
   # Type-safe implementation
 end
+```
+
+#### 5. Monte Carlo Engine (`PrismaticCore.MonteCarlo`)
+
+High-performance probabilistic simulation engine for risk analysis and uncertainty quantification:
+
+**Distribution Sampling:**
+```elixir
+alias PrismaticCore.MonteCarlo
+
+# Single samples
+MonteCarlo.sample(:uniform, min: 0, max: 100)
+MonteCarlo.sample(:normal, mean: 100, std: 15)
+MonteCarlo.sample(:beta, alpha: 2, beta: 5)
+MonteCarlo.sample(:exponential, lambda: 0.1)
+MonteCarlo.sample(:poisson, lambda: 5)
+MonteCarlo.sample(:bernoulli, p: 0.7)
+
+# Batch sampling
+samples = MonteCarlo.sample_n(:normal, 10_000, mean: 0, std: 1)
+```
+
+**Monte Carlo Simulation:**
+```elixir
+# Define simulation function
+simulation_fn = fn iteration, params ->
+  market = MonteCarlo.sample(:normal, mean: params.return, std: params.vol)
+  params.initial * (1 + market)
+end
+
+# Execute simulation
+{:ok, result} = MonteCarlo.simulate(
+  simulation_fn,
+  %{initial: 1_000_000, return: 0.08, vol: 0.20},
+  iterations: 10_000,
+  parallel: true
+)
+
+# Access statistics
+result.statistics.mean
+result.statistics.percentile_95
+```
+
+**Risk Metrics:**
+```elixir
+samples = MonteCarlo.sample_n(:normal, 10_000, mean: 0, std: 0.2)
+
+# Value at Risk (5% worst case)
+var_95 = MonteCarlo.value_at_risk(samples, 0.95)
+
+# Expected Shortfall / CVaR
+cvar_95 = MonteCarlo.expected_shortfall(samples, 0.95)
+```
+
+**Convergence Detection:**
+```elixir
+{:ok, result} = MonteCarlo.simulate_until_converged(
+  simulation_fn,
+  params,
+  convergence_threshold: 0.01,
+  min_iterations: 100,
+  max_iterations: 100_000
+)
+```
+
+**Sensitivity Analysis:**
+```elixir
+{:ok, results} = MonteCarlo.sensitivity_analysis(
+  simulation_fn,
+  base_params,
+  :volatility,
+  [0.1, 0.15, 0.2, 0.25, 0.3],
+  iterations: 5_000
+)
+```
+
+**Streaming Simulations:**
+```elixir
+alias PrismaticCore.MonteCarlo.Streaming
+
+# Start streaming simulation
+{:ok, stream_id} = Streaming.start_stream(
+  simulation_fn,
+  params,
+  batch_size: 100,
+  interval_ms: 50,
+  pubsub_topic: "monte_carlo:dashboard"
+)
+
+# Subscribe to updates
+Streaming.subscribe(stream_id)
+
+# Receive in process mailbox
+receive do
+  {:monte_carlo_update, ^stream_id, update} ->
+    IO.puts("Mean: #{update.statistics.mean}")
+end
+```
+
+**Mix Task:**
+```bash
+# Run simulations from command line
+mix monte_carlo simulate -d normal -m 100 -s 15 -n 10000
+mix monte_carlo risk --var 0.99 --iterations 50000
+mix monte_carlo sensitivity --param volatility --range 0.1:0.3:0.05
+mix monte_carlo benchmark
 ```
 
 ## Usage Patterns
