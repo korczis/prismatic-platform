@@ -77,7 +77,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher do
         {:ok, session.company_domain}
 
       session.company_data && is_map(session.company_data) ->
-        domain = session.company_data["domain"] || session.company_data[:domain]
+        domain = Map.get(session.company_data, "domain") || Map.get(session.company_data, :domain)
         if domain, do: {:ok, domain}, else: {:error, :no_company_data}
 
       true ->
@@ -208,7 +208,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher do
       # Using confidence from the candidate data, no abstention for now
       safe_candidate = SafeCandidate.new(
         candidate_data,
-        candidate_data[:confidence] || candidate_data["confidence"] || 0.0,
+        Map.get(candidate_data, :confidence) || Map.get(candidate_data, "confidence", 0.0),
         nil
       )
 
@@ -221,10 +221,10 @@ defmodule PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher do
         name: SafeCandidate.display_name(safe_candidate),
         title: SafeCandidate.display_title(safe_candidate),
         confidence: SafeCandidate.epistemic_confidence(safe_candidate),
-        source_provider: candidate_data[:source_provider] || candidate_data["source_provider"],
+        source_provider: Map.get(candidate_data, :source_provider) || Map.get(candidate_data, "source_provider"),
         epistemic_state: epistemic_state,
         reasoning: nil,  # SafeCandidate doesn't have reasoning field
-        metadata: Map.merge(candidate_data[:metadata] || candidate_data["metadata"] || %{}, %{
+        metadata: Map.merge(Map.get(candidate_data, :metadata) || Map.get(candidate_data, "metadata", %{}), %{
           safe_candidate: safe_candidate,
           enrichment_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }),

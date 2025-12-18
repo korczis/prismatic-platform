@@ -24,7 +24,7 @@ defmodule PrismaticVisitorIntelligence.DataCase do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
 
     # Allow async tests to share the connection if needed
-    unless tags[:async] do
+    unless Map.get(tags, :async) do
       Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, {:shared, self()})
     end
 

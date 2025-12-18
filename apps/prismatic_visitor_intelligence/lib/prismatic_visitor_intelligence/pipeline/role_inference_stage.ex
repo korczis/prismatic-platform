@@ -200,7 +200,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.RoleInferenceStage do
       abstention: %{
         state: :abstained,
         reason: reason,
-        confidence: partial_result[:confidence] || 0.0,
+        confidence: Map.get(partial_result, :confidence, 0.0),
         timestamp: DateTime.utc_now()
       },
       primary_role: nil,
@@ -208,14 +208,14 @@ defmodule PrismaticVisitorIntelligence.Pipeline.RoleInferenceStage do
       confidence: 0.0,
       reasoning: %{
         abstention_reason: reason,
-        partial_signals: partial_result[:signals] || []
+        partial_signals: Map.get(partial_result, :signals, [])
       }
     }
   end
 
   defp save_inference(session_id, role_result) do
     # Determine if this is an abstention
-    is_abstention = Map.get(role_result, :abstention, %{})[:state] == :abstained
+    is_abstention = Map.get(Map.get(role_result, :abstention, %{}), :state) == :abstained
 
     attrs = if is_abstention do
       # Abstention case
@@ -226,7 +226,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.RoleInferenceStage do
         reasoning: role_result.reasoning,
         metadata: %{
           timestamp: role_result.abstention.timestamp,
-          partial_signals: role_result.reasoning[:partial_signals] || []
+          partial_signals: Map.get(role_result.reasoning, :partial_signals, [])
         }
       }
     else
@@ -333,7 +333,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.RoleInferenceStage do
       role_signals: Map.get(role_result, :role_signals, []),
       confidence_factors: Map.get(role_result, :confidence_factors, []),
       recommendations: Map.get(role_result, :recommendations, []),
-      epistemic_status: if(role_result[:confidence] >= @confidence_threshold, do: "confirmed", else: "hypothesized")
+      epistemic_status: if(Map.get(role_result, :confidence, 0) >= @confidence_threshold, do: "confirmed", else: "hypothesized")
     }
   end
 

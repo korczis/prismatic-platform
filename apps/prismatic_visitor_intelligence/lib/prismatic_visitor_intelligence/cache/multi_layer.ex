@@ -204,7 +204,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   @impl true
   def init(opts) do
     # Create ETS table
-    ets_table = Map.get(opts, :ets_table, @ets_table)
+    ets_table = Keyword.get(opts, :ets_table, @ets_table)
     :ets.new(ets_table, [:set, :public, :named_table, {:read_concurrency, true}])
 
     # Initialize Redis connection if available
@@ -345,7 +345,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   # ========== Private Functions - Redis ==========
 
   defp init_redis(opts) do
-    case Map.get(opts, :redis) || Application.get_env(:prismatic_visitor_intelligence, :redis) do
+    case Keyword.get(opts, :redis) || Application.get_env(:prismatic_visitor_intelligence, :redis) do
       nil ->
         {false, nil}
 

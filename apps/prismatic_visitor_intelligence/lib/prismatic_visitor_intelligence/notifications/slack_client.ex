@@ -668,8 +668,8 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
         %{
           type: "section",
           fields: [
-            %{type: "mrkdwn", text: "*Company:*\n#{metadata.company[:name] || "Unknown"}"},
-            %{type: "mrkdwn", text: "*Domain:*\n#{metadata.company[:domain] || "N/A"}"}
+            %{type: "mrkdwn", text: "*Company:*\n#{Map.get(metadata.company, :name) || "Unknown"}"},
+            %{type: "mrkdwn", text: "*Domain:*\n#{Map.get(metadata.company, :domain) || "N/A"}"}
           ]
         }
       ]

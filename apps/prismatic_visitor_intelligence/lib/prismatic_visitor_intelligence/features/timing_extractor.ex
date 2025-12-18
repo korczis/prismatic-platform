@@ -478,7 +478,7 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
     end
 
     # Check for rapid page transitions
-    rapid_transitions = Enum.count(page_timing, & &1.speed == "instant")
+    rapid_transitions = Enum.count(page_timing, &(Map.get(&1, :speed) == "instant"))
     anomalies = if rapid_transitions > 3 do
       ["rapid_page_transitions" | anomalies]
     else
@@ -1005,7 +1005,7 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
     # Build visitor profile based on timing behavior
 
     # Check visit time preference
-    time_profile = case preferences[:preferred_times][:most_common] do
+    time_profile = case Map.get(Map.get(preferences, :preferred_times, %{}), :most_common) do
       time when time in [:morning, :afternoon] -> "business_hours_visitor"
       time when time in [:evening, :night] -> "after_hours_researcher"
       _ -> "flexible_timer"

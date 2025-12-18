@@ -103,7 +103,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.Orchestrator do
 
     # Generate visitor ID
     visitor_id = generate_visitor_id(data)
-    session_id = data[:session_id] || generate_session_id()
+    session_id = Map.get(data, :session_id) || generate_session_id()
 
     # Check cache first
     cache_key = "visitor:#{visitor_id}"
@@ -313,8 +313,8 @@ defmodule PrismaticVisitorIntelligence.Enrichment.Orchestrator do
     enriched = Map.merge(processed, %{
       visitor_id: visitor_id,
       session_id: session_id,
-      ip: original_data[:ip],
-      domain: original_data[:domain],
+      ip: Map.get(original_data, :ip),
+      domain: Map.get(original_data, :domain),
       is_company: determine_if_company(processed),
       company_score: calculate_company_score(processed),
       sources: identify_sources(results)
@@ -381,20 +381,21 @@ defmodule PrismaticVisitorIntelligence.Enrichment.Orchestrator do
   end
 
   defp determine_if_company(data) do
+    company = Map.get(data, :company)
     cond do
-      not is_nil(data[:company]) and data[:company][:name] -> true
-      data[:ip_type] == :business -> true
-      String.contains?(to_string(data[:org]), ["Inc", "LLC", "Corp", "Ltd"]) -> true
+      not is_nil(company) and Map.get(company, :name) -> true
+      Map.get(data, :ip_type) == :business -> true
+      String.contains?(to_string(Map.get(data, :org)), ["Inc", "LLC", "Corp", "Ltd"]) -> true
       true -> false
     end
   end
 
   defp calculate_company_score(data) do
     scores = [
-      if(data[:company], do: 0.4, else: 0.0),
-      if(data[:is_company], do: 0.3, else: 0.0),
-      if(data[:domain_intelligence], do: 0.2, else: 0.0),
-      if(not data[:is_threat], do: 0.1, else: 0.0)
+      if(Map.get(data, :company), do: 0.4, else: 0.0),
+      if(Map.get(data, :is_company), do: 0.3, else: 0.0),
+      if(Map.get(data, :domain_intelligence), do: 0.2, else: 0.0),
+      if(not Map.get(data, :is_threat), do: 0.1, else: 0.0)
     ]
 
     Enum.sum(scores)
@@ -503,21 +504,21 @@ defmodule PrismaticVisitorIntelligence.Enrichment.Orchestrator do
     threats = []
 
     # Check for VPN/Proxy usage
-    threats = if results[:is_vpn] || results[:is_proxy] do
+    threats = if Map.get(results, :is_vpn) || Map.get(results, :is_proxy) do
       ["vpn_proxy" | threats]
     else
       threats
     end
 
     # Check for hosting provider (datacenter IP)
-    threats = if results[:is_hosting] do
+    threats = if Map.get(results, :is_hosting) do
       ["datacenter_hosting" | threats]
     else
       threats
     end
 
     # Check for Tor usage
-    threats = if results[:is_tor] do
+    threats = if Map.get(results, :is_tor) do
       ["tor_network" | threats]
     else
       threats

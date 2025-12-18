@@ -128,12 +128,12 @@ defmodule PrismaticVisitorIntelligence.Enrichment.CompanyEnricher do
         company_data = %{
           source: "company_lookup",
           domain: domain,
-          organization: data[:name],
-          industry: data[:industry],
-          size_range: data[:employee_count],
-          country: data[:country],
-          description: data[:description],
-          confidence_score: data[:confidence] || 0.5,
+          organization: Map.get(data, :name),
+          industry: Map.get(data, :industry),
+          size_range: Map.get(data, :employee_count),
+          country: Map.get(data, :country),
+          description: Map.get(data, :description),
+          confidence_score: Map.get(data, :confidence, 0.5),
           raw_data: data
         }
 
@@ -153,11 +153,11 @@ defmodule PrismaticVisitorIntelligence.Enrichment.CompanyEnricher do
     changeset = session
     |> Ecto.Changeset.change(%{
       company_data: merged_data,
-      company_name: company_data[:organization] || session.company_name,
-      company_domain: company_data[:domain] || session.company_domain,
-      company_industry: company_data[:industry] || session.company_industry,
-      company_size: company_data[:size_range] || session.company_size,
-      company_confidence: company_data[:confidence_score] || session.company_confidence,
+      company_name: Map.get(company_data, :organization) || session.company_name,
+      company_domain: Map.get(company_data, :domain) || session.company_domain,
+      company_industry: Map.get(company_data, :industry) || session.company_industry,
+      company_size: Map.get(company_data, :size_range) || session.company_size,
+      company_confidence: Map.get(company_data, :confidence_score) || session.company_confidence,
       enrichment_status: "completed",
       updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
