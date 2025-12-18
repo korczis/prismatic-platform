@@ -224,8 +224,8 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
 
   @spec calculate_success_rate(map()) :: float()
   defp calculate_success_rate(performance_data) do
-    total_requests = performance_data[:total_requests] || 0
-    successful_requests = performance_data[:successful_requests] || 0
+    total_requests = Map.get(performance_data, :total_requests, 0)
+    successful_requests = Map.get(performance_data, :successful_requests, 0)
 
     if total_requests > 0 do
       successful_requests / total_requests
@@ -236,8 +236,8 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
 
   @spec calculate_cost_efficiency(map(), map()) :: float()
   defp calculate_cost_efficiency(performance_data, _config) do
-    total_cost = performance_data[:total_cost] || 0.0
-    total_requests = performance_data[:total_requests] || 0
+    total_cost = Map.get(performance_data, :total_cost, 0.0)
+    total_requests = Map.get(performance_data, :total_requests, 0)
 
     if total_requests > 0 do
       cost_per_request = total_cost / total_requests
@@ -253,7 +253,7 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
 
   @spec calculate_normalized_latency(map()) :: float()
   defp calculate_normalized_latency(performance_data) do
-    avg_latency = performance_data[:avg_latency_ms] || 0
+    avg_latency = Map.get(performance_data, :avg_latency_ms, 0)
     # Normalize to 0-1 range (assume max acceptable latency is 2000ms)
     max_latency = 2000
     min(avg_latency / max_latency, 1.0)

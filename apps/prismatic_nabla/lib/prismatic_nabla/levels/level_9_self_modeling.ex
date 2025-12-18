@@ -28,6 +28,8 @@ defmodule PrismaticNabla.Levels.SelfModeling do
 
   use PrismaticNabla.Levels.LevelBehaviour
 
+  alias PrismaticNabla.Types.Trait
+
   @impl true
   def level, do: 9
 
@@ -178,22 +180,24 @@ defmodule PrismaticNabla.Levels.SelfModeling do
   defp is_self_referential?(_), do: false
 
   defp extract_traits(self_beliefs) do
-    trait_indicators = %{
-      analytical: ["analyze", "logical", "systematic", "rational"],
-      creative: ["creative", "innovative", "imaginative", "original"],
-      cautious: ["careful", "cautious", "prudent", "wary"],
-      curious: ["curious", "interested", "questioning", "exploring"],
-      empathetic: ["empathetic", "caring", "understanding", "compassionate"],
-      determined: ["determined", "persistent", "committed", "focused"]
-    }
+    # Use centralized Trait module - focus on cognitive and emotional traits for self-modeling
+    self_relevant_traits = Trait.by_category(:cognitive) ++ Trait.by_category(:emotional)
 
     text = beliefs_to_text(self_beliefs)
 
-    Enum.flat_map(trait_indicators, fn {trait, indicators} ->
+    Enum.flat_map(self_relevant_traits, fn trait ->
+      indicators = Trait.indicators(trait)
       matches = Enum.count(indicators, &String.contains?(text, &1))
 
       if matches > 0 do
-        [%{trait: trait, confidence: min(1.0, matches * 0.3), evidence_count: matches}]
+        [
+          %{
+            trait: trait,
+            category: Trait.category(trait),
+            confidence: min(1.0, matches * 0.3),
+            evidence_count: matches
+          }
+        ]
       else
         []
       end

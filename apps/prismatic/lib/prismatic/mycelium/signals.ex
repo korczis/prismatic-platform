@@ -552,7 +552,7 @@ defmodule Prismatic.Mycelium.Signals do
     # Fetch elite genetic configurations from the mycelial network for cross-instance optimization
     # This enables RouterV2 to discover high-performing parameter configurations from other instances
     Logger.debug("🧬 Fetching elite genetic configs from mycelial network",
-      requesting_node: signal_data[:requesting_node],
+      requesting_node: Map.get(signal_data, :requesting_node),
       network_id: state.network_id
     )
 

@@ -12,8 +12,10 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
   - Officer listings
   - Persons with significant control (PSC)
   - Filing history
-  - ETS caching with 6-hour TTL
-  - Rate limiting integration
+  - ETS caching with configurable TTL (default 6 hours)
+  - Rate limiting integration (600 requests per 5 minutes)
+  - Circuit breaker for fault tolerance
+  - Comprehensive telemetry events
 
   ## API Documentation
 
@@ -32,6 +34,18 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
 
   Or set `UK_COMPANIES_HOUSE_API_KEY` environment variable.
 
+  ## Configuration
+
+      config :prismatic_osint_sources, :uk_companies_house,
+        api_key: "your_key",
+        cache_ttl: 21_600,  # 6 hours in seconds
+        timeout: 15_000,     # 15 seconds
+        circuit_breaker: %{
+          failure_threshold: 5,
+          timeout: 30_000,
+          recovery_threshold: 3
+        }
+
   ## Examples
 
       # Search for companies
@@ -46,8 +60,27 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
       # Get PSC (significant control)
       {:ok, psc} = CompaniesHouse.get_psc("08085233")
 
+      # Get filing history
+      {:ok, filings} = CompaniesHouse.get_filings("08085233", limit: 25)
+
       # Health check
       :ok = CompaniesHouse.health_check()
+
+      # Rate limit info
+      %Source.RateLimitStatus{} = CompaniesHouse.rate_limit_info()
+
+  ## Telemetry Events
+
+  The adapter emits the following telemetry events:
+
+  - `[:prismatic, :osint, :uk_companies_house, :search]` - Search operations
+  - `[:prismatic, :osint, :uk_companies_house, :get_details]` - Detail lookups
+  - `[:prismatic, :osint, :uk_companies_house, :get_officers]` - Officer lookups
+  - `[:prismatic, :osint, :uk_companies_house, :get_filings]` - Filing lookups
+  - `[:prismatic, :osint, :uk_companies_house, :health_check]` - Health checks
+
+  Event measurements: `%{duration: integer()}`
+  Event metadata: `%{result: :success | :error, error_reason: term()}`
 
   ## Absorbed From
 
@@ -63,14 +96,55 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
 
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintCore.RateLimiter.CircuitBreaker
 
   @base_url "https://api.company-information.service.gov.uk"
   @source_name "uk_companies_house"
   @cache_table :uk_companies_house_cache
-  @cache_ttl 21_600
-  @timeout 15_000
+  @circuit_breaker_table :uk_companies_house_circuit_breaker
+  @default_cache_ttl 21_600
+  @default_timeout 15_000
 
-  # ETS cache management
+  # Circuit breaker defaults
+  @default_circuit_breaker_config %{
+    failure_threshold: 5,
+    timeout: 30_000,
+    recovery_threshold: 3,
+    success_rate_threshold: 0.5
+  }
+
+  # =============================================================================
+  # Configuration Helpers
+  # =============================================================================
+
+  @doc """
+  Get the configured cache TTL in seconds.
+  """
+  @spec cache_ttl() :: pos_integer()
+  def cache_ttl do
+    get_config(:cache_ttl, @default_cache_ttl)
+  end
+
+  @doc """
+  Get the configured request timeout in milliseconds.
+  """
+  @spec timeout() :: pos_integer()
+  def timeout do
+    get_config(:timeout, @default_timeout)
+  end
+
+  defp get_config(key, default) do
+    config = Application.get_env(:prismatic_osint_sources, :uk_companies_house, [])
+
+    case Keyword.get(config, key) do
+      nil -> default
+      value -> value
+    end
+  end
+
+  # =============================================================================
+  # ETS Table Management
+  # =============================================================================
 
   @doc false
   @spec ensure_cache_table() :: :ok
@@ -85,177 +159,385 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
     end
   end
 
-  ## Source Behaviour Implementation
+  @doc false
+  @spec ensure_circuit_breaker_table() :: :ok
+  def ensure_circuit_breaker_table do
+    case :ets.whereis(@circuit_breaker_table) do
+      :undefined ->
+        :ets.new(@circuit_breaker_table, [:set, :public, :named_table, read_concurrency: true])
+        # Initialize circuit breaker
+        cb = CircuitBreaker.new(@default_circuit_breaker_config)
+        :ets.insert(@circuit_breaker_table, {:circuit_breaker, cb})
+        :ok
+
+      _ref ->
+        :ok
+    end
+  end
+
+  @doc """
+  Get the current circuit breaker state.
+  """
+  @spec get_circuit_breaker() :: CircuitBreaker.t()
+  def get_circuit_breaker do
+    ensure_circuit_breaker_table()
+
+    case :ets.lookup(@circuit_breaker_table, :circuit_breaker) do
+      [{:circuit_breaker, cb}] -> cb
+      [] -> CircuitBreaker.new(@default_circuit_breaker_config)
+    end
+  end
+
+  @doc """
+  Update the circuit breaker state.
+  """
+  @spec update_circuit_breaker(CircuitBreaker.t()) :: :ok
+  def update_circuit_breaker(cb) do
+    ensure_circuit_breaker_table()
+    :ets.insert(@circuit_breaker_table, {:circuit_breaker, cb})
+    :ok
+  end
+
+  @doc """
+  Reset the circuit breaker to closed state.
+  """
+  @spec reset_circuit_breaker() :: :ok
+  def reset_circuit_breaker do
+    cb = get_circuit_breaker()
+    update_circuit_breaker(CircuitBreaker.reset(cb))
+  end
+
+  @doc """
+  Get the current circuit breaker status.
+  """
+  @spec circuit_breaker_status() :: map()
+  def circuit_breaker_status do
+    cb = get_circuit_breaker()
+    CircuitBreaker.status(cb)
+  end
+
+  # =============================================================================
+  # Source Behaviour Implementation
+  # =============================================================================
 
   @impl Source
   @spec search(String.t(), keyword()) ::
           {:ok, [Source.search_result()]} | {:error, Source.error_reason()}
   def search(query, opts \\ []) do
+    start_time = System.monotonic_time()
     query = String.trim(query)
 
-    if query == "" do
-      {:error, :empty_query}
-    else
-      case get_api_key() do
-        nil ->
-          {:error, :invalid_credentials}
+    result =
+      cond do
+        query == "" ->
+          {:error, :empty_query}
 
-        api_key ->
-          limit = Keyword.get(opts, :limit, 20)
+        not circuit_breaker_allows_request?() ->
+          {:error, :circuit_open}
 
-          with :ok <- RateLimiter.check_rate_limit(@source_name) do
-            do_search(query, api_key, limit)
+        true ->
+          case get_api_key() do
+            nil ->
+              {:error, :invalid_credentials}
+
+            api_key ->
+              limit = Keyword.get(opts, :limit, 20)
+
+              with :ok <- RateLimiter.check_rate_limit(@source_name) do
+                do_search(query, api_key, limit)
+              end
           end
       end
-    end
+
+    emit_telemetry(:search, result, start_time)
+    record_circuit_breaker_result(result)
+    result
   end
 
   @impl Source
   @spec get_details(String.t(), keyword()) ::
           {:ok, Source.details()} | {:error, Source.error_reason()}
   def get_details(source_id, _opts \\ []) do
+    start_time = System.monotonic_time()
     company_number = String.trim(source_id)
 
-    case get_from_cache(company_number) do
-      {:ok, cached_data} ->
-        Logger.debug("UK Companies House cache hit for: #{company_number}")
-        {:ok, cached_data}
+    result =
+      case get_from_cache(company_number) do
+        {:ok, cached_data} ->
+          Logger.debug("UK Companies House cache hit for: #{company_number}")
+          {:ok, cached_data}
 
-      :miss ->
-        case get_api_key() do
-          nil ->
-            {:error, :invalid_credentials}
+        :miss ->
+          if not circuit_breaker_allows_request?() do
+            {:error, :circuit_open}
+          else
+            case get_api_key() do
+              nil ->
+                {:error, :invalid_credentials}
 
-          api_key ->
-            with :ok <- RateLimiter.check_rate_limit(@source_name) do
-              fetch_and_cache_company(company_number, api_key)
+              api_key ->
+                with :ok <- RateLimiter.check_rate_limit(@source_name) do
+                  fetch_and_cache_company(company_number, api_key)
+                end
             end
-        end
-    end
+          end
+      end
+
+    emit_telemetry(:get_details, result, start_time)
+    record_circuit_breaker_result(result)
+    result
   end
 
   @impl Source
   @spec health_check() :: :ok | {:error, Source.error_reason()}
   def health_check do
-    case get_api_key() do
-      nil ->
-        {:error, :invalid_credentials}
+    start_time = System.monotonic_time()
 
-      api_key ->
-        # Test with a known company number (Google UK Limited)
-        case make_request("/company/08085233", api_key) do
-          {:ok, %{"company_name" => _}} -> :ok
-          {:ok, _} -> :ok
-          {:error, reason} -> {:error, reason}
-        end
-    end
+    result =
+      case get_api_key() do
+        nil ->
+          {:error, :invalid_credentials}
+
+        api_key ->
+          # Test with a known company number (Google UK Limited)
+          case make_request("/company/08085233", api_key) do
+            {:ok, %{"company_name" => _}} -> :ok
+            {:ok, _} -> :ok
+            {:error, reason} -> {:error, reason}
+          end
+      end
+
+    # Emit telemetry for health check
+    emit_telemetry(:health_check, result, start_time)
+    result
   end
 
   @impl Source
   @spec rate_limit_info() :: Source.RateLimitStatus.t()
   def rate_limit_info do
     status = RateLimiter.get_status(@source_name)
+    cb_status = circuit_breaker_status()
 
     if status do
       %Source.RateLimitStatus{
         limit: status.max_tokens,
         remaining: trunc(status.current_tokens),
         reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 300, :second),
-        current_usage: (status.max_tokens - status.current_tokens) / status.max_tokens
+        current_usage: calculate_current_usage(status, cb_status)
       }
     else
       # Default: 600 requests per 5 minutes
       %Source.RateLimitStatus{
         limit: 600,
-        remaining: 600,
+        remaining: if(cb_status.state == :open, do: 0, else: 600),
         reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        current_usage: 0.0
+        current_usage: if(cb_status.state == :open, do: 1.0, else: 0.0)
       }
     end
   end
 
-  ## Public API (UK Companies House-specific functionality)
+  defp calculate_current_usage(status, cb_status) do
+    base_usage = (status.max_tokens - status.current_tokens) / status.max_tokens
+
+    # If circuit is open, report full usage
+    if cb_status.state == :open do
+      1.0
+    else
+      base_usage
+    end
+  end
+
+  # =============================================================================
+  # Public API (UK Companies House-specific functionality)
+  # =============================================================================
 
   @doc """
   Get company officers.
+
+  ## Parameters
+
+  - `company_number` - The UK company number (e.g., "08085233")
+  - `opts` - Optional parameters (reserved for future use)
+
+  ## Returns
+
+  - `{:ok, [map()]}` - List of officer records
+  - `{:error, reason}` - Error details
+
+  ## Example
+
+      {:ok, officers} = CompaniesHouse.get_officers("08085233")
   """
   @spec get_officers(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def get_officers(company_number, _opts \\ []) do
-    case get_api_key() do
-      nil ->
-        {:error, :invalid_credentials}
+    start_time = System.monotonic_time()
 
-      api_key ->
-        with :ok <- RateLimiter.check_rate_limit(@source_name) do
-          case make_request("/company/#{company_number}/officers", api_key) do
-            {:ok, %{"items" => officers}} when is_list(officers) ->
-              {:ok, Enum.map(officers, &format_officer(&1, company_number))}
+    result =
+      if not circuit_breaker_allows_request?() do
+        {:error, :circuit_open}
+      else
+        case get_api_key() do
+          nil ->
+            {:error, :invalid_credentials}
 
-            {:ok, _} ->
-              {:ok, []}
+          api_key ->
+            with :ok <- RateLimiter.check_rate_limit(@source_name) do
+              case make_request("/company/#{company_number}/officers", api_key) do
+                {:ok, %{"items" => officers}} when is_list(officers) ->
+                  {:ok, Enum.map(officers, &format_officer(&1, company_number))}
 
-            {:error, reason} ->
-              {:error, reason}
-          end
+                {:ok, _} ->
+                  {:ok, []}
+
+                {:error, reason} ->
+                  {:error, reason}
+              end
+            end
         end
-    end
+      end
+
+    emit_telemetry(:get_officers, result, start_time)
+    record_circuit_breaker_result(result)
+    result
   end
 
   @doc """
   Get persons with significant control (PSC).
+
+  PSC data shows individuals or entities with significant control over the company,
+  typically those with 25% or more shares/voting rights.
+
+  ## Parameters
+
+  - `company_number` - The UK company number (e.g., "08085233")
+  - `opts` - Optional parameters (reserved for future use)
+
+  ## Returns
+
+  - `{:ok, [map()]}` - List of PSC records
+  - `{:error, reason}` - Error details
+
+  ## Example
+
+      {:ok, pscs} = CompaniesHouse.get_psc("08085233")
   """
   @spec get_psc(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def get_psc(company_number, _opts \\ []) do
-    case get_api_key() do
-      nil ->
-        {:error, :invalid_credentials}
+    start_time = System.monotonic_time()
 
-      api_key ->
-        with :ok <- RateLimiter.check_rate_limit(@source_name) do
-          case make_request(
-                 "/company/#{company_number}/persons-with-significant-control",
-                 api_key
-               ) do
-            {:ok, %{"items" => pscs}} when is_list(pscs) ->
-              {:ok, Enum.map(pscs, &format_psc(&1, company_number))}
+    result =
+      if not circuit_breaker_allows_request?() do
+        {:error, :circuit_open}
+      else
+        case get_api_key() do
+          nil ->
+            {:error, :invalid_credentials}
 
-            {:ok, _} ->
-              {:ok, []}
+          api_key ->
+            with :ok <- RateLimiter.check_rate_limit(@source_name) do
+              case make_request(
+                     "/company/#{company_number}/persons-with-significant-control",
+                     api_key
+                   ) do
+                {:ok, %{"items" => pscs}} when is_list(pscs) ->
+                  {:ok, Enum.map(pscs, &format_psc(&1, company_number))}
 
-            {:error, reason} ->
-              {:error, reason}
-          end
+                {:ok, _} ->
+                  {:ok, []}
+
+                {:error, reason} ->
+                  {:error, reason}
+              end
+            end
         end
-    end
+      end
+
+    emit_telemetry(:get_psc, result, start_time)
+    record_circuit_breaker_result(result)
+    result
   end
 
   @doc """
-  Get filing history.
+  Get company filings (alias for get_filing_history).
+
+  This is the standardized function name for retrieving filing history.
+  Use this for consistency with other OSINT adapters.
+
+  ## Parameters
+
+  - `company_number` - The UK company number (e.g., "08085233")
+  - `opts` - Options
+    - `:limit` - Maximum number of filings to return (default: 25)
+
+  ## Returns
+
+  - `{:ok, [map()]}` - List of filing records
+  - `{:error, reason}` - Error details
+
+  ## Example
+
+      {:ok, filings} = CompaniesHouse.get_filings("08085233", limit: 10)
+  """
+  @spec get_filings(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  def get_filings(company_number, opts \\ []) do
+    get_filing_history(company_number, opts)
+  end
+
+  @doc """
+  Get filing history for a company.
+
+  Returns the company's filing history including annual accounts,
+  confirmation statements, and other statutory filings.
+
+  ## Parameters
+
+  - `company_number` - The UK company number (e.g., "08085233")
+  - `opts` - Options
+    - `:limit` - Maximum number of filings to return (default: 25)
+
+  ## Returns
+
+  - `{:ok, [map()]}` - List of filing records
+  - `{:error, reason}` - Error details
+
+  ## Example
+
+      {:ok, filings} = CompaniesHouse.get_filing_history("08085233", limit: 50)
   """
   @spec get_filing_history(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def get_filing_history(company_number, opts \\ []) do
+    start_time = System.monotonic_time()
     limit = Keyword.get(opts, :limit, 25)
 
-    case get_api_key() do
-      nil ->
-        {:error, :invalid_credentials}
+    result =
+      if not circuit_breaker_allows_request?() do
+        {:error, :circuit_open}
+      else
+        case get_api_key() do
+          nil ->
+            {:error, :invalid_credentials}
 
-      api_key ->
-        with :ok <- RateLimiter.check_rate_limit(@source_name) do
-          endpoint = "/company/#{company_number}/filing-history?items_per_page=#{limit}"
+          api_key ->
+            with :ok <- RateLimiter.check_rate_limit(@source_name) do
+              endpoint = "/company/#{company_number}/filing-history?items_per_page=#{limit}"
 
-          case make_request(endpoint, api_key) do
-            {:ok, %{"items" => filings}} when is_list(filings) ->
-              {:ok, Enum.map(filings, &format_filing(&1, company_number))}
+              case make_request(endpoint, api_key) do
+                {:ok, %{"items" => filings}} when is_list(filings) ->
+                  {:ok, Enum.map(filings, &format_filing(&1, company_number))}
 
-            {:ok, _} ->
-              {:ok, []}
+                {:ok, _} ->
+                  {:ok, []}
 
-            {:error, reason} ->
-              {:error, reason}
-          end
+                {:error, reason} ->
+                  {:error, reason}
+              end
+            end
         end
-    end
+      end
+
+    emit_telemetry(:get_filings, result, start_time)
+    record_circuit_breaker_result(result)
+    result
   end
 
   ## Private Functions - Search
@@ -292,14 +574,21 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
     # UK Companies House uses Basic auth with API key as username, empty password
     auth_header = "Basic " <> Base.encode64(api_key <> ":")
 
+    user_agent =
+      Application.get_env(
+        :prismatic_osint_sources,
+        :uk_companies_house_user_agent,
+        "Prismatic OSINT Platform/1.0 (contact@prismatic.dev)"
+      )
+
     options = [
       url: url,
       headers: [
         {"Authorization", auth_header},
-        {"User-Agent", "Prismatic OSINT Platform/1.0 (contact@prismatic.dev)"},
+        {"User-Agent", user_agent},
         {"Accept", "application/json"}
       ],
-      receive_timeout: @timeout,
+      receive_timeout: timeout(),
       retry: :transient,
       max_retries: 3
     ]
@@ -326,9 +615,22 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
       {:ok, %{status: 429}} ->
         {:error, :rate_limited}
 
+      {:ok, %{status: 500}} ->
+        {:error, :server_error}
+
+      {:ok, %{status: 502}} ->
+        {:error, :bad_gateway}
+
+      {:ok, %{status: 503}} ->
+        {:error, :service_unavailable}
+
       {:ok, %{status: status, body: body}} ->
         Logger.error("UK Companies House API error: status=#{status}")
         {:error, {:api_error, status, inspect(body)}}
+
+      {:error, %{reason: :timeout}} ->
+        Logger.error("UK Companies House request timeout")
+        {:error, :timeout}
 
       {:error, %{reason: reason}} ->
         Logger.error("UK Companies House request failed: #{inspect(reason)}")
@@ -555,7 +857,7 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
   end
 
   defp cache_valid?(cached_at) do
-    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), cached_at) < @cache_ttl
+    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), cached_at) < cache_ttl()
   end
 
   defp fetch_and_cache_company(company_number, api_key) do
@@ -567,6 +869,131 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
 
       {:error, reason} ->
         {:error, reason}
+    end
+  end
+
+  # =============================================================================
+  # Private Functions - Circuit Breaker
+  # =============================================================================
+
+  defp circuit_breaker_allows_request? do
+    cb = get_circuit_breaker()
+    CircuitBreaker.allow_request?(cb)
+  end
+
+  defp record_circuit_breaker_result({:ok, _} = result) do
+    cb = get_circuit_breaker()
+    new_cb = CircuitBreaker.record_result(cb, result)
+    update_circuit_breaker(new_cb)
+  end
+
+  defp record_circuit_breaker_result({:error, :circuit_open}) do
+    # Don't record circuit open errors - they're not actual API failures
+    :ok
+  end
+
+  defp record_circuit_breaker_result({:error, :empty_query}) do
+    # Don't record validation errors
+    :ok
+  end
+
+  defp record_circuit_breaker_result({:error, :invalid_credentials}) do
+    # Don't record credential errors - configuration issue, not service failure
+    :ok
+  end
+
+  defp record_circuit_breaker_result({:error, :rate_limited}) do
+    # Don't record rate limiting - expected behavior, not a failure
+    :ok
+  end
+
+  defp record_circuit_breaker_result({:error, _} = result) do
+    # Record actual service failures
+    cb = get_circuit_breaker()
+    new_cb = CircuitBreaker.record_result(cb, result)
+    update_circuit_breaker(new_cb)
+  end
+
+  defp record_circuit_breaker_result(:ok) do
+    # Health check success
+    cb = get_circuit_breaker()
+    new_cb = CircuitBreaker.record_result(cb, {:ok, :health_check})
+    update_circuit_breaker(new_cb)
+  end
+
+  # =============================================================================
+  # Private Functions - Telemetry
+  # =============================================================================
+
+  defp emit_telemetry(operation, result, start_time) do
+    duration = System.monotonic_time() - start_time
+
+    {status, metadata} =
+      case result do
+        {:ok, results} when is_list(results) ->
+          {:success, %{result_count: length(results)}}
+
+        {:ok, _} ->
+          {:success, %{}}
+
+        :ok ->
+          {:success, %{}}
+
+        {:error, reason} ->
+          {:error, %{error_reason: reason}}
+      end
+
+    :telemetry.execute(
+      [:prismatic, :osint, :uk_companies_house, operation],
+      %{duration: duration},
+      Map.merge(metadata, %{
+        source: @source_name,
+        result: status
+      })
+    )
+  end
+
+  # =============================================================================
+  # Public Utility Functions
+  # =============================================================================
+
+  @doc """
+  Clear the company cache.
+
+  Useful for testing or forcing fresh data retrieval.
+  """
+  @spec clear_cache() :: :ok
+  def clear_cache do
+    ensure_cache_table()
+    :ets.delete_all_objects(@cache_table)
+    :ok
+  end
+
+  @doc """
+  Get cache statistics.
+  """
+  @spec cache_stats() :: map()
+  def cache_stats do
+    ensure_cache_table()
+
+    info = :ets.info(@cache_table)
+
+    %{
+      table: @cache_table,
+      size: info[:size],
+      memory: info[:memory],
+      ttl_seconds: cache_ttl()
+    }
+  end
+
+  @doc """
+  Check if a company number is in cache and valid.
+  """
+  @spec cached?(String.t()) :: boolean()
+  def cached?(company_number) do
+    case get_from_cache(company_number) do
+      {:ok, _} -> true
+      :miss -> false
     end
   end
 end

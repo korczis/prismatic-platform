@@ -472,7 +472,7 @@ defmodule PrismaticWeb.API.CandidatesController do
   defp generate_match_reasons(candidate) do
     reasons = []
 
-    if candidate[:engagement_score] > 0.7 do
+    if Map.get(candidate, :engagement_score, 0) > 0.7 do
       _reasons = reasons ++ ["High engagement with content"]
     end
 
@@ -602,7 +602,7 @@ defmodule PrismaticWeb.API.CandidatesController do
   end
 
   defp calculate_overall_score(profile) do
-    scores = profile[:scores] || %{}
+    scores = Map.get(profile, :scores, %{})
 
     engagement = Map.get(scores, :engagement, 0.5)
     intent = Map.get(scores, :intent, 0.5)
@@ -636,9 +636,9 @@ defmodule PrismaticWeb.API.CandidatesController do
   defp get_enrichment_sources(profile) do
     sources = []
 
-    if profile[:company_data], do: _sources = sources ++ ["company_lookup"]
-    if profile[:email_verified], do: _sources = sources ++ ["email_verification"]
-    if profile[:social_profiles], do: _sources = sources ++ ["social_enrichment"]
+    if Map.get(profile, :company_data), do: _sources = sources ++ ["company_lookup"]
+    if Map.get(profile, :email_verified), do: _sources = sources ++ ["email_verification"]
+    if Map.get(profile, :social_profiles), do: _sources = sources ++ ["social_enrichment"]
 
     sources
   end

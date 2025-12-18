@@ -39,7 +39,7 @@ defmodule PrismaticOsintCore.Bootstrap.Catalog do
   @spec by_category(Types.tool_category()) :: [Types.tool_definition()]
   def by_category(category) do
     all()
-    |> Enum.filter(&(&1[:category] == category))
+    |> Enum.filter(&(Map.get(&1, :category) == category))
   end
 
   @doc """
@@ -47,7 +47,7 @@ defmodule PrismaticOsintCore.Bootstrap.Catalog do
   """
   @spec find(String.t()) :: Types.tool_definition() | nil
   def find(name) do
-    Enum.find(all(), &(&1[:name] == name))
+    Enum.find(all(), &(Map.get(&1, :name) == name))
   end
 
   @doc """
@@ -57,7 +57,7 @@ defmodule PrismaticOsintCore.Bootstrap.Catalog do
   def auto_installable do
     all()
     |> Enum.filter(
-      &(&1[:install_method] in [:github_release, :github_release_zip, :github_release_binary])
+      &(Map.get(&1, :install_method) in [:github_release, :github_release_zip, :github_release_binary])
     )
   end
 
@@ -67,7 +67,7 @@ defmodule PrismaticOsintCore.Bootstrap.Catalog do
   @spec manual_install() :: [Types.tool_definition()]
   def manual_install do
     all()
-    |> Enum.filter(&(&1[:install_method] in [:pip_install, :system, :manual]))
+    |> Enum.filter(&(Map.get(&1, :install_method) in [:pip_install, :system, :manual]))
   end
 
   # ============================================================================
@@ -468,9 +468,9 @@ defmodule PrismaticOsintCore.Bootstrap.Catalog do
     %{
       total: length(tools),
       by_category:
-        tools |> Enum.group_by(& &1[:category]) |> Map.new(fn {k, v} -> {k, length(v)} end),
+        tools |> Enum.group_by(&Map.get(&1, :category)) |> Map.new(fn {k, v} -> {k, length(v)} end),
       by_install_method:
-        tools |> Enum.group_by(& &1[:install_method]) |> Map.new(fn {k, v} -> {k, length(v)} end),
+        tools |> Enum.group_by(&Map.get(&1, :install_method)) |> Map.new(fn {k, v} -> {k, length(v)} end),
       auto_installable: length(auto_installable()),
       manual_required: length(manual_install())
     }

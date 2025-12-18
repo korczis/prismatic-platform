@@ -29,6 +29,8 @@ defmodule PrismaticNabla.Levels.SocialInference do
 
   use PrismaticNabla.Levels.LevelBehaviour
 
+  alias PrismaticNabla.Types.Trait
+
   @impl true
   def level, do: 5
 
@@ -231,14 +233,9 @@ defmodule PrismaticNabla.Levels.SocialInference do
   end
 
   defp infer_agent_traits(agent, beliefs) do
-    # Aggregate belief patterns to infer traits
-    trait_indicators = %{
-      trustworthy: ["reliable", "honest", "dependable", "trust"],
-      intelligent: ["smart", "clever", "wise", "knowledgeable"],
-      aggressive: ["hostile", "angry", "aggressive", "threatening"],
-      cooperative: ["helpful", "collaborative", "supportive", "friendly"],
-      cautious: ["careful", "wary", "hesitant", "skeptical"]
-    }
+    # Aggregate belief patterns to infer traits using centralized Trait module
+    # Focus on social and behavioral traits for agent modeling
+    social_traits = Trait.by_category(:social) ++ Trait.by_category(:behavioral)
 
     belief_text =
       beliefs
@@ -247,7 +244,8 @@ defmodule PrismaticNabla.Levels.SocialInference do
       |> Enum.join(" ")
       |> String.downcase()
 
-    Enum.flat_map(trait_indicators, fn {trait, keywords} ->
+    Enum.flat_map(social_traits, fn trait ->
+      keywords = Trait.indicators(trait)
       matches = Enum.count(keywords, &String.contains?(belief_text, &1))
 
       if matches > 0 do
@@ -255,6 +253,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
           %{
             agent_id: agent.id,
             trait: trait,
+            category: Trait.category(trait),
             confidence: min(1.0, matches * 0.3),
             evidence_count: matches,
             inferred_at: DateTime.utc_now()

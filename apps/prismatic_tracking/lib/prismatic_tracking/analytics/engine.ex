@@ -51,7 +51,7 @@ defmodule PrismaticTracking.Analytics.Engine do
     updated_state = %{
       state
       | sessions_analyzed: state.sessions_analyzed + 1,
-        trackers_detected: state.trackers_detected + (session_data[:tracker_count] || 0)
+        trackers_detected: state.trackers_detected + Map.get(session_data, :tracker_count, 0)
     }
 
     {:noreply, updated_state}

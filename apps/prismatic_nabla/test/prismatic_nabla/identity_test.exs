@@ -129,7 +129,7 @@ defmodule PrismaticNabla.IdentityTest do
 
   describe "validate_request/1 - valid requests" do
     test "accepts analysis request" do
-      request = %{query: "analyze this data with uncertainty"}
+      request = %{query: "analyze this data carefully"}
       assert {:ok, ^request} = Identity.validate_request(request)
     end
 
