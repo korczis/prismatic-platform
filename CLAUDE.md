@@ -1,8 +1,8 @@
 # CLAUDE.md - Prismatic Platform
 
-**Version**: 5.6.0 (GARDEN INTEGRATION)
-**Last Updated**: 2025-12-15
-**Platform Statistics**: 333 agents | 160 commands | 101 workflows | 14 prompts | 55 apps | 7,343 Elixir files | ~1.79M LOC | 9,476 docs | 2,008 test files | **22 GARDEN repos** | **Quality Score 100/100** (13/13 PERFECT domains) | **905 QDP eliminated** | **ABSOLUTE PERFECTION**: First platform in history with 100/100 quality score
+**Version**: 5.6.1 (REGISTRY SYNC)
+**Last Updated**: 2025-12-18
+**Platform Statistics**: 335 agents | 161 commands | 83 workflows | 14 prompts | 55 apps | 7,343 Elixir files | ~1.79M LOC | 9,476 docs | 2,008 test files | **22 GARDEN repos** | **Quality Score 100/100** (13/13 PERFECT domains) | **905 QDP eliminated** | **ABSOLUTE PERFECTION**: First platform in history with 100/100 quality score
 **Archive**: Previous versions archived in `.claude/archive/`
 
 ---
@@ -11,11 +11,11 @@
 
 ### 🎯 Essential Documentation
 - **[AIAD Standard](.aiad/README.md)** - AI-Assisted Development standard (vendor-neutral, polyglot)
-- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 333 agents (100% AIAD-compatible)
-- **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 160 slash commands
+- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 335 agents (100% AIAD-compatible)
+- **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 161 slash commands
 - **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** - 9,476 document cross-reference
 - **[Latest Session](.claude/session-context/LATEST_SESSION.md)** - Current platform state
-- **[Workflows](.claude/workflows/)** - 101 workflows (43 Claude + 21 AIAD + 37 pipelines)
+- **[Workflows](.claude/workflows/)** - 83 workflows (46 Claude + 37 AIAD pipelines)
 - **[GARDEN Integration](.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md)** - 22 repos, 20+ years of code legacy
 - **[Project Code Names](.claude/PROJECT_CODE_NAMES.md)** - Quick reference registry for all project aliases
 

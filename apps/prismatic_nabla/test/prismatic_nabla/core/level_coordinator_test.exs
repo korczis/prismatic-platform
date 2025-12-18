@@ -68,14 +68,14 @@ defmodule PrismaticNabla.Core.LevelCoordinatorTest do
   end
 
   describe "level_modules/0" do
-    test "returns all 14 level modules (0-12 + infinity)" do
+    test "returns all 15 level modules (0-13 + infinity)" do
       modules = LevelCoordinator.level_modules()
 
       assert is_map(modules)
-      assert map_size(modules) == 14
+      assert map_size(modules) == 15
 
-      # Check all integer levels exist
-      for level <- 0..12 do
+      # Check all integer levels exist (0-13)
+      for level <- 0..13 do
         assert Map.has_key?(modules, level)
       end
 
@@ -110,9 +110,10 @@ defmodule PrismaticNabla.Core.LevelCoordinatorTest do
       end
     end
 
-    test "infinity level depends on level 12" do
+    test "infinity level depends on level 13" do
+      # With 15 levels (0-13 + infinity), infinity depends on level 13 (Formal Validation)
       deps = LevelCoordinator.level_dependencies(:infinity)
-      assert deps == [12]
+      assert deps == [13]
     end
 
     test "returns empty list for unknown level" do

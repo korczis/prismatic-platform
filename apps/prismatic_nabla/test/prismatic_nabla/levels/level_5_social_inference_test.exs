@@ -257,9 +257,10 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     end
 
     test "infers aggressive trait from relevant keywords" do
+      # Keywords that trigger :aggressive trait: ["aggressive", "forceful", "assertive", "bold", "competitive"]
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :Bob, predicate: "appears", value: "hostile and threatening"}, confidence: 0.8}
+          %{id: "b1", content: %{subject: :Bob, predicate: "appears", value: "aggressive and forceful"}, confidence: 0.8}
         ]
       }
 
@@ -604,17 +605,24 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "infers multiple traits from rich belief content" do
       agents = [%{id: :Alice, name: "Alice"}]
 
+      # SocialInference only detects social and behavioral traits
+      # Keywords that trigger traits:
+      # :trustworthy (social) - ["reliable", "honest", "dependable", "trust", "faithful", "loyal"]
+      # :cooperative (social) - ["cooperative", "collaborative", "supportive", "friendly", "team"]
+      # :determined (behavioral) - ["determined", "persistent", "committed", "focused", "resolute"]
       beliefs = [
-        %{content: %{subject: :Alice, predicate: "is", value: "honest reliable smart helpful"}}
+        %{content: %{subject: :Alice, predicate: "is", value: "honest reliable cooperative friendly and determined persistent"}}
       ]
 
       traits = SocialInference.infer_traits(agents, beliefs)
 
       trait_types = Enum.map(traits, & &1.trait)
 
+      # Social traits
       assert :trustworthy in trait_types
-      assert :intelligent in trait_types
       assert :cooperative in trait_types
+      # Behavioral trait
+      assert :determined in trait_types
     end
   end
 
