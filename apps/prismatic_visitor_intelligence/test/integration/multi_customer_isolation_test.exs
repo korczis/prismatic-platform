@@ -8,9 +8,8 @@ defmodule PrismaticVisitorIntelligence.Integration.MultiCustomerIsolationTest do
 
   use ExUnit.Case, async: false
   use Phoenix.ConnTest
-  use Phoenix.LiveViewTest
-
-  import Phoenix.LiveViewTest
+  # Note: Phoenix.LiveViewTest.__using__/1 may not be available in umbrella
+  # import Phoenix.LiveViewTest
   import ExUnit.CaptureLog
 
   alias Prismatic.Repo

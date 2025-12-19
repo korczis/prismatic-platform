@@ -5,6 +5,7 @@ defmodule PrismaticVisitorIntelligence.CandidateScorerTest do
   """
 
   use PrismaticVisitorIntelligence.DataCase, async: true
+  import Ecto.Query
   alias PrismaticVisitorIntelligence.CandidateScorer
   alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, VisitorCandidate}
   alias Prismatic.Repo

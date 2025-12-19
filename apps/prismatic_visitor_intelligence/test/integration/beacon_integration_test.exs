@@ -10,6 +10,7 @@ defmodule PrismaticVisitorIntelligence.Integration.BeaconIntegrationTest do
   # use Phoenix.ConnTest # Not available in this app
 
   import ExUnit.CaptureLog
+  import Ecto.Query
 
   alias PrismaticVisitorIntelligence.{
     Ingestion.Endpoint,

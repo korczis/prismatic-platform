@@ -239,6 +239,86 @@ Full API documentation available at:
 - **Data Anonymization**: PII redaction, IP masking options
 - **Audit Logging**: Complete activity audit trail
 
+## Testing Framework
+
+HAWKEYE includes a comprehensive **Multi-Region Testing Framework** for realistic visitor simulation and E2E testing.
+
+### Features
+
+- ✅ **Plugin Architecture**: Extensible region provider system
+- ✅ **6 Journey Types**: high_intent, evaluation, technical_research, casual_browse, job_seeker, quick_check
+- ✅ **5 Location Types**: corporate_office, home_office, mobile, vpn, datacenter
+- ✅ **Role-Based Patterns**: C-level executives browse differently than junior developers
+- ✅ **Expected Outcomes**: Pre-calculated confidence scores for validation
+- ✅ **Mock IP Enrichment**: IPInfo/MaxMind compatible test fixtures
+- ✅ **Real Czech Companies**: 6 production companies (Avast, Productboard, Rohlik, Alza, GoodData, Kentico)
+
+### Quick Start
+
+```elixir
+# Generate test scenario
+alias HawkeyeTest.ScenarioBuilder
+scenario = ScenarioBuilder.avast_cto_high_intent()
+
+# Inspect
+scenario.company.name        # => "Avast Software"
+scenario.person.title        # => "Chief Technology Officer"
+scenario.expected_confidence # => 0.90
+scenario.expected_status     # => :green
+```
+
+### Test Commands
+
+```bash
+# Run all HAWKEYE tests
+mix test --only hawkeye
+
+# E2E tests only
+mix test --only e2e
+
+# Critical scenarios only
+mix test --only critical
+
+# With detailed trace
+mix test test/hawkeye_test_e2e_example_test.exs --trace
+```
+
+### Documentation
+
+- **[Testing Framework Guide](../../docs/hawkeye/TESTING-FRAMEWORK.md)** - Complete usage guide
+- **[Region Addition Guide](../../docs/hawkeye/TESTING-REGIONS.md)** - How to add new regions
+- **[HAWKEYE Documentation](../../docs/hawkeye/README.md)** - Main documentation index
+
+### Test Structure
+
+```
+test/
+├── support/
+│   └── hawkeye_test/
+│       ├── region_provider.ex        # Behaviour (18 callbacks)
+│       ├── region_registry.ex        # Auto-discovery
+│       ├── types.ex                  # 6 core types
+│       ├── scenario_builder.ex       # Scenario composition
+│       ├── regions/
+│       │   └── czech_republic.ex     # Czech provider (6 companies)
+│       └── generators/
+│           ├── visitor_journey_generator.ex
+│           └── ip_simulator.ex
+│
+└── hawkeye_test_e2e_example_test.exs # E2E integration tests
+```
+
+### Adding New Regions
+
+To add a new region (e.g., Slovakia):
+
+1. Create provider module: `test/support/hawkeye_test/regions/slovakia.ex`
+2. Implement 18 callbacks from `HawkeyeTest.RegionProvider` behaviour
+3. Register in `region_registry.ex`
+4. Test with `HawkeyeTest.RegionRegistry.list_regions()`
+
+See [Region Addition Guide](../../docs/hawkeye/TESTING-REGIONS.md) for complete template and instructions.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines.

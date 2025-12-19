@@ -261,13 +261,16 @@ defmodule PrismaticVisitorIntelligence.PipelinePropertyTest do
           non_matching = candidates -- matching_candidates
 
           if length(matching_candidates) > 0 and length(non_matching) > 0 do
+            matching_ids = Enum.map(matching_candidates, fn c -> c.id end)
+            non_matching_ids = Enum.map(non_matching, fn c -> c.id end)
+
             matching_scores = scored
-              |> Enum.filter(&(&1.id in Enum.map(matching_candidates, & &1.id)))
-              |> Enum.map(& &1.match_score)
+              |> Enum.filter(fn s -> s.id in matching_ids end)
+              |> Enum.map(fn s -> s.match_score end)
 
             non_matching_scores = scored
-              |> Enum.filter(&(&1.id in Enum.map(non_matching, & &1.id)))
-              |> Enum.map(& &1.match_score)
+              |> Enum.filter(fn s -> s.id in non_matching_ids end)
+              |> Enum.map(fn s -> s.match_score end)
 
             if length(matching_scores) > 0 and length(non_matching_scores) > 0 do
               avg_matching = Enum.sum(matching_scores) / length(matching_scores)

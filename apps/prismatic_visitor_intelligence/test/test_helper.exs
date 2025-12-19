@@ -17,7 +17,7 @@ Application.ensure_all_started(:mox)
 
 # Load test support files
 Code.require_file("support/mocks.ex", __DIR__)
-Code.require_file("support/test_helpers.exs", __DIR__)
+Code.require_file("support/test_helpers.ex", __DIR__)
 Code.require_file("support/data_case.ex", __DIR__)
 
 # Set up ETS tables for all tests (if helper exists)
