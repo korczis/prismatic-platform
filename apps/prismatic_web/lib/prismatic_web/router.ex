@@ -211,11 +211,11 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :browser
 
-    # Root route - Sleek landing page (public, no navigation)
+    # Root route - HAWKEYE public landing page (Issue #281)
     live_session :landing,
       root_layout: {PrismaticWeb.Layouts, :landing},
       on_mount: [PrismaticWeb.SocialMetaHook] do
-      live "/", Labs.IndexLive, :index
+      live "/", HawkeyeLandingLive, :index
       live "/home", HomeLive, :index
       live "/labs", Labs.IndexLive, :index
       live "/labs/new", Labs.NewLive, :new
@@ -241,6 +241,30 @@ defmodule PrismaticWeb.Router do
       # CER-lite HR Screening - HR departments, compliance officers
       live "/hr-screening", Landing.HrScreeningLive, :index
     end
+
+  end
+
+  # HAWKEYE Authenticated App - Sidebar + Topbar layout (Issues #282-#283)
+  # Protected routes requiring authentication
+  scope "/", PrismaticWeb do
+    pipe_through :authenticated_browser
+
+    live_session :hawkeye_app,
+      root_layout: {PrismaticWeb.Layouts, :root},
+      layout: {PrismaticWeb.Layouts, :hawkeye_app} do
+      live "/hawkeye/dashboard", HawkeyeDashboardLive, :index
+      live "/hawkeye/person", HawkeyePersonLive, :index
+      live "/hawkeye/company", HawkeyeCompanyLive, :index
+      live "/hawkeye/exports", HawkeyeExportsLive, :index
+      live "/hawkeye/alerts", HawkeyeAlertsLive, :index
+      live "/hawkeye/integrations", HawkeyeIntegrationsLive, :index
+      live "/hawkeye/script", HawkeyeScriptLive, :index
+      live "/hawkeye/support", HawkeyeSupportLive, :index
+    end
+  end
+
+  scope "/", PrismaticWeb do
+    pipe_through :browser
 
     # Investigation Platform (Slack-like OSINT interface with top navbar)
     # Uses full-width layout to accommodate fixed sidebar
