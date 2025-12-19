@@ -252,6 +252,7 @@ defmodule PrismaticWeb.Router do
     live_session :hawkeye_app,
       root_layout: {PrismaticWeb.Layouts, :root},
       layout: {PrismaticWeb.Layouts, :hawkeye_app} do
+      live "/hawkeye/onboarding", HawkeyeOnboardingLive, :index
       live "/hawkeye/dashboard", HawkeyeDashboardLive, :index
       live "/hawkeye/person", HawkeyePersonLive, :index
       live "/hawkeye/company", HawkeyeCompanyLive, :index
