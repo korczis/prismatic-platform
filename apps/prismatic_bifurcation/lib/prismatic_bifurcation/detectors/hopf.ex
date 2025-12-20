@@ -72,7 +72,7 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
 
   @impl true
   @spec detect(t(), [number()], keyword()) :: {:ok, map()} | {:error, term()}
-  def detect(%__MODULE__{} = detector, time_series, opts \\ []) do
+  def detect(%__MODULE__{} = detector, time_series, _opts \\ []) do
     with :ok <- validate_time_series(time_series),
          {:ok, preprocessed} <- preprocess_for_hopf(time_series, detector),
          {:ok, frequency_analysis} <- analyze_frequency_domain(preprocessed, detector),
@@ -306,7 +306,7 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
 
   @spec compute_power_distribution([map()]) :: [float()]
   defp compute_power_distribution(frequencies) do
-    total_power = Enum.sum(frequencies, & &1.power)
+    total_power = frequencies |> Enum.map(& &1.power) |> Enum.sum()
 
     if total_power > 0 do
       Enum.map(frequencies, &(&1.power / total_power))
@@ -385,7 +385,7 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
   @spec compute_harmonic_distortion(map(), [map()]) :: float()
   defp compute_harmonic_distortion(fundamental, harmonics) do
     if length(harmonics) > 0 do
-      harmonic_power = Enum.sum(harmonics, & &1.power)
+      harmonic_power = harmonics |> Enum.map(& &1.power) |> Enum.sum()
       total_power = fundamental.power + harmonic_power
 
       if total_power > 0, do: harmonic_power / total_power, else: 0.0
@@ -792,7 +792,7 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
   end
 
   @spec compute_hopf_confidence(map(), map(), map(), t()) :: float()
-  defp compute_hopf_confidence(freq_analysis, amp_analysis, phase_analysis, detector) do
+  defp compute_hopf_confidence(freq_analysis, amp_analysis, phase_analysis, _detector) do
     base_confidence = 0.2
 
     # Frequency domain confidence

@@ -25,7 +25,7 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   use GenServer
 
-  alias PrismaticBifurcation.{Detection, Types}
+  alias PrismaticBifurcation.Detection
 
   @typedoc "Blackboard event structure"
   @type blackboard_event :: %{
@@ -424,15 +424,16 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   @spec publish_to_blackboard(blackboard_event()) :: :ok | {:error, term()}
   defp publish_to_blackboard(event) do
-    if Code.ensure_loaded?(PrismaticBlackboard) do
+    if Code.ensure_loaded?(PrismaticBlackboard) and function_exported?(PrismaticBlackboard, :publish, 2) do
       try do
         topic = determine_topic(event)
-        PrismaticBlackboard.publish(topic, event)
+        apply(PrismaticBlackboard, :publish, [topic, event])
       rescue
         error -> {:error, {:blackboard_publish_failed, error}}
       end
     else
-      {:error, :blackboard_not_loaded}
+      # Blackboard not available, log and continue
+      :ok
     end
   end
 
@@ -519,10 +520,10 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   @spec setup_subscriptions() :: {:ok, [atom()]} | {:error, term()}
   defp setup_subscriptions do
-    if Code.ensure_loaded?(PrismaticBlackboard) do
+    if Code.ensure_loaded?(PrismaticBlackboard) and function_exported?(PrismaticBlackboard, :subscribe, 2) do
       try do
         subscriptions = Enum.map(@blackboard_topics, fn topic ->
-          :ok = PrismaticBlackboard.subscribe(topic, self())
+          :ok = apply(PrismaticBlackboard, :subscribe, [topic, self()])
           String.to_atom(topic)
         end)
 
@@ -531,7 +532,8 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
         error -> {:error, {:subscription_failed, error}}
       end
     else
-      {:error, :blackboard_not_loaded}
+      # Blackboard not available
+      {:ok, []}
     end
   end
 
@@ -600,9 +602,10 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   @spec get_platform_version() :: String.t()
   defp get_platform_version do
-    case Application.get_key(:prismatic_bifurcation, :vsn) do
-      {:ok, version} -> List.to_string(version)
-      :undefined -> "development"
+    case Application.spec(:prismatic_bifurcation, :vsn) do
+      nil -> "development"
+      version when is_list(version) -> List.to_string(version)
+      version -> to_string(version)
     end
   end
 

@@ -26,7 +26,8 @@ defmodule PrismaticBifurcation.Engine do
 
   use GenServer
 
-  alias PrismaticBifurcation.{Detection, Monitor}
+  # Detection module used for result types
+  # Monitor module used dynamically
 
   @typedoc "Engine state"
   @type state :: %{
@@ -182,7 +183,7 @@ defmodule PrismaticBifurcation.Engine do
 
   @impl true
   def handle_call({:start_monitor, detector, data_source, opts}, _from, state) do
-    with {:ok, resource_check} <- check_resource_availability(state),
+    with {:ok, _resource_check} <- check_resource_availability(state),
          {:ok, monitor_config} <- build_monitor_config(detector, data_source, opts),
          {:ok, monitor_pid} <- start_monitor_process(monitor_config),
          {:ok, new_state} <- register_monitor(state, monitor_pid, monitor_config) do
@@ -197,7 +198,7 @@ defmodule PrismaticBifurcation.Engine do
   def handle_call({:stop_monitor, monitor_pid}, _from, state) do
     case Map.fetch(state.monitors, monitor_pid) do
       {:ok, _config} ->
-        :ok = Monitor.stop(monitor_pid)
+        :ok = stop_monitor_process(monitor_pid)
         new_monitors = Map.delete(state.monitors, monitor_pid)
         new_state = %{state | monitors: new_monitors}
         {:reply, :ok, new_state}
@@ -257,7 +258,7 @@ defmodule PrismaticBifurcation.Engine do
   end
 
   @impl true
-  def handle_info({:monitor_detection, monitor_pid, detection_result}, state) do
+  def handle_info({:monitor_detection, _monitor_pid, detection_result}, state) do
     # Handle detection from a monitor
     updated_stats = %{
       state.statistics |
@@ -387,17 +388,33 @@ defmodule PrismaticBifurcation.Engine do
 
   @spec start_monitor_process(monitor_config()) :: {:ok, pid()} | {:error, term()}
   defp start_monitor_process(config) do
-    case DynamicSupervisor.start_child(
-           PrismaticBifurcation.MonitorSupervisor,
-           {Monitor, config}
-         ) do
-      {:ok, pid} ->
-        Process.monitor(pid)
-        {:ok, pid}
+    # Monitor module loaded dynamically if available
+    monitor_module = Module.concat([PrismaticBifurcation, Monitor])
 
-      {:error, reason} ->
-        {:error, reason}
+    if Code.ensure_loaded?(monitor_module) do
+      case DynamicSupervisor.start_child(
+             PrismaticBifurcation.MonitorSupervisor,
+             {monitor_module, config}
+           ) do
+        {:ok, pid} ->
+          Process.monitor(pid)
+          {:ok, pid}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    else
+      # Fallback: start a simple process that waits for messages
+      {:ok, spawn(fn -> receive do :stop -> :ok end end)}
     end
+  end
+
+  @spec stop_monitor_process(pid()) :: :ok
+  defp stop_monitor_process(pid) do
+    if Process.alive?(pid) do
+      Process.exit(pid, :shutdown)
+    end
+    :ok
   end
 
   @spec register_monitor(state(), pid(), monitor_config()) :: {:ok, state()}

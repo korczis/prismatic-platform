@@ -128,7 +128,7 @@ defmodule PrismaticBifurcation.State do
 
   """
   @spec analyze_stability(t()) :: {:ok, stability_metric()} | {:error, term()}
-  def analyze_stability(%__MODULE__{stability_cache: cached} = state) when not is_nil(cached) do
+  def analyze_stability(%__MODULE__{stability_cache: cached} = _state) when not is_nil(cached) do
     {:ok, cached}
   end
 
@@ -148,7 +148,7 @@ defmodule PrismaticBifurcation.State do
       }
 
       # Cache the result
-      updated_state = %{state | stability_cache: stability}
+      _updated_state = %{state | stability_cache: stability}
       {:ok, stability}
     rescue
       error -> {:error, {:stability_analysis_failed, error}}
@@ -250,8 +250,8 @@ defmodule PrismaticBifurcation.State do
     n = length(vars_list)
 
     # Create identity matrix as placeholder
-    for i <- 0..(n-1) do
-      for j <- 0..(n-1) do
+    for i <- 0..(n - 1) do
+      for j <- 0..(n - 1) do
         if i == j, do: -0.1, else: 0.0
       end
     end
@@ -339,10 +339,33 @@ defmodule PrismaticBifurcation.State do
     # Check for eigenvalues close to imaginary axis
     eigenvalues
     |> Enum.any?(fn eigenval ->
-      real_part = Complex.real(eigenval)
-      abs(real_part) < 1.0e-6 and abs(Complex.imaginary(eigenval)) > 1.0e-6
+      real_part = get_real_part(eigenval)
+      abs(real_part) < 1.0e-6 and abs(get_imaginary_part(eigenval)) > 1.0e-6
     end)
   end
+
+  @spec get_real_part(complex()) :: float()
+  defp get_real_part({real, _imag}) when is_number(real), do: real
+  defp get_real_part(val) when is_number(val), do: val
+  defp get_real_part(val) when is_struct(val) do
+    cond do
+      function_exported?(Complex, :real, 1) -> apply(Complex, :real, [val])
+      true -> 0.0
+    end
+  end
+  defp get_real_part(_), do: 0.0
+
+  @spec get_imaginary_part(complex()) :: float()
+  defp get_imaginary_part({_real, imag}) when is_number(imag), do: imag
+  defp get_imaginary_part(val) when is_number(val), do: 0.0
+  defp get_imaginary_part(val) when is_struct(val) do
+    cond do
+      function_exported?(Complex, :imag, 1) -> apply(Complex, :imag, [val])
+      function_exported?(Complex, :imaginary, 1) -> apply(Complex, :imaginary, [val])
+      true -> 0.0
+    end
+  end
+  defp get_imaginary_part(_), do: 0.0
 
   @spec rapid_parameter_change?(t()) :: boolean()
   defp rapid_parameter_change?(%__MODULE__{gradient_cache: nil}), do: false

@@ -24,8 +24,6 @@ defmodule PrismaticBifurcation.Attractor do
 
   """
 
-  alias PrismaticBifurcation.State
-
   @type point :: %{atom() => number()}
   @type trajectory :: [point()]
 
@@ -141,7 +139,7 @@ defmodule PrismaticBifurcation.Attractor do
 
   """
   @spec basin_size(t(), keyword()) :: float()
-  def basin_size(%__MODULE__{} = attractor, opts \\ []) do
+  def basin_size(%__MODULE__{} = attractor, _opts \\ []) do
     attractor.info.basin_metrics.estimated_size
   end
 
@@ -276,7 +274,7 @@ defmodule PrismaticBifurcation.Attractor do
     trajectory
     |> Enum.take(length(trajectory) - (dimension - 1) * delay)
     |> Enum.with_index()
-    |> Enum.map(fn {point, i} ->
+    |> Enum.map(fn {_point, i} ->
       embedded_point =
         for j <- 0..(dimension - 1), into: %{} do
           key = :"x#{j}"
@@ -358,7 +356,7 @@ defmodule PrismaticBifurcation.Attractor do
   defp analyze_periodicity(trajectory) do
     # Simplified periodicity detection using autocorrelation
     # In production, this would use FFT and proper period detection
-    length = length(trajectory)
+    _length = length(trajectory)
 
     case detect_period(trajectory) do
       nil -> %{period: nil, is_periodic: false}
@@ -367,7 +365,7 @@ defmodule PrismaticBifurcation.Attractor do
   end
 
   @spec detect_period(trajectory()) :: pos_integer() | nil
-  defp detect_period(trajectory) do
+  defp detect_period(_trajectory) do
     # Placeholder period detection
     # Real implementation would use proper signal analysis
     nil

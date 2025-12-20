@@ -129,7 +129,7 @@ defmodule PrismaticBifurcation.Alerting do
   @spec assess_risk(Detection.result(), keyword()) :: risk_assessment()
   def assess_risk(detection_result, opts \\ []) do
     system_context = Keyword.get(opts, :system_context, %{})
-    risk_weights = Keyword.get(opts, :risk_weights, %{})
+    _risk_weights = Keyword.get(opts, :risk_weights, %{})
     time_horizon = Keyword.get(opts, :time_horizon, 3600)
 
     # Calculate base risk score

@@ -1,0 +1,6 @@
+-- A simple theorem for integration testing
+
+theorem add_comm (a b : Nat) : a + b = b + a := by
+  induction a with
+  | zero => rw [Nat.zero_add, Nat.add_zero]
+  | succ n ih => rw [Nat.succ_add, ih, Nat.add_succ]

@@ -32,7 +32,7 @@ defmodule PrismaticBifurcation.Epistemic do
 
   """
 
-  alias PrismaticBifurcation.{Types, State}
+  alias PrismaticBifurcation.State
 
   @typedoc "Interpretation framework"
   @type interpretation :: %{
@@ -102,7 +102,7 @@ defmodule PrismaticBifurcation.Epistemic do
     {:ok, transition_analysis()} | {:error, term()}
   def analyze_shift(old_interp, new_interp, bifurcation_data, opts \\ []) do
     try do
-      confidence_threshold = Keyword.get(opts, :confidence_threshold, 0.3)
+      _confidence_threshold = Keyword.get(opts, :confidence_threshold, 0.3)
       narrative_threshold = Keyword.get(opts, :narrative_similarity_threshold, 0.5)
 
       # Analyze confidence change
@@ -362,7 +362,7 @@ defmodule PrismaticBifurcation.Epistemic do
   end
 
   defp analyze_confidence_trajectory(trajectory) do
-    confidences = Enum.map(trajectory, & &1.confidence)
+    _confidences = Enum.map(trajectory, & &1.confidence)
 
     # Find maximum drop between consecutive points
     drops = trajectory

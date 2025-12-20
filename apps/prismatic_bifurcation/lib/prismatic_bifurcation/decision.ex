@@ -33,7 +33,7 @@ defmodule PrismaticBifurcation.Decision do
 
   """
 
-  alias PrismaticBifurcation.{State, Types}
+  alias PrismaticBifurcation.State
 
   @typedoc "Single decision point"
   @type decision_point :: %{

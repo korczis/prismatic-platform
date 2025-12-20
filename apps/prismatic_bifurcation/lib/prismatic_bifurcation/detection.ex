@@ -38,7 +38,7 @@ defmodule PrismaticBifurcation.Detection do
 
   """
 
-  alias PrismaticBifurcation.{State, Types, Attractor}
+  alias PrismaticBifurcation.Types
 
   @typedoc "Detection result from any detector"
   @type result :: %{
@@ -416,7 +416,7 @@ defmodule PrismaticBifurcation.Detection do
   end
 
   @spec detect_specific_weak_signal([number()], atom(), atom()) :: weak_signal()
-  defp detect_specific_weak_signal(time_series, :critical_slowing_down, sensitivity) do
+  defp detect_specific_weak_signal(time_series, :critical_slowing_down, _sensitivity) do
     # Detect critical slowing down
     autocorr = compute_lag1_autocorrelation(time_series)
     strength = autocorr - 0.5  # Baseline autocorrelation
@@ -430,7 +430,7 @@ defmodule PrismaticBifurcation.Detection do
     }
   end
 
-  defp detect_specific_weak_signal(time_series, :increased_variance, sensitivity) do
+  defp detect_specific_weak_signal(time_series, :increased_variance, _sensitivity) do
     # Detect increasing variance
     variance = compute_variance(time_series)
     baseline_variance = 0.5  # Would be computed from historical data
@@ -461,7 +461,7 @@ defmodule PrismaticBifurcation.Detection do
   defp compute_lag1_autocorrelation(series) when length(series) < 3, do: 0.0
   defp compute_lag1_autocorrelation(series) do
     pairs = Enum.zip(series, Enum.drop(series, 1))
-    n = length(pairs)
+    _n = length(pairs)
 
     mean = Enum.sum(series) / length(series)
 
