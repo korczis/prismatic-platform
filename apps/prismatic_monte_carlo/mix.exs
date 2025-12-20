@@ -36,9 +36,18 @@ defmodule PrismaticMonteCarlo.MixProject do
       {:phoenix_pubsub, "~> 2.1"},
       {:jason, "~> 1.4"},
 
+      # Tensor/GPU acceleration (optional)
+      {:nx, "~> 0.7", optional: true},
+      {:exla, "~> 0.7", optional: true},
+      {:axon, "~> 0.6", optional: true},
+
       # Testing
       {:stream_data, "~> 1.0", only: [:dev, :test]},
-      {:excoveralls, "~> 0.18", only: :test}
+      {:excoveralls, "~> 0.18", only: :test},
+
+      # Benchmarking
+      {:benchee, "~> 1.0", only: [:dev, :test]},
+      {:benchee_html, "~> 1.0", only: [:dev, :test]}
     ]
   end
 end

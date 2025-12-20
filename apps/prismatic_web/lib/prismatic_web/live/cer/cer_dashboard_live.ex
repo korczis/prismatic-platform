@@ -168,18 +168,48 @@ defmodule PrismaticWeb.CerDashboardLive do
   def handle_event("show_vetting_detail", %{"vetting_id" => vetting_id}, socket) do
     Logger.info("🔍 Attempting to show vetting detail for ID: #{vetting_id}")
 
-    # ARCHER SUPREME: Back to async loading but with bulletproof error handling
-    socket =
-      socket
-      |> assign(:vetting_loading, true)
-      |> assign(:show_vetting_modal, true)
-      |> assign(:selected_vetting, nil)
-      |> assign(:vetting_error, nil)
-      |> assign(:last_vetting_id, vetting_id)
+    # P0-3 FIX: Check existence BEFORE opening modal to prevent ghost VET hangs
+    case PrismaticCer.Vetting.get_vetting_by_id(vetting_id) do
+      {:ok, vetting} ->
+        # VET exists, show modal immediately with data (no async needed)
+        Logger.info("✅ VET found: #{vetting_id}")
 
-    send(self(), {:load_vetting_detail, vetting_id})
+        socket =
+          socket
+          |> assign(:vetting_loading, false)
+          |> assign(:show_vetting_modal, true)
+          |> assign(:selected_vetting, vetting)
+          |> assign(:vetting_error, nil)
+          |> assign(:last_vetting_id, vetting_id)
 
-    {:noreply, socket}
+        {:noreply, socket}
+
+      {:error, :not_found} ->
+        # VET doesn't exist - show flash error, DON'T open modal
+        Logger.warning("⚠️  Ghost VET blocked - ID does not exist: #{vetting_id}")
+
+        socket =
+          socket
+          |> put_flash(:error, "Vetting case #{vetting_id} not found")
+          |> assign(:show_vetting_modal, false)
+          |> assign(:vetting_error, nil)
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        # Other error - show modal with error message
+        Logger.error("❌ Error checking VET #{vetting_id}: #{inspect(reason)}")
+
+        socket =
+          socket
+          |> assign(:vetting_loading, false)
+          |> assign(:show_vetting_modal, true)
+          |> assign(:selected_vetting, nil)
+          |> assign(:vetting_error, "Unable to load vetting details: #{inspect(reason)}")
+          |> put_flash(:error, "Error loading vetting details")
+
+        {:noreply, socket}
+    end
   end
 
   @impl true
@@ -554,6 +584,7 @@ defmodule PrismaticWeb.CerDashboardLive do
   defp load_tab_data(socket, "vetting") do
     # ARCHER SUPREME FIX v2: Use ATOM comparison (audit_type is Ecto.Enum stored as atom)
     # Bug was: comparing atom :supplier_vetting with string "supplier_vetting" = never matches!
+    # P0-3 FIX: Added defensive filtering to exclude non-existent VETs from display
     vettings =
       try do
         [limit: 100, order_by: :inserted_at]
@@ -561,6 +592,8 @@ defmodule PrismaticWeb.CerDashboardLive do
         # ATOM comparison!
         |> Enum.filter(&(&1.audit_type == :supplier_vetting))
         |> Enum.map(&convert_report_to_vetting/1)
+        # P0-3: Defensive filter - only show VETs that actually exist in database
+        |> filter_existing_vettings()
       rescue
         _ -> []
       end
@@ -599,6 +632,25 @@ defmodule PrismaticWeb.CerDashboardLive do
       audit_type: report.audit_type,
       depth: report.depth
     }
+  end
+
+  # P0-3 FIX: Filter out VETs that don't actually exist in database
+  # Prevents ghost VET IDs from appearing in the list and being clicked
+  defp filter_existing_vettings(vettings) do
+    Enum.filter(vettings, fn vetting ->
+      case PrismaticCer.Vetting.get_vetting_by_id(vetting.id) do
+        {:ok, _} ->
+          true
+
+        {:error, :not_found} ->
+          Logger.warning("⚠️  Filtering out ghost VET from display: #{vetting.id}")
+          false
+
+        {:error, _reason} ->
+          # Keep it if we get an error other than not_found (could be temporary)
+          true
+      end
+    end)
   end
 
   defp default_metrics do

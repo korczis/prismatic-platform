@@ -1,0 +1,71 @@
+{
+  "name": "prismatic-marketplace",
+  "version": "1.0.0",
+  "description": "Official Prismatic Platform Plugin Marketplace - Enterprise AI development tools",
+  "owner": {
+    "name": "Prismatic Platform Team",
+    "email": "marketplace@prismatic.dev",
+    "url": "https://prismatic.dev"
+  },
+  "homepage": "https://prismatic.dev/marketplace",
+  "plugins": [
+    {
+      "name": "prismatic-aiad",
+      "source": "../.claude-plugin",
+      "description": "Full AIAD integration - 335 agents, 161 commands, quality gates",
+      "version": "1.0.0",
+      "tags": ["aiad", "elixir", "quality", "enterprise"],
+      "featured": true
+    },
+    {
+      "name": "prismatic-osint",
+      "source": "./plugins/osint",
+      "description": "OSINT and intelligence operations toolkit",
+      "version": "1.0.0",
+      "tags": ["osint", "intelligence", "security"]
+    },
+    {
+      "name": "prismatic-quality",
+      "source": "./plugins/quality",
+      "description": "Quality gates and debt elimination tools",
+      "version": "1.0.0",
+      "tags": ["quality", "credo", "dialyzer"]
+    },
+    {
+      "name": "prismatic-garden",
+      "source": "./plugins/garden",
+      "description": "GARDEN legacy code cultivation tools",
+      "version": "1.0.0",
+      "tags": ["garden", "legacy", "migration"]
+    },
+    {
+      "name": "prismatic-military",
+      "source": "./plugins/military",
+      "description": "Military-grade operations (ghost-recon, delta-force, navy-seal)",
+      "version": "1.0.0",
+      "tags": ["military", "operations", "tactical"]
+    }
+  ],
+  "categories": [
+    {
+      "id": "core",
+      "name": "Core Tools",
+      "description": "Essential Prismatic platform tools"
+    },
+    {
+      "id": "intelligence",
+      "name": "Intelligence",
+      "description": "OSINT and investigation tools"
+    },
+    {
+      "id": "quality",
+      "name": "Quality",
+      "description": "Code quality and enforcement"
+    },
+    {
+      "id": "operations",
+      "name": "Operations",
+      "description": "DevOps and deployment tools"
+    }
+  ]
+}

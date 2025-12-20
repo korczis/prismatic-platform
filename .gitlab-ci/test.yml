@@ -15,6 +15,8 @@
     - .services_database
   before_script:
     - apk add --no-cache git build-base postgresql-client
+    - curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- --default-toolchain leanprover/lean4:nightly -y
+    - source $HOME/.elan/env
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - mix deps.get

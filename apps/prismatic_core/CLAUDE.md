@@ -159,25 +159,100 @@ end
 
 #### 5. Monte Carlo Engine (`PrismaticCore.MonteCarlo`)
 
-High-performance probabilistic simulation engine for risk analysis and uncertainty quantification:
+High-performance probabilistic simulation engine for risk analysis and uncertainty quantification. This module provides a unified interface to `PrismaticMonteCarlo` for convenience within the prismatic_core context.
 
-**Distribution Sampling:**
+##### 5.1 Complete Distribution Catalog (25 Distributions)
+
+**Continuous Distributions (15):**
+| Distribution | Parameters | Description |
+|--------------|-----------|-------------|
+| `uniform` | `min`, `max` | Uniform distribution over [min, max] |
+| `normal` | `mean`, `std` | Gaussian/Normal distribution |
+| `exponential` | `rate` | Exponential distribution (memoryless) |
+| `gamma` | `shape`, `scale` | Gamma distribution (shape k, scale theta) |
+| `beta` | `alpha`, `beta` | Beta distribution on [0, 1] |
+| `log_normal` | `mu`, `sigma` | Log-normal distribution (exp of normal) |
+| `weibull` | `shape`, `scale` | Weibull distribution (reliability analysis) |
+| `cauchy` | `location`, `scale` | Heavy-tailed, no mean |
+| `pareto` | `scale`, `shape` | Power-law tail distribution |
+| `chi_squared` | `df` | Chi-squared with degrees of freedom |
+| `student_t` | `df` | Student's t-distribution |
+| `f_distribution` | `df1`, `df2` | F-distribution (two df params) |
+| `triangular` | `min`, `mode`, `max` | Triangular with peak at mode |
+| `laplace` | `location`, `scale` | Double exponential distribution |
+| `gumbel` | `location`, `scale` | Extreme value modeling |
+
+**Discrete Distributions (7):**
+| Distribution | Parameters | Description |
+|--------------|-----------|-------------|
+| `bernoulli` | `p` | Single trial (0 or 1) |
+| `binomial` | `n`, `p` | n trials, success probability p |
+| `poisson` | `lambda` | Count events in interval |
+| `geometric` | `p` | Trials until first success |
+| `negative_binomial` | `r`, `p` | Trials until r successes |
+| `hypergeometric` | `population`, `successes`, `draws` | Sampling without replacement |
+| `zipf` | `s`, `n` | Power-law rank distribution |
+
+**Multivariate Distributions (2):**
+| Distribution | Parameters | Description |
+|--------------|-----------|-------------|
+| `multinomial` | `n`, `probs` | Multi-category trials |
+| `dirichlet` | `alpha` | Distribution over probability vectors |
+
+**Circular Distributions (1):**
+| Distribution | Parameters | Description |
+|--------------|-----------|-------------|
+| `von_mises` | `mu`, `kappa` | Directional/circular data |
+
+##### 5.2 Distribution Sampling
+
 ```elixir
 alias PrismaticCore.MonteCarlo
 
-# Single samples
+# Single samples from any distribution
 MonteCarlo.sample(:uniform, min: 0, max: 100)
 MonteCarlo.sample(:normal, mean: 100, std: 15)
 MonteCarlo.sample(:beta, alpha: 2, beta: 5)
-MonteCarlo.sample(:exponential, lambda: 0.1)
+MonteCarlo.sample(:exponential, rate: 0.1)
 MonteCarlo.sample(:poisson, lambda: 5)
 MonteCarlo.sample(:bernoulli, p: 0.7)
+MonteCarlo.sample(:triangular, min: 0, mode: 50, max: 100)
+MonteCarlo.sample(:gamma, shape: 2, scale: 1.5)
+MonteCarlo.sample(:weibull, shape: 2, scale: 10)
+MonteCarlo.sample(:cauchy, location: 0, scale: 1)
+MonteCarlo.sample(:pareto, scale: 1, shape: 2)
+MonteCarlo.sample(:chi_squared, df: 5)
+MonteCarlo.sample(:student_t, df: 10)
+MonteCarlo.sample(:laplace, location: 0, scale: 1)
+MonteCarlo.sample(:gumbel, location: 0, scale: 1)
+MonteCarlo.sample(:von_mises, mu: 0, kappa: 2)
 
-# Batch sampling
+# Batch sampling (efficient for large sample sizes)
 samples = MonteCarlo.sample_n(:normal, 10_000, mean: 0, std: 1)
 ```
 
-**Monte Carlo Simulation:**
+##### 5.3 Statistical Functions
+
+```elixir
+# Compute comprehensive statistics on samples
+stats = MonteCarlo.compute_statistics(samples)
+stats.mean           # Arithmetic mean
+stats.std_dev        # Standard deviation
+stats.variance       # Sample variance
+stats.min            # Minimum value
+stats.max            # Maximum value
+stats.median         # 50th percentile
+stats.percentile_5   # 5th percentile
+stats.percentile_25  # 25th percentile (Q1)
+stats.percentile_75  # 75th percentile (Q3)
+stats.percentile_95  # 95th percentile
+stats.skewness       # Distribution skewness
+stats.kurtosis       # Distribution kurtosis
+stats.count          # Sample count
+```
+
+##### 5.4 Monte Carlo Simulation
+
 ```elixir
 # Define simulation function
 simulation_fn = fn iteration, params ->
@@ -194,33 +269,48 @@ end
 )
 
 # Access statistics
-result.statistics.mean
+result.samples            # Raw sample data
+result.statistics.mean    # Expected value
+result.statistics.std_dev # Volatility
 result.statistics.percentile_95
+result.execution_time_ms  # Performance tracking
 ```
 
-**Risk Metrics:**
+##### 5.5 Risk Metrics
+
 ```elixir
 samples = MonteCarlo.sample_n(:normal, 10_000, mean: 0, std: 0.2)
 
-# Value at Risk (5% worst case)
+# Value at Risk (worst case at confidence level)
 var_95 = MonteCarlo.value_at_risk(samples, 0.95)
+var_99 = MonteCarlo.value_at_risk(samples, 0.99)
 
-# Expected Shortfall / CVaR
+# Expected Shortfall / Conditional VaR (average of tail losses)
 cvar_95 = MonteCarlo.expected_shortfall(samples, 0.95)
+
+# Sharpe Ratio (risk-adjusted returns)
+sharpe = MonteCarlo.sharpe_ratio(samples, risk_free_rate: 0.02)
 ```
 
-**Convergence Detection:**
+##### 5.6 Convergence Detection
+
 ```elixir
 {:ok, result} = MonteCarlo.simulate_until_converged(
   simulation_fn,
   params,
-  convergence_threshold: 0.01,
+  convergence_threshold: 0.01,  # 1% relative change threshold
   min_iterations: 100,
-  max_iterations: 100_000
+  max_iterations: 100_000,
+  check_interval: 1000
 )
+
+result.converged              # true/false
+result.iterations_to_converge # Actual iterations used
+result.final_std_error        # Standard error at convergence
 ```
 
-**Sensitivity Analysis:**
+##### 5.7 Sensitivity Analysis
+
 ```elixir
 {:ok, results} = MonteCarlo.sensitivity_analysis(
   simulation_fn,
@@ -229,13 +319,63 @@ cvar_95 = MonteCarlo.expected_shortfall(samples, 0.95)
   [0.1, 0.15, 0.2, 0.25, 0.3],
   iterations: 5_000
 )
+
+# Results include statistics for each parameter value
+Enum.each(results, fn r ->
+  IO.puts("Vol: #{r.param_value}, Mean: #{r.statistics.mean}")
+end)
 ```
 
-**Streaming Simulations:**
+##### 5.8 Flow-Based Parallel Processing
+
+```elixir
+alias PrismaticCore.MonteCarlo.Flow, as: MCFlow
+
+# Parallel simulation with optimal core utilization
+{:ok, result} = MCFlow.simulate(
+  simulation_fn,
+  params,
+  iterations: 1_000_000,
+  stages: System.schedulers_online(),
+  max_demand: 1000
+)
+
+# Windowed simulation for periodic statistics
+{:ok, windows} = MCFlow.windowed_simulate(
+  simulation_fn,
+  params,
+  iterations: 100_000,
+  window_size: 10_000
+)
+
+# Custom reducer for streaming aggregation
+{:ok, reduced} = MCFlow.reduce_simulate(
+  simulation_fn,
+  params,
+  fn sample, acc -> update_stats(acc, sample) end,
+  initial_stats(),
+  iterations: 50_000
+)
+
+# Sensitivity analysis with Flow parallelization
+{:ok, sens} = MCFlow.sensitivity_analysis(
+  simulation_fn,
+  base_params,
+  :volatility,
+  [0.1, 0.15, 0.2, 0.25, 0.3],
+  iterations: 5000
+)
+
+# Create lazy Flow stream for on-demand sampling
+stream = MCFlow.stream(simulation_fn, params, stages: 4)
+```
+
+##### 5.9 Streaming Simulations
+
 ```elixir
 alias PrismaticCore.MonteCarlo.Streaming
 
-# Start streaming simulation
+# Start streaming simulation for real-time dashboards
 {:ok, stream_id} = Streaming.start_stream(
   simulation_fn,
   params,
@@ -250,18 +390,42 @@ Streaming.subscribe(stream_id)
 # Receive in process mailbox
 receive do
   {:monte_carlo_update, ^stream_id, update} ->
-    IO.puts("Mean: #{update.statistics.mean}")
+    IO.puts("Running mean: #{update.statistics.mean}")
+    IO.puts("Samples processed: #{update.total_samples}")
 end
+
+# Stop when done
+Streaming.stop_stream(stream_id)
 ```
 
-**Mix Task:**
+##### 5.10 Mix Task CLI
+
 ```bash
 # Run simulations from command line
 mix monte_carlo simulate -d normal -m 100 -s 15 -n 10000
-mix monte_carlo risk --var 0.99 --iterations 50000
+
+# Risk analysis
+mix monte_carlo risk --var 0.99 --cvar 0.99 --iterations 50000
+
+# Sensitivity analysis
 mix monte_carlo sensitivity --param volatility --range 0.1:0.3:0.05
+
+# Performance benchmark
 mix monte_carlo benchmark
+
+# JSON output for integration
+mix monte_carlo simulate -d normal -n 10000 -o json
 ```
+
+##### 5.11 Integration with PrismaticMonteCarlo
+
+For advanced features (protocols, behaviours, lambda combinators, tensor/GPU support, mycelial integration), use `PrismaticMonteCarlo` directly. See [prismatic_monte_carlo/CLAUDE.md](../prismatic_monte_carlo/CLAUDE.md) for:
+- **6 Core Protocols**: Sampleable, Statistical, Transformable, Composable, Streamable, Inspectable
+- **6 Core Behaviours**: Distribution, Sampler, Estimator, Simulator, RiskMetric, Convergence
+- **Lambda Combinators**: Functional composition of distributions
+- **Meta Layer**: Registry, Inspector, Schema, Validator
+- **Tensor/GPU Support**: Nx/EXLA/Axon integration for GPU acceleration
+- **Mycelial Integration**: Distributed simulations across the network
 
 ## Usage Patterns
 

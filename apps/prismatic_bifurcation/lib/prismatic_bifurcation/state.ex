@@ -1,0 +1,369 @@
+defmodule PrismaticBifurcation.State do
+  @moduledoc """
+  State space representation for bifurcation analysis.
+
+  Provides formal description of system states, parameters, stability metrics,
+  and change gradients. This module forms the mathematical foundation for
+  bifurcation detection.
+
+  ## Core Concepts
+
+  - **State Vector**: System state at a given time
+  - **Parameter Space**: Control parameters that drive bifurcations
+  - **Stability Metrics**: Eigenvalues, Lyapunov exponents, etc.
+  - **Change Gradients**: Rate of change indicators
+
+  ## Examples
+
+      # Create state representation
+      state = PrismaticBifurcation.State.new(
+        variables: %{x: 1.0, y: 0.5},
+        parameters: %{mu: 0.1, beta: 0.8}
+      )
+
+      # Analyze stability
+      {:ok, stability} = PrismaticBifurcation.State.analyze_stability(state)
+
+  """
+
+  @type variable_name :: atom()
+  @type parameter_name :: atom()
+  @type variable_value :: number()
+  @type parameter_value :: number()
+
+  @type variables :: %{variable_name() => variable_value()}
+  @type parameters :: %{parameter_name() => parameter_value()}
+
+  @typedoc "Complex number representation"
+  @type complex :: Complex.t() | {float(), float()} | float()
+
+  @type stability_metric :: %{
+    eigenvalues: [complex()],
+    lyapunov_exponents: [float()],
+    dominant_eigenvalue: complex(),
+    is_stable: boolean(),
+    stability_margin: float()
+  }
+
+  @type gradient :: %{
+    variable_gradients: %{variable_name() => float()},
+    parameter_gradients: %{parameter_name() => float()},
+    total_variation: float()
+  }
+
+  @typedoc "System state representation"
+  @type t :: %__MODULE__{
+    variables: variables(),
+    parameters: parameters(),
+    timestamp: DateTime.t(),
+    stability_cache: stability_metric() | nil,
+    gradient_cache: gradient() | nil,
+    metadata: map()
+  }
+
+  defstruct variables: %{},
+            parameters: %{},
+            timestamp: nil,
+            stability_cache: nil,
+            gradient_cache: nil,
+            metadata: %{}
+
+  @doc """
+  Create a new state representation.
+
+  ## Options
+
+  - `:variables` - System state variables (required)
+  - `:parameters` - Control parameters (required)
+  - `:timestamp` - Time of observation (defaults to now)
+  - `:metadata` - Additional metadata
+
+  ## Examples
+
+      state = PrismaticBifurcation.State.new(
+        variables: %{x: 1.0, y: 0.5, z: -0.2},
+        parameters: %{mu: 0.1, beta: 0.8, sigma: 10.0}
+      )
+
+  """
+  @spec new(keyword()) :: t()
+  def new(opts) do
+    %__MODULE__{
+      variables: Keyword.fetch!(opts, :variables),
+      parameters: Keyword.fetch!(opts, :parameters),
+      timestamp: Keyword.get(opts, :timestamp, DateTime.utc_now()),
+      metadata: Keyword.get(opts, :metadata, %{})
+    }
+  end
+
+  @doc """
+  Validate state representation.
+
+  Ensures all variables and parameters are numeric and within valid ranges.
+
+  ## Examples
+
+      :ok = PrismaticBifurcation.State.validate(state)
+
+  """
+  @spec validate(t()) :: :ok | {:error, term()}
+  def validate(%__MODULE__{variables: vars, parameters: params} = _state) do
+    with :ok <- validate_numeric_map(vars, :variables),
+         :ok <- validate_numeric_map(params, :parameters) do
+      :ok
+    end
+  end
+
+  @doc """
+  Analyze stability of the state.
+
+  Computes eigenvalues, Lyapunov exponents, and other stability metrics.
+  Results are cached for performance.
+
+  ## Examples
+
+      iex> {:ok, stab} = PrismaticBifurcation.State.analyze_stability(state)
+      iex> stab.is_stable
+      true
+
+  """
+  @spec analyze_stability(t()) :: {:ok, stability_metric()} | {:error, term()}
+  def analyze_stability(%__MODULE__{stability_cache: cached} = state) when not is_nil(cached) do
+    {:ok, cached}
+  end
+
+  def analyze_stability(%__MODULE__{variables: vars} = state) do
+    try do
+      jacobian = compute_jacobian(vars)
+      eigenvals = compute_eigenvalues(jacobian)
+      lyapunov = estimate_lyapunov_exponents(state)
+      dominant = find_dominant_eigenvalue(eigenvals)
+
+      stability = %{
+        eigenvalues: eigenvals,
+        lyapunov_exponents: lyapunov,
+        dominant_eigenvalue: dominant,
+        is_stable: is_stable?(eigenvals),
+        stability_margin: compute_stability_margin(eigenvals)
+      }
+
+      # Cache the result
+      updated_state = %{state | stability_cache: stability}
+      {:ok, stability}
+    rescue
+      error -> {:error, {:stability_analysis_failed, error}}
+    end
+  end
+
+  @doc """
+  Compute gradients of change.
+
+  Calculates rates of change for variables and parameters.
+
+  ## Examples
+
+      {:ok, gradient} = PrismaticBifurcation.State.compute_gradients(state, previous_state)
+
+  """
+  @spec compute_gradients(t(), t()) :: {:ok, gradient()} | {:error, term()}
+  def compute_gradients(%__MODULE__{} = current, %__MODULE__{} = previous) do
+    try do
+      dt = DateTime.diff(current.timestamp, previous.timestamp, :microsecond) / 1_000_000
+
+      variable_grads = compute_variable_gradients(current.variables, previous.variables, dt)
+      parameter_grads = compute_parameter_gradients(current.parameters, previous.parameters, dt)
+      total_var = compute_total_variation(variable_grads, parameter_grads)
+
+      gradient = %{
+        variable_gradients: variable_grads,
+        parameter_gradients: parameter_grads,
+        total_variation: total_var
+      }
+
+      {:ok, gradient}
+    rescue
+      error -> {:error, {:gradient_computation_failed, error}}
+    end
+  end
+
+  @doc """
+  Detect if state is near a bifurcation point.
+
+  Uses multiple indicators including eigenvalue analysis, gradient norms,
+  and stability margin.
+
+  ## Examples
+
+      case PrismaticBifurcation.State.near_bifurcation?(state, threshold: 0.01) do
+        {:yes, indicators} -> handle_approaching_bifurcation(indicators)
+        {:no, _} -> continue_normal_analysis()
+      end
+
+  """
+  @spec near_bifurcation?(t(), keyword()) :: {:yes, map()} | {:no, map()}
+  def near_bifurcation?(%__MODULE__{} = state, opts \\ []) do
+    threshold = Keyword.get(opts, :threshold, 0.1)
+
+    with {:ok, stability} <- analyze_stability(state) do
+      indicators = %{
+        stability_margin: stability.stability_margin,
+        near_zero_eigenvalue: has_near_zero_eigenvalue?(stability.eigenvalues, threshold),
+        crossing_imaginary_axis: crossing_imaginary_axis?(stability.eigenvalues),
+        rapid_parameter_change: rapid_parameter_change?(state),
+        critical_slowing_down: detect_critical_slowing_down(state)
+      }
+
+      is_near = indicators.stability_margin < threshold or
+                indicators.near_zero_eigenvalue or
+                indicators.crossing_imaginary_axis
+
+      if is_near do
+        {:yes, indicators}
+      else
+        {:no, indicators}
+      end
+    else
+      {:error, _} -> {:no, %{error: :analysis_failed}}
+    end
+  end
+
+  # Private helper functions
+
+  @spec validate_numeric_map(map(), atom()) :: :ok | {:error, term()}
+  defp validate_numeric_map(map, field_name) when is_map(map) do
+    invalid_entries =
+      map
+      |> Enum.reject(fn {_key, value} -> is_number(value) end)
+
+    case invalid_entries do
+      [] -> :ok
+      entries -> {:error, {:"#{field_name}_must_be_numeric", entries}}
+    end
+  end
+  defp validate_numeric_map(value, field_name), do: {:error, {:"#{field_name}_must_be_map", value}}
+
+  @spec compute_jacobian(variables()) :: [[float()]]
+  defp compute_jacobian(variables) do
+    # Simplified numerical Jacobian computation
+    # In production, this would use proper numerical differentiation
+    vars_list = Map.values(variables)
+    n = length(vars_list)
+
+    # Create identity matrix as placeholder
+    for i <- 0..(n-1) do
+      for j <- 0..(n-1) do
+        if i == j, do: -0.1, else: 0.0
+      end
+    end
+  end
+
+  @spec compute_eigenvalues([[float()]]) :: [complex()]
+  defp compute_eigenvalues(jacobian) do
+    # Simplified eigenvalue computation
+    # In production, this would use a proper numerical library like Nx
+    jacobian
+    |> Enum.with_index()
+    |> Enum.map(fn {row, i} ->
+      diag_element = Enum.at(row, i) || 0.0
+      Complex.new(diag_element, 0.0)
+    end)
+  end
+
+  @spec estimate_lyapunov_exponents(t()) :: [float()]
+  defp estimate_lyapunov_exponents(%__MODULE__{variables: vars}) do
+    # Placeholder implementation
+    # Real implementation would use trajectory analysis
+    vars
+    |> Map.values()
+    |> Enum.map(&(-abs(&1) * 0.01))
+  end
+
+  @spec find_dominant_eigenvalue([complex()]) :: complex()
+  defp find_dominant_eigenvalue(eigenvalues) do
+    eigenvalues
+    |> Enum.max_by(fn eigenval ->
+      real_part = Complex.real(eigenval)
+      real_part
+    end)
+  end
+
+  @spec is_stable?([complex()]) :: boolean()
+  defp is_stable?(eigenvalues) do
+    eigenvalues
+    |> Enum.all?(fn eigenval ->
+      Complex.real(eigenval) < 0
+    end)
+  end
+
+  @spec compute_stability_margin([complex()]) :: float()
+  defp compute_stability_margin(eigenvalues) do
+    eigenvalues
+    |> Enum.map(&Complex.real/1)
+    |> Enum.max()
+    |> abs()
+  end
+
+  @spec compute_variable_gradients(variables(), variables(), float()) :: %{variable_name() => float()}
+  defp compute_variable_gradients(current, previous, dt) when dt > 0 do
+    for {key, current_val} <- current, into: %{} do
+      previous_val = Map.get(previous, key, current_val)
+      {key, (current_val - previous_val) / dt}
+    end
+  end
+
+  @spec compute_parameter_gradients(parameters(), parameters(), float()) :: %{parameter_name() => float()}
+  defp compute_parameter_gradients(current, previous, dt) when dt > 0 do
+    for {key, current_val} <- current, into: %{} do
+      previous_val = Map.get(previous, key, current_val)
+      {key, (current_val - previous_val) / dt}
+    end
+  end
+
+  @spec compute_total_variation(%{atom() => float()}, %{atom() => float()}) :: float()
+  defp compute_total_variation(var_grads, param_grads) do
+    var_norm = var_grads |> Map.values() |> Enum.map(&(&1 * &1)) |> Enum.sum() |> :math.sqrt()
+    param_norm = param_grads |> Map.values() |> Enum.map(&(&1 * &1)) |> Enum.sum() |> :math.sqrt()
+    var_norm + param_norm
+  end
+
+  @spec has_near_zero_eigenvalue?([complex()], float()) :: boolean()
+  defp has_near_zero_eigenvalue?(eigenvalues, threshold) do
+    eigenvalues
+    |> Enum.any?(fn eigenval ->
+      abs(Complex.real(eigenval)) < threshold
+    end)
+  end
+
+  @spec crossing_imaginary_axis?([complex()]) :: boolean()
+  defp crossing_imaginary_axis?(eigenvalues) do
+    # Check for eigenvalues close to imaginary axis
+    eigenvalues
+    |> Enum.any?(fn eigenval ->
+      real_part = Complex.real(eigenval)
+      abs(real_part) < 1.0e-6 and abs(Complex.imaginary(eigenval)) > 1.0e-6
+    end)
+  end
+
+  @spec rapid_parameter_change?(t()) :: boolean()
+  defp rapid_parameter_change?(%__MODULE__{gradient_cache: nil}), do: false
+  defp rapid_parameter_change?(%__MODULE__{gradient_cache: gradient}) do
+    threshold = 1.0
+    gradient.parameter_gradients
+    |> Map.values()
+    |> Enum.any?(fn grad -> abs(grad) > threshold end)
+  end
+
+  @spec detect_critical_slowing_down(t()) :: boolean()
+  defp detect_critical_slowing_down(%__MODULE__{}), do: false
+
+  # Need to add Complex module or use a proper numerical library
+  defmodule Complex do
+    @moduledoc "Simple complex number implementation for eigenvalue analysis"
+
+    defstruct real: 0.0, imaginary: 0.0
+
+    def new(real, imaginary), do: %__MODULE__{real: real, imaginary: imaginary}
+    def real(%__MODULE__{real: r}), do: r
+    def imaginary(%__MODULE__{imaginary: i}), do: i
+  end
+end

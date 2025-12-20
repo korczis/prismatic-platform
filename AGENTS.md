@@ -120,6 +120,9 @@ Event-sourced workflow execution platform with replay capability and two engines
 - 185 specialist agents (OSINT, Storage, Testing, Security, etc.)
 - 14+ MCP servers (Blackboard, GitHub, Postgres, Context7, etc.)
 
+**Formal Verification**:
+- `lean-specialist`: A specialist agent for writing and verifying Lean 4 code.
+
 **Entry Point**: Agent registry auto-loading, `Agent.execute/2`.
 
 #### 4. Web Interface & Real-Time UI (`prismatic_web`)

@@ -1,0 +1,28 @@
+{
+  "name": "prismatic-aiad",
+  "version": "1.0.0",
+  "description": "Prismatic Platform AIAD Integration - 335 agents, 161 commands, enterprise-grade AI development toolkit",
+  "author": {
+    "name": "Prismatic Platform Team",
+    "email": "platform@prismatic.dev",
+    "url": "https://github.com/korczis/prismatic-platform"
+  },
+  "homepage": "https://prismatic.dev/plugins/aiad",
+  "repository": "https://github.com/korczis/prismatic-platform",
+  "license": "MIT",
+  "keywords": [
+    "aiad",
+    "elixir",
+    "phoenix",
+    "ai-agents",
+    "quality-gates",
+    "enterprise",
+    "osint",
+    "automation"
+  ],
+  "commands": "./commands/",
+  "agents": "./agents/",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./mcp-servers.json"
+}

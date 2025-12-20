@@ -304,14 +304,28 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     case Req.get(@search_endpoint, params: params, receive_timeout: 30_000) do
       {:ok, %Req.Response{status: 200, body: html_body}} ->
         record_success()
+        # 200 with empty table or "no results" message = no results (not error)
         parse_search_results(html_body, query)
 
       {:ok, %Req.Response{status: 404}} ->
+        # 404 typically means no results in this context
         record_success()
         Logger.info("No companies found for: #{query}")
         {:ok, []}
 
+      {:ok, %Req.Response{status: status}} when status in 400..499 ->
+        # 4xx client errors (except 404) - might be bad query
+        Logger.warning("Commercial Register client error #{status} for: #{query}")
+        {:error, {:http_error, status}}
+
+      {:ok, %Req.Response{status: status}} when status in 500..599 ->
+        # 5xx server errors - actual error
+        Logger.error("Commercial Register server error #{status} for: #{query}")
+        {:error, {:http_error, status}}
+
       {:ok, %Req.Response{status: status}} ->
+        # Other status codes
+        Logger.warning("Commercial Register unexpected status #{status} for: #{query}")
         {:error, {:http_error, status}}
 
       {:error, reason} ->
@@ -435,29 +449,158 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
 
     case Floki.parse_document(html) do
       {:ok, document} ->
-        results =
-          document
-          |> Floki.find(
-            "table.company-results tbody tr, table.search-results tbody tr, tr.company-row"
-          )
-          |> Enum.map(&extract_company_from_row/1)
-          |> Enum.reject(&is_nil/1)
+        # Check for "no results" messages first
+        if has_no_results_message?(document) do
+          Logger.info("CommercialRegister: No results found for: #{search_term}")
+          {:ok, []}
+        else
+          results =
+            document
+            |> Floki.find(
+              "table.company-results tbody tr, table.search-results tbody tr, tr.company-row"
+            )
+            |> Enum.map(&extract_company_from_row/1)
+            |> Enum.reject(&is_nil/1)
 
-        # If no table rows found, check if we got a detail page instead
-        results =
-          if Enum.empty?(results) do
-            extract_company_from_detail_page(document)
-          else
-            results
+          # If no table rows found, check if we got a detail page instead
+          results =
+            if Enum.empty?(results) do
+              extract_company_from_detail_page(document)
+            else
+              results
+            end
+
+          # Log drift fingerprint if no results found but page structure suggests there should be
+          if Enum.empty?(results) and has_search_form?(document) do
+            log_drift_fingerprint(html, document, search_term)
           end
 
-        Logger.info("CommercialRegister parsed #{length(results)} companies for: #{search_term}")
-        {:ok, results}
+          Logger.info(
+            "CommercialRegister parsed #{length(results)} companies for: #{search_term}"
+          )
+
+          {:ok, results}
+        end
 
       {:error, reason} ->
+        log_drift_fingerprint(html, nil, search_term)
         Logger.error("CommercialRegister search parsing failed: #{inspect(reason)}")
         {:error, {:parse_error, reason}}
     end
+  end
+
+  # Check for explicit "no results" messages in Czech
+  defp has_no_results_message?(document) do
+    no_results_selectors = [
+      ".no-results",
+      ".zadne-vysledky",
+      ".empty-results",
+      "#noResults",
+      ".info-message"
+    ]
+
+    no_results_patterns = [
+      ~r/nebyl\s+nalezen/i,
+      ~r/nebyly\s+nalezeny/i,
+      ~r/žádné\s+výsledky/i,
+      ~r/zadne\s+vysledky/i,
+      ~r/no\s+results/i,
+      ~r/nenalezeno/i
+    ]
+
+    # Check selectors
+    has_selector =
+      Enum.any?(no_results_selectors, fn selector ->
+        case Floki.find(document, selector) do
+          [] -> false
+          _ -> true
+        end
+      end)
+
+    # Check text patterns
+    body_text = Floki.text(document)
+
+    has_pattern =
+      Enum.any?(no_results_patterns, fn pattern ->
+        Regex.match?(pattern, body_text)
+      end)
+
+    has_selector or has_pattern
+  end
+
+  # Check if page has a search form (indicates valid page structure)
+  defp has_search_form?(document) do
+    case Floki.find(document, "form, input[type='search'], input[name*='hledani']") do
+      [] -> false
+      _ -> true
+    end
+  end
+
+  # Made public for testing
+  @doc false
+  def log_drift_fingerprint(html, document, search_term) do
+    title =
+      if document do
+        document |> Floki.find("title") |> Floki.text() |> String.slice(0, 100)
+      else
+        "PARSE_FAILED"
+      end
+
+    tables =
+      if document do
+        document |> Floki.find("table") |> length()
+      else
+        0
+      end
+
+    forms =
+      if document do
+        document |> Floki.find("form") |> length()
+      else
+        0
+      end
+
+    body_length = String.length(html)
+
+    key_selectors = check_key_selectors(document)
+
+    Logger.warning("HTML drift detected for Commercial Register",
+      search_term: search_term,
+      fingerprint: %{
+        title: title,
+        tables: tables,
+        forms: forms,
+        body_length: body_length,
+        key_selectors_found: key_selectors
+      }
+    )
+  end
+
+  # Check which key selectors are present in the document
+  defp check_key_selectors(nil), do: %{}
+
+  defp check_key_selectors(document) do
+    selectors = [
+      {"table.company-results", "company_results_table"},
+      {"table.search-results", "search_results_table"},
+      {"tr.company-row", "company_row"},
+      {"a[href*='subjektId=']", "subjekt_id_link"},
+      {"a[href*='detail']", "detail_link"},
+      {".div-table", "div_table"},
+      {"form", "form"},
+      {"input[name*='ico']", "ico_input"},
+      {"input[name*='nazev']", "name_input"}
+    ]
+
+    Enum.reduce(selectors, %{}, fn {selector, key}, acc ->
+      found =
+        case Floki.find(document, selector) do
+          [] -> false
+          _ -> true
+        end
+
+      Map.put(acc, key, found)
+    end)
   end
 
   # Extract company info from a detail page (when search redirects directly to detail)
@@ -523,11 +666,57 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  defp extract_company_id(row) do
+  # Made public for testing
+  @doc false
+  def extract_company_id(row) do
+    # Primary: Look for links with subjektId query parameter
+    case Floki.find(row, "a[href*='subjektId=']") do
+      [link | _] ->
+        href = Floki.attribute(link, "href") |> List.first()
+
+        if href do
+          extract_id_from_url(href)
+        else
+          fallback_extract_company_id(row)
+        end
+
+      _ ->
+        fallback_extract_company_id(row)
+    end
+  end
+
+  # Fallback extraction methods when primary subjektId link not found
+  defp fallback_extract_company_id(row) do
+    # Fallback 1: Try any link with detail in URL
     case Floki.find(row, "a[href*='detail']") do
       [link | _] ->
         href = Floki.attribute(link, "href") |> List.first()
-        if href, do: extract_id_from_url(href), else: "UNKNOWN_#{:rand.uniform(99999)}"
+
+        if href do
+          extract_id_from_url(href)
+        else
+          fallback_extract_from_any_link(row)
+        end
+
+      _ ->
+        fallback_extract_from_any_link(row)
+    end
+  end
+
+  defp fallback_extract_from_any_link(row) do
+    # Fallback 2: Try any anchor tag with href containing numbers
+    case Floki.find(row, "a[href]") do
+      [link | _] ->
+        href = Floki.attribute(link, "href") |> List.first()
+
+        if href do
+          case Regex.run(~r/(?:subjektId=|\/|=)(\d+)/, href) do
+            [_, id] -> id
+            _ -> "UNKNOWN_#{:rand.uniform(99999)}"
+          end
+        else
+          "UNKNOWN_#{:rand.uniform(99999)}"
+        end
 
       _ ->
         "UNKNOWN_#{:rand.uniform(99999)}"

@@ -14,8 +14,8 @@ defmodule PrismaticOsintSources.Application do
     :ets.new(:or_cache, [:set, :public, :named_table])
 
     children = [
-      # Starts a worker by calling: PrismaticOsintSources.Worker.start_link(arg)
-      # {PrismaticOsintSources.Worker, arg}
+      # Mycelial network coordinator for Czech legal adapters
+      {PrismaticOsintSources.Mycelial.CzechLegalCoordinator, []}
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html

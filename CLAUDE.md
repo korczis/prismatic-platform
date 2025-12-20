@@ -186,6 +186,7 @@ apps/
 - `/code`, `/fix`, `/test`, `/refactor`, '/optimize'
 - `/evolve` - Living AIAD ecosystem evolution
 - '/svihadlo' - Ultra-fast feature implementation (5-15 min)
+- `/lean` - Execute Lean 4 code or prove a theorem.
 
 ### Intelligence Operations
 - `/investigate`, `/email-osint`, `/google-hacking`

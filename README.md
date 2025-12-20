@@ -148,6 +148,13 @@ mix phx.server
 
 **ROI**: **60% reduction in production incidents** through proactive monitoring
 
+#### 6. **🎓 Formal Verification with Lean 4**
+- **Theorem Proving**: Write and automatically verify formal proofs using the Lean 4 theorem prover.
+- **Agent-Assisted Proofs**: Leverage the `lean-specialist` agent to assist in writing and proving theorems.
+- **Integrated Workflow**: Seamlessly integrate formal verification into your development workflow.
+
+**ROI**: **Increased confidence in code correctness** and **reduced bugs in critical components**.
+
 ### Industry Applications
 
 | Industry | Primary Use Cases | Typical ROI |

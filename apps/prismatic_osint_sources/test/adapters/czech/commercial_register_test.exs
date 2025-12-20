@@ -1,11 +1,22 @@
 defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
 
   # Mock rate limiter for testing
   setup do
-    # Start ETS table for caching
-    CommercialRegister.init()
+    # Start ETS table for caching (handle case where it already exists)
+    try do
+      CommercialRegister.init()
+    rescue
+      ArgumentError ->
+        # Table already exists, that's fine
+        :ok
+    catch
+      :error, :badarg ->
+        # Table already exists, that's fine
+        :ok
+    end
+
     :ok
   end
 
@@ -112,6 +123,299 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
 
       empty_element = {"div", [], [""]}
       assert nil == CommercialRegister.extract_text_from_element(empty_element)
+    end
+  end
+
+  describe "subjektId extraction" do
+    test "extracts subjektId from query parameter URL" do
+      assert "12345" ==
+               CommercialRegister.extract_id_from_url(
+                 "/ias/ui/rejstrik-firma.vysledky?subjektId=12345&typ=PLATNY"
+               )
+
+      assert "987654" ==
+               CommercialRegister.extract_id_from_url(
+                 "https://or.justice.cz/ias/ui/rejstrik-firma.vysledky?subjektId=987654"
+               )
+
+      assert "456789" == CommercialRegister.extract_id_from_url("?subjektId=456789")
+    end
+
+    test "extracts subjektId from table row with subjektId link" do
+      html_row = """
+      <tr class="company-row">
+        <td><a href="/ias/ui/rejstrik-firma.vysledky?subjektId=28433203&typ=PLATNY">ACME s.r.o.</a></td>
+        <td>12345678</td>
+        <td>s.r.o.</td>
+        <td>Mestsky soud v Praze</td>
+        <td>active</td>
+      </tr>
+      """
+
+      {:ok, document} = Floki.parse_document(html_row)
+      [row | _] = Floki.find(document, "tr")
+      company_id = CommercialRegister.extract_company_id(row)
+      assert company_id == "28433203"
+    end
+
+    test "falls back to detail URL if no subjektId link" do
+      html_row = """
+      <tr class="company-row">
+        <td><a href="/detail/ABC123">ACME s.r.o.</a></td>
+        <td>12345678</td>
+        <td>s.r.o.</td>
+      </tr>
+      """
+
+      {:ok, document} = Floki.parse_document(html_row)
+      [row | _] = Floki.find(document, "tr")
+      company_id = CommercialRegister.extract_company_id(row)
+      assert company_id == "ABC123"
+    end
+
+    test "falls back to any numeric ID in URL" do
+      html_row = """
+      <tr class="company-row">
+        <td><a href="/firma/99999">ACME s.r.o.</a></td>
+        <td>12345678</td>
+        <td>s.r.o.</td>
+      </tr>
+      """
+
+      {:ok, document} = Floki.parse_document(html_row)
+      [row | _] = Floki.find(document, "tr")
+      company_id = CommercialRegister.extract_company_id(row)
+      assert company_id == "99999"
+    end
+
+    test "returns UNKNOWN when no ID can be extracted" do
+      html_row = """
+      <tr class="company-row">
+        <td>ACME s.r.o.</td>
+        <td>12345678</td>
+        <td>s.r.o.</td>
+      </tr>
+      """
+
+      {:ok, document} = Floki.parse_document(html_row)
+      [row | _] = Floki.find(document, "tr")
+      company_id = CommercialRegister.extract_company_id(row)
+      assert String.starts_with?(company_id, "UNKNOWN_")
+    end
+  end
+
+  describe "drift fingerprint logging" do
+    test "log_drift_fingerprint captures key page elements" do
+      html = """
+      <html>
+        <head><title>Test Page Title</title></head>
+        <body>
+          <table class="company-results"></table>
+          <table class="other-table"></table>
+          <form></form>
+          <a href="?subjektId=123">Link</a>
+        </body>
+      </html>
+      """
+
+      {:ok, document} = Floki.parse_document(html)
+
+      # This should not raise - just verify it executes
+      assert :ok ==
+               (CommercialRegister.log_drift_fingerprint(html, document, "test query")
+                :ok)
+    end
+
+    test "log_drift_fingerprint handles nil document" do
+      html = "<invalid>not valid html"
+
+      # Should not raise with nil document
+      assert :ok ==
+               (CommercialRegister.log_drift_fingerprint(html, nil, "test query")
+                :ok)
+    end
+  end
+
+  describe "empty results handling" do
+    test "treats page with 'nebyl nalezen' message as empty results" do
+      html = """
+      <html>
+        <body>
+          <div class="info-message">Subjekt nebyl nalezen.</div>
+          <form>
+            <input name="ico" type="text" />
+          </form>
+        </body>
+      </html>
+      """
+
+      {:ok, document} = Floki.parse_document(html)
+
+      # Check the internal helper - should detect no results
+      # We verify by checking that parse would return empty list
+      # (The has_no_results_message? is private, so we test via behavior)
+      refute Enum.any?(Floki.find(document, "table.company-results tbody tr"))
+    end
+
+    test "treats empty table as no results, not error" do
+      html = """
+      <html>
+        <body>
+          <table class="company-results">
+            <thead><tr><th>Name</th><th>ICO</th></tr></thead>
+            <tbody>
+              <!-- No rows -->
+            </tbody>
+          </table>
+          <form>
+            <input name="ico" type="text" />
+          </form>
+        </body>
+      </html>
+      """
+
+      # Empty table should not throw error
+      {:ok, document} = Floki.parse_document(html)
+      rows = Floki.find(document, "table.company-results tbody tr")
+      assert rows == []
+    end
+  end
+
+  describe "fixture-based parsing scenarios" do
+    test "scenario 1: search results with subjektId links" do
+      fixture_html = """
+      <html>
+        <head><title>Výsledky vyhledávání - Obchodní rejstřík</title></head>
+        <body>
+          <table class="search-results">
+            <tbody>
+              <tr class="company-row">
+                <td><a href="/ias/ui/rejstrik-firma.vysledky?subjektId=28433203&typ=PLATNY">HOPAX s.r.o.</a></td>
+                <td>28433203</td>
+                <td>Společnost s ručením omezeným</td>
+                <td>Městský soud v Praze</td>
+                <td>Platná</td>
+              </tr>
+              <tr class="company-row">
+                <td><a href="/ias/ui/rejstrik-firma.vysledky?subjektId=12345678&typ=PLATNY">ACME a.s.</a></td>
+                <td>12345678</td>
+                <td>Akciová společnost</td>
+                <td>Krajský soud v Brně</td>
+                <td>Platná</td>
+              </tr>
+            </tbody>
+          </table>
+        </body>
+      </html>
+      """
+
+      {:ok, document} = Floki.parse_document(fixture_html)
+      rows = Floki.find(document, "table.search-results tbody tr")
+
+      assert length(rows) == 2
+
+      # Test first row extracts correct subjektId
+      [first_row, second_row] = rows
+      assert CommercialRegister.extract_company_id(first_row) == "28433203"
+      assert CommercialRegister.extract_company_id(second_row) == "12345678"
+    end
+
+    test "scenario 2: empty results with explicit message" do
+      fixture_html = """
+      <html>
+        <head><title>Výsledky vyhledávání - Obchodní rejstřík</title></head>
+        <body>
+          <div class="no-results">
+            <p>Podle zadaných kritérií nebyl nalezen žádný subjekt.</p>
+          </div>
+          <form action="/ias/ui/rejstrik-$firma" method="get">
+            <input type="text" name="subjektNazev" />
+            <input type="submit" value="Hledat" />
+          </form>
+        </body>
+      </html>
+      """
+
+      {:ok, document} = Floki.parse_document(fixture_html)
+
+      # Should have no results table
+      rows = Floki.find(document, "table.search-results tbody tr, table.company-results tbody tr")
+      assert rows == []
+
+      # Should have form (valid page structure)
+      forms = Floki.find(document, "form")
+      assert length(forms) == 1
+
+      # Should have no-results message
+      no_results = Floki.find(document, ".no-results")
+      assert length(no_results) == 1
+    end
+
+    test "scenario 3: changed structure - fallback extraction" do
+      # Simulates HTML structure drift where expected selectors are missing
+      fixture_html = """
+      <html>
+        <head><title>Obchodní rejstřík - Nová verze</title></head>
+        <body>
+          <div class="new-results-container">
+            <div class="result-item">
+              <a href="/firma?id=55555">Test Company</a>
+              <span class="ico">55555555</span>
+              <span class="type">s.r.o.</span>
+            </div>
+          </div>
+          <form>
+            <input type="text" name="hledani" />
+          </form>
+        </body>
+      </html>
+      """
+
+      {:ok, document} = Floki.parse_document(fixture_html)
+
+      # Old selectors should not find anything
+      old_rows =
+        Floki.find(document, "table.search-results tbody tr, table.company-results tbody tr")
+
+      assert old_rows == []
+
+      # But we can still find the link with ID
+      links = Floki.find(document, "a[href]")
+      assert length(links) == 1
+
+      # Should have form (page is valid)
+      forms = Floki.find(document, "form")
+      assert length(forms) == 1
+    end
+
+    test "scenario 3b: changed structure triggers drift fingerprint" do
+      fixture_html = """
+      <html>
+        <head><title>New OR Format</title></head>
+        <body>
+          <div class="completely-new-structure">
+            <span data-company-id="99999">Company Name</span>
+          </div>
+          <form>
+            <input name="query" />
+          </form>
+        </body>
+      </html>
+      """
+
+      {:ok, document} = Floki.parse_document(fixture_html)
+
+      # Verify structure doesn't match expected patterns
+      old_rows =
+        Floki.find(document, "table.search-results tbody tr, table.company-results tbody tr")
+
+      assert old_rows == []
+
+      # Verify log_drift_fingerprint can be called without error
+      # In real scenario, this would be logged automatically
+      assert :ok ==
+               (CommercialRegister.log_drift_fingerprint(fixture_html, document, "test search")
+                :ok)
     end
   end
 
@@ -353,15 +657,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
       owners = [
         %{name: "Owner 1", share_value: 30000, ownership_pct: nil},
         %{name: "Owner 2", share_value: 20000, ownership_pct: nil},
-        %{name: "Owner 3", share_value: 50000, ownership_pct: 40.0}
+        %{name: "Owner 3", share_value: 50000, ownership_pct: nil}
       ]
 
       share_capital = Decimal.new("100000")
       result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
 
+      # When share_capital is known, ownership_pct is calculated from share_value / share_capital
       assert Enum.find(result, &(&1.name == "Owner 1")).ownership_pct == 30.0
       assert Enum.find(result, &(&1.name == "Owner 2")).ownership_pct == 20.0
-      assert Enum.find(result, &(&1.name == "Owner 3")).ownership_pct == 40.0
+      assert Enum.find(result, &(&1.name == "Owner 3")).ownership_pct == 50.0
+    end
+
+    test "preserves explicit ownership percentage when share_capital is nil" do
+      owners = [
+        %{name: "Owner 1", share_value: 0, ownership_pct: 60.0},
+        %{name: "Owner 2", share_value: 0, ownership_pct: 40.0}
+      ]
+
+      # When share_capital is nil/zero, we use the explicit ownership_pct
+      share_capital = Decimal.new("0")
+      result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
+
+      assert Enum.find(result, &(&1.name == "Owner 1")).ownership_pct == 60.0
+      assert Enum.find(result, &(&1.name == "Owner 2")).ownership_pct == 40.0
     end
 
     test "identifies executive owners correctly" do

@@ -134,34 +134,47 @@ defmodule PrismaticLean4.Verification do
   end
 
   defp execute_lean4_verification(component, theorem_content) do
-    # Simulate Lean4 theorem verification
-    # In a real implementation, this would:
-    # 1. Parse the Lean4 theorem file
-    # 2. Execute Lean4 type checker
-    # 3. Verify proof correctness
-    # 4. Extract formal evidence
+    Logger.debug("[Verification] Executing REAL Lean4 verification for #{component}")
 
-    Logger.debug("[Verification] Executing Lean4 verification for #{component}")
+    lean_path = Application.get_env(:prismatic_lean4, :lean_path, "lean")
+    timeout = Application.get_env(:prismatic_lean4, :timeout, 60_000)
 
-    # Extract theorem metadata from content
-    theorem_id = extract_theorem_id(theorem_content)
-    proof_type = extract_proof_type(theorem_content)
+    # Prepare a temporary file for the theorem
+    priv_path = :code.priv_dir(:prismatic_lean4)
+    tmp_dir = Path.join(priv_path, "tmp_theorems")
+    File.mkdir_p!(tmp_dir)
+    temp_file_path = Path.join(tmp_dir, "verify_#{System.unique_integer([:positive])}.lean")
+    File.write!(temp_file_path, theorem_content)
 
-    verification_result = %{
-      proof_evidence: %{
-        theorem_id: theorem_id,
-        proof_type: proof_type,
-        verification_method: "lean4_type_checking",
-        formal_proof: true,
-        soundness: "mathematical",
-        completeness: "decidable"
-      },
-      lean4_output: "Proof verified successfully",
-      type_check_status: :passed,
-      proof_obligations: :satisfied
-    }
+    # Execute Lean4 as an external command
+    {output, exit_code} = System.cmd(lean_path, [temp_file_path], into: "", timeout: timeout, stderr_to_stdout: true)
 
-    {:ok, verification_result}
+    # Clean up the temporary file
+    File.rm(temp_file_path)
+
+    case exit_code do
+      0 ->
+        # Success
+        verification_result = %{
+          proof_evidence: %{
+            theorem_id: extract_theorem_id(theorem_content) || "unknown_theorem",
+            proof_type: extract_proof_type(theorem_content) || "direct_proof",
+            verification_method: "lean4_type_checking",
+            formal_proof: true,
+            soundness: "mathematical",
+            completeness: "decidable"
+          },
+          lean4_output: output,
+          type_check_status: :passed,
+          proof_obligations: :satisfied
+        }
+        {:ok, verification_result}
+
+      _ ->
+        # Failure
+        Logger.error("[Verification] Lean4 execution failed for #{component}. Exit code: #{exit_code}, Output: #{output}")
+        {:error, "Lean4 verification failed with exit code #{exit_code}. Output: #{output}"}
+    end
   end
 
   defp extract_theorem_id(content) do
