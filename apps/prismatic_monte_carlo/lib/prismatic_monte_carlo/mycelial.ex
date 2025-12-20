@@ -892,7 +892,7 @@ defmodule PrismaticMonteCarlo.Mycelial do
         _, acc -> acc
       end)
 
-    if map_size(node_results) == 0 do
+    if node_results == %{} do
       {:error, :no_valid_results}
     else
       # Compute consensus value

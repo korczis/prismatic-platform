@@ -271,10 +271,9 @@ defmodule PrismaticCore.MonteCarlo.MendelIntegration do
       _ -> false
     end) |> Enum.map(fn {:ok, r} -> r end)
 
-    if length(successful) > 0 do
-      {:ok, successful}
-    else
-      {:error, :all_optimizations_failed}
+    case successful do
+      [] -> {:error, :all_optimizations_failed}
+      results -> {:ok, results}
     end
   end
 
