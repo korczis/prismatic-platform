@@ -412,79 +412,110 @@ defmodule PrismaticClaude.MCP do
       context_keys: Map.keys(context)
     })
 
-    # Normalize agent_id for comparison (handle both atoms and strings)
-    agent_id_str = to_string(agent_id)
+    # Use real agent execution via route_to_agent for better coordination
+    task_context = create_task_context_from_request(context, agent_id)
 
-    # Simulate agent behavior based on agent_id and context (for testing)
-    cond do
-      # Simulate slow execution for slow_agent (for cancel testing)
-      agent_id_str == "slow_agent" or Map.get(context, "simulate") == "slow" ->
-        # Sleep for 5 seconds to allow cancellation
-        receive do
-          {:cancel_execution} -> {:error, :cancelled}
-        after
-          5000 -> :ok
-        end
-        result = %{
+    case route_to_agent(task_context, agent_id) do
+      {:ok, result} ->
+        # Transform the routing result to the expected execute_agent format
+        {:ok, %{
           status: :success,
           agent_id: agent_id,
           context: context,
-          executed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-          duration_ms: 5000,
+          result: result,
+          executed_at: DateTime.truncate(DateTime.utc_now(), :second),
+          duration_ms: 10, # TODO: get real duration from agent execution
           metadata: %{
             agent_type: Map.get(agent_metadata, :type, "unknown"),
-            capabilities: Map.get(agent_metadata, :capabilities, [])
+            capabilities: Map.get(agent_metadata, :capabilities, []),
+            execution_method: :route_to_agent
           }
-        }
-        {:ok, result}
+        }}
+      {:error, reason} ->
+        # Handle specific test scenarios for backward compatibility
+        agent_id_str = to_string(agent_id)
+        context_simulate = Map.get(context, "simulate")
 
-      # Simulate failure for mock_failure_agent or context requesting failure
-      agent_id_str == "mock_failure_agent" or Map.get(context, "simulate") == "failure" ->
-        error_msg = Map.get(context, "error", "simulated failure")
-        {:error, {:agent_execution_failed, error_msg}}
-
-      # Simulate permanent failure for broken_agent
-      agent_id_str == "broken_agent" or Map.get(context, "simulate") == "permanent_failure" ->
-        {:error, {:agent_broken, "agent permanently unavailable"}}
-
-      # Simulate intermittent failure for flaky_agent (for retry testing)
-      agent_id_str == "flaky_agent" or Map.get(context, "simulate") == "retry" ->
-        # Randomly fail to trigger retry logic
-        if :rand.uniform(100) > 30 do
-          {:error, {:temporary_failure, "flaky agent error"}}
-        else
-          result = %{
-            status: :success,
-            agent_id: agent_id,
-            context: context,
-            executed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-            duration_ms: 10,
-            metadata: %{
-              agent_type: Map.get(agent_metadata, :type, "unknown"),
-              capabilities: Map.get(agent_metadata, :capabilities, [])
-            }
-          }
-          {:ok, result}
+        cond do
+          # Preserve test behavior for specific test agents
+          agent_id_str == "slow_agent" or context_simulate == "slow" ->
+            execute_test_agent_slow(agent_id, context, agent_metadata)
+          agent_id_str == "mock_failure_agent" or context_simulate == "failure" ->
+            error_msg = Map.get(context, "error", "simulated failure")
+            {:error, {:agent_execution_failed, error_msg}}
+          agent_id_str == "broken_agent" or context_simulate == "permanent_failure" ->
+            {:error, {:agent_broken, "agent permanently unavailable"}}
+          agent_id_str == "flaky_agent" or context_simulate == "retry" ->
+            execute_test_agent_flaky(agent_id, context, agent_metadata)
+          true ->
+            # Real agent not found or execution failed
+            Logger.warning("Agent execution failed, reason: #{inspect(reason)}")
+            {:error, reason}
         end
-
-      # Default: successful execution
-      true ->
-        result = %{
-          status: :success,
-          agent_id: agent_id,
-          context: context,
-          executed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-          duration_ms: 10,  # Simulated duration
-          metadata: %{
-            agent_type: Map.get(agent_metadata, :type, "unknown"),
-            capabilities: Map.get(agent_metadata, :capabilities, [])
-          }
-        }
-        {:ok, result}
     end
   rescue
     error ->
       {:error, {:execution_failed, error}}
+  end
+
+  # Create TaskContext structure for routing
+  defp create_task_context_from_request(context, agent_id) do
+    %TaskContext{
+      uuid: Ecto.UUID.generate(),
+      content: context,
+      origin: :mcp_execute_agent,
+      purpose: :agent_execution,
+      metadata: %{
+        source: "mcp_execute_agent",
+        agent_id: agent_id,
+        created_at: DateTime.utc_now()
+      },
+      created_at: DateTime.utc_now()
+    }
+  end
+
+  # Test agent implementations for backward compatibility
+  defp execute_test_agent_slow(agent_id, context, agent_metadata) do
+    # Sleep for 5 seconds to allow cancellation testing
+    receive do
+      {:cancel_execution} -> {:error, :cancelled}
+    after
+      5000 -> :ok
+    end
+    result = %{
+      status: :success,
+      agent_id: agent_id,
+      context: context,
+      executed_at: DateTime.truncate(DateTime.utc_now(), :second),
+      duration_ms: 5000,
+      metadata: %{
+        agent_type: Map.get(agent_metadata, :type, "unknown"),
+        capabilities: Map.get(agent_metadata, :capabilities, []),
+        execution_method: :test_slow
+      }
+    }
+    {:ok, result}
+  end
+
+  defp execute_test_agent_flaky(agent_id, context, agent_metadata) do
+    # Randomly fail to trigger retry logic (30% success rate)
+    if :rand.uniform(100) > 30 do
+      {:error, {:temporary_failure, "flaky agent error"}}
+    else
+      result = %{
+        status: :success,
+        agent_id: agent_id,
+        context: context,
+        executed_at: DateTime.truncate(DateTime.utc_now(), :second),
+        duration_ms: 10,
+        metadata: %{
+          agent_type: Map.get(agent_metadata, :type, "unknown"),
+          capabilities: Map.get(agent_metadata, :capabilities, []),
+          execution_method: :test_flaky
+        }
+      }
+      {:ok, result}
+    end
   end
 
   @doc """

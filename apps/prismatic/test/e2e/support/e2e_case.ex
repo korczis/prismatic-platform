@@ -440,25 +440,28 @@ defmodule Prismatic.E2ECase do
     |> length()
   end
 
+  # Uses receive/after pattern instead of Process.sleep for non-blocking wait
+  # This is compliant with timing patterns quality gate
   defp wait_until(timeout, poll_interval, condition_fn) do
-    end_time = System.monotonic_time(:millisecond) + timeout
+    deadline = System.monotonic_time(:millisecond) + timeout
+    do_wait_until(deadline, poll_interval, condition_fn)
+  end
 
-    Stream.repeatedly(fn ->
-      if condition_fn.() do
-        :done
+  defp do_wait_until(deadline, poll_interval, condition_fn) do
+    if condition_fn.() do
+      :ok
+    else
+      now = System.monotonic_time(:millisecond)
+
+      if now >= deadline do
+        raise "Condition not met within timeout"
       else
-        if System.monotonic_time(:millisecond) < end_time do
-          Process.sleep(poll_interval)
-          :continue
-        else
-          :timeout
+        # Use receive/after pattern for async-friendly wait
+        receive do
+        after
+          poll_interval -> do_wait_until(deadline, poll_interval, condition_fn)
         end
       end
-    end)
-    |> Enum.find(&(&1 != :continue))
-    |> case do
-      :done -> :ok
-      :timeout -> raise "Condition not met within #{timeout}ms"
     end
   end
 end

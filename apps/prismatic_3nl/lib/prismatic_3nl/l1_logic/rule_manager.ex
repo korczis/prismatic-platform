@@ -1,0 +1,655 @@
+defmodule Prismatic3NL.L1Logic.RuleManager do
+  @moduledoc """
+  Dynamic Rule Loading and Management for the L1 Logic Layer.
+
+  Manages Prolog-style rules with support for:
+  - Dynamic rule assertion and retraction
+  - Rule loading from files and modules
+  - Rule validation and optimization
+  - Rule export to Prolog format
+
+  ## Rule Format
+
+  Rules are Horn clauses of the form: `head :- body`
+
+  In Elixir representation:
+  ```elixir
+  %{
+    head: {:grandparent, [:X, :Z]},
+    body: [
+      {:parent, [:X, :Y]},
+      {:parent, [:Y, :Z]}
+    ]
+  }
+  ```
+
+  ## Architecture
+
+  ```
+  RuleManager (GenServer)
+  +--------------------------------+
+  |                                |
+  |  Rules Storage                 |
+  |  +------------------------+    |
+  |  | {pred, arity} =>       |    |
+  |  |   [rule1, rule2, ...]  |    |
+  |  +------------------------+    |
+  |                                |
+  |  Rule Parser                   |
+  |  +------------------------+    |
+  |  | Prolog syntax parser   |    |
+  |  | Elixir DSL parser      |    |
+  |  +------------------------+    |
+  |                                |
+  |  Rule Validator               |
+  |  +------------------------+    |
+  |  | Cycle detection        |    |
+  |  | Variable scope check   |    |
+  |  +------------------------+    |
+  |                                |
+  +--------------------------------+
+  ```
+
+  ## Usage
+
+      {:ok, mgr} = RuleManager.start_link()
+
+      # Assert rules
+      :ok = RuleManager.assert_rule(mgr, :grandparent, [:X, :Z], [
+        {:parent, [:X, :Y]},
+        {:parent, [:Y, :Z]}
+      ])
+
+      # Load from file
+      :ok = RuleManager.load(mgr, "priv/rules/family.pl")
+
+      # List rules
+      rules = RuleManager.list_all(mgr)
+
+  """
+
+  use GenServer
+
+  require Logger
+
+  alias Prismatic3NL.L1Logic.PrologEngine
+
+  @type rule :: %{
+          head_predicate: atom(),
+          head_args: [term()],
+          body: [{atom(), [term()]}],
+          metadata: map()
+        }
+
+  defstruct [
+    :prolog_engine,
+    :fact_store,
+    :rules,
+    :rule_count
+  ]
+
+  # ===========================================================================
+  # Client API
+  # ===========================================================================
+
+  @doc """
+  Starts the rule manager.
+
+  ## Options
+
+    * `:name` - Process name (default: `__MODULE__`)
+    * `:prolog_engine` - PrologEngine reference
+    * `:fact_store` - FactStore reference
+
+  """
+  @spec start_link(keyword()) :: GenServer.on_start()
+  def start_link(opts \\ []) do
+    case Keyword.fetch(opts, :name) do
+      {:ok, name} ->
+        GenServer.start_link(__MODULE__, opts, name: name)
+
+      :error ->
+        # Start without a name - process will be identified by pid
+        GenServer.start_link(__MODULE__, opts)
+    end
+  end
+
+  @doc """
+  Asserts a rule into the knowledge base.
+
+  ## Parameters
+
+    * `manager` - RuleManager reference
+    * `head_predicate` - Predicate name for rule head
+    * `head_args` - Arguments for rule head
+    * `body` - List of goals in rule body
+
+  ## Examples
+
+      :ok = RuleManager.assert_rule(mgr, :grandparent, [:X, :Z], [
+        {:parent, [:X, :Y]},
+        {:parent, [:Y, :Z]}
+      ])
+
+  """
+  @spec assert_rule(GenServer.server(), atom(), [term()], [{atom(), [term()]}]) ::
+          :ok | {:error, term()}
+  def assert_rule(manager, head_predicate, head_args, body)
+      when is_atom(head_predicate) and is_list(head_args) and is_list(body) do
+    GenServer.call(manager, {:assert_rule, head_predicate, head_args, body})
+  end
+
+  @doc """
+  Retracts all rules for a given predicate and arity.
+
+  ## Examples
+
+      :ok = RuleManager.retract_rule(mgr, :grandparent, 2)
+
+  """
+  @spec retract_rule(GenServer.server(), atom(), non_neg_integer()) :: :ok | {:error, term()}
+  def retract_rule(manager, predicate, arity) when is_atom(predicate) and is_integer(arity) do
+    GenServer.call(manager, {:retract_rule, predicate, arity})
+  end
+
+  @doc """
+  Loads rules from a file or module.
+
+  Supports:
+  - `.pl` Prolog files
+  - Elixir modules implementing `RuleBehaviour`
+
+  ## Examples
+
+      :ok = RuleManager.load(mgr, "priv/rules/family.pl")
+      :ok = RuleManager.load(mgr, MyApp.FamilyRules)
+
+  """
+  @spec load(GenServer.server(), String.t() | module()) :: :ok | {:error, term()}
+  def load(manager, source) do
+    GenServer.call(manager, {:load, source})
+  end
+
+  @doc """
+  Gets all rules for a given predicate.
+
+  ## Examples
+
+      rules = RuleManager.get_rules(mgr, :grandparent)
+
+  """
+  @spec get_rules(GenServer.server(), atom()) :: [rule()]
+  def get_rules(manager, predicate) when is_atom(predicate) do
+    GenServer.call(manager, {:get_rules, predicate})
+  end
+
+  @doc """
+  Gets rules for a specific predicate and arity.
+
+  ## Examples
+
+      rules = RuleManager.get_rules(mgr, :grandparent, 2)
+
+  """
+  @spec get_rules(GenServer.server(), atom(), non_neg_integer()) :: [rule()]
+  def get_rules(manager, predicate, arity) when is_atom(predicate) and is_integer(arity) do
+    GenServer.call(manager, {:get_rules, predicate, arity})
+  end
+
+  @doc """
+  Lists all rules in the knowledge base.
+
+  ## Examples
+
+      rules = RuleManager.list_all(mgr)
+      # => [
+      #   %{head_predicate: :grandparent, head_args: [:X, :Z], body: [...]},
+      #   ...
+      # ]
+
+  """
+  @spec list_all(GenServer.server()) :: [rule()]
+  def list_all(manager) do
+    GenServer.call(manager, :list_all)
+  end
+
+  @doc """
+  Exports all rules to Prolog format.
+
+  ## Examples
+
+      prolog = RuleManager.export(mgr)
+      # => "grandparent(X, Z) :- parent(X, Y), parent(Y, Z).\\n"
+
+  """
+  @spec export(GenServer.server()) :: String.t()
+  def export(manager) do
+    GenServer.call(manager, :export)
+  end
+
+  @doc """
+  Validates all rules for consistency.
+
+  Checks for:
+  - Undefined predicates in rule bodies
+  - Circular dependencies
+  - Variable scope issues
+
+  ## Examples
+
+      {:ok, report} = RuleManager.validate(mgr)
+
+  """
+  @spec validate(GenServer.server()) :: {:ok, map()} | {:error, term()}
+  def validate(manager) do
+    GenServer.call(manager, :validate)
+  end
+
+  @doc """
+  Clears all rules from the manager.
+  """
+  @spec clear(GenServer.server()) :: :ok
+  def clear(manager) do
+    GenServer.call(manager, :clear)
+  end
+
+  # ===========================================================================
+  # Server Callbacks
+  # ===========================================================================
+
+  @impl true
+  def init(opts) do
+    prolog_engine = Keyword.get(opts, :prolog_engine)
+    fact_store = Keyword.get(opts, :fact_store)
+
+    state = %__MODULE__{
+      prolog_engine: prolog_engine,
+      fact_store: fact_store,
+      rules: %{},
+      rule_count: 0
+    }
+
+    Logger.info("[RuleManager] Initialized")
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call({:assert_rule, head_predicate, head_args, body}, _from, state) do
+    rule = %{
+      head_predicate: head_predicate,
+      head_args: head_args,
+      body: body,
+      metadata: %{
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        variables: extract_variables(head_args, body)
+      }
+    }
+
+    # Validate the rule
+    case validate_rule(rule, state) do
+      :ok ->
+        # Store the rule
+        key = {head_predicate, length(head_args)}
+
+        new_rules =
+          Map.update(state.rules, key, [rule], fn existing ->
+            [rule | existing]
+          end)
+
+        # Assert to Prolog engine if available
+        if state.prolog_engine do
+          PrologEngine.assert_rule(
+            state.prolog_engine,
+            head_predicate,
+            head_args,
+            body
+          )
+        end
+
+        new_state = %{state | rules: new_rules, rule_count: state.rule_count + 1}
+
+        emit_telemetry(:assert_rule, %{
+          predicate: head_predicate,
+          arity: length(head_args),
+          body_size: length(body)
+        })
+
+        {:reply, :ok, new_state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:retract_rule, predicate, arity}, _from, state) do
+    key = {predicate, arity}
+
+    case Map.get(state.rules, key) do
+      nil ->
+        {:reply, :ok, state}
+
+      removed_rules ->
+        new_rules = Map.delete(state.rules, key)
+        new_count = state.rule_count - length(removed_rules)
+        new_state = %{state | rules: new_rules, rule_count: max(0, new_count)}
+
+        emit_telemetry(:retract_rule, %{predicate: predicate, arity: arity})
+
+        {:reply, :ok, new_state}
+    end
+  end
+
+  @impl true
+  def handle_call({:load, source}, _from, state) when is_binary(source) do
+    case load_from_file(source) do
+      {:ok, rules} ->
+        new_state = add_rules(state, rules)
+        {:reply, :ok, new_state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:load, source}, _from, state) when is_atom(source) do
+    case load_from_module(source) do
+      {:ok, rules} ->
+        new_state = add_rules(state, rules)
+        {:reply, :ok, new_state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:get_rules, predicate}, _from, state) do
+    rules =
+      state.rules
+      |> Enum.filter(fn {{pred, _arity}, _rules} -> pred == predicate end)
+      |> Enum.flat_map(fn {_key, rules} -> rules end)
+
+    {:reply, rules, state}
+  end
+
+  @impl true
+  def handle_call({:get_rules, predicate, arity}, _from, state) do
+    rules = Map.get(state.rules, {predicate, arity}, [])
+    {:reply, rules, state}
+  end
+
+  @impl true
+  def handle_call(:list_all, _from, state) do
+    rules =
+      state.rules
+      |> Enum.flat_map(fn {_key, rules} -> rules end)
+
+    {:reply, rules, state}
+  end
+
+  @impl true
+  def handle_call(:export, _from, state) do
+    prolog =
+      state.rules
+      |> Enum.flat_map(fn {_key, rules} -> rules end)
+      |> Enum.map(&format_rule_to_prolog/1)
+      |> Enum.join("\n")
+
+    {:reply, prolog, state}
+  end
+
+  @impl true
+  def handle_call(:validate, _from, state) do
+    report = perform_validation(state)
+    {:reply, {:ok, report}, state}
+  end
+
+  @impl true
+  def handle_call(:clear, _from, state) do
+    new_state = %{state | rules: %{}, rule_count: 0}
+    {:reply, :ok, new_state}
+  end
+
+  # ===========================================================================
+  # Private Helpers - Rule Loading
+  # ===========================================================================
+
+  defp load_from_file(path) do
+    if File.exists?(path) do
+      case Path.extname(path) do
+        ".pl" -> parse_prolog_file(path)
+        ".ex" -> {:error, :use_module_loading_for_elixir_files}
+        _ -> {:error, :unsupported_file_type}
+      end
+    else
+      {:error, :file_not_found}
+    end
+  end
+
+  defp parse_prolog_file(path) do
+    content = File.read!(path)
+    parse_prolog_rules(content)
+  end
+
+  defp parse_prolog_rules(content) do
+    rules =
+      content
+      |> String.split("\n")
+      |> Enum.map(&String.trim/1)
+      |> Enum.reject(&(String.length(&1) == 0 or String.starts_with?(&1, "%")))
+      |> Enum.map(&parse_prolog_clause/1)
+      |> Enum.reject(&is_nil/1)
+
+    {:ok, rules}
+  rescue
+    error -> {:error, error}
+  end
+
+  defp parse_prolog_clause(line) do
+    cond do
+      String.contains?(line, ":-") ->
+        # Rule
+        [head_str, body_str] = String.split(line, ":-", parts: 2)
+        head = parse_prolog_term(String.trim(head_str))
+        body = parse_prolog_body(String.trim(body_str))
+
+        case head do
+          {predicate, args} ->
+            %{
+              head_predicate: predicate,
+              head_args: args,
+              body: body,
+              metadata: %{source: :prolog_file}
+            }
+
+          _ ->
+            nil
+        end
+
+      String.ends_with?(line, ".") ->
+        # Fact (skip - handled by FactStore)
+        nil
+
+      true ->
+        nil
+    end
+  end
+
+  defp parse_prolog_term(term_str) do
+    term_str = String.trim_trailing(term_str, ".")
+
+    if String.contains?(term_str, "(") do
+      [pred_name, args_str] = String.split(term_str, "(", parts: 2)
+      args_str = String.trim_trailing(args_str, ")")
+
+      args =
+        if String.length(args_str) > 0 do
+          String.split(args_str, ",")
+          |> Enum.map(&parse_prolog_arg/1)
+        else
+          []
+        end
+
+      {String.to_atom(String.trim(pred_name)), args}
+    else
+      {String.to_atom(String.trim(term_str)), []}
+    end
+  end
+
+  defp parse_prolog_body(body_str) do
+    body_str = String.trim_trailing(body_str, ".")
+
+    body_str
+    |> String.split(",")
+    |> Enum.map(&String.trim/1)
+    |> Enum.map(&parse_prolog_term/1)
+  end
+
+  defp parse_prolog_arg(arg_str) do
+    arg = String.trim(arg_str)
+
+    cond do
+      String.match?(arg, ~r/^[A-Z_]/) ->
+        # Variable
+        String.to_atom(arg)
+
+      String.match?(arg, ~r/^\d/) ->
+        # Number
+        case Integer.parse(arg) do
+          {num, ""} -> num
+          _ -> String.to_atom(arg)
+        end
+
+      true ->
+        # Atom
+        String.to_atom(arg)
+    end
+  end
+
+  defp load_from_module(module) do
+    if Code.ensure_loaded?(module) do
+      if function_exported?(module, :rules, 0) do
+        rules = apply(module, :rules, [])
+        {:ok, rules}
+      else
+        {:error, :module_does_not_export_rules}
+      end
+    else
+      {:error, :module_not_found}
+    end
+  end
+
+  defp add_rules(state, rules) do
+    Enum.reduce(rules, state, fn rule, acc ->
+      key = {rule.head_predicate, length(rule.head_args)}
+
+      new_rules =
+        Map.update(acc.rules, key, [rule], fn existing ->
+          [rule | existing]
+        end)
+
+      %{acc | rules: new_rules, rule_count: acc.rule_count + 1}
+    end)
+  end
+
+  # ===========================================================================
+  # Private Helpers - Validation
+  # ===========================================================================
+
+  defp validate_rule(rule, _state) do
+    # Check for basic validity
+    cond do
+      not is_atom(rule.head_predicate) ->
+        {:error, :invalid_head_predicate}
+
+      not is_list(rule.head_args) ->
+        {:error, :invalid_head_args}
+
+      not is_list(rule.body) ->
+        {:error, :invalid_body}
+
+      true ->
+        :ok
+    end
+  end
+
+  defp perform_validation(state) do
+    # Check for undefined predicates
+    all_predicates = collect_all_predicates(state)
+    defined_predicates = Map.keys(state.rules) |> MapSet.new()
+
+    undefined =
+      all_predicates
+      |> Enum.reject(fn pred -> MapSet.member?(defined_predicates, pred) end)
+
+    # Check for circular dependencies
+    circular = detect_circular_dependencies(state)
+
+    %{
+      valid: Enum.empty?(undefined) and Enum.empty?(circular),
+      undefined_predicates: undefined,
+      circular_dependencies: circular,
+      rule_count: state.rule_count
+    }
+  end
+
+  defp collect_all_predicates(state) do
+    state.rules
+    |> Enum.flat_map(fn {_key, rules} ->
+      Enum.flat_map(rules, fn rule ->
+        Enum.map(rule.body, fn {pred, args} -> {pred, length(args)} end)
+      end)
+    end)
+    |> Enum.uniq()
+  end
+
+  defp detect_circular_dependencies(_state) do
+    # Simple cycle detection - can be enhanced
+    []
+  end
+
+  defp extract_variables(head_args, body) do
+    all_args = head_args ++ Enum.flat_map(body, fn {_pred, args} -> args end)
+
+    all_args
+    |> Enum.filter(fn arg ->
+      is_atom(arg) and String.match?(Atom.to_string(arg), ~r/^[A-Z_]/)
+    end)
+    |> Enum.uniq()
+  end
+
+  # ===========================================================================
+  # Private Helpers - Export
+  # ===========================================================================
+
+  defp format_rule_to_prolog(rule) do
+    head = format_term(rule.head_predicate, rule.head_args)
+    body = Enum.map_join(rule.body, ", ", fn {pred, args} -> format_term(pred, args) end)
+    "#{head} :- #{body}."
+  end
+
+  defp format_term(predicate, []) do
+    Atom.to_string(predicate)
+  end
+
+  defp format_term(predicate, args) do
+    args_str = Enum.map_join(args, ", ", &format_arg/1)
+    "#{predicate}(#{args_str})"
+  end
+
+  defp format_arg(arg) when is_atom(arg), do: Atom.to_string(arg)
+  defp format_arg(arg) when is_number(arg), do: to_string(arg)
+  defp format_arg(arg) when is_binary(arg), do: "'#{arg}'"
+  defp format_arg(arg), do: inspect(arg)
+
+  defp emit_telemetry(event, measurements) do
+    :telemetry.execute(
+      [:prismatic_3nl, :l1_logic, :rule_manager, event],
+      measurements,
+      %{module: __MODULE__}
+    )
+  end
+end

@@ -402,25 +402,55 @@ defmodule PrismaticAgents.Mycelium do
           {:ok, result}
 
         {:error, :agent_not_running} ->
-          # Agent registered but not running - return simulated result for now
-          Logger.warning("Agent #{agent_id} registered but not running, using mock result")
-          {:ok, %{mock: true, step: step_name, params: params}}
+          # Agent registered but not running - try to start it and retry
+          Logger.info("Agent #{agent_id} not running, attempting to start")
+          case attempt_agent_startup(agent_id) do
+            :ok ->
+              # Retry execution after startup
+              safe_execute_task(agent_id, %{type: step_name, data: params})
+            {:error, reason} ->
+              Logger.error("Failed to start agent #{agent_id}: #{inspect(reason)}")
+              {:error, {:agent_startup_failed, reason}}
+          end
 
         {:error, :agent_not_found} ->
-          # Agent not found in PrismaticAgents registry - use mock result
-          Logger.warning("Agent #{agent_id} not found in runtime, using mock result")
-          {:ok, %{mock: true, step: step_name, params: params}}
+          # Agent not found in registry - this is an error condition
+          Logger.error("Agent #{agent_id} not found in registry")
+          {:error, {:agent_not_found, agent_id}}
 
-        {:error, {:exit, _}} ->
-          # Process exited - use mock result
-          Logger.warning("Agent #{agent_id} process exited, using mock result")
-          {:ok, %{mock: true, step: step_name, params: params}}
+        {:error, {:exit, reason}} ->
+          # Process exited - log the issue and return error
+          Logger.error("Agent #{agent_id} process exited: #{inspect(reason)}")
+          {:error, {:agent_process_exited, reason}}
 
         {:error, reason} ->
           {:error, reason}
       end
     else
       {:error, {:agent_unavailable, agent_id, status}}
+    end
+  end
+
+  # Attempt to start an agent that's registered but not running
+  defp attempt_agent_startup(agent_id) do
+    try do
+      if Code.ensure_loaded?(PrismaticAgents) and
+         function_exported?(PrismaticAgents, :start_agent, 1) do
+        # Get agent spec from registry
+        case PrismaticAgents.Registry.get_agent(agent_id) do
+          {:ok, agent_spec} ->
+            case PrismaticAgents.start_agent(agent_spec) do
+              {:ok, _pid} -> :ok
+              {:error, reason} -> {:error, reason}
+            end
+          {:error, reason} ->
+            {:error, reason}
+        end
+      else
+        {:error, :agents_runtime_not_available}
+      end
+    rescue
+      error -> {:error, {:startup_exception, error}}
     end
   end
 
