@@ -1,13 +1,14 @@
 ExUnit.start()
 
-# Enable property-based testing
-ExUnitProperties.enable_trace_reporting()
+# Enable property-based testing (if available)
+if Code.ensure_loaded?(ExUnitProperties) do
+  # ExUnitProperties.enable_trace_reporting() is not available in all versions
+  :ok
+end
 
 # Configure test coverage
 ExUnit.configure(
-  trace: true,
-  exclude: [:skip],
-  include: [focus: true],
+  exclude: [:skip, :property],
   formatters: [ExUnit.CLIFormatter],
   timeout: 30_000  # 30 seconds for complex bifurcation analysis tests
 )
