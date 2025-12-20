@@ -195,8 +195,8 @@ defmodule Mix.Tasks.MonteCarlo do
         Mix.shell().info("Duration: #{duration}ms")
         Mix.shell().info("")
         Mix.shell().info("STATISTICS")
-        Mix.shell().info("  Mean Return: #{format_percent(stats[:mean])}")
-        Mix.shell().info("  Volatility:  #{format_percent(stats[:std_dev])}")
+        Mix.shell().info("  Mean Return: #{format_percent(Map.get(stats, :mean))}")
+        Mix.shell().info("  Volatility:  #{format_percent(Map.get(stats, :std_dev))}")
         Mix.shell().info("")
         Mix.shell().info("RISK METRICS")
         Mix.shell().info("  #{round(var_level * 100)}% VaR:  #{format_percent(var)}")
@@ -213,12 +213,12 @@ defmodule Mix.Tasks.MonteCarlo do
     values =
       cond do
         Keyword.has_key?(opts, :values) ->
-          opts[:values]
+          Map.get(opts, :values)
           |> String.split(",")
           |> Enum.map(&String.to_float/1)
 
         Keyword.has_key?(opts, :range) ->
-          [start_str, end_str, step_str] = String.split(opts[:range], ":")
+          [start_str, end_str, step_str] = String.split(Map.get(opts, :range), ":")
           start_val = String.to_float(start_str)
           end_val = String.to_float(end_str)
           step = String.to_float(step_str)
@@ -262,12 +262,12 @@ defmodule Mix.Tasks.MonteCarlo do
           duration_ms: duration,
           results:
             Enum.map(results, fn r ->
-              percentiles = r.statistics[:percentiles] || %{}
+              percentiles = Map.get(r.statistics, :percentiles, %{})
               %{
                 value: r.param_value,
-                mean: r.statistics[:mean],
-                std_dev: r.statistics[:std_dev],
-                var_95: percentiles[5]
+                mean: Map.get(r.statistics, :mean),
+                std_dev: Map.get(r.statistics, :std_dev),
+                var_95: Map.get(percentiles, 5)
               }
             end)
         }
@@ -289,11 +289,11 @@ defmodule Mix.Tasks.MonteCarlo do
 
         Enum.each(results, fn r ->
           stats = r.statistics
-          percentiles = stats[:percentiles] || %{}
+          percentiles = Map.get(stats, :percentiles, %{})
           row = String.pad_trailing("#{r.param_value}", 12) <> " │ " <>
-                String.pad_trailing(format_percent(stats[:mean]), 10) <> " │ " <>
-                String.pad_trailing(format_percent(stats[:std_dev]), 10) <> " │ " <>
-                format_percent(percentiles[5])
+                String.pad_trailing(format_percent(Map.get(stats, :mean)), 10) <> " │ " <>
+                String.pad_trailing(format_percent(Map.get(stats, :std_dev)), 10) <> " │ " <>
+                format_percent(Map.get(percentiles, 5))
           Mix.shell().info(row)
         end)
 
@@ -429,7 +429,7 @@ defmodule Mix.Tasks.MonteCarlo do
 
   defp output_results(result, duration, _) do
     stats = result.statistics
-    percentiles = stats[:percentiles] || %{}
+    percentiles = Map.get(stats, :percentiles, %{})
 
     print_divider()
     Mix.shell().info("RESULTS")
@@ -437,19 +437,19 @@ defmodule Mix.Tasks.MonteCarlo do
     Mix.shell().info("Duration: #{duration}ms")
     Mix.shell().info("")
     Mix.shell().info("STATISTICS")
-    Mix.shell().info("  Mean:     #{format_stat(stats[:mean])}")
-    Mix.shell().info("  Std Dev:  #{format_stat(stats[:std_dev])}")
-    Mix.shell().info("  Min:      #{format_stat(stats[:min])}")
-    Mix.shell().info("  Max:      #{format_stat(stats[:max])}")
-    Mix.shell().info("  Median:   #{format_stat(stats[:median])}")
-    Mix.shell().info("  Skewness: #{format_stat(stats[:skewness])}")
-    Mix.shell().info("  Kurtosis: #{format_stat(stats[:kurtosis])}")
+    Mix.shell().info("  Mean:     #{format_stat(Map.get(stats, :mean))}")
+    Mix.shell().info("  Std Dev:  #{format_stat(Map.get(stats, :std_dev))}")
+    Mix.shell().info("  Min:      #{format_stat(Map.get(stats, :min))}")
+    Mix.shell().info("  Max:      #{format_stat(Map.get(stats, :max))}")
+    Mix.shell().info("  Median:   #{format_stat(Map.get(stats, :median))}")
+    Mix.shell().info("  Skewness: #{format_stat(Map.get(stats, :skewness))}")
+    Mix.shell().info("  Kurtosis: #{format_stat(Map.get(stats, :kurtosis))}")
     Mix.shell().info("")
     Mix.shell().info("PERCENTILES")
-    Mix.shell().info("  5th:  #{format_stat(percentiles[5])}")
-    Mix.shell().info("  25th: #{format_stat(percentiles[25])}")
-    Mix.shell().info("  75th: #{format_stat(percentiles[75])}")
-    Mix.shell().info("  95th: #{format_stat(percentiles[95])}")
+    Mix.shell().info("  5th:  #{format_stat(Map.get(percentiles, 5))}")
+    Mix.shell().info("  25th: #{format_stat(Map.get(percentiles, 25))}")
+    Mix.shell().info("  75th: #{format_stat(Map.get(percentiles, 75))}")
+    Mix.shell().info("  95th: #{format_stat(Map.get(percentiles, 95))}")
     print_divider()
   end
 

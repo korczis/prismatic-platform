@@ -319,9 +319,9 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
               {:ok, data} ->
                 {:ok, %{
                   branch: branch,
-                  benchmarks: normalize_benchmarks(data["benchmarks"] || data),
-                  timestamp: data["timestamp"],
-                  system_info: data["system_info"]
+                  benchmarks: normalize_benchmarks(Map.get(data, "benchmarks", data)),
+                  timestamp: Map.get(data, "timestamp"),
+                  system_info: Map.get(data, "system_info")
                 }}
 
               {:error, reason} ->
@@ -341,9 +341,9 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
     Enum.map(benchmarks, fn {name, data} ->
       %{
         name: name,
-        ips: data["ips"] || data[:ips],
-        average_us: data["average"] || data[:average_us] || data["average_us"],
-        memory_kb: data["memory"] || data[:memory_kb]
+        ips: Map.get(data, "ips") || Map.get(data, :ips),
+        average_us: Map.get(data, "average") || Map.get(data, :average_us) || Map.get(data, "average_us"),
+        memory_kb: Map.get(data, "memory") || Map.get(data, :memory_kb)
       }
     end)
   end
@@ -381,12 +381,12 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
   defp build_branch_comparison(base, compare, base_branch, compare_branch, threshold) do
     # Build lookup for base benchmarks
     base_lookup = Map.new(base.benchmarks, fn b ->
-      {b[:name] || b["name"], b}
+      {Map.get(b, :name) || Map.get(b, "name"), b}
     end)
 
     # Compare each benchmark
     comparisons = Enum.map(compare.benchmarks, fn compare_bench ->
-      name = compare_bench[:name] || compare_bench["name"]
+      name = Map.get(compare_bench, :name) || Map.get(compare_bench, "name")
       base_bench = Map.get(base_lookup, name)
 
       if base_bench do
@@ -436,11 +436,11 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
   end
 
   defp compare_benchmark_pair(name, base, compare, threshold) do
-    base_ips = base[:ips] || base["ips"] || 0
-    compare_ips = compare[:ips] || compare["ips"] || 0
+    base_ips = Map.get(base, :ips) || Map.get(base, "ips") || 0
+    compare_ips = Map.get(compare, :ips) || Map.get(compare, "ips") || 0
 
-    base_avg = base[:average_us] || base["average"] || 0
-    compare_avg = compare[:average_us] || compare["average"] || 0
+    base_avg = Map.get(base, :average_us) || Map.get(base, "average") || 0
+    compare_avg = Map.get(compare, :average_us) || Map.get(compare, "average") || 0
 
     # Calculate change (positive = regression, negative = improvement)
     change = if base_ips > 0 do
@@ -487,7 +487,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
 
   defp generate_recommendation(:worse, regression_count, comparisons) do
     critical = Enum.filter(comparisons, fn c ->
-      c.status == :regression and (c.change_pct || 0) > 50
+      c.status == :regression and (Map.get(c, :change_pct) || 0) > 50
     end)
 
     cond do
@@ -554,7 +554,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
     case results.regression_analysis do
       %{regressions: regressions} when is_list(regressions) ->
         Enum.filter(regressions, fn r ->
-          (r.regression_pct || r.change || 0) > threshold
+          (Map.get(r, :regression_pct) || Map.get(r, :change) || 0) > threshold
         end)
 
       _ ->
@@ -563,9 +563,9 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
   end
 
   defp determine_status(regressions, threshold) do
-    critical = Enum.filter(regressions, fn r -> (r.regression_pct || r.change || 0) > 0.50 end)
+    critical = Enum.filter(regressions, fn r -> (Map.get(r, :regression_pct) || Map.get(r, :change) || 0) > 0.50 end)
     warning = Enum.filter(regressions, fn r ->
-      pct = r.regression_pct || r.change || 0
+      pct = Map.get(r, :regression_pct) || Map.get(r, :change) || 0
       pct > threshold and pct <= 0.50
     end)
 
@@ -607,13 +607,13 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
     violations = []
 
     violations =
-      if budget[:max_average_us] && (benchmark[:average_us] || 0) > budget[:max_average_us] do
+      if Map.get(budget, :max_average_us) && (Map.get(benchmark, :average_us) || 0) > Map.get(budget, :max_average_us) do
         [
           %{
             type: :time_budget,
-            benchmark: benchmark[:name],
-            actual: benchmark[:average_us],
-            budget: budget[:max_average_us]
+            benchmark: Map.get(benchmark, :name),
+            actual: Map.get(benchmark, :average_us),
+            budget: Map.get(budget, :max_average_us)
           }
           | violations
         ]
@@ -622,13 +622,13 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
       end
 
     violations =
-      if budget[:max_memory_kb] && (benchmark[:memory_kb] || 0) > budget[:max_memory_kb] do
+      if Map.get(budget, :max_memory_kb) && (Map.get(benchmark, :memory_kb) || 0) > Map.get(budget, :max_memory_kb) do
         [
           %{
             type: :memory_budget,
-            benchmark: benchmark[:name],
-            actual: benchmark[:memory_kb],
-            budget: budget[:max_memory_kb]
+            benchmark: Map.get(benchmark, :name),
+            actual: Map.get(benchmark, :memory_kb),
+            budget: Map.get(budget, :max_memory_kb)
           }
           | violations
         ]
@@ -677,7 +677,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
       IO.puts("\nRegressions detected:")
 
       Enum.each(regressions, fn r ->
-        change = Float.round((r.regression_pct || r.change || 0) * 100, 1)
+        change = Float.round((Map.get(r, :regression_pct) || Map.get(r, :change) || 0) * 100, 1)
         IO.puts("  - #{r.name}: +#{change}%")
       end)
     else
@@ -708,19 +708,19 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
       results.benchmarks
       |> flatten_benchmarks()
       |> Enum.map(fn benchmark ->
-        name = benchmark[:name] || "unknown"
-        time = (benchmark[:average_us] || 0) / 1_000_000
+        name = Map.get(benchmark, :name) || "unknown"
+        time = (Map.get(benchmark, :average_us) || 0) / 1_000_000
 
         failure =
           if MapSet.member?(regression_names, name) do
             reg = Enum.find(regressions, fn r -> r.name == name end)
-            change = Float.round((reg.regression_pct || reg.change || 0) * 100, 1)
+            change = Float.round((Map.get(reg, :regression_pct) || Map.get(reg, :change) || 0) * 100, 1)
 
             """
             <failure message="Performance regression detected" type="RegressionFailure">
             Regression: +#{change}%
-            Baseline: #{reg[:baseline_us] || reg[:baseline] || "N/A"}us
-            Current: #{reg[:current_us] || reg[:current] || "N/A"}us
+            Baseline: #{Map.get(reg, :baseline_us) || Map.get(reg, :baseline) || "N/A"}us
+            Current: #{Map.get(reg, :current_us) || Map.get(reg, :current) || "N/A"}us
             </failure>
             """
           else
@@ -770,8 +770,8 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
       | Benchmark | Baseline | Current | Change |
       |-----------|----------|---------|--------|
       #{Enum.map(regressions, fn r ->
-        change = Float.round((r.regression_pct || r.change || 0) * 100, 1)
-        "| #{r.name} | #{r[:baseline_us] || r[:baseline] || "N/A"}us | #{r[:current_us] || r[:current] || "N/A"}us | +#{change}% |"
+        change = Float.round((Map.get(r, :regression_pct) || Map.get(r, :change) || 0) * 100, 1)
+        "| #{r.name} | #{Map.get(r, :baseline_us) || Map.get(r, :baseline) || "N/A"}us | #{Map.get(r, :current_us) || Map.get(r, :current) || "N/A"}us | +#{change}% |"
       end) |> Enum.join("\n")}
       """
     else
