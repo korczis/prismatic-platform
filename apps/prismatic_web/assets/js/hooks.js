@@ -78,6 +78,7 @@ import MCPHooks from './mcp-hooks.js';
 import SocietyChatHooks from './hooks/society_chat.js';
 import CzechCrawlerCharts from './hooks/czech_crawler_charts.js';
 import StreamingChatHooks from './hooks/streaming-chat.js';
+import { LineChart, PieChart, DoughnutChart } from './hooks/hawkeye-charts.js';
 
 const {
   ChatInterface,
@@ -3513,6 +3514,11 @@ Hooks.StreamingIndicator = StreamingChatHooks.StreamingIndicator;
 Hooks.StreamingStopButton = StreamingChatHooks.StreamingStopButton;
 Hooks.ChatStreamingContainer = StreamingChatHooks.ChatStreamingContainer;
 Hooks.TypewriterEffect = StreamingChatHooks.TypewriterEffect;
+
+// HAWKEYE Chart Hooks
+Hooks.LineChart = LineChart;
+Hooks.PieChart = PieChart;
+Hooks.DoughnutChart = DoughnutChart;
 
 // Billing Usage Chart Hook - Real-time billing metrics visualization
 Hooks.UsageChart = {
