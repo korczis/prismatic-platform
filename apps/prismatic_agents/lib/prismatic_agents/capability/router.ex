@@ -342,11 +342,25 @@ defmodule PrismaticAgents.Capability.Router do
     end
   end
 
-  defp calculate_load_score(_agent_id) do
-    # TODO(PLAT-13050): Integrate with actual load monitoring [priority:low]
-    # Current implementation returns default score (1.0 = no load)
-    # Future: Query agent metrics for current task count / capacity ratio
-    1.0
+  defp calculate_load_score(agent_id) do
+    # Integrate with actual load monitoring via Registry
+    case PrismaticAgents.Registry.get_agent_metrics(agent_id) do
+      {:ok, metrics} ->
+        # Calculate load score based on current task count vs capacity
+        current_tasks = Map.get(metrics, :current_tasks, 0)
+        max_capacity = Map.get(metrics, :max_concurrent_tasks, 5)
+
+        # Score between 0.0 (no load) and 1.0 (full capacity)
+        # Add small random factor to break ties
+        base_score = current_tasks / max_capacity
+        random_factor = :rand.uniform() * 0.01
+
+        min(base_score + random_factor, 1.0)
+
+      {:error, _reason} ->
+        # Agent not found or metrics unavailable - give moderate score
+        0.5
+    end
   end
 
   defp build_routing_explanation(agent_id, task) do

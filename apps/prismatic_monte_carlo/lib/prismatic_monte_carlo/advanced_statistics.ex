@@ -73,8 +73,8 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
     if n < 2 do
       {:error, :insufficient_samples}
     else
-      sample_mean = Statistics.mean(samples)
-      sample_std = Statistics.std_dev(samples)
+      sample_mean = PrismaticMonteCarlo.Statistics.mean(samples)
+      sample_std = PrismaticMonteCarlo.Statistics.std_dev(samples)
       se = sample_std / :math.sqrt(n)
 
       t_stat = (sample_mean - mu) / se
@@ -125,10 +125,10 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
     if n1 < 2 or n2 < 2 do
       {:error, :insufficient_samples}
     else
-      mean1 = Statistics.mean(sample1)
-      mean2 = Statistics.mean(sample2)
-      var1 = Statistics.variance(sample1)
-      var2 = Statistics.variance(sample2)
+      mean1 = PrismaticMonteCarlo.Statistics.mean(sample1)
+      mean2 = PrismaticMonteCarlo.Statistics.mean(sample2)
+      var1 = PrismaticMonteCarlo.Statistics.variance(sample1)
+      var2 = PrismaticMonteCarlo.Statistics.variance(sample2)
 
       {t_stat, df} =
         if equal_variance do
@@ -261,7 +261,7 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   """
   @spec bootstrap_bca([number()], keyword()) :: {:ok, map()}
   def bootstrap_bca(samples, opts \\ []) do
-    statistic_fn = Keyword.get(opts, :statistic, &Statistics.mean/1)
+    statistic_fn = Keyword.get(opts, :statistic, &PrismaticMonteCarlo.Statistics.mean/1)
     iterations = Keyword.get(opts, :iterations, @bootstrap_iterations)
     confidence = Keyword.get(opts, :confidence, 0.95)
 
@@ -290,7 +290,7 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
         statistic_fn.(jack_sample)
       end
 
-    jack_mean = Statistics.mean(jackknife_stats)
+    jack_mean = PrismaticMonteCarlo.Statistics.mean(jackknife_stats)
 
     num = jackknife_stats |> Enum.map(&:math.pow(jack_mean - &1, 3)) |> Enum.sum()
 
@@ -322,7 +322,7 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
        iterations: iterations,
        bias_correction: Float.round(z0, 4),
        acceleration: Float.round(acc, 6),
-       se: Float.round(Statistics.std_dev(bootstrap_stats), 6)
+       se: Float.round(PrismaticMonteCarlo.Statistics.std_dev(bootstrap_stats), 6)
      }}
   end
 
@@ -333,7 +333,7 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   """
   @spec permutation_test([number()], [number()], keyword()) :: {:ok, map()}
   def permutation_test(sample1, sample2, opts \\ []) do
-    statistic_fn = Keyword.get(opts, :statistic, fn s1, s2 -> Statistics.mean(s1) - Statistics.mean(s2) end)
+    statistic_fn = Keyword.get(opts, :statistic, fn s1, s2 -> PrismaticMonteCarlo.Statistics.mean(s1) - PrismaticMonteCarlo.Statistics.mean(s2) end)
     iterations = Keyword.get(opts, :iterations, @bootstrap_iterations)
 
     n1 = length(sample1)
@@ -357,8 +357,8 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
        observed_statistic: Float.round(observed, 6),
        p_value: Float.round(p_value, 6),
        iterations: iterations,
-       null_mean: Float.round(Statistics.mean(perm_stats), 6),
-       null_std: Float.round(Statistics.std_dev(perm_stats), 6)
+       null_mean: Float.round(PrismaticMonteCarlo.Statistics.mean(perm_stats), 6),
+       null_std: Float.round(PrismaticMonteCarlo.Statistics.std_dev(perm_stats), 6)
      }}
   end
 
@@ -555,10 +555,10 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   """
   @spec effect_sizes([number()], [number()]) :: {:ok, map()}
   def effect_sizes(sample1, sample2) do
-    mean1 = Statistics.mean(sample1)
-    mean2 = Statistics.mean(sample2)
-    std1 = Statistics.std_dev(sample1)
-    std2 = Statistics.std_dev(sample2)
+    mean1 = PrismaticMonteCarlo.Statistics.mean(sample1)
+    mean2 = PrismaticMonteCarlo.Statistics.mean(sample2)
+    std1 = PrismaticMonteCarlo.Statistics.std_dev(sample1)
+    std2 = PrismaticMonteCarlo.Statistics.std_dev(sample2)
     n1 = length(sample1)
     n2 = length(sample2)
 
@@ -723,8 +723,8 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
 
   defp pearson_correlation(x, y) do
     _n = length(x)
-    mean_x = Statistics.mean(x)
-    mean_y = Statistics.mean(y)
+    mean_x = PrismaticMonteCarlo.Statistics.mean(x)
+    mean_y = PrismaticMonteCarlo.Statistics.mean(y)
 
     numerator =
       Enum.zip(x, y)
@@ -853,7 +853,7 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   defp sign(_), do: 0
 end
 
-defmodule Statistics do
+defmodule PrismaticMonteCarlo.Statistics do
   @moduledoc false
 
   def mean([]), do: 0.0

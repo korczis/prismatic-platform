@@ -411,8 +411,49 @@ defmodule Prismatic.MCP.Tools.Reload do
   defp format_datetime(datetime), do: DateTime.to_iso8601(datetime)
 
   defp get_reload_history do
-    # Placeholder for reload history - could be implemented with ETS table
-    []
+    # Retrieve reload history from persistent storage or ETS table
+    case :ets.whereis(:prismatic_reload_history) do
+      :undefined ->
+        # Initialize ETS table if not exists
+        :ets.new(:prismatic_reload_history, [:set, :public, :named_table])
+        []
+
+      _table ->
+        # Retrieve history entries sorted by timestamp
+        :ets.tab2list(:prismatic_reload_history)
+        |> Enum.sort_by(fn {_key, entry} -> entry.timestamp end, :desc)
+        |> Enum.take(50) # Last 50 reload operations
+        |> Enum.map(fn {_key, entry} -> entry end)
+    end
+  rescue
+    _error -> []
+  end
+
+  defp record_reload_event(event_type, details) do
+    # Record reload event in history
+    timestamp = DateTime.utc_now()
+    event_id = UUID.uuid4()
+
+    entry = %{
+      id: event_id,
+      type: event_type,
+      timestamp: timestamp,
+      details: details,
+      success: Map.get(details, :success, true)
+    }
+
+    try do
+      case :ets.whereis(:prismatic_reload_history) do
+        :undefined ->
+          :ets.new(:prismatic_reload_history, [:set, :public, :named_table])
+
+        _table -> :ok
+      end
+
+      :ets.insert(:prismatic_reload_history, {event_id, entry})
+    rescue
+      _error -> :ok
+    end
   end
 
   # Helper function to safely check if hot-reload module is available

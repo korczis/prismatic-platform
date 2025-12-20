@@ -225,7 +225,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
       {:ok, result} = UnifiedOrchestrator.evolutionary_optimize(
         simulation_fn,
         %{mu: 0, sigma: 1, bias: 0},
-        fitness_fn: fn samples -> -abs(Statistics.mean(samples) - 100) end,
+        fitness_fn: fn samples -> -abs(PrismaticMonteCarlo.Statistics.mean(samples) - 100) end,
         param_bounds: %{mu: {-10, 10}, sigma: {0.1, 5}, bias: {-5, 5}},
         generations: 30
       )
@@ -733,7 +733,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
   end
 
   defp default_fitness(samples) do
-    -abs(Statistics.mean(samples))
+    -abs(PrismaticMonteCarlo.Statistics.mean(samples))
   end
 
   defp compute_statistics(samples) when length(samples) == 0 do
@@ -741,8 +741,8 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
   end
 
   defp compute_statistics(samples) do
-    mean = Statistics.mean(samples)
-    std = Statistics.std_dev(samples)
+    mean = PrismaticMonteCarlo.Statistics.mean(samples)
+    std = PrismaticMonteCarlo.Statistics.std_dev(samples)
     n = length(samples)
     se = std / :math.sqrt(n)
     margin = 1.96 * se
@@ -757,7 +757,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
   defp compute_agent_agreement(means) when length(means) < 2, do: 1.0
 
   defp compute_agent_agreement(means) do
-    overall_mean = Statistics.mean(means)
+    overall_mean = PrismaticMonteCarlo.Statistics.mean(means)
     max_deviation = Enum.map(means, &abs(&1 - overall_mean)) |> Enum.max()
 
     if overall_mean == 0 do
@@ -834,7 +834,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
     # Simplified Shapiro-Wilk approximation
     n = length(samples)
     sorted = Enum.sort(samples)
-    mean = Statistics.mean(samples)
+    mean = PrismaticMonteCarlo.Statistics.mean(samples)
 
     ss = Enum.reduce(samples, 0.0, fn x, acc -> acc + :math.pow(x - mean, 2) end)
 

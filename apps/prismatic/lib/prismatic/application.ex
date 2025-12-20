@@ -314,6 +314,11 @@ defmodule Prismatic.Application do
           # Mycelium Network Coordinator - Biological-inspired coordination for MCP+Blackboard+Agents
           Prismatic.Mycelium.Supervisor,
 
+          # EvoStats: Unified Monte Carlo + Genetics evolutionary optimization
+          # Combines probabilistic simulation with genetic algorithms for parameter optimization
+          # Features: Bayesian genetics, Pareto optimization, adaptive convergence, stigmergy
+          Prismatic.EvoStats.Supervisor,
+
           # Phase 1 Database Architecture Enhancement - Production-Grade Components
           # Connection Pool Optimizer - CPU-aware pooling with health monitoring
           {Prismatic.Database.ConnectionPoolOptimizer, []},

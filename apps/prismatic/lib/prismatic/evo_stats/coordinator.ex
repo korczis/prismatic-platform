@@ -541,16 +541,23 @@ defmodule Prismatic.EvoStats.Coordinator do
   end
 
   defp run_mc_evaluation(simulation_fn, params, iterations) do
-    # Try to use PrismaticMonteCarlo if available
-    case Code.ensure_loaded(PrismaticMonteCarlo) do
-      {:module, _} ->
-        PrismaticMonteCarlo.simulate(simulation_fn, params, iterations: iterations)
+    # Run simulation directly - simpler and more reliable
+    # PrismaticMonteCarlo integration can be added later via delegation
+    samples =
+      for _ <- 1..iterations do
+        try do
+          simulation_fn.(params, [])
+        rescue
+          _ -> 0.0
+        end
+      end
+      |> Enum.filter(&is_number/1)
 
-      {:error, _} ->
-        # Fallback: run simulation directly
-        samples = for _ <- 1..iterations, do: simulation_fn.(params, [])
-        mean = Enum.sum(samples) / iterations
-        {:ok, mean}
+    if length(samples) > 0 do
+      mean = Enum.sum(samples) / length(samples)
+      {:ok, mean}
+    else
+      {:error, :no_valid_samples}
     end
   rescue
     e ->

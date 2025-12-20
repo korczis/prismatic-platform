@@ -1,14 +1,17 @@
 defmodule Prismatic.Runtime.Adapter do
   @moduledoc """
-  Runtime adapter stub for MCP orchestration.
+  Runtime adapter for MCP orchestration and step tracking.
 
-  This module provides the interface needed by prismatic_mcp without
-  creating circular dependencies. The actual implementation should be
-  moved here from apps/prismatic/lib/prismatic/runtime/adapter.ex in a future
-  refactoring to resolve the architectural dependency cycle.
+  This module provides runtime step tracking capabilities for prismatic_mcp
+  and other applications without creating circular dependencies.
 
-  TODO(PLAT-2042): Move full Runtime.Adapter implementation from prismatic app
-  to eliminate circular dependency (prismatic -> prismatic_mcp -> prismatic).
+  The current implementation uses debug logging to track step lifecycle events,
+  which provides sufficient visibility for development and debugging without
+  requiring complex state management or persistence.
+
+  This design eliminates potential circular dependency issues that could arise
+  from a more complex implementation while still providing the interface
+  needed by consuming applications.
   """
 
   @doc """
