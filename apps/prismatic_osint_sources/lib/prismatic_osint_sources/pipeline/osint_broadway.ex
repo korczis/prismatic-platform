@@ -200,7 +200,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
 
   defp requires_enrichment?(data) do
     # Determine if data needs external enrichment
-    is_nil(data[:enriched]) || data[:enrichment_required] == true
+    is_nil(Map.get(data, :enriched)) || Map.get(data, :enrichment_required) == true
   end
 
   defp check_downstream_capacity do
@@ -223,7 +223,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
 
   # Entity extraction helpers
   defp extract_emails(data) do
-    text = data[:content] || ""
+    text = Map.get(data, :content, "")
 
     Regex.scan(~r/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/, text)
     |> Enum.map(&List.first/1)
@@ -231,7 +231,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
   end
 
   defp extract_domains(data) do
-    text = data[:content] || ""
+    text = Map.get(data, :content, "")
 
     Regex.scan(~r/(?:https?:\/\/)?(?:www\.)?([a-zA-Z0-9-]+\.[a-zA-Z]{2,})/, text)
     |> Enum.map(&List.last/1)
@@ -239,7 +239,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
   end
 
   defp extract_ips(data) do
-    text = data[:content] || ""
+    text = Map.get(data, :content, "")
 
     Regex.scan(~r/\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b/, text)
     |> Enum.map(&List.first/1)
@@ -247,7 +247,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
   end
 
   defp extract_social_handles(data) do
-    text = data[:content] || ""
+    text = Map.get(data, :content, "")
 
     %{
       twitter: Regex.scan(~r/@[a-zA-Z0-9_]{1,15}/, text) |> Enum.map(&List.first/1),
@@ -256,11 +256,13 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
   end
 
   defp determine_source_type(data) do
+    source = Map.get(data, :source, "")
+
     cond do
-      data[:source] =~ "twitter" -> :social_media
-      data[:source] =~ "github" -> :code_repository
-      data[:source] =~ "linkedin" -> :professional_network
-      data[:source] =~ "news" -> :news_article
+      source =~ "twitter" -> :social_media
+      source =~ "github" -> :code_repository
+      source =~ "linkedin" -> :professional_network
+      source =~ "news" -> :news_article
       true -> :unknown
     end
   end
@@ -269,10 +271,10 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
     base_score = 0.5
 
     adjustments = [
-      if(data[:verified_source], do: 0.2, else: 0),
+      if(Map.get(data, :verified_source), do: 0.2, else: 0),
       if(length(Map.get(data, :entities, %{}) |> Map.get(:domains, [])) > 0, do: 0.1, else: 0),
-      if(data[:source_classification] != :unknown, do: 0.1, else: 0),
-      if(data[:has_references], do: 0.1, else: 0)
+      if(Map.get(data, :source_classification) != :unknown, do: 0.1, else: 0),
+      if(Map.get(data, :has_references), do: 0.1, else: 0)
     ]
 
     min(base_score + Enum.sum(adjustments), 1.0)

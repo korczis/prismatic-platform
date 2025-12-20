@@ -510,10 +510,14 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
       # Run training
       start_time = System.monotonic_time(:millisecond)
 
+      # Create batched data stream
+      batch_size = Map.get(config, :batch_size, 32)
+      batched_data = batch_data(train_data, train_labels, batch_size)
+
       trained_state =
         Axon.Loop.run(
           loop,
-          Stream.zip(Stream.cycle([train_data]), Stream.cycle([train_labels])),
+          batched_data,
           %{},
           epochs: config.epochs,
           compiler: EXLA
@@ -585,6 +589,35 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
   defp ensure_tensor(data), do: Nx.tensor(data)
 
+  defp batch_data(data, labels, batch_size) do
+    num_samples = Nx.axis_size(data, 0)
+    # Ensure batch_size doesn't exceed num_samples
+    actual_batch_size = min(batch_size, num_samples)
+    num_batches = max(1, div(num_samples, actual_batch_size))
+
+    # Create batches as a list of {data_batch, labels_batch} tuples
+    0..(num_batches - 1)
+    |> Enum.map(fn batch_idx ->
+      start_idx = batch_idx * actual_batch_size
+      # Handle the last batch which might be smaller
+      current_batch_size = min(actual_batch_size, num_samples - start_idx)
+
+      data_shape = Nx.shape(data) |> Tuple.to_list()
+      labels_shape = Nx.shape(labels) |> Tuple.to_list()
+
+      data_start = [start_idx | List.duplicate(0, length(data_shape) - 1)]
+      data_length = [current_batch_size | tl(data_shape)]
+
+      labels_start = [start_idx | List.duplicate(0, length(labels_shape) - 1)]
+      labels_length = [current_batch_size | tl(labels_shape)]
+
+      data_batch = Nx.slice(data, data_start, data_length)
+      labels_batch = Nx.slice(labels, labels_start, labels_length)
+
+      {data_batch, labels_batch}
+    end)
+  end
+
   defp build_optimizer(:adam, lr), do: Polaris.Optimizers.adam(learning_rate: lr)
   defp build_optimizer(:sgd, lr), do: Polaris.Optimizers.sgd(learning_rate: lr)
   defp build_optimizer(:rmsprop, lr), do: Polaris.Optimizers.rmsprop(learning_rate: lr)
@@ -610,7 +643,8 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   defp maybe_add_early_stopping(loop, %{early_stopping: false}), do: loop
 
   defp maybe_add_early_stopping(loop, %{early_stopping: true, patience: patience}) do
-    Axon.Loop.early_stop(loop, "validation_loss", patience: patience, mode: :min)
+    # Use training loss instead of validation loss since we skip validation
+    Axon.Loop.early_stop(loop, "loss", patience: patience, mode: :min)
   end
 
   defp maybe_add_early_stopping(loop, _config), do: loop
@@ -646,26 +680,45 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   end
 
   defp compute_confidence(output) do
-    if Nx.rank(output) > 0 and Nx.axis_size(output, -1) > 1 do
-      Nx.reduce_max(output) |> Nx.to_number()
-    else
-      nil
+    rank = Nx.rank(output)
+    cond do
+      rank == 0 -> nil
+      rank == 1 ->
+        # Single sample, single probability vector
+        Nx.reduce_max(output) |> Nx.to_number()
+      rank >= 2 ->
+        # Batch of samples - return average max confidence or first sample's confidence
+        Nx.reduce_max(output, axes: [-1]) |> Nx.mean() |> Nx.to_number()
+      true -> nil
     end
   end
 
   defp compute_class(output) do
-    if Nx.rank(output) > 0 and Nx.axis_size(output, -1) > 1 do
-      Nx.argmax(output, axis: -1) |> Nx.to_number()
-    else
-      nil
+    rank = Nx.rank(output)
+    cond do
+      rank == 0 -> nil
+      rank == 1 ->
+        # Single sample
+        Nx.argmax(output) |> Nx.to_number()
+      rank >= 2 ->
+        # Batch of samples - get argmax for each sample, return first
+        Nx.argmax(output, axis: -1) |> Nx.slice([0], [1]) |> Nx.squeeze() |> Nx.to_number()
+      true -> nil
     end
   end
 
   defp compute_probabilities(output) do
-    if Nx.rank(output) > 0 and Nx.axis_size(output, -1) > 1 do
-      Nx.to_flat_list(output)
-    else
-      nil
+    rank = Nx.rank(output)
+    output_shape = Nx.shape(output) |> Tuple.to_list()
+    cond do
+      rank == 0 -> nil
+      rank == 1 ->
+        Nx.to_flat_list(output)
+      rank >= 2 ->
+        # Return first sample's probabilities
+        num_classes = List.last(output_shape)
+        output |> Nx.slice([0, 0], [1, num_classes]) |> Nx.to_flat_list()
+      true -> nil
     end
   end
 

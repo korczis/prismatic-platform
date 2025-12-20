@@ -415,35 +415,43 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   ## Private Functions - Formatting
 
   defp format_as_search_result(entity) do
+    ico = Map.get(entity, :ico)
+    trade_licenses = Map.get(entity, :trade_licenses, [])
+    trade_licenses_count = Map.get(entity, :trade_licenses_count) || length(trade_licenses)
+
     %{
       source: :czech_rzp,
-      source_id: entity[:ico] || "UNKNOWN",
+      source_id: ico || "UNKNOWN",
       title: build_title(entity),
       url: build_url(entity),
       data: entity,
       confidence: calculate_confidence(entity),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
-        ico: entity[:ico],
-        trade_licenses_count: entity[:trade_licenses_count] || length(entity[:trade_licenses] || []),
-        status: entity[:status] || :unknown
+        ico: ico,
+        trade_licenses_count: trade_licenses_count,
+        status: Map.get(entity, :status, :unknown)
       }
     }
   end
 
   defp build_title(entity) do
+    name = Map.get(entity, :name)
+    ico = Map.get(entity, :ico)
+    person_name = Map.get(entity, :person_name)
+
     cond do
-      entity[:name] && entity[:ico] ->
-        "#{entity[:name]} (IČO: #{entity[:ico]})"
+      name && ico ->
+        "#{name} (IČO: #{ico})"
 
-      entity[:person_name] ->
-        "Person: #{entity[:person_name]}"
+      person_name ->
+        "Person: #{person_name}"
 
-      entity[:name] ->
-        entity[:name]
+      name ->
+        name
 
-      entity[:ico] ->
-        "IČO: #{entity[:ico]}"
+      ico ->
+        "IČO: #{ico}"
 
       true ->
         "RŽP Record"
@@ -453,21 +461,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   defp build_url(entity) do
     # RŽP URLs require session tokens and interactive forms
     # Return search URL with IČO if available
-    if entity[:ico] do
-      "#{@base_url}#{@api_endpoint}?ico=#{entity[:ico]}"
-    else
-      @base_url
+    case Map.get(entity, :ico) do
+      nil -> @base_url
+      ico -> "#{@base_url}#{@api_endpoint}?ico=#{ico}"
     end
   end
 
   defp calculate_confidence(entity) do
     # Calculate confidence based on data completeness
     fields = [
-      entity[:ico],
-      entity[:name],
-      entity[:trade_licenses] || entity[:trade_licenses_count],
-      entity[:responsible_person] || entity[:responsible_persons] || entity[:person_name],
-      entity[:status]
+      Map.get(entity, :ico),
+      Map.get(entity, :name),
+      Map.get(entity, :trade_licenses) || Map.get(entity, :trade_licenses_count),
+      Map.get(entity, :responsible_person) || Map.get(entity, :responsible_persons) || Map.get(entity, :person_name),
+      Map.get(entity, :status)
     ]
 
     present_count = Enum.count(fields, &(&1 != nil))

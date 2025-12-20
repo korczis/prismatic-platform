@@ -506,40 +506,49 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   defp format_as_search_result(entity) do
     %{
       source: :czech_verejne_zakazky,
-      source_id: entity[:tender_id] || "UNKNOWN",
+      source_id: Map.get(entity, :tender_id, "UNKNOWN"),
       title: build_title(entity),
       url: build_url(entity),
       data: entity,
       confidence: calculate_confidence(entity),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
-        tender_id: entity[:tender_id],
+        tender_id: Map.get(entity, :tender_id),
         contracting_authority: get_authority_name(entity),
-        estimated_value: entity[:estimated_value] || entity[:total_value],
-        status: entity[:status]
+        estimated_value: Map.get(entity, :estimated_value) || Map.get(entity, :total_value),
+        status: Map.get(entity, :status)
       }
     }
   end
 
   defp build_title(entity) do
+    title = Map.get(entity, :title)
+    tender_id = Map.get(entity, :tender_id)
+    supplier_name = Map.get(entity, :supplier_name)
+    authority_name = Map.get(entity, :authority_name)
+    cpv_description = Map.get(entity, :cpv_description)
+    cpv_code = Map.get(entity, :cpv_code)
+    total_contracts = Map.get(entity, :total_contracts)
+    published_tenders = Map.get(entity, :published_tenders)
+
     cond do
-      entity[:title] && entity[:tender_id] ->
-        "#{entity[:title]} (#{entity[:tender_id]})"
+      title && tender_id ->
+        "#{title} (#{tender_id})"
 
-      entity[:title] ->
-        entity[:title]
+      title ->
+        title
 
-      entity[:supplier_name] ->
-        "Supplier: #{entity[:supplier_name]} (#{entity[:total_contracts]} contracts)"
+      supplier_name ->
+        "Supplier: #{supplier_name} (#{total_contracts} contracts)"
 
-      entity[:authority_name] ->
-        "Authority: #{entity[:authority_name]} (#{entity[:published_tenders]} tenders)"
+      authority_name ->
+        "Authority: #{authority_name} (#{published_tenders} tenders)"
 
-      entity[:cpv_description] ->
-        "CPV #{entity[:cpv_code]}: #{entity[:cpv_description]}"
+      cpv_description ->
+        "CPV #{cpv_code}: #{cpv_description}"
 
-      entity[:tender_id] ->
-        "Tender #{entity[:tender_id]}"
+      tender_id ->
+        "Tender #{tender_id}"
 
       true ->
         "Věstník Record"
@@ -547,30 +556,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   end
 
   defp get_authority_name(entity) do
-    case entity[:contracting_authority] do
+    case Map.get(entity, :contracting_authority) do
       %{name: name} -> name
-      _ -> entity[:authority_name]
+      _ -> Map.get(entity, :authority_name)
     end
   end
 
   defp build_url(entity) do
     # Build URL to tender detail page
-    if entity[:tender_id] do
-      "#{@base_url}/Form/Display/#{entity[:tender_id]}"
-    else
-      @base_url
+    case Map.get(entity, :tender_id) do
+      nil -> @base_url
+      tender_id -> "#{@base_url}/Form/Display/#{tender_id}"
     end
   end
 
   defp calculate_confidence(entity) do
     # Calculate confidence based on data completeness
     fields = [
-      entity[:tender_id],
-      entity[:title] || entity[:supplier_name] || entity[:authority_name],
-      entity[:contracting_authority] || entity[:authority_ico] || entity[:supplier_ico],
-      entity[:estimated_value] || entity[:total_value] || entity[:contract_value],
-      entity[:publication_date] || entity[:award_date],
-      entity[:status]
+      Map.get(entity, :tender_id),
+      Map.get(entity, :title) || Map.get(entity, :supplier_name) || Map.get(entity, :authority_name),
+      Map.get(entity, :contracting_authority) || Map.get(entity, :authority_ico) || Map.get(entity, :supplier_ico),
+      Map.get(entity, :estimated_value) || Map.get(entity, :total_value) || Map.get(entity, :contract_value),
+      Map.get(entity, :publication_date) || Map.get(entity, :award_date),
+      Map.get(entity, :status)
     ]
 
     present_count = Enum.count(fields, &(&1 != nil))

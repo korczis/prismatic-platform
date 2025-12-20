@@ -462,23 +462,28 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cuzk do
       confidence: calculate_confidence(property),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
-        cadastral_area: property[:cadastral_area],
-        lv_number: property[:lv_number],
-        property_type: property[:parcel_type] || property[:building_type]
+        cadastral_area: Map.get(property, :cadastral_area),
+        lv_number: Map.get(property, :lv_number),
+        property_type: Map.get(property, :parcel_type) || Map.get(property, :building_type)
       }
     }
   end
 
   defp build_source_id(property) do
+    lv_number = Map.get(property, :lv_number)
+    parcel_number = Map.get(property, :parcel_number)
+    building_id = Map.get(property, :building_id)
+    cadastral_area = Map.get(property, :cadastral_area)
+
     cond do
-      property[:lv_number] && property[:lv_number] != "N/A" ->
-        "LV-#{property[:lv_number]}"
+      lv_number && lv_number != "N/A" ->
+        "LV-#{lv_number}"
 
-      property[:parcel_number] ->
-        "PARCEL-#{property[:cadastral_area]}-#{property[:parcel_number]}"
+      parcel_number ->
+        "PARCEL-#{cadastral_area}-#{parcel_number}"
 
-      property[:building_id] ->
-        "BUILDING-#{property[:cadastral_area]}-#{property[:building_id]}"
+      building_id ->
+        "BUILDING-#{cadastral_area}-#{building_id}"
 
       true ->
         "UNKNOWN-#{:erlang.phash2(property)}"
@@ -486,15 +491,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cuzk do
   end
 
   defp build_title(property) do
+    owner_name = Map.get(property, :owner_name)
+    parcel_number = Map.get(property, :parcel_number)
+    building_id = Map.get(property, :building_id)
+    cadastral_area = Map.get(property, :cadastral_area)
+
     cond do
-      property[:owner_name] ->
-        "Owner: #{property[:owner_name]}"
+      owner_name ->
+        "Owner: #{owner_name}"
 
-      property[:parcel_number] ->
-        "Parcel #{property[:parcel_number]} - #{property[:cadastral_area]}"
+      parcel_number ->
+        "Parcel #{parcel_number} - #{cadastral_area}"
 
-      property[:building_id] ->
-        "Building #{property[:building_id]} - #{property[:cadastral_area]}"
+      building_id ->
+        "Building #{building_id} - #{cadastral_area}"
 
       true ->
         "ČÚZK Property"
@@ -504,21 +514,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cuzk do
   defp build_url(property) do
     # ČÚZK URLs require session tokens and interactive forms
     # Returning base URL for now
-    cadastral_area = property[:cadastral_area]
-
-    if cadastral_area do
-      "#{@base_url}/?region=#{URI.encode(cadastral_area)}"
-    else
-      @base_url
+    case Map.get(property, :cadastral_area) do
+      nil -> @base_url
+      cadastral_area -> "#{@base_url}/?region=#{URI.encode(cadastral_area)}"
     end
   end
 
   defp calculate_confidence(property) do
     # Calculate confidence based on data completeness
     fields = [
-      property[:cadastral_area],
-      property[:lv_number],
-      property[:parcel_number] || property[:building_id] || property[:owner_name]
+      Map.get(property, :cadastral_area),
+      Map.get(property, :lv_number),
+      Map.get(property, :parcel_number) || Map.get(property, :building_id) || Map.get(property, :owner_name)
     ]
 
     present_count = Enum.count(fields, &(&1 != nil && &1 != "N/A"))

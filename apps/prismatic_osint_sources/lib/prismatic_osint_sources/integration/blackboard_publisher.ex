@@ -225,9 +225,10 @@ defmodule PrismaticOsintSources.Integration.BlackboardPublisher do
     frame_id = generate_frame_id("hypothesis_eval")
 
     # Extract decisions from GateResult structs using struct field access
-    kuzu_decision = extract_decision(evaluation_result[:kuzu])
-    prolog_decision = extract_decision(evaluation_result[:prolog])
-    lean_decision = extract_decision(evaluation_result[:lean])
+    kuzu_decision = extract_decision(Map.get(evaluation_result, :kuzu))
+    prolog_decision = extract_decision(Map.get(evaluation_result, :prolog))
+    lean_decision = extract_decision(Map.get(evaluation_result, :lean))
+    aggregate_decision = Map.get(evaluation_result, :aggregate)
 
     frame = %{
       id: frame_id,
@@ -237,7 +238,7 @@ defmodule PrismaticOsintSources.Integration.BlackboardPublisher do
         kuzu_decision: kuzu_decision,
         prolog_decision: prolog_decision,
         lean_decision: lean_decision,
-        aggregate_decision: evaluation_result[:aggregate],
+        aggregate_decision: aggregate_decision,
         full_result: serialize_gate_result(evaluation_result)
       },
       created_at: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -248,7 +249,7 @@ defmodule PrismaticOsintSources.Integration.BlackboardPublisher do
          :ok <- broadcast_event(frame, opts) do
       Logger.debug("Published hypothesis evaluation",
         hypothesis_id: hypothesis_id,
-        decision: evaluation_result[:aggregate]
+        decision: aggregate_decision
       )
 
       :ok
@@ -495,10 +496,10 @@ defmodule PrismaticOsintSources.Integration.BlackboardPublisher do
   # Serialize GateResult for storage (convert structs to maps)
   defp serialize_gate_result(evaluation_result) do
     %{
-      kuzu: serialize_gate_layer(evaluation_result[:kuzu]),
-      prolog: serialize_gate_layer(evaluation_result[:prolog]),
-      lean: serialize_gate_layer(evaluation_result[:lean]),
-      aggregate: evaluation_result[:aggregate]
+      kuzu: serialize_gate_layer(Map.get(evaluation_result, :kuzu)),
+      prolog: serialize_gate_layer(Map.get(evaluation_result, :prolog)),
+      lean: serialize_gate_layer(Map.get(evaluation_result, :lean)),
+      aggregate: Map.get(evaluation_result, :aggregate)
     }
   end
 
