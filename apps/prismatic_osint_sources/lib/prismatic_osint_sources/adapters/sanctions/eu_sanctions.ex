@@ -68,8 +68,12 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
 
   # API configuration
   @timeout 45_000
+  # Max retries for API calls (for future retry logic)
   @max_retries 3
   @cache_ttl :timer.hours(6)
+
+  # Suppress unused warning - used for retry configuration
+  _ = @max_retries
 
   # Matching thresholds
   @high_confidence_threshold 0.90

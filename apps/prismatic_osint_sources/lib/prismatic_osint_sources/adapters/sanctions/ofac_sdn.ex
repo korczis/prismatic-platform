@@ -66,13 +66,18 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OFAC_SDN do
 
   # OFAC SDN List URLs
   @sdn_xml_url "https://www.treasury.gov/ofac/downloads/sdn.xml"
+  # Alternative formats for future implementations
   @sdn_csv_url "https://www.treasury.gov/ofac/downloads/sdn.csv"
   @consolidated_url "https://www.treasury.gov/ofac/downloads/consolidated/consolidated.xml"
 
   # API configuration
   @timeout 30_000
+  # Max retries for API calls (for future retry logic)
   @max_retries 3
   @cache_ttl :timer.hours(6)
+
+  # Suppress unused warnings - these are alternative formats for future use
+  _ = {@sdn_csv_url, @consolidated_url, @max_retries}
 
   # Matching thresholds
   @high_confidence_threshold 0.90
