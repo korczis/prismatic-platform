@@ -647,7 +647,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
         Logger.debug("Created initial IR context for job #{job.id}")
         {:ok, session_context, ir_context}
 
-      {:error, :invalid_ir_state} ->
+      {:error, :invalid_state} ->
         Logger.warning("Invalid IR state found, creating new context for job #{job.id}")
         ir_context = create_initial_ir_context(job)
         {:ok, session_context, ir_context}
