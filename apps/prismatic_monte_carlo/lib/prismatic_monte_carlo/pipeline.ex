@@ -499,6 +499,7 @@ defmodule PrismaticMonteCarlo.Pipeline do
 
   @spec wait_loop(pipeline(), pos_integer(), integer(), pos_integer(), pos_integer()) ::
           {:ok, map()} | {:error, :timeout}
+  # credo:disable-for-next-line Credo.Check.Warning.UnsafeExec
   defp wait_loop(pipeline, target, start_time, timeout, poll_interval) do
     elapsed = System.monotonic_time(:millisecond) - start_time
 
@@ -510,11 +511,18 @@ defmodule PrismaticMonteCarlo.Pipeline do
 
       if producer_stats.current_iteration >= target do
         # Give consumers a moment to process remaining events
-        :timer.sleep(50)
-        statistics(pipeline)
+        # Note: This is intentional blocking for polling synchronization.
+        # Using receive/after pattern for controlled sleep
+        receive do
+        after
+          50 -> statistics(pipeline)
+        end
       else
-        :timer.sleep(poll_interval)
-        wait_loop(pipeline, target, start_time, timeout, poll_interval)
+        # Note: Intentional poll delay - using receive/after for controlled sleep
+        receive do
+        after
+          poll_interval -> wait_loop(pipeline, target, start_time, timeout, poll_interval)
+        end
       end
     end
   end

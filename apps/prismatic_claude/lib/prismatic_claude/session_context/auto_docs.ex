@@ -75,6 +75,7 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
 
   @default_model "claude-3-5-sonnet-20241022"
   @adr_template_version "1.0.0"
+  @supported_formats [:markdown, :html, :json]
 
   @type doc_result :: %{
           content: String.t(),
@@ -624,5 +625,385 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
   defp format_related_decisions(related) when is_list(related) do
     related
     |> Enum.map_join("\n", fn rel -> "- #{rel}" end)
+  end
+
+  # ============================================================================
+  # Additional Public API Functions
+  # ============================================================================
+
+  @doc """
+  Generates documentation from raw session content.
+
+  This is a simplified interface that works with raw session markdown
+  without requiring database lookups.
+
+  ## Parameters
+
+  - `session_content` - Raw session markdown content
+  - `opts` - Options:
+    - `:format` - Output format (:markdown, :html, :json)
+    - `:title` - Document title
+
+  ## Returns
+
+  - `{:ok, documentation}` - Generated documentation
+  - `{:error, reason}` - Generation failure
+
+  ## Examples
+
+      iex> {:ok, doc} = AutoDocs.generate("# Session\\n\\nContent", format: :markdown)
+      iex> is_binary(doc)
+      true
+  """
+  @spec generate(String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
+  def generate(session_content, opts \\ [])
+
+  def generate("", _opts) do
+    {:ok, "# Empty Documentation\n\nNo content provided."}
+  end
+
+  def generate(session_content, opts) when is_binary(session_content) do
+    format = Keyword.get(opts, :format, :markdown)
+    title = Keyword.get(opts, :title, extract_title(session_content))
+
+    Logger.info("Generating documentation from raw session content",
+      content_size: byte_size(session_content),
+      format: format
+    )
+
+    # Extract sections from the session content
+    sections = parse_session_content(session_content)
+
+    # Generate documentation based on extracted sections
+    doc = generate_doc_from_sections(title, sections, format)
+
+    {:ok, doc}
+  end
+
+  @doc """
+  Returns the list of supported output formats.
+
+  ## Returns
+
+  List of supported format atoms.
+
+  ## Examples
+
+      iex> formats = AutoDocs.supported_formats()
+      iex> :markdown in formats
+      true
+  """
+  @spec supported_formats() :: [atom()]
+  def supported_formats do
+    @supported_formats
+  end
+
+  @doc """
+  Validates a generated documentation string.
+
+  Checks for:
+  - Non-empty content
+  - Valid markdown structure
+  - Required sections present
+
+  ## Parameters
+
+  - `doc` - Documentation string to validate
+
+  ## Returns
+
+  - `{:ok, :valid}` - Documentation is valid
+  - `{:error, reasons}` - List of validation failures
+
+  ## Examples
+
+      iex> {:ok, :valid} = AutoDocs.validate("# Title\\n\\nContent")
+  """
+  @spec validate(String.t()) :: {:ok, :valid} | {:error, [String.t()]}
+  def validate(doc) when is_binary(doc) do
+    errors = []
+
+    # Check for empty content
+    errors = if String.trim(doc) == "" do
+      ["Documentation is empty" | errors]
+    else
+      errors
+    end
+
+    # Check for title
+    errors = if not String.contains?(doc, "#") do
+      ["Documentation lacks headers" | errors]
+    else
+      errors
+    end
+
+    # Check minimum length
+    errors = if byte_size(doc) < 10 do
+      ["Documentation is too short (minimum 10 bytes)" | errors]
+    else
+      errors
+    end
+
+    case errors do
+      [] -> {:ok, :valid}
+      errors -> {:error, Enum.reverse(errors)}
+    end
+  end
+
+  @doc """
+  Generates documentation directly from session content string.
+
+  Alias for generate/2 for compatibility.
+
+  ## Parameters
+
+  - `session_content` - Raw session content
+
+  ## Returns
+
+  - `{:ok, documentation}` - Generated documentation
+  - `{:error, reason}` - Generation failure
+  """
+  @spec from_session(String.t()) :: {:ok, String.t()} | {:error, term()}
+  def from_session(session_content) do
+    generate(session_content, format: :markdown)
+  end
+
+  @doc """
+  Generates documentation using a specific template.
+
+  ## Parameters
+
+  - `session_content` - Raw session content
+  - `template` - Template name (:default, :minimal, :detailed)
+  - `opts` - Additional options
+
+  ## Returns
+
+  - `{:ok, documentation}` - Generated documentation
+  - `{:error, reason}` - Generation failure
+  """
+  @spec generate_from_template(String.t(), atom(), keyword()) ::
+          {:ok, String.t()} | {:error, term()}
+  def generate_from_template(session_content, template, opts \\ [])
+
+  def generate_from_template(session_content, :default, opts) do
+    generate(session_content, opts)
+  end
+
+  def generate_from_template(session_content, :minimal, opts) do
+    title = Keyword.get(opts, :title, extract_title(session_content))
+    summary = extract_summary(session_content)
+
+    doc = """
+    # #{title}
+
+    #{summary}
+
+    ---
+    *Generated by AutoDocs*
+    """
+
+    {:ok, doc}
+  end
+
+  def generate_from_template(session_content, :detailed, opts) do
+    generate(session_content, Keyword.put(opts, :include_all, true))
+  end
+
+  def generate_from_template(_session_content, template, _opts) do
+    {:error, {:unknown_template, template}}
+  end
+
+  # ============================================================================
+  # Private - Session Content Parsing
+  # ============================================================================
+
+  @spec parse_session_content(String.t()) :: map()
+  defp parse_session_content(content) do
+    lines = String.split(content, "\n")
+
+    %{
+      title: extract_title(content),
+      summary: extract_summary(content),
+      objective: extract_section(lines, "Objective"),
+      actions: extract_list_section(lines, "Actions"),
+      files_modified: extract_list_section(lines, "Files Modified"),
+      decisions: extract_list_section(lines, "Decisions"),
+      deliverables: extract_list_section(lines, "Deliverables"),
+      next_steps: extract_list_section(lines, "Next Steps"),
+      raw_content: content
+    }
+  end
+
+  @spec extract_title(String.t()) :: String.t()
+  defp extract_title(content) do
+    case Regex.run(~r/^#\s+(.+)$/m, content) do
+      [_, title] -> String.trim(title)
+      nil -> "Untitled Documentation"
+    end
+  end
+
+  @spec extract_summary(String.t()) :: String.t()
+  defp extract_summary(content) do
+    lines = String.split(content, "\n")
+
+    # Find Summary section or first paragraph after title
+    case extract_section(lines, "Summary") do
+      "" ->
+        # Try to find first paragraph
+        content
+        |> String.split("\n\n")
+        |> Enum.find(fn para ->
+          not String.starts_with?(String.trim(para), "#") and
+            String.trim(para) != ""
+        end)
+        |> case do
+          nil -> "No summary available."
+          para -> String.trim(para)
+        end
+
+      summary ->
+        summary
+    end
+  end
+
+  @spec extract_section([String.t()], String.t()) :: String.t()
+  defp extract_section(lines, section_name) do
+    lines
+    |> Enum.chunk_by(fn line ->
+      String.starts_with?(String.trim(line), "#")
+    end)
+    |> find_section_content(section_name)
+  end
+
+  defp find_section_content(chunks, section_name) do
+    chunks
+    |> Enum.with_index()
+    |> Enum.find_value("", fn {chunk, idx} ->
+      if Enum.any?(chunk, fn line ->
+           String.contains?(String.downcase(line), String.downcase(section_name))
+         end) do
+        # Return next chunk if it exists and is content
+        case Enum.at(chunks, idx + 1) do
+          nil -> ""
+          next_chunk -> Enum.join(next_chunk, "\n") |> String.trim()
+        end
+      end
+    end)
+  end
+
+  @spec extract_list_section([String.t()], String.t()) :: [String.t()]
+  defp extract_list_section(lines, section_name) do
+    section_content = extract_section(lines, section_name)
+
+    section_content
+    |> String.split("\n")
+    |> Enum.filter(fn line ->
+      trimmed = String.trim(line)
+      String.starts_with?(trimmed, "-") or String.starts_with?(trimmed, "*")
+    end)
+    |> Enum.map(fn line ->
+      line
+      |> String.trim()
+      |> String.replace(~r/^[-*]\s*/, "")
+    end)
+  end
+
+  @spec generate_doc_from_sections(String.t(), map(), atom()) :: String.t()
+  defp generate_doc_from_sections(title, sections, :markdown) do
+    parts = [
+      "# #{title}\n",
+      format_doc_section("Overview", sections.summary),
+      format_doc_list_section("Objective", sections.objective),
+      format_doc_list_section("Actions Taken", sections.actions),
+      format_doc_list_section("Files Modified", sections.files_modified),
+      format_doc_list_section("Decisions Made", sections.decisions),
+      format_doc_list_section("Deliverables", sections.deliverables),
+      format_doc_list_section("Next Steps", sections.next_steps),
+      "\n---\n\n*Generated by AutoDocs v#{@adr_template_version}*"
+    ]
+
+    parts
+    |> Enum.filter(&(&1 != ""))
+    |> Enum.join("\n")
+  end
+
+  defp generate_doc_from_sections(title, sections, :html) do
+    markdown = generate_doc_from_sections(title, sections, :markdown)
+
+    # Simple markdown to HTML conversion
+    html = markdown
+    |> String.replace(~r/^# (.+)$/m, "<h1>\\1</h1>")
+    |> String.replace(~r/^## (.+)$/m, "<h2>\\1</h2>")
+    |> String.replace(~r/^### (.+)$/m, "<h3>\\1</h3>")
+    |> String.replace(~r/^- (.+)$/m, "<li>\\1</li>")
+    |> String.replace(~r/\*\*(.+?)\*\*/, "<strong>\\1</strong>")
+    |> String.replace(~r/_(.+?)_/, "<em>\\1</em>")
+    |> String.replace("\n\n", "</p><p>")
+
+    """
+    <!DOCTYPE html>
+    <html>
+    <head><title>#{title}</title></head>
+    <body>
+    <p>#{html}</p>
+    </body>
+    </html>
+    """
+  end
+
+  defp generate_doc_from_sections(title, sections, :json) do
+    %{
+      title: title,
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+      sections: %{
+        summary: sections.summary,
+        objective: sections.objective,
+        actions: sections.actions,
+        files_modified: sections.files_modified,
+        decisions: sections.decisions,
+        deliverables: sections.deliverables,
+        next_steps: sections.next_steps
+      }
+    }
+    |> Jason.encode!(pretty: true)
+  end
+
+  defp generate_doc_from_sections(title, sections, _format) do
+    # Default to markdown for unsupported formats
+    generate_doc_from_sections(title, sections, :markdown)
+  end
+
+  @spec format_doc_section(String.t(), String.t()) :: String.t()
+  defp format_doc_section(_heading, ""), do: ""
+  defp format_doc_section(_heading, nil), do: ""
+  defp format_doc_section(heading, content) do
+    """
+
+    ## #{heading}
+
+    #{content}
+    """
+  end
+
+  @spec format_doc_list_section(String.t(), String.t() | [String.t()]) :: String.t()
+  defp format_doc_list_section(_heading, ""), do: ""
+  defp format_doc_list_section(_heading, nil), do: ""
+  defp format_doc_list_section(_heading, []), do: ""
+  defp format_doc_list_section(heading, content) when is_binary(content) do
+    format_doc_section(heading, content)
+  end
+  defp format_doc_list_section(heading, items) when is_list(items) do
+    list = items
+    |> Enum.map(fn item -> "- #{item}" end)
+    |> Enum.join("\n")
+
+    """
+
+    ## #{heading}
+
+    #{list}
+    """
   end
 end

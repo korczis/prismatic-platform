@@ -368,10 +368,154 @@ defmodule PrismaticWeb.API.CandidatesController do
   defp add_scoring_metrics(profile) do
     Map.put(profile, :scores, %{
       engagement: EngagementScorer.calculate(profile),
-      # Placeholder until intent analyzer is implemented
-      intent: 0.5,
+      intent: calculate_intent_score(profile),
       overall: calculate_overall_score(profile)
     })
+  end
+
+  # Intent Analyzer - Multi-factor intent scoring based on visitor behavior
+  # Analyzes high-value page visits, session depth, engagement patterns, and journey signals
+  defp calculate_intent_score(profile) do
+    signals = extract_intent_signals_for_scoring(profile)
+
+    # Weighted intent factors
+    high_value_score = calculate_high_value_page_score(signals) * 0.35
+    journey_score = calculate_journey_score(signals) * 0.25
+    engagement_depth_score = calculate_engagement_depth_score(signals) * 0.20
+    recency_score = calculate_recency_score(profile) * 0.10
+    frequency_score = calculate_frequency_score(profile) * 0.10
+
+    total = high_value_score + journey_score + engagement_depth_score + recency_score + frequency_score
+    Float.round(min(max(total, 0.0), 1.0), 3)
+  end
+
+  defp extract_intent_signals_for_scoring(profile) do
+    sessions = Map.get(profile, :sessions, [])
+    all_events = Enum.flat_map(sessions, fn s -> Map.get(s, :events, []) end)
+
+    page_urls = Enum.map(all_events, fn e -> Map.get(e, :page_url, "") end)
+
+    %{
+      total_events: length(all_events),
+      page_urls: page_urls,
+      pricing_views: count_pattern_matches(page_urls, ["/pricing", "/plans", "/packages"]),
+      demo_views: count_pattern_matches(page_urls, ["/demo", "/schedule", "/book"]),
+      contact_views: count_pattern_matches(page_urls, ["/contact", "/sales", "/talk"]),
+      trial_views: count_pattern_matches(page_urls, ["/trial", "/free", "/start", "/signup"]),
+      docs_views: count_pattern_matches(page_urls, ["/docs", "/documentation", "/api", "/guide"]),
+      case_study_views: count_pattern_matches(page_urls, ["/case", "/customer", "/success"]),
+      comparison_views: count_pattern_matches(page_urls, ["/vs", "/compare", "/alternative"]),
+      unique_pages: length(Enum.uniq(page_urls)),
+      sessions_count: length(sessions),
+      events: all_events
+    }
+  end
+
+  defp count_pattern_matches(urls, patterns) do
+    Enum.count(urls, fn url ->
+      normalized = String.downcase(url || "")
+      Enum.any?(patterns, &String.contains?(normalized, &1))
+    end)
+  end
+
+  # High-value pages indicate strong purchase intent
+  defp calculate_high_value_page_score(signals) do
+    # Weighted by intent strength
+    pricing_weight = min(signals.pricing_views * 0.25, 0.5)
+    demo_weight = min(signals.demo_views * 0.30, 0.5)
+    contact_weight = min(signals.contact_views * 0.20, 0.3)
+    trial_weight = min(signals.trial_views * 0.25, 0.5)
+
+    # Bonus for comparison/research pages (indicates active evaluation)
+    comparison_bonus = min(signals.comparison_views * 0.10, 0.2)
+    case_study_bonus = min(signals.case_study_views * 0.05, 0.1)
+
+    total = pricing_weight + demo_weight + contact_weight + trial_weight + comparison_bonus + case_study_bonus
+    min(total, 1.0)
+  end
+
+  # Journey score - progression through buying funnel
+  defp calculate_journey_score(signals) do
+    stages_visited = count_funnel_stages(signals)
+
+    case stages_visited do
+      0 -> 0.1
+      1 -> 0.25
+      2 -> 0.5
+      3 -> 0.75
+      _ -> 1.0
+    end
+  end
+
+  defp count_funnel_stages(signals) do
+    stages = [
+      signals.docs_views > 0,      # Awareness
+      signals.case_study_views > 0 || signals.comparison_views > 0,  # Consideration
+      signals.pricing_views > 0,   # Evaluation
+      signals.demo_views > 0 || signals.trial_views > 0 || signals.contact_views > 0  # Decision
+    ]
+    Enum.count(stages, & &1)
+  end
+
+  # Engagement depth - how deeply visitor explored
+  defp calculate_engagement_depth_score(signals) do
+    unique_ratio = if signals.total_events > 0 do
+      signals.unique_pages / signals.total_events
+    else
+      0.0
+    end
+
+    page_depth_score = cond do
+      signals.unique_pages >= 10 -> 1.0
+      signals.unique_pages >= 7 -> 0.8
+      signals.unique_pages >= 5 -> 0.6
+      signals.unique_pages >= 3 -> 0.4
+      signals.unique_pages >= 1 -> 0.2
+      true -> 0.0
+    end
+
+    # Combine depth and exploration breadth
+    exploration_bonus = if unique_ratio > 0.5, do: 0.15, else: 0.0
+
+    min(page_depth_score + exploration_bonus, 1.0)
+  end
+
+  # Recency - more recent activity indicates higher intent
+  defp calculate_recency_score(profile) do
+    last_seen = Map.get(profile, :last_seen)
+
+    if last_seen do
+      hours_ago = DateTime.diff(DateTime.utc_now(), last_seen, :hour)
+
+      cond do
+        hours_ago < 1 -> 1.0
+        hours_ago < 6 -> 0.9
+        hours_ago < 24 -> 0.7
+        hours_ago < 72 -> 0.5
+        hours_ago < 168 -> 0.3  # 1 week
+        hours_ago < 720 -> 0.1  # 30 days
+        true -> 0.0
+      end
+    else
+      0.3  # Default for unknown
+    end
+  end
+
+  # Frequency - repeat visits indicate sustained interest
+  defp calculate_frequency_score(profile) do
+    total_visits = Map.get(profile, :total_visits, 1)
+    sessions = Map.get(profile, :sessions, [])
+
+    visit_count = max(total_visits, length(sessions))
+
+    cond do
+      visit_count >= 10 -> 1.0
+      visit_count >= 7 -> 0.85
+      visit_count >= 5 -> 0.7
+      visit_count >= 3 -> 0.5
+      visit_count >= 2 -> 0.3
+      true -> 0.1
+    end
   end
 
   defp add_role_inference(profile) do

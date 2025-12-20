@@ -476,22 +476,472 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
 
   defp calculate_avg_score(_), do: 0
 
-  # Placeholder implementations for remaining format functions
-  # These would be implemented based on specific data structure requirements
+  # Market Intelligence Formatting
 
-  defp format_market_positioning(_), do: %{}
+  defp format_market_positioning(nil), do: %{status: :no_data}
+
+  defp format_market_positioning(positioning) when is_map(positioning) do
+    %{
+      market_share: format_percentage(Map.get(positioning, :market_share)),
+      market_rank: Map.get(positioning, :market_rank, 0),
+      competitive_index: format_score(Map.get(positioning, :competitive_index)),
+      brand_strength: format_score(Map.get(positioning, :brand_strength)),
+      growth_potential: humanize_atom(Map.get(positioning, :growth_potential, :moderate)),
+      market_segment: humanize_atom(Map.get(positioning, :market_segment)),
+      key_differentiators: Map.get(positioning, :key_differentiators, []),
+      competitive_advantages: Map.get(positioning, :competitive_advantages, []),
+      market_threats: Map.get(positioning, :market_threats, []),
+      last_assessed: Map.get(positioning, :assessed_at)
+    }
+  end
+
+  defp format_market_positioning(positioning) when is_list(positioning) do
+    # Handle case where positioning is returned as a list of records
+    case positioning do
+      [first | _] -> format_market_positioning(first)
+      [] -> %{status: :no_data}
+    end
+  end
+
+  defp format_market_trends(nil), do: []
+
+  defp format_market_trends(trends) when is_list(trends) do
+    Enum.map(trends, fn trend ->
+      %{
+        period: format_period(Map.get(trend, :period, "")),
+        market_size: format_currency(Map.get(trend, :market_size)),
+        growth_rate: format_percentage(Map.get(trend, :growth_rate)),
+        market_share: format_percentage(Map.get(trend, :market_share)),
+        competitor_activity: humanize_atom(Map.get(trend, :competitor_activity, :stable)),
+        trend_direction: Map.get(trend, :trend_direction, :stable),
+        confidence_score: format_score(Map.get(trend, :confidence_score))
+      }
+    end)
+  end
+
   defp format_market_trends(_), do: []
+
+  # Dependency Analysis Formatting
+
+  defp format_dependencies_list(nil), do: []
+
+  defp format_dependencies_list(dependencies) when is_list(dependencies) do
+    dependencies
+    |> Enum.map(fn dep ->
+      %{
+        id: Map.get(dep, :id),
+        name: Map.get(dep, :name, Map.get(dep, :dependency_name, "Unknown")),
+        type: humanize_atom(Map.get(dep, :dependency_type, :vendor)),
+        criticality: humanize_atom(Map.get(dep, :criticality_level, :medium)),
+        health_score: format_score(Map.get(dep, :health_score)),
+        risk_level: humanize_atom(Map.get(dep, :risk_level, :low)),
+        contract_value: format_currency(Map.get(dep, :contract_value)),
+        contract_end_date: Map.get(dep, :contract_end_date),
+        last_review_date: Map.get(dep, :last_review_date),
+        alternative_available: Map.get(dep, :alternative_available, false)
+      }
+    end)
+    |> Enum.sort_by(& &1.criticality, :desc)
+  end
+
   defp format_dependencies_list(_), do: []
-  defp format_dependency_health(_), do: %{}
+
+  defp format_dependency_health(nil), do: %{status: :no_data}
+
+  defp format_dependency_health(health) when is_map(health) do
+    %{
+      overall_health_score: format_score(Map.get(health, :overall_score)),
+      healthy_count: Map.get(health, :healthy_count, 0),
+      at_risk_count: Map.get(health, :at_risk_count, 0),
+      critical_count: Map.get(health, :critical_count, 0),
+      total_dependencies: Map.get(health, :total_count, 0),
+      average_health: format_score(Map.get(health, :average_health)),
+      renewal_upcoming: Map.get(health, :renewals_upcoming, 0),
+      review_overdue: Map.get(health, :reviews_overdue, 0),
+      last_assessment: Map.get(health, :last_assessment_date)
+    }
+  end
+
+  defp format_dependency_health(health) when is_list(health) do
+    # Aggregate health metrics from list of dependencies
+    total = length(health)
+
+    if total == 0 do
+      %{status: :no_data}
+    else
+      healthy = Enum.count(health, &(Map.get(&1, :health_score, 0) >= 80))
+      at_risk = Enum.count(health, &(Map.get(&1, :health_score, 0) in 50..79))
+      critical = Enum.count(health, &(Map.get(&1, :health_score, 0) < 50))
+
+      avg_score =
+        health
+        |> Enum.map(&Map.get(&1, :health_score, 0))
+        |> Enum.sum()
+        |> Kernel./(total)
+        |> Float.round(1)
+
+      %{
+        overall_health_score: avg_score,
+        healthy_count: healthy,
+        at_risk_count: at_risk,
+        critical_count: critical,
+        total_dependencies: total,
+        average_health: avg_score,
+        health_distribution: %{healthy: healthy, at_risk: at_risk, critical: critical}
+      }
+    end
+  end
+
+  defp format_dependency_health(_), do: %{status: :no_data}
+
+  defp format_vendor_risks(nil), do: []
+
+  defp format_vendor_risks(risks) when is_list(risks) do
+    Enum.map(risks, fn risk ->
+      %{
+        id: Map.get(risk, :id),
+        vendor_name: Map.get(risk, :vendor_name, Map.get(risk, :name, "Unknown")),
+        risk_category: humanize_atom(Map.get(risk, :risk_category, :operational)),
+        risk_level: humanize_atom(Map.get(risk, :risk_level, :medium)),
+        risk_score: format_score(Map.get(risk, :risk_score)),
+        impact: humanize_atom(Map.get(risk, :potential_impact, :moderate)),
+        mitigation_status: humanize_atom(Map.get(risk, :mitigation_status, :in_progress)),
+        mitigation_plan: Map.get(risk, :mitigation_plan, ""),
+        deadline: Map.get(risk, :mitigation_deadline),
+        owner: Map.get(risk, :risk_owner, "Unassigned")
+      }
+    end)
+  end
+
   defp format_vendor_risks(_), do: []
+
+  # Consolidation/M&A Formatting
+
+  defp format_consolidations_list(nil), do: []
+
+  defp format_consolidations_list(consolidations) when is_list(consolidations) do
+    Enum.map(consolidations, fn consolidation ->
+      %{
+        id: Map.get(consolidation, :id),
+        name: Map.get(consolidation, :name, Map.get(consolidation, :consolidation_name, "Unknown")),
+        type: humanize_atom(Map.get(consolidation, :consolidation_type, :acquisition)),
+        status: humanize_atom(Map.get(consolidation, :status, :in_progress)),
+        target_entity: Map.get(consolidation, :target_entity_name),
+        deal_value: format_currency(Map.get(consolidation, :deal_value)),
+        expected_synergies: format_currency(Map.get(consolidation, :expected_synergies)),
+        completion_percentage: format_percentage(Map.get(consolidation, :completion_percentage)),
+        start_date: Map.get(consolidation, :start_date),
+        target_completion: Map.get(consolidation, :target_completion_date),
+        integration_lead: Map.get(consolidation, :integration_lead, "Unassigned"),
+        risk_level: humanize_atom(Map.get(consolidation, :risk_level, :medium))
+      }
+    end)
+  end
+
   defp format_consolidations_list(_), do: []
-  defp format_consolidation_performance(_), do: %{}
+
+  defp format_consolidation_performance(nil), do: %{status: :no_data}
+
+  defp format_consolidation_performance(performance) when is_map(performance) do
+    %{
+      total_deals: Map.get(performance, :total_deals, 0),
+      completed_deals: Map.get(performance, :completed_deals, 0),
+      active_deals: Map.get(performance, :active_deals, 0),
+      total_deal_value: format_currency(Map.get(performance, :total_deal_value)),
+      realized_synergies: format_currency(Map.get(performance, :realized_synergies)),
+      synergy_realization_rate: format_percentage(Map.get(performance, :synergy_realization_rate)),
+      average_integration_time: "#{Map.get(performance, :avg_integration_months, 0)} months",
+      success_rate: format_percentage(Map.get(performance, :success_rate)),
+      roi_average: format_percentage(Map.get(performance, :average_roi))
+    }
+  end
+
+  defp format_consolidation_performance(performance) when is_list(performance) do
+    if performance == [] do
+      %{status: :no_data}
+    else
+      total_deals = length(performance)
+      completed = Enum.count(performance, &(Map.get(&1, :status) == :completed))
+      active = Enum.count(performance, &(Map.get(&1, :status) in [:in_progress, :active]))
+
+      total_value =
+        performance
+        |> Enum.map(&(Map.get(&1, :deal_value) || Decimal.new(0)))
+        |> Enum.reduce(Decimal.new(0), &Decimal.add/2)
+
+      %{
+        total_deals: total_deals,
+        completed_deals: completed,
+        active_deals: active,
+        total_deal_value: format_currency(total_value),
+        success_rate: format_percentage(if(total_deals > 0, do: completed / total_deals * 100, else: 0))
+      }
+    end
+  end
+
+  defp format_consolidation_performance(_), do: %{status: :no_data}
+
+  defp format_consolidation_timeline(nil), do: []
+
+  defp format_consolidation_timeline(timeline) when is_list(timeline) do
+    timeline
+    |> Enum.map(fn event ->
+      %{
+        id: Map.get(event, :id),
+        date: Map.get(event, :event_date, Map.get(event, :date)),
+        milestone: Map.get(event, :milestone, Map.get(event, :event_name, "Unknown")),
+        status: humanize_atom(Map.get(event, :status, :pending)),
+        description: Map.get(event, :description, ""),
+        responsible_party: Map.get(event, :responsible_party, ""),
+        completion_date: Map.get(event, :actual_completion_date),
+        dependencies: Map.get(event, :dependencies, []),
+        risk_flags: Map.get(event, :risk_flags, [])
+      }
+    end)
+    |> Enum.sort_by(& &1.date)
+  end
+
   defp format_consolidation_timeline(_), do: []
-  defp format_risk_summary(_), do: %{}
-  defp format_market_summary(_), do: %{}
-  defp format_dependencies_summary(_), do: %{}
-  defp format_consolidation_summary(_), do: %{}
-  defp generate_market_chart_data(_, _), do: %{}
-  defp generate_dependencies_chart_data(_), do: %{}
-  defp generate_consolidation_chart_data(_), do: %{}
+
+  # Summary Formatting Functions
+
+  defp format_risk_summary(nil), do: %{status: :no_data, total_risks: 0}
+
+  defp format_risk_summary(risks) when is_list(risks) do
+    if risks == [] do
+      %{status: :no_data, total_risks: 0}
+    else
+      total = length(risks)
+      high_risks = Enum.count(risks, &(Map.get(&1, :risk_level) in [:high, :critical]))
+      avg_score = calculate_avg_score(risks)
+
+      %{
+        total_risks: total,
+        high_risk_count: high_risks,
+        average_score: avg_score,
+        status: cond do
+          high_risks > 5 -> :critical
+          high_risks > 2 -> :elevated
+          avg_score < 50 -> :moderate
+          true -> :healthy
+        end,
+        trend: Map.get(List.first(risks), :trend, :stable)
+      }
+    end
+  end
+
+  defp format_risk_summary(risks) when is_map(risks) do
+    %{
+      total_risks: Map.get(risks, :total_count, 0),
+      high_risk_count: Map.get(risks, :high_risk_count, 0),
+      average_score: format_score(Map.get(risks, :average_score)),
+      status: humanize_atom(Map.get(risks, :overall_status, :healthy))
+    }
+  end
+
+  defp format_risk_summary(_), do: %{status: :no_data, total_risks: 0}
+
+  defp format_market_summary(nil), do: %{status: :no_data}
+
+  defp format_market_summary(market_data) when is_map(market_data) do
+    %{
+      market_position: humanize_atom(Map.get(market_data, :market_position, :unknown)),
+      market_share: format_percentage(Map.get(market_data, :market_share)),
+      growth_rate: format_percentage(Map.get(market_data, :growth_rate)),
+      competitive_index: format_score(Map.get(market_data, :competitive_index)),
+      trend: Map.get(market_data, :trend, :stable)
+    }
+  end
+
+  defp format_market_summary(market_data) when is_list(market_data) do
+    case market_data do
+      [first | _] -> format_market_summary(first)
+      [] -> %{status: :no_data}
+    end
+  end
+
+  defp format_market_summary(_), do: %{status: :no_data}
+
+  defp format_dependencies_summary(nil), do: %{status: :no_data, total: 0}
+
+  defp format_dependencies_summary(deps) when is_list(deps) do
+    if deps == [] do
+      %{status: :no_data, total: 0}
+    else
+      total = length(deps)
+      critical = Enum.count(deps, &(Map.get(&1, :criticality_level) == :critical))
+      at_risk = Enum.count(deps, &(Map.get(&1, :health_score, 100) < 70))
+
+      %{
+        total: total,
+        critical_count: critical,
+        at_risk_count: at_risk,
+        healthy_count: total - at_risk,
+        status: cond do
+          critical > 3 -> :critical
+          at_risk > total / 2 -> :elevated
+          at_risk > 0 -> :moderate
+          true -> :healthy
+        end
+      }
+    end
+  end
+
+  defp format_dependencies_summary(deps) when is_map(deps) do
+    %{
+      total: Map.get(deps, :total_count, 0),
+      critical_count: Map.get(deps, :critical_count, 0),
+      at_risk_count: Map.get(deps, :at_risk_count, 0),
+      healthy_count: Map.get(deps, :healthy_count, 0),
+      status: humanize_atom(Map.get(deps, :overall_status, :healthy))
+    }
+  end
+
+  defp format_dependencies_summary(_), do: %{status: :no_data, total: 0}
+
+  defp format_consolidation_summary(nil), do: %{status: :no_data, total: 0}
+
+  defp format_consolidation_summary(consolidations) when is_list(consolidations) do
+    if consolidations == [] do
+      %{status: :no_data, total: 0}
+    else
+      total = length(consolidations)
+      active = Enum.count(consolidations, &(Map.get(&1, :status) in [:active, :in_progress]))
+      completed = Enum.count(consolidations, &(Map.get(&1, :status) == :completed))
+
+      total_value =
+        consolidations
+        |> Enum.map(&(Map.get(&1, :deal_value) || Decimal.new(0)))
+        |> Enum.reduce(Decimal.new(0), &Decimal.add/2)
+
+      %{
+        total: total,
+        active_count: active,
+        completed_count: completed,
+        pending_count: total - active - completed,
+        total_value: format_currency(total_value),
+        status: if(active > 0, do: :active, else: :idle)
+      }
+    end
+  end
+
+  defp format_consolidation_summary(consolidations) when is_map(consolidations) do
+    %{
+      total: Map.get(consolidations, :total_count, 0),
+      active_count: Map.get(consolidations, :active_count, 0),
+      completed_count: Map.get(consolidations, :completed_count, 0),
+      total_value: format_currency(Map.get(consolidations, :total_value)),
+      status: humanize_atom(Map.get(consolidations, :overall_status, :idle))
+    }
+  end
+
+  defp format_consolidation_summary(_), do: %{status: :no_data, total: 0}
+
+  # Chart Data Generation Functions
+
+  defp generate_market_chart_data(nil, _), do: %{labels: [], datasets: []}
+  defp generate_market_chart_data(_, nil), do: %{labels: [], datasets: []}
+
+  defp generate_market_chart_data(positioning, trends) do
+    # Generate market position chart
+    position_data = if is_map(positioning) do
+      %{
+        market_share: Map.get(positioning, :market_share) || 0,
+        competitive_index: Map.get(positioning, :competitive_index) || 0,
+        brand_strength: Map.get(positioning, :brand_strength) || 0
+      }
+    else
+      %{market_share: 0, competitive_index: 0, brand_strength: 0}
+    end
+
+    # Generate trends data
+    trend_labels = if is_list(trends), do: Enum.map(trends, &Map.get(&1, :period, "")), else: []
+    trend_data = if is_list(trends), do: Enum.map(trends, &(Map.get(&1, :market_share) || 0)), else: []
+
+    %{
+      position: %{
+        labels: ["Market Share", "Competitive Index", "Brand Strength"],
+        datasets: [
+          %{
+            label: "Current Position",
+            data: [position_data.market_share, position_data.competitive_index, position_data.brand_strength],
+            backgroundColor: ["#3b82f6", "#10b981", "#f59e0b"]
+          }
+        ]
+      },
+      trends: %{
+        labels: trend_labels,
+        datasets: [
+          %{
+            label: "Market Share Trend",
+            data: trend_data,
+            borderColor: "rgb(59, 130, 246)",
+            backgroundColor: "rgba(59, 130, 246, 0.1)",
+            fill: true,
+            tension: 0.4
+          }
+        ]
+      }
+    }
+  end
+
+  defp generate_dependencies_chart_data(nil), do: %{labels: [], datasets: []}
+
+  defp generate_dependencies_chart_data(health_overview) when is_map(health_overview) do
+    healthy = Map.get(health_overview, :healthy_count, 0)
+    at_risk = Map.get(health_overview, :at_risk_count, 0)
+    critical = Map.get(health_overview, :critical_count, 0)
+
+    %{
+      labels: ["Healthy", "At Risk", "Critical"],
+      datasets: [
+        %{
+          label: "Dependency Health Distribution",
+          data: [healthy, at_risk, critical],
+          backgroundColor: ["#10b981", "#f59e0b", "#ef4444"]
+        }
+      ]
+    }
+  end
+
+  defp generate_dependencies_chart_data(health_overview) when is_list(health_overview) do
+    # Aggregate from list
+    chart_data = format_dependency_health(health_overview)
+    generate_dependencies_chart_data(chart_data)
+  end
+
+  defp generate_dependencies_chart_data(_), do: %{labels: [], datasets: []}
+
+  defp generate_consolidation_chart_data(nil), do: %{labels: [], datasets: []}
+
+  defp generate_consolidation_chart_data(performance) when is_map(performance) do
+    completed = Map.get(performance, :completed_deals, 0)
+    active = Map.get(performance, :active_deals, 0)
+    pending = Map.get(performance, :total_deals, 0) - completed - active
+
+    %{
+      status_distribution: %{
+        labels: ["Completed", "Active", "Pending"],
+        datasets: [
+          %{
+            label: "Consolidation Status",
+            data: [completed, active, max(pending, 0)],
+            backgroundColor: ["#10b981", "#3b82f6", "#9ca3af"]
+          }
+        ]
+      },
+      performance_metrics: %{
+        synergy_realization: Map.get(performance, :synergy_realization_rate, 0),
+        success_rate: Map.get(performance, :success_rate, 0),
+        average_roi: Map.get(performance, :average_roi, 0)
+      }
+    }
+  end
+
+  defp generate_consolidation_chart_data(performance) when is_list(performance) do
+    chart_data = format_consolidation_performance(performance)
+    generate_consolidation_chart_data(chart_data)
+  end
+
+  defp generate_consolidation_chart_data(_), do: %{labels: [], datasets: []}
 end

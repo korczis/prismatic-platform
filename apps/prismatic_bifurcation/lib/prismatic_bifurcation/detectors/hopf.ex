@@ -136,13 +136,21 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
   @spec preprocess_for_hopf([number()], t()) :: {:ok, [number()]} | {:error, term()}
   defp preprocess_for_hopf(time_series, detector) do
     try do
-      # Apply Hopf-specific preprocessing
-      processed = time_series
-                  |> remove_dc_component()
-                  |> apply_window_function(detector.window_size)
-                  |> normalize_amplitude()
+      # Check if signal is effectively constant
+      max_val = Enum.max(time_series)
+      min_val = Enum.min(time_series)
 
-      {:ok, processed}
+      if abs(max_val - min_val) < 1.0e-10 do
+        {:error, :constant_time_series}
+      else
+        # Apply Hopf-specific preprocessing
+        processed = time_series
+                    |> remove_dc_component()
+                    |> apply_window_function(detector.window_size)
+                    |> normalize_amplitude()
+
+        {:ok, processed}
+      end
     rescue
       error -> {:error, {:preprocessing_failed, error}}
     end
@@ -184,10 +192,16 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
   defp normalize_amplitude(time_series) do
     max_amplitude = time_series |> Enum.map(&abs/1) |> Enum.max()
 
-    if max_amplitude > 0 do
-      Enum.map(time_series, &(&1 / max_amplitude))
-    else
-      time_series
+    cond do
+      max_amplitude < 1.0e-10 ->
+        # Signal is effectively zero - return small values to avoid division issues
+        List.duplicate(0.0, length(time_series))
+
+      max_amplitude > 0 ->
+        Enum.map(time_series, &(&1 / max_amplitude))
+
+      true ->
+        time_series
     end
   end
 
@@ -649,7 +663,13 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
     # In production, this would use proper Hilbert transform
     time_series
     |> Enum.chunk_every(2, 1, :discard)
-    |> Enum.map(fn [a, b] -> :math.atan2(b, a) end)
+    |> Enum.map(fn [a, b] ->
+      # Handle edge cases to avoid arithmetic errors
+      cond do
+        abs(a) < 1.0e-10 and abs(b) < 1.0e-10 -> 0.0
+        true -> :math.atan2(b, a)
+      end
+    end)
   end
 
   @spec compute_phase_coherence([float()], float()) :: map()
@@ -678,11 +698,21 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
   end
 
   @spec normalize_phase_diff(float()) :: float()
-  defp normalize_phase_diff(diff) do
+  defp normalize_phase_diff(diff) when is_number(diff) do
     # Wrap phase difference to [-π, π]
-    wrapped = rem(diff + :math.pi(), 2 * :math.pi()) - :math.pi()
-    wrapped
+    pi = :math.pi()
+    two_pi = 2 * pi
+
+    # Use fmod for safer modulo operation with floats
+    wrapped = :math.fmod(diff + pi, two_pi)
+
+    # Handle negative results from fmod
+    wrapped = if wrapped < 0, do: wrapped + two_pi, else: wrapped
+
+    wrapped - pi
   end
+
+  defp normalize_phase_diff(_), do: 0.0
 
   @spec circular_mean([float()]) :: float()
   defp circular_mean([]), do: 0.0

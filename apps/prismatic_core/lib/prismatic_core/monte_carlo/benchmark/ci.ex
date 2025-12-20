@@ -245,26 +245,271 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
   Compares benchmark results between two git branches.
 
   Useful for PR reviews to assess performance impact.
+
+  ## Implementation Modes
+
+  1. **File-based comparison** (default): Compares saved benchmark files from different runs
+  2. **Live comparison**: Runs benchmarks on current checkout and compares with saved baseline
+
+  ## Options
+
+  - `:baseline_path` - Path to baseline results file (default: "priv/benchmarks/baseline.json")
+  - `:compare_path` - Path to comparison results file (optional, uses current if not provided)
+  - `:live_run` - Run live benchmarks for comparison branch (default: false)
+  - `:threshold` - Regression detection threshold (default: 0.20)
+
+  ## Returns
+
+  Returns comparison report with:
+  - Status: :better, :same, :worse, :mixed
+  - Per-benchmark comparisons with change percentages
+  - Summary statistics
   """
   @spec compare_branches(String.t(), String.t(), ci_opts()) :: {:ok, map()} | {:error, term()}
-  def compare_branches(base_branch, compare_branch, _opts \\ []) do
+  def compare_branches(base_branch, compare_branch, opts \\ []) do
     Logger.info("[CI] Comparing #{compare_branch} against #{base_branch}")
 
-    # This would typically:
-    # 1. Checkout base branch, run benchmarks, save results
-    # 2. Checkout compare branch, run benchmarks, save results
-    # 3. Compare results
+    baseline_path = Keyword.get(opts, :baseline_path, @default_baseline_path)
+    compare_path = Keyword.get(opts, :compare_path)
+    live_run = Keyword.get(opts, :live_run, false)
+    threshold = Keyword.get(opts, :threshold, @default_regression_threshold)
 
-    # For now, return a placeholder that shows the expected structure
-    {:ok,
-     %{
-       base_branch: base_branch,
-       compare_branch: compare_branch,
-       comparison: %{
-         status: :pending,
-         message: "Branch comparison requires git operations. Use CI/CD pipeline."
-       }
-     }}
+    # Load baseline results
+    base_results = load_benchmark_results(baseline_path, base_branch)
+
+    # Get comparison results
+    compare_results = cond do
+      compare_path != nil ->
+        load_benchmark_results(compare_path, compare_branch)
+
+      live_run ->
+        Logger.info("[CI] Running live benchmarks for #{compare_branch}")
+        run_comparison_benchmarks(opts)
+
+      true ->
+        # Use current working state
+        run_quick_benchmarks(opts)
+    end
+
+    case {base_results, compare_results} do
+      {{:ok, base}, {:ok, compare}} ->
+        comparison = build_branch_comparison(base, compare, base_branch, compare_branch, threshold)
+        {:ok, comparison}
+
+      {{:error, reason}, _} ->
+        Logger.warning("[CI] Failed to load base branch results: #{inspect(reason)}")
+        {:error, {:base_load_failed, reason}}
+
+      {_, {:error, reason}} ->
+        Logger.warning("[CI] Failed to load compare branch results: #{inspect(reason)}")
+        {:error, {:compare_load_failed, reason}}
+    end
+  end
+
+  # ===========================================================================
+  # Private - Branch Comparison
+  # ===========================================================================
+
+  defp load_benchmark_results(path, branch) do
+    cond do
+      File.exists?(path) ->
+        case File.read(path) do
+          {:ok, content} ->
+            case Jason.decode(content) do
+              {:ok, data} ->
+                {:ok, %{
+                  branch: branch,
+                  benchmarks: normalize_benchmarks(data["benchmarks"] || data),
+                  timestamp: data["timestamp"],
+                  system_info: data["system_info"]
+                }}
+
+              {:error, reason} ->
+                {:error, {:json_decode_failed, reason}}
+            end
+
+          {:error, reason} ->
+            {:error, {:file_read_failed, reason}}
+        end
+
+      true ->
+        {:error, :file_not_found}
+    end
+  end
+
+  defp normalize_benchmarks(benchmarks) when is_map(benchmarks) do
+    Enum.map(benchmarks, fn {name, data} ->
+      %{
+        name: name,
+        ips: data["ips"] || data[:ips],
+        average_us: data["average"] || data[:average_us] || data["average_us"],
+        memory_kb: data["memory"] || data[:memory_kb]
+      }
+    end)
+  end
+  defp normalize_benchmarks(benchmarks) when is_list(benchmarks), do: benchmarks
+  defp normalize_benchmarks(_), do: []
+
+  defp run_comparison_benchmarks(opts) do
+    benchmark_opts = [
+      warmup: Keyword.get(opts, :warmup, 1),
+      time: Keyword.get(opts, :time, 3),
+      memory_time: 1
+    ]
+
+    try do
+      {:ok, results} = Benchmark.run_all(benchmark_opts)
+
+      {:ok, %{
+        branch: "current",
+        benchmarks: flatten_benchmarks(results.benchmarks),
+        timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+        system_info: results.system_info
+      }}
+    rescue
+      e ->
+        Logger.error("[CI] Benchmark execution failed: #{inspect(e)}")
+        {:error, {:benchmark_failed, Exception.message(e)}}
+    end
+  end
+
+  defp run_quick_benchmarks(opts) do
+    # Quick benchmarks for comparison
+    run_comparison_benchmarks(Keyword.merge(opts, [warmup: 0, time: 1]))
+  end
+
+  defp build_branch_comparison(base, compare, base_branch, compare_branch, threshold) do
+    # Build lookup for base benchmarks
+    base_lookup = Map.new(base.benchmarks, fn b ->
+      {b[:name] || b["name"], b}
+    end)
+
+    # Compare each benchmark
+    comparisons = Enum.map(compare.benchmarks, fn compare_bench ->
+      name = compare_bench[:name] || compare_bench["name"]
+      base_bench = Map.get(base_lookup, name)
+
+      if base_bench do
+        compare_benchmark_pair(name, base_bench, compare_bench, threshold)
+      else
+        %{
+          name: name,
+          status: :new,
+          message: "New benchmark (no baseline)"
+        }
+      end
+    end)
+
+    # Calculate summary
+    improvements = Enum.count(comparisons, &(&1.status == :improved))
+    regressions = Enum.count(comparisons, &(&1.status == :regression))
+    unchanged = Enum.count(comparisons, &(&1.status == :unchanged))
+
+    overall_status = cond do
+      regressions > 0 and improvements == 0 -> :worse
+      regressions == 0 and improvements > 0 -> :better
+      regressions > 0 and improvements > 0 -> :mixed
+      true -> :same
+    end
+
+    %{
+      base_branch: base_branch,
+      compare_branch: compare_branch,
+      overall_status: overall_status,
+      summary: %{
+        total_benchmarks: length(comparisons),
+        improvements: improvements,
+        regressions: regressions,
+        unchanged: unchanged,
+        new_benchmarks: Enum.count(comparisons, &(&1.status == :new))
+      },
+      comparisons: comparisons,
+      threshold: threshold,
+      base_timestamp: base.timestamp,
+      compare_timestamp: compare.timestamp,
+      system_info: %{
+        base: base.system_info,
+        compare: compare.system_info
+      },
+      recommendation: generate_recommendation(overall_status, regressions, comparisons)
+    }
+  end
+
+  defp compare_benchmark_pair(name, base, compare, threshold) do
+    base_ips = base[:ips] || base["ips"] || 0
+    compare_ips = compare[:ips] || compare["ips"] || 0
+
+    base_avg = base[:average_us] || base["average"] || 0
+    compare_avg = compare[:average_us] || compare["average"] || 0
+
+    # Calculate change (positive = regression, negative = improvement)
+    change = if base_ips > 0 do
+      (base_ips - compare_ips) / base_ips
+    else
+      if base_avg > 0 do
+        (compare_avg - base_avg) / base_avg
+      else
+        0.0
+      end
+    end
+
+    status = cond do
+      abs(change) < 0.05 -> :unchanged
+      change > threshold -> :regression
+      change < -0.05 -> :improved
+      true -> :unchanged
+    end
+
+    %{
+      name: name,
+      status: status,
+      change_pct: Float.round(change * 100, 2),
+      base: %{
+        ips: base_ips,
+        average_us: base_avg
+      },
+      compare: %{
+        ips: compare_ips,
+        average_us: compare_avg
+      },
+      message: format_change_message(status, change)
+    }
+  end
+
+  defp format_change_message(:improved, change) do
+    "Improved by #{abs(Float.round(change * 100, 1))}%"
+  end
+  defp format_change_message(:regression, change) do
+    "Regressed by #{Float.round(change * 100, 1)}%"
+  end
+  defp format_change_message(:unchanged, _), do: "No significant change"
+  defp format_change_message(_, _), do: "New benchmark"
+
+  defp generate_recommendation(:worse, regression_count, comparisons) do
+    critical = Enum.filter(comparisons, fn c ->
+      c.status == :regression and (c.change_pct || 0) > 50
+    end)
+
+    cond do
+      length(critical) > 0 ->
+        names = Enum.map(critical, & &1.name) |> Enum.join(", ")
+        "BLOCK: Critical regressions in #{names}. Investigate before merging."
+
+      regression_count > 3 ->
+        "WARN: Multiple regressions detected (#{regression_count}). Consider optimization pass."
+
+      true ->
+        "REVIEW: #{regression_count} regression(s) found. Assess if acceptable."
+    end
+  end
+  defp generate_recommendation(:mixed, _, _) do
+    "REVIEW: Mixed performance changes. Verify improvements outweigh regressions."
+  end
+  defp generate_recommendation(:better, _, _) do
+    "APPROVE: Performance improvements detected. Good to merge."
+  end
+  defp generate_recommendation(:same, _, _) do
+    "APPROVE: No significant performance changes."
   end
 
   @doc """

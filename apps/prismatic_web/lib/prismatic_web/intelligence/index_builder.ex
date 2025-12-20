@@ -404,18 +404,539 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
     |> Enum.sort_by(& &1.date, :desc)
   end
 
-  # Placeholder implementations for complex functions
-  defp map_agent_coordination_patterns(_intelligence), do: %{}
-  defp map_knowledge_cross_references(_intelligence), do: %{}
-  defp map_workflow_dependencies(_intelligence), do: %{}
-  defp map_category_relationships(_intelligence), do: %{}
-  defp extract_high_frequency_terms(_files), do: []
-  defp extract_technical_keywords(_files), do: []
-  defp extract_business_keywords(_files), do: []
-  defp extract_agent_names(_files), do: []
-  defp extract_system_components(_files), do: []
-  defp find_files_containing_term(_files, _term), do: []
-  defp calculate_term_frequencies(_files), do: %{}
+  # Agent Coordination Pattern Detection
+
+  defp map_agent_coordination_patterns(intelligence) do
+    all_files = intelligence.categories |> Map.values() |> List.flatten()
+
+    # Extract agent-related patterns from file paths and content
+    agent_files = Enum.filter(all_files, &is_agent_related?/1)
+
+    coordination_patterns =
+      agent_files
+      |> Enum.map(fn file ->
+        %{
+          file: file.relative_path,
+          agents: extract_referenced_agents(file),
+          coordination_type: detect_coordination_type(file),
+          dependencies: extract_agent_dependencies(file)
+        }
+      end)
+      |> Enum.filter(&(&1.agents != []))
+
+    # Build coordination graph
+    %{
+      patterns: coordination_patterns,
+      agent_count: coordination_patterns |> Enum.flat_map(& &1.agents) |> Enum.uniq() |> length(),
+      coordination_types: coordination_patterns |> Enum.map(& &1.coordination_type) |> Enum.frequencies(),
+      dependency_graph: build_agent_dependency_graph(coordination_patterns)
+    }
+  end
+
+  defp is_agent_related?(file) do
+    path = String.downcase(file.relative_path)
+    String.contains?(path, "agent") ||
+      String.contains?(path, "coordinator") ||
+      String.contains?(path, "orchestrat") ||
+      String.contains?(path, "workflow")
+  end
+
+  defp extract_referenced_agents(file) do
+    content = Map.get(file, :content, "") || ""
+    path = file.relative_path || ""
+
+    # Extract agent names from patterns like "agent_name", "AgentName", "-agent"
+    agent_patterns = [
+      ~r/([a-z_]+_agent)/i,
+      ~r/(Agent[A-Z][a-zA-Z]+)/,
+      ~r/([a-z]+-agent)/i,
+      ~r/coordinator:([a-z_]+)/i
+    ]
+
+    agents =
+      agent_patterns
+      |> Enum.flat_map(fn pattern ->
+        Regex.scan(pattern, content <> " " <> path)
+        |> Enum.flat_map(fn
+          [_, capture] -> [String.downcase(capture)]
+          [capture] -> [String.downcase(capture)]
+        end)
+      end)
+      |> Enum.uniq()
+      |> Enum.take(20)
+
+    agents
+  end
+
+  defp detect_coordination_type(file) do
+    path = String.downcase(file.relative_path)
+    content = String.downcase(Map.get(file, :content, "") || "")
+
+    cond do
+      String.contains?(path, "supreme") || String.contains?(content, "supreme") -> :supreme_coordination
+      String.contains?(path, "orchestrat") || String.contains?(content, "orchestrat") -> :orchestration
+      String.contains?(path, "pipeline") || String.contains?(content, "pipeline") -> :pipeline
+      String.contains?(path, "squad") || String.contains?(content, "squad") -> :squad_coordination
+      String.contains?(path, "workflow") || String.contains?(content, "workflow") -> :workflow
+      String.contains?(path, "coordinator") -> :coordination
+      true -> :independent
+    end
+  end
+
+  defp extract_agent_dependencies(file) do
+    content = Map.get(file, :content, "") || ""
+
+    # Look for dependency patterns
+    dependency_patterns = [
+      ~r/depends_on:\s*\[([^\]]+)\]/i,
+      ~r/requires:\s*\[([^\]]+)\]/i,
+      ~r/uses:\s*\[([^\]]+)\]/i
+    ]
+
+    dependency_patterns
+    |> Enum.flat_map(fn pattern ->
+      Regex.scan(pattern, content)
+      |> Enum.flat_map(fn
+        [_, deps] -> String.split(deps, ~r/[,\s]+/) |> Enum.map(&String.trim/1)
+        _ -> []
+      end)
+    end)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.uniq()
+  end
+
+  defp build_agent_dependency_graph(patterns) do
+    edges =
+      patterns
+      |> Enum.flat_map(fn pattern ->
+        Enum.flat_map(pattern.agents, fn agent ->
+          Enum.map(pattern.dependencies, fn dep ->
+            %{from: agent, to: dep, type: pattern.coordination_type}
+          end)
+        end)
+      end)
+
+    nodes =
+      patterns
+      |> Enum.flat_map(fn p -> p.agents ++ p.dependencies end)
+      |> Enum.uniq()
+
+    %{nodes: nodes, edges: edges}
+  end
+
+  # Knowledge Cross-Reference Mapping
+
+  defp map_knowledge_cross_references(intelligence) do
+    all_files = intelligence.categories |> Map.values() |> List.flatten()
+
+    # Build cross-reference map based on shared terms
+    file_terms =
+      all_files
+      |> Enum.map(fn file ->
+        {file.relative_path, extract_key_terms_from_file(file)}
+      end)
+      |> Map.new()
+
+    # Find files that share significant terms
+    cross_refs =
+      for {path1, terms1} <- file_terms,
+          {path2, terms2} <- file_terms,
+          path1 < path2 do
+        shared = MapSet.intersection(MapSet.new(terms1), MapSet.new(terms2))
+        if MapSet.size(shared) >= 3 do
+          %{
+            file1: path1,
+            file2: path2,
+            shared_terms: MapSet.to_list(shared),
+            strength: MapSet.size(shared) / min(length(terms1), length(terms2))
+          }
+        else
+          nil
+        end
+      end
+      |> Enum.reject(&is_nil/1)
+      |> Enum.sort_by(& &1.strength, :desc)
+      |> Enum.take(50)
+
+    %{
+      cross_references: cross_refs,
+      highly_referenced_files: find_highly_referenced_files(cross_refs),
+      reference_clusters: cluster_by_references(cross_refs)
+    }
+  end
+
+  defp extract_key_terms_from_file(file) do
+    content = Map.get(file, :content, "") || ""
+    path = file.relative_path || ""
+
+    # Extract meaningful terms
+    (content <> " " <> path)
+    |> String.downcase()
+    |> String.split(~r/[^a-z0-9_]+/)
+    |> Enum.filter(&(String.length(&1) > 3))
+    |> Enum.reject(&(&1 in ~w(this that with from have been were will what when where)))
+    |> Enum.frequencies()
+    |> Enum.filter(fn {_term, count} -> count >= 2 end)
+    |> Enum.map(fn {term, _} -> term end)
+    |> Enum.take(30)
+  end
+
+  defp find_highly_referenced_files(cross_refs) do
+    cross_refs
+    |> Enum.flat_map(fn ref -> [ref.file1, ref.file2] end)
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_, count} -> count end, :desc)
+    |> Enum.take(10)
+    |> Map.new()
+  end
+
+  defp cluster_by_references(cross_refs) do
+    # Simple clustering by connected components
+    edges = Enum.map(cross_refs, fn ref -> {ref.file1, ref.file2} end)
+    nodes = Enum.flat_map(cross_refs, fn ref -> [ref.file1, ref.file2] end) |> Enum.uniq()
+
+    # Build adjacency list
+    adjacency = Enum.reduce(edges, %{}, fn {a, b}, acc ->
+      acc
+      |> Map.update(a, [b], &[b | &1])
+      |> Map.update(b, [a], &[a | &1])
+    end)
+
+    # Find connected components using DFS
+    find_clusters(nodes, adjacency)
+  end
+
+  defp find_clusters(nodes, adjacency) do
+    find_clusters(nodes, adjacency, MapSet.new(), [])
+  end
+
+  defp find_clusters([], _adjacency, _visited, clusters), do: clusters
+
+  defp find_clusters([node | rest], adjacency, visited, clusters) do
+    if MapSet.member?(visited, node) do
+      find_clusters(rest, adjacency, visited, clusters)
+    else
+      {cluster, new_visited} = dfs(node, adjacency, visited)
+      find_clusters(rest, adjacency, new_visited, [cluster | clusters])
+    end
+  end
+
+  defp dfs(node, adjacency, visited) do
+    dfs([node], adjacency, visited, [])
+  end
+
+  defp dfs([], _adjacency, visited, cluster), do: {cluster, visited}
+
+  defp dfs([node | rest], adjacency, visited, cluster) do
+    if MapSet.member?(visited, node) do
+      dfs(rest, adjacency, visited, cluster)
+    else
+      neighbors = Map.get(adjacency, node, [])
+      new_visited = MapSet.put(visited, node)
+      dfs(neighbors ++ rest, adjacency, new_visited, [node | cluster])
+    end
+  end
+
+  # Workflow Dependency Mapping
+
+  defp map_workflow_dependencies(intelligence) do
+    all_files = intelligence.categories |> Map.values() |> List.flatten()
+    workflow_files = Enum.filter(all_files, &is_workflow_file?/1)
+
+    workflows =
+      workflow_files
+      |> Enum.map(fn file ->
+        %{
+          name: extract_workflow_name(file),
+          file: file.relative_path,
+          steps: extract_workflow_steps(file),
+          inputs: extract_workflow_inputs(file),
+          outputs: extract_workflow_outputs(file)
+        }
+      end)
+
+    # Build dependency graph between workflows
+    dependencies = build_workflow_dependencies(workflows)
+
+    %{
+      workflows: workflows,
+      dependency_graph: dependencies,
+      execution_order: determine_execution_order(dependencies)
+    }
+  end
+
+  defp is_workflow_file?(file) do
+    path = String.downcase(file.relative_path)
+    String.contains?(path, "workflow") ||
+      String.contains?(path, "pipeline") ||
+      String.ends_with?(path, ".workflow.md")
+  end
+
+  defp extract_workflow_name(file) do
+    file.relative_path
+    |> Path.basename()
+    |> String.replace(~r/\.(md|ex|exs)$/, "")
+    |> String.replace(~r/[-_.]/, " ")
+    |> String.split()
+    |> Enum.map(&String.capitalize/1)
+    |> Enum.join(" ")
+  end
+
+  defp extract_workflow_steps(file) do
+    content = Map.get(file, :content, "") || ""
+
+    # Extract step patterns
+    step_patterns = [
+      ~r/(?:step|phase)\s*(\d+)[:\s]+(.+?)(?:\n|$)/i,
+      ~r/^\d+\.\s+(.+?)$/m,
+      ~r/-\s*\[.\]\s+(.+?)$/m
+    ]
+
+    step_patterns
+    |> Enum.flat_map(fn pattern ->
+      Regex.scan(pattern, content)
+      |> Enum.map(fn
+        [_, step, desc] -> %{step: step, description: String.trim(desc)}
+        [_, desc] -> %{step: nil, description: String.trim(desc)}
+      end)
+    end)
+    |> Enum.take(20)
+  end
+
+  defp extract_workflow_inputs(file) do
+    content = Map.get(file, :content, "") || ""
+
+    Regex.scan(~r/(?:input|requires|needs)[:\s]+([^\n]+)/i, content)
+    |> Enum.flat_map(fn [_, inputs] -> String.split(inputs, ~r/[,;]/) |> Enum.map(&String.trim/1) end)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.take(10)
+  end
+
+  defp extract_workflow_outputs(file) do
+    content = Map.get(file, :content, "") || ""
+
+    Regex.scan(~r/(?:output|produces|generates)[:\s]+([^\n]+)/i, content)
+    |> Enum.flat_map(fn [_, outputs] -> String.split(outputs, ~r/[,;]/) |> Enum.map(&String.trim/1) end)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.take(10)
+  end
+
+  defp build_workflow_dependencies(workflows) do
+    # Build dependencies based on input/output matching
+    Enum.flat_map(workflows, fn workflow ->
+      Enum.flat_map(workflows, fn other ->
+        if workflow.name != other.name do
+          shared = Enum.filter(workflow.outputs, fn output ->
+            Enum.any?(other.inputs, &String.contains?(String.downcase(&1), String.downcase(output)))
+          end)
+
+          if shared != [] do
+            [%{from: workflow.name, to: other.name, via: shared}]
+          else
+            []
+          end
+        else
+          []
+        end
+      end)
+    end)
+  end
+
+  defp determine_execution_order(dependencies) do
+    # Topological sort for workflow execution order
+    nodes = Enum.flat_map(dependencies, fn dep -> [dep.from, dep.to] end) |> Enum.uniq()
+    in_degree = Enum.reduce(dependencies, %{}, fn dep, acc ->
+      Map.update(acc, dep.to, 1, &(&1 + 1))
+    end)
+
+    # Start with nodes having no incoming edges
+    queue = Enum.filter(nodes, &(Map.get(in_degree, &1, 0) == 0))
+    topological_sort(queue, dependencies, in_degree, [])
+  end
+
+  defp topological_sort([], _deps, _in_degree, result), do: Enum.reverse(result)
+
+  defp topological_sort([node | rest], deps, in_degree, result) do
+    outgoing = Enum.filter(deps, &(&1.from == node)) |> Enum.map(& &1.to)
+
+    new_in_degree = Enum.reduce(outgoing, in_degree, fn target, acc ->
+      Map.update(acc, target, 0, &max(&1 - 1, 0))
+    end)
+
+    new_ready = Enum.filter(outgoing, &(Map.get(new_in_degree, &1, 0) == 0)) -- rest -- result
+    topological_sort(rest ++ new_ready, deps, new_in_degree, [node | result])
+  end
+
+  # Category Relationship Mapping
+
+  defp map_category_relationships(intelligence) do
+    categories = Map.keys(intelligence.categories)
+
+    relationships =
+      for cat1 <- categories,
+          cat2 <- categories,
+          cat1 < cat2 do
+        files1 = Map.get(intelligence.categories, cat1, [])
+        files2 = Map.get(intelligence.categories, cat2, [])
+
+        # Calculate similarity based on shared terms
+        terms1 = files1 |> Enum.flat_map(&extract_key_terms_from_file/1) |> Enum.uniq()
+        terms2 = files2 |> Enum.flat_map(&extract_key_terms_from_file/1) |> Enum.uniq()
+
+        shared = length(terms1 -- (terms1 -- terms2))
+        total = length(Enum.uniq(terms1 ++ terms2))
+
+        if total > 0 and shared > 2 do
+          %{
+            category1: cat1,
+            category2: cat2,
+            shared_terms: shared,
+            similarity: shared / total,
+            relationship_type: determine_relationship_type(cat1, cat2, shared / total)
+          }
+        else
+          nil
+        end
+      end
+      |> Enum.reject(&is_nil/1)
+      |> Enum.sort_by(& &1.similarity, :desc)
+
+    %{
+      relationships: relationships,
+      category_clusters: cluster_categories(relationships),
+      hierarchy: infer_category_hierarchy(intelligence.categories)
+    }
+  end
+
+  defp determine_relationship_type(_cat1, _cat2, similarity) when similarity > 0.5, do: :strongly_related
+  defp determine_relationship_type(_cat1, _cat2, similarity) when similarity > 0.2, do: :related
+  defp determine_relationship_type(_cat1, _cat2, _similarity), do: :loosely_related
+
+  defp cluster_categories(relationships) do
+    strong = Enum.filter(relationships, &(&1.similarity > 0.3))
+    edges = Enum.map(strong, fn r -> {r.category1, r.category2} end)
+    nodes = Enum.flat_map(strong, fn r -> [r.category1, r.category2] end) |> Enum.uniq()
+
+    adjacency = Enum.reduce(edges, %{}, fn {a, b}, acc ->
+      acc
+      |> Map.update(a, [b], &[b | &1])
+      |> Map.update(b, [a], &[a | &1])
+    end)
+
+    find_clusters(nodes, adjacency)
+  end
+
+  defp infer_category_hierarchy(categories) do
+    # Infer hierarchy based on naming patterns
+    Enum.map(categories, fn {name, files} ->
+      parts = String.split(name, ~r/[_\-\/]/)
+      depth = length(parts)
+      parent = if depth > 1, do: Enum.take(parts, depth - 1) |> Enum.join("_"), else: nil
+
+      %{
+        name: name,
+        depth: depth,
+        parent: parent,
+        file_count: length(files)
+      }
+    end)
+    |> Enum.sort_by(& &1.depth)
+  end
+
+  # Term Extraction Functions
+
+  defp extract_high_frequency_terms(files) do
+    files
+    |> Enum.flat_map(&extract_all_terms/1)
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_, count} -> count end, :desc)
+    |> Enum.take(50)
+    |> Enum.map(fn {term, count} -> %{term: term, frequency: count} end)
+  end
+
+  defp extract_all_terms(file) do
+    content = Map.get(file, :content, "") || ""
+    path = file.relative_path || ""
+
+    (content <> " " <> path)
+    |> String.downcase()
+    |> String.split(~r/[^a-z0-9_]+/)
+    |> Enum.filter(&(String.length(&1) > 3))
+    |> Enum.reject(&(&1 in stop_words()))
+  end
+
+  defp stop_words do
+    ~w(this that with from have been were will what when where which there their then than these those about after before being could would should other some such only just also very much more most well even still down into over under through during each every some between)
+  end
+
+  defp extract_technical_keywords(files) do
+    technical_patterns = ~w(api module function class method interface protocol callback genserver supervisor agent pipeline workflow config schema query database table index migration deploy release version endpoint route controller service)
+
+    files
+    |> Enum.flat_map(&extract_all_terms/1)
+    |> Enum.filter(&(&1 in technical_patterns || String.match?(&1, ~r/^(get|set|create|update|delete|fetch|load|save|process|handle|init|start|stop)_/)))
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_, count} -> count end, :desc)
+    |> Enum.take(30)
+    |> Enum.map(fn {term, count} -> %{term: term, frequency: count, type: :technical} end)
+  end
+
+  defp extract_business_keywords(files) do
+    business_patterns = ~w(customer client user account subscription payment invoice billing revenue sales order product service feature integration analytics report dashboard metric kpi compliance audit security authentication authorization entity enterprise investigation intelligence)
+
+    files
+    |> Enum.flat_map(&extract_all_terms/1)
+    |> Enum.filter(&(&1 in business_patterns))
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_, count} -> count end, :desc)
+    |> Enum.take(30)
+    |> Enum.map(fn {term, count} -> %{term: term, frequency: count, type: :business} end)
+  end
+
+  defp extract_agent_names(files) do
+    files
+    |> Enum.flat_map(fn file ->
+      content = Map.get(file, :content, "") || ""
+      path = file.relative_path || ""
+
+      Regex.scan(~r/([a-z_]+-agent|[a-z_]+_agent|Agent[A-Z][a-zA-Z]+)/i, content <> " " <> path)
+      |> Enum.map(fn [match | _] -> String.downcase(match) end)
+    end)
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_, count} -> count end, :desc)
+    |> Enum.take(30)
+    |> Enum.map(fn {name, count} -> %{name: name, references: count} end)
+  end
+
+  defp extract_system_components(files) do
+    component_patterns = ~w(prismatic storage core web claude agents osint tracking bifurcation mcp browser detection compliance ir_pvm)
+
+    files
+    |> Enum.flat_map(&extract_all_terms/1)
+    |> Enum.filter(&(String.starts_with?(&1, "prismatic") || &1 in component_patterns))
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_, count} -> count end, :desc)
+    |> Enum.take(20)
+    |> Enum.map(fn {component, count} -> %{component: component, references: count} end)
+  end
+
+  defp find_files_containing_term(files, term) do
+    term_lower = String.downcase(term)
+
+    files
+    |> Enum.filter(fn file ->
+      content = String.downcase(Map.get(file, :content, "") || "")
+      path = String.downcase(file.relative_path || "")
+      String.contains?(content, term_lower) || String.contains?(path, term_lower)
+    end)
+    |> Enum.map(& &1.relative_path)
+  end
+
+  defp calculate_term_frequencies(files) do
+    files
+    |> Enum.flat_map(&extract_all_terms/1)
+    |> Enum.frequencies()
+  end
 
   defp calculate_average_file_size(files) when is_list(files) and files != [] do
     files |> Enum.map(& &1.size_bytes) |> Enum.sum() |> div(length(files))

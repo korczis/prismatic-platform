@@ -546,7 +546,7 @@ defmodule PrismaticMonteCarlo.Distributions.Gamma do
   # Newton-Raphson for inverse gamma CDF
   defp inverse_gamma_cdf(p, shape) do
     # Initial guess based on Wilson-Hilferty approximation
-    x0 = max(0.001, shape * :math.pow(1 - 1/(9*shape) + standard_normal_quantile(p)/:math.sqrt(9*shape), 3))
+    x0 = max(0.001, shape * :math.pow(1 - 1 / (9 * shape) + standard_normal_quantile(p) / :math.sqrt(9 * shape), 3))
     newton_raphson_gamma(x0, p, shape, 0, 50)
   end
 

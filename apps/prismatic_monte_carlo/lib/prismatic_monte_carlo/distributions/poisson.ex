@@ -470,7 +470,7 @@ defmodule PrismaticMonteCarlo.Distributions.Poisson do
   @spec median(t()) :: non_neg_integer()
   def median(%__MODULE__{lambda: lambda}) do
     # Good approximation for Poisson median
-    floor(lambda + 1/3 - 0.02/lambda)
+    floor(lambda + 1 / 3 - 0.02 / lambda)
   end
 
   @doc """
@@ -507,7 +507,7 @@ defmodule PrismaticMonteCarlo.Distributions.Poisson do
 
   def entropy(%__MODULE__{lambda: lambda}) do
     # Approximation for large lambda
-    0.5 * :math.log(2 * :math.pi() * :math.exp(1) * lambda) - 1/(12 * lambda)
+    0.5 * :math.log(2 * :math.pi() * :math.exp(1) * lambda) - 1 / (12 * lambda)
   end
 
   @doc """
