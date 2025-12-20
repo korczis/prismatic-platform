@@ -586,9 +586,9 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   defp compute_platform_health(_state) do
     try do
       memory_info = :erlang.memory()
-      total_memory = memory_info[:total] || 0
-      process_memory = memory_info[:processes] || 0
-      system_memory = memory_info[:system] || 0
+      total_memory = Keyword.get(memory_info, :total, 0)
+      process_memory = Keyword.get(memory_info, :processes, 0)
+      system_memory = Keyword.get(memory_info, :system, 0)
 
       memory_baseline = 4 * 1024 * 1024 * 1024
       memory_percent = Float.round(total_memory / memory_baseline * 100, 1)
@@ -1169,7 +1169,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   defp detect_platform_anomalies(threshold, _state) do
     try do
       memory_info = :erlang.memory()
-      total_memory = memory_info[:total] || 0
+      total_memory = Keyword.get(memory_info, :total, 0)
       scheduler_count = :erlang.system_info(:schedulers_online)
       run_queue = :erlang.statistics(:run_queue)
 

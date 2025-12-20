@@ -550,13 +550,34 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
     val_samples = trunc(total_samples * validation_split)
     train_samples = total_samples - val_samples
 
-    train_data = Nx.slice(data_tensor, [0], [train_samples])
-    train_labels = Nx.slice(labels_tensor, [0], [train_samples])
+    data_shape = Nx.shape(data_tensor) |> Tuple.to_list()
+    labels_shape = Nx.shape(labels_tensor) |> Tuple.to_list()
 
-    val_data = Nx.slice(data_tensor, [train_samples], [val_samples])
-    val_labels = Nx.slice(labels_tensor, [train_samples], [val_samples])
+    # Create proper start indices and lengths for slicing based on tensor shape
+    # For training: take first train_samples rows
+    data_start_train = List.duplicate(0, length(data_shape))
+    data_length_train = [train_samples | tl(data_shape)]
 
-    {train_data, train_labels, val_data, val_labels}
+    # For validation: start at train_samples, take val_samples rows
+    data_start_val = [train_samples | List.duplicate(0, length(data_shape) - 1)]
+    data_length_val = [val_samples | tl(data_shape)]
+
+    labels_start_train = List.duplicate(0, length(labels_shape))
+    labels_length_train = [train_samples | tl(labels_shape)]
+
+    labels_start_val = [train_samples | List.duplicate(0, length(labels_shape) - 1)]
+    labels_length_val = [val_samples | tl(labels_shape)]
+
+    train_data = Nx.slice(data_tensor, data_start_train, data_length_train)
+    train_labels = Nx.slice(labels_tensor, labels_start_train, labels_length_train)
+
+    if val_samples > 0 do
+      val_data = Nx.slice(data_tensor, data_start_val, data_length_val)
+      val_labels = Nx.slice(labels_tensor, labels_start_val, labels_length_val)
+      {train_data, train_labels, val_data, val_labels}
+    else
+      {train_data, train_labels, nil, nil}
+    end
   end
 
   # Order: struct match first, then guard-based list match, then catch-all
@@ -581,8 +602,9 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
        do: loop
 
   defp maybe_add_validation(loop, _val_data, _val_labels) do
+    # Skip validation step for now - Axon.Loop API doesn't expose model directly
+    # TODO: Implement proper validation using Axon.Loop.validate with model passed in
     loop
-    |> Axon.Loop.validate(loop.model, fn _batch -> nil end)
   end
 
   defp maybe_add_early_stopping(loop, %{early_stopping: false}), do: loop

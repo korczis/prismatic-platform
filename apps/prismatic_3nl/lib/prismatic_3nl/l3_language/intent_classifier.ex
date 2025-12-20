@@ -486,9 +486,10 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     []
   end
 
-  defp entity_matches_slot?(entity, slot) do
+  defp entity_matches_slot?(entity, slot) when is_map(entity) do
     # Check if entity type matches the expected slot type
-    entity_type = entity[:type] || entity["type"]
+    # Use Map.get for safe access with both atom and string keys
+    entity_type = Map.get(entity, :type) || Map.get(entity, "type")
 
     case slot do
       :destination -> entity_type in [:destination, :location]
@@ -499,6 +500,8 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
       _ -> entity_type == slot
     end
   end
+
+  defp entity_matches_slot?(_entity, _slot), do: false
 
   defp update_stats(state, result) do
     intent = result.intent
