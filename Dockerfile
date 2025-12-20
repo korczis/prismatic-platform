@@ -86,6 +86,7 @@ COPY apps/social_driver/mix.exs apps/social_driver/
 COPY apps/social_fb/mix.exs apps/social_fb/
 COPY apps/social_test_support/mix.exs apps/social_test_support/
 COPY apps/social_ui/mix.exs apps/social_ui/
+COPY apps/prismatic_tracking/mix.exs apps/prismatic_tracking/
 COPY apps/social_vault/mix.exs apps/social_vault/
 
 # Dependencies are compatible with Debian Trixie GLIBC 2.38
