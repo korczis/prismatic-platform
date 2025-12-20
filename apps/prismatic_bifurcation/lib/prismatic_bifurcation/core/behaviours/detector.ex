@@ -281,7 +281,10 @@ defmodule PrismaticBifurcation.Core.Behaviours.Detector do
 
   @spec is_finite(number()) :: boolean()
   defp is_finite(x) when is_float(x) do
-    x != :nan and x != :infinity and x != :neg_infinity
+    # IEEE 754: A float is finite if:
+    # 1. It equals itself (NaN != NaN, so x == x means not NaN)
+    # 2. It's not infinite (x != 0 and x + x == x means infinity)
+    x == x and not (x != 0.0 and x + x == x)
   end
   defp is_finite(x) when is_integer(x), do: true
 

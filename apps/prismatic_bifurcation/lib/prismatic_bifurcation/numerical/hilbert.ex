@@ -420,7 +420,9 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
 
   @spec is_nan_or_inf(float()) :: boolean()
   defp is_nan_or_inf(x) when is_float(x) do
-    not (x == x) or x == :infinity or x == :neg_infinity
+    # IEEE 754: NaN != NaN (so x != x means NaN)
+    # For infinity check, use the property that 1/0.0 = infinity
+    x != x or (x != 0.0 and x == x * 2.0)
   end
   defp is_nan_or_inf(_), do: false
 end
