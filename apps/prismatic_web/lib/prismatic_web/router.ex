@@ -207,6 +207,24 @@ defmodule PrismaticWeb.Router do
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
+  # HAWKEYE Ingestion API - Dual-mode auth (HMAC-SHA256 + Bearer) with rate limiting (Issue #137)
+  pipeline :hawkeye_ingestion do
+    plug RequestLogger
+    plug CORS
+    plug :accepts, ["json"]
+    plug PrismaticWeb.Plugs.IngestionAuth
+    plug HawkeyeRateLimiter, type: :visitor
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
+  end
+
+  # HAWKEYE Ingestion Health - No auth required for health checks
+  pipeline :hawkeye_ingestion_health do
+    plug RequestLogger
+    plug CORS
+    plug :accepts, ["json"]
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
+  end
+
   # Public landing page scope - NO authentication required
   scope "/", PrismaticWeb do
     pipe_through :browser
@@ -1128,6 +1146,26 @@ defmodule PrismaticWeb.Router do
 
     # Test page for beacon verification (development only)
     get "/beacon-test", BeaconController, :test_page
+  end
+
+  # HAWKEYE Ingestion API - Production-grade event ingestion with dual-auth (Issue #137)
+  # Supports both HMAC-SHA256 (server-to-server) and Bearer token (SDK/client) authentication
+  scope "/api/v1/ingestion", PrismaticWeb.API do
+    # Dual-mode auth (HMAC-SHA256 + Bearer) + rate limiting
+    pipe_through :hawkeye_ingestion
+
+    # Single event ingestion
+    post "/events", IngestionController, :ingest
+
+    # Batch event ingestion (up to 1000 events)
+    post "/batch", IngestionController, :ingest_batch
+  end
+
+  # HAWKEYE Ingestion Health Check - No auth required
+  scope "/api/v1/ingestion", PrismaticWeb.API do
+    pipe_through :hawkeye_ingestion_health
+
+    get "/health", IngestionController, :health
   end
 
   # HAWKEYE Visitor Intelligence API v1 - Protected with API key auth (Issue #226 HAWKEYE-3)
