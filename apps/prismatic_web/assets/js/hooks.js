@@ -79,6 +79,15 @@ import SocietyChatHooks from './hooks/society_chat.js';
 import CzechCrawlerCharts from './hooks/czech_crawler_charts.js';
 import StreamingChatHooks from './hooks/streaming-chat.js';
 import { LineChart, PieChart, DoughnutChart } from './hooks/hawkeye-charts.js';
+import {
+  FitnessEvolutionChart,
+  PopulationDiversityChart,
+  PopulationScatterChart,
+  ParetoFrontierChart,
+  ConvergenceDiagnosticsChart,
+  AIADPerformanceChart,
+  EvoStatsStatus
+} from './hooks/evo-stats-charts.js';
 
 const {
   ChatInterface,
@@ -1239,6 +1248,17 @@ if (typeof window.OperationsHooks !== 'undefined') {
 Object.assign(Hooks, KernelHooks);
 
 Object.assign(Hooks, ThemeManagementHooks);
+
+// Import and assign EvoStats chart hooks
+Object.assign(Hooks, {
+  FitnessEvolutionChart,
+  PopulationDiversityChart,
+  PopulationScatterChart,
+  ParetoFrontierChart,
+  ConvergenceDiagnosticsChart,
+  AIADPerformanceChart,
+  EvoStatsStatus
+});
 
 // Import and assign cognitive hooks
 import CognitiveHooks from './cognitive-hooks';

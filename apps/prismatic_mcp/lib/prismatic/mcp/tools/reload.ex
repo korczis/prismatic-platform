@@ -422,17 +422,18 @@ defmodule Prismatic.MCP.Tools.Reload do
         # Retrieve history entries sorted by timestamp
         :ets.tab2list(:prismatic_reload_history)
         |> Enum.sort_by(fn {_key, entry} -> entry.timestamp end, :desc)
-        |> Enum.take(50) # Last 50 reload operations
+        |> Enum.take(50)
         |> Enum.map(fn {_key, entry} -> entry end)
     end
   rescue
     _error -> []
   end
 
-  defp record_reload_event(event_type, details) do
+  @doc false
+  def record_reload_event(event_type, details) do
     # Record reload event in history
     timestamp = DateTime.utc_now()
-    event_id = UUID.uuid4()
+    event_id = :erlang.unique_integer([:positive, :monotonic])
 
     entry = %{
       id: event_id,

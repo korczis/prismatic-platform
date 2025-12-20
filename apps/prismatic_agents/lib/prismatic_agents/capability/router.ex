@@ -352,7 +352,7 @@ defmodule PrismaticAgents.Capability.Router do
 
         # Score between 0.0 (no load) and 1.0 (full capacity)
         # Add small random factor to break ties
-        base_score = current_tasks / max_capacity
+        base_score = current_tasks / max(max_capacity, 1)
         random_factor = :rand.uniform() * 0.01
 
         min(base_score + random_factor, 1.0)
@@ -364,7 +364,7 @@ defmodule PrismaticAgents.Capability.Router do
   end
 
   defp build_routing_explanation(agent_id, task) do
-    case Registry.get_agent_capabilities(agent_id) do
+    case PrismaticAgents.Registry.get_agent_capabilities(agent_id) do
       {:ok, capabilities} ->
         matching = Enum.filter(capabilities, &Capability.matches?(&1, task))
         capability_score = Enum.map(matching, &Capability.match_score(&1, task)) |> Enum.max(fn -> 0.0 end)

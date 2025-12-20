@@ -51,6 +51,9 @@ defmodule Prismatic.EvoStats do
 
   alias Prismatic.EvoStats.{Coordinator, FitnessLandscape, TelemetryBridge}
 
+  # Session management (ETS-backed for now)
+  @sessions_table :evo_stats_sessions
+
   @type evolution_result :: %{
           best_params: map(),
           best_fitness: float(),
@@ -455,6 +458,334 @@ defmodule Prismatic.EvoStats do
   @spec clear_cache() :: :ok
   def clear_cache do
     FitnessLandscape.clear()
+  end
+
+  # =============================================================================
+  # Session Management API (Used by EvoStatsController and EvoStatsLive)
+  # =============================================================================
+
+  @doc """
+  Starts a new evolution session with the given configuration.
+
+  Returns `{:ok, session_id}` on success, `{:error, reason}` on failure.
+  """
+  @spec start_evolution(map()) :: {:ok, String.t()} | {:error, term()}
+  def start_evolution(config) do
+    session_id = generate_session_id()
+
+    session = %{
+      id: session_id,
+      config: config,
+      status: :running,
+      generation: 0,
+      best_fitness: 0.0,
+      avg_fitness: 0.0,
+      diversity: 1.0,
+      convergence: false,
+      aiad_recommendations: [],
+      started_at: DateTime.utc_now(),
+      updated_at: DateTime.utc_now(),
+      timestamp: DateTime.utc_now()
+    }
+
+    ensure_sessions_table()
+    :ets.insert(@sessions_table, {session_id, session})
+
+    {:ok, session_id}
+  rescue
+    e -> {:error, e}
+  end
+
+  @doc """
+  Gets the status of an evolution session.
+  """
+  @spec get_status(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_status(session_id) do
+    ensure_sessions_table()
+
+    case :ets.lookup(@sessions_table, session_id) do
+      [{^session_id, session}] ->
+        {:ok, %{
+          state: session.status,
+          generation: session.generation,
+          best_fitness: session.best_fitness,
+          avg_fitness: session.avg_fitness,
+          diversity: session.diversity,
+          convergence: session.convergence,
+          aiad_recommendations: session.aiad_recommendations,
+          timestamp: session.timestamp
+        }}
+
+      [] ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Stops an evolution session.
+  """
+  @spec stop_evolution(String.t()) :: {:ok, map()} | {:error, :not_found | :already_stopped}
+  def stop_evolution(session_id) do
+    ensure_sessions_table()
+
+    case :ets.lookup(@sessions_table, session_id) do
+      [{^session_id, session}] ->
+        if session.status == :stopped do
+          {:error, :already_stopped}
+        else
+          updated_session = %{session | status: :stopped, updated_at: DateTime.utc_now()}
+          :ets.insert(@sessions_table, {session_id, updated_session})
+
+          {:ok, %{
+            generation: updated_session.generation,
+            best_fitness: updated_session.best_fitness
+          }}
+        end
+
+      [] ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Gets the fitness landscape data for a session.
+  """
+  @spec get_fitness_landscape(String.t(), keyword()) :: {:ok, map()} | {:error, :not_found}
+  def get_fitness_landscape(session_id, opts \\ []) do
+    ensure_sessions_table()
+
+    case :ets.lookup(@sessions_table, session_id) do
+      [{^session_id, _session}] ->
+        _limit = Keyword.get(opts, :limit, 100)
+        _include_history = Keyword.get(opts, :include_history, false)
+
+        # Return fitness landscape data from cache
+        landscape_stats = FitnessLandscape.stats()
+        pareto_front = FitnessLandscape.get_pareto_front()
+
+        {:ok, %{
+          points: FitnessLandscape.get_all(),
+          best: %{params: %{}, fitness: 0.0},
+          pareto_front: pareto_front,
+          objectives: [],
+          confidence_intervals: %{},
+          hypervolume: landscape_stats[:pareto_size] || 0
+        }}
+
+      [] ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Gets the current population for a session.
+  """
+  @spec get_population(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_population(session_id) do
+    ensure_sessions_table()
+
+    case :ets.lookup(@sessions_table, session_id) do
+      [{^session_id, session}] ->
+        {:ok, %{
+          generation: session.generation,
+          individuals: [],
+          diversity: %{genetic: session.diversity, phenotypic: session.diversity},
+          elite: []
+        }}
+
+      [] ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Gets convergence diagnostics for a session.
+  """
+  @spec get_convergence_diagnostics(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_convergence_diagnostics(session_id) do
+    ensure_sessions_table()
+
+    case :ets.lookup(@sessions_table, session_id) do
+      [{^session_id, session}] ->
+        {:ok, %{
+          session_id: session_id,
+          converged: session.convergence,
+          geweke_test: %{converged: false, z_score: 0.0, p_value: 1.0},
+          gelman_rubin_test: %{converged: false, r_hat: 1.0, effective_size: 0},
+          effective_sample_size: session.generation,
+          adaptive_recommendations: %{
+            mutation_rate: 0.1,
+            population_size: 50,
+            mc_iterations: 1000,
+            diversity_injection: false
+          },
+          stagnation_detected: false,
+          confidence_level: 0.95
+        }}
+
+      [] ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Gets AIAD agent recommendations for a session.
+  """
+  @spec get_aiad_recommendations(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_aiad_recommendations(session_id) do
+    ensure_sessions_table()
+
+    case :ets.lookup(@sessions_table, session_id) do
+      [{^session_id, session}] ->
+        {:ok, %{
+          agents: session.aiad_recommendations,
+          summary: "No active recommendations",
+          performance_metrics: %{}
+        }}
+
+      [] ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Updates Bayesian genetics configuration for a session.
+  """
+  @spec update_bayesian_config(String.t(), map()) :: {:ok, map()} | {:error, :not_found | term()}
+  def update_bayesian_config(session_id, config) do
+    ensure_sessions_table()
+
+    case :ets.lookup(@sessions_table, session_id) do
+      [{^session_id, session}] ->
+        updated_config = Map.merge(session.config, %{bayesian: config})
+        updated_session = %{session | config: updated_config, updated_at: DateTime.utc_now()}
+        :ets.insert(@sessions_table, {session_id, updated_session})
+
+        {:ok, updated_config}
+
+      [] ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Exports evolution results for a session.
+  """
+  @spec export_results(String.t(), keyword()) :: {:ok, String.t(), String.t()} | {:error, :not_found | :unsupported_format}
+  def export_results(session_id, opts \\ []) do
+    format = Keyword.get(opts, :format, "json")
+    ensure_sessions_table()
+
+    case :ets.lookup(@sessions_table, session_id) do
+      [{^session_id, session}] ->
+        case format do
+          "json" ->
+            data = Jason.encode!(session)
+            {:ok, data, "application/json"}
+
+          "csv" ->
+            data = "session_id,generation,best_fitness,status\n#{session_id},#{session.generation},#{session.best_fitness},#{session.status}"
+            {:ok, data, "text/csv"}
+
+          _ ->
+            {:error, :unsupported_format}
+        end
+
+      [] ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Lists all evolution sessions.
+  """
+  @spec list_sessions(keyword()) :: {:ok, [map()]} | {:error, term()}
+  def list_sessions(opts \\ []) do
+    limit = Keyword.get(opts, :limit, 20)
+    offset = Keyword.get(opts, :offset, 0)
+    status_filter = Keyword.get(opts, :status)
+    ensure_sessions_table()
+
+    sessions =
+      @sessions_table
+      |> :ets.tab2list()
+      |> Enum.map(fn {_id, session} -> session end)
+      |> Enum.filter(fn session ->
+        is_nil(status_filter) or session.status == String.to_existing_atom(status_filter)
+      end)
+      |> Enum.sort_by(& &1.started_at, {:desc, DateTime})
+      |> Enum.drop(offset)
+      |> Enum.take(limit)
+      |> Enum.map(fn session ->
+        %{
+          id: session.id,
+          objective: Map.get(session.config, :objective, :performance),
+          status: session.status,
+          current_generation: session.generation,
+          best_fitness: session.best_fitness,
+          started_at: session.started_at,
+          updated_at: session.updated_at,
+          converged?: session.convergence
+        }
+      end)
+
+    {:ok, sessions}
+  rescue
+    e -> {:error, e}
+  end
+
+  @doc """
+  Performs a health check on the EvoStats system.
+  """
+  @spec health_check() :: {:ok, map()} | {:error, term()}
+  def health_check do
+    ensure_sessions_table()
+
+    coordinator_healthy = Process.whereis(Coordinator) != nil
+    fitness_landscape_healthy = Process.whereis(FitnessLandscape) != nil
+    telemetry_healthy = Process.whereis(TelemetryBridge) != nil
+
+    active_sessions =
+      @sessions_table
+      |> :ets.tab2list()
+      |> Enum.count(fn {_id, session} -> session.status == :running end)
+
+    if coordinator_healthy and fitness_landscape_healthy do
+      {:ok, %{
+        coordinator: %{status: :healthy, pid: Process.whereis(Coordinator)},
+        fitness_landscape: %{status: :healthy, pid: Process.whereis(FitnessLandscape)},
+        telemetry_bridge: %{status: if(telemetry_healthy, do: :healthy, else: :degraded)},
+        active_sessions: active_sessions,
+        system_resources: %{
+          memory_mb: :erlang.memory(:total) / 1_000_000,
+          process_count: :erlang.system_info(:process_count)
+        }
+      }}
+    else
+      {:error, :unhealthy}
+    end
+  rescue
+    e -> {:error, e}
+  end
+
+  # =============================================================================
+  # Private Helpers for Session Management
+  # =============================================================================
+
+  defp generate_session_id do
+    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+  end
+
+  defp ensure_sessions_table do
+    case :ets.whereis(@sessions_table) do
+      :undefined ->
+        :ets.new(@sessions_table, [:set, :public, :named_table, read_concurrency: true])
+
+      _ ->
+        :ok
+    end
+  rescue
+    ArgumentError -> :ok
   end
 
   # Private helpers

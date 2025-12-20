@@ -37,7 +37,16 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
   @type pareto_point :: %{
           params: map(),
           objectives: %{atom() => float()},
-          crowding_distance: float()
+          crowding_distance: float(),
+          dominance_rank: pos_integer(),
+          hypervolume: float()
+        }
+
+  @type objective :: %{
+          name: atom(),
+          weight: float(),
+          minimize: boolean(),
+          constraint: {float(), float()} | nil
         }
 
   # Client API

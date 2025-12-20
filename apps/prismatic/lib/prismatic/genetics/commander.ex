@@ -259,6 +259,126 @@ defmodule Prismatic.Genetics.Commander do
     :exit, _ -> {:error, :not_running}
   end
 
+  # =============================================================================
+  # EvoStats Integration API
+  # =============================================================================
+
+  @doc """
+  Get the current population for EvoStats coordination.
+
+  Returns the full population state including individuals, fitness scores,
+  and diversity metrics. Used by EvoStats for MC-guided evolution.
+
+  ## Returns
+
+    * `{:ok, population}` - Population struct with individuals
+    * `{:error, :no_population}` - Population not initialized
+
+  """
+  @spec get_population() :: {:ok, Population.t()} | {:error, :no_population}
+  def get_population do
+    GenServer.call(__MODULE__, :get_population, :timer.seconds(10))
+  catch
+    :exit, {:noproc, _} -> {:error, :not_running}
+    :exit, _ -> {:error, :not_running}
+  end
+
+  @doc """
+  Inject an external individual into the population.
+
+  Used by EvoStats to introduce MC-optimized parameters back into the
+  genetic population for further evolution.
+
+  ## Parameters
+
+    * `individual` - Individual struct or map with :chromosomes and :fitness
+    * `opts` - Injection options
+
+  ## Options
+
+    * `:replace_worst` - Replace worst individual (default: true)
+    * `:force` - Force injection even if population is at capacity
+
+  ## Returns
+
+    * `{:ok, :injected}` - Individual successfully added
+    * `{:error, reason}` - Injection failed
+
+  """
+  @spec inject_individual(Individual.t() | map(), keyword()) :: {:ok, :injected} | {:error, term()}
+  def inject_individual(individual, opts \\ []) do
+    GenServer.call(__MODULE__, {:inject_individual, individual, opts}, :timer.seconds(10))
+  catch
+    :exit, {:noproc, _} -> {:error, :not_running}
+    :exit, _ -> {:error, :not_running}
+  end
+
+  @doc """
+  Trigger an evolution cycle with an external fitness function.
+
+  Used by EvoStats to run evolution cycles where fitness is evaluated
+  via Monte Carlo simulation rather than built-in fitness functions.
+
+  ## Parameters
+
+    * `fitness_fn` - Function `(individual) -> {:ok, fitness}` for MC-based evaluation
+    * `opts` - Evolution options (same as `evolve/1`)
+
+  ## Returns
+
+    * `{:ok, result}` - Evolution results with MC-validated fitness
+    * `{:error, reason}` - Evolution failed
+
+  """
+  @spec trigger_evolution_cycle((Individual.t() -> {:ok, float()} | {:error, term()}), keyword()) ::
+          {:ok, map()} | {:error, term()}
+  def trigger_evolution_cycle(fitness_fn, opts \\ []) do
+    GenServer.call(__MODULE__, {:trigger_evolution_cycle, fitness_fn, opts}, :timer.minutes(5))
+  catch
+    :exit, {:noproc, _} -> {:error, :not_running}
+    :exit, _ -> {:error, :not_running}
+  end
+
+  @doc """
+  Register an external fitness evaluator for EvoStats integration.
+
+  Sets a custom fitness evaluation function that will be called for all
+  fitness computations. Used to integrate Monte Carlo simulation into
+  the genetic algorithm's fitness evaluation pipeline.
+
+  ## Parameters
+
+    * `evaluator_fn` - Function `(individual, opts) -> {:ok, fitness}` or pid
+
+  ## Returns
+
+    * `:ok` - Evaluator registered
+    * `{:error, reason}` - Registration failed
+
+  """
+  @spec set_external_fitness_evaluator((Individual.t(), keyword() -> {:ok, float()}) | pid()) ::
+          :ok | {:error, term()}
+  def set_external_fitness_evaluator(evaluator_fn) do
+    GenServer.call(__MODULE__, {:set_external_fitness_evaluator, evaluator_fn}, :timer.seconds(10))
+  catch
+    :exit, {:noproc, _} -> {:error, :not_running}
+    :exit, _ -> {:error, :not_running}
+  end
+
+  @doc """
+  Get statistics for EvoStats coordination.
+
+  Returns metrics useful for EvoStats including generation count,
+  average fitness, diversity, and evolution history.
+  """
+  @spec get_stats() :: {:ok, map()} | {:error, term()}
+  def get_stats do
+    GenServer.call(__MODULE__, :get_stats, :timer.seconds(10))
+  catch
+    :exit, {:noproc, _} -> {:error, :not_running}
+    :exit, _ -> {:error, :not_running}
+  end
+
   @doc """
   Run a genetic evolution simulation with the given parameters.
 
@@ -560,6 +680,118 @@ defmodule Prismatic.Genetics.Commander do
       end
 
     {:reply, {:ok, individuals}, state}
+  end
+
+  # EvoStats Integration Handlers
+
+  def handle_call(:get_population, _from, state) do
+    case state.population do
+      nil ->
+        {:reply, {:error, :no_population}, state}
+
+      population ->
+        emit_telemetry([:genetics, :evostats, :population_accessed], %{
+          population_size: population.size,
+          generation: state.current_generation
+        })
+
+        {:reply, {:ok, population}, state}
+    end
+  end
+
+  def handle_call({:inject_individual, individual, opts}, _from, state) do
+    case state.population do
+      nil ->
+        {:reply, {:error, :no_population}, state}
+
+      population ->
+        replace_worst = Keyword.get(opts, :replace_worst, true)
+
+        # Normalize individual to proper struct if it's a map
+        normalized_individual = normalize_individual(individual, state.current_generation)
+
+        new_population =
+          if replace_worst do
+            # Find and replace worst individual
+            inject_replacing_worst(population, normalized_individual)
+          else
+            # Add to population (may exceed size)
+            %{population | individuals: [normalized_individual | population.individuals]}
+          end
+
+        new_state = %{state | population: new_population}
+
+        emit_telemetry([:genetics, :evostats, :individual_injected], %{
+          individual_id: normalized_individual.id,
+          fitness: normalized_individual.fitness,
+          replace_worst: replace_worst
+        })
+
+        Logger.debug("Injected individual from EvoStats",
+          individual_id: normalized_individual.id,
+          fitness: normalized_individual.fitness
+        )
+
+        {:reply, {:ok, :injected}, new_state}
+    end
+  end
+
+  def handle_call({:trigger_evolution_cycle, fitness_fn, opts}, _from, state) do
+    start_time = System.monotonic_time(:millisecond)
+    generations = Keyword.get(opts, :generations, @default_generations)
+
+    try do
+      # Store the external fitness function temporarily
+      state_with_evaluator = %{state | fitness_evaluator: fitness_fn}
+
+      # Run evolution with external fitness evaluation
+      case run_evolution_with_external_fitness(generations, fitness_fn, opts, state_with_evaluator) do
+        {:ok, result, new_state} ->
+          duration = System.monotonic_time(:millisecond) - start_time
+
+          emit_telemetry([:genetics, :evostats, :cycle_completed], %{
+            duration: duration,
+            generations: generations,
+            best_fitness: Map.get(result, :final_best_fitness, 0.0)
+          })
+
+          {:reply, {:ok, Map.put(result, :duration_ms, duration)}, new_state}
+      end
+    rescue
+      exception ->
+        Logger.error("EvoStats evolution cycle failed", error: inspect(exception))
+        {:reply, {:error, :evolution_cycle_failed}, state}
+    end
+  end
+
+  def handle_call({:set_external_fitness_evaluator, evaluator_fn}, _from, state) do
+    new_state = %{state | fitness_evaluator: evaluator_fn}
+
+    emit_telemetry([:genetics, :evostats, :evaluator_registered], %{
+      evaluator_type: if(is_pid(evaluator_fn), do: :pid, else: :function)
+    })
+
+    Logger.info("External fitness evaluator registered for EvoStats integration")
+
+    {:reply, :ok, new_state}
+  end
+
+  def handle_call(:get_stats, _from, state) do
+    stats = %{
+      generation: state.current_generation,
+      population_size: if(state.population, do: state.population.size, else: 0),
+      avg_fitness: get_average_fitness(state),
+      best_fitness: get_best_fitness(state),
+      diversity: get_diversity_index(state),
+      evolution_history_count: length(state.evolution_history),
+      health_status: state.health_status,
+      has_external_evaluator: not is_nil(state.fitness_evaluator),
+      mutation_rate: state.mutation_rate,
+      crossover_rate: state.crossover_rate,
+      elitism: state.elitism
+    }
+
+    {:reply, {:ok, stats}, state}
   end
 
   @impl GenServer
@@ -1237,5 +1469,351 @@ defmodule Prismatic.Genetics.Commander do
         end),
       mutation_count: individual.mutation_count
     }
+  end
+
+  # =============================================================================
+  # EvoStats Integration Helpers
+  # =============================================================================
+
+  @spec normalize_individual(Individual.t() | map(), non_neg_integer()) :: Individual.t()
+  defp normalize_individual(%Individual{} = individual, _generation) do
+    individual
+  end
+
+  defp normalize_individual(params, generation) when is_map(params) do
+    %Individual{
+      id: Map.get(params, :id, "evostats-#{:rand.uniform(1_000_000)}"),
+      chromosomes: Map.get(params, :chromosomes, []) |> normalize_chromosomes(),
+      fitness: Map.get(params, :fitness, 0.0),
+      age: Map.get(params, :age, 0),
+      generation: Map.get(params, :generation, generation),
+      traits: Map.get(params, :traits, %{evostats_injected: true}),
+      mutation_count: Map.get(params, :mutation_count, 0)
+    }
+  end
+
+  @spec normalize_chromosomes(list()) :: list(Chromosome.t())
+  defp normalize_chromosomes(chromosomes) when is_list(chromosomes) do
+    Enum.map(chromosomes, fn
+      %Chromosome{} = c -> c
+
+      c when is_map(c) ->
+        %Chromosome{
+          id: Map.get(c, :id, "chromo-#{:rand.uniform(1_000_000)}"),
+          genes: Map.get(c, :genes, []) |> normalize_genes(),
+          fitness: Map.get(c, :fitness, 0.0),
+          length: Map.get(c, :length, 0),
+          mutations: Map.get(c, :mutations, 0),
+          domain: Map.get(c, :domain, :platform)
+        }
+    end)
+  end
+
+  defp normalize_chromosomes(_), do: []
+
+  @spec normalize_genes(list()) :: list(Gene.t())
+  defp normalize_genes(genes) when is_list(genes) do
+    Enum.map(genes, fn
+      %Gene{} = g -> g
+
+      g when is_map(g) ->
+        %Gene{
+          id: Map.get(g, :id, "gene-#{:rand.uniform(1_000_000)}"),
+          sequence: Map.get(g, :sequence, []),
+          fitness: Map.get(g, :fitness, 0.0),
+          domain: Map.get(g, :domain, :platform),
+          generation: Map.get(g, :generation, 0),
+          lineage: Map.get(g, :lineage, [])
+        }
+    end)
+  end
+
+  defp normalize_genes(_), do: []
+
+  @spec inject_replacing_worst(Population.t(), Individual.t()) :: Population.t()
+  defp inject_replacing_worst(population, new_individual) do
+    # Sort by fitness ascending (worst first)
+    sorted_individuals =
+      population.individuals
+      |> Enum.sort_by(& &1.fitness)
+
+    # Replace worst (first in sorted list)
+    new_individuals =
+      case sorted_individuals do
+        [] ->
+          [new_individual]
+
+        [_worst | rest] ->
+          [new_individual | rest]
+      end
+
+    # Recalculate population stats
+    avg_fitness =
+      if Enum.empty?(new_individuals) do
+        0.0
+      else
+        Enum.sum(Enum.map(new_individuals, & &1.fitness)) / length(new_individuals)
+      end
+
+    %{
+      population
+      | individuals: new_individuals,
+        avg_fitness: avg_fitness
+    }
+  end
+
+  @spec run_evolution_with_external_fitness(
+          pos_integer(),
+          (Individual.t() -> {:ok, float()} | {:error, term()}),
+          keyword(),
+          state()
+        ) :: {:ok, map(), state()} | {:error, term()}
+  defp run_evolution_with_external_fitness(generations, fitness_fn, opts, state) do
+    mutation_rate = Keyword.get(opts, :mutation_rate, state.mutation_rate)
+    crossover_rate = Keyword.get(opts, :crossover_rate, state.crossover_rate)
+    elitism = Keyword.get(opts, :elitism, state.elitism)
+
+    population = state.population || create_default_population(state.population_size)
+
+    # Evaluate initial fitness with external function
+    initial_population = evaluate_population_fitness(population, fitness_fn)
+    initial_best = get_population_best_fitness(initial_population)
+
+    # Run evolution generations
+    {final_population, history} =
+      Enum.reduce(1..generations, {initial_population, []}, fn gen, {pop, hist} ->
+        # Apply genetic operators
+        pop_after_selection = apply_selection(pop, elitism)
+        pop_after_crossover = apply_crossover(pop_after_selection, crossover_rate)
+        pop_after_mutation = apply_mutation(pop_after_crossover, mutation_rate)
+
+        # Evaluate fitness with external function
+        evaluated_pop = evaluate_population_fitness(pop_after_mutation, fitness_fn)
+
+        # Record generation stats
+        gen_record = %{
+          generation: gen,
+          best_fitness: get_population_best_fitness(evaluated_pop),
+          avg_fitness: get_population_avg_fitness(evaluated_pop),
+          diversity: calculate_diversity(evaluated_pop)
+        }
+
+        emit_telemetry([:genetics, :evostats, :generation_completed], %{
+          generation: gen,
+          best_fitness: gen_record.best_fitness,
+          avg_fitness: gen_record.avg_fitness
+        })
+
+        {evaluated_pop, [gen_record | hist]}
+      end)
+
+    final_best = get_population_best_fitness(final_population)
+
+    result = %{
+      generations_completed: generations,
+      population_size: length(final_population.individuals),
+      initial_best_fitness: initial_best,
+      final_best_fitness: final_best,
+      fitness_improvement: final_best - initial_best,
+      final_diversity: calculate_diversity(final_population),
+      convergence_status: determine_convergence_status(final_best),
+      history: Enum.reverse(history)
+    }
+
+    new_state = %{
+      state
+      | population: final_population,
+        current_generation: state.current_generation + generations,
+        evolution_history: [result | state.evolution_history]
+    }
+
+    {:ok, result, new_state}
+  end
+
+  @spec create_default_population(pos_integer()) :: Population.t()
+  defp create_default_population(size) do
+    individuals =
+      Enum.map(1..size, fn i ->
+        %Individual{
+          id: "evostats-default-#{i}",
+          chromosomes: generate_random_chromosomes(),
+          fitness: 0.0,
+          age: 0,
+          traits: %{}
+        }
+      end)
+
+    %Population{
+      individuals: individuals,
+      size: size,
+      generation: 0,
+      diversity: 1.0,
+      avg_fitness: 0.0
+    }
+  end
+
+  @spec evaluate_population_fitness(
+          Population.t(),
+          (Individual.t() -> {:ok, float()} | {:error, term()})
+        ) :: Population.t()
+  defp evaluate_population_fitness(population, fitness_fn) do
+    evaluated_individuals =
+      population.individuals
+      |> Task.async_stream(
+        fn individual ->
+          case fitness_fn.(individual) do
+            {:ok, fitness} -> %{individual | fitness: fitness}
+            {:error, _} -> individual
+          end
+        end,
+        max_concurrency: System.schedulers_online() * 2,
+        timeout: :timer.seconds(30)
+      )
+      |> Enum.map(fn
+        {:ok, individual} -> individual
+        {:exit, _reason} -> %Individual{id: "failed", fitness: 0.0, chromosomes: []}
+      end)
+
+    avg_fitness =
+      if Enum.empty?(evaluated_individuals) do
+        0.0
+      else
+        Enum.sum(Enum.map(evaluated_individuals, & &1.fitness)) / length(evaluated_individuals)
+      end
+
+    %{
+      population
+      | individuals: evaluated_individuals,
+        avg_fitness: avg_fitness
+    }
+  end
+
+  @spec get_population_best_fitness(Population.t()) :: float()
+  defp get_population_best_fitness(population) do
+    population.individuals
+    |> Enum.map(& &1.fitness)
+    |> Enum.max(fn -> 0.0 end)
+  end
+
+  @spec get_population_avg_fitness(Population.t()) :: float()
+  defp get_population_avg_fitness(population) do
+    fitnesses = Enum.map(population.individuals, & &1.fitness)
+
+    if Enum.empty?(fitnesses) do
+      0.0
+    else
+      Enum.sum(fitnesses) / length(fitnesses)
+    end
+  end
+
+  @spec calculate_diversity(Population.t()) :: float()
+  defp calculate_diversity(population) do
+    # Simple diversity metric based on fitness variance
+    fitnesses = Enum.map(population.individuals, & &1.fitness)
+
+    if length(fitnesses) < 2 do
+      1.0
+    else
+      mean = Enum.sum(fitnesses) / length(fitnesses)
+      variance = Enum.sum(Enum.map(fitnesses, fn f -> (f - mean) * (f - mean) end)) / length(fitnesses)
+      # Normalize to 0-1 range
+      min(1.0, :math.sqrt(variance) * 5)
+    end
+  end
+
+  @spec apply_selection(Population.t(), non_neg_integer()) :: Population.t()
+  defp apply_selection(population, elitism) do
+    # Tournament selection with elitism
+    sorted = Enum.sort_by(population.individuals, & &1.fitness, :desc)
+
+    {elite, rest} = Enum.split(sorted, elitism)
+
+    # Tournament selection for remaining slots
+    remaining_slots = max(0, population.size - elitism)
+
+    selected =
+      if remaining_slots > 0 and length(rest) > 0 do
+        Enum.map(1..remaining_slots, fn _ ->
+          # Tournament of 3
+          candidates = Enum.take_random(rest, min(3, length(rest)))
+          Enum.max_by(candidates, & &1.fitness)
+        end)
+      else
+        []
+      end
+
+    %{population | individuals: elite ++ selected}
+  end
+
+  @spec apply_crossover(Population.t(), float()) :: Population.t()
+  defp apply_crossover(population, crossover_rate) do
+    individuals = population.individuals
+
+    # Pair up individuals for crossover
+    offspring =
+      individuals
+      |> Enum.chunk_every(2)
+      |> Enum.flat_map(fn
+        [parent1, parent2] ->
+          if :rand.uniform() < crossover_rate do
+            crossover_pair(parent1, parent2)
+          else
+            [parent1, parent2]
+          end
+
+        [single] ->
+          [single]
+      end)
+
+    %{population | individuals: offspring}
+  end
+
+  @spec crossover_pair(Individual.t(), Individual.t()) :: [Individual.t()]
+  defp crossover_pair(parent1, parent2) do
+    # Single-point crossover on chromosomes
+    point = :rand.uniform(max(1, min(length(parent1.chromosomes), length(parent2.chromosomes))))
+
+    {p1_head, p1_tail} = Enum.split(parent1.chromosomes, point)
+    {p2_head, p2_tail} = Enum.split(parent2.chromosomes, point)
+
+    child1 = %{parent1 | chromosomes: p1_head ++ p2_tail, id: "child-#{:rand.uniform(1_000_000)}"}
+    child2 = %{parent2 | chromosomes: p2_head ++ p1_tail, id: "child-#{:rand.uniform(1_000_000)}"}
+
+    [child1, child2]
+  end
+
+  @spec apply_mutation(Population.t(), float()) :: Population.t()
+  defp apply_mutation(population, mutation_rate) do
+    mutated_individuals =
+      Enum.map(population.individuals, fn individual ->
+        if :rand.uniform() < mutation_rate do
+          mutate_individual(individual)
+        else
+          individual
+        end
+      end)
+
+    %{population | individuals: mutated_individuals}
+  end
+
+  @spec mutate_individual(Individual.t()) :: Individual.t()
+  defp mutate_individual(individual) do
+    # Mutate a random chromosome
+    if Enum.empty?(individual.chromosomes) do
+      individual
+    else
+      idx = :rand.uniform(length(individual.chromosomes)) - 1
+
+      mutated_chromosomes =
+        List.update_at(individual.chromosomes, idx, fn chromo ->
+          %{chromo | mutations: chromo.mutations + 1, fitness: chromo.fitness * (0.9 + :rand.uniform() * 0.2)}
+        end)
+
+      %{
+        individual
+        | chromosomes: mutated_chromosomes,
+          mutation_count: individual.mutation_count + 1
+      }
+    end
   end
 end

@@ -1131,36 +1131,37 @@ defmodule Prismatic.MCP.ClaudeClient do
   defp check_database_health do
     # Check actual database connection through Ecto
     try do
-      case Application.get_env(:prismatic, Prismatic.Repo) do
-        nil ->
-          %{"status" => "not_configured", "connections" => 0}
+      repo = Application.get_env(:prismatic, :repo, Prismatic.Repo)
 
-        _repo_config ->
-          # Test database connectivity
-          case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", []) do
-            {:ok, _result} ->
-              # Get connection pool status
-              pool_status = Ecto.Adapters.SQL.query!(
-                Prismatic.Repo,
-                "SELECT count(*) as connections FROM pg_stat_activity WHERE state = 'active'",
-                []
-              )
+      if Code.ensure_loaded?(repo) do
+        # Test database connectivity
+        case Ecto.Adapters.SQL.query(repo, "SELECT 1", []) do
+          {:ok, _result} ->
+            # Get connection pool status
+            pool_status = Ecto.Adapters.SQL.query!(
+              repo,
+              "SELECT count(*) as connections FROM pg_stat_activity WHERE state = 'active'",
+              []
+            )
 
-              active_connections = pool_status.rows |> List.first() |> List.first()
+            active_connections = pool_status.rows |> List.first() |> List.first()
+            pool_size = Keyword.get(repo.config(), :pool_size, 10)
 
-              %{
-                "status" => "healthy",
-                "connections" => active_connections,
-                "pool_size" => Prismatic.Repo.config()[:pool_size] || 10
-              }
+            %{
+              "status" => "healthy",
+              "connections" => active_connections,
+              "pool_size" => pool_size
+            }
 
-            {:error, reason} ->
-              %{
-                "status" => "error",
-                "error" => inspect(reason),
-                "connections" => 0
-              }
-          end
+          {:error, reason} ->
+            %{
+              "status" => "error",
+              "error" => inspect(reason),
+              "connections" => 0
+            }
+        end
+      else
+        %{"status" => "not_configured", "connections" => 0}
       end
     rescue
       error ->

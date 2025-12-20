@@ -422,6 +422,9 @@ defmodule PrismaticWeb.Router do
     # Golden Path Analytics - Business Intelligence for Investigation Feature
     live "/analytics/golden-path", GoldenPathAnalyticsLive, :index
 
+    # EvoStats Dashboard - Monte Carlo + Genetics evolutionary optimization
+    live "/evo_stats", EvoStatsLive, :index
+
     # B2B Visitor Intelligence Dashboard - Real-time visitor identification and analytics
     live "/visitor-intelligence", VisitorIntelligenceLive, :index
     live "/visitor-intelligence/:session_id", VisitorIntelligenceLive, :show
@@ -1567,6 +1570,28 @@ defmodule PrismaticWeb.Router do
     # Due Diligence Investigations API
     post "/investigations", Api.InvestigationsController, :create
     get "/investigations/:id", Api.InvestigationsController, :show
+
+    # EvoStats API routes - Monte Carlo + Genetics evolutionary optimization
+    scope "/evo_stats", API do
+      # Evolution runs
+      post "/evolve", EvoStatsController, :evolve
+      get "/status/:session_id", EvoStatsController, :status
+      post "/stop/:session_id", EvoStatsController, :stop
+
+      # Data access
+      get "/landscape/:session_id", EvoStatsController, :landscape
+      get "/population/:session_id", EvoStatsController, :population
+      get "/convergence/:session_id", EvoStatsController, :convergence
+      get "/aiad/:session_id", EvoStatsController, :aiad_recommendations
+
+      # Configuration
+      put "/bayesian/:session_id", EvoStatsController, :update_bayesian_config
+
+      # Export and management
+      get "/export/:session_id", EvoStatsController, :export
+      get "/sessions", EvoStatsController, :list_sessions
+      get "/health", EvoStatsController, :health
+    end
 
     # Prompt Library API routes (v1)
     scope "/v1/prompts" do

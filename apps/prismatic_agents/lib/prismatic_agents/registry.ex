@@ -616,4 +616,55 @@ defmodule PrismaticAgents.Registry do
       Map.update(acc, agent.type, 1, &(&1 + 1))
     end)
   end
+
+  @doc """
+  Gets agent metrics for load calculation and routing decisions.
+
+  Returns metrics useful for load balancing and routing decisions.
+
+  ## Examples
+
+      iex> {:ok, metrics} = Registry.get_agent_metrics("osint_specialist")
+      iex> Map.has_key?(metrics, :current_tasks)
+      true
+
+  """
+  @spec get_agent_metrics(String.t() | atom()) :: {:ok, map()} | {:error, :not_found}
+  def get_agent_metrics(agent_id) do
+    case get_agent_metadata(agent_id) do
+      {:ok, metadata} ->
+        metrics = %{
+          current_tasks: if(metadata.status == :busy, do: 1, else: 0),
+          max_concurrent_tasks: Map.get(metadata.metadata, :max_concurrent_tasks, 5),
+          task_count: metadata.task_count,
+          status: metadata.status,
+          last_heartbeat: metadata.last_heartbeat
+        }
+        {:ok, metrics}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Gets agent capabilities by ID.
+
+  ## Examples
+
+      iex> {:ok, capabilities} = Registry.get_agent_capabilities("osint_specialist")
+      iex> is_list(capabilities)
+      true
+
+  """
+  @spec get_agent_capabilities(String.t() | atom()) :: {:ok, [String.t()]} | {:error, :not_found}
+  def get_agent_capabilities(agent_id) do
+    case get_agent_metadata(agent_id) do
+      {:ok, metadata} ->
+        {:ok, metadata.capabilities}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
 end
