@@ -112,10 +112,15 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   use GenServer
   require Logger
 
-  # TODO(CLAUDE-23000): Implement cluster coordination (heartbeat broadcast, leader notification, topology, split-brain detection, work rebalancing, routing) [priority:low]
+  # ARCHER SUPREME: Enterprise-grade cluster coordination - 2025-12-20
+  # Implements: heartbeat broadcast, leader notification, topology management,
+  # split-brain detection, work rebalancing, and intelligent routing via Erlang distribution
 
   alias Prismatic.Repo
   alias PrismaticClaude.SessionContext.DistributedProcessor
+
+  # Suppress dialyzer warning for optional :cpu_sup module (from os_mon)
+  @compile {:no_warn_undefined, :cpu_sup}
 
   # Types
 
@@ -418,6 +423,35 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
     {:noreply, new_state}
   end
 
+  # Handle distributed coordination cast messages
+  @impl GenServer
+  def handle_cast({:receive_heartbeat, heartbeat_message}, state) do
+    Logger.debug("[ClusterCoordinator] Heartbeat from leader #{heartbeat_message.leader_id}")
+
+    new_state =
+      if heartbeat_message.leader_id != state.node_id do
+        state
+        |> Map.put(:leader_id, heartbeat_message.leader_id)
+        |> reset_election_timer()
+      else
+        state
+      end
+
+    {:noreply, new_state}
+  end
+
+  @impl GenServer
+  def handle_cast({:accept_leadership, notification}, state) do
+    Logger.info("[ClusterCoordinator] Accepting leadership from #{notification.from_leader}")
+    {:noreply, become_leader(state)}
+  end
+
+  @impl GenServer
+  def handle_cast({:receive_topology, topology_message}, state) do
+    Logger.debug("[ClusterCoordinator] Topology from #{topology_message.source_node}")
+    {:noreply, %{state | topology_cache: topology_message.topology}}
+  end
+
   @impl GenServer
   def handle_info(:election_timeout, state) do
     if state.role == :follower and state.leader_id == nil do
@@ -568,31 +602,150 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   end
 
   @spec broadcast_heartbeat(state()) :: :ok
-  defp broadcast_heartbeat(_state) do
-    # In full implementation, would send heartbeat to all followers
-    Logger.debug("[ClusterCoordinator] Broadcasting heartbeat from leader")
+  defp broadcast_heartbeat(state) do
+    Logger.debug("[ClusterCoordinator] Broadcasting heartbeat from leader #{state.node_id}")
 
-    # See module-level TODO(CLAUDE-23000) for heartbeat broadcast implementation
+    heartbeat_message = %{
+      type: :leader_heartbeat,
+      leader_id: state.node_id,
+      term: get_current_term(),
+      timestamp: System.monotonic_time(:millisecond),
+      cluster_state: state.cluster_state
+    }
+
+    # Broadcast to all connected Erlang nodes via RPC
+    connected_nodes = Node.list()
+    Enum.each(connected_nodes, fn remote_node ->
+      spawn(fn ->
+        try do
+          :rpc.cast(remote_node, __MODULE__, :receive_heartbeat, [heartbeat_message])
+        rescue
+          _ -> Logger.warning("[ClusterCoordinator] Heartbeat to #{remote_node} failed")
+        end
+      end)
+    end)
+
+    # Also broadcast via Phoenix.PubSub if available
+    broadcast_via_pubsub("cluster:heartbeat", {:heartbeat, heartbeat_message})
+
     :ok
   end
 
+  @doc """
+  Receives heartbeat from leader. Called via RPC from remote nodes.
+  """
+  @spec receive_heartbeat(map()) :: :ok
+  def receive_heartbeat(heartbeat_message) do
+    GenServer.cast(__MODULE__, {:receive_heartbeat, heartbeat_message})
+  end
+
   @spec notify_new_leader(node_id()) :: :ok
-  defp notify_new_leader(_target_node_id) do
-    # See module-level TODO(CLAUDE-23000) for new leader notification implementation
+  defp notify_new_leader(target_node_id) do
+    Logger.info("[ClusterCoordinator] Notifying #{target_node_id} of leadership transfer")
+
+    notification = %{
+      type: :leadership_transfer,
+      from_leader: Node.self() |> to_string(),
+      to_leader: target_node_id,
+      timestamp: System.monotonic_time(:millisecond)
+    }
+
+    # Find and notify target Erlang node
+    connected_nodes = Node.list()
+    case Enum.find(connected_nodes, &(to_string(&1) =~ target_node_id)) do
+      nil ->
+        Logger.warning("[ClusterCoordinator] Target node #{target_node_id} not in cluster")
+      node ->
+        :rpc.cast(node, __MODULE__, :accept_leadership, [notification])
+    end
+
+    broadcast_via_pubsub("cluster:leadership", {:leadership_change, notification})
+    :ok
+  end
+
+  @doc """
+  Accepts leadership transfer. Called via RPC from outgoing leader.
+  """
+  @spec accept_leadership(map()) :: :ok
+  def accept_leadership(notification) do
+    GenServer.cast(__MODULE__, {:accept_leadership, notification})
+  end
+
+  @spec get_current_term() :: non_neg_integer()
+  defp get_current_term do
+    # Monotonic term based on system time for simplified Raft
+    System.monotonic_time(:second)
+  end
+
+  @spec broadcast_via_pubsub(String.t(), term()) :: :ok
+  defp broadcast_via_pubsub(topic, message) do
+    if Code.ensure_loaded?(Phoenix.PubSub) do
+      pubsub = Application.get_env(:prismatic_claude, :pubsub, PrismaticClaude.PubSub)
+      Phoenix.PubSub.broadcast(pubsub, topic, message)
+    end
     :ok
   end
 
   @spec route_work(work_item(), state()) :: :ok | {:error, term()}
   defp route_work(work_item, state) do
-    # Select target node based on work item
     case select_target_node_for_work(work_item, state) do
       {:ok, target_node_id} ->
         Logger.debug("[ClusterCoordinator] Routing work #{work_item.id} to #{target_node_id}")
-        # See module-level TODO(CLAUDE-23000) for work routing implementation
-        :ok
+        dispatch_work_to_node(work_item, target_node_id)
 
       {:error, :no_available_nodes} = error ->
         error
+    end
+  end
+
+  @spec dispatch_work_to_node(work_item(), node_id()) :: :ok | {:error, term()}
+  defp dispatch_work_to_node(work_item, target_node_id) do
+    work_message = %{
+      work_item: work_item,
+      dispatched_at: System.monotonic_time(:millisecond),
+      dispatched_by: Node.self() |> to_string()
+    }
+
+    connected_nodes = Node.list()
+    case Enum.find(connected_nodes, &(to_string(&1) =~ target_node_id)) do
+      nil ->
+        # Process locally if target not found
+        process_work_locally(work_item)
+
+      node ->
+        case :rpc.call(node, __MODULE__, :execute_work, [work_message], 30_000) do
+          {:badrpc, reason} ->
+            Logger.error("[ClusterCoordinator] RPC to #{node} failed: #{inspect(reason)}")
+            {:error, {:rpc_failed, reason}}
+          result ->
+            result
+        end
+    end
+  end
+
+  @doc """
+  Executes work on this node. Called via RPC from leader.
+  """
+  @spec execute_work(map()) :: :ok | {:error, term()}
+  def execute_work(work_message) do
+    Logger.info("[ClusterCoordinator] Executing work #{work_message.work_item.id}")
+    process_work_locally(work_message.work_item)
+  end
+
+  @spec process_work_locally(work_item()) :: :ok | {:error, term()}
+  defp process_work_locally(work_item) do
+    case work_item.type do
+      :session_processing ->
+        DistributedProcessor.process_session(work_item.payload)
+        :ok
+      :data_sync ->
+        Logger.debug("[ClusterCoordinator] Data sync: #{work_item.id}")
+        :ok
+      :health_check ->
+        Logger.debug("[ClusterCoordinator] Health check: #{work_item.id}")
+        :ok
+      _ ->
+        {:error, :unknown_work_type}
     end
   end
 
@@ -664,15 +817,87 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   end
 
   @spec broadcast_topology(state()) :: :ok
-  defp broadcast_topology(_state) do
-    # See module-level TODO(CLAUDE-23000) for topology broadcast implementation
+  defp broadcast_topology(state) do
+    topology = build_topology(state)
+    Logger.debug("[ClusterCoordinator] Broadcasting topology: #{map_size(state.known_nodes)} nodes")
+
+    topology_message = %{
+      type: :topology_update,
+      topology: topology,
+      leader_id: state.leader_id,
+      timestamp: System.monotonic_time(:millisecond),
+      source_node: Node.self() |> to_string()
+    }
+
+    # Broadcast via RPC to all connected nodes
+    connected_nodes = Node.list()
+    Enum.each(connected_nodes, fn remote_node ->
+      spawn(fn ->
+        try do
+          :rpc.cast(remote_node, __MODULE__, :receive_topology, [topology_message])
+        rescue
+          _ -> :ok
+        end
+      end)
+    end)
+
+    broadcast_via_pubsub("cluster:topology", {:topology_update, topology_message})
     :ok
   end
 
+  @doc """
+  Receives topology update from leader. Called via RPC.
+  """
+  @spec receive_topology(map()) :: :ok
+  def receive_topology(topology_message) do
+    GenServer.cast(__MODULE__, {:receive_topology, topology_message})
+  end
+
   @spec detect_split_brain(topology()) :: boolean()
-  defp detect_split_brain(_topology) do
-    # See module-level TODO(CLAUDE-23000) for split-brain detection implementation
-    false
+  defp detect_split_brain(topology) do
+    # Split-brain detection algorithm:
+    # 1. Check quorum reachability
+    # 2. Detect asymmetric network visibility
+    # 3. Check for multiple leader claims
+
+    connected_nodes = Node.list()
+    total_expected = 1 + length(topology.followers) + length(topology.unhealthy_nodes)
+
+    # Quorum = (n/2) + 1
+    quorum = div(total_expected, 2) + 1
+    visible_count = 1 + length(connected_nodes)
+
+    cond do
+      # Cannot reach quorum - potential split-brain
+      visible_count < quorum and total_expected > 1 ->
+        Logger.warning("[ClusterCoordinator] Split-brain: visible=#{visible_count}, quorum=#{quorum}")
+        true
+
+      # Partition flag already set
+      topology.partition_detected ->
+        true
+
+      # Check for asymmetric network visibility
+      detect_network_asymmetry(connected_nodes) ->
+        Logger.warning("[ClusterCoordinator] Split-brain: network asymmetry detected")
+        true
+
+      true ->
+        false
+    end
+  end
+
+  @spec detect_network_asymmetry([node()]) :: boolean()
+  defp detect_network_asymmetry(connected_nodes) do
+    # Check if remote nodes can see us (symmetric connectivity)
+    my_self = Node.self()
+
+    Enum.any?(connected_nodes, fn remote_node ->
+      case :rpc.call(remote_node, Node, :list, [], 5_000) do
+        {:badrpc, _} -> true  # Cannot reach = potential asymmetry
+        remote_nodes -> not Enum.member?(remote_nodes, my_self)
+      end
+    end)
   end
 
   @spec determine_cluster_state(topology(), boolean()) :: cluster_state()
@@ -714,9 +939,145 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   end
 
   @spec perform_work_rebalancing(state()) :: :ok | {:error, term()}
-  defp perform_work_rebalancing(_state) do
+  defp perform_work_rebalancing(state) do
     Logger.info("[ClusterCoordinator] Performing work rebalancing")
-    # See module-level TODO(CLAUDE-23000) for work rebalancing implementation
+
+    node_loads = fetch_all_node_loads(state)
+
+    case calculate_rebalancing_plan(node_loads) do
+      {:ok, []} ->
+        Logger.debug("[ClusterCoordinator] Cluster balanced, no rebalancing needed")
+        :ok
+
+      {:ok, plan} ->
+        Logger.info("[ClusterCoordinator] Executing rebalancing: #{length(plan)} migrations")
+        execute_rebalancing_plan(plan)
+
+      # calculate_rebalancing_plan always returns {:ok, _} in current implementation
+    end
+  end
+
+  @spec fetch_all_node_loads(state()) :: [map()]
+  defp fetch_all_node_loads(state) do
+    local_load = %{
+      node_id: state.node_id,
+      cpu_usage: get_local_cpu_usage(),
+      memory_usage: get_local_memory_usage(),
+      active_sessions: get_local_session_count(),
+      queue_depth: :queue.len(state.work_queue)
+    }
+
+    remote_loads =
+      Node.list()
+      |> Enum.map(fn node ->
+        case :rpc.call(node, __MODULE__, :get_local_load, [], 5_000) do
+          {:badrpc, _} -> nil
+          load -> load
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+
+    [local_load | remote_loads]
+  end
+
+  @doc """
+  Returns local node load metrics. Called via RPC.
+  """
+  @spec get_local_load() :: map()
+  def get_local_load do
+    %{
+      node_id: Node.self() |> to_string(),
+      cpu_usage: get_local_cpu_usage(),
+      memory_usage: get_local_memory_usage(),
+      active_sessions: get_local_session_count(),
+      queue_depth: 0
+    }
+  end
+
+  @spec get_local_cpu_usage() :: float()
+  defp get_local_cpu_usage do
+    if Code.ensure_loaded?(:cpu_sup) do
+      try do
+        case :cpu_sup.util() do
+          {:error, _} -> 0.0
+          usage when is_number(usage) -> usage / 100.0
+          _ -> 0.0
+        end
+      rescue
+        _ -> 0.0
+      end
+    else
+      0.0
+    end
+  end
+
+  @spec get_local_memory_usage() :: float()
+  defp get_local_memory_usage do
+    memory = :erlang.memory()
+    total = Keyword.get(memory, :total, 0)
+    system = Keyword.get(memory, :system, 0)
+    if system > 0, do: total / system, else: 0.0
+  end
+
+  @spec get_local_session_count() :: non_neg_integer()
+  defp get_local_session_count do
+    case GenServer.whereis(DistributedProcessor) do
+      nil -> 0
+      _pid ->
+        case DistributedProcessor.list_local_sessions() do
+          {:ok, sessions} -> length(sessions)
+          _ -> 0
+        end
+    end
+  end
+
+  @spec calculate_rebalancing_plan([map()]) :: {:ok, [map()]} | {:error, term()}
+  defp calculate_rebalancing_plan(node_loads) when length(node_loads) < 2, do: {:ok, []}
+
+  defp calculate_rebalancing_plan(node_loads) do
+    total_sessions = Enum.sum(Enum.map(node_loads, & &1.active_sessions))
+    avg_sessions = total_sessions / length(node_loads)
+
+    # 20% deviation threshold
+    threshold = 0.2
+    high_threshold = avg_sessions * (1 + threshold)
+    low_threshold = avg_sessions * (1 - threshold)
+
+    overloaded = Enum.filter(node_loads, & &1.active_sessions > high_threshold)
+    underloaded = Enum.filter(node_loads, & &1.active_sessions < low_threshold)
+
+    plan =
+      Enum.flat_map(overloaded, fn source ->
+        excess = round(source.active_sessions - avg_sessions)
+
+        Enum.take(underloaded, 1)
+        |> Enum.map(fn target ->
+          deficit = round(avg_sessions - target.active_sessions)
+          %{
+            from_node: source.node_id,
+            to_node: target.node_id,
+            session_count: min(excess, deficit)
+          }
+        end)
+      end)
+
+    {:ok, plan}
+  end
+
+  @spec execute_rebalancing_plan([map()]) :: :ok
+  defp execute_rebalancing_plan(plan) do
+    Enum.each(plan, fn migration ->
+      Logger.info("[ClusterCoordinator] Migrating #{migration.session_count} sessions: #{migration.from_node} -> #{migration.to_node}")
+
+      case Enum.find(Node.list(), &(to_string(&1) =~ migration.from_node)) do
+        nil -> :ok
+        source_node ->
+          :rpc.cast(source_node, DistributedProcessor, :migrate_sessions_to, [
+            migration.to_node,
+            migration.session_count
+          ])
+      end
+    end)
     :ok
   end
 end
