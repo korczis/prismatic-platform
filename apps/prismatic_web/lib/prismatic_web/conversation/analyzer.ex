@@ -96,7 +96,8 @@ defmodule PrismaticWeb.Conversation.Analyzer do
     organizations =
       org_patterns
       |> Enum.flat_map(fn pattern ->
-        Regex.scan(pattern, text)
+        pattern
+        |> Regex.scan(text)
         |> Enum.map(fn matches ->
           case matches do
             [_full, capture] -> String.trim(capture)
@@ -155,12 +156,14 @@ defmodule PrismaticWeb.Conversation.Analyzer do
     ]
 
     # Common city names
-    city_names = ~w(Prague Berlin Paris London Vienna Munich Zurich Geneva Amsterdam Brussels Madrid Rome Milan Barcelona Stockholm Helsinki Oslo Copenhagen Warsaw Budapest Bratislava Krakow Dublin Lisbon Athens Istanbul Moscow Beijing Shanghai Tokyo Singapore Seoul Sydney Melbourne New York Los Angeles Chicago Houston Phoenix San Francisco Boston Seattle Denver Miami Atlanta Portland)
+    city_names =
+      ~w(Prague Berlin Paris London Vienna Munich Zurich Geneva Amsterdam Brussels Madrid Rome Milan Barcelona Stockholm Helsinki Oslo Copenhagen Warsaw Budapest Bratislava Krakow Dublin Lisbon Athens Istanbul Moscow Beijing Shanghai Tokyo Singapore Seoul Sydney Melbourne New York Los Angeles Chicago Houston Phoenix San Francisco Boston Seattle Denver Miami Atlanta Portland)
 
     locations =
       location_patterns
       |> Enum.flat_map(fn pattern ->
-        Regex.scan(pattern, text)
+        pattern
+        |> Regex.scan(text)
         |> Enum.flat_map(fn matches ->
           case matches do
             [_full | captures] when captures != [] -> Enum.reject(captures, &is_nil/1)
@@ -169,10 +172,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
           end
         end)
       end)
-      |> Kernel.++(
-        city_names
-        |> Enum.filter(&String.contains?(text, &1))
-      )
+      |> Kernel.++(Enum.filter(city_names, &String.contains?(text, &1)))
       |> Enum.uniq()
       |> Enum.map(&String.trim/1)
       |> Enum.take(10)
@@ -198,14 +198,17 @@ defmodule PrismaticWeb.Conversation.Analyzer do
 
   defp calculate_location_confidence(location, text) do
     context_words = ["in", "at", "from", "to", "near", "located", "based"]
-    has_context = Enum.any?(context_words, &String.contains?(String.downcase(text), "#{&1} #{String.downcase(location)}"))
 
-    base_confidence = cond do
-      String.match?(location, ~r/\d+.*Street|Avenue|Road/i) -> 0.9
-      String.match?(location, ~r/^\d{5}/) -> 0.85
-      String.match?(location, ~r/United States|Germany|France/i) -> 0.95
-      true -> 0.7
-    end
+    has_context =
+      Enum.any?(context_words, &String.contains?(String.downcase(text), "#{&1} #{String.downcase(location)}"))
+
+    base_confidence =
+      cond do
+        String.match?(location, ~r/\d+.*Street|Avenue|Road/i) -> 0.9
+        String.match?(location, ~r/^\d{5}/) -> 0.85
+        String.match?(location, ~r/United States|Germany|France/i) -> 0.95
+        true -> 0.7
+      end
 
     if has_context, do: min(base_confidence + 0.1, 1.0), else: base_confidence
   end
@@ -218,7 +221,8 @@ defmodule PrismaticWeb.Conversation.Analyzer do
       # European format: 15.01.2024 or 15/01/2024
       {~r/(\d{1,2})[\.\/](\d{1,2})[\.\/](\d{4})/, :european},
       # US format: 01/15/2024 or January 15, 2024
-      {~r/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})/, :us_long},
+      {~r/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})/,
+       :us_long},
       # Short month: Jan 15, 2024
       {~r/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?\s+(\d{1,2}),?\s+(\d{4})/, :us_short},
       # Relative dates
@@ -232,7 +236,8 @@ defmodule PrismaticWeb.Conversation.Analyzer do
     dates =
       date_patterns
       |> Enum.flat_map(fn {pattern, format_type} ->
-        Regex.scan(pattern, text, capture: :all)
+        pattern
+        |> Regex.scan(text, capture: :all)
         |> Enum.map(fn [full | captures] ->
           %{
             original: full,
@@ -271,6 +276,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
 
   defp normalize_date(original, :us_long, [month_name, day, year]) do
     month = month_name_to_number(month_name)
+
     case Date.new(String.to_integer(year), month, String.to_integer(day)) do
       {:ok, date} -> Date.to_iso8601(date)
       _ -> original
@@ -279,6 +285,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
 
   defp normalize_date(original, :us_short, [month_name, day, year]) do
     month = month_name_to_number(month_name)
+
     case Date.new(String.to_integer(year), month, String.to_integer(day)) do
       {:ok, date} -> Date.to_iso8601(date)
       _ -> original
@@ -291,21 +298,35 @@ defmodule PrismaticWeb.Conversation.Analyzer do
   defp normalize_date(original, _, _), do: original
 
   defp month_name_to_number(name) do
-    %{
-      "January" => 1, "Jan" => 1,
-      "February" => 2, "Feb" => 2,
-      "March" => 3, "Mar" => 3,
-      "April" => 4, "Apr" => 4,
-      "May" => 5,
-      "June" => 6, "Jun" => 6,
-      "July" => 7, "Jul" => 7,
-      "August" => 8, "Aug" => 8,
-      "September" => 9, "Sep" => 9,
-      "October" => 10, "Oct" => 10,
-      "November" => 11, "Nov" => 11,
-      "December" => 12, "Dec" => 12
-    }
-    |> Map.get(name, 1)
+    Map.get(
+      %{
+        "January" => 1,
+        "Jan" => 1,
+        "February" => 2,
+        "Feb" => 2,
+        "March" => 3,
+        "Mar" => 3,
+        "April" => 4,
+        "Apr" => 4,
+        "May" => 5,
+        "June" => 6,
+        "Jun" => 6,
+        "July" => 7,
+        "Jul" => 7,
+        "August" => 8,
+        "Aug" => 8,
+        "September" => 9,
+        "Sep" => 9,
+        "October" => 10,
+        "Oct" => 10,
+        "November" => 11,
+        "Nov" => 11,
+        "December" => 12,
+        "Dec" => 12
+      },
+      name,
+      1
+    )
   end
 
   defp calculate_date_confidence(date_info) do
@@ -421,18 +442,19 @@ defmodule PrismaticWeb.Conversation.Analyzer do
 
     # Fallacy-based recommendations
     recommendations =
-      if length(Map.get(analysis, :fallacies) || []) > 0 do
-        fallacy_types =
-          analysis
-          |> Map.get(:fallacies)
-          |> Enum.map(& &1.type)
-          |> Enum.uniq()
-          |> Enum.take(3)
+      case Map.get(analysis, :fallacies) || [] do
+        [_ | _] = fallacies ->
+          fallacy_types =
+            fallacies
+            |> Enum.map(& &1.type)
+            |> Enum.uniq()
+            |> Enum.take(3)
 
-        recommendations ++
-          ["Address detected fallacies: #{Enum.join(fallacy_types, ", ")}"]
-      else
-        recommendations
+          recommendations ++
+            ["Address detected fallacies: #{Enum.join(fallacy_types, ", ")}"]
+
+        [] ->
+          recommendations
       end
 
     recommendations

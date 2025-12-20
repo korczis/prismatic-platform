@@ -852,7 +852,8 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
         end
       end)
 
-    if map_size(agent_counts) == 0, do: %{"system-agent" => 1}, else: agent_counts
+    # Pattern optimization: Use pattern match instead of map_size/1 == 0
+    if agent_counts == %{}, do: %{"system-agent" => 1}, else: agent_counts
   end
 
   defp compute_duration_distribution(avg_reductions, total) do

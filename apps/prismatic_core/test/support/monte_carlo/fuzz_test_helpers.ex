@@ -75,7 +75,7 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
   Fuzzes simulation function with various parameter combinations.
   """
   @spec fuzz_simulation(non_neg_integer(), keyword()) :: fuzz_report()
-  def fuzz_simulation(iterations \\ 100, opts \\ []) do
+  def fuzz_simulation(iterations \\ 100, _opts \\ []) do
     results = for _ <- 1..iterations do
       sim_params = generate_fuzz_simulation_params()
       try_simulate(sim_params)

@@ -326,22 +326,23 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
 
   defp generate_findings_for_source(source, params, _investigation_id) do
     # Generate mock findings based on source and input
-    base_findings = case source do
-      "czech_legal" ->
-        generate_czech_legal_findings(params)
+    base_findings =
+      case source do
+        "czech_legal" ->
+          generate_czech_legal_findings(params)
 
-      "business" ->
-        generate_business_findings(params)
+        "business" ->
+          generate_business_findings(params)
 
-      "social_media" ->
-        generate_social_media_findings(params)
+        "social_media" ->
+          generate_social_media_findings(params)
 
-      "network" ->
-        generate_network_findings(params)
+        "network" ->
+          generate_network_findings(params)
 
-      _ ->
-        []
-    end
+        _ ->
+          []
+      end
 
     base_findings
   end
@@ -368,7 +369,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
         source_ref: "https://isir.justice.cz",
         risk_level: :low,
         confidence: 0.98,
-        metadata: %{source: "ISIR", checked_at: DateTime.utc_now() |> DateTime.to_iso8601()}
+        metadata: %{source: "ISIR", checked_at: DateTime.to_iso8601(DateTime.utc_now())}
       )
     ]
   end
@@ -502,10 +503,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
         ]
       end)
 
-    data =
-      [headers | rows]
-      |> Enum.map(&Enum.join(&1, ","))
-      |> Enum.join("\n")
+    data = Enum.map_join([headers | rows], "\n", &Enum.join(&1, ","))
 
     {:ok, data}
   rescue
@@ -515,45 +513,32 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
   # View helper functions
 
   @spec risk_badge_class(atom()) :: String.t()
-  def risk_badge_class(:critical),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  def risk_badge_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  def risk_badge_class(:high),
-    do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+  def risk_badge_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
 
-  def risk_badge_class(:medium),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  def risk_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
-  def risk_badge_class(:low),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  def risk_badge_class(:low), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
-  def risk_badge_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  def risk_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   @spec category_badge_class(atom()) :: String.t()
-  def category_badge_class(:identity),
-    do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  def category_badge_class(:identity), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
 
-  def category_badge_class(:legal),
-    do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+  def category_badge_class(:legal), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
 
-  def category_badge_class(:financial),
-    do: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300"
+  def category_badge_class(:financial), do: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300"
 
-  def category_badge_class(:reputation),
-    do: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-300"
+  def category_badge_class(:reputation), do: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-300"
 
-  def category_badge_class(:technical),
-    do: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300"
+  def category_badge_class(:technical), do: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300"
 
-  def category_badge_class(:relationships),
-    do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
+  def category_badge_class(:relationships), do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
 
-  def category_badge_class(:activity),
-    do: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300"
+  def category_badge_class(:activity), do: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300"
 
-  def category_badge_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  def category_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   @spec confidence_percentage(float()) :: String.t()
   def confidence_percentage(confidence) when is_float(confidence) do

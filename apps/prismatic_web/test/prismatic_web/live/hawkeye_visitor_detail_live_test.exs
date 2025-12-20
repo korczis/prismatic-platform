@@ -184,22 +184,22 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLiveTest do
       {:ok, view, _html} = live(conn, "/hawkeye/visitors/#{@valid_session_id}")
 
       assert has_element?(view, "button", "Export") or
-             has_element?(view, "[phx-click=\"export_session\"]")
+               has_element?(view, "[phx-click=\"export_session\"]")
     end
 
     test "renders create alert button", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/hawkeye/visitors/#{@valid_session_id}")
 
       assert has_element?(view, "button", "Alert") or
-             has_element?(view, "[phx-click=\"create_alert\"]")
+               has_element?(view, "[phx-click=\"create_alert\"]")
     end
 
     test "renders sync to CRM button", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/hawkeye/visitors/#{@valid_session_id}")
 
       assert has_element?(view, "button", "Sync") or
-             has_element?(view, "button", "CRM") or
-             has_element?(view, "[phx-click=\"sync_to_crm\"]")
+               has_element?(view, "button", "CRM") or
+               has_element?(view, "[phx-click=\"sync_to_crm\"]")
     end
 
     test "export button triggers flash message", %{conn: conn} do

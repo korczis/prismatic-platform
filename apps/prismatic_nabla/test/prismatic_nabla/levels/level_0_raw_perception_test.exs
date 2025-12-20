@@ -1,11 +1,11 @@
 defmodule PrismaticNabla.Levels.RawPerceptionTest do
   @moduledoc """
   Comprehensive tests for Level 0: Raw Perception.
-  
+
   Tests modality detection, signal processing, encoding validation,
   and performance characteristics of the raw perception layer.
   """
-  
+
   use ExUnit.Case, async: true
   import PrismaticNabla.TestHelpers
   alias PrismaticNabla.Levels.RawPerception
@@ -21,7 +21,8 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
     @tag :skip
     test "declares proper dependencies" do
       dependencies = RawPerception.dependencies()
-      assert dependencies == []  # Level 0 has no dependencies
+      # Level 0 has no dependencies
+      assert dependencies == []
     end
 
     @tag :skip
@@ -122,16 +123,24 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
       for input <- inputs do
         {:ok, result} = RawPerception.process(input)
         assert length(result.modalities_detected) >= 1
-        assert Enum.all?(result.modalities_detected, &(&1 in [:textual, :visual, :auditory, :structured, :temporal, :unknown]))
+
+        assert Enum.all?(
+                 result.modalities_detected,
+                 &(&1 in [:textual, :visual, :auditory, :structured, :temporal, :unknown])
+               )
       end
     end
 
     test "returns single detected modality for input type" do
       # API detects modality based on input type, not signal content
       signals = [
-        create_signal(:textual), create_signal(:textual), create_signal(:textual),
-        create_signal(:visual), create_signal(:auditory)
+        create_signal(:textual),
+        create_signal(:textual),
+        create_signal(:textual),
+        create_signal(:visual),
+        create_signal(:auditory)
       ]
+
       input = %{signals: signals}
 
       {:ok, result} = RawPerception.process(input)
@@ -176,6 +185,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
         create_signal(:visual, 0.8),
         create_signal(:auditory, 0.95)
       ]
+
       input = %{signals: high_conf_signals}
 
       {:ok, result} = RawPerception.process(input)
@@ -206,14 +216,18 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
 
     test "calculates signal count correctly" do
       signals = [
-        create_signal(:textual), create_signal(:textual),
-        create_signal(:visual), create_signal(:auditory)
+        create_signal(:textual),
+        create_signal(:textual),
+        create_signal(:visual),
+        create_signal(:auditory)
       ]
+
       input = %{signals: signals}
 
       {:ok, result} = RawPerception.process(input)
       # API doesn't calculate modality distribution, but does count signals
-      assert result.encoding.signal_count == 1  # Input is processed as structured
+      # Input is processed as structured
+      assert result.encoding.signal_count == 1
       assert length(result.signals) >= 1
     end
 
@@ -223,8 +237,9 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
         create_signal(:visual, 0.7),
         create_signal(:auditory, 0.8)
       ]
+
       input = %{signals: signals}
-      
+
       {:ok, result} = RawPerception.process(input)
 
       # API provides overall confidence score, not detailed stats
@@ -238,16 +253,16 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
     test "output matches expected schema" do
       signals = create_multimodal_signals(3)
       input = %{signals: signals}
-      
+
       {:ok, result} = RawPerception.process(input)
-      
+
       # Validate required fields exist
       assert Map.has_key?(result, :signals)
       assert Map.has_key?(result, :modalities_detected)
       assert Map.has_key?(result, :confidence)
       assert Map.has_key?(result, :encoding)
       assert Map.has_key?(result, :timestamp)
-      
+
       # Validate field types based on actual API
       assert is_list(result.signals)
       assert is_list(result.modalities_detected)
@@ -259,7 +274,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
     test "confidence is within valid range" do
       signals = create_multimodal_signals(5)
       input = %{signals: signals}
-      
+
       {:ok, result} = RawPerception.process(input)
       assert result.confidence >= 0.0
       assert result.confidence <= 1.0
@@ -319,6 +334,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
         %{modality: :textual, confidence: 0.8, content: nil},
         %{modality: :visual, confidence: 0.7, content: ""}
       ]
+
       input = %{signals: signals}
 
       # Should not crash, should handle gracefully
@@ -347,7 +363,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
         signals = create_multimodal_signals(20)
         {:ok, _result} = RawPerception.process(%{signals: signals})
       end)
-      
+
       # If we get here without OOM, memory usage is reasonable
       assert true
     end
@@ -379,9 +395,10 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
     test "processes benchmark scenario efficiently" do
       scenario = create_benchmark_scenario(50)
 
-      {time_micro, {:ok, result}} = :timer.tc(fn ->
-        RawPerception.process(scenario.initial_input)
-      end)
+      {time_micro, {:ok, result}} =
+        :timer.tc(fn ->
+          RawPerception.process(scenario.initial_input)
+        end)
 
       # API produces signals from structured input
       assert length(result.signals) >= 1
@@ -395,14 +412,14 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
     test "assert_valid_level_output works correctly" do
       signals = create_multimodal_signals(3)
       {:ok, result} = RawPerception.process(%{signals: signals})
-      
+
       # Should not raise
       assert_valid_level_output(result, 0)
     end
 
     test "assert_valid_level_output catches invalid structure" do
       invalid_output = %{wrong: "structure"}
-      
+
       assert_raise ExUnit.AssertionError, fn ->
         assert_valid_level_output(invalid_output, 0)
       end

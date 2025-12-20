@@ -367,7 +367,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Estimator do
       @impl PrismaticMonteCarlo.Core.Behaviours.Estimator
       def peek(state), do: finalize(state)
 
-      defoverridable [init: 1, update_batch: 2, peek: 1]
+      defoverridable init: 1, update_batch: 2, peek: 1
     end
   end
 
@@ -473,11 +473,12 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Estimator do
   """
   @spec start_accumulator(module(), keyword()) :: {:ok, pid()}
   def start_accumulator(module, opts \\ []) do
-    initial_state = if function_exported?(module, :init, 1) do
-      module.init(opts)
-    else
-      module.init()
-    end
+    initial_state =
+      if function_exported?(module, :init, 1) do
+        module.init(opts)
+      else
+        module.init()
+      end
 
     Agent.start_link(fn -> {module, initial_state} end)
   end
@@ -534,9 +535,10 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Estimator do
   """
   @spec composite_estimate([{atom(), module()}], [value()]) :: map()
   def composite_estimate(estimators, values) do
-    initial_states = Map.new(estimators, fn {name, module} ->
-      {name, {module, module.init()}}
-    end)
+    initial_states =
+      Map.new(estimators, fn {name, module} ->
+        {name, {module, module.init()}}
+      end)
 
     final_states =
       Enum.reduce(values, initial_states, fn value, states ->

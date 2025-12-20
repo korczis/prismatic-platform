@@ -408,7 +408,7 @@ defmodule PrismaticMonteCarlo.Tensor do
       end)
       |> Map.new()
 
-    median_val = percentiles[:p50] || compute_median(tensor)
+    median_val = Map.get(percentiles, :p50) || compute_median(tensor)
 
     %{
       mean: tensor_to_number(mean_val),
@@ -707,13 +707,14 @@ defmodule PrismaticMonteCarlo.Tensor do
         end
 
       # Initialize model if params empty
-      {init_fn, predict_fn} = Axon.build(model, mode: if(dropout_active, do: :train, else: :inference))
+      {init_fn, predict_fn} =
+        Axon.build(model, mode: if(dropout_active, do: :train, else: :inference))
 
       # Get a template for initialization
       input_template = Nx.template(Nx.shape(input), Nx.type(input))
 
       model_state =
-        if map_size(params) == 0 do
+        if params == %{} do
           init_fn.(input_template, %{})
         else
           params
@@ -901,7 +902,9 @@ defmodule PrismaticMonteCarlo.Tensor do
   @spec set_backend(backend()) :: :ok | {:error, term()}
   def set_backend(backend) do
     case resolve_backend(backend) do
-      nil -> {:error, :backend_not_available}
+      nil ->
+        {:error, :backend_not_available}
+
       module ->
         if nx_available?() do
           Nx.default_backend(module)
@@ -938,7 +941,10 @@ defmodule PrismaticMonteCarlo.Tensor do
   defp resolve_backend(:auto), do: best_backend()
   defp resolve_backend(:exla), do: if(exla_available?(), do: EXLA.Backend, else: best_backend())
   defp resolve_backend(:binary), do: Nx.BinaryBackend
-  defp resolve_backend(:torchx), do: if(Code.ensure_loaded?(Torchx), do: Torchx.Backend, else: nil)
+
+  defp resolve_backend(:torchx),
+    do: if(Code.ensure_loaded?(Torchx), do: Torchx.Backend, else: nil)
+
   defp resolve_backend(_), do: best_backend()
 
   defp sample_distribution(:uniform, shape, type, key, opts) do
@@ -1030,6 +1036,7 @@ defmodule PrismaticMonteCarlo.Tensor do
     {u, _key} = Nx.Random.uniform(key, -0.5, 0.5, shape: shape, type: type)
     # Inverse CDF
     sign = Nx.sign(u)
+
     Nx.add(
       location,
       Nx.multiply(
@@ -1064,7 +1071,8 @@ defmodule PrismaticMonteCarlo.Tensor do
     {normal, _key2} = Nx.Random.normal(key, 0.0, 1.0, shape: tensor_shape, type: type)
 
     v = Nx.pow(Nx.add(1.0, Nx.multiply(c, normal)), 3)
-    v = Nx.max(v, 1.0e-10)  # Avoid negative/zero values
+    # Avoid negative/zero values
+    v = Nx.max(v, 1.0e-10)
 
     Nx.multiply(d, v)
   end

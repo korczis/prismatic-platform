@@ -175,11 +175,14 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   @doc """
   Executes a migration configuration.
   """
+  # Migrations can take significant time; 30 minutes is generous but bounded
+  @migration_timeout 1_800_000
+
   @spec execute(migration_config()) :: {:ok, migration_config()} | {:error, String.t()}
   def execute(%__MODULE__{} = config) do
     case start_migration_worker(config) do
       {:ok, pid} ->
-        GenServer.call(pid, :execute, :infinity)
+        GenServer.call(pid, :execute, @migration_timeout)
 
       error ->
         error

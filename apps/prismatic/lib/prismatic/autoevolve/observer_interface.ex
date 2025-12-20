@@ -845,7 +845,11 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
           error
       end
     else
-      Logger.info("Email notification logged (mailer not configured)", to: email, message: message)
+      Logger.info("Email notification logged (mailer not configured)",
+        to: email,
+        message: message
+      )
+
       {:ok, :logged}
     end
   end
@@ -866,7 +870,11 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
             fields: [
               %{title: "System", value: "Prismatic Platform", short: true},
               %{title: "Component", value: "AutoEvolve Observer", short: true},
-              %{title: "Timestamp", value: DateTime.utc_now() |> DateTime.to_iso8601(), short: false}
+              %{
+                title: "Timestamp",
+                value: DateTime.utc_now() |> DateTime.to_iso8601(),
+                short: false
+              }
             ],
             footer: "ARCHER SUPREME Observer Interface"
           }

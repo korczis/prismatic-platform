@@ -121,7 +121,8 @@ defmodule Prismatic.EvoStats.Convergence do
     # Check if this is an improvement
     improvement_detected =
       case List.first(state.fitness_history) do
-        nil -> true  # First generation
+        # First generation
+        nil -> true
         last_fitness -> new_fitness > last_fitness + state.config.improvement_threshold
       end
 
@@ -139,13 +140,14 @@ defmodule Prismatic.EvoStats.Convergence do
         state.last_improvement
       end
 
-    %{state |
-      fitness_history: [new_fitness | state.fitness_history],
-      diversity_history: [new_diversity | state.diversity_history],
-      generation_records: [generation_record | state.generation_records],
-      stagnation_count: stagnation_count,
-      total_generations: state.total_generations + 1,
-      last_improvement: last_improvement
+    %{
+      state
+      | fitness_history: [new_fitness | state.fitness_history],
+        diversity_history: [new_diversity | state.diversity_history],
+        generation_records: [generation_record | state.generation_records],
+        stagnation_count: stagnation_count,
+        total_generations: state.total_generations + 1,
+        last_improvement: last_improvement
     }
   end
 
@@ -183,7 +185,11 @@ defmodule Prismatic.EvoStats.Convergence do
   Tests whether the first and last portions of a chain have the same mean,
   indicating the chain has reached its stationary distribution.
   """
-  @spec geweke_test([float()], keyword()) :: %{converged: boolean(), z_score: float(), p_value: float()}
+  @spec geweke_test([float()], keyword()) :: %{
+          converged: boolean(),
+          z_score: float(),
+          p_value: float()
+        }
   def geweke_test(chain, opts \\ []) do
     first_fraction = Keyword.get(opts, :first_fraction, 0.1)
     last_fraction = Keyword.get(opts, :last_fraction, 0.5)
@@ -217,7 +223,8 @@ defmodule Prismatic.EvoStats.Convergence do
       p_value = 2 * (1 - standard_normal_cdf(abs(z_score)))
 
       %{
-        converged: abs(z_score) < 2.0,  # 95% confidence
+        # 95% confidence
+        converged: abs(z_score) < 2.0,
         z_score: z_score,
         p_value: p_value,
         first_mean: mean1,
@@ -232,7 +239,11 @@ defmodule Prismatic.EvoStats.Convergence do
   Compares within-chain and between-chain variances to detect convergence
   across multiple independent chains.
   """
-  @spec gelman_rubin_test([[float()]], keyword()) :: %{converged: boolean(), r_hat: float(), effective_size: non_neg_integer()}
+  @spec gelman_rubin_test([[float()]], keyword()) :: %{
+          converged: boolean(),
+          r_hat: float(),
+          effective_size: non_neg_integer()
+        }
   def gelman_rubin_test(chains, opts \\ []) do
     threshold = Keyword.get(opts, :threshold, 1.1)
 
@@ -248,9 +259,10 @@ defmodule Prismatic.EvoStats.Convergence do
         trimmed_chains = Enum.map(chains, fn chain -> Enum.take(chain, min_length) end)
 
         # Calculate chain means and overall mean
-        chain_means = Enum.map(trimmed_chains, fn chain ->
-          Enum.sum(chain) / length(chain)
-        end)
+        chain_means =
+          Enum.map(trimmed_chains, fn chain ->
+            Enum.sum(chain) / length(chain)
+          end)
 
         overall_mean = Enum.sum(chain_means) / length(chain_means)
 
@@ -258,19 +270,26 @@ defmodule Prismatic.EvoStats.Convergence do
         m = length(chains)
         n = min_length
 
-        b = n * Enum.sum(Enum.map(chain_means, fn mean ->
-          (mean - overall_mean) * (mean - overall_mean)
-        end)) / (m - 1)
+        b =
+          n *
+            Enum.sum(
+              Enum.map(chain_means, fn mean ->
+                (mean - overall_mean) * (mean - overall_mean)
+              end)
+            ) / (m - 1)
 
         # Within-chain variance (W)
-        w = Enum.zip(trimmed_chains, chain_means)
-            |> Enum.map(fn {chain, chain_mean} ->
-              Enum.sum(Enum.map(chain, fn val ->
+        w =
+          Enum.zip(trimmed_chains, chain_means)
+          |> Enum.map(fn {chain, chain_mean} ->
+            Enum.sum(
+              Enum.map(chain, fn val ->
                 (val - chain_mean) * (val - chain_mean)
-              end)) / (n - 1)
-            end)
-            |> Enum.sum()
-            |> Kernel./(m)
+              end)
+            ) / (n - 1)
+          end)
+          |> Enum.sum()
+          |> Kernel./(m)
 
         # Pooled variance estimate
         var_plus = ((n - 1) * w + b) / n
@@ -367,17 +386,18 @@ defmodule Prismatic.EvoStats.Convergence do
 
   defp fitness_stagnation_test(state) do
     if state.stagnation_count >= state.config.stagnation_threshold do
-      {:converged, %{
-        type: :fitness_stagnation,
-        confidence: 0.9,
-        generations_analyzed: state.stagnation_count,
-        improvement_rate: 0.0,
-        effective_sample_size: length(state.fitness_history),
-        diagnostics: %{
-          stagnation_generations: state.stagnation_count,
-          last_improvement: state.total_generations - state.last_improvement
-        }
-      }}
+      {:converged,
+       %{
+         type: :fitness_stagnation,
+         confidence: 0.9,
+         generations_analyzed: state.stagnation_count,
+         improvement_rate: 0.0,
+         effective_sample_size: length(state.fitness_history),
+         diagnostics: %{
+           stagnation_generations: state.stagnation_count,
+           last_improvement: state.total_generations - state.last_improvement
+         }
+       }}
     else
       {:not_converged, %{stagnation_count: state.stagnation_count}}
     end
@@ -389,17 +409,18 @@ defmodule Prismatic.EvoStats.Convergence do
         {:not_converged, %{current_diversity: nil}}
 
       current_diversity when current_diversity <= state.config.diversity_threshold ->
-        {:converged, %{
-          type: :diversity_collapse,
-          confidence: 0.95,
-          generations_analyzed: length(state.diversity_history),
-          improvement_rate: 0.0,
-          effective_sample_size: length(state.fitness_history),
-          diagnostics: %{
-            current_diversity: current_diversity,
-            diversity_threshold: state.config.diversity_threshold
-          }
-        }}
+        {:converged,
+         %{
+           type: :diversity_collapse,
+           confidence: 0.95,
+           generations_analyzed: length(state.diversity_history),
+           improvement_rate: 0.0,
+           effective_sample_size: length(state.fitness_history),
+           diagnostics: %{
+             current_diversity: current_diversity,
+             diversity_threshold: state.config.diversity_threshold
+           }
+         }}
 
       current_diversity ->
         {:not_converged, %{current_diversity: current_diversity}}
@@ -415,19 +436,20 @@ defmodule Prismatic.EvoStats.Convergence do
       if length(older_fitness) >= 5 do
         t_test_result = welch_t_test(recent_fitness, older_fitness)
 
-        if t_test_result.p_value > (1.0 - state.config.confidence_level) do
-          {:converged, %{
-            type: :statistical_convergence,
-            confidence: state.config.confidence_level,
-            generations_analyzed: 20,
-            improvement_rate: t_test_result.effect_size,
-            effective_sample_size: length(state.fitness_history),
-            diagnostics: %{
-              t_statistic: t_test_result.t_statistic,
-              p_value: t_test_result.p_value,
-              degrees_freedom: t_test_result.df
-            }
-          }}
+        if t_test_result.p_value > 1.0 - state.config.confidence_level do
+          {:converged,
+           %{
+             type: :statistical_convergence,
+             confidence: state.config.confidence_level,
+             generations_analyzed: 20,
+             improvement_rate: t_test_result.effect_size,
+             effective_sample_size: length(state.fitness_history),
+             diagnostics: %{
+               t_statistic: t_test_result.t_statistic,
+               p_value: t_test_result.p_value,
+               degrees_freedom: t_test_result.df
+             }
+           }}
         else
           {:not_converged, %{p_value: t_test_result.p_value}}
         end
@@ -444,17 +466,18 @@ defmodule Prismatic.EvoStats.Convergence do
       eff_size = effective_sample_size(state.fitness_history)
 
       if eff_size < state.config.effective_size_threshold do
-        {:converged, %{
-          type: :statistical_convergence,
-          confidence: 0.8,
-          generations_analyzed: length(state.fitness_history),
-          improvement_rate: 0.0,
-          effective_sample_size: eff_size,
-          diagnostics: %{
-            autocorrelation_length: length(state.fitness_history) / max(1, eff_size),
-            threshold: state.config.effective_size_threshold
-          }
-        }}
+        {:converged,
+         %{
+           type: :statistical_convergence,
+           confidence: 0.8,
+           generations_analyzed: length(state.fitness_history),
+           improvement_rate: 0.0,
+           effective_sample_size: eff_size,
+           diagnostics: %{
+             autocorrelation_length: length(state.fitness_history) / max(1, eff_size),
+             threshold: state.config.effective_size_threshold
+           }
+         }}
       else
         {:not_converged, %{effective_size: eff_size}}
       end
@@ -473,8 +496,12 @@ defmodule Prismatic.EvoStats.Convergence do
       0.0
     else
       mean = Enum.sum(samples) / length(samples)
-      variance = Enum.sum(Enum.map(samples, fn x -> (x - mean) * (x - mean) end)) / (length(samples) - 1)
-      max(0.0001, variance)  # Prevent zero variance
+
+      variance =
+        Enum.sum(Enum.map(samples, fn x -> (x - mean) * (x - mean) end)) / (length(samples) - 1)
+
+      # Prevent zero variance
+      max(0.0001, variance)
     end
   end
 
@@ -496,7 +523,7 @@ defmodule Prismatic.EvoStats.Convergence do
     x = abs(x)
 
     t = 1.0 / (1.0 + p * x)
-    y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * :math.exp(-x * x)
+    y = 1.0 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * :math.exp(-x * x)
 
     sign * y
   end
@@ -528,17 +555,19 @@ defmodule Prismatic.EvoStats.Convergence do
       df =
         if var1 > 0 and var2 > 0 do
           num = (var1 / n1 + var2 / n2) * (var1 / n1 + var2 / n2)
-          denom = (var1 / n1) * (var1 / n1) / (n1 - 1) + (var2 / n2) * (var2 / n2) / (n2 - 1)
+          denom = var1 / n1 * (var1 / n1) / (n1 - 1) + var2 / n2 * (var2 / n2) / (n2 - 1)
           num / denom
         else
           max(n1, n2) - 1
         end
 
       # Approximate p-value (two-tailed)
-      p_value = 2 * (1 - standard_normal_cdf(abs(t_statistic)))  # Approximate with normal
+      # Approximate with normal
+      p_value = 2 * (1 - standard_normal_cdf(abs(t_statistic)))
 
       # Effect size (Cohen's d)
       pooled_sd = :math.sqrt((var1 + var2) / 2)
+
       effect_size =
         if pooled_sd > 0 do
           abs(mean1 - mean2) / pooled_sd
@@ -565,11 +594,12 @@ defmodule Prismatic.EvoStats.Convergence do
         if lag >= n do
           0.0
         else
-          sum = Enum.zip(Enum.drop(chain, lag), chain)
-                |> Enum.take(n - lag)
-                |> Enum.reduce(0.0, fn {x, y}, acc ->
-                  acc + (x - mean) * (y - mean)
-                end)
+          sum =
+            Enum.zip(Enum.drop(chain, lag), chain)
+            |> Enum.take(n - lag)
+            |> Enum.reduce(0.0, fn {x, y}, acc ->
+              acc + (x - mean) * (y - mean)
+            end)
 
           sum / (n - lag)
         end

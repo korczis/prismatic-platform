@@ -66,7 +66,8 @@ defmodule Prismatic.Cache.IntelligenceTest do
 
       # Record multiple accesses
       for i <- 1..10 do
-        hit = rem(i, 3) != 0  # 2/3 hits
+        # 2/3 hits
+        hit = rem(i, 3) != 0
         Intelligence.record_access(:query, key, hit, %{latency_ms: i * 0.1})
         Process.sleep(10)
       end
@@ -75,7 +76,8 @@ defmodule Prismatic.Cache.IntelligenceTest do
 
       {:ok, pattern} = Intelligence.get_pattern("query:#{key}")
       assert pattern.access_count == 10
-      assert pattern.hit_count >= 6  # At least 6 hits
+      # At least 6 hits
+      assert pattern.hit_count >= 6
     end
   end
 
@@ -144,7 +146,8 @@ defmodule Prismatic.Cache.IntelligenceTest do
 
       # Record pattern with high miss rate
       for _ <- 1..10 do
-        Intelligence.record_access(:query, key, false, %{})  # All misses
+        # All misses
+        Intelligence.record_access(:query, key, false, %{})
         Process.sleep(10)
       end
 
@@ -152,9 +155,10 @@ defmodule Prismatic.Cache.IntelligenceTest do
 
       {:ok, recommendations} = Intelligence.get_recommendations()
 
-      warm_recs = Enum.filter(recommendations, fn r ->
-        r.type == :warm and String.contains?(r.key, key)
-      end)
+      warm_recs =
+        Enum.filter(recommendations, fn r ->
+          r.type == :warm and String.contains?(r.key, key)
+        end)
 
       assert length(warm_recs) > 0
     end
@@ -164,7 +168,8 @@ defmodule Prismatic.Cache.IntelligenceTest do
 
       # Record stable pattern with high hit rate
       for _ <- 1..60 do
-        Intelligence.record_access(:query, key, true, %{})  # All hits
+        # All hits
+        Intelligence.record_access(:query, key, true, %{})
         Process.sleep(5)
       end
 
@@ -172,9 +177,10 @@ defmodule Prismatic.Cache.IntelligenceTest do
 
       {:ok, recommendations} = Intelligence.get_recommendations()
 
-      extend_recs = Enum.filter(recommendations, fn r ->
-        r.type == :extend_ttl and String.contains?(r.key, key)
-      end)
+      extend_recs =
+        Enum.filter(recommendations, fn r ->
+          r.type == :extend_ttl and String.contains?(r.key, key)
+        end)
 
       assert length(extend_recs) > 0
     end

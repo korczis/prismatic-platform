@@ -27,7 +27,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level2 do
   @default_config %{
     max_iterations: 50,
     convergence_threshold: 0.98,
-    cooldown_ms: 300_000,  # 5 minutes
+    # 5 minutes
+    cooldown_ms: 300_000,
     l1_cycles_per_iteration: 10,
     batch_size: 3,
     max_parallel: 2,
@@ -129,9 +130,10 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level2 do
         Logger.info("Running Level 2 evolution cycle #{state.iteration_count + 1}")
 
         # Placeholder implementation - simulate successful evolution
-        updated_state = %{state |
-          iteration_count: state.iteration_count + 1,
-          last_evolution: DateTime.utc_now()
+        updated_state = %{
+          state
+          | iteration_count: state.iteration_count + 1,
+            last_evolution: DateTime.utc_now()
         }
 
         result = %{
@@ -179,10 +181,12 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level2 do
   defp initialize_parameters(config) do
     # Initialize parameters with defaults from search space midpoints
     Enum.reduce(config.parameter_search, %{}, fn {mechanism_type, search_space}, acc ->
-      default_params = Enum.reduce(search_space, %{}, fn {param_name, {min_val, max_val}}, param_acc ->
-        default_value = min_val + (max_val - min_val) * 0.5  # Midpoint
-        Map.put(param_acc, param_name, default_value)
-      end)
+      default_params =
+        Enum.reduce(search_space, %{}, fn {param_name, {min_val, max_val}}, param_acc ->
+          # Midpoint
+          default_value = min_val + (max_val - min_val) * 0.5
+          Map.put(param_acc, param_name, default_value)
+        end)
 
       Map.put(acc, mechanism_type, default_params)
     end)

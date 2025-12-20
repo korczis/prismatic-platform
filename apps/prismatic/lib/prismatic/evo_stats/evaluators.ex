@@ -99,18 +99,19 @@ defmodule Prismatic.EvoStats.Evaluators do
         # Weighted aggregate for single fitness
         fitness =
           objectives.data_quality * 0.3 +
-          objectives.accuracy * 0.4 +
-          objectives.coverage * 0.2 +
-          objectives.speed * 0.1
+            objectives.accuracy * 0.4 +
+            objectives.coverage * 0.2 +
+            objectives.speed * 0.1
 
-        {:ok, %{
-          fitness: fitness,
-          objectives: objectives,
-          metadata: %{
-            sample_size: length(results),
-            confidence_interval: calculate_confidence_interval(results)
-          }
-        }}
+        {:ok,
+         %{
+           fitness: fitness,
+           objectives: objectives,
+           metadata: %{
+             sample_size: length(results),
+             confidence_interval: calculate_confidence_interval(results)
+           }
+         }}
       end
     end
 
@@ -182,7 +183,10 @@ defmodule Prismatic.EvoStats.Evaluators do
         {0.0, 0.0}
       else
         mean = Enum.sum(scores) / length(scores)
-        variance = Enum.sum(Enum.map(scores, fn s -> (s - mean) * (s - mean) end)) / length(scores)
+
+        variance =
+          Enum.sum(Enum.map(scores, fn s -> (s - mean) * (s - mean) end)) / length(scores)
+
         std_dev = :math.sqrt(variance)
         margin = 1.96 * std_dev / :math.sqrt(length(scores))
 
@@ -227,26 +231,32 @@ defmodule Prismatic.EvoStats.Evaluators do
         # Risk-adjusted fitness (higher is better)
         fitness =
           objectives.sharpe_ratio * 0.4 +
-          (1.0 - abs(objectives.var_95)) * 0.3 +
-          (1.0 - abs(objectives.cvar_95)) * 0.2 +
-          (1.0 - abs(objectives.max_drawdown)) * 0.1
+            (1.0 - abs(objectives.var_95)) * 0.3 +
+            (1.0 - abs(objectives.cvar_95)) * 0.2 +
+            (1.0 - abs(objectives.max_drawdown)) * 0.1
 
-        {:ok, %{
-          fitness: fitness,
-          objectives: objectives,
-          metadata: %{
-            sample_size: length(returns),
-            mean_return: Enum.sum(returns) / length(returns),
-            volatility: calculate_volatility(returns)
-          }
-        }}
+        {:ok,
+         %{
+           fitness: fitness,
+           objectives: objectives,
+           metadata: %{
+             sample_size: length(returns),
+             mean_return: Enum.sum(returns) / length(returns),
+             volatility: calculate_volatility(returns)
+           }
+         }}
       end
     end
 
     @impl Behaviour
     def get_objectives do
       [
-        %{name: :sharpe_ratio, weight: 0.4, minimize: false, normalizer: &max(-3.0, min(3.0, &1))},
+        %{
+          name: :sharpe_ratio,
+          weight: 0.4,
+          minimize: false,
+          normalizer: &max(-3.0, min(3.0, &1))
+        },
         %{name: :var_95, weight: 0.3, minimize: true, normalizer: &max(-1.0, min(0.0, &1))},
         %{name: :cvar_95, weight: 0.2, minimize: true, normalizer: &max(-1.0, min(0.0, &1))},
         %{name: :max_drawdown, weight: 0.1, minimize: true, normalizer: &max(-1.0, min(0.0, &1))}
@@ -296,7 +306,10 @@ defmodule Prismatic.EvoStats.Evaluators do
         0.0
       else
         mean = Enum.sum(returns) / length(returns)
-        variance = Enum.sum(Enum.map(returns, fn r -> (r - mean) * (r - mean) end)) / length(returns)
+
+        variance =
+          Enum.sum(Enum.map(returns, fn r -> (r - mean) * (r - mean) end)) / length(returns)
+
         :math.sqrt(variance)
       end
     end
@@ -370,20 +383,25 @@ defmodule Prismatic.EvoStats.Evaluators do
         }
 
         # Performance fitness (higher is better)
+        # Normalize throughput
+        # Inverse latency
+        # Inverse memory
+        # Inverse CPU
         fitness =
-          (objectives.throughput / 1000.0) * 0.4 +  # Normalize throughput
-          (1.0 / max(0.001, objectives.latency / 100.0)) * 0.3 +  # Inverse latency
-          (1.0 - objectives.memory_usage / 1000.0) * 0.2 +  # Inverse memory
-          (1.0 - objectives.cpu_utilization / 100.0) * 0.1   # Inverse CPU
+          objectives.throughput / 1000.0 * 0.4 +
+            1.0 / max(0.001, objectives.latency / 100.0) * 0.3 +
+            (1.0 - objectives.memory_usage / 1000.0) * 0.2 +
+            (1.0 - objectives.cpu_utilization / 100.0) * 0.1
 
-        {:ok, %{
-          fitness: fitness,
-          objectives: objectives,
-          metadata: %{
-            sample_size: length(metrics),
-            confidence_intervals: calculate_performance_intervals(metrics)
-          }
-        }}
+        {:ok,
+         %{
+           fitness: fitness,
+           objectives: objectives,
+           metadata: %{
+             sample_size: length(metrics),
+             confidence_intervals: calculate_performance_intervals(metrics)
+           }
+         }}
       end
     end
 
@@ -393,7 +411,12 @@ defmodule Prismatic.EvoStats.Evaluators do
         %{name: :throughput, weight: 0.4, minimize: false, normalizer: &max(0.0, &1)},
         %{name: :latency, weight: 0.3, minimize: true, normalizer: &max(0.0, &1)},
         %{name: :memory_usage, weight: 0.2, minimize: true, normalizer: &max(0.0, &1)},
-        %{name: :cpu_utilization, weight: 0.1, minimize: true, normalizer: &max(0.0, min(100.0, &1))}
+        %{
+          name: :cpu_utilization,
+          weight: 0.1,
+          minimize: true,
+          normalizer: &max(0.0, min(100.0, &1))
+        }
       ]
     end
 
@@ -501,9 +524,9 @@ defmodule Prismatic.EvoStats.Evaluators do
 
       # Check for errors
       case Enum.find(results, fn
-        {:error, _} -> true
-        _ -> false
-      end) do
+             {:error, _} -> true
+             _ -> false
+           end) do
         {:error, reason} -> {:error, reason}
         nil -> combine_results(results, mode)
       end
@@ -514,7 +537,12 @@ defmodule Prismatic.EvoStats.Evaluators do
       # Return combined objectives from all evaluators
       # This would be configured based on the specific evaluators used
       [
-        %{name: :combined_fitness, weight: 1.0, minimize: false, normalizer: &min(1.0, max(0.0, &1))}
+        %{
+          name: :combined_fitness,
+          weight: 1.0,
+          minimize: false,
+          normalizer: &min(1.0, max(0.0, &1))
+        }
       ]
     end
 
@@ -545,11 +573,12 @@ defmodule Prismatic.EvoStats.Evaluators do
           Map.merge(acc, result.metadata)
         end)
 
-      {:ok, %{
-        fitness: weighted_fitness,
-        objectives: all_objectives,
-        metadata: Map.put(all_metadata, :combination_mode, :weighted)
-      }}
+      {:ok,
+       %{
+         fitness: weighted_fitness,
+         objectives: all_objectives,
+         metadata: Map.put(all_metadata, :combination_mode, :weighted)
+       }}
     end
 
     defp combine_results(results, :pareto) do
@@ -561,18 +590,21 @@ defmodule Prismatic.EvoStats.Evaluators do
 
       # Use average fitness for single-objective compatibility
       fitnesses = Enum.map(results, fn {:ok, result, _weight} -> result.fitness end)
-      avg_fitness = if Enum.empty?(fitnesses), do: 0.0, else: Enum.sum(fitnesses) / length(fitnesses)
+
+      avg_fitness =
+        if Enum.empty?(fitnesses), do: 0.0, else: Enum.sum(fitnesses) / length(fitnesses)
 
       all_metadata =
         Enum.reduce(results, %{}, fn {:ok, result, _weight}, acc ->
           Map.merge(acc, result.metadata)
         end)
 
-      {:ok, %{
-        fitness: avg_fitness,
-        objectives: all_objectives,
-        metadata: Map.put(all_metadata, :combination_mode, :pareto)
-      }}
+      {:ok,
+       %{
+         fitness: avg_fitness,
+         objectives: all_objectives,
+         metadata: Map.put(all_metadata, :combination_mode, :pareto)
+       }}
     end
   end
 

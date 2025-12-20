@@ -181,6 +181,7 @@ defmodule PrismaticNabla.AxiomsTest do
         signals: [%{source: :a}, %{source: :a}],
         correlation_acknowledged: true
       }
+
       assert Axioms.check_axiom(:source_independence, context) == :compliant
     end
 
@@ -216,6 +217,7 @@ defmodule PrismaticNabla.AxiomsTest do
   describe "enforce_all/1" do
     test "returns :ok when all axioms pass" do
       now = DateTime.utc_now()
+
       context = %{
         signals: [
           %{id: 1, timestamp: now, source: :a},
@@ -229,7 +231,8 @@ defmodule PrismaticNabla.AxiomsTest do
     end
 
     test "returns first violation when axiom fails" do
-      context = %{signals: [%{id: 1}]}  # Only 1 signal
+      # Only 1 signal
+      context = %{signals: [%{id: 1}]}
 
       assert {:violation, :signal_plurality, message} = Axioms.enforce_all(context)
       assert is_binary(message)
@@ -252,6 +255,7 @@ defmodule PrismaticNabla.AxiomsTest do
       case result do
         {:violation, axiom, _} ->
           assert axiom in [:time_decay, :provenance_mandatory]
+
         :ok ->
           # Also acceptable if defaults are lenient
           :ok
@@ -287,6 +291,7 @@ defmodule PrismaticNabla.AxiomsTest do
 
     test "handles context with extra fields" do
       now = DateTime.utc_now()
+
       context = %{
         signals: [%{timestamp: now, source: :a}, %{timestamp: now, source: :b}],
         extra_field: "ignored",
@@ -298,6 +303,7 @@ defmodule PrismaticNabla.AxiomsTest do
 
     test "handles signals with mixed field presence" do
       now = DateTime.utc_now()
+
       context = %{
         signals: [
           %{timestamp: now, source: :a, extra: "data"},

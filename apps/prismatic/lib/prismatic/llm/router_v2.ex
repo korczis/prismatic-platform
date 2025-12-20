@@ -1244,19 +1244,25 @@ defmodule Prismatic.LLM.RouterV2 do
     alias Prismatic.LLM.RouterV2.EnhancedGenetics
 
     # Calculate current fitness with enhanced cost optimization
-    current_fitness = EnhancedGenetics.calculate_enhanced_fitness(state.config, extract_performance_data(state))
+    current_fitness =
+      EnhancedGenetics.calculate_enhanced_fitness(state.config, extract_performance_data(state))
 
     # Apply adaptive mutation with plateau detection
     mutated_config = EnhancedGenetics.adaptive_mutate_config(state.config, state.genetic_config)
 
     # Attempt cross-instance crossover for genetic diversity
-    {crossover_config, crossover_applied} = case EnhancedGenetics.cross_instance_crossover(mutated_config, state.genetic_config) do
-      {:ok, crossed_config} -> {crossed_config, true}
-      {:error, _reason} -> {mutated_config, false}
-    end
+    {crossover_config, crossover_applied} =
+      case EnhancedGenetics.cross_instance_crossover(mutated_config, state.genetic_config) do
+        {:ok, crossed_config} -> {crossed_config, true}
+        {:error, _reason} -> {mutated_config, false}
+      end
 
     # Test enhanced config fitness with real performance data
-    enhanced_fitness = EnhancedGenetics.calculate_enhanced_fitness(crossover_config, extract_performance_data(state))
+    enhanced_fitness =
+      EnhancedGenetics.calculate_enhanced_fitness(
+        crossover_config,
+        extract_performance_data(state)
+      )
 
     # Select better configuration with enhanced fitness evaluation
     {new_config, new_fitness} =
@@ -1416,8 +1422,8 @@ defmodule Prismatic.LLM.RouterV2 do
     else
       total_requests = length(window)
       successful_requests = Enum.count(window, & &1.success)
-      total_cost = Enum.sum(Enum.map(window, & &1.cost || 0.0))
-      total_latency = Enum.sum(Enum.map(window, & &1.response_time_ms || 0))
+      total_cost = Enum.sum(Enum.map(window, &(&1.cost || 0.0)))
+      total_latency = Enum.sum(Enum.map(window, &(&1.response_time_ms || 0)))
 
       %{
         total_requests: total_requests,

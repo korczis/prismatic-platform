@@ -63,7 +63,6 @@ defmodule PrismaticMonteCarlo.Distributions.Geometric do
 
   use PrismaticMonteCarlo.Distributions.Base
 
-
   @typedoc "Geometric distribution struct"
   @type t :: %__MODULE__{p: float()}
 
@@ -125,6 +124,7 @@ defmodule PrismaticMonteCarlo.Distributions.Geometric do
   @impl true
   @spec sample(t()) :: non_neg_integer()
   def sample(%__MODULE__{p: 1.0}), do: 0
+
   def sample(%__MODULE__{p: p}) do
     # Inverse transform: X = floor(log(U) / log(1-p))
     u = :rand.uniform()
@@ -187,6 +187,7 @@ defmodule PrismaticMonteCarlo.Distributions.Geometric do
   """
   @spec pmf(t(), integer()) :: float()
   def pmf(%__MODULE__{}, k) when k < 0, do: 0.0
+
   def pmf(%__MODULE__{p: p}, k) when is_integer(k) and k >= 0 do
     p * :math.pow(1 - p, k)
   end
@@ -228,6 +229,7 @@ defmodule PrismaticMonteCarlo.Distributions.Geometric do
   @impl true
   @spec cdf(t(), number()) :: float()
   def cdf(%__MODULE__{}, x) when x < 0, do: 0.0
+
   def cdf(%__MODULE__{p: p}, x) do
     k = floor(x)
     1 - :math.pow(1 - p, k + 1)
@@ -265,10 +267,12 @@ defmodule PrismaticMonteCarlo.Distributions.Geometric do
   @spec quantile(t(), float()) :: non_neg_integer()
   def quantile(%__MODULE__{}, prob) when prob <= 0, do: 0
   def quantile(%__MODULE__{p: 1.0}, _prob), do: 0
+
   def quantile(%__MODULE__{p: p}, prob) when prob >= 1 do
     # Return a reasonable upper bound
     round(10 / p)
   end
+
   def quantile(%__MODULE__{p: p}, prob) do
     # Solve 1 - (1-p)^(k+1) >= prob for k
     # (1-p)^(k+1) <= 1 - prob
@@ -357,6 +361,7 @@ defmodule PrismaticMonteCarlo.Distributions.Geometric do
   @impl true
   @spec skewness(t()) :: float()
   def skewness(%__MODULE__{p: 1.0}), do: :infinity
+
   def skewness(%__MODULE__{p: p}) do
     (2 - p) / :math.sqrt(1 - p)
   end
@@ -381,8 +386,9 @@ defmodule PrismaticMonteCarlo.Distributions.Geometric do
   @impl true
   @spec kurtosis(t()) :: float()
   def kurtosis(%__MODULE__{p: 1.0}), do: :infinity
+
   def kurtosis(%__MODULE__{p: p}) do
-    6 + (p * p) / (1 - p)
+    6 + p * p / (1 - p)
   end
 
   @doc """
@@ -426,6 +432,7 @@ defmodule PrismaticMonteCarlo.Distributions.Geometric do
   @impl true
   @spec median(t()) :: non_neg_integer()
   def median(%__MODULE__{p: 1.0}), do: 0
+
   def median(%__MODULE__{p: p}) do
     # Smallest k where CDF(k) >= 0.5
     # 1 - (1-p)^(k+1) >= 0.5
@@ -454,6 +461,7 @@ defmodule PrismaticMonteCarlo.Distributions.Geometric do
   @impl true
   @spec entropy(t()) :: float()
   def entropy(%__MODULE__{p: 1.0}), do: 0.0
+
   def entropy(%__MODULE__{p: p}) do
     q = 1 - p
     (-(q * :math.log(q)) - p * :math.log(p)) / p
@@ -521,9 +529,11 @@ defmodule PrismaticMonteCarlo.Distributions.Geometric do
   """
   @spec validate(t()) :: :ok | {:error, String.t()}
   def validate(%__MODULE__{p: p}) when is_number(p) and p > 0 and p <= 1, do: :ok
+
   def validate(%__MODULE__{p: p}) when is_number(p) do
     {:error, "p must be in (0, 1], got #{p}"}
   end
+
   def validate(%__MODULE__{p: p}) do
     {:error, "p must be a number in (0, 1], got #{inspect(p)}"}
   end

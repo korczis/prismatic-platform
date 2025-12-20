@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Application do
   @moduledoc false
 
   use Application
+
   require Logger
 
   @spec start(term(), term()) :: term()
@@ -21,7 +22,7 @@ defmodule PrismaticWeb.Application do
     Application.put_env(:prismatic_web, :start_time, System.system_time(:second))
 
     # Initialize ETS tables only if not in dashboard-only mode
-    unless hawkeye_only_dashboard? do
+    if !hawkeye_only_dashboard? do
       create_ets_table(:performance_metrics)
       create_ets_table(:route_statistics)
       create_ets_table(:apps_cache)
@@ -39,89 +40,92 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.Ops.AuditStore.init()
     end
 
-    children = if hawkeye_only_dashboard? do
-      Logger.info("🎯 HAWKEYE DASHBOARD MODE: Starting minimal web infrastructure with database")
+    children =
+      if hawkeye_only_dashboard? do
+        Logger.info("🎯 HAWKEYE DASHBOARD MODE: Starting minimal web infrastructure with database")
 
-      [
-        PrismaticWeb.Telemetry,
-        PrismaticWeb.Repo,
-        # Start to serve requests (dashboard endpoint at /dashboard/visitors)
-        PrismaticWeb.Endpoint
-      ]
-    else
-      # FULL APPLICATION MODE: Start all services
-      [
-        PrismaticWeb.Telemetry,
-        PrismaticWeb.Repo,
-      # Phoenix.PubSub already started by prismatic app - reuse it
-      # {Phoenix.PubSub, name: Prismatic.PubSub},
-      # Session Collaboration Presence tracking
-      PrismaticWeb.SessionCollaborationPresence,
-      # Redis connection pool for caching and session storage (PLAT-2040)
-      PrismaticWeb.Redis,
-      # User authentication ETS cache (10x performance improvement)
-      PrismaticWeb.Accounts.UserCache,
-      # Token cleanup background job (prevents DB bloat)
-      PrismaticWeb.Accounts.TokenCleanup,
-      # JWT token blacklist for logout/revocation (PLAT-2001)
-      PrismaticWeb.Auth.TokenBlacklist,
-      # Rate Limiting ETS table manager
-      # Authentication rate limiter (brute-force prevention)
-      PrismaticWeb.Security.AuthRateLimiter,
-      PrismaticWeb.Plugs.RateLimitStore,
-      # Finch HTTP client for LLM providers
-      {Finch,
-       name: PrismaticWeb.Finch,
-       pools: %{
-         :default => [size: 50, count: 2],
-         "https://api.openai.com" => [size: 20, count: 2, conn_opts: [timeout: 60_000]],
-         "https://openrouter.ai" => [size: 30, count: 2, conn_opts: [timeout: 120_000]]
-       }},
-      # LLM Provider Detector (mycelized auto-detection of Ollama/LMStudio)
-      PrismaticWeb.LLM.ProviderDetector,
-      # LLM Token Pool Manager (multi-account support with intelligent routing)
-      PrismaticWeb.LLM.TokenPool,
-      # Task.Supervisor for async LLM operations (non-blocking chat requests)
-      {Task.Supervisor, name: PrismaticWeb.LLM.TaskSupervisor},
-      # LLM Gateway for unified runtime management (Ollama/LlamaCPP/LMStudio)
-      PrismaticWeb.LLM.Gateway,
-      # LLM Rate Limiter (production-grade per-user/per-IP limits)
-      PrismaticWeb.LLM.RateLimiter,
-      # LLM Client Circuit Breaker for fail-fast behavior
-      PrismaticWeb.LLM.Client.CircuitBreaker,
-      # Landing AI Rate Limiter (prevent AI assistant abuse)
-      PrismaticWeb.LandingAI.RateLimiter,
-      # Sync Manager for synchronization operations
-      PrismaticWeb.SyncManager,
-      # Apps Registry with ETS caching
-      PrismaticWeb.Apps.Registry,
-      # Cross-Domain Integration Components
-      # PrismaticWeb.CrossDomainTelemetry,
-      PrismaticWeb.CrossDomainPubSub,
-      PrismaticWeb.CrossDomainCoordinator,
-      # Link Analysis Case Store
-      Prismatic.LinkAnalysis.CaseStore.DevImpl,
-      # Block B - Observability/Telemetry/Alerts
-      PrismaticWeb.Metrics.Collector,
-      PrismaticWeb.Alerts.Engine,
-      # Dashboard metrics tracker (peak ops, best latency)
-      PrismaticWeb.Telemetry.DashboardMetrics,
-      # Block D - Documentation Health Validator
-      PrismaticWeb.Docs.HealthChecker,
-      # Intelligence Export System - Archer Supreme Intelligence Operations
-      PrismaticWeb.Intelligence.Exporter,
-      # Billing Subsystem - Stripe integration with fault tolerance
-      PrismaticWeb.Billing.Supervisor,
-      # Revenue Engine - Revenue optimization and lifecycle management
-      PrismaticWeb.RevenueEngine,
-      # Lead Storage for product landing pages (customer acquisition)
-      PrismaticWeb.Leads.LeadStore,
-      # Golden Path Analytics - Business intelligence for core product demo flow
-      PrismaticWeb.Analytics.GoldenPathAnalytics,
-      # Start to serve requests, typically the last entry
-      PrismaticWeb.Endpoint
-    ]
-    end  # End of HAWKEYE dashboard mode conditional
+        [
+          PrismaticWeb.Telemetry,
+          PrismaticWeb.Repo,
+          # Start to serve requests (dashboard endpoint at /dashboard/visitors)
+          PrismaticWeb.Endpoint
+        ]
+      else
+        # FULL APPLICATION MODE: Start all services
+        [
+          PrismaticWeb.Telemetry,
+          PrismaticWeb.Repo,
+          # Phoenix.PubSub already started by prismatic app - reuse it
+          # {Phoenix.PubSub, name: Prismatic.PubSub},
+          # Session Collaboration Presence tracking
+          PrismaticWeb.SessionCollaborationPresence,
+          # Redis connection pool for caching and session storage (PLAT-2040)
+          PrismaticWeb.Redis,
+          # User authentication ETS cache (10x performance improvement)
+          PrismaticWeb.Accounts.UserCache,
+          # Token cleanup background job (prevents DB bloat)
+          PrismaticWeb.Accounts.TokenCleanup,
+          # JWT token blacklist for logout/revocation (PLAT-2001)
+          PrismaticWeb.Auth.TokenBlacklist,
+          # Rate Limiting ETS table manager
+          # Authentication rate limiter (brute-force prevention)
+          PrismaticWeb.Security.AuthRateLimiter,
+          PrismaticWeb.Plugs.RateLimitStore,
+          # Finch HTTP client for LLM providers
+          {Finch,
+           name: PrismaticWeb.Finch,
+           pools: %{
+             :default => [size: 50, count: 2],
+             "https://api.openai.com" => [size: 20, count: 2, conn_opts: [timeout: 60_000]],
+             "https://openrouter.ai" => [size: 30, count: 2, conn_opts: [timeout: 120_000]]
+           }},
+          # LLM Provider Detector (mycelized auto-detection of Ollama/LMStudio)
+          PrismaticWeb.LLM.ProviderDetector,
+          # LLM Token Pool Manager (multi-account support with intelligent routing)
+          PrismaticWeb.LLM.TokenPool,
+          # Task.Supervisor for async LLM operations (non-blocking chat requests)
+          {Task.Supervisor, name: PrismaticWeb.LLM.TaskSupervisor},
+          # LLM Gateway for unified runtime management (Ollama/LlamaCPP/LMStudio)
+          PrismaticWeb.LLM.Gateway,
+          # LLM Rate Limiter (production-grade per-user/per-IP limits)
+          PrismaticWeb.LLM.RateLimiter,
+          # LLM Client Circuit Breaker for fail-fast behavior
+          PrismaticWeb.LLM.Client.CircuitBreaker,
+          # Landing AI Rate Limiter (prevent AI assistant abuse)
+          PrismaticWeb.LandingAI.RateLimiter,
+          # Sync Manager for synchronization operations
+          PrismaticWeb.SyncManager,
+          # Apps Registry with ETS caching
+          PrismaticWeb.Apps.Registry,
+          # Cross-Domain Integration Components
+          # PrismaticWeb.CrossDomainTelemetry,
+          PrismaticWeb.CrossDomainPubSub,
+          PrismaticWeb.CrossDomainCoordinator,
+          # Link Analysis Case Store
+          Prismatic.LinkAnalysis.CaseStore.DevImpl,
+          # Block B - Observability/Telemetry/Alerts
+          PrismaticWeb.Metrics.Collector,
+          PrismaticWeb.Alerts.Engine,
+          # Dashboard metrics tracker (peak ops, best latency)
+          PrismaticWeb.Telemetry.DashboardMetrics,
+          # Block D - Documentation Health Validator
+          PrismaticWeb.Docs.HealthChecker,
+          # Intelligence Export System - Archer Supreme Intelligence Operations
+          PrismaticWeb.Intelligence.Exporter,
+          # Billing Subsystem - Stripe integration with fault tolerance
+          PrismaticWeb.Billing.Supervisor,
+          # Revenue Engine - Revenue optimization and lifecycle management
+          PrismaticWeb.RevenueEngine,
+          # Lead Storage for product landing pages (customer acquisition)
+          PrismaticWeb.Leads.LeadStore,
+          # Golden Path Analytics - Business intelligence for core product demo flow
+          PrismaticWeb.Analytics.GoldenPathAnalytics,
+          # Start to serve requests, typically the last entry
+          PrismaticWeb.Endpoint
+        ]
+      end
+
+    # End of HAWKEYE dashboard mode conditional
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options

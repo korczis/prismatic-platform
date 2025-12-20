@@ -458,19 +458,20 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
 
       graph = RecursiveBelief.construct_belief_graph(beliefs)
 
-      support_edges = Enum.filter(graph.edges, & &1.type == :supports)
+      support_edges = Enum.filter(graph.edges, &(&1.type == :supports))
       assert length(support_edges) >= 0
     end
 
     test "handles beliefs with contradictions" do
       signal = %{id: "sig-1", modality: :textual}
+
       beliefs = [
         create_belief(id: "bel-1", contradicting_signals: [signal])
       ]
 
       graph = RecursiveBelief.construct_belief_graph(beliefs)
 
-      attack_edges = Enum.filter(graph.edges, & &1.type == :attacks)
+      attack_edges = Enum.filter(graph.edges, &(&1.type == :attacks))
       assert length(attack_edges) >= 0
     end
 
@@ -570,6 +571,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
           confidence: 0.8
         }
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = RecursiveBelief.process(input, %{})
@@ -602,6 +604,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
         create_belief(type: :meta),
         create_belief(type: :normative)
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = RecursiveBelief.process(input, %{})

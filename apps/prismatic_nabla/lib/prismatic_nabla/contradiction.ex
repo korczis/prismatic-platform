@@ -319,7 +319,8 @@ defmodule PrismaticNabla.Contradiction do
         confidence_a: confidence_a,
         confidence_b: confidence_b,
         severity: calculate_severity_score(type, confidence_a, confidence_b),
-        description: Keyword.get(opts, :description, generate_description(type, source_a, source_b)),
+        description:
+          Keyword.get(opts, :description, generate_description(type, source_a, source_b)),
         metadata: Keyword.get(opts, :metadata, %{}),
         created_at: now
       }
@@ -457,10 +458,11 @@ defmodule PrismaticNabla.Contradiction do
       },
       timestamp: contradiction.created_at,
       resolution_strategy: contradiction.resolution,
-      metadata: Map.merge(contradiction.metadata, %{
-        converted_at: DateTime.utc_now(),
-        axiom_reference: :contradiction_evidence
-      })
+      metadata:
+        Map.merge(contradiction.metadata, %{
+          converted_at: DateTime.utc_now(),
+          axiom_reference: :contradiction_evidence
+        })
     }
   end
 

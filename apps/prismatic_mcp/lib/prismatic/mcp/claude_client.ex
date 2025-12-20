@@ -180,7 +180,8 @@ defmodule Prismatic.MCP.ClaudeClient do
   @spec execute_tool(String.t(), map()) :: {:ok, map()} | {:error, map()}
   def execute_tool(tool_name, params \\ %{})
       when is_binary(tool_name) and is_map(params) do
-    GenServer.call(__MODULE__, {:execute_tool, tool_name, params}, :infinity)
+    # Use 3-minute timeout for MCP tool execution (LLM operations can be slow)
+    GenServer.call(__MODULE__, {:execute_tool, tool_name, params}, 180_000)
   end
 
   ## GenServer Callbacks
@@ -638,27 +639,29 @@ defmodule Prismatic.MCP.ClaudeClient do
 
   defp handle_security_scan(_params) do
     # Integrate with Sobelow for security scanning
-    security_data = try do
-      # Run basic security checks
-      vulnerabilities = scan_for_vulnerabilities()
-      warnings = scan_for_warnings()
+    security_data =
+      try do
+        # Run basic security checks
+        vulnerabilities = scan_for_vulnerabilities()
+        warnings = scan_for_warnings()
 
-      %{
-        "status" => (if length(vulnerabilities) == 0, do: "clean", else: "issues_found"),
-        "vulnerabilities" => vulnerabilities,
-        "warnings" => warnings,
-        "scan_tools" => ["sobelow", "credo_security"],
-        "last_scan" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-      }
-    rescue
-      _error ->
         %{
-          "status" => "scan_failed",
-          "vulnerabilities" => [],
-          "warnings" => ["Security scan failed - tools may not be available"],
+          "status" => if(length(vulnerabilities) == 0, do: "clean", else: "issues_found"),
+          "vulnerabilities" => vulnerabilities,
+          "warnings" => warnings,
+          "scan_tools" => ["sobelow", "credo_security"],
           "last_scan" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
-    end
+      rescue
+        _error ->
+          %{
+            "status" => "scan_failed",
+            "vulnerabilities" => [],
+            "warnings" => ["Security scan failed - tools may not be available"],
+            "last_scan" =>
+              DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+          }
+      end
 
     {:ok, success_response(security_data, %{tool: "security_scan"})}
   end
@@ -1138,11 +1141,12 @@ defmodule Prismatic.MCP.ClaudeClient do
         case Ecto.Adapters.SQL.query(repo, "SELECT 1", []) do
           {:ok, _result} ->
             # Get connection pool status
-            pool_status = Ecto.Adapters.SQL.query!(
-              repo,
-              "SELECT count(*) as connections FROM pg_stat_activity WHERE state = 'active'",
-              []
-            )
+            pool_status =
+              Ecto.Adapters.SQL.query!(
+                repo,
+                "SELECT count(*) as connections FROM pg_stat_activity WHERE state = 'active'",
+                []
+              )
 
             active_connections = pool_status.rows |> List.first() |> List.first()
             pool_size = Keyword.get(repo.config(), :pool_size, 10)

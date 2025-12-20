@@ -160,9 +160,11 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
 
     test "detects crisis with many contradictions" do
       beliefs = Enum.map(1..10, fn i -> %{id: "b#{i}", confidence: 0.5} end)
-      contradictions = Enum.map(1..5, fn i ->
-        %{belief_a: "b#{i}", belief_b: "b#{i + 1}", type: :logical}
-      end)
+
+      contradictions =
+        Enum.map(1..5, fn i ->
+          %{belief_a: "b#{i}", belief_b: "b#{i + 1}", type: :logical}
+        end)
 
       input = %{beliefs: beliefs, contradictions: contradictions}
 
@@ -173,9 +175,10 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
     end
 
     test "detects confidence collapse" do
-      beliefs = Enum.map(1..10, fn i ->
-        %{id: "b#{i}", confidence: 0.2}
-      end)
+      beliefs =
+        Enum.map(1..10, fn i ->
+          %{id: "b#{i}", confidence: 0.2}
+        end)
 
       {:ok, result} = BeliefDecomposition.process(%{beliefs: beliefs}, %{})
 
@@ -193,17 +196,19 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
 
     test "classifies epistemic crisis type" do
       beliefs = Enum.map(1..10, fn i -> %{id: "b#{i}", confidence: 0.5} end)
-      contradictions = Enum.map(1..5, fn _i ->
-        %{belief_a: "b1", belief_b: "b2", type: :logical}
-      end)
+
+      contradictions =
+        Enum.map(1..5, fn _i ->
+          %{belief_a: "b1", belief_b: "b2", type: :logical}
+        end)
 
       input = %{beliefs: beliefs, contradictions: contradictions}
 
       {:ok, result} = BeliefDecomposition.process(input, %{})
 
       assert :epistemic in result.crisis_analysis.crisis_types or
-             result.crisis_analysis.primary_type == :epistemic or
-             result.crisis_analysis.primary_type == :none
+               result.crisis_analysis.primary_type == :epistemic or
+               result.crisis_analysis.primary_type == :none
     end
 
     test "classifies value crisis type" do
@@ -211,10 +216,11 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
         %{belief_a: "v1", belief_b: "v2", type: :value}
       ]
 
-      {:ok, result} = BeliefDecomposition.process(%{beliefs: [], contradictions: contradictions}, %{})
+      {:ok, result} =
+        BeliefDecomposition.process(%{beliefs: [], contradictions: contradictions}, %{})
 
       assert :value in result.crisis_analysis.crisis_types or
-             result.crisis_analysis.primary_type in [:value, :none]
+               result.crisis_analysis.primary_type in [:value, :none]
     end
   end
 
@@ -236,18 +242,20 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
 
     test "severity levels are ordered correctly" do
       # Stable beliefs - no crisis
-      stable_analysis = BeliefDecomposition.analyze_crisis_state(
-        [%{id: "b1", confidence: 0.9}],
-        [],
-        %{coherence: 0.9, stability: 0.9}
-      )
+      stable_analysis =
+        BeliefDecomposition.analyze_crisis_state(
+          [%{id: "b1", confidence: 0.9}],
+          [],
+          %{coherence: 0.9, stability: 0.9}
+        )
 
       # Unstable beliefs - potential crisis
-      unstable_analysis = BeliefDecomposition.analyze_crisis_state(
-        Enum.map(1..10, fn i -> %{id: "b#{i}", confidence: 0.2} end),
-        Enum.map(1..5, fn i -> %{belief_a: "b#{i}", belief_b: "b#{i + 1}"} end),
-        %{coherence: 0.1, stability: 0.1}
-      )
+      unstable_analysis =
+        BeliefDecomposition.analyze_crisis_state(
+          Enum.map(1..10, fn i -> %{id: "b#{i}", confidence: 0.2} end),
+          Enum.map(1..5, fn i -> %{belief_a: "b#{i}", belief_b: "b#{i + 1}"} end),
+          %{coherence: 0.1, stability: 0.1}
+        )
 
       severity_order = [:none, :mild, :moderate, :significant, :severe]
 
@@ -264,13 +272,14 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
 
   describe "process/2 belief structure" do
     test "separates core and peripheral beliefs" do
-      beliefs = Enum.map(1..10, fn i ->
-        %{
-          id: "b#{i}",
-          confidence: 1.0 - (i * 0.08),
-          type: if(i <= 2, do: :normative, else: :factual)
-        }
-      end)
+      beliefs =
+        Enum.map(1..10, fn i ->
+          %{
+            id: "b#{i}",
+            confidence: 1.0 - i * 0.08,
+            type: if(i <= 2, do: :normative, else: :factual)
+          }
+        end)
 
       {:ok, result} = BeliefDecomposition.process(%{beliefs: beliefs}, %{})
 
@@ -350,9 +359,11 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
   describe "process/2 decomposition levels" do
     test "decomposition level is critical with severe crisis" do
       beliefs = Enum.map(1..10, fn i -> %{id: "b#{i}", confidence: 0.1} end)
-      contradictions = Enum.map(1..8, fn i ->
-        %{belief_a: "b#{i}", belief_b: "b#{i + 1}"}
-      end)
+
+      contradictions =
+        Enum.map(1..8, fn i ->
+          %{belief_a: "b#{i}", belief_b: "b#{i + 1}"}
+        end)
 
       input = %{
         beliefs: beliefs,
@@ -395,9 +406,11 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
   describe "process/2 reconstruction pathways" do
     test "generates pathways for critical decomposition" do
       beliefs = Enum.map(1..10, fn i -> %{id: "b#{i}", confidence: 0.1} end)
-      contradictions = Enum.map(1..8, fn i ->
-        %{belief_a: "b#{i}", belief_b: "b#{i + 1}"}
-      end)
+
+      contradictions =
+        Enum.map(1..8, fn i ->
+          %{belief_a: "b#{i}", belief_b: "b#{i + 1}"}
+        end)
 
       input = %{
         beliefs: beliefs,
@@ -408,6 +421,7 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
       {:ok, result} = BeliefDecomposition.process(input, %{})
 
       assert length(result.reconstruction_pathways) >= 1
+
       Enum.each(result.reconstruction_pathways, fn pathway ->
         assert Map.has_key?(pathway, :name)
         assert Map.has_key?(pathway, :priority)
@@ -437,13 +451,14 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
 
   describe "process/2 trauma patterns" do
     test "detects avoidance patterns" do
-      beliefs = Enum.map(1..10, fn i ->
-        %{
-          id: "b#{i}",
-          content: %{subject: :self, predicate: "cannot and will never achieve this"},
-          confidence: 0.8
-        }
-      end)
+      beliefs =
+        Enum.map(1..10, fn i ->
+          %{
+            id: "b#{i}",
+            content: %{subject: :self, predicate: "cannot and will never achieve this"},
+            confidence: 0.8
+          }
+        end)
 
       {:ok, result} = BeliefDecomposition.process(%{beliefs: beliefs}, %{})
 
@@ -453,32 +468,35 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
 
     test "detects rumination patterns" do
       # Create beliefs with same subject repeated many times
-      beliefs = Enum.map(1..10, fn i ->
-        %{
-          id: "b#{i}",
-          content: %{subject: :failure, predicate: "happened again"},
-          confidence: 0.7
-        }
-      end)
+      beliefs =
+        Enum.map(1..10, fn i ->
+          %{
+            id: "b#{i}",
+            content: %{subject: :failure, predicate: "happened again"},
+            confidence: 0.7
+          }
+        end)
 
       {:ok, result} = BeliefDecomposition.process(%{beliefs: beliefs}, %{})
 
-      rumination_detected = Enum.any?(result.trauma_patterns, fn p ->
-        p.type == :rumination
-      end)
+      rumination_detected =
+        Enum.any?(result.trauma_patterns, fn p ->
+          p.type == :rumination
+        end)
 
       # Should detect repetitive focus on same subject
       assert rumination_detected or length(result.trauma_patterns) >= 0
     end
 
     test "trauma patterns have severity levels" do
-      beliefs = Enum.map(1..20, fn i ->
-        %{
-          id: "b#{i}",
-          content: %{subject: :pain, predicate: "avoid this forever never again"},
-          confidence: 0.8
-        }
-      end)
+      beliefs =
+        Enum.map(1..20, fn i ->
+          %{
+            id: "b#{i}",
+            content: %{subject: :pain, predicate: "avoid this forever never again"},
+            confidence: 0.8
+          }
+        end)
 
       {:ok, result} = BeliefDecomposition.process(%{beliefs: beliefs}, %{})
 
@@ -548,9 +566,10 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
     end
 
     test "handles very large number of beliefs" do
-      beliefs = Enum.map(1..500, fn i ->
-        %{id: "b#{i}", confidence: :rand.uniform(), type: :factual}
-      end)
+      beliefs =
+        Enum.map(1..500, fn i ->
+          %{id: "b#{i}", confidence: :rand.uniform(), type: :factual}
+        end)
 
       assert {:ok, result} = BeliefDecomposition.process(%{beliefs: beliefs}, %{})
       assert length(result.beliefs) == 500

@@ -162,7 +162,10 @@ defmodule Prismatic.SessionContext.IRBridge do
     updated_ir_state =
       existing_ir_state
       |> Map.put("current_state", current_state)
-      |> Map.put("last_updated_at", DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601())
+      |> Map.put(
+        "last_updated_at",
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+      )
       |> Map.put_new("status", "running")
       |> Map.put_new("reasoning_phase", "active")
       |> Map.put_new("execution_traces", [])
@@ -172,6 +175,7 @@ defmodule Prismatic.SessionContext.IRBridge do
     result = update_session_ir_state(ctx, updated_ir_state)
 
     duration_ms = System.monotonic_time(:millisecond) - start_time
+
     emit_telemetry(:save_state, %{duration_ms: duration_ms, keys_saved: map_size(ir_context)}, %{
       session_id: get_session_id(ctx),
       execution_depth: current_state["execution_depth"]
@@ -343,7 +347,8 @@ defmodule Prismatic.SessionContext.IRBridge do
           {:ok, session_context()} | {:error, term()}
   def snapshot_graph(ctx, graph_data, label \\ nil)
       when is_map(ctx) and is_map(graph_data) do
-    snapshot_id = "snapshot_#{:erlang.system_time(:millisecond)}_#{:erlang.unique_integer([:positive])}"
+    snapshot_id =
+      "snapshot_#{:erlang.system_time(:millisecond)}_#{:erlang.unique_integer([:positive])}"
 
     nodes = Map.get(graph_data, "nodes", [])
     edges = Map.get(graph_data, "edges", [])

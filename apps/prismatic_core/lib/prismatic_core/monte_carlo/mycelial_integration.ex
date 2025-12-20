@@ -355,10 +355,14 @@ defmodule PrismaticCore.MonteCarlo.MycelialIntegration do
       domains: Map.keys(domains),
       patterns_by_domain: Enum.map(domains, fn {domain, ps} -> {domain, length(ps)} end) |> Map.new(),
       total_propagations: Enum.sum(Enum.map(patterns, & &1.propagation_count)),
-      avg_accuracy: if(length(patterns) > 0,
-        do: Enum.sum(Enum.map(patterns, &Map.get(&1.success_metrics, :accuracy, 0))) / length(patterns),
-        else: 0
-      )
+      avg_accuracy:
+        case patterns do
+          [_ | _] ->
+            Enum.sum(Enum.map(patterns, &Map.get(&1.success_metrics, :accuracy, 0))) / length(patterns)
+
+          [] ->
+            0
+        end
     }
   end
 

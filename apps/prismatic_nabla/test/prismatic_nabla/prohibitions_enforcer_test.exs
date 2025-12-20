@@ -141,7 +141,8 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
       entity_estimate: %{confidence_level: :medium},
       supporting_signals: [
         %{id: "s1", source: "web"},
-        %{id: "s2"}  # No source, no provenance
+        # No source, no provenance
+        %{id: "s2"}
       ],
       contradictions: [],
       recommendation: :observe
@@ -332,7 +333,8 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
           confidence_level: :high,
           claims: [%{subject: "unknown", type: :guess}]
         },
-        supporting_signals: [%{id: "s1"}],  # No source (orphan) + single source
+        # No source (orphan) + single source
+        supporting_signals: [%{id: "s1"}],
         contradictions: [],
         recommendation: :engage
       }
@@ -385,7 +387,8 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
           claims: [%{subject: "unknown", type: :speculation}]
         },
         supporting_signals: [
-          %{id: "s1"}  # No source (orphan) + single source
+          # No source (orphan) + single source
+          %{id: "s1"}
         ],
         contradictions: [%{belief_a: "b1", belief_b: "b2"}],
         contradiction_resolution: :hide,
@@ -543,6 +546,7 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
         supporting_signals: [%{id: "s1", type: :email}],
         absences_considered: [:phone, :social]
       }
+
       context = %{expected_signals: [:email, :phone, :social]}
 
       result = ProhibitionsEnforcer.violated?(:ignoring_absence, output, context)
@@ -555,6 +559,7 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
         supporting_signals: [%{id: "s1", type: :email}],
         absences_considered: []
       }
+
       context = %{expected_signals: [:email, :phone]}
 
       result = ProhibitionsEnforcer.violated?(:ignoring_absence, output, context)
@@ -619,7 +624,8 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
       output = %{
         supporting_signals: [
           %{id: "s1", source: "web"},
-          %{id: "s2"}  # No source/provenance/origin
+          # No source/provenance/origin
+          %{id: "s2"}
         ]
       }
 
@@ -745,7 +751,8 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
           confidence_level: :high,
           claims: [%{subject: "unknown"}]
         },
-        supporting_signals: [%{id: "s1"}],  # orphan + single source
+        # orphan + single source
+        supporting_signals: [%{id: "s1"}],
         contradictions: [%{belief_a: "b1", belief_b: "b2"}],
         contradiction_resolution: :hide,
         recommendation: :engage
@@ -768,6 +775,7 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
 
     test "extracts context metadata into audit entry" do
       output = valid_output()
+
       context = %{
         source: "api",
         request_id: "req-123",
@@ -810,11 +818,16 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
       prohibition_axiom_map = %{
         speculation: :evidence_based,
         false_certainty: :honest_uncertainty,
-        averaging_contradictions: :contradiction_evidence,  # Axiom 2
-        ignoring_absence: :absence_informative,  # Axiom 3
-        forcing_conclusion: :unknown_valid,  # Axiom 5
-        orphan_evidence: :provenance_mandatory,  # Axiom 7
-        single_source_belief: :signal_plurality  # Axiom 1
+        # Axiom 2
+        averaging_contradictions: :contradiction_evidence,
+        # Axiom 3
+        ignoring_absence: :absence_informative,
+        # Axiom 5
+        forcing_conclusion: :unknown_valid,
+        # Axiom 7
+        orphan_evidence: :provenance_mandatory,
+        # Axiom 1
+        single_source_belief: :signal_plurality
       }
 
       for prohibition <- ProhibitionsEnforcer.prohibition_ids() do

@@ -470,7 +470,9 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Documentable do
   defp format_support(params) do
     # Try to infer support from parameters
     case Enum.find(params, fn p -> p.name in [:min, :a, :lower] end) do
-      nil -> "(-inf, +inf)"
+      nil ->
+        "(-inf, +inf)"
+
       lower_param ->
         upper_param = Enum.find(params, fn p -> p.name in [:max, :b, :upper] end)
         lower = lower_param.default || lower_param.name

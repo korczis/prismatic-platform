@@ -120,8 +120,20 @@ defmodule PrismaticNabla.Lean4IntegrationTest do
     test "validates state with beliefs" do
       state = %{
         beliefs: [
-          %{id: "b1", content: "Fact A", confidence: 0.8, source: :osint, provenance: %{source: :osint}},
-          %{id: "b2", content: "Fact B", confidence: 0.9, source: :kuzu, provenance: %{source: :kuzu}}
+          %{
+            id: "b1",
+            content: "Fact A",
+            confidence: 0.8,
+            source: :osint,
+            provenance: %{source: :osint}
+          },
+          %{
+            id: "b2",
+            content: "Fact B",
+            confidence: 0.9,
+            source: :kuzu,
+            provenance: %{source: :kuzu}
+          }
         ],
         identity_model: %{coherence: 0.85, stability: 0.9, traits: []}
       }

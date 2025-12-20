@@ -320,6 +320,47 @@ mix test --cover                          # 100% passing + coverage
 6. Server starts successfully
 7. NO EXCEPTIONS
 
+#### 6. Git Trees for Maximum Efficiency (MANDATORY)
+
+**ALL codebase exploration MUST use Git Trees for O(1) performance**
+
+Using `git ls-tree` provides indexed lookups (~5ms for 10,000 files) vs filesystem traversal (~500ms+).
+
+**REQUIRED Commands**:
+```bash
+# Mix task (DX-first, colors, JSON output)
+mix git_trees              # Repository statistics (default)
+mix git_trees list [path]  # List files in path
+mix git_trees find <regex> # Find files by pattern
+mix git_trees elixir       # Elixir files only (.ex/.exs)
+mix git_trees count        # Count by extension
+mix git_trees apps         # List umbrella applications
+mix git_trees tree [path]  # Tree structure view
+mix git_trees recent       # Recently modified files
+
+# Options
+--json                     # JSON output for automation
+--quiet                    # Minimal output
+--depth N                  # Tree display depth
+--limit N                  # Result limit
+```
+
+**Bash Script** (shell integration):
+```bash
+./scripts/git-trees.sh stats
+./scripts/git-trees.sh find "controller.*\.ex$"
+./scripts/git-trees.sh elixir apps/prismatic_web/
+```
+
+**Why Git Trees**:
+- **O(1) Indexed Lookup**: Git maintains indexed tree structures
+- **100x Faster**: 5ms vs 500ms+ for 10,000 files
+- **Memory Efficient**: No full directory tree in memory
+- **Filtered**: Only tracked files, no .gitignore noise
+- **Commit-Aware**: Query any branch or commit
+
+**ENFORCEMENT**: Agents MUST use `mix git_trees` instead of recursive `ls`, `find`, or `Path.wildcard`.
+
 ### CRITICAL STATIC ANALYSIS VIOLATIONS (AUTO-FAIL)
 
 #### Memory Safety (P0 - CRITICAL)

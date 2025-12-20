@@ -363,15 +363,13 @@ defmodule Prismatic3NL.Pipeline do
   end
 
   defp map_depth(map, depth \\ 0)
+  defp map_depth(map, depth) when is_map(map) and map == %{}, do: depth
+
   defp map_depth(map, depth) when is_map(map) do
-    if map_size(map) == 0 do
-      depth
-    else
-      map
-      |> Map.values()
-      |> Enum.map(&map_depth(&1, depth + 1))
-      |> Enum.max()
-    end
+    map
+    |> Map.values()
+    |> Enum.map(&map_depth(&1, depth + 1))
+    |> Enum.max()
   end
   defp map_depth(_, depth), do: depth
 

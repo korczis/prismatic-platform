@@ -88,7 +88,7 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
 
   setup_all do
     # Start test MCP server
-    Application.put_env(:prismatic, Prismatic.MCP.Server, [
+    Application.put_env(:prismatic, Prismatic.MCP.Server,
       port: @test_port,
       authentication: %{
         enabled: true,
@@ -99,7 +99,7 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
         max_requests_per_minute: 100,
         burst_size: 10
       }
-    ])
+    )
 
     {:ok, _pid} = start_supervised({Prismatic.MCP.Server, port: @test_port})
     {:ok, _auth_pid} = start_supervised(Prismatic.MCP.Server.AuthManager)
@@ -129,7 +129,8 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
     end
 
     test "client initialization handshake" do
-      {:ok, socket} = :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
+      {:ok, socket} =
+        :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
 
       # Send initialize request
       init_request = %{
@@ -166,7 +167,8 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
     end
 
     test "tools listing without authentication (should fail)" do
-      {:ok, socket} = :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
+      {:ok, socket} =
+        :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
 
       tools_request = %{
         jsonrpc: "2.0",
@@ -182,7 +184,8 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
 
       assert response["jsonrpc"] == "2.0"
       assert response["id"] == 2
-      assert response["error"]["code"] == -2  # Authentication error
+      # Authentication error
+      assert response["error"]["code"] == -2
       assert response["error"]["message"] == "Authentication required"
 
       :gen_tcp.close(socket)
@@ -278,7 +281,8 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
 
       assert response["jsonrpc"] == "2.0"
       assert response["id"] == 5
-      assert response["error"]["code"] == -1  # Tool execution failed
+      # Tool execution failed
+      assert response["error"]["code"] == -1
       assert String.contains?(response["error"]["message"], "Failed to initialize session")
 
       :gen_tcp.close(socket)
@@ -395,7 +399,8 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
           arguments: %{
             session_id: session_id,
             type: "goal",
-            from: "test-claude-2",  # Wrong agent - orchestrator should go first
+            # Wrong agent - orchestrator should go first
+            from: "test-claude-2",
             to: "test-claude-1",
             payload: %{objective: "Test"}
           }
@@ -446,14 +451,16 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
       assert {:ok, response_json} = :gen_tcp.recv(socket, 0, 5000)
       assert {:ok, response} = Jason.decode(response_json)
 
-      assert response["error"]["code"] == -2  # Forbidden
+      # Forbidden
+      assert response["error"]["code"] == -2
       assert String.contains?(response["error"]["message"], "permissions")
 
       :gen_tcp.close(socket)
     end
 
     test "invalid token rejected" do
-      {:ok, socket} = :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
+      {:ok, socket} =
+        :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
 
       # Try to use invalid token
       invalid_auth_request = %{
@@ -484,7 +491,8 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
       assert {:ok, response_json} = :gen_tcp.recv(socket, 0, 5000)
       assert {:ok, response} = Jason.decode(response_json)
 
-      assert response["error"]["code"] == -2  # Unauthorized
+      # Unauthorized
+      assert response["error"]["code"] == -2
 
       :gen_tcp.close(socket)
     end
@@ -498,27 +506,29 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
       session_id = create_cooperation_session(socket, 16)
 
       # Send requests until rate limited
-      results = for i <- 1..15 do
-        check_turn_request = %{
-          jsonrpc: "2.0",
-          id: 100 + i,
-          method: "tools/call",
-          params: %{
-            name: "cooperation_check_turn",
-            arguments: %{session_id: session_id}
+      results =
+        for i <- 1..15 do
+          check_turn_request = %{
+            jsonrpc: "2.0",
+            id: 100 + i,
+            method: "tools/call",
+            params: %{
+              name: "cooperation_check_turn",
+              arguments: %{session_id: session_id}
+            }
           }
-        }
 
-        send_request(socket, check_turn_request)
-        {:ok, response_json} = :gen_tcp.recv(socket, 0, 1000)
-        {:ok, response} = Jason.decode(response_json)
-        response
-      end
+          send_request(socket, check_turn_request)
+          {:ok, response_json} = :gen_tcp.recv(socket, 0, 1000)
+          {:ok, response} = Jason.decode(response_json)
+          response
+        end
 
       # At least one should be rate limited
-      rate_limited = Enum.any?(results, fn response ->
-        response["error"] && response["error"]["code"] == -3
-      end)
+      rate_limited =
+        Enum.any?(results, fn response ->
+          response["error"] && response["error"]["code"] == -3
+        end)
 
       assert rate_limited, "Expected at least one request to be rate limited"
 
@@ -528,7 +538,8 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
 
   describe "Error Handling" do
     test "invalid JSON handled gracefully" do
-      {:ok, socket} = :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
+      {:ok, socket} =
+        :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
 
       # Send invalid JSON
       :gen_tcp.send(socket, "invalid json\n")
@@ -537,18 +548,21 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
       assert {:ok, response} = Jason.decode(response_json)
 
       assert response["jsonrpc"] == "2.0"
-      assert response["error"]["code"] == -32700  # Parse error
+      # Parse error
+      assert response["error"]["code"] == -32700
       assert response["error"]["message"] == "Parse error"
 
       :gen_tcp.close(socket)
     end
 
     test "invalid JSON-RPC structure handled" do
-      {:ok, socket} = :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
+      {:ok, socket} =
+        :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
 
       # Send valid JSON but invalid JSON-RPC
       invalid_rpc = %{
-        jsonrpc: "1.0",  # Wrong version
+        # Wrong version
+        jsonrpc: "1.0",
         method: "test"
       }
 
@@ -558,7 +572,8 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
       assert {:ok, response} = Jason.decode(response_json)
 
       assert response["jsonrpc"] == "2.0"
-      assert response["error"]["code"] == -32600  # Invalid Request
+      # Invalid Request
+      assert response["error"]["code"] == -32600
       assert String.contains?(response["error"]["message"], "Invalid Request")
 
       :gen_tcp.close(socket)
@@ -581,7 +596,8 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
 
       assert response["jsonrpc"] == "2.0"
       assert response["id"] == 17
-      assert response["error"]["code"] == -32601  # Method not found
+      # Method not found
+      assert response["error"]["code"] == -32601
       assert response["error"]["message"] == "Method not found"
 
       :gen_tcp.close(socket)
@@ -661,7 +677,9 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
     try do
       # Clear cooperation sessions
       case Process.whereis(PrismaticMcp.Cooperation) do
-        nil -> :ok
+        nil ->
+          :ok
+
         _pid ->
           for session <- PrismaticMcp.Cooperation.list_sessions() do
             PrismaticMcp.Cooperation.complete_session(session.id, %{reason: :test_cleanup})
@@ -673,7 +691,8 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
   end
 
   defp connect_and_initialize(opts \\ []) do
-    {:ok, socket} = :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
+    {:ok, socket} =
+      :gen_tcp.connect('localhost', @test_port, [:binary, packet: :line, active: false])
 
     auth_token = Keyword.get(opts, :auth)
 
@@ -690,11 +709,12 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
       }
     }
 
-    init_params = if auth_token do
-      put_in(init_params, [:capabilities, :auth], %{token: auth_token})
-    else
-      init_params
-    end
+    init_params =
+      if auth_token do
+        put_in(init_params, [:capabilities, :auth], %{token: auth_token})
+      else
+        init_params
+      end
 
     init_request = %{
       jsonrpc: "2.0",

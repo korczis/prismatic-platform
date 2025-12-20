@@ -137,7 +137,9 @@ defmodule PrismaticMonteCarlo.Streaming do
       pubsub_topic: Keyword.get(opts, :pubsub_topic)
     }
 
-    case GenServer.start_link(__MODULE__, {stream_id, simulation_fn, params, config}, name: via_tuple(stream_id)) do
+    case GenServer.start_link(__MODULE__, {stream_id, simulation_fn, params, config},
+           name: via_tuple(stream_id)
+         ) do
       {:ok, _pid} -> {:ok, stream_id}
       error -> error
     end
@@ -152,6 +154,7 @@ defmodule PrismaticMonteCarlo.Streaming do
       [{pid, _}] ->
         GenServer.stop(pid, :normal)
         :ok
+
       [] ->
         {:error, :not_found}
     end
@@ -332,17 +335,19 @@ defmodule PrismaticMonteCarlo.Streaming do
   def handle_info(:run_batch, state) do
     # Check max iterations
     if state.config.max_iterations != :infinity and
-       state.iteration >= state.config.max_iterations do
+         state.iteration >= state.config.max_iterations do
       {:noreply, %{state | status: :stopped}}
     else
       # Run batch
       new_samples = run_batch(state)
-      all_samples = if state.config.collect_all_samples do
-        new_samples ++ state.samples
-      else
-        # Keep only recent samples for statistics
-        Enum.take(new_samples ++ state.samples, 10_000)
-      end
+
+      all_samples =
+        if state.config.collect_all_samples do
+          new_samples ++ state.samples
+        else
+          # Keep only recent samples for statistics
+          Enum.take(new_samples ++ state.samples, 10_000)
+        end
 
       # Compute statistics
       statistics = MonteCarlo.compute_statistics(all_samples)
@@ -350,17 +355,18 @@ defmodule PrismaticMonteCarlo.Streaming do
       new_iteration = state.iteration + state.config.batch_size
 
       # Check convergence
-      converged = check_convergence(state.statistics, statistics, state.config.convergence_threshold)
+      converged =
+        check_convergence(state.statistics, statistics, state.config.convergence_threshold)
 
       new_status = if converged, do: :converged, else: :running
 
       new_state = %{
-        state |
-        samples: all_samples,
-        statistics: statistics,
-        iteration: new_iteration,
-        status: new_status,
-        last_update: DateTime.utc_now()
+        state
+        | samples: all_samples,
+          statistics: statistics,
+          iteration: new_iteration,
+          status: new_status,
+          last_update: DateTime.utc_now()
       }
 
       # Notify subscribers
@@ -421,6 +427,7 @@ defmodule PrismaticMonteCarlo.Streaming do
 
   defp check_convergence(nil, _new_stats, _threshold), do: false
   defp check_convergence(_old_stats, _new_stats, nil), do: false
+
   defp check_convergence(old_stats, new_stats, threshold) do
     if old_stats.mean == 0 do
       false
@@ -439,13 +446,18 @@ defmodule PrismaticMonteCarlo.Streaming do
   end
 
   defp broadcast_update(%{config: %{pubsub_topic: nil}}), do: :ok
+
   defp broadcast_update(state) do
     if Code.ensure_loaded?(Phoenix.PubSub) do
       update = build_update(state)
       pubsub = Application.get_env(:prismatic_monte_carlo, :pubsub, Prismatic.PubSub)
 
       try do
-        Phoenix.PubSub.broadcast(pubsub, state.config.pubsub_topic, {:monte_carlo_update, state.id, update})
+        Phoenix.PubSub.broadcast(
+          pubsub,
+          state.config.pubsub_topic,
+          {:monte_carlo_update, state.id, update}
+        )
       rescue
         _ -> :ok
       end

@@ -277,7 +277,8 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
       2
   """
   @spec clamp(t(), number(), number()) :: t()
-  def clamp(pipeline, min_val, max_val), do: transform(pipeline, Transformers.clamp(min_val, max_val))
+  def clamp(pipeline, min_val, max_val),
+    do: transform(pipeline, Transformers.clamp(min_val, max_val))
 
   @doc """
   Add a normalization transformation.
@@ -412,7 +413,9 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
         0.0
       else
         mean_val = Enum.sum(samples) / n
-        Enum.reduce(samples, 0.0, fn x, acc -> acc + (x - mean_val) * (x - mean_val) end) / (n - 1)
+
+        Enum.reduce(samples, 0.0, fn x, acc -> acc + (x - mean_val) * (x - mean_val) end) /
+          (n - 1)
       end
     end)
   end
@@ -429,7 +432,11 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
         0.0
       else
         mean_val = Enum.sum(samples) / n
-        var = Enum.reduce(samples, 0.0, fn x, acc -> acc + (x - mean_val) * (x - mean_val) end) / (n - 1)
+
+        var =
+          Enum.reduce(samples, 0.0, fn x, acc -> acc + (x - mean_val) * (x - mean_val) end) /
+            (n - 1)
+
         :math.sqrt(var)
       end
     end)
@@ -477,7 +484,8 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
 
         variance_val =
           if n > 1 do
-            Enum.reduce(samples, 0.0, fn x, acc -> acc + (x - mean_val) * (x - mean_val) end) / (n - 1)
+            Enum.reduce(samples, 0.0, fn x, acc -> acc + (x - mean_val) * (x - mean_val) end) /
+              (n - 1)
           else
             0.0
           end
@@ -732,7 +740,9 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
   defp step_type({type}), do: type
   defp step_type(type) when is_atom(type), do: type
 
-  defp step_description({:sample, dist, opts}), do: "Sample from #{inspect(dist)} with #{inspect(opts)}"
+  defp step_description({:sample, dist, opts}),
+    do: "Sample from #{inspect(dist)} with #{inspect(opts)}"
+
   defp step_description({:transform, _}), do: "Transform samples"
   defp step_description({:filter, _}), do: "Filter samples"
   defp step_description({:aggregate, _}), do: "Aggregate samples"

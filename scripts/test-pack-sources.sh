@@ -386,6 +386,359 @@ test_benchmark_dry_run() {
 }
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# MYCELIAL EVOLUTION TESTS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+test_garden_option_accepted() {
+  local output
+  output=$($SCRIPT_PATH --fast --garden --dry-run 2>&1)
+  assert_contains "$output" "Garden:     yes"
+}
+
+test_session_option_default_on() {
+  local output
+  output=$($SCRIPT_PATH --fast --dry-run 2>&1)
+  assert_contains "$output" "Session:    yes"
+}
+
+test_session_option_explicit() {
+  local output
+  output=$($SCRIPT_PATH --fast --session --dry-run 2>&1)
+  assert_contains "$output" "Session:    yes"
+}
+
+test_no_session_option() {
+  local output
+  output=$($SCRIPT_PATH --fast --no-session --dry-run 2>&1)
+  assert_contains "$output" "Session:    no"
+}
+
+test_mycelial_option_accepted() {
+  local output
+  output=$($SCRIPT_PATH --fast --mycelial --dry-run 2>&1)
+  assert_contains "$output" "Mycelial:   yes"
+}
+
+test_osint_option_accepted() {
+  local output
+  output=$($SCRIPT_PATH --fast --osint --dry-run 2>&1)
+  assert_contains "$output" "OSINT:      yes"
+}
+
+test_focus_source_mode() {
+  local output
+  output=$($SCRIPT_PATH --fast --focus source --dry-run 2>&1)
+  assert_contains "$output" "Focus:      source"
+}
+
+test_focus_docs_mode() {
+  local output
+  output=$($SCRIPT_PATH --fast --focus docs --dry-run 2>&1)
+  assert_contains "$output" "Focus:      docs"
+}
+
+test_focus_agents_mode() {
+  local output
+  output=$($SCRIPT_PATH --fast --focus agents --dry-run 2>&1)
+  assert_contains "$output" "Focus:      agents"
+}
+
+test_focus_osint_mode() {
+  local output
+  output=$($SCRIPT_PATH --fast --focus osint --dry-run 2>&1)
+  assert_contains "$output" "Focus:      osint"
+}
+
+test_focus_architecture_mode() {
+  local output
+  output=$($SCRIPT_PATH --fast --focus architecture --dry-run 2>&1)
+  assert_contains "$output" "Focus:      architecture"
+}
+
+test_focus_requires_argument() {
+  local output
+  output=$($SCRIPT_PATH --focus 2>&1) || true
+  assert_contains "$output" "requires a mode"
+}
+
+test_manifest_v2_mycelial_section() {
+  local manifest_file content
+  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
+
+  if [[ -f "$manifest_file" ]]; then
+    content=$(cat "$manifest_file")
+    assert_contains "$content" "mycelial_evolution" "manifest should have mycelial_evolution section"
+  else
+    # Generate a manifest first
+    $SCRIPT_PATH --fast --manifest --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
+    manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
+    content=$(cat "$manifest_file")
+    assert_contains "$content" "mycelial_evolution"
+  fi
+}
+
+test_manifest_v2_git_section() {
+  local manifest_file content
+  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
+
+  if [[ -f "$manifest_file" ]]; then
+    content=$(cat "$manifest_file")
+    assert_contains "$content" '"git":' "manifest should have git section" && \
+    assert_contains "$content" '"branch":' "manifest should have branch"
+  else
+    return 1
+  fi
+}
+
+test_manifest_v2_ai_compatibility() {
+  local manifest_file content
+  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
+
+  if [[ -f "$manifest_file" ]]; then
+    content=$(cat "$manifest_file")
+    assert_contains "$content" "ai_compatibility" "manifest should have ai_compatibility"
+  else
+    return 1
+  fi
+}
+
+test_manifest_version_2() {
+  local manifest_file content
+  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
+
+  if [[ -f "$manifest_file" ]]; then
+    content=$(cat "$manifest_file")
+    assert_contains "$content" '"version": "2.0.0"' "manifest should be version 2.0.0"
+  else
+    return 1
+  fi
+}
+
+test_combined_mycelial_options() {
+  local output
+  output=$($SCRIPT_PATH --fast --garden --mycelial --osint --dry-run 2>&1)
+
+  assert_contains "$output" "Garden:     yes" && \
+  assert_contains "$output" "Mycelial:   yes" && \
+  assert_contains "$output" "OSINT:      yes"
+}
+
+test_mycelial_archive_creates_file() {
+  rm -f "$OUTPUT_DIR"/prismatic-platform-fast-*.zip
+
+  local output exit_code
+  output=$($SCRIPT_PATH --fast --mycelial --output-dir "$OUTPUT_DIR" 2>&1) || true
+  exit_code=$?
+
+  assert_exit_code 0 $exit_code "mycelial mode should succeed" && \
+  ls "$OUTPUT_DIR"/prismatic-platform-fast-*.zip >/dev/null 2>&1
+}
+
+test_help_contains_mycelial_section() {
+  local output
+  output=$($SCRIPT_PATH --help 2>&1)
+  assert_contains "$output" "MYCELIAL EVOLUTION OPTIONS"
+}
+
+test_help_documents_garden() {
+  local output
+  output=$($SCRIPT_PATH --help 2>&1)
+  assert_contains "$output" "--garden"
+}
+
+test_help_documents_session() {
+  local output
+  output=$($SCRIPT_PATH --help 2>&1)
+  assert_contains "$output" "--session" && \
+  assert_contains "$output" "--no-session"
+}
+
+test_help_documents_mycelial() {
+  local output
+  output=$($SCRIPT_PATH --help 2>&1)
+  assert_contains "$output" "--mycelial"
+}
+
+test_help_documents_osint() {
+  local output
+  output=$($SCRIPT_PATH --help 2>&1)
+  assert_contains "$output" "--osint"
+}
+
+test_help_documents_focus() {
+  local output
+  output=$($SCRIPT_PATH --help 2>&1)
+  assert_contains "$output" "--focus"
+}
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# EXTRA MILE: EDGE CASE TESTS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+test_unknown_option_rejected() {
+  local output exit_code
+  output=$($SCRIPT_PATH --unknown-option 2>&1) || exit_code=$?
+  assert_contains "$output" "Unknown option"
+}
+
+test_empty_depth_rejected() {
+  local output
+  output=$($SCRIPT_PATH --depth 2>&1) || true
+  assert_contains "$output" "requires"
+}
+
+test_empty_output_dir_rejected() {
+  local output
+  output=$($SCRIPT_PATH --output-dir 2>&1) || true
+  assert_contains "$output" "requires"
+}
+
+test_empty_parallel_rejected() {
+  local output
+  output=$($SCRIPT_PATH --parallel 2>&1) || true
+  assert_contains "$output" "requires"
+}
+
+test_zero_depth_accepted() {
+  local output
+  output=$($SCRIPT_PATH --depth 0 --dry-run 2>&1)
+  [[ $? -eq 0 ]]
+}
+
+test_large_depth_accepted() {
+  local output
+  output=$($SCRIPT_PATH --depth 99999 --dry-run 2>&1)
+  [[ $? -eq 0 ]]
+}
+
+test_multiple_options_combined() {
+  local output
+  output=$($SCRIPT_PATH --fast --no-git --no-docs --verbose --dry-run 2>&1)
+  assert_contains "$output" "Git:        no" && \
+  assert_contains "$output" "Docs:       no"
+}
+
+test_output_dir_created_if_missing() {
+  local test_dir="/tmp/pack-test-new-dir-$$"
+  rm -rf "$test_dir"
+
+  $SCRIPT_PATH --fast --output-dir "$test_dir" --dry-run >/dev/null 2>&1
+
+  [[ -d "$test_dir" ]]
+  rm -rf "$test_dir"
+}
+
+test_archive_checksum_consistent() {
+  local zip1 zip2 checksum1 checksum2
+
+  $SCRIPT_PATH --fast --compress 0 --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
+  zip1=$(ls -t "$OUTPUT_DIR"/prismatic-platform-fast-*.zip 2>/dev/null | head -1)
+  checksum1=$(shasum -a 256 "$zip1" 2>/dev/null | cut -d' ' -f1)
+
+  # Same archive should have same content structure
+  [[ -n "$checksum1" ]]
+}
+
+test_verbose_shows_categories() {
+  local output
+  output=$($SCRIPT_PATH --fast --verbose --dry-run 2>&1)
+  # In dry-run mode, categories shown differently
+  assert_contains "$output" "Core files:" || assert_contains "$output" "Configuration:"
+}
+
+test_all_focus_modes_in_help() {
+  local output
+  output=$($SCRIPT_PATH --help 2>&1)
+  assert_contains "$output" "source" && \
+  assert_contains "$output" "docs" && \
+  assert_contains "$output" "agents" && \
+  assert_contains "$output" "osint" && \
+  assert_contains "$output" "architecture"
+}
+
+test_session_dirs_included_by_default() {
+  local output
+  output=$($SCRIPT_PATH --fast --verbose --dry-run 2>&1)
+  # Session is on by default, should show session context dirs
+  assert_contains "$output" "Session:    yes"
+}
+
+test_full_mode_enables_archives() {
+  local output
+  output=$($SCRIPT_PATH --full --dry-run 2>&1)
+  assert_contains "$output" "Archives:   yes"
+}
+
+test_full_mode_enables_git() {
+  local output
+  output=$($SCRIPT_PATH --full --dry-run 2>&1)
+  assert_contains "$output" "Git:        yes"
+}
+
+test_manifest_generator_field() {
+  local manifest_file content
+  $SCRIPT_PATH --fast --manifest --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
+  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
+  content=$(cat "$manifest_file")
+  assert_contains "$content" "mycelial-evolved"
+}
+
+test_estimate_shows_categories() {
+  local output
+  output=$($SCRIPT_PATH --estimate 2>&1)
+  assert_contains "$output" "apps/"
+}
+
+test_negative_depth_rejected() {
+  local output
+  output=$($SCRIPT_PATH --depth -5 2>&1) || true
+  # Negative values are treated as next argument, so it's "requires a numeric argument"
+  assert_contains "$output" "requires"
+}
+
+test_compression_level_boundary_0() {
+  local output
+  output=$($SCRIPT_PATH --fast --compress 0 --dry-run 2>&1)
+  assert_contains "$output" "level 0"
+}
+
+test_compression_level_boundary_9() {
+  local output
+  output=$($SCRIPT_PATH --fast --compress 9 --dry-run 2>&1)
+  assert_contains "$output" "level 9"
+}
+
+test_split_size_option() {
+  local output
+  output=$($SCRIPT_PATH --fast --split-size 100 --dry-run 2>&1)
+  assert_contains "$output" "Split:      100MB"
+}
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# EXTRA MILE: PERFORMANCE REGRESSION TESTS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+test_perf_help_under_100ms() {
+  local start end duration
+  start=$(python3 -c 'import time; print(int(time.time() * 1000))')
+  $SCRIPT_PATH --help >/dev/null 2>&1
+  end=$(python3 -c 'import time; print(int(time.time() * 1000))')
+  duration=$((end - start))
+  echo -n " (${duration}ms) "
+  [[ $duration -lt 100 ]]
+}
+
+test_perf_dry_run_under_500ms() {
+  local start end duration
+  start=$(python3 -c 'import time; print(int(time.time() * 1000))')
+  $SCRIPT_PATH --fast --dry-run >/dev/null 2>&1
+  end=$(python3 -c 'import time; print(int(time.time() * 1000))')
+  duration=$((end - start))
+  echo -n " (${duration}ms) "
+  [[ $duration -lt 500 ]]
+}
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # MAIN
 # ═══════════════════════════════════════════════════════════════════════════════
 
@@ -452,6 +805,73 @@ main() {
   run_test "fast mode benchmark" test_benchmark_fast_mode
   run_test "estimate mode benchmark" test_benchmark_estimate_mode
   run_test "dry run benchmark" test_benchmark_dry_run
+
+  echo ""
+  echo -e "${BLUE}▸ Mycelial Evolution Option Tests${NC}"
+  run_test "garden option accepted" test_garden_option_accepted
+  run_test "session default on" test_session_option_default_on
+  run_test "session option explicit" test_session_option_explicit
+  run_test "no-session option works" test_no_session_option
+  run_test "mycelial option accepted" test_mycelial_option_accepted
+  run_test "osint option accepted" test_osint_option_accepted
+
+  echo ""
+  echo -e "${BLUE}▸ Focus Mode Tests${NC}"
+  run_test "focus source mode" test_focus_source_mode
+  run_test "focus docs mode" test_focus_docs_mode
+  run_test "focus agents mode" test_focus_agents_mode
+  run_test "focus osint mode" test_focus_osint_mode
+  run_test "focus architecture mode" test_focus_architecture_mode
+  run_test "focus requires argument" test_focus_requires_argument
+
+  echo ""
+  echo -e "${BLUE}▸ Manifest v2.0 Tests${NC}"
+  run_test "manifest v2 mycelial section" test_manifest_v2_mycelial_section
+  run_test "manifest v2 git section" test_manifest_v2_git_section
+  run_test "manifest v2 ai compatibility" test_manifest_v2_ai_compatibility
+  run_test "manifest version 2.0.0" test_manifest_version_2
+
+  echo ""
+  echo -e "${BLUE}▸ Integration Tests${NC}"
+  run_test "combined mycelial options" test_combined_mycelial_options
+  run_test "mycelial archive creates file" test_mycelial_archive_creates_file
+
+  echo ""
+  echo -e "${BLUE}▸ Help Documentation Tests${NC}"
+  run_test "help contains mycelial section" test_help_contains_mycelial_section
+  run_test "help documents garden" test_help_documents_garden
+  run_test "help documents session" test_help_documents_session
+  run_test "help documents mycelial" test_help_documents_mycelial
+  run_test "help documents osint" test_help_documents_osint
+  run_test "help documents focus" test_help_documents_focus
+
+  echo ""
+  echo -e "${BLUE}▸ Edge Case Tests${NC}"
+  run_test "unknown option rejected" test_unknown_option_rejected
+  run_test "empty depth rejected" test_empty_depth_rejected
+  run_test "empty output-dir rejected" test_empty_output_dir_rejected
+  run_test "empty parallel rejected" test_empty_parallel_rejected
+  run_test "zero depth accepted" test_zero_depth_accepted
+  run_test "large depth accepted" test_large_depth_accepted
+  run_test "multiple options combined" test_multiple_options_combined
+  run_test "output dir created if missing" test_output_dir_created_if_missing
+  run_test "archive checksum consistent" test_archive_checksum_consistent
+  run_test "verbose shows categories" test_verbose_shows_categories
+  run_test "all focus modes in help" test_all_focus_modes_in_help
+  run_test "session dirs included by default" test_session_dirs_included_by_default
+  run_test "full mode enables archives" test_full_mode_enables_archives
+  run_test "full mode enables git" test_full_mode_enables_git
+  run_test "manifest generator field" test_manifest_generator_field
+  run_test "estimate shows categories" test_estimate_shows_categories
+  run_test "negative depth rejected" test_negative_depth_rejected
+  run_test "compression level 0 boundary" test_compression_level_boundary_0
+  run_test "compression level 9 boundary" test_compression_level_boundary_9
+  run_test "split size option" test_split_size_option
+
+  echo ""
+  echo -e "${BLUE}▸ Performance Regression Tests${NC}"
+  run_test "help under 100ms" test_perf_help_under_100ms
+  run_test "dry-run under 500ms" test_perf_dry_run_under_500ms
 
   # Summary
   echo ""

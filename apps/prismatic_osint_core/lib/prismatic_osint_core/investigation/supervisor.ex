@@ -214,7 +214,12 @@ defmodule PrismaticOsintCore.Investigation.Supervisor do
       id: investigation_id,
       start:
         {Orchestrator, :start_link,
-         [[name: {:via, Registry, {@registry_name, investigation_id}}, investigation: investigation]]},
+         [
+           [
+             name: {:via, Registry, {@registry_name, investigation_id}},
+             investigation: investigation
+           ]
+         ]},
       type: :worker,
       restart: :temporary
     }

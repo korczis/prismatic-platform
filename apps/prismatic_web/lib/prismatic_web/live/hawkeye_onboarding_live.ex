@@ -14,13 +14,16 @@ defmodule PrismaticWeb.HawkeyeOnboardingLive do
     user = socket.assigns.current_user
 
     # Get or create onboarding state
-    onboarding = case Repo.get_by(OnboardingState, user_id: user.id) do
-      nil ->
-        %OnboardingState{}
-        |> Ecto.Changeset.change(user_id: user.id)
-        |> Repo.insert!()
-      existing -> existing
-    end
+    onboarding =
+      case Repo.get_by(OnboardingState, user_id: user.id) do
+        nil ->
+          %OnboardingState{}
+          |> Ecto.Changeset.change(user_id: user.id)
+          |> Repo.insert!()
+
+        existing ->
+          existing
+      end
 
     {:ok,
      socket
@@ -36,13 +39,14 @@ defmodule PrismaticWeb.HawkeyeOnboardingLive do
     step = socket.assigns.current_step
     onboarding = socket.assigns.onboarding
 
-    changeset = case step do
-      1 -> OnboardingState.step1_changeset(onboarding, params)
-      2 -> OnboardingState.step2_changeset(onboarding, params)
-      3 -> OnboardingState.step3_changeset(onboarding, params)
-      4 -> OnboardingState.step4_changeset(onboarding, params)
-      5 -> OnboardingState.step5_changeset(onboarding, params)
-    end
+    changeset =
+      case step do
+        1 -> OnboardingState.step1_changeset(onboarding, params)
+        2 -> OnboardingState.step2_changeset(onboarding, params)
+        3 -> OnboardingState.step3_changeset(onboarding, params)
+        4 -> OnboardingState.step4_changeset(onboarding, params)
+        5 -> OnboardingState.step5_changeset(onboarding, params)
+      end
 
     case Repo.update(changeset) do
       {:ok, updated} ->
@@ -116,7 +120,7 @@ defmodule PrismaticWeb.HawkeyeOnboardingLive do
               type="submit"
               class="px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
             >
-              <%= if @current_step == 5, do: "Complete Setup", else: "Continue" %>
+              {if @current_step == 5, do: "Complete Setup", else: "Continue"}
             </button>
           </div>
         </.form>
@@ -131,10 +135,10 @@ defmodule PrismaticWeb.HawkeyeOnboardingLive do
     <div class="mb-8">
       <div class="flex items-center justify-between mb-2">
         <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
-          Step <%= @current_step %> of <%= @total_steps %>
+          Step {@current_step} of {@total_steps}
         </span>
         <span class="text-sm text-gray-500 dark:text-gray-400">
-          <%= round(@current_step / @total_steps * 100) %>% Complete
+          {round(@current_step / @total_steps * 100)}% Complete
         </span>
       </div>
 
@@ -157,14 +161,19 @@ defmodule PrismaticWeb.HawkeyeOnboardingLive do
             ]}>
               <%= if step < @current_step do %>
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  >
+                  </path>
                 </svg>
               <% else %>
-                <%= step %>
+                {step}
               <% end %>
             </div>
             <span class="mt-2 text-xs text-gray-600 dark:text-gray-400">
-              <%= step_name(step) %>
+              {step_name(step)}
             </span>
           </div>
         <% end %>
@@ -198,14 +207,18 @@ defmodule PrismaticWeb.HawkeyeOnboardingLive do
         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
           Company Size
         </label>
-        <.input field={@form[:company_size]} type="select" options={[
-          {"Select size", ""},
-          {"1-10 employees", "1-10"},
-          {"11-50 employees", "11-50"},
-          {"51-200 employees", "51-200"},
-          {"201-500 employees", "201-500"},
-          {"500+ employees", "500+"}
-        ]} />
+        <.input
+          field={@form[:company_size]}
+          type="select"
+          options={[
+            {"Select size", ""},
+            {"1-10 employees", "1-10"},
+            {"11-50 employees", "11-50"},
+            {"51-200 employees", "51-200"},
+            {"201-500 employees", "201-500"},
+            {"500+ employees", "500+"}
+          ]}
+        />
       </div>
 
       <div>
@@ -335,18 +348,18 @@ defmodule PrismaticWeb.HawkeyeOnboardingLive do
         <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
           <h4 class="font-medium text-gray-900 dark:text-white mb-2">Company</h4>
           <p class="text-sm text-gray-600 dark:text-gray-400">
-            <%= @onboarding.company_name || "Not provided" %>
-            <%= if @onboarding.company_size, do: " • #{@onboarding.company_size}" %>
+            {@onboarding.company_name || "Not provided"}
+            {if @onboarding.company_size, do: " • #{@onboarding.company_size}"}
           </p>
         </div>
 
         <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
           <h4 class="font-medium text-gray-900 dark:text-white mb-2">Website</h4>
           <p class="text-sm text-gray-600 dark:text-gray-400">
-            <%= @onboarding.website_url || "Not provided" %>
+            {@onboarding.website_url || "Not provided"}
           </p>
           <p class="text-sm text-gray-500 dark:text-gray-500 mt-1">
-            Tracking script: <%= if @onboarding.tracking_script_installed, do: "✓ Installed", else: "Not installed" %>
+            Tracking script: {if @onboarding.tracking_script_installed, do: "✓ Installed", else: "Not installed"}
           </p>
         </div>
 

@@ -62,7 +62,6 @@ defmodule PrismaticMonteCarlo.Distributions.Binomial do
 
   use PrismaticMonteCarlo.Distributions.Base
 
-
   @typedoc "Binomial distribution struct"
   @type t :: %__MODULE__{n: non_neg_integer(), p: float()}
 
@@ -201,10 +200,13 @@ defmodule PrismaticMonteCarlo.Distributions.Binomial do
   """
   @spec pmf(t(), integer()) :: float()
   def pmf(%__MODULE__{n: n}, k) when k < 0 or k > n, do: 0.0
+
   def pmf(%__MODULE__{n: n, p: p}, k) when is_integer(k) do
     # Use log-space for numerical stability
-    log_pmf = log_binomial_coeff(n, k) + k * :math.log(p + 1.0e-300) +
-              (n - k) * :math.log(1 - p + 1.0e-300)
+    log_pmf =
+      log_binomial_coeff(n, k) + k * :math.log(p + 1.0e-300) +
+        (n - k) * :math.log(1 - p + 1.0e-300)
+
     :math.exp(log_pmf)
   end
 
@@ -240,6 +242,7 @@ defmodule PrismaticMonteCarlo.Distributions.Binomial do
   @spec cdf(t(), number()) :: float()
   def cdf(%__MODULE__{}, x) when x < 0, do: 0.0
   def cdf(%__MODULE__{n: n}, x) when x >= n, do: 1.0
+
   def cdf(%__MODULE__{n: n, p: p}, x) do
     k = floor(x)
     # Sum PMF values
@@ -274,13 +277,16 @@ defmodule PrismaticMonteCarlo.Distributions.Binomial do
   @spec quantile(t(), float()) :: non_neg_integer()
   def quantile(%__MODULE__{}, prob) when prob <= 0, do: 0
   def quantile(%__MODULE__{n: n}, prob) when prob >= 1, do: n
+
   def quantile(%__MODULE__{n: n, p: p}, prob) do
     find_quantile(%__MODULE__{n: n, p: p}, prob, 0, 0.0)
   end
 
   defp find_quantile(%__MODULE__{n: n}, _prob, k, _cumulative) when k > n, do: n
+
   defp find_quantile(%__MODULE__{n: _n, p: _p} = dist, prob, k, cumulative) do
     new_cumulative = cumulative + pmf(dist, k)
+
     if new_cumulative >= prob do
       k
     else
@@ -369,6 +375,7 @@ defmodule PrismaticMonteCarlo.Distributions.Binomial do
   @spec skewness(t()) :: float()
   def skewness(%__MODULE__{n: 0}), do: 0.0
   def skewness(%__MODULE__{p: p}) when p == 0 or p == 1, do: :infinity
+
   def skewness(%__MODULE__{n: n, p: p}) do
     (1.0 - 2.0 * p) / :math.sqrt(n * p * (1.0 - p))
   end
@@ -394,6 +401,7 @@ defmodule PrismaticMonteCarlo.Distributions.Binomial do
   @spec kurtosis(t()) :: float()
   def kurtosis(%__MODULE__{n: 0}), do: 0.0
   def kurtosis(%__MODULE__{p: p}) when p == 0 or p == 1, do: :infinity
+
   def kurtosis(%__MODULE__{n: n, p: p}) do
     q = 1.0 - p
     (1.0 - 6.0 * p * q) / (n * p * q)
@@ -424,6 +432,7 @@ defmodule PrismaticMonteCarlo.Distributions.Binomial do
   @impl true
   @spec mode(t()) :: non_neg_integer()
   def mode(%__MODULE__{n: 0}), do: 0
+
   def mode(%__MODULE__{n: n, p: p}) do
     floor((n + 1) * p)
   end
@@ -449,11 +458,13 @@ defmodule PrismaticMonteCarlo.Distributions.Binomial do
   @spec entropy(t()) :: float()
   def entropy(%__MODULE__{n: 0}), do: 0.0
   def entropy(%__MODULE__{p: p}) when p == 0 or p == 1, do: 0.0
+
   def entropy(%__MODULE__{n: n, p: p}) do
     # Exact calculation for small n
     if n <= 20 do
       Enum.reduce(0..n, 0.0, fn k, acc ->
         prob = pmf(%__MODULE__{n: n, p: p}, k)
+
         if prob > 0 do
           acc - prob * :math.log(prob)
         else
@@ -511,8 +522,10 @@ defmodule PrismaticMonteCarlo.Distributions.Binomial do
     cond do
       not is_integer(n) or n < 0 ->
         {:error, "n must be a non-negative integer, got #{inspect(n)}"}
+
       not is_number(p) or p < 0 or p > 1 ->
         {:error, "p must be in [0, 1], got #{inspect(p)}"}
+
       true ->
         :ok
     end
@@ -524,6 +537,7 @@ defmodule PrismaticMonteCarlo.Distributions.Binomial do
 
   # Log of binomial coefficient using log-gamma for numerical stability
   defp log_binomial_coeff(n, k) when k < 0 or k > n, do: :neg_infinity
+
   defp log_binomial_coeff(n, k) do
     lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1)
   end

@@ -168,7 +168,8 @@ defmodule Prismatic.Investigations.AgentFailureHandler do
       # info.message contains human-readable message
       # info.tried contains list of agents attempted
   """
-  @spec execute_with_fallback(agent_id(), execution_args(), execution_opts()) :: execution_result()
+  @spec execute_with_fallback(agent_id(), execution_args(), execution_opts()) ::
+          execution_result()
   def execute_with_fallback(agent, args, opts \\ []) do
     agent_atom = normalize_agent_id(agent)
     fallback_agents = Keyword.get(opts, :fallbacks, get_fallbacks(agent_atom))
@@ -477,12 +478,14 @@ defmodule Prismatic.Investigations.AgentFailureHandler do
 
         # Use Task.async/await pattern for non-blocking delay (avoids blocking calls)
         # This allows the BEAM scheduler to handle other processes during backoff
-        delay_task = Task.async(fn ->
-          receive do
-          after
-            backoff -> :backoff_complete
-          end
-        end)
+        delay_task =
+          Task.async(fn ->
+            receive do
+            after
+              backoff -> :backoff_complete
+            end
+          end)
+
         Task.await(delay_task, backoff + 1000)
 
         emit_retry_telemetry(agent, retries - 1, context)
@@ -510,7 +513,11 @@ defmodule Prismatic.Investigations.AgentFailureHandler do
 
           {:error, :agent_not_found} ->
             # Fall back to mock agent for testing
-            mock_result = Prismatic.Investigations.MockAgents.generate_response(agent, args.identifier, delay_ms: 0)
+            mock_result =
+              Prismatic.Investigations.MockAgents.generate_response(agent, args.identifier,
+                delay_ms: 0
+              )
+
             {:ok, mock_result}
 
           {:error, reason} ->

@@ -1066,8 +1066,7 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
     differences =
       if original.session.id != replayed.session.id do
         [
-          {:session_id_mismatch,
-           %{original: original.session.id, replayed: replayed.session.id}}
+          {:session_id_mismatch, %{original: original.session.id, replayed: replayed.session.id}}
           | differences
         ]
       else
@@ -1145,7 +1144,10 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
 
     diffs =
       if orig_job.id != repl_job.id do
-        [{:job_id_mismatch, %{index: index, original: orig_job.id, replayed: repl_job.id}} | diffs]
+        [
+          {:job_id_mismatch, %{index: index, original: orig_job.id, replayed: repl_job.id}}
+          | diffs
+        ]
       else
         diffs
       end
@@ -1154,7 +1156,12 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
       if orig_job.status != repl_job.status do
         [
           {:job_status_mismatch,
-           %{index: index, job_id: orig_job.id, original: orig_job.status, replayed: repl_job.status}}
+           %{
+             index: index,
+             job_id: orig_job.id,
+             original: orig_job.status,
+             replayed: repl_job.status
+           }}
           | diffs
         ]
       else

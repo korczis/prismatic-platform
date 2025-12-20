@@ -178,13 +178,14 @@ defmodule Prismatic.LLM.RouterV2.Genome do
     genes =
       @gene_definitions
       |> Enum.map(fn {name, def} ->
-        {name, %{
-          value: def.default,
-          bounds: def.bounds,
-          mutation_rate: def.mutation_rate,
-          type: def.type,
-          domain: def.domain
-        }}
+        {name,
+         %{
+           value: def.default,
+           bounds: def.bounds,
+           mutation_rate: def.mutation_rate,
+           type: def.type,
+           domain: def.domain
+         }}
       end)
       |> Enum.into(%{})
 
@@ -216,13 +217,14 @@ defmodule Prismatic.LLM.RouterV2.Genome do
         value = Map.get(config, name, def.default)
         clamped_value = clamp_to_bounds(value, def.bounds, def.type)
 
-        {name, %{
-          value: clamped_value,
-          bounds: def.bounds,
-          mutation_rate: def.mutation_rate,
-          type: def.type,
-          domain: def.domain
-        }}
+        {name,
+         %{
+           value: clamped_value,
+           bounds: def.bounds,
+           mutation_rate: def.mutation_rate,
+           type: def.type,
+           domain: def.domain
+         }}
       end)
       |> Enum.into(%{})
 
@@ -272,7 +274,8 @@ defmodule Prismatic.LLM.RouterV2.Genome do
       {:ok, updated} = Genome.set_gene_value(genome, :threshold, 0.15)
       {:error, :out_of_bounds} = Genome.set_gene_value(genome, :threshold, 0.50)
   """
-  @spec set_gene_value(t(), atom(), number()) :: {:ok, t()} | {:error, :out_of_bounds | :unknown_gene}
+  @spec set_gene_value(t(), atom(), number()) ::
+          {:ok, t()} | {:error, :out_of_bounds | :unknown_gene}
   def set_gene_value(%Genome{genes: genes} = genome, gene_name, value) do
     case Map.get(genes, gene_name) do
       nil ->
@@ -363,6 +366,7 @@ defmodule Prismatic.LLM.RouterV2.Genome do
     repaired_genes =
       if repaired_genes.cooldown_min.value >= repaired_genes.cooldown_max.value do
         mid = (repaired_genes.cooldown_min.value + repaired_genes.cooldown_max.value) / 2
+
         repaired_genes
         |> put_in([:cooldown_min, :value], round(mid - 100))
         |> put_in([:cooldown_max, :value], round(mid + 100))
@@ -387,10 +391,11 @@ defmodule Prismatic.LLM.RouterV2.Genome do
   """
   @spec next_generation(t()) :: t()
   def next_generation(%Genome{} = genome) do
-    %{genome |
-      generation: genome.generation + 1,
-      fitness: 0.0,
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    %{
+      genome
+      | generation: genome.generation + 1,
+        fitness: 0.0,
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

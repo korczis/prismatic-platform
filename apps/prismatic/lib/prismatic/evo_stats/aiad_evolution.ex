@@ -73,7 +73,9 @@ defmodule Prismatic.EvoStats.AIADEvolution do
   @type aiad_guide :: %{
           agents: [agent_config()],
           invocation_history: [agent_invocation()],
-          performance_metrics: %{agent_type() => %{success_rate: float(), avg_improvement: float()}},
+          performance_metrics: %{
+            agent_type() => %{success_rate: float(), avg_improvement: float()}
+          },
           config: aiad_config()
         }
 
@@ -146,7 +148,8 @@ defmodule Prismatic.EvoStats.AIADEvolution do
           state = %{state | generation: gen}
 
           # Get agent recommendations for this generation
-          {recommendations, guide_with_invocations} = get_generation_recommendations(guide_acc, state)
+          {recommendations, guide_with_invocations} =
+            get_generation_recommendations(guide_acc, state)
 
           # Apply recommendations to evolution parameters
           adjusted_params = apply_recommendations(state, recommendations, opts)
@@ -158,7 +161,13 @@ defmodule Prismatic.EvoStats.AIADEvolution do
           updated_state = update_evolution_state(state, new_population, fitness_fn)
 
           # Update guide with outcomes
-          guide_with_feedback = update_guide_with_outcomes(guide_with_invocations, state, updated_state, recommendations)
+          guide_with_feedback =
+            update_guide_with_outcomes(
+              guide_with_invocations,
+              state,
+              updated_state,
+              recommendations
+            )
 
           {updated_state, guide_with_feedback}
         end)
@@ -174,7 +183,8 @@ defmodule Prismatic.EvoStats.AIADEvolution do
   @doc """
   Gets recommendations from active agents for the current evolution state.
   """
-  @spec get_recommendations(aiad_guide(), evolution_state()) :: {[agent_recommendation()], aiad_guide()}
+  @spec get_recommendations(aiad_guide(), evolution_state()) ::
+          {[agent_recommendation()], aiad_guide()}
   def get_recommendations(guide, state) do
     active_agents = select_active_agents(guide, state)
 
@@ -203,8 +213,10 @@ defmodule Prismatic.EvoStats.AIADEvolution do
         learning_rate = guide.config.learning_rate
 
         updated = %{
-          success_rate: current.success_rate * (1 - learning_rate) + (if success, do: learning_rate, else: 0),
-          avg_improvement: current.avg_improvement * (1 - learning_rate) + improvement_delta * learning_rate
+          success_rate:
+            current.success_rate * (1 - learning_rate) + if(success, do: learning_rate, else: 0),
+          avg_improvement:
+            current.avg_improvement * (1 - learning_rate) + improvement_delta * learning_rate
         }
 
         Map.put(metrics, agent_type, updated)
@@ -232,7 +244,8 @@ defmodule Prismatic.EvoStats.AIADEvolution do
             immigration_rate: 0.1
           },
           confidence: 0.8,
-          reasoning: "Low population diversity (#{Float.round(analysis.diversity, 3)}) requires increased variation"
+          reasoning:
+            "Low population diversity (#{Float.round(analysis.diversity, 3)}) requires increased variation"
         }
       else
         nil
@@ -244,7 +257,8 @@ defmodule Prismatic.EvoStats.AIADEvolution do
       input_state: analysis,
       recommendation: recommendation,
       outcome: if(recommendation, do: :success, else: :neutral),
-      improvement_delta: 0.0  # Will be updated later
+      # Will be updated later
+      improvement_delta: 0.0
     }
 
     {recommendation, invocation}
@@ -266,7 +280,8 @@ defmodule Prismatic.EvoStats.AIADEvolution do
               mc_iterations: 2000
             },
             confidence: 0.9,
-            reasoning: "Breaking #{convergence_analysis.stagnation_count}-generation stagnation with increased exploration"
+            reasoning:
+              "Breaking #{convergence_analysis.stagnation_count}-generation stagnation with increased exploration"
           }
 
         convergence_analysis.improvement_rate > 0.1 ->
@@ -280,7 +295,8 @@ defmodule Prismatic.EvoStats.AIADEvolution do
               elitism: max(5, trunc(length(state.population.individuals || []) * 0.1))
             },
             confidence: 0.7,
-            reasoning: "High improvement rate (#{Float.round(convergence_analysis.improvement_rate, 3)}) - focusing on exploitation"
+            reasoning:
+              "High improvement rate (#{Float.round(convergence_analysis.improvement_rate, 3)}) - focusing on exploitation"
           }
 
         true ->
@@ -430,7 +446,8 @@ defmodule Prismatic.EvoStats.AIADEvolution do
             rollback_threshold: 0.05
           },
           confidence: strategy_analysis.confidence,
-          reasoning: "Current strategy effectiveness: #{Float.round(strategy_analysis.current_effectiveness, 3)} - switching to #{strategy_analysis.recommended_strategy}"
+          reasoning:
+            "Current strategy effectiveness: #{Float.round(strategy_analysis.current_effectiveness, 3)} - switching to #{strategy_analysis.recommended_strategy}"
         }
       else
         nil
@@ -478,7 +495,8 @@ defmodule Prismatic.EvoStats.AIADEvolution do
                 scaling_strategy: :gradual
               },
               confidence: 0.8,
-              reasoning: "Population size #{performance_analysis.current_population_size} suboptimal - targeting #{performance_analysis.optimal_population_size}"
+              reasoning:
+                "Population size #{performance_analysis.current_population_size} suboptimal - targeting #{performance_analysis.optimal_population_size}"
             }
 
           _ ->
@@ -502,7 +520,14 @@ defmodule Prismatic.EvoStats.AIADEvolution do
 
   defp invoke_agent(config, state, _guide) do
     Logger.warning("[AIADEvolution] Unknown agent type: #{config.type}")
-    {nil, %{agent: config.type, generation: state.generation, outcome: :failure, improvement_delta: 0.0}}
+
+    {nil,
+     %{
+       agent: config.type,
+       generation: state.generation,
+       outcome: :failure,
+       improvement_delta: 0.0
+     }}
   end
 
   # =============================================================================
@@ -521,7 +546,8 @@ defmodule Prismatic.EvoStats.AIADEvolution do
       fitness_trend: fitness_trend,
       population_size: length(population.individuals || []),
       avg_fitness: if(Enum.empty?(fitness_history), do: 0.0, else: List.first(fitness_history)),
-      current_mutation_rate: 0.1  # Would be extracted from actual state
+      # Would be extracted from actual state
+      current_mutation_rate: 0.1
     }
   end
 
@@ -559,10 +585,17 @@ defmodule Prismatic.EvoStats.AIADEvolution do
 
     primary_cause =
       cond do
-        calculate_population_diversity(state.population) < 0.1 -> :premature_convergence
-        length(Enum.filter(recent_improvements, fn imp -> imp < 0 end)) > 5 -> :local_optima
-        Enum.sum(recent_improvements) / length(recent_improvements) < 0.0001 -> :insufficient_selection_pressure
-        true -> :unknown
+        calculate_population_diversity(state.population) < 0.1 ->
+          :premature_convergence
+
+        length(Enum.filter(recent_improvements, fn imp -> imp < 0 end)) > 5 ->
+          :local_optima
+
+        Enum.sum(recent_improvements) / length(recent_improvements) < 0.0001 ->
+          :insufficient_selection_pressure
+
+        true ->
+          :unknown
       end
 
     %{
@@ -581,8 +614,14 @@ defmodule Prismatic.EvoStats.AIADEvolution do
       if Enum.empty?(recent_invocations) do
         0.5
       else
-        success_rate = Enum.count(recent_invocations, fn inv -> inv.outcome == :success end) / length(recent_invocations)
-        avg_improvement = Enum.sum(Enum.map(recent_invocations, & &1.improvement_delta)) / length(recent_invocations)
+        success_rate =
+          Enum.count(recent_invocations, fn inv -> inv.outcome == :success end) /
+            length(recent_invocations)
+
+        avg_improvement =
+          Enum.sum(Enum.map(recent_invocations, & &1.improvement_delta)) /
+            length(recent_invocations)
+
         (success_rate + max(0, avg_improvement) * 10) / 2
       end
 
@@ -591,14 +630,16 @@ defmodule Prismatic.EvoStats.AIADEvolution do
     %{
       current_effectiveness: current_effectiveness,
       should_switch: should_switch,
-      recommended_strategy: if(should_switch, do: :bayesian_optimization, else: :genetic_algorithm),
+      recommended_strategy:
+        if(should_switch, do: :bayesian_optimization, else: :genetic_algorithm),
       confidence: if(should_switch, do: 0.8, else: 0.3)
     }
   end
 
   defp analyze_performance_bottlenecks(state) do
     # Mock performance analysis - would integrate with real telemetry
-    fitness_eval_time = :rand.uniform(100) + 50  # 50-150ms
+    # 50-150ms
+    fitness_eval_time = :rand.uniform(100) + 50
     population_size = length(state.population.individuals || [])
 
     bottleneck_detected = fitness_eval_time > 100 or population_size > 200
@@ -661,8 +702,9 @@ defmodule Prismatic.EvoStats.AIADEvolution do
     guide.agents
     |> Enum.filter(fn agent_config ->
       performance = Map.get(guide.performance_metrics, agent_config.type, %{success_rate: 0.5})
+
       performance.success_rate >= agent_config.activation_threshold or
-      :rand.uniform() < guide.config.exploration_rate
+        :rand.uniform() < guide.config.exploration_rate
     end)
     |> Enum.sort_by(fn agent_config ->
       performance = Map.get(guide.performance_metrics, agent_config.type, %{success_rate: 0.5})
@@ -701,18 +743,21 @@ defmodule Prismatic.EvoStats.AIADEvolution do
     best_fitness = if Enum.empty?(fitnesses), do: 0.0, else: Enum.max(fitnesses)
     diversity = calculate_population_diversity(new_population)
 
-    %{state |
-      population: new_population,
-      fitness_history: [best_fitness | state.fitness_history],
-      diversity_history: [diversity | state.diversity_history],
-      convergence_state: Convergence.add_generation(state.convergence_state, %{
-        generation: state.generation,
-        best_fitness: best_fitness,
-        avg_fitness: if(Enum.empty?(fitnesses), do: 0.0, else: Enum.sum(fitnesses) / length(fitnesses)),
-        diversity: diversity,
-        evaluation_count: length(fitnesses),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      })
+    %{
+      state
+      | population: new_population,
+        fitness_history: [best_fitness | state.fitness_history],
+        diversity_history: [diversity | state.diversity_history],
+        convergence_state:
+          Convergence.add_generation(state.convergence_state, %{
+            generation: state.generation,
+            best_fitness: best_fitness,
+            avg_fitness:
+              if(Enum.empty?(fitnesses), do: 0.0, else: Enum.sum(fitnesses) / length(fitnesses)),
+            diversity: diversity,
+            evaluation_count: length(fitnesses),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          })
     }
   end
 
@@ -726,9 +771,10 @@ defmodule Prismatic.EvoStats.AIADEvolution do
     updated_invocations =
       Enum.map(guide.invocation_history, fn invocation ->
         if invocation.generation == new_state.generation do
-          %{invocation |
-            outcome: if(improvement_delta > 0, do: :success, else: :neutral),
-            improvement_delta: improvement_delta
+          %{
+            invocation
+            | outcome: if(improvement_delta > 0, do: :success, else: :neutral),
+              improvement_delta: improvement_delta
           }
         else
           invocation
@@ -743,24 +789,25 @@ defmodule Prismatic.EvoStats.AIADEvolution do
         learning_rate = guide.config.learning_rate
 
         success = improvement_delta > 0.001
+
         updated = %{
-          success_rate: current.success_rate * (1 - learning_rate) + (if success, do: learning_rate, else: 0),
-          avg_improvement: current.avg_improvement * (1 - learning_rate) + improvement_delta * learning_rate
+          success_rate:
+            current.success_rate * (1 - learning_rate) + if(success, do: learning_rate, else: 0),
+          avg_improvement:
+            current.avg_improvement * (1 - learning_rate) + improvement_delta * learning_rate
         }
 
         Map.put(metrics, agent_type, updated)
       end)
 
-    %{guide |
-      invocation_history: updated_invocations,
-      performance_metrics: updated_metrics
-    }
+    %{guide | invocation_history: updated_invocations, performance_metrics: updated_metrics}
   end
 
   # Calculation helpers
   defp calculate_population_diversity(population) do
     individuals = population.individuals || []
-    if length(individuals) < 2, do: 1.0, else: 0.5 + :rand.uniform() * 0.5  # Mock
+    # Mock
+    if length(individuals) < 2, do: 1.0, else: 0.5 + :rand.uniform() * 0.5
   end
 
   defp calculate_fitness_trend(fitness_history) do
@@ -791,7 +838,8 @@ defmodule Prismatic.EvoStats.AIADEvolution do
   end
 
   defp calculate_genetic_diversity(individuals) do
-    if length(individuals) < 2, do: 1.0, else: :rand.uniform()  # Mock
+    # Mock
+    if length(individuals) < 2, do: 1.0, else: :rand.uniform()
   end
 
   defp calculate_fitness_variance(individuals) do
@@ -801,7 +849,10 @@ defmodule Prismatic.EvoStats.AIADEvolution do
       0.0
     else
       mean = Enum.sum(fitnesses) / length(fitnesses)
-      variance = Enum.sum(Enum.map(fitnesses, fn f -> (f - mean) * (f - mean) end)) / length(fitnesses)
+
+      variance =
+        Enum.sum(Enum.map(fitnesses, fn f -> (f - mean) * (f - mean) end)) / length(fitnesses)
+
       variance
     end
   end

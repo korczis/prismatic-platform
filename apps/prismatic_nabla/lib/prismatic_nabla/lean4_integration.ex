@@ -563,7 +563,10 @@ defmodule PrismaticNabla.Lean4Integration do
              }}
 
           {:error, reason} ->
-            Logger.warning("Lean4 formal verification failed: #{inspect(reason)}, falling back to heuristic")
+            Logger.warning(
+              "Lean4 formal verification failed: #{inspect(reason)}, falling back to heuristic"
+            )
+
             verify_conclusion_heuristic(conclusion, opts)
         end
       rescue

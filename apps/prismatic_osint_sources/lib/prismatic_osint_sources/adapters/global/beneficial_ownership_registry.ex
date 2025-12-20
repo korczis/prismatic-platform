@@ -189,7 +189,8 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
               title: "#{result.person_name} @ #{result.company_name}",
               source: @source_name,
               url: build_register_url(result.jurisdiction, result.company_identifier),
-              snippet: "#{result.ownership_percentage || "?"}% ownership - #{result.jurisdiction}",
+              snippet:
+                "#{result.ownership_percentage || "?"}% ownership - #{result.jurisdiction}",
               confidence: result.match_score,
               metadata: result
             }
@@ -479,7 +480,9 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
 
   defp get_uk_psc(company_number, _include_historical) do
     # UK PSC register via Companies House API
-    url = "https://api.company-information.service.gov.uk/company/#{company_number}/persons-with-significant-control"
+    url =
+      "https://api.company-information.service.gov.uk/company/#{company_number}/persons-with-significant-control"
+
     api_key = System.get_env("COMPANIES_HOUSE_API_KEY")
 
     headers =
@@ -643,7 +646,14 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
   # Private - Ownership Chain Building
   # ============================================================================
 
-  defp build_ownership_tree(_jurisdiction, _company_id, owners, max_depth, _threshold, current_depth)
+  defp build_ownership_tree(
+         _jurisdiction,
+         _company_id,
+         owners,
+         max_depth,
+         _threshold,
+         current_depth
+       )
        when current_depth > max_depth do
     nodes =
       Enum.map(owners, fn owner ->
@@ -661,7 +671,14 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
     {nodes, [], true}
   end
 
-  defp build_ownership_tree(jurisdiction, _company_id, owners, _max_depth, _threshold, current_depth) do
+  defp build_ownership_tree(
+         jurisdiction,
+         _company_id,
+         owners,
+         _max_depth,
+         _threshold,
+         current_depth
+       ) do
     {nodes, ubos, incomplete} =
       Enum.reduce(owners, {[], [], false}, fn owner, {nodes_acc, ubos_acc, incomplete_acc} ->
         owner_type = determine_owner_type(owner)
@@ -737,7 +754,9 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
 
   defp calculate_tree_depth(tree) do
     case tree do
-      [] -> 0
+      [] ->
+        0
+
       nodes ->
         max_child_depth =
           nodes
@@ -826,6 +845,10 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
   defp parse_control_type(_), do: :other
 
   defp build_register_url("cz", ico), do: "https://esm.justice.cz/ias/issm/vypisSM?ico=#{ico}"
-  defp build_register_url("gb", number), do: "https://find-and-update.company-information.service.gov.uk/company/#{number}/persons-with-significant-control"
+
+  defp build_register_url("gb", number),
+    do:
+      "https://find-and-update.company-information.service.gov.uk/company/#{number}/persons-with-significant-control"
+
   defp build_register_url(jurisdiction, id), do: "https://#{jurisdiction}.ubo-register.eu/#{id}"
 end

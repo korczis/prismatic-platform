@@ -533,11 +533,14 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     co_occurrence_matrix = build_co_occurrence_matrix(intelligence)
 
     # Calculate category similarity scores
-    similarity_scores =
+    for_result =
       for cat1 <- categories, cat2 <- categories, cat1 < cat2 do
         score = calculate_category_similarity(intelligence, cat1, cat2)
         {cat1, cat2, score}
       end
+
+    similarity_scores =
+      for_result
       |> Enum.filter(fn {_, _, score} -> score > 0.1 end)
       |> Enum.sort_by(&elem(&1, 2), :desc)
       |> Enum.take(10)
@@ -550,14 +553,10 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     #{format_co_occurrence_matrix(co_occurrence_matrix, categories)}
 
     #### High-Affinity Category Pairs
-    #{Enum.map_join(similarity_scores, "\n", fn {cat1, cat2, score} ->
-      "- **#{humanize_category(cat1)} ↔ #{humanize_category(cat2)}**: #{Float.round(score * 100, 1)}% similarity"
-    end)}
+    #{Enum.map_join(similarity_scores, "\n", fn {cat1, cat2, score} -> "- **#{humanize_category(cat1)} ↔ #{humanize_category(cat2)}**: #{Float.round(score * 100, 1)}% similarity" end)}
 
     #### Category Clusters
-    #{Enum.map_join(clusters, "\n", fn {cluster_name, members} ->
-      "- **#{cluster_name}**: #{Enum.map_join(members, ", ", &humanize_category/1)}"
-    end)}
+    #{Enum.map_join(clusters, "\n", fn {cluster_name, members} -> "- **#{cluster_name}**: #{Enum.map_join(members, ", ", &humanize_category/1)}" end)}
     """
   end
 
@@ -576,7 +575,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
   end
 
   defp count_cross_references(intelligence, cat1, cat2) when cat1 == cat2 do
-    Map.get(intelligence.categories, cat1, []) |> length()
+    intelligence.categories |> Map.get(cat1, []) |> length()
   end
 
   defp count_cross_references(intelligence, cat1, cat2) do
@@ -589,10 +588,11 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     Enum.count(files1, fn file ->
       path = Map.get(file, :relative_path, "") || ""
       String.contains?(String.downcase(path), String.downcase(to_string(cat2)))
-    end) + Enum.count(files2, fn file ->
-      path = Map.get(file, :relative_path, "") || ""
-      Regex.match?(~r/#{cat2_pattern}/i, path)
-    end)
+    end) +
+      Enum.count(files2, fn file ->
+        path = Map.get(file, :relative_path, "") || ""
+        Regex.match?(~r/#{cat2_pattern}/i, path)
+      end)
   end
 
   defp calculate_category_similarity(intelligence, cat1, cat2) do
@@ -607,8 +607,8 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
       terms2 = extract_path_terms(files2)
 
       # Jaccard similarity
-      intersection = MapSet.intersection(terms1, terms2) |> MapSet.size()
-      union = MapSet.union(terms1, terms2) |> MapSet.size()
+      intersection = terms1 |> MapSet.intersection(terms2) |> MapSet.size()
+      union = terms1 |> MapSet.union(terms2) |> MapSet.size()
 
       if union == 0, do: 0.0, else: intersection / union
     end
@@ -698,23 +698,22 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
   defp format_co_occurrence_matrix(matrix, categories) do
     top_categories = Enum.take(categories, 5)
 
-    header = "| Category | " <> Enum.map_join(top_categories, " | ", &(humanize_category(&1) |> String.slice(0, 8))) <> " |"
+    header =
+      "| Category | " <>
+        Enum.map_join(top_categories, " | ", &(&1 |> humanize_category() |> String.slice(0, 8))) <> " |"
+
     separator = "|" <> String.duplicate("----------|", length(top_categories) + 1)
 
     rows =
-      top_categories
-      |> Enum.map(fn cat ->
+      Enum.map_join(top_categories, "\n", fn cat ->
         row_values =
-          top_categories
-          |> Enum.map(fn cat2 ->
+          Enum.map_join(top_categories, " | ", fn cat2 ->
             count = get_in(matrix, [cat, cat2]) || 0
             String.pad_leading(to_string(count), 8)
           end)
-          |> Enum.join(" | ")
 
-        "| #{humanize_category(cat) |> String.slice(0, 8) |> String.pad_trailing(8)} | #{row_values} |"
+        "| #{cat |> humanize_category() |> String.slice(0, 8) |> String.pad_trailing(8)} | #{row_values} |"
       end)
-      |> Enum.join("\n")
 
     "```\n#{header}\n#{separator}\n#{rows}\n```"
   end
@@ -755,14 +754,12 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     - **Specialist Units**: #{count_agents_by_tier(agents, :specialist)} agents
 
     #### Coordination Patterns Detected
-    #{Enum.map_join(patterns, "\n", fn {pattern, count} ->
-      "- **#{humanize_pattern(pattern)}**: #{count} instances"
-    end)}
+    #{Enum.map_join(patterns, "\n", fn {pattern, count} -> "- **#{humanize_pattern(pattern)}**: #{count} instances" end)}
 
     #### Communication Flow Analysis
-    - **Hub Agents** (high connectivity): #{identify_hub_agents(coordination_graph) |> Enum.take(5) |> Enum.map_join(", ", &elem(&1, 0))}
-    - **Leaf Agents** (specialized): #{identify_leaf_agents(coordination_graph) |> Enum.take(5) |> Enum.map_join(", ", &elem(&1, 0))}
-    - **Bridge Agents** (cross-domain): #{identify_bridge_agents(coordination_graph) |> Enum.take(3) |> Enum.map_join(", ", &elem(&1, 0))}
+    - **Hub Agents** (high connectivity): #{coordination_graph |> identify_hub_agents() |> Enum.take(5) |> Enum.map_join(", ", &elem(&1, 0))}
+    - **Leaf Agents** (specialized): #{coordination_graph |> identify_leaf_agents() |> Enum.take(5) |> Enum.map_join(", ", &elem(&1, 0))}
+    - **Bridge Agents** (cross-domain): #{coordination_graph |> identify_bridge_agents() |> Enum.take(3) |> Enum.map_join(", ", &elem(&1, 0))}
     """
   end
 
@@ -839,14 +836,12 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
   end
 
   defp format_hierarchy_tree(hierarchy) do
-    hierarchy
-    |> Enum.map(fn {tier, agents} ->
+    Enum.map_join(hierarchy, "\n", fn {tier, agents} ->
       tier_name = tier |> to_string() |> String.upcase()
       agent_count = length(agents)
-      sample = agents |> Enum.take(3) |> Enum.map(& &1.name) |> Enum.join(", ")
+      sample = agents |> Enum.take(3) |> Enum.map_join(", ", & &1.name)
       "#{tier_name} (#{agent_count}): #{sample}#{if agent_count > 3, do: "...", else: ""}"
     end)
-    |> Enum.join("\n")
   end
 
   defp detect_coordination_patterns(agents) do
@@ -872,7 +867,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     agents
     |> Enum.group_by(& &1.domain)
     |> Enum.count(fn {_, domain_agents} ->
-      tiers = Enum.map(domain_agents, & &1.tier) |> Enum.uniq()
+      tiers = domain_agents |> Enum.map(& &1.tier) |> Enum.uniq()
       length(tiers) >= 2
     end)
   end
@@ -922,7 +917,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
       # Has connections to agents with different prefixes (domains)
       prefixes =
         connections
-        |> Enum.map(&(String.split(&1, "-") |> List.first()))
+        |> Enum.map(&(&1 |> String.split("-") |> List.first()))
         |> Enum.uniq()
 
       length(prefixes) >= 2
@@ -950,9 +945,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
 
     """
     #### Knowledge Domain Distribution
-    #{Enum.map_join(domains |> Enum.take(10), "\n", fn {domain, count} ->
-      "- **#{humanize_category(domain)}**: #{count} documents"
-    end)}
+    #{domains |> Enum.take(10) |> Enum.map_join("\n", fn {domain, count} -> "- **#{humanize_category(domain)}**: #{count} documents" end)}
 
     #### Knowledge Interconnection Score
     - **Average connections per document**: #{Float.round(calculate_avg_connections(knowledge_graph), 2)}
@@ -960,14 +953,10 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     - **Cross-domain reference rate**: #{Float.round(density_analysis.cross_domain_rate * 100, 1)}%
 
     #### Knowledge Clusters
-    #{Enum.map_join(clusters, "\n", fn {cluster, topics} ->
-      "- **#{cluster}**: #{Enum.join(topics, ", ")}"
-    end)}
+    #{Enum.map_join(clusters, "\n", fn {cluster, topics} -> "- **#{cluster}**: #{Enum.join(topics, ", ")}" end)}
 
     #### Key Knowledge Hubs
-    #{identify_knowledge_hubs(knowledge_graph) |> Enum.take(5) |> Enum.map_join("\n", fn {doc, score} ->
-      "- #{doc}: Centrality score #{Float.round(score, 3)}"
-    end)}
+    #{knowledge_graph |> identify_knowledge_hubs() |> Enum.take(5) |> Enum.map_join("\n", fn {doc, score} -> "- #{doc}: Centrality score #{Float.round(score, 3)}" end)}
     """
   end
 
@@ -981,7 +970,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
       cond do
         "knowledge" in parts ->
           idx = Enum.find_index(parts, &(&1 == "knowledge"))
-          Enum.at(parts, idx + 1, "general") |> String.to_atom()
+          parts |> Enum.at(idx + 1, "general") |> String.to_atom()
 
         "docs" in parts ->
           :documentation
@@ -997,15 +986,12 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
   defp build_knowledge_graph(files) do
     file_names = Enum.map(files, fn f -> Path.basename(Map.get(f, :relative_path, "") || "", ".md") end)
 
-    files
-    |> Enum.map(fn file ->
+    Map.new(files, fn file ->
       name = Path.basename(Map.get(file, :relative_path, "") || "", ".md")
       path = Map.get(file, :relative_path, "") || ""
-
       # Find references to other knowledge documents
       references =
-        file_names
-        |> Enum.filter(fn other_name ->
+        Enum.filter(file_names, fn other_name ->
           other_name != name and
             (String.contains?(path, other_name) or
                shares_knowledge_domain?(name, other_name))
@@ -1013,7 +999,6 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
 
       {name, references}
     end)
-    |> Map.new()
   end
 
   defp shares_knowledge_domain?(name1, name2) do
@@ -1034,7 +1019,8 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
       "Documentation" => [:documentation, :guides, :reference, :general]
     }
 
-    Enum.map(clusters, fn {cluster_name, keywords} ->
+    clusters
+    |> Enum.map(fn {cluster_name, keywords} ->
       matching =
         domains
         |> Enum.filter(fn {domain, _} -> domain in keywords end)
@@ -1088,8 +1074,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     |> Enum.map(fn {doc, connections} ->
       # Outgoing + incoming connections
       incoming =
-        graph
-        |> Enum.count(fn {_, refs} -> doc in refs end)
+        Enum.count(graph, fn {_, refs} -> doc in refs end)
 
       {doc, (length(connections) + incoming) / max(map_size(graph), 1)}
     end)
@@ -1131,14 +1116,10 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     - **Circular dependencies detected**: #{length(circular)}
 
     #### Critical Paths
-    #{Enum.map_join(critical_paths |> Enum.take(3), "\n", fn path ->
-      "- #{Enum.join(path, " → ")}"
-    end)}
+    #{critical_paths |> Enum.take(3) |> Enum.map_join("\n", fn path -> "- #{Enum.join(path, " → ")}" end)}
 
     #### Recommended Execution Order
-    #{execution_order |> Enum.take(10) |> Enum.with_index(1) |> Enum.map_join("\n", fn {wf, idx} ->
-      "#{idx}. #{wf}"
-    end)}
+    #{execution_order |> Enum.take(10) |> Enum.with_index(1) |> Enum.map_join("\n", fn {wf, idx} -> "#{idx}. #{wf}" end)}
     """
   end
 
@@ -1168,8 +1149,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     Enum.reduce(workflows, %{}, fn workflow, graph ->
       # Infer dependencies from naming conventions
       dependencies =
-        workflow_names
-        |> Enum.filter(fn other ->
+        Enum.filter(workflow_names, fn other ->
           other != workflow.name and
             (String.contains?(workflow.name, other) or
                workflow_implies_dependency?(workflow.name, other))
@@ -1235,12 +1215,12 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
   end
 
   defp has_cycle?(graph, node, visited) do
-    cond do
-      MapSet.member?(visited, node) -> true
-      true ->
-        dependencies = Map.get(graph, node, [])
-        new_visited = MapSet.put(visited, node)
-        Enum.any?(dependencies, &has_cycle?(graph, &1, new_visited))
+    if MapSet.member?(visited, node) do
+      true
+    else
+      dependencies = Map.get(graph, node, [])
+      new_visited = MapSet.put(visited, node)
+      Enum.any?(dependencies, &has_cycle?(graph, &1, new_visited))
     end
   end
 
@@ -1331,7 +1311,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
       all_files
       |> Enum.group_by(fn file ->
         path = Map.get(file, :relative_path, "") || ""
-        Path.extname(path) |> String.downcase()
+        path |> Path.extname() |> String.downcase()
       end)
       |> Enum.map(fn {ext, files} ->
         total_size = files |> Enum.map(&Map.get(&1, :size_bytes, 0)) |> Enum.sum()
@@ -1348,7 +1328,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     """
     | Extension | Count | % of Files | Total Size | Avg Size |
     |-----------|-------|------------|------------|----------|
-    #{Enum.map_join(by_extension |> Enum.take(10), "\n", fn {ext, count, size, avg} ->
+    #{by_extension |> Enum.take(10) |> Enum.map_join("\n", fn {ext, count, size, avg} ->
       pct = if total_files > 0, do: Float.round(count / total_files * 100, 1), else: 0
       "| #{String.pad_trailing(ext, 9)} | #{String.pad_leading(to_string(count), 5)} | #{String.pad_leading("#{pct}%", 10)} | #{String.pad_leading(format_bytes(size), 10)} | #{String.pad_leading(format_bytes(round(avg)), 8)} |"
     end)}
@@ -1424,9 +1404,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     #### Data Classification Summary
     | Classification | Count | % | Description |
     |----------------|-------|---|-------------|
-    #{Enum.map_join(classifications, "\n", fn {level, count, pct, desc} ->
-      "| #{level} | #{count} | #{pct}% | #{desc} |"
-    end)}
+    #{Enum.map_join(classifications, "\n", fn {level, count, pct, desc} -> "| #{level} | #{count} | #{pct}% | #{desc} |" end)}
 
     #### Security Observations
     #{if concerns == [] do
@@ -1458,31 +1436,37 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
 
     sensitive_count =
       Enum.count(files, fn f ->
-        path = (Map.get(f, :relative_path, "") || "") |> String.downcase()
+        path = String.downcase(Map.get(f, :relative_path, "") || "")
         Enum.any?(sensitive_patterns, &String.contains?(path, &1))
       end)
 
     restricted_count =
       Enum.count(files, fn f ->
-        path = (Map.get(f, :relative_path, "") || "") |> String.downcase()
+        path = String.downcase(Map.get(f, :relative_path, "") || "")
         Enum.any?(restricted_patterns, &String.contains?(path, &1))
       end)
 
     internal_count =
       Enum.count(files, fn f ->
-        path = (Map.get(f, :relative_path, "") || "") |> String.downcase()
+        path = String.downcase(Map.get(f, :relative_path, "") || "")
         Enum.any?(internal_patterns, &String.contains?(path, &1))
       end)
 
     public_count = total - sensitive_count - restricted_count - internal_count
 
-    [
-      {"PUBLIC", public_count, if(total > 0, do: Float.round(public_count / total * 100, 1), else: 0), "General documentation and public interfaces"},
-      {"INTERNAL", internal_count, if(total > 0, do: Float.round(internal_count / total * 100, 1), else: 0), "Internal configurations and private implementations"},
-      {"SENSITIVE", sensitive_count, if(total > 0, do: Float.round(sensitive_count / total * 100, 1), else: 0), "Authentication and security-related files"},
-      {"RESTRICTED", restricted_count, if(total > 0, do: Float.round(restricted_count / total * 100, 1), else: 0), "Classified intelligence and restricted data"}
-    ]
-    |> Enum.filter(fn {_, count, _, _} -> count > 0 end)
+    Enum.filter(
+      [
+        {"PUBLIC", public_count, if(total > 0, do: Float.round(public_count / total * 100, 1), else: 0),
+         "General documentation and public interfaces"},
+        {"INTERNAL", internal_count, if(total > 0, do: Float.round(internal_count / total * 100, 1), else: 0),
+         "Internal configurations and private implementations"},
+        {"SENSITIVE", sensitive_count, if(total > 0, do: Float.round(sensitive_count / total * 100, 1), else: 0),
+         "Authentication and security-related files"},
+        {"RESTRICTED", restricted_count, if(total > 0, do: Float.round(restricted_count / total * 100, 1), else: 0),
+         "Classified intelligence and restricted data"}
+      ],
+      fn {_, count, _, _} -> count > 0 end
+    )
   end
 
   defp identify_security_concerns(files) do
@@ -1491,11 +1475,14 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     # Check for potential credential exposure
     credential_files =
       Enum.count(files, fn f ->
-        path = (Map.get(f, :relative_path, "") || "") |> String.downcase()
+        path = String.downcase(Map.get(f, :relative_path, "") || "")
         String.contains?(path, ".env") or String.contains?(path, "credentials")
       end)
 
-    concerns = if credential_files > 0, do: ["#{credential_files} potential credential files detected" | concerns], else: concerns
+    concerns =
+      if credential_files > 0,
+        do: ["#{credential_files} potential credential files detected" | concerns],
+        else: concerns
 
     # Check for large files that might contain sensitive data
     large_files =
@@ -1503,7 +1490,8 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
         Map.get(f, :size_bytes, 0) > 1_000_000
       end)
 
-    concerns = if large_files > 5, do: ["#{large_files} large files (>1MB) may require review" | concerns], else: concerns
+    concerns =
+      if large_files > 5, do: ["#{large_files} large files (>1MB) may require review" | concerns], else: concerns
 
     concerns
   end
@@ -1569,8 +1557,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
       |> Enum.frequencies()
       |> Enum.sort_by(&elem(&1, 1), :desc)
       |> Enum.take(3)
-      |> Enum.map(&elem(&1, 0))
-      |> Enum.join(", ")
+      |> Enum.map_join(", ", &elem(&1, 0))
 
     if extensions == "", do: "Mixed content", else: "Primary: #{extensions}"
   end
@@ -1593,27 +1580,21 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     ## 🤖 AGENT INTELLIGENCE SECTION
 
     ### Agent Distribution by Domain
-    #{Enum.map_join(agents_by_domain, "\n", fn {domain, files} ->
-      "- **#{humanize_category(domain)}**: #{length(files)} agents"
-    end)}
+    #{Enum.map_join(agents_by_domain, "\n", fn {domain, files} -> "- **#{humanize_category(domain)}**: #{length(files)} agents" end)}
 
     ### Key Agent Capabilities
-    #{Enum.map_join(capabilities |> Enum.take(10), "\n", fn {capability, count} ->
-      "- **#{humanize_category(capability)}**: #{count} agents"
-    end)}
+    #{capabilities |> Enum.take(10) |> Enum.map_join("\n", fn {capability, count} -> "- **#{humanize_category(capability)}**: #{count} agents" end)}
 
     ### Agent Tier Analysis
     #{build_agent_tier_breakdown(agent_files)}
 
     ### Cross-Domain Agents
-    #{identify_cross_domain_agents(agent_files) |> Enum.take(5) |> Enum.map_join("\n", fn agent ->
-      "- #{agent.name}: Bridges #{Enum.join(agent.domains, ", ")}"
-    end)}
+    #{agent_files |> identify_cross_domain_agents() |> Enum.take(5) |> Enum.map_join("\n", fn agent -> "- #{agent.name}: Bridges #{Enum.join(agent.domains, ", ")}" end)}
     """
   end
 
   defp classify_agent_domain(file) do
-    path = (Map.get(file, :relative_path, "") || "") |> String.downcase()
+    path = String.downcase(Map.get(file, :relative_path, "") || "")
 
     cond do
       String.contains?(path, "osint") -> :osint
@@ -1630,7 +1611,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
   defp extract_agent_capabilities(files) do
     files
     |> Enum.flat_map(fn file ->
-      path = (Map.get(file, :relative_path, "") || "") |> String.downcase()
+      path = String.downcase(Map.get(file, :relative_path, "") || "")
       name = Path.basename(path, Path.extname(path))
 
       # Extract capabilities from agent names
@@ -1653,9 +1634,8 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
 
   defp build_agent_tier_breakdown(files) do
     tiers =
-      files
-      |> Enum.group_by(fn file ->
-        path = (Map.get(file, :relative_path, "") || "") |> String.downcase()
+      Enum.group_by(files, fn file ->
+        path = String.downcase(Map.get(file, :relative_path, "") || "")
 
         cond do
           String.contains?(path, "supreme") -> :supreme
@@ -1667,23 +1647,20 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
 
     tier_order = [:supreme, :strategic, :tactical, :specialist]
 
-    tier_order
-    |> Enum.map(fn tier ->
+    Enum.map_join(tier_order, "\n", fn tier ->
       count = length(Map.get(tiers, tier, []))
       "- **#{tier |> to_string() |> String.capitalize()}**: #{count} agents"
     end)
-    |> Enum.join("\n")
   end
 
   defp identify_cross_domain_agents(files) do
     files
     |> Enum.map(fn file ->
-      path = (Map.get(file, :relative_path, "") || "") |> String.downcase()
+      path = String.downcase(Map.get(file, :relative_path, "") || "")
       name = Path.basename(path, Path.extname(path))
 
       domains =
-        [:osint, :security, :financial, :web, :storage, :intelligence]
-        |> Enum.filter(fn domain ->
+        Enum.filter([:osint, :security, :financial, :web, :storage, :intelligence], fn domain ->
           String.contains?(path, to_string(domain))
         end)
 
@@ -1768,13 +1745,12 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
   defp build_chunk_links(chunks, current_index) do
     chunks
     |> Enum.with_index(1)
-    |> Enum.map(fn {chunk, index} ->
+    |> Enum.map_join("\n", fn {chunk, index} ->
       if index == current_index do
         "- **[Chunk #{index}] #{chunk.title}** ← *You are here*"
       else
         "- [Chunk #{index}] #{chunk.title}"
       end
     end)
-    |> Enum.join("\n")
   end
 end

@@ -159,7 +159,7 @@ defmodule PrismaticDarkWeb.ScenarioBuilderLive do
 
   def handle_event("next_step", _params, socket) do
     case validate_current_step(socket) do
-      %{assigns: %{validation_errors: errors}} when map_size(errors) == 0 ->
+      %{assigns: %{validation_errors: errors}} when errors == %{} ->
         next_step = min(socket.assigns.current_step + 1, socket.assigns.total_steps)
         {:noreply, assign(socket, :current_step, next_step)}
 

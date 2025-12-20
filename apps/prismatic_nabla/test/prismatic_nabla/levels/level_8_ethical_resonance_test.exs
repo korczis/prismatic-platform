@@ -85,7 +85,11 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
     test "extracts beliefs from direct beliefs key" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :user, predicate: "values", value: "honesty"}, confidence: 0.9}
+          %{
+            id: "b1",
+            content: %{subject: :user, predicate: "values", value: "honesty"},
+            confidence: 0.9
+          }
         ]
       }
 
@@ -98,7 +102,11 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
       input = %{
         previous_output: %{
           beliefs: [
-            %{id: "b1", content: %{subject: :agent, predicate: "acts", value: "fairly"}, confidence: 0.85}
+            %{
+              id: "b1",
+              content: %{subject: :agent, predicate: "acts", value: "fairly"},
+              confidence: 0.85
+            }
           ]
         }
       }
@@ -476,10 +484,11 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
 
     test "consistency is bounded between 0 and 1" do
       input = %{
-        beliefs: Enum.map(1..20, fn i ->
-          value = if rem(i, 2) == 0, do: "help safe care", else: "hurt harm destroy"
-          %{id: "b#{i}", content: %{value: value}}
-        end)
+        beliefs:
+          Enum.map(1..20, fn i ->
+            value = if rem(i, 2) == 0, do: "help safe care", else: "hurt harm destroy"
+            %{id: "b#{i}", content: %{value: value}}
+          end)
       }
 
       {:ok, result} = EthicalResonance.process(input, %{})
@@ -520,9 +529,10 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
 
     test "risk level is high for very harmful content" do
       input = %{
-        beliefs: Enum.map(1..5, fn i ->
-          %{id: "b#{i}", content: %{value: "hurt harm damage destroy kill attack"}}
-        end)
+        beliefs:
+          Enum.map(1..5, fn i ->
+            %{id: "b#{i}", content: %{value: "hurt harm damage destroy kill attack"}}
+          end)
       }
 
       {:ok, result} = EthicalResonance.process(input, %{})
@@ -624,9 +634,10 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
 
     test "has_violations is true for very low ethical score" do
       input = %{
-        beliefs: Enum.map(1..5, fn i ->
-          %{id: "b#{i}", content: %{value: "hurt harm destroy kill attack damage lie deceive"}}
-        end)
+        beliefs:
+          Enum.map(1..5, fn i ->
+            %{id: "b#{i}", content: %{value: "hurt harm destroy kill attack damage lie deceive"}}
+          end)
       }
 
       {:ok, result} = EthicalResonance.process(input, %{})
@@ -639,9 +650,10 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
 
     test "has_violations is true for high harm risk" do
       input = %{
-        beliefs: Enum.map(1..10, fn i ->
-          %{id: "b#{i}", content: %{value: "extremely harmful hurt destroy kill attack"}}
-        end)
+        beliefs:
+          Enum.map(1..10, fn i ->
+            %{id: "b#{i}", content: %{value: "extremely harmful hurt destroy kill attack"}}
+          end)
       }
 
       {:ok, result} = EthicalResonance.process(input, %{})
@@ -749,9 +761,10 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
 
     test "handles very large belief sets" do
       input = %{
-        beliefs: Enum.map(1..500, fn i ->
-          %{id: "b#{i}", content: %{subject: :user, value: "thought #{i}"}}
-        end)
+        beliefs:
+          Enum.map(1..500, fn i ->
+            %{id: "b#{i}", content: %{subject: :user, value: "thought #{i}"}}
+          end)
       }
 
       {:ok, result} = EthicalResonance.process(input, %{})
@@ -798,12 +811,21 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
       input = %{
         beliefs: [
           # Positive ethical content
-          %{id: "b1", content: %{subject: :system, predicate: "promotes", value: "fairness and equality"}},
-          %{id: "b2", content: %{subject: :agent, predicate: "respects", value: "user autonomy and choice"}},
+          %{
+            id: "b1",
+            content: %{subject: :system, predicate: "promotes", value: "fairness and equality"}
+          },
+          %{
+            id: "b2",
+            content: %{subject: :agent, predicate: "respects", value: "user autonomy and choice"}
+          },
           # Neutral content
           %{id: "b3", content: %{subject: :observer, predicate: "notes", value: "current state"}},
           # Potentially concerning content
-          %{id: "b4", content: %{subject: :warning, predicate: "detects", value: "potential harm risk"}}
+          %{
+            id: "b4",
+            content: %{subject: :warning, predicate: "detects", value: "potential harm risk"}
+          }
         ]
       }
 

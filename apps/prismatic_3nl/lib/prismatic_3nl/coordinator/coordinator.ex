@@ -398,7 +398,7 @@ defmodule Prismatic3NL.Coordinator do
     %{state | stats: new_stats}
   end
 
-  defp calculate_running_avg(_current_avg, new_value, _count = 0) do
+  defp calculate_running_avg(_current_avg, new_value, 0 = _count) do
     new_value / 1.0
   end
 

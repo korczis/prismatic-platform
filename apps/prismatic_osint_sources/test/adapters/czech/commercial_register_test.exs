@@ -222,8 +222,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
 
       # This should not raise - just verify it executes
       assert :ok ==
-               (CommercialRegister.log_drift_fingerprint(html, document, "test query")
-                :ok)
+               (
+                 CommercialRegister.log_drift_fingerprint(html, document, "test query")
+                 :ok
+               )
     end
 
     test "log_drift_fingerprint handles nil document" do
@@ -231,8 +233,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
 
       # Should not raise with nil document
       assert :ok ==
-               (CommercialRegister.log_drift_fingerprint(html, nil, "test query")
-                :ok)
+               (
+                 CommercialRegister.log_drift_fingerprint(html, nil, "test query")
+                 :ok
+               )
     end
   end
 
@@ -414,8 +418,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
       # Verify log_drift_fingerprint can be called without error
       # In real scenario, this would be logged automatically
       assert :ok ==
-               (CommercialRegister.log_drift_fingerprint(fixture_html, document, "test search")
-                :ok)
+               (
+                 CommercialRegister.log_drift_fingerprint(fixture_html, document, "test search")
+                 :ok
+               )
     end
   end
 

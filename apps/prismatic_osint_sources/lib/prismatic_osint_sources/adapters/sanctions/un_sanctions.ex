@@ -303,7 +303,12 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
         case parse_sanctions_xml(body) do
           {:ok, entries} ->
             expires_at = DateTime.add(DateTime.utc_now(), div(@cache_ttl, 1000), :second)
-            :persistent_term.put({:un_sanctions_cache, "un_sanctions_list"}, {entries, expires_at})
+
+            :persistent_term.put(
+              {:un_sanctions_cache, "un_sanctions_list"},
+              {entries, expires_at}
+            )
+
             Logger.info("UN Sanctions: Cached #{length(entries)} entries")
             {:ok, entries}
 
@@ -532,7 +537,9 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
     date_str = extract_xml_content(entry_xml, "LISTED_ON")
 
     case date_str do
-      nil -> nil
+      nil ->
+        nil
+
       str ->
         case Date.from_iso8601(str) do
           {:ok, date} -> date

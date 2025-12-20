@@ -610,7 +610,7 @@ defmodule Prismatic.Mycelium.Signals do
 
     if total_signals > 0 do
       propagation_efficiency = metrics.signals_propagated / max(total_signals, 1)
-      decay_ratio = 1.0 - (metrics.signals_decayed / max(total_signals, 1))
+      decay_ratio = 1.0 - metrics.signals_decayed / max(total_signals, 1)
       active_signal_count = map_size(state.active_signals)
       activity_score = min(active_signal_count / 10.0, 1.0)
 
@@ -618,7 +618,8 @@ defmodule Prismatic.Mycelium.Signals do
       fitness = propagation_efficiency * 0.4 + decay_ratio * 0.3 + activity_score * 0.3
       max(0.5, min(1.0, fitness))
     else
-      0.75  # Default moderate fitness when no signals have been emitted
+      # Default moderate fitness when no signals have been emitted
+      0.75
     end
   end
 end

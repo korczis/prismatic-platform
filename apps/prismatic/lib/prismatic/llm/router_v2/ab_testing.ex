@@ -355,7 +355,10 @@ defmodule Prismatic.LLM.RouterV2.ABTesting do
   end
 
   @impl GenServer
-  def handle_cast({:record_result, _request_id, variant_type, result}, %{status: :running} = state) do
+  def handle_cast(
+        {:record_result, _request_id, variant_type, result},
+        %{status: :running} = state
+      ) do
     metrics_key =
       case variant_type do
         :control -> :control_metrics
@@ -370,8 +373,7 @@ defmodule Prismatic.LLM.RouterV2.ABTesting do
       total_latency_ms: current_metrics.total_latency_ms + (Map.get(result, :latency_ms) || 0),
       success_count:
         current_metrics.success_count + if(Map.get(result, :success), do: 1, else: 0),
-      failure_count:
-        current_metrics.failure_count + if(Map.get(result, :success), do: 0, else: 1)
+      failure_count: current_metrics.failure_count + if(Map.get(result, :success), do: 0, else: 1)
     }
 
     updated_state = Map.put(state, metrics_key, updated_metrics)
@@ -602,7 +604,7 @@ defmodule Prismatic.LLM.RouterV2.ABTesting do
       state.variant_metrics.total_cost / max(1, state.variant_metrics.sample_size)
 
     if control_avg > 0 do
-      ((control_avg - variant_avg) / control_avg) * 100
+      (control_avg - variant_avg) / control_avg * 100
     else
       0.0
     end

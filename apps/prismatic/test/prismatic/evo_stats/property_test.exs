@@ -21,8 +21,10 @@ defmodule Prismatic.EvoStats.PropertyTest do
 
   describe "Fitness Landscape Properties" do
     property "cached fitness evaluations are deterministic" do
-      check all params <- parameter_map(),
-                objective <- objective_type() do
+      check all(
+              params <- parameter_map(),
+              objective <- objective_type()
+            ) do
         # First evaluation
         {:ok, fitness1} = FitnessLandscape.evaluate(params, objective)
 
@@ -34,7 +36,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
     end
 
     property "Pareto front contains only non-dominated solutions" do
-      check all solutions <- list_of(pareto_solution(), min_length: 5, max_length: 20) do
+      check all(solutions <- list_of(pareto_solution(), min_length: 5, max_length: 20)) do
         pareto_front = FitnessLandscape.compute_pareto_front(solutions)
 
         # Property: No solution in Pareto front should dominate another
@@ -45,7 +47,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
               sol_j = Enum.at(pareto_front, j)
 
               refute dominates?(sol_i.objectives, sol_j.objectives),
-                "Solution #{i} dominates solution #{j} in Pareto front"
+                     "Solution #{i} dominates solution #{j} in Pareto front"
             end
           end
         end
@@ -53,10 +55,14 @@ defmodule Prismatic.EvoStats.PropertyTest do
     end
 
     property "hypervolume is monotonic with Pareto front size" do
-      check all base_solutions <- list_of(pareto_solution(), min_length: 3, max_length: 10),
-                additional_solution <- pareto_solution() do
+      check all(
+              base_solutions <- list_of(pareto_solution(), min_length: 3, max_length: 10),
+              additional_solution <- pareto_solution()
+            ) do
         base_front = FitnessLandscape.compute_pareto_front(base_solutions)
-        extended_front = FitnessLandscape.compute_pareto_front(base_solutions ++ [additional_solution])
+
+        extended_front =
+          FitnessLandscape.compute_pareto_front(base_solutions ++ [additional_solution])
 
         reference_point = %{obj1: 0, obj2: 0}
 
@@ -69,7 +75,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
     end
 
     property "crowding distance maintains diversity ordering" do
-      check all solutions <- list_of(pareto_solution(), min_length: 10, max_length: 50) do
+      check all(solutions <- list_of(pareto_solution(), min_length: 10, max_length: 50)) do
         solutions_with_distance = FitnessLandscape.calculate_crowding_distances(solutions)
 
         # Sort by crowding distance
@@ -88,7 +94,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
 
   describe "Bayesian Genetics Properties" do
     property "distribution sampling preserves bounds" do
-      check all {dist_type, params} <- distribution_with_bounds() do
+      check all({dist_type, params} <- distribution_with_bounds()) do
         samples = BayesianGenetics.sample_n({dist_type, params}, 100)
 
         case {dist_type, params} do
@@ -104,13 +110,14 @@ defmodule Prismatic.EvoStats.PropertyTest do
           {:exponential, _} ->
             assert Enum.all?(samples, fn x -> x >= 0 end)
 
-          _ -> :ok
+          _ ->
+            :ok
         end
       end
     end
 
     property "distribution statistics are mathematically correct" do
-      check all {dist_type, params} <- well_defined_distribution() do
+      check all({dist_type, params} <- well_defined_distribution()) do
         mean_calc = BayesianGenetics.mean({dist_type, params})
         variance_calc = BayesianGenetics.variance({dist_type, params})
 
@@ -132,18 +139,21 @@ defmodule Prismatic.EvoStats.PropertyTest do
             assert_in_delta variance_calc, sigma * sigma, 0.001
 
           {:exponential, %{rate: lambda}} ->
-            assert_in_delta mean_calc, 1/lambda, 0.001
-            assert_in_delta variance_calc, 1/(lambda * lambda), 0.001
+            assert_in_delta mean_calc, 1 / lambda, 0.001
+            assert_in_delta variance_calc, 1 / (lambda * lambda), 0.001
 
-          _ -> :ok
+          _ ->
+            :ok
         end
       end
     end
 
     property "crossover preserves distribution validity" do
-      check all parent1 <- individual_with_distributions(),
-                parent2 <- individual_with_distributions(),
-                crossover_type <- crossover_type() do
+      check all(
+              parent1 <- individual_with_distributions(),
+              parent2 <- individual_with_distributions(),
+              crossover_type <- crossover_type()
+            ) do
         offspring = BayesianGenetics.crossover(parent1, parent2, crossover_type)
 
         # All parameters in offspring should be valid distributions
@@ -163,8 +173,10 @@ defmodule Prismatic.EvoStats.PropertyTest do
     end
 
     property "mutation preserves distribution type and validity" do
-      check all individual <- individual_with_distributions(),
-                mutation_type <- mutation_type() do
+      check all(
+              individual <- individual_with_distributions(),
+              mutation_type <- mutation_type()
+            ) do
         mutated = BayesianGenetics.mutate(individual, mutation_type, intensity: 0.1)
 
         # Same parameter names
@@ -175,7 +187,8 @@ defmodule Prismatic.EvoStats.PropertyTest do
           {mutated_type, _mutated_params} = Map.get(mutated, param_name)
 
           case mutation_type do
-            :type_change -> :ok  # Type can change
+            # Type can change
+            :type_change -> :ok
             _ -> assert mutated_type == dist_type
           end
         end)
@@ -188,8 +201,10 @@ defmodule Prismatic.EvoStats.PropertyTest do
     end
 
     property "KL divergence satisfies mathematical properties" do
-      check all dist1 <- well_defined_distribution(),
-                dist2 <- well_defined_distribution() do
+      check all(
+              dist1 <- well_defined_distribution(),
+              dist2 <- well_defined_distribution()
+            ) do
         kl_div = BayesianGenetics.kl_divergence(dist1, dist2)
 
         # KL divergence is non-negative
@@ -209,14 +224,19 @@ defmodule Prismatic.EvoStats.PropertyTest do
 
   describe "Convergence Detection Properties" do
     property "stagnation detection is monotonic" do
-      check all base_sequence <- convergent_sequence(),
-                additional_steps <- positive_integer(max: 10) do
+      check all(
+              base_sequence <- convergent_sequence(),
+              additional_steps <- positive_integer(max: 10)
+            ) do
         # Extend sequence with same final value
         final_value = List.last(base_sequence)
         extended_sequence = base_sequence ++ List.duplicate(final_value, additional_steps)
 
-        base_stagnation = Convergence.detect_stagnation(base_sequence, window_size: 5, threshold: 0.01)
-        extended_stagnation = Convergence.detect_stagnation(extended_sequence, window_size: 5, threshold: 0.01)
+        base_stagnation =
+          Convergence.detect_stagnation(base_sequence, window_size: 5, threshold: 0.01)
+
+        extended_stagnation =
+          Convergence.detect_stagnation(extended_sequence, window_size: 5, threshold: 0.01)
 
         # Stagnation count should not decrease
         assert extended_stagnation.stagnant_generations >= base_stagnation.stagnant_generations
@@ -230,11 +250,12 @@ defmodule Prismatic.EvoStats.PropertyTest do
 
     property "Geweke test has correct Type I error rate" do
       # This test checks that the Geweke test doesn't over-detect convergence
-      check all noise_level <- float(min: 0.1, max: 2.0) do
+      check all(noise_level <- float(min: 0.1, max: 2.0)) do
         # Generate white noise (should not be convergent)
-        white_noise = Enum.map(1..1000, fn _ ->
-          :rand.normal() * noise_level
-        end)
+        white_noise =
+          Enum.map(1..1000, fn _ ->
+            :rand.normal() * noise_level
+          end)
 
         result = Convergence.geweke_test(white_noise, alpha: 0.05)
 
@@ -248,7 +269,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
     end
 
     property "effective sample size bounds" do
-      check all chain <- markov_chain() do
+      check all(chain <- markov_chain()) do
         ess = Convergence.effective_sample_size(chain)
 
         # ESS should be positive and not exceed chain length
@@ -260,12 +281,13 @@ defmodule Prismatic.EvoStats.PropertyTest do
         independent_ess = Convergence.effective_sample_size(independent_chain)
 
         # Should be close to chain length for independent samples
-        assert independent_ess >= 80  # Allow some estimation error
+        # Allow some estimation error
+        assert independent_ess >= 80
       end
     end
 
     property "Gelman-Rubin statistic properties" do
-      check all chains <- list_of(markov_chain(), min_length: 2, max_length: 5) do
+      check all(chains <- list_of(markov_chain(), min_length: 2, max_length: 5)) do
         result = Convergence.gelman_rubin_test(chains)
 
         assert is_number(result.r_hat)
@@ -281,7 +303,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
     end
 
     property "adaptive recommendations are reasonable" do
-      check all convergence_state <- convergence_state_gen() do
+      check all(convergence_state <- convergence_state_gen()) do
         recommendations = Convergence.adaptive_control(convergence_state)
 
         # Basic sanity checks
@@ -306,7 +328,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
 
   describe "Multi-Objective Optimization Properties" do
     property "Pareto ranking is transitive" do
-      check all solutions <- list_of(pareto_solution(), min_length: 10, max_length: 30) do
+      check all(solutions <- list_of(pareto_solution(), min_length: 10, max_length: 30)) do
         ranked_solutions = FitnessLandscape.assign_pareto_ranks(solutions)
 
         # Group by rank
@@ -315,7 +337,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
         # Within each rank, no solution should dominate another
         Enum.each(rank_groups, fn {_rank, group} ->
           for i <- 0..(length(group) - 1) do
-            for j <- (i+1)..(length(group) - 1) do
+            for j <- (i + 1)..(length(group) - 1) do
               sol_i = Enum.at(group, i)
               sol_j = Enum.at(group, j)
 
@@ -328,8 +350,9 @@ defmodule Prismatic.EvoStats.PropertyTest do
 
         # Solutions in lower ranks should not dominate solutions in higher ranks
         rank_pairs = Enum.sort(Map.keys(rank_groups))
+
         for i <- 0..(length(rank_pairs) - 1) do
-          for j <- (i+1)..(length(rank_pairs) - 1) do
+          for j <- (i + 1)..(length(rank_pairs) - 1) do
             lower_rank = Enum.at(rank_pairs, i)
             higher_rank = Enum.at(rank_pairs, j)
 
@@ -348,18 +371,23 @@ defmodule Prismatic.EvoStats.PropertyTest do
     end
 
     property "hypervolume is Pareto-monotonic" do
-      check all pareto_front <- list_of(pareto_solution(), min_length: 3, max_length: 15),
-                dominated_solution <- dominated_solution() do
+      check all(
+              pareto_front <- list_of(pareto_solution(), min_length: 3, max_length: 15),
+              dominated_solution <- dominated_solution()
+            ) do
         reference_point = %{obj1: 0, obj2: 0}
 
         hv_without = FitnessLandscape.calculate_hypervolume(pareto_front, reference_point)
-        hv_with_dominated = FitnessLandscape.calculate_hypervolume(
-          pareto_front ++ [dominated_solution],
-          reference_point
-        )
+
+        hv_with_dominated =
+          FitnessLandscape.calculate_hypervolume(
+            pareto_front ++ [dominated_solution],
+            reference_point
+          )
 
         # Adding a dominated solution should not increase hypervolume
-        assert hv_with_dominated <= hv_without + 0.001  # Allow small numerical error
+        # Allow small numerical error
+        assert hv_with_dominated <= hv_without + 0.001
       end
     end
   end
@@ -381,17 +409,20 @@ defmodule Prismatic.EvoStats.PropertyTest do
   defp pareto_solution do
     map(%{
       params: parameter_map(),
-      objectives: map(%{
-        obj1: float(min: 0.0, max: 1.0),
-        obj2: float(min: 0.0, max: 1.0)
-      })
+      objectives:
+        map(%{
+          obj1: float(min: 0.0, max: 1.0),
+          obj2: float(min: 0.0, max: 1.0)
+        })
     })
   end
 
   defp dominated_solution do
     # Generate a solution that is likely to be dominated
-    gen all obj1 <- float(min: 0.8, max: 1.0),
-            obj2 <- float(min: 0.8, max: 1.0) do
+    gen all(
+          obj1 <- float(min: 0.8, max: 1.0),
+          obj2 <- float(min: 0.8, max: 1.0)
+        ) do
       %{
         params: %{},
         objectives: %{obj1: obj1, obj2: obj2}
@@ -402,12 +433,14 @@ defmodule Prismatic.EvoStats.PropertyTest do
   defp distribution_with_bounds do
     one_of([
       {constant(:uniform), map(%{min: integer(-10..0), max: integer(1..10)})},
-      {constant(:truncated_normal), map(%{
-        mean: float(min: -5.0, max: 5.0),
-        std: float(min: 0.1, max: 2.0),
-        bounds: {integer(-10..0), integer(1..10)}
-      })},
-      {constant(:beta), map(%{alpha: float(min: 0.5, max: 5.0), beta: float(min: 0.5, max: 5.0)})},
+      {constant(:truncated_normal),
+       map(%{
+         mean: float(min: -5.0, max: 5.0),
+         std: float(min: 0.1, max: 2.0),
+         bounds: {integer(-10..0), integer(1..10)}
+       })},
+      {constant(:beta),
+       map(%{alpha: float(min: 0.5, max: 5.0), beta: float(min: 0.5, max: 5.0)})},
       {constant(:exponential), map(%{rate: float(min: 0.1, max: 2.0)})}
     ])
   end
@@ -415,7 +448,8 @@ defmodule Prismatic.EvoStats.PropertyTest do
   defp well_defined_distribution do
     one_of([
       {constant(:uniform), map(%{min: integer(0..5), max: integer(6..10)})},
-      {constant(:normal), map(%{mean: float(min: -5.0, max: 5.0), std: float(min: 0.1, max: 2.0)})},
+      {constant(:normal),
+       map(%{mean: float(min: -5.0, max: 5.0), std: float(min: 0.1, max: 2.0)})},
       {constant(:exponential), map(%{rate: float(min: 0.1, max: 2.0)})},
       {constant(:beta), map(%{alpha: float(min: 1.0, max: 5.0), beta: float(min: 1.0, max: 5.0)})}
     ])
@@ -438,12 +472,15 @@ defmodule Prismatic.EvoStats.PropertyTest do
   end
 
   defp convergent_sequence do
-    gen all target <- float(min: -10.0, max: 10.0),
-            noise_level <- float(min: 0.001, max: 0.1),
-            length <- integer(50..200) do
+    gen all(
+          target <- float(min: -10.0, max: 10.0),
+          noise_level <- float(min: 0.001, max: 0.1),
+          length <- integer(50..200)
+        ) do
       # Generate sequence that converges to target with decreasing noise
       Enum.scan(1..length, target + :rand.normal() * 5, fn i, acc ->
-        decay = :math.exp(-i / 50)  # Exponential decay
+        # Exponential decay
+        decay = :math.exp(-i / 50)
         noise = :rand.normal() * noise_level * decay
         target + (acc - target) * 0.95 + noise
       end)
@@ -451,9 +488,11 @@ defmodule Prismatic.EvoStats.PropertyTest do
   end
 
   defp markov_chain do
-    gen all length <- integer(100..500),
-            persistence <- float(min: 0.1, max: 0.9),
-            noise_level <- float(min: 0.1, max: 1.0) do
+    gen all(
+          length <- integer(100..500),
+          persistence <- float(min: 0.1, max: 0.9),
+          noise_level <- float(min: 0.1, max: 1.0)
+        ) do
       # Generate AR(1) process: X_t = persistence * X_{t-1} + noise
       Enum.scan(1..length, :rand.normal(), fn _, acc ->
         persistence * acc + (1 - persistence) * :rand.normal() * noise_level
@@ -476,17 +515,20 @@ defmodule Prismatic.EvoStats.PropertyTest do
   defp dominates?(objectives_a, objectives_b) do
     keys = Map.keys(objectives_a) |> Enum.filter(&Map.has_key?(objectives_b, &1))
 
-    all_better_or_equal = Enum.all?(keys, fn key ->
-      val_a = Map.get(objectives_a, key)
-      val_b = Map.get(objectives_b, key)
-      val_a <= val_b  # Assuming minimization
-    end)
+    all_better_or_equal =
+      Enum.all?(keys, fn key ->
+        val_a = Map.get(objectives_a, key)
+        val_b = Map.get(objectives_b, key)
+        # Assuming minimization
+        val_a <= val_b
+      end)
 
-    at_least_one_strictly_better = Enum.any?(keys, fn key ->
-      val_a = Map.get(objectives_a, key)
-      val_b = Map.get(objectives_b, key)
-      val_a < val_b
-    end)
+    at_least_one_strictly_better =
+      Enum.any?(keys, fn key ->
+        val_a = Map.get(objectives_a, key)
+        val_b = Map.get(objectives_b, key)
+        val_a < val_b
+      end)
 
     all_better_or_equal and at_least_one_strictly_better and length(keys) > 0
   end
@@ -495,38 +537,39 @@ defmodule Prismatic.EvoStats.PropertyTest do
     case dist_type do
       :uniform ->
         Map.has_key?(params, :min) and Map.has_key?(params, :max) and
-        is_number(params.min) and is_number(params.max) and
-        params.min < params.max
+          is_number(params.min) and is_number(params.max) and
+          params.min < params.max
 
       :normal ->
         Map.has_key?(params, :mean) and Map.has_key?(params, :std) and
-        is_number(params.mean) and is_number(params.std) and
-        params.std > 0
+          is_number(params.mean) and is_number(params.std) and
+          params.std > 0
 
       :truncated_normal ->
         Map.has_key?(params, :mean) and Map.has_key?(params, :std) and
-        Map.has_key?(params, :bounds) and is_number(params.mean) and
-        is_number(params.std) and params.std > 0 and
-        is_tuple(params.bounds) and tuple_size(params.bounds) == 2
+          Map.has_key?(params, :bounds) and is_number(params.mean) and
+          is_number(params.std) and params.std > 0 and
+          is_tuple(params.bounds) and tuple_size(params.bounds) == 2
 
       :beta ->
         Map.has_key?(params, :alpha) and Map.has_key?(params, :beta) and
-        is_number(params.alpha) and is_number(params.beta) and
-        params.alpha > 0 and params.beta > 0
+          is_number(params.alpha) and is_number(params.beta) and
+          params.alpha > 0 and params.beta > 0
 
       :exponential ->
         Map.has_key?(params, :rate) and is_number(params.rate) and params.rate > 0
 
       :gamma ->
         Map.has_key?(params, :shape) and Map.has_key?(params, :rate) and
-        is_number(params.shape) and is_number(params.rate) and
-        params.shape > 0 and params.rate > 0
+          is_number(params.shape) and is_number(params.rate) and
+          params.shape > 0 and params.rate > 0
 
       :log_normal ->
         Map.has_key?(params, :mu) and Map.has_key?(params, :sigma) and
-        is_number(params.mu) and is_number(params.sigma) and params.sigma > 0
+          is_number(params.mu) and is_number(params.sigma) and params.sigma > 0
 
-      _ -> false
+      _ ->
+        false
     end
   end
 

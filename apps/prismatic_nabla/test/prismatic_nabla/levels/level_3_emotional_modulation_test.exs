@@ -42,6 +42,7 @@ defmodule PrismaticNabla.Levels.EmotionalModulationTest do
       predicate: :feels,
       value: emotion_keyword
     }
+
     create_belief(Keyword.merge([content: content], opts))
   end
 
@@ -160,7 +161,16 @@ defmodule PrismaticNabla.Levels.EmotionalModulationTest do
       {:ok, result} = EmotionalModulation.process(input, %{})
 
       assert is_atom(result.mood_state)
-      assert result.mood_state in [:excited, :content, :distressed, :depressed, :alert, :calm, :neutral]
+
+      assert result.mood_state in [
+               :excited,
+               :content,
+               :distressed,
+               :depressed,
+               :alert,
+               :calm,
+               :neutral
+             ]
     end
 
     test "calculates confidence" do
@@ -284,8 +294,8 @@ defmodule PrismaticNabla.Levels.EmotionalModulationTest do
       analysis = EmotionalModulation.analyze_emotional_content(beliefs)
 
       assert Map.has_key?(analysis.emotion_scores, :anticipation) or
-             Map.has_key?(analysis.emotion_scores, :trust) or
-             Map.has_key?(analysis.emotion_scores, :neutral)
+               Map.has_key?(analysis.emotion_scores, :trust) or
+               Map.has_key?(analysis.emotion_scores, :neutral)
     end
 
     test "detects normative type emotions" do
@@ -422,6 +432,7 @@ defmodule PrismaticNabla.Levels.EmotionalModulationTest do
   describe "modulate_beliefs/2" do
     test "modulates belief confidence" do
       beliefs = create_beliefs(2, confidence: 0.8)
+
       emotional_state = %{
         valence: 0.5,
         arousal: 0.6,
@@ -438,6 +449,7 @@ defmodule PrismaticNabla.Levels.EmotionalModulationTest do
 
     test "adds emotional_modulation field to beliefs" do
       beliefs = create_beliefs(1)
+
       emotional_state = %{
         valence: 0.3,
         arousal: 0.5,
@@ -454,6 +466,7 @@ defmodule PrismaticNabla.Levels.EmotionalModulationTest do
 
     test "emotional_modulation includes factor" do
       beliefs = create_beliefs(1)
+
       emotional_state = %{
         valence: 0.5,
         arousal: 0.5,
@@ -470,6 +483,7 @@ defmodule PrismaticNabla.Levels.EmotionalModulationTest do
 
     test "emotional_modulation includes emotional state reference" do
       beliefs = create_beliefs(1)
+
       emotional_state = %{
         valence: 0.5,
         arousal: 0.5,
@@ -486,6 +500,7 @@ defmodule PrismaticNabla.Levels.EmotionalModulationTest do
 
     test "high arousal increases modulation factor" do
       beliefs = create_beliefs(1, confidence: 0.5)
+
       low_arousal_state = %{
         valence: 0.0,
         arousal: 0.2,
@@ -493,6 +508,7 @@ defmodule PrismaticNabla.Levels.EmotionalModulationTest do
         dominant_emotion: :calm,
         emotion_scores: %{}
       }
+
       high_arousal_state = %{
         valence: 0.0,
         arousal: 0.9,
@@ -505,11 +521,13 @@ defmodule PrismaticNabla.Levels.EmotionalModulationTest do
       modulated_high = EmotionalModulation.modulate_beliefs(beliefs, high_arousal_state)
 
       # High arousal should result in different modulation
-      assert hd(modulated_low).emotional_modulation.factor != hd(modulated_high).emotional_modulation.factor
+      assert hd(modulated_low).emotional_modulation.factor !=
+               hd(modulated_high).emotional_modulation.factor
     end
 
     test "modulation factor is bounded" do
       beliefs = create_beliefs(1)
+
       emotional_state = %{
         valence: 1.0,
         arousal: 1.0,
@@ -563,7 +581,15 @@ defmodule PrismaticNabla.Levels.EmotionalModulationTest do
       {:ok, result} = EmotionalModulation.process(input, %{})
 
       # May result in excited or other mood
-      assert result.mood_state in [:excited, :content, :distressed, :depressed, :alert, :calm, :neutral]
+      assert result.mood_state in [
+               :excited,
+               :content,
+               :distressed,
+               :depressed,
+               :alert,
+               :calm,
+               :neutral
+             ]
     end
 
     test "content mood: positive valence, low arousal" do

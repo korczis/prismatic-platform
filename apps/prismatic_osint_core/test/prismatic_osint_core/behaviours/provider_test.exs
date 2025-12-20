@@ -43,31 +43,34 @@ defmodule PrismaticOsintCore.Behaviours.ProviderTest do
     end
 
     test "returns error for invalid finding with confidence out of range" do
-      invalid_finding = Finding.new(
-        title: "Invalid",
-        category: :legal,
-        risk_level: :low,
-        confidence: 1.5
-      )
+      invalid_finding =
+        Finding.new(
+          title: "Invalid",
+          category: :legal,
+          risk_level: :low,
+          confidence: 1.5
+        )
 
       result = Provider.validate_findings([invalid_finding])
       assert {:error, {:invalid_finding, ^invalid_finding}} = result
     end
 
     test "returns error with first invalid finding when multiple are invalid" do
-      valid = Finding.new(
-        title: "Valid",
-        category: :legal,
-        risk_level: :low,
-        confidence: 0.5
-      )
+      valid =
+        Finding.new(
+          title: "Valid",
+          category: :legal,
+          risk_level: :low,
+          confidence: 0.5
+        )
 
-      invalid = Finding.new(
-        title: "Invalid",
-        category: :legal,
-        risk_level: :low,
-        confidence: -0.1
-      )
+      invalid =
+        Finding.new(
+          title: "Invalid",
+          category: :legal,
+          risk_level: :low,
+          confidence: -0.1
+        )
 
       # Invalid finding comes after valid one
       result = Provider.validate_findings([valid, invalid])
@@ -99,7 +102,9 @@ defmodule PrismaticOsintCore.Behaviours.ProviderTest do
 
       Provider.emit_telemetry(:test_provider, "subject", {:ok, findings}, 1000)
 
-      assert_receive {:telemetry_event, [:prismatic, :osint, :provider, :run], measurements, metadata}
+      assert_receive {:telemetry_event, [:prismatic, :osint, :provider, :run], measurements,
+                      metadata}
+
       assert measurements.duration == 1000
       assert metadata.provider == :test_provider
       assert metadata.result == :success
@@ -122,7 +127,9 @@ defmodule PrismaticOsintCore.Behaviours.ProviderTest do
 
       Provider.emit_telemetry(:test_provider, "subject", {:error, :rate_limited}, 500)
 
-      assert_receive {:telemetry_event, [:prismatic, :osint, :provider, :run], measurements, metadata}
+      assert_receive {:telemetry_event, [:prismatic, :osint, :provider, :run], measurements,
+                      metadata}
+
       assert measurements.duration == 500
       assert metadata.provider == :test_provider
       assert metadata.result == :error

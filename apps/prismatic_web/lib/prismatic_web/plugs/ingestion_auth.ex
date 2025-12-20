@@ -53,14 +53,14 @@ defmodule PrismaticWeb.Plugs.IngestionAuth do
   - `[:prismatic, :ingestion, :auth, :failure]`
   """
 
+  @behaviour Plug
+
   import Phoenix.Controller, only: [json: 2]
   import Plug.Conn
 
-  require Logger
-
   alias Prismatic.Auth.ApiKey
 
-  @behaviour Plug
+  require Logger
 
   # Timestamp tolerance: 5 minutes
   @timestamp_tolerance_ms 300_000
@@ -130,8 +130,8 @@ defmodule PrismaticWeb.Plugs.IngestionAuth do
   # ============================================================================
 
   defp validate_hmac_auth(conn) do
-    signature = get_req_header(conn, "x-signature-256") |> List.first()
-    timestamp = get_req_header(conn, "x-timestamp") |> List.first()
+    signature = conn |> get_req_header("x-signature-256") |> List.first()
+    timestamp = conn |> get_req_header("x-timestamp") |> List.first()
 
     # Get site_id from body params (requires body to be parsed)
     site_id = get_site_id(conn)
@@ -200,15 +200,13 @@ defmodule PrismaticWeb.Plugs.IngestionAuth do
     # Compute expected signature
     body_json = Jason.encode!(conn.body_params)
     payload = "#{timestamp}.#{body_json}"
-    expected = :crypto.mac(:hmac, :sha256, secret, payload) |> Base.encode16(case: :lower)
+    expected = :hmac |> :crypto.mac(:sha256, secret, payload) |> Base.encode16(case: :lower)
     expected_with_prefix = "sha256=#{expected}"
 
     if Plug.Crypto.secure_compare(expected_with_prefix, signature || "") do
       :ok
     else
-      Logger.debug(
-        "[IngestionAuth] Signature mismatch - expected: #{expected_with_prefix}, got: #{signature}"
-      )
+      Logger.debug("[IngestionAuth] Signature mismatch - expected: #{expected_with_prefix}, got: #{signature}")
 
       {:error, :invalid_signature}
     end

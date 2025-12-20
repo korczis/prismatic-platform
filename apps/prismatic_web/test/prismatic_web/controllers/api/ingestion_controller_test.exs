@@ -86,11 +86,11 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
     end
 
     test "accepts valid HMAC-SHA256 authentication", %{conn: conn} do
-      timestamp = System.system_time(:millisecond) |> Integer.to_string()
+      timestamp = :millisecond |> System.system_time() |> Integer.to_string()
       secret = "test_secret_key_abc123"
       body_json = Jason.encode!(@valid_event)
       payload = "#{timestamp}.#{body_json}"
-      signature = :crypto.mac(:hmac, :sha256, secret, payload) |> Base.encode16(case: :lower)
+      signature = :hmac |> :crypto.mac(:sha256, secret, payload) |> Base.encode16(case: :lower)
 
       conn =
         conn
@@ -105,11 +105,11 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
 
     test "rejects expired timestamp", %{conn: conn} do
       # Timestamp from 10 minutes ago (beyond 5 minute tolerance)
-      timestamp = (System.system_time(:millisecond) - 600_000) |> Integer.to_string()
+      timestamp = Integer.to_string(System.system_time(:millisecond) - 600_000)
       secret = "test_secret_key_abc123"
       body_json = Jason.encode!(@valid_event)
       payload = "#{timestamp}.#{body_json}"
-      signature = :crypto.mac(:hmac, :sha256, secret, payload) |> Base.encode16(case: :lower)
+      signature = :hmac |> :crypto.mac(:sha256, secret, payload) |> Base.encode16(case: :lower)
 
       conn =
         conn
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
     end
 
     test "rejects invalid signature", %{conn: conn} do
-      timestamp = System.system_time(:millisecond) |> Integer.to_string()
+      timestamp = :millisecond |> System.system_time() |> Integer.to_string()
 
       conn =
         conn
@@ -138,11 +138,11 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
 
     test "rejects unknown site_id", %{conn: conn} do
       event = Map.put(@valid_event, "site_id", "unknown_site")
-      timestamp = System.system_time(:millisecond) |> Integer.to_string()
+      timestamp = :millisecond |> System.system_time() |> Integer.to_string()
       secret = "test_secret_key_abc123"
       body_json = Jason.encode!(event)
       payload = "#{timestamp}.#{body_json}"
-      signature = :crypto.mac(:hmac, :sha256, secret, payload) |> Base.encode16(case: :lower)
+      signature = :hmac |> :crypto.mac(:sha256, secret, payload) |> Base.encode16(case: :lower)
 
       conn =
         conn
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
 
     test "rejects event missing required type field", %{conn: conn, auth_helper: auth} do
       event = Map.delete(@valid_event, "type")
-      conn = auth.(conn, event) |> post(~p"/api/v1/ingestion/events", event)
+      conn = conn |> auth.(event) |> post(~p"/api/v1/ingestion/events", event)
 
       assert conn.status == 400
       response = json_response(conn, 400)
@@ -174,7 +174,7 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
 
     test "rejects event missing required url field", %{conn: conn, auth_helper: auth} do
       event = Map.delete(@valid_event, "url")
-      conn = auth.(conn, event) |> post(~p"/api/v1/ingestion/events", event)
+      conn = conn |> auth.(event) |> post(~p"/api/v1/ingestion/events", event)
 
       assert conn.status == 400
       response = json_response(conn, 400)
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
 
     test "rejects event missing required timestamp field", %{conn: conn, auth_helper: auth} do
       event = Map.delete(@valid_event, "timestamp")
-      conn = auth.(conn, event) |> post(~p"/api/v1/ingestion/events", event)
+      conn = conn |> auth.(event) |> post(~p"/api/v1/ingestion/events", event)
 
       assert conn.status == 400
       response = json_response(conn, 400)
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
     end
 
     test "accepts valid event with all required fields", %{conn: conn, auth_helper: auth} do
-      conn = auth.(conn, @valid_event) |> post(~p"/api/v1/ingestion/events", @valid_event)
+      conn = conn |> auth.(@valid_event) |> post(~p"/api/v1/ingestion/events", @valid_event)
 
       # 202 if pipeline running, 503 if not
       assert conn.status in [202, 503]
@@ -204,8 +204,8 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
     end
 
     test "accepts Unix timestamp format", %{conn: conn, auth_helper: auth} do
-      event = Map.put(@valid_event, "timestamp", 1705316400000)
-      conn = auth.(conn, event) |> post(~p"/api/v1/ingestion/events", event)
+      event = Map.put(@valid_event, "timestamp", 1_705_316_400_000)
+      conn = conn |> auth.(event) |> post(~p"/api/v1/ingestion/events", event)
 
       assert conn.status in [202, 503]
     end
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
     end
 
     test "accepts valid batch of events", %{conn: conn, auth_helper: auth} do
-      conn = auth.(conn, @valid_batch) |> post(~p"/api/v1/ingestion/batch", @valid_batch)
+      conn = conn |> auth.(@valid_batch) |> post(~p"/api/v1/ingestion/batch", @valid_batch)
 
       assert conn.status in [202, 503]
 
@@ -234,10 +234,12 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
     end
 
     test "rejects batch exceeding 1000 events", %{conn: conn, auth_helper: auth} do
-      events = for i <- 1..1001, do: %{"type" => "pageview", "url" => "/page#{i}", "timestamp" => "2024-01-15T10:30:00Z"}
+      events =
+        for i <- 1..1001, do: %{"type" => "pageview", "url" => "/page#{i}", "timestamp" => "2024-01-15T10:30:00Z"}
+
       batch = %{"site_id" => "site_test123", "events" => events}
 
-      conn = auth.(conn, batch) |> post(~p"/api/v1/ingestion/batch", batch)
+      conn = conn |> auth.(batch) |> post(~p"/api/v1/ingestion/batch", batch)
 
       assert conn.status == 413
       response = json_response(conn, 413)
@@ -248,7 +250,7 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
     test "rejects batch with missing events field", %{conn: conn, auth_helper: auth} do
       batch = %{"site_id" => "site_test123"}
 
-      conn = auth.(conn, batch) |> post(~p"/api/v1/ingestion/batch", batch)
+      conn = conn |> auth.(batch) |> post(~p"/api/v1/ingestion/batch", batch)
 
       assert conn.status == 400
       response = json_response(conn, 400)
@@ -258,7 +260,7 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
     test "rejects batch with non-array events field", %{conn: conn, auth_helper: auth} do
       batch = %{"site_id" => "site_test123", "events" => "not an array"}
 
-      conn = auth.(conn, batch) |> post(~p"/api/v1/ingestion/batch", batch)
+      conn = conn |> auth.(batch) |> post(~p"/api/v1/ingestion/batch", batch)
 
       assert conn.status == 400
       response = json_response(conn, 400)
@@ -268,7 +270,7 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
     test "accepts empty batch gracefully", %{conn: conn, auth_helper: auth} do
       batch = %{"site_id" => "site_test123", "events" => []}
 
-      conn = auth.(conn, batch) |> post(~p"/api/v1/ingestion/batch", batch)
+      conn = conn |> auth.(batch) |> post(~p"/api/v1/ingestion/batch", batch)
 
       # Empty batch should still be accepted
       assert conn.status in [202, 503]
@@ -291,12 +293,12 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
     end
 
     test "includes meta with api_version and queued_at", %{conn: conn, auth_helper: auth} do
-      conn = auth.(conn, @valid_event) |> post(~p"/api/v1/ingestion/events", @valid_event)
+      conn = conn |> auth.(@valid_event) |> post(~p"/api/v1/ingestion/events", @valid_event)
 
       if conn.status == 202 do
         response = json_response(conn, 202)
         assert response["meta"]["api_version"] == "1.0.0"
-        assert response["meta"]["queued_at"] != nil
+        assert response["meta"]["queued_at"]
       end
     end
 
@@ -315,11 +317,11 @@ defmodule PrismaticWeb.API.IngestionControllerTest do
   # ============================================================================
 
   defp create_hmac_auth(conn, body) do
-    timestamp = System.system_time(:millisecond) |> Integer.to_string()
+    timestamp = :millisecond |> System.system_time() |> Integer.to_string()
     secret = "test_secret_key_abc123"
     body_json = Jason.encode!(body)
     payload = "#{timestamp}.#{body_json}"
-    signature = :crypto.mac(:hmac, :sha256, secret, payload) |> Base.encode16(case: :lower)
+    signature = :hmac |> :crypto.mac(:sha256, secret, payload) |> Base.encode16(case: :lower)
 
     conn
     |> put_req_header("content-type", "application/json")

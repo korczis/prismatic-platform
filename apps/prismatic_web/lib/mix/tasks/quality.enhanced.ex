@@ -26,37 +26,43 @@ defmodule Mix.Tasks.Quality.Enhanced do
     %{
       name: "Enhanced Test Coverage",
       check: :test_coverage_enhanced,
-      threshold: 5.0,  # Must be > 1.23% baseline
+      # Must be > 1.23% baseline
+      threshold: 5.0,
       critical: false
     },
     %{
       name: "CER Phantom VET Protection",
       check: :cer_phantom_vet_protection,
-      threshold: 100,  # 100% success rate
+      # 100% success rate
+      threshold: 100,
       critical: true
     },
     %{
       name: "Commercial Register Fallback",
       check: :commercial_register_fallback,
-      threshold: 100,  # Must handle all error scenarios
+      # Must handle all error scenarios
+      threshold: 100,
       critical: true
     },
     %{
       name: "Production Risk Monitoring",
       check: :production_risk_monitoring,
-      threshold: 100,  # Must be properly configured
+      # Must be properly configured
+      threshold: 100,
       critical: true
     },
     %{
       name: "Enhanced UX Error Handling",
       check: :enhanced_ux_error_handling,
-      threshold: 100,  # All error types handled
+      # All error types handled
+      threshold: 100,
       critical: false
     },
     %{
       name: "DB Ownership Test Fixes",
       check: :db_ownership_test_fixes,
-      threshold: 100,  # Tests must run without ownership errors
+      # Tests must run without ownership errors
+      threshold: 100,
       critical: true
     }
   ]
@@ -68,7 +74,7 @@ defmodule Mix.Tasks.Quality.Enhanced do
     opts = parse_args(args)
 
     Mix.shell().info("🎯 Running Enhanced Quality Gates (ARCHER SUPREME)")
-    Mix.shell().info("=" |> String.duplicate(60))
+    "=" |> String.duplicate(60) |> Mix.shell().info()
 
     results = run_quality_checks(opts)
     report_results(results, opts)
@@ -82,18 +88,19 @@ defmodule Mix.Tasks.Quality.Enhanced do
   end
 
   defp parse_args(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        strict: :boolean,
-        report_only: :boolean,
-        verbose: :boolean
-      ],
-      aliases: [
-        s: :strict,
-        r: :report_only,
-        v: :verbose
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          strict: :boolean,
+          report_only: :boolean,
+          verbose: :boolean
+        ],
+        aliases: [
+          s: :strict,
+          r: :report_only,
+          v: :verbose
+        ]
+      )
 
     opts
   end
@@ -104,14 +111,15 @@ defmodule Mix.Tasks.Quality.Enhanced do
 
       start_time = System.monotonic_time(:millisecond)
 
-      result = case gate.check do
-        :test_coverage_enhanced -> check_test_coverage_enhanced(opts)
-        :cer_phantom_vet_protection -> check_cer_phantom_vet_protection(opts)
-        :commercial_register_fallback -> check_commercial_register_fallback(opts)
-        :production_risk_monitoring -> check_production_risk_monitoring(opts)
-        :enhanced_ux_error_handling -> check_enhanced_ux_error_handling(opts)
-        :db_ownership_test_fixes -> check_db_ownership_test_fixes(opts)
-      end
+      result =
+        case gate.check do
+          :test_coverage_enhanced -> check_test_coverage_enhanced(opts)
+          :cer_phantom_vet_protection -> check_cer_phantom_vet_protection(opts)
+          :commercial_register_fallback -> check_commercial_register_fallback(opts)
+          :production_risk_monitoring -> check_production_risk_monitoring(opts)
+          :enhanced_ux_error_handling -> check_enhanced_ux_error_handling(opts)
+          :db_ownership_test_fixes -> check_db_ownership_test_fixes(opts)
+        end
 
       duration = System.monotonic_time(:millisecond) - start_time
 
@@ -183,19 +191,21 @@ defmodule Mix.Tasks.Quality.Enhanced do
         {"Input validation", ~r/def validate_vetting_id/}
       ]
 
-      passed_protections = Enum.count(protections, fn {_name, pattern} ->
-        Regex.match?(pattern, content)
-      end)
+      passed_protections =
+        Enum.count(protections, fn {_name, pattern} ->
+          Regex.match?(pattern, content)
+        end)
 
-      score = (passed_protections / length(protections)) * 100
+      score = passed_protections / length(protections) * 100
 
       %{
         score: score,
         message: "#{passed_protections}/#{length(protections)} protection mechanisms found",
-        details: Enum.map(protections, fn {name, pattern} ->
-          status = if Regex.match?(pattern, content), do: "✓", else: "✗"
-          "#{status} #{name}"
-        end)
+        details:
+          Enum.map(protections, fn {name, pattern} ->
+            status = if Regex.match?(pattern, content), do: "✓", else: "✗"
+            "#{status} #{name}"
+          end)
       }
     else
       %{
@@ -209,7 +219,8 @@ defmodule Mix.Tasks.Quality.Enhanced do
   defp check_commercial_register_fallback(_opts) do
     Mix.shell().info("   Checking Commercial Register fallback implementation...")
 
-    fallback_file = "apps/prismatic_osint_sources/lib/prismatic_osint_sources/adapters/czech/commercial_register_fallback.ex"
+    fallback_file =
+      "apps/prismatic_osint_sources/lib/prismatic_osint_sources/adapters/czech/commercial_register_fallback.ex"
 
     if File.exists?(fallback_file) do
       content = File.read!(fallback_file)
@@ -222,19 +233,21 @@ defmodule Mix.Tasks.Quality.Enhanced do
         {"Retry mechanism", ~r/retry/}
       ]
 
-      implemented_features = Enum.count(features, fn {_name, pattern} ->
-        Regex.match?(pattern, content)
-      end)
+      implemented_features =
+        Enum.count(features, fn {_name, pattern} ->
+          Regex.match?(pattern, content)
+        end)
 
-      score = (implemented_features / length(features)) * 100
+      score = implemented_features / length(features) * 100
 
       %{
         score: score,
         message: "#{implemented_features}/#{length(features)} fallback features implemented",
-        details: Enum.map(features, fn {name, pattern} ->
-          status = if Regex.match?(pattern, content), do: "✓", else: "✗"
-          "#{status} #{name}"
-        end)
+        details:
+          Enum.map(features, fn {name, pattern} ->
+            status = if Regex.match?(pattern, content), do: "✓", else: "✗"
+            "#{status} #{name}"
+          end)
       }
     else
       %{
@@ -262,19 +275,21 @@ defmodule Mix.Tasks.Quality.Enhanced do
         {"Risk dashboard", ~r/get_risk_dashboard/}
       ]
 
-      implemented_capabilities = Enum.count(monitoring_capabilities, fn {_name, pattern} ->
-        Regex.match?(pattern, content)
-      end)
+      implemented_capabilities =
+        Enum.count(monitoring_capabilities, fn {_name, pattern} ->
+          Regex.match?(pattern, content)
+        end)
 
-      score = (implemented_capabilities / length(monitoring_capabilities)) * 100
+      score = implemented_capabilities / length(monitoring_capabilities) * 100
 
       %{
         score: score,
         message: "#{implemented_capabilities}/#{length(monitoring_capabilities)} monitoring capabilities implemented",
-        details: Enum.map(monitoring_capabilities, fn {name, pattern} ->
-          status = if Regex.match?(pattern, content), do: "✓", else: "✗"
-          "#{status} #{name}"
-        end)
+        details:
+          Enum.map(monitoring_capabilities, fn {name, pattern} ->
+            status = if Regex.match?(pattern, content), do: "✓", else: "✗"
+            "#{status} #{name}"
+          end)
       }
     else
       %{
@@ -301,19 +316,21 @@ defmodule Mix.Tasks.Quality.Enhanced do
         {"JavaScript UX interactions", ~r/js_commands/}
       ]
 
-      implemented_features = Enum.count(ux_features, fn {_name, pattern} ->
-        Regex.match?(pattern, content)
-      end)
+      implemented_features =
+        Enum.count(ux_features, fn {_name, pattern} ->
+          Regex.match?(pattern, content)
+        end)
 
-      score = (implemented_features / length(ux_features)) * 100
+      score = implemented_features / length(ux_features) * 100
 
       %{
         score: score,
         message: "#{implemented_features}/#{length(ux_features)} UX enhancement features implemented",
-        details: Enum.map(ux_features, fn {name, pattern} ->
-          status = if Regex.match?(pattern, content), do: "✓", else: "✗"
-          "#{status} #{name}"
-        end)
+        details:
+          Enum.map(ux_features, fn {name, pattern} ->
+            status = if Regex.match?(pattern, content), do: "✓", else: "✗"
+            "#{status} #{name}"
+          end)
       }
     else
       %{
@@ -339,11 +356,12 @@ defmodule Mix.Tasks.Quality.Enhanced do
         {"Multi-process access support", ~r/setup_multi_process_access/}
       ]
 
-      implemented_fixes = Enum.count(fixes, fn {_name, pattern} ->
-        Regex.match?(pattern, content)
-      end)
+      implemented_fixes =
+        Enum.count(fixes, fn {_name, pattern} ->
+          Regex.match?(pattern, content)
+        end)
 
-      score = (implemented_fixes / length(fixes)) * 100
+      score = implemented_fixes / length(fixes) * 100
 
       # Also check if enhanced test exists
       enhanced_test = "apps/prismatic_web/test/prismatic_web/live/cer/cer_dashboard_enhanced_test.exs"
@@ -351,16 +369,18 @@ defmodule Mix.Tasks.Quality.Enhanced do
 
       final_score = if test_exists, do: score, else: score * 0.5
 
-      details = Enum.map(fixes, fn {name, pattern} ->
-        status = if Regex.match?(pattern, content), do: "✓", else: "✗"
-        "#{status} #{name}"
-      end)
+      details =
+        Enum.map(fixes, fn {name, pattern} ->
+          status = if Regex.match?(pattern, content), do: "✓", else: "✗"
+          "#{status} #{name}"
+        end)
 
-      details = if test_exists do
-        ["✓ Enhanced test file exists" | details]
-      else
-        ["✗ Enhanced test file missing" | details]
-      end
+      details =
+        if test_exists do
+          ["✓ Enhanced test file exists" | details]
+        else
+          ["✗ Enhanced test file missing" | details]
+        end
 
       %{
         score: final_score,
@@ -380,7 +400,7 @@ defmodule Mix.Tasks.Quality.Enhanced do
 
   defp report_results(results, opts) do
     Mix.shell().info("\n📊 Enhanced Quality Gates Summary")
-    Mix.shell().info("=" |> String.duplicate(50))
+    "=" |> String.duplicate(50) |> Mix.shell().info()
 
     total_gates = length(results)
     passed_gates = Enum.count(results, & &1.passed)
@@ -391,11 +411,12 @@ defmodule Mix.Tasks.Quality.Enhanced do
     Mix.shell().info("Failed: #{total_gates - passed_gates}")
     Mix.shell().info("Critical Failures: #{critical_failures}")
 
-    overall_score = (passed_gates / total_gates) * 100
+    overall_score = passed_gates / total_gates * 100
     Mix.shell().info("Overall Score: #{Float.round(overall_score, 1)}%")
 
     if critical_failures > 0 do
       Mix.shell().error("\n⚠️  Critical Failures Detected:")
+
       Enum.each(results, fn result ->
         if result.critical_failure do
           Mix.shell().error("   • #{result.gate.name}: #{result.result.message}")
@@ -405,6 +426,7 @@ defmodule Mix.Tasks.Quality.Enhanced do
 
     if opts[:verbose] do
       Mix.shell().info("\n📋 Detailed Results:")
+
       Enum.each(results, fn result ->
         status = if result.passed, do: "✅", else: "❌"
         Mix.shell().info("#{status} #{result.gate.name}")
@@ -443,23 +465,24 @@ defmodule Mix.Tasks.Quality.Enhanced do
   defp save_results_json(results, _opts) do
     json_data = %{
       timestamp: DateTime.utc_now(),
-      results: Enum.map(results, fn result ->
-        %{
-          gate: result.gate.name,
-          passed: result.passed,
-          score: result.result.score,
-          threshold: result.gate.threshold,
-          critical: result.gate.critical,
-          duration: result.duration,
-          message: result.result.message
-        }
-      end),
+      results:
+        Enum.map(results, fn result ->
+          %{
+            gate: result.gate.name,
+            passed: result.passed,
+            score: result.result.score,
+            threshold: result.gate.threshold,
+            critical: result.gate.critical,
+            duration: result.duration,
+            message: result.result.message
+          }
+        end),
       summary: %{
         total: length(results),
         passed: Enum.count(results, & &1.passed),
         failed: Enum.count(results, fn r -> not r.passed end),
         critical_failures: Enum.count(results, & &1.critical_failure),
-        overall_score: (Enum.count(results, & &1.passed) / length(results)) * 100
+        overall_score: Enum.count(results, & &1.passed) / length(results) * 100
       }
     }
 

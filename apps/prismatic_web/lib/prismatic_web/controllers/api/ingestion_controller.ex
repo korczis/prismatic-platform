@@ -74,11 +74,11 @@ defmodule PrismaticWeb.API.IngestionController do
 
   use PrismaticWeb, :controller
 
-  require Logger
-
-  alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
   alias PrismaticVisitorIntelligence.Cache
   alias PrismaticVisitorIntelligence.Compliance.DecisionEngine
+  alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
+
+  require Logger
 
   # Configuration
   @max_batch_size 1_000
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.API.IngestionController do
       enriched_event =
         event
         |> Map.put(:event_id, event_id)
-        |> Map.put(:ingested_at, DateTime.utc_now() |> DateTime.truncate(:second))
+        |> Map.put(:ingested_at, DateTime.truncate(DateTime.utc_now(), :second))
         |> Map.put(:client_ip, get_client_ip(conn))
         |> Map.put(:ingestion_source, :api)
 
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.API.IngestionController do
             event_id: event_id,
             meta: %{
               api_version: @api_version,
-              queued_at: DateTime.utc_now() |> DateTime.to_iso8601()
+              queued_at: DateTime.to_iso8601(DateTime.utc_now())
             }
           })
 
@@ -271,17 +271,17 @@ defmodule PrismaticWeb.API.IngestionController do
         Enum.map(allowed, fn event ->
           event
           |> Map.put(:event_id, generate_event_id())
-          |> Map.put(:ingested_at, DateTime.utc_now() |> DateTime.truncate(:second))
+          |> Map.put(:ingested_at, DateTime.truncate(DateTime.utc_now(), :second))
           |> Map.put(:client_ip, get_client_ip(conn))
           |> Map.put(:ingestion_source, :api_batch)
           |> Map.put(:site_id, params["site_id"])
         end)
 
       result =
-        if not Enum.empty?(enriched_events) do
-          BroadwayPipeline.push_events(enriched_events)
-        else
+        if Enum.empty?(enriched_events) do
           {:ok, 0}
+        else
+          BroadwayPipeline.push_events(enriched_events)
         end
 
       case result do
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.API.IngestionController do
             total: length(events),
             meta: %{
               api_version: @api_version,
-              queued_at: DateTime.utc_now() |> DateTime.to_iso8601()
+              queued_at: DateTime.to_iso8601(DateTime.utc_now())
             }
           })
 
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.API.IngestionController do
         cache: cache_status,
         rate_limiter: check_rate_limiter_health()
       },
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.to_iso8601(DateTime.utc_now())
     })
   end
 
@@ -428,8 +428,8 @@ defmodule PrismaticWeb.API.IngestionController do
   # HMAC-SHA256 Signature Verification
   defp validate_hmac_auth(conn, params) do
     site_id = params["site_id"]
-    signature = get_req_header(conn, "x-signature-256") |> List.first()
-    timestamp = get_req_header(conn, "x-timestamp") |> List.first()
+    signature = conn |> get_req_header("x-signature-256") |> List.first()
+    timestamp = conn |> get_req_header("x-timestamp") |> List.first()
 
     with {:ok, secret} <- get_site_secret(site_id),
          :ok <- validate_timestamp(timestamp),
@@ -470,7 +470,7 @@ defmodule PrismaticWeb.API.IngestionController do
 
   defp validate_signature(body, timestamp, signature, secret) do
     payload = "#{timestamp}.#{Jason.encode!(body)}"
-    expected = :crypto.mac(:hmac, :sha256, secret, payload) |> Base.encode16(case: :lower)
+    expected = :hmac |> :crypto.mac(:sha256, secret, payload) |> Base.encode16(case: :lower)
     expected_with_prefix = "sha256=#{expected}"
 
     if Plug.Crypto.secure_compare(expected_with_prefix, signature || "") do
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.API.IngestionController do
   end
 
   defp get_client_ip(conn) do
-    case get_req_header(conn, "x-forwarded-for") |> List.first() do
+    case conn |> get_req_header("x-forwarded-for") |> List.first() do
       nil ->
         conn.remote_ip |> :inet.ntoa() |> to_string()
 
@@ -580,11 +580,11 @@ defmodule PrismaticWeb.API.IngestionController do
     required_fields = ["type", "url", "timestamp", "site_id"]
     missing = Enum.filter(required_fields, &(not Map.has_key?(params, &1)))
 
-    if not Enum.empty?(missing) do
-      {:error, :invalid_event, "Missing fields: #{Enum.join(missing, ", ")}"}
-    else
+    if Enum.empty?(missing) do
       event = normalize_event(params)
       {:ok, event}
+    else
+      {:error, :invalid_event, "Missing fields: #{Enum.join(missing, ", ")}"}
     end
   end
 
@@ -602,11 +602,11 @@ defmodule PrismaticWeb.API.IngestionController do
 
       errors = Enum.filter(validated, &match?({:error, _, _}, &1))
 
-      if not Enum.empty?(errors) do
-        {:error, :invalid_batch, "#{length(errors)} invalid events in batch"}
-      else
+      if Enum.empty?(errors) do
         events = Enum.map(validated, fn {:ok, event} -> event end)
         {:ok, events}
+      else
+        {:error, :invalid_batch, "#{length(errors)} invalid events in batch"}
       end
     end
   end
@@ -640,20 +640,20 @@ defmodule PrismaticWeb.API.IngestionController do
     "evt_" <> Base.encode32(:crypto.strong_rand_bytes(12), padding: false, case: :lower)
   end
 
-  defp parse_timestamp(nil), do: DateTime.utc_now() |> DateTime.truncate(:second)
+  defp parse_timestamp(nil), do: DateTime.truncate(DateTime.utc_now(), :second)
 
   defp parse_timestamp(ts) when is_binary(ts) do
     case DateTime.from_iso8601(ts) do
       {:ok, dt, _} -> DateTime.truncate(dt, :second)
-      _ -> DateTime.utc_now() |> DateTime.truncate(:second)
+      _ -> DateTime.truncate(DateTime.utc_now(), :second)
     end
   end
 
   defp parse_timestamp(ts) when is_integer(ts) do
-    DateTime.from_unix!(ts, :millisecond) |> DateTime.truncate(:second)
+    ts |> DateTime.from_unix!(:millisecond) |> DateTime.truncate(:second)
   end
 
-  defp parse_timestamp(_), do: DateTime.utc_now() |> DateTime.truncate(:second)
+  defp parse_timestamp(_), do: DateTime.truncate(DateTime.utc_now(), :second)
 
   defp extract_utm_params(params) do
     %{
@@ -694,7 +694,7 @@ defmodule PrismaticWeb.API.IngestionController do
   # ============================================================================
 
   defp check_pipeline_health do
-    if Process.whereis(PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline) do
+    if Process.whereis(BroadwayPipeline) do
       "running"
     else
       "stopped"

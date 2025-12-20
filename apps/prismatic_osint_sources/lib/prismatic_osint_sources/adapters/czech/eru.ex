@@ -142,22 +142,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.Eru do
   @impl Source
   @spec rate_limit_info() :: Source.RateLimitStatus.t()
   def rate_limit_info do
-    status = RateLimiter.get_status(@source_name)
+    case RateLimiter.get_status(@source_name) do
+      %{max_tokens: max_tokens, current_tokens: current_tokens} ->
+        %Source.RateLimitStatus{
+          limit: max_tokens,
+          remaining: trunc(current_tokens),
+          reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 60, :second),
+          current_usage: (max_tokens - current_tokens) / max_tokens
+        }
 
-    if status do
-      %Source.RateLimitStatus{
-        limit: status.max_tokens,
-        remaining: trunc(status.current_tokens),
-        reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 60, :second),
-        current_usage: (status.max_tokens - status.current_tokens) / status.max_tokens
-      }
-    else
-      %Source.RateLimitStatus{
-        limit: 5,
-        remaining: 5,
-        reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        current_usage: 0.0
-      }
+      _ ->
+        %Source.RateLimitStatus{
+          limit: 5,
+          remaining: 5,
+          reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          current_usage: 0.0
+        }
     end
   end
 
@@ -233,7 +233,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Eru do
 
     limit = Keyword.get(opts, :limit, 50)
 
-    case search_license_holders(query, [limit: limit, type: "E"]) do
+    case search_license_holders(query, limit: limit, type: "E") do
       {:ok, results} ->
         traders =
           results
@@ -262,7 +262,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Eru do
 
     limit = Keyword.get(opts, :limit, 50)
 
-    case search_license_holders(query, [limit: limit, type: "P"]) do
+    case search_license_holders(query, limit: limit, type: "P") do
       {:ok, results} ->
         traders =
           results
@@ -363,7 +363,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.Eru do
 
   defp put_in_cache(license_number, data) do
     ensure_cache_table()
-    :ets.insert(@cache_table, {license_number, data, DateTime.utc_now() |> DateTime.truncate(:second)})
+
+    :ets.insert(
+      @cache_table,
+      {license_number, data, DateTime.utc_now() |> DateTime.truncate(:second)}
+    )
+
     :ok
   end
 
@@ -397,7 +402,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Eru do
     html
     |> String.split("<div class=\"license-item\">")
     |> Enum.drop(1)
-    |> Enum.map(&String.split(&1, "</div>") |> List.first())
+    |> Enum.map(&(String.split(&1, "</div>") |> List.first()))
   end
 
   defp parse_license_block(block) do

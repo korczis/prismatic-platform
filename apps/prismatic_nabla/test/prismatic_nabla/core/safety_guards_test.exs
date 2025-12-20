@@ -157,7 +157,8 @@ defmodule PrismaticNabla.Core.SafetyGuardsTest do
 
     test "returns safe for recent start_time" do
       now = System.monotonic_time(:millisecond)
-      context = %{start_time: now - 1000}  # 1 second ago
+      # 1 second ago
+      context = %{start_time: now - 1000}
 
       result = SafetyGuards.check_execution_time(context)
 
@@ -166,7 +167,8 @@ defmodule PrismaticNabla.Core.SafetyGuardsTest do
 
     test "returns safe when within time limit" do
       now = System.monotonic_time(:millisecond)
-      context = %{start_time: now - 100_000}  # 100 seconds ago
+      # 100 seconds ago
+      context = %{start_time: now - 100_000}
 
       result = SafetyGuards.check_execution_time(context)
 
@@ -175,7 +177,8 @@ defmodule PrismaticNabla.Core.SafetyGuardsTest do
 
     test "returns error when time limit exceeded" do
       now = System.monotonic_time(:millisecond)
-      context = %{start_time: now - 400_000}  # 400 seconds ago (> 300 seconds limit)
+      # 400 seconds ago (> 300 seconds limit)
+      context = %{start_time: now - 400_000}
 
       result = SafetyGuards.check_execution_time(context)
 
@@ -524,7 +527,8 @@ defmodule PrismaticNabla.Core.SafetyGuardsTest do
         EpistemicState.new()
         |> update_recursion_depth(100)
 
-      context = %{intent: :harm}  # Also would fail, but recursion is checked first
+      # Also would fail, but recursion is checked first
+      context = %{intent: :harm}
 
       result = SafetyGuards.check_safety(5, epistemic_state, context)
 

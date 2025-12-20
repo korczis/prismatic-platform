@@ -296,7 +296,9 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
     end)
 
     if length(expired_keys) > 0 do
-      Logger.debug("[EvoStats.FitnessLandscape] Cleaned up #{length(expired_keys)} expired entries")
+      Logger.debug(
+        "[EvoStats.FitnessLandscape] Cleaned up #{length(expired_keys)} expired entries"
+      )
     end
 
     schedule_cleanup()

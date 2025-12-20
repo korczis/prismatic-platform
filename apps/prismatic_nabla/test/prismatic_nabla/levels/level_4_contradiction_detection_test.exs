@@ -108,6 +108,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
           content: %{subject: :sky, predicate: :is, value: false}
         )
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = ContradictionDetection.process(input, %{})
@@ -268,7 +269,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
       assert length(contradictions) >= 1
-      assert Enum.any?(contradictions, & &1.type == :logical)
+      assert Enum.any?(contradictions, &(&1.type == :logical))
     end
 
     test "detects semantic contradictions" do
@@ -286,7 +287,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
       assert length(contradictions) >= 1
-      assert Enum.any?(contradictions, & &1.type == :semantic)
+      assert Enum.any?(contradictions, &(&1.type == :semantic))
     end
 
     test "detects temporal contradictions" do
@@ -309,7 +310,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
       assert length(contradictions) >= 1
-      assert Enum.any?(contradictions, & &1.type == :temporal)
+      assert Enum.any?(contradictions, &(&1.type == :temporal))
     end
 
     test "detects value contradictions" do
@@ -329,7 +330,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
       assert length(contradictions) >= 1
-      assert Enum.any?(contradictions, & &1.type == :value)
+      assert Enum.any?(contradictions, &(&1.type == :value))
     end
 
     test "returns empty for consistent beliefs" do
@@ -371,14 +372,17 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
   describe "detect_contradiction/2" do
     test "returns list of contradictions between two beliefs" do
-      belief_a = create_belief(
-        id: "a",
-        content: %{subject: :x, predicate: :is, value: true}
-      )
-      belief_b = create_belief(
-        id: "b",
-        content: %{subject: :x, predicate: :is, value: false}
-      )
+      belief_a =
+        create_belief(
+          id: "a",
+          content: %{subject: :x, predicate: :is, value: true}
+        )
+
+      belief_b =
+        create_belief(
+          id: "b",
+          content: %{subject: :x, predicate: :is, value: false}
+        )
 
       contradictions = ContradictionDetection.detect_contradiction(belief_a, belief_b)
 
@@ -386,14 +390,17 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
     end
 
     test "logical contradiction includes belief ids" do
-      belief_a = create_belief(
-        id: "belief-a",
-        content: %{subject: :x, predicate: :is, value: true}
-      )
-      belief_b = create_belief(
-        id: "belief-b",
-        content: %{subject: :x, predicate: :is, value: false}
-      )
+      belief_a =
+        create_belief(
+          id: "belief-a",
+          content: %{subject: :x, predicate: :is, value: true}
+        )
+
+      belief_b =
+        create_belief(
+          id: "belief-b",
+          content: %{subject: :x, predicate: :is, value: false}
+        )
 
       contradictions = ContradictionDetection.detect_contradiction(belief_a, belief_b)
 
@@ -405,14 +412,17 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
     end
 
     test "contradiction includes type" do
-      belief_a = create_belief(
-        id: "a",
-        content: %{subject: :x, predicate: :is, value: true}
-      )
-      belief_b = create_belief(
-        id: "b",
-        content: %{subject: :x, predicate: :is, value: false}
-      )
+      belief_a =
+        create_belief(
+          id: "a",
+          content: %{subject: :x, predicate: :is, value: true}
+        )
+
+      belief_b =
+        create_belief(
+          id: "b",
+          content: %{subject: :x, predicate: :is, value: false}
+        )
 
       contradictions = ContradictionDetection.detect_contradiction(belief_a, belief_b)
 
@@ -423,14 +433,17 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
     end
 
     test "contradiction includes description" do
-      belief_a = create_belief(
-        id: "a",
-        content: %{subject: :x, predicate: :is, value: true}
-      )
-      belief_b = create_belief(
-        id: "b",
-        content: %{subject: :x, predicate: :is, value: false}
-      )
+      belief_a =
+        create_belief(
+          id: "a",
+          content: %{subject: :x, predicate: :is, value: true}
+        )
+
+      belief_b =
+        create_belief(
+          id: "b",
+          content: %{subject: :x, predicate: :is, value: false}
+        )
 
       contradictions = ContradictionDetection.detect_contradiction(belief_a, belief_b)
 
@@ -441,14 +454,17 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
     end
 
     test "detects negated text contradiction" do
-      belief_a = create_belief(
-        id: "a",
-        content: %{subject: :fact, predicate: :is, value: "true"}
-      )
-      belief_b = create_belief(
-        id: "b",
-        content: %{subject: :fact, predicate: :is, value: "not true"}
-      )
+      belief_a =
+        create_belief(
+          id: "a",
+          content: %{subject: :fact, predicate: :is, value: "true"}
+        )
+
+      belief_b =
+        create_belief(
+          id: "b",
+          content: %{subject: :fact, predicate: :is, value: "not true"}
+        )
 
       contradictions = ContradictionDetection.detect_contradiction(belief_a, belief_b)
 
@@ -456,14 +472,17 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
     end
 
     test "returns empty for non-contradicting beliefs" do
-      belief_a = create_belief(
-        id: "a",
-        content: %{subject: :x, predicate: :has, value: "property"}
-      )
-      belief_b = create_belief(
-        id: "b",
-        content: %{subject: :y, predicate: :has, value: "property"}
-      )
+      belief_a =
+        create_belief(
+          id: "a",
+          content: %{subject: :x, predicate: :has, value: "property"}
+        )
+
+      belief_b =
+        create_belief(
+          id: "b",
+          content: %{subject: :y, predicate: :has, value: "property"}
+        )
 
       contradictions = ContradictionDetection.detect_contradiction(belief_a, belief_b)
 
@@ -471,18 +490,21 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
     end
 
     test "different subjects do not contradict" do
-      belief_a = create_belief(
-        id: "a",
-        content: %{subject: :cat, predicate: :is, value: true}
-      )
-      belief_b = create_belief(
-        id: "b",
-        content: %{subject: :dog, predicate: :is, value: false}
-      )
+      belief_a =
+        create_belief(
+          id: "a",
+          content: %{subject: :cat, predicate: :is, value: true}
+        )
+
+      belief_b =
+        create_belief(
+          id: "b",
+          content: %{subject: :dog, predicate: :is, value: false}
+        )
 
       contradictions = ContradictionDetection.detect_contradiction(belief_a, belief_b)
 
-      logical = Enum.filter(contradictions, & &1.type == :logical)
+      logical = Enum.filter(contradictions, &(&1.type == :logical))
       assert logical == []
     end
   end
@@ -506,7 +528,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      logical = Enum.filter(contradictions, & &1.type == :logical)
+      logical = Enum.filter(contradictions, &(&1.type == :logical))
       assert length(logical) >= 1
     end
 
@@ -543,7 +565,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      semantic = Enum.filter(contradictions, & &1.type == :semantic)
+      semantic = Enum.filter(contradictions, &(&1.type == :semantic))
       assert length(semantic) >= 1
     end
 
@@ -561,7 +583,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      semantic = Enum.filter(contradictions, & &1.type == :semantic)
+      semantic = Enum.filter(contradictions, &(&1.type == :semantic))
       assert length(semantic) >= 1
     end
 
@@ -579,7 +601,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      semantic = Enum.filter(contradictions, & &1.type == :semantic)
+      semantic = Enum.filter(contradictions, &(&1.type == :semantic))
       assert length(semantic) >= 1
     end
   end
@@ -604,7 +626,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      temporal = Enum.filter(contradictions, & &1.type == :temporal)
+      temporal = Enum.filter(contradictions, &(&1.type == :temporal))
       assert length(temporal) >= 1
     end
 
@@ -627,7 +649,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      temporal = Enum.filter(contradictions, & &1.type == :temporal)
+      temporal = Enum.filter(contradictions, &(&1.type == :temporal))
       assert temporal == []
     end
   end
@@ -649,7 +671,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      value_c = Enum.filter(contradictions, & &1.type == :value)
+      value_c = Enum.filter(contradictions, &(&1.type == :value))
       assert length(value_c) >= 1
     end
 
@@ -669,7 +691,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      value_c = Enum.filter(contradictions, & &1.type == :value)
+      value_c = Enum.filter(contradictions, &(&1.type == :value))
       assert length(value_c) >= 1
     end
 
@@ -689,7 +711,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      value_c = Enum.filter(contradictions, & &1.type == :value)
+      value_c = Enum.filter(contradictions, &(&1.type == :value))
       assert value_c == []
     end
   end
@@ -771,8 +793,8 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
         low_severity = hd(low_result.contradictions).severity
 
         severity_order = [:low, :medium, :high, :critical]
-        high_idx = Enum.find_index(severity_order, & &1 == high_severity)
-        low_idx = Enum.find_index(severity_order, & &1 == low_severity)
+        high_idx = Enum.find_index(severity_order, &(&1 == high_severity))
+        low_idx = Enum.find_index(severity_order, &(&1 == low_severity))
 
         # High confidence should produce higher or equal severity
         assert high_idx >= low_idx
@@ -791,6 +813,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
         create_belief(id: "b", content: %{subject: :b, value: 2}),
         create_belief(id: "c", content: %{subject: :c, value: 3})
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = ContradictionDetection.process(input, %{})
@@ -815,6 +838,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
         create_belief(id: "b1", content: %{subject: :y, predicate: "alive"}),
         create_belief(id: "b2", content: %{subject: :y, predicate: "dead"})
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = ContradictionDetection.process(input, %{})
@@ -856,9 +880,10 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       {:ok, result} = ContradictionDetection.process(input, %{})
 
       # Each belief in the contradiction should be annotated
-      annotated_count = Enum.count(result.beliefs, fn b ->
-        length(b.contradictions) > 0
-      end)
+      annotated_count =
+        Enum.count(result.beliefs, fn b ->
+          length(b.contradictions) > 0
+        end)
 
       assert annotated_count >= 1
     end
@@ -874,6 +899,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
         %{content: %{subject: :x, predicate: :is, value: true}},
         %{content: %{subject: :x, predicate: :is, value: false}}
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = ContradictionDetection.process(input, %{})
@@ -888,6 +914,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
         create_belief(id: "a", content: %{}),
         create_belief(id: "b", content: %{})
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = ContradictionDetection.process(input, %{})
@@ -913,6 +940,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
         create_belief(id: "b", content: %{subject: :b, predicate: :equals, value: 42}),
         create_belief(id: "c", content: %{subject: :c, predicate: :contains, value: "list"})
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = ContradictionDetection.process(input, %{})
@@ -925,12 +953,13 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
         create_belief(id: "a", content: %{subject: :x, value: 1}, timestamp: nil),
         create_belief(id: "b", content: %{subject: :x, value: 2}, timestamp: nil)
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = ContradictionDetection.process(input, %{})
 
       # Should not detect temporal contradiction without timestamps
-      temporal = Enum.filter(result.contradictions, & &1.type == :temporal)
+      temporal = Enum.filter(result.contradictions, &(&1.type == :temporal))
       assert temporal == []
     end
 
@@ -939,6 +968,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
         create_belief(id: "a", content: %{subject: :x, predicate: ""}),
         create_belief(id: "b", content: %{subject: :x, predicate: ""})
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = ContradictionDetection.process(input, %{})
@@ -951,6 +981,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
         create_belief(id: "a", content: %{subject: :x, predicate: nil}),
         create_belief(id: "b", content: %{subject: :x, predicate: nil})
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = ContradictionDetection.process(input, %{})
@@ -1022,6 +1053,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
         create_belief(id: "c", content: %{subject: :y, predicate: "alive"}),
         create_belief(id: "d", content: %{subject: :y, predicate: "dead"})
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = ContradictionDetection.process(input, %{})
@@ -1037,6 +1069,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
         create_belief(id: "a", content: %{subject: :a, value: 1}),
         create_belief(id: "b", content: %{subject: :b, value: 2})
       ]
+
       input = %{beliefs: beliefs}
 
       {:ok, result} = ContradictionDetection.process(input, %{})

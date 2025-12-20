@@ -149,9 +149,12 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
       {:ok, result} = EvolutionFusion.execute_fusion_cycle(mode: :steroids, intelligence_level: 10)
 
   """
+  # Fusion cycles involve multiple evolution + propagation phases; 10 min timeout
+  @fusion_timeout 600_000
+
   @spec execute_fusion_cycle(fusion_opts()) :: {:ok, fusion_result()} | {:error, term()}
   def execute_fusion_cycle(opts \\ []) do
-    GenServer.call(__MODULE__, {:execute_fusion_cycle, opts}, :infinity)
+    GenServer.call(__MODULE__, {:execute_fusion_cycle, opts}, @fusion_timeout)
   end
 
   @doc """
@@ -192,9 +195,12 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
   - `{:error, reason}` - Propagation failed
 
   """
+  # Propagation across domains requires time; 5 min timeout
+  @propagation_timeout 300_000
+
   @spec trigger_propagation(map(), keyword()) :: {:ok, map()} | {:error, term()}
   def trigger_propagation(evolution_result, opts \\ []) do
-    GenServer.call(__MODULE__, {:trigger_propagation, evolution_result, opts}, :infinity)
+    GenServer.call(__MODULE__, {:trigger_propagation, evolution_result, opts}, @propagation_timeout)
   end
 
   @doc """

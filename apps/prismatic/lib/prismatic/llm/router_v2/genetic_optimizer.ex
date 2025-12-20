@@ -81,7 +81,8 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
     :stagnant_generations,
     :last_evolution,
     :config,
-    :status  # :idle | :evolving | :testing | :paused
+    # :idle | :evolving | :testing | :paused
+    :status
   ]
 
   @type t :: %__MODULE__{
@@ -282,9 +283,7 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
   ## Private Functions
 
   defp perform_evolution_cycle(state) do
-    Logger.info(
-      "[GeneticOptimizer] Starting evolution cycle, generation #{state.generation + 1}"
-    )
+    Logger.info("[GeneticOptimizer] Starting evolution cycle, generation #{state.generation + 1}")
 
     state = %{state | status: :evolving}
 
@@ -303,7 +302,10 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
     new_population =
       if stagnant_count >= state.config.max_stagnant_generations do
         # Too much stagnation - inject diversity
-        Logger.info("[GeneticOptimizer] Injecting diversity after #{stagnant_count} stagnant generations")
+        Logger.info(
+          "[GeneticOptimizer] Injecting diversity after #{stagnant_count} stagnant generations"
+        )
+
         inject_diversity(state.population, updated_genome)
       else
         # Normal evolution
@@ -315,7 +317,8 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
 
     # 6. Consider A/B testing if significant improvement
     final_genome =
-      if best_candidate.fitness > updated_genome.fitness + state.config.fitness_improvement_threshold do
+      if best_candidate.fitness >
+           updated_genome.fitness + state.config.fitness_improvement_threshold do
         consider_ab_test(updated_genome, best_candidate)
       else
         updated_genome
@@ -327,14 +330,15 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
     # 8. Persist state
     persist_genome(final_genome)
 
-    %{state |
-      current_genome: final_genome,
-      population: new_population,
-      fitness_history: fitness_history,
-      generation: state.generation + 1,
-      stagnant_generations: stagnant_count,
-      last_evolution: DateTime.utc_now() |> DateTime.truncate(:second),
-      status: :idle
+    %{
+      state
+      | current_genome: final_genome,
+        population: new_population,
+        fitness_history: fitness_history,
+        generation: state.generation + 1,
+        stagnant_generations: stagnant_count,
+        last_evolution: DateTime.utc_now() |> DateTime.truncate(:second),
+        status: :idle
     }
   end
 

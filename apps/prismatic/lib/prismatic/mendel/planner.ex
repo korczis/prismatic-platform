@@ -581,18 +581,16 @@ defmodule Prismatic.Mendel.Planner do
     end)
   end
 
-  defp calculate_average_entropy(tasks) do
-    if map_size(tasks) == 0 do
-      0.0
-    else
-      total_entropy =
-        tasks
-        |> Map.values()
-        |> Enum.map(& &1.entropy)
-        |> Enum.sum()
+  defp calculate_average_entropy(tasks) when tasks == %{}, do: 0.0
 
-      total_entropy / map_size(tasks)
-    end
+  defp calculate_average_entropy(tasks) do
+    total_entropy =
+      tasks
+      |> Map.values()
+      |> Enum.map(& &1.entropy)
+      |> Enum.sum()
+
+    total_entropy / map_size(tasks)
   end
 
   defp calculate_complexity_variance(tasks) do

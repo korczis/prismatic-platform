@@ -55,7 +55,8 @@ defmodule PrismaticNabla.Core.ConvergenceDetectorTest do
       epistemic_state = EpistemicState.new()
       level_results = %{}
 
-      {:ok, result, _updated_detector} = ConvergenceDetector.analyze(detector, epistemic_state, level_results)
+      {:ok, result, _updated_detector} =
+        ConvergenceDetector.analyze(detector, epistemic_state, level_results)
 
       assert Map.has_key?(result, :converged)
       assert Map.has_key?(result, :confidence)
@@ -71,7 +72,8 @@ defmodule PrismaticNabla.Core.ConvergenceDetectorTest do
       epistemic_state = EpistemicState.new()
       level_results = %{}
 
-      {:ok, _result, updated_detector} = ConvergenceDetector.analyze(detector, epistemic_state, level_results)
+      {:ok, _result, updated_detector} =
+        ConvergenceDetector.analyze(detector, epistemic_state, level_results)
 
       assert length(updated_detector.history) == 1
     end
@@ -149,7 +151,9 @@ defmodule PrismaticNabla.Core.ConvergenceDetectorTest do
     end
 
     test "calculates iterations_to_converge when converged" do
-      detector = ConvergenceDetector.new(%{threshold: 0.01})  # Very low threshold
+      # Very low threshold
+      detector = ConvergenceDetector.new(%{threshold: 0.01})
+
       epistemic_state =
         EpistemicState.new()
         |> EpistemicState.update_scores(0.99, 0.99)
@@ -170,8 +174,10 @@ defmodule PrismaticNabla.Core.ConvergenceDetectorTest do
     end
 
     test "iterations_to_converge is nil when not converged" do
-      detector = ConvergenceDetector.new(%{threshold: 0.99})  # High threshold
-      epistemic_state = EpistemicState.new()  # Low scores by default
+      # High threshold
+      detector = ConvergenceDetector.new(%{threshold: 0.99})
+      # Low scores by default
+      epistemic_state = EpistemicState.new()
 
       {:ok, result, _} = ConvergenceDetector.analyze(detector, epistemic_state, %{})
 
@@ -194,11 +200,18 @@ defmodule PrismaticNabla.Core.ConvergenceDetectorTest do
       # Add consistent history entries
       detector_with_history =
         Enum.reduce(1..5, detector, fn _i, acc ->
-          {:ok, _, updated} = ConvergenceDetector.analyze(acc, epistemic_state, %{9 => %{output: %{identity_coherence: 0.9}}})
+          {:ok, _, updated} =
+            ConvergenceDetector.analyze(acc, epistemic_state, %{
+              9 => %{output: %{identity_coherence: 0.9}}
+            })
+
           updated
         end)
 
-      {:ok, result, _} = ConvergenceDetector.analyze(detector_with_history, epistemic_state, %{9 => %{output: %{identity_coherence: 0.9}}})
+      {:ok, result, _} =
+        ConvergenceDetector.analyze(detector_with_history, epistemic_state, %{
+          9 => %{output: %{identity_coherence: 0.9}}
+        })
 
       # Should be stable or critical based on metrics
       assert result.attractor_class in [:stable, :critical, :unknown]
@@ -226,7 +239,8 @@ defmodule PrismaticNabla.Core.ConvergenceDetectorTest do
         EpistemicState.new()
         |> EpistemicState.update_scores(0.2, 0.2)
 
-      {:ok, result, _} = ConvergenceDetector.analyze(detector_with_chaotic_history, unstable_state, %{})
+      {:ok, result, _} =
+        ConvergenceDetector.analyze(detector_with_chaotic_history, unstable_state, %{})
 
       # High variance should lead to chaotic or unknown classification
       assert result.attractor_class in [:chaotic, :unknown, :critical]
@@ -313,7 +327,8 @@ defmodule PrismaticNabla.Core.ConvergenceDetectorTest do
       trajectory = ConvergenceDetector.attractor_trajectory(final_detector)
 
       assert is_list(trajectory)
-      assert length(trajectory) <= 10  # Max 10 entries
+      # Max 10 entries
+      assert length(trajectory) <= 10
       assert Enum.all?(trajectory, &is_float/1)
     end
 

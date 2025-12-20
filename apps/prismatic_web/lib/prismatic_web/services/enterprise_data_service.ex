@@ -719,12 +719,13 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
         total_risks: total,
         high_risk_count: high_risks,
         average_score: avg_score,
-        status: cond do
-          high_risks > 5 -> :critical
-          high_risks > 2 -> :elevated
-          avg_score < 50 -> :moderate
-          true -> :healthy
-        end,
+        status:
+          cond do
+            high_risks > 5 -> :critical
+            high_risks > 2 -> :elevated
+            avg_score < 50 -> :moderate
+            true -> :healthy
+          end,
         trend: Map.get(List.first(risks), :trend, :stable)
       }
     end
@@ -777,12 +778,13 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
         critical_count: critical,
         at_risk_count: at_risk,
         healthy_count: total - at_risk,
-        status: cond do
-          critical > 3 -> :critical
-          at_risk > total / 2 -> :elevated
-          at_risk > 0 -> :moderate
-          true -> :healthy
-        end
+        status:
+          cond do
+            critical > 3 -> :critical
+            at_risk > total / 2 -> :elevated
+            at_risk > 0 -> :moderate
+            true -> :healthy
+          end
       }
     end
   end
@@ -844,15 +846,16 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
 
   defp generate_market_chart_data(positioning, trends) do
     # Generate market position chart
-    position_data = if is_map(positioning) do
-      %{
-        market_share: Map.get(positioning, :market_share) || 0,
-        competitive_index: Map.get(positioning, :competitive_index) || 0,
-        brand_strength: Map.get(positioning, :brand_strength) || 0
-      }
-    else
-      %{market_share: 0, competitive_index: 0, brand_strength: 0}
-    end
+    position_data =
+      if is_map(positioning) do
+        %{
+          market_share: Map.get(positioning, :market_share) || 0,
+          competitive_index: Map.get(positioning, :competitive_index) || 0,
+          brand_strength: Map.get(positioning, :brand_strength) || 0
+        }
+      else
+        %{market_share: 0, competitive_index: 0, brand_strength: 0}
+      end
 
     # Generate trends data
     trend_labels = if is_list(trends), do: Enum.map(trends, &Map.get(&1, :period, "")), else: []

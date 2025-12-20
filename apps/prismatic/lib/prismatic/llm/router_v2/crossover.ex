@@ -116,12 +116,10 @@ defmodule Prismatic.LLM.RouterV2.Crossover do
       Enum.reduce(gene_names, {%{}, %{}}, fn name, {acc1, acc2} ->
         if :rand.uniform() < probability do
           # Keep original parent assignment
-          {Map.put(acc1, name, parent1.genes[name]),
-           Map.put(acc2, name, parent2.genes[name])}
+          {Map.put(acc1, name, parent1.genes[name]), Map.put(acc2, name, parent2.genes[name])}
         else
           # Swap parents
-          {Map.put(acc1, name, parent2.genes[name]),
-           Map.put(acc2, name, parent1.genes[name])}
+          {Map.put(acc1, name, parent2.genes[name]), Map.put(acc2, name, parent1.genes[name])}
         end
       end)
 

@@ -325,7 +325,11 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
         )
       end
 
-      defoverridable [id: 0, category: 0, higher_is_better?: 0, validate: 1, compute_with_confidence: 2]
+      defoverridable id: 0,
+                     category: 0,
+                     higher_is_better?: 0,
+                     validate: 1,
+                     compute_with_confidence: 2
     end
   end
 
@@ -419,11 +423,12 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
   @spec compute_all(samples(), [module()], opts()) :: map()
   def compute_all(samples, metrics, opts \\ []) do
     Map.new(metrics, fn module ->
-      id = if function_exported?(module, :id, 0) do
-        module.id()
-      else
-        module |> Module.split() |> List.last() |> Macro.underscore() |> String.to_atom()
-      end
+      id =
+        if function_exported?(module, :id, 0) do
+          module.id()
+        else
+          module |> Module.split() |> List.last() |> Macro.underscore() |> String.to_atom()
+        end
 
       {id, module.compute(samples, opts)}
     end)
@@ -445,17 +450,19 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
   @spec compute_all_with_confidence(samples(), [module()], opts()) :: map()
   def compute_all_with_confidence(samples, metrics, opts \\ []) do
     Map.new(metrics, fn module ->
-      id = if function_exported?(module, :id, 0) do
-        module.id()
-      else
-        module |> Module.split() |> List.last() |> Macro.underscore() |> String.to_atom()
-      end
+      id =
+        if function_exported?(module, :id, 0) do
+          module.id()
+        else
+          module |> Module.split() |> List.last() |> Macro.underscore() |> String.to_atom()
+        end
 
-      result = if function_exported?(module, :compute_with_confidence, 2) do
-        module.compute_with_confidence(samples, opts)
-      else
-        bootstrap_confidence(module, samples, opts)
-      end
+      result =
+        if function_exported?(module, :compute_with_confidence, 2) do
+          module.compute_with_confidence(samples, opts)
+        else
+          bootstrap_confidence(module, samples, opts)
+        end
 
       {id, result}
     end)
@@ -480,38 +487,43 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
   def risk_report(samples, metrics, opts \\ []) do
     include_confidence = Keyword.get(opts, :include_confidence, false)
 
-    results = if include_confidence do
-      compute_all_with_confidence(samples, metrics, opts)
-    else
-      compute_all(samples, metrics, opts)
-    end
-
-    metric_info = Map.new(metrics, fn module ->
-      id = if function_exported?(module, :id, 0) do
-        module.id()
+    results =
+      if include_confidence do
+        compute_all_with_confidence(samples, metrics, opts)
       else
-        module |> Module.split() |> List.last() |> Macro.underscore() |> String.to_atom()
+        compute_all(samples, metrics, opts)
       end
 
-      info = %{
-        name: module.name(),
-        description: module.description()
-      }
+    metric_info =
+      Map.new(metrics, fn module ->
+        id =
+          if function_exported?(module, :id, 0) do
+            module.id()
+          else
+            module |> Module.split() |> List.last() |> Macro.underscore() |> String.to_atom()
+          end
 
-      info = if function_exported?(module, :category, 0) do
-        Map.put(info, :category, module.category())
-      else
-        info
-      end
+        info = %{
+          name: module.name(),
+          description: module.description()
+        }
 
-      info = if function_exported?(module, :higher_is_better?, 0) do
-        Map.put(info, :higher_is_better, module.higher_is_better?())
-      else
-        info
-      end
+        info =
+          if function_exported?(module, :category, 0) do
+            Map.put(info, :category, module.category())
+          else
+            info
+          end
 
-      {id, info}
-    end)
+        info =
+          if function_exported?(module, :higher_is_better?, 0) do
+            Map.put(info, :higher_is_better, module.higher_is_better?())
+          else
+            info
+          end
+
+        {id, info}
+      end)
 
     %{
       sample_count: length(samples),
@@ -565,11 +577,12 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
   """
   @spec rank(%{atom() => samples()}, module(), opts()) :: [{atom(), metric_value()}]
   def rank(sample_sets, metric, opts \\ []) do
-    higher_is_better = if function_exported?(metric, :higher_is_better?, 0) do
-      metric.higher_is_better?()
-    else
-      false
-    end
+    higher_is_better =
+      if function_exported?(metric, :higher_is_better?, 0) do
+        metric.higher_is_better?()
+      else
+        false
+      end
 
     sample_sets
     |> Enum.map(fn {name, samples} ->

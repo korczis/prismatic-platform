@@ -394,7 +394,9 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
         batch_id = generate_batch_id()
         normalized_tasks = normalize_tasks(tasks, opts)
 
-        Logger.debug("[CoordinatorV2] Executing batch #{batch_id} with #{length(normalized_tasks)} tasks")
+        Logger.debug(
+          "[CoordinatorV2] Executing batch #{batch_id} with #{length(normalized_tasks)} tasks"
+        )
 
         # Emit enqueue telemetry for each task
         Enum.each(normalized_tasks, fn task ->
@@ -416,14 +418,18 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
         updated_state = %{state | stats: updated_stats}
 
         # Emit batch completion telemetry
-        emit_telemetry(@batch_complete_event, %{
-          duration_us: duration_us,
-          task_count: length(results),
-          completed_count: completed,
-          failed_count: failed
-        }, %{
-          batch_id: batch_id
-        })
+        emit_telemetry(
+          @batch_complete_event,
+          %{
+            duration_us: duration_us,
+            task_count: length(results),
+            completed_count: completed,
+            failed_count: failed
+          },
+          %{
+            batch_id: batch_id
+          }
+        )
 
         # Update circuit breaker based on results
         final_state = update_circuit_on_results(updated_state, completed, failed)
@@ -474,15 +480,18 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
 
     case scale_worker_pool(state, clamped_count) do
       {:ok, updated_state} ->
-        emit_telemetry(@worker_scale_event, %{
-          previous_count: state.worker_count,
-          new_count: clamped_count
-        }, %{
-          reason: :manual
-        })
+        emit_telemetry(
+          @worker_scale_event,
+          %{
+            previous_count: state.worker_count,
+            new_count: clamped_count
+          },
+          %{
+            reason: :manual
+          }
+        )
 
         {:reply, {:ok, clamped_count}, updated_state}
-
     end
   end
 
@@ -521,7 +530,8 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
           new_workers = spawn_worker(state.task_supervisor, remaining_workers)
           {:noreply, %{state | workers: new_workers, worker_count: map_size(new_workers)}}
         else
-          {:noreply, %{state | workers: remaining_workers, worker_count: map_size(remaining_workers)}}
+          {:noreply,
+           %{state | workers: remaining_workers, worker_count: map_size(remaining_workers)}}
         end
     end
   end
@@ -607,11 +617,15 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
     # Actual execution uses Task.Supervisor.async_stream
 
     # Register worker state in ETS
-    :ets.insert(@worker_state_table, {worker_id, %{
-      status: :idle,
-      tasks_completed: 0,
-      last_active: System.monotonic_time(:millisecond)
-    }})
+    :ets.insert(
+      @worker_state_table,
+      {worker_id,
+       %{
+         status: :idle,
+         tasks_completed: 0,
+         last_active: System.monotonic_time(:millisecond)
+       }}
+    )
 
     Map.put(existing_workers, worker_id, %{
       id: worker_id,
@@ -627,9 +641,10 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
     cond do
       target_count > current_count ->
         # Scale up
-        new_workers = Enum.reduce((current_count + 1)..target_count, state.workers, fn _i, workers ->
-          spawn_worker(state.task_supervisor, workers)
-        end)
+        new_workers =
+          Enum.reduce((current_count + 1)..target_count, state.workers, fn _i, workers ->
+            spawn_worker(state.task_supervisor, workers)
+          end)
 
         {:ok, %{state | workers: new_workers, worker_count: target_count}}
 
@@ -658,15 +673,22 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
 
         case scale_worker_pool(state, new_count) do
           {:ok, updated_state} ->
-            emit_telemetry(@worker_scale_event, %{
-              previous_count: state.worker_count,
-              new_count: new_count,
-              load: load
-            }, %{
-              reason: :high_load
-            })
+            emit_telemetry(
+              @worker_scale_event,
+              %{
+                previous_count: state.worker_count,
+                new_count: new_count,
+                load: load
+              },
+              %{
+                reason: :high_load
+              }
+            )
 
-            Logger.info("[CoordinatorV2] Scaling UP: #{state.worker_count} -> #{new_count} workers (load: #{Float.round(load, 2)})")
+            Logger.info(
+              "[CoordinatorV2] Scaling UP: #{state.worker_count} -> #{new_count} workers (load: #{Float.round(load, 2)})"
+            )
+
             updated_state
         end
 
@@ -675,15 +697,22 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
 
         case scale_worker_pool(state, new_count) do
           {:ok, updated_state} ->
-            emit_telemetry(@worker_scale_event, %{
-              previous_count: state.worker_count,
-              new_count: new_count,
-              load: load
-            }, %{
-              reason: :low_load
-            })
+            emit_telemetry(
+              @worker_scale_event,
+              %{
+                previous_count: state.worker_count,
+                new_count: new_count,
+                load: load
+              },
+              %{
+                reason: :low_load
+              }
+            )
 
-            Logger.info("[CoordinatorV2] Scaling DOWN: #{state.worker_count} -> #{new_count} workers (load: #{Float.round(load, 2)})")
+            Logger.info(
+              "[CoordinatorV2] Scaling DOWN: #{state.worker_count} -> #{new_count} workers (load: #{Float.round(load, 2)})"
+            )
+
             updated_state
         end
 
@@ -700,7 +729,8 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
     tasks_per_second = state.stats.total_tasks / uptime_seconds
 
     # Normalize to 0.0 - 1.0 (assuming 100 tasks/sec = 100% load with default workers)
-    baseline_capacity = state.worker_count * 50  # 50 tasks/sec per worker
+    # 50 tasks/sec per worker
+    baseline_capacity = state.worker_count * 50
     min(tasks_per_second / baseline_capacity, 1.0)
   end
 
@@ -746,9 +776,26 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
       ordered: false
     )
     |> Enum.map(fn
-      {:ok, result} -> result
-      {:exit, :timeout} -> %{id: "unknown", status: :failed, result: {:error, :timeout}, duration_us: 0, worker_id: "timeout"}
-      {:exit, reason} -> %{id: "unknown", status: :failed, result: {:error, reason}, duration_us: 0, worker_id: "exit"}
+      {:ok, result} ->
+        result
+
+      {:exit, :timeout} ->
+        %{
+          id: "unknown",
+          status: :failed,
+          result: {:error, :timeout},
+          duration_us: 0,
+          worker_id: "timeout"
+        }
+
+      {:exit, reason} ->
+        %{
+          id: "unknown",
+          status: :failed,
+          result: {:error, reason},
+          duration_us: 0,
+          worker_id: "exit"
+        }
     end)
   end
 
@@ -757,13 +804,17 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
     start_time = System.monotonic_time(:microsecond)
 
     # Emit task start telemetry
-    emit_telemetry(@task_start_event, %{
-      system_time: System.system_time()
-    }, %{
-      task_id: task.id,
-      worker_id: worker_id,
-      priority: task.priority
-    })
+    emit_telemetry(
+      @task_start_event,
+      %{
+        system_time: System.system_time()
+      },
+      %{
+        task_id: task.id,
+        worker_id: worker_id,
+        priority: task.priority
+      }
+    )
 
     # Execute the task function with error handling
     result =
@@ -785,20 +836,25 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
 
     duration_us = System.monotonic_time(:microsecond) - start_time
 
-    status = case result do
-      {:ok, _} -> :completed
-      {:error, _} -> :failed
-    end
+    status =
+      case result do
+        {:ok, _} -> :completed
+        {:error, _} -> :failed
+      end
 
     # Emit task completion telemetry
-    emit_telemetry(@task_complete_event, %{
-      duration_us: duration_us
-    }, %{
-      task_id: task.id,
-      worker_id: worker_id,
-      status: status,
-      priority: task.priority
-    })
+    emit_telemetry(
+      @task_complete_event,
+      %{
+        duration_us: duration_us
+      },
+      %{
+        task_id: task.id,
+        worker_id: worker_id,
+        status: status,
+        priority: task.priority
+      }
+    )
 
     %{
       id: task.id,
@@ -850,9 +906,18 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
         # High failure rate - consider opening
         failure_rate > 0.5 and failed >= @circuit_failure_threshold ->
           if circuit.state == :closed do
-            Logger.warning("[CoordinatorV2] Circuit breaker OPENING due to high failure rate: #{Float.round(failure_rate * 100, 1)}%")
+            Logger.warning(
+              "[CoordinatorV2] Circuit breaker OPENING due to high failure rate: #{Float.round(failure_rate * 100, 1)}%"
+            )
+
             Process.send_after(self(), {:circuit_breaker_timeout}, @circuit_reset_timeout)
-            %{circuit | state: :open, failure_count: failed, opened_at: System.monotonic_time(:millisecond)}
+
+            %{
+              circuit
+              | state: :open,
+                failure_count: failed,
+                opened_at: System.monotonic_time(:millisecond)
+            }
           else
             %{circuit | failure_count: circuit.failure_count + failed}
           end
@@ -866,7 +931,13 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
         circuit.state == :half_open and failed > 0 ->
           Logger.warning("[CoordinatorV2] Circuit breaker RE-OPENING - recovery failed")
           Process.send_after(self(), {:circuit_breaker_timeout}, @circuit_reset_timeout)
-          %{circuit | state: :open, failure_count: circuit.failure_count + failed, opened_at: System.monotonic_time(:millisecond)}
+
+          %{
+            circuit
+            | state: :open,
+              failure_count: circuit.failure_count + failed,
+              opened_at: System.monotonic_time(:millisecond)
+          }
 
         # Normal operation - decrement failure count on success
         circuit.state == :closed and completed > 0 ->
@@ -905,11 +976,12 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
     uptime_ms = System.monotonic_time(:millisecond) - state.stats.started_at
     uptime_seconds = max(uptime_ms / 1000, 1)
 
-    avg_latency = if state.stats.total_tasks > 0 do
-      state.stats.total_duration_us / state.stats.total_tasks
-    else
-      0.0
-    end
+    avg_latency =
+      if state.stats.total_tasks > 0 do
+        state.stats.total_duration_us / state.stats.total_tasks
+      else
+        0.0
+      end
 
     throughput = state.stats.total_tasks / uptime_seconds
 

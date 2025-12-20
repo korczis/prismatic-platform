@@ -154,12 +154,14 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Benchmark do
 
   Measures the performance of evaluating the PDF at various points.
   """
-  @callback benchmark_pdf(distribution(), points :: [number()], iterations()) :: benchmark_result()
+  @callback benchmark_pdf(distribution(), points :: [number()], iterations()) ::
+              benchmark_result()
 
   @doc """
   Benchmark CDF evaluation.
   """
-  @callback benchmark_cdf(distribution(), points :: [number()], iterations()) :: benchmark_result()
+  @callback benchmark_cdf(distribution(), points :: [number()], iterations()) ::
+              benchmark_result()
 
   @doc """
   Profile memory usage of the distribution.
@@ -174,7 +176,11 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Benchmark do
   Runs continuous sampling for a specified duration to measure
   real-world sustained throughput.
   """
-  @callback throughput_test(distribution(), duration_seconds :: float(), batch_sizes :: [pos_integer()]) ::
+  @callback throughput_test(
+              distribution(),
+              duration_seconds :: float(),
+              batch_sizes :: [pos_integer()]
+            ) ::
               throughput_result()
 
   @optional_callbacks [
@@ -222,7 +228,8 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Benchmark do
   @doc """
   Run a PDF benchmark.
   """
-  @spec run_pdf_benchmark(module(), distribution(), [number()], iterations()) :: benchmark_result()
+  @spec run_pdf_benchmark(module(), distribution(), [number()], iterations()) ::
+          benchmark_result()
   def run_pdf_benchmark(module, distribution, points, iterations) do
     point_count = length(points)
 
@@ -242,7 +249,8 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Benchmark do
   @doc """
   Run a CDF benchmark.
   """
-  @spec run_cdf_benchmark(module(), distribution(), [number()], iterations()) :: benchmark_result()
+  @spec run_cdf_benchmark(module(), distribution(), [number()], iterations()) ::
+          benchmark_result()
   def run_cdf_benchmark(module, distribution, points, iterations) do
     point_count = length(points)
 
@@ -312,8 +320,7 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Benchmark do
     %{
       duration_seconds: duration_seconds * length(batch_sizes),
       total_samples: total_samples,
-      samples_per_second:
-        total_samples / (duration_seconds * length(batch_sizes)),
+      samples_per_second: total_samples / (duration_seconds * length(batch_sizes)),
       batch_sizes_tested: batch_sizes,
       optimal_batch_size: optimal_batch
     }
@@ -383,7 +390,8 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Benchmark do
     max_t = Enum.max(times)
 
     variance =
-      Enum.reduce(times, 0.0, fn t, acc -> acc + :math.pow(t - avg, 2) end) / max(1, iterations - 1)
+      Enum.reduce(times, 0.0, fn t, acc -> acc + :math.pow(t - avg, 2) end) /
+        max(1, iterations - 1)
 
     std_dev = :math.sqrt(variance)
     throughput = if avg > 0, do: 1_000_000 / avg, else: 0.0

@@ -138,7 +138,9 @@ defmodule Prismatic.Operations.Handler do
   @doc "List all running operations."
   @spec list_operations() :: [map()]
   def list_operations do
-    Registry.select(Prismatic.Operations.Registry, [{{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2"}}]}])
+    Registry.select(Prismatic.Operations.Registry, [
+      {{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2"}}]}
+    ])
     |> Enum.map(fn {id, _pid} ->
       case status(id) do
         {:ok, status} -> status
@@ -226,9 +228,12 @@ defmodule Prismatic.Operations.Handler do
         cancel_timeout(data)
         failed_data = %{data | error: reason, completed_at: now()}
         broadcast(failed_data, :failed)
-        Logger.error("[Operations.Handler] Operation #{data.id} failed permanently: #{inspect(reason)}")
-        {:next_state, :failed, failed_data}
 
+        Logger.error(
+          "[Operations.Handler] Operation #{data.id} failed permanently: #{inspect(reason)}"
+        )
+
+        {:next_state, :failed, failed_data}
     end
   end
 
@@ -277,7 +282,10 @@ defmodule Prismatic.Operations.Handler do
   end
 
   def running(:info, :timeout, data) do
-    Logger.warning("[Operations.Handler] Operation #{data.id} timed out after #{data.timeout_ms}ms")
+    Logger.warning(
+      "[Operations.Handler] Operation #{data.id} timed out after #{data.timeout_ms}ms"
+    )
+
     failed_data = %{data | error: :timeout, completed_at: now()}
     broadcast(failed_data, :timeout)
     {:next_state, :failed, failed_data}

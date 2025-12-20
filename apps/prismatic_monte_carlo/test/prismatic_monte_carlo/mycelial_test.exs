@@ -113,9 +113,7 @@ defmodule PrismaticMonteCarlo.MycelialTest do
 
     test "includes convergence threshold when specified" do
       pattern =
-        Mycelial.create_simulation_pattern(fn _, _ -> 0 end, %{},
-          convergence_threshold: 0.01
-        )
+        Mycelial.create_simulation_pattern(fn _, _ -> 0 end, %{}, convergence_threshold: 0.01)
 
       assert pattern.config.convergence_threshold == 0.01
     end

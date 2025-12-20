@@ -140,7 +140,11 @@ defmodule PrismaticNabla.Levels.SelfModelingTest do
 
     test "detects self-referential content in predicate" do
       beliefs = [
-        %{id: "b1", content: %{subject: :unknown, predicate: "I believe in growth"}, confidence: 0.8}
+        %{
+          id: "b1",
+          content: %{subject: :unknown, predicate: "I believe in growth"},
+          confidence: 0.8
+        }
       ]
 
       {:ok, result} = SelfModeling.process(%{beliefs: beliefs}, %{})
@@ -152,8 +156,16 @@ defmodule PrismaticNabla.Levels.SelfModelingTest do
   describe "process/2 identity model construction" do
     test "constructs identity model with traits" do
       beliefs = [
-        %{id: "b1", content: %{subject: :self, predicate: "is analytical and logical"}, confidence: 0.8},
-        %{id: "b2", content: %{subject: :self, predicate: "is curious about everything"}, confidence: 0.7}
+        %{
+          id: "b1",
+          content: %{subject: :self, predicate: "is analytical and logical"},
+          confidence: 0.8
+        },
+        %{
+          id: "b2",
+          content: %{subject: :self, predicate: "is curious about everything"},
+          confidence: 0.7
+        }
       ]
 
       {:ok, result} = SelfModeling.process(%{beliefs: beliefs}, %{})
@@ -165,7 +177,12 @@ defmodule PrismaticNabla.Levels.SelfModelingTest do
 
     test "constructs identity model with goals" do
       beliefs = [
-        %{id: "b1", type: :goal, content: %{subject: :self, value: "learn new things"}, confidence: 0.8}
+        %{
+          id: "b1",
+          type: :goal,
+          content: %{subject: :self, value: "learn new things"},
+          confidence: 0.8
+        }
       ]
 
       {:ok, result} = SelfModeling.process(%{beliefs: beliefs}, %{})
@@ -175,7 +192,12 @@ defmodule PrismaticNabla.Levels.SelfModelingTest do
 
     test "constructs identity model with values" do
       beliefs = [
-        %{id: "b1", type: :normative, content: %{subject: :self, value: "honesty"}, confidence: 0.9}
+        %{
+          id: "b1",
+          type: :normative,
+          content: %{subject: :self, value: "honesty"},
+          confidence: 0.9
+        }
       ]
 
       {:ok, result} = SelfModeling.process(%{beliefs: beliefs}, %{})
@@ -219,8 +241,16 @@ defmodule PrismaticNabla.Levels.SelfModelingTest do
 
     test "identifies narrative themes" do
       beliefs = [
-        %{id: "b1", content: %{subject: :self, predicate: "wants to learn and improve"}, confidence: 0.8},
-        %{id: "b2", content: %{subject: :self, predicate: "seeks to grow and develop"}, confidence: 0.7}
+        %{
+          id: "b1",
+          content: %{subject: :self, predicate: "wants to learn and improve"},
+          confidence: 0.8
+        },
+        %{
+          id: "b2",
+          content: %{subject: :self, predicate: "seeks to grow and develop"},
+          confidence: 0.7
+        }
       ]
 
       {:ok, result} = SelfModeling.process(%{beliefs: beliefs}, %{})
@@ -418,13 +448,14 @@ defmodule PrismaticNabla.Levels.SelfModelingTest do
     end
 
     test "handles very large number of beliefs" do
-      beliefs = Enum.map(1..100, fn i ->
-        %{
-          id: "b#{i}",
-          content: %{subject: :self, predicate: "belief #{i}"},
-          confidence: :rand.uniform()
-        }
-      end)
+      beliefs =
+        Enum.map(1..100, fn i ->
+          %{
+            id: "b#{i}",
+            content: %{subject: :self, predicate: "belief #{i}"},
+            confidence: :rand.uniform()
+          }
+        end)
 
       assert {:ok, result} = SelfModeling.process(%{beliefs: beliefs}, %{})
       assert result.metadata.self_belief_count == 100
@@ -456,6 +487,7 @@ defmodule PrismaticNabla.Levels.SelfModelingTest do
   describe "confidence calculation" do
     test "confidence increases with more traits" do
       empty_beliefs = []
+
       rich_beliefs = [
         %{content: %{subject: :self, predicate: "is analytical"}},
         %{content: %{subject: :self, predicate: "is creative"}},

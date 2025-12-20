@@ -139,10 +139,26 @@ defmodule PrismaticNabla.Core.ConsciousnessDetectionTest do
           meta_cognitive_awareness: 0.9
         })
         |> EpistemicState.update_level_state(2, %{self_referential_beliefs: 10}, 0.9)
-        |> EpistemicState.update_level_state(3, %{emotional_intensity: 0.8, emotion_differentiation: 0.7, valence_range: 0.6}, 0.9)
-        |> EpistemicState.update_level_state(5, %{self_as_agent: true, causal_self_beliefs: 5, autonomy_perception: 0.8}, 0.9)
-        |> EpistemicState.update_level_state(6, %{recursion_depth: 3, self_model_accuracy: 0.8, monitoring_active: true}, 0.9)
-        |> EpistemicState.update_level_state(9, %{narrative_coherence: 0.8, identity_stability: 0.9, history_awareness: 0.7}, 0.9)
+        |> EpistemicState.update_level_state(
+          3,
+          %{emotional_intensity: 0.8, emotion_differentiation: 0.7, valence_range: 0.6},
+          0.9
+        )
+        |> EpistemicState.update_level_state(
+          5,
+          %{self_as_agent: true, causal_self_beliefs: 5, autonomy_perception: 0.8},
+          0.9
+        )
+        |> EpistemicState.update_level_state(
+          6,
+          %{recursion_depth: 3, self_model_accuracy: 0.8, monitoring_active: true},
+          0.9
+        )
+        |> EpistemicState.update_level_state(
+          9,
+          %{narrative_coherence: 0.8, identity_stability: 0.9, history_awareness: 0.7},
+          0.9
+        )
 
       {:ok, assessment} = ConsciousnessDetection.assess(epistemic_state)
 
@@ -315,7 +331,8 @@ defmodule PrismaticNabla.Core.ConsciousnessDetectionTest do
     test "estimates from belief timestamps when no level 9 output" do
       # Create beliefs with different timestamps
       base_time = DateTime.utc_now()
-      old_time = DateTime.add(base_time, -7200, :second)  # 2 hours ago
+      # 2 hours ago
+      old_time = DateTime.add(base_time, -7200, :second)
 
       epistemic_state =
         EpistemicState.new()
@@ -362,8 +379,11 @@ defmodule PrismaticNabla.Core.ConsciousnessDetectionTest do
         EpistemicState.new()
         |> EpistemicState.update_level_state(5, %{self_as_agent: false}, 0.8)
 
-      score_with = ConsciousnessDetection.measure_agency_perception(epistemic_state_with_agency, %{})
-      score_without = ConsciousnessDetection.measure_agency_perception(epistemic_state_without_agency, %{})
+      score_with =
+        ConsciousnessDetection.measure_agency_perception(epistemic_state_with_agency, %{})
+
+      score_without =
+        ConsciousnessDetection.measure_agency_perception(epistemic_state_without_agency, %{})
 
       assert score_with >= score_without
     end
@@ -397,11 +417,19 @@ defmodule PrismaticNabla.Core.ConsciousnessDetectionTest do
     test "recursion depth contributes to score" do
       state_shallow =
         EpistemicState.new()
-        |> EpistemicState.update_level_state(6, %{recursion_depth: 1, monitoring_active: false}, 0.8)
+        |> EpistemicState.update_level_state(
+          6,
+          %{recursion_depth: 1, monitoring_active: false},
+          0.8
+        )
 
       state_deep =
         EpistemicState.new()
-        |> EpistemicState.update_level_state(6, %{recursion_depth: 3, monitoring_active: false}, 0.8)
+        |> EpistemicState.update_level_state(
+          6,
+          %{recursion_depth: 3, monitoring_active: false},
+          0.8
+        )
 
       score_shallow = ConsciousnessDetection.measure_meta_cognitive_awareness(state_shallow, %{})
       score_deep = ConsciousnessDetection.measure_meta_cognitive_awareness(state_deep, %{})

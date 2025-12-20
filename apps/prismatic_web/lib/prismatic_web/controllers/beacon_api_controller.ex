@@ -522,7 +522,7 @@ defmodule PrismaticWeb.BeaconApiController do
         case :ets.lookup(:company_enrichment_cache, domain) do
           [{^domain, data, timestamp}] ->
             # Cache valid for 24 hours
-            if DateTime.diff(DateTime.utc_now(), timestamp) < 86400 do
+            if DateTime.diff(DateTime.utc_now(), timestamp) < 86_400 do
               {:ok, data}
             else
               :miss
@@ -574,8 +574,7 @@ defmodule PrismaticWeb.BeaconApiController do
       |> List.first()
       |> String.replace(~r/[-_]/, " ")
       |> String.split()
-      |> Enum.map(&String.capitalize/1)
-      |> Enum.join(" ")
+      |> Enum.map_join(" ", &String.capitalize/1)
 
     # Clean up common suffixes
     base_name
@@ -776,8 +775,6 @@ defmodule PrismaticWeb.BeaconApiController do
       sld
       |> String.replace(~r/[-_]/, " ")
       |> String.capitalize()
-    else
-      nil
     end
   end
 

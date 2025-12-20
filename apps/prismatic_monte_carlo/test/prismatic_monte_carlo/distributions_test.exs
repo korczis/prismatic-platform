@@ -26,7 +26,8 @@ defmodule PrismaticMonteCarlo.DistributionsTest do
   alias PrismaticMonteCarlo, as: MC
 
   @sample_size 10_000
-  @tolerance 0.15  # 15% tolerance for statistical tests
+  # 15% tolerance for statistical tests
+  @tolerance 0.15
 
   # ===========================================================================
   # Continuous Bounded: Uniform Distribution
@@ -47,7 +48,8 @@ defmodule PrismaticMonteCarlo.DistributionsTest do
     test "variance approximately (max - min)^2 / 12" do
       samples = MC.sample_n(:uniform, @sample_size, min: 0, max: 12)
       var = variance(samples)
-      expected_variance = 144 / 12  # 12
+      # 12
+      expected_variance = 144 / 12
       assert_in_delta var, expected_variance, expected_variance * @tolerance
     end
 

@@ -143,7 +143,6 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
          {:ok, l3_status} <- Level3.status(),
          {:ok, metrics_summary} <- Metrics.summary(),
          {:ok, state_info} <- State.load_state() do
-
       status_data = %{
         orchestrator: orchestrator_status,
         level_1: l1_status,
@@ -194,7 +193,9 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     iterations = Keyword.get(opts, :iterations, 10)
     dry_run = Keyword.get(opts, :dry_run, false)
 
-    Logger.info("Running 3NL evolution: level=#{level}, iterations=#{iterations}, dry_run=#{dry_run}")
+    Logger.info(
+      "Running 3NL evolution: level=#{level}, iterations=#{iterations}, dry_run=#{dry_run}"
+    )
 
     if dry_run do
       {:ok, preview_3nl_evolution(level, iterations)}
@@ -232,7 +233,9 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     generations = Keyword.get(opts, :generations, 5)
     fitness_threshold = Keyword.get(opts, :fitness_threshold, 0.85)
 
-    Logger.info("Breeding evolution variants: population=#{population_size}, generations=#{generations}")
+    Logger.info(
+      "Breeding evolution variants: population=#{population_size}, generations=#{generations}"
+    )
 
     case run_breeding_cycle(population_size, generations, fitness_threshold) do
       {:ok, breeding_results} ->
@@ -738,7 +741,9 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
 
   defp calculate_average_fitness(fitness_scores) when is_list(fitness_scores) do
     if length(fitness_scores) > 0 do
-      avg = fitness_scores |> Enum.map(& &1.fitness) |> Enum.sum() |> Kernel./(length(fitness_scores))
+      avg =
+        fitness_scores |> Enum.map(& &1.fitness) |> Enum.sum() |> Kernel./(length(fitness_scores))
+
       Float.round(avg, 3)
     else
       0.0

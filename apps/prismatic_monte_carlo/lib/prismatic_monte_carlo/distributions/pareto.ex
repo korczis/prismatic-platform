@@ -490,7 +490,7 @@ defmodule PrismaticMonteCarlo.Distributions.Pareto do
   def skewness(%__MODULE__{shape: alpha}) when alpha <= 3, do: :undefined
 
   def skewness(%__MODULE__{shape: alpha}) do
-    (2 * (1 + alpha) / (alpha - 3)) * :math.sqrt((alpha - 2) / alpha)
+    2 * (1 + alpha) / (alpha - 3) * :math.sqrt((alpha - 2) / alpha)
   end
 
   @doc """

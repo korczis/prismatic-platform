@@ -147,7 +147,10 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
 
   defp extract_contradictions(%{contradictions: c}), do: c
   defp extract_contradictions(%{previous_output: %{contradictions: c}}), do: c
-  defp extract_contradictions(%{dependency_outputs: %{4 => output}}), do: Map.get(output, :contradictions, [])
+
+  defp extract_contradictions(%{dependency_outputs: %{4 => output}}),
+    do: Map.get(output, :contradictions, [])
+
   defp extract_contradictions(_), do: []
 
   defp find_logical_paradoxes(beliefs) do

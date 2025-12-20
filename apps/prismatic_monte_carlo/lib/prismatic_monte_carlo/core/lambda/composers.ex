@@ -56,7 +56,7 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Composers do
   # ===========================================================================
 
   @typedoc "Sampler function that generates a single sample"
-  @type sampler :: (() -> number())
+  @type sampler :: (-> number())
 
   @typedoc "Transformer function"
   @type transformer :: (any() -> any())
@@ -291,7 +291,8 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Composers do
       4.0
   """
   @spec branching_pipeline((any() -> atom()), %{atom() => transformer()}) :: transformer()
-  def branching_pipeline(classifier, branches) when is_function(classifier, 1) and is_map(branches) do
+  def branching_pipeline(classifier, branches)
+      when is_function(classifier, 1) and is_map(branches) do
     fn x ->
       branch_key = classifier.(x)
       transform = Map.get(branches, branch_key, Combinators.identity())
@@ -417,7 +418,7 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Composers do
       iex> Map.has_key?(result, :std_dev)
       true
   """
-  @spec with_stats(atom() | struct(), pos_integer(), keyword()) :: (() -> map())
+  @spec with_stats(atom() | struct(), pos_integer(), keyword()) :: (-> map())
   def with_stats(distribution, n, opts \\ []) when n > 0 do
     fn ->
       samples = MC.sample_n(distribution, n, opts)
@@ -440,7 +441,7 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Composers do
       iex> stats.n
       2
   """
-  @spec tracked_sampler(atom() | struct(), keyword()) :: {(() -> number()), (() -> map())}
+  @spec tracked_sampler(atom() | struct(), keyword()) :: {(-> number()), (-> map())}
   def tracked_sampler(distribution, opts \\ []) do
     agent =
       Agent.start_link(fn ->
@@ -487,7 +488,8 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Composers do
     end)
   end
 
-  defp finalize_stats(%{n: 0}), do: %{n: 0, mean: 0.0, variance: 0.0, std_dev: 0.0, min: nil, max: nil}
+  defp finalize_stats(%{n: 0}),
+    do: %{n: 0, mean: 0.0, variance: 0.0, std_dev: 0.0, min: nil, max: nil}
 
   defp finalize_stats(state) do
     variance = if state.n > 1, do: state.m2 / (state.n - 1), else: 0.0
@@ -502,7 +504,8 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Composers do
     }
   end
 
-  defp compute_statistics([]), do: %{n: 0, mean: 0.0, variance: 0.0, std_dev: 0.0, min: nil, max: nil}
+  defp compute_statistics([]),
+    do: %{n: 0, mean: 0.0, variance: 0.0, std_dev: 0.0, min: nil, max: nil}
 
   defp compute_statistics(samples) do
     n = length(samples)
@@ -550,11 +553,12 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Composers do
   """
   @spec monte_carlo(
           (map() -> number()),
-          (() -> map()),
+          (-> map()),
           ([number()] -> any())
         ) :: (pos_integer() -> any())
   def monte_carlo(model, param_generator, aggregator)
-      when is_function(model, 1) and is_function(param_generator, 0) and is_function(aggregator, 1) do
+      when is_function(model, 1) and is_function(param_generator, 0) and
+             is_function(aggregator, 1) do
     fn n ->
       results =
         for _ <- 1..n do
@@ -638,7 +642,7 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Composers do
       4000
   """
   @spec parallel_sampler(atom() | struct(), pos_integer(), pos_integer(), keyword()) ::
-          (() -> [number()])
+          (-> [number()])
   def parallel_sampler(distribution, num_workers, samples_per_worker, opts \\ [])
       when num_workers > 0 and samples_per_worker > 0 do
     fn ->
@@ -670,7 +674,7 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Composers do
   """
   @spec parallel_monte_carlo(
           (map() -> number()),
-          (() -> map()),
+          (-> map()),
           pos_integer()
         ) :: (pos_integer() -> [number()])
   def parallel_monte_carlo(model, param_generator, num_workers)

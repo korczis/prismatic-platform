@@ -142,7 +142,8 @@ defmodule PrismaticNabla.UnifiedEpistemicStore do
   @doc """
   Adds beliefs to a state from a specific subsystem.
   """
-  @spec add_beliefs(state_id(), subsystem(), [map()]) :: {:ok, EpistemicState.t()} | {:error, term()}
+  @spec add_beliefs(state_id(), subsystem(), [map()]) ::
+          {:ok, EpistemicState.t()} | {:error, term()}
   def add_beliefs(state_id, subsystem, beliefs) do
     update_from_subsystem(state_id, subsystem, fn state ->
       Enum.reduce(beliefs, state, fn belief, acc ->
@@ -423,7 +424,13 @@ defmodule PrismaticNabla.UnifiedEpistemicStore do
 
             :ets.insert(@ets_table, {state_id, restored_entry})
 
-            broadcast_change(state.pubsub, state_id, :restore, snapshot.state, restored_entry.version)
+            broadcast_change(
+              state.pubsub,
+              state_id,
+              :restore,
+              snapshot.state,
+              restored_entry.version
+            )
 
             {:reply, {:ok, snapshot.state}, state}
 
@@ -457,13 +464,15 @@ defmodule PrismaticNabla.UnifiedEpistemicStore do
         acc + length(entry.state.contradictions)
       end)
 
-    statistics = Map.merge(state.stats, %{
-      active_states: length(all_entries),
-      total_beliefs: total_beliefs,
-      total_contradictions: total_contradictions,
-      avg_beliefs_per_state: if(length(all_entries) > 0, do: total_beliefs / length(all_entries), else: 0),
-      subsystem_activity: calculate_subsystem_activity(all_entries)
-    })
+    statistics =
+      Map.merge(state.stats, %{
+        active_states: length(all_entries),
+        total_beliefs: total_beliefs,
+        total_contradictions: total_contradictions,
+        avg_beliefs_per_state:
+          if(length(all_entries) > 0, do: total_beliefs / length(all_entries), else: 0),
+        subsystem_activity: calculate_subsystem_activity(all_entries)
+      })
 
     {:reply, statistics, state}
   end

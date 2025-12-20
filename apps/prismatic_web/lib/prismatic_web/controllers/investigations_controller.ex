@@ -454,20 +454,21 @@ defmodule PrismaticWeb.InvestigationsController do
     target = investigation.target
 
     # Validate email format first
-    if not valid_email_format?(target) do
-      {:error, :invalid_email_format}
-    else
+    if valid_email_format?(target) do
       # Extract email components
       email_parts = parse_email_address(target)
 
-      findings = [
-        analyze_email_syntax(target),
-        analyze_email_domain(email_parts.domain),
-        check_email_reputation(target),
-        search_email_breaches(target),
-        search_social_profiles(target)
-      ]
-      |> Enum.reject(&is_nil/1)
+      findings =
+        Enum.reject(
+          [
+            analyze_email_syntax(target),
+            analyze_email_domain(email_parts.domain),
+            check_email_reputation(target),
+            search_email_breaches(target),
+            search_social_profiles(target)
+          ],
+          &is_nil/1
+        )
 
       {:ok,
        %{
@@ -476,6 +477,8 @@ defmodule PrismaticWeb.InvestigationsController do
          confidence_score: calculate_findings_confidence(findings),
          risk_indicators: extract_risk_indicators(findings)
        }}
+    else
+      {:error, :invalid_email_format}
     end
   end
 
@@ -488,15 +491,18 @@ defmodule PrismaticWeb.InvestigationsController do
   defp process_domain_investigation(investigation) do
     target = investigation.target
 
-    findings = [
-      analyze_domain_whois(target),
-      analyze_domain_dns(target),
-      analyze_domain_ssl(target),
-      check_domain_reputation(target),
-      search_domain_history(target),
-      analyze_domain_technology(target)
-    ]
-    |> Enum.reject(&is_nil/1)
+    findings =
+      Enum.reject(
+        [
+          analyze_domain_whois(target),
+          analyze_domain_dns(target),
+          analyze_domain_ssl(target),
+          check_domain_reputation(target),
+          search_domain_history(target),
+          analyze_domain_technology(target)
+        ],
+        &is_nil/1
+      )
 
     {:ok,
      %{
@@ -510,15 +516,18 @@ defmodule PrismaticWeb.InvestigationsController do
   defp process_ip_investigation(investigation) do
     target = investigation.target
 
-    findings = [
-      analyze_ip_geolocation(target),
-      analyze_ip_whois(target),
-      check_ip_reputation(target),
-      check_ip_blocklists(target),
-      analyze_ip_ports(target),
-      analyze_ip_reverse_dns(target)
-    ]
-    |> Enum.reject(&is_nil/1)
+    findings =
+      Enum.reject(
+        [
+          analyze_ip_geolocation(target),
+          analyze_ip_whois(target),
+          check_ip_reputation(target),
+          check_ip_blocklists(target),
+          analyze_ip_ports(target),
+          analyze_ip_reverse_dns(target)
+        ],
+        &is_nil/1
+      )
 
     {:ok,
      %{
@@ -532,14 +541,17 @@ defmodule PrismaticWeb.InvestigationsController do
   defp process_company_investigation(investigation) do
     target = investigation.target
 
-    findings = [
-      search_company_registries(target),
-      analyze_company_financials(target),
-      search_company_news(target),
-      analyze_company_leadership(target),
-      check_company_sanctions(target)
-    ]
-    |> Enum.reject(&is_nil/1)
+    findings =
+      Enum.reject(
+        [
+          search_company_registries(target),
+          analyze_company_financials(target),
+          search_company_news(target),
+          analyze_company_leadership(target),
+          check_company_sanctions(target)
+        ],
+        &is_nil/1
+      )
 
     {:ok,
      %{
@@ -553,14 +565,17 @@ defmodule PrismaticWeb.InvestigationsController do
   defp process_person_investigation(investigation) do
     target = investigation.target
 
-    findings = [
-      search_person_records(target),
-      search_social_media(target),
-      search_professional_networks(target),
-      check_person_sanctions(target),
-      search_news_mentions(target)
-    ]
-    |> Enum.reject(&is_nil/1)
+    findings =
+      Enum.reject(
+        [
+          search_person_records(target),
+          search_social_media(target),
+          search_professional_networks(target),
+          check_person_sanctions(target),
+          search_news_mentions(target)
+        ],
+        &is_nil/1
+      )
 
     {:ok,
      %{

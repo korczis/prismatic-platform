@@ -414,10 +414,9 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
 
       store ->
         # Select entries with high attention scores
+        # Optimization: Use Enum.count/2 instead of Enum.filter/2 |> Enum.count/1
         important_entries =
-          store.entries
-          |> Enum.filter(fn {_key, entry} -> entry.attention_score > threshold end)
-          |> Enum.count()
+          Enum.count(store.entries, fn {_key, entry} -> entry.attention_score > threshold end)
 
         {:reply, {:ok, important_entries}, state}
     end

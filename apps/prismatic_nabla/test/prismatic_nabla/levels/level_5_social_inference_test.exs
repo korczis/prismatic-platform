@@ -46,7 +46,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
 
       assert is_map(result)
       assert result.beliefs == []
-      assert result.agents == [%{id: :self, type: :self, name: "Self", is_self: true, confidence: 1.0}]
+
+      assert result.agents == [
+               %{id: :self, type: :self, name: "Self", is_self: true, confidence: 1.0}
+             ]
+
       assert is_list(result.goal_attributions)
       assert is_list(result.trait_inferences)
       assert is_list(result.relationships)
@@ -57,7 +61,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "extracts beliefs from direct beliefs key" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :user, predicate: "wants", value: "success"}, confidence: 0.8}
+          %{
+            id: "b1",
+            content: %{subject: :user, predicate: "wants", value: "success"},
+            confidence: 0.8
+          }
         ]
       }
 
@@ -70,7 +78,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
       input = %{
         previous_output: %{
           beliefs: [
-            %{id: "b1", content: %{subject: :Alice, predicate: "knows", value: :Bob}, confidence: 0.9}
+            %{
+              id: "b1",
+              content: %{subject: :Alice, predicate: "knows", value: :Bob},
+              confidence: 0.9
+            }
           ]
         }
       }
@@ -166,7 +178,12 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "infers goals from intention-type beliefs" do
       input = %{
         beliefs: [
-          %{id: "b1", type: :intention, content: %{subject: :Alice, predicate: "intends", value: "help others"}, confidence: 0.8}
+          %{
+            id: "b1",
+            type: :intention,
+            content: %{subject: :Alice, predicate: "intends", value: "help others"},
+            confidence: 0.8
+          }
         ]
       }
 
@@ -180,7 +197,12 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "infers goals from goal-type beliefs" do
       input = %{
         beliefs: [
-          %{id: "b1", type: :goal, content: %{subject: :Alice, predicate: "seeks", value: "knowledge"}, confidence: 0.9}
+          %{
+            id: "b1",
+            type: :goal,
+            content: %{subject: :Alice, predicate: "seeks", value: "knowledge"},
+            confidence: 0.9
+          }
         ]
       }
 
@@ -194,7 +216,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "infers goals from predicate keywords (wants, desires, intends)" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :Bob, predicate: "wants", value: "success"}, confidence: 0.7}
+          %{
+            id: "b1",
+            content: %{subject: :Bob, predicate: "wants", value: "success"},
+            confidence: 0.7
+          }
         ]
       }
 
@@ -208,7 +234,12 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "goal attributions include confidence decay" do
       input = %{
         beliefs: [
-          %{id: "b1", type: :goal, content: %{subject: :Alice, predicate: "seeks", value: "power"}, confidence: 1.0}
+          %{
+            id: "b1",
+            type: :goal,
+            content: %{subject: :Alice, predicate: "seeks", value: "power"},
+            confidence: 1.0
+          }
         ]
       }
 
@@ -223,7 +254,12 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "goal attributions include source belief reference" do
       input = %{
         beliefs: [
-          %{id: "belief_123", type: :intention, content: %{subject: :Alice, predicate: "plans", value: "trip"}, confidence: 0.8}
+          %{
+            id: "belief_123",
+            type: :intention,
+            content: %{subject: :Alice, predicate: "plans", value: "trip"},
+            confidence: 0.8
+          }
         ]
       }
 
@@ -243,7 +279,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "infers trustworthy trait from relevant keywords" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :Alice, predicate: "is", value: "reliable and honest"}, confidence: 0.9}
+          %{
+            id: "b1",
+            content: %{subject: :Alice, predicate: "is", value: "reliable and honest"},
+            confidence: 0.9
+          }
         ]
       }
 
@@ -260,7 +300,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
       # Keywords that trigger :aggressive trait: ["aggressive", "forceful", "assertive", "bold", "competitive"]
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :Bob, predicate: "appears", value: "aggressive and forceful"}, confidence: 0.8}
+          %{
+            id: "b1",
+            content: %{subject: :Bob, predicate: "appears", value: "aggressive and forceful"},
+            confidence: 0.8
+          }
         ]
       }
 
@@ -275,7 +319,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "infers cooperative trait from relevant keywords" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :Carol, predicate: "is", value: "helpful and collaborative"}, confidence: 0.85}
+          %{
+            id: "b1",
+            content: %{subject: :Carol, predicate: "is", value: "helpful and collaborative"},
+            confidence: 0.85
+          }
         ]
       }
 
@@ -290,7 +338,15 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "trait confidence is capped at 1.0" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :Alice, predicate: "is", value: "smart clever wise knowledgeable brilliant genius"}, confidence: 0.9}
+          %{
+            id: "b1",
+            content: %{
+              subject: :Alice,
+              predicate: "is",
+              value: "smart clever wise knowledgeable brilliant genius"
+            },
+            confidence: 0.9
+          }
         ]
       }
 
@@ -304,7 +360,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "trait inferences include timestamps" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :Alice, predicate: "seems", value: "cautious and wary"}, confidence: 0.7}
+          %{
+            id: "b1",
+            content: %{subject: :Alice, predicate: "seems", value: "cautious and wary"},
+            confidence: 0.7
+          }
         ]
       }
 
@@ -324,17 +384,22 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "models trust relationships from keywords" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :Alice, predicate: "trusts", value: :Bob}, confidence: 0.9}
+          %{
+            id: "b1",
+            content: %{subject: :Alice, predicate: "trusts", value: :Bob},
+            confidence: 0.9
+          }
         ]
       }
 
       {:ok, result} = SocialInference.process(input, %{})
 
-      trust_rel = Enum.find(result.relationships, fn r ->
-        r.type == :trust and
-        (r.agent_a == :Alice or r.agent_b == :Alice) and
-        (r.agent_a == :Bob or r.agent_b == :Bob)
-      end)
+      trust_rel =
+        Enum.find(result.relationships, fn r ->
+          r.type == :trust and
+            (r.agent_a == :Alice or r.agent_b == :Alice) and
+            (r.agent_a == :Bob or r.agent_b == :Bob)
+        end)
 
       # Relationships may or may not be detected based on the specific implementation
       # The test verifies the structure when relationships exist
@@ -346,7 +411,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "models conflict relationships from keywords" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :Alice, predicate: "opposes", value: :Bob}, confidence: 0.8}
+          %{
+            id: "b1",
+            content: %{subject: :Alice, predicate: "opposes", value: :Bob},
+            confidence: 0.8
+          }
         ]
       }
 
@@ -363,9 +432,14 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
 
     test "relationship strength is bounded between 0 and 1" do
       input = %{
-        beliefs: Enum.map(1..20, fn i ->
-          %{id: "b#{i}", content: %{subject: :Alice, predicate: "trusts", value: :Bob}, confidence: 0.9}
-        end)
+        beliefs:
+          Enum.map(1..20, fn i ->
+            %{
+              id: "b#{i}",
+              content: %{subject: :Alice, predicate: "trusts", value: :Bob},
+              confidence: 0.9
+            }
+          end)
       }
 
       {:ok, result} = SocialInference.process(input, %{})
@@ -376,7 +450,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "relationships include evidence count" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :Alice, predicate: "knows", value: :Bob}, confidence: 0.8}
+          %{
+            id: "b1",
+            content: %{subject: :Alice, predicate: "knows", value: :Bob},
+            confidence: 0.8
+          }
         ]
       }
 
@@ -398,9 +476,10 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
       {:ok, result} = SocialInference.process(input, %{})
 
       # Verify no duplicate agent pairs
-      pairs = Enum.map(result.relationships, fn r ->
-        {min(r.agent_a, r.agent_b), max(r.agent_a, r.agent_b)}
-      end)
+      pairs =
+        Enum.map(result.relationships, fn r ->
+          {min(r.agent_a, r.agent_b), max(r.agent_a, r.agent_b)}
+        end)
 
       assert length(pairs) == length(Enum.uniq(pairs))
     end
@@ -414,7 +493,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "detects self as agent from self-referential beliefs" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :self, predicate: "believes", value: "truth"}, confidence: 0.9}
+          %{
+            id: "b1",
+            content: %{subject: :self, predicate: "believes", value: "truth"},
+            confidence: 0.9
+          }
         ]
       }
 
@@ -426,7 +509,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "detects self as agent from 'I' subject beliefs" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: "I", predicate: "think", value: "therefore I am"}, confidence: 1.0}
+          %{
+            id: "b1",
+            content: %{subject: "I", predicate: "think", value: "therefore I am"},
+            confidence: 1.0
+          }
         ]
       }
 
@@ -438,8 +525,16 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "calculates causal self beliefs from causal predicates" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :self, predicate: "causes", value: "change"}, confidence: 0.8},
-          %{id: "b2", content: %{subject: :self, predicate: "creates", value: "output"}, confidence: 0.9}
+          %{
+            id: "b1",
+            content: %{subject: :self, predicate: "causes", value: "change"},
+            confidence: 0.8
+          },
+          %{
+            id: "b2",
+            content: %{subject: :self, predicate: "creates", value: "output"},
+            confidence: 0.9
+          }
         ]
       }
 
@@ -451,8 +546,17 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "calculates high autonomy perception with goals and causal beliefs" do
       input = %{
         beliefs: [
-          %{id: "b1", type: :goal, content: %{subject: :self, predicate: "seeks", value: "knowledge"}, confidence: 0.9},
-          %{id: "b2", content: %{subject: :self, predicate: "causes", value: "learning"}, confidence: 0.8}
+          %{
+            id: "b1",
+            type: :goal,
+            content: %{subject: :self, predicate: "seeks", value: "knowledge"},
+            confidence: 0.9
+          },
+          %{
+            id: "b2",
+            content: %{subject: :self, predicate: "causes", value: "learning"},
+            confidence: 0.8
+          }
         ]
       }
 
@@ -464,7 +568,12 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "calculates medium autonomy perception with only goals" do
       input = %{
         beliefs: [
-          %{id: "b1", type: :goal, content: %{subject: :self, predicate: "wants", value: "success"}, confidence: 0.9}
+          %{
+            id: "b1",
+            type: :goal,
+            content: %{subject: :self, predicate: "wants", value: "success"},
+            confidence: 0.9
+          }
         ]
       }
 
@@ -476,7 +585,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "calculates low autonomy perception with only self beliefs" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :self, predicate: "exists", value: "here"}, confidence: 0.5}
+          %{
+            id: "b1",
+            content: %{subject: :self, predicate: "exists", value: "here"},
+            confidence: 0.5
+          }
         ]
       }
 
@@ -488,7 +601,11 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
     test "calculates minimal autonomy perception with no self beliefs" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :Alice, predicate: "exists", value: "somewhere"}, confidence: 0.5}
+          %{
+            id: "b1",
+            content: %{subject: :Alice, predicate: "exists", value: "somewhere"},
+            confidence: 0.5
+          }
         ]
       }
 
@@ -579,7 +696,12 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
       ]
 
       beliefs = [
-        %{id: "b1", type: :goal, content: %{subject: :Alice, predicate: "wants", value: "success"}, confidence: 0.8}
+        %{
+          id: "b1",
+          type: :goal,
+          content: %{subject: :Alice, predicate: "wants", value: "success"},
+          confidence: 0.8
+        }
       ]
 
       goals = SocialInference.infer_goals(agents, beliefs)
@@ -611,7 +733,13 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
       # :cooperative (social) - ["cooperative", "collaborative", "supportive", "friendly", "team"]
       # :determined (behavioral) - ["determined", "persistent", "committed", "focused", "resolute"]
       beliefs = [
-        %{content: %{subject: :Alice, predicate: "is", value: "honest reliable cooperative friendly and determined persistent"}}
+        %{
+          content: %{
+            subject: :Alice,
+            predicate: "is",
+            value: "honest reliable cooperative friendly and determined persistent"
+          }
+        }
       ]
 
       traits = SocialInference.infer_traits(agents, beliefs)
@@ -665,7 +793,13 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
       }
 
       input_with_goals = %{
-        beliefs: [%{type: :goal, content: %{subject: :Alice, predicate: "wants", value: "success"}, confidence: 0.9}]
+        beliefs: [
+          %{
+            type: :goal,
+            content: %{subject: :Alice, predicate: "wants", value: "success"},
+            confidence: 0.9
+          }
+        ]
       }
 
       {:ok, result_no_goals} = SocialInference.process(input_no_goals, %{})
@@ -713,9 +847,18 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
 
     test "handles very large belief sets" do
       input = %{
-        beliefs: Enum.map(1..1000, fn i ->
-          %{id: "b#{i}", content: %{subject: :"agent_#{rem(i, 10)}", predicate: "believes", value: "something"}, confidence: 0.5}
-        end)
+        beliefs:
+          Enum.map(1..1000, fn i ->
+            %{
+              id: "b#{i}",
+              content: %{
+                subject: :"agent_#{rem(i, 10)}",
+                predicate: "believes",
+                value: "something"
+              },
+              confidence: 0.5
+            }
+          end)
       }
 
       {:ok, result} = SocialInference.process(input, %{})

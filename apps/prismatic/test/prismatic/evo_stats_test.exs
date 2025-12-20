@@ -73,12 +73,12 @@ defmodule Prismatic.EvoStatsTest do
 
     test "pareto_optimize/3 handles multi-objective optimization" do
       pareto_config = %{
-        @test_config |
-        objective: :multi_objective,
-        objectives: [
-          %{name: :accuracy, weight: 0.6, minimize: false},
-          %{name: :latency, weight: 0.4, minimize: true}
-        ]
+        @test_config
+        | objective: :multi_objective,
+          objectives: [
+            %{name: :accuracy, weight: 0.6, minimize: false},
+            %{name: :latency, weight: 0.4, minimize: true}
+          ]
       }
 
       assert {:ok, result} = EvoStats.pareto_optimize(:multi_objective, pareto_config, [])
@@ -91,7 +91,8 @@ defmodule Prismatic.EvoStatsTest do
     test "distributed_evolve/4 coordinates across network" do
       network_config = Map.put(@test_config, :distributed, true)
 
-      assert {:ok, result} = EvoStats.distributed_evolve(:performance, network_config, [], node_count: 2)
+      assert {:ok, result} =
+               EvoStats.distributed_evolve(:performance, network_config, [], node_count: 2)
 
       assert Map.has_key?(result, :node_contributions)
       assert Map.has_key?(result, :consensus_metrics)
@@ -104,16 +105,16 @@ defmodule Prismatic.EvoStatsTest do
       children = Supervisor.which_children(Prismatic.EvoStats.Supervisor)
 
       assert Enum.any?(children, fn {id, _pid, _type, _modules} ->
-        id == Prismatic.EvoStats.Coordinator
-      end)
+               id == Prismatic.EvoStats.Coordinator
+             end)
 
       assert Enum.any?(children, fn {id, _pid, _type, _modules} ->
-        id == Prismatic.EvoStats.FitnessLandscape
-      end)
+               id == Prismatic.EvoStats.FitnessLandscape
+             end)
 
       assert Enum.any?(children, fn {id, _pid, _type, _modules} ->
-        id == Prismatic.EvoStats.TelemetryBridge
-      end)
+               id == Prismatic.EvoStats.TelemetryBridge
+             end)
     end
 
     test "restarts failed children" do
@@ -129,9 +130,10 @@ defmodule Prismatic.EvoStatsTest do
 
       # Verify new coordinator is running
       new_children = Supervisor.which_children(Prismatic.EvoStats.Supervisor)
+
       assert Enum.any?(new_children, fn {id, pid, _, _} ->
-        id == Prismatic.EvoStats.Coordinator and pid != coordinator_pid
-      end)
+               id == Prismatic.EvoStats.Coordinator and pid != coordinator_pid
+             end)
     end
   end
 
@@ -182,7 +184,8 @@ defmodule Prismatic.EvoStatsTest do
       second_duration = System.monotonic_time(:microsecond) - start_time
 
       assert fitness1 == fitness2
-      assert second_duration < first_duration / 2  # Cache should be much faster
+      # Cache should be much faster
+      assert second_duration < first_duration / 2
     end
 
     test "maintains Pareto frontier" do
@@ -200,10 +203,11 @@ defmodule Prismatic.EvoStatsTest do
       {:ok, pareto_front} = EvoStats.FitnessLandscape.get_pareto_front()
 
       assert length(pareto_front) >= 2
+
       assert Enum.all?(pareto_front, fn point ->
-        Map.has_key?(point, :dominance_rank) and
-        Map.has_key?(point, :crowding_distance)
-      end)
+               Map.has_key?(point, :dominance_rank) and
+                 Map.has_key?(point, :crowding_distance)
+             end)
     end
 
     test "calculates hypervolume indicator" do
@@ -214,10 +218,11 @@ defmodule Prismatic.EvoStatsTest do
         %{objectives: %{obj1: 0.4, obj2: 0.7}}
       ]
 
-      hypervolume = EvoStats.FitnessLandscape.calculate_hypervolume(
-        pareto_points,
-        reference_point: %{obj1: 0, obj2: 0}
-      )
+      hypervolume =
+        EvoStats.FitnessLandscape.calculate_hypervolume(
+          pareto_points,
+          reference_point: %{obj1: 0, obj2: 0}
+        )
 
       assert is_number(hypervolume)
       assert hypervolume > 0
@@ -252,7 +257,8 @@ defmodule Prismatic.EvoStatsTest do
           {:exponential, _} ->
             assert Enum.all?(samples, fn x -> x >= 0 end)
 
-          _ -> :ok
+          _ ->
+            :ok
         end
       end)
     end
@@ -329,11 +335,12 @@ defmodule Prismatic.EvoStatsTest do
     test "detects fitness stagnation" do
       fitness_history = [100, 105, 106, 106.1, 106.1, 106.1, 106.1, 106.1]
 
-      stagnation = EvoStats.Convergence.detect_stagnation(
-        fitness_history,
-        window_size: 5,
-        threshold: 0.01
-      )
+      stagnation =
+        EvoStats.Convergence.detect_stagnation(
+          fitness_history,
+          window_size: 5,
+          threshold: 0.01
+        )
 
       assert stagnation.detected == true
       assert stagnation.stagnant_generations >= 5
@@ -408,6 +415,7 @@ defmodule Prismatic.EvoStatsTest do
 
     test "provides guided evolution recommendations" do
       guide = EvoStats.AIADEvolution.new([])
+
       evolution_state = %{
         generation: 15,
         best_fitness: 85.5,
@@ -416,10 +424,11 @@ defmodule Prismatic.EvoStatsTest do
         stagnation_count: 3
       }
 
-      {recommendations, updated_guide} = EvoStats.AIADEvolution.get_recommendations(
-        guide,
-        evolution_state
-      )
+      {recommendations, updated_guide} =
+        EvoStats.AIADEvolution.get_recommendations(
+          guide,
+          evolution_state
+        )
 
       assert is_list(recommendations)
       assert length(recommendations) > 0
@@ -433,25 +442,30 @@ defmodule Prismatic.EvoStatsTest do
     end
 
     test "tracks agent performance over time" do
-      guide = EvoStats.AIADEvolution.new([performance_tracking: true])
+      guide = EvoStats.AIADEvolution.new(performance_tracking: true)
 
       # Simulate multiple recommendation cycles
-      evolution_states = Enum.map(1..5, fn gen ->
-        %{generation: gen, best_fitness: 80 + gen * 2, avg_fitness: 70 + gen}
-      end)
+      evolution_states =
+        Enum.map(1..5, fn gen ->
+          %{generation: gen, best_fitness: 80 + gen * 2, avg_fitness: 70 + gen}
+        end)
 
-      final_guide = Enum.reduce(evolution_states, guide, fn state, acc_guide ->
-        {_recommendations, updated_guide} = EvoStats.AIADEvolution.get_recommendations(
-          acc_guide,
-          state
-        )
-        updated_guide
-      end)
+      final_guide =
+        Enum.reduce(evolution_states, guide, fn state, acc_guide ->
+          {_recommendations, updated_guide} =
+            EvoStats.AIADEvolution.get_recommendations(
+              acc_guide,
+              state
+            )
+
+          updated_guide
+        end)
 
       assert length(final_guide.performance_history) == 5
+
       assert Enum.all?(final_guide.performance_history, fn entry ->
-        Map.has_key?(entry, :generation) and Map.has_key?(entry, :fitness_improvement)
-      end)
+               Map.has_key?(entry, :generation) and Map.has_key?(entry, :fitness_improvement)
+             end)
     end
   end
 
@@ -483,9 +497,10 @@ defmodule Prismatic.EvoStatsTest do
       events = collect_telemetry_events([])
 
       assert length(events) > 0
+
       assert Enum.any?(events, fn {event, _, _} ->
-        event == [:evo_stats, :generation, :completed]
-      end)
+               event == [:evo_stats, :generation, :completed]
+             end)
 
       :telemetry.detach("evo_stats_test")
     end
@@ -494,7 +509,8 @@ defmodule Prismatic.EvoStatsTest do
   describe "Mix Tasks" do
     test "evo_stats.evolve task executes" do
       # Test the mix task by capturing output
-      {output, exit_code} = System.cmd("mix", ["evo_stats.evolve", "--generations", "5", "--dry-run"])
+      {output, exit_code} =
+        System.cmd("mix", ["evo_stats.evolve", "--generations", "5", "--dry-run"])
 
       assert exit_code == 0
       assert String.contains?(output, "Evolution configuration:")
@@ -537,7 +553,7 @@ defmodule Prismatic.EvoStatsTest do
             sol_j = Enum.at(pareto_front, j)
 
             refute dominates?(sol_i, sol_j),
-              "Solution #{i} dominates solution #{j} in Pareto front"
+                   "Solution #{i} dominates solution #{j} in Pareto front"
           end
         end
       end
@@ -592,7 +608,8 @@ defmodule Prismatic.EvoStatsTest do
 
   defp collect_fitness_history(session_id, generations) do
     Enum.map(1..generations, fn _ ->
-      Process.sleep(100)  # Wait for evolution step
+      # Wait for evolution step
+      Process.sleep(100)
       {:ok, status} = EvoStats.get_status(session_id)
       status.best_fitness
     end)
@@ -602,7 +619,8 @@ defmodule Prismatic.EvoStatsTest do
     # Generate valid Pareto front for testing
     Enum.map(1..size, fn i ->
       x = i / size
-      y = 1 - x * x  # Concave Pareto front
+      # Concave Pareto front
+      y = 1 - x * x
       %{objectives: %{obj1: x, obj2: y}}
     end)
   end
@@ -612,13 +630,15 @@ defmodule Prismatic.EvoStatsTest do
     obj_a = sol_a.objectives
     obj_b = sol_b.objectives
 
-    all_better_or_equal = Enum.all?(obj_a, fn {key, val_a} ->
-      val_a <= Map.get(obj_b, key, :infinity)
-    end)
+    all_better_or_equal =
+      Enum.all?(obj_a, fn {key, val_a} ->
+        val_a <= Map.get(obj_b, key, :infinity)
+      end)
 
-    at_least_one_strictly_better = Enum.any?(obj_a, fn {key, val_a} ->
-      val_a < Map.get(obj_b, key, :infinity)
-    end)
+    at_least_one_strictly_better =
+      Enum.any?(obj_a, fn {key, val_a} ->
+        val_a < Map.get(obj_b, key, :infinity)
+      end)
 
     all_better_or_equal and at_least_one_strictly_better
   end

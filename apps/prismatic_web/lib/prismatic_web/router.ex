@@ -259,7 +259,6 @@ defmodule PrismaticWeb.Router do
       # CER-lite HR Screening - HR departments, compliance officers
       live "/hr-screening", Landing.HrScreeningLive, :index
     end
-
   end
 
   # HAWKEYE Authenticated App - Sidebar + Topbar layout (Issues #282-#283)

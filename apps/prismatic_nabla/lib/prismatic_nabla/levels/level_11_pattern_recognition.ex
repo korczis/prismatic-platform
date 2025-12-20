@@ -73,7 +73,8 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
     archetypal_patterns = detect_archetypal_patterns(beliefs, identity_model)
 
     # Generate cross-modal abstractions
-    abstractions = generate_abstractions(structural_patterns, behavioral_patterns, narrative_patterns)
+    abstractions =
+      generate_abstractions(structural_patterns, behavioral_patterns, narrative_patterns)
 
     # Identify emergent insights
     insights = generate_pattern_insights(abstractions, archetypal_patterns, crisis_analysis)
@@ -88,7 +89,8 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
        abstractions: abstractions,
        insights: insights,
        dominant_archetype: identify_dominant_archetype(archetypal_patterns),
-       pattern_count: count_all_patterns(structural_patterns, behavioral_patterns, narrative_patterns),
+       pattern_count:
+         count_all_patterns(structural_patterns, behavioral_patterns, narrative_patterns),
        abstraction_depth: calculate_abstraction_depth(abstractions),
        confidence: calculate_confidence(abstractions, insights),
        metadata: %{
@@ -113,12 +115,18 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
 
   defp extract_identity_model(%{identity_model: model}), do: model
   defp extract_identity_model(%{previous_output: %{identity_model: model}}), do: model
-  defp extract_identity_model(%{dependency_outputs: %{9 => output}}), do: Map.get(output, :identity_model)
+
+  defp extract_identity_model(%{dependency_outputs: %{9 => output}}),
+    do: Map.get(output, :identity_model)
+
   defp extract_identity_model(_), do: nil
 
   defp extract_crisis_analysis(%{crisis_analysis: analysis}), do: analysis
   defp extract_crisis_analysis(%{previous_output: %{crisis_analysis: analysis}}), do: analysis
-  defp extract_crisis_analysis(%{dependency_outputs: %{10 => output}}), do: Map.get(output, :crisis_analysis)
+
+  defp extract_crisis_analysis(%{dependency_outputs: %{10 => output}}),
+    do: Map.get(output, :crisis_analysis)
+
   defp extract_crisis_analysis(_), do: nil
 
   defp detect_structural_patterns(beliefs) do
@@ -197,11 +205,12 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
     patterns = []
 
     # Repetitive action pattern
-    grouped = Enum.group_by(action_beliefs, fn b ->
-      content = Map.get(b, :content, %{})
-      content = if is_map(content), do: content, else: %{}
-      Map.get(content, :predicate)
-    end)
+    grouped =
+      Enum.group_by(action_beliefs, fn b ->
+        content = Map.get(b, :content, %{})
+        content = if is_map(content), do: content, else: %{}
+        Map.get(content, :predicate)
+      end)
 
     repetitive = Enum.filter(grouped, fn {_k, v} -> length(v) > 1 end)
 

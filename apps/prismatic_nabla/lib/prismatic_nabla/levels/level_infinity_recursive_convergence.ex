@@ -129,11 +129,15 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
       |> Map.values()
       |> Enum.flat_map(fn output ->
         case output do
-          nil -> []
+          nil ->
+            []
+
           output when is_map(output) ->
             beliefs = Map.get(output, :beliefs)
             if is_list(beliefs), do: beliefs, else: []
-          _ -> []
+
+          _ ->
+            []
         end
       end)
       |> Enum.uniq_by(&Map.get(&1, :id))
@@ -148,12 +152,16 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
     state =
       Enum.reduce(level_outputs, state, fn {level, output}, acc ->
         case output do
-          nil -> acc
+          nil ->
+            acc
+
           output when is_map(output) ->
             confidence = Map.get(output, :confidence, 0.5)
             confidence = if is_number(confidence), do: confidence, else: 0.5
             EpistemicState.update_level_state(acc, level, output, confidence)
-          _ -> acc
+
+          _ ->
+            acc
         end
       end)
 
@@ -169,24 +177,31 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
 
   defp extract_consciousness_indicators(level_outputs) do
     %{
-      self_reference: get_indicator(level_outputs, 2, :self_referential_beliefs, 0.0) |> normalize_indicator(),
+      self_reference:
+        get_indicator(level_outputs, 2, :self_referential_beliefs, 0.0) |> normalize_indicator(),
       intentionality: get_indicator(level_outputs, 5, :goal_attributions, []) |> goal_indicator(),
       qualia_emergence: get_indicator(level_outputs, 3, :emotional_intensity, 0.0),
-      temporal_continuity: get_indicator(level_outputs, 9, :history_awareness, 0) |> history_indicator(),
+      temporal_continuity:
+        get_indicator(level_outputs, 9, :history_awareness, 0) |> history_indicator(),
       agency_perception: get_indicator(level_outputs, 5, :autonomy_perception, 0.0),
-      meta_cognitive_awareness: get_indicator(level_outputs, 6, :recursion_depth, 0) |> recursion_indicator()
+      meta_cognitive_awareness:
+        get_indicator(level_outputs, 6, :recursion_depth, 0) |> recursion_indicator()
     }
   end
 
   defp get_indicator(outputs, level, key, default) do
     case Map.get(outputs, level) do
-      nil -> default
+      nil ->
+        default
+
       output when is_map(output) ->
         case Map.get(output, key) do
           nil -> default
           value -> value
         end
-      _ -> default
+
+      _ ->
+        default
     end
   end
 
@@ -257,11 +272,15 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
       0..12
       |> Enum.map(fn level ->
         case Map.get(level_outputs, level) do
-          nil -> 0.5
+          nil ->
+            0.5
+
           output when is_map(output) ->
             conf = Map.get(output, :confidence)
             if is_number(conf), do: conf, else: 0.5
-          _ -> 0.5
+
+          _ ->
+            0.5
         end
       end)
 
@@ -357,7 +376,7 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
 
     # Adjust consciousness score based on higher-level indicators
     adjusted_score =
-      (overall + meta_awareness + (self_modeling_depth / 10.0) + philosophical_coherence) / 4.0
+      (overall + meta_awareness + self_modeling_depth / 10.0 + philosophical_coherence) / 4.0
 
     %{
       indicators: indicators,

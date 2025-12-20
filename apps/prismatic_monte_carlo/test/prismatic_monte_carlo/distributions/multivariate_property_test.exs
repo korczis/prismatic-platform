@@ -26,8 +26,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
 
   describe "Multinomial distribution properties" do
     property "samples sum to n (trials)" do
-      check all n <- integer(1..100),
-                k <- integer(2..5) do
+      check all(
+              n <- integer(1..100),
+              k <- integer(2..5)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         sample = Multinomial.sample(dist)
@@ -37,8 +39,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "each component is bounded [0, n]" do
-      check all n <- integer(1..50),
-                k <- integer(2..4) do
+      check all(
+              n <- integer(1..50),
+              k <- integer(2..4)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         sample = Multinomial.sample(dist)
@@ -48,8 +52,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "sample has k components matching probabilities length" do
-      check all n <- integer(1..50),
-                k <- integer(2..6) do
+      check all(
+              n <- integer(1..50),
+              k <- integer(2..6)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         sample = Multinomial.sample(dist)
@@ -59,8 +65,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "all sample counts are non-negative integers" do
-      check all n <- integer(1..100),
-                k <- integer(2..4) do
+      check all(
+              n <- integer(1..100),
+              k <- integer(2..4)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         sample = Multinomial.sample(dist)
@@ -70,8 +78,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mean components sum to n" do
-      check all n <- integer(1..100),
-                k <- integer(2..5) do
+      check all(
+              n <- integer(1..100),
+              k <- integer(2..5)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         means = Multinomial.mean(dist)
@@ -81,8 +91,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mean_i = n * p_i for each component" do
-      check all n <- integer(10..100),
-                k <- integer(2..4) do
+      check all(
+              n <- integer(10..100),
+              k <- integer(2..4)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         means = Multinomial.mean(dist)
@@ -95,8 +107,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "variance is non-negative for all components" do
-      check all n <- integer(1..100),
-                k <- integer(2..5) do
+      check all(
+              n <- integer(1..100),
+              k <- integer(2..5)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         vars = Multinomial.variance(dist)
@@ -106,8 +120,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PMF is non-negative for valid outcomes" do
-      check all n <- integer(5..20),
-                k <- integer(2..3) do
+      check all(
+              n <- integer(5..20),
+              k <- integer(2..3)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         sample = Multinomial.sample(dist)
@@ -118,8 +134,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PMF is zero for outcomes not summing to n" do
-      check all n <- integer(10..50),
-                k <- integer(2..4) do
+      check all(
+              n <- integer(10..50),
+              k <- integer(2..4)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         # Create outcome summing to n+1
@@ -130,8 +148,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "covariance matrix is square with dimension k" do
-      check all n <- integer(10..50),
-                k <- integer(2..5) do
+      check all(
+              n <- integer(10..50),
+              k <- integer(2..5)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         cov_matrix = Multinomial.covariance_matrix(dist)
@@ -142,8 +162,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "covariance diagonal equals variance" do
-      check all n <- integer(10..50),
-                k <- integer(2..4) do
+      check all(
+              n <- integer(10..50),
+              k <- integer(2..4)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         cov_matrix = Multinomial.covariance_matrix(dist)
@@ -159,8 +181,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "off-diagonal covariances are non-positive" do
-      check all n <- integer(10..50),
-                k <- integer(2..4) do
+      check all(
+              n <- integer(10..50),
+              k <- integer(2..4)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: n, probabilities: probs)
         cov_matrix = Multinomial.covariance_matrix(dist)
@@ -173,9 +197,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "sample_n returns n samples all with correct structure" do
-      check all trials <- integer(5..20),
-                k <- integer(2..4),
-                num_samples <- integer(10..50) do
+      check all(
+              trials <- integer(5..20),
+              k <- integer(2..4),
+              num_samples <- integer(10..50)
+            ) do
         probs = List.duplicate(1 / k, k)
         dist = Multinomial.new(trials: trials, probabilities: probs)
         samples = Multinomial.sample_n(dist, num_samples)
@@ -197,8 +223,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
 
   describe "Dirichlet distribution properties" do
     property "samples sum to 1 (probability simplex constraint)" do
-      check all k <- integer(2..5),
-                alpha_val <- float(min: 0.1, max: 10.0) do
+      check all(
+              k <- integer(2..5),
+              alpha_val <- float(min: 0.1, max: 10.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         sample = Dirichlet.sample(dist)
@@ -208,8 +236,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "each component is in (0, 1)" do
-      check all k <- integer(2..5),
-                alpha_val <- float(min: 0.5, max: 10.0) do
+      check all(
+              k <- integer(2..5),
+              alpha_val <- float(min: 0.5, max: 10.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         sample = Dirichlet.sample(dist)
@@ -219,8 +249,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "sample has k components matching alpha length" do
-      check all k <- integer(2..6),
-                alpha_val <- float(min: 0.5, max: 5.0) do
+      check all(
+              k <- integer(2..6),
+              alpha_val <- float(min: 0.5, max: 5.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         sample = Dirichlet.sample(dist)
@@ -230,8 +262,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mean components sum to 1" do
-      check all k <- integer(2..5),
-                alpha_val <- float(min: 0.1, max: 10.0) do
+      check all(
+              k <- integer(2..5),
+              alpha_val <- float(min: 0.1, max: 10.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         means = Dirichlet.mean(dist)
@@ -241,8 +275,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mean_i = alpha_i / alpha_0 for each component" do
-      check all k <- integer(2..4),
-                alpha_val <- float(min: 0.5, max: 5.0) do
+      check all(
+              k <- integer(2..4),
+              alpha_val <- float(min: 0.5, max: 5.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         means = Dirichlet.mean(dist)
@@ -256,8 +292,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "variance is non-negative for all components" do
-      check all k <- integer(2..5),
-                alpha_val <- float(min: 0.1, max: 10.0) do
+      check all(
+              k <- integer(2..5),
+              alpha_val <- float(min: 0.1, max: 10.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         vars = Dirichlet.variance(dist)
@@ -267,8 +305,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "variance components are bounded by 1/4 (maximum for Bernoulli)" do
-      check all k <- integer(2..5),
-                alpha_val <- float(min: 0.1, max: 10.0) do
+      check all(
+              k <- integer(2..5),
+              alpha_val <- float(min: 0.1, max: 10.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         vars = Dirichlet.variance(dist)
@@ -279,9 +319,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "higher concentration leads to lower variance" do
-      check all k <- integer(2..4),
-                alpha_low <- float(min: 0.5, max: 2.0),
-                alpha_high <- float(min: 5.0, max: 20.0) do
+      check all(
+              k <- integer(2..4),
+              alpha_low <- float(min: 0.5, max: 2.0),
+              alpha_high <- float(min: 5.0, max: 20.0)
+            ) do
         dist_low = Dirichlet.new(alpha: List.duplicate(alpha_low, k))
         dist_high = Dirichlet.new(alpha: List.duplicate(alpha_high, k))
 
@@ -293,8 +335,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PDF is non-negative on valid simplex points" do
-      check all k <- integer(2..4),
-                alpha_val <- float(min: 1.0, max: 5.0) do
+      check all(
+              k <- integer(2..4),
+              alpha_val <- float(min: 1.0, max: 5.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         sample = Dirichlet.sample(dist)
@@ -305,8 +349,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PDF is zero for points not on simplex" do
-      check all k <- integer(2..4),
-                alpha_val <- float(min: 1.0, max: 5.0) do
+      check all(
+              k <- integer(2..4),
+              alpha_val <- float(min: 1.0, max: 5.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         # Point not summing to 1
@@ -320,8 +366,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "covariance matrix is square with dimension k" do
-      check all k <- integer(2..5),
-                alpha_val <- float(min: 0.5, max: 5.0) do
+      check all(
+              k <- integer(2..5),
+              alpha_val <- float(min: 0.5, max: 5.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         cov_matrix = Dirichlet.covariance_matrix(dist)
@@ -332,8 +380,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "covariance diagonal equals variance" do
-      check all k <- integer(2..4),
-                alpha_val <- float(min: 0.5, max: 5.0) do
+      check all(
+              k <- integer(2..4),
+              alpha_val <- float(min: 0.5, max: 5.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         cov_matrix = Dirichlet.covariance_matrix(dist)
@@ -349,8 +399,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "off-diagonal covariances are non-positive" do
-      check all k <- integer(2..4),
-                alpha_val <- float(min: 0.5, max: 5.0) do
+      check all(
+              k <- integer(2..4),
+              alpha_val <- float(min: 0.5, max: 5.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         cov_matrix = Dirichlet.covariance_matrix(dist)
@@ -363,8 +415,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "symmetric alpha leads to symmetric mean" do
-      check all k <- integer(2..5),
-                alpha_val <- float(min: 0.1, max: 10.0) do
+      check all(
+              k <- integer(2..5),
+              alpha_val <- float(min: 0.1, max: 10.0)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         means = Dirichlet.mean(dist)
@@ -376,9 +430,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "sample_n returns n samples all summing to 1" do
-      check all k <- integer(2..4),
-                alpha_val <- float(min: 1.0, max: 5.0),
-                num_samples <- integer(10..50) do
+      check all(
+              k <- integer(2..4),
+              alpha_val <- float(min: 1.0, max: 5.0),
+              num_samples <- integer(10..50)
+            ) do
         alphas = List.duplicate(alpha_val, k)
         dist = Dirichlet.new(alpha: alphas)
         samples = Dirichlet.sample_n(dist, num_samples)
@@ -402,8 +458,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     @two_pi 2 * :math.pi()
 
     property "samples are in [0, 2*pi)" do
-      check all mu <- float(min: 0.0, max: @two_pi - 0.01),
-                kappa <- float(min: 0.0, max: 10.0) do
+      check all(
+              mu <- float(min: 0.0, max: @two_pi - 0.01),
+              kappa <- float(min: 0.0, max: 10.0)
+            ) do
         dist = VonMises.new(mu: mu, kappa: kappa)
         sample = VonMises.sample(dist)
 
@@ -412,8 +470,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "samples are in valid circular range for negative mu" do
-      check all mu <- float(min: -:math.pi(), max: 0.0),
-                kappa <- float(min: 0.1, max: 5.0) do
+      check all(
+              mu <- float(min: -:math.pi(), max: 0.0),
+              kappa <- float(min: 0.1, max: 5.0)
+            ) do
         dist = VonMises.new(mu: mu, kappa: kappa)
         sample = VonMises.sample(dist)
 
@@ -423,8 +483,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mean direction is normalized to [0, 2*pi)" do
-      check all mu <- float(min: -10.0, max: 10.0),
-                kappa <- float(min: 0.0, max: 5.0) do
+      check all(
+              mu <- float(min: -10.0, max: 10.0),
+              kappa <- float(min: 0.0, max: 5.0)
+            ) do
         dist = VonMises.new(mu: mu, kappa: kappa)
         mean_dir = VonMises.mean(dist)
 
@@ -433,8 +495,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "circular variance is bounded [0, 1]" do
-      check all mu <- float(min: 0.0, max: :math.pi()),
-                kappa <- float(min: 0.0, max: 20.0) do
+      check all(
+              mu <- float(min: 0.0, max: :math.pi()),
+              kappa <- float(min: 0.0, max: 20.0)
+            ) do
         dist = VonMises.new(mu: mu, kappa: kappa)
         var = VonMises.variance(dist)
 
@@ -443,7 +507,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "kappa=0 gives uniform distribution (variance=1)" do
-      check all mu <- float(min: 0.0, max: @two_pi - 0.01) do
+      check all(mu <- float(min: 0.0, max: @two_pi - 0.01)) do
         dist = VonMises.new(mu: mu, kappa: 0.0)
         var = VonMises.variance(dist)
 
@@ -452,9 +516,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "higher kappa leads to lower circular variance" do
-      check all mu <- float(min: 0.0, max: :math.pi()),
-                kappa_low <- float(min: 0.1, max: 1.0),
-                kappa_high <- float(min: 5.0, max: 20.0) do
+      check all(
+              mu <- float(min: 0.0, max: :math.pi()),
+              kappa_low <- float(min: 0.1, max: 1.0),
+              kappa_high <- float(min: 5.0, max: 20.0)
+            ) do
         dist_low = VonMises.new(mu: mu, kappa: kappa_low)
         dist_high = VonMises.new(mu: mu, kappa: kappa_high)
 
@@ -466,9 +532,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PDF is non-negative everywhere" do
-      check all mu <- float(min: 0.0, max: :math.pi()),
-                kappa <- float(min: 0.0, max: 10.0),
-                x <- float(min: 0.0, max: @two_pi - 0.01) do
+      check all(
+              mu <- float(min: 0.0, max: :math.pi()),
+              kappa <- float(min: 0.0, max: 10.0),
+              x <- float(min: 0.0, max: @two_pi - 0.01)
+            ) do
         dist = VonMises.new(mu: mu, kappa: kappa)
         pdf_val = VonMises.pdf(dist, x)
 
@@ -477,8 +545,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PDF integrates to approximately 1" do
-      check all mu <- float(min: 0.0, max: :math.pi()),
-                kappa <- float(min: 0.1, max: 5.0) do
+      check all(
+              mu <- float(min: 0.0, max: :math.pi()),
+              kappa <- float(min: 0.1, max: 5.0)
+            ) do
         dist = VonMises.new(mu: mu, kappa: kappa)
 
         # Numerical integration using trapezoidal rule
@@ -498,8 +568,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "CDF is monotonically increasing on [0, 2*pi]" do
-      check all mu <- float(min: 0.0, max: :math.pi()),
-                kappa <- float(min: 0.1, max: 5.0) do
+      check all(
+              mu <- float(min: 0.0, max: :math.pi()),
+              kappa <- float(min: 0.1, max: 5.0)
+            ) do
         dist = VonMises.new(mu: mu, kappa: kappa)
 
         points = [0.0, :math.pi() / 2, :math.pi(), 3 * :math.pi() / 2, @two_pi]
@@ -514,8 +586,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "CDF at 0 is 0 and at 2*pi is approximately 1" do
-      check all mu <- float(min: 0.0, max: :math.pi()),
-                kappa <- float(min: 0.0, max: 5.0) do
+      check all(
+              mu <- float(min: 0.0, max: :math.pi()),
+              kappa <- float(min: 0.0, max: 5.0)
+            ) do
         dist = VonMises.new(mu: mu, kappa: kappa)
 
         assert_in_delta VonMises.cdf(dist, 0.0), 0.0, 0.001
@@ -524,8 +598,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mode equals mean direction" do
-      check all mu <- float(min: 0.0, max: :math.pi()),
-                kappa <- float(min: 0.0, max: 10.0) do
+      check all(
+              mu <- float(min: 0.0, max: :math.pi()),
+              kappa <- float(min: 0.0, max: 10.0)
+            ) do
         dist = VonMises.new(mu: mu, kappa: kappa)
 
         assert_in_delta VonMises.mode(dist), VonMises.mean(dist), 1.0e-10
@@ -533,8 +609,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mean resultant length is bounded [0, 1]" do
-      check all mu <- float(min: 0.0, max: :math.pi()),
-                kappa <- float(min: 0.0, max: 20.0) do
+      check all(
+              mu <- float(min: 0.0, max: :math.pi()),
+              kappa <- float(min: 0.0, max: 20.0)
+            ) do
         dist = VonMises.new(mu: mu, kappa: kappa)
         r = VonMises.mean_resultant_length(dist)
 
@@ -543,9 +621,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mean resultant length increases with kappa" do
-      check all mu <- float(min: 0.0, max: :math.pi()),
-                kappa_low <- float(min: 0.1, max: 1.0),
-                kappa_high <- float(min: 5.0, max: 20.0) do
+      check all(
+              mu <- float(min: 0.0, max: :math.pi()),
+              kappa_low <- float(min: 0.1, max: 1.0),
+              kappa_high <- float(min: 5.0, max: 20.0)
+            ) do
         dist_low = VonMises.new(mu: mu, kappa: kappa_low)
         dist_high = VonMises.new(mu: mu, kappa: kappa_high)
 
@@ -557,9 +637,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "sample_n returns n valid samples" do
-      check all mu <- float(min: 0.0, max: :math.pi()),
-                kappa <- float(min: 0.5, max: 5.0),
-                num_samples <- integer(10..50) do
+      check all(
+              mu <- float(min: 0.0, max: :math.pi()),
+              kappa <- float(min: 0.5, max: 5.0),
+              num_samples <- integer(10..50)
+            ) do
         dist = VonMises.new(mu: mu, kappa: kappa)
         samples = VonMises.sample_n(dist, num_samples)
 
@@ -575,8 +657,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
 
   describe "Zipf distribution properties" do
     property "samples are positive integers (finite support)" do
-      check all s <- float(min: 1.5, max: 4.0),
-                n <- integer(10..100) do
+      check all(
+              s <- float(min: 1.5, max: 4.0),
+              n <- integer(10..100)
+            ) do
         dist = Zipf.new(s: s, n: n)
         sample = Zipf.sample(dist)
 
@@ -585,7 +669,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "samples are positive integers (infinite support)" do
-      check all s <- float(min: 1.5, max: 4.0) do
+      check all(s <- float(min: 1.5, max: 4.0)) do
         dist = Zipf.new(s: s)
         sample = Zipf.sample(dist)
 
@@ -594,9 +678,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PMF is non-negative for valid k" do
-      check all s <- float(min: 1.5, max: 4.0),
-                n <- integer(10..50),
-                k <- integer(1..10) do
+      check all(
+              s <- float(min: 1.5, max: 4.0),
+              n <- integer(10..50),
+              k <- integer(1..10)
+            ) do
         dist = Zipf.new(s: s, n: n)
         pmf_val = Zipf.pmf(dist, k)
 
@@ -605,8 +691,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PMF is zero for k > n (finite support)" do
-      check all s <- float(min: 1.5, max: 4.0),
-                n <- integer(10..50) do
+      check all(
+              s <- float(min: 1.5, max: 4.0),
+              n <- integer(10..50)
+            ) do
         dist = Zipf.new(s: s, n: n)
         pmf_val = Zipf.pmf(dist, n + 1)
 
@@ -615,8 +703,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PMF is zero for k <= 0" do
-      check all s <- float(min: 1.5, max: 4.0),
-                n <- integer(10..50) do
+      check all(
+              s <- float(min: 1.5, max: 4.0),
+              n <- integer(10..50)
+            ) do
         dist = Zipf.new(s: s, n: n)
 
         assert Zipf.pmf(dist, 0) == 0.0
@@ -625,8 +715,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PMF sums to 1 for finite support" do
-      check all s <- float(min: 1.5, max: 4.0),
-                n <- integer(10..50) do
+      check all(
+              s <- float(min: 1.5, max: 4.0),
+              n <- integer(10..50)
+            ) do
         dist = Zipf.new(s: s, n: n)
         total_pmf = Enum.sum(for k <- 1..n, do: Zipf.pmf(dist, k))
 
@@ -635,8 +727,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PMF follows power law: P(k) proportional to k^(-s)" do
-      check all s <- float(min: 2.0, max: 4.0),
-                n <- integer(20..50) do
+      check all(
+              s <- float(min: 2.0, max: 4.0),
+              n <- integer(20..50)
+            ) do
         dist = Zipf.new(s: s, n: n)
 
         # Check ratio P(1)/P(2) approximately equals 2^s
@@ -649,8 +743,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "CDF is monotonically increasing" do
-      check all s <- float(min: 1.5, max: 4.0),
-                n <- integer(10..30) do
+      check all(
+              s <- float(min: 1.5, max: 4.0),
+              n <- integer(10..30)
+            ) do
         dist = Zipf.new(s: s, n: n)
 
         cdfs = for k <- 1..n, do: Zipf.cdf(dist, k)
@@ -663,8 +759,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "CDF at n equals 1 (finite support)" do
-      check all s <- float(min: 1.5, max: 4.0),
-                n <- integer(10..50) do
+      check all(
+              s <- float(min: 1.5, max: 4.0),
+              n <- integer(10..50)
+            ) do
         dist = Zipf.new(s: s, n: n)
 
         assert_in_delta Zipf.cdf(dist, n), 1.0, 0.0001
@@ -672,8 +770,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "CDF at 0 is 0" do
-      check all s <- float(min: 1.5, max: 4.0),
-                n <- integer(10..50) do
+      check all(
+              s <- float(min: 1.5, max: 4.0),
+              n <- integer(10..50)
+            ) do
         dist = Zipf.new(s: s, n: n)
 
         assert Zipf.cdf(dist, 0) == 0.0
@@ -681,8 +781,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mode is always 1" do
-      check all s <- float(min: 1.5, max: 4.0),
-                n <- integer(10..100) do
+      check all(
+              s <- float(min: 1.5, max: 4.0),
+              n <- integer(10..100)
+            ) do
         dist = Zipf.new(s: s, n: n)
 
         assert Zipf.mode(dist) == 1
@@ -690,8 +792,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mean is greater than mode (right-skewed)" do
-      check all s <- float(min: 2.5, max: 4.0),
-                n <- integer(20..100) do
+      check all(
+              s <- float(min: 2.5, max: 4.0),
+              n <- integer(20..100)
+            ) do
         dist = Zipf.new(s: s, n: n)
         mean = Zipf.mean(dist)
 
@@ -700,8 +804,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "variance is non-negative" do
-      check all s <- float(min: 3.5, max: 5.0),
-                n <- integer(10..50) do
+      check all(
+              s <- float(min: 3.5, max: 5.0),
+              n <- integer(10..50)
+            ) do
         dist = Zipf.new(s: s, n: n)
         var = Zipf.variance(dist)
 
@@ -710,8 +816,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "support returns correct bounds" do
-      check all s <- float(min: 1.5, max: 4.0),
-                n <- integer(10..100) do
+      check all(
+              s <- float(min: 1.5, max: 4.0),
+              n <- integer(10..100)
+            ) do
         dist = Zipf.new(s: s, n: n)
         {min_k, max_k} = Zipf.support(dist)
 
@@ -721,7 +829,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "support is infinite when n is nil" do
-      check all s <- float(min: 1.5, max: 4.0) do
+      check all(s <- float(min: 1.5, max: 4.0)) do
         dist = Zipf.new(s: s)
         {min_k, max_k} = Zipf.support(dist)
 
@@ -731,8 +839,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "entropy is non-negative" do
-      check all s <- float(min: 1.5, max: 4.0),
-                n <- integer(10..50) do
+      check all(
+              s <- float(min: 1.5, max: 4.0),
+              n <- integer(10..50)
+            ) do
         dist = Zipf.new(s: s, n: n)
         entropy = Zipf.entropy(dist)
 
@@ -741,9 +851,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "sample_n returns n valid samples" do
-      check all s <- float(min: 2.0, max: 4.0),
-                n <- integer(10..50),
-                num_samples <- integer(10..30) do
+      check all(
+              s <- float(min: 2.0, max: 4.0),
+              n <- integer(10..50),
+              num_samples <- integer(10..30)
+            ) do
         dist = Zipf.new(s: s, n: n)
         samples = Zipf.sample_n(dist, num_samples)
 
@@ -759,9 +871,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
 
   describe "Hypergeometric distribution properties" do
     property "samples are in valid range [max(0, n+K-N), min(K, n)]" do
-      check all pop_size <- integer(20..100),
-                success_ratio <- float(min: 0.1, max: 0.9),
-                draw_ratio <- float(min: 0.1, max: 0.5) do
+      check all(
+              pop_size <- integer(20..100),
+              success_ratio <- float(min: 0.1, max: 0.9),
+              draw_ratio <- float(min: 0.1, max: 0.5)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -780,9 +894,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "samples are non-negative integers" do
-      check all pop_size <- integer(20..100),
-                success_ratio <- float(min: 0.1, max: 0.9),
-                draw_ratio <- float(min: 0.1, max: 0.5) do
+      check all(
+              pop_size <- integer(20..100),
+              success_ratio <- float(min: 0.1, max: 0.9),
+              draw_ratio <- float(min: 0.1, max: 0.5)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -800,9 +916,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "samples do not exceed draws" do
-      check all pop_size <- integer(20..100),
-                success_ratio <- float(min: 0.1, max: 0.9),
-                draw_ratio <- float(min: 0.1, max: 0.5) do
+      check all(
+              pop_size <- integer(20..100),
+              success_ratio <- float(min: 0.1, max: 0.9),
+              draw_ratio <- float(min: 0.1, max: 0.5)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -820,9 +938,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "samples do not exceed success states" do
-      check all pop_size <- integer(20..100),
-                success_ratio <- float(min: 0.1, max: 0.9),
-                draw_ratio <- float(min: 0.1, max: 0.5) do
+      check all(
+              pop_size <- integer(20..100),
+              success_ratio <- float(min: 0.1, max: 0.9),
+              draw_ratio <- float(min: 0.1, max: 0.5)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -840,9 +960,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PMF is non-negative for valid k" do
-      check all pop_size <- integer(20..50),
-                success_ratio <- float(min: 0.2, max: 0.8),
-                draw_ratio <- float(min: 0.1, max: 0.4) do
+      check all(
+              pop_size <- integer(20..50),
+              success_ratio <- float(min: 0.2, max: 0.8),
+              draw_ratio <- float(min: 0.1, max: 0.4)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -863,9 +985,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PMF sums to 1 over valid support" do
-      check all pop_size <- integer(20..50),
-                success_ratio <- float(min: 0.2, max: 0.8),
-                draw_ratio <- float(min: 0.1, max: 0.4) do
+      check all(
+              pop_size <- integer(20..50),
+              success_ratio <- float(min: 0.2, max: 0.8),
+              draw_ratio <- float(min: 0.1, max: 0.4)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -884,9 +1008,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "PMF is zero outside valid support" do
-      check all pop_size <- integer(20..50),
-                success_ratio <- float(min: 0.2, max: 0.8),
-                draw_ratio <- float(min: 0.1, max: 0.4) do
+      check all(
+              pop_size <- integer(20..50),
+              success_ratio <- float(min: 0.2, max: 0.8),
+              draw_ratio <- float(min: 0.1, max: 0.4)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -908,9 +1034,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mean equals n * K / N" do
-      check all pop_size <- integer(20..100),
-                success_ratio <- float(min: 0.1, max: 0.9),
-                draw_ratio <- float(min: 0.1, max: 0.5) do
+      check all(
+              pop_size <- integer(20..100),
+              success_ratio <- float(min: 0.1, max: 0.9),
+              draw_ratio <- float(min: 0.1, max: 0.5)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -928,9 +1056,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mean is bounded by [0, min(K, n)]" do
-      check all pop_size <- integer(20..100),
-                success_ratio <- float(min: 0.1, max: 0.9),
-                draw_ratio <- float(min: 0.1, max: 0.5) do
+      check all(
+              pop_size <- integer(20..100),
+              success_ratio <- float(min: 0.1, max: 0.9),
+              draw_ratio <- float(min: 0.1, max: 0.5)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -949,9 +1079,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "variance is non-negative" do
-      check all pop_size <- integer(20..100),
-                success_ratio <- float(min: 0.1, max: 0.9),
-                draw_ratio <- float(min: 0.1, max: 0.5) do
+      check all(
+              pop_size <- integer(20..100),
+              success_ratio <- float(min: 0.1, max: 0.9),
+              draw_ratio <- float(min: 0.1, max: 0.5)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -968,9 +1100,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
 
     property "variance is less than corresponding binomial variance" do
       # Hypergeometric has finite population correction factor
-      check all pop_size <- integer(30..100),
-                success_ratio <- float(min: 0.2, max: 0.8),
-                draw_ratio <- float(min: 0.1, max: 0.3) do
+      check all(
+              pop_size <- integer(30..100),
+              success_ratio <- float(min: 0.2, max: 0.8),
+              draw_ratio <- float(min: 0.1, max: 0.3)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
         p = success_states / pop_size
@@ -992,9 +1126,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "CDF is monotonically increasing" do
-      check all pop_size <- integer(20..50),
-                success_ratio <- float(min: 0.2, max: 0.8),
-                draw_ratio <- float(min: 0.1, max: 0.4) do
+      check all(
+              pop_size <- integer(20..50),
+              success_ratio <- float(min: 0.2, max: 0.8),
+              draw_ratio <- float(min: 0.1, max: 0.4)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -1016,9 +1152,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "CDF at max_k equals 1" do
-      check all pop_size <- integer(20..50),
-                success_ratio <- float(min: 0.2, max: 0.8),
-                draw_ratio <- float(min: 0.1, max: 0.4) do
+      check all(
+              pop_size <- integer(20..50),
+              success_ratio <- float(min: 0.2, max: 0.8),
+              draw_ratio <- float(min: 0.1, max: 0.4)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -1036,9 +1174,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "mode is in valid support" do
-      check all pop_size <- integer(20..100),
-                success_ratio <- float(min: 0.1, max: 0.9),
-                draw_ratio <- float(min: 0.1, max: 0.5) do
+      check all(
+              pop_size <- integer(20..100),
+              success_ratio <- float(min: 0.1, max: 0.9),
+              draw_ratio <- float(min: 0.1, max: 0.5)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -1057,10 +1197,12 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "sample_n returns n valid samples" do
-      check all pop_size <- integer(30..60),
-                success_ratio <- float(min: 0.2, max: 0.8),
-                draw_ratio <- float(min: 0.1, max: 0.4),
-                num_samples <- integer(10..30) do
+      check all(
+              pop_size <- integer(30..60),
+              success_ratio <- float(min: 0.2, max: 0.8),
+              draw_ratio <- float(min: 0.1, max: 0.4),
+              num_samples <- integer(10..30)
+            ) do
         success_states = round(pop_size * success_ratio)
         draws = round(pop_size * draw_ratio)
 
@@ -1086,8 +1228,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
 
   describe "cross-distribution invariants" do
     property "Dirichlet with k=2 relates to Beta distribution" do
-      check all alpha1 <- float(min: 0.5, max: 5.0),
-                alpha2 <- float(min: 0.5, max: 5.0) do
+      check all(
+              alpha1 <- float(min: 0.5, max: 5.0),
+              alpha2 <- float(min: 0.5, max: 5.0)
+            ) do
         dist = Dirichlet.new(alpha: [alpha1, alpha2])
         sample = Dirichlet.sample(dist)
 
@@ -1099,8 +1243,10 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "Multinomial with k=2 relates to Binomial distribution" do
-      check all n <- integer(5..50),
-                p <- float(min: 0.1, max: 0.9) do
+      check all(
+              n <- integer(5..50),
+              p <- float(min: 0.1, max: 0.9)
+            ) do
         dist = Multinomial.new(trials: n, probabilities: [p, 1 - p])
         sample = Multinomial.sample(dist)
 
@@ -1113,7 +1259,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
     end
 
     property "all distributions have consistent sample_n behavior" do
-      check all n <- integer(10..30) do
+      check all(n <- integer(10..30)) do
         # Test sample_n returns correct count for all distributions
         multi_dist = Multinomial.new(trials: 10, probabilities: [0.5, 0.5])
         dir_dist = Dirichlet.new(alpha: [1.0, 1.0])

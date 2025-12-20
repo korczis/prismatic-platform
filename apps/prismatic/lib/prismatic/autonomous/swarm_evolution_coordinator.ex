@@ -673,7 +673,11 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
     {resolved, pending} =
       Enum.split_with(state.conflicts, fn {_id, conflict} ->
         conflict.status == :pending and
-          DateTime.diff(current_time, Map.get(conflict, :created_at) || current_time, :millisecond) >
+          DateTime.diff(
+            current_time,
+            Map.get(conflict, :created_at) || current_time,
+            :millisecond
+          ) >
             state.config.conflict_timeout_ms
       end)
 
@@ -908,7 +912,9 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
         end
       end)
 
-    Logger.info("[SwarmEvolutionCoordinator] Conflict #{conflict.id} resolved, winning: #{winning_proposal_id}")
+    Logger.info(
+      "[SwarmEvolutionCoordinator] Conflict #{conflict.id} resolved, winning: #{winning_proposal_id}"
+    )
 
     resolved_conflict = %{
       conflict

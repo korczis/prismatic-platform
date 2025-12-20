@@ -93,7 +93,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
   alias Prismatic.AutoEvolve.MetaEvolution.Metrics
 
   @type component_type :: :agent | :command | :workflow | :pattern
-  @type fitness_score :: float()  # 0.0 to 1.0
+  # 0.0 to 1.0
+  @type fitness_score :: float()
   @type generation :: non_neg_integer()
 
   @type genetic_trait :: %{
@@ -174,23 +175,33 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     GenServer.call(__MODULE__, {:initialize_population, component_type, size})
   end
 
-  @spec evolve_population(GenServer.server(), population(), keyword()) :: {:ok, population()} | {:error, term()}
+  @spec evolve_population(GenServer.server(), population(), keyword()) ::
+          {:ok, population()} | {:error, term()}
   def evolve_population(server \\ __MODULE__, population, opts \\ []) do
     generations = Keyword.get(opts, :generations, 10)
     config_overrides = Keyword.take(opts, [:mutation_rate, :crossover_rate, :selection_pressure])
 
-    GenServer.call(server, {:evolve_population, population, generations, config_overrides}, 600_000)
+    GenServer.call(
+      server,
+      {:evolve_population, population, generations, config_overrides},
+      600_000
+    )
   end
 
-  @spec breed_components(genetic_component(), genetic_component(), keyword()) :: {:ok, genetic_component()} | {:error, term()}
+  @spec breed_components(genetic_component(), genetic_component(), keyword()) ::
+          {:ok, genetic_component()} | {:error, term()}
   def breed_components(parent1, parent2, opts \\ []) do
     crossover_points = Keyword.get(opts, :crossover_points, [:traits, :patterns])
     mutation_strategy = Keyword.get(opts, :mutation_strategy, :standard)
 
-    GenServer.call(__MODULE__, {:breed_components, parent1, parent2, crossover_points, mutation_strategy})
+    GenServer.call(
+      __MODULE__,
+      {:breed_components, parent1, parent2, crossover_points, mutation_strategy}
+    )
   end
 
-  @spec evaluate_fitness(genetic_component(), keyword()) :: {:ok, fitness_score()} | {:error, term()}
+  @spec evaluate_fitness(genetic_component(), keyword()) ::
+          {:ok, fitness_score()} | {:error, term()}
   def evaluate_fitness(component, opts \\ []) do
     criteria = Keyword.get(opts, :criteria, [:performance, :reliability, :adaptability])
     weights = Keyword.get(opts, :weights, [0.4, 0.3, 0.3])
@@ -198,16 +209,21 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     GenServer.call(__MODULE__, {:evaluate_fitness, component, criteria, weights})
   end
 
-  @spec select_parents(population(), keyword()) :: {:ok, list(genetic_component())} | {:error, term()}
+  @spec select_parents(population(), keyword()) ::
+          {:ok, list(genetic_component())} | {:error, term()}
   def select_parents(population, opts \\ []) do
     selection_method = Keyword.get(opts, :method, :tournament)
     selection_pressure = Keyword.get(opts, :pressure, 0.8)
     count = Keyword.get(opts, :count, 2)
 
-    GenServer.call(__MODULE__, {:select_parents, population, selection_method, selection_pressure, count})
+    GenServer.call(
+      __MODULE__,
+      {:select_parents, population, selection_method, selection_pressure, count}
+    )
   end
 
-  @spec mutate_component(genetic_component(), keyword()) :: {:ok, genetic_component()} | {:error, term()}
+  @spec mutate_component(genetic_component(), keyword()) ::
+          {:ok, genetic_component()} | {:error, term()}
   def mutate_component(component, opts \\ []) do
     mutation_rate = Keyword.get(opts, :rate, 0.05)
     strategy = Keyword.get(opts, :strategy, :standard)
@@ -288,10 +304,19 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
   end
 
   @impl true
-  def handle_call({:breed_components, parent1, parent2, crossover_points, mutation_strategy}, _from, state) do
+  def handle_call(
+        {:breed_components, parent1, parent2, crossover_points, mutation_strategy},
+        _from,
+        state
+      ) do
     case perform_crossover(parent1, parent2, crossover_points, state.crossover_strategies) do
       {:ok, offspring} ->
-        case apply_mutation(offspring, mutation_strategy, state.config.mutation_rate, state.mutation_strategies) do
+        case apply_mutation(
+               offspring,
+               mutation_strategy,
+               state.config.mutation_rate,
+               state.mutation_strategies
+             ) do
           {:ok, mutated_offspring} ->
             # Record breeding metrics
             Metrics.record(:component_breeding_completed, 1, %{
@@ -329,7 +354,11 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
   end
 
   @impl true
-  def handle_call({:select_parents, population, selection_method, selection_pressure, count}, _from, state) do
+  def handle_call(
+        {:select_parents, population, selection_method, selection_pressure, count},
+        _from,
+        state
+      ) do
     try do
       {:ok, selected_parents} =
         perform_selection(population, selection_method, selection_pressure, count)
@@ -451,7 +480,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
   defp generate_random_traits(:pattern) do
     %{
-      architectural_style: [:layered, :microservices, :event_driven, :pipeline] |> Enum.take_random(2),
+      architectural_style:
+        [:layered, :microservices, :event_driven, :pipeline] |> Enum.take_random(2),
       reusability_score: :rand.uniform(),
       complexity_level: Enum.random([:simple, :moderate, :complex]),
       applicability_domains: [:web, :data, :ml, :infrastructure] |> Enum.take_random(2),
@@ -464,8 +494,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     # Simple initial fitness based on phenotype characteristics
     base_fitness =
       (component.phenotype.success_rate +
-       component.phenotype.efficiency_rating +
-       component.phenotype.adaptability_score) / 3
+         component.phenotype.efficiency_rating +
+         component.phenotype.adaptability_score) / 3
 
     # Add some randomness to prevent identical initial fitness
     initial_fitness = base_fitness * (0.8 + :rand.uniform() * 0.4)
@@ -475,7 +505,9 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
   end
 
   defp run_evolution_cycle(population, generations, config, _state) do
-    Logger.info("Starting evolution cycle: #{generations} generations, population size #{length(population)}")
+    Logger.info(
+      "Starting evolution cycle: #{generations} generations, population size #{length(population)}"
+    )
 
     {final_population, evolution_stats} =
       1..generations
@@ -483,7 +515,13 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
         Logger.debug("Running generation #{generation}")
 
         # Selection
-        {:ok, parents} = perform_selection(current_pop, :tournament, config.selection_pressure, length(current_pop))
+        {:ok, parents} =
+          perform_selection(
+            current_pop,
+            :tournament,
+            config.selection_pressure,
+            length(current_pop)
+          )
 
         # Crossover and Mutation
         offspring = create_offspring(parents, config)
@@ -493,11 +531,14 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
         # Combine with elite from previous generation
         elite_size = trunc(length(current_pop) * config.elitism_rate)
-        elite = current_pop |> Enum.sort_by(& &1.genome.fitness_score, :desc) |> Enum.take(elite_size)
+
+        elite =
+          current_pop |> Enum.sort_by(& &1.genome.fitness_score, :desc) |> Enum.take(elite_size)
 
         # New population
-        new_population = (elite ++ evaluated_offspring)
-                        |> Enum.take(length(current_pop))
+        new_population =
+          (elite ++ evaluated_offspring)
+          |> Enum.take(length(current_pop))
 
         # Calculate generation stats
         gen_stats = calculate_generation_stats(new_population, generation)
@@ -544,7 +585,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     {:ok, selected}
   end
 
-  defp select_by_roulette([component | _rest], target, acc) when acc + component.genome.fitness_score >= target do
+  defp select_by_roulette([component | _rest], target, acc)
+       when acc + component.genome.fitness_score >= target do
     component
   end
 
@@ -574,13 +616,16 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
                 {:ok, offspring2} -> [offspring1, offspring2]
                 {:error, _} -> [offspring1]
               end
-            {:error, _} -> [parent1, parent2]
+
+            {:error, _} ->
+              [parent1, parent2]
           end
         else
           [parent1, parent2]
         end
 
-      [single_parent] -> [single_parent]
+      [single_parent] ->
+        [single_parent]
     end)
     |> Enum.map(fn offspring ->
       if :rand.uniform() < config.mutation_rate do
@@ -600,33 +645,39 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
       offspring_id = generate_component_id(parent1.type)
 
       # Crossover traits
-      offspring_traits = crossover_traits(
-        parent1.genome.traits,
-        parent2.genome.traits,
-        crossover_points
-      )
+      offspring_traits =
+        crossover_traits(
+          parent1.genome.traits,
+          parent2.genome.traits,
+          crossover_points
+        )
 
       # Combine phenotype characteristics
       offspring_phenotype = %{
         performance_metrics: merge_performance_metrics(parent1.phenotype, parent2.phenotype),
         success_rate: (parent1.phenotype.success_rate + parent2.phenotype.success_rate) / 2,
-        efficiency_rating: (parent1.phenotype.efficiency_rating + parent2.phenotype.efficiency_rating) / 2,
-        adaptability_score: (parent1.phenotype.adaptability_score + parent2.phenotype.adaptability_score) / 2
+        efficiency_rating:
+          (parent1.phenotype.efficiency_rating + parent2.phenotype.efficiency_rating) / 2,
+        adaptability_score:
+          (parent1.phenotype.adaptability_score + parent2.phenotype.adaptability_score) / 2
       }
 
       # Create offspring genome
       offspring_genome = %{
         traits: offspring_traits,
-        fitness_score: 0.0,  # Will be evaluated later
+        # Will be evaluated later
+        fitness_score: 0.0,
         generation: max(parent1.genome.generation, parent2.genome.generation) + 1,
         lineage: [parent1.id, parent2.id],
         mutations: [],
-        crossover_history: [%{
-          parent1_id: parent1.id,
-          parent2_id: parent2.id,
-          crossover_points: crossover_points,
-          timestamp: DateTime.utc_now()
-        }]
+        crossover_history: [
+          %{
+            parent1_id: parent1.id,
+            parent2_id: parent2.id,
+            crossover_points: crossover_points,
+            timestamp: DateTime.utc_now()
+          }
+        ]
       }
 
       offspring = %{
@@ -651,14 +702,16 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
   defp crossover_traits(traits1, traits2, [:traits]) do
     # Simple uniform crossover: randomly choose traits from each parent
-    all_trait_keys = Map.keys(traits1) ++ Map.keys(traits2) |> Enum.uniq()
+    all_trait_keys = (Map.keys(traits1) ++ Map.keys(traits2)) |> Enum.uniq()
 
     Enum.reduce(all_trait_keys, %{}, fn key, acc ->
-      value = if :rand.uniform() < 0.5 do
-        Map.get(traits1, key, Map.get(traits2, key))
-      else
-        Map.get(traits2, key, Map.get(traits1, key))
-      end
+      value =
+        if :rand.uniform() < 0.5 do
+          Map.get(traits1, key, Map.get(traits2, key))
+        else
+          Map.get(traits2, key, Map.get(traits1, key))
+        end
+
       Map.put(acc, key, value)
     end)
   end
@@ -669,8 +722,10 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
       case point do
         :behavior_patterns ->
           Map.merge(acc, crossover_behavior_patterns(traits1, traits2))
+
         :parameter_optimization ->
           Map.merge(acc, crossover_parameters(traits1, traits2))
+
         _ ->
           Map.merge(acc, crossover_traits(traits1, traits2, [:traits]))
       end
@@ -717,10 +772,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
       }
 
       updated_mutations = [mutation_record | component.genome.mutations]
-      updated_genome = %{component.genome |
-        traits: mutated_traits,
-        mutations: updated_mutations
-      }
+      updated_genome = %{component.genome | traits: mutated_traits, mutations: updated_mutations}
 
       mutated_component = %{component | genome: updated_genome}
 
@@ -734,11 +786,14 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
   defp apply_mutation(component, :adaptive, mutation_rate, _strategies) do
     # Adaptive mutation based on component fitness
-    adaptive_rate = if component.genome.fitness_score < 0.5 do
-      mutation_rate * 2  # Higher mutation for low-fitness components
-    else
-      mutation_rate * 0.5  # Lower mutation for high-fitness components
-    end
+    adaptive_rate =
+      if component.genome.fitness_score < 0.5 do
+        # Higher mutation for low-fitness components
+        mutation_rate * 2
+      else
+        # Lower mutation for high-fitness components
+        mutation_rate * 0.5
+      end
 
     apply_mutation(component, :standard, adaptive_rate, %{})
   end
@@ -756,16 +811,27 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
   defp mutate_trait_value(_key, value, _type) when is_number(value) do
     # Add small random variation
-    variation = (0.9 + :rand.uniform() * 0.2)  # ±10% variation
+    # ±10% variation
+    variation = 0.9 + :rand.uniform() * 0.2
     max(0, value * variation)
   end
 
   defp mutate_trait_value(_key, value, _type) when is_list(value) do
     # Randomly add/remove elements or change one element
     case :rand.uniform(3) do
-      1 -> Enum.take_random(value ++ [:new_element], length(value))  # Add element
-      2 -> if length(value) > 0, do: List.delete_at(value, :rand.uniform(length(value)) - 1), else: value  # Remove element
-      3 -> value                                                     # No change
+      # Add element
+      1 ->
+        Enum.take_random(value ++ [:new_element], length(value))
+
+      # Remove element
+      2 ->
+        if length(value) > 0,
+          do: List.delete_at(value, :rand.uniform(length(value)) - 1),
+          else: value
+
+      # No change
+      3 ->
+        value
     end
   end
 
@@ -779,7 +845,12 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
   defp evaluate_component_fitness(component) do
     # Calculate comprehensive fitness based on multiple criteria
-    fitness_score = calculate_component_fitness(component, [:performance, :reliability, :adaptability], [0.4, 0.3, 0.3])
+    fitness_score =
+      calculate_component_fitness(component, [:performance, :reliability, :adaptability], [
+        0.4,
+        0.3,
+        0.3
+      ])
 
     case fitness_score do
       {:ok, score} ->
@@ -796,11 +867,12 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
   defp calculate_component_fitness(component, criteria, weights) do
     try do
-      fitness_components = Enum.zip(criteria, weights)
-      |> Enum.map(fn {criterion, weight} ->
-        criterion_score = calculate_criterion_score(component, criterion)
-        criterion_score * weight
-      end)
+      fitness_components =
+        Enum.zip(criteria, weights)
+        |> Enum.map(fn {criterion, weight} ->
+          criterion_score = calculate_criterion_score(component, criterion)
+          criterion_score * weight
+        end)
 
       total_fitness = Enum.sum(fitness_components)
       {:ok, total_fitness}
@@ -814,7 +886,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
   defp calculate_criterion_score(component, :performance) do
     # Performance score based on efficiency and success rate
     component.phenotype.efficiency_rating * 0.6 +
-    component.phenotype.success_rate * 0.4
+      component.phenotype.success_rate * 0.4
   end
 
   defp calculate_criterion_score(component, :reliability) do
@@ -832,7 +904,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     base_adaptability = component.phenotype.adaptability_score
 
     # Diversity bonus based on number of different traits
-    trait_diversity = map_size(component.genome.traits) / 10  # Normalize
+    # Normalize
+    trait_diversity = map_size(component.genome.traits) / 10
     diversity_bonus = min(0.2, trait_diversity)
 
     min(1.0, base_adaptability + diversity_bonus)
@@ -872,16 +945,20 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     if length(values) <= 1, do: 0.0
 
     mean = Enum.sum(values) / length(values)
-    variance = Enum.reduce(values, 0, fn x, acc -> acc + :math.pow(x - mean, 2) end) / length(values)
+
+    variance =
+      Enum.reduce(values, 0, fn x, acc -> acc + :math.pow(x - mean, 2) end) / length(values)
+
     variance
   end
 
   defp calculate_diversity_score(population) do
     # Simple diversity measure based on unique trait combinations
-    unique_trait_sets = population
-    |> Enum.map(& &1.genome.traits)
-    |> Enum.uniq()
-    |> length()
+    unique_trait_sets =
+      population
+      |> Enum.map(& &1.genome.traits)
+      |> Enum.uniq()
+      |> length()
 
     unique_trait_sets / max(1, length(population))
   end

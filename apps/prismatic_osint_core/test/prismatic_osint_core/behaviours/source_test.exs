@@ -178,7 +178,9 @@ defmodule PrismaticOsintCore.Behaviours.SourceTest do
       results = [%{id: 1}, %{id: 2}, %{id: 3}]
       Source.emit_telemetry(:my_source, :search, {:ok, results}, 500)
 
-      assert_receive {:telemetry_event, [:prismatic, :osint, :source, :search], measurements, metadata}
+      assert_receive {:telemetry_event, [:prismatic, :osint, :source, :search], measurements,
+                      metadata}
+
       assert measurements.duration == 500
       assert metadata.source == :my_source
       assert metadata.result == :success
@@ -201,7 +203,9 @@ defmodule PrismaticOsintCore.Behaviours.SourceTest do
 
       Source.emit_telemetry(:my_source, :get_details, {:error, :not_found}, 100)
 
-      assert_receive {:telemetry_event, [:prismatic, :osint, :source, :get_details], measurements, metadata}
+      assert_receive {:telemetry_event, [:prismatic, :osint, :source, :get_details], measurements,
+                      metadata}
+
       assert measurements.duration == 100
       assert metadata.source == :my_source
       assert metadata.result == :error

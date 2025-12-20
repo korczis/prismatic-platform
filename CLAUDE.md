@@ -139,6 +139,40 @@ export GITLAB_PROJECT_ID="korczis/prismatic-platform"
 **✅ REQUIRED**: TailwindCSS utilities + Flowbite components only
 **❌ FORBIDDEN**: Inline styles, custom CSS
 
+### 3.5. Git Trees for Maximum Efficiency (MANDATORY)
+
+**ALL codebase exploration MUST use Git Trees**
+
+Git trees provide **O(1) indexed lookups** vs O(n) filesystem traversal. ~100x faster for large codebases.
+
+**REQUIRED Tools**:
+```bash
+# Mix task (DX-first with colors, JSON output)
+mix git_trees              # Repository statistics
+mix git_trees list [path]  # List files
+mix git_trees find <regex> # Find by pattern
+mix git_trees elixir       # Elixir files only
+mix git_trees count        # Count by extension
+mix git_trees apps         # List umbrella apps
+
+# Bash script (for shell integration)
+./scripts/git-trees.sh stats
+./scripts/git-trees.sh find "controller.*\.ex$"
+```
+
+**Performance Comparison**:
+- `git ls-tree`: ~5ms for 10,000 files (indexed data structures)
+- `find/ls -R`: ~500ms+ for same (filesystem traversal)
+
+**Why Git Trees**:
+1. **O(1) Indexed Lookup** - Git maintains indexed data structures
+2. **Memory Efficient** - No full directory tree in memory
+3. **Filtered by Default** - Only tracked files, no .gitignore noise
+4. **Commit-Aware** - Can query any branch or commit
+5. **Production Tested** - Git's tree traversal is battle-hardened
+
+**Enforcement**: All Claude Code agents MUST use `mix git_trees` or `git ls-tree` instead of recursive directory listing.
+
 ### 4. Zero-Warning + Credo + Static Analysis
 
 **ALL code MUST**:

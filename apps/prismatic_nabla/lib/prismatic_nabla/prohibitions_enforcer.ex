@@ -369,7 +369,8 @@ defmodule PrismaticNabla.ProhibitionsEnforcer do
       case {confidence_level, justification_strength} do
         {:high, strength} when strength in [:none, :weak] -> true
         {:very_high, strength} when strength in [:none, :weak, :medium] -> true
-        {:certain, _} -> true  # :certain is NEVER justified
+        # :certain is NEVER justified
+        {:certain, _} -> true
         _ -> false
       end
 

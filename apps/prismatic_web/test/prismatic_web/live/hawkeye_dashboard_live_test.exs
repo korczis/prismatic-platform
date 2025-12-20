@@ -37,10 +37,14 @@ defmodule PrismaticWeb.HawkeyeDashboardLiveTest do
       {:ok, _view, html} = live(conn, "/hawkeye/dashboard")
 
       # Should display numeric metrics (mock data values)
-      assert html =~ "47"  # Active visitors
-      assert html =~ "23"  # Companies identified
-      assert html =~ "68%" # Avg engagement
-      assert html =~ "12"  # High-intent leads
+      # Active visitors
+      assert html =~ "47"
+      # Companies identified
+      assert html =~ "23"
+      # Avg engagement
+      assert html =~ "68%"
+      # High-intent leads
+      assert html =~ "12"
     end
 
     test "stat cards display change indicators", %{conn: conn} do
@@ -216,10 +220,14 @@ defmodule PrismaticWeb.HawkeyeDashboardLiveTest do
       {:ok, _view, html} = live(conn, "/hawkeye/dashboard")
 
       # Activity type colors
-      assert html =~ "bg-blue-500"   # visitor
-      assert html =~ "bg-green-500"  # company
-      assert html =~ "bg-red-500"    # intent
-      assert html =~ "bg-purple-500" # enrichment
+      # visitor
+      assert html =~ "bg-blue-500"
+      # company
+      assert html =~ "bg-green-500"
+      # intent
+      assert html =~ "bg-red-500"
+      # enrichment
+      assert html =~ "bg-purple-500"
     end
   end
 

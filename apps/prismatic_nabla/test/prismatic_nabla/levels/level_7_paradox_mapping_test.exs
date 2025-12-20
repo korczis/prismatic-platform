@@ -60,7 +60,11 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
     test "extracts beliefs from direct beliefs key" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :user, predicate: "believes", value: "truth"}, confidence: 0.8}
+          %{
+            id: "b1",
+            content: %{subject: :user, predicate: "believes", value: "truth"},
+            confidence: 0.8
+          }
         ]
       }
 
@@ -73,7 +77,11 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
       input = %{
         previous_output: %{
           beliefs: [
-            %{id: "b1", content: %{subject: :Alice, predicate: "thinks", value: "deeply"}, confidence: 0.9}
+            %{
+              id: "b1",
+              content: %{subject: :Alice, predicate: "thinks", value: "deeply"},
+              confidence: 0.9
+            }
           ]
         }
       }
@@ -163,7 +171,11 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
     test "identifies self-referential logical paradoxes" do
       beliefs = [
-        %{id: "b1", type: :meta, content: %{about_belief: "b1", subject: :self, predicate: "believes"}}
+        %{
+          id: "b1",
+          type: :meta,
+          content: %{about_belief: "b1", subject: :self, predicate: "believes"}
+        }
       ]
 
       result = ParadoxMapping.identify_paradoxes(beliefs, [])
@@ -174,7 +186,11 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
     test "identifies pragmatic paradoxes from intention-action conflicts" do
       beliefs = [
-        %{id: "b1", type: :intention, content: %{subject: :user, predicate: "intends", value: "help"}},
+        %{
+          id: "b1",
+          type: :intention,
+          content: %{subject: :user, predicate: "intends", value: "help"}
+        },
         %{id: "b2", content: %{subject: :user, predicate: "does", value: "not help"}}
       ]
 
@@ -207,7 +223,11 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
     test "paradoxes include severity" do
       beliefs = [
-        %{id: "b1", type: :meta, content: %{about_belief: "b1", subject: :self, predicate: "believes"}}
+        %{
+          id: "b1",
+          type: :meta,
+          content: %{about_belief: "b1", subject: :self, predicate: "believes"}
+        }
       ]
 
       result = ParadoxMapping.identify_paradoxes(beliefs, [])
@@ -238,8 +258,16 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
     test "deduplicates paradoxes by id" do
       # Create beliefs that could generate duplicate paradox detections
       beliefs = [
-        %{id: "b1", type: :meta, content: %{about_belief: "b1", subject: :self, predicate: "believes"}},
-        %{id: "b2", type: :meta, content: %{about_belief: "b1", subject: :self, predicate: "knows"}}
+        %{
+          id: "b1",
+          type: :meta,
+          content: %{about_belief: "b1", subject: :self, predicate: "believes"}
+        },
+        %{
+          id: "b2",
+          type: :meta,
+          content: %{about_belief: "b1", subject: :self, predicate: "knows"}
+        }
       ]
 
       result = ParadoxMapping.identify_paradoxes(beliefs, [])
@@ -273,9 +301,14 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
       result = ParadoxMapping.create_cognitive_frames([], paradoxes)
 
-      logical_frame = Enum.find(result, &(&1.type == :containment and Map.get(&1, :paradox_type) == :logical))
-      pragmatic_frame = Enum.find(result, &(&1.type == :containment and Map.get(&1, :paradox_type) == :pragmatic))
-      doxastic_frame = Enum.find(result, &(&1.type == :containment and Map.get(&1, :paradox_type) == :doxastic))
+      logical_frame =
+        Enum.find(result, &(&1.type == :containment and Map.get(&1, :paradox_type) == :logical))
+
+      pragmatic_frame =
+        Enum.find(result, &(&1.type == :containment and Map.get(&1, :paradox_type) == :pragmatic))
+
+      doxastic_frame =
+        Enum.find(result, &(&1.type == :containment and Map.get(&1, :paradox_type) == :doxastic))
 
       assert logical_frame != nil
       assert pragmatic_frame != nil
@@ -347,7 +380,11 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
     test "maps paradoxes to appropriate containment frames" do
       input = %{
         beliefs: [
-          %{id: "b1", type: :meta, content: %{about_belief: "b1", subject: :self, predicate: "believes"}}
+          %{
+            id: "b1",
+            type: :meta,
+            content: %{about_belief: "b1", subject: :self, predicate: "believes"}
+          }
         ]
       }
 
@@ -355,9 +392,10 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
       if length(result.paradoxes) > 0 do
         assert length(result.paradox_map) == length(result.paradoxes)
+
         assert Enum.all?(result.paradox_map, fn pm ->
-          pm.containment_status == :contained
-        end)
+                 pm.containment_status == :contained
+               end)
       end
     end
 
@@ -372,8 +410,8 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
       if length(result.paradox_map) > 0 do
         assert Enum.all?(result.paradox_map, fn pm ->
-          %DateTime{} = pm.mapped_at
-        end)
+                 %DateTime{} = pm.mapped_at
+               end)
       end
     end
   end
@@ -394,7 +432,11 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
     test "logical paradoxes get isolation strategy" do
       input = %{
         beliefs: [
-          %{id: "b1", type: :meta, content: %{about_belief: "b1", subject: :self, predicate: "believes"}}
+          %{
+            id: "b1",
+            type: :meta,
+            content: %{about_belief: "b1", subject: :self, predicate: "believes"}
+          }
         ]
       }
 
@@ -403,20 +445,25 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
       logical_paradoxes = Enum.filter(result.paradoxes, &(&1.type == :logical))
 
       if length(logical_paradoxes) > 0 do
-        logical_strategies = Enum.filter(result.containment_strategies, fn cs ->
-          Enum.any?(logical_paradoxes, &(&1.id == cs.paradox_id))
-        end)
+        logical_strategies =
+          Enum.filter(result.containment_strategies, fn cs ->
+            Enum.any?(logical_paradoxes, &(&1.id == cs.paradox_id))
+          end)
 
         assert Enum.all?(logical_strategies, fn s ->
-          s.strategy.approach == :isolation
-        end)
+                 s.strategy.approach == :isolation
+               end)
       end
     end
 
     test "pragmatic paradoxes get temporal_separation strategy" do
       input = %{
         beliefs: [
-          %{id: "b1", type: :intention, content: %{subject: :user, predicate: "intends", value: "help"}},
+          %{
+            id: "b1",
+            type: :intention,
+            content: %{subject: :user, predicate: "intends", value: "help"}
+          },
           %{id: "b2", content: %{subject: :user, predicate: "does", value: "not help"}}
         ]
       }
@@ -426,13 +473,14 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
       pragmatic_paradoxes = Enum.filter(result.paradoxes, &(&1.type == :pragmatic))
 
       if length(pragmatic_paradoxes) > 0 do
-        pragmatic_strategies = Enum.filter(result.containment_strategies, fn cs ->
-          Enum.any?(pragmatic_paradoxes, &(&1.id == cs.paradox_id))
-        end)
+        pragmatic_strategies =
+          Enum.filter(result.containment_strategies, fn cs ->
+            Enum.any?(pragmatic_paradoxes, &(&1.id == cs.paradox_id))
+          end)
 
         assert Enum.all?(pragmatic_strategies, fn s ->
-          s.strategy.approach == :temporal_separation
-        end)
+                 s.strategy.approach == :temporal_separation
+               end)
       end
     end
 
@@ -448,13 +496,14 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
       doxastic_paradoxes = Enum.filter(result.paradoxes, &(&1.type == :doxastic))
 
       if length(doxastic_paradoxes) > 0 do
-        doxastic_strategies = Enum.filter(result.containment_strategies, fn cs ->
-          Enum.any?(doxastic_paradoxes, &(&1.id == cs.paradox_id))
-        end)
+        doxastic_strategies =
+          Enum.filter(result.containment_strategies, fn cs ->
+            Enum.any?(doxastic_paradoxes, &(&1.id == cs.paradox_id))
+          end)
 
         assert Enum.all?(doxastic_strategies, fn s ->
-          s.strategy.approach == :superposition
-        end)
+                 s.strategy.approach == :superposition
+               end)
       end
     end
 
@@ -469,10 +518,10 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
       if length(result.containment_strategies) > 0 do
         assert Enum.all?(result.containment_strategies, fn cs ->
-          is_float(cs.effectiveness_estimate) and
-          cs.effectiveness_estimate >= 0.0 and
-          cs.effectiveness_estimate <= 1.0
-        end)
+                 is_float(cs.effectiveness_estimate) and
+                   cs.effectiveness_estimate >= 0.0 and
+                   cs.effectiveness_estimate <= 1.0
+               end)
       end
     end
   end
@@ -553,9 +602,10 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
     test "stability is bounded between 0 and 1" do
       input = %{
-        contradictions: Enum.map(1..10, fn i ->
-          %{belief_a_id: "b#{i}a", belief_b_id: "b#{i}b", severity: :critical}
-        end)
+        contradictions:
+          Enum.map(1..10, fn i ->
+            %{belief_a_id: "b#{i}a", belief_b_id: "b#{i}b", severity: :critical}
+          end)
       }
 
       {:ok, result} = ParadoxMapping.process(input, %{})
@@ -585,9 +635,10 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
       }
 
       input_many = %{
-        contradictions: Enum.map(1..10, fn i ->
-          %{belief_a_id: "b#{i}a", belief_b_id: "b#{i}b", severity: :critical}
-        end)
+        contradictions:
+          Enum.map(1..10, fn i ->
+            %{belief_a_id: "b#{i}a", belief_b_id: "b#{i}b", severity: :critical}
+          end)
       }
 
       {:ok, result_few} = ParadoxMapping.process(input_few, %{})
@@ -667,9 +718,10 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
     test "handles very large belief sets" do
       input = %{
-        beliefs: Enum.map(1..500, fn i ->
-          %{id: "b#{i}", content: %{subject: :user, predicate: "thinks", value: "thought #{i}"}}
-        end)
+        beliefs:
+          Enum.map(1..500, fn i ->
+            %{id: "b#{i}", content: %{subject: :user, predicate: "thinks", value: "thought #{i}"}}
+          end)
       }
 
       {:ok, result} = ParadoxMapping.process(input, %{})
@@ -681,8 +733,16 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
     test "handles mixed paradox types" do
       input = %{
         beliefs: [
-          %{id: "b1", type: :meta, content: %{about_belief: "b1", subject: :self, predicate: "believes"}},
-          %{id: "b2", type: :intention, content: %{subject: :user, predicate: "intends", value: "help"}},
+          %{
+            id: "b1",
+            type: :meta,
+            content: %{about_belief: "b1", subject: :self, predicate: "believes"}
+          },
+          %{
+            id: "b2",
+            type: :intention,
+            content: %{subject: :user, predicate: "intends", value: "help"}
+          },
           %{id: "b3", content: %{subject: :user, predicate: "does", value: "not help"}}
         ],
         contradictions: [
@@ -708,9 +768,17 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
       input = %{
         beliefs: [
           # Self-referential belief (potential logical paradox)
-          %{id: "b1", type: :meta, content: %{about_belief: "b1", subject: :self, predicate: "doubts"}},
+          %{
+            id: "b1",
+            type: :meta,
+            content: %{about_belief: "b1", subject: :self, predicate: "doubts"}
+          },
           # Intention-action conflict (potential pragmatic paradox)
-          %{id: "b2", type: :intention, content: %{subject: :agent, predicate: "intends", value: "truth"}},
+          %{
+            id: "b2",
+            type: :intention,
+            content: %{subject: :agent, predicate: "intends", value: "truth"}
+          },
           %{id: "b3", content: %{subject: :agent, predicate: "acts", value: "not truth"}},
           # Context-separated beliefs
           %{id: "b4", content: %{}, metadata: %{context: :work}},
@@ -726,9 +794,11 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
       # Verify comprehensive output
       assert length(result.beliefs) == 5
       assert length(result.paradoxes) >= 1
-      assert length(result.frames) >= 3  # default + at least 2 context frames
+      # default + at least 2 context frames
+      assert length(result.frames) >= 3
       assert length(result.containment_strategies) >= 1
-      assert result.cognitive_stability < 1.0  # Should be reduced due to paradoxes
+      # Should be reduced due to paradoxes
+      assert result.cognitive_stability < 1.0
       assert result.metadata.resolution_approach == :containment
     end
 

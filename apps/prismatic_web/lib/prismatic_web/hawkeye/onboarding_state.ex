@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Hawkeye.OnboardingState do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
@@ -19,31 +20,31 @@ defmodule PrismaticWeb.Hawkeye.OnboardingState do
   @company_sizes ["1-10", "11-50", "51-200", "201-500", "500+"]
 
   schema "hawkeye_onboarding_states" do
-    belongs_to :user, PrismaticWeb.Accounts.User
+    belongs_to(:user, PrismaticWeb.Accounts.User)
 
     # Step tracking
-    field :current_step, :integer, default: 1
-    field :completed_steps, {:array, :integer}, default: []
+    field(:current_step, :integer, default: 1)
+    field(:completed_steps, {:array, :integer}, default: [])
 
     # Step 1: Company Details
-    field :company_name, :string
-    field :company_website, :string
-    field :company_size, :string
-    field :industry, :string
+    field(:company_name, :string)
+    field(:company_website, :string)
+    field(:company_size, :string)
+    field(:industry, :string)
 
     # Step 2: Website & Tracking Script
-    field :website_url, :string
-    field :tracking_script_installed, :boolean, default: false
+    field(:website_url, :string)
+    field(:tracking_script_installed, :boolean, default: false)
 
     # Step 3: Notification Preferences
-    field :notification_preferences, :map
+    field(:notification_preferences, :map)
 
     # Step 4: Integration Setup
-    field :integrations, :map
+    field(:integrations, :map)
 
     # Completion tracking
-    field :completed_at, :utc_datetime
-    field :skipped_at, :utc_datetime
+    field(:completed_at, :utc_datetime)
+    field(:skipped_at, :utc_datetime)
 
     timestamps(type: :utc_datetime)
   end
@@ -70,9 +71,7 @@ defmodule PrismaticWeb.Hawkeye.OnboardingState do
     onboarding_state
     |> cast(attrs, [:website_url, :tracking_script_installed])
     |> validate_required([:website_url])
-    |> validate_format(:website_url, ~r/^https?:\/\//,
-      message: "must be a valid URL starting with http:// or https://"
-    )
+    |> validate_format(:website_url, ~r/^https?:\/\//, message: "must be a valid URL starting with http:// or https://")
     |> update_step_progress(2)
   end
 
@@ -101,8 +100,9 @@ defmodule PrismaticWeb.Hawkeye.OnboardingState do
   def step5_changeset(onboarding_state, attrs) do
     onboarding_state
     |> cast(attrs, [:completed_at])
-    |> put_change(:completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
-    |> put_change(:current_step, 6)  # Mark as beyond last step
+    |> put_change(:completed_at, DateTime.truncate(DateTime.utc_now(), :second))
+    # Mark as beyond last step
+    |> put_change(:current_step, 6)
     |> add_to_completed_steps(5)
   end
 
@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Hawkeye.OnboardingState do
   def skip_changeset(onboarding_state) do
     onboarding_state
     |> change()
-    |> put_change(:skipped_at, DateTime.utc_now() |> DateTime.truncate(:second))
+    |> put_change(:skipped_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   @doc """
@@ -138,9 +138,7 @@ defmodule PrismaticWeb.Hawkeye.OnboardingState do
         if Enum.all?(required_keys, &Map.has_key?(prefs, &1)) do
           changeset
         else
-          add_error(changeset, :notification_preferences,
-            "must contain keys: email, slack, webhook"
-          )
+          add_error(changeset, :notification_preferences, "must contain keys: email, slack, webhook")
         end
 
       _ ->

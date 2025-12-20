@@ -158,9 +158,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     {:ok, collaboration_state, socket}
   rescue
     error ->
-      Logger.error(
-        "[SessionCollaboration] Failed to join session #{session_id}: #{inspect(error)}"
-      )
+      Logger.error("[SessionCollaboration] Failed to join session #{session_id}: #{inspect(error)}")
 
       {:error, %{reason: "Unable to join session"}}
   end

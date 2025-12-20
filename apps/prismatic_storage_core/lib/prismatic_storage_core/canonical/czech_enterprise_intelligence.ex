@@ -285,14 +285,34 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
 
   # Required fields for government data sources (must be defined before use)
   @ares_required_fields [:ico, :business_name, :legal_form, :status, :registration_date, :address]
-  @justice_required_fields [:court_registry_url, :court_file_number, :court_jurisdiction, :commercial_register_data]
-  @cuzk_required_fields [:property_records, :land_ownership, :real_estate_portfolio, :geographic_data]
-  @municipal_required_fields [:business_licenses, :regulatory_approvals, :compliance_status, :taxation_records]
+  @justice_required_fields [
+    :court_registry_url,
+    :court_file_number,
+    :court_jurisdiction,
+    :commercial_register_data
+  ]
+  @cuzk_required_fields [
+    :property_records,
+    :land_ownership,
+    :real_estate_portfolio,
+    :geographic_data
+  ]
+  @municipal_required_fields [
+    :business_licenses,
+    :regulatory_approvals,
+    :compliance_status,
+    :taxation_records
+  ]
 
   # Required fields for financial data
   @banking_required_fields [:verified_accounts, :payment_behavior, :credit_history]
   @revenue_required_fields [:estimated_revenue, :revenue_trends, :industry_benchmarks]
-  @risk_required_fields [:credit_risk_score, :operational_risk, :compliance_risk, :overall_risk_rating]
+  @risk_required_fields [
+    :credit_risk_score,
+    :operational_risk,
+    :compliance_risk,
+    :overall_risk_rating
+  ]
   @investment_required_fields [:asset_portfolio, :liquidity_analysis, :debt_obligations]
 
   @doc """
@@ -671,10 +691,23 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
 
   defp calculate_government_data_completeness(data) when is_map(data) do
     # Weight each government data source: ARES (30%), Justice.cz (25%), ČÚZK (25%), Municipal (20%)
-    ares_score = calculate_map_completeness(Map.get(data, :ares_registry, %{}), @ares_required_fields)
-    justice_score = calculate_map_completeness(Map.get(data, :justice_cz_records, %{}), @justice_required_fields)
-    cuzk_score = calculate_map_completeness(Map.get(data, :cuzk_cadastral, %{}), @cuzk_required_fields)
-    municipal_score = calculate_map_completeness(Map.get(data, :municipal_licensing, %{}), @municipal_required_fields)
+    ares_score =
+      calculate_map_completeness(Map.get(data, :ares_registry, %{}), @ares_required_fields)
+
+    justice_score =
+      calculate_map_completeness(
+        Map.get(data, :justice_cz_records, %{}),
+        @justice_required_fields
+      )
+
+    cuzk_score =
+      calculate_map_completeness(Map.get(data, :cuzk_cadastral, %{}), @cuzk_required_fields)
+
+    municipal_score =
+      calculate_map_completeness(
+        Map.get(data, :municipal_licensing, %{}),
+        @municipal_required_fields
+      )
 
     (ares_score * 0.30 + justice_score * 0.25 + cuzk_score * 0.25 + municipal_score * 0.20)
     |> Float.round(3)
@@ -684,10 +717,23 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
 
   defp calculate_financial_data_completeness(data) when is_map(data) do
     # Weight: Banking (25%), Revenue (30%), Risk (30%), Investment (15%)
-    banking_score = calculate_map_completeness(Map.get(data, :banking_relationships, %{}), @banking_required_fields)
-    revenue_score = calculate_map_completeness(Map.get(data, :revenue_analysis, %{}), @revenue_required_fields)
-    risk_score = calculate_map_completeness(Map.get(data, :risk_assessment, %{}), @risk_required_fields)
-    investment_score = calculate_map_completeness(Map.get(data, :investment_capacity, %{}), @investment_required_fields)
+    banking_score =
+      calculate_map_completeness(
+        Map.get(data, :banking_relationships, %{}),
+        @banking_required_fields
+      )
+
+    revenue_score =
+      calculate_map_completeness(Map.get(data, :revenue_analysis, %{}), @revenue_required_fields)
+
+    risk_score =
+      calculate_map_completeness(Map.get(data, :risk_assessment, %{}), @risk_required_fields)
+
+    investment_score =
+      calculate_map_completeness(
+        Map.get(data, :investment_capacity, %{}),
+        @investment_required_fields
+      )
 
     (banking_score * 0.25 + revenue_score * 0.30 + risk_score * 0.30 + investment_score * 0.15)
     |> Float.round(3)
@@ -702,7 +748,8 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
     staffing_score = calculate_nested_map_presence(Map.get(data, :staffing_structure, %{}))
     compliance_score = calculate_nested_map_presence(Map.get(data, :compliance_monitoring, %{}))
 
-    (restaurant_score * 0.30 + supply_score * 0.25 + staffing_score * 0.20 + compliance_score * 0.25)
+    (restaurant_score * 0.30 + supply_score * 0.25 + staffing_score * 0.20 +
+       compliance_score * 0.25)
     |> Float.round(3)
   end
 
@@ -725,7 +772,10 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
     # Weight: Business (30%), Financial (30%), Operational (25%), Risk (15%)
     business_score = calculate_nested_map_presence(Map.get(data, :business_relationships, %{}))
     financial_score = calculate_nested_map_presence(Map.get(data, :financial_dependencies, %{}))
-    operational_score = calculate_nested_map_presence(Map.get(data, :operational_dependencies, %{}))
+
+    operational_score =
+      calculate_nested_map_presence(Map.get(data, :operational_dependencies, %{}))
+
     risk_score = calculate_nested_map_presence(Map.get(data, :risk_propagation, %{}))
 
     (business_score * 0.30 + financial_score * 0.30 + operational_score * 0.25 + risk_score * 0.15)
@@ -775,7 +825,9 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
 
   defp has_entity_reference?(data, ico, entity_name) when is_map(data) do
     data_str = inspect(data)
-    String.contains?(data_str, ico) or String.contains?(data_str, entity_name) or map_size(data) > 0
+
+    String.contains?(data_str, ico) or String.contains?(data_str, entity_name) or
+      map_size(data) > 0
   end
 
   defp calculate_cross_reference_validity(profile) do
@@ -794,16 +846,17 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
     # Check temporal consistency of data updates
     now = DateTime.utc_now()
 
-    timestamps = [
-      profile.created_at,
-      profile.updated_at,
-      profile.last_validated_at,
-      get_in(profile.czech_government_data || %{}, [:ares_registry, :last_verified]),
-      get_in(profile.czech_government_data || %{}, [:justice_cz_records, :last_updated]),
-      get_in(profile.czech_government_data || %{}, [:cuzk_cadastral, :last_verified]),
-      get_in(profile.monitoring_status || %{}, [:last_monitoring_cycle])
-    ]
-    |> Enum.filter(&is_struct(&1, DateTime))
+    timestamps =
+      [
+        profile.created_at,
+        profile.updated_at,
+        profile.last_validated_at,
+        get_in(profile.czech_government_data || %{}, [:ares_registry, :last_verified]),
+        get_in(profile.czech_government_data || %{}, [:justice_cz_records, :last_updated]),
+        get_in(profile.czech_government_data || %{}, [:cuzk_cadastral, :last_verified]),
+        get_in(profile.monitoring_status || %{}, [:last_monitoring_cycle])
+      ]
+      |> Enum.filter(&is_struct(&1, DateTime))
 
     case timestamps do
       [] ->
@@ -976,7 +1029,7 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
           end)
           |> Enum.sum()
 
-        min((total_authority / length(src_list)), 1.0) |> Float.round(3)
+        min(total_authority / length(src_list), 1.0) |> Float.round(3)
     end
   end
 
@@ -1061,7 +1114,9 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
 
   defp calculate_nested_map_presence(data) when is_map(data) do
     case map_size(data) do
-      0 -> 0.0
+      0 ->
+        0.0
+
       _ ->
         # Count non-empty nested values
         non_empty_count =

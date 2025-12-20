@@ -250,7 +250,10 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
 
   defp get_tool_path(tool) do
     path = Path.join(Platform.bin_dir(), Map.get(tool, :binary_name, nil))
-    if File.exists?(path), do: path, else: System.find_executable(Map.get(tool, :binary_name, nil))
+
+    if File.exists?(path),
+      do: path,
+      else: System.find_executable(Map.get(tool, :binary_name, nil))
   end
 
   defp status_message(status) do

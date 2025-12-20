@@ -114,17 +114,21 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
       sources = get_trend_sources()
 
       if Enum.any?(sources, &Map.has_key?(&1, :priority)) do
-        priorities = sources |> Enum.filter(&Map.has_key?(&1, :priority)) |> Enum.map(& &1.priority)
+        priorities =
+          sources |> Enum.filter(&Map.has_key?(&1, :priority)) |> Enum.map(& &1.priority)
+
         assert Enum.all?(priorities, &(&1 in 1..10))
       end
     end
 
     test "github sources configured" do
       sources = get_trend_sources()
-      github_sources = Enum.filter(sources, fn s ->
-        String.contains?(s.id || "", "github") or
-        String.contains?(s.name || "", "GitHub")
-      end)
+
+      github_sources =
+        Enum.filter(sources, fn s ->
+          String.contains?(s.id || "", "github") or
+            String.contains?(s.name || "", "GitHub")
+        end)
 
       # May or may not have GitHub sources
       assert is_list(github_sources)
@@ -132,10 +136,12 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
 
     test "hex.pm sources configured" do
       sources = get_trend_sources()
-      hex_sources = Enum.filter(sources, fn s ->
-        String.contains?(s.id || "", "hex") or
-        String.contains?(s.name || "", "Hex")
-      end)
+
+      hex_sources =
+        Enum.filter(sources, fn s ->
+          String.contains?(s.id || "", "hex") or
+            String.contains?(s.name || "", "Hex")
+        end)
 
       # May or may not have Hex sources
       assert is_list(hex_sources)
@@ -537,7 +543,7 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
       pattern = trend_to_pattern(trend)
 
       assert pattern.metadata.trend_source == "elixir_forum" or
-             is_binary(pattern.name)
+               is_binary(pattern.name)
     end
 
     test "generates trigger from trend title" do
@@ -570,9 +576,30 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
 
   defp get_trend_sources do
     [
-      %{id: "elixir_forum", name: "Elixir Forum", category: "elixir", url: "https://elixirforum.com", refresh_interval: 3600, priority: 1},
-      %{id: "hex_pm", name: "Hex.pm", category: "elixir", url: "https://hex.pm", refresh_interval: 7200, priority: 2},
-      %{id: "phoenix_blog", name: "Phoenix Blog", category: "phoenix", url: "https://phoenixframework.org", refresh_interval: 86400, priority: 3}
+      %{
+        id: "elixir_forum",
+        name: "Elixir Forum",
+        category: "elixir",
+        url: "https://elixirforum.com",
+        refresh_interval: 3600,
+        priority: 1
+      },
+      %{
+        id: "hex_pm",
+        name: "Hex.pm",
+        category: "elixir",
+        url: "https://hex.pm",
+        refresh_interval: 7200,
+        priority: 2
+      },
+      %{
+        id: "phoenix_blog",
+        name: "Phoenix Blog",
+        category: "phoenix",
+        url: "https://phoenixframework.org",
+        refresh_interval: 86400,
+        priority: 3
+      }
     ]
   end
 

@@ -869,10 +869,14 @@ defmodule PrismaticBlackboard.Query.Builder do
     # Validate pagination - negative limit (PLAT-12052)
     errors =
       case builder.limit do
-        nil -> errors
+        nil ->
+          errors
+
         limit when is_integer(limit) and limit < 0 ->
           ["LIMIT must be a non-negative integer, got: #{limit}" | errors]
-        _ -> errors
+
+        _ ->
+          errors
       end
 
     # Validate pagination - skip without limit
@@ -886,10 +890,14 @@ defmodule PrismaticBlackboard.Query.Builder do
     # Validate skip is non-negative
     errors =
       case builder.skip do
-        nil -> errors
+        nil ->
+          errors
+
         skip when is_integer(skip) and skip < 0 ->
           ["SKIP must be a non-negative integer, got: #{skip}" | errors]
-        _ -> errors
+
+        _ ->
+          errors
       end
 
     # Validate temporal filters
@@ -921,11 +929,15 @@ defmodule PrismaticBlackboard.Query.Builder do
       |> Enum.map(fn {field, op, _value} -> {field, op} end)
 
     case invalid_ops do
-      [] -> errors
+      [] ->
+        errors
+
       invalid ->
-        messages = Enum.map(invalid, fn {field, op} ->
-          "Invalid operator '#{op}' for field '#{field}'. Valid operators: #{inspect(@valid_operators)}"
-        end)
+        messages =
+          Enum.map(invalid, fn {field, op} ->
+            "Invalid operator '#{op}' for field '#{field}'. Valid operators: #{inspect(@valid_operators)}"
+          end)
+
         messages ++ errors
     end
   end
@@ -936,11 +948,15 @@ defmodule PrismaticBlackboard.Query.Builder do
     invalid_tiers = Enum.filter(tiers, fn tier -> tier not in @valid_memory_tiers end)
 
     case invalid_tiers do
-      [] -> errors
+      [] ->
+        errors
+
       invalid ->
-        messages = Enum.map(invalid, fn tier ->
-          "Invalid memory tier '#{tier}'. Valid tiers: #{inspect(@valid_memory_tiers)}"
-        end)
+        messages =
+          Enum.map(invalid, fn tier ->
+            "Invalid memory tier '#{tier}'. Valid tiers: #{inspect(@valid_memory_tiers)}"
+          end)
+
         messages ++ errors
     end
   end

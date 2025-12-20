@@ -493,7 +493,8 @@ defmodule Prismatic.Epistemic.Pipeline do
   defp extract_representatives_pattern_jednatel(acc, html) do
     # Pattern: "Jednatel: Jmeno Prijmeni"
     # Unicode character classes for Czech names (uppercase and lowercase with diacritics)
-    regex = ~r/[Jj]ednatel[^\n<]*?:\s*([A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+(?:\s+[A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+)+)/u
+    regex =
+      ~r/[Jj]ednatel[^\n<]*?:\s*([A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+(?:\s+[A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+)+)/u
 
     case Regex.scan(regex, html) do
       matches when matches != [] ->
@@ -516,7 +517,8 @@ defmodule Prismatic.Epistemic.Pipeline do
   defp extract_representatives_pattern_predstavenstvo(acc, html) do
     # Pattern: Members of board (predstavenstvo)
     # Unicode character classes for Czech names (uppercase and lowercase with diacritics)
-    regex = ~r/(?:[Pp]ředseda|[Mm]ístopředseda|[Čč]len)\s+představenstva[^\n<]*?:\s*([A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+(?:\s+[A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+)+)/u
+    regex =
+      ~r/(?:[Pp]ředseda|[Mm]ístopředseda|[Čč]len)\s+představenstva[^\n<]*?:\s*([A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+(?:\s+[A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+)+)/u
 
     case Regex.scan(regex, html) do
       matches when matches != [] ->
@@ -553,7 +555,8 @@ defmodule Prismatic.Epistemic.Pipeline do
     # General pattern for names with titles and birth dates
     # Pattern: "Ing. Jan Novak, dat. nar. 1.1.1970" or "Jan Novak, r.c. 700101/1234"
     # Unicode character classes for Czech names (uppercase and lowercase with diacritics)
-    regex = ~r/(?:Ing\.|Mgr\.|JUDr\.|MUDr\.|PhDr\.|RNDr\.|doc\.|prof\.|Bc\.)\s*([A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+(?:\s+[A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+)+)(?:,\s*(?:dat\.\s*nar\.|r\.č\.))/u
+    regex =
+      ~r/(?:Ing\.|Mgr\.|JUDr\.|MUDr\.|PhDr\.|RNDr\.|doc\.|prof\.|Bc\.)\s*([A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+(?:\s+[A-Z\x{00C0}-\x{017F}][a-z\x{00E0}-\x{00FF}]+)+)(?:,\s*(?:dat\.\s*nar\.|r\.č\.))/u
 
     case Regex.scan(regex, html) do
       matches when matches != [] ->

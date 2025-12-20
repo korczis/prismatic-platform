@@ -63,7 +63,10 @@ defmodule PrismaticCore.MixProject do
 
       # Documentation and testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
-      {:stream_data, "~> 1.1", only: [:test, :dev]}
+      {:stream_data, "~> 1.1", only: [:test, :dev]},
+
+      # Code quality (required for custom Credo checks)
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
     ]
   end
 

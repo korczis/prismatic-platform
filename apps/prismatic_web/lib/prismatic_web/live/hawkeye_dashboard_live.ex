@@ -81,8 +81,8 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
           color="red"
         />
       </div>
-
-      <!-- Charts Row -->
+      
+    <!-- Charts Row -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Visitors Over Time Chart -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -93,8 +93,8 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
             <canvas></canvas>
           </div>
         </div>
-
-        <!-- Intent Distribution Chart -->
+        
+    <!-- Intent Distribution Chart -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
             Intent Distribution
@@ -104,8 +104,8 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Recent Visitors Table -->
+      
+    <!-- Recent Visitors Table -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="p-6 border-b border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white">
@@ -146,19 +146,19 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
                     >
                       <div>
                         <div class="text-sm font-medium text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400">
-                          <%= visitor.company_name %>
+                          {visitor.company_name}
                         </div>
                         <div class="text-sm text-gray-500 dark:text-gray-400">
-                          <%= visitor.company_domain %>
+                          {visitor.company_domain}
                         </div>
                       </div>
                     </.link>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    <%= visitor.city %>, <%= visitor.country_code %>
+                    {visitor.city}, {visitor.country_code}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                    <%= visitor.page_views %>
+                    {visitor.page_views}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <.engagement_badge score={visitor.engagement_score} />
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
                     <.intent_badge classification={visitor.intent_classification} />
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    <%= format_duration(visitor.total_duration_ms) %>
+                    {format_duration(visitor.total_duration_ms)}
                   </td>
                 </tr>
               <% end %>
@@ -175,8 +175,8 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
           </table>
         </div>
       </div>
-
-      <!-- Activity Feed -->
+      
+    <!-- Activity Feed -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
           Real-Time Activity
@@ -184,14 +184,13 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
         <div class="space-y-4">
           <%= for activity <- @activity_feed do %>
             <div class="flex items-start space-x-3">
-              <div class={"flex-shrink-0 w-2 h-2 mt-2 rounded-full #{activity_color(activity.type)}"}>
-              </div>
+              <div class={"flex-shrink-0 w-2 h-2 mt-2 rounded-full #{activity_color(activity.type)}"}></div>
               <div class="flex-1">
                 <p class="text-sm text-gray-900 dark:text-white">
-                  <%= activity.message %>
+                  {activity.message}
                 </p>
                 <p class="text-xs text-gray-500 dark:text-gray-400">
-                  <%= format_time_ago(activity.timestamp) %>
+                  {format_time_ago(activity.timestamp)}
                 </p>
               </div>
             </div>
@@ -210,13 +209,13 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
-            <%= @title %>
+            {@title}
           </p>
           <p class="mt-2 text-3xl font-semibold text-gray-900 dark:text-white">
-            <%= @value %>
+            {@value}
           </p>
           <p class={"mt-2 text-sm #{if String.starts_with?(@change, "+"), do: "text-green-600", else: "text-red-600"}"}>
-            <%= @change %> from yesterday
+            {@change} from yesterday
           </p>
         </div>
         <div class={"p-3 rounded-lg bg-#{@color}-100 dark:bg-#{@color}-900"}>
@@ -228,34 +227,36 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
   end
 
   defp engagement_badge(assigns) do
-    {color, label} = cond do
-      assigns.score >= 75 -> {"green", "High"}
-      assigns.score >= 50 -> {"yellow", "Medium"}
-      true -> {"gray", "Low"}
-    end
+    {color, label} =
+      cond do
+        assigns.score >= 75 -> {"green", "High"}
+        assigns.score >= 50 -> {"yellow", "Medium"}
+        true -> {"gray", "Low"}
+      end
 
-    assigns = assign(assigns, :color, color) |> assign(:label, label)
+    assigns = assigns |> assign(:color, color) |> assign(:label, label)
 
     ~H"""
     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-#{@color}-100 text-#{@color}-800 dark:bg-#{@color}-900 dark:text-#{@color}-200"}>
-      <%= @label %> (<%= round(@score) %>%)
+      {@label} ({round(@score)}%)
     </span>
     """
   end
 
   defp intent_badge(assigns) do
-    {color, label} = case assigns.classification do
-      "high" -> {"red", "High Intent"}
-      "medium" -> {"yellow", "Medium Intent"}
-      "low" -> {"gray", "Low Intent"}
-      _ -> {"gray", "Unknown"}
-    end
+    {color, label} =
+      case assigns.classification do
+        "high" -> {"red", "High Intent"}
+        "medium" -> {"yellow", "Medium Intent"}
+        "low" -> {"gray", "Low Intent"}
+        _ -> {"gray", "Unknown"}
+      end
 
-    assigns = assign(assigns, :color, color) |> assign(:label, label)
+    assigns = assigns |> assign(:color, color) |> assign(:label, label)
 
     ~H"""
     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-#{@color}-100 text-#{@color}-800 dark:bg-#{@color}-900 dark:text-#{@color}-200"}>
-      <%= @label %>
+      {@label}
     </span>
     """
   end
@@ -378,8 +379,8 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)}h ago"
-      true -> "#{div(diff_seconds, 86400)}d ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)}h ago"
+      true -> "#{div(diff_seconds, 86_400)}d ago"
     end
   end
 

@@ -37,7 +37,7 @@ defmodule PrismaticNabla.TestHelpers do
     1..count
     |> Enum.map(fn i ->
       modality = Enum.at(modalities, rem(i - 1, length(modalities)))
-      create_signal(modality, 0.7 + (i * 0.1), content: "test_content_#{i}")
+      create_signal(modality, 0.7 + i * 0.1, content: "test_content_#{i}")
     end)
   end
 
@@ -65,11 +65,12 @@ defmodule PrismaticNabla.TestHelpers do
       id: "bel-#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}",
       type: type,
       level: Keyword.get(opts, :level, 1),
-      content: Keyword.get(opts, :content, %{
-        subject: "test_entity",
-        predicate: "has_property",
-        value: "test_value"
-      }),
+      content:
+        Keyword.get(opts, :content, %{
+          subject: "test_entity",
+          predicate: "has_property",
+          value: "test_value"
+        }),
       confidence: confidence,
       supporting_signals: supporting_signals,
       contradicting_signals: Keyword.get(opts, :contradicting, []),
@@ -90,7 +91,7 @@ defmodule PrismaticNabla.TestHelpers do
     1..count
     |> Enum.map(fn i ->
       type = Enum.at(types, rem(i - 1, length(types)))
-      confidence = 0.5 + (i * 0.1)
+      confidence = 0.5 + i * 0.1
 
       create_belief(type, confidence,
         content: %{subject: "entity_#{i}", predicate: "has_#{type}", value: i},
@@ -111,10 +112,11 @@ defmodule PrismaticNabla.TestHelpers do
     subject = Keyword.get(opts, :subject, "test_subject")
     assumptions = Keyword.get(opts, :assumptions, [%{premise: "test_assumption"}])
 
-    hypothesis_opts = opts
-    |> Keyword.put(:assumptions, assumptions)
-    |> Keyword.delete(:signals)
-    |> Keyword.delete(:subject)
+    hypothesis_opts =
+      opts
+      |> Keyword.put(:assumptions, assumptions)
+      |> Keyword.delete(:signals)
+      |> Keyword.delete(:subject)
 
     case Hypothesis.create(type, subject, signals, hypothesis_opts) do
       {:ok, hypothesis} -> hypothesis
@@ -149,9 +151,10 @@ defmodule PrismaticNabla.TestHelpers do
     state = EpistemicState.new()
 
     # Add beliefs
-    state = Enum.reduce(beliefs, state, fn belief, acc ->
-      EpistemicState.add_belief(acc, belief)
-    end)
+    state =
+      Enum.reduce(beliefs, state, fn belief, acc ->
+        EpistemicState.add_belief(acc, belief)
+      end)
 
     # Update consciousness indicators
     consciousness_indicators = %{
@@ -186,11 +189,12 @@ defmodule PrismaticNabla.TestHelpers do
     %{
       signals: base_signals,
       dependency_outputs: dependency_outputs,
-      previous_output: if target_level > 0 do
-        Map.get(dependency_outputs, target_level - 1, %{})
-      else
-        %{}
-      end,
+      previous_output:
+        if target_level > 0 do
+          Map.get(dependency_outputs, target_level - 1, %{})
+        else
+          %{}
+        end,
       context: Keyword.get(opts, :context, %{})
     }
   end
@@ -212,21 +216,24 @@ defmodule PrismaticNabla.TestHelpers do
 
     # Add level-specific outputs
     case level do
-      0 -> # Raw Perception
+      # Raw Perception
+      0 ->
         Map.merge(base_output, %{
           signals: signals,
           modalities_detected: [:textual, :visual],
           encoding: %{signal_count: length(signals)}
         })
 
-      1 -> # Belief Formation
+      # Belief Formation
+      1 ->
         Map.merge(base_output, %{
           belief_count: length(beliefs),
           signal_count: length(signals),
           modalities_used: [:textual, :visual]
         })
 
-      3 -> # Emotional Modulation
+      # Emotional Modulation
+      3 ->
         Map.merge(base_output, %{
           emotional_state: %{dominant_emotion: :neutral, valence: 0.1, arousal: 0.4},
           emotional_intensity: 0.5,
@@ -234,7 +241,8 @@ defmodule PrismaticNabla.TestHelpers do
           mood_state: :neutral
         })
 
-      4 -> # Contradiction Detection
+      # Contradiction Detection
+      4 ->
         Map.merge(base_output, %{
           contradictions: [],
           contradiction_count: 0,
@@ -242,7 +250,8 @@ defmodule PrismaticNabla.TestHelpers do
           contradiction_types: %{}
         })
 
-      5 -> # Social Inference
+      # Social Inference
+      5 ->
         Map.merge(base_output, %{
           agents: [%{id: :self, type: :self}],
           goal_attributions: [],
@@ -252,7 +261,8 @@ defmodule PrismaticNabla.TestHelpers do
           autonomy_perception: 0.7
         })
 
-      :infinity -> # Recursive Convergence
+      # Recursive Convergence
+      :infinity ->
         Map.merge(base_output, %{
           converged: false,
           convergence_score: 0.7,
@@ -331,8 +341,8 @@ defmodule PrismaticNabla.TestHelpers do
       assertions: %{
         level_4: fn output ->
           output.contradiction_count >= 1 &&
-          output.consistency_score < 1.0 &&
-          length(output.contradictions) > 0
+            output.consistency_score < 1.0 &&
+            length(output.contradictions) > 0
         end,
         level_10: fn output ->
           # Should detect crisis and attempt decomposition
@@ -400,10 +410,12 @@ defmodule PrismaticNabla.TestHelpers do
   Creates a performance benchmark scenario for timing tests.
   """
   def create_benchmark_scenario(signal_count \\ 100) do
-    signals = 1..signal_count |> Enum.map(fn i ->
-      modality = Enum.at([:textual, :structured, :visual], rem(i, 3))
-      create_signal(modality, 0.5 + rem(i, 5) * 0.1)
-    end)
+    signals =
+      1..signal_count
+      |> Enum.map(fn i ->
+        modality = Enum.at([:textual, :structured, :visual], rem(i, 3))
+        create_signal(modality, 0.5 + rem(i, 5) * 0.1)
+      end)
 
     %{
       name: "Performance Benchmark",
@@ -414,10 +426,14 @@ defmodule PrismaticNabla.TestHelpers do
         context: %{scenario: "performance_test", timing: true}
       },
       performance_targets: %{
-        level_0: 100,   # ms
-        level_1: 200,   # ms
-        level_4: 150,   # ms
-        level_infinity: 500  # ms
+        # ms
+        level_0: 100,
+        # ms
+        level_1: 200,
+        # ms
+        level_4: 150,
+        # ms
+        level_infinity: 500
       }
     }
   end

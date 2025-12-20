@@ -148,7 +148,8 @@ defmodule PrismaticMonteCarlo.Distributions.Beta do
       true
   """
   @spec from_mean_concentration(float(), float()) :: {:ok, t()} | {:error, String.t()}
-  def from_mean_concentration(mean, concentration) when mean > 0 and mean < 1 and concentration > 0 do
+  def from_mean_concentration(mean, concentration)
+      when mean > 0 and mean < 1 and concentration > 0 do
     alpha = mean * concentration
     beta = (1 - mean) * concentration
     {:ok, %__MODULE__{alpha: alpha, beta: beta}}
@@ -257,7 +258,9 @@ defmodule PrismaticMonteCarlo.Distributions.Beta do
   @impl true
   @spec pdf(t(), number()) :: float()
   def pdf(%__MODULE__{alpha: alpha, beta: beta_param}, x) when is_number(x) and x > 0 and x < 1 do
-    log_pdf_val = (alpha - 1) * :math.log(x) + (beta_param - 1) * :math.log(1 - x) - lbeta(alpha, beta_param)
+    log_pdf_val =
+      (alpha - 1) * :math.log(x) + (beta_param - 1) * :math.log(1 - x) - lbeta(alpha, beta_param)
+
     :math.exp(log_pdf_val)
   end
 
@@ -324,7 +327,8 @@ defmodule PrismaticMonteCarlo.Distributions.Beta do
   def quantile(%__MODULE__{}, p) when p <= 0, do: 0.0
   def quantile(%__MODULE__{}, p) when p >= 1, do: 1.0
 
-  def quantile(%__MODULE__{alpha: alpha, beta: beta_param}, p) when is_number(p) and p > 0 and p < 1 do
+  def quantile(%__MODULE__{alpha: alpha, beta: beta_param}, p)
+      when is_number(p) and p > 0 and p < 1 do
     inverse_beta_cdf(p, alpha, beta_param)
   end
 
@@ -370,7 +374,7 @@ defmodule PrismaticMonteCarlo.Distributions.Beta do
   @spec variance(t()) :: float()
   def variance(%__MODULE__{alpha: alpha, beta: beta_param}) do
     sum = alpha + beta_param
-    (alpha * beta_param) / (sum * sum * (sum + 1))
+    alpha * beta_param / (sum * sum * (sum + 1))
   end
 
   @doc """
@@ -527,6 +531,7 @@ defmodule PrismaticMonteCarlo.Distributions.Beta do
   @spec entropy(t()) :: float()
   def entropy(%__MODULE__{alpha: alpha, beta: beta_param}) do
     sum = alpha + beta_param
+
     lbeta(alpha, beta_param) -
       (alpha - 1) * digamma(alpha) -
       (beta_param - 1) * digamma(beta_param) +
@@ -606,7 +611,11 @@ defmodule PrismaticMonteCarlo.Distributions.Beta do
 
   defp initial_guess(p, alpha, beta_param) do
     mean = alpha / (alpha + beta_param)
-    var = alpha * beta_param / ((alpha + beta_param) * (alpha + beta_param) * (alpha + beta_param + 1))
+
+    var =
+      alpha * beta_param /
+        ((alpha + beta_param) * (alpha + beta_param) * (alpha + beta_param + 1))
+
     std = :math.sqrt(var)
 
     z = standard_normal_quantile(p)
@@ -623,7 +632,10 @@ defmodule PrismaticMonteCarlo.Distributions.Beta do
       x
     else
       # PDF at x
-      f_prime = :math.pow(x, alpha - 1) * :math.pow(1 - x, beta_param - 1) / beta_function(alpha, beta_param)
+      f_prime =
+        :math.pow(x, alpha - 1) * :math.pow(1 - x, beta_param - 1) /
+          beta_function(alpha, beta_param)
+
       x_new = x - f / max(f_prime, 1.0e-10)
       x_new = max(0.001, min(0.999, x_new))
       newton_raphson_beta(x_new, p, alpha, beta_param, iter + 1, max_iter)

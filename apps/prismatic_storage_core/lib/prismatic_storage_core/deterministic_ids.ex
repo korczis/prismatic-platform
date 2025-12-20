@@ -89,7 +89,8 @@ defmodule PrismaticStorage.Core.DeterministicIds do
 
     # Use offset from epoch (2025-01-01 00:00:00 UTC)
     base_epoch = ~U[2025-01-01 00:00:00Z]
-    seconds_offset = rem(timestamp_offset, 31_536_000)  # Max 1 year offset
+    # Max 1 year offset
+    seconds_offset = rem(timestamp_offset, 31_536_000)
 
     DateTime.add(base_epoch, seconds_offset, :second)
     |> DateTime.truncate(:second)
@@ -137,8 +138,10 @@ defmodule PrismaticStorage.Core.DeterministicIds do
   @spec normalize_for_hashing(term()) :: term()
   defp normalize_for_hashing(content) when is_map(content) do
     content
-    |> Map.drop([:created_at, :compiled_at, :updated_at])  # Remove timestamps
-    |> Enum.sort()  # Ensure consistent key order
+    # Remove timestamps
+    |> Map.drop([:created_at, :compiled_at, :updated_at])
+    # Ensure consistent key order
+    |> Enum.sort()
     |> Map.new(fn {k, v} -> {k, normalize_for_hashing(v)} end)
   end
 

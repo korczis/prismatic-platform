@@ -30,12 +30,11 @@ defmodule PrismaticWeb.EnhancedConnCase do
     # Enhanced database setup with proper ownership management
     if !Map.get(tags, :skip_db) do
       if repo_available?(Prismatic.Repo) and repo_available?(PrismaticWeb.Repo) do
-
         # For Prismatic.Repo - use the existing DataCase setup
         Prismatic.DataCase.setup_sandbox(tags)
 
         # For PrismaticWeb.Repo - enhanced setup
-        is_async = Map.get(tags, :async, false)
+        _is_async = Map.get(tags, :async, false)
 
         # Use shared mode by default to avoid ownership issues
         # This allows worker processes to access the database
@@ -69,37 +68,41 @@ defmodule PrismaticWeb.EnhancedConnCase do
     email = "test_user_#{unique_id}@example.com"
 
     # Create user with enhanced error handling
-    user_result = try do
-      PrismaticWeb.Accounts.register_user(%{
-        email: email,
-        password: "SecureTestPassword123!"
-      })
-    rescue
-      e ->
-        # Fallback: create a simple user struct for testing
-        {:ok, %{
-          id: unique_id,
+    user_result =
+      try do
+        PrismaticWeb.Accounts.register_user(%{
           email: email,
-          password_hash: "$2b$12$mock.hash.for.testing",
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
-        }}
-    end
+          password: "SecureTestPassword123!"
+        })
+      rescue
+        _e ->
+          # Fallback: create a simple user struct for testing
+          {:ok,
+           %{
+             id: unique_id,
+             email: email,
+             password_hash: "$2b$12$mock.hash.for.testing",
+             inserted_at: DateTime.utc_now(),
+             updated_at: DateTime.utc_now()
+           }}
+      end
 
     case user_result do
       {:ok, user} ->
         # Try to create a real session, fall back to mock if needed
-        session_result = try do
-          PrismaticWeb.Accounts.Sessions.create_session(user)
-        rescue
-          _ ->
-            # Mock session for testing
-            {:ok, %{
-              token: "mock_session_token_#{unique_id}",
-              user_id: user.id,
-              expires_at: DateTime.add(DateTime.utc_now(), 7 * 24 * 3600, :second)
-            }}
-        end
+        session_result =
+          try do
+            PrismaticWeb.Accounts.Sessions.create_session(user)
+          rescue
+            _ ->
+              # Mock session for testing
+              {:ok,
+               %{
+                 token: "mock_session_token_#{unique_id}",
+                 user_id: user.id,
+                 expires_at: DateTime.add(DateTime.utc_now(), 7 * 24 * 3600, :second)
+               }}
+          end
 
         case session_result do
           {:ok, session} ->
@@ -174,10 +177,5 @@ defmodule PrismaticWeb.EnhancedConnCase do
         Sandbox.allow(PrismaticWeb.Repo, owner_pid, pid)
       end
     end)
-  end
-
-  # Check if a repo is available (started and registered)
-  defp repo_available?(repo) do
-    Code.ensure_loaded?(repo) and Process.whereis(repo) != nil
   end
 end

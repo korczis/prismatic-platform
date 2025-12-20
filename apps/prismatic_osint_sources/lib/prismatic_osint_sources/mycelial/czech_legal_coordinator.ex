@@ -585,7 +585,10 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
 
   defp do_propagate_fix(source_adapter, fix_type, fix_data, state) do
     similar_adapters = find_similar_adapters(source_adapter)
-    Logger.info("[CzechLegalCoordinator] Propagating #{fix_type} from #{source_adapter} to #{inspect(similar_adapters)}")
+
+    Logger.info(
+      "[CzechLegalCoordinator] Propagating #{fix_type} from #{source_adapter} to #{inspect(similar_adapters)}"
+    )
 
     results =
       Enum.map(similar_adapters, fn target_adapter ->

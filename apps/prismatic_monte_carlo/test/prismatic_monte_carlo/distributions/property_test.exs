@@ -85,8 +85,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
 
   describe "Uniform distribution properties" do
     property "samples are within bounds [min, max]" do
-      check all min <- float(min: -1000.0, max: 0.0),
-                range <- float(min: 0.01, max: 1000.0) do
+      check all(
+              min <- float(min: -1000.0, max: 0.0),
+              range <- float(min: 0.01, max: 1000.0)
+            ) do
         max = min + range
         dist = Uniform.new(min, max)
         samples = Uniform.sample_n(dist, @quick_sample_size)
@@ -96,8 +98,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "CDF is monotonically increasing" do
-      check all min <- float(min: -100.0, max: 0.0),
-                range <- float(min: 1.0, max: 100.0) do
+      check all(
+              min <- float(min: -100.0, max: 0.0),
+              range <- float(min: 1.0, max: 100.0)
+            ) do
         max = min + range
         dist = Uniform.new(min, max)
 
@@ -108,8 +112,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "CDF at boundaries: CDF(min) = 0, CDF(max) = 1" do
-      check all min <- float(min: -100.0, max: 0.0),
-                range <- float(min: 0.1, max: 100.0) do
+      check all(
+              min <- float(min: -100.0, max: 0.0),
+              range <- float(min: 0.1, max: 100.0)
+            ) do
         max = min + range
         dist = Uniform.new(min, max)
 
@@ -119,8 +125,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "PDF integrates to approximately 1 over support" do
-      check all min <- float(min: -50.0, max: 0.0),
-                range <- float(min: 1.0, max: 50.0) do
+      check all(
+              min <- float(min: -50.0, max: 0.0),
+              range <- float(min: 1.0, max: 50.0)
+            ) do
         max = min + range
         dist = Uniform.new(min, max)
 
@@ -130,8 +138,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "sample mean converges to theoretical mean" do
-      check all min <- float(min: -100.0, max: 0.0),
-                range <- float(min: 1.0, max: 100.0) do
+      check all(
+              min <- float(min: -100.0, max: 0.0),
+              range <- float(min: 1.0, max: 100.0)
+            ) do
         max = min + range
         dist = Uniform.new(min, max)
         samples = Uniform.sample_n(dist, @convergence_sample_size)
@@ -148,8 +158,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "sample variance converges to theoretical variance" do
-      check all min <- float(min: -50.0, max: 0.0),
-                range <- float(min: 1.0, max: 50.0) do
+      check all(
+              min <- float(min: -50.0, max: 0.0),
+              range <- float(min: 1.0, max: 50.0)
+            ) do
         max = min + range
         dist = Uniform.new(min, max)
         samples = Uniform.sample_n(dist, @convergence_sample_size)
@@ -163,9 +175,11 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "quantile(cdf(x)) approximately equals x for x in support" do
-      check all min <- float(min: -50.0, max: 0.0),
-                range <- float(min: 1.0, max: 50.0),
-                t <- float(min: 0.05, max: 0.95) do
+      check all(
+              min <- float(min: -50.0, max: 0.0),
+              range <- float(min: 1.0, max: 50.0),
+              t <- float(min: 0.05, max: 0.95)
+            ) do
         max = min + range
         dist = Uniform.new(min, max)
 
@@ -186,8 +200,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
 
   describe "Normal distribution properties" do
     property "samples are finite real numbers" do
-      check all mean <- float(min: -100.0, max: 100.0),
-                std <- float(min: 0.1, max: 50.0) do
+      check all(
+              mean <- float(min: -100.0, max: 100.0),
+              std <- float(min: 0.1, max: 50.0)
+            ) do
         dist = Normal.new(mean, std)
         samples = Normal.sample_n(dist, @quick_sample_size)
 
@@ -196,8 +212,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "CDF is monotonically increasing" do
-      check all mean <- float(min: -50.0, max: 50.0),
-                std <- float(min: 0.5, max: 20.0) do
+      check all(
+              mean <- float(min: -50.0, max: 50.0),
+              std <- float(min: 0.5, max: 20.0)
+            ) do
         dist = Normal.new(mean, std)
 
         # Test points spanning several standard deviations
@@ -207,8 +225,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "CDF at extreme points approaches 0 and 1" do
-      check all mean <- float(min: -50.0, max: 50.0),
-                std <- float(min: 0.5, max: 20.0) do
+      check all(
+              mean <- float(min: -50.0, max: 50.0),
+              std <- float(min: 0.5, max: 20.0)
+            ) do
         dist = Normal.new(mean, std)
 
         # -5 std and +5 std from mean
@@ -221,8 +241,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "CDF at mean equals 0.5 (symmetry)" do
-      check all mean <- float(min: -100.0, max: 100.0),
-                std <- float(min: 0.1, max: 50.0) do
+      check all(
+              mean <- float(min: -100.0, max: 100.0),
+              std <- float(min: 0.1, max: 50.0)
+            ) do
         dist = Normal.new(mean, std)
 
         assert_in_delta Normal.cdf(dist, mean), 0.5, @cdf_tolerance
@@ -230,8 +252,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "PDF integrates to approximately 1 over practical support" do
-      check all mean <- float(min: -20.0, max: 20.0),
-                std <- float(min: 0.5, max: 10.0) do
+      check all(
+              mean <- float(min: -20.0, max: 20.0),
+              std <- float(min: 0.5, max: 10.0)
+            ) do
         dist = Normal.new(mean, std)
 
         # Integrate from -4 std to +4 std (covers 99.99%+ of distribution)
@@ -245,8 +269,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "sample mean converges to theoretical mean" do
-      check all mean <- float(min: -50.0, max: 50.0),
-                std <- float(min: 0.5, max: 20.0) do
+      check all(
+              mean <- float(min: -50.0, max: 50.0),
+              std <- float(min: 0.5, max: 20.0)
+            ) do
         dist = Normal.new(mean, std)
         samples = Normal.sample_n(dist, @convergence_sample_size)
 
@@ -259,8 +285,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "sample variance converges to theoretical variance" do
-      check all mean <- float(min: -20.0, max: 20.0),
-                std <- float(min: 1.0, max: 15.0) do
+      check all(
+              mean <- float(min: -20.0, max: 20.0),
+              std <- float(min: 1.0, max: 15.0)
+            ) do
         dist = Normal.new(mean, std)
         samples = Normal.sample_n(dist, @convergence_sample_size)
 
@@ -273,9 +301,11 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "quantile(cdf(x)) approximately equals x" do
-      check all mean <- float(min: -10.0, max: 10.0),
-                std <- float(min: 1.0, max: 5.0),
-                z <- float(min: -1.5, max: 1.5) do
+      check all(
+              mean <- float(min: -10.0, max: 10.0),
+              std <- float(min: 1.0, max: 5.0),
+              z <- float(min: -1.5, max: 1.5)
+            ) do
         dist = Normal.new(mean, std)
 
         x = mean + z * std
@@ -293,8 +323,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "68-95-99.7 rule approximately holds" do
-      check all mean <- float(min: -50.0, max: 50.0),
-                std <- float(min: 1.0, max: 20.0) do
+      check all(
+              mean <- float(min: -50.0, max: 50.0),
+              std <- float(min: 1.0, max: 20.0)
+            ) do
         dist = Normal.new(mean, std)
 
         # Within 1 std: ~68%
@@ -318,7 +350,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
 
   describe "Exponential distribution properties" do
     property "samples are non-negative" do
-      check all rate <- float(min: 0.01, max: 10.0) do
+      check all(rate <- float(min: 0.01, max: 10.0)) do
         dist = Exponential.new(rate)
         samples = Exponential.sample_n(dist, @quick_sample_size)
 
@@ -327,7 +359,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "CDF is monotonically increasing" do
-      check all rate <- float(min: 0.1, max: 5.0) do
+      check all(rate <- float(min: 0.1, max: 5.0)) do
         dist = Exponential.new(rate)
 
         # Generate test points
@@ -337,7 +369,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "CDF at boundaries: CDF(0) = 0, CDF(infinity) approaches 1" do
-      check all rate <- float(min: 0.1, max: 10.0) do
+      check all(rate <- float(min: 0.1, max: 10.0)) do
         dist = Exponential.new(rate)
 
         assert_in_delta Exponential.cdf(dist, 0), 0.0, @cdf_tolerance
@@ -349,7 +381,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "PDF integrates to approximately 1 over practical support" do
-      check all rate <- float(min: 0.1, max: 5.0) do
+      check all(rate <- float(min: 0.1, max: 5.0)) do
         dist = Exponential.new(rate)
 
         # Integrate from 0 to 10/rate (covers 99.995%+ of distribution)
@@ -361,7 +393,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "sample mean converges to theoretical mean (1/rate)" do
-      check all rate <- float(min: 0.1, max: 5.0) do
+      check all(rate <- float(min: 0.1, max: 5.0)) do
         dist = Exponential.new(rate)
         samples = Exponential.sample_n(dist, @convergence_sample_size)
 
@@ -374,7 +406,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "sample variance converges to theoretical variance (1/rate^2)" do
-      check all rate <- float(min: 0.2, max: 3.0) do
+      check all(rate <- float(min: 0.2, max: 3.0)) do
         dist = Exponential.new(rate)
         samples = Exponential.sample_n(dist, @convergence_sample_size)
 
@@ -387,8 +419,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "quantile(cdf(x)) approximately equals x for x in support" do
-      check all rate <- float(min: 0.1, max: 5.0),
-                t <- float(min: 0.05, max: 0.95) do
+      check all(
+              rate <- float(min: 0.1, max: 5.0),
+              t <- float(min: 0.05, max: 0.95)
+            ) do
         dist = Exponential.new(rate)
 
         # Generate point using quantile
@@ -402,9 +436,11 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "memoryless property: P(X > s+t | X > s) = P(X > t)" do
-      check all rate <- float(min: 0.2, max: 3.0),
-                s <- float(min: 0.1, max: 2.0),
-                t <- float(min: 0.1, max: 2.0) do
+      check all(
+              rate <- float(min: 0.2, max: 3.0),
+              s <- float(min: 0.1, max: 2.0),
+              t <- float(min: 0.1, max: 2.0)
+            ) do
         dist = Exponential.new(rate)
 
         # P(X > s+t | X > s) = P(X > s+t) / P(X > s)
@@ -426,8 +462,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
 
   describe "Gamma distribution properties" do
     property "samples are positive" do
-      check all shape <- float(min: 0.5, max: 10.0),
-                scale <- float(min: 0.1, max: 5.0) do
+      check all(
+              shape <- float(min: 0.5, max: 10.0),
+              scale <- float(min: 0.1, max: 5.0)
+            ) do
         dist = Gamma.new(shape, scale)
         samples = Gamma.sample_n(dist, @quick_sample_size)
 
@@ -436,8 +474,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "CDF is monotonically increasing" do
-      check all shape <- float(min: 1.0, max: 5.0),
-                scale <- float(min: 0.5, max: 3.0) do
+      check all(
+              shape <- float(min: 1.0, max: 5.0),
+              scale <- float(min: 0.5, max: 3.0)
+            ) do
         dist = Gamma.new(shape, scale)
 
         # Generate test points
@@ -449,8 +489,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "CDF at boundaries: CDF(0) = 0, CDF(large) approaches 1" do
-      check all shape <- float(min: 1.0, max: 10.0),
-                scale <- float(min: 0.5, max: 5.0) do
+      check all(
+              shape <- float(min: 1.0, max: 10.0),
+              scale <- float(min: 0.5, max: 5.0)
+            ) do
         dist = Gamma.new(shape, scale)
 
         assert_in_delta Gamma.cdf(dist, 0), 0.0, @cdf_tolerance
@@ -462,8 +504,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "PDF integrates to approximately 1 over practical support" do
-      check all shape <- float(min: 1.0, max: 5.0),
-                scale <- float(min: 0.5, max: 3.0) do
+      check all(
+              shape <- float(min: 1.0, max: 5.0),
+              scale <- float(min: 0.5, max: 3.0)
+            ) do
         dist = Gamma.new(shape, scale)
 
         # Integrate from near-zero to mean + 5*std
@@ -476,8 +520,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "sample mean converges to theoretical mean (shape * scale)" do
-      check all shape <- float(min: 1.0, max: 8.0),
-                scale <- float(min: 0.5, max: 4.0) do
+      check all(
+              shape <- float(min: 1.0, max: 8.0),
+              scale <- float(min: 0.5, max: 4.0)
+            ) do
         dist = Gamma.new(shape, scale)
         samples = Gamma.sample_n(dist, @convergence_sample_size)
 
@@ -490,8 +536,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "sample variance converges to theoretical variance (shape * scale^2)" do
-      check all shape <- float(min: 1.5, max: 6.0),
-                scale <- float(min: 0.5, max: 3.0) do
+      check all(
+              shape <- float(min: 1.5, max: 6.0),
+              scale <- float(min: 0.5, max: 3.0)
+            ) do
         dist = Gamma.new(shape, scale)
         samples = Gamma.sample_n(dist, @convergence_sample_size)
 
@@ -504,9 +552,11 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "quantile(cdf(x)) approximately equals x for x in support" do
-      check all shape <- float(min: 1.0, max: 5.0),
-                scale <- float(min: 0.5, max: 3.0),
-                t <- float(min: 0.1, max: 0.9) do
+      check all(
+              shape <- float(min: 1.0, max: 5.0),
+              scale <- float(min: 0.5, max: 3.0),
+              t <- float(min: 0.1, max: 0.9)
+            ) do
         dist = Gamma.new(shape, scale)
 
         # Generate point using theoretical quantile approximation
@@ -526,7 +576,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "shape=1 reduces to exponential distribution" do
-      check all scale <- float(min: 0.5, max: 5.0) do
+      check all(scale <- float(min: 0.5, max: 5.0)) do
         gamma_dist = Gamma.new(1.0, scale)
         exp_dist = Exponential.from_scale(scale)
 
@@ -549,8 +599,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
 
   describe "Beta distribution properties" do
     property "samples are within bounds [0, 1]" do
-      check all alpha <- float(min: 0.5, max: 10.0),
-                beta_p <- float(min: 0.5, max: 10.0) do
+      check all(
+              alpha <- float(min: 0.5, max: 10.0),
+              beta_p <- float(min: 0.5, max: 10.0)
+            ) do
         dist = Beta.new(alpha, beta_p)
         samples = Beta.sample_n(dist, @quick_sample_size)
 
@@ -559,8 +611,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "CDF is monotonically increasing" do
-      check all alpha <- float(min: 1.0, max: 5.0),
-                beta_p <- float(min: 1.0, max: 5.0) do
+      check all(
+              alpha <- float(min: 1.0, max: 5.0),
+              beta_p <- float(min: 1.0, max: 5.0)
+            ) do
         dist = Beta.new(alpha, beta_p)
 
         # Generate test points
@@ -570,8 +624,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "CDF at boundaries: CDF(0) = 0, CDF(1) = 1" do
-      check all alpha <- float(min: 0.5, max: 10.0),
-                beta_p <- float(min: 0.5, max: 10.0) do
+      check all(
+              alpha <- float(min: 0.5, max: 10.0),
+              beta_p <- float(min: 0.5, max: 10.0)
+            ) do
         dist = Beta.new(alpha, beta_p)
 
         assert_in_delta Beta.cdf(dist, 0), 0.0, @cdf_tolerance
@@ -580,8 +636,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "PDF integrates to approximately 1 over support [0, 1]" do
-      check all alpha <- float(min: 1.0, max: 5.0),
-                beta_p <- float(min: 1.0, max: 5.0) do
+      check all(
+              alpha <- float(min: 1.0, max: 5.0),
+              beta_p <- float(min: 1.0, max: 5.0)
+            ) do
         dist = Beta.new(alpha, beta_p)
 
         # Integrate from just above 0 to just below 1 to avoid boundary issues
@@ -592,8 +650,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "sample mean converges to theoretical mean (alpha / (alpha + beta))" do
-      check all alpha <- float(min: 1.0, max: 10.0),
-                beta_p <- float(min: 1.0, max: 10.0) do
+      check all(
+              alpha <- float(min: 1.0, max: 10.0),
+              beta_p <- float(min: 1.0, max: 10.0)
+            ) do
         dist = Beta.new(alpha, beta_p)
         samples = Beta.sample_n(dist, @convergence_sample_size)
 
@@ -606,8 +666,10 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "sample variance converges to theoretical variance" do
-      check all alpha <- float(min: 1.5, max: 8.0),
-                beta_p <- float(min: 1.5, max: 8.0) do
+      check all(
+              alpha <- float(min: 1.5, max: 8.0),
+              beta_p <- float(min: 1.5, max: 8.0)
+            ) do
         dist = Beta.new(alpha, beta_p)
         samples = Beta.sample_n(dist, @convergence_sample_size)
 
@@ -620,9 +682,11 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "quantile(cdf(x)) approximately equals x for x in support" do
-      check all alpha <- float(min: 1.0, max: 5.0),
-                beta_p <- float(min: 1.0, max: 5.0),
-                x <- float(min: 0.1, max: 0.9) do
+      check all(
+              alpha <- float(min: 1.0, max: 5.0),
+              beta_p <- float(min: 1.0, max: 5.0),
+              x <- float(min: 0.1, max: 0.9)
+            ) do
         dist = Beta.new(alpha, beta_p)
 
         p = Beta.cdf(dist, x)
@@ -636,7 +700,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "symmetric beta (alpha = beta) has mean 0.5" do
-      check all shape <- float(min: 0.5, max: 10.0) do
+      check all(shape <- float(min: 0.5, max: 10.0)) do
         dist = Beta.symmetric(shape)
 
         assert_in_delta Beta.mean(dist), 0.5, 0.001
@@ -644,7 +708,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "symmetric beta has skewness 0" do
-      check all shape <- float(min: 0.5, max: 10.0) do
+      check all(shape <- float(min: 0.5, max: 10.0)) do
         dist = Beta.symmetric(shape)
 
         assert_in_delta Beta.skewness(dist), 0.0, 0.001
@@ -673,9 +737,11 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
 
   describe "Cross-distribution consistency" do
     property "all distributions: CDF is bounded [0, 1]" do
-      check all min <- float(min: -10.0, max: 0.0),
-                range <- float(min: 1.0, max: 10.0),
-                x <- float(min: -20.0, max: 20.0) do
+      check all(
+              min <- float(min: -10.0, max: 0.0),
+              range <- float(min: 1.0, max: 10.0),
+              x <- float(min: -20.0, max: 20.0)
+            ) do
         max = min + range
 
         # Test each distribution
@@ -697,7 +763,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "all distributions: PDF is non-negative" do
-      check all x <- float(min: -10.0, max: 10.0) do
+      check all(x <- float(min: -10.0, max: 10.0)) do
         # Only test within valid support for bounded distributions
         assert Uniform.pdf(Uniform.new(0, 1), x) >= 0
         assert Normal.pdf(Normal.new(0, 1), x) >= 0
@@ -708,7 +774,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
     end
 
     property "all distributions: quantile is inverse of CDF for p in (0, 1)" do
-      check all p <- float(min: 0.2, max: 0.8) do
+      check all(p <- float(min: 0.2, max: 0.8)) do
         # Uniform - exact inverse, tight tolerance
         uniform = Uniform.new(0, 10)
         uniform_x = Uniform.quantile(uniform, p)

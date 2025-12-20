@@ -614,7 +614,9 @@ defmodule PrismaticNabla.EpistemicStateMachineTest do
 
     test "includes history with serialized timestamps" do
       {:ok, esm} = EpistemicStateMachine.new()
-      {:ok, esm} = EpistemicStateMachine.transition(esm, :hypothesize, metadata: %{reason: "test"})
+
+      {:ok, esm} =
+        EpistemicStateMachine.transition(esm, :hypothesize, metadata: %{reason: "test"})
 
       map = EpistemicStateMachine.to_map(esm)
 

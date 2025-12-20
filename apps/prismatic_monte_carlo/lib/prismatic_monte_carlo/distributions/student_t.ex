@@ -308,10 +308,20 @@ defmodule PrismaticMonteCarlo.Distributions.StudentT do
   @spec quantile(t(), float()) :: float()
   def quantile(%__MODULE__{} = dist, p) when p >= 0 and p <= 1 do
     cond do
-      p == 0.0 -> :neg_infinity
-      p == 1.0 -> :infinity
-      p == 0.5 -> 0.0
-      true -> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(__MODULE__, dist, p, bounds: {-100.0, 100.0})
+      p == 0.0 ->
+        :neg_infinity
+
+      p == 1.0 ->
+        :infinity
+
+      p == 0.5 ->
+        0.0
+
+      true ->
+        PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(
+          __MODULE__,
+          dist,
+          p, bounds: {-100.0, 100.0})
     end
   end
 
@@ -504,7 +514,7 @@ defmodule PrismaticMonteCarlo.Distributions.StudentT do
     half_nu = nu / 2
     half_nu_plus_1 = (nu + 1) / 2
 
-    (half_nu_plus_1) * (digamma(half_nu_plus_1) - digamma(half_nu)) +
+    half_nu_plus_1 * (digamma(half_nu_plus_1) - digamma(half_nu)) +
       :math.log(:math.sqrt(nu) * beta_function(half_nu, 0.5))
   end
 

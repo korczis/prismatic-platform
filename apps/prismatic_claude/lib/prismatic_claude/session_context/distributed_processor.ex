@@ -808,7 +808,8 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
     Logger.info("[DistributedProcessor] Rebalancing cluster")
 
     connected_nodes = Node.list()
-    if length(connected_nodes) == 0 do
+    # Pattern optimization: Use pattern match instead of length/1 == 0
+    if connected_nodes == [] do
       Logger.debug("[DistributedProcessor] No remote nodes, skipping rebalance")
       :ok
     else
@@ -856,7 +857,8 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
     Logger.info("[DistributedProcessor] Migrating #{session_count} sessions before leaving cluster")
 
     connected_nodes = Node.list()
-    if length(connected_nodes) == 0 do
+    # Pattern optimization: Use pattern match instead of length/1 == 0
+    if connected_nodes == [] do
       Logger.warning("[DistributedProcessor] No nodes to migrate to")
       :ok
     else
@@ -893,7 +895,8 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   @spec rebuild_partition_map([node_id()]) :: %{partition_key() => node_id()}
   defp rebuild_partition_map(cluster_members) do
     # Build consistent hash ring for partition assignment
-    if length(cluster_members) == 0 do
+    # Pattern optimization: Use pattern match instead of length/1 == 0
+    if cluster_members == [] do
       %{}
     else
       # For each existing partition, assign to a node using consistent hashing

@@ -490,16 +490,24 @@ defmodule PrismaticMonteCarlo.Core.Meta.Schema do
   defp validate_type(:positive, _), do: {:error, :must_be_number}
 
   defp validate_type(:non_negative, value) when is_number(value) and value >= 0, do: :ok
-  defp validate_type(:non_negative, value) when is_number(value), do: {:error, :must_be_non_negative}
+
+  defp validate_type(:non_negative, value) when is_number(value),
+    do: {:error, :must_be_non_negative}
+
   defp validate_type(:non_negative, _), do: {:error, :must_be_number}
 
-  defp validate_type(:probability, value) when is_number(value) and value >= 0 and value <= 1, do: :ok
-  defp validate_type(:probability, value) when is_number(value), do: {:error, :must_be_probability}
+  defp validate_type(:probability, value) when is_number(value) and value >= 0 and value <= 1,
+    do: :ok
+
+  defp validate_type(:probability, value) when is_number(value),
+    do: {:error, :must_be_probability}
+
   defp validate_type(:probability, _), do: {:error, :must_be_number}
 
   defp validate_type(:vector, value) when is_list(value) do
     if Enum.all?(value, &is_number/1), do: :ok, else: {:error, :must_be_numeric_vector}
   end
+
   defp validate_type(:vector, _), do: {:error, :must_be_list}
 
   defp validate_type(:probability_vector, value) when is_list(value) do
@@ -517,6 +525,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.Schema do
         :ok
     end
   end
+
   defp validate_type(:probability_vector, _), do: {:error, :must_be_list}
 
   defp validate_type(:positive_vector, value) when is_list(value) do
@@ -531,6 +540,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.Schema do
         :ok
     end
   end
+
   defp validate_type(:positive_vector, _), do: {:error, :must_be_list}
 
   # ============================================================================

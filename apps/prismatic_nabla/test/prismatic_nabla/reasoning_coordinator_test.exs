@@ -79,9 +79,10 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
 
   describe "update_config/2" do
     test "updates configuration", %{coordinator: coordinator} do
-      {:ok, updated} = ReasoningCoordinator.update_config(coordinator, %{
-        confidence_threshold: 0.9
-      })
+      {:ok, updated} =
+        ReasoningCoordinator.update_config(coordinator, %{
+          confidence_threshold: 0.9
+        })
 
       config = ReasoningCoordinator.get_config(updated)
       assert config.confidence_threshold == 0.9
@@ -173,11 +174,12 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
 
   describe "add_hypothesis/3" do
     test "adds hypothesis with prior", %{coordinator: coordinator} do
-      {:ok, updated} = ReasoningCoordinator.add_hypothesis(
-        coordinator,
-        "legitimate_company",
-        %{prior: 0.6, description: "Company is legitimate"}
-      )
+      {:ok, updated} =
+        ReasoningCoordinator.add_hypothesis(
+          coordinator,
+          "legitimate_company",
+          %{prior: 0.6, description: "Company is legitimate"}
+        )
 
       assert "legitimate_company" in updated.hypotheses
     end
@@ -219,17 +221,19 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
 
   describe "get_hypothesis_probability/2" do
     test "returns probability for existing hypothesis", %{coordinator: coordinator} do
-      {:ok, updated} = ReasoningCoordinator.add_hypothesis(
-        coordinator,
-        "test_hyp",
-        %{prior: 0.6}
-      )
+      {:ok, updated} =
+        ReasoningCoordinator.add_hypothesis(
+          coordinator,
+          "test_hyp",
+          %{prior: 0.6}
+        )
 
       result = ReasoningCoordinator.get_hypothesis_probability(updated, "test_hyp")
 
       case result do
         {:ok, prob} -> assert is_float(prob) and prob >= 0.0 and prob <= 1.0
-        {:error, :not_found} -> assert true  # Acceptable if network not ready
+        # Acceptable if network not ready
+        {:error, :not_found} -> assert true
       end
     end
 
@@ -246,12 +250,15 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
   describe "reason/2 - probabilistic mode" do
     setup %{coordinator: coordinator} do
       {:ok, c1} = ReasoningCoordinator.add_hypothesis(coordinator, "hyp1", %{prior: 0.5})
-      {:ok, c2} = ReasoningCoordinator.add_evidence(c1, %{
-        id: "ev1",
-        content: "supporting_fact",
-        confidence: 0.8,
-        source: :observation
-      })
+
+      {:ok, c2} =
+        ReasoningCoordinator.add_evidence(c1, %{
+          id: "ev1",
+          content: "supporting_fact",
+          confidence: 0.8,
+          source: :observation
+        })
+
       %{coordinator: c2}
     end
 
@@ -283,11 +290,13 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
 
   describe "reason/2 - logical mode" do
     setup %{coordinator: coordinator} do
-      {:ok, c1} = ReasoningCoordinator.add_evidence(coordinator, %{
-        id: "fact1",
-        content: "company_exists",
-        confidence: 0.9
-      })
+      {:ok, c1} =
+        ReasoningCoordinator.add_evidence(coordinator, %{
+          id: "fact1",
+          content: "company_exists",
+          confidence: 0.9
+        })
+
       %{coordinator: c1}
     end
 
@@ -304,18 +313,23 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
     setup %{coordinator: coordinator} do
       {:ok, c1} = ReasoningCoordinator.add_hypothesis(coordinator, "legitimate", %{prior: 0.5})
       {:ok, c2} = ReasoningCoordinator.add_hypothesis(c1, "fraudulent", %{prior: 0.3})
-      {:ok, c3} = ReasoningCoordinator.add_evidence(c2, %{
-        id: "reg-check",
-        content: "company_registered",
-        confidence: 0.95,
-        source: :registry
-      })
-      {:ok, c4} = ReasoningCoordinator.add_evidence(c3, %{
-        id: "tax-check",
-        content: "tax_compliant",
-        confidence: 0.88,
-        source: :tax_authority
-      })
+
+      {:ok, c3} =
+        ReasoningCoordinator.add_evidence(c2, %{
+          id: "reg-check",
+          content: "company_registered",
+          confidence: 0.95,
+          source: :registry
+        })
+
+      {:ok, c4} =
+        ReasoningCoordinator.add_evidence(c3, %{
+          id: "tax-check",
+          content: "tax_compliant",
+          confidence: 0.88,
+          source: :tax_authority
+        })
+
       %{coordinator: c4}
     end
 
@@ -329,11 +343,12 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
     end
 
     test "respects max_iterations", %{coordinator: coordinator} do
-      {:ok, {_updated, result}} = ReasoningCoordinator.reason(
-        coordinator,
-        mode: :hybrid,
-        max_iterations: 3
-      )
+      {:ok, {_updated, result}} =
+        ReasoningCoordinator.reason(
+          coordinator,
+          mode: :hybrid,
+          max_iterations: 3
+        )
 
       assert result.iterations <= 3
     end
@@ -378,11 +393,13 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
 
     test "detects contradictions after reasoning", %{coordinator: coordinator} do
       {:ok, c1} = ReasoningCoordinator.add_hypothesis(coordinator, "h1", %{prior: 0.5})
-      {:ok, c2} = ReasoningCoordinator.add_evidence(c1, %{
-        id: "contra-1",
-        content: "supporting_evidence",
-        confidence: 0.9
-      })
+
+      {:ok, c2} =
+        ReasoningCoordinator.add_evidence(c1, %{
+          id: "contra-1",
+          content: "supporting_evidence",
+          confidence: 0.9
+        })
 
       {:ok, {updated, _}} = ReasoningCoordinator.reason(c2)
       {:ok, contradictions} = ReasoningCoordinator.detect_contradictions(updated)
@@ -448,7 +465,8 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
         }
       }
 
-      {:ok, updated} = ReasoningCoordinator.sync_with_epistemic_state(coordinator, epistemic_state)
+      {:ok, updated} =
+        ReasoningCoordinator.sync_with_epistemic_state(coordinator, epistemic_state)
 
       evidence = ReasoningCoordinator.get_evidence(updated)
       assert length(evidence) >= 1
@@ -477,6 +495,7 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
       {:ok, beliefs} = ReasoningCoordinator.export_as_beliefs(coordinator)
 
       assert is_list(beliefs)
+
       Enum.each(beliefs, fn belief ->
         assert %Belief{} = belief
         assert belief.level == 13
@@ -586,16 +605,19 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
   describe "full reasoning workflow" do
     test "end-to-end due diligence scenario", %{coordinator: coordinator} do
       # Add hypotheses
-      {:ok, c1} = ReasoningCoordinator.add_hypothesis(
-        coordinator,
-        "legitimate_business",
-        %{prior: 0.5, description: "Company is legitimate"}
-      )
-      {:ok, c2} = ReasoningCoordinator.add_hypothesis(
-        c1,
-        "shell_company",
-        %{prior: 0.3, description: "Company is shell/front"}
-      )
+      {:ok, c1} =
+        ReasoningCoordinator.add_hypothesis(
+          coordinator,
+          "legitimate_business",
+          %{prior: 0.5, description: "Company is legitimate"}
+        )
+
+      {:ok, c2} =
+        ReasoningCoordinator.add_hypothesis(
+          c1,
+          "shell_company",
+          %{prior: 0.3, description: "Company is shell/front"}
+        )
 
       # Add evidence batch
       evidence = [
@@ -604,6 +626,7 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
         %{id: "fin", content: "positive_cashflow", confidence: 0.85, source: :financials},
         %{id: "emp", content: "has_employees", confidence: 0.92, source: :social_security}
       ]
+
       {:ok, c3} = ReasoningCoordinator.add_evidence_batch(c2, evidence)
 
       # Perform hybrid reasoning
@@ -613,7 +636,9 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
       assert result.mode == :hybrid
       assert length(result.conclusions) == 2
 
-      legit_conclusion = Enum.find(result.conclusions, &(&1.hypothesis_id == "legitimate_business"))
+      legit_conclusion =
+        Enum.find(result.conclusions, &(&1.hypothesis_id == "legitimate_business"))
+
       shell_conclusion = Enum.find(result.conclusions, &(&1.hypothesis_id == "shell_company"))
 
       assert legit_conclusion != nil

@@ -19,7 +19,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level3 do
   @default_config %{
     max_iterations: 20,
     convergence_threshold: 0.99,
-    cooldown_ms: 900_000,  # 15 minutes
+    # 15 minutes
+    cooldown_ms: 900_000,
     l2_cycles_per_iteration: 5,
     batch_size: 1,
     max_parallel: 1,
@@ -87,9 +88,10 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level3 do
         Logger.info("Running Level 3 meta-evolution cycle #{state.iteration_count + 1}")
 
         # Placeholder implementation - simulate successful meta-evolution
-        updated_state = %{state |
-          iteration_count: state.iteration_count + 1,
-          last_evolution: DateTime.utc_now()
+        updated_state = %{
+          state
+          | iteration_count: state.iteration_count + 1,
+            last_evolution: DateTime.utc_now()
         }
 
         result = %{

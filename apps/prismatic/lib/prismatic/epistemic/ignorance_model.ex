@@ -23,19 +23,19 @@ defmodule Prismatic.Epistemic.IgnoranceModel do
   alias Prismatic.Epistemic.State
 
   @type ignorance_type ::
-    :insufficient_evidence |
-    :contradictory_evidence |
-    :low_confidence |
-    :temporal_uncertainty |
-    :source_unreliability
+          :insufficient_evidence
+          | :contradictory_evidence
+          | :low_confidence
+          | :temporal_uncertainty
+          | :source_unreliability
 
   @type assessment :: %{
-    should_be_ignorant: boolean(),
-    ignorance_type: ignorance_type() | nil,
-    confidence_in_ignorance: float(),
-    reason: String.t(),
-    recommended_action: String.t()
-  }
+          should_be_ignorant: boolean(),
+          ignorance_type: ignorance_type() | nil,
+          confidence_in_ignorance: float(),
+          reason: String.t(),
+          recommended_action: String.t()
+        }
 
   @doc """
   Assess whether the system should admit ignorance instead of
@@ -134,18 +134,19 @@ defmodule Prismatic.Epistemic.IgnoranceModel do
   Returns {should_override, new_decision, reason}
   """
   @spec check_ignorance_override(atom(), float(), map()) ::
-    {boolean(), atom() | nil, String.t() | nil}
+          {boolean(), atom() | nil, String.t() | nil}
   def check_ignorance_override(_decision, _confidence, verdict_data) do
     assessment = assess_ignorance(verdict_data)
 
     if assessment.should_be_ignorant do
-      new_decision = case assessment.ignorance_type do
-        :insufficient_evidence -> :undecidable
-        :contradictory_evidence -> :escalate
-        :low_confidence -> :undecidable
-        :temporal_uncertainty -> :undecidable
-        :source_unreliability -> :escalate
-      end
+      new_decision =
+        case assessment.ignorance_type do
+          :insufficient_evidence -> :undecidable
+          :contradictory_evidence -> :escalate
+          :low_confidence -> :undecidable
+          :temporal_uncertainty -> :undecidable
+          :source_unreliability -> :escalate
+        end
 
       {true, new_decision, assessment.reason}
     else
@@ -162,14 +163,15 @@ defmodule Prismatic.Epistemic.IgnoranceModel do
   def adjusted_confidence(original_confidence, ignorance_assessment) do
     if ignorance_assessment.should_be_ignorant do
       # Cap confidence when we should be ignorant
-      penalty = case ignorance_assessment.ignorance_type do
-        :insufficient_evidence -> 0.7
-        :contradictory_evidence -> 0.6
-        :low_confidence -> 0.5
-        :scope_limitation -> 0.4
-        :temporal_uncertainty -> 0.6
-        :source_unreliability -> 0.3
-      end
+      penalty =
+        case ignorance_assessment.ignorance_type do
+          :insufficient_evidence -> 0.7
+          :contradictory_evidence -> 0.6
+          :low_confidence -> 0.5
+          :scope_limitation -> 0.4
+          :temporal_uncertainty -> 0.6
+          :source_unreliability -> 0.3
+        end
 
       min(original_confidence * penalty, 0.5)
     else
@@ -194,11 +196,12 @@ defmodule Prismatic.Epistemic.IgnoranceModel do
       0.0
     else
       # Simple quality heuristic based on recency and completeness
-      quality_scores = Enum.map(evidence, fn ev ->
-        age_penalty = calculate_age_penalty(ev, timestamp)
-        completeness = if Map.has_key?(ev, :data) and not is_nil(ev.data), do: 1.0, else: 0.5
-        age_penalty * completeness
-      end)
+      quality_scores =
+        Enum.map(evidence, fn ev ->
+          age_penalty = calculate_age_penalty(ev, timestamp)
+          completeness = if Map.has_key?(ev, :data) and not is_nil(ev.data), do: 1.0, else: 0.5
+          age_penalty * completeness
+        end)
 
       Enum.sum(quality_scores) / length(quality_scores)
     end
@@ -210,11 +213,16 @@ defmodule Prismatic.Epistemic.IgnoranceModel do
     age_hours = DateTime.diff(current_time, evidence_time, :hour)
 
     cond do
-      age_hours <= 1 -> 1.0      # Fresh
-      age_hours <= 24 -> 0.9     # Recent
-      age_hours <= 168 -> 0.7    # This week
-      age_hours <= 720 -> 0.5    # This month
-      true -> 0.3               # Stale
+      # Fresh
+      age_hours <= 1 -> 1.0
+      # Recent
+      age_hours <= 24 -> 0.9
+      # This week
+      age_hours <= 168 -> 0.7
+      # This month
+      age_hours <= 720 -> 0.5
+      # Stale
+      true -> 0.3
     end
   end
 
@@ -246,17 +254,20 @@ defmodule Prismatic.Epistemic.IgnoranceModel do
     unreliable_indicators = ["unknown", "unverified", "test", "mock", "fake", "synthetic"]
 
     # More than 50% of sources are unreliable
-    unreliable_count = Enum.count(sources, fn source ->
-      source_str = to_string(source) |> String.downcase()
-      Enum.any?(unreliable_indicators, &String.contains?(source_str, &1))
-    end)
+    unreliable_count =
+      Enum.count(sources, fn source ->
+        source_str = to_string(source) |> String.downcase()
+        Enum.any?(unreliable_indicators, &String.contains?(source_str, &1))
+      end)
 
     if length(sources) == 0 do
-      true  # No sources is unreliable
+      # No sources is unreliable
+      true
     else
-      (unreliable_count / length(sources)) > 0.5
+      unreliable_count / length(sources) > 0.5
     end
   end
 
-  defp unreliable_sources?(_), do: true  # Non-list sources are unreliable
+  # Non-list sources are unreliable
+  defp unreliable_sources?(_), do: true
 end

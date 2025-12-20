@@ -132,7 +132,8 @@ defmodule PrismaticNabla.Core.BlackboardTest do
       test_pid = self()
       callback = fn entry -> send(test_pid, {:entry_received, entry}) end
 
-      {:ok, ref} = Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.0}, callback)
+      {:ok, ref} =
+        Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.0}, callback)
 
       assert is_reference(ref)
 
@@ -146,7 +147,8 @@ defmodule PrismaticNabla.Core.BlackboardTest do
       test_pid = self()
       callback = fn entry -> send(test_pid, {:entry_received, entry}) end
 
-      {:ok, _ref} = Blackboard.subscribe(bb, %{levels: [1, 2], types: :all, min_confidence: 0.0}, callback)
+      {:ok, _ref} =
+        Blackboard.subscribe(bb, %{levels: [1, 2], types: :all, min_confidence: 0.0}, callback)
 
       # Should receive this
       {:ok, _} = Blackboard.publish(bb, 1, :test, %{msg: "level1"})
@@ -165,7 +167,12 @@ defmodule PrismaticNabla.Core.BlackboardTest do
       test_pid = self()
       callback = fn entry -> send(test_pid, {:entry_received, entry}) end
 
-      {:ok, _ref} = Blackboard.subscribe(bb, %{levels: :all, types: [:observation], min_confidence: 0.0}, callback)
+      {:ok, _ref} =
+        Blackboard.subscribe(
+          bb,
+          %{levels: :all, types: [:observation], min_confidence: 0.0},
+          callback
+        )
 
       # Should receive observation
       {:ok, _} = Blackboard.publish(bb, 1, :observation, %{data: "obs"})
@@ -180,7 +187,8 @@ defmodule PrismaticNabla.Core.BlackboardTest do
       test_pid = self()
       callback = fn entry -> send(test_pid, {:entry_received, entry}) end
 
-      {:ok, _ref} = Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.7}, callback)
+      {:ok, _ref} =
+        Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.7}, callback)
 
       # Should receive high confidence
       {:ok, _} = Blackboard.publish(bb, 1, :test, %{}, confidence: 0.8)
@@ -194,7 +202,8 @@ defmodule PrismaticNabla.Core.BlackboardTest do
     test "handles callback errors gracefully", %{blackboard: bb} do
       callback = fn _entry -> raise "Intentional error" end
 
-      {:ok, _ref} = Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.0}, callback)
+      {:ok, _ref} =
+        Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.0}, callback)
 
       # Should not crash the GenServer
       {:ok, _} = Blackboard.publish(bb, 1, :test, %{})
@@ -210,7 +219,8 @@ defmodule PrismaticNabla.Core.BlackboardTest do
       test_pid = self()
       callback = fn entry -> send(test_pid, {:entry_received, entry}) end
 
-      {:ok, ref} = Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.0}, callback)
+      {:ok, ref} =
+        Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.0}, callback)
 
       # Receive before unsubscribe
       {:ok, _} = Blackboard.publish(bb, 1, :test, %{msg: "before"})
@@ -303,7 +313,8 @@ defmodule PrismaticNabla.Core.BlackboardTest do
 
     test "returns results sorted by timestamp descending", %{blackboard: bb} do
       {:ok, id1} = Blackboard.publish(bb, 1, :test, %{order: 1})
-      Process.sleep(10)  # Ensure different timestamps
+      # Ensure different timestamps
+      Process.sleep(10)
       {:ok, id2} = Blackboard.publish(bb, 1, :test, %{order: 2})
       Process.sleep(10)
       {:ok, id3} = Blackboard.publish(bb, 1, :test, %{order: 3})
@@ -392,7 +403,8 @@ defmodule PrismaticNabla.Core.BlackboardTest do
       test_pid = self()
       callback = fn entry -> send(test_pid, {:entry_received, entry}) end
 
-      {:ok, _ref} = Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.0}, callback)
+      {:ok, _ref} =
+        Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.0}, callback)
 
       :ok = Blackboard.clear(bb)
 
@@ -405,7 +417,11 @@ defmodule PrismaticNabla.Core.BlackboardTest do
   describe "stats/1" do
     test "returns comprehensive statistics", %{blackboard: bb} do
       test_pid = self()
-      {:ok, _} = Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.0}, fn _ -> :ok end)
+
+      {:ok, _} =
+        Blackboard.subscribe(bb, %{levels: :all, types: :all, min_confidence: 0.0}, fn _ ->
+          :ok
+        end)
 
       {:ok, _} = Blackboard.publish(bb, 1, :observation, %{})
       {:ok, _} = Blackboard.publish(bb, 1, :observation, %{})

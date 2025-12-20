@@ -125,20 +125,22 @@ defmodule PrismaticNabla.PrologBridgeTest do
     end
 
     test "asserts contradiction between two beliefs", %{bridge: bridge} do
-      assert {:ok, _updated_bridge} = PrologBridge.assert_contradiction(
-        bridge,
-        "belief_a",
-        "belief_b",
-        :high
-      )
+      assert {:ok, _updated_bridge} =
+               PrologBridge.assert_contradiction(
+                 bridge,
+                 "belief_a",
+                 "belief_b",
+                 :high
+               )
     end
 
     test "uses default severity if not specified", %{bridge: bridge} do
-      assert {:ok, _updated_bridge} = PrologBridge.assert_contradiction(
-        bridge,
-        "belief_x",
-        "belief_y"
-      )
+      assert {:ok, _updated_bridge} =
+               PrologBridge.assert_contradiction(
+                 bridge,
+                 "belief_x",
+                 "belief_y"
+               )
     end
   end
 
@@ -151,12 +153,13 @@ defmodule PrismaticNabla.PrologBridgeTest do
     @tag :skip
     # Skip: PrismaticLogicProlog.Term.normalize/1 doesn't handle {:list, ...} tuples yet
     test "asserts paradox structure", %{bridge: bridge} do
-      assert {:ok, _updated_bridge} = PrologBridge.assert_paradox(
-        bridge,
-        "paradox-1",
-        :liar,
-        ["belief_a", "belief_b"]
-      )
+      assert {:ok, _updated_bridge} =
+               PrologBridge.assert_paradox(
+                 bridge,
+                 "paradox-1",
+                 :liar,
+                 ["belief_a", "belief_b"]
+               )
     end
   end
 
@@ -260,56 +263,60 @@ defmodule PrismaticNabla.PrologBridgeTest do
     end
 
     test "Level 0 (Raw Perception) beliefs can be asserted", %{bridge: bridge} do
-      perception = make_belief(
-        "percept-1",
-        "sensor_reading_42",
-        0,
-        type: :factual,
-        confidence: 0.99,
-        metadata: %{source: :sensor}
-      )
+      perception =
+        make_belief(
+          "percept-1",
+          "sensor_reading_42",
+          0,
+          type: :factual,
+          confidence: 0.99,
+          metadata: %{source: :sensor}
+        )
 
       assert {:ok, _updated} = PrologBridge.assert_beliefs(bridge, [perception])
     end
 
     test "Level 1 (Belief Formation) beliefs can be asserted", %{bridge: bridge} do
-      belief = make_belief(
-        "formed-belief",
-        "interpreted_signal",
-        1,
-        type: :factual,
-        confidence: 0.88,
-        derived_from: ["percept-1"]
-      )
+      belief =
+        make_belief(
+          "formed-belief",
+          "interpreted_signal",
+          1,
+          type: :factual,
+          confidence: 0.88,
+          derived_from: ["percept-1"]
+        )
 
       assert {:ok, _updated} = PrologBridge.assert_beliefs(bridge, [belief])
     end
 
     test "Level 4 (Contradiction Detection) findings can be asserted", %{bridge: bridge} do
-      contradiction_belief = make_belief(
-        "contradiction-finding",
-        %{belief_a: "X", belief_b: "not_X", severity: :high},
-        4,
-        type: :factual,
-        confidence: 0.95
-      )
+      contradiction_belief =
+        make_belief(
+          "contradiction-finding",
+          %{belief_a: "X", belief_b: "not_X", severity: :high},
+          4,
+          type: :factual,
+          confidence: 0.95
+        )
 
       assert {:ok, _updated} = PrologBridge.assert_beliefs(bridge, [contradiction_belief])
     end
 
     test "Level 6 (Meta-Cognition) meta-beliefs can be asserted", %{bridge: bridge} do
-      meta_belief = make_belief(
-        "meta-assessment",
-        %{
-          about: "formed-belief",
-          assessment: "high_reliability",
-          reasoning: "multiple_sources_confirm"
-        },
-        6,
-        type: :meta,
-        confidence: 0.82,
-        metadata: %{is_meta: true}
-      )
+      meta_belief =
+        make_belief(
+          "meta-assessment",
+          %{
+            about: "formed-belief",
+            assessment: "high_reliability",
+            reasoning: "multiple_sources_confirm"
+          },
+          6,
+          type: :meta,
+          confidence: 0.82,
+          metadata: %{is_meta: true}
+        )
 
       assert {:ok, _updated} = PrologBridge.assert_beliefs(bridge, [meta_belief])
     end
@@ -317,12 +324,13 @@ defmodule PrismaticNabla.PrologBridgeTest do
     @tag :skip
     # Skip: PrismaticLogicProlog.Term.normalize/1 doesn't handle {:list, ...} tuples yet
     test "Level 7 (Paradox Mapping) paradoxes can be asserted", %{bridge: bridge} do
-      assert {:ok, _updated} = PrologBridge.assert_paradox(
-        bridge,
-        "liar-paradox-1",
-        :liar,
-        ["self-referential-statement"]
-      )
+      assert {:ok, _updated} =
+               PrologBridge.assert_paradox(
+                 bridge,
+                 "liar-paradox-1",
+                 :liar,
+                 ["self-referential-statement"]
+               )
     end
   end
 
@@ -338,10 +346,12 @@ defmodule PrismaticNabla.PrologBridgeTest do
     end
 
     test "handles map content", %{bridge: bridge} do
-      belief = make_simple_belief(
-        "map-content",
-        %{subject: "entity", predicate: "has_property", object: "value"}
-      )
+      belief =
+        make_simple_belief(
+          "map-content",
+          %{subject: "entity", predicate: "has_property", object: "value"}
+        )
+
       assert {:ok, _} = PrologBridge.assert_beliefs(bridge, [belief])
     end
 
@@ -357,9 +367,10 @@ defmodule PrismaticNabla.PrologBridgeTest do
       {:ok, bridge} = PrologBridge.init([])
 
       # Assertions should still work (stored for later)
-      {:ok, bridge} = PrologBridge.assert_beliefs(bridge, [
-        make_simple_belief("offline-belief", "stored_for_later")
-      ])
+      {:ok, bridge} =
+        PrologBridge.assert_beliefs(bridge, [
+          make_simple_belief("offline-belief", "stored_for_later")
+        ])
 
       # Belief should be tracked
       assert MapSet.member?(bridge.asserted_beliefs, "offline-belief")
@@ -383,10 +394,13 @@ defmodule PrismaticNabla.PrologBridgeTest do
 
   describe "metadata handling" do
     test "preserves custom metadata" do
-      {:ok, bridge} = PrologBridge.init([metadata: %{
-        session_id: "test-session",
-        created_by: :unit_test
-      }])
+      {:ok, bridge} =
+        PrologBridge.init(
+          metadata: %{
+            session_id: "test-session",
+            created_by: :unit_test
+          }
+        )
 
       assert bridge.metadata.session_id == "test-session"
       assert bridge.metadata.created_by == :unit_test

@@ -153,7 +153,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
     GenServer.call(server, :summary)
   end
 
-  @spec export(GenServer.server(), export_format(), keyword()) :: {:ok, String.t() | map()} | {:error, term()}
+  @spec export(GenServer.server(), export_format(), keyword()) ::
+          {:ok, String.t() | map()} | {:error, term()}
   def export(server \\ __MODULE__, format, opts \\ []) do
     GenServer.call(server, {:export, format, opts})
   end
@@ -176,7 +177,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
     GenServer.call(server, {:get_statistics, metric_name, opts})
   end
 
-  @spec set_alert_threshold(GenServer.server(), atom(), alert_condition(), number(), String.t()) :: :ok
+  @spec set_alert_threshold(GenServer.server(), atom(), alert_condition(), number(), String.t()) ::
+          :ok
   def set_alert_threshold(server \\ __MODULE__, metric_name, condition, value, message) do
     GenServer.call(server, {:set_alert_threshold, metric_name, condition, value, message})
   end
@@ -245,10 +247,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
       )
     end
 
-    updated_state = %{state |
-      metrics: updated_metrics,
-      aggregations: updated_aggregations
-    }
+    updated_state = %{state | metrics: updated_metrics, aggregations: updated_aggregations}
 
     {:noreply, updated_state}
   end
@@ -271,14 +270,15 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
 
   @impl true
   def handle_call({:export, format, opts}, _from, state) do
-    result = case format do
-      :prometheus -> export_prometheus_format(state.metrics, opts)
-      :graphite -> export_graphite_format(state.metrics, opts)
-      :json -> export_json_format(state, opts)
-      :csv -> export_csv_format(state.metrics, opts)
-      :influxdb -> export_influxdb_format(state.metrics, opts)
-      _ -> {:error, {:unsupported_format, format}}
-    end
+    result =
+      case format do
+        :prometheus -> export_prometheus_format(state.metrics, opts)
+        :graphite -> export_graphite_format(state.metrics, opts)
+        :json -> export_json_format(state, opts)
+        :csv -> export_csv_format(state.metrics, opts)
+        :influxdb -> export_influxdb_format(state.metrics, opts)
+        _ -> {:error, {:unsupported_format, format}}
+      end
 
     {:reply, result, state}
   end
@@ -288,10 +288,11 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
     limit = Keyword.get(opts, :limit, 100)
     since = Keyword.get(opts, :since)
 
-    history = state.metrics
-    |> Enum.filter(&(&1.name == metric_name))
-    |> filter_by_timestamp(since)
-    |> Enum.take(limit)
+    history =
+      state.metrics
+      |> Enum.filter(&(&1.name == metric_name))
+      |> filter_by_timestamp(since)
+      |> Enum.take(limit)
 
     {:reply, history, state}
   end
@@ -301,7 +302,9 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
     window = Keyword.get(opts, :window, :last_hour)
 
     case Map.get(state.aggregations, metric_name) do
-      nil -> {:reply, {:error, :metric_not_found}, state}
+      nil ->
+        {:reply, {:error, :metric_not_found}, state}
+
       aggregations ->
         case Map.get(aggregations, window) do
           nil -> {:reply, {:error, :window_not_found}, state}
@@ -335,10 +338,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
 
   @impl true
   def handle_call(:clear_metrics, _from, state) do
-    updated_state = %{state |
-      metrics: [],
-      aggregations: %{}
-    }
+    updated_state = %{state | metrics: [], aggregations: %{}}
 
     Logger.info("Cleared all 3NL metrics")
     {:reply, :ok, updated_state}
@@ -420,6 +420,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
   end
 
   defp calculate_statistics(metrics) when length(metrics) == 0, do: %{}
+
   defp calculate_statistics(metrics) do
     values = Enum.map(metrics, & &1.value)
     sorted_values = Enum.sort(values)
@@ -435,12 +436,14 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
       p95: calculate_percentile(sorted_values, 95),
       p99: calculate_percentile(sorted_values, 99),
       stddev: calculate_stddev(values),
-      raw_values: Enum.take(metrics, 100), # Keep last 100 for detailed analysis
+      # Keep last 100 for detailed analysis
+      raw_values: Enum.take(metrics, 100),
       last_updated: DateTime.utc_now()
     }
   end
 
   defp calculate_median([]), do: 0
+
   defp calculate_median(sorted_values) do
     count = length(sorted_values)
     middle = div(count, 2)
@@ -453,6 +456,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
   end
 
   defp calculate_percentile([], _), do: 0
+
   defp calculate_percentile(sorted_values, percentile) do
     count = length(sorted_values)
     index = trunc(count * percentile / 100) - 1
@@ -461,13 +465,18 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
   end
 
   defp calculate_stddev(values) when length(values) <= 1, do: 0
+
   defp calculate_stddev(values) do
     mean = Enum.sum(values) / length(values)
-    variance = Enum.reduce(values, 0, fn x, acc -> acc + :math.pow(x - mean, 2) end) / length(values)
+
+    variance =
+      Enum.reduce(values, 0, fn x, acc -> acc + :math.pow(x - mean, 2) end) / length(values)
+
     :math.sqrt(variance)
   end
 
   defp filter_by_timestamp(metrics, nil), do: metrics
+
   defp filter_by_timestamp(metrics, since) do
     Enum.filter(metrics, fn metric ->
       DateTime.compare(metric.timestamp, since) != :lt
@@ -477,9 +486,10 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
   defp perform_cleanup(state) do
     cutoff_time = DateTime.add(DateTime.utc_now(), -state.config.retention_hours * 3600, :second)
 
-    filtered_metrics = Enum.filter(state.metrics, fn metric ->
-      DateTime.compare(metric.timestamp, cutoff_time) != :lt
-    end)
+    filtered_metrics =
+      Enum.filter(state.metrics, fn metric ->
+        DateTime.compare(metric.timestamp, cutoff_time) != :lt
+      end)
 
     cleanup_count = length(state.metrics) - length(filtered_metrics)
 
@@ -487,10 +497,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
       Logger.debug("Cleaned up #{cleanup_count} old metrics")
     end
 
-    %{state |
-      metrics: filtered_metrics,
-      last_cleanup: DateTime.utc_now()
-    }
+    %{state | metrics: filtered_metrics, last_cleanup: DateTime.utc_now()}
   end
 
   defp check_all_alerts(metrics, alert_thresholds) do
@@ -504,19 +511,22 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
   end
 
   defp check_single_alert(metrics, alert) do
-    recent_metrics = metrics
-    |> Enum.filter(&(&1.name == alert.metric))
-    |> Enum.take(10)
+    recent_metrics =
+      metrics
+      |> Enum.filter(&(&1.name == alert.metric))
+      |> Enum.take(10)
 
     case recent_metrics do
       [] ->
         %{metric: alert.metric, triggered: false, reason: "no_data"}
+
       [latest | _] ->
-        triggered = case alert.condition do
-          :above -> latest.value > alert.value
-          :below -> latest.value < alert.value
-          :equals -> latest.value == alert.value
-        end
+        triggered =
+          case alert.condition do
+            :above -> latest.value > alert.value
+            :below -> latest.value < alert.value
+            :equals -> latest.value == alert.value
+          end
 
         %{
           metric: alert.metric,
@@ -535,18 +545,20 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
   defp export_prometheus_format(metrics, opts) do
     recent_metrics = Keyword.get(opts, :limit, 1000)
 
-    lines = metrics
-    |> Enum.take(recent_metrics)
-    |> Enum.map(&format_prometheus_metric/1)
-    |> Enum.join("\n")
+    lines =
+      metrics
+      |> Enum.take(recent_metrics)
+      |> Enum.map(&format_prometheus_metric/1)
+      |> Enum.join("\n")
 
     {:ok, lines}
   end
 
   defp format_prometheus_metric(metric) do
-    tags_str = metric.tags
-    |> Enum.map(fn {k, v} -> "#{k}=\"#{escape_prometheus_value(v)}\"" end)
-    |> Enum.join(",")
+    tags_str =
+      metric.tags
+      |> Enum.map(fn {k, v} -> "#{k}=\"#{escape_prometheus_value(v)}\"" end)
+      |> Enum.join(",")
 
     tags_part = if tags_str == "", do: "", else: "{#{tags_str}}"
 
@@ -559,23 +571,26 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
     |> String.replace("\"", "\\\"")
     |> String.replace("\n", "\\n")
   end
+
   defp escape_prometheus_value(value), do: to_string(value)
 
   defp export_graphite_format(metrics, opts) do
     recent_metrics = Keyword.get(opts, :limit, 1000)
     prefix = Keyword.get(opts, :prefix, "meta_evolution")
 
-    lines = metrics
-    |> Enum.take(recent_metrics)
-    |> Enum.map(&format_graphite_metric(&1, prefix))
-    |> Enum.join("\n")
+    lines =
+      metrics
+      |> Enum.take(recent_metrics)
+      |> Enum.map(&format_graphite_metric(&1, prefix))
+      |> Enum.join("\n")
 
     {:ok, lines}
   end
 
   defp format_graphite_metric(metric, prefix) do
-    path_parts = [prefix, Atom.to_string(metric.name)]
-    |> Enum.concat(format_graphite_tags(metric.tags))
+    path_parts =
+      [prefix, Atom.to_string(metric.name)]
+      |> Enum.concat(format_graphite_tags(metric.tags))
 
     path = Enum.join(path_parts, ".")
     timestamp = DateTime.to_unix(metric.timestamp)
@@ -600,17 +615,19 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
       recent_metrics: Enum.take(state.metrics, 100)
     }
 
-    data = if include_aggregations do
-      Map.put(data, :aggregations, state.aggregations)
-    else
-      data
-    end
+    data =
+      if include_aggregations do
+        Map.put(data, :aggregations, state.aggregations)
+      else
+        data
+      end
 
-    data = if include_history do
-      Map.put(data, :all_metrics, state.metrics)
-    else
-      data
-    end
+    data =
+      if include_history do
+        Map.put(data, :all_metrics, state.metrics)
+      else
+        data
+      end
 
     {:ok, data}
   end
@@ -619,25 +636,28 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
     limit = Keyword.get(opts, :limit, 1000)
     specific_metrics = Keyword.get(opts, :metrics, [])
 
-    filtered_metrics = if specific_metrics != [] do
-      Enum.filter(metrics, fn m -> m.name in specific_metrics end)
-    else
-      metrics
-    end
+    filtered_metrics =
+      if specific_metrics != [] do
+        Enum.filter(metrics, fn m -> m.name in specific_metrics end)
+      else
+        metrics
+      end
 
-    csv_data = filtered_metrics
-    |> Enum.take(limit)
-    |> Enum.map(&format_csv_row/1)
-    |> Enum.join("\n")
+    csv_data =
+      filtered_metrics
+      |> Enum.take(limit)
+      |> Enum.map(&format_csv_row/1)
+      |> Enum.join("\n")
 
     header = "timestamp,metric_name,value,tags"
     {:ok, header <> "\n" <> csv_data}
   end
 
   defp format_csv_row(metric) do
-    tags_str = metric.tags
-    |> Enum.map(fn {k, v} -> "#{k}:#{v}" end)
-    |> Enum.join(";")
+    tags_str =
+      metric.tags
+      |> Enum.map(fn {k, v} -> "#{k}:#{v}" end)
+      |> Enum.join(";")
 
     "#{DateTime.to_iso8601(metric.timestamp)},#{metric.name},#{metric.value},\"#{tags_str}\""
   end
@@ -646,18 +666,20 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
     limit = Keyword.get(opts, :limit, 1000)
     measurement = Keyword.get(opts, :measurement, "meta_evolution")
 
-    lines = metrics
-    |> Enum.take(limit)
-    |> Enum.map(&format_influxdb_metric(&1, measurement))
-    |> Enum.join("\n")
+    lines =
+      metrics
+      |> Enum.take(limit)
+      |> Enum.map(&format_influxdb_metric(&1, measurement))
+      |> Enum.join("\n")
 
     {:ok, lines}
   end
 
   defp format_influxdb_metric(metric, measurement) do
-    tags_str = metric.tags
-    |> Enum.map(fn {k, v} -> "#{k}=#{escape_influxdb_value(v)}" end)
-    |> Enum.join(",")
+    tags_str =
+      metric.tags
+      |> Enum.map(fn {k, v} -> "#{k}=#{escape_influxdb_value(v)}" end)
+      |> Enum.join(",")
 
     tags_part = if tags_str == "", do: "", else: ",#{tags_str}"
     timestamp = DateTime.to_unix(metric.timestamp, :nanosecond)
@@ -672,5 +694,6 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
       value
     end
   end
+
   defp escape_influxdb_value(value), do: to_string(value)
 end

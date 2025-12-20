@@ -447,7 +447,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
       _table ->
         case :ets.lookup(@metrics_ets_table, :latencies) do
-          [{:latencies, latencies}] when is_list(latencies) and length(latencies) > 0 ->
+          [{:latencies, [_ | _] = latencies}] ->
             sorted = Enum.sort(latencies)
             len = length(sorted)
 

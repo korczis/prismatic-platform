@@ -114,7 +114,14 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
 
   @type party :: %{
           name: String.t(),
-          role: :plaintiff | :defendant | :appellant | :respondent | :third_party | :creditor | :debtor,
+          role:
+            :plaintiff
+            | :defendant
+            | :appellant
+            | :respondent
+            | :third_party
+            | :creditor
+            | :debtor,
           party_type: :individual | :company | :government | :other,
           identifier: String.t() | nil,
           represented_by: String.t() | nil
@@ -353,7 +360,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
   def get_legal_history(entity_identifier, opts \\ []) do
     jurisdiction = Keyword.get(opts, :jurisdiction, "cz")
 
-    with {:ok, cases} <- search_by_party(entity_identifier, jurisdiction: jurisdiction, limit: 100) do
+    with {:ok, cases} <-
+           search_by_party(entity_identifier, jurisdiction: jurisdiction, limit: 100) do
       history = %{
         entity_identifier: entity_identifier,
         jurisdiction: jurisdiction,
@@ -512,7 +520,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
         amount_disputed: nil,
         documents: [],
         appeals: [],
-        source_url: "#{@infosoud_base}/InfoSoud/public/searchVec.do?spzn=#{URI.encode(case_number)}"
+        source_url:
+          "#{@infosoud_base}/InfoSoud/public/searchVec.do?spzn=#{URI.encode(case_number)}"
       }
     else
       nil
@@ -521,12 +530,15 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
 
   defp parse_czech_case_detail(body, case_number, court) when is_binary(body) do
     # Parse detailed case page
-    subject = extract_pattern(body, ~r/předmět[^:]*:\s*([^<]+)/i) ||
-              extract_pattern(body, ~r/věc[^:]*:\s*([^<]+)/i)
+    subject =
+      extract_pattern(body, ~r/předmět[^:]*:\s*([^<]+)/i) ||
+        extract_pattern(body, ~r/věc[^:]*:\s*([^<]+)/i)
 
     status_text = extract_pattern(body, ~r/stav[^:]*:\s*([^<]+)/i)
     filing_date = extract_date_pattern(body, ~r/datum\s+zah[^:]*:\s*(\d{1,2}\.\d{1,2}\.\d{4})/i)
-    decision_date = extract_date_pattern(body, ~r/datum\s+rozh[^:]*:\s*(\d{1,2}\.\d{1,2}\.\d{4})/i)
+
+    decision_date =
+      extract_date_pattern(body, ~r/datum\s+rozh[^:]*:\s*(\d{1,2}\.\d{1,2}\.\d{4})/i)
 
     # Extract parties
     parties = extract_parties(body)
@@ -563,27 +575,37 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
     parties =
       case Regex.run(plaintiff_pattern, body, capture: :all_but_first) do
         [name] ->
-          [%{
-            name: String.trim(name),
-            role: :plaintiff,
-            party_type: determine_party_type(name),
-            identifier: nil,
-            represented_by: nil
-          } | parties]
-        _ -> parties
+          [
+            %{
+              name: String.trim(name),
+              role: :plaintiff,
+              party_type: determine_party_type(name),
+              identifier: nil,
+              represented_by: nil
+            }
+            | parties
+          ]
+
+        _ ->
+          parties
       end
 
     parties =
       case Regex.run(defendant_pattern, body, capture: :all_but_first) do
         [name] ->
-          [%{
-            name: String.trim(name),
-            role: :defendant,
-            party_type: determine_party_type(name),
-            identifier: nil,
-            represented_by: nil
-          } | parties]
-        _ -> parties
+          [
+            %{
+              name: String.trim(name),
+              role: :defendant,
+              party_type: determine_party_type(name),
+              identifier: nil,
+              represented_by: nil
+            }
+            | parties
+          ]
+
+        _ ->
+          parties
       end
 
     parties
@@ -664,14 +686,16 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
     case Regex.run(~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/, date_str) do
       [_, d, m, y] ->
         case Date.new(
-          String.to_integer(y),
-          String.to_integer(m),
-          String.to_integer(d)
-        ) do
+               String.to_integer(y),
+               String.to_integer(m),
+               String.to_integer(d)
+             ) do
           {:ok, date} -> date
           _ -> nil
         end
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -697,8 +721,10 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
   end
 
   defp parse_status(nil), do: :unknown
+
   defp parse_status(status_text) do
     text = String.downcase(status_text || "")
+
     cond do
       String.contains?(text, "probih") or String.contains?(text, "pending") -> :pending
       String.contains?(text, "skonc") or String.contains?(text, "decided") -> :decided
@@ -722,6 +748,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
 
   defp determine_outcome(body) do
     text = String.downcase(body || "")
+
     cond do
       String.contains?(text, "vyhoveno") or String.contains?(text, "won") -> :won
       String.contains?(text, "zamitnuto") or String.contains?(text, "dismissed") -> :lost
@@ -766,7 +793,10 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
   defp add_appeal_events(timeline, appeals) do
     Enum.reduce(appeals, timeline, fn appeal, acc ->
       if appeal.appeal_date do
-        [%{date: appeal.appeal_date, event: "Appeal to #{appeal.appeal_court}", type: :appeal} | acc]
+        [
+          %{date: appeal.appeal_date, event: "Appeal to #{appeal.appeal_court}", type: :appeal}
+          | acc
+        ]
       else
         acc
       end

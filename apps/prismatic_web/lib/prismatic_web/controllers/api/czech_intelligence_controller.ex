@@ -763,12 +763,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   defp find_related_by_type(_ico, registry, rel_type, _depth) do
     # In production, this would query the actual registry
     # For now, return structured placeholder data
-    %{
-      registry: registry,
-      relationship_type: rel_type,
-      entities: []
-    }
-    |> format_related_entities()
+    format_related_entities(%{registry: registry, relationship_type: rel_type, entities: []})
   end
 
   defp format_related_entities(%{entities: entities} = _result) do
@@ -800,7 +795,9 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     # Adjust based on recency
     recency_factor =
       case Map.get(entity, :relationship_end_date) do
-        nil -> 1.0
+        nil ->
+          1.0
+
         end_date ->
           days_since = Date.diff(Date.utc_today(), end_date)
           max(0.5, 1.0 - days_since / 3650)
@@ -1071,8 +1068,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   defp count_total_results(results) do
     # Count actual results with valid data
-    results
-    |> Enum.count(fn result ->
+    Enum.count(results, fn result ->
       Map.get(result, :data) != nil or
         (Map.get(result, :title) != nil and Map.get(result, :url) != nil)
     end)
@@ -1158,8 +1154,6 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
             # Use cache if less than 5 minutes old
             if DateTime.diff(DateTime.utc_now(), timestamp) < 300 do
               metrics
-            else
-              nil
             end
 
           _ ->
@@ -1228,11 +1222,9 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     # Generate hourly volume data
     hours = ceil(DateTime.diff(end_time, start_time, :second) / 3600)
 
-    0..(hours - 1)
-    |> Enum.map(fn hour_offset ->
+    Map.new(0..(hours - 1), fn hour_offset ->
       hour = DateTime.add(start_time, hour_offset * 3600, :second)
       hour_key = Calendar.strftime(hour, "%Y-%m-%d %H:00")
-
       # Simulate volume with business hours pattern
       base_volume = 40
       hour_of_day = hour.hour
@@ -1247,7 +1239,6 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       volume = round(base_volume * volume_multiplier * (0.8 + :rand.uniform() * 0.4))
       {hour_key, volume}
     end)
-    |> Map.new()
   end
 
   defp find_peak_hour(hourly_volumes) do

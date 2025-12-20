@@ -18,18 +18,25 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
   """
 
   use GenServer
-  require Logger
 
   alias Phoenix.PubSub
 
+  require Logger
+
   # Monitoring configuration
-  @check_interval 30_000  # 30 seconds
-  @alert_cooldown 300_000  # 5 minutes between alerts
+  # 30 seconds
+  @check_interval 30_000
+  # 5 minutes between alerts
+  @alert_cooldown 300_000
   @risk_thresholds %{
-    phantom_vet_incidents: 5,  # Max incidents per hour
-    cr_service_downtime: 600,  # Max 10 minutes downtime
-    test_failures: 3,  # Max test failures in sequence
-    coverage_drop: 5.0  # Max 5% coverage drop
+    # Max incidents per hour
+    phantom_vet_incidents: 5,
+    # Max 10 minutes downtime
+    cr_service_downtime: 600,
+    # Max test failures in sequence
+    test_failures: 3,
+    # Max 5% coverage drop
+    coverage_drop: 5.0
   }
 
   defstruct [
@@ -123,15 +130,18 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
       severity: determine_incident_severity(vet_id)
     }
 
-    updated_incidents = [incident | state.phantom_vet_incidents]
-    |> limit_incidents_history(hours: 1)
+    updated_incidents = limit_incidents_history([incident | state.phantom_vet_incidents], hours: 1)
 
     # Check if threshold is exceeded
     if length(updated_incidents) >= @risk_thresholds.phantom_vet_incidents do
-      maybe_send_alert(:phantom_vet_threshold_exceeded, %{
-        incidents_count: length(updated_incidents),
-        recent_incidents: Enum.take(updated_incidents, 5)
-      }, state)
+      maybe_send_alert(
+        :phantom_vet_threshold_exceeded,
+        %{
+          incidents_count: length(updated_incidents),
+          recent_incidents: Enum.take(updated_incidents, 5)
+        },
+        state
+      )
     end
 
     new_state = %{state | phantom_vet_incidents: updated_incidents}
@@ -151,21 +161,30 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
 
     # Alert on status changes
     if previous_status != status and previous_status != :unknown do
-      maybe_send_alert(:cr_service_status_change, %{
-        previous: previous_status,
-        current: status,
-        details: details
-      }, state)
+      maybe_send_alert(
+        :cr_service_status_change,
+        %{
+          previous: previous_status,
+          current: status,
+          details: details
+        },
+        state
+      )
     end
 
     # Check for prolonged downtime
     if status in [:unavailable, :degraded] do
       downtime = calculate_downtime(state.cr_service_status, timestamp)
+
       if downtime > @risk_thresholds.cr_service_downtime do
-        maybe_send_alert(:cr_service_prolonged_downtime, %{
-          downtime_seconds: downtime,
-          status: status
-        }, state)
+        maybe_send_alert(
+          :cr_service_prolonged_downtime,
+          %{
+            downtime_seconds: downtime,
+            status: status
+          },
+          state
+        )
       end
     end
 
@@ -184,22 +203,28 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
       duration: results.duration || 0
     }
 
-    updated_runs = [test_run | state.test_stability_metrics.recent_runs]
-    |> Enum.take(50)  # Keep last 50 runs
+    updated_runs = Enum.take([test_run | state.test_stability_metrics.recent_runs], 50)
+
+    # Keep last 50 runs
 
     # Update failure streak
-    failure_streak = if test_run.failed > 0 do
-      state.test_stability_metrics.failure_streak + 1
-    else
-      0
-    end
+    failure_streak =
+      if test_run.failed > 0 do
+        state.test_stability_metrics.failure_streak + 1
+      else
+        0
+      end
 
     # Alert on consecutive failures
     if failure_streak >= @risk_thresholds.test_failures do
-      maybe_send_alert(:test_suite_instability, %{
-        failure_streak: failure_streak,
-        recent_run: test_run
-      }, state)
+      maybe_send_alert(
+        :test_suite_instability,
+        %{
+          failure_streak: failure_streak,
+          recent_run: test_run
+        },
+        state
+      )
     end
 
     updated_metrics = %{
@@ -219,8 +244,9 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
       test_count: test_count
     }
 
-    updated_history = [coverage_entry | state.coverage_history]
-    |> Enum.take(100)  # Keep last 100 coverage reports
+    updated_history = Enum.take([coverage_entry | state.coverage_history], 100)
+
+    # Keep last 100 coverage reports
 
     # Check for significant coverage drop
     if length(state.coverage_history) > 0 do
@@ -228,11 +254,15 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
       drop = previous_coverage - coverage_percent
 
       if drop > @risk_thresholds.coverage_drop do
-        maybe_send_alert(:coverage_regression, %{
-          previous: previous_coverage,
-          current: coverage_percent,
-          drop: drop
-        }, state)
+        maybe_send_alert(
+          :coverage_regression,
+          %{
+            previous: previous_coverage,
+            current: coverage_percent,
+            drop: drop
+          },
+          state
+        )
       end
     end
 
@@ -290,6 +320,7 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     case cr_status.status do
       status when status in [:unavailable, :degraded] ->
         DateTime.diff(current_time, cr_status.timestamp, :second)
+
       _ ->
         0
     end
@@ -305,8 +336,9 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     last_alert = Map.get(state.last_alerts, alert_type)
     now = DateTime.utc_now()
 
-    should_send = is_nil(last_alert) or
-      DateTime.diff(now, last_alert, :millisecond) > @alert_cooldown
+    should_send =
+      is_nil(last_alert) or
+        DateTime.diff(now, last_alert, :millisecond) > @alert_cooldown
 
     if should_send do
       send_alert(alert_type, data)
@@ -337,12 +369,13 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
   end
 
   defp log_alert(alert) do
-    level = case alert.severity do
-      :critical -> :error
-      :high -> :warning
-      :medium -> :info
-      :low -> :debug
-    end
+    level =
+      case alert.severity do
+        :critical -> :error
+        :high -> :warning
+        :medium -> :info
+        :low -> :debug
+      end
 
     Logger.log(level, "Production Alert: #{alert.type} - #{inspect(alert.data)}")
   end
@@ -397,14 +430,15 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
 
   defp calculate_recent_test_success_rate(state) do
     recent_runs = Enum.take(state.test_stability_metrics.recent_runs, 10)
+
     if length(recent_runs) > 0 do
-      avg_success = recent_runs
-      |> Enum.map(& &1.success_rate)
-      |> Enum.sum()
-      |> div(length(recent_runs))
+      avg_success =
+        recent_runs
+        |> Enum.map(& &1.success_rate)
+        |> Enum.sum()
+        |> div(length(recent_runs))
+
       avg_success
-    else
-      nil
     end
   end
 
@@ -419,11 +453,13 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     case state.coverage_history do
       [current, previous | _] ->
         diff = current.coverage_percent - previous.coverage_percent
+
         cond do
           diff > 1.0 -> :improving
           diff < -1.0 -> :declining
           true -> :stable
         end
+
       _ ->
         :unknown
     end
@@ -432,23 +468,26 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
   defp determine_overall_health(state) do
     issues = []
 
-    issues = if length(state.phantom_vet_incidents) >= @risk_thresholds.phantom_vet_incidents do
-      [:phantom_vet_incidents | issues]
-    else
-      issues
-    end
+    issues =
+      if length(state.phantom_vet_incidents) >= @risk_thresholds.phantom_vet_incidents do
+        [:phantom_vet_incidents | issues]
+      else
+        issues
+      end
 
-    issues = if state.cr_service_status.status in [:unavailable, :degraded] do
-      [:commercial_register | issues]
-    else
-      issues
-    end
+    issues =
+      if state.cr_service_status.status in [:unavailable, :degraded] do
+        [:commercial_register | issues]
+      else
+        issues
+      end
 
-    issues = if state.test_stability_metrics.failure_streak >= @risk_thresholds.test_failures do
-      [:test_instability | issues]
-    else
-      issues
-    end
+    issues =
+      if state.test_stability_metrics.failure_streak >= @risk_thresholds.test_failures do
+        [:test_instability | issues]
+      else
+        issues
+      end
 
     case length(issues) do
       0 -> :healthy

@@ -88,7 +88,11 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
   @type society_result :: %{
           decision: :approve | :reject | :no_consensus,
           confidence: float(),
-          votes: %{approve: non_neg_integer(), reject: non_neg_integer(), abstain: non_neg_integer()},
+          votes: %{
+            approve: non_neg_integer(),
+            reject: non_neg_integer(),
+            abstain: non_neg_integer()
+          },
           quorum_met: boolean(),
           threshold_met: boolean(),
           agent_votes: [agent_vote()],
@@ -137,10 +141,11 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
     decision_threshold = Keyword.get(opts, :decision_threshold)
     iterations = Keyword.get(opts, :iterations, @default_iterations)
 
-    agents = case Keyword.get(opts, :agents, @default_agents) do
-      n when is_integer(n) -> generate_agent_ids(society_id, n)
-      list when is_list(list) -> list
-    end
+    agents =
+      case Keyword.get(opts, :agents, @default_agents) do
+        n when is_integer(n) -> generate_agent_ids(society_id, n)
+        list when is_list(list) -> list
+      end
 
     start_time = System.monotonic_time(:millisecond)
 
@@ -176,21 +181,25 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
          society_id
        ) do
     # Each agent runs simulation and votes
-    agent_tasks = for agent_id <- agents do
-      Task.async(fn ->
-        run_agent_simulation(agent_id, simulation_fn, params, iterations, decision_threshold)
-      end)
-    end
+    agent_tasks =
+      for agent_id <- agents do
+        Task.async(fn ->
+          run_agent_simulation(agent_id, simulation_fn, params, iterations, decision_threshold)
+        end)
+      end
 
     # Collect votes
-    agent_votes = Task.yield_many(agent_tasks, 60_000)
-    |> Enum.map(fn
-      {_task, {:ok, vote}} -> vote
-      {task, nil} ->
-        Task.shutdown(task, :brutal_kill)
-        nil
-    end)
-    |> Enum.reject(&is_nil/1)
+    agent_votes =
+      Task.yield_many(agent_tasks, 60_000)
+      |> Enum.map(fn
+        {_task, {:ok, vote}} ->
+          vote
+
+        {task, nil} ->
+          Task.shutdown(task, :brutal_kill)
+          nil
+      end)
+      |> Enum.reject(&is_nil/1)
 
     end_time = System.monotonic_time(:millisecond)
 
@@ -198,16 +207,19 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
       {:error, :no_agents_responded}
     else
       # Compute consensus
-      result = compute_consensus(
-        agent_votes,
-        voting_mechanism,
-        quorum,
-        decision_threshold,
-        length(agents),
-        end_time - start_time
-      )
+      result =
+        compute_consensus(
+          agent_votes,
+          voting_mechanism,
+          quorum,
+          decision_threshold,
+          length(agents),
+          end_time - start_time
+        )
 
-      Logger.info("Society #{society_id} simulation complete: #{result.decision}, confidence=#{result.confidence}")
+      Logger.info(
+        "Society #{society_id} simulation complete: #{result.decision}, confidence=#{result.confidence}"
+      )
 
       {:ok, result}
     end
@@ -218,7 +230,8 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
   @doc """
   Creates a deliberation session for discussing simulation results.
   """
-  @spec create_deliberation(String.t(), [agent_vote()], keyword()) :: {:ok, map()} | {:error, term()}
+  @spec create_deliberation(String.t(), [agent_vote()], keyword()) ::
+          {:ok, map()} | {:error, term()}
   def create_deliberation(society_id, agent_votes, opts \\ []) do
     deliberation = %{
       id: generate_deliberation_id(),
@@ -247,8 +260,9 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    updated = %{deliberation |
-      discussion_points: deliberation.discussion_points ++ [discussion_point]
+    updated = %{
+      deliberation
+      | discussion_points: deliberation.discussion_points ++ [discussion_point]
     }
 
     {:ok, updated}
@@ -267,10 +281,7 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
       finalized_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    updated = %{deliberation |
-      status: :finalized,
-      summary: summary
-    }
+    updated = %{deliberation | status: :finalized, summary: summary}
 
     broadcast_event(:deliberation_finalized, updated)
 
@@ -318,12 +329,13 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
 
   defp run_agent_simulation(agent_id, simulation_fn, params, iterations, decision_threshold) do
     # Run Monte Carlo simulation
-    {:ok, mc_result} = MonteCarlo.simulate(
-      simulation_fn,
-      params,
-      iterations: iterations,
-      seed: :rand.uniform(1_000_000_000)
-    )
+    {:ok, mc_result} =
+      MonteCarlo.simulate(
+        simulation_fn,
+        params,
+        iterations: iterations,
+        seed: :rand.uniform(1_000_000_000)
+      )
 
     # Agent decides based on simulation results
     {vote, confidence, reasoning} = agent_decide(mc_result, decision_threshold, agent_id)
@@ -346,9 +358,12 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
 
     cond do
       risk_ratio > 0.5 ->
-        {:reject, 0.8, "Agent #{agent_id}: High risk-to-return ratio (#{Float.round(risk_ratio, 2)})"}
+        {:reject, 0.8,
+         "Agent #{agent_id}: High risk-to-return ratio (#{Float.round(risk_ratio, 2)})"}
+
       risk_ratio > 0.3 ->
         {:abstain, 0.5, "Agent #{agent_id}: Moderate risk, uncertain decision"}
+
       true ->
         {:approve, 0.7, "Agent #{agent_id}: Acceptable risk profile"}
     end
@@ -360,11 +375,16 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
 
     cond do
       ci_lower >= threshold ->
-        {:approve, 0.9, "Agent #{agent_id}: 95% CI lower bound (#{Float.round(ci_lower, 4)}) exceeds threshold"}
+        {:approve, 0.9,
+         "Agent #{agent_id}: 95% CI lower bound (#{Float.round(ci_lower, 4)}) exceeds threshold"}
+
       mean >= threshold ->
-        {:approve, 0.7, "Agent #{agent_id}: Mean (#{Float.round(mean, 4)}) exceeds threshold, but with uncertainty"}
+        {:approve, 0.7,
+         "Agent #{agent_id}: Mean (#{Float.round(mean, 4)}) exceeds threshold, but with uncertainty"}
+
       mean >= threshold * 0.95 ->
         {:abstain, 0.5, "Agent #{agent_id}: Close to threshold, uncertain"}
+
       true ->
         {:reject, 0.8, "Agent #{agent_id}: Mean (#{Float.round(mean, 4)}) below threshold"}
     end
@@ -374,32 +394,46 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
   # Private - Consensus Computation
   # ===========================================================================
 
-  defp compute_consensus(agent_votes, voting_mechanism, quorum, decision_threshold, total_agents, execution_time) do
+  defp compute_consensus(
+         agent_votes,
+         voting_mechanism,
+         quorum,
+         decision_threshold,
+         total_agents,
+         execution_time
+       ) do
     # Count votes
-    vote_counts = Enum.reduce(agent_votes, %{approve: 0, reject: 0, abstain: 0}, fn vote, acc ->
-      Map.update!(acc, vote.vote, &(&1 + 1))
-    end)
+    vote_counts =
+      Enum.reduce(agent_votes, %{approve: 0, reject: 0, abstain: 0}, fn vote, acc ->
+        Map.update!(acc, vote.vote, &(&1 + 1))
+      end)
 
     # Check quorum
     participation = length(agent_votes) / total_agents
     quorum_met = participation >= quorum
 
     # Compute decision based on voting mechanism
-    {decision, confidence} = case voting_mechanism do
-      :weighted -> weighted_decision(agent_votes, vote_counts)
-      :democratic -> democratic_decision(vote_counts)
-      :unanimous -> unanimous_decision(vote_counts)
-    end
+    {decision, confidence} =
+      case voting_mechanism do
+        :weighted -> weighted_decision(agent_votes, vote_counts)
+        :democratic -> democratic_decision(vote_counts)
+        :unanimous -> unanimous_decision(vote_counts)
+      end
 
     # Check threshold if applicable
-    threshold_met = case decision_threshold do
-      nil -> true
-      _ ->
-        avg_mean = Enum.map(agent_votes, & &1.simulation_result.statistics.mean)
-                   |> Enum.sum()
-                   |> Kernel./(max(length(agent_votes), 1))
-        avg_mean >= decision_threshold
-    end
+    threshold_met =
+      case decision_threshold do
+        nil ->
+          true
+
+        _ ->
+          avg_mean =
+            Enum.map(agent_votes, & &1.simulation_result.statistics.mean)
+            |> Enum.sum()
+            |> Kernel./(max(length(agent_votes), 1))
+
+          avg_mean >= decision_threshold
+      end
 
     # Aggregate statistics from all agents
     all_samples = Enum.flat_map(agent_votes, & &1.simulation_result.samples)
@@ -409,11 +443,12 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
     deliberation_notes = Enum.map(agent_votes, & &1.reasoning)
 
     # Final decision considers quorum and threshold
-    final_decision = cond do
-      not quorum_met -> :no_consensus
-      not threshold_met and decision == :approve -> :reject
-      true -> decision
-    end
+    final_decision =
+      cond do
+        not quorum_met -> :no_consensus
+        not threshold_met and decision == :approve -> :reject
+        true -> decision
+      end
 
     %{
       decision: final_decision,
@@ -430,15 +465,17 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
 
   defp weighted_decision(agent_votes, _vote_counts) do
     # Weight votes by agent confidence
-    weighted_approve = agent_votes
-    |> Enum.filter(& &1.vote == :approve)
-    |> Enum.map(& &1.confidence)
-    |> Enum.sum()
+    weighted_approve =
+      agent_votes
+      |> Enum.filter(&(&1.vote == :approve))
+      |> Enum.map(& &1.confidence)
+      |> Enum.sum()
 
-    weighted_reject = agent_votes
-    |> Enum.filter(& &1.vote == :reject)
-    |> Enum.map(& &1.confidence)
-    |> Enum.sum()
+    weighted_reject =
+      agent_votes
+      |> Enum.filter(&(&1.vote == :reject))
+      |> Enum.map(& &1.confidence)
+      |> Enum.sum()
 
     total_weight = weighted_approve + weighted_reject
 
@@ -499,7 +536,7 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
   end
 
   defp compute_approval_rate(agent_votes) do
-    approvals = Enum.count(agent_votes, & &1.vote == :approve)
+    approvals = Enum.count(agent_votes, &(&1.vote == :approve))
     total = length(agent_votes)
     if total > 0, do: approvals / total, else: 0
   end
@@ -512,6 +549,7 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
 
   defp determine_recommendation(deliberation) do
     approval_rate = compute_approval_rate(deliberation.agent_votes)
+
     cond do
       approval_rate >= 0.7 -> :strong_approve
       approval_rate >= 0.5 -> :approve
@@ -533,5 +571,4 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
   rescue
     _ -> :ok
   end
-
 end

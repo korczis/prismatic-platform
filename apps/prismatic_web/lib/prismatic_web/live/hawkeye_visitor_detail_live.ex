@@ -60,12 +60,11 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
           navigate={~p"/hawkeye/dashboard"}
           class="inline-flex items-center text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400"
         >
-          <.icon name="hero-arrow-left" class="w-4 h-4 mr-2" />
-          Back to Dashboard
+          <.icon name="hero-arrow-left" class="w-4 h-4 mr-2" /> Back to Dashboard
         </.link>
       </div>
-
-      <!-- Visitor Header Card -->
+      
+    <!-- Visitor Header Card -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <div class="flex items-start justify-between">
           <div class="flex items-start space-x-4">
@@ -73,60 +72,57 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
             <div class="flex-shrink-0 w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
               <.icon name="hero-building-office" class="w-8 h-8 text-blue-600 dark:text-blue-400" />
             </div>
-
-            <!-- Company Info -->
+            
+    <!-- Company Info -->
             <div>
               <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= @visitor.company_name %>
+                {@visitor.company_name}
               </h1>
               <p class="text-sm text-gray-500 dark:text-gray-400">
-                <%= @visitor.company_domain %>
+                {@visitor.company_domain}
               </p>
               <div class="mt-2 flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
                 <div class="flex items-center">
                   <.icon name="hero-map-pin" class="w-4 h-4 mr-1" />
-                  <%= @visitor.city %>, <%= @visitor.country_code %>
+                  {@visitor.city}, {@visitor.country_code}
                 </div>
                 <div class="flex items-center">
                   <.icon name="hero-clock" class="w-4 h-4 mr-1" />
-                  <%= format_duration(@visitor.total_duration_ms) %> on site
+                  {format_duration(@visitor.total_duration_ms)} on site
                 </div>
                 <div class="flex items-center">
                   <.icon name="hero-document-text" class="w-4 h-4 mr-1" />
-                  <%= @visitor.page_views %> pages
+                  {@visitor.page_views} pages
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Action Buttons -->
+          
+    <!-- Action Buttons -->
           <div class="flex space-x-2">
             <button
               phx-click="export_session"
               class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
             >
-              <.icon name="hero-arrow-down-tray" class="w-4 h-4 mr-2" />
-              Export
+              <.icon name="hero-arrow-down-tray" class="w-4 h-4 mr-2" /> Export
             </button>
             <button
               phx-click="create_alert"
               class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
             >
-              <.icon name="hero-bell" class="w-4 h-4 mr-2" />
-              Alert
+              <.icon name="hero-bell" class="w-4 h-4 mr-2" /> Alert
             </button>
             <button
               phx-click="sync_to_crm"
               class="inline-flex items-center px-3 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
             >
-              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-              Sync to CRM
+              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Sync to CRM
             </button>
           </div>
         </div>
       </div>
-
-      <!-- Metrics Grid -->
+      
+    <!-- Metrics Grid -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <!-- Engagement Score -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -134,33 +130,33 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
             <div>
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Engagement Score</p>
               <p class="mt-2 text-3xl font-semibold text-gray-900 dark:text-white">
-                <%= round(@visitor.engagement_score) %>%
+                {round(@visitor.engagement_score)}%
               </p>
             </div>
             <.engagement_badge score={@visitor.engagement_score} />
           </div>
         </div>
-
-        <!-- Intent Classification -->
+        
+    <!-- Intent Classification -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Intent Level</p>
               <p class="mt-2 text-lg font-semibold text-gray-900 dark:text-white">
-                <%= String.capitalize(@visitor.intent_classification) %>
+                {String.capitalize(@visitor.intent_classification)}
               </p>
             </div>
             <.intent_badge classification={@visitor.intent_classification} />
           </div>
         </div>
-
-        <!-- Page Views -->
+        
+    <!-- Page Views -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Page Views</p>
               <p class="mt-2 text-3xl font-semibold text-gray-900 dark:text-white">
-                <%= @visitor.page_views %>
+                {@visitor.page_views}
               </p>
             </div>
             <div class="p-3 rounded-lg bg-purple-100 dark:bg-purple-900">
@@ -168,14 +164,14 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
             </div>
           </div>
         </div>
-
-        <!-- Time on Site -->
+        
+    <!-- Time on Site -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Time on Site</p>
               <p class="mt-2 text-2xl font-semibold text-gray-900 dark:text-white">
-                <%= format_duration(@visitor.total_duration_ms) %>
+                {format_duration(@visitor.total_duration_ms)}
               </p>
             </div>
             <div class="p-3 rounded-lg bg-indigo-100 dark:bg-indigo-900">
@@ -184,8 +180,8 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
           </div>
         </div>
       </div>
-
-      <!-- Two Column Layout -->
+      
+    <!-- Two Column Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Activity Timeline (2/3 width) -->
         <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow">
@@ -216,16 +212,16 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
                         <div class="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
                           <div>
                             <p class="text-sm text-gray-900 dark:text-white">
-                              <%= event.description %>
+                              {event.description}
                             </p>
                             <%= if event.url do %>
                               <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                <%= event.url %>
+                                {event.url}
                               </p>
                             <% end %>
                           </div>
                           <div class="whitespace-nowrap text-right text-sm text-gray-500 dark:text-gray-400">
-                            <%= format_time(event.timestamp) %>
+                            {format_time(event.timestamp)}
                           </div>
                         </div>
                       </div>
@@ -236,8 +232,8 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
             </div>
           </div>
         </div>
-
-        <!-- Company Enrichment (1/3 width) -->
+        
+    <!-- Company Enrichment (1/3 width) -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
           <div class="p-6 border-b border-gray-200 dark:border-gray-700">
             <h2 class="text-lg font-medium text-gray-900 dark:text-white">Company Details</h2>
@@ -247,35 +243,35 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Industry</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                <%= @company_data.industry %>
+                {@company_data.industry}
               </dd>
             </div>
-
-            <!-- Company Size -->
+            
+    <!-- Company Size -->
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Company Size</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                <%= @company_data.size %> employees
+                {@company_data.size} employees
               </dd>
             </div>
-
-            <!-- Revenue -->
+            
+    <!-- Revenue -->
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Est. Revenue</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                <%= @company_data.revenue %>
+                {@company_data.revenue}
               </dd>
             </div>
-
-            <!-- Location -->
+            
+    <!-- Location -->
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Headquarters</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                <%= @company_data.headquarters %>
+                {@company_data.headquarters}
               </dd>
             </div>
-
-            <!-- Website -->
+            
+    <!-- Website -->
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Website</dt>
               <dd class="mt-1 text-sm">
@@ -284,12 +280,12 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
                   target="_blank"
                   class="text-blue-600 dark:text-blue-400 hover:underline"
                 >
-                  <%= @visitor.company_domain %>
+                  {@visitor.company_domain}
                 </a>
               </dd>
             </div>
-
-            <!-- Social Links -->
+            
+    <!-- Social Links -->
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Social</dt>
               <dd class="flex space-x-2">
@@ -315,8 +311,8 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
                 <% end %>
               </dd>
             </div>
-
-            <!-- Technologies -->
+            
+    <!-- Technologies -->
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
                 Technologies
@@ -324,7 +320,7 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
               <dd class="flex flex-wrap gap-2">
                 <%= for tech <- @company_data.technologies do %>
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                    <%= tech %>
+                    {tech}
                   </span>
                 <% end %>
               </dd>
@@ -346,13 +342,13 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
         true -> {"gray", "Low"}
       end
 
-    assigns = assign(assigns, :color, color) |> assign(:label, label)
+    assigns = assigns |> assign(:color, color) |> assign(:label, label)
 
     ~H"""
     <span class={
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-#{@color}-100 text-#{@color}-800 dark:bg-#{@color}-900 dark:text-#{@color}-200"
     }>
-      <%= @label %>
+      {@label}
     </span>
     """
   end
@@ -366,13 +362,13 @@ defmodule PrismaticWeb.HawkeyeVisitorDetailLive do
         _ -> {"gray", "Unknown"}
       end
 
-    assigns = assign(assigns, :color, color) |> assign(:label, label)
+    assigns = assigns |> assign(:color, color) |> assign(:label, label)
 
     ~H"""
     <span class={
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-#{@color}-100 text-#{@color}-800 dark:bg-#{@color}-900 dark:text-#{@color}-200"
     }>
-      <%= @label %>
+      {@label}
     </span>
     """
   end

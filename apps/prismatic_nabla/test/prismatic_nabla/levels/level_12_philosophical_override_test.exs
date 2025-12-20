@@ -30,7 +30,9 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
       description = PhilosophicalOverride.description()
       assert is_binary(description)
       assert String.length(description) > 0
-      assert String.contains?(description, "meaning") or String.contains?(description, "existential")
+
+      assert String.contains?(description, "meaning") or
+               String.contains?(description, "existential")
     end
   end
 
@@ -50,6 +52,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
       frameworks = PhilosophicalOverride.philosophical_frameworks()
 
       expected = [:existential, :teleological, :relational, :transcendent, :pragmatic]
+
       Enum.each(expected, fn framework ->
         assert framework in frameworks, "Missing framework: #{framework}"
       end)
@@ -174,9 +177,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(input, %{})
 
-      purpose_structure = Enum.find(result.meaning_structures, fn s ->
-        s.type == :purpose
-      end)
+      purpose_structure =
+        Enum.find(result.meaning_structures, fn s ->
+          s.type == :purpose
+        end)
 
       assert purpose_structure != nil
       assert purpose_structure.source == :goals
@@ -191,9 +195,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(%{beliefs: beliefs}, %{})
 
-      value_structure = Enum.find(result.meaning_structures, fn s ->
-        s.type == :value
-      end)
+      value_structure =
+        Enum.find(result.meaning_structures, fn s ->
+          s.type == :value
+        end)
 
       assert value_structure != nil
       assert value_structure.source == :values
@@ -210,9 +215,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(input, %{})
 
-      narrative_structure = Enum.find(result.meaning_structures, fn s ->
-        s.type == :narrative
-      end)
+      narrative_structure =
+        Enum.find(result.meaning_structures, fn s ->
+          s.type == :narrative
+        end)
 
       assert narrative_structure != nil
     end
@@ -226,9 +232,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(%{beliefs: beliefs}, %{})
 
-      connection_structure = Enum.find(result.meaning_structures, fn s ->
-        s.type == :connection
-      end)
+      connection_structure =
+        Enum.find(result.meaning_structures, fn s ->
+          s.type == :connection
+        end)
 
       assert connection_structure != nil
       assert connection_structure.source == :relationships
@@ -245,9 +252,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(input, %{})
 
-      archetypal_structure = Enum.find(result.meaning_structures, fn s ->
-        s.type == :archetypal
-      end)
+      archetypal_structure =
+        Enum.find(result.meaning_structures, fn s ->
+          s.type == :archetypal
+        end)
 
       assert archetypal_structure != nil
     end
@@ -280,9 +288,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(%{beliefs: beliefs}, %{})
 
-      existential_alignment = Enum.find(result.framework_alignment, fn a ->
-        a.framework == :existential
-      end)
+      existential_alignment =
+        Enum.find(result.framework_alignment, fn a ->
+          a.framework == :existential
+        end)
 
       assert existential_alignment != nil
       assert existential_alignment.alignment > 0.0
@@ -296,9 +305,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(%{beliefs: beliefs}, %{})
 
-      teleological_alignment = Enum.find(result.framework_alignment, fn a ->
-        a.framework == :teleological
-      end)
+      teleological_alignment =
+        Enum.find(result.framework_alignment, fn a ->
+          a.framework == :teleological
+        end)
 
       assert teleological_alignment != nil
       assert teleological_alignment.alignment > 0.0
@@ -312,9 +322,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(%{beliefs: beliefs}, %{})
 
-      relational_alignment = Enum.find(result.framework_alignment, fn a ->
-        a.framework == :relational
-      end)
+      relational_alignment =
+        Enum.find(result.framework_alignment, fn a ->
+          a.framework == :relational
+        end)
 
       assert relational_alignment != nil
     end
@@ -327,9 +338,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(%{beliefs: beliefs}, %{})
 
-      transcendent_alignment = Enum.find(result.framework_alignment, fn a ->
-        a.framework == :transcendent
-      end)
+      transcendent_alignment =
+        Enum.find(result.framework_alignment, fn a ->
+          a.framework == :transcendent
+        end)
 
       assert transcendent_alignment != nil
     end
@@ -342,9 +354,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(%{beliefs: beliefs}, %{})
 
-      pragmatic_alignment = Enum.find(result.framework_alignment, fn a ->
-        a.framework == :pragmatic
-      end)
+      pragmatic_alignment =
+        Enum.find(result.framework_alignment, fn a ->
+          a.framework == :pragmatic
+        end)
 
       assert pragmatic_alignment != nil
     end
@@ -367,7 +380,13 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(%{beliefs: beliefs}, %{})
 
-      assert result.primary_framework in [:existential, :teleological, :relational, :transcendent, :pragmatic]
+      assert result.primary_framework in [
+               :existential,
+               :teleological,
+               :relational,
+               :transcendent,
+               :pragmatic
+             ]
     end
 
     test "defaults to pragmatic when no clear alignment" do
@@ -421,6 +440,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
     test "grounded is true when score >= 0.5" do
       identity_model = %{coherence: 0.9, stability: 0.9}
+
       beliefs = [
         %{id: "b1", type: :normative, content: %{value: "truth"}},
         %{id: "b2", type: :normative, content: %{value: "justice"}}
@@ -443,6 +463,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
   describe "process/2 philosophical overrides" do
     test "generates override during crisis" do
       crisis_analysis = %{detected: true, primary_type: :epistemic, severity: :moderate}
+
       input = %{
         beliefs: [],
         dependency_outputs: %{10 => %{crisis_analysis: crisis_analysis}}
@@ -450,9 +471,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(input, %{})
 
-      crisis_override = Enum.find(result.philosophical_overrides, fn o ->
-        o.type == :crisis_stabilization or o.type == :minimal_grounding
-      end)
+      crisis_override =
+        Enum.find(result.philosophical_overrides, fn o ->
+          o.type == :crisis_stabilization or o.type == :minimal_grounding
+        end)
 
       assert crisis_override != nil
       assert crisis_override.priority == :high
@@ -469,9 +491,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       # May or may not generate reinforcement depending on exact grounding score
       if not result.existential_grounding.grounded and length(result.meaning_structures) > 0 do
-        reinforcement = Enum.find(result.philosophical_overrides, fn o ->
-          o.type == :meaning_reinforcement
-        end)
+        reinforcement =
+          Enum.find(result.philosophical_overrides, fn o ->
+            o.type == :meaning_reinforcement
+          end)
 
         assert reinforcement != nil
       end
@@ -479,6 +502,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
     test "overrides have priority levels" do
       crisis_analysis = %{detected: true, primary_type: :epistemic}
+
       input = %{
         beliefs: [],
         dependency_outputs: %{10 => %{crisis_analysis: crisis_analysis}}
@@ -513,6 +537,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
     test "coherence increases when meaning aligns with framework" do
       # Teleological framework with purpose-based meaning
       identity_model = %{goals: [%{goal: "learn"}, %{goal: "grow"}]}
+
       beliefs = [
         %{id: "b1", content: %{predicate: "purpose and goal guide action"}}
       ]
@@ -590,6 +615,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
     test "meaning score increases with more meaning structures" do
       empty_input = %{beliefs: []}
+
       rich_input = %{
         beliefs: [
           %{id: "b1", type: :normative, content: %{value: "truth"}},
@@ -619,9 +645,10 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(%{beliefs: beliefs}, %{})
 
-      annotated_normative = Enum.filter(result.beliefs, fn b ->
-        b.type == :normative and Map.has_key?(b, :meaning_context)
-      end)
+      annotated_normative =
+        Enum.filter(result.beliefs, fn b ->
+          b.type == :normative and Map.has_key?(b, :meaning_context)
+        end)
 
       # Some normative beliefs should be annotated
       assert length(annotated_normative) >= 0
@@ -631,6 +658,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
       beliefs = [
         %{id: "b1", type: :goal, content: %{value: "learn"}}
       ]
+
       identity_model = %{goals: [%{goal: "learn"}]}
 
       input = %{beliefs: beliefs, identity_model: identity_model}
@@ -666,13 +694,14 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
     end
 
     test "handles very large number of beliefs" do
-      beliefs = Enum.map(1..500, fn i ->
-        %{
-          id: "b#{i}",
-          type: if(rem(i, 5) == 0, do: :normative, else: :factual),
-          content: %{predicate: "belief #{i}"}
-        }
-      end)
+      beliefs =
+        Enum.map(1..500, fn i ->
+          %{
+            id: "b#{i}",
+            type: if(rem(i, 5) == 0, do: :normative, else: :factual),
+            content: %{predicate: "belief #{i}"}
+          }
+        end)
 
       assert {:ok, result} = PhilosophicalOverride.process(%{beliefs: beliefs}, %{})
       assert length(result.beliefs) == 500
@@ -706,6 +735,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
     test "confidence increases with more meaning structures and coherence" do
       empty_input = %{beliefs: []}
+
       rich_input = %{
         beliefs: [
           %{id: "b1", type: :normative, content: %{value: "truth"}},

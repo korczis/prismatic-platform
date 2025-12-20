@@ -631,7 +631,7 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Combinators do
       iex> cleanup.()
       :ok
   """
-  @spec memoize(unary()) :: {unary(), (() -> :ok)}
+  @spec memoize(unary()) :: {unary(), (-> :ok)}
   def memoize(f) do
     table = :ets.new(:memoize_cache, [:set, :private])
 

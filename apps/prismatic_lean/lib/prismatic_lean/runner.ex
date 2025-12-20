@@ -14,14 +14,21 @@ defmodule PrismaticLean.Runner do
   """
   def run(code) do
     lean_path = Path.expand("~/.elan/bin/lean")
-    temp_file_path = Path.join(Path.expand("../../prismatic_verification", __DIR__), "PrismaticVerification/Temp.lean")
+
+    temp_file_path =
+      Path.join(
+        Path.expand("../../prismatic_verification", __DIR__),
+        "PrismaticVerification/Temp.lean"
+      )
+
     File.write!(temp_file_path, code)
 
     case System.cmd(lean_path, [temp_file_path]) do
-      {output, 0} -> 
+      {output, 0} ->
         File.rm!(temp_file_path)
         {:ok, output}
-      {error, _exit_code} -> 
+
+      {error, _exit_code} ->
         File.rm!(temp_file_path)
         {:error, error}
     end

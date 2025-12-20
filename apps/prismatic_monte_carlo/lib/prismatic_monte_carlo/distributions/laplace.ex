@@ -238,7 +238,7 @@ defmodule PrismaticMonteCarlo.Distributions.Laplace do
   @impl true
   @spec pdf(t(), number()) :: float()
   def pdf(%__MODULE__{mu: mu, b: b}, x) do
-    (1 / (2 * b)) * :math.exp(-abs(x - mu) / b)
+    1 / (2 * b) * :math.exp(-abs(x - mu) / b)
   end
 
   @doc """

@@ -328,7 +328,12 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
           {:ok, entries} ->
             # Cache the result
             expires_at = DateTime.add(DateTime.utc_now(), div(@cache_ttl, 1000), :second)
-            :persistent_term.put({:eu_sanctions_cache, "eu_sanctions_list"}, {entries, expires_at})
+
+            :persistent_term.put(
+              {:eu_sanctions_cache, "eu_sanctions_list"},
+              {entries, expires_at}
+            )
+
             Logger.info("EU Sanctions: Cached #{length(entries)} entries")
             {:ok, entries}
 
@@ -428,8 +433,10 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
 
     Regex.scan(alias_pattern, entry_xml, capture: :all_but_first)
     |> Enum.flat_map(fn [alias_xml] ->
-      name = extract_xml_content(alias_xml, "ALIAS_NAME") ||
-             extract_xml_content(alias_xml, "WHOLE_NAME")
+      name =
+        extract_xml_content(alias_xml, "ALIAS_NAME") ||
+          extract_xml_content(alias_xml, "WHOLE_NAME")
+
       if name && name != "", do: [name], else: []
     end)
   end
@@ -486,15 +493,20 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   end
 
   defp extract_listing_date(entry_xml) do
-    date_str = extract_xml_content(entry_xml, "PUBLICATION_DATE") ||
-               extract_xml_content(entry_xml, "DESIGNATION_DATE")
+    date_str =
+      extract_xml_content(entry_xml, "PUBLICATION_DATE") ||
+        extract_xml_content(entry_xml, "DESIGNATION_DATE")
+
     parse_date(date_str)
   end
 
   defp parse_date(nil), do: nil
+
   defp parse_date(date_str) when is_binary(date_str) do
     case Date.from_iso8601(date_str) do
-      {:ok, date} -> date
+      {:ok, date} ->
+        date
+
       _ ->
         # Try DD/MM/YYYY format
         case Regex.run(~r/(\d{2})\/(\d{2})\/(\d{4})/, date_str) do
@@ -503,7 +515,9 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
               {:ok, date} -> date
               _ -> nil
             end
-          _ -> nil
+
+          _ ->
+            nil
         end
     end
   end

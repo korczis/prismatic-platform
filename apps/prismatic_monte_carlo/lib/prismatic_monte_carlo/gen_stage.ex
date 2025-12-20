@@ -57,29 +57,32 @@ defmodule PrismaticMonteCarlo.GenStage do
     def handle_demand(demand, state) when demand > 0 do
       samples_to_generate = min(demand, state.batch_size)
 
-      {samples, new_iteration} = generate_samples(
-        state.simulation_fn,
-        state.params,
-        state.iteration,
-        samples_to_generate,
-        state.max_iterations
-      )
+      {samples, new_iteration} =
+        generate_samples(
+          state.simulation_fn,
+          state.params,
+          state.iteration,
+          samples_to_generate,
+          state.max_iterations
+        )
 
       {:noreply, samples, %{state | iteration: new_iteration}}
     end
 
-    defp generate_samples(_fn, _params, iteration, _count, max) when iteration >= max, do: {[], iteration}
+    defp generate_samples(_fn, _params, iteration, _count, max) when iteration >= max,
+      do: {[], iteration}
 
     defp generate_samples(simulation_fn, params, iteration, count, max) do
       actual_count = if max == :infinity, do: count, else: min(count, max - iteration)
 
-      samples = for i <- 1..actual_count do
-        %{
-          iteration: iteration + i,
-          value: simulation_fn.(iteration + i, params),
-          timestamp: System.monotonic_time(:microsecond)
-        }
-      end
+      samples =
+        for i <- 1..actual_count do
+          %{
+            iteration: iteration + i,
+            value: simulation_fn.(iteration + i, params),
+            timestamp: System.monotonic_time(:microsecond)
+          }
+        end
 
       {samples, iteration + actual_count}
     end
@@ -109,9 +112,10 @@ defmodule PrismaticMonteCarlo.GenStage do
 
     @impl true
     def handle_events(events, _from, state) do
-      transformed = Enum.map(events, fn event ->
-        Map.update!(event, :value, state.transform_fn)
-      end)
+      transformed =
+        Enum.map(events, fn event ->
+          Map.update!(event, :value, state.transform_fn)
+        end)
 
       {:noreply, transformed, state}
     end
@@ -185,17 +189,19 @@ defmodule PrismaticMonteCarlo.GenStage do
     iterations = Keyword.get(opts, :iterations, 10_000)
     batch_size = Keyword.get(opts, :batch_size, 500)
 
-    {:ok, producer} = Producer.start_link(
-      simulation_fn: simulation_fn,
-      params: params,
-      batch_size: batch_size,
-      max_iterations: iterations
-    )
+    {:ok, producer} =
+      Producer.start_link(
+        simulation_fn: simulation_fn,
+        params: params,
+        batch_size: batch_size,
+        max_iterations: iterations
+      )
 
-    {:ok, consumer} = Consumer.start_link(
-      subscribe_to: [{producer, max_demand: batch_size}],
-      max_samples: iterations
-    )
+    {:ok, consumer} =
+      Consumer.start_link(
+        subscribe_to: [{producer, max_demand: batch_size}],
+        max_samples: iterations
+      )
 
     # Wait for completion
     wait_for_completion(consumer, iterations, 30_000)

@@ -149,10 +149,13 @@ defmodule PrismaticAgents.Pool.AgentPool do
       {:ok, worker} = AgentPool.checkout(:my_pool, timeout: 10_000)
       {:error, :timeout} = AgentPool.checkout(:my_pool, timeout: 0)
   """
+  # Pool checkout should complete quickly; if not, there's a queue issue
+  @checkout_timeout 60_000
+
   @spec checkout(pool_name(), keyword()) :: checkout_result()
   def checkout(pool, opts \\ []) do
     timeout = Keyword.get(opts, :timeout)
-    GenServer.call(pool, {:checkout, self(), timeout}, :infinity)
+    GenServer.call(pool, {:checkout, self(), timeout}, @checkout_timeout)
   end
 
   @doc """

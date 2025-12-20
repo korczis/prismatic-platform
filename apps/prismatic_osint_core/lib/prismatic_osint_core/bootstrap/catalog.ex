@@ -57,7 +57,11 @@ defmodule PrismaticOsintCore.Bootstrap.Catalog do
   def auto_installable do
     all()
     |> Enum.filter(
-      &(Map.get(&1, :install_method) in [:github_release, :github_release_zip, :github_release_binary])
+      &(Map.get(&1, :install_method) in [
+          :github_release,
+          :github_release_zip,
+          :github_release_binary
+        ])
     )
   end
 
@@ -468,9 +472,13 @@ defmodule PrismaticOsintCore.Bootstrap.Catalog do
     %{
       total: length(tools),
       by_category:
-        tools |> Enum.group_by(&Map.get(&1, :category)) |> Map.new(fn {k, v} -> {k, length(v)} end),
+        tools
+        |> Enum.group_by(&Map.get(&1, :category))
+        |> Map.new(fn {k, v} -> {k, length(v)} end),
       by_install_method:
-        tools |> Enum.group_by(&Map.get(&1, :install_method)) |> Map.new(fn {k, v} -> {k, length(v)} end),
+        tools
+        |> Enum.group_by(&Map.get(&1, :install_method))
+        |> Map.new(fn {k, v} -> {k, length(v)} end),
       auto_installable: length(auto_installable()),
       manual_required: length(manual_install())
     }

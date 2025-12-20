@@ -448,7 +448,8 @@ defmodule Prismatic.MCP.Tools.Reload do
         :undefined ->
           :ets.new(:prismatic_reload_history, [:set, :public, :named_table])
 
-        _table -> :ok
+        _table ->
+          :ok
       end
 
       :ets.insert(:prismatic_reload_history, {event_id, entry})

@@ -143,8 +143,10 @@ defmodule PrismaticWeb.HawkeyeAppLayoutTest do
 
       # Verify responsive layout structure
       assert html =~ ~r/flex.*h-screen/s
-      assert html =~ ~r/w-64.*bg-white/s # Sidebar width
-      assert html =~ ~r/flex-1.*overflow-y-auto/s # Scrollable content
+      # Sidebar width
+      assert html =~ ~r/w-64.*bg-white/s
+      # Scrollable content
+      assert html =~ ~r/flex-1.*overflow-y-auto/s
     end
 
     test "sidebar has fixed width and dark mode support", %{conn: conn} do
@@ -240,7 +242,7 @@ defmodule PrismaticWeb.HawkeyeAppLayoutTest do
       # SVG icons should be present for all nav items
       assert html =~ ~r/<svg.*viewBox="0 0 20 20"/
       # Should have at least 8 SVG icons (one for each menu item)
-      svg_count = Regex.scan(~r/<svg/, html) |> length()
+      svg_count = ~r/<svg/ |> Regex.scan(html) |> length()
       assert svg_count >= 8
     end
   end

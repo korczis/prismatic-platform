@@ -378,7 +378,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.Inspector do
   ## Examples
 
       iex> arities = Inspector.function_arities(Normal)
-      iex> arities[:sample]
+      iex> Map.get(arities, :sample)
       1
   """
   @spec function_arities(module()) :: %{atom() => non_neg_integer()}
@@ -445,7 +445,14 @@ defmodule PrismaticMonteCarlo.Core.Meta.Inspector do
     name = Module.split(module) |> List.last() |> String.downcase()
 
     cond do
-      String.contains?(name, ["bernoulli", "binomial", "poisson", "geometric", "hypergeometric", "zipf"]) ->
+      String.contains?(name, [
+        "bernoulli",
+        "binomial",
+        "poisson",
+        "geometric",
+        "hypergeometric",
+        "zipf"
+      ]) ->
         :discrete
 
       String.contains?(name, ["multinomial", "dirichlet"]) ->
@@ -486,11 +493,17 @@ defmodule PrismaticMonteCarlo.Core.Meta.Inspector do
     |> maybe_add(:pdf, has_export?(exports, :pdf, 2))
     |> maybe_add(:cdf, has_export?(exports, :cdf, 2))
     |> maybe_add(:quantile, has_export?(exports, :quantile, 2))
-    |> maybe_add(:statistics, has_export?(exports, :mean, 1) or has_export?(exports, :statistics, 1))
+    |> maybe_add(
+      :statistics,
+      has_export?(exports, :mean, 1) or has_export?(exports, :statistics, 1)
+    )
     |> maybe_add(:entropy, has_export?(exports, :entropy, 1))
     |> maybe_add(:moment_generating, has_export?(exports, :mgf, 2))
     |> maybe_add(:characteristic, has_export?(exports, :cf, 2))
-    |> maybe_add(:validation, has_export?(exports, :validate, 1) or has_export?(exports, :valid?, 1))
+    |> maybe_add(
+      :validation,
+      has_export?(exports, :validate, 1) or has_export?(exports, :valid?, 1)
+    )
   end
 
   defp has_export?(exports, name, arity) do

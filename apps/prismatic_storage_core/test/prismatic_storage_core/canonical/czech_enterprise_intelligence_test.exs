@@ -106,7 +106,10 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligencetest do
       }
 
       assert {:ok, updated_profile} =
-               CzechEnterpriseIntelligence.integrate_czech_government_data(profile, government_data)
+               CzechEnterpriseIntelligence.integrate_czech_government_data(
+                 profile,
+                 government_data
+               )
 
       assert updated_profile.czech_government_data.ares_registry.ico == "17846927"
       assert updated_profile.czech_government_data.ares_registry.status == :active
@@ -135,7 +138,10 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligencetest do
       }
 
       assert {:ok, updated_profile} =
-               CzechEnterpriseIntelligence.consolidate_financial_intelligence(profile, financial_data)
+               CzechEnterpriseIntelligence.consolidate_financial_intelligence(
+                 profile,
+                 financial_data
+               )
 
       assert updated_profile.financial_intelligence.risk_assessment.overall_risk_rating == :low
     end

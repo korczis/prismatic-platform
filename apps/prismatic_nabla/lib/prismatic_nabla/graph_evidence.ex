@@ -513,7 +513,12 @@ defmodule PrismaticNabla.GraphEvidence do
       )
 
   """
-  @spec integrate_with_bayesian(graph_adapter(), BayesianFeedbackLoop.belief_network(), hypothesis_id(), keyword()) ::
+  @spec integrate_with_bayesian(
+          graph_adapter(),
+          BayesianFeedbackLoop.belief_network(),
+          hypothesis_id(),
+          keyword()
+        ) ::
           {:ok, BayesianFeedbackLoop.belief_network()} | {:error, term()}
   def integrate_with_bayesian(adapter, network, hypothesis_id, opts \\ []) do
     max_evidence = Keyword.get(opts, :max_evidence, 10)
@@ -848,6 +853,7 @@ defmodule PrismaticNabla.GraphEvidence do
           from = Map.get(rel, :from)
           rel_type = Map.get(rel, :type)
           to = Map.get(rel, :to)
+
           %{
             id: "val:rel:#{from}-#{rel_type}-#{to}",
             type: :structural_match,
@@ -866,6 +872,7 @@ defmodule PrismaticNabla.GraphEvidence do
           from = Map.get(rel, :from)
           rel_type = Map.get(rel, :type)
           to = Map.get(rel, :to)
+
           %{
             id: "val:missing_rel:#{from}-#{rel_type}-#{to}",
             type: :structural_match,
@@ -971,12 +978,14 @@ defmodule PrismaticNabla.GraphEvidence do
     # Check for cycles among entities
     cycle_check =
       Enum.flat_map(entities, fn entity ->
-        case safe_query(adapter, """
-               MATCH (start {id: $id})
-               MATCH path = (start)-[*2..5]-(start)
-               RETURN [n IN nodes(path) | n.id] AS cycle
-               LIMIT 3
-             """,
+        case safe_query(
+               adapter,
+               """
+                 MATCH (start {id: $id})
+                 MATCH path = (start)-[*2..5]-(start)
+                 RETURN [n IN nodes(path) | n.id] AS cycle
+                 LIMIT 3
+               """,
                timeout: 10_000,
                params: %{"id" => entity}
              ) do
@@ -1111,13 +1120,15 @@ defmodule PrismaticNabla.GraphEvidence do
 
   defp detect_circular_references(adapter, entities) do
     Enum.flat_map(entities, fn entity ->
-      case safe_query(adapter, """
-             MATCH (start {id: $id})
-             MATCH path = (start)-[*2..6]-(start)
-             WITH path, [n IN nodes(path) | n.id] AS cycle_path
-             RETURN DISTINCT cycle_path
-             LIMIT 5
-           """,
+      case safe_query(
+             adapter,
+             """
+               MATCH (start {id: $id})
+               MATCH path = (start)-[*2..6]-(start)
+               WITH path, [n IN nodes(path) | n.id] AS cycle_path
+               RETURN DISTINCT cycle_path
+               LIMIT 5
+             """,
              timeout: 10_000,
              params: %{"id" => entity}
            ) do
@@ -1157,11 +1168,13 @@ defmodule PrismaticNabla.GraphEvidence do
 
     Enum.flat_map(entity_pairs, fn {from, to} ->
       # Check for both OWNS and OWNED_BY between same entities
-      case safe_query(adapter, """
-             MATCH (a {id: $from})-[r1:OWNS]->(b {id: $to})
-             MATCH (a)<-[r2:OWNS]-(b)
-             RETURN a.id AS entity_a, b.id AS entity_b
-           """,
+      case safe_query(
+             adapter,
+             """
+               MATCH (a {id: $from})-[r1:OWNS]->(b {id: $to})
+               MATCH (a)<-[r2:OWNS]-(b)
+               RETURN a.id AS entity_a, b.id AS entity_b
+             """,
              timeout: 5000,
              params: %{"from" => from, "to" => to}
            ) do
@@ -1171,8 +1184,7 @@ defmodule PrismaticNabla.GraphEvidence do
               type: :conflicting_relationships,
               severity: :high,
               entities: [Map.get(result, "entity_a"), Map.get(result, "entity_b")],
-              description:
-                "Conflicting ownership: #{from} both owns and is owned by #{to}",
+              description: "Conflicting ownership: #{from} both owns and is owned by #{to}",
               confidence: 0.9,
               cycle_path: nil
             }
@@ -1186,13 +1198,15 @@ defmodule PrismaticNabla.GraphEvidence do
 
   defp detect_ownership_loops(adapter, entities) do
     Enum.flat_map(entities, fn entity ->
-      case safe_query(adapter, """
-             MATCH (start {id: $id})
-             MATCH path = (start)-[:OWNS|CONTROLS*2..8]->(start)
-             WITH path, [n IN nodes(path) | n.id] AS ownership_chain
-             RETURN DISTINCT ownership_chain
-             LIMIT 3
-           """,
+      case safe_query(
+             adapter,
+             """
+               MATCH (start {id: $id})
+               MATCH path = (start)-[:OWNS|CONTROLS*2..8]->(start)
+               WITH path, [n IN nodes(path) | n.id] AS ownership_chain
+               RETURN DISTINCT ownership_chain
+               LIMIT 3
+             """,
              timeout: 10_000,
              params: %{"id" => entity}
            ) do

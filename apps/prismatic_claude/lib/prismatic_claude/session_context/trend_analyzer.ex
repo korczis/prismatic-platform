@@ -611,7 +611,7 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzer do
 
     # Check memory bottleneck
     memory_info = :erlang.memory()
-    total_memory = memory_info[:total] || 0
+    total_memory = Map.get(memory_info, :total) || 0
     memory_gb = total_memory / (1024 * 1024 * 1024)
 
     bottlenecks =

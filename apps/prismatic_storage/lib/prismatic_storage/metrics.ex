@@ -620,7 +620,7 @@ defmodule PrismaticStorage.Metrics do
     telemetry_data = Process.get(:metrics_counters, %{})
 
     # If no cached data, collect fresh metrics
-    if map_size(telemetry_data) == 0 do
+    if telemetry_data == %{} do
       collect_fresh_counter_metrics()
     else
       telemetry_data

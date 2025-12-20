@@ -18,9 +18,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
   # Configuration
   @source_name "czech_commercial_register_enhanced"
   @primary_url "https://or.justice.cz/ias/ui"
-  @search_endpoint "#{@primary_url}/rejstrik-firma"  # Fixed URL (removed $)
+  # Fixed URL (removed $)
+  @search_endpoint "#{@primary_url}/rejstrik-firma"
   @cache_table :commercial_register_cache
-  @health_check_interval 60_000  # 1 minute
+  # 1 minute
+  @health_check_interval 60_000
 
   # Future configuration (currently unused):
   # @max_retries 3
@@ -48,7 +50,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
         search_type = Keyword.get(opts, :search_type, :auto_detect)
         actual_search_type = determine_search_type(trimmed_query, search_type)
 
-        Logger.info("Enhanced Commercial Register search (#{actual_search_type}): #{trimmed_query}")
+        Logger.info(
+          "Enhanced Commercial Register search (#{actual_search_type}): #{trimmed_query}"
+        )
 
         with :ok <- check_service_health(),
              :ok <- RateLimiter.check_rate_limit(@source_name),
@@ -111,22 +115,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
 
   @impl true
   def rate_limit_info do
-    status = RateLimiter.get_status(@source_name)
+    case RateLimiter.get_status(@source_name) do
+      %{max_tokens: max_tokens, current_tokens: current_tokens} ->
+        %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
+          limit: max_tokens,
+          remaining: trunc(current_tokens),
+          reset_at: DateTime.add(DateTime.utc_now(), 1, :second),
+          current_usage: (max_tokens - current_tokens) / max_tokens
+        }
 
-    if status do
-      %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
-        limit: status.max_tokens,
-        remaining: trunc(status.current_tokens),
-        reset_at: DateTime.add(DateTime.utc_now(), 1, :second),
-        current_usage: (status.max_tokens - status.current_tokens) / status.max_tokens
-      }
-    else
-      %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
-        limit: 10,
-        remaining: 10,
-        reset_at: DateTime.utc_now(),
-        current_usage: 0.0
-      }
+      _ ->
+        %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
+          limit: 10,
+          remaining: 10,
+          reset_at: DateTime.utc_now(),
+          current_usage: 0.0
+        }
     end
   end
 
@@ -197,11 +201,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
       ico: extract_ico_from_query(query, search_type),
       source: :degraded,
       status: :service_unavailable,
-      message: "Commercial Register service is temporarily unavailable. Limited information provided.",
+      message:
+        "Commercial Register service is temporarily unavailable. Limited information provided.",
       beneficial_owners: [],
       verified: false,
       fallback_data: true,
-      retry_after: DateTime.add(DateTime.utc_now(), 300, :second)  # Suggest retry in 5 minutes
+      # Suggest retry in 5 minutes
+      retry_after: DateTime.add(DateTime.utc_now(), 300, :second)
     }
 
     {:ok, [limited_result]}
@@ -266,7 +272,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
   defp check_service_health do
     case get_service_status() do
       :healthy -> :ok
-      :degraded -> :ok  # Can still operate with fallbacks
+      # Can still operate with fallbacks
+      :degraded -> :ok
       :unavailable -> {:error, :service_unavailable}
     end
   end
@@ -303,10 +310,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
 
   defp cache_search_results(query, results) do
     cache_key = "search:#{query}"
+
     cache_data = %{
       results: results,
       cached_at: DateTime.utc_now(),
-      expires_at: DateTime.add(DateTime.utc_now(), 3600, :second)  # 1 hour TTL
+      # 1 hour TTL
+      expires_at: DateTime.add(DateTime.utc_now(), 3600, :second)
     }
 
     :ets.insert(@cache_table, {cache_key, cache_data})
@@ -332,10 +341,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
 
   defp cache_company_details(company_id, details) do
     cache_key = "details:#{company_id}"
+
     cache_data = %{
       details: details,
       cached_at: DateTime.utc_now(),
-      expires_at: DateTime.add(DateTime.utc_now(), 7200, :second)  # 2 hours TTL
+      # 2 hours TTL
+      expires_at: DateTime.add(DateTime.utc_now(), 7200, :second)
     }
 
     :ets.insert(@cache_table, {cache_key, cache_data})
@@ -388,6 +399,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
       true -> :name
     end
   end
+
   defp determine_search_type(_query, type), do: type
 
   defp build_search_params(query, :name) do
@@ -407,15 +419,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
   # Placeholder implementations for parsing functions
   # These would need to be implemented based on actual HTML structure
   defp parse_search_results(_html_body, _query) do
-    {:ok, []}  # Placeholder
+    # Placeholder
+    {:ok, []}
   end
 
   defp parse_company_details(_html_body, _company_id) do
-    {:ok, %{}}  # Placeholder
+    # Placeholder
+    {:ok, %{}}
   end
 
   defp format_search_result(result) do
-    result  # Placeholder
+    # Placeholder
+    result
   end
 
   ## Initialization

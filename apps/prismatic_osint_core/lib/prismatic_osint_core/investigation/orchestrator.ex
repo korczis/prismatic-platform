@@ -275,11 +275,9 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
       target_type: Keyword.get(opts, :target_type, :unknown),
       strategy: strategy,
       sources: [],
-      max_concurrency:
-        Keyword.get(opts, :max_concurrency, strategy_config.max_concurrency),
+      max_concurrency: Keyword.get(opts, :max_concurrency, strategy_config.max_concurrency),
       timeout: Keyword.get(opts, :timeout, strategy_config.timeout),
-      rate_limit_mode:
-        Keyword.get(opts, :rate_limit_mode, strategy_config.rate_limit_mode),
+      rate_limit_mode: Keyword.get(opts, :rate_limit_mode, strategy_config.rate_limit_mode),
       status: :pending,
       metadata: Keyword.get(opts, :metadata, %{}),
       created_at: DateTime.utc_now() |> DateTime.truncate(:second)
@@ -403,11 +401,12 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
     completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
     total_duration_ms = System.monotonic_time(:millisecond) - start_time
 
-    result = build_execution_result(investigation, source_results, %{
-      started_at: started_at,
-      completed_at: completed_at,
-      total_duration_ms: total_duration_ms
-    })
+    result =
+      build_execution_result(investigation, source_results, %{
+        started_at: started_at,
+        completed_at: completed_at,
+        total_duration_ms: total_duration_ms
+      })
 
     # Emit stop telemetry
     emit_investigation_stop(investigation, result, total_duration_ms)
@@ -519,7 +518,8 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
       true
   """
   @spec has_sources?(t()) :: boolean()
-  def has_sources?(%__MODULE__{sources: sources}), do: length(sources) > 0
+  def has_sources?(%__MODULE__{sources: [_ | _]}), do: true
+  def has_sources?(%__MODULE__{sources: _}), do: false
 
   @doc """
   Get count of configured sources.
@@ -790,12 +790,13 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
       successful
       |> Enum.flat_map(fn {_source, findings} -> findings end)
 
-    # Determine overall status
+    # Determine overall status using pattern matching (O(1) instead of O(n))
     status =
-      cond do
-        length(successful) == 0 and length(failed) > 0 -> :failed
-        length(failed) > 0 or length(rate_limited) > 0 -> :partial
-        true -> :completed
+      case {successful, failed, rate_limited} do
+        {[], [_ | _], _} -> :failed
+        {_, [_ | _], _} -> :partial
+        {_, _, [_ | _]} -> :partial
+        _ -> :completed
       end
 
     %{

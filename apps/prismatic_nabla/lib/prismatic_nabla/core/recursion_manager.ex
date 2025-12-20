@@ -138,11 +138,9 @@ defmodule PrismaticNabla.Core.RecursionManager do
   """
   @spec should_continue?(t(), EpistemicState.t()) :: boolean()
   def should_continue?(manager, epistemic_state) do
-    not (
-      manager.current_depth >= manager.max_depth or
-        timeout_exceeded?(manager) or
-        epistemic_state.stability_score >= 0.95
-    )
+    not (manager.current_depth >= manager.max_depth or
+           timeout_exceeded?(manager) or
+           epistemic_state.stability_score >= 0.95)
   end
 
   @doc """

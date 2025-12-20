@@ -86,7 +86,7 @@ defmodule PrismaticNabla.Levels.LevelBehaviour do
       @impl true
       def transform_epistemic_state(state, _input), do: state
 
-      defoverridable [init_level: 1, transform_epistemic_state: 2]
+      defoverridable init_level: 1, transform_epistemic_state: 2
     end
   end
 end

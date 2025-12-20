@@ -56,7 +56,7 @@ defmodule PrismaticMonteCarlo.Distributions.NormalTest do
       dist = Normal.new(0, 1)
       samples = Normal.sample_n(dist, 10000)
       mean = Enum.sum(samples) / length(samples)
-      variance = Enum.sum(Enum.map(samples, &(:math.pow(&1 - mean, 2)))) / length(samples)
+      variance = Enum.sum(Enum.map(samples, &:math.pow(&1 - mean, 2))) / length(samples)
       std = :math.sqrt(variance)
       assert_in_delta std, 1.0, 0.1
     end

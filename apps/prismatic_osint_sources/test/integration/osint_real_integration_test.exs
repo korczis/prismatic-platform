@@ -1132,7 +1132,8 @@ defmodule PrismaticOsintSources.Integration.OsintRealIntegrationTest do
 
       # Step 7: Verify blackboard state
       stats = BlackboardMemory.get_statistics(blackboard)
-      assert stats.hot_count >= 4  # started + 2 results + completed + eval
+      # started + 2 results + completed + eval
+      assert stats.hot_count >= 4
 
       # Log final state
       Logger.info("E2E Pipeline complete",

@@ -56,10 +56,12 @@ defmodule PrismaticNabla.ConfidenceTest do
   describe "calculate/1 - basic structure" do
     test "returns Confidence struct" do
       now = DateTime.utc_now()
+
       signals = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :visual, timestamp: now}
       ]
+
       hypothesis = create_hypothesis(signals)
 
       result = Confidence.calculate(hypothesis)
@@ -73,10 +75,12 @@ defmodule PrismaticNabla.ConfidenceTest do
 
     test "score is within valid range" do
       now = DateTime.utc_now()
+
       signals = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :visual, timestamp: now}
       ]
+
       hypothesis = create_hypothesis(signals)
 
       result = Confidence.calculate(hypothesis)
@@ -87,10 +91,12 @@ defmodule PrismaticNabla.ConfidenceTest do
 
     test "level matches score" do
       now = DateTime.utc_now()
+
       signals = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :visual, timestamp: now}
       ]
+
       hypothesis = create_hypothesis(signals)
 
       result = Confidence.calculate(hypothesis)
@@ -103,10 +109,12 @@ defmodule PrismaticNabla.ConfidenceTest do
   describe "calculate/1 - factor scoring" do
     test "factors include expected keys" do
       now = DateTime.utc_now()
+
       signals = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :visual, timestamp: now}
       ]
+
       hypothesis = create_hypothesis(signals)
 
       result = Confidence.calculate(hypothesis)
@@ -118,10 +126,12 @@ defmodule PrismaticNabla.ConfidenceTest do
 
     test "all factor values are in valid range" do
       now = DateTime.utc_now()
+
       signals = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :visual, timestamp: now}
       ]
+
       hypothesis = create_hypothesis(signals)
 
       result = Confidence.calculate(hypothesis)
@@ -137,10 +147,12 @@ defmodule PrismaticNabla.ConfidenceTest do
   describe "calculate/1 - modal convergence" do
     test "single modality has lower convergence" do
       now = DateTime.utc_now()
+
       single_modal = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :textual, timestamp: now}
       ]
+
       hypothesis = create_hypothesis(single_modal)
 
       result = Confidence.calculate(hypothesis)
@@ -151,11 +163,13 @@ defmodule PrismaticNabla.ConfidenceTest do
 
     test "multiple modalities have higher convergence" do
       now = DateTime.utc_now()
+
       multi_modal = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :visual, timestamp: now},
         %{id: "s3", modality: :auditory, timestamp: now}
       ]
+
       hypothesis = create_hypothesis(multi_modal)
 
       result = Confidence.calculate(hypothesis)
@@ -167,10 +181,12 @@ defmodule PrismaticNabla.ConfidenceTest do
   describe "calculate/1 - contradiction impact" do
     test "no contradictions gives full score" do
       now = DateTime.utc_now()
+
       signals = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :visual, timestamp: now}
       ]
+
       # Hypothesis without contradicting_signals
       hypothesis = create_hypothesis(signals)
 
@@ -185,10 +201,12 @@ defmodule PrismaticNabla.ConfidenceTest do
   describe "calculate/1 - default skepticism" do
     test "minimal evidence stays at low confidence" do
       now = DateTime.utc_now()
+
       minimal_signals = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :textual, timestamp: now}
       ]
+
       hypothesis = create_hypothesis(minimal_signals)
 
       result = Confidence.calculate(hypothesis)
@@ -213,6 +231,7 @@ defmodule PrismaticNabla.ConfidenceTest do
         %{id: "s1", modality: :textual},
         %{id: "s2", modality: :visual}
       ]
+
       hypothesis = create_hypothesis(signals)
 
       # Should not crash, should return valid confidence
@@ -224,10 +243,12 @@ defmodule PrismaticNabla.ConfidenceTest do
 
     test "handles signals with nil modality" do
       now = DateTime.utc_now()
+
       signals = [
         %{id: "s1", modality: nil, timestamp: now},
         %{id: "s2", modality: :textual, timestamp: now}
       ]
+
       hypothesis = create_hypothesis(signals)
 
       result = Confidence.calculate(hypothesis)
@@ -237,10 +258,13 @@ defmodule PrismaticNabla.ConfidenceTest do
 
     test "handles very many signals" do
       now = DateTime.utc_now()
-      many_signals = for i <- 1..100 do
-        modality = Enum.at([:textual, :visual, :auditory], rem(i, 3))
-        %{id: "s#{i}", modality: modality, timestamp: now}
-      end
+
+      many_signals =
+        for i <- 1..100 do
+          modality = Enum.at([:textual, :visual, :auditory], rem(i, 3))
+          %{id: "s#{i}", modality: modality, timestamp: now}
+        end
+
       hypothesis = create_hypothesis(many_signals)
 
       result = Confidence.calculate(hypothesis)
@@ -254,10 +278,12 @@ defmodule PrismaticNabla.ConfidenceTest do
   describe "boundaries" do
     test "boundaries contain useful information" do
       now = DateTime.utc_now()
+
       signals = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :visual, timestamp: now}
       ]
+
       hypothesis = create_hypothesis(signals)
 
       result = Confidence.calculate(hypothesis)

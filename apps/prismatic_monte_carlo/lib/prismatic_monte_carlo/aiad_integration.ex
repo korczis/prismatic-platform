@@ -168,20 +168,22 @@ defmodule PrismaticMonteCarlo.AIADIntegration do
     end
 
     # Execute workflow or simple parallel agents
-    result = if workflow do
-      execute_workflow(workflow, simulation_spec, workflow_id, timeout)
-    else
-      execute_parallel_agents(agents, simulation_spec, workflow_id, timeout)
-    end
+    result =
+      if workflow do
+        execute_workflow(workflow, simulation_spec, workflow_id, timeout)
+      else
+        execute_parallel_agents(agents, simulation_spec, workflow_id, timeout)
+      end
 
     end_time = System.monotonic_time(:millisecond)
 
     case result do
       {:ok, agent_results, timeline} ->
         # Aggregate results
-        all_samples = agent_results
-        |> Map.values()
-        |> Enum.flat_map(& &1.samples)
+        all_samples =
+          agent_results
+          |> Map.values()
+          |> Enum.flat_map(& &1.samples)
 
         aggregated_stats = MonteCarlo.compute_statistics(all_samples)
 
@@ -239,7 +241,9 @@ defmodule PrismaticMonteCarlo.AIADIntegration do
       topic = "aiad:monte_carlo:#{workflow_id}"
 
       case Process.whereis(Prismatic.PubSub) do
-        nil -> {:error, :pubsub_not_available}
+        nil ->
+          {:error, :pubsub_not_available}
+
         _pid ->
           Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
           :ok
@@ -285,13 +289,14 @@ defmodule PrismaticMonteCarlo.AIADIntegration do
   """
   @spec create_workflow(String.t(), [map()]) :: workflow()
   def create_workflow(name, phases) do
-    validated_phases = Enum.map(phases, fn phase ->
-      %{
-        name: Map.get(phase, :name, "unnamed"),
-        agents: Map.get(phase, :agents, []),
-        depends_on: Map.get(phase, :depends_on, [])
-      }
-    end)
+    validated_phases =
+      Enum.map(phases, fn phase ->
+        %{
+          name: Map.get(phase, :name, "unnamed"),
+          agents: Map.get(phase, :agents, []),
+          depends_on: Map.get(phase, :depends_on, [])
+        }
+      end)
 
     %{name: name, phases: validated_phases}
   end
@@ -304,10 +309,13 @@ defmodule PrismaticMonteCarlo.AIADIntegration do
     cond do
       not is_map(workflow) ->
         {:error, :invalid_workflow_format}
+
       not Map.has_key?(workflow, :phases) ->
         {:error, :missing_phases}
+
       Enum.empty?(workflow.phases) ->
         {:error, :empty_phases}
+
       true ->
         # Check for circular dependencies
         case check_circular_deps(workflow.phases) do
@@ -328,34 +336,46 @@ defmodule PrismaticMonteCarlo.AIADIntegration do
     # Execute phases in order (respecting dependencies)
     sorted_phases = topological_sort(workflow.phases)
 
-    result = Enum.reduce_while(sorted_phases, {:ok, agent_results, timeline}, fn phase, {:ok, results, tl} ->
-      phase_start = DateTime.utc_now() |> DateTime.truncate(:second)
+    result =
+      Enum.reduce_while(sorted_phases, {:ok, agent_results, timeline}, fn phase,
+                                                                          {:ok, results, tl} ->
+        phase_start = DateTime.utc_now() |> DateTime.truncate(:second)
 
-      # Broadcast phase start
-      broadcast_progress(workflow_id, :phase_started, %{phase: phase.name})
+        # Broadcast phase start
+        broadcast_progress(workflow_id, :phase_started, %{phase: phase.name})
 
-      # Execute agents in phase in parallel
-      case execute_phase_agents(phase.agents, simulation_spec, timeout) do
-        {:ok, phase_results} ->
-          phase_end = DateTime.utc_now() |> DateTime.truncate(:second)
+        # Execute agents in phase in parallel
+        case execute_phase_agents(phase.agents, simulation_spec, timeout) do
+          {:ok, phase_results} ->
+            phase_end = DateTime.utc_now() |> DateTime.truncate(:second)
 
-          # Merge results
-          merged_results = Map.merge(results, phase_results)
+            # Merge results
+            merged_results = Map.merge(results, phase_results)
 
-          # Add timeline events
-          new_events = [
-            %{phase: phase.name, agent_id: "coordinator", event: :phase_started, timestamp: phase_start},
-            %{phase: phase.name, agent_id: "coordinator", event: :phase_completed, timestamp: phase_end}
-          ]
+            # Add timeline events
+            new_events = [
+              %{
+                phase: phase.name,
+                agent_id: "coordinator",
+                event: :phase_started,
+                timestamp: phase_start
+              },
+              %{
+                phase: phase.name,
+                agent_id: "coordinator",
+                event: :phase_completed,
+                timestamp: phase_end
+              }
+            ]
 
-          broadcast_progress(workflow_id, :phase_completed, %{phase: phase.name})
+            broadcast_progress(workflow_id, :phase_completed, %{phase: phase.name})
 
-          {:cont, {:ok, merged_results, tl ++ new_events}}
+            {:cont, {:ok, merged_results, tl ++ new_events}}
 
-        {:error, reason} ->
-          {:halt, {:error, {:phase_failed, phase.name, reason}}}
-      end
-    end)
+          {:error, reason} ->
+            {:halt, {:error, {:phase_failed, phase.name, reason}}}
+        end
+      end)
 
     result
   end
@@ -365,32 +385,37 @@ defmodule PrismaticMonteCarlo.AIADIntegration do
     params = Map.get(simulation_spec, :params, %{})
     iterations = Map.get(simulation_spec, :iterations, @default_iterations)
 
-    tasks = for agent_id <- agent_ids do
-      Task.async(fn ->
-        # Each agent runs with different seed
-        seed = :rand.uniform(1_000_000_000)
+    tasks =
+      for agent_id <- agent_ids do
+        Task.async(fn ->
+          # Each agent runs with different seed
+          seed = :rand.uniform(1_000_000_000)
 
-        {:ok, mc_result} = MonteCarlo.simulate(
-          simulation_fn,
-          params,
-          iterations: iterations,
-          seed: seed
-        )
+          {:ok, mc_result} =
+            MonteCarlo.simulate(
+              simulation_fn,
+              params,
+              iterations: iterations,
+              seed: seed
+            )
 
-        {agent_id, mc_result}
-      end)
-    end
+          {agent_id, mc_result}
+        end)
+      end
 
     # Collect results
-    results = Task.yield_many(tasks, timeout)
-    |> Enum.map(fn
-      {_task, {:ok, {agent_id, result}}} -> {agent_id, result}
-      {task, nil} ->
-        Task.shutdown(task, :brutal_kill)
-        nil
-    end)
-    |> Enum.reject(&is_nil/1)
-    |> Map.new()
+    results =
+      Task.yield_many(tasks, timeout)
+      |> Enum.map(fn
+        {_task, {:ok, {agent_id, result}}} ->
+          {agent_id, result}
+
+        {task, nil} ->
+          Task.shutdown(task, :brutal_kill)
+          nil
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Map.new()
 
     if map_size(results) > 0 do
       {:ok, results}
@@ -405,8 +430,18 @@ defmodule PrismaticMonteCarlo.AIADIntegration do
     case execute_phase_agents(agent_ids, simulation_spec, timeout) do
       {:ok, results} ->
         timeline = [
-          %{phase: "parallel", agent_id: "coordinator", event: :started, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)},
-          %{phase: "parallel", agent_id: "coordinator", event: :completed, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
+          %{
+            phase: "parallel",
+            agent_id: "coordinator",
+            event: :started,
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          },
+          %{
+            phase: "parallel",
+            agent_id: "coordinator",
+            event: :completed,
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
         ]
 
         broadcast_progress(workflow_id, :simulation_completed, %{})
@@ -426,6 +461,7 @@ defmodule PrismaticMonteCarlo.AIADIntegration do
     case :ets.whereis(@blackboard_table) do
       :undefined ->
         :ets.new(@blackboard_table, [:set, :named_table, :public, read_concurrency: true])
+
       _ ->
         :ok
     end
@@ -446,12 +482,14 @@ defmodule PrismaticMonteCarlo.AIADIntegration do
   defp store_on_blackboard(key, result_type, data) do
     case :ets.lookup(@blackboard_table, key) do
       [{^key, state}] ->
-        updated = case result_type do
-          :final_result ->
-            %{state | status: :completed, final_result: data}
-          :intermediate ->
-            %{state | results: Map.merge(state.results, data)}
-        end
+        updated =
+          case result_type do
+            :final_result ->
+              %{state | status: :completed, final_result: data}
+
+            :intermediate ->
+              %{state | results: Map.merge(state.results, data)}
+          end
 
         :ets.insert(@blackboard_table, {key, updated})
 
@@ -487,6 +525,7 @@ defmodule PrismaticMonteCarlo.AIADIntegration do
   defp broadcast_progress(workflow_id, event, data) do
     if Code.ensure_loaded?(Phoenix.PubSub) do
       topic = "aiad:monte_carlo:#{workflow_id}"
+
       message = %{
         event: event,
         data: data,

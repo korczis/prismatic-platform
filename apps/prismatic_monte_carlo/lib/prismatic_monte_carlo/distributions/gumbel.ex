@@ -236,7 +236,7 @@ defmodule PrismaticMonteCarlo.Distributions.Gumbel do
   @spec pdf(t(), number()) :: float()
   def pdf(%__MODULE__{mu: mu, beta: beta}, x) do
     z = (x - mu) / beta
-    (1 / beta) * :math.exp(-(z + :math.exp(-z)))
+    1 / beta * :math.exp(-(z + :math.exp(-z)))
   end
 
   @doc """
@@ -362,7 +362,7 @@ defmodule PrismaticMonteCarlo.Distributions.Gumbel do
   @impl true
   @spec variance(t()) :: float()
   def variance(%__MODULE__{beta: beta}) do
-    (@pi * @pi / 6) * beta * beta
+    @pi * @pi / 6 * beta * beta
   end
 
   @doc """
@@ -602,8 +602,11 @@ defmodule PrismaticMonteCarlo.Distributions.Gumbel do
     gamma_phase = y * (@euler_mascheroni + harmonic_approx(abs(y)))
 
     # Combine
-    real = gamma_magnitude * (cos_part * :math.cos(gamma_phase) - sin_part * :math.sin(gamma_phase))
-    imag = gamma_magnitude * (cos_part * :math.sin(gamma_phase) + sin_part * :math.cos(gamma_phase))
+    real =
+      gamma_magnitude * (cos_part * :math.cos(gamma_phase) - sin_part * :math.sin(gamma_phase))
+
+    imag =
+      gamma_magnitude * (cos_part * :math.sin(gamma_phase) + sin_part * :math.cos(gamma_phase))
 
     {real, imag}
   end

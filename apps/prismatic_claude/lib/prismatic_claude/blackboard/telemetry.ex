@@ -311,9 +311,9 @@ defmodule PrismaticClaude.Blackboard.Telemetry do
   defp get_memory_metrics do
     # Real memory metrics from Erlang VM
     memory_info = :erlang.memory()
-    total_memory = memory_info[:total] || 0
-    ets_memory = memory_info[:ets] || 0
-    _process_memory = memory_info[:processes] || 0
+    total_memory = Map.get(memory_info, :total) || 0
+    ets_memory = Map.get(memory_info, :ets) || 0
+    _process_memory = Map.get(memory_info, :processes) || 0
 
     # Estimate operations from process activity
     reductions = :erlang.statistics(:reductions) |> elem(0)

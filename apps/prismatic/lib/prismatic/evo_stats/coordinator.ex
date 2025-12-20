@@ -109,7 +109,8 @@ defmodule Prismatic.EvoStats.Coordinator do
   """
   @spec evolve(keyword()) :: {:ok, map()} | {:error, term()}
   def evolve(opts) do
-    GenServer.call(__MODULE__, {:evolve, opts}, :infinity)
+    # Use 5-minute timeout for long-running evolution operations
+    GenServer.call(__MODULE__, {:evolve, opts}, 300_000)
   end
 
   @doc """
@@ -119,7 +120,8 @@ defmodule Prismatic.EvoStats.Coordinator do
   """
   @spec evaluate_fitness(map(), function(), keyword()) :: {:ok, float()} | {:error, term()}
   def evaluate_fitness(params, simulation_fn, opts \\ []) do
-    GenServer.call(__MODULE__, {:evaluate_fitness, params, simulation_fn, opts}, :infinity)
+    # Use 2-minute timeout for fitness evaluation
+    GenServer.call(__MODULE__, {:evaluate_fitness, params, simulation_fn, opts}, 120_000)
   end
 
   @doc """
@@ -234,7 +236,12 @@ defmodule Prismatic.EvoStats.Coordinator do
             {:ok, fitness} ->
               FitnessLandscape.store(cache_key, fitness, params)
               new_metrics = %{state.metrics | cache_misses: state.metrics.cache_misses + 1}
-              new_metrics = %{new_metrics | total_mc_evaluations: new_metrics.total_mc_evaluations + 1}
+
+              new_metrics = %{
+                new_metrics
+                | total_mc_evaluations: new_metrics.total_mc_evaluations + 1
+              }
+
               {{:ok, fitness}, %{state | metrics: new_metrics}}
 
             error ->
@@ -532,7 +539,10 @@ defmodule Prismatic.EvoStats.Coordinator do
 
       if length(all_values) > 0 do
         mean = Enum.sum(all_values) / length(all_values)
-        variance = Enum.sum(Enum.map(all_values, fn v -> (v - mean) * (v - mean) end)) / length(all_values)
+
+        variance =
+          Enum.sum(Enum.map(all_values, fn v -> (v - mean) * (v - mean) end)) / length(all_values)
+
         :math.sqrt(variance)
       else
         0.0

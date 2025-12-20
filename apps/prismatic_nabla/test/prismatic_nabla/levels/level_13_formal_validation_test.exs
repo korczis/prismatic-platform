@@ -74,8 +74,10 @@ defmodule PrismaticNabla.Levels.FormalValidationTest do
     test "detects provenance violations" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: "A"}},  # No source or provenance
-          %{id: "b2", content: %{subject: "B"}}   # No source or provenance
+          # No source or provenance
+          %{id: "b1", content: %{subject: "A"}},
+          # No source or provenance
+          %{id: "b2", content: %{subject: "B"}}
         ]
       }
 

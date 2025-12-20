@@ -118,7 +118,8 @@ defmodule Prismatic.Epistemic.IgnoranceModelTest do
 
       state = IgnoranceModel.ignorance_aware_state(:accept, 0.9, assessment)
 
-      assert state == :supported  # Normal high-confidence accept mapping
+      # Normal high-confidence accept mapping
+      assert state == :supported
     end
   end
 
@@ -174,7 +175,8 @@ defmodule Prismatic.Epistemic.IgnoranceModelTest do
       adjusted = IgnoranceModel.adjusted_confidence(0.9, assessment)
 
       assert adjusted < 0.9
-      assert adjusted <= 0.5  # Capped at 0.5 when ignorant
+      # Capped at 0.5 when ignorant
+      assert adjusted <= 0.5
     end
 
     test "preserves confidence when ignorance not required" do
@@ -186,7 +188,11 @@ defmodule Prismatic.Epistemic.IgnoranceModelTest do
     end
 
     test "applies different penalties for different ignorance types" do
-      assessment_insufficient = %{should_be_ignorant: true, ignorance_type: :insufficient_evidence}
+      assessment_insufficient = %{
+        should_be_ignorant: true,
+        ignorance_type: :insufficient_evidence
+      }
+
       assessment_unreliable = %{should_be_ignorant: true, ignorance_type: :source_unreliability}
 
       adj1 = IgnoranceModel.adjusted_confidence(0.9, assessment_insufficient)

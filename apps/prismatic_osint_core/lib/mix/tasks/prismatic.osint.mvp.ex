@@ -115,10 +115,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Mvp do
           )
 
         # Return exit code based on result
-        if length(result.hypotheses) > 0 do
-          :ok
-        else
-          Mix.shell().error("No hypotheses could be generated for target: #{target}")
+        case result.hypotheses do
+          [_ | _] ->
+            :ok
+
+          [] ->
+            Mix.shell().error("No hypotheses could be generated for target: #{target}")
         end
     end
   end

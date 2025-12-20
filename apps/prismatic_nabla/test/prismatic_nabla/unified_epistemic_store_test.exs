@@ -80,11 +80,12 @@ defmodule PrismaticNabla.UnifiedEpistemicStoreTest do
       state_id = "test-state-#{System.unique_integer()}"
       {:ok, _} = UnifiedEpistemicStore.get_or_create(state_id)
 
-      {:ok, updated} = UnifiedEpistemicStore.update_from_subsystem(
-        state_id,
-        :nabla,
-        fn state -> %{state | metadata: %{updated: true}} end
-      )
+      {:ok, updated} =
+        UnifiedEpistemicStore.update_from_subsystem(
+          state_id,
+          :nabla,
+          fn state -> %{state | metadata: %{updated: true}} end
+        )
 
       assert updated.metadata == %{updated: true}
 
@@ -104,7 +105,8 @@ defmodule PrismaticNabla.UnifiedEpistemicStoreTest do
       {:ok, entry} = UnifiedEpistemicStore.get_entry(state_id)
       assert entry.subsystem_versions[:nabla] == 2
       assert entry.subsystem_versions[:prolog] == 1
-      assert entry.version == 4  # 1 (create) + 3 (updates)
+      # 1 (create) + 3 (updates)
+      assert entry.version == 4
     end
 
     test "returns error for nonexistent state" do
@@ -134,13 +136,14 @@ defmodule PrismaticNabla.UnifiedEpistemicStoreTest do
       state_id = "test-state-#{System.unique_integer()}"
       {:ok, _} = UnifiedEpistemicStore.get_or_create(state_id)
 
-      {:ok, updated} = UnifiedEpistemicStore.record_contradiction(
-        state_id,
-        :nabla,
-        "belief-a",
-        "belief-b",
-        severity: :high
-      )
+      {:ok, updated} =
+        UnifiedEpistemicStore.record_contradiction(
+          state_id,
+          :nabla,
+          "belief-a",
+          "belief-b",
+          severity: :high
+        )
 
       assert length(updated.contradictions) == 1
       [contradiction] = updated.contradictions
@@ -154,18 +157,20 @@ defmodule PrismaticNabla.UnifiedEpistemicStoreTest do
       {:ok, _} = UnifiedEpistemicStore.get_or_create(state_id)
 
       # Add some data
-      {:ok, _} = UnifiedEpistemicStore.add_beliefs(state_id, :nabla, [
-        %{content: %{subject: "A"}, level: 1}
-      ])
+      {:ok, _} =
+        UnifiedEpistemicStore.add_beliefs(state_id, :nabla, [
+          %{content: %{subject: "A"}, level: 1}
+        ])
 
       # Create snapshot
       {:ok, snapshot} = UnifiedEpistemicStore.create_snapshot(state_id, "checkpoint-1")
       assert snapshot.version > 0
 
       # Modify state further
-      {:ok, _} = UnifiedEpistemicStore.add_beliefs(state_id, :nabla, [
-        %{content: %{subject: "B"}, level: 1}
-      ])
+      {:ok, _} =
+        UnifiedEpistemicStore.add_beliefs(state_id, :nabla, [
+          %{content: %{subject: "B"}, level: 1}
+        ])
 
       {:ok, modified} = UnifiedEpistemicStore.get(state_id)
       assert map_size(modified.beliefs) == 2
@@ -192,12 +197,15 @@ defmodule PrismaticNabla.UnifiedEpistemicStoreTest do
       {:ok, _} = UnifiedEpistemicStore.get_or_create(state_id1)
       {:ok, _} = UnifiedEpistemicStore.get_or_create(state_id2)
 
-      {:ok, _} = UnifiedEpistemicStore.add_beliefs(state_id1, :nabla, [
-        %{content: %{subject: "X"}, confidence: 0.9, level: 1}
-      ])
-      {:ok, _} = UnifiedEpistemicStore.add_beliefs(state_id2, :nabla, [
-        %{content: %{subject: "Y"}, confidence: 0.5, level: 1}
-      ])
+      {:ok, _} =
+        UnifiedEpistemicStore.add_beliefs(state_id1, :nabla, [
+          %{content: %{subject: "X"}, confidence: 0.9, level: 1}
+        ])
+
+      {:ok, _} =
+        UnifiedEpistemicStore.add_beliefs(state_id2, :nabla, [
+          %{content: %{subject: "Y"}, confidence: 0.5, level: 1}
+        ])
 
       all_beliefs = UnifiedEpistemicStore.query_beliefs()
       assert length(all_beliefs) == 2
@@ -210,9 +218,10 @@ defmodule PrismaticNabla.UnifiedEpistemicStoreTest do
       state_id = "test-state-#{System.unique_integer()}"
       {:ok, _} = UnifiedEpistemicStore.get_or_create(state_id)
 
-      {:ok, _} = UnifiedEpistemicStore.add_beliefs(state_id, :nabla, [
-        %{content: %{subject: "A"}, level: 1}
-      ])
+      {:ok, _} =
+        UnifiedEpistemicStore.add_beliefs(state_id, :nabla, [
+          %{content: %{subject: "A"}, level: 1}
+        ])
 
       beliefs = UnifiedEpistemicStore.query_beliefs(state_id: state_id)
       assert length(beliefs) == 1
@@ -252,13 +261,19 @@ defmodule PrismaticNabla.UnifiedEpistemicStoreTest do
       state_id = "test-state-#{System.unique_integer()}"
       {:ok, _} = UnifiedEpistemicStore.get_or_create(state_id)
 
-      {:ok, _} = UnifiedEpistemicStore.add_beliefs(state_id, :nabla, [
-        %{content: %{subject: "A"}, level: 1}
-      ])
+      {:ok, _} =
+        UnifiedEpistemicStore.add_beliefs(state_id, :nabla, [
+          %{content: %{subject: "A"}, level: 1}
+        ])
 
-      {:ok, _} = UnifiedEpistemicStore.record_contradiction(
-        state_id, :nabla, "a", "b", []
-      )
+      {:ok, _} =
+        UnifiedEpistemicStore.record_contradiction(
+          state_id,
+          :nabla,
+          "a",
+          "b",
+          []
+        )
 
       stats = UnifiedEpistemicStore.get_statistics()
 

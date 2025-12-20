@@ -243,7 +243,7 @@ defmodule PrismaticMonteCarlo.Distributions.Weibull do
 
   def pdf(%__MODULE__{shape: k, scale: lambda}, x) do
     scaled = x / lambda
-    (k / lambda) * :math.pow(scaled, k - 1) * :math.exp(-:math.pow(scaled, k))
+    k / lambda * :math.pow(scaled, k - 1) * :math.exp(-:math.pow(scaled, k))
   end
 
   @doc """
@@ -657,7 +657,7 @@ defmodule PrismaticMonteCarlo.Distributions.Weibull do
   def hazard(%__MODULE__{}, x) when x <= 0, do: 0.0
 
   def hazard(%__MODULE__{shape: k, scale: lambda}, x) do
-    (k / lambda) * :math.pow(x / lambda, k - 1)
+    k / lambda * :math.pow(x / lambda, k - 1)
   end
 
   # ============================================================================

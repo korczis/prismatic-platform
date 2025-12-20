@@ -302,7 +302,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Sampler do
       @impl PrismaticMonteCarlo.Core.Behaviours.Sampler
       def reset(_state), do: init([])
 
-      defoverridable [sample_n: 2, reset: 1]
+      defoverridable sample_n: 2, reset: 1
     end
   end
 

@@ -258,7 +258,7 @@ defmodule PrismaticMonteCarlo.Distributions.Cauchy do
   @impl true
   @spec cdf(t(), number()) :: float()
   def cdf(%__MODULE__{location: x0, scale: gamma}, x) do
-    (1 / @pi) * :math.atan((x - x0) / gamma) + 0.5
+    1 / @pi * :math.atan((x - x0) / gamma) + 0.5
   end
 
   @doc """

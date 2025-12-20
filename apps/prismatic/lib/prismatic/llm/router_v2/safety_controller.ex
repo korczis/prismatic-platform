@@ -294,10 +294,11 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
           lock_until = DateTime.add(now, div(state.config.lock_duration_after_rollback_ms, 1000))
 
           {:rollback_required,
-           %{state |
-             safety_mode: :locked,
-             lock_until: lock_until,
-             rollback_count: state.rollback_count + 1
+           %{
+             state
+             | safety_mode: :locked,
+               lock_until: lock_until,
+               rollback_count: state.rollback_count + 1
            }}
 
         # Alert threshold - switch to cautious mode
@@ -314,10 +315,11 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
           })
 
           {:ok,
-           %{state |
-             safety_mode: :cautious,
-             consecutive_mutations: state.consecutive_mutations + 1,
-             last_evolution: now
+           %{
+             state
+             | safety_mode: :cautious,
+               consecutive_mutations: state.consecutive_mutations + 1,
+               last_evolution: now
            }}
 
         # Improvement - reset counters
@@ -331,20 +333,18 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
           })
 
           {:ok,
-           %{state |
-             baseline_fitness: new_baseline,
-             consecutive_mutations: 0,
-             last_evolution: now,
-             safety_mode: :normal
+           %{
+             state
+             | baseline_fitness: new_baseline,
+               consecutive_mutations: 0,
+               last_evolution: now,
+               safety_mode: :normal
            }}
 
         # No improvement but not degraded
         true ->
           {:ok,
-           %{state |
-             consecutive_mutations: state.consecutive_mutations + 1,
-             last_evolution: now
-           }}
+           %{state | consecutive_mutations: state.consecutive_mutations + 1, last_evolution: now}}
       end
 
     {:reply, result, new_state}
@@ -361,10 +361,11 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
 
     emit_telemetry(:manual_rollback, %{reason: reason})
 
-    new_state = %{state |
-      safety_mode: :locked,
-      lock_until: lock_until,
-      rollback_count: state.rollback_count + 1
+    new_state = %{
+      state
+      | safety_mode: :locked,
+        lock_until: lock_until,
+        rollback_count: state.rollback_count + 1
     }
 
     {:reply, :ok, new_state}
@@ -389,11 +390,7 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
   def handle_call(:unlock, _from, %{safety_mode: :locked} = state) do
     Logger.info("[SafetyController] Manual unlock")
 
-    new_state = %{state |
-      safety_mode: :cautious,
-      lock_until: nil,
-      consecutive_mutations: 0
-    }
+    new_state = %{state | safety_mode: :cautious, lock_until: nil, consecutive_mutations: 0}
 
     {:reply, :ok, new_state}
   end
@@ -455,7 +452,11 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
       {:error, :not_found} ->
         # No baseline - load default
         default_genome = Genome.default()
-        MCPClient.store("router:genetic:production_genome", Crossover.encode_genome(default_genome))
+
+        MCPClient.store(
+          "router:genetic:production_genome",
+          Crossover.encode_genome(default_genome)
+        )
 
         Logger.warning("[SafetyController] No baseline available, using default genome")
 

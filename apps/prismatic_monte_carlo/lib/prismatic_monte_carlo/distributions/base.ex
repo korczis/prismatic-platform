@@ -244,6 +244,7 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   defp lanczos_gamma(x) do
     # Lanczos coefficients
     g = 7
+
     c = [
       0.99999999999980993,
       676.5203681218851,
@@ -349,11 +350,17 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
 
       if x <= 0.7 do
         x2 = x * x
-        r = x * ((((-0.140543331 * x2 + 0.914624893) * x2 - 1.645349621) * x2 + 0.886226899))
-        sign * r / ((((0.012229801 * x2 - 0.329097515) * x2 + 1.442710462) * x2 - 2.118377725) * x2 + 1)
+        r = x * (((-0.140543331 * x2 + 0.914624893) * x2 - 1.645349621) * x2 + 0.886226899)
+
+        sign * r /
+          ((((0.012229801 * x2 - 0.329097515) * x2 + 1.442710462) * x2 - 2.118377725) * x2 + 1)
       else
         z = :math.sqrt(-:math.log((1 - x) / 2))
-        r = ((1.641345311 * z + 3.429567803) * z - 1.624906493) / ((1.637067800 * z + 3.543889200) * z + 1)
+
+        r =
+          ((1.641345311 * z + 3.429567803) * z - 1.624906493) /
+            ((1.637067800 * z + 3.543889200) * z + 1)
+
         sign * r
       end
     end
@@ -461,7 +468,8 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
     gamma_series_loop(1, max_iterations, x, a, ap, sum, del, epsilon)
   end
 
-  defp gamma_series_loop(n, max_n, x, a, _ap, sum, _del, _eps) when n > max_n, do: sum * :math.exp(-x + a * :math.log(x) - lgamma(a))
+  defp gamma_series_loop(n, max_n, x, a, _ap, sum, _del, _eps) when n > max_n,
+    do: sum * :math.exp(-x + a * :math.log(x) - lgamma(a))
 
   defp gamma_series_loop(n, max_n, x, a, ap, sum, del, eps) do
     ap = ap + 1
@@ -487,7 +495,8 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
     gamma_cf_loop(1, max_iterations, x, a, b, c, d, h, epsilon)
   end
 
-  defp gamma_cf_loop(i, max_i, x, a, _b, _c, _d, h, _eps) when i > max_i, do: h * :math.exp(-x + a * :math.log(x) - lgamma(a))
+  defp gamma_cf_loop(i, max_i, x, a, _b, _c, _d, h, _eps) when i > max_i,
+    do: h * :math.exp(-x + a * :math.log(x) - lgamma(a))
 
   defp gamma_cf_loop(i, max_i, x, a, b, c, d, h, eps) do
     an = -i * (i - a)
@@ -565,7 +574,7 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   @doc """
   Combine multiple validation results.
   """
-  @spec validate_all([(() -> :ok | {:error, term()})]) :: :ok | {:error, term()}
+  @spec validate_all([(-> :ok | {:error, term()})]) :: :ok | {:error, term()}
   def validate_all(validations) do
     Enum.reduce_while(validations, :ok, fn validation, _acc ->
       case validation.() do

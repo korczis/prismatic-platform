@@ -171,11 +171,17 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Orchestrator do
             case maybe_execute_level3(l2_state) do
               {:ok, final_state} ->
                 {:ok, final_state}
-              error -> error
+
+              error ->
+                error
             end
-          error -> error
+
+          error ->
+            error
         end
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -189,17 +195,21 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Orchestrator do
 
       level ->
         # Simulate level execution
-        fitness = 0.7 + :rand.uniform() * 0.25  # Random fitness 0.7-0.95
+        # Random fitness 0.7-0.95
+        fitness = 0.7 + :rand.uniform() * 0.25
 
-        updated_levels = Map.put(state.levels, level_name, %{level |
-          status: :completed,
-          iteration_count: level.iteration_count + 1,
-          last_fitness: fitness
-        })
+        updated_levels =
+          Map.put(state.levels, level_name, %{
+            level
+            | status: :completed,
+              iteration_count: level.iteration_count + 1,
+              last_fitness: fitness
+          })
 
-        updated_state = %{state |
-          levels: updated_levels,
-          orchestration: Map.update!(state.orchestration, :global_iteration, &(&1 + 1))
+        updated_state = %{
+          state
+          | levels: updated_levels,
+            orchestration: Map.update!(state.orchestration, :global_iteration, &(&1 + 1))
         }
 
         {:ok, updated_state}

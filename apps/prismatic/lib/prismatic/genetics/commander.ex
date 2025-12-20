@@ -305,7 +305,8 @@ defmodule Prismatic.Genetics.Commander do
     * `{:error, reason}` - Injection failed
 
   """
-  @spec inject_individual(Individual.t() | map(), keyword()) :: {:ok, :injected} | {:error, term()}
+  @spec inject_individual(Individual.t() | map(), keyword()) ::
+          {:ok, :injected} | {:error, term()}
   def inject_individual(individual, opts \\ []) do
     GenServer.call(__MODULE__, {:inject_individual, individual, opts}, :timer.seconds(10))
   catch
@@ -359,7 +360,11 @@ defmodule Prismatic.Genetics.Commander do
   @spec set_external_fitness_evaluator((Individual.t(), keyword() -> {:ok, float()}) | pid()) ::
           :ok | {:error, term()}
   def set_external_fitness_evaluator(evaluator_fn) do
-    GenServer.call(__MODULE__, {:set_external_fitness_evaluator, evaluator_fn}, :timer.seconds(10))
+    GenServer.call(
+      __MODULE__,
+      {:set_external_fitness_evaluator, evaluator_fn},
+      :timer.seconds(10)
+    )
   catch
     :exit, {:noproc, _} -> {:error, :not_running}
     :exit, _ -> {:error, :not_running}
@@ -745,7 +750,12 @@ defmodule Prismatic.Genetics.Commander do
       state_with_evaluator = %{state | fitness_evaluator: fitness_fn}
 
       # Run evolution with external fitness evaluation
-      case run_evolution_with_external_fitness(generations, fitness_fn, opts, state_with_evaluator) do
+      case run_evolution_with_external_fitness(
+             generations,
+             fitness_fn,
+             opts,
+             state_with_evaluator
+           ) do
         {:ok, result, new_state} ->
           duration = System.monotonic_time(:millisecond) - start_time
 
@@ -1495,7 +1505,8 @@ defmodule Prismatic.Genetics.Commander do
   @spec normalize_chromosomes(list()) :: list(Chromosome.t())
   defp normalize_chromosomes(chromosomes) when is_list(chromosomes) do
     Enum.map(chromosomes, fn
-      %Chromosome{} = c -> c
+      %Chromosome{} = c ->
+        c
 
       c when is_map(c) ->
         %Chromosome{
@@ -1514,7 +1525,8 @@ defmodule Prismatic.Genetics.Commander do
   @spec normalize_genes(list()) :: list(Gene.t())
   defp normalize_genes(genes) when is_list(genes) do
     Enum.map(genes, fn
-      %Gene{} = g -> g
+      %Gene{} = g ->
+        g
 
       g when is_map(g) ->
         %Gene{
@@ -1715,7 +1727,10 @@ defmodule Prismatic.Genetics.Commander do
       1.0
     else
       mean = Enum.sum(fitnesses) / length(fitnesses)
-      variance = Enum.sum(Enum.map(fitnesses, fn f -> (f - mean) * (f - mean) end)) / length(fitnesses)
+
+      variance =
+        Enum.sum(Enum.map(fitnesses, fn f -> (f - mean) * (f - mean) end)) / length(fitnesses)
+
       # Normalize to 0-1 range
       min(1.0, :math.sqrt(variance) * 5)
     end
@@ -1806,7 +1821,11 @@ defmodule Prismatic.Genetics.Commander do
 
       mutated_chromosomes =
         List.update_at(individual.chromosomes, idx, fn chromo ->
-          %{chromo | mutations: chromo.mutations + 1, fitness: chromo.fitness * (0.9 + :rand.uniform() * 0.2)}
+          %{
+            chromo
+            | mutations: chromo.mutations + 1,
+              fitness: chromo.fitness * (0.9 + :rand.uniform() * 0.2)
+          }
         end)
 
       %{

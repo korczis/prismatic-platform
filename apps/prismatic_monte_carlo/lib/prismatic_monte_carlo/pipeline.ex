@@ -151,7 +151,7 @@ defmodule PrismaticMonteCarlo.Pipeline do
       true
 
       iex> {:ok, pipeline} = PrismaticMonteCarlo.Pipeline.start(
-      ...>   sampler: fn _i, p -> :rand.uniform() * p[:scale] end,
+      ...>   sampler: fn _i, p -> :rand.uniform() * Keyword.get(p, :scale) end,
       ...>   params: [scale: 10.0],
       ...>   processors: [fn s -> Map.update!(s, :value, &(&1 * 2)) end]
       ...> )
@@ -176,7 +176,8 @@ defmodule PrismaticMonteCarlo.Pipeline do
 
     with {:ok, producer} <- start_producer(opts),
          {:ok, processors} <- start_processors(producer, processor_specs, max_demand),
-         {:ok, consumers} <- start_consumers(processors, producer, num_consumers, max_demand, opts) do
+         {:ok, consumers} <-
+           start_consumers(processors, producer, num_consumers, max_demand, opts) do
       pipeline = %{
         producer: producer,
         processors: processors,
@@ -185,7 +186,10 @@ defmodule PrismaticMonteCarlo.Pipeline do
         config: config
       }
 
-      Logger.debug("[Pipeline] Started with #{length(processors)} processors, #{num_consumers} consumers")
+      Logger.debug(
+        "[Pipeline] Started with #{length(processors)} processors, #{num_consumers} consumers"
+      )
+
       {:ok, pipeline}
     end
   end
@@ -201,7 +205,8 @@ defmodule PrismaticMonteCarlo.Pipeline do
         params: [mean: 0, std: 1]
       )
   """
-  @spec start_supervised(Supervisor.supervisor(), start_opts()) :: {:ok, pipeline()} | {:error, term()}
+  @spec start_supervised(Supervisor.supervisor(), start_opts()) ::
+          {:ok, pipeline()} | {:error, term()}
   def start_supervised(supervisor, opts) do
     # Start pipeline components under the supervisor
     case start(opts) do
@@ -436,7 +441,8 @@ defmodule PrismaticMonteCarlo.Pipeline do
   defp start_processors(producer, processor_specs, max_demand) do
     # Chain processors together
     result =
-      Enum.reduce_while(processor_specs, {:ok, producer, []}, fn spec, {:ok, upstream, processors} ->
+      Enum.reduce_while(processor_specs, {:ok, producer, []}, fn spec,
+                                                                 {:ok, upstream, processors} ->
         processor_opts =
           case spec do
             fun when is_function(fun) ->
@@ -556,7 +562,8 @@ defmodule PrismaticMonteCarlo.Pipeline do
         min: stats_list |> Enum.map(& &1.min) |> Enum.min(),
         max: stats_list |> Enum.map(& &1.max) |> Enum.max(),
         percentiles: merge_percentiles(stats_list),
-        confidence_interval_95: compute_combined_ci(weighted_mean, combined_variance, total_count),
+        confidence_interval_95:
+          compute_combined_ci(weighted_mean, combined_variance, total_count),
         histogram: nil,
         skewness: 0.0,
         kurtosis: 0.0

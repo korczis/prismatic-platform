@@ -657,12 +657,10 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Distribution do
         Stream.repeatedly(fn -> sample(dist) end)
       end
 
-      defoverridable [
-        log_pdf: 2,
-        sample_n: 2,
-        sample_with_seed: 2,
-        sample_stream: 1
-      ]
+      defoverridable log_pdf: 2,
+                     sample_n: 2,
+                     sample_with_seed: 2,
+                     sample_stream: 1
     end
   end
 
@@ -683,6 +681,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Distribution do
   """
   @spec normalize_seed(seed()) :: {integer(), integer(), integer()}
   def normalize_seed(seed) when is_integer(seed), do: {seed, seed, seed}
+
   def normalize_seed({a, b, c} = seed) when is_integer(a) and is_integer(b) and is_integer(c) do
     seed
   end
@@ -731,8 +730,11 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Distribution do
   @spec create!(module(), params()) :: t()
   def create!(module, params) do
     case create(module, params) do
-      {:ok, dist} -> dist
-      {:error, reason} -> raise ArgumentError, "Invalid distribution parameters: #{inspect(reason)}"
+      {:ok, dist} ->
+        dist
+
+      {:error, reason} ->
+        raise ArgumentError, "Invalid distribution parameters: #{inspect(reason)}"
     end
   end
 
@@ -775,15 +777,17 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Distribution do
   def in_support?(module, distribution, x) do
     {lower, upper} = module.support(distribution)
 
-    lower_ok = case lower do
-      :neg_infinity -> true
-      bound -> x >= bound
-    end
+    lower_ok =
+      case lower do
+        :neg_infinity -> true
+        bound -> x >= bound
+      end
 
-    upper_ok = case upper do
-      :infinity -> true
-      bound -> x <= bound
-    end
+    upper_ok =
+      case upper do
+        :infinity -> true
+        bound -> x <= bound
+      end
 
     lower_ok and upper_ok
   end

@@ -660,7 +660,11 @@ defmodule PrismaticNabla.Types.ConsciousnessIndicatorTest do
 
   describe "measure_agency_perception/2" do
     test "returns measurement for agency_perception indicator" do
-      social_model = %{self_as_agent: true, causal_beliefs_about_self: 5, autonomy_perception: 0.8}
+      social_model = %{
+        self_as_agent: true,
+        causal_beliefs_about_self: 5,
+        autonomy_perception: 0.8
+      }
 
       measurement = ConsciousnessIndicator.measure_agency_perception(social_model, %{})
 
@@ -669,7 +673,12 @@ defmodule PrismaticNabla.Types.ConsciousnessIndicatorTest do
 
     test "higher value when self recognized as agent" do
       with_agency = %{self_as_agent: true, causal_beliefs_about_self: 0, autonomy_perception: 0.0}
-      without_agency = %{self_as_agent: false, causal_beliefs_about_self: 0, autonomy_perception: 0.0}
+
+      without_agency = %{
+        self_as_agent: false,
+        causal_beliefs_about_self: 0,
+        autonomy_perception: 0.0
+      }
 
       high = ConsciousnessIndicator.measure_agency_perception(with_agency, %{})
       low = ConsciousnessIndicator.measure_agency_perception(without_agency, %{})
@@ -679,7 +688,12 @@ defmodule PrismaticNabla.Types.ConsciousnessIndicatorTest do
 
     test "increases with causal beliefs about self" do
       few_beliefs = %{self_as_agent: true, causal_beliefs_about_self: 1, autonomy_perception: 0.0}
-      many_beliefs = %{self_as_agent: true, causal_beliefs_about_self: 5, autonomy_perception: 0.0}
+
+      many_beliefs = %{
+        self_as_agent: true,
+        causal_beliefs_about_self: 5,
+        autonomy_perception: 0.0
+      }
 
       few = ConsciousnessIndicator.measure_agency_perception(few_beliefs, %{})
       many = ConsciousnessIndicator.measure_agency_perception(many_beliefs, %{})
@@ -724,8 +738,17 @@ defmodule PrismaticNabla.Types.ConsciousnessIndicatorTest do
     end
 
     test "adds bonus when cognitive monitoring is active" do
-      without_monitoring = %{recursion_depth: 2, self_in_other_accuracy: 0.5, monitoring_active: false}
-      with_monitoring = %{recursion_depth: 2, self_in_other_accuracy: 0.5, monitoring_active: true}
+      without_monitoring = %{
+        recursion_depth: 2,
+        self_in_other_accuracy: 0.5,
+        monitoring_active: false
+      }
+
+      with_monitoring = %{
+        recursion_depth: 2,
+        self_in_other_accuracy: 0.5,
+        monitoring_active: true
+      }
 
       without = ConsciousnessIndicator.measure_meta_cognitive_awareness(without_monitoring, %{})
       with_mon = ConsciousnessIndicator.measure_meta_cognitive_awareness(with_monitoring, %{})

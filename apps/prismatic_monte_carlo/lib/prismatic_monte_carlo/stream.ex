@@ -879,7 +879,8 @@ defmodule PrismaticMonteCarlo.Stream do
   # Private Implementation - Window Statistics
   # ===========================================================================
 
-  defp compute_window_stats([]), do: %{n: 0, mean: 0.0, variance: 0.0, std_dev: 0.0, min: 0.0, max: 0.0}
+  defp compute_window_stats([]),
+    do: %{n: 0, mean: 0.0, variance: 0.0, std_dev: 0.0, min: 0.0, max: 0.0}
 
   defp compute_window_stats(window) do
     n = length(window)
@@ -909,7 +910,8 @@ defmodule PrismaticMonteCarlo.Stream do
     compute_window_stats(chunk)
   end
 
-  defp compute_chunk_stats(_), do: %{n: 0, mean: 0.0, variance: 0.0, std_dev: 0.0, min: 0.0, max: 0.0}
+  defp compute_chunk_stats(_),
+    do: %{n: 0, mean: 0.0, variance: 0.0, std_dev: 0.0, min: 0.0, max: 0.0}
 
   # ===========================================================================
   # Private Implementation - Convergence

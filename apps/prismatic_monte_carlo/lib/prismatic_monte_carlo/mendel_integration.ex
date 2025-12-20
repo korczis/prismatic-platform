@@ -155,7 +155,9 @@ defmodule PrismaticMonteCarlo.MendelIntegration do
     simulation_fn = Keyword.get(opts, :simulation_fn)
     mc_iterations = Keyword.get(opts, :mc_iterations, @default_mc_iterations)
     param_bounds = Keyword.get(opts, :param_bounds, infer_bounds(base_params))
-    convergence_threshold = Keyword.get(opts, :convergence_threshold, @default_convergence_threshold)
+
+    convergence_threshold =
+      Keyword.get(opts, :convergence_threshold, @default_convergence_threshold)
 
     if is_nil(simulation_fn) do
       {:error, :simulation_fn_required}
@@ -225,7 +227,9 @@ defmodule PrismaticMonteCarlo.MendelIntegration do
       execution_time_ms: end_time - start_time
     }
 
-    Logger.info("MENDEL evolution complete: fitness=#{best.fitness}, generations=#{generations_run}")
+    Logger.info(
+      "MENDEL evolution complete: fitness=#{best.fitness}, generations=#{generations_run}"
+    )
 
     {:ok, result}
   rescue
@@ -240,36 +244,62 @@ defmodule PrismaticMonteCarlo.MendelIntegration do
   def optimize_for_metric(base_params, metric, simulation_fn, opts \\ []) do
     fitness_fn = fn params, mc_result ->
       case metric do
-        :maximize_mean -> mc_result.statistics.mean
-        :minimize_variance -> -mc_result.statistics.variance
+        :maximize_mean ->
+          mc_result.statistics.mean
+
+        :minimize_variance ->
+          -mc_result.statistics.variance
+
         :maximize_sharpe ->
           rf = Map.get(params, :risk_free, 0.02)
           (mc_result.statistics.mean - rf) / max(mc_result.statistics.std_dev, 0.0001)
-        :minimize_var_95 -> -MonteCarlo.value_at_risk(mc_result.samples, 0.95)
-        :minimize_cvar_95 -> -MonteCarlo.expected_shortfall(mc_result.samples, 0.95)
-        _ -> mc_result.statistics.mean
+
+        :minimize_var_95 ->
+          -MonteCarlo.value_at_risk(mc_result.samples, 0.95)
+
+        :minimize_cvar_95 ->
+          -MonteCarlo.expected_shortfall(mc_result.samples, 0.95)
+
+        _ ->
+          mc_result.statistics.mean
       end
     end
 
-    evolve_simulation_params(base_params, fitness_fn, Keyword.put(opts, :simulation_fn, simulation_fn))
+    evolve_simulation_params(
+      base_params,
+      fitness_fn,
+      Keyword.put(opts, :simulation_fn, simulation_fn)
+    )
   end
 
   @doc """
   Performs multi-objective optimization using NSGA-II style approach.
   """
-  @spec multi_objective_optimize(map(), [(map(), map() -> float())], (non_neg_integer(), map() -> number()), keyword()) ::
+  @spec multi_objective_optimize(
+          map(),
+          [(map(), map() -> float())],
+          (non_neg_integer(), map() -> number()),
+          keyword()
+        ) ::
           {:ok, [evolution_result()]} | {:error, term()}
   def multi_objective_optimize(base_params, fitness_functions, simulation_fn, opts \\ []) do
     # Simplified: Run single-objective for each, then combine Pareto front
-    results = Enum.map(fitness_functions, fn fitness_fn ->
-      evolve_simulation_params(base_params, fitness_fn, Keyword.put(opts, :simulation_fn, simulation_fn))
-    end)
+    results =
+      Enum.map(fitness_functions, fn fitness_fn ->
+        evolve_simulation_params(
+          base_params,
+          fitness_fn,
+          Keyword.put(opts, :simulation_fn, simulation_fn)
+        )
+      end)
 
     # Collect successful results
-    successful = Enum.filter(results, fn
-      {:ok, _} -> true
-      _ -> false
-    end) |> Enum.map(fn {:ok, r} -> r end)
+    successful =
+      Enum.filter(results, fn
+        {:ok, _} -> true
+        _ -> false
+      end)
+      |> Enum.map(fn {:ok, r} -> r end)
 
     if length(successful) > 0 do
       {:ok, successful}
@@ -302,7 +332,8 @@ defmodule PrismaticMonteCarlo.MendelIntegration do
          convergence_threshold
        ) do
     # Evaluate fitness for population
-    evaluated_population = evaluate_population(population, fitness_fn, simulation_fn, mc_iterations)
+    evaluated_population =
+      evaluate_population(population, fitness_fn, simulation_fn, mc_iterations)
 
     # Compute generation statistics
     gen_stat = compute_generation_stat(evaluated_population, gen)
@@ -358,11 +389,16 @@ defmodule PrismaticMonteCarlo.MendelIntegration do
 
   defp evaluate_population(population, fitness_fn, simulation_fn, mc_iterations) do
     population
-    |> Task.async_stream(fn individual ->
-      {:ok, mc_result} = MonteCarlo.simulate(simulation_fn, individual.params, iterations: mc_iterations)
-      fitness = fitness_fn.(individual.params, mc_result)
-      %{individual | fitness: fitness}
-    end, max_concurrency: System.schedulers_online())
+    |> Task.async_stream(
+      fn individual ->
+        {:ok, mc_result} =
+          MonteCarlo.simulate(simulation_fn, individual.params, iterations: mc_iterations)
+
+        fitness = fitness_fn.(individual.params, mc_result)
+        %{individual | fitness: fitness}
+      end,
+      max_concurrency: System.schedulers_online()
+    )
     |> Enum.map(fn {:ok, ind} -> ind end)
   end
 
@@ -373,7 +409,10 @@ defmodule PrismaticMonteCarlo.MendelIntegration do
       %{generation: gen, best_fitness: 0, avg_fitness: 0, std_fitness: 0, diversity: 0}
     else
       avg = Enum.sum(fitnesses) / length(fitnesses)
-      variance = Enum.reduce(fitnesses, 0, fn f, acc -> acc + (f - avg) * (f - avg) end) / length(fitnesses)
+
+      variance =
+        Enum.reduce(fitnesses, 0, fn f, acc -> acc + (f - avg) * (f - avg) end) /
+          length(fitnesses)
 
       %{
         generation: gen,
@@ -394,12 +433,16 @@ defmodule PrismaticMonteCarlo.MendelIntegration do
     else
       keys = Map.keys(hd(params_list))
 
-      diversities = Enum.map(keys, fn key ->
-        values = Enum.map(params_list, &Map.get(&1, key, 0))
-        avg = Enum.sum(values) / length(values)
-        variance = Enum.reduce(values, 0, fn v, acc -> acc + (v - avg) * (v - avg) end) / length(values)
-        :math.sqrt(variance)
-      end)
+      diversities =
+        Enum.map(keys, fn key ->
+          values = Enum.map(params_list, &Map.get(&1, key, 0))
+          avg = Enum.sum(values) / length(values)
+
+          variance =
+            Enum.reduce(values, 0, fn v, acc -> acc + (v - avg) * (v - avg) end) / length(values)
+
+          :math.sqrt(variance)
+        end)
 
       Enum.sum(diversities) / length(diversities)
     end
@@ -439,6 +482,7 @@ defmodule PrismaticMonteCarlo.MendelIntegration do
         else
           [p1, p2]
         end
+
       [p1] ->
         [p1]
     end)
@@ -447,21 +491,23 @@ defmodule PrismaticMonteCarlo.MendelIntegration do
   defp crossover(parent1, parent2, bounds) do
     keys = Map.keys(parent1.params)
 
-    child1_params = for key <- keys, into: %{} do
-      if :rand.uniform() < 0.5 do
-        {key, Map.get(parent1.params, key)}
-      else
-        {key, Map.get(parent2.params, key)}
+    child1_params =
+      for key <- keys, into: %{} do
+        if :rand.uniform() < 0.5 do
+          {key, Map.get(parent1.params, key)}
+        else
+          {key, Map.get(parent2.params, key)}
+        end
       end
-    end
 
-    child2_params = for key <- keys, into: %{} do
-      if :rand.uniform() < 0.5 do
-        {key, Map.get(parent2.params, key)}
-      else
-        {key, Map.get(parent1.params, key)}
+    child2_params =
+      for key <- keys, into: %{} do
+        if :rand.uniform() < 0.5 do
+          {key, Map.get(parent2.params, key)}
+        else
+          {key, Map.get(parent1.params, key)}
+        end
       end
-    end
 
     [
       %{params: clamp_params(child1_params, bounds), fitness: nil, generation: 0},
@@ -498,6 +544,7 @@ defmodule PrismaticMonteCarlo.MendelIntegration do
       case Map.get(bounds, key) do
         {min_val, max_val} when is_number(value) ->
           {key, max(min_val, min(max_val, value))}
+
         _ ->
           {key, value}
       end
@@ -512,5 +559,4 @@ defmodule PrismaticMonteCarlo.MendelIntegration do
       {key, {min(min_val, max_val), max(min_val, max_val)}}
     end
   end
-
 end

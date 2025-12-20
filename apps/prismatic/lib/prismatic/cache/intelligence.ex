@@ -318,7 +318,9 @@ defmodule Prismatic.Cache.Intelligence do
       last_analytics: nil
     }
 
-    Logger.info("[Cache.Intelligence] Initialized - Prediction: #{config.prediction_enabled}, Adaptive TTL: #{config.adaptive_ttl_enabled}")
+    Logger.info(
+      "[Cache.Intelligence] Initialized - Prediction: #{config.prediction_enabled}, Adaptive TTL: #{config.adaptive_ttl_enabled}"
+    )
 
     {:ok, state}
   end
@@ -475,14 +477,42 @@ defmodule Prismatic.Cache.Intelligence do
 
     %{
       enabled: Keyword.get(opts, :enabled, Keyword.get(app_config, :enabled, true)),
-      prediction_enabled: Keyword.get(opts, :prediction_enabled, Keyword.get(app_config, :prediction_enabled, true)),
-      adaptive_ttl_enabled: Keyword.get(opts, :adaptive_ttl_enabled, Keyword.get(app_config, :adaptive_ttl_enabled, true)),
-      min_ttl: Keyword.get(opts, :min_ttl_ms, Keyword.get(app_config, :min_ttl_ms, @default_min_ttl)),
-      max_ttl: Keyword.get(opts, :max_ttl_ms, Keyword.get(app_config, :max_ttl_ms, @default_max_ttl)),
-      default_ttl: Keyword.get(opts, :default_ttl_ms, Keyword.get(app_config, :default_ttl_ms, :timer.minutes(5))),
-      access_threshold: Keyword.get(opts, :access_threshold, Keyword.get(app_config, :access_threshold, @default_access_threshold)),
-      warmup_interval: Keyword.get(opts, :warmup_interval_ms, Keyword.get(app_config, :warmup_interval_ms, @default_warmup_interval)),
-      analytics_interval: Keyword.get(opts, :analytics_interval_ms, Keyword.get(app_config, :analytics_interval_ms, @default_analytics_interval))
+      prediction_enabled:
+        Keyword.get(opts, :prediction_enabled, Keyword.get(app_config, :prediction_enabled, true)),
+      adaptive_ttl_enabled:
+        Keyword.get(
+          opts,
+          :adaptive_ttl_enabled,
+          Keyword.get(app_config, :adaptive_ttl_enabled, true)
+        ),
+      min_ttl:
+        Keyword.get(opts, :min_ttl_ms, Keyword.get(app_config, :min_ttl_ms, @default_min_ttl)),
+      max_ttl:
+        Keyword.get(opts, :max_ttl_ms, Keyword.get(app_config, :max_ttl_ms, @default_max_ttl)),
+      default_ttl:
+        Keyword.get(
+          opts,
+          :default_ttl_ms,
+          Keyword.get(app_config, :default_ttl_ms, :timer.minutes(5))
+        ),
+      access_threshold:
+        Keyword.get(
+          opts,
+          :access_threshold,
+          Keyword.get(app_config, :access_threshold, @default_access_threshold)
+        ),
+      warmup_interval:
+        Keyword.get(
+          opts,
+          :warmup_interval_ms,
+          Keyword.get(app_config, :warmup_interval_ms, @default_warmup_interval)
+        ),
+      analytics_interval:
+        Keyword.get(
+          opts,
+          :analytics_interval_ms,
+          Keyword.get(app_config, :analytics_interval_ms, @default_analytics_interval)
+        )
     }
   end
 
@@ -516,16 +546,17 @@ defmodule Prismatic.Cache.Intelligence do
     # Predict next access
     predicted_next = predict_next_access(now, avg_interval)
 
-    %{pattern |
-      last_access: now,
-      access_count: pattern.access_count + 1,
-      hit_count: if(hit, do: pattern.hit_count + 1, else: pattern.hit_count),
-      miss_count: if(hit, do: pattern.miss_count, else: pattern.miss_count + 1),
-      access_times: access_times,
-      avg_interval_ms: avg_interval,
-      predicted_next_access: predicted_next,
-      total_latency_ms: pattern.total_latency_ms + Map.get(metadata, :latency_ms, 0),
-      estimated_cost: pattern.estimated_cost + Map.get(metadata, :cost, 0.0)
+    %{
+      pattern
+      | last_access: now,
+        access_count: pattern.access_count + 1,
+        hit_count: if(hit, do: pattern.hit_count + 1, else: pattern.hit_count),
+        miss_count: if(hit, do: pattern.miss_count, else: pattern.miss_count + 1),
+        access_times: access_times,
+        avg_interval_ms: avg_interval,
+        predicted_next_access: predicted_next,
+        total_latency_ms: pattern.total_latency_ms + Map.get(metadata, :latency_ms, 0),
+        estimated_cost: pattern.estimated_cost + Map.get(metadata, :cost, 0.0)
     }
   end
 
@@ -604,7 +635,8 @@ defmodule Prismatic.Cache.Intelligence do
         avg_cost = pattern.estimated_cost / max(pattern.access_count, 1)
 
         cond do
-          avg_cost >= 0.01 -> 2.0  # Expensive operations
+          # Expensive operations
+          avg_cost >= 0.01 -> 2.0
           avg_cost >= 0.001 -> 1.5
           true -> 1.0
         end
@@ -634,7 +666,15 @@ defmodule Prismatic.Cache.Intelligence do
   end
 
   defp find_pattern_with_prefixes(key) do
-    prefixes = ["query:", "llm:", "semantic:", "session:", "webfetch:", "embeddings:", "template:"]
+    prefixes = [
+      "query:",
+      "llm:",
+      "semantic:",
+      "session:",
+      "webfetch:",
+      "embeddings:",
+      "template:"
+    ]
 
     Enum.find_value(prefixes, :not_found, fn prefix ->
       composite_key = "#{prefix}#{key}"
@@ -714,10 +754,14 @@ defmodule Prismatic.Cache.Intelligence do
             seconds_until = DateTime.diff(predicted, now, :second)
 
             cond do
-              seconds_until < 0 -> 0.3  # Overdue
-              seconds_until < 60 -> 1.0  # Within 1 minute
-              seconds_until < 300 -> 0.7  # Within 5 minutes
-              seconds_until < 900 -> 0.3  # Within 15 minutes
+              # Overdue
+              seconds_until < 0 -> 0.3
+              # Within 1 minute
+              seconds_until < 60 -> 1.0
+              # Within 5 minutes
+              seconds_until < 300 -> 0.7
+              # Within 15 minutes
+              seconds_until < 900 -> 0.3
               true -> 0.0
             end
         end
@@ -779,7 +823,8 @@ defmodule Prismatic.Cache.Intelligence do
 
       {priority_weight, -rec.estimated_impact}
     end)
-    |> Enum.take(50)  # Top 50 recommendations
+    # Top 50 recommendations
+    |> Enum.take(50)
   end
 
   defp generate_pattern_recommendations(pattern, config) do
@@ -787,13 +832,15 @@ defmodule Prismatic.Cache.Intelligence do
 
     # Check for warming opportunity
     recommendations =
-      if pattern.access_count >= config.access_threshold and pattern.miss_count > pattern.hit_count do
+      if pattern.access_count >= config.access_threshold and
+           pattern.miss_count > pattern.hit_count do
         rec = %{
           type: :warm,
           key: pattern.key,
-          reason: "High miss rate (#{round(pattern.miss_count / pattern.access_count * 100)}%) with frequent access",
+          reason:
+            "High miss rate (#{round(pattern.miss_count / pattern.access_count * 100)}%) with frequent access",
           priority: :high,
-          estimated_impact: (pattern.miss_count / max(pattern.access_count, 1)) * 0.5
+          estimated_impact: pattern.miss_count / max(pattern.access_count, 1) * 0.5
         }
 
         [rec | recommendations]
@@ -825,7 +872,8 @@ defmodule Prismatic.Cache.Intelligence do
         rec = %{
           type: :reduce_ttl,
           key: pattern.key,
-          reason: "Low hit rate (#{round(hit_rate * 100)}%) with infrequent access - reduce TTL to free memory",
+          reason:
+            "Low hit rate (#{round(hit_rate * 100)}%) with infrequent access - reduce TTL to free memory",
           priority: :low,
           estimated_impact: 0.05
         }
@@ -857,7 +905,8 @@ defmodule Prismatic.Cache.Intelligence do
     patterns_memory_mb = Float.round(patterns_memory / 1_024 / 1_024, 2)
 
     # Estimate savings
-    estimated_savings = total_hits * 0.02  # $0.02 per cache hit
+    # $0.02 per cache hit
+    estimated_savings = total_hits * 0.02
 
     # Determine health
     cache_health =
@@ -875,7 +924,8 @@ defmodule Prismatic.Cache.Intelligence do
       memory_usage_mb: patterns_memory_mb,
       estimated_savings_usd: Float.round(estimated_savings, 2),
       cache_health: cache_health,
-      uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
+      uptime_seconds:
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
       last_warmup: state.last_warmup,
       last_analytics: state.last_analytics,
       per_cache_stats: %{
@@ -928,12 +978,13 @@ defmodule Prismatic.Cache.Intelligence do
           true -> :critical
         end
 
-      {cache_type, %{
-        hits: hits,
-        misses: misses,
-        hit_rate: Float.round(hit_rate, 4),
-        health: health
-      }}
+      {cache_type,
+       %{
+         hits: hits,
+         misses: misses,
+         hit_rate: Float.round(hit_rate, 4),
+         health: health
+       }}
     end)
     |> Map.new()
   end
@@ -941,7 +992,9 @@ defmodule Prismatic.Cache.Intelligence do
   defp check_anomalies(stats, _config) do
     # Check for concerning patterns
     if stats.overall_hit_rate < 0.3 and stats.total_hits + stats.total_misses > 100 do
-      Logger.warning("[Cache.Intelligence] Low cache hit rate detected: #{stats.overall_hit_rate * 100}%")
+      Logger.warning(
+        "[Cache.Intelligence] Low cache hit rate detected: #{stats.overall_hit_rate * 100}%"
+      )
     end
   end
 

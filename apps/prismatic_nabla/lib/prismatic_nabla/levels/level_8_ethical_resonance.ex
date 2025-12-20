@@ -387,7 +387,8 @@ defmodule PrismaticNabla.Levels.EthicalResonance do
       0.5
     else
       # Base score from evaluations
-      avg_eval = Enum.map(evaluations, & &1.overall_score) |> Enum.sum() |> Kernel./(length(evaluations))
+      avg_eval =
+        Enum.map(evaluations, & &1.overall_score) |> Enum.sum() |> Kernel./(length(evaluations))
 
       # Penalties
       conflict_penalty = min(0.2, length(conflicts) * 0.05)

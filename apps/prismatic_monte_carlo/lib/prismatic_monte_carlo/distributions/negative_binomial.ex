@@ -71,7 +71,6 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomial do
 
   use PrismaticMonteCarlo.Distributions.Base
 
-
   @typedoc "Negative binomial distribution struct"
   @type t :: %__MODULE__{r: number(), p: float()}
 
@@ -135,6 +134,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomial do
   @impl true
   @spec sample(t()) :: non_neg_integer()
   def sample(%__MODULE__{p: 1.0}), do: 0
+
   def sample(%__MODULE__{r: r, p: p}) when is_integer(r) and r <= 20 do
     # Direct simulation: sum of r geometric random variables
     Enum.reduce(1..r, 0, fn _, acc ->
@@ -215,6 +215,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomial do
   """
   @spec pmf(t(), integer()) :: float()
   def pmf(%__MODULE__{}, k) when k < 0, do: 0.0
+
   def pmf(%__MODULE__{r: r, p: p}, k) when is_integer(k) and k >= 0 do
     # Use log-space for numerical stability
     # log(C(k+r-1, k)) = lgamma(k+r) - lgamma(k+1) - lgamma(r)
@@ -260,6 +261,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomial do
   @impl true
   @spec cdf(t(), number()) :: float()
   def cdf(%__MODULE__{}, x) when x < 0, do: 0.0
+
   def cdf(%__MODULE__{r: r, p: p}, x) do
     k = floor(x)
     # CDF = I_p(r, k+1) = regularized incomplete beta function
@@ -291,16 +293,19 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomial do
   @impl true
   @spec quantile(t(), float()) :: non_neg_integer()
   def quantile(%__MODULE__{}, prob) when prob <= 0, do: 0
+
   def quantile(%__MODULE__{r: r, p: p}, prob) when prob >= 1 do
     # Return a reasonable upper bound
     round(r * (1 - p) / p + 10 * :math.sqrt(r * (1 - p) / (p * p)))
   end
+
   def quantile(%__MODULE__{r: _r, p: _p} = dist, prob) do
     find_quantile(dist, prob, 0, 0.0)
   end
 
   defp find_quantile(%__MODULE__{} = dist, prob, k, cumulative) do
     new_cumulative = cumulative + pmf(dist, k)
+
     if new_cumulative >= prob do
       k
     else
@@ -388,6 +393,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomial do
   @impl true
   @spec skewness(t()) :: float()
   def skewness(%__MODULE__{p: 1.0}), do: :infinity
+
   def skewness(%__MODULE__{r: r, p: p}) do
     (2 - p) / :math.sqrt(r * (1 - p))
   end
@@ -412,8 +418,9 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomial do
   @impl true
   @spec kurtosis(t()) :: float()
   def kurtosis(%__MODULE__{p: 1.0}), do: :infinity
+
   def kurtosis(%__MODULE__{r: r, p: p}) do
-    6 / r + (p * p) / (r * (1 - p))
+    6 / r + p * p / (r * (1 - p))
   end
 
   @doc """
@@ -442,6 +449,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomial do
   @impl true
   @spec mode(t()) :: non_neg_integer()
   def mode(%__MODULE__{r: r}) when r <= 1, do: 0
+
   def mode(%__MODULE__{r: r, p: p}) do
     floor((r - 1) * (1 - p) / p)
   end
@@ -466,13 +474,17 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomial do
   @impl true
   @spec entropy(t()) :: float()
   def entropy(%__MODULE__{p: 1.0}), do: 0.0
+
   def entropy(%__MODULE__{r: _r, p: _p} = dist) do
     mu = mean(dist)
+
     if mu <= 50 do
       # Direct calculation for small mean
       max_k = round(mu + 10 * :math.sqrt(variance(dist)))
+
       Enum.reduce(0..max_k, 0.0, fn k, acc ->
         prob = pmf(dist, k)
+
         if prob > 1.0e-15 do
           acc - prob * :math.log(prob)
         else
@@ -554,8 +566,10 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomial do
     cond do
       not is_number(r) or r <= 0 ->
         {:error, "r must be positive, got #{inspect(r)}"}
+
       not is_number(p) or p <= 0 or p > 1 ->
         {:error, "p must be in (0, 1], got #{inspect(p)}"}
+
       true ->
         :ok
     end

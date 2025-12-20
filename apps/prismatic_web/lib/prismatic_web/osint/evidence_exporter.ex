@@ -156,7 +156,7 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
         <p class="subtitle">Investor Due Diligence Report</p>
         <p class="confidential">#{Map.get(metadata, :classification, "Confidential")}</p>
         <p>Case Reference: #{Map.get(metadata, :case_reference, "N/A")}</p>
-        <p>Generated: #{Map.get(metadata, :generated_at, DateTime.utc_now() |> DateTime.to_iso8601())}</p>
+        <p>Generated: #{Map.get(metadata, :generated_at, DateTime.to_iso8601(DateTime.utc_now()))}</p>
       </div>
 
       <div class="section">
@@ -233,13 +233,13 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
     <h3>Target Entity</h3>
     <table>
       <tr><th>Field</th><th>Value</th></tr>
-      #{Enum.map(target, fn {k, v} -> "<tr><td>#{k}</td><td>#{inspect(v)}</td></tr>" end) |> Enum.join("\n")}
+      #{Enum.map_join(target, "\n", fn {k, v} -> "<tr><td>#{k}</td><td>#{inspect(v)}</td></tr>" end)}
     </table>
 
     <h3>Verification Statistics</h3>
     <table>
       <tr><th>Metric</th><th>Value</th></tr>
-      #{Enum.map(verification, fn {k, v} -> "<tr><td>#{k}</td><td>#{v}</td></tr>" end) |> Enum.join("\n")}
+      #{Enum.map_join(verification, "\n", fn {k, v} -> "<tr><td>#{k}</td><td>#{v}</td></tr>" end)}
     </table>
 
     <h3>Contact Library</h3>
@@ -248,7 +248,7 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
   end
 
   defp generate_chain_of_custody_html(chain) do
-    Enum.map(chain, fn step ->
+    Enum.map_join(chain, "\n", fn step ->
       """
       <div class="audit-step">
         <strong>Step #{Map.get(step, :step, "N/A")}: #{Map.get(step, :action, "N/A")}</strong><br>
@@ -259,7 +259,6 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
       </div>
       """
     end)
-    |> Enum.join("\n")
   end
 
   defp generate_compliance_html(compliance) do
@@ -270,13 +269,13 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
     <h3>GDPR Compliance</h3>
     <table>
       <tr><th>Requirement</th><th>Status</th></tr>
-      #{Enum.map(gdpr, fn {k, v} -> "<tr><td>#{k}</td><td>#{v}</td></tr>" end) |> Enum.join("\n")}
+      #{Enum.map_join(gdpr, "\n", fn {k, v} -> "<tr><td>#{k}</td><td>#{v}</td></tr>" end)}
     </table>
 
     <h3>Jurisdictional Compliance</h3>
     <table>
       <tr><th>Jurisdiction</th><th>Compliance Status</th></tr>
-      #{Enum.map(jurisdictional, fn {k, v} -> "<tr><td>#{k}</td><td>#{v}</td></tr>" end) |> Enum.join("\n")}
+      #{Enum.map_join(jurisdictional, "\n", fn {k, v} -> "<tr><td>#{k}</td><td>#{v}</td></tr>" end)}
     </table>
     """
   end
@@ -321,7 +320,7 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
   def generate_zip_export(package) do
     Logger.info("[ARCHER SUPREME] Generating ZIP archive evidence package")
 
-    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
     base_name = "archer_evidence_#{DateTime.to_unix(timestamp)}"
 
     # Generate all file contents
@@ -555,8 +554,8 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
   end
 
   defp generate_checksums(json_content, html_content) do
-    json_hash = :crypto.hash(:sha256, json_content) |> Base.encode16(case: :lower)
-    html_hash = :crypto.hash(:sha256, html_content) |> Base.encode16(case: :lower)
+    json_hash = :sha256 |> :crypto.hash(json_content) |> Base.encode16(case: :lower)
+    html_hash = :sha256 |> :crypto.hash(html_content) |> Base.encode16(case: :lower)
 
     """
     # SHA256 Checksums for Evidence Package

@@ -1057,8 +1057,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       last_12 = Enum.take(sorted, 12)
       prev_12 = sorted |> Enum.drop(12) |> Enum.take(12)
 
-      current_total = Enum.map(last_12, &Decimal.to_float(&1.revenue_amount)) |> Enum.sum()
-      previous_total = Enum.map(prev_12, &Decimal.to_float(&1.revenue_amount)) |> Enum.sum()
+      current_total = last_12 |> Enum.map(&Decimal.to_float(&1.revenue_amount)) |> Enum.sum()
+      previous_total = prev_12 |> Enum.map(&Decimal.to_float(&1.revenue_amount)) |> Enum.sum()
 
       if previous_total > 0 do
         growth = (current_total - previous_total) / previous_total * 100
@@ -1438,15 +1438,14 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       |> Enum.map(fn {val, idx} ->
         ma = Enum.at(moving_avg, idx)
         month = rem(idx, 12)
-        if ma && ma > 0, do: {month, val / ma}, else: nil
+        if ma && ma > 0, do: {month, val / ma}
       end)
       |> Enum.reject(&is_nil/1)
       |> Enum.group_by(fn {month, _} -> month end)
-      |> Enum.map(fn {month, ratios} ->
+      |> Map.new(fn {month, ratios} ->
         avg_ratio = Enum.sum(Enum.map(ratios, fn {_, r} -> r end)) / length(ratios)
         {month, avg_ratio}
       end)
-      |> Map.new()
 
     # Normalize to average 1.0
     total = Enum.sum(Map.values(seasonal_ratios))
@@ -1467,8 +1466,6 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       if end_idx - start_idx + 1 >= window do
         subset = Enum.slice(values, start_idx, end_idx - start_idx + 1)
         Enum.sum(subset) / length(subset)
-      else
-        nil
       end
     end)
   end
@@ -1544,8 +1541,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     beta = 0.1
 
     {level, trend} =
-      values
-      |> Enum.reduce({nil, 0}, fn val, {level_acc, trend_acc} ->
+      Enum.reduce(values, {nil, 0}, fn val, {level_acc, trend_acc} ->
         case level_acc do
           nil ->
             {val, 0}
@@ -1627,24 +1623,28 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     sum_x2y = x |> Enum.zip(y) |> Enum.map(fn {xi, yi} -> xi * xi * yi end) |> Enum.sum()
 
     # Solve using Cramer's rule (simplified)
-    det = n * (sum_x2 * sum_x4 - sum_x3 * sum_x3) -
-          sum_x * (sum_x * sum_x4 - sum_x2 * sum_x3) +
-          sum_x2 * (sum_x * sum_x3 - sum_x2 * sum_x2)
+    det =
+      n * (sum_x2 * sum_x4 - sum_x3 * sum_x3) -
+        sum_x * (sum_x * sum_x4 - sum_x2 * sum_x3) +
+        sum_x2 * (sum_x * sum_x3 - sum_x2 * sum_x2)
 
     if abs(det) < 0.0001 do
       # Fallback to linear if determinant is too small
       avg_y = sum_y / n
       {avg_y, 0, 0}
     else
-      a = (sum_y * (sum_x2 * sum_x4 - sum_x3 * sum_x3) -
+      a =
+        (sum_y * (sum_x2 * sum_x4 - sum_x3 * sum_x3) -
            sum_x * (sum_xy * sum_x4 - sum_x3 * sum_x2y) +
            sum_x2 * (sum_xy * sum_x3 - sum_x2 * sum_x2y)) / det
 
-      b = (n * (sum_xy * sum_x4 - sum_x3 * sum_x2y) -
+      b =
+        (n * (sum_xy * sum_x4 - sum_x3 * sum_x2y) -
            sum_y * (sum_x * sum_x4 - sum_x2 * sum_x3) +
            sum_x2 * (sum_x * sum_x2y - sum_x2 * sum_xy)) / det
 
-      c = (n * (sum_x2 * sum_x2y - sum_xy * sum_x3) -
+      c =
+        (n * (sum_x2 * sum_x2y - sum_xy * sum_x3) -
            sum_x * (sum_x * sum_x2y - sum_xy * sum_x2) +
            sum_y * (sum_x * sum_x3 - sum_x2 * sum_x2)) / det
 
@@ -1701,9 +1701,9 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     total_inv_error = 1 / max(hw_error, 0.01) + 1 / max(gb_error, 0.01) + 1 / max(rf_error, 0.01)
 
     %{
-      holt_winters: (1 / max(hw_error, 0.01)) / total_inv_error,
-      gradient_boosting: (1 / max(gb_error, 0.01)) / total_inv_error,
-      random_forest: (1 / max(rf_error, 0.01)) / total_inv_error
+      holt_winters: 1 / max(hw_error, 0.01) / total_inv_error,
+      gradient_boosting: 1 / max(gb_error, 0.01) / total_inv_error,
+      random_forest: 1 / max(rf_error, 0.01) / total_inv_error
     }
   end
 
@@ -1713,7 +1713,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       actual
       |> Enum.zip(predicted)
       |> Enum.map(fn {a, p} ->
-        if a != 0, do: abs((a - p) / a), else: 0
+        if a == 0, do: 0, else: abs((a - p) / a)
       end)
 
     if length(errors) > 0, do: Enum.sum(errors) / length(errors), else: 0.1

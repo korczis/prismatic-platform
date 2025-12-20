@@ -243,7 +243,10 @@ defmodule PrismaticBlackboard.MemoryTest do
       assert DateTime.compare(frame2.last_accessed, frame1.last_accessed) == :gt
     end
 
-    test "searches all tiers in order (hot → warm → cold → pattern)", %{memory: memory, tables: tables} do
+    test "searches all tiers in order (hot → warm → cold → pattern)", %{
+      memory: memory,
+      tables: tables
+    } do
       # Place frames in different tiers manually for testing
       :ets.insert(
         tables.warm,
@@ -627,7 +630,10 @@ defmodule PrismaticBlackboard.MemoryTest do
       GenServer.stop(memory)
     end
 
-    test "evicts oldest frames first during capacity enforcement", %{memory: memory, tables: tables} do
+    test "evicts oldest frames first during capacity enforcement", %{
+      memory: memory,
+      tables: tables
+    } do
       # Create frames with different timestamps
       old_frame = %{
         id: "old-frame",

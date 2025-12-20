@@ -36,14 +36,18 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   require Logger
 
   # Enhanced fitness calculation with cost optimization focus
-  @cost_weight 0.40          # Increased from 0.20 for cost focus
-  @performance_weight 0.35   # Decreased from 0.50 for balanced optimization
-  @latency_weight 0.25       # Maintained for user experience
+  # Increased from 0.20 for cost focus
+  @cost_weight 0.40
+  # Decreased from 0.50 for balanced optimization
+  @performance_weight 0.35
+  # Maintained for user experience
+  @latency_weight 0.25
 
   # Adaptive mutation parameters
   @base_mutation_rate 0.02
   @max_mutation_rate 0.10
-  @plateau_threshold 5       # Generations without improvement
+  # Generations without improvement
+  @plateau_threshold 5
   @crossover_probability 0.30
 
   @doc """
@@ -59,9 +63,10 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
     cost_efficiency = calculate_cost_efficiency(performance_data, config)
     normalized_latency = calculate_normalized_latency(performance_data)
 
-    fitness = cost_efficiency * @cost_weight +
-              success_rate * @performance_weight +
-              (1.0 - normalized_latency) * @latency_weight
+    fitness =
+      cost_efficiency * @cost_weight +
+        success_rate * @performance_weight +
+        (1.0 - normalized_latency) * @latency_weight
 
     Logger.debug("[RouterV2.EnhancedGenetics] Fitness calculation",
       config: config,
@@ -140,7 +145,8 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   @spec start_ab_test(map(), map(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def start_ab_test(baseline_config, variant_config, opts \\ []) do
     test_id = generate_test_id()
-    traffic_split = Keyword.get(opts, :traffic_split, 0.10) # 10% to variant
+    # 10% to variant
+    traffic_split = Keyword.get(opts, :traffic_split, 0.10)
     duration_minutes = Keyword.get(opts, :duration_minutes, 30)
 
     test_spec = %{
@@ -187,13 +193,14 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
         variant_perf = calculate_ab_performance(variant_metrics)
 
         # Cost optimization focus - variant must be significantly better
-        winner = if variant_perf.cost_efficiency > baseline_perf.cost_efficiency * 1.05 and
-                    variant_perf.success_rate >= baseline_perf.success_rate * 0.95 and
-                    variant_perf.avg_latency_ms <= baseline_perf.avg_latency_ms * 1.10 do
-          :variant
-        else
-          :baseline
-        end
+        winner =
+          if variant_perf.cost_efficiency > baseline_perf.cost_efficiency * 1.05 and
+               variant_perf.success_rate >= baseline_perf.success_rate * 0.95 and
+               variant_perf.avg_latency_ms <= baseline_perf.avg_latency_ms * 1.10 do
+            :variant
+          else
+            :baseline
+          end
 
         results = %{
           winner: winner,
@@ -247,7 +254,8 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
       efficiency = 1.0 - min(cost_per_request / max_cost_per_request, 1.0)
       max(0.0, efficiency)
     else
-      0.5  # Neutral when no data
+      # Neutral when no data
+      0.5
     end
   end
 
@@ -274,6 +282,7 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
 
   @spec count_plateau_generations([float()]) :: integer()
   defp count_plateau_generations(fitness_history) when length(fitness_history) < 2, do: 0
+
   defp count_plateau_generations(fitness_history) do
     fitness_history
     |> Enum.chunk_every(2, 1, :discard)
@@ -287,19 +296,24 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
       _current_val = Map.get(config, key, (min_val + max_val) / 2)
 
       # Apply bias for cost optimization
-      new_val = case bias do
-        :cost_bias ->
-          # For cost optimization, prefer values that reduce switching overhead
-          biased_range(min_val, max_val, 0.3) # Bias toward lower values
-        :latency_bias ->
-          # For latency, prefer faster responses
-          biased_range(min_val, max_val, 0.2)
-        :stability_bias ->
-          # For stability, prefer moderate values
-          biased_range(min_val, max_val, 0.5)
-        _ ->
-          min_val + :rand.uniform() * (max_val - min_val)
-      end
+      new_val =
+        case bias do
+          :cost_bias ->
+            # For cost optimization, prefer values that reduce switching overhead
+            # Bias toward lower values
+            biased_range(min_val, max_val, 0.3)
+
+          :latency_bias ->
+            # For latency, prefer faster responses
+            biased_range(min_val, max_val, 0.2)
+
+          :stability_bias ->
+            # For stability, prefer moderate values
+            biased_range(min_val, max_val, 0.5)
+
+          _ ->
+            min_val + :rand.uniform() * (max_val - min_val)
+        end
 
       Map.put(config, key, new_val)
     else
@@ -327,10 +341,14 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
 
       case Signals.propagate_llm_genetic_request(signal_data) do
         {:ok, responses} ->
-          elite_configs = responses
-          |> Enum.filter(& &1.fitness > 0.7)  # Only high-performing configs
-          |> Enum.sort_by(& -&1.fitness)      # Sort by fitness desc
-          |> Enum.take(5)                     # Top 5 configs
+          elite_configs =
+            responses
+            # Only high-performing configs
+            |> Enum.filter(&(&1.fitness > 0.7))
+            # Sort by fitness desc
+            |> Enum.sort_by(&(-&1.fitness))
+            # Top 5 configs
+            |> Enum.take(5)
 
           {:ok, elite_configs}
 
@@ -351,14 +369,16 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   @spec perform_crossover(map(), map()) :: map()
   defp perform_crossover(local_config, remote_config) do
     # Single-point crossover with cost-optimization bias
-    crossover_point = :rand.uniform(5)  # 5 key parameters
+    # 5 key parameters
+    crossover_point = :rand.uniform(5)
 
     keys = [:threshold, :cooldown_min, :cooldown_max, :circuit_breaker_threshold, :mutation_rate]
     {local_keys, remote_keys} = Enum.split(keys, crossover_point)
 
-    crossed_config = local_config
-    |> Map.take(local_keys)
-    |> Map.merge(Map.take(remote_config.config, remote_keys))
+    crossed_config =
+      local_config
+      |> Map.take(local_keys)
+      |> Map.merge(Map.take(remote_config.config, remote_keys))
 
     crossed_config
   end
@@ -377,9 +397,18 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   @spec calculate_ab_performance(map()) :: map()
   defp calculate_ab_performance(metrics) do
     %{
-      success_rate: if(metrics.requests > 0, do: (metrics.requests - metrics.errors) / metrics.requests, else: 0.0),
-      avg_latency_ms: if(metrics.requests > 0, do: metrics.total_latency_ms / metrics.requests, else: 0.0),
-      cost_efficiency: if(metrics.requests > 0, do: 1.0 - min(metrics.total_cost / metrics.requests / 0.10, 1.0), else: 0.0),
+      success_rate:
+        if(metrics.requests > 0,
+          do: (metrics.requests - metrics.errors) / metrics.requests,
+          else: 0.0
+        ),
+      avg_latency_ms:
+        if(metrics.requests > 0, do: metrics.total_latency_ms / metrics.requests, else: 0.0),
+      cost_efficiency:
+        if(metrics.requests > 0,
+          do: 1.0 - min(metrics.total_cost / metrics.requests / 0.10, 1.0),
+          else: 0.0
+        ),
       error_rate: if(metrics.requests > 0, do: metrics.errors / metrics.requests, else: 0.0)
     }
   end
@@ -402,13 +431,15 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
 
     # Require minimum sample size for confidence
     min_samples = 100
-    confidence = if baseline_n >= min_samples and variant_n >= min_samples do
-      # Higher confidence with more samples, max 0.95
-      min(0.95, (baseline_n + variant_n) / (2 * min_samples) * 0.8)
-    else
-      # Low confidence with insufficient data
-      min(0.5, (baseline_n + variant_n) / (2 * min_samples) * 0.3)
-    end
+
+    confidence =
+      if baseline_n >= min_samples and variant_n >= min_samples do
+        # Higher confidence with more samples, max 0.95
+        min(0.95, (baseline_n + variant_n) / (2 * min_samples) * 0.8)
+      else
+        # Low confidence with insufficient data
+        min(0.5, (baseline_n + variant_n) / (2 * min_samples) * 0.3)
+      end
 
     Float.round(confidence, 3)
   end

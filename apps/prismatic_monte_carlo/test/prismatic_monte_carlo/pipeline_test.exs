@@ -54,9 +54,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{producer, max_demand: 5}]
-        )
+        Consumer.start_link(subscribe_to: [{producer, max_demand: 5}])
 
       # Give time for demand to be processed
       Process.sleep(100)
@@ -83,9 +81,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{producer, max_demand: 100}]
-        )
+        Consumer.start_link(subscribe_to: [{producer, max_demand: 100}])
 
       Process.sleep(200)
 
@@ -118,9 +114,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{producer, max_demand: 50}]
-        )
+        Consumer.start_link(subscribe_to: [{producer, max_demand: 50}])
 
       Process.sleep(100)
 
@@ -145,9 +139,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer1} =
-        Consumer.start_link(
-          subscribe_to: [{producer1, max_demand: 10}]
-        )
+        Consumer.start_link(subscribe_to: [{producer1, max_demand: 10}])
 
       Process.sleep(100)
       samples1 = Consumer.get_samples(consumer1)
@@ -166,9 +158,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer2} =
-        Consumer.start_link(
-          subscribe_to: [{producer2, max_demand: 10}]
-        )
+        Consumer.start_link(subscribe_to: [{producer2, max_demand: 10}])
 
       Process.sleep(100)
       samples2 = Consumer.get_samples(consumer2)
@@ -200,9 +190,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{processor, max_demand: 20}]
-        )
+        Consumer.start_link(subscribe_to: [{processor, max_demand: 20}])
 
       Process.sleep(200)
 
@@ -242,9 +230,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{processor, max_demand: 10}]
-        )
+        Consumer.start_link(subscribe_to: [{processor, max_demand: 10}])
 
       Process.sleep(200)
 
@@ -281,9 +267,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{processor, max_demand: 100}]
-        )
+        Consumer.start_link(subscribe_to: [{processor, max_demand: 100}])
 
       Process.sleep(300)
 
@@ -319,9 +303,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{processor, max_demand: 20}]
-        )
+        Consumer.start_link(subscribe_to: [{processor, max_demand: 20}])
 
       Process.sleep(200)
 
@@ -346,9 +328,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{producer, max_demand: 200}]
-        )
+        Consumer.start_link(subscribe_to: [{producer, max_demand: 200}])
 
       Process.sleep(300)
 
@@ -373,9 +353,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{producer, max_demand: 200}]
-        )
+        Consumer.start_link(subscribe_to: [{producer, max_demand: 200}])
 
       Process.sleep(300)
 
@@ -431,9 +409,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{producer, max_demand: 200}]
-        )
+        Consumer.start_link(subscribe_to: [{producer, max_demand: 200}])
 
       Process.sleep(300)
 
@@ -461,9 +437,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{producer, max_demand: 300}]
-        )
+        Consumer.start_link(subscribe_to: [{producer, max_demand: 300}])
 
       Process.sleep(300)
 
@@ -489,9 +463,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         )
 
       {:ok, consumer} =
-        Consumer.start_link(
-          subscribe_to: [{producer, max_demand: 100}]
-        )
+        Consumer.start_link(subscribe_to: [{producer, max_demand: 100}])
 
       Process.sleep(200)
 

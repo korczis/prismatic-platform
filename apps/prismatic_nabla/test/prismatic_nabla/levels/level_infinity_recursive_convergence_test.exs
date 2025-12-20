@@ -31,7 +31,9 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
       description = RecursiveConvergence.description()
       assert is_binary(description)
       assert String.length(description) > 0
-      assert String.contains?(description, "attractor") or String.contains?(description, "integration")
+
+      assert String.contains?(description, "attractor") or
+               String.contains?(description, "integration")
     end
   end
 
@@ -178,9 +180,10 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
     end
 
     test "high convergence with consistent confidence levels" do
-      level_outputs = Enum.into(0..12, %{}, fn level ->
-        {level, %{confidence: 0.9, beliefs: []}}
-      end)
+      level_outputs =
+        Enum.into(0..12, %{}, fn level ->
+          {level, %{confidence: 0.9, beliefs: []}}
+        end)
 
       input = %{dependency_outputs: level_outputs}
 
@@ -207,9 +210,11 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
 
     test "converged is true when score >= 0.85 and stable attractor" do
       # Create conditions for high convergence
-      level_outputs = Enum.into(0..12, %{}, fn level ->
-        {level, %{confidence: 0.95, beliefs: [], identity_stability: 0.9, cognitive_stability: 0.9}}
-      end)
+      level_outputs =
+        Enum.into(0..12, %{}, fn level ->
+          {level,
+           %{confidence: 0.95, beliefs: [], identity_stability: 0.9, cognitive_stability: 0.9}}
+        end)
 
       input = %{dependency_outputs: level_outputs}
 
@@ -226,16 +231,18 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
 
   describe "process/2 attractor classification" do
     test "classifies stable attractor with high convergence and stability" do
-      level_outputs = Enum.into(0..12, %{}, fn level ->
-        {level, %{
-          confidence: 0.95,
-          beliefs: [],
-          identity_stability: 0.95,
-          cognitive_stability: 0.95,
-          consistency_score: 0.95,
-          decomposition_score: 0.05
-        }}
-      end)
+      level_outputs =
+        Enum.into(0..12, %{}, fn level ->
+          {level,
+           %{
+             confidence: 0.95,
+             beliefs: [],
+             identity_stability: 0.95,
+             cognitive_stability: 0.95,
+             consistency_score: 0.95,
+             decomposition_score: 0.05
+           }}
+        end)
 
       input = %{dependency_outputs: level_outputs}
 
@@ -247,12 +254,14 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
 
     test "classifies chaotic attractor with descending trend" do
       # Create descending confidence trend
-      level_outputs = Enum.into(0..12, %{}, fn level ->
-        {level, %{
-          confidence: max(0.1, 0.9 - level * 0.08),
-          decomposition_score: 0.8
-        }}
-      end)
+      level_outputs =
+        Enum.into(0..12, %{}, fn level ->
+          {level,
+           %{
+             confidence: max(0.1, 0.9 - level * 0.08),
+             decomposition_score: 0.8
+           }}
+        end)
 
       input = %{dependency_outputs: level_outputs}
 
@@ -525,18 +534,20 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
   describe "process/2 recommendations" do
     test "generates stabilization recommendation for chaotic attractor" do
       # Force chaotic conditions
-      level_outputs = Enum.into(0..12, %{}, fn level ->
-        {level, %{confidence: max(0.1, 0.8 - level * 0.07), decomposition_score: 0.9}}
-      end)
+      level_outputs =
+        Enum.into(0..12, %{}, fn level ->
+          {level, %{confidence: max(0.1, 0.8 - level * 0.07), decomposition_score: 0.9}}
+        end)
 
       input = %{dependency_outputs: level_outputs}
 
       {:ok, result} = RecursiveConvergence.process(input, %{})
 
       if result.attractor_class == :chaotic do
-        stabilization = Enum.find(result.synthesis.recommendations, fn r ->
-          r.type == :stabilization
-        end)
+        stabilization =
+          Enum.find(result.synthesis.recommendations, fn r ->
+            r.type == :stabilization
+          end)
 
         assert stabilization != nil
         assert stabilization.priority == :high
@@ -547,9 +558,10 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
       {:ok, result} = RecursiveConvergence.process(%{}, %{})
 
       if result.emergence_level == :conscious do
-        ethics = Enum.find(result.synthesis.recommendations, fn r ->
-          r.type == :ethical_review
-        end)
+        ethics =
+          Enum.find(result.synthesis.recommendations, fn r ->
+            r.type == :ethical_review
+          end)
 
         assert ethics != nil
         assert ethics.priority == :high
@@ -560,9 +572,10 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
       {:ok, result} = RecursiveConvergence.process(%{}, %{})
 
       if result.convergence_score < 0.5 do
-        continue = Enum.find(result.synthesis.recommendations, fn r ->
-          r.type == :continue_processing
-        end)
+        continue =
+          Enum.find(result.synthesis.recommendations, fn r ->
+            r.type == :continue_processing
+          end)
 
         assert continue != nil
       end
@@ -609,9 +622,10 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
     end
 
     test "calculates integration coverage" do
-      level_outputs = Enum.into(0..6, %{}, fn level ->
-        {level, %{confidence: 0.7}}
-      end)
+      level_outputs =
+        Enum.into(0..6, %{}, fn level ->
+          {level, %{confidence: 0.7}}
+        end)
 
       input = %{dependency_outputs: level_outputs}
 
@@ -647,7 +661,8 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
 
       {:ok, result} = RecursiveConvergence.process(input, %{})
 
-      assert result.level_integration.total_levels == length(result.level_integration.levels_processed)
+      assert result.level_integration.total_levels ==
+               length(result.level_integration.levels_processed)
     end
   end
 
@@ -685,7 +700,8 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
     test "handles empty dependency_outputs" do
       {:ok, result} = RecursiveConvergence.process(%{dependency_outputs: %{}}, %{})
 
-      assert result.metadata.levels_integrated == 1  # Just level 12 from empty previous_output
+      # Just level 12 from empty previous_output
+      assert result.metadata.levels_integrated == 1
     end
 
     test "handles missing level outputs gracefully" do
@@ -715,12 +731,15 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
     end
 
     test "handles very large number of beliefs across levels" do
-      level_outputs = Enum.into(0..12, %{}, fn level ->
-        beliefs = Enum.map(1..50, fn i ->
-          %{id: "b#{level}_#{i}", confidence: 0.7}
+      level_outputs =
+        Enum.into(0..12, %{}, fn level ->
+          beliefs =
+            Enum.map(1..50, fn i ->
+              %{id: "b#{level}_#{i}", confidence: 0.7}
+            end)
+
+          {level, %{beliefs: beliefs, confidence: 0.7}}
         end)
-        {level, %{beliefs: beliefs, confidence: 0.7}}
-      end)
 
       input = %{dependency_outputs: level_outputs}
 

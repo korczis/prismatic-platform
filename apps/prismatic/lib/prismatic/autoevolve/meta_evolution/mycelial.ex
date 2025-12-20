@@ -1,7 +1,7 @@
 defmodule Prismatic.AutoEvolve.MetaEvolution.Mycelial do
   @moduledoc """
   Mycelial network propagation for 3NL Meta-Evolution Framework.
-  
+
   Handles propagation of improvements through the mycelial network
   for cross-component learning and coordination.
   """

@@ -451,18 +451,20 @@ defmodule Prismatic.Orchestrator.ReplayEngineTest do
       ]
 
       # Replay 5 times and collect results
-      replay_results = for _i <- 1..5 do
-        {:ok, session} = ReplayEngine.restore_session_state(events)
-        {:ok, jobs} = ReplayEngine.restore_job_state(events)
-        {:ok, artifacts} = ReplayEngine.rebuild_artifacts(events)
-        {session.id, session.status, length(jobs), length(artifacts)}
-      end
+      replay_results =
+        for _i <- 1..5 do
+          {:ok, session} = ReplayEngine.restore_session_state(events)
+          {:ok, jobs} = ReplayEngine.restore_job_state(events)
+          {:ok, artifacts} = ReplayEngine.rebuild_artifacts(events)
+          {session.id, session.status, length(jobs), length(artifacts)}
+        end
 
       # Verify all replays produce identical results
       [first_result | rest_results] = replay_results
 
       Enum.each(rest_results, fn result ->
-        assert result == first_result, "Replay determinism violated: #{inspect(result)} != #{inspect(first_result)}"
+        assert result == first_result,
+               "Replay determinism violated: #{inspect(result)} != #{inspect(first_result)}"
       end)
 
       # Verify expected final state

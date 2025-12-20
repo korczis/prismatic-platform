@@ -615,7 +615,8 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticProtocol do
     normalized_cost = min(avg_cost / 0.10, 1.0)
 
     # Weighted fitness
-    fitness = success_rate * 0.5 + (1.0 - normalized_latency) * 0.3 + (1.0 - normalized_cost) * 0.2
+    fitness =
+      success_rate * 0.5 + (1.0 - normalized_latency) * 0.3 + (1.0 - normalized_cost) * 0.2
 
     max(0.0, min(1.0, fitness))
   end
@@ -664,7 +665,7 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticProtocol do
   defp apply_gaussian_mutation(_key, value), do: value
 
   defp apply_creep_mutation(key, value) when is_float(value) do
-    creep = :rand.uniform() * 0.02 * (if :rand.uniform() < 0.5, do: 1, else: -1)
+    creep = :rand.uniform() * 0.02 * if :rand.uniform() < 0.5, do: 1, else: -1
     new_value = value * (1 + creep)
     apply_parameter_bounds(key, new_value)
   end
@@ -684,7 +685,10 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticProtocol do
   defp apply_parameter_bounds(:max_backoff, value), do: max(3000, min(10_000, value))
   defp apply_parameter_bounds(:backoff_multiplier, value), do: max(1.5, min(3.0, value))
   defp apply_parameter_bounds(:circuit_breaker_threshold, value), do: max(3, min(10, value))
-  defp apply_parameter_bounds(:circuit_breaker_reset_timeout, value), do: max(10_000, min(60_000, value))
+
+  defp apply_parameter_bounds(:circuit_breaker_reset_timeout, value),
+    do: max(10_000, min(60_000, value))
+
   defp apply_parameter_bounds(:mutation_rate, value), do: max(0.05, min(0.30, value))
   defp apply_parameter_bounds(:crossover_rate, value), do: max(0.10, min(0.50, value))
   defp apply_parameter_bounds(_key, value), do: value

@@ -26,7 +26,14 @@ defmodule PrismaticNabla.Output do
           generated_at: DateTime.t()
         }
 
-  @enforce_keys [:entity_estimate, :signal_clusters, :contradictions, :epistemic_state, :recommendation, :confidence_boundaries]
+  @enforce_keys [
+    :entity_estimate,
+    :signal_clusters,
+    :contradictions,
+    :epistemic_state,
+    :recommendation,
+    :confidence_boundaries
+  ]
   defstruct [
     :entity_estimate,
     :signal_clusters,
@@ -64,7 +71,14 @@ defmodule PrismaticNabla.Output do
   """
   @spec validate(t()) :: :valid | {:invalid, [atom()]}
   def validate(output) do
-    required = [:entity_estimate, :signal_clusters, :contradictions, :epistemic_state, :recommendation, :confidence_boundaries]
+    required = [
+      :entity_estimate,
+      :signal_clusters,
+      :contradictions,
+      :epistemic_state,
+      :recommendation,
+      :confidence_boundaries
+    ]
 
     missing =
       required

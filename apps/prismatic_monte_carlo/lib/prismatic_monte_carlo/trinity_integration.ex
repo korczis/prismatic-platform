@@ -94,7 +94,7 @@ defmodule PrismaticMonteCarlo.TrinityIntegration do
   @type property_fn :: (term() -> boolean())
 
   @typedoc "Generator function for test data"
-  @type generator_fn :: (() -> term())
+  @type generator_fn :: (-> term())
 
   # ===========================================================================
   # Constants

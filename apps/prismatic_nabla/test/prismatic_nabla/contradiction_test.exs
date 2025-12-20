@@ -243,7 +243,9 @@ defmodule PrismaticNabla.ContradictionTest do
 
     test "rejects invalid strategy" do
       {:ok, c} = Contradiction.create(:direct, "a", "b")
-      assert {:error, {:invalid_strategy, :invalid}} = Contradiction.update_resolution(c, :invalid)
+
+      assert {:error, {:invalid_strategy, :invalid}} =
+               Contradiction.update_resolution(c, :invalid)
     end
   end
 
@@ -281,6 +283,7 @@ defmodule PrismaticNabla.ContradictionTest do
         created_at: DateTime.utc_now(),
         updated_at: DateTime.utc_now()
       }
+
       h2 = %Hypothesis{
         id: "hyp-2",
         type: :existence,

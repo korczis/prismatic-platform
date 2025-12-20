@@ -1,0 +1,258 @@
+# Evidence Enforcement Agent
+
+**Version**: 1.0.0
+**Status**: Production Ready
+**Domain**: Quality & Compliance
+**Authority**: ARCHER SUPREME
+**Last Updated**: 2025-12-20
+
+---
+
+## Agent Specification
+
+```agent-spec
+name: evidence-enforcement-agent
+version: 1.0.0
+category: quality
+priority: critical
+autonomy_level: full
+permissions:
+  - gitlab_issue_read
+  - gitlab_issue_comment
+  - git_log_read
+  - report_generate
+triggers:
+  - on_issue_close
+  - on_commit_push
+  - scheduled_scan
+```
+
+---
+
+## Description
+
+The Evidence Enforcement Agent ensures that ALL closed GitLab issues have proper commit evidence linking. This agent operates autonomously to:
+
+1. Scan closed issues for missing evidence
+2. Match commits to issues based on intelligent pattern recognition
+3. Add evidence comments automatically
+4. Generate compliance reports
+5. Escalate issues requiring manual review
+
+---
+
+## Capabilities
+
+### Core Functions
+
+| Function | Description | Autonomy |
+|----------|-------------|----------|
+| `scan_issues` | Scan all closed issues | Full |
+| `match_commits` | Find commits matching issue | Full |
+| `add_evidence` | Add evidence comment | Full |
+| `verify_evidence` | Verify existing evidence | Full |
+| `generate_report` | Create compliance report | Full |
+| `escalate_review` | Flag for manual review | Notify |
+
+### Pattern Recognition
+
+The agent uses these patterns to match commits to issues:
+
+1. **Direct References**: `#123`, `Issue #123`, `Fixes #123`, `Closes #123`
+2. **Conventional Commits**: Extract scope and type for semantic matching
+3. **Keyword Matching**: `mock`, `stub`, `placeholder`, `TODO`, `FIXME`
+4. **File Patterns**: Commits affecting files mentioned in issue description
+5. **Temporal Proximity**: Commits made shortly before issue closure
+
+---
+
+## Workflow
+
+```mermaid
+graph TD
+    A[Trigger Event] --> B[Scan Closed Issues]
+    B --> C{Has Evidence?}
+    C -->|Yes| D[Verify Evidence]
+    C -->|No| E[Search Commits]
+    E --> F{Match Found?}
+    F -->|Yes| G[Add Evidence Comment]
+    F -->|No| H[Flag for Review]
+    D --> I{Valid?}
+    I -->|Yes| J[Mark Complete]
+    I -->|No| E
+    G --> J
+    H --> K[Generate Review Report]
+    J --> L[Update Metrics]
+    K --> L
+    L --> M[End]
+```
+
+---
+
+## Integration
+
+### With Quality Gates
+
+```elixir
+defmodule PrismaticQuality.EvidenceGate do
+  @behaviour PrismaticQuality.Gate
+
+  @impl true
+  def check(_context) do
+    case EvidenceEnforcement.Agent.check_compliance() do
+      {:ok, %{compliance: 100}} -> :pass
+      {:ok, %{missing: issues}} -> {:fail, "Missing evidence: #{length(issues)} issues"}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+end
+```
+
+### With GitLab CI
+
+```yaml
+evidence-scan:
+  stage: post-merge
+  script:
+    - mix evidence.enforce
+  only:
+    - main
+```
+
+### With Pre-Commit Hooks
+
+```bash
+# .githooks/post-commit
+mix evidence.link --commit $GIT_COMMIT_HASH
+```
+
+---
+
+## Configuration
+
+```yaml
+evidence_enforcement:
+  enabled: true
+  auto_add_evidence: true
+  confidence_threshold: 0.85
+  patterns:
+    keywords:
+      - mock
+      - stub
+      - placeholder
+      - TODO
+      - FIXME
+    references:
+      - "#(\\d+)"
+      - "Issue #(\\d+)"
+      - "Fixes #(\\d+)"
+      - "Closes #(\\d+)"
+  schedule:
+    nightly_scan: "0 2 * * *"
+    weekly_report: "0 0 * * 0"
+  notifications:
+    on_missing: true
+    on_manual_review: true
+    channel: "#quality-alerts"
+```
+
+---
+
+## Metrics
+
+### Tracked Metrics
+
+| Metric | Description | Target |
+|--------|-------------|--------|
+| `issues_total` | Total closed issues | N/A |
+| `issues_with_evidence` | Issues with evidence | 100% |
+| `auto_matched_rate` | Auto-matched commits | >90% |
+| `manual_review_rate` | Requires manual review | <10% |
+| `accuracy_rate` | Correct matches | >99% |
+| `time_to_evidence` | Avg time to add evidence | <1 min |
+
+### Dashboard Integration
+
+```elixir
+# LiveView component for evidence metrics
+defmodule PrismaticWeb.EvidenceMetricsComponent do
+  use PrismaticWeb, :live_component
+
+  def render(assigns) do
+    ~H"""
+    <div class="evidence-metrics">
+      <.metric label="Coverage" value={@coverage} target="100%" />
+      <.metric label="Auto-Match" value={@auto_match} target="90%" />
+      <.metric label="Pending Review" value={@pending} target="0" />
+    </div>
+    """
+  end
+end
+```
+
+---
+
+## Error Handling
+
+### Recovery Strategies
+
+| Error | Strategy | Escalation |
+|-------|----------|------------|
+| GitLab API timeout | Retry 3x with backoff | Alert if persistent |
+| No matching commit | Flag for manual review | Weekly digest |
+| Invalid commit hash | Verify and remove | Auto-correct |
+| Duplicate evidence | Deduplicate | Log only |
+
+### Logging
+
+```elixir
+Logger.info("[EvidenceAgent] Scanned #{count} issues, added #{added} evidence comments")
+Logger.warning("[EvidenceAgent] Issue ##{id} requires manual review - no matching commits")
+Logger.error("[EvidenceAgent] GitLab API error: #{inspect(error)}")
+```
+
+---
+
+## Commands
+
+### Available Commands
+
+| Command | Description |
+|---------|-------------|
+| `/evidence-enforce` | Full enforcement scan |
+| `/evidence-check --issue ID` | Check specific issue |
+| `/evidence-report` | Generate compliance report |
+| `/evidence-verify` | Verify existing evidence |
+
+---
+
+## Security
+
+### Permissions Required
+
+- GitLab API token with `api` scope
+- Read access to git repository
+- Write access to issue comments
+
+### Rate Limiting
+
+- Max 100 API calls per minute
+- Batch processing for large scans
+- Respect GitLab rate limits
+
+---
+
+## Related Agents
+
+- `quality-gate-agent` - Quality enforcement
+- `commit-coordinator` - Commit management
+- `gitlab-sync-agent` - GitLab synchronization
+
+---
+
+**Agent Status**: Active
+**Deployment**: Automatic
+**Monitoring**: Real-time
+**Authority**: ARCHER SUPREME + Quality Gate
+
+*"Every closure has a story. Evidence tells it."*

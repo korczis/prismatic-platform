@@ -201,12 +201,12 @@ defmodule Prismatic.LLM.RouterV2.Fitness do
   def calculate_cost_savings(performance_window, baseline_cost) do
     actual_avg =
       performance_window
-      |> Enum.map(&get_in(&1, [:performance, :actual_cost]) || 0.0)
+      |> Enum.map(&(get_in(&1, [:performance, :actual_cost]) || 0.0))
       |> average()
 
     savings_pct =
       if baseline_cost > 0 do
-        ((baseline_cost - actual_avg) / baseline_cost) * 100
+        (baseline_cost - actual_avg) / baseline_cost * 100
       else
         0.0
       end
@@ -237,7 +237,7 @@ defmodule Prismatic.LLM.RouterV2.Fitness do
 
     cond do
       diff > threshold ->
-        {:improved, (diff / control_fitness) * 100}
+        {:improved, diff / control_fitness * 100}
 
       diff < -threshold ->
         {:degraded, abs(diff / control_fitness) * 100}
@@ -279,7 +279,7 @@ defmodule Prismatic.LLM.RouterV2.Fitness do
   defp calculate_cost_efficiency(window) do
     avg_cost =
       window
-      |> Enum.map(&get_in(&1, [:performance, :actual_cost]) || 0.0)
+      |> Enum.map(&(get_in(&1, [:performance, :actual_cost]) || 0.0))
       |> average()
 
     # 1.0 = free, 0.0 = $0.10/request
@@ -305,7 +305,7 @@ defmodule Prismatic.LLM.RouterV2.Fitness do
   defp calculate_latency_efficiency(window) do
     avg_latency =
       window
-      |> Enum.map(&get_in(&1, [:performance, :latency_ms]) || 0)
+      |> Enum.map(&(get_in(&1, [:performance, :latency_ms]) || 0))
       |> average()
 
     # 1.0 = instant, 0.0 = 5000ms

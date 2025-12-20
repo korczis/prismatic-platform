@@ -661,7 +661,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.Registry do
   ## Examples
 
       iex> export = Registry.export()
-      iex> is_map(export[:distributions])
+      iex> is_map(Map.get(export, :distributions))
       true
   """
   @spec export() :: map()
@@ -703,10 +703,14 @@ defmodule PrismaticMonteCarlo.Core.Meta.Registry do
   end
 
   defp validate_type(nil), do: {:error, :type_required}
-  defp validate_type(type) when type in [:continuous, :discrete, :multivariate, :circular], do: {:ok, type}
+
+  defp validate_type(type) when type in [:continuous, :discrete, :multivariate, :circular],
+    do: {:ok, type}
+
   defp validate_type(_), do: {:error, :invalid_type}
 
   defp validate_params_list(nil), do: {:error, :params_required}
+
   defp validate_params_list(params) when is_list(params) do
     if Enum.all?(params, &is_atom/1) do
       {:ok, params}
@@ -714,11 +718,13 @@ defmodule PrismaticMonteCarlo.Core.Meta.Registry do
       {:error, :params_must_be_atoms}
     end
   end
+
   defp validate_params_list(_), do: {:error, :params_must_be_list}
 
   defp format_support({a, b}) do
     "#{format_bound(a)} to #{format_bound(b)}"
   end
+
   defp format_support(other), do: inspect(other)
 
   defp format_bound(:neg_infinity), do: "-infinity"

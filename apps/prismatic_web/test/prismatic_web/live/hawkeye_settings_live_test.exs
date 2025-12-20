@@ -55,7 +55,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
 
       html =
         view
-        |> element("[phx-click=\"change_section\"][phx-value-section=\"tracking\"]")
+        |> element(~s([phx-click="change_section"][phx-value-section="tracking"]))
         |> render_click()
 
       assert html =~ "Tracking Configuration"
@@ -66,7 +66,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
 
       html =
         view
-        |> element("[phx-click=\"change_section\"][phx-value-section=\"notifications\"]")
+        |> element(~s([phx-click="change_section"][phx-value-section="notifications"]))
         |> render_click()
 
       assert html =~ "Notification Preferences"
@@ -77,7 +77,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
 
       html =
         view
-        |> element("[phx-click=\"change_section\"][phx-value-section=\"integrations\"]")
+        |> element(~s([phx-click="change_section"][phx-value-section="integrations"]))
         |> render_click()
 
       assert html =~ "API &amp; Integrations"
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
 
       html =
         view
-        |> element("[phx-click=\"change_section\"][phx-value-section=\"data\"]")
+        |> element(~s([phx-click="change_section"][phx-value-section="data"]))
         |> render_click()
 
       assert html =~ "Data &amp; Privacy"
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
 
       # Switch to notifications section
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"notifications\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="notifications"]))
       |> render_click()
 
       html = render(view)
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
       {:ok, view, _html} = live(conn, "/hawkeye/settings")
 
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"notifications\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="notifications"]))
       |> render_click()
 
       html = render(view)
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
       {:ok, view, _html} = live(conn, "/hawkeye/settings")
 
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"notifications\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="notifications"]))
       |> render_click()
 
       result =
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
       {:ok, view, _html} = live(conn, "/hawkeye/settings")
 
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"integrations\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="integrations"]))
       |> render_click()
 
       html = render(view)
@@ -206,7 +206,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
       {:ok, view, _html} = live(conn, "/hawkeye/settings")
 
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"integrations\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="integrations"]))
       |> render_click()
 
       html = render(view)
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
       {:ok, view, _html} = live(conn, "/hawkeye/settings")
 
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"integrations\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="integrations"]))
       |> render_click()
 
       html = render(view)
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
       {:ok, view, _html} = live(conn, "/hawkeye/settings")
 
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"integrations\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="integrations"]))
       |> render_click()
 
       # Click generate key button - should not crash and view should stay alive
@@ -253,7 +253,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
       {:ok, view, _html} = live(conn, "/hawkeye/settings")
 
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"data\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="data"]))
       |> render_click()
 
       html = render(view)
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
       {:ok, view, _html} = live(conn, "/hawkeye/settings")
 
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"data\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="data"]))
       |> render_click()
 
       html = render(view)
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
       {:ok, view, _html} = live(conn, "/hawkeye/settings")
 
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"data\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="data"]))
       |> render_click()
 
       html = render(view)
@@ -337,12 +337,12 @@ defmodule PrismaticWeb.HawkeyeSettingsLiveTest do
 
       # Switch to notifications
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"notifications\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="notifications"]))
       |> render_click()
 
       # Switch back to tracking
       view
-      |> element("[phx-click=\"change_section\"][phx-value-section=\"tracking\"]")
+      |> element(~s([phx-click="change_section"][phx-value-section="tracking"]))
       |> render_click()
 
       # Should still show tracking content

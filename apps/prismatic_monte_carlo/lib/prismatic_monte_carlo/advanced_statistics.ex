@@ -42,7 +42,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   @bootstrap_iterations 1_000
   @significance_level 0.05
 
-
   # ===========================================================================
   # Hypothesis Testing
   # ===========================================================================
@@ -279,9 +278,7 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
     # BCa adjustments
     # Bias correction
     z0 =
-      normal_quantile(
-        Enum.count(bootstrap_stats, &(&1 < original_stat)) / iterations
-      )
+      normal_quantile(Enum.count(bootstrap_stats, &(&1 < original_stat)) / iterations)
 
     # Acceleration (jackknife)
     jackknife_stats =
@@ -333,7 +330,11 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   """
   @spec permutation_test([number()], [number()], keyword()) :: {:ok, map()}
   def permutation_test(sample1, sample2, opts \\ []) do
-    statistic_fn = Keyword.get(opts, :statistic, fn s1, s2 -> PrismaticMonteCarlo.Statistics.mean(s1) - PrismaticMonteCarlo.Statistics.mean(s2) end)
+    statistic_fn =
+      Keyword.get(opts, :statistic, fn s1, s2 ->
+        PrismaticMonteCarlo.Statistics.mean(s1) - PrismaticMonteCarlo.Statistics.mean(s2)
+      end)
+
     iterations = Keyword.get(opts, :iterations, @bootstrap_iterations)
 
     n1 = length(sample1)
@@ -705,7 +706,9 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   defp gamma(n) when n > 2 do
     # Stirling's approximation
     e = :math.exp(1)
-    :math.sqrt(2 * :math.pi() / n) * :math.pow(n / e * :math.sqrt(n * :math.sinh(1 / n) + 1 / (810 * :math.pow(n, 6))), n)
+
+    :math.sqrt(2 * :math.pi() / n) *
+      :math.pow(n / e * :math.sqrt(n * :math.sinh(1 / n) + 1 / (810 * :math.pow(n, 6))), n)
   end
 
   defp gamma(_), do: 1.0
@@ -843,7 +846,11 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
     p = 0.3275911
 
     t = 1 / (1 + p * x)
-    y = 1 - (a1 * t + a2 * t * t + a3 * :math.pow(t, 3) + a4 * :math.pow(t, 4) + a5 * :math.pow(t, 5)) * :math.exp(-x * x)
+
+    y =
+      1 -
+        (a1 * t + a2 * t * t + a3 * :math.pow(t, 3) + a4 * :math.pow(t, 4) + a5 * :math.pow(t, 5)) *
+          :math.exp(-x * x)
 
     sign * y
   end

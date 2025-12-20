@@ -11,7 +11,9 @@ defmodule PrismaticWeb.Cer.CerDashboardEnhancedTest do
   use PrismaticWeb.EnhancedConnCase, async: false
 
   import Phoenix.LiveViewTest
+
   alias Phoenix.PubSub
+  alias PrismaticCer.Vetting.Mock
 
   # Enhanced setup that properly handles DB ownership
   setup %{conn: conn} do
@@ -23,13 +25,14 @@ defmodule PrismaticWeb.Cer.CerDashboardEnhancedTest do
   describe "Enhanced Phantom VET ID Protection" do
     test "handles valid VET ID correctly", %{conn: conn} do
       # Mock successful vetting lookup
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn "VET-VALID-123" ->
-        {:ok, %{
-          id: "VET-VALID-123",
-          status: "completed",
-          company_name: "Test Company s.r.o.",
-          beneficial_owners: [%{name: "Test Owner", percentage: 100.0}]
-        }}
+      expect(Mock, :get_vetting_by_id, fn "VET-VALID-123" ->
+        {:ok,
+         %{
+           id: "VET-VALID-123",
+           status: "completed",
+           company_name: "Test Company s.r.o.",
+           beneficial_owners: [%{name: "Test Owner", percentage: 100.0}]
+         }}
       end)
 
       {:ok, view, _html} = live(conn, ~p"/cer/dashboard")
@@ -42,7 +45,7 @@ defmodule PrismaticWeb.Cer.CerDashboardEnhancedTest do
 
     test "blocks ghost VET ID (not found)", %{conn: conn} do
       # Mock vetting not found
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn "VET-GHOST-999" ->
+      expect(Mock, :get_vetting_by_id, fn "VET-GHOST-999" ->
         {:error, :not_found}
       end)
 
@@ -60,7 +63,7 @@ defmodule PrismaticWeb.Cer.CerDashboardEnhancedTest do
 
     test "handles service timeout gracefully", %{conn: conn} do
       # Mock service timeout
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn "VET-TIMEOUT-500" ->
+      expect(Mock, :get_vetting_by_id, fn "VET-TIMEOUT-500" ->
         {:error, :timeout}
       end)
 
@@ -91,7 +94,7 @@ defmodule PrismaticWeb.Cer.CerDashboardEnhancedTest do
 
     test "handles multiple rapid ghost VET clicks without crashing", %{conn: conn} do
       # Mock all as not found
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, 3, fn _id ->
+      expect(Mock, :get_vetting_by_id, 3, fn _id ->
         {:error, :not_found}
       end)
 
@@ -140,14 +143,15 @@ defmodule PrismaticWeb.Cer.CerDashboardEnhancedTest do
       {:ok, view, _html} = live(conn, ~p"/cer/dashboard")
 
       # Simulate multiple concurrent operations
-      tasks = for i <- 1..3 do
-        Task.async(fn ->
-          # Each task simulates user interaction
-          render(view)
-          :timer.sleep(10)
-          render(view)
-        end)
-      end
+      tasks =
+        for i <- 1..3 do
+          Task.async(fn ->
+            # Each task simulates user interaction
+            render(view)
+            :timer.sleep(10)
+            render(view)
+          end)
+        end
 
       # Wait for all tasks to complete
       results = Task.await_many(tasks, 5000)
@@ -187,7 +191,7 @@ defmodule PrismaticWeb.Cer.CerDashboardEnhancedTest do
 
     test "handles network-level errors", %{conn: conn} do
       # Mock network-level error
-      expect(PrismaticCer.Vetting.Mock, :get_vetting_by_id, fn _id ->
+      expect(Mock, :get_vetting_by_id, fn _id ->
         {:error, :network_error}
       end)
 
@@ -233,16 +237,17 @@ defmodule PrismaticWeb.Cer.CerDashboardEnhancedTest do
 
     test "maintains stability under load", %{conn: conn} do
       # Simulate multiple users accessing dashboard simultaneously
-      tasks = for _i <- 1..5 do
-        Task.async(fn ->
-          {:ok, view, html} = live(conn, ~p"/cer/dashboard")
-          # Simulate user interaction
-          render(view)
-          {String.length(html) > 100, view}
-        end)
-      end
+      tasks =
+        for _i <- 1..5 do
+          Task.async(fn ->
+            {:ok, view, html} = live(conn, ~p"/cer/dashboard")
+            # Simulate user interaction
+            render(view)
+            {String.length(html) > 100, view}
+          end)
+        end
 
-      results = Task.await_many(tasks, 10000)
+      results = Task.await_many(tasks, 10_000)
 
       # All connections should succeed
       assert Enum.all?(results, fn {success, _view} -> success end)
@@ -252,7 +257,8 @@ defmodule PrismaticWeb.Cer.CerDashboardEnhancedTest do
   # Helper functions for enhanced testing
   defp simulate_cer_event(view, event_type, data \\ %{}) do
     PubSub.broadcast(Prismatic.PubSub, "cer_updates", {event_type, data})
-    :timer.sleep(50) # Give time for event processing
+    # Give time for event processing
+    :timer.sleep(50)
     render(view)
   end
 end

@@ -173,7 +173,7 @@ defmodule PrismaticMonteCarlo.Distributions.FDistribution do
     # Chi-squared(k) = Gamma(k/2, 2)
     x1 = gamma_sample(d1 / 2) * 2
     x2 = gamma_sample(d2 / 2) * 2
-    (x1 / d1) / (x2 / d2)
+    x1 / d1 / (x2 / d2)
   end
 
   @doc """
@@ -312,7 +312,9 @@ defmodule PrismaticMonteCarlo.Distributions.FDistribution do
   def quantile(%__MODULE__{}, p) when p == 1.0, do: :infinity
 
   def quantile(%__MODULE__{} = dist, p) when p > 0 and p < 1 do
-    PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(__MODULE__, dist, p, bounds: {0.0001, 1000.0})
+    PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(__MODULE__, dist, p,
+      bounds: {0.0001, 1000.0}
+    )
   end
 
   @doc """
@@ -475,7 +477,7 @@ defmodule PrismaticMonteCarlo.Distributions.FDistribution do
   @impl true
   @spec mode(t()) :: float() | nil
   def mode(%__MODULE__{d1: d1, d2: d2}) when d1 > 2 do
-    ((d1 - 2) / d1) * (d2 / (d2 + 2))
+    (d1 - 2) / d1 * (d2 / (d2 + 2))
   end
 
   def mode(%__MODULE__{}), do: nil

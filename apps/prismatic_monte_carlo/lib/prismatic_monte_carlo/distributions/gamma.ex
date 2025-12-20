@@ -123,7 +123,8 @@ defmodule PrismaticMonteCarlo.Distributions.Gamma do
       %PrismaticMonteCarlo.Distributions.Gamma{shape: 2.0, scale: 2.0}
   """
   @spec from_shape_rate(number(), number()) :: t()
-  def from_shape_rate(shape, rate) when is_number(shape) and is_number(rate) and shape > 0 and rate > 0 do
+  def from_shape_rate(shape, rate)
+      when is_number(shape) and is_number(rate) and shape > 0 and rate > 0 do
     %__MODULE__{shape: shape * 1.0, scale: 1.0 / rate}
   end
 
@@ -164,7 +165,8 @@ defmodule PrismaticMonteCarlo.Distributions.Gamma do
       %PrismaticMonteCarlo.Distributions.Gamma{shape: 3.0, scale: 1.0}
   """
   @spec erlang(pos_integer(), number()) :: t()
-  def erlang(shape, scale) when is_integer(shape) and shape > 0 and is_number(scale) and scale > 0 do
+  def erlang(shape, scale)
+      when is_integer(shape) and shape > 0 and is_number(scale) and scale > 0 do
     %__MODULE__{shape: shape * 1.0, scale: scale * 1.0}
   end
 
@@ -241,7 +243,9 @@ defmodule PrismaticMonteCarlo.Distributions.Gamma do
 
   def pdf(%__MODULE__{shape: shape, scale: scale}, x) when is_number(x) do
     # Use log for numerical stability
-    log_pdf_val = (shape - 1) * :math.log(x) - x / scale - shape * :math.log(scale) - lgamma(shape)
+    log_pdf_val =
+      (shape - 1) * :math.log(x) - x / scale - shape * :math.log(scale) - lgamma(shape)
+
     :math.exp(log_pdf_val)
   end
 
@@ -298,7 +302,8 @@ defmodule PrismaticMonteCarlo.Distributions.Gamma do
   def quantile(%__MODULE__{}, p) when p <= 0, do: 0.0
   def quantile(%__MODULE__{}, p) when p >= 1, do: :infinity
 
-  def quantile(%__MODULE__{shape: shape, scale: scale}, p) when is_number(p) and p > 0 and p < 1 do
+  def quantile(%__MODULE__{shape: shape, scale: scale}, p)
+      when is_number(p) and p > 0 and p < 1 do
     inverse_gamma_cdf(p, shape) * scale
   end
 
@@ -546,7 +551,13 @@ defmodule PrismaticMonteCarlo.Distributions.Gamma do
   # Newton-Raphson for inverse gamma CDF
   defp inverse_gamma_cdf(p, shape) do
     # Initial guess based on Wilson-Hilferty approximation
-    x0 = max(0.001, shape * :math.pow(1 - 1 / (9 * shape) + standard_normal_quantile(p) / :math.sqrt(9 * shape), 3))
+    x0 =
+      max(
+        0.001,
+        shape *
+          :math.pow(1 - 1 / (9 * shape) + standard_normal_quantile(p) / :math.sqrt(9 * shape), 3)
+      )
+
     newton_raphson_gamma(x0, p, shape, 0, 50)
   end
 

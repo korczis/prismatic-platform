@@ -184,7 +184,10 @@ defmodule PrismaticNabla.Levels.EmotionalModulation do
   defp extract_beliefs(%{meta_beliefs: beliefs}) when is_list(beliefs), do: beliefs
   defp extract_beliefs(%{previous_output: %{meta_beliefs: beliefs}}), do: beliefs
   defp extract_beliefs(%{previous_output: %{beliefs: beliefs}}), do: beliefs
-  defp extract_beliefs(%{dependency_outputs: %{2 => output}}), do: Map.get(output, :meta_beliefs, [])
+
+  defp extract_beliefs(%{dependency_outputs: %{2 => output}}),
+    do: Map.get(output, :meta_beliefs, [])
+
   defp extract_beliefs(_), do: []
 
   defp detect_emotions_in_belief(belief) do
@@ -242,37 +245,33 @@ defmodule PrismaticNabla.Levels.EmotionalModulation do
     end)
   end
 
+  defp calculate_vad(scores) when scores == %{}, do: {0.0, 0.3, 0.5}
+
   defp calculate_vad(scores) do
-    if map_size(scores) == 0 do
+    total_weight = Enum.sum(Map.values(scores))
+
+    if total_weight == 0 do
       {0.0, 0.3, 0.5}
     else
-      total_weight = Enum.sum(Map.values(scores))
+      {weighted_v, weighted_a, weighted_d} =
+        Enum.reduce(scores, {0.0, 0.0, 0.0}, fn {emotion, weight}, {v, a, d} ->
+          {ev, ea, ed} = Map.get(@emotion_vad, emotion, {0.0, 0.3, 0.5})
+          {v + ev * weight, a + ea * weight, d + ed * weight}
+        end)
 
-      if total_weight == 0 do
-        {0.0, 0.3, 0.5}
-      else
-        {weighted_v, weighted_a, weighted_d} =
-          Enum.reduce(scores, {0.0, 0.0, 0.0}, fn {emotion, weight}, {v, a, d} ->
-            {ev, ea, ed} = Map.get(@emotion_vad, emotion, {0.0, 0.3, 0.5})
-            {v + ev * weight, a + ea * weight, d + ed * weight}
-          end)
-
-        {
-          weighted_v / total_weight,
-          weighted_a / total_weight,
-          weighted_d / total_weight
-        }
-      end
+      {
+        weighted_v / total_weight,
+        weighted_a / total_weight,
+        weighted_d / total_weight
+      }
     end
   end
 
+  defp determine_dominant_emotion(scores) when scores == %{}, do: :neutral
+
   defp determine_dominant_emotion(scores) do
-    if map_size(scores) == 0 do
-      :neutral
-    else
-      {emotion, _score} = Enum.max_by(scores, fn {_k, v} -> v end)
-      emotion
-    end
+    {emotion, _score} = Enum.max_by(scores, fn {_k, v} -> v end)
+    emotion
   end
 
   defp smooth_emotional_state({v, a, d}, prior) do
@@ -329,23 +328,21 @@ defmodule PrismaticNabla.Levels.EmotionalModulation do
     end
   end
 
+  defp calculate_valence_range(%{emotion_scores: scores}) when scores == %{}, do: 0.0
+
   defp calculate_valence_range(analysis) do
     scores = analysis.emotion_scores
 
-    if map_size(scores) == 0 do
-      0.0
-    else
-      valences =
-        Enum.map(scores, fn {emotion, _weight} ->
-          {v, _a, _d} = Map.get(@emotion_vad, emotion, {0.0, 0.3, 0.5})
-          v
-        end)
+    valences =
+      Enum.map(scores, fn {emotion, _weight} ->
+        {v, _a, _d} = Map.get(@emotion_vad, emotion, {0.0, 0.3, 0.5})
+        v
+      end)
 
-      min_v = Enum.min(valences)
-      max_v = Enum.max(valences)
+    min_v = Enum.min(valences)
+    max_v = Enum.max(valences)
 
-      Float.round((max_v - min_v) / 2.0, 3)
-    end
+    Float.round((max_v - min_v) / 2.0, 3)
   end
 
   defp calculate_variance(values) when length(values) < 2, do: 0.0
@@ -385,7 +382,8 @@ defmodule PrismaticNabla.Levels.EmotionalModulation do
         |> Kernel./(length(beliefs))
 
       # Moderate arousal increases confidence in assessment
-      arousal_bonus = if emotional_state.arousal > 0.3 and emotional_state.arousal < 0.7, do: 0.1, else: 0.0
+      arousal_bonus =
+        if emotional_state.arousal > 0.3 and emotional_state.arousal < 0.7, do: 0.1, else: 0.0
 
       Float.round(min(1.0, avg + arousal_bonus), 3)
     end

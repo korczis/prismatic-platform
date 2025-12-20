@@ -435,6 +435,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
 
   defp is_agent_related?(file) do
     path = String.downcase(file.relative_path)
+
     String.contains?(path, "agent") ||
       String.contains?(path, "coordinator") ||
       String.contains?(path, "orchestrat") ||
@@ -456,7 +457,8 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
     agents =
       agent_patterns
       |> Enum.flat_map(fn pattern ->
-        Regex.scan(pattern, content <> " " <> path)
+        pattern
+        |> Regex.scan(content <> " " <> path)
         |> Enum.flat_map(fn
           [_, capture] -> [String.downcase(capture)]
           [capture] -> [String.downcase(capture)]
@@ -495,9 +497,10 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
 
     dependency_patterns
     |> Enum.flat_map(fn pattern ->
-      Regex.scan(pattern, content)
+      pattern
+      |> Regex.scan(content)
       |> Enum.flat_map(fn
-        [_, deps] -> String.split(deps, ~r/[,\s]+/) |> Enum.map(&String.trim/1)
+        [_, deps] -> deps |> String.split(~r/[,\s]+/) |> Enum.map(&String.trim/1)
         _ -> []
       end)
     end)
@@ -507,8 +510,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
 
   defp build_agent_dependency_graph(patterns) do
     edges =
-      patterns
-      |> Enum.flat_map(fn pattern ->
+      Enum.flat_map(patterns, fn pattern ->
         Enum.flat_map(pattern.agents, fn agent ->
           Enum.map(pattern.dependencies, fn dep ->
             %{from: agent, to: dep, type: pattern.coordination_type}
@@ -531,18 +533,17 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
 
     # Build cross-reference map based on shared terms
     file_terms =
-      all_files
-      |> Enum.map(fn file ->
+      Map.new(all_files, fn file ->
         {file.relative_path, extract_key_terms_from_file(file)}
       end)
-      |> Map.new()
 
     # Find files that share significant terms
-    cross_refs =
+    for_result =
       for {path1, terms1} <- file_terms,
           {path2, terms2} <- file_terms,
           path1 < path2 do
         shared = MapSet.intersection(MapSet.new(terms1), MapSet.new(terms2))
+
         if MapSet.size(shared) >= 3 do
           %{
             file1: path1,
@@ -550,10 +551,11 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
             shared_terms: MapSet.to_list(shared),
             strength: MapSet.size(shared) / min(length(terms1), length(terms2))
           }
-        else
-          nil
         end
       end
+
+    cross_refs =
+      for_result
       |> Enum.reject(&is_nil/1)
       |> Enum.sort_by(& &1.strength, :desc)
       |> Enum.take(50)
@@ -593,14 +595,15 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
   defp cluster_by_references(cross_refs) do
     # Simple clustering by connected components
     edges = Enum.map(cross_refs, fn ref -> {ref.file1, ref.file2} end)
-    nodes = Enum.flat_map(cross_refs, fn ref -> [ref.file1, ref.file2] end) |> Enum.uniq()
+    nodes = cross_refs |> Enum.flat_map(fn ref -> [ref.file1, ref.file2] end) |> Enum.uniq()
 
     # Build adjacency list
-    adjacency = Enum.reduce(edges, %{}, fn {a, b}, acc ->
-      acc
-      |> Map.update(a, [b], &[b | &1])
-      |> Map.update(b, [a], &[a | &1])
-    end)
+    adjacency =
+      Enum.reduce(edges, %{}, fn {a, b}, acc ->
+        acc
+        |> Map.update(a, [b], &[b | &1])
+        |> Map.update(b, [a], &[a | &1])
+      end)
 
     # Find connected components using DFS
     find_clusters(nodes, adjacency)
@@ -644,8 +647,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
     workflow_files = Enum.filter(all_files, &is_workflow_file?/1)
 
     workflows =
-      workflow_files
-      |> Enum.map(fn file ->
+      Enum.map(workflow_files, fn file ->
         %{
           name: extract_workflow_name(file),
           file: file.relative_path,
@@ -667,6 +669,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
 
   defp is_workflow_file?(file) do
     path = String.downcase(file.relative_path)
+
     String.contains?(path, "workflow") ||
       String.contains?(path, "pipeline") ||
       String.ends_with?(path, ".workflow.md")
@@ -678,8 +681,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
     |> String.replace(~r/\.(md|ex|exs)$/, "")
     |> String.replace(~r/[-_.]/, " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp extract_workflow_steps(file) do
@@ -694,7 +696,8 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
 
     step_patterns
     |> Enum.flat_map(fn pattern ->
-      Regex.scan(pattern, content)
+      pattern
+      |> Regex.scan(content)
       |> Enum.map(fn
         [_, step, desc] -> %{step: step, description: String.trim(desc)}
         [_, desc] -> %{step: nil, description: String.trim(desc)}
@@ -706,8 +709,9 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
   defp extract_workflow_inputs(file) do
     content = Map.get(file, :content, "") || ""
 
-    Regex.scan(~r/(?:input|requires|needs)[:\s]+([^\n]+)/i, content)
-    |> Enum.flat_map(fn [_, inputs] -> String.split(inputs, ~r/[,;]/) |> Enum.map(&String.trim/1) end)
+    ~r/(?:input|requires|needs)[:\s]+([^\n]+)/i
+    |> Regex.scan(content)
+    |> Enum.flat_map(fn [_, inputs] -> inputs |> String.split(~r/[,;]/) |> Enum.map(&String.trim/1) end)
     |> Enum.reject(&(&1 == ""))
     |> Enum.take(10)
   end
@@ -715,8 +719,9 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
   defp extract_workflow_outputs(file) do
     content = Map.get(file, :content, "") || ""
 
-    Regex.scan(~r/(?:output|produces|generates)[:\s]+([^\n]+)/i, content)
-    |> Enum.flat_map(fn [_, outputs] -> String.split(outputs, ~r/[,;]/) |> Enum.map(&String.trim/1) end)
+    ~r/(?:output|produces|generates)[:\s]+([^\n]+)/i
+    |> Regex.scan(content)
+    |> Enum.flat_map(fn [_, outputs] -> outputs |> String.split(~r/[,;]/) |> Enum.map(&String.trim/1) end)
     |> Enum.reject(&(&1 == ""))
     |> Enum.take(10)
   end
@@ -725,18 +730,19 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
     # Build dependencies based on input/output matching
     Enum.flat_map(workflows, fn workflow ->
       Enum.flat_map(workflows, fn other ->
-        if workflow.name != other.name do
-          shared = Enum.filter(workflow.outputs, fn output ->
-            Enum.any?(other.inputs, &String.contains?(String.downcase(&1), String.downcase(output)))
-          end)
-
-          if shared != [] do
-            [%{from: workflow.name, to: other.name, via: shared}]
-          else
-            []
-          end
-        else
+        if workflow.name == other.name do
           []
+        else
+          shared =
+            Enum.filter(workflow.outputs, fn output ->
+              Enum.any?(other.inputs, &String.contains?(String.downcase(&1), String.downcase(output)))
+            end)
+
+          if shared == [] do
+            []
+          else
+            [%{from: workflow.name, to: other.name, via: shared}]
+          end
         end
       end)
     end)
@@ -744,10 +750,12 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
 
   defp determine_execution_order(dependencies) do
     # Topological sort for workflow execution order
-    nodes = Enum.flat_map(dependencies, fn dep -> [dep.from, dep.to] end) |> Enum.uniq()
-    in_degree = Enum.reduce(dependencies, %{}, fn dep, acc ->
-      Map.update(acc, dep.to, 1, &(&1 + 1))
-    end)
+    nodes = dependencies |> Enum.flat_map(fn dep -> [dep.from, dep.to] end) |> Enum.uniq()
+
+    in_degree =
+      Enum.reduce(dependencies, %{}, fn dep, acc ->
+        Map.update(acc, dep.to, 1, &(&1 + 1))
+      end)
 
     # Start with nodes having no incoming edges
     queue = Enum.filter(nodes, &(Map.get(in_degree, &1, 0) == 0))
@@ -757,13 +765,14 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
   defp topological_sort([], _deps, _in_degree, result), do: Enum.reverse(result)
 
   defp topological_sort([node | rest], deps, in_degree, result) do
-    outgoing = Enum.filter(deps, &(&1.from == node)) |> Enum.map(& &1.to)
+    outgoing = deps |> Enum.filter(&(&1.from == node)) |> Enum.map(& &1.to)
 
-    new_in_degree = Enum.reduce(outgoing, in_degree, fn target, acc ->
-      Map.update(acc, target, 0, &max(&1 - 1, 0))
-    end)
+    new_in_degree =
+      Enum.reduce(outgoing, in_degree, fn target, acc ->
+        Map.update(acc, target, 0, &max(&1 - 1, 0))
+      end)
 
-    new_ready = Enum.filter(outgoing, &(Map.get(new_in_degree, &1, 0) == 0)) -- rest -- result
+    new_ready = Enum.filter(outgoing, &(Map.get(new_in_degree, &1, 0) == 0)) -- (rest -- result)
     topological_sort(rest ++ new_ready, deps, new_in_degree, [node | result])
   end
 
@@ -772,7 +781,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
   defp map_category_relationships(intelligence) do
     categories = Map.keys(intelligence.categories)
 
-    relationships =
+    for_result =
       for cat1 <- categories,
           cat2 <- categories,
           cat1 < cat2 do
@@ -794,10 +803,11 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
             similarity: shared / total,
             relationship_type: determine_relationship_type(cat1, cat2, shared / total)
           }
-        else
-          nil
         end
       end
+
+    relationships =
+      for_result
       |> Enum.reject(&is_nil/1)
       |> Enum.sort_by(& &1.similarity, :desc)
 
@@ -815,23 +825,25 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
   defp cluster_categories(relationships) do
     strong = Enum.filter(relationships, &(&1.similarity > 0.3))
     edges = Enum.map(strong, fn r -> {r.category1, r.category2} end)
-    nodes = Enum.flat_map(strong, fn r -> [r.category1, r.category2] end) |> Enum.uniq()
+    nodes = strong |> Enum.flat_map(fn r -> [r.category1, r.category2] end) |> Enum.uniq()
 
-    adjacency = Enum.reduce(edges, %{}, fn {a, b}, acc ->
-      acc
-      |> Map.update(a, [b], &[b | &1])
-      |> Map.update(b, [a], &[a | &1])
-    end)
+    adjacency =
+      Enum.reduce(edges, %{}, fn {a, b}, acc ->
+        acc
+        |> Map.update(a, [b], &[b | &1])
+        |> Map.update(b, [a], &[a | &1])
+      end)
 
     find_clusters(nodes, adjacency)
   end
 
   defp infer_category_hierarchy(categories) do
     # Infer hierarchy based on naming patterns
-    Enum.map(categories, fn {name, files} ->
+    categories
+    |> Enum.map(fn {name, files} ->
       parts = String.split(name, ~r/[_\-\/]/)
       depth = length(parts)
-      parent = if depth > 1, do: Enum.take(parts, depth - 1) |> Enum.join("_"), else: nil
+      parent = if depth > 1, do: parts |> Enum.take(depth - 1) |> Enum.join("_")
 
       %{
         name: name,
@@ -870,11 +882,15 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
   end
 
   defp extract_technical_keywords(files) do
-    technical_patterns = ~w(api module function class method interface protocol callback genserver supervisor agent pipeline workflow config schema query database table index migration deploy release version endpoint route controller service)
+    technical_patterns =
+      ~w(api module function class method interface protocol callback genserver supervisor agent pipeline workflow config schema query database table index migration deploy release version endpoint route controller service)
 
     files
     |> Enum.flat_map(&extract_all_terms/1)
-    |> Enum.filter(&(&1 in technical_patterns || String.match?(&1, ~r/^(get|set|create|update|delete|fetch|load|save|process|handle|init|start|stop)_/)))
+    |> Enum.filter(
+      &(&1 in technical_patterns ||
+          String.match?(&1, ~r/^(get|set|create|update|delete|fetch|load|save|process|handle|init|start|stop)_/))
+    )
     |> Enum.frequencies()
     |> Enum.sort_by(fn {_, count} -> count end, :desc)
     |> Enum.take(30)
@@ -882,7 +898,8 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
   end
 
   defp extract_business_keywords(files) do
-    business_patterns = ~w(customer client user account subscription payment invoice billing revenue sales order product service feature integration analytics report dashboard metric kpi compliance audit security authentication authorization entity enterprise investigation intelligence)
+    business_patterns =
+      ~w(customer client user account subscription payment invoice billing revenue sales order product service feature integration analytics report dashboard metric kpi compliance audit security authentication authorization entity enterprise investigation intelligence)
 
     files
     |> Enum.flat_map(&extract_all_terms/1)
@@ -899,7 +916,8 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
       content = Map.get(file, :content, "") || ""
       path = file.relative_path || ""
 
-      Regex.scan(~r/([a-z_]+-agent|[a-z_]+_agent|Agent[A-Z][a-zA-Z]+)/i, content <> " " <> path)
+      ~r/([a-z_]+-agent|[a-z_]+_agent|Agent[A-Z][a-zA-Z]+)/i
+      |> Regex.scan(content <> " " <> path)
       |> Enum.map(fn [match | _] -> String.downcase(match) end)
     end)
     |> Enum.frequencies()
@@ -909,7 +927,8 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
   end
 
   defp extract_system_components(files) do
-    component_patterns = ~w(prismatic storage core web claude agents osint tracking bifurcation mcp browser detection compliance ir_pvm)
+    component_patterns =
+      ~w(prismatic storage core web claude agents osint tracking bifurcation mcp browser detection compliance ir_pvm)
 
     files
     |> Enum.flat_map(&extract_all_terms/1)

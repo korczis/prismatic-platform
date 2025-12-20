@@ -161,7 +161,10 @@ defmodule PrismaticMonteCarlo.Core.Meta.Validator do
   """
   @spec validate_strict_probability(number()) :: validation_result()
   def validate_strict_probability(p) when is_number(p) and p > 0 and p < 1, do: :ok
-  def validate_strict_probability(p) when is_number(p), do: {:error, :probability_must_be_exclusive}
+
+  def validate_strict_probability(p) when is_number(p),
+    do: {:error, :probability_must_be_exclusive}
+
   def validate_strict_probability(_), do: {:error, :must_be_number}
 
   # ============================================================================
@@ -212,7 +215,10 @@ defmodule PrismaticMonteCarlo.Core.Meta.Validator do
   """
   @spec validate_non_negative_integer(term()) :: validation_result()
   def validate_non_negative_integer(n) when is_integer(n) and n >= 0, do: :ok
-  def validate_non_negative_integer(n) when is_integer(n), do: {:error, :must_be_non_negative_integer}
+
+  def validate_non_negative_integer(n) when is_integer(n),
+    do: {:error, :must_be_non_negative_integer}
+
   def validate_non_negative_integer(_), do: {:error, :must_be_integer}
 
   # ============================================================================
@@ -249,7 +255,8 @@ defmodule PrismaticMonteCarlo.Core.Meta.Validator do
       {:error, :out_of_range_exclusive}
   """
   @spec validate_range_exclusive(number(), number(), number()) :: validation_result()
-  def validate_range_exclusive(x, min, max) when is_number(x) and is_number(min) and is_number(max) do
+  def validate_range_exclusive(x, min, max)
+      when is_number(x) and is_number(min) and is_number(max) do
     if x > min and x < max, do: :ok, else: {:error, :out_of_range_exclusive}
   end
 
@@ -643,7 +650,8 @@ defmodule PrismaticMonteCarlo.Core.Meta.Validator do
       {:error, :must_be_greater_than_10}
   """
   @spec satisfies((term() -> boolean()), atom()) :: validator()
-  def satisfies(predicate, error_reason) when is_function(predicate, 1) and is_atom(error_reason) do
+  def satisfies(predicate, error_reason)
+      when is_function(predicate, 1) and is_atom(error_reason) do
     fn value ->
       if predicate.(value), do: :ok, else: {:error, error_reason}
     end

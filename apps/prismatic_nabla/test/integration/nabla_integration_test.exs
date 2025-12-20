@@ -11,7 +11,8 @@ defmodule PrismaticNabla.Integration.NablaIntegrationTest do
       levels = PrismaticNabla.levels()
 
       assert is_list(levels)
-      assert length(levels) == 15  # 0-13 plus :infinity
+      # 0-13 plus :infinity
+      assert length(levels) == 15
 
       # Verify level structure
       assert {0, _} = Enum.find(levels, fn {level, _} -> level == 0 end)
@@ -95,13 +96,14 @@ defmodule PrismaticNabla.Integration.NablaIntegrationTest do
     test "contradictions can be recorded" do
       state = PrismaticNabla.new_epistemic_state()
 
-      state = EpistemicState.record_contradiction(
-        state,
-        "belief_a",
-        "belief_b",
-        severity: :high,
-        context: %{type: :logical}
-      )
+      state =
+        EpistemicState.record_contradiction(
+          state,
+          "belief_a",
+          "belief_b",
+          severity: :high,
+          context: %{type: :logical}
+        )
 
       assert length(state.contradictions) == 1
       [contradiction] = state.contradictions
@@ -113,12 +115,13 @@ defmodule PrismaticNabla.Integration.NablaIntegrationTest do
     test "absences can be recorded" do
       state = PrismaticNabla.new_epistemic_state()
 
-      state = EpistemicState.record_absence(
-        state,
-        :expected_signal,
-        %{domain: :perception},
-        0.7
-      )
+      state =
+        EpistemicState.record_absence(
+          state,
+          :expected_signal,
+          %{domain: :perception},
+          0.7
+        )
 
       assert length(state.absences) == 1
       [absence] = state.absences
@@ -129,12 +132,13 @@ defmodule PrismaticNabla.Integration.NablaIntegrationTest do
     test "level states can be updated" do
       state = PrismaticNabla.new_epistemic_state()
 
-      state = EpistemicState.update_level_state(
-        state,
-        0,
-        %{output: "processed"},
-        0.9
-      )
+      state =
+        EpistemicState.update_level_state(
+          state,
+          0,
+          %{output: "processed"},
+          0.9
+        )
 
       assert Map.has_key?(state.level_states, 0)
       assert state.level_states[0].processed == true

@@ -189,7 +189,7 @@ defmodule PrismaticCore.MonteCarlo.Documentation.Generator do
     examples =
       dist.examples
       |> Enum.map(fn ex ->
-        desc = if ex[:description], do: " # #{ex.description}", else: ""
+        desc = if Map.get(ex, :description), do: " # #{ex.description}", else: ""
         """
         ```elixir
         #{ex.code}#{desc}

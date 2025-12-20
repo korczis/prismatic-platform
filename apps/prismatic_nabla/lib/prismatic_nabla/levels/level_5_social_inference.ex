@@ -135,7 +135,10 @@ defmodule PrismaticNabla.Levels.SocialInference do
 
   defp extract_contradictions(%{contradictions: contradictions}), do: contradictions
   defp extract_contradictions(%{previous_output: %{contradictions: c}}), do: c
-  defp extract_contradictions(%{dependency_outputs: %{4 => output}}), do: Map.get(output, :contradictions, [])
+
+  defp extract_contradictions(%{dependency_outputs: %{4 => output}}),
+    do: Map.get(output, :contradictions, [])
+
   defp extract_contradictions(_), do: []
 
   defp extract_agent_references(belief) do
@@ -304,7 +307,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
         agent_a: agent1.id,
         agent_b: agent2.id,
         type: rel_type,
-        strength: length(connecting_beliefs) / 10.0 |> min(1.0),
+        strength: (length(connecting_beliefs) / 10.0) |> min(1.0),
         evidence_count: length(connecting_beliefs),
         inferred_at: DateTime.utc_now()
       }

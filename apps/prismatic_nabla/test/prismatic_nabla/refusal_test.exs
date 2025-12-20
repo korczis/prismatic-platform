@@ -45,13 +45,25 @@ defmodule PrismaticNabla.RefusalTest do
     test "refuses 100% certainty demands" do
       # available_confidence expects :low or :medium atom, not float
       signals = [%{id: 1, modality: :textual}, %{id: 2, modality: :visual}]
-      request = %{query: "tell me with 100% certainty", signals: signals, available_confidence: :low}
+
+      request = %{
+        query: "tell me with 100% certainty",
+        signals: signals,
+        available_confidence: :low
+      }
+
       assert {true, :unjustified_certainty} = Refusal.should_refuse?(request)
     end
 
     test "refuses guarantee demands" do
       signals = [%{id: 1, modality: :textual}, %{id: 2, modality: :visual}]
-      request = %{query: "guarantee this outcome", signals: signals, available_confidence: :medium}
+
+      request = %{
+        query: "guarantee this outcome",
+        signals: signals,
+        available_confidence: :medium
+      }
+
       assert {true, :unjustified_certainty} = Refusal.should_refuse?(request)
     end
 
@@ -108,6 +120,7 @@ defmodule PrismaticNabla.RefusalTest do
         %{id: 1, modality: :textual, content: "data1"},
         %{id: 2, modality: :visual, content: "data2"}
       ]
+
       request = %{query: "analyze the correlation in this data", signals: signals}
       assert {false, nil} = Refusal.should_refuse?(request)
     end
@@ -118,6 +131,7 @@ defmodule PrismaticNabla.RefusalTest do
         %{id: 2, modality: :structured},
         %{id: 3, modality: :temporal}
       ]
+
       request = %{query: "what does the evidence suggest", signals: signals}
       assert {false, nil} = Refusal.should_refuse?(request)
     end
@@ -169,7 +183,8 @@ defmodule PrismaticNabla.RefusalTest do
 
       Enum.each(response.alternatives, fn alt ->
         assert is_binary(alt)
-        assert String.length(alt) > 10  # Should be meaningful suggestions
+        # Should be meaningful suggestions
+        assert String.length(alt) > 10
       end)
     end
   end

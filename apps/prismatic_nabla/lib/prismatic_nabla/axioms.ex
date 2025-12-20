@@ -288,7 +288,8 @@ defmodule PrismaticNabla.Axioms do
     if length(signals) >= 2 do
       :compliant
     else
-      {:violation, "Only #{length(signals)} signal(s) present. Minimum 2 required for meaningful analysis."}
+      {:violation,
+       "Only #{length(signals)} signal(s) present. Minimum 2 required for meaningful analysis."}
     end
   end
 
@@ -297,7 +298,8 @@ defmodule PrismaticNabla.Axioms do
     if contradictions_preserved?(context) do
       :compliant
     else
-      {:violation, "Contradictions must be preserved as evidence, not hidden or resolved by averaging."}
+      {:violation,
+       "Contradictions must be preserved as evidence, not hidden or resolved by averaging."}
     end
   end
 
@@ -324,7 +326,8 @@ defmodule PrismaticNabla.Axioms do
     if unknown_state_allowed?(context) do
       :compliant
     else
-      {:violation, "Unknown must be allowed as a valid epistemic state. Do not force conclusions."}
+      {:violation,
+       "Unknown must be allowed as a valid epistemic state. Do not force conclusions."}
     end
   end
 
@@ -333,7 +336,8 @@ defmodule PrismaticNabla.Axioms do
     if sources_independent?(context) do
       :compliant
     else
-      {:violation, "Correlated sources detected without independence marker. Two sources citing the same origin = 1 signal."}
+      {:violation,
+       "Correlated sources detected without independence marker. Two sources citing the same origin = 1 signal."}
     end
   end
 
@@ -342,7 +346,8 @@ defmodule PrismaticNabla.Axioms do
     if provenance_present?(context) do
       :compliant
     else
-      {:violation, "All evidence must have traceable provenance. Anonymous or orphan data cannot enter the pipeline."}
+      {:violation,
+       "All evidence must have traceable provenance. Anonymous or orphan data cannot enter the pipeline."}
     end
   end
 
@@ -409,7 +414,8 @@ defmodule PrismaticNabla.Axioms do
     cond do
       length(sources) == length(unique_sources) -> true
       Map.get(context, :correlation_acknowledged, false) -> true
-      true -> true  # Default to compliant, raise violation only when explicitly correlated
+      # Default to compliant, raise violation only when explicitly correlated
+      true -> true
     end
   end
 

@@ -9,7 +9,7 @@ defmodule PrismaticNabla.TestHelper do
   Creates a simple test epistemic state.
   """
   def build_test_epistemic_state(opts \\ []) do
-    EpistemicState.new([
+    EpistemicState.new(
       beliefs: %{
         "test_belief_1" => build_test_belief("Test belief content", 0.8)
       },
@@ -18,7 +18,7 @@ defmodule PrismaticNabla.TestHelper do
         intentionality: 0.2
       },
       metadata: Keyword.get(opts, :metadata, %{test: true})
-    ])
+    )
   end
 
   @doc """
@@ -69,11 +69,11 @@ defmodule PrismaticNabla.TestHelper do
       meta_cognitive_awareness: 0.85
     }
 
-    EpistemicState.new([
+    EpistemicState.new(
       beliefs: beliefs,
       consciousness_indicators: consciousness_indicators,
       recursion_depth: 3
-    ])
+    )
   end
 
   @doc """

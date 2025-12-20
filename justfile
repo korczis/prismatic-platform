@@ -98,6 +98,7 @@ discover:
     echo "  deploy:      deploy, rollback"
     echo "  archer:      archer, archer-scan, archer-eliminate"
     echo "  aiad:        aiad-index, aiad-sync, aiad-status"
+    echo "  git-trees:   git-trees, git-list, git-find, git-elixir, git-apps"
     echo "  debt:        debt-status, debt-scan"
     echo ""
     echo -e "{{BLUE}}📜 SCRIPTS (by category):{{NC}}"
@@ -313,6 +314,80 @@ aiad-watch:
     set -euo pipefail
     echo -e "{{CYAN}}👁️ Watching AIAD changes...{{NC}}"
     mix aiad.watch 2>/dev/null || echo "  (mix aiad.watch not available)"
+
+# ============================================================================
+# 🌲 GIT TREES - High-Performance Codebase Exploration (O(1) Indexed)
+# ============================================================================
+
+# Show repository statistics using git trees (100x faster than find/ls)
+[group('git-trees')]
+git-trees *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees {{args}}
+
+# List files in a path (O(1) lookup)
+[group('git-trees')]
+git-list path=".":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees list {{path}}
+
+# Find files by pattern (regex)
+[group('git-trees')]
+git-find pattern:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees find "{{pattern}}"
+
+# List Elixir files only
+[group('git-trees')]
+git-elixir path=".":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees elixir {{path}}
+
+# Count files by extension
+[group('git-trees')]
+git-count path=".":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees count {{path}}
+
+# List umbrella applications
+[group('git-trees')]
+git-apps:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees apps
+
+# Show tree structure
+[group('git-trees')]
+git-tree path="." depth="3":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees tree {{path}} --depth {{depth}}
+
+# Show recently modified files
+[group('git-trees')]
+git-recent limit="20":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees recent --limit {{limit}}
+
+# Documentation files only
+[group('git-trees')]
+git-docs path=".":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees docs {{path}}
+
+# JSON output for automation
+[group('git-trees')]
+git-json cmd *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mix git_trees {{cmd}} {{args}} --json
 
 # ============================================================================
 # 🍄 MYCELIAL OPERATIONS - Pattern Propagation & Network Coordination

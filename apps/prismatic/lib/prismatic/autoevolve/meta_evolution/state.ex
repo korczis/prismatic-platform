@@ -15,10 +15,13 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.State do
 
   @default_config %{
     persistence_enabled: true,
-    backup_frequency: 300_000,    # 5 minutes
+    # 5 minutes
+    backup_frequency: 300_000,
     max_backups: 20,
-    checkpoint_retention: 50,     # Keep last 50 checkpoints
-    auto_save_frequency: 60_000   # 1 minute
+    # Keep last 50 checkpoints
+    checkpoint_retention: 50,
+    # 1 minute
+    auto_save_frequency: 60_000
   }
 
   # Client API
@@ -38,12 +41,14 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.State do
     GenServer.call(server, :load_state)
   end
 
-  @spec create_checkpoint(GenServer.server(), String.t() | nil) :: {:ok, String.t()} | {:error, term()}
+  @spec create_checkpoint(GenServer.server(), String.t() | nil) ::
+          {:ok, String.t()} | {:error, term()}
   def create_checkpoint(server \\ __MODULE__, name \\ nil) do
     GenServer.call(server, {:create_checkpoint, name})
   end
 
-  @spec create_system_checkpoint(GenServer.server(), String.t(), map()) :: {:ok, String.t()} | {:error, term()}
+  @spec create_system_checkpoint(GenServer.server(), String.t(), map()) ::
+          {:ok, String.t()} | {:error, term()}
   def create_system_checkpoint(server \\ __MODULE__, name, system_state) do
     GenServer.call(server, {:create_system_checkpoint, name, system_state})
   end
@@ -53,7 +58,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.State do
     GenServer.call(server, {:restore_checkpoint, checkpoint_id})
   end
 
-  @spec restore_system_checkpoint(GenServer.server(), String.t()) :: {:ok, map()} | {:error, term()}
+  @spec restore_system_checkpoint(GenServer.server(), String.t()) ::
+          {:ok, map()} | {:error, term()}
   def restore_system_checkpoint(server \\ __MODULE__, checkpoint_id) do
     GenServer.call(server, {:restore_system_checkpoint, checkpoint_id})
   end
@@ -95,10 +101,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.State do
     if server_state.config.persistence_enabled do
       case save_state_to_disk(state) do
         :ok ->
-          updated_state = %{server_state |
-            current_state: state,
-            last_save: DateTime.utc_now()
-          }
+          updated_state = %{server_state | current_state: state, last_save: DateTime.utc_now()}
           {:reply, :ok, updated_state}
 
         {:error, reason} ->
@@ -106,10 +109,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.State do
           {:reply, {:error, reason}, server_state}
       end
     else
-      updated_state = %{server_state |
-        current_state: state,
-        last_save: DateTime.utc_now()
-      }
+      updated_state = %{server_state | current_state: state, last_save: DateTime.utc_now()}
       {:reply, :ok, updated_state}
     end
   end
@@ -139,10 +139,11 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.State do
 
     case create_checkpoint_file(checkpoint_name, server_state.current_state) do
       {:ok, checkpoint_id} ->
-        updated_checkpoints = Map.put(server_state.checkpoints, checkpoint_id, %{
-          name: checkpoint_name,
-          created_at: DateTime.utc_now()
-        })
+        updated_checkpoints =
+          Map.put(server_state.checkpoints, checkpoint_id, %{
+            name: checkpoint_name,
+            created_at: DateTime.utc_now()
+          })
 
         updated_state = %{server_state | checkpoints: updated_checkpoints}
         {:reply, {:ok, checkpoint_id}, updated_state}
@@ -188,9 +189,10 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.State do
 
   @impl true
   def handle_call(:list_checkpoints, _from, server_state) do
-    checkpoint_list = Enum.map(server_state.checkpoints, fn {id, info} ->
-      Map.put(info, :id, id)
-    end)
+    checkpoint_list =
+      Enum.map(server_state.checkpoints, fn {id, info} ->
+        Map.put(info, :id, id)
+      end)
 
     {:reply, checkpoint_list, server_state}
   end
@@ -216,10 +218,11 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.State do
     file_path = Path.join(@state_dir, @current_state_file)
 
     try do
-      state_with_metadata = Map.merge(state, %{
-        version: "1.0.0",
-        saved_at: DateTime.utc_now()
-      })
+      state_with_metadata =
+        Map.merge(state, %{
+          version: "1.0.0",
+          saved_at: DateTime.utc_now()
+        })
 
       json_data = Jason.encode!(state_with_metadata, pretty: true)
       File.write!(file_path, json_data)

@@ -682,8 +682,7 @@ defmodule PrismaticNabla.ReasoningCoordinator do
 
     updated_stats = %{
       coordinator.statistics
-      | contradictions_found:
-          coordinator.statistics.contradictions_found + length(contradictions)
+      | contradictions_found: coordinator.statistics.contradictions_found + length(contradictions)
     }
 
     {:ok, {%{coordinator | statistics: updated_stats}, result}}
@@ -754,7 +753,9 @@ defmodule PrismaticNabla.ReasoningCoordinator do
     end)
   end
 
-  defp classify_conclusion_status(confidence) when confidence >= @supported_threshold, do: :supported
+  defp classify_conclusion_status(confidence) when confidence >= @supported_threshold,
+    do: :supported
+
   defp classify_conclusion_status(confidence) when confidence <= @refuted_threshold, do: :refuted
   defp classify_conclusion_status(_), do: :uncertain
 

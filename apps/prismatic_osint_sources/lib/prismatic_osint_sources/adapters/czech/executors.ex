@@ -148,22 +148,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.Executors do
 
   @impl true
   def rate_limit_info do
-    status = RateLimiter.get_status(@source_name)
+    case RateLimiter.get_status(@source_name) do
+      %{max_tokens: max_tokens, current_tokens: current_tokens} ->
+        %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
+          limit: max_tokens,
+          remaining: trunc(current_tokens),
+          reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 1, :second),
+          current_usage: (max_tokens - current_tokens) / max_tokens
+        }
 
-    if status do
-      %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
-        limit: status.max_tokens,
-        remaining: trunc(status.current_tokens),
-        reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 1, :second),
-        current_usage: (status.max_tokens - status.current_tokens) / status.max_tokens
-      }
-    else
-      %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
-        limit: 120,
-        remaining: 120,
-        reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        current_usage: 0.0
-      }
+      _ ->
+        %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
+          limit: 120,
+          remaining: 120,
+          reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          current_usage: 0.0
+        }
     end
   end
 

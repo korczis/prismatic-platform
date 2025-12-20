@@ -60,7 +60,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
     test "extracts beliefs from direct beliefs key" do
       input = %{
         beliefs: [
-          %{id: "b1", content: %{subject: :user, predicate: "thinks", value: "deeply"}, confidence: 0.8}
+          %{
+            id: "b1",
+            content: %{subject: :user, predicate: "thinks", value: "deeply"},
+            confidence: 0.8
+          }
         ]
       }
 
@@ -73,7 +77,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
       input = %{
         previous_output: %{
           beliefs: [
-            %{id: "b1", content: %{subject: :Alice, predicate: "believes", value: "something"}, confidence: 0.9}
+            %{
+              id: "b1",
+              content: %{subject: :Alice, predicate: "believes", value: "something"},
+              confidence: 0.9
+            }
           ]
         }
       }
@@ -174,7 +182,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
       ]
 
       beliefs = [
-        %{id: "b1", content: %{subject: :Alice, predicate: "believes", value: "truth"}, confidence: 0.8}
+        %{
+          id: "b1",
+          content: %{subject: :Alice, predicate: "believes", value: "truth"},
+          confidence: 0.8
+        }
       ]
 
       result = MetacognitiveEcho.build_recursive_tom(agents, beliefs, %{})
@@ -190,7 +202,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
       ]
 
       beliefs = [
-        %{id: "b1", content: %{subject: :Bob, predicate: "thinks", value: "deeply"}, confidence: 0.9}
+        %{
+          id: "b1",
+          content: %{subject: :Bob, predicate: "thinks", value: "deeply"},
+          confidence: 0.9
+        }
       ]
 
       result = MetacognitiveEcho.build_recursive_tom(agents, beliefs, %{})
@@ -205,7 +221,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
       ]
 
       beliefs = [
-        %{id: "b1", content: %{subject: :Carol, predicate: "knows", value: "facts"}, confidence: 0.85}
+        %{
+          id: "b1",
+          content: %{subject: :Carol, predicate: "knows", value: "facts"},
+          confidence: 0.85
+        }
       ]
 
       result = MetacognitiveEcho.build_recursive_tom(agents, beliefs, %{})
@@ -220,7 +240,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
       ]
 
       beliefs = [
-        %{id: "b1", content: %{subject: :Dave, predicate: "believes", value: "something"}, confidence: 0.7}
+        %{
+          id: "b1",
+          content: %{subject: :Dave, predicate: "believes", value: "something"},
+          confidence: 0.7
+        }
       ]
 
       result = MetacognitiveEcho.build_recursive_tom(agents, beliefs, %{})
@@ -236,7 +260,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
       ]
 
       beliefs = [
-        %{id: "b1", content: %{subject: :Eve, predicate: "thinks", value: "about self"}, confidence: 0.9}
+        %{
+          id: "b1",
+          content: %{subject: :Eve, predicate: "thinks", value: "about self"},
+          confidence: 0.9
+        }
       ]
 
       result = MetacognitiveEcho.build_recursive_tom(agents, beliefs, %{max_tom_depth: 2})
@@ -252,7 +280,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
       ]
 
       beliefs = [
-        %{id: "b1", content: %{subject: :Frank, predicate: "believes", value: "something"}, confidence: 1.0}
+        %{
+          id: "b1",
+          content: %{subject: :Frank, predicate: "believes", value: "something"},
+          confidence: 1.0
+        }
       ]
 
       result = MetacognitiveEcho.build_recursive_tom(agents, beliefs, %{})
@@ -262,8 +294,16 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
 
       if map_size(by_depth) > 1 do
         depths = Map.keys(by_depth) |> Enum.sort()
-        first_depth_avg = Enum.map(by_depth[hd(depths)], & &1.confidence) |> Enum.sum() |> Kernel./(length(by_depth[hd(depths)]))
-        last_depth_avg = Enum.map(by_depth[List.last(depths)], & &1.confidence) |> Enum.sum() |> Kernel./(length(by_depth[List.last(depths)]))
+
+        first_depth_avg =
+          Enum.map(by_depth[hd(depths)], & &1.confidence)
+          |> Enum.sum()
+          |> Kernel./(length(by_depth[hd(depths)]))
+
+        last_depth_avg =
+          Enum.map(by_depth[List.last(depths)], & &1.confidence)
+          |> Enum.sum()
+          |> Kernel./(length(by_depth[List.last(depths)]))
 
         assert first_depth_avg >= last_depth_avg
       end
@@ -304,7 +344,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
       ]
 
       beliefs = [
-        %{id: "b1", content: %{subject: :self, predicate: "believes", value: "truth"}, confidence: 0.9}
+        %{
+          id: "b1",
+          content: %{subject: :self, predicate: "believes", value: "truth"},
+          confidence: 0.9
+        }
       ]
 
       result = MetacognitiveEcho.model_self_in_other(agents, beliefs, [])
@@ -377,9 +421,10 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
 
     test "cognitive load is medium for moderate beliefs" do
       input = %{
-        beliefs: Enum.map(1..60, fn i ->
-          %{id: "b#{i}", content: %{subject: :user, predicate: "thinks", value: "thought #{i}"}}
-        end)
+        beliefs:
+          Enum.map(1..60, fn i ->
+            %{id: "b#{i}", content: %{subject: :user, predicate: "thinks", value: "thought #{i}"}}
+          end)
       }
 
       {:ok, result} = MetacognitiveEcho.process(input, %{})
@@ -389,9 +434,14 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
 
     test "cognitive load is high for many complex beliefs" do
       input = %{
-        beliefs: Enum.map(1..150, fn i ->
-          %{id: "b#{i}", type: :meta, content: %{subject: :user, predicate: "meta-thinks", value: "meta #{i}"}}
-        end)
+        beliefs:
+          Enum.map(1..150, fn i ->
+            %{
+              id: "b#{i}",
+              type: :meta,
+              content: %{subject: :user, predicate: "meta-thinks", value: "meta #{i}"}
+            }
+          end)
       }
 
       {:ok, result} = MetacognitiveEcho.process(input, %{})
@@ -418,7 +468,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
           %{id: :Alice, type: :external, name: "Alice"}
         ],
         beliefs: [
-          %{id: "b1", content: %{subject: :Alice, predicate: "thinks", value: "about self"}, confidence: 0.9}
+          %{
+            id: "b1",
+            content: %{subject: :Alice, predicate: "thinks", value: "about self"},
+            confidence: 0.9
+          }
         ]
       }
 
@@ -433,9 +487,14 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
           %{id: :self, type: :self, name: "Self"},
           %{id: :Bob, type: :external, name: "Bob"}
         ],
-        beliefs: Enum.map(1..10, fn i ->
-          %{id: "b#{i}", content: %{subject: :Bob, predicate: "thinks", value: "level #{i}"}, confidence: 0.9}
-        end)
+        beliefs:
+          Enum.map(1..10, fn i ->
+            %{
+              id: "b#{i}",
+              content: %{subject: :Bob, predicate: "thinks", value: "level #{i}"},
+              confidence: 0.9
+            }
+          end)
       }
 
       {:ok, result} = MetacognitiveEcho.process(input, %{})
@@ -463,8 +522,16 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
           %{id: :Bob, type: :external, name: "Bob"}
         ],
         beliefs: [
-          %{id: "b1", content: %{subject: :Alice, predicate: "thinks", value: "something"}, confidence: 0.9},
-          %{id: "b2", content: %{subject: :Bob, predicate: "believes", value: "something else"}, confidence: 0.8}
+          %{
+            id: "b1",
+            content: %{subject: :Alice, predicate: "thinks", value: "something"},
+            confidence: 0.9
+          },
+          %{
+            id: "b2",
+            content: %{subject: :Bob, predicate: "believes", value: "something else"},
+            confidence: 0.8
+          }
         ]
       }
 
@@ -492,7 +559,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
           %{id: :Carol, type: :external, name: "Carol"}
         ],
         beliefs: [
-          %{id: "b1", content: %{subject: :Carol, predicate: "knows", value: "facts"}, confidence: 0.9}
+          %{
+            id: "b1",
+            content: %{subject: :Carol, predicate: "knows", value: "facts"},
+            confidence: 0.9
+          }
         ]
       }
 
@@ -528,7 +599,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
           %{id: :Alice, type: :external, name: "Alice"}
         ],
         beliefs: [
-          %{id: "b1", content: %{subject: :Alice, predicate: "thinks", value: "a"}, confidence: 0.8}
+          %{
+            id: "b1",
+            content: %{subject: :Alice, predicate: "thinks", value: "a"},
+            confidence: 0.8
+          }
         ]
       }
 
@@ -539,11 +614,16 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
           %{id: :Bob, type: :external, name: "Bob"},
           %{id: :Carol, type: :external, name: "Carol"}
         ],
-        beliefs: Enum.flat_map([:Alice, :Bob, :Carol], fn agent ->
-          Enum.map(1..3, fn i ->
-            %{id: "b_#{agent}_#{i}", content: %{subject: agent, predicate: "thinks", value: "thought #{i}"}, confidence: 0.9}
+        beliefs:
+          Enum.flat_map([:Alice, :Bob, :Carol], fn agent ->
+            Enum.map(1..3, fn i ->
+              %{
+                id: "b_#{agent}_#{i}",
+                content: %{subject: agent, predicate: "thinks", value: "thought #{i}"},
+                confidence: 0.9
+              }
+            end)
           end)
-        end)
       }
 
       {:ok, result_few} = MetacognitiveEcho.process(input_few, %{})
@@ -597,9 +677,14 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
           %{id: :self, type: :self, name: "Self"},
           %{id: :tester, type: :external, name: "Tester"}
         ],
-        beliefs: Enum.map(1..500, fn i ->
-          %{id: "b#{i}", content: %{subject: :tester, predicate: "thinks", value: "thought #{i}"}, confidence: 0.5}
-        end)
+        beliefs:
+          Enum.map(1..500, fn i ->
+            %{
+              id: "b#{i}",
+              content: %{subject: :tester, predicate: "thinks", value: "thought #{i}"},
+              confidence: 0.5
+            }
+          end)
       }
 
       {:ok, result} = MetacognitiveEcho.process(input, %{})
@@ -626,7 +711,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
           %{id: :Alice, type: :external, name: "Alice"}
         ],
         beliefs: [
-          %{id: "b1", content: %{subject: :someone, predicate: "mentions", value: "Alice knows things"}, confidence: 0.7}
+          %{
+            id: "b1",
+            content: %{subject: :someone, predicate: "mentions", value: "Alice knows things"},
+            confidence: 0.7
+          }
         ]
       }
 
@@ -663,9 +752,21 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
           %{id: :Alice, type: :external, name: "Alice"}
         ],
         beliefs: [
-          %{id: "b1", content: %{subject: :self, predicate: "believes", value: "I am conscious"}, confidence: 0.95},
-          %{id: "b2", content: %{subject: :Alice, predicate: "thinks", value: "Self is aware"}, confidence: 0.8},
-          %{id: "b3", content: %{subject: :Alice, predicate: "believes", value: "Self knows about self"}, confidence: 0.75}
+          %{
+            id: "b1",
+            content: %{subject: :self, predicate: "believes", value: "I am conscious"},
+            confidence: 0.95
+          },
+          %{
+            id: "b2",
+            content: %{subject: :Alice, predicate: "thinks", value: "Self is aware"},
+            confidence: 0.8
+          },
+          %{
+            id: "b3",
+            content: %{subject: :Alice, predicate: "believes", value: "Self knows about self"},
+            confidence: 0.75
+          }
         ]
       }
 
@@ -686,9 +787,21 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
           %{id: :Carol, type: :external, name: "Carol"}
         ],
         beliefs: [
-          %{id: "b1", content: %{subject: :Alice, predicate: "believes", value: "Bob trusts Carol"}, confidence: 0.8},
-          %{id: "b2", content: %{subject: :Bob, predicate: "thinks", value: "Carol knows Alice"}, confidence: 0.75},
-          %{id: "b3", content: %{subject: :Carol, predicate: "assumes", value: "Alice understands"}, confidence: 0.7}
+          %{
+            id: "b1",
+            content: %{subject: :Alice, predicate: "believes", value: "Bob trusts Carol"},
+            confidence: 0.8
+          },
+          %{
+            id: "b2",
+            content: %{subject: :Bob, predicate: "thinks", value: "Carol knows Alice"},
+            confidence: 0.75
+          },
+          %{
+            id: "b3",
+            content: %{subject: :Carol, predicate: "assumes", value: "Alice understands"},
+            confidence: 0.7
+          }
         ]
       }
 
@@ -704,9 +817,15 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
           %{id: :self, type: :self, name: "Self"},
           %{id: :observer, type: :external, name: "Observer"}
         ],
-        beliefs: Enum.map(1..50, fn i ->
-          %{id: "meta#{i}", type: :meta, content: %{subject: :self, predicate: "meta-reflects", value: "level #{i}"}, confidence: 0.5}
-        end)
+        beliefs:
+          Enum.map(1..50, fn i ->
+            %{
+              id: "meta#{i}",
+              type: :meta,
+              content: %{subject: :self, predicate: "meta-reflects", value: "level #{i}"},
+              confidence: 0.5
+            }
+          end)
       }
 
       {:ok, result} = MetacognitiveEcho.process(input, %{})

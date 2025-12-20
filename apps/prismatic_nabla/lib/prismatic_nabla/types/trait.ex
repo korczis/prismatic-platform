@@ -93,8 +93,8 @@ defmodule PrismaticNabla.Types.Trait do
   - `:sociable` - Interaction-seeking
   - `:independent` - Self-reliant, autonomous
   """
+  # Cognitive
   @type trait ::
-          # Cognitive
           :analytical
           | :creative
           | :curious

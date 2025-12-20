@@ -401,7 +401,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
         PrismaticMonteCarlo.Core.Behaviours.Simulator.default_converged?(results, threshold)
       end
 
-      defoverridable [init_state: 1, validate_params: 1, summarize: 1, converged?: 2]
+      defoverridable init_state: 1, validate_params: 1, summarize: 1, converged?: 2
     end
   end
 
@@ -428,10 +428,13 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
   def default_summarize(results) do
     n = length(results)
     mean = Enum.sum(results) / n
-    variance = Enum.reduce(results, 0.0, fn x, acc ->
-      diff = x - mean
-      acc + diff * diff
-    end) / max(n - 1, 1)
+
+    variance =
+      Enum.reduce(results, 0.0, fn x, acc ->
+        diff = x - mean
+        acc + diff * diff
+      end) / max(n - 1, 1)
+
     std_dev = :math.sqrt(variance)
 
     sorted = Enum.sort(results)
@@ -468,10 +471,11 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
     if abs(mean) < 1.0e-10 do
       false
     else
-      variance = Enum.reduce(results, 0.0, fn x, acc ->
-        diff = x - mean
-        acc + diff * diff
-      end) / (n - 1)
+      variance =
+        Enum.reduce(results, 0.0, fn x, acc ->
+          diff = x - mean
+          acc + diff * diff
+        end) / (n - 1)
 
       std_error = :math.sqrt(variance / n)
       relative_error = abs(std_error / mean)
@@ -519,19 +523,21 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
     report_interval = Keyword.get(opts, :report_interval, iterations / 10)
 
     # Validate first
-    validation = if function_exported?(module, :validate_params, 1) do
-      module.validate_params(params)
-    else
-      :ok
-    end
+    validation =
+      if function_exported?(module, :validate_params, 1) do
+        module.validate_params(params)
+      else
+        :ok
+      end
 
     case validation do
       :ok ->
-        state = if function_exported?(module, :init_state, 1) do
-          module.init_state(params)
-        else
-          %{params: params}
-        end
+        state =
+          if function_exported?(module, :init_state, 1) do
+            module.init_state(params)
+          else
+            %{params: params}
+          end
 
         {results, _final_state} =
           Enum.reduce(1..iterations, {[], state}, fn i, {acc, current_state} ->
@@ -550,11 +556,12 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
             {[value | acc], new_state}
           end)
 
-        summary = if function_exported?(module, :summarize, 1) do
-          module.summarize(Enum.reverse(results))
-        else
-          default_summarize(Enum.reverse(results))
-        end
+        summary =
+          if function_exported?(module, :summarize, 1) do
+            module.summarize(Enum.reverse(results))
+          else
+            default_summarize(Enum.reverse(results))
+          end
 
         {:ok, summary}
 
@@ -586,19 +593,21 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
     max_iter = Keyword.get(opts, :max_iterations, 1_000_000)
     check_interval = Keyword.get(opts, :check_interval, 1000)
 
-    validation = if function_exported?(module, :validate_params, 1) do
-      module.validate_params(params)
-    else
-      :ok
-    end
+    validation =
+      if function_exported?(module, :validate_params, 1) do
+        module.validate_params(params)
+      else
+        :ok
+      end
 
     case validation do
       :ok ->
-        state = if function_exported?(module, :init_state, 1) do
-          module.init_state(params)
-        else
-          %{params: params}
-        end
+        state =
+          if function_exported?(module, :init_state, 1) do
+            module.init_state(params)
+          else
+            %{params: params}
+          end
 
         {results, _final_state, converged_at} =
           Enum.reduce_while(1..max_iter, {[], state, nil}, fn i, {acc, current_state, _} ->
@@ -608,15 +617,16 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
             # Check convergence periodically
             should_check = i >= min_iter and rem(i, check_interval) == 0
 
-            converged = if should_check do
-              if function_exported?(module, :converged?, 2) do
-                module.converged?(Enum.reverse(new_results), threshold)
+            converged =
+              if should_check do
+                if function_exported?(module, :converged?, 2) do
+                  module.converged?(Enum.reverse(new_results), threshold)
+                else
+                  default_converged?(Enum.reverse(new_results), threshold)
+                end
               else
-                default_converged?(Enum.reverse(new_results), threshold)
+                false
               end
-            else
-              false
-            end
 
             if converged do
               {:halt, {new_results, new_state, i}}
@@ -625,16 +635,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
             end
           end)
 
-        summary = if function_exported?(module, :summarize, 1) do
-          module.summarize(Enum.reverse(results))
-        else
-          default_summarize(Enum.reverse(results))
-        end
+        summary =
+          if function_exported?(module, :summarize, 1) do
+            module.summarize(Enum.reverse(results))
+          else
+            default_summarize(Enum.reverse(results))
+          end
 
-        enhanced_summary = Map.merge(summary, %{
-          converged: converged_at != nil,
-          iterations_to_converge: converged_at || length(results)
-        })
+        enhanced_summary =
+          Map.merge(summary, %{
+            converged: converged_at != nil,
+            iterations_to_converge: converged_at || length(results)
+          })
 
         {:ok, enhanced_summary}
 
@@ -665,22 +677,24 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
     workers = Keyword.get(opts, :workers, System.schedulers_online())
     per_worker = div(iterations, workers)
 
-    validation = if function_exported?(module, :validate_params, 1) do
-      module.validate_params(params)
-    else
-      :ok
-    end
+    validation =
+      if function_exported?(module, :validate_params, 1) do
+        module.validate_params(params)
+      else
+        :ok
+      end
 
     case validation do
       :ok ->
         tasks =
           for worker_id <- 1..workers do
             Task.async(fn ->
-              state = if function_exported?(module, :init_state, 1) do
-                module.init_state(params)
-              else
-                %{params: params}
-              end
+              state =
+                if function_exported?(module, :init_state, 1) do
+                  module.init_state(params)
+                else
+                  %{params: params}
+                end
 
               start_iter = (worker_id - 1) * per_worker + 1
               end_iter = worker_id * per_worker
@@ -699,11 +713,12 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
           |> Task.await_many(:infinity)
           |> List.flatten()
 
-        summary = if function_exported?(module, :summarize, 1) do
-          module.summarize(results)
-        else
-          default_summarize(results)
-        end
+        summary =
+          if function_exported?(module, :summarize, 1) do
+            module.summarize(results)
+          else
+            default_summarize(results)
+          end
 
         {:ok, Map.put(summary, :workers_used, workers)}
 

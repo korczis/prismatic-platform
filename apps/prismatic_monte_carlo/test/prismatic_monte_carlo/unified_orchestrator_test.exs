@@ -46,7 +46,13 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestratorTest do
         )
 
       assert result.status in [:passed, :inconclusive, :failed]
-      assert result.integrations.nabla_infinity.status in [:passed, :inconclusive, :failed, :skipped]
+
+      assert result.integrations.nabla_infinity.status in [
+               :passed,
+               :inconclusive,
+               :failed,
+               :skipped
+             ]
     end
 
     test "supports statistical_only mode" do

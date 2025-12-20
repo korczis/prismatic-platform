@@ -449,30 +449,37 @@ defmodule PrismaticWeb.API.CandidatesController do
 
   defp count_funnel_stages(signals) do
     stages = [
-      signals.docs_views > 0,      # Awareness
-      signals.case_study_views > 0 || signals.comparison_views > 0,  # Consideration
-      signals.pricing_views > 0,   # Evaluation
-      signals.demo_views > 0 || signals.trial_views > 0 || signals.contact_views > 0  # Decision
+      # Awareness
+      signals.docs_views > 0,
+      # Consideration
+      signals.case_study_views > 0 || signals.comparison_views > 0,
+      # Evaluation
+      signals.pricing_views > 0,
+      # Decision
+      signals.demo_views > 0 || signals.trial_views > 0 || signals.contact_views > 0
     ]
+
     Enum.count(stages, & &1)
   end
 
   # Engagement depth - how deeply visitor explored
   defp calculate_engagement_depth_score(signals) do
-    unique_ratio = if signals.total_events > 0 do
-      signals.unique_pages / signals.total_events
-    else
-      0.0
-    end
+    unique_ratio =
+      if signals.total_events > 0 do
+        signals.unique_pages / signals.total_events
+      else
+        0.0
+      end
 
-    page_depth_score = cond do
-      signals.unique_pages >= 10 -> 1.0
-      signals.unique_pages >= 7 -> 0.8
-      signals.unique_pages >= 5 -> 0.6
-      signals.unique_pages >= 3 -> 0.4
-      signals.unique_pages >= 1 -> 0.2
-      true -> 0.0
-    end
+    page_depth_score =
+      cond do
+        signals.unique_pages >= 10 -> 1.0
+        signals.unique_pages >= 7 -> 0.8
+        signals.unique_pages >= 5 -> 0.6
+        signals.unique_pages >= 3 -> 0.4
+        signals.unique_pages >= 1 -> 0.2
+        true -> 0.0
+      end
 
     # Combine depth and exploration breadth
     exploration_bonus = if unique_ratio > 0.5, do: 0.15, else: 0.0
@@ -492,12 +499,15 @@ defmodule PrismaticWeb.API.CandidatesController do
         hours_ago < 6 -> 0.9
         hours_ago < 24 -> 0.7
         hours_ago < 72 -> 0.5
-        hours_ago < 168 -> 0.3  # 1 week
-        hours_ago < 720 -> 0.1  # 30 days
+        # 1 week
+        hours_ago < 168 -> 0.3
+        # 30 days
+        hours_ago < 720 -> 0.1
         true -> 0.0
       end
     else
-      0.3  # Default for unknown
+      # Default for unknown
+      0.3
     end
   end
 

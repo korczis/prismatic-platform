@@ -972,23 +972,28 @@ defmodule PrismaticCer.BeneficialOwnership do
     |> Map.new()
 
     # Merge ownership percentages (if multiple sources, take average or highest)
-    ownership_percentage = cond do
-      map_size(ownership_by_source) == 0 ->
-        nil
-      map_size(ownership_by_source) == 1 ->
-        # Single source - use its total
-        ownership_by_source |> Map.values() |> List.first()
-      true ->
-        # Multiple sources - prefer Justice.cz, then take highest
-        cond do
-          Map.has_key?(ownership_by_source, :justice) ->
-            Map.get(ownership_by_source, :justice)
-          Map.has_key?(ownership_by_source, :tax_authority) ->
-            Map.get(ownership_by_source, :tax_authority)
-          true ->
-            ownership_by_source |> Map.values() |> Enum.max()
-        end
-    end
+    ownership_percentage =
+      case ownership_by_source do
+        empty when empty == %{} ->
+          nil
+
+        single when map_size(single) == 1 ->
+          # Single source - use its total
+          single |> Map.values() |> List.first()
+
+        multi ->
+          # Multiple sources - prefer Justice.cz, then take highest
+          cond do
+            Map.has_key?(multi, :justice) ->
+              Map.get(multi, :justice)
+
+            Map.has_key?(multi, :tax_authority) ->
+              Map.get(multi, :tax_authority)
+
+            true ->
+              multi |> Map.values() |> Enum.max()
+          end
+      end
 
     # Round the percentage if not nil
     ownership_percentage = if ownership_percentage, do: Float.round(ownership_percentage * 1.0, 2), else: nil

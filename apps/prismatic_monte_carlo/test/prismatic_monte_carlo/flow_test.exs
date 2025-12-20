@@ -40,10 +40,11 @@ defmodule PrismaticMonteCarlo.FlowTest do
     test "creates windows with statistics" do
       sim_fn = fn _i, _params -> :rand.uniform() * 100 end
 
-      {:ok, windows} = MCFlow.windowed_simulate(sim_fn, %{},
-        iterations: 3000,
-        window_size: 1000
-      )
+      {:ok, windows} =
+        MCFlow.windowed_simulate(sim_fn, %{},
+          iterations: 3000,
+          window_size: 1000
+        )
 
       assert length(windows) == 3
       assert Enum.all?(windows, &Map.has_key?(&1, :statistics))
@@ -53,10 +54,11 @@ defmodule PrismaticMonteCarlo.FlowTest do
     test "windows are sorted" do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, windows} = MCFlow.windowed_simulate(sim_fn, %{},
-        iterations: 2000,
-        window_size: 500
-      )
+      {:ok, windows} =
+        MCFlow.windowed_simulate(sim_fn, %{},
+          iterations: 2000,
+          window_size: 500
+        )
 
       window_ids = Enum.map(windows, & &1.window)
       assert window_ids == Enum.sort(window_ids)
@@ -88,16 +90,24 @@ defmodule PrismaticMonteCarlo.FlowTest do
         {new_min, new_max}
       end
 
-      {:ok, results} = MCFlow.reduce_simulate(
-        sim_fn, %{}, reducer, {:infinity, :neg_infinity}, iterations: 1000
-      )
+      {:ok, results} =
+        MCFlow.reduce_simulate(
+          sim_fn,
+          %{},
+          reducer,
+          {:infinity, :neg_infinity},
+          iterations: 1000
+        )
 
       # Merge results from all partitions
-      {min_v, max_v} = Enum.reduce(results, {:infinity, :neg_infinity}, fn
-        {:infinity, :neg_infinity}, acc -> acc
-        {pmin, pmax}, {amin, amax} ->
-          {min_value(pmin, amin), max_value(pmax, amax)}
-      end)
+      {min_v, max_v} =
+        Enum.reduce(results, {:infinity, :neg_infinity}, fn
+          {:infinity, :neg_infinity}, acc ->
+            acc
+
+          {pmin, pmax}, {amin, amax} ->
+            {min_value(pmin, amin), max_value(pmax, amax)}
+        end)
 
       # With 1000 uniform samples from 0-100, we should have good min/max coverage
       assert is_number(min_v) and min_v < 50
@@ -109,13 +119,14 @@ defmodule PrismaticMonteCarlo.FlowTest do
     test "varies parameter and collects results" do
       sim_fn = fn _i, params -> params.multiplier * :rand.uniform() end
 
-      {:ok, results} = MCFlow.sensitivity_analysis(
-        sim_fn,
-        %{multiplier: 1},
-        :multiplier,
-        [1, 5, 10],
-        iterations: 500
-      )
+      {:ok, results} =
+        MCFlow.sensitivity_analysis(
+          sim_fn,
+          %{multiplier: 1},
+          :multiplier,
+          [1, 5, 10],
+          iterations: 500
+        )
 
       assert length(results) == 3
 
@@ -127,9 +138,14 @@ defmodule PrismaticMonteCarlo.FlowTest do
     test "results are sorted by parameter value" do
       sim_fn = fn _i, params -> params.x end
 
-      {:ok, results} = MCFlow.sensitivity_analysis(
-        sim_fn, %{x: 0}, :x, [5, 1, 3, 2, 4], iterations: 100
-      )
+      {:ok, results} =
+        MCFlow.sensitivity_analysis(
+          sim_fn,
+          %{x: 0},
+          :x,
+          [5, 1, 3, 2, 4],
+          iterations: 100
+        )
 
       values = Enum.map(results, & &1.parameter_value)
       assert values == [1, 2, 3, 4, 5]
@@ -163,7 +179,7 @@ defmodule PrismaticMonteCarlo.FlowTest do
   # Property tests
   describe "properties" do
     property "flow simulation produces correct sample count" do
-      check all iterations <- integer(100..1000) do
+      check all(iterations <- integer(100..1000)) do
         sim_fn = fn _i, _params -> :rand.uniform() end
         {:ok, result} = MCFlow.simulate(sim_fn, %{}, iterations: iterations)
         assert length(result.samples) == iterations
@@ -171,24 +187,40 @@ defmodule PrismaticMonteCarlo.FlowTest do
     end
 
     property "windowed simulation covers all iterations" do
-      check all iterations <- integer(100..2000),
-                window_size <- integer(50..500) do
+      check all(
+              iterations <- integer(100..2000),
+              window_size <- integer(50..500)
+            ) do
         sim_fn = fn _i, _params -> :rand.uniform() end
-        {:ok, windows} = MCFlow.windowed_simulate(sim_fn, %{},
-          iterations: iterations,
-          window_size: window_size
-        )
+
+        {:ok, windows} =
+          MCFlow.windowed_simulate(sim_fn, %{},
+            iterations: iterations,
+            window_size: window_size
+          )
+
         total_samples = Enum.sum(Enum.map(windows, & &1.sample_count))
         assert total_samples == iterations
       end
     end
 
     property "sensitivity analysis preserves parameter order" do
-      check all values <- list_of(float(min: 0, max: 100), min_length: 2, max_length: 10) |> filter(&(length(&1) == length(Enum.uniq(&1)))) do
+      check all(
+              values <-
+                list_of(float(min: 0, max: 100), min_length: 2, max_length: 10)
+                |> filter(&(length(&1) == length(Enum.uniq(&1))))
+            ) do
         sim_fn = fn _i, params -> params.x end
-        {:ok, results} = MCFlow.sensitivity_analysis(
-          sim_fn, %{x: 0}, :x, values, iterations: 10
-        )
+
+        {:ok, results} =
+          MCFlow.sensitivity_analysis(
+            sim_fn,
+            %{x: 0},
+            :x,
+            values,
+            iterations: 10
+          )
+
         result_values = Enum.map(results, & &1.parameter_value)
         assert result_values == Enum.sort(values)
       end

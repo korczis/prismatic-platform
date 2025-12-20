@@ -195,7 +195,7 @@ defmodule PrismaticNabla.Core.ConsciousnessDetection do
     case Map.get(epistemic_state.level_states, 5) do
       %{output: output} ->
         self_agency = if Map.get(output, :self_as_agent, false), do: 0.5, else: 0.0
-        causal_self = Map.get(output, :causal_self_beliefs, 0) / 10.0 |> min(0.3)
+        causal_self = (Map.get(output, :causal_self_beliefs, 0) / 10.0) |> min(0.3)
         autonomy = Map.get(output, :autonomy_perception, 0.0) * 0.2
 
         (self_agency + causal_self + autonomy) |> min(1.0) |> Float.round(3)

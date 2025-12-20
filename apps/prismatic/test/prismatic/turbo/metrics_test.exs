@@ -304,9 +304,9 @@ defmodule Prismatic.Turbo.MetricsTest do
       metrics =
         context.metrics
         |> Map.put(:pattern_stats, %{
-             "p1" => %{applications: 10, successes: 8},
-             "p2" => %{applications: 10, successes: 6}
-           })
+          "p1" => %{applications: 10, successes: 8},
+          "p2" => %{applications: 10, successes: 6}
+        })
 
       effective_rate = calculate_effective_rate(metrics)
 
@@ -562,6 +562,7 @@ defmodule Prismatic.Turbo.MetricsTest do
     success_rate = if total > 0, do: successes / total, else: 1.0
 
     max_dur = max(Map.get(metrics, :max_duration_ms, 0), duration_ms)
+
     min_dur =
       case Map.get(metrics, :min_duration_ms) do
         nil -> duration_ms

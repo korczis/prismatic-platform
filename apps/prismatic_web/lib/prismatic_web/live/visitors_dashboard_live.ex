@@ -187,7 +187,9 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
   @impl true
   def handle_info({:candidates_enriched, %{session_id: session_id} = payload}, socket) do
     # 3. People data fetched - update with candidate count
-    Logger.debug("[HAWKEYE-9] Candidates enriched event: #{session_id} - #{Map.get(payload, :candidates_count, 0)} candidates")
+    Logger.debug(
+      "[HAWKEYE-9] Candidates enriched event: #{session_id} - #{Map.get(payload, :candidates_count, 0)} candidates"
+    )
 
     visitors =
       update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->
@@ -221,9 +223,7 @@ defmodule PrismaticWeb.VisitorsDashboardLive do
     role = Map.get(payload, :role)
     confidence_pct = round(Map.get(payload, :confidence, 0) * 100)
 
-    Logger.debug(
-      "[HAWKEYE-9] Role inferred event: #{session_id} - #{role} (#{confidence_pct}%)"
-    )
+    Logger.debug("[HAWKEYE-9] Role inferred event: #{session_id} - #{role} (#{confidence_pct}%)")
 
     visitors =
       update_visitor_in_list(socket.assigns.visitors, session_id, fn visitor ->

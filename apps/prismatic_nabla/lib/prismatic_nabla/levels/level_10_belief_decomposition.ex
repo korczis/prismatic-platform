@@ -100,7 +100,9 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
     # Determine crisis type and severity
     crisis_types = identify_crisis_types(contradictions, identity_model, beliefs)
     primary_type = determine_primary_crisis(crisis_types)
-    severity = calculate_crisis_severity(contradiction_ratio, confidence_collapse, identity_fragmentation)
+
+    severity =
+      calculate_crisis_severity(contradiction_ratio, confidence_collapse, identity_fragmentation)
 
     %{
       detected: severity >= :mild,
@@ -150,12 +152,18 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
 
   defp extract_identity_model(%{identity_model: model}), do: model
   defp extract_identity_model(%{previous_output: %{identity_model: model}}), do: model
-  defp extract_identity_model(%{dependency_outputs: %{9 => output}}), do: Map.get(output, :identity_model)
+
+  defp extract_identity_model(%{dependency_outputs: %{9 => output}}),
+    do: Map.get(output, :identity_model)
+
   defp extract_identity_model(_), do: nil
 
   defp extract_contradictions(%{contradictions: c}), do: c
   defp extract_contradictions(%{previous_output: %{contradictions: c}}), do: c
-  defp extract_contradictions(%{dependency_outputs: %{4 => output}}), do: Map.get(output, :contradictions, [])
+
+  defp extract_contradictions(%{dependency_outputs: %{4 => output}}),
+    do: Map.get(output, :contradictions, [])
+
   defp extract_contradictions(_), do: []
 
   defp calculate_contradiction_ratio(beliefs, contradictions) do
@@ -244,7 +252,9 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
     # - contradiction_ratio: high contradictions indicate crisis
     # - confidence_collapse: boolean, indicates systemic low confidence
     # - identity_fragmentation: 0.0-1.0, high values indicate identity crisis
-    score = contradiction_ratio * 0.4 + (if confidence_collapse, do: 0.3, else: 0.0) + identity_fragmentation * 0.3
+    score =
+      contradiction_ratio * 0.4 + if(confidence_collapse, do: 0.3, else: 0.0) +
+        identity_fragmentation * 0.3
 
     # Thresholds adjusted for realistic detection:
     # - Stable beliefs (high confidence, few contradictions) should yield :none
@@ -372,13 +382,21 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
           %{
             name: "Core Stabilization",
             priority: 1,
-            steps: ["Identify stable core beliefs", "Isolate conflicting beliefs", "Rebuild from core"],
+            steps: [
+              "Identify stable core beliefs",
+              "Isolate conflicting beliefs",
+              "Rebuild from core"
+            ],
             estimated_difficulty: :high
           },
           %{
             name: "Fresh Foundation",
             priority: 2,
-            steps: ["Accept decomposition", "Identify minimal axioms", "Reconstruct systematically"],
+            steps: [
+              "Accept decomposition",
+              "Identify minimal axioms",
+              "Reconstruct systematically"
+            ],
             estimated_difficulty: :very_high
           }
         ]
@@ -388,7 +406,11 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
           %{
             name: "Targeted Repair",
             priority: 1,
-            steps: ["Identify contradiction sources", "Resolve key conflicts", "Strengthen connections"],
+            steps: [
+              "Identify contradiction sources",
+              "Resolve key conflicts",
+              "Strengthen connections"
+            ],
             estimated_difficulty: :moderate
           }
         ]
@@ -398,7 +420,11 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
           %{
             name: "Integration",
             priority: 1,
-            steps: ["Review conflicting beliefs", "Seek coherent interpretation", "Update confidence"],
+            steps: [
+              "Review conflicting beliefs",
+              "Seek coherent interpretation",
+              "Update confidence"
+            ],
             estimated_difficulty: :low
           }
         ]

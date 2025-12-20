@@ -349,9 +349,7 @@ defmodule Prismatic.LLM.RouterV2.AdaptiveRollbackManager do
   def handle_call({:apply_config, new_config, strategy}, _from, state) do
     case start_transition(state, new_config, strategy) do
       {:ok, transition, new_state} ->
-        Logger.info(
-          "[AdaptiveRollbackManager] Starting #{strategy} transition: #{transition.id}"
-        )
+        Logger.info("[AdaptiveRollbackManager] Starting #{strategy} transition: #{transition.id}")
 
         {:reply, {:ok, transition.id}, new_state}
 
@@ -593,7 +591,8 @@ defmodule Prismatic.LLM.RouterV2.AdaptiveRollbackManager do
           "pre_transition"
         )
 
-      new_checkpoints = [checkpoint | state.checkpoints] |> Enum.take(state.config.max_checkpoints)
+      new_checkpoints =
+        [checkpoint | state.checkpoints] |> Enum.take(state.config.max_checkpoints)
 
       # Schedule transition advancement for non-instant strategies
       schedulers =
@@ -704,7 +703,15 @@ defmodule Prismatic.LLM.RouterV2.AdaptiveRollbackManager do
 
     # Create completion checkpoint
     current_fitness = calculate_current_fitness(state.monitoring_window)
-    checkpoint = create_checkpoint_record(state, transition.to_config, current_fitness, "transition_complete")
+
+    checkpoint =
+      create_checkpoint_record(
+        state,
+        transition.to_config,
+        current_fitness,
+        "transition_complete"
+      )
+
     new_checkpoints = [checkpoint | state.checkpoints] |> Enum.take(state.config.max_checkpoints)
 
     new_metrics = %{
@@ -731,7 +738,11 @@ defmodule Prismatic.LLM.RouterV2.AdaptiveRollbackManager do
         active_config: transition.to_config,
         checkpoints: new_checkpoints,
         performance_baseline: new_baseline,
-        adaptation_state: %{state.adaptation_state | mode: :stable, last_adaptation: DateTime.utc_now()},
+        adaptation_state: %{
+          state.adaptation_state
+          | mode: :stable,
+            last_adaptation: DateTime.utc_now()
+        },
         metrics: new_metrics,
         schedulers: %{state.schedulers | transition: nil}
     }
@@ -894,7 +905,9 @@ defmodule Prismatic.LLM.RouterV2.AdaptiveRollbackManager do
     cond do
       rollback_needed and state.adaptation_state.mode != :recovering ->
         # Trigger automatic rollback
-        Logger.warning("[AdaptiveRollbackManager] Performance degradation detected: #{inspect(analysis)}")
+        Logger.warning(
+          "[AdaptiveRollbackManager] Performance degradation detected: #{inspect(analysis)}"
+        )
 
         new_metrics = %{
           state.metrics
@@ -989,7 +1002,8 @@ defmodule Prismatic.LLM.RouterV2.AdaptiveRollbackManager do
     end
   end
 
-  defp summarize_monitoring_window([]), do: %{avg_latency_ms: 0, success_rate: 1.0, avg_cost: 0.0, throughput: 0.0, sample_count: 0}
+  defp summarize_monitoring_window([]),
+    do: %{avg_latency_ms: 0, success_rate: 1.0, avg_cost: 0.0, throughput: 0.0, sample_count: 0}
 
   defp summarize_monitoring_window(window) do
     count = length(window)

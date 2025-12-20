@@ -26,10 +26,12 @@ defmodule PrismaticMonteCarlo.Distributions.ContinuousDistributionsTest do
       dist = StudentT.new(nu: 5.0)
       # Numerical integration approximation - use wider range for t-distribution heavy tails
       dx = 0.1
-      sum = Enum.reduce(-50..50, 0.0, fn i, acc ->
-        x = i * dx
-        acc + StudentT.pdf(dist, x) * dx
-      end)
+
+      sum =
+        Enum.reduce(-50..50, 0.0, fn i, acc ->
+          x = i * dx
+          acc + StudentT.pdf(dist, x) * dx
+        end)
 
       assert_in_delta sum, 1.0, 0.05
     end

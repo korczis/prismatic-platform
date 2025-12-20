@@ -1,7 +1,7 @@
 defmodule Prismatic.AutoEvolve.MetaEvolution.Genetics do
   @moduledoc """
   Genetic algorithm operations for 3NL Meta-Evolution Framework.
-  
+
   Provides mutation, crossover, selection, and fitness evaluation
   for component evolution.
   """

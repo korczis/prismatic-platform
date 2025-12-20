@@ -30,7 +30,9 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
       description = PatternRecognition.description()
       assert is_binary(description)
       assert String.length(description) > 0
-      assert String.contains?(description, "pattern") or String.contains?(description, "archetypal")
+
+      assert String.contains?(description, "pattern") or
+               String.contains?(description, "archetypal")
     end
   end
 
@@ -50,6 +52,7 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
       archetypes = PatternRecognition.archetypes()
 
       expected = [:hero, :mentor, :shadow, :sage, :explorer, :creator]
+
       Enum.each(expected, fn archetype ->
         assert archetype in archetypes, "Missing archetype: #{archetype}"
       end)
@@ -165,9 +168,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      hierarchical = Enum.find(result.structural_patterns, fn p ->
-        p.type == :hierarchical
-      end)
+      hierarchical =
+        Enum.find(result.structural_patterns, fn p ->
+          p.type == :hierarchical
+        end)
 
       assert hierarchical != nil
       assert hierarchical.strength > 0.0
@@ -181,9 +185,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      circular = Enum.find(result.structural_patterns, fn p ->
-        p.type == :circular
-      end)
+      circular =
+        Enum.find(result.structural_patterns, fn p ->
+          p.type == :circular
+        end)
 
       assert circular != nil
     end
@@ -198,9 +203,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      clustering = Enum.find(result.structural_patterns, fn p ->
-        p.type == :clustering
-      end)
+      clustering =
+        Enum.find(result.structural_patterns, fn p ->
+          p.type == :clustering
+        end)
 
       assert clustering != nil
       assert clustering.strength > 0.0
@@ -237,9 +243,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      goal_directed = Enum.find(result.behavioral_patterns, fn p ->
-        p.type == :goal_directed
-      end)
+      goal_directed =
+        Enum.find(result.behavioral_patterns, fn p ->
+          p.type == :goal_directed
+        end)
 
       assert goal_directed != nil
       assert goal_directed.goal_count == 3
@@ -254,9 +261,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      repetitive = Enum.find(result.behavioral_patterns, fn p ->
-        p.type == :repetitive_action
-      end)
+      repetitive =
+        Enum.find(result.behavioral_patterns, fn p ->
+          p.type == :repetitive_action
+        end)
 
       assert repetitive != nil or length(result.behavioral_patterns) >= 0
     end
@@ -289,9 +297,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      journey = Enum.find(result.narrative_patterns, fn p ->
-        p.type == :journey
-      end)
+      journey =
+        Enum.find(result.narrative_patterns, fn p ->
+          p.type == :journey
+        end)
 
       assert journey != nil
     end
@@ -303,15 +312,17 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      conflict = Enum.find(result.narrative_patterns, fn p ->
-        p.type == :conflict
-      end)
+      conflict =
+        Enum.find(result.narrative_patterns, fn p ->
+          p.type == :conflict
+        end)
 
       assert conflict != nil
     end
 
     test "detects identity narrative with identity model" do
       beliefs = []
+
       identity_model = %{
         narrative: %{coherence_score: 0.7}
       }
@@ -320,9 +331,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(input, %{})
 
-      identity_narrative = Enum.find(result.narrative_patterns, fn p ->
-        p.type == :identity
-      end)
+      identity_narrative =
+        Enum.find(result.narrative_patterns, fn p ->
+          p.type == :identity
+        end)
 
       assert identity_narrative != nil
     end
@@ -353,9 +365,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      hero = Enum.find(result.archetypal_patterns, fn p ->
-        p.archetype == :hero
-      end)
+      hero =
+        Enum.find(result.archetypal_patterns, fn p ->
+          p.archetype == :hero
+        end)
 
       assert hero != nil
       assert hero.strength > 0.0
@@ -368,9 +381,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      sage = Enum.find(result.archetypal_patterns, fn p ->
-        p.archetype == :sage
-      end)
+      sage =
+        Enum.find(result.archetypal_patterns, fn p ->
+          p.archetype == :sage
+        end)
 
       assert sage != nil
     end
@@ -382,9 +396,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      explorer = Enum.find(result.archetypal_patterns, fn p ->
-        p.archetype == :explorer
-      end)
+      explorer =
+        Enum.find(result.archetypal_patterns, fn p ->
+          p.archetype == :explorer
+        end)
 
       assert explorer != nil
     end
@@ -396,9 +411,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      creator = Enum.find(result.archetypal_patterns, fn p ->
-        p.archetype == :creator
-      end)
+      creator =
+        Enum.find(result.archetypal_patterns, fn p ->
+          p.archetype == :creator
+        end)
 
       assert creator != nil
     end
@@ -410,9 +426,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      caregiver = Enum.find(result.archetypal_patterns, fn p ->
-        p.archetype == :caregiver
-      end)
+      caregiver =
+        Enum.find(result.archetypal_patterns, fn p ->
+          p.archetype == :caregiver
+        end)
 
       assert caregiver != nil
     end
@@ -452,7 +469,7 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
       assert result.dominant_archetype != nil or
-             (length(result.archetypal_patterns) == 0 and result.dominant_archetype == nil)
+               (length(result.archetypal_patterns) == 0 and result.dominant_archetype == nil)
     end
   end
 
@@ -462,15 +479,17 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
   describe "process/2 abstractions" do
     test "generates structural abstraction" do
-      beliefs = Enum.map(1..5, fn i ->
-        %{id: "b#{i}", level: i}
-      end)
+      beliefs =
+        Enum.map(1..5, fn i ->
+          %{id: "b#{i}", level: i}
+        end)
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      structural_abs = Enum.find(result.abstractions, fn a ->
-        a.type == :structural_abstraction
-      end)
+      structural_abs =
+        Enum.find(result.abstractions, fn a ->
+          a.type == :structural_abstraction
+        end)
 
       assert structural_abs != nil
       assert structural_abs.level >= 1
@@ -484,9 +503,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      behavioral_abs = Enum.find(result.abstractions, fn a ->
-        a.type == :behavioral_abstraction
-      end)
+      behavioral_abs =
+        Enum.find(result.abstractions, fn a ->
+          a.type == :behavioral_abstraction
+        end)
 
       assert behavioral_abs != nil
     end
@@ -498,9 +518,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      narrative_abs = Enum.find(result.abstractions, fn a ->
-        a.type == :narrative_abstraction
-      end)
+      narrative_abs =
+        Enum.find(result.abstractions, fn a ->
+          a.type == :narrative_abstraction
+        end)
 
       assert narrative_abs != nil
     end
@@ -516,9 +537,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      meta_abs = Enum.find(result.abstractions, fn a ->
-        a.type == :meta_abstraction
-      end)
+      meta_abs =
+        Enum.find(result.abstractions, fn a ->
+          a.type == :meta_abstraction
+        end)
 
       if length(result.abstractions) >= 2 do
         assert meta_abs != nil
@@ -556,9 +578,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      archetypal_insight = Enum.find(result.insights, fn i ->
-        i.type == :archetypal_insight
-      end)
+      archetypal_insight =
+        Enum.find(result.insights, fn i ->
+          i.type == :archetypal_insight
+        end)
 
       assert archetypal_insight != nil
       assert String.contains?(archetypal_insight.content, "archetype")
@@ -573,9 +596,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
       if length(result.abstractions) > 0 do
-        abs_insight = Enum.find(result.insights, fn i ->
-          i.type == :abstraction_insight
-        end)
+        abs_insight =
+          Enum.find(result.insights, fn i ->
+            i.type == :abstraction_insight
+          end)
 
         assert abs_insight != nil
       end
@@ -583,6 +607,7 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
     test "generates crisis pattern insight when crisis detected" do
       crisis_analysis = %{detected: true, primary_type: :epistemic}
+
       input = %{
         beliefs: [],
         dependency_outputs: %{10 => %{crisis_analysis: crisis_analysis}}
@@ -590,9 +615,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(input, %{})
 
-      crisis_insight = Enum.find(result.insights, fn i ->
-        i.type == :crisis_pattern_insight
-      end)
+      crisis_insight =
+        Enum.find(result.insights, fn i ->
+          i.type == :crisis_pattern_insight
+        end)
 
       assert crisis_insight != nil
     end
@@ -628,9 +654,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      expected_count = length(result.structural_patterns) +
-                       length(result.behavioral_patterns) +
-                       length(result.narrative_patterns)
+      expected_count =
+        length(result.structural_patterns) +
+          length(result.behavioral_patterns) +
+          length(result.narrative_patterns)
 
       assert result.pattern_count == expected_count
     end
@@ -664,13 +691,14 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
     end
 
     test "handles very large number of beliefs" do
-      beliefs = Enum.map(1..500, fn i ->
-        %{
-          id: "b#{i}",
-          content: %{subject: rem(i, 10), predicate: "belief #{i}"},
-          level: rem(i, 5) + 1
-        }
-      end)
+      beliefs =
+        Enum.map(1..500, fn i ->
+          %{
+            id: "b#{i}",
+            content: %{subject: rem(i, 10), predicate: "belief #{i}"},
+            level: rem(i, 5) + 1
+          }
+        end)
 
       assert {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
       assert length(result.beliefs) == 500
@@ -689,9 +717,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       assert {:ok, result} = PatternRecognition.process(input, %{})
 
-      identity_narrative = Enum.find(result.narrative_patterns, fn p ->
-        p.type == :identity
-      end)
+      identity_narrative =
+        Enum.find(result.narrative_patterns, fn p ->
+          p.type == :identity
+        end)
 
       assert identity_narrative != nil
     end
@@ -776,9 +805,10 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(input, %{})
 
-      crisis_insight = Enum.find(result.insights, fn i ->
-        i.type == :crisis_pattern_insight
-      end)
+      crisis_insight =
+        Enum.find(result.insights, fn i ->
+          i.type == :crisis_pattern_insight
+        end)
 
       assert crisis_insight != nil
     end

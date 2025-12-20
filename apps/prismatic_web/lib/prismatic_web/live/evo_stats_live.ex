@@ -79,8 +79,8 @@ defmodule PrismaticWeb.EvoStatsLive do
             Monte Carlo + Genetics Evolutionary Optimization
           </p>
         </div>
-
-        <!-- Status Bar -->
+        
+    <!-- Status Bar -->
         <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
           <div class="p-4">
             <div class="flex items-center justify-between">
@@ -89,18 +89,19 @@ defmodule PrismaticWeb.EvoStatsLive do
                   <div class={[
                     "w-3 h-3 rounded-full mr-2",
                     if(@running, do: "bg-green-500 animate-pulse", else: "bg-gray-400")
-                  ]}></div>
+                  ]}>
+                  </div>
                   <span class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= if @running, do: "Running", else: "Stopped" %>
+                    {if @running, do: "Running", else: "Stopped"}
                   </span>
                 </div>
 
                 <div class="text-sm text-gray-600 dark:text-gray-400">
-                  Generation: <span class="font-mono font-semibold"><%= @generation %></span>
+                  Generation: <span class="font-mono font-semibold">{@generation}</span>
                 </div>
 
                 <div class="text-sm text-gray-600 dark:text-gray-400">
-                  Status: <span class="font-semibold"><%= @convergence_status %></span>
+                  Status: <span class="font-semibold">{@convergence_status}</span>
                 </div>
               </div>
 
@@ -115,7 +116,7 @@ defmodule PrismaticWeb.EvoStatsLive do
                     )
                   ]}
                 >
-                  <%= if @running, do: "Stop", else: "Start" %>
+                  {if @running, do: "Stop", else: "Start"}
                 </button>
 
                 <button
@@ -128,38 +129,33 @@ defmodule PrismaticWeb.EvoStatsLive do
             </div>
           </div>
         </div>
-
-        <!-- Navigation Tabs -->
+        
+    <!-- Navigation Tabs -->
         <div class="mb-6">
           <nav class="flex space-x-8 border-b border-gray-200 dark:border-gray-700">
             <.tab_link tab="evolution" active_tab={@active_tab} patch_to={~p"/evo_stats?tab=evolution"}>
-              <.icon name="hero-chart-bar" class="w-5 h-5 mr-2" />
-              Evolution Progress
+              <.icon name="hero-chart-bar" class="w-5 h-5 mr-2" /> Evolution Progress
             </.tab_link>
 
             <.tab_link tab="population" active_tab={@active_tab} patch_to={~p"/evo_stats?tab=population"}>
-              <.icon name="hero-users" class="w-5 h-5 mr-2" />
-              Population
+              <.icon name="hero-users" class="w-5 h-5 mr-2" /> Population
             </.tab_link>
 
             <.tab_link tab="pareto" active_tab={@active_tab} patch_to={~p"/evo_stats?tab=pareto"}>
-              <.icon name="hero-chart-pie" class="w-5 h-5 mr-2" />
-              Pareto Frontier
+              <.icon name="hero-chart-pie" class="w-5 h-5 mr-2" /> Pareto Frontier
             </.tab_link>
 
             <.tab_link tab="agents" active_tab={@active_tab} patch_to={~p"/evo_stats?tab=agents"}>
-              <.icon name="hero-cpu-chip" class="w-5 h-5 mr-2" />
-              AIAD Agents
+              <.icon name="hero-cpu-chip" class="w-5 h-5 mr-2" /> AIAD Agents
             </.tab_link>
 
             <.tab_link tab="config" active_tab={@active_tab} patch_to={~p"/evo_stats?tab=config"}>
-              <.icon name="hero-cog-6-tooth" class="w-5 h-5 mr-2" />
-              Configuration
+              <.icon name="hero-cog-6-tooth" class="w-5 h-5 mr-2" /> Configuration
             </.tab_link>
           </nav>
         </div>
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <div class="space-y-6">
           <%= case @active_tab do %>
             <% "evolution" -> %>
@@ -169,24 +165,18 @@ defmodule PrismaticWeb.EvoStatsLive do
                 convergence_status={@convergence_status}
                 generation={@generation}
               />
-
             <% "population" -> %>
               <.population_tab
                 population_data={@population_data}
                 generation={@generation}
               />
-
             <% "pareto" -> %>
-              <.pareto_tab
-                pareto_data={@pareto_data}
-              />
-
+              <.pareto_tab pareto_data={@pareto_data} />
             <% "agents" -> %>
               <.agents_tab
                 recommendations={@agent_recommendations}
                 running={@running}
               />
-
             <% "config" -> %>
               <.config_tab
                 config={@evolution_config}
@@ -215,8 +205,8 @@ defmodule PrismaticWeb.EvoStatsLive do
           <canvas id="fitness-chart" phx-hook="FitnessChart" width="400" height="300"></canvas>
         </div>
       </div>
-
-      <!-- Diversity Chart -->
+      
+    <!-- Diversity Chart -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="p-4 border-b border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -227,8 +217,8 @@ defmodule PrismaticWeb.EvoStatsLive do
           <canvas id="diversity-chart" phx-hook="DiversityChart" width="400" height="300"></canvas>
         </div>
       </div>
-
-      <!-- Convergence Analysis -->
+      
+    <!-- Convergence Analysis -->
       <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="p-4 border-b border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -239,7 +229,7 @@ defmodule PrismaticWeb.EvoStatsLive do
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="text-center">
               <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                <%= @generation %>
+                {@generation}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">
                 Generation
@@ -256,7 +246,7 @@ defmodule PrismaticWeb.EvoStatsLive do
                   _ -> "text-gray-600 dark:text-gray-400"
                 end
               ]}>
-                <%= @convergence_status %>
+                {@convergence_status}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">
                 Convergence Status
@@ -265,7 +255,7 @@ defmodule PrismaticWeb.EvoStatsLive do
 
             <div class="text-center">
               <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
-                <%= if length(@fitness_data) > 0, do: Float.round(List.first(@fitness_data), 4), else: "0.0000" %>
+                {if length(@fitness_data) > 0, do: Float.round(List.first(@fitness_data), 4), else: "0.0000"}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">
                 Best Fitness
@@ -325,15 +315,20 @@ defmodule PrismaticWeb.EvoStatsLive do
                 <div class="flex items-center space-x-3">
                   <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
                   <span class="font-medium text-gray-900 dark:text-white">
-                    <%= agent_type |> Atom.to_string() |> String.replace("_", " ") |> String.split() |> Enum.map(&String.capitalize/1) |> Enum.join(" ") %>
+                    {agent_type
+                    |> Atom.to_string()
+                    |> String.replace("_", " ")
+                    |> String.split()
+                    |> Enum.map(&String.capitalize/1)
+                    |> Enum.join(" ")}
                   </span>
                 </div>
                 <div class="flex items-center space-x-4">
                   <span class="text-sm text-gray-600 dark:text-gray-400">
-                    Success: <%= trunc(:rand.uniform() * 100) %>%
+                    Success: {trunc(:rand.uniform() * 100)}%
                   </span>
                   <span class="text-sm text-gray-600 dark:text-gray-400">
-                    Avg Improvement: <%= Float.round(:rand.uniform() * 0.1, 3) %>
+                    Avg Improvement: {Float.round(:rand.uniform() * 0.1, 3)}
                   </span>
                 </div>
               </div>
@@ -341,8 +336,8 @@ defmodule PrismaticWeb.EvoStatsLive do
           </div>
         </div>
       </div>
-
-      <!-- Recent Recommendations -->
+      
+    <!-- Recent Recommendations -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="p-4 border-b border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -361,13 +356,13 @@ defmodule PrismaticWeb.EvoStatsLive do
                   <div class="flex items-start justify-between">
                     <div>
                       <div class="font-medium text-gray-900 dark:text-white">
-                        <%= recommendation.agent %> - <%= recommendation.recommendation_type %>
+                        {recommendation.agent} - {recommendation.recommendation_type}
                       </div>
                       <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                        <%= recommendation.reasoning %>
+                        {recommendation.reasoning}
                       </div>
                       <div class="text-xs text-gray-500 dark:text-gray-500 mt-1">
-                        Generation <%= recommendation.generation %> • Confidence: <%= trunc(recommendation.confidence * 100) %>%
+                        Generation {recommendation.generation} • Confidence: {trunc(recommendation.confidence * 100)}%
                       </div>
                     </div>
                   </div>
@@ -426,7 +421,7 @@ defmodule PrismaticWeb.EvoStatsLive do
                   class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 disabled:opacity-50"
                 />
                 <span class="text-sm text-gray-500 dark:text-gray-400">
-                  <%= @config.mutation_rate %>
+                  {@config.mutation_rate}
                 </span>
               </div>
 
@@ -445,12 +440,12 @@ defmodule PrismaticWeb.EvoStatsLive do
                   class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 disabled:opacity-50"
                 />
                 <span class="text-sm text-gray-500 dark:text-gray-400">
-                  <%= @config.crossover_rate %>
+                  {@config.crossover_rate}
                 </span>
               </div>
             </div>
-
-            <!-- Monte Carlo Parameters -->
+            
+    <!-- Monte Carlo Parameters -->
             <div class="space-y-4">
               <h4 class="font-medium text-gray-900 dark:text-white">Monte Carlo Parameters</h4>
 
@@ -533,7 +528,7 @@ defmodule PrismaticWeb.EvoStatsLive do
         end
       ]}
     >
-      <%= render_slot(@inner_block) %>
+      {render_slot(@inner_block)}
     </.link>
     """
   end
@@ -616,7 +611,8 @@ defmodule PrismaticWeb.EvoStatsLive do
         |> update(:generation, &(&1 + 1))
         |> update(:fitness_data, fn data ->
           new_fitness = simulate_fitness_improvement(List.first(data, 0.0))
-          [new_fitness | Enum.take(data, 49)]  # Keep last 50 points
+          # Keep last 50 points
+          [new_fitness | Enum.take(data, 49)]
         end)
         |> update(:diversity_data, fn data ->
           new_diversity = simulate_diversity_change()
@@ -659,9 +655,9 @@ defmodule PrismaticWeb.EvoStatsLive do
 
   @impl true
   def handle_info({:agent_recommendation, recommendation}, socket) do
-    socket =
-      socket
-      |> update(:agent_recommendations, &[recommendation | Enum.take(&1, 9)])  # Keep last 10
+    socket = update(socket, :agent_recommendations, &[recommendation | Enum.take(&1, 9)])
+
+    # Keep last 10
 
     {:noreply, socket}
   end
@@ -669,13 +665,11 @@ defmodule PrismaticWeb.EvoStatsLive do
   # Helper Functions
 
   defp get_initial_state do
-    try do
-      EvoStats.Coordinator.get_stats()
-    rescue
-      _ -> %{generation: 0, best_fitness: 0.0, population_size: 0}
-    catch
-      :exit, _ -> %{generation: 0, best_fitness: 0.0, population_size: 0}
-    end
+    EvoStats.Coordinator.get_stats()
+  rescue
+    _ -> %{generation: 0, best_fitness: 0.0, population_size: 0}
+  catch
+    :exit, _ -> %{generation: 0, best_fitness: 0.0, population_size: 0}
   end
 
   defp default_evolution_config do

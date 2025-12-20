@@ -504,10 +504,12 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
       {:ok, %{status: 429}} ->
         if retry_count < @max_retries do
           wait_time = (:math.pow(2, retry_count) * 1000) |> round()
+
           receive do
           after
             wait_time -> :ok
           end
+
           make_request(method, endpoint, params, retry_count + 1)
         else
           {:error, :rate_limited}
@@ -520,10 +522,12 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
       {:error, reason} ->
         if retry_count < @max_retries do
           wait_time = (:math.pow(2, retry_count) * 1000) |> round()
+
           receive do
           after
             wait_time -> :ok
           end
+
           make_request(method, endpoint, params, retry_count + 1)
         else
           Logger.error("OpenCorporates: Request failed: #{inspect(reason)}")

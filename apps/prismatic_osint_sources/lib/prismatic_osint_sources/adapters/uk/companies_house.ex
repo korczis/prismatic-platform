@@ -315,29 +315,30 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
   @impl Source
   @spec rate_limit_info() :: Source.RateLimitStatus.t()
   def rate_limit_info do
-    status = RateLimiter.get_status(@source_name)
     cb_status = circuit_breaker_status()
 
-    if status do
-      %Source.RateLimitStatus{
-        limit: status.max_tokens,
-        remaining: trunc(status.current_tokens),
-        reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 300, :second),
-        current_usage: calculate_current_usage(status, cb_status)
-      }
-    else
-      # Default: 600 requests per 5 minutes
-      %Source.RateLimitStatus{
-        limit: 600,
-        remaining: if(cb_status.state == :open, do: 0, else: 600),
-        reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        current_usage: if(cb_status.state == :open, do: 1.0, else: 0.0)
-      }
+    case RateLimiter.get_status(@source_name) do
+      %{max_tokens: max_tokens, current_tokens: current_tokens} ->
+        %Source.RateLimitStatus{
+          limit: max_tokens,
+          remaining: trunc(current_tokens),
+          reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 300, :second),
+          current_usage: calculate_current_usage(max_tokens, current_tokens, cb_status)
+        }
+
+      _ ->
+        # Default: 600 requests per 5 minutes
+        %Source.RateLimitStatus{
+          limit: 600,
+          remaining: if(cb_status.state == :open, do: 0, else: 600),
+          reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          current_usage: if(cb_status.state == :open, do: 1.0, else: 0.0)
+        }
     end
   end
 
-  defp calculate_current_usage(status, cb_status) do
-    base_usage = (status.max_tokens - status.current_tokens) / status.max_tokens
+  defp calculate_current_usage(max_tokens, current_tokens, cb_status) do
+    base_usage = (max_tokens - current_tokens) / max_tokens
 
     # If circuit is open, report full usage
     if cb_status.state == :open do

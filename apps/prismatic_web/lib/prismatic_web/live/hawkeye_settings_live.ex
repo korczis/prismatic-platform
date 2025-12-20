@@ -30,7 +30,10 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
     {:noreply,
      socket
      |> put_flash(:info, "Tracking settings saved successfully")
-     |> assign(:settings, put_in(socket.assigns.settings, [:tracking], Map.merge(socket.assigns.settings.tracking, atom_params)))}
+     |> assign(
+       :settings,
+       put_in(socket.assigns.settings, [:tracking], Map.merge(socket.assigns.settings.tracking, atom_params))
+     )}
   end
 
   @impl true
@@ -42,7 +45,10 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
     {:noreply,
      socket
      |> put_flash(:info, "Notification settings saved successfully")
-     |> assign(:settings, put_in(socket.assigns.settings, [:notifications], Map.merge(socket.assigns.settings.notifications, atom_params)))}
+     |> assign(
+       :settings,
+       put_in(socket.assigns.settings, [:notifications], Map.merge(socket.assigns.settings.notifications, atom_params))
+     )}
   end
 
   @impl true
@@ -72,8 +78,8 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
           Manage your HAWKEYE configuration and preferences
         </p>
       </div>
-
-      <!-- Settings Navigation -->
+      
+    <!-- Settings Navigation -->
       <div class="border-b border-gray-200 dark:border-gray-700">
         <nav class="-mb-px flex space-x-8">
           <button
@@ -114,8 +120,8 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
           </button>
         </nav>
       </div>
-
-      <!-- Settings Content -->
+      
+    <!-- Settings Content -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <%= if @active_section == "tracking" do %>
           <.tracking_section settings={@settings} />
@@ -159,8 +165,8 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
             Copy to clipboard
           </button>
         </div>
-
-        <!-- Domain Whitelist -->
+        
+    <!-- Domain Whitelist -->
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Allowed Domains
@@ -175,8 +181,8 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
             One domain per line. Use * for wildcards.
           </p>
         </div>
-
-        <!-- Tracking Options -->
+        
+    <!-- Tracking Options -->
         <div class="space-y-4">
           <div class="flex items-start">
             <div class="flex items-center h-5">
@@ -235,8 +241,8 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
             </div>
           </div>
         </div>
-
-        <!-- Save Button -->
+        
+    <!-- Save Button -->
         <div class="flex justify-end">
           <button
             type="submit"
@@ -273,8 +279,8 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
             placeholder="you@example.com"
           />
         </div>
-
-        <!-- Notification Types -->
+        
+    <!-- Notification Types -->
         <div class="space-y-4">
           <div class="flex items-start">
             <div class="flex items-center h-5">
@@ -382,8 +388,8 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
             Generate new key
           </button>
         </div>
-
-        <!-- CRM Integration -->
+        
+    <!-- CRM Integration -->
         <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
           <h3 class="text-base font-medium text-gray-900 dark:text-white mb-4">
             CRM Integration
@@ -454,8 +460,8 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
             How long to keep visitor data
           </p>
         </div>
-
-        <!-- GDPR Compliance -->
+        
+    <!-- GDPR Compliance -->
         <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
           <h3 class="text-base font-medium text-gray-900 dark:text-white mb-4">
             Privacy Compliance
@@ -499,8 +505,8 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
             </div>
           </div>
         </div>
-
-        <!-- Danger Zone -->
+        
+    <!-- Danger Zone -->
         <div class="border-t border-red-200 dark:border-red-900 pt-6">
           <h3 class="text-base font-medium text-red-600 dark:text-red-400 mb-4">Danger Zone</h3>
 

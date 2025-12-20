@@ -411,7 +411,7 @@ defmodule Prismatic.EvoStats do
   @spec distributed_evolve(function(), map(), [node()], keyword()) ::
           {:ok, evolution_result()} | {:error, term()}
   def distributed_evolve(simulation_fn, initial_params, nodes, opts \\ []) do
-    if length(nodes) == 0 do
+    if Enum.empty?(nodes) do
       # Fall back to local evolution
       evolve_and_validate(simulation_fn, initial_params, opts)
     else
@@ -421,7 +421,9 @@ defmodule Prismatic.EvoStats do
 
       # This would integrate with Mycelial network
       # For now, just run locally
-      evolve_and_validate(simulation_fn, initial_params,
+      evolve_and_validate(
+        simulation_fn,
+        initial_params,
         Keyword.put(opts, :population_size, per_node * length(nodes))
       )
     end
@@ -505,16 +507,17 @@ defmodule Prismatic.EvoStats do
 
     case :ets.lookup(@sessions_table, session_id) do
       [{^session_id, session}] ->
-        {:ok, %{
-          state: session.status,
-          generation: session.generation,
-          best_fitness: session.best_fitness,
-          avg_fitness: session.avg_fitness,
-          diversity: session.diversity,
-          convergence: session.convergence,
-          aiad_recommendations: session.aiad_recommendations,
-          timestamp: session.timestamp
-        }}
+        {:ok,
+         %{
+           state: session.status,
+           generation: session.generation,
+           best_fitness: session.best_fitness,
+           avg_fitness: session.avg_fitness,
+           diversity: session.diversity,
+           convergence: session.convergence,
+           aiad_recommendations: session.aiad_recommendations,
+           timestamp: session.timestamp
+         }}
 
       [] ->
         {:error, :not_found}
@@ -536,10 +539,11 @@ defmodule Prismatic.EvoStats do
           updated_session = %{session | status: :stopped, updated_at: DateTime.utc_now()}
           :ets.insert(@sessions_table, {session_id, updated_session})
 
-          {:ok, %{
-            generation: updated_session.generation,
-            best_fitness: updated_session.best_fitness
-          }}
+          {:ok,
+           %{
+             generation: updated_session.generation,
+             best_fitness: updated_session.best_fitness
+           }}
         end
 
       [] ->
@@ -563,14 +567,15 @@ defmodule Prismatic.EvoStats do
         landscape_stats = FitnessLandscape.stats()
         pareto_front = FitnessLandscape.get_pareto_front()
 
-        {:ok, %{
-          points: FitnessLandscape.get_all(),
-          best: %{params: %{}, fitness: 0.0},
-          pareto_front: pareto_front,
-          objectives: [],
-          confidence_intervals: %{},
-          hypervolume: landscape_stats[:pareto_size] || 0
-        }}
+        {:ok,
+         %{
+           points: FitnessLandscape.get_all(),
+           best: %{params: %{}, fitness: 0.0},
+           pareto_front: pareto_front,
+           objectives: [],
+           confidence_intervals: %{},
+           hypervolume: Map.get(landscape_stats, :pareto_size) || 0
+         }}
 
       [] ->
         {:error, :not_found}
@@ -586,12 +591,13 @@ defmodule Prismatic.EvoStats do
 
     case :ets.lookup(@sessions_table, session_id) do
       [{^session_id, session}] ->
-        {:ok, %{
-          generation: session.generation,
-          individuals: [],
-          diversity: %{genetic: session.diversity, phenotypic: session.diversity},
-          elite: []
-        }}
+        {:ok,
+         %{
+           generation: session.generation,
+           individuals: [],
+           diversity: %{genetic: session.diversity, phenotypic: session.diversity},
+           elite: []
+         }}
 
       [] ->
         {:error, :not_found}
@@ -607,21 +613,22 @@ defmodule Prismatic.EvoStats do
 
     case :ets.lookup(@sessions_table, session_id) do
       [{^session_id, session}] ->
-        {:ok, %{
-          session_id: session_id,
-          converged: session.convergence,
-          geweke_test: %{converged: false, z_score: 0.0, p_value: 1.0},
-          gelman_rubin_test: %{converged: false, r_hat: 1.0, effective_size: 0},
-          effective_sample_size: session.generation,
-          adaptive_recommendations: %{
-            mutation_rate: 0.1,
-            population_size: 50,
-            mc_iterations: 1000,
-            diversity_injection: false
-          },
-          stagnation_detected: false,
-          confidence_level: 0.95
-        }}
+        {:ok,
+         %{
+           session_id: session_id,
+           converged: session.convergence,
+           geweke_test: %{converged: false, z_score: 0.0, p_value: 1.0},
+           gelman_rubin_test: %{converged: false, r_hat: 1.0, effective_size: 0},
+           effective_sample_size: session.generation,
+           adaptive_recommendations: %{
+             mutation_rate: 0.1,
+             population_size: 50,
+             mc_iterations: 1000,
+             diversity_injection: false
+           },
+           stagnation_detected: false,
+           confidence_level: 0.95
+         }}
 
       [] ->
         {:error, :not_found}
@@ -637,11 +644,12 @@ defmodule Prismatic.EvoStats do
 
     case :ets.lookup(@sessions_table, session_id) do
       [{^session_id, session}] ->
-        {:ok, %{
-          agents: session.aiad_recommendations,
-          summary: "No active recommendations",
-          performance_metrics: %{}
-        }}
+        {:ok,
+         %{
+           agents: session.aiad_recommendations,
+           summary: "No active recommendations",
+           performance_metrics: %{}
+         }}
 
       [] ->
         {:error, :not_found}
@@ -671,7 +679,8 @@ defmodule Prismatic.EvoStats do
   @doc """
   Exports evolution results for a session.
   """
-  @spec export_results(String.t(), keyword()) :: {:ok, String.t(), String.t()} | {:error, :not_found | :unsupported_format}
+  @spec export_results(String.t(), keyword()) ::
+          {:ok, String.t(), String.t()} | {:error, :not_found | :unsupported_format}
   def export_results(session_id, opts \\ []) do
     format = Keyword.get(opts, :format, "json")
     ensure_sessions_table()
@@ -684,7 +693,9 @@ defmodule Prismatic.EvoStats do
             {:ok, data, "application/json"}
 
           "csv" ->
-            data = "session_id,generation,best_fitness,status\n#{session_id},#{session.generation},#{session.best_fitness},#{session.status}"
+            data =
+              "session_id,generation,best_fitness,status\n#{session_id},#{session.generation},#{session.best_fitness},#{session.status}"
+
             {:ok, data, "text/csv"}
 
           _ ->
@@ -751,16 +762,17 @@ defmodule Prismatic.EvoStats do
       |> Enum.count(fn {_id, session} -> session.status == :running end)
 
     if coordinator_healthy and fitness_landscape_healthy do
-      {:ok, %{
-        coordinator: %{status: :healthy, pid: Process.whereis(Coordinator)},
-        fitness_landscape: %{status: :healthy, pid: Process.whereis(FitnessLandscape)},
-        telemetry_bridge: %{status: if(telemetry_healthy, do: :healthy, else: :degraded)},
-        active_sessions: active_sessions,
-        system_resources: %{
-          memory_mb: :erlang.memory(:total) / 1_000_000,
-          process_count: :erlang.system_info(:process_count)
-        }
-      }}
+      {:ok,
+       %{
+         coordinator: %{status: :healthy, pid: Process.whereis(Coordinator)},
+         fitness_landscape: %{status: :healthy, pid: Process.whereis(FitnessLandscape)},
+         telemetry_bridge: %{status: if(telemetry_healthy, do: :healthy, else: :degraded)},
+         active_sessions: active_sessions,
+         system_resources: %{
+           memory_mb: :erlang.memory(:total) / 1_000_000,
+           process_count: :erlang.system_info(:process_count)
+         }
+       }}
     else
       {:error, :unhealthy}
     end
@@ -910,7 +922,8 @@ defmodule Prismatic.EvoStats do
     mutation_rate = Keyword.get(opts, :mutation_rate, 0.1)
 
     # Simple NSGA-II: sort by fitness, tournament select
-    sorted = Enum.sort_by(evaluated, fn {_params, objs} -> Map.values(objs) |> Enum.sum() end, :desc)
+    sorted =
+      Enum.sort_by(evaluated, fn {_params, objs} -> Map.values(objs) |> Enum.sum() end, :desc)
 
     for _ <- 1..population_size do
       {parent1, _} = Enum.random(Enum.take(sorted, 20))
@@ -939,7 +952,7 @@ defmodule Prismatic.EvoStats do
     end)
   end
 
-  defp calculate_hypervolume(front, _objectives) when length(front) == 0, do: 0.0
+  defp calculate_hypervolume([], _objectives), do: 0.0
 
   defp calculate_hypervolume(front, objectives) do
     # Simplified hypervolume: sum of objective products

@@ -292,7 +292,8 @@ defmodule PrismaticNabla.Core.LevelCoordinatorTest do
 
       case LevelCoordinator.process_pipeline(coord, input, max_level: 0, timeout: 5_000) do
         {:ok, result} ->
-          assert is_struct(result.epistemic_state, EpistemicState) or is_map(result.epistemic_state)
+          assert is_struct(result.epistemic_state, EpistemicState) or
+                   is_map(result.epistemic_state)
 
         {:error, _} ->
           assert true
@@ -351,7 +352,8 @@ defmodule PrismaticNabla.Core.LevelCoordinatorTest do
         {:ok, result} ->
           max_processed = result.max_level_reached
           # Should not exceed max_level
-          assert max_processed <= 1 or max_processed == 13  # 13 is normalized :infinity
+          # 13 is normalized :infinity
+          assert max_processed <= 1 or max_processed == 13
 
         {:error, _} ->
           assert true

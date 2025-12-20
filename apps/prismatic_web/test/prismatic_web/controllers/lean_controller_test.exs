@@ -4,12 +4,12 @@ defmodule PrismaticWeb.LeanControllerTest do
   test "POST /api/lean/run with valid code", %{conn: conn} do
     code = "theorem hello_world : 2 + 2 = 4 := rfl"
     conn = post(conn, "/api/lean/run", %{"code" => code})
-    assert json_response(conn, 200)["output"] != nil
+    assert json_response(conn, 200)["output"]
   end
 
   test "POST /api/lean/run with invalid code", %{conn: conn} do
     code = "this is not valid lean code"
     conn = post(conn, "/api/lean/run", %{"code" => code})
-    assert json_response(conn, 400)["error"] != nil
+    assert json_response(conn, 400)["error"]
   end
 end

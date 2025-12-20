@@ -198,16 +198,19 @@ defmodule Prismatic.LLM.Agent do
     GenServer.start_link(__MODULE__, config, opts)
   end
 
+  # LLM operations can take significant time due to API latency and streaming
+  @llm_timeout 300_000
+
   @doc "Send a message within a conversation"
   @spec send_message(term(), term(), term(), term()) :: term()
   def send_message(agent, conversation_id, message, opts) do
-    GenServer.call(agent, {:send_message, conversation_id, message, opts}, :infinity)
+    GenServer.call(agent, {:send_message, conversation_id, message, opts}, @llm_timeout)
   end
 
   @doc "Stream a message response"
   @spec stream_message(term(), term(), term(), term()) :: term()
   def stream_message(agent, conversation_id, message, opts) do
-    GenServer.call(agent, {:stream_message, conversation_id, message, opts}, :infinity)
+    GenServer.call(agent, {:stream_message, conversation_id, message, opts}, @llm_timeout)
   end
 
   # Timeout constants for GenServer operations (performance optimization)

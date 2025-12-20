@@ -553,7 +553,7 @@ defmodule PVM.ExecutorEnhanced do
   defp truthy?(0), do: false
   defp truthy?(""), do: false
   defp truthy?([]), do: false
-  defp truthy?(%{} = map) when map_size(map) == 0, do: false
+  defp truthy?(%{} = map) when map == %{}, do: false
   defp truthy?(_), do: true
 
   defp execute_call_tool(runtime, instruction, opts) do

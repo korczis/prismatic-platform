@@ -26,8 +26,7 @@ defmodule PrismaticNabla.Application do
 
       # Level coordinator for processing pipeline
       {PrismaticNabla.Core.LevelCoordinator,
-       name: PrismaticNabla.Core.LevelCoordinator,
-       blackboard: PrismaticNabla.Core.Blackboard}
+       name: PrismaticNabla.Core.LevelCoordinator, blackboard: PrismaticNabla.Core.Blackboard}
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticNabla.Supervisor]

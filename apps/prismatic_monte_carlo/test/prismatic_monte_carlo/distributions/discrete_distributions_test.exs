@@ -111,6 +111,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscreteDistributionsTest do
 
     test "pmf is positive for non-negative k" do
       dist = %Poisson{lambda: 3.0}
+
       for k <- 0..10 do
         assert Poisson.pmf(dist, k) >= 0
       end
@@ -193,6 +194,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscreteDistributionsTest do
 
     test "pmf is positive for non-negative k" do
       dist = %NegativeBinomial{r: 5, p: 0.5}
+
       for k <- 0..10 do
         assert NegativeBinomial.pmf(dist, k) >= 0
       end

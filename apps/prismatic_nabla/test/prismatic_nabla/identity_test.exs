@@ -31,11 +31,13 @@ defmodule PrismaticNabla.IdentityTest do
 
     test "has all three objectives" do
       identity = Identity.current()
+
       expected_objectives = [
         :prevent_premature_conclusions,
         :enforce_epistemic_discipline,
         :generate_reliable_decision_scaffolding
       ]
+
       assert identity.objectives == expected_objectives
     end
 

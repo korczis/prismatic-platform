@@ -236,7 +236,10 @@ defmodule Prismatic.Compiler.IRPVMBridge do
          {:ok, program, translation_diagnostics} <-
            translation_phase_with_diagnostics(optimized_case, opts) do
       duration = System.monotonic_time(:millisecond) - start_time
-      all_diagnostics = diagnostics ++ validation_diagnostics ++ optimization_diagnostics ++ translation_diagnostics
+
+      all_diagnostics =
+        diagnostics ++
+          validation_diagnostics ++ optimization_diagnostics ++ translation_diagnostics
 
       cost_estimate =
         if Keyword.get(opts, :cost_estimation, true) do
@@ -428,7 +431,8 @@ defmodule Prismatic.Compiler.IRPVMBridge do
       :io_crawling = IRPVMBridge.categorize_operation("http_fetch")
       :extraction_parsing = IRPVMBridge.categorize_operation("parse_html")
   """
-  @spec categorize_operation(String.t()) :: :core | :io_crawling | :extraction_parsing | :session_context
+  @spec categorize_operation(String.t()) ::
+          :core | :io_crawling | :extraction_parsing | :session_context
   def categorize_operation(op) when is_binary(op) do
     cond do
       op in ~w(http_fetch browser_script pagination rate_limit proxy_rotate
@@ -480,6 +484,7 @@ defmodule Prismatic.Compiler.IRPVMBridge do
 
   def validate(ir_case, :basic) do
     ir_case = ensure_case_struct(ir_case)
+
     case Validator.validate(ir_case) do
       :ok ->
         :ok

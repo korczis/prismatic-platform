@@ -370,9 +370,10 @@ defmodule PrismaticMonteCarlo.PropertyTestsTest do
 
       # Completeness should increase with more sources
       # sensitivity_analysis returns list of %{param_value: x, result: %{statistics: ...}}
-      completeness_values = Enum.map(results, fn r ->
-        r.result.statistics[:mean]
-      end)
+      completeness_values =
+        Enum.map(results, fn r ->
+          r.result.statistics[:mean]
+        end)
 
       # Should be monotonically increasing
       pairs = Enum.zip(completeness_values, tl(completeness_values))

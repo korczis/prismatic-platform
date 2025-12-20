@@ -9,10 +9,10 @@ defmodule PrismaticWeb.Plugs.HawkeyeRedirect do
   the same infrastructure and database with prismatic-prod.
   """
 
-  import Plug.Conn
-  import Phoenix.Controller, only: [redirect: 2]
-
   @behaviour Plug
+
+  import Phoenix.Controller, only: [redirect: 2]
+  import Plug.Conn
 
   @impl true
   def init(opts), do: opts

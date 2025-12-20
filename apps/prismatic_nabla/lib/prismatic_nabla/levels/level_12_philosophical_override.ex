@@ -100,14 +100,19 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
   defp extract_beliefs(_), do: []
 
   defp extract_identity_model(%{identity_model: model}), do: model
-  defp extract_identity_model(%{dependency_outputs: %{9 => output}}), do: Map.get(output, :identity_model)
+
+  defp extract_identity_model(%{dependency_outputs: %{9 => output}}),
+    do: Map.get(output, :identity_model)
+
   defp extract_identity_model(_), do: nil
 
   defp extract_patterns(%{dependency_outputs: %{11 => output}}), do: output
   defp extract_patterns(%{previous_output: output}), do: output
   defp extract_patterns(_), do: %{}
 
-  defp extract_crisis_analysis(%{dependency_outputs: %{10 => output}}), do: Map.get(output, :crisis_analysis)
+  defp extract_crisis_analysis(%{dependency_outputs: %{10 => output}}),
+    do: Map.get(output, :crisis_analysis)
+
   defp extract_crisis_analysis(_), do: nil
 
   defp construct_meaning_structures(beliefs, identity_model, patterns) do
@@ -299,7 +304,8 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
           if primary_meaning do
             %{
               type: :crisis_stabilization,
-              content: "Despite #{crisis_analysis.primary_type} crisis, #{primary_meaning.type}-based meaning provides stability",
+              content:
+                "Despite #{crisis_analysis.primary_type} crisis, #{primary_meaning.type}-based meaning provides stability",
               priority: :high,
               source: primary_meaning.type
             }

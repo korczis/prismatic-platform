@@ -90,7 +90,15 @@ defmodule Prismatic.Investigations.ProgressTracker do
   @global_topic "investigation:progress:all"
 
   # Valid progress stages
-  @valid_stages [:initializing, :gathering, :analyzing, :reporting, :completed, :failed, :cancelled]
+  @valid_stages [
+    :initializing,
+    :gathering,
+    :analyzing,
+    :reporting,
+    :completed,
+    :failed,
+    :cancelled
+  ]
 
   @type investigation_id :: String.t() | Ecto.UUID.t()
   @type stage ::

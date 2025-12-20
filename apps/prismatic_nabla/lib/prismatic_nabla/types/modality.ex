@@ -50,6 +50,7 @@ defmodule PrismaticNabla.Types.Modality do
   """
   @spec combined_weight([t()]) :: float()
   def combined_weight([]), do: 0.5
+
   def combined_weight(modalities) when is_list(modalities) do
     total = Enum.reduce(modalities, 0.0, fn m, acc -> acc + weight(m) end)
     total / length(modalities)

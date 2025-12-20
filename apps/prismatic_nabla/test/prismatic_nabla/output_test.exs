@@ -12,10 +12,12 @@ defmodule PrismaticNabla.OutputTest do
   # Helper to create test hypothesis
   defp create_test_hypothesis(opts \\ []) do
     now = DateTime.utc_now()
-    signals = Keyword.get(opts, :signals, [
-      %{id: "s1", modality: :textual, timestamp: now},
-      %{id: "s2", modality: :visual, timestamp: now}
-    ])
+
+    signals =
+      Keyword.get(opts, :signals, [
+        %{id: "s1", modality: :textual, timestamp: now},
+        %{id: "s2", modality: :visual, timestamp: now}
+      ])
 
     %Hypothesis{
       id: "hyp-test-#{:rand.uniform(10000)}",
@@ -95,11 +97,13 @@ defmodule PrismaticNabla.OutputTest do
   describe "generate/3 - signal_clusters section" do
     test "groups signals by modality" do
       now = DateTime.utc_now()
+
       signals = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :textual, timestamp: now},
         %{id: "s3", modality: :visual, timestamp: now}
       ]
+
       hypothesis = create_test_hypothesis(signals: signals)
       {:ok, output} = Output.generate(hypothesis, %{})
 
@@ -113,10 +117,12 @@ defmodule PrismaticNabla.OutputTest do
     test "includes time range for each cluster" do
       now = DateTime.utc_now()
       later = DateTime.add(now, 3600, :second)
+
       signals = [
         %{id: "s1", modality: :textual, timestamp: now},
         %{id: "s2", modality: :textual, timestamp: later}
       ]
+
       hypothesis = create_test_hypothesis(signals: signals)
       {:ok, output} = Output.generate(hypothesis, %{})
 
@@ -192,6 +198,7 @@ defmodule PrismaticNabla.OutputTest do
         %{id: "s2", modality: :visual, timestamp: now},
         %{id: "s3", modality: :auditory, timestamp: now}
       ]
+
       hypothesis = create_test_hypothesis(signals: signals, state: :held)
       {:ok, output} = Output.generate(hypothesis, %{})
 
@@ -309,6 +316,7 @@ defmodule PrismaticNabla.OutputTest do
       # as nil is not a valid value for supporting_signals
       try do
         result = Output.generate(hypothesis, %{})
+
         case result do
           {:ok, output} -> assert %Output{} = output
           {:error, _reason} -> :ok
@@ -330,6 +338,7 @@ defmodule PrismaticNabla.OutputTest do
         %{id: "s1", modality: :textual},
         %{id: "s2", modality: :textual}
       ]
+
       hypothesis = create_test_hypothesis(signals: signals)
       {:ok, output} = Output.generate(hypothesis, %{})
 

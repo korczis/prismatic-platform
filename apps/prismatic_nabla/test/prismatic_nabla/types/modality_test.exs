@@ -172,6 +172,7 @@ defmodule PrismaticNabla.Types.ModalityTest do
     test "all weights are between 0 and 1" do
       for modality <- Modality.all() do
         weight = Modality.weight(modality)
+
         assert weight >= 0.0 and weight <= 1.0,
                "Weight for #{inspect(modality)} should be between 0 and 1, got #{weight}"
       end

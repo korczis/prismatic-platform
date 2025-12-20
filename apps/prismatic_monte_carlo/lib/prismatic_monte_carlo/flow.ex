@@ -53,13 +53,14 @@ defmodule PrismaticMonteCarlo.Flow do
 
     statistics = MonteCarlo.compute_statistics(samples)
 
-    {:ok, %{
-      samples: samples,
-      statistics: statistics,
-      iterations: iterations,
-      execution_time_ms: end_time - start_time,
-      metadata: %{stages: stages, max_demand: max_demand}
-    }}
+    {:ok,
+     %{
+       samples: samples,
+       statistics: statistics,
+       iterations: iterations,
+       execution_time_ms: end_time - start_time,
+       metadata: %{stages: stages, max_demand: max_demand}
+     }}
   rescue
     e -> {:error, {:flow_simulation_failed, Exception.message(e)}}
   end
@@ -103,7 +104,13 @@ defmodule PrismaticMonteCarlo.Flow do
   @doc """
   Runs simulation with custom reducer for streaming aggregation.
   """
-  @spec reduce_simulate((non_neg_integer(), map() -> number()), map(), function(), term(), keyword()) ::
+  @spec reduce_simulate(
+          (non_neg_integer(), map() -> number()),
+          map(),
+          function(),
+          term(),
+          keyword()
+        ) ::
           {:ok, term()} | {:error, term()}
   def reduce_simulate(simulation_fn, params, reducer, initial, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, 10_000)
@@ -125,7 +132,13 @@ defmodule PrismaticMonteCarlo.Flow do
   @doc """
   Performs sensitivity analysis using Flow parallelization.
   """
-  @spec sensitivity_analysis((non_neg_integer(), map() -> number()), map(), atom(), [number()], keyword()) ::
+  @spec sensitivity_analysis(
+          (non_neg_integer(), map() -> number()),
+          map(),
+          atom(),
+          [number()],
+          keyword()
+        ) ::
           {:ok, [map()]} | {:error, term()}
   def sensitivity_analysis(simulation_fn, base_params, param_key, values, opts \\ []) do
     iterations_per_value = Keyword.get(opts, :iterations, 5000)

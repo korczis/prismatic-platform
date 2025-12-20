@@ -145,23 +145,23 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   @impl Source
   @spec rate_limit_info() :: Source.RateLimitStatus.t()
   def rate_limit_info do
-    status = RateLimiter.get_status(@source_name)
+    case RateLimiter.get_status(@source_name) do
+      %{max_tokens: max_tokens, current_tokens: current_tokens} ->
+        %Source.RateLimitStatus{
+          limit: max_tokens,
+          remaining: trunc(current_tokens),
+          reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 60, :second),
+          current_usage: (max_tokens - current_tokens) / max_tokens
+        }
 
-    if status do
-      %Source.RateLimitStatus{
-        limit: status.max_tokens,
-        remaining: trunc(status.current_tokens),
-        reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 60, :second),
-        current_usage: (status.max_tokens - status.current_tokens) / status.max_tokens
-      }
-    else
-      # Default values if not initialized
-      %Source.RateLimitStatus{
-        limit: 5,
-        remaining: 5,
-        reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        current_usage: 0.0
-      }
+      _ ->
+        # Default values if not initialized
+        %Source.RateLimitStatus{
+          limit: 5,
+          remaining: 5,
+          reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          current_usage: 0.0
+        }
     end
   end
 
@@ -486,8 +486,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
         contract_value: 4_800_000,
         award_date: ~D[2024-03-01]
       },
-      description:
-        "Public procurement for software development and implementation services.",
+      description: "Public procurement for software development and implementation services.",
       documents: [
         %{
           title: "Zadávací dokumentace",
@@ -574,9 +573,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
     # Calculate confidence based on data completeness
     fields = [
       Map.get(entity, :tender_id),
-      Map.get(entity, :title) || Map.get(entity, :supplier_name) || Map.get(entity, :authority_name),
-      Map.get(entity, :contracting_authority) || Map.get(entity, :authority_ico) || Map.get(entity, :supplier_ico),
-      Map.get(entity, :estimated_value) || Map.get(entity, :total_value) || Map.get(entity, :contract_value),
+      Map.get(entity, :title) || Map.get(entity, :supplier_name) ||
+        Map.get(entity, :authority_name),
+      Map.get(entity, :contracting_authority) || Map.get(entity, :authority_ico) ||
+        Map.get(entity, :supplier_ico),
+      Map.get(entity, :estimated_value) || Map.get(entity, :total_value) ||
+        Map.get(entity, :contract_value),
       Map.get(entity, :publication_date) || Map.get(entity, :award_date),
       Map.get(entity, :status)
     ]

@@ -494,6 +494,7 @@ defmodule Prismatic.Turbo.E2ETest do
     test "supervisor recovers turbo subsystem" do
       # Kill supervisor children
       sup_pid = Process.whereis(TurboSupervisor)
+
       Enum.each(Supervisor.which_children(sup_pid), fn {_, pid, _, _} ->
         if is_pid(pid), do: Process.exit(pid, :kill)
       end)

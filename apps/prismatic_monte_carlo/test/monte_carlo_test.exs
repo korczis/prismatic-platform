@@ -183,11 +183,12 @@ defmodule PrismaticMonteCarloTest do
     test "passes params to simulation function" do
       simulation_fn = fn _i, params -> params.multiplier * 10 end
 
-      {:ok, result} = MonteCarlo.simulate(
-        simulation_fn,
-        %{multiplier: 5},
-        iterations: 10
-      )
+      {:ok, result} =
+        MonteCarlo.simulate(
+          simulation_fn,
+          %{multiplier: 5},
+          iterations: 10
+        )
 
       assert Enum.all?(result.samples, &(&1 == 50))
     end
@@ -204,7 +205,10 @@ defmodule PrismaticMonteCarloTest do
     end
 
     test "tracks execution time" do
-      simulation_fn = fn _i, _params -> :timer.sleep(1); 1 end
+      simulation_fn = fn _i, _params ->
+        :timer.sleep(1)
+        1
+      end
 
       {:ok, result} = MonteCarlo.simulate(simulation_fn, %{}, iterations: 10)
 
@@ -223,12 +227,13 @@ defmodule PrismaticMonteCarloTest do
     test "does not collect samples when collect_samples: false" do
       simulation_fn = fn _i, _params -> 1 end
 
-      {:ok, result} = MonteCarlo.simulate(
-        simulation_fn,
-        %{},
-        iterations: 100,
-        collect_samples: false
-      )
+      {:ok, result} =
+        MonteCarlo.simulate(
+          simulation_fn,
+          %{},
+          iterations: 100,
+          collect_samples: false
+        )
 
       assert result.samples == []
       assert result.iterations == 100
@@ -237,12 +242,13 @@ defmodule PrismaticMonteCarloTest do
     test "includes metadata" do
       simulation_fn = fn _i, _params -> 1 end
 
-      {:ok, result} = MonteCarlo.simulate(
-        simulation_fn,
-        %{test: true},
-        iterations: 10,
-        seed: 999
-      )
+      {:ok, result} =
+        MonteCarlo.simulate(
+          simulation_fn,
+          %{test: true},
+          iterations: 10,
+          seed: 999
+        )
 
       assert result.metadata.seed == 999
       assert result.metadata.params.test == true
@@ -257,14 +263,16 @@ defmodule PrismaticMonteCarloTest do
       end
 
       # Sequential should be slower
-      {seq_time, {:ok, _seq_result}} = :timer.tc(fn ->
-        MonteCarlo.simulate(simulation_fn, %{}, iterations: 20, parallel: false)
-      end)
+      {seq_time, {:ok, _seq_result}} =
+        :timer.tc(fn ->
+          MonteCarlo.simulate(simulation_fn, %{}, iterations: 20, parallel: false)
+        end)
 
       # Parallel should be faster (if multiple cores)
-      {par_time, {:ok, _par_result}} = :timer.tc(fn ->
-        MonteCarlo.simulate(simulation_fn, %{}, iterations: 20, parallel: true)
-      end)
+      {par_time, {:ok, _par_result}} =
+        :timer.tc(fn ->
+          MonteCarlo.simulate(simulation_fn, %{}, iterations: 20, parallel: true)
+        end)
 
       # On multi-core, parallel should be faster
       if System.schedulers_online() > 1 do
@@ -275,12 +283,13 @@ defmodule PrismaticMonteCarloTest do
     test "produces correct results in parallel" do
       simulation_fn = fn i, _params -> i end
 
-      {:ok, result} = MonteCarlo.simulate(
-        simulation_fn,
-        %{},
-        iterations: 100,
-        parallel: true
-      )
+      {:ok, result} =
+        MonteCarlo.simulate(
+          simulation_fn,
+          %{},
+          iterations: 100,
+          parallel: true
+        )
 
       assert length(result.samples) == 100
       assert Enum.sum(result.samples) == Enum.sum(1..100)
@@ -292,31 +301,35 @@ defmodule PrismaticMonteCarloTest do
       # Constant function should converge immediately
       simulation_fn = fn _i, _params -> 100.0 end
 
-      {:ok, result} = MonteCarlo.simulate_until_converged(
-        simulation_fn,
-        %{},
-        convergence_threshold: 0.01,
-        min_iterations: 100,
-        max_iterations: 10_000,
-        batch_size: 100
-      )
+      {:ok, result} =
+        MonteCarlo.simulate_until_converged(
+          simulation_fn,
+          %{},
+          convergence_threshold: 0.01,
+          min_iterations: 100,
+          max_iterations: 10_000,
+          batch_size: 100
+        )
 
       assert result.converged == true
-      assert result.iterations <= 1000  # Should converge quickly
+      # Should converge quickly
+      assert result.iterations <= 1000
     end
 
     test "respects max_iterations" do
       # Highly variable function won't converge easily
       simulation_fn = fn i, _params -> rem(i, 2) * 1000 end
 
-      {:ok, result} = MonteCarlo.simulate_until_converged(
-        simulation_fn,
-        %{},
-        convergence_threshold: 0.0001,  # Very tight threshold
-        min_iterations: 100,
-        max_iterations: 500,
-        batch_size: 100
-      )
+      {:ok, result} =
+        MonteCarlo.simulate_until_converged(
+          simulation_fn,
+          %{},
+          # Very tight threshold
+          convergence_threshold: 0.0001,
+          min_iterations: 100,
+          max_iterations: 500,
+          batch_size: 100
+        )
 
       assert result.iterations <= 500
     end
@@ -324,13 +337,14 @@ defmodule PrismaticMonteCarloTest do
     test "respects min_iterations" do
       simulation_fn = fn _i, _params -> 1.0 end
 
-      {:ok, result} = MonteCarlo.simulate_until_converged(
-        simulation_fn,
-        %{},
-        min_iterations: 1000,
-        max_iterations: 10_000,
-        batch_size: 100
-      )
+      {:ok, result} =
+        MonteCarlo.simulate_until_converged(
+          simulation_fn,
+          %{},
+          min_iterations: 1000,
+          max_iterations: 10_000,
+          batch_size: 100
+        )
 
       assert result.iterations >= 1000
     end
@@ -340,12 +354,13 @@ defmodule PrismaticMonteCarloTest do
     test "runs multiple independent simulations" do
       simulation_fn = fn _i, _params -> MonteCarlo.sample(:uniform) end
 
-      {:ok, results} = MonteCarlo.simulate_ensemble(
-        simulation_fn,
-        %{},
-        5,
-        iterations: 100
-      )
+      {:ok, results} =
+        MonteCarlo.simulate_ensemble(
+          simulation_fn,
+          %{},
+          5,
+          iterations: 100
+        )
 
       assert length(results) == 5
 
@@ -372,7 +387,8 @@ defmodule PrismaticMonteCarloTest do
       stats = MonteCarlo.compute_statistics(samples)
 
       # Sample variance
-      expected_variance = 4.571429  # Rounded
+      # Rounded
+      expected_variance = 4.571429
       assert abs(stats.variance - expected_variance) < 0.01
     end
 
@@ -395,7 +411,8 @@ defmodule PrismaticMonteCarloTest do
       samples = Enum.to_list(1..100)
       stats = MonteCarlo.compute_statistics(samples)
 
-      assert stats.percentiles[50] == 50.5  # Median
+      # Median
+      assert stats.percentiles[50] == 50.5
       assert stats.percentiles[25] == 25.75
       assert stats.percentiles[75] == 75.25
     end
@@ -424,6 +441,7 @@ defmodule PrismaticMonteCarloTest do
         %{value: 20, other: "text"},
         %{value: 30, other: "text"}
       ]
+
       stats = MonteCarlo.compute_statistics(samples)
 
       assert stats.mean == 20.0
@@ -475,7 +493,8 @@ defmodule PrismaticMonteCarloTest do
       var_95 = MonteCarlo.value_at_risk(samples, 0.95)
       var_99 = MonteCarlo.value_at_risk(samples, 0.99)
 
-      assert var_99 < var_95  # 99% VaR is more extreme
+      # 99% VaR is more extreme
+      assert var_99 < var_95
     end
   end
 
@@ -485,7 +504,8 @@ defmodule PrismaticMonteCarloTest do
       var_95 = MonteCarlo.value_at_risk(samples, 0.95)
       es_95 = MonteCarlo.expected_shortfall(samples, 0.95)
 
-      assert es_95 <= var_95  # ES is average of tail, so more extreme
+      # ES is average of tail, so more extreme
+      assert es_95 <= var_95
     end
   end
 
@@ -498,13 +518,14 @@ defmodule PrismaticMonteCarloTest do
       base_params = %{base: 100, multiplier: 1.0}
       multiplier_values = [0.5, 1.0, 1.5, 2.0]
 
-      {:ok, results} = MonteCarlo.sensitivity_analysis(
-        simulation_fn,
-        base_params,
-        :multiplier,
-        multiplier_values,
-        iterations: 100
-      )
+      {:ok, results} =
+        MonteCarlo.sensitivity_analysis(
+          simulation_fn,
+          base_params,
+          :multiplier,
+          multiplier_values,
+          iterations: 100
+        )
 
       assert length(results) == 4
 
@@ -558,7 +579,7 @@ defmodule PrismaticMonteCarloTest do
 
         portfolio_return =
           params.stock_weight * stock_return +
-          params.bond_weight * bond_return
+            params.bond_weight * bond_return
 
         params.initial_value * (1 + portfolio_return)
       end
@@ -576,7 +597,8 @@ defmodule PrismaticMonteCarloTest do
 
       # VaR calculation
       var_95 = MonteCarlo.value_at_risk(result.samples, 0.95)
-      assert var_95 < params.initial_value  # Worst case is a loss
+      # Worst case is a loss
+      assert var_95 < params.initial_value
     end
 
     test "risk assessment with multiple factors" do
@@ -587,8 +609,8 @@ defmodule PrismaticMonteCarloTest do
 
         total_loss =
           abs(market_risk) * params.market_exposure +
-          credit_risk * params.credit_exposure +
-          op_risk * params.op_exposure
+            credit_risk * params.credit_exposure +
+            op_risk * params.op_exposure
 
         total_loss
       end

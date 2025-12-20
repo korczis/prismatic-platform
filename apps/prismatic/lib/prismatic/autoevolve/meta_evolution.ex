@@ -280,14 +280,15 @@ defmodule Prismatic.AutoEvolve.MetaEvolution do
     {:ok, level3_pid} = Level3.start_link(merged_config)
 
     # Initialize orchestrator
-    {:ok, orchestrator_pid} = Orchestrator.start_link(%{
-      config: merged_config,
-      level1_pid: level1_pid,
-      level2_pid: level2_pid,
-      level3_pid: level3_pid,
-      state_manager: state_manager,
-      metrics_collector: metrics_collector
-    })
+    {:ok, orchestrator_pid} =
+      Orchestrator.start_link(%{
+        config: merged_config,
+        level1_pid: level1_pid,
+        level2_pid: level2_pid,
+        level3_pid: level3_pid,
+        state_manager: state_manager,
+        metrics_collector: metrics_collector
+      })
 
     initial_state = %{
       config: merged_config,

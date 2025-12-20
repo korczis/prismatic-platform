@@ -54,11 +54,14 @@ defmodule PrismaticBifurcation.Detectors.Pitchfork do
     positive = Enum.filter(detrended, &(&1 > 0))
     negative = Enum.filter(detrended, &(&1 < 0))
 
-    symmetry_ratio = if length(positive) > 0 and length(negative) > 0 do
-      min(length(positive), length(negative)) / max(length(positive), length(negative))
-    else
-      0.0
-    end
+    symmetry_ratio =
+      case {positive, negative} do
+        {[_ | _], [_ | _]} ->
+          min(length(positive), length(negative)) / max(length(positive), length(negative))
+
+        _ ->
+          0.0
+      end
 
     # Compute skewness to determine type
     skewness = compute_skewness(detrended)

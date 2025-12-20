@@ -325,7 +325,7 @@ defmodule PrismaticCore.MonteCarlo.Documentation.Behaviour do
       example_blocks =
         examples
         |> Enum.map(fn ex ->
-          desc = if ex[:description], do: "# #{ex.description}\n", else: ""
+          desc = if Map.get(ex, :description), do: "# #{ex.description}\n", else: ""
 
           """
           ```elixir

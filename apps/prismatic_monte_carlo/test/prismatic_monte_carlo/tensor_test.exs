@@ -154,7 +154,8 @@ defmodule PrismaticMonteCarlo.TensorTest do
     end
 
     test "samples from truncated_normal distribution" do
-      {:ok, tensor} = Tensor.sample_tensor(:truncated_normal, {5000}, mean: 0, std: 1, min: -2, max: 2)
+      {:ok, tensor} =
+        Tensor.sample_tensor(:truncated_normal, {5000}, mean: 0, std: 1, min: -2, max: 2)
 
       assert Nx.shape(tensor) == {5000}
 
@@ -278,6 +279,7 @@ defmodule PrismaticMonteCarlo.TensorTest do
 
       # Diagonal should be approximately 1
       diag = Nx.take_diagonal(corr)
+
       for i <- 0..2 do
         val = Nx.to_number(diag[i])
         assert_in_delta val, 1.0, 0.01
@@ -291,15 +293,19 @@ defmodule PrismaticMonteCarlo.TensorTest do
     test "runs basic simulation" do
       sim_fn = fn params ->
         key = Nx.Random.key(:rand.uniform(1_000_000))
-        {tensor, _key} = Nx.Random.normal(key, params.mean, params.std, shape: {params.batch_size})
+
+        {tensor, _key} =
+          Nx.Random.normal(key, params.mean, params.std, shape: {params.batch_size})
+
         tensor
       end
 
-      {:ok, result} = Tensor.tensor_simulate(
-        sim_fn,
-        %{mean: 100.0, std: 15.0},
-        iterations: 1000
-      )
+      {:ok, result} =
+        Tensor.tensor_simulate(
+          sim_fn,
+          %{mean: 100.0, std: 15.0},
+          iterations: 1000
+        )
 
       assert is_map(result)
       assert Map.has_key?(result, :samples)
@@ -318,12 +324,13 @@ defmodule PrismaticMonteCarlo.TensorTest do
         tensor
       end
 
-      {:ok, result} = Tensor.tensor_simulate(
-        sim_fn,
-        %{},
-        iterations: 100,
-        collect_samples: false
-      )
+      {:ok, result} =
+        Tensor.tensor_simulate(
+          sim_fn,
+          %{},
+          iterations: 100,
+          collect_samples: false
+        )
 
       assert is_nil(result.samples)
       assert is_map(result.statistics)
@@ -432,13 +439,14 @@ defmodule PrismaticMonteCarlo.TensorTest do
       {input, _key} = Nx.Random.normal(key, 0.0, 1.0, shape: {100, 10})
 
       # Run in inference mode for consistent predictions
-      {:ok, result} = Tensor.axon_monte_carlo(
-        model,
-        %{},
-        samples: 5,
-        input_data: input,
-        dropout_active: false
-      )
+      {:ok, result} =
+        Tensor.axon_monte_carlo(
+          model,
+          %{},
+          samples: 5,
+          input_data: input,
+          dropout_active: false
+        )
 
       assert is_map(result)
       assert Map.has_key?(result, :predictions)

@@ -508,7 +508,7 @@ defmodule PrismaticCore.MonteCarlo.DSL.Simulation do
 
     # Compute bootstrap confidence intervals if requested
     bootstrap_ci =
-      if analyze_config[:bootstrap] do
+      if Map.get(analyze_config, :bootstrap) do
         compute_bootstrap_ci(raw_result.samples, analyze_config.bootstrap)
       else
         nil
@@ -516,7 +516,7 @@ defmodule PrismaticCore.MonteCarlo.DSL.Simulation do
 
     # Check convergence if requested
     converged =
-      if analyze_config[:convergence] do
+      if Map.get(analyze_config, :convergence) do
         check_convergence(raw_result.samples, analyze_config.convergence)
       else
         false

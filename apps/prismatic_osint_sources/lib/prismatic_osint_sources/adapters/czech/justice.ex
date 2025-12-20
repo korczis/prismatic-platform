@@ -287,22 +287,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   @impl true
   def rate_limit_info do
-    status = RateLimiter.get_status(@source_name)
+    case RateLimiter.get_status(@source_name) do
+      %{current_tokens: current_tokens} ->
+        %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
+          limit: 20,
+          remaining: trunc(current_tokens),
+          reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 3, :second),
+          current_usage: (20 - current_tokens) / 20
+        }
 
-    if status do
-      %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
-        limit: 20,
-        remaining: trunc(status.current_tokens),
-        reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 3, :second),
-        current_usage: (20 - status.current_tokens) / 20
-      }
-    else
-      %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
-        limit: 20,
-        remaining: 20,
-        reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        current_usage: 0.0
-      }
+      _ ->
+        %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
+          limit: 20,
+          remaining: 20,
+          reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          current_usage: 0.0
+        }
     end
   end
 

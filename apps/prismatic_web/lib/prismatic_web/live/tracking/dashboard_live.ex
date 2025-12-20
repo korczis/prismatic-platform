@@ -32,11 +32,13 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
   """
 
   use PrismaticWeb, :live_view
-  require Logger
 
   alias PrismaticTracking.DetectionEngine
 
-  @update_interval 5_000  # Update every 5 seconds
+  require Logger
+
+  # Update every 5 seconds
+  @update_interval 5_000
 
   ## LiveView Callbacks
 
@@ -70,7 +72,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
 
   @impl true
   def handle_params(params, _url, socket) do
-    view_mode = Map.get(params, "view", "overview") |> String.to_atom()
+    view_mode = params |> Map.get("view", "overview") |> String.to_atom()
     session_id = Map.get(params, "session")
 
     socket =
@@ -100,9 +102,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       {:error, reason} ->
         Logger.error("[TrackingDashboard] Failed to start analysis: #{inspect(reason)}")
 
-        socket =
-          socket
-          |> put_flash(:error, "Failed to start analysis session")
+        socket = put_flash(socket, :error, "Failed to start analysis session")
 
         {:noreply, socket}
     end
@@ -170,9 +170,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
   @impl true
   def handle_info(:refresh_data, socket) do
     # Periodic data refresh
-    socket =
-      socket
-      |> load_dashboard_data()
+    socket = load_dashboard_data(socket)
 
     # Schedule next refresh
     Process.send_after(self(), :refresh_data, @update_interval)
@@ -204,7 +202,11 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
                 class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <svg class="-ml-1 mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 Start New Analysis
               </button>
@@ -213,7 +215,11 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
                 class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
               >
                 <svg class="-ml-1 mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 Refresh
               </button>
@@ -221,8 +227,8 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="bg-white dark:bg-gray-800 shadow">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
@@ -238,14 +244,14 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
                   end
                 ]}
               >
-                <%= label %>
+                {label}
               </.link>
             <% end %>
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <div :if={@loading} class="flex justify-center">
           <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -254,15 +260,15 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
         <div :if={not @loading}>
           <%= case @view_mode do %>
             <% :overview -> %>
-              <%= render_overview(assigns) %>
+              {render_overview(assigns)}
             <% :fingerprint -> %>
-              <%= render_fingerprint_analysis(assigns) %>
+              {render_fingerprint_analysis(assigns)}
             <% :privacy -> %>
-              <%= render_privacy_assessment(assigns) %>
+              {render_privacy_assessment(assigns)}
             <% :osint -> %>
-              <%= render_osint_risk(assigns) %>
+              {render_osint_risk(assigns)}
             <% :history -> %>
-              <%= render_historical_data(assigns) %>
+              {render_historical_data(assigns)}
           <% end %>
         </div>
       </div>
@@ -287,8 +293,8 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
           <div id="privacy-score-chart" phx-hook="PrivacyScoreChart" class="h-64"></div>
         </div>
       </div>
-
-      <!-- Active Sessions -->
+      
+    <!-- Active Sessions -->
       <div>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Active Sessions</h3>
@@ -297,10 +303,10 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
               <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div>
                   <p class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= String.slice(session.id, 0, 8) %>...
+                    {String.slice(session.id, 0, 8)}...
                   </p>
                   <p class="text-xs text-gray-500 dark:text-gray-400">
-                    Started <%= format_time_ago(session.started_at) %>
+                    Started {format_time_ago(session.started_at)}
                   </p>
                 </div>
                 <button
@@ -315,8 +321,8 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Risk Distribution -->
+      
+    <!-- Risk Distribution -->
       <div class="lg:col-span-3">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">OSINT Risk Distribution</h3>
@@ -335,13 +341,15 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Fingerprint Vectors</h3>
         <div id="vector-analysis-chart" phx-hook="VectorAnalysisChart" class="h-96"></div>
       </div>
-
-      <!-- Uniqueness Score -->
+      
+    <!-- Uniqueness Score -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Browser Uniqueness</h3>
         <div class="text-center">
           <div class="text-6xl font-bold text-blue-600 dark:text-blue-400 mb-2">
-            <%= if @vector_statistics.uniqueness_score, do: Float.round(@vector_statistics.uniqueness_score * 100, 1), else: "--" %>%
+            {if @vector_statistics.uniqueness_score,
+              do: Float.round(@vector_statistics.uniqueness_score * 100, 1),
+              else: "--"}%
           </div>
           <p class="text-sm text-gray-600 dark:text-gray-400">Uniqueness Score</p>
           <div class="mt-6">
@@ -373,17 +381,17 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
           <%= for {category, data} <- @privacy_trends do %>
             <div class="text-center">
               <div class="text-3xl font-bold mb-2" class={privacy_score_color(data.score)}>
-                <%= data.score %>%
+                {data.score}%
               </div>
               <p class="text-sm text-gray-600 dark:text-gray-400 capitalize">
-                <%= String.replace("#{category}", "_", " ") %>
+                {String.replace("#{category}", "_", " ")}
               </p>
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Protection Details -->
+      
+    <!-- Protection Details -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Protection Analysis</h3>
         <div id="protection-timeline-chart" phx-hook="ProtectionTimelineChart" class="h-64"></div>
@@ -400,16 +408,16 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
         <%= for {risk_level, count} <- @risk_distribution do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 text-center">
             <div class="text-2xl font-bold mb-2" class={risk_level_color(risk_level)}>
-              <%= count %>
+              {count}
             </div>
             <p class="text-sm text-gray-600 dark:text-gray-400 capitalize">
-              <%= risk_level %> Risk
+              {risk_level} Risk
             </p>
           </div>
         <% end %>
       </div>
-
-      <!-- OSINT Risk Analysis -->
+      
+    <!-- OSINT Risk Analysis -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Operational Security Assessment</h3>
         <div id="osint-risk-chart" phx-hook="OSINTRiskChart" class="h-80"></div>
@@ -426,8 +434,8 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Historical Analysis</h3>
         <div id="historical-trends-chart" phx-hook="HistoricalTrendsChart" class="h-96"></div>
       </div>
-
-      <!-- Recent Analyses Table -->
+      
+    <!-- Recent Analyses Table -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white">Recent Analyses</h3>
@@ -457,20 +465,26 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
               <%= for analysis <- @recent_analyses do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                    <%= String.slice(analysis.session_id, 0, 12) %>...
+                    {String.slice(analysis.session_id, 0, 12)}...
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full" class={privacy_score_badge_color(analysis.privacy_score)}>
-                      <%= analysis.privacy_score %>%
+                    <span
+                      class="inline-flex px-2 py-1 text-xs font-semibold rounded-full"
+                      class={privacy_score_badge_color(analysis.privacy_score)}
+                    >
+                      {analysis.privacy_score}%
                     </span>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full capitalize" class={risk_level_badge_color(analysis.risk_level)}>
-                      <%= analysis.risk_level %>
+                    <span
+                      class="inline-flex px-2 py-1 text-xs font-semibold rounded-full capitalize"
+                      class={risk_level_badge_color(analysis.risk_level)}
+                    >
+                      {analysis.risk_level}
                     </span>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    <%= format_time_ago(analysis.completed_at) %>
+                    {format_time_ago(analysis.completed_at)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <button
@@ -497,21 +511,21 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     # In real implementation, this would fetch from Analytics module
     data = %{
       active_sessions: [
-        %{id: "session_123", started_at: DateTime.utc_now() |> DateTime.add(-300, :second)},
-        %{id: "session_456", started_at: DateTime.utc_now() |> DateTime.add(-150, :second)}
+        %{id: "session_123", started_at: DateTime.add(DateTime.utc_now(), -300, :second)},
+        %{id: "session_456", started_at: DateTime.add(DateTime.utc_now(), -150, :second)}
       ],
       recent_analyses: [
         %{
           session_id: "completed_789",
           privacy_score: 85,
           risk_level: :low,
-          completed_at: DateTime.utc_now() |> DateTime.add(-1800, :second)
+          completed_at: DateTime.add(DateTime.utc_now(), -1800, :second)
         },
         %{
           session_id: "completed_abc",
           privacy_score: 45,
           risk_level: :high,
-          completed_at: DateTime.utc_now() |> DateTime.add(-3600, :second)
+          completed_at: DateTime.add(DateTime.utc_now(), -3600, :second)
         }
       ],
       privacy_trends: %{
@@ -585,8 +599,8 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
   defp export_dashboard_data(format, _assigns) do
     # Export dashboard data in requested format
     case format do
-      "pdf" -> {:ok, "/exports/tracking-dashboard-#{DateTime.utc_now() |> DateTime.to_unix()}.pdf"}
-      "csv" -> {:ok, "/exports/tracking-data-#{DateTime.utc_now() |> DateTime.to_unix()}.csv"}
+      "pdf" -> {:ok, "/exports/tracking-dashboard-#{DateTime.to_unix(DateTime.utc_now())}.pdf"}
+      "csv" -> {:ok, "/exports/tracking-data-#{DateTime.to_unix(DateTime.utc_now())}.csv"}
       _ -> {:error, "Unsupported format"}
     end
   end
@@ -595,8 +609,8 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     case DateTime.diff(DateTime.utc_now(), datetime, :second) do
       seconds when seconds < 60 -> "#{seconds}s ago"
       seconds when seconds < 3600 -> "#{div(seconds, 60)}m ago"
-      seconds when seconds < 86400 -> "#{div(seconds, 3600)}h ago"
-      seconds -> "#{div(seconds, 86400)}d ago"
+      seconds when seconds < 86_400 -> "#{div(seconds, 3600)}h ago"
+      seconds -> "#{div(seconds, 86_400)}d ago"
     end
   end
 
@@ -604,8 +618,12 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
   defp privacy_score_color(score) when score >= 60, do: "text-yellow-600 dark:text-yellow-400"
   defp privacy_score_color(_score), do: "text-red-600 dark:text-red-400"
 
-  defp privacy_score_badge_color(score) when score >= 80, do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp privacy_score_badge_color(score) when score >= 60, do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp privacy_score_badge_color(score) when score >= 80,
+    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
+  defp privacy_score_badge_color(score) when score >= 60,
+    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
   defp privacy_score_badge_color(_score), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 
   defp risk_level_color(:low), do: "text-green-600 dark:text-green-400"

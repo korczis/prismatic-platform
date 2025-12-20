@@ -60,7 +60,6 @@ defmodule PrismaticMonteCarlo.Distributions.Poisson do
 
   use PrismaticMonteCarlo.Distributions.Base
 
-
   @typedoc "Poisson distribution struct"
   @type t :: %__MODULE__{lambda: float()}
 
@@ -141,6 +140,7 @@ defmodule PrismaticMonteCarlo.Distributions.Poisson do
 
   defp sample_loop(l, p, k) do
     new_p = p * :rand.uniform()
+
     if new_p > l do
       sample_loop(l, new_p, k + 1)
     else
@@ -204,6 +204,7 @@ defmodule PrismaticMonteCarlo.Distributions.Poisson do
   """
   @spec pmf(t(), integer()) :: float()
   def pmf(%__MODULE__{}, k) when k < 0, do: 0.0
+
   def pmf(%__MODULE__{lambda: lambda}, k) when is_integer(k) and k >= 0 do
     # Use log-space for numerical stability
     log_pmf = k * :math.log(lambda) - lambda - lgamma(k + 1)
@@ -249,6 +250,7 @@ defmodule PrismaticMonteCarlo.Distributions.Poisson do
   @impl true
   @spec cdf(t(), number()) :: float()
   def cdf(%__MODULE__{}, x) when x < 0, do: 0.0
+
   def cdf(%__MODULE__{lambda: lambda}, x) do
     k = floor(x)
     # Use regularized upper incomplete gamma
@@ -281,16 +283,19 @@ defmodule PrismaticMonteCarlo.Distributions.Poisson do
   @impl true
   @spec quantile(t(), float()) :: non_neg_integer()
   def quantile(%__MODULE__{}, prob) when prob <= 0, do: 0
+
   def quantile(%__MODULE__{lambda: lambda}, prob) when prob >= 1 do
     # Return a reasonable upper bound
     round(lambda + 10 * :math.sqrt(lambda))
   end
+
   def quantile(%__MODULE__{lambda: _lambda} = dist, prob) do
     find_quantile(dist, prob, 0, 0.0)
   end
 
   defp find_quantile(%__MODULE__{} = dist, prob, k, cumulative) do
     new_cumulative = cumulative + pmf(dist, k)
+
     if new_cumulative >= prob do
       k
     else
@@ -495,8 +500,10 @@ defmodule PrismaticMonteCarlo.Distributions.Poisson do
   def entropy(%__MODULE__{lambda: lambda}) when lambda <= 10 do
     # Exact calculation for small lambda
     max_k = round(lambda + 10 * :math.sqrt(lambda))
+
     Enum.reduce(0..max_k, 0.0, fn k, acc ->
       prob = pmf(%__MODULE__{lambda: lambda}, k)
+
       if prob > 1.0e-15 do
         acc - prob * :math.log(prob)
       else
@@ -547,9 +554,11 @@ defmodule PrismaticMonteCarlo.Distributions.Poisson do
   """
   @spec validate(t()) :: :ok | {:error, String.t()}
   def validate(%__MODULE__{lambda: lambda}) when is_number(lambda) and lambda > 0, do: :ok
+
   def validate(%__MODULE__{lambda: lambda}) when is_number(lambda) do
     {:error, "lambda must be positive, got #{lambda}"}
   end
+
   def validate(%__MODULE__{lambda: lambda}) do
     {:error, "lambda must be a positive number, got #{inspect(lambda)}"}
   end

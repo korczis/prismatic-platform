@@ -220,12 +220,13 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
   @impl true
   def handle_call({:evaluate_components, component_types}, _from, state) do
     try do
-      evaluations = Enum.reduce(component_types, %{}, fn component_type, acc ->
-        case evaluate_component_type(component_type, state.config) do
-          {:ok, evaluation} -> Map.put(acc, component_type, evaluation)
-          {:error, reason} -> Map.put(acc, component_type, {:error, reason})
-        end
-      end)
+      evaluations =
+        Enum.reduce(component_types, %{}, fn component_type, acc ->
+          case evaluate_component_type(component_type, state.config) do
+            {:ok, evaluation} -> Map.put(acc, component_type, evaluation)
+            {:error, reason} -> Map.put(acc, component_type, {:error, reason})
+          end
+        end)
 
       {:reply, {:ok, evaluations}, state}
     rescue
@@ -260,24 +261,31 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
          # Step 2: Analyze improvement opportunities
          {:ok, improvement_candidates} <- analyze_improvements(fitness_snapshot, state),
          # Step 3: Select improvements to apply
-         {:ok, selected_improvements} <- select_improvements(improvement_candidates, batch_size, state.config),
+         {:ok, selected_improvements} <-
+           select_improvements(improvement_candidates, batch_size, state.config),
          # Step 4: Apply improvements in parallel batches
-         {:ok, applied_improvements} <- apply_improvements_parallel(selected_improvements, max_parallel, state),
+         {:ok, applied_improvements} <-
+           apply_improvements_parallel(selected_improvements, max_parallel, state),
          # Step 5: Validate improvements
-         {:ok, validated_improvements} <- validate_improvements(applied_improvements, fitness_snapshot, state.config),
+         {:ok, validated_improvements} <-
+           validate_improvements(applied_improvements, fitness_snapshot, state.config),
          # Step 6: Commit validated improvements
          {:ok, committed_improvements} <- commit_improvements(validated_improvements),
          # Step 7: Propagate via mycelial network
-         {:ok, propagation_results} <- propagate_improvements(committed_improvements, state.config) do
-
+         {:ok, propagation_results} <-
+           propagate_improvements(committed_improvements, state.config) do
       # Update state with cycle results
-      updated_state = update_state_after_cycle(state, %{
-        fitness_snapshot: fitness_snapshot,
-        improvements: committed_improvements,
-        propagation_results: propagation_results
-      })
+      updated_state =
+        update_state_after_cycle(state, %{
+          fitness_snapshot: fitness_snapshot,
+          improvements: committed_improvements,
+          propagation_results: propagation_results
+        })
 
-      Logger.info("Level 1 evolution cycle #{updated_state.iteration_count} completed successfully")
+      Logger.info(
+        "Level 1 evolution cycle #{updated_state.iteration_count} completed successfully"
+      )
+
       {:ok, updated_state}
     else
       {:error, reason} ->
@@ -287,14 +295,17 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
   end
 
   defp evaluate_all_components(component_types, config) do
-    evaluations = Enum.reduce(component_types, %{}, fn component_type, acc ->
-      case evaluate_component_type(component_type, config) do
-        {:ok, evaluation} -> Map.put(acc, component_type, evaluation)
-        {:error, reason} ->
-          Logger.warning("Failed to evaluate #{component_type}: #{inspect(reason)}")
-          Map.put(acc, component_type, %{fitness: 0.0, error: reason})
-      end
-    end)
+    evaluations =
+      Enum.reduce(component_types, %{}, fn component_type, acc ->
+        case evaluate_component_type(component_type, config) do
+          {:ok, evaluation} ->
+            Map.put(acc, component_type, evaluation)
+
+          {:error, reason} ->
+            Logger.warning("Failed to evaluate #{component_type}: #{inspect(reason)}")
+            Map.put(acc, component_type, %{fitness: 0.0, error: reason})
+        end
+      end)
 
     overall_fitness = calculate_overall_fitness(evaluations, config.component_weights)
 
@@ -312,16 +323,18 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
     # Evaluate agent fitness based on performance, reliability, adaptability
     agents = Agents.list_all() || []
 
-    agent_fitness = Enum.map(agents, fn agent ->
-      fitness = calculate_agent_fitness(agent, config.fitness_criteria)
-      %{id: agent.id, type: :agent, fitness: fitness, metadata: extract_agent_metadata(agent)}
-    end)
+    agent_fitness =
+      Enum.map(agents, fn agent ->
+        fitness = calculate_agent_fitness(agent, config.fitness_criteria)
+        %{id: agent.id, type: :agent, fitness: fitness, metadata: extract_agent_metadata(agent)}
+      end)
 
-    overall_fitness = if Enum.empty?(agent_fitness) do
-      0.0
-    else
-      Enum.sum(Enum.map(agent_fitness, & &1.fitness)) / length(agent_fitness)
-    end
+    overall_fitness =
+      if Enum.empty?(agent_fitness) do
+        0.0
+      else
+        Enum.sum(Enum.map(agent_fitness, & &1.fitness)) / length(agent_fitness)
+      end
 
     {:ok, %{overall_fitness: overall_fitness, components: agent_fitness}}
   end
@@ -330,16 +343,24 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
     # Evaluate command fitness based on execution efficiency, success rate
     commands = Commands.list_all() || []
 
-    command_fitness = Enum.map(commands, fn command ->
-      fitness = calculate_command_fitness(command, config.fitness_criteria)
-      %{id: command.id, type: :command, fitness: fitness, metadata: extract_command_metadata(command)}
-    end)
+    command_fitness =
+      Enum.map(commands, fn command ->
+        fitness = calculate_command_fitness(command, config.fitness_criteria)
 
-    overall_fitness = if Enum.empty?(command_fitness) do
-      0.0
-    else
-      Enum.sum(Enum.map(command_fitness, & &1.fitness)) / length(command_fitness)
-    end
+        %{
+          id: command.id,
+          type: :command,
+          fitness: fitness,
+          metadata: extract_command_metadata(command)
+        }
+      end)
+
+    overall_fitness =
+      if Enum.empty?(command_fitness) do
+        0.0
+      else
+        Enum.sum(Enum.map(command_fitness, & &1.fitness)) / length(command_fitness)
+      end
 
     {:ok, %{overall_fitness: overall_fitness, components: command_fitness}}
   end
@@ -348,16 +369,24 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
     # Evaluate workflow fitness based on coordination efficiency, error rates
     workflows = Workflows.list_all() || []
 
-    workflow_fitness = Enum.map(workflows, fn workflow ->
-      fitness = calculate_workflow_fitness(workflow, config.fitness_criteria)
-      %{id: workflow.id, type: :workflow, fitness: fitness, metadata: extract_workflow_metadata(workflow)}
-    end)
+    workflow_fitness =
+      Enum.map(workflows, fn workflow ->
+        fitness = calculate_workflow_fitness(workflow, config.fitness_criteria)
 
-    overall_fitness = if Enum.empty?(workflow_fitness) do
-      0.0
-    else
-      Enum.sum(Enum.map(workflow_fitness, & &1.fitness)) / length(workflow_fitness)
-    end
+        %{
+          id: workflow.id,
+          type: :workflow,
+          fitness: fitness,
+          metadata: extract_workflow_metadata(workflow)
+        }
+      end)
+
+    overall_fitness =
+      if Enum.empty?(workflow_fitness) do
+        0.0
+      else
+        Enum.sum(Enum.map(workflow_fitness, & &1.fitness)) / length(workflow_fitness)
+      end
 
     {:ok, %{overall_fitness: overall_fitness, components: workflow_fitness}}
   end
@@ -366,16 +395,24 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
     # Evaluate pattern fitness based on adoption rate, effectiveness
     patterns = Patterns.list_all() || []
 
-    pattern_fitness = Enum.map(patterns, fn pattern ->
-      fitness = calculate_pattern_fitness(pattern, config.fitness_criteria)
-      %{id: pattern.id, type: :pattern, fitness: fitness, metadata: extract_pattern_metadata(pattern)}
-    end)
+    pattern_fitness =
+      Enum.map(patterns, fn pattern ->
+        fitness = calculate_pattern_fitness(pattern, config.fitness_criteria)
 
-    overall_fitness = if Enum.empty?(pattern_fitness) do
-      0.0
-    else
-      Enum.sum(Enum.map(pattern_fitness, & &1.fitness)) / length(pattern_fitness)
-    end
+        %{
+          id: pattern.id,
+          type: :pattern,
+          fitness: fitness,
+          metadata: extract_pattern_metadata(pattern)
+        }
+      end)
+
+    overall_fitness =
+      if Enum.empty?(pattern_fitness) do
+        0.0
+      else
+        Enum.sum(Enum.map(pattern_fitness, & &1.fitness)) / length(pattern_fitness)
+      end
 
     {:ok, %{overall_fitness: overall_fitness, components: pattern_fitness}}
   end
@@ -412,11 +449,12 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
   defp extract_pattern_metadata(_pattern), do: %{}
 
   defp calculate_overall_fitness(evaluations, weights) do
-    total_weighted_fitness = Enum.reduce(evaluations, 0.0, fn {component_type, evaluation}, acc ->
-      weight = Map.get(weights, component_type, 0.0)
-      fitness = evaluation.overall_fitness || 0.0
-      acc + (fitness * weight)
-    end)
+    total_weighted_fitness =
+      Enum.reduce(evaluations, 0.0, fn {component_type, evaluation}, acc ->
+        weight = Map.get(weights, component_type, 0.0)
+        fitness = evaluation.overall_fitness || 0.0
+        acc + fitness * weight
+      end)
 
     # Normalize by total weights (should sum to 1.0)
     total_weight = Enum.sum(Map.values(weights))
@@ -425,11 +463,12 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
 
   defp analyze_improvements(fitness_snapshot, state) do
     # Use genetic algorithms to identify improvement opportunities
-    improvements = Genetics.analyze_improvement_opportunities(
-      fitness_snapshot,
-      state.genetic_population,
-      state.config.genetic_parameters
-    )
+    improvements =
+      Genetics.analyze_improvement_opportunities(
+        fitness_snapshot,
+        state.genetic_population,
+        state.config.genetic_parameters
+      )
 
     {:ok, improvements}
   end
@@ -443,28 +482,34 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
   defp apply_improvements_parallel(improvements, _max_parallel, _state) do
     # Apply improvements in parallel batches with validation
     # For now, simulate application with validation
-    applied = Enum.map(improvements, fn improvement ->
-      # Simulate improvement application
-      result = :rand.uniform() > 0.2  # 80% success rate
+    applied =
+      Enum.map(improvements, fn improvement ->
+        # Simulate improvement application
+        # 80% success rate
+        result = :rand.uniform() > 0.2
 
-      %{
-        improvement: improvement,
-        applied: result,
-        fitness_change: if(result, do: :rand.uniform() * 0.1, else: 0.0),
-        timestamp: DateTime.utc_now()
-      }
-    end)
+        %{
+          improvement: improvement,
+          applied: result,
+          fitness_change: if(result, do: :rand.uniform() * 0.1, else: 0.0),
+          timestamp: DateTime.utc_now()
+        }
+      end)
 
     {:ok, applied}
   end
 
   defp validate_improvements(applied_improvements, _baseline_fitness, _config) do
     # Validate that improvements don't cause regressions
-    validated = Enum.filter(applied_improvements, fn applied ->
-      applied.applied && applied.fitness_change > 0
-    end)
+    validated =
+      Enum.filter(applied_improvements, fn applied ->
+        applied.applied && applied.fitness_change > 0
+      end)
 
-    Logger.info("Validated #{length(validated)} out of #{length(applied_improvements)} improvements")
+    Logger.info(
+      "Validated #{length(validated)} out of #{length(applied_improvements)} improvements"
+    )
+
     {:ok, validated}
   end
 
@@ -472,7 +517,9 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
     # Commit validated improvements to the system
     # For now, just log the commitments
     Enum.each(validated_improvements, fn improvement ->
-      Logger.info("Committing improvement: #{inspect(improvement.improvement.id)} with fitness gain: #{improvement.fitness_change}")
+      Logger.info(
+        "Committing improvement: #{inspect(improvement.improvement.id)} with fitness gain: #{improvement.fitness_change}"
+      )
     end)
 
     {:ok, validated_improvements}
@@ -486,29 +533,35 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
 
   defp update_state_after_cycle(state, cycle_results) do
     new_iteration_count = state.iteration_count + 1
-    new_fitness_history = [cycle_results.fitness_snapshot | state.fitness_history] |> Enum.take(100)  # Keep last 100
+    # Keep last 100
+    new_fitness_history =
+      [cycle_results.fitness_snapshot | state.fitness_history] |> Enum.take(100)
 
     # Update metrics
     new_metrics = calculate_updated_metrics(state.metrics, cycle_results, new_iteration_count)
 
     # Update convergence status
-    new_convergence_status = update_convergence_status(state.convergence_status, new_fitness_history, state.config)
+    new_convergence_status =
+      update_convergence_status(state.convergence_status, new_fitness_history, state.config)
 
-    %{state |
-      iteration_count: new_iteration_count,
-      fitness_history: new_fitness_history,
-      metrics: new_metrics,
-      convergence_status: new_convergence_status
+    %{
+      state
+      | iteration_count: new_iteration_count,
+        fitness_history: new_fitness_history,
+        metrics: new_metrics,
+        convergence_status: new_convergence_status
     }
   end
 
   defp calculate_updated_metrics(current_metrics, cycle_results, _iteration_count) do
-    %{current_metrics |
-      component_fitness_distribution: calculate_fitness_distribution(cycle_results.fitness_snapshot),
-      improvement_rate_per_iteration: calculate_improvement_rate(cycle_results),
-      convergence_progress: calculate_convergence_progress(cycle_results.fitness_snapshot),
-      active_evolution_count: length(cycle_results.improvements),
-      mycelial_propagation_rate: calculate_propagation_rate(cycle_results.propagation_results)
+    %{
+      current_metrics
+      | component_fitness_distribution:
+          calculate_fitness_distribution(cycle_results.fitness_snapshot),
+        improvement_rate_per_iteration: calculate_improvement_rate(cycle_results),
+        convergence_progress: calculate_convergence_progress(cycle_results.fitness_snapshot),
+        active_evolution_count: length(cycle_results.improvements),
+        mycelial_propagation_rate: calculate_propagation_rate(cycle_results.propagation_results)
     }
   end
 
@@ -554,7 +607,11 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
         %{converged: true, iterations_since: 0, improvement_rate: improvement}
       else
         # Still improving
-        %{converged: false, iterations_since: current_status.iterations_since + 1, improvement_rate: improvement}
+        %{
+          converged: false,
+          iterations_since: current_status.iterations_since + 1,
+          improvement_rate: improvement
+        }
       end
     end
   end
@@ -564,14 +621,17 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
       state.convergence_status
     else
       # Check if we've reached convergence threshold
-      if length(state.fitness_history) > 0 do
+      if match?([_ | _], state.fitness_history) do
         current_fitness = hd(state.fitness_history).overall_fitness
         converged = current_fitness >= state.config.convergence_threshold
 
         if converged do
           %{converged: true, iterations_since: 0, fitness: current_fitness}
         else
-          %{state.convergence_status | iterations_since: state.convergence_status.iterations_since + 1}
+          %{
+            state.convergence_status
+            | iterations_since: state.convergence_status.iterations_since + 1
+          }
         end
       else
         state.convergence_status
@@ -607,7 +667,11 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
   defp evolution_summary(state) do
     %{
       iteration: state.iteration_count,
-      fitness: if(Enum.empty?(state.fitness_history), do: 0.0, else: hd(state.fitness_history).overall_fitness),
+      fitness:
+        if(Enum.empty?(state.fitness_history),
+          do: 0.0,
+          else: hd(state.fitness_history).overall_fitness
+        ),
       convergence: state.convergence_status,
       metrics: state.metrics,
       timestamp: DateTime.utc_now()

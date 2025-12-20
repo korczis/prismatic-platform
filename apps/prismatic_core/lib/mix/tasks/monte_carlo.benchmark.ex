@@ -320,14 +320,14 @@ defmodule Mix.Tasks.MonteCarlo.Benchmark do
     end
 
     # Show regression analysis if available
-    if results[:regression_analysis] do
+    if Map.get(results, :regression_analysis) do
       analysis = results.regression_analysis
 
-      if analysis && length(Map.get(analysis, :regressions, [])) > 0 do
+      if analysis && match?([_ | _], Map.get(analysis, :regressions, [])) do
         Mix.shell().info("\nRegressions detected:")
 
         Enum.each(analysis.regressions, fn r ->
-          change = Float.round((r.regression_pct || r[:change] || 0) * 100, 1)
+          change = Float.round((r.regression_pct || Map.get(r, :change) || 0) * 100, 1)
           Mix.shell().error("  - #{r.name}: +#{change}%")
         end)
       end

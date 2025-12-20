@@ -457,7 +457,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
           title: company.name,
           source: @source_name,
           url: build_company_url(company.ico),
-          snippet: "Legal form: #{company.legal_form || "N/A"}, Status: #{company.status || "N/A"}",
+          snippet:
+            "Legal form: #{company.legal_form || "N/A"}, Status: #{company.status || "N/A"}",
           metadata: company
         }
 

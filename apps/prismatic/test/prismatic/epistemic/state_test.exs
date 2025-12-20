@@ -34,11 +34,12 @@ defmodule Prismatic.Epistemic.StateTest do
     end
 
     test "accepts optional fields" do
-      state = State.new(:hypothesis,
-        reason: "Initial hypothesis formed",
-        confidence: 0.7,
-        evidence: ["evidence1"]
-      )
+      state =
+        State.new(:hypothesis,
+          reason: "Initial hypothesis formed",
+          confidence: 0.7,
+          evidence: ["evidence1"]
+        )
 
       assert state.state == :hypothesis
       assert state.reason == "Initial hypothesis formed"

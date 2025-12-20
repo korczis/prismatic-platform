@@ -1,7 +1,7 @@
 defmodule Prismatic.Agents do
   @moduledoc """
   Stub module for agent management.
-  
+
   This provides list_all/0 for the MetaEvolution framework.
   """
 

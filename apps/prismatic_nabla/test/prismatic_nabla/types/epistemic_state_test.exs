@@ -805,7 +805,8 @@ defmodule PrismaticNabla.Types.EpistemicStateTest do
     end
 
     test "returns consistent results" do
-      assert EpistemicState.consciousness_indicators() == EpistemicState.consciousness_indicators()
+      assert EpistemicState.consciousness_indicators() ==
+               EpistemicState.consciousness_indicators()
     end
   end
 

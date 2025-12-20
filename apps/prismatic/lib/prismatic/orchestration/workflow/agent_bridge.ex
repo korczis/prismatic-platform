@@ -387,17 +387,18 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
 
     case result do
       {:ok, output} ->
-        {:ok, %{
-          output: output,
-          metadata: %{
-            execution_path: "runtime_adapter",
-            squad: get_agent_squad(agent_id),
-            instance: 1,
-            mock_execution: false,
-            execution_time_ms: execution_time_ms,
-            session_id: session_id
-          }
-        }}
+        {:ok,
+         %{
+           output: output,
+           metadata: %{
+             execution_path: "runtime_adapter",
+             squad: get_agent_squad(agent_id),
+             instance: 1,
+             mock_execution: false,
+             execution_time_ms: execution_time_ms,
+             session_id: session_id
+           }
+         }}
 
       {:error, :agent_not_found} ->
         # Fallback to mock execution when agent is not registered in RuntimeAdapter
@@ -473,10 +474,12 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
         {:ok, %{state: state}} when state in [:queued, :active, :waiting] ->
           # Task still in progress, wait and retry with non-blocking pattern
           delay = min(100, remaining)
+
           receive do
           after
             delay -> :ok
           end
+
           wait_for_task_completion_loop(task_id, deadline)
 
         {:error, reason} ->
@@ -500,16 +503,17 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
       min(execution_delay, 5000) ->
         mock_output = generate_mock_output(agent_id, inputs)
 
-        {:ok, %{
-          output: mock_output,
-          metadata: %{
-            execution_path: "mock_fallback",
-            squad: get_agent_squad(agent_id),
-            instance: 1,
-            mock_execution: true,
-            simulated_delay_ms: execution_delay
-          }
-        }}
+        {:ok,
+         %{
+           output: mock_output,
+           metadata: %{
+             execution_path: "mock_fallback",
+             squad: get_agent_squad(agent_id),
+             instance: 1,
+             mock_execution: true,
+             simulated_delay_ms: execution_delay
+           }
+         }}
     end
   end
 

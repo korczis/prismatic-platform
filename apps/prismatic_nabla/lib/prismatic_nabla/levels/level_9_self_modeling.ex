@@ -395,8 +395,12 @@ defmodule PrismaticNabla.Levels.SelfModeling do
       |> Enum.reject(&is_nil/1)
 
     case timestamps do
-      [] -> 0
-      [_single] -> 0
+      [] ->
+        0
+
+      [_single] ->
+        0
+
       multiple ->
         sorted = Enum.sort(multiple, DateTime)
         DateTime.diff(List.last(sorted), List.first(sorted), :second)
@@ -430,9 +434,14 @@ defmodule PrismaticNabla.Levels.SelfModeling do
       0.5
     else
       # Calculate various stability metrics
-      trait_stability = calculate_trait_stability(current_model.traits, Map.get(prior_model, :traits, []))
-      goal_stability = calculate_goal_stability(current_model.goals, Map.get(prior_model, :goals, []))
-      value_stability = calculate_value_stability(current_model.values, Map.get(prior_model, :values, []))
+      trait_stability =
+        calculate_trait_stability(current_model.traits, Map.get(prior_model, :traits, []))
+
+      goal_stability =
+        calculate_goal_stability(current_model.goals, Map.get(prior_model, :goals, []))
+
+      value_stability =
+        calculate_value_stability(current_model.values, Map.get(prior_model, :values, []))
 
       Float.round((trait_stability + goal_stability + value_stability) / 3, 3)
     end
@@ -505,6 +514,7 @@ defmodule PrismaticNabla.Levels.SelfModeling do
   defp calculate_confidence(identity_model, coherence) do
     trait_factor = min(1.0, length(identity_model.traits) / 5.0) * 0.3
     coherence_factor = coherence.score * 0.4
+
     completeness_factor =
       if length(identity_model.goals) > 0 and length(identity_model.values) > 0 do
         0.3

@@ -354,7 +354,8 @@ defmodule PrismaticNabla.Core.RecursionManagerTest do
       hash = RecursionManager.compute_state_hash(:infinity, %{data: "test"}, config)
 
       assert is_binary(hash)
-      assert String.length(hash) == 32  # MD5 hex length
+      # MD5 hex length
+      assert String.length(hash) == 32
     end
 
     test "uses configured hash algorithm" do
@@ -364,8 +365,10 @@ defmodule PrismaticNabla.Core.RecursionManagerTest do
       md5_hash = RecursionManager.compute_state_hash(1, %{data: "test"}, md5_config)
       sha_hash = RecursionManager.compute_state_hash(1, %{data: "test"}, sha_config)
 
-      assert String.length(md5_hash) == 32   # MD5 hex
-      assert String.length(sha_hash) == 64   # SHA256 hex
+      # MD5 hex
+      assert String.length(md5_hash) == 32
+      # SHA256 hex
+      assert String.length(sha_hash) == 64
     end
   end
 

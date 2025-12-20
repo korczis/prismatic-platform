@@ -177,7 +177,13 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
         },
         statistics: %{
           total_iterations: iterations,
-          integration_modes_used: count_active_integrations([trinity_result, nabla_result, stats_result, mycelial_result]),
+          integration_modes_used:
+            count_active_integrations([
+              trinity_result,
+              nabla_result,
+              stats_result,
+              mycelial_result
+            ]),
           mode: mode
         },
         recommendations: recommendations,
@@ -273,9 +279,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
         _new_population =
           evolve_population(sorted, mutation_rate, crossover_rate, param_bounds)
 
-        Logger.debug(
-          "[Evolution] Gen #{gen}: best_fitness=#{Float.round(gen_best_fitness, 4)}"
-        )
+        Logger.debug("[Evolution] Gen #{gen}: best_fitness=#{Float.round(gen_best_fitness, 4)}")
 
         {new_best, hist ++ [gen_best_fitness]}
       end)
@@ -529,7 +533,9 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
     }
 
     # Note: full_nabla_verification always returns {:ok, result}
-    {:ok, result} = NablaIntegration.full_nabla_verification(epistemic_state, iterations: iterations)
+    {:ok, result} =
+      NablaIntegration.full_nabla_verification(epistemic_state, iterations: iterations)
+
     result
   end
 
@@ -620,21 +626,21 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
     recommendations = []
 
     recommendations =
-      if trinity[:status] == :failed do
+      if Map.get(trinity, :status) == :failed do
         recommendations ++ ["Consider strengthening property invariants"]
       else
         recommendations
       end
 
     recommendations =
-      if nabla[:status] == :failed do
+      if Map.get(nabla, :status) == :failed do
         recommendations ++ ["Review epistemic state for inconsistencies"]
       else
         recommendations
       end
 
     recommendations =
-      if stats[:status] == :not_significant do
+      if Map.get(stats, :status) == :not_significant do
         recommendations ++ ["Increase sample size for statistical power"]
       else
         recommendations
@@ -789,12 +795,14 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
   defp detect_anomalies(_data), do: []
 
   defp extract_numeric_series(data) when is_list(data), do: Enum.filter(data, &is_number/1)
+
   defp extract_numeric_series(data) when is_map(data) do
     data
     |> Map.values()
     |> List.flatten()
     |> Enum.filter(&is_number/1)
   end
+
   defp extract_numeric_series(_), do: []
 
   defp build_correlation_network(correlations, domains) do

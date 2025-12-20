@@ -531,7 +531,7 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
     if n == 0 do
       0.0
     else
-      k = (p / 100) * (n - 1)
+      k = p / 100 * (n - 1)
       f = floor(k)
       c = ceil(k)
 

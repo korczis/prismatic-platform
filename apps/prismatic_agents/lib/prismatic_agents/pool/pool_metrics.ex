@@ -390,7 +390,7 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
       :ets.tab2list(@table_name)
       |> Enum.map(fn {_name, metrics} -> metrics end)
 
-    if length(all_metrics) > 0 do
+    if match?([_ | _], all_metrics) do
       total_available = Enum.sum(Enum.map(all_metrics, &Map.get(&1, :available, 0)))
       total_in_use = Enum.sum(Enum.map(all_metrics, &Map.get(&1, :in_use, 0)))
       total_waiting = Enum.sum(Enum.map(all_metrics, &Map.get(&1, :waiting, 0)))

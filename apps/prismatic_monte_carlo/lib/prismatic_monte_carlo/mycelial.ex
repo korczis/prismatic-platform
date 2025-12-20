@@ -1094,14 +1094,21 @@ defmodule PrismaticMonteCarlo.Mycelial do
     end
   end
 
-  defp compute_metric_on_node(target_node, samples, metric, confidence, opts) when target_node == node() do
+  defp compute_metric_on_node(target_node, samples, metric, confidence, opts)
+       when target_node == node() do
     value = compute_local_metric(samples, metric, confidence, opts)
     {:ok, value, node()}
   end
 
   defp compute_metric_on_node(target_node, samples, metric, confidence, opts) do
     try do
-      case :rpc.call(target_node, __MODULE__, :compute_local_metric, [samples, metric, confidence, opts], 30_000) do
+      case :rpc.call(
+             target_node,
+             __MODULE__,
+             :compute_local_metric,
+             [samples, metric, confidence, opts],
+             30_000
+           ) do
         {:badrpc, reason} -> {:error, reason}
         value when is_number(value) -> {:ok, value, target_node}
         other -> {:error, other}
@@ -1168,7 +1175,9 @@ defmodule PrismaticMonteCarlo.Mycelial do
       # Coefficient of variation (lower = higher agreement)
       std_dev =
         :math.sqrt(
-          Enum.reduce(float_values, 0.0, fn v, acc -> acc + (v - mean_value) * (v - mean_value) end) /
+          Enum.reduce(float_values, 0.0, fn v, acc ->
+            acc + (v - mean_value) * (v - mean_value)
+          end) /
             length(float_values)
         )
 
@@ -1247,9 +1256,24 @@ defmodule PrismaticMonteCarlo.Mycelial do
   end
 
   defp distribution_type(distribution) do
-    continuous = [:normal, :uniform, :beta, :gamma, :exponential, :weibull, :cauchy, :pareto,
-                  :log_normal, :triangular, :chi_squared, :student_t, :f_distribution, :laplace,
-                  :gumbel, :von_mises]
+    continuous = [
+      :normal,
+      :uniform,
+      :beta,
+      :gamma,
+      :exponential,
+      :weibull,
+      :cauchy,
+      :pareto,
+      :log_normal,
+      :triangular,
+      :chi_squared,
+      :student_t,
+      :f_distribution,
+      :laplace,
+      :gumbel,
+      :von_mises
+    ]
 
     if distribution in continuous, do: :continuous, else: :discrete
   end

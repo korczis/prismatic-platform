@@ -45,7 +45,8 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
   @type dist_individual :: %{
           id: String.t(),
           param_distributions: %{atom() => distribution()},
-          fitness_distribution: {float(), float(), [float()]},  # {mean, std, samples}
+          # {mean, std, samples}
+          fitness_distribution: {float(), float(), [float()]},
           generation: non_neg_integer(),
           confidence: float(),
           uncertainty: float()
@@ -128,8 +129,13 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
   def variance({:normal, %{std: std}}), do: std * std
   def variance({:truncated_normal, %{std: std}}), do: std * std
   def variance({:uniform, %{min: min, max: max}}), do: (max - min) * (max - min) / 12.0
-  def variance({:log_normal, %{sigma: sigma}}), do: (:math.exp(sigma * sigma) - 1.0) * :math.exp(2.0 * sigma * sigma)
-  def variance({:beta, %{alpha: alpha, beta: beta}}), do: alpha * beta / ((alpha + beta) * (alpha + beta) * (alpha + beta + 1))
+
+  def variance({:log_normal, %{sigma: sigma}}),
+    do: (:math.exp(sigma * sigma) - 1.0) * :math.exp(2.0 * sigma * sigma)
+
+  def variance({:beta, %{alpha: alpha, beta: beta}}),
+    do: alpha * beta / ((alpha + beta) * (alpha + beta) * (alpha + beta + 1))
+
   def variance({:exponential, %{rate: rate}}), do: 1.0 / (rate * rate)
   def variance({:gamma, %{shape: shape, scale: scale}}), do: shape * scale * scale
 
@@ -187,7 +193,8 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
   - `:interpolation` - Interpolates distribution parameters
   - `:sampling` - Samples and re-fits distributions
   """
-  @spec crossover(dist_individual(), dist_individual(), atom()) :: {dist_individual(), dist_individual()}
+  @spec crossover(dist_individual(), dist_individual(), atom()) ::
+          {dist_individual(), dist_individual()}
   def crossover(parent1, parent2, method \\ :mixture) do
     case method do
       :mixture -> mixture_crossover(parent1, parent2)
@@ -201,14 +208,16 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
     child1_dists =
       Map.new(parent1.param_distributions, fn {key, dist1} ->
         dist2 = Map.get(parent2.param_distributions, key, dist1)
-        mixed = create_mixture(dist1, dist2, 0.7)  # 70% parent1, 30% parent2
+        # 70% parent1, 30% parent2
+        mixed = create_mixture(dist1, dist2, 0.7)
         {key, mixed}
       end)
 
     child2_dists =
       Map.new(parent2.param_distributions, fn {key, dist2} ->
         dist1 = Map.get(parent1.param_distributions, key, dist2)
-        mixed = create_mixture(dist2, dist1, 0.7)  # 70% parent2, 30% parent1
+        # 70% parent2, 30% parent1
+        mixed = create_mixture(dist2, dist1, 0.7)
         {key, mixed}
       end)
 
@@ -234,7 +243,8 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
   end
 
   defp interpolation_crossover(parent1, parent2) do
-    alpha = :rand.uniform()  # Interpolation factor
+    # Interpolation factor
+    alpha = :rand.uniform()
 
     child1_dists =
       Map.new(parent1.param_distributions, fn {key, dist1} ->
@@ -283,8 +293,9 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
         samples2 = sample_n(dist2, sample_size)
 
         # Combine samples with bias toward parent1
-        combined = Enum.take(samples1, div(sample_size * 7, 10)) ++
-                   Enum.take(samples2, div(sample_size * 3, 10))
+        combined =
+          Enum.take(samples1, div(sample_size * 7, 10)) ++
+            Enum.take(samples2, div(sample_size * 3, 10))
 
         fitted = fit_distribution(combined, detect_distribution_type(dist1))
         {key, fitted}
@@ -298,8 +309,9 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
         samples1 = sample_n(dist1, sample_size)
 
         # Combine samples with bias toward parent2
-        combined = Enum.take(samples2, div(sample_size * 7, 10)) ++
-                   Enum.take(samples1, div(sample_size * 3, 10))
+        combined =
+          Enum.take(samples2, div(sample_size * 7, 10)) ++
+            Enum.take(samples1, div(sample_size * 3, 10))
 
         fitted = fit_distribution(combined, detect_distribution_type(dist2))
         {key, fitted}
@@ -310,8 +322,10 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
       param_distributions: child1_dists,
       fitness_distribution: {0.0, 0.0, []},
       generation: max(parent1.generation, parent2.generation) + 1,
-      confidence: 0.5,  # Reset confidence after sampling
-      uncertainty: 0.8  # Higher uncertainty after recombination
+      # Reset confidence after sampling
+      confidence: 0.5,
+      # Higher uncertainty after recombination
+      uncertainty: 0.8
     }
 
     child2 = %{
@@ -354,9 +368,11 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
         {key, mutated}
       end)
 
-    %{individual |
-      param_distributions: mutated_dists,
-      uncertainty: min(1.0, individual.uncertainty + 0.1)  # Increase uncertainty
+    %{
+      individual
+      | param_distributions: mutated_dists,
+        # Increase uncertainty
+        uncertainty: min(1.0, individual.uncertainty + 0.1)
     }
   end
 
@@ -385,9 +401,11 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
 
       mutated_dists = Map.put(individual.param_distributions, target_key, new_dist)
 
-      %{individual |
-        param_distributions: mutated_dists,
-        uncertainty: min(1.0, individual.uncertainty + 0.2)  # Higher uncertainty for type change
+      %{
+        individual
+        | param_distributions: mutated_dists,
+          # Higher uncertainty for type change
+          uncertainty: min(1.0, individual.uncertainty + 0.2)
       }
     else
       individual
@@ -405,17 +423,19 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
   end
 
   defp interpolate_distributions({:normal, p1}, {:normal, p2}, alpha) do
-    {:normal, %{
-      mean: alpha * p1.mean + (1 - alpha) * p2.mean,
-      std: alpha * p1.std + (1 - alpha) * p2.std
-    }}
+    {:normal,
+     %{
+       mean: alpha * p1.mean + (1 - alpha) * p2.mean,
+       std: alpha * p1.std + (1 - alpha) * p2.std
+     }}
   end
 
   defp interpolate_distributions({:uniform, p1}, {:uniform, p2}, alpha) do
-    {:uniform, %{
-      min: alpha * p1.min + (1 - alpha) * p2.min,
-      max: alpha * p1.max + (1 - alpha) * p2.max
-    }}
+    {:uniform,
+     %{
+       min: alpha * p1.min + (1 - alpha) * p2.min,
+       max: alpha * p1.max + (1 - alpha) * p2.max
+     }}
   end
 
   defp interpolate_distributions(dist1, _dist2, _alpha) do
@@ -425,29 +445,37 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
 
   defp shift_distribution_parameters({:normal, params}) do
     shift = 0.1 * (:rand.uniform() - 0.5)
-    {:normal, %{
-      mean: params.mean + shift * params.std,
-      std: max(0.001, params.std * (0.9 + 0.2 * :rand.uniform()))
-    }}
+
+    {:normal,
+     %{
+       mean: params.mean + shift * params.std,
+       std: max(0.001, params.std * (0.9 + 0.2 * :rand.uniform()))
+     }}
   end
 
   defp shift_distribution_parameters({:uniform, params}) do
     range = params.max - params.min
     shift = 0.1 * (:rand.uniform() - 0.5) * range
-    {:uniform, %{
-      min: params.min + shift,
-      max: params.max + shift
-    }}
+
+    {:uniform,
+     %{
+       min: params.min + shift,
+       max: params.max + shift
+     }}
   end
 
-  defp shift_distribution_parameters(dist), do: dist  # Fallback
+  # Fallback
+  defp shift_distribution_parameters(dist), do: dist
 
   defp change_distribution_spread({:normal, params}) do
-    factor = 0.8 + 0.4 * :rand.uniform()  # 0.8 to 1.2
-    {:normal, %{
-      mean: params.mean,
-      std: max(0.001, params.std * factor)
-    }}
+    # 0.8 to 1.2
+    factor = 0.8 + 0.4 * :rand.uniform()
+
+    {:normal,
+     %{
+       mean: params.mean,
+       std: max(0.001, params.std * factor)
+     }}
   end
 
   defp change_distribution_spread({:uniform, params}) do
@@ -456,13 +484,15 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
     factor = 0.8 + 0.4 * :rand.uniform()
     new_range = range * factor
 
-    {:uniform, %{
-      min: center - new_range / 2.0,
-      max: center + new_range / 2.0
-    }}
+    {:uniform,
+     %{
+       min: center - new_range / 2.0,
+       max: center + new_range / 2.0
+     }}
   end
 
-  defp change_distribution_spread(dist), do: dist  # Fallback
+  # Fallback
+  defp change_distribution_spread(dist), do: dist
 
   defp detect_distribution_type({type, _}), do: type
 
@@ -490,18 +520,23 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
     positive_samples = Enum.filter(samples, fn x -> x > 0 end)
 
     if Enum.empty?(positive_samples) do
-      {:normal, %{mean: 0.0, std: 1.0}}  # Fallback
+      # Fallback
+      {:normal, %{mean: 0.0, std: 1.0}}
     else
       log_samples = Enum.map(positive_samples, &:math.log/1)
       mu = Enum.sum(log_samples) / length(log_samples)
-      variance = Enum.sum(Enum.map(log_samples, fn x -> (x - mu) * (x - mu) end)) / length(log_samples)
+
+      variance =
+        Enum.sum(Enum.map(log_samples, fn x -> (x - mu) * (x - mu) end)) / length(log_samples)
+
       sigma = :math.sqrt(max(0.0001, variance))
 
       {:log_normal, %{mu: mu, sigma: sigma}}
     end
   end
 
-  defp fit_distribution(samples, _), do: fit_distribution(samples, :normal)  # Fallback
+  # Fallback
+  defp fit_distribution(samples, _), do: fit_distribution(samples, :normal)
 
   defp histogram(samples, min_val, bin_width, bins) do
     counts = List.duplicate(0, bins)
@@ -511,7 +546,8 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
       bin = min(bins - 1, max(0, trunc((sample - min_val) / bin_width)))
       List.update_at(acc, bin, &(&1 + 1))
     end)
-    |> Enum.map(fn count -> count / length(samples) end)  # Normalize
+    # Normalize
+    |> Enum.map(fn count -> count / length(samples) end)
   end
 
   # Distribution sampling helpers
@@ -535,8 +571,8 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
 
   defp sample_gamma(shape) when shape >= 1 do
     # Marsaglia and Tsang's method
-    d = shape - 1.0/3.0
-    c = 1.0/:math.sqrt(9.0 * d)
+    d = shape - 1.0 / 3.0
+    c = 1.0 / :math.sqrt(9.0 * d)
 
     sample_gamma_loop(d, c)
   end
@@ -545,7 +581,7 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
     # For shape < 1, use gamma(shape + 1) * U^(1/shape)
     gamma_plus_one = sample_gamma(shape + 1.0)
     u = :rand.uniform()
-    gamma_plus_one * :math.pow(u, 1.0/shape)
+    gamma_plus_one * :math.pow(u, 1.0 / shape)
   end
 
   defp sample_gamma_loop(d, c) do
@@ -557,7 +593,7 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
       u = :rand.uniform()
 
       if u < 1.0 - 0.0331 * x * x * x * x or
-         :math.log(u) < 0.5 * x * x + d * (1.0 - v + :math.log(v)) do
+           :math.log(u) < 0.5 * x * x + d * (1.0 - v + :math.log(v)) do
         d * v
       else
         sample_gamma_loop(d, c)

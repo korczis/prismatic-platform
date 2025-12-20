@@ -1,11 +1,11 @@
 defmodule PrismaticNabla.Levels.BeliefFormationTest do
   @moduledoc """
   Comprehensive tests for Level 1: Belief Formation.
-  
+
   Tests signal fusion, belief creation, confidence scoring,
   and multi-modal belief synthesis algorithms.
   """
-  
+
   use ExUnit.Case, async: true
   import PrismaticNabla.TestHelpers
   alias PrismaticNabla.Levels.BeliefFormation
@@ -39,7 +39,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
     test "validates level 0 output structure" do
       level_0_output = create_level_output(0)
       input = create_level_input(1, signals: level_0_output.signals)
-      
+
       assert {:ok, _} = BeliefFormation.process(input)
     end
 
@@ -47,7 +47,8 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       # API doesn't require dependency outputs - it processes signals directly
       input = %{
         signals: create_multimodal_signals(3),
-        dependency_outputs: %{}  # Missing level 0 is OK
+        # Missing level 0 is OK
+        dependency_outputs: %{}
       }
 
       # API accepts this and processes normally
@@ -70,6 +71,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
     test "handles malformed signals gracefully" do
       # API processes malformed signals and may return insufficient_signals warning
       malformed_signals = [%{invalid: "structure"}]
+
       input = %{
         signals: malformed_signals,
         dependency_outputs: %{0 => create_level_output(0)}
@@ -87,10 +89,11 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         create_signal(:textual, 0.9, content: "User Alice exists"),
         create_signal(:textual, 0.8, content: "User Alice is active")
       ]
+
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       assert length(result.beliefs) >= 1
       belief = List.first(result.beliefs)
       assert belief.type in [:factual, :goal, :meta, :normative, :hypothetical]
@@ -103,10 +106,11 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         create_signal(:structured, 0.9, content: %{user_id: "alice_123", status: "active"}),
         create_signal(:structured, 0.8, content: %{user_id: "alice_123", role: "admin"})
       ]
+
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       assert length(result.beliefs) >= 1
       belief = List.first(result.beliefs)
       assert is_map(belief.content)
@@ -119,28 +123,30 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         create_signal(:structured, 0.9, content: %{user: "alice", action: "login"}),
         create_signal(:temporal, 0.7, content: [%{event: "login", timestamp: DateTime.utc_now()}])
       ]
+
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       # Should create fewer beliefs than signals (fusion occurred)
       assert length(result.beliefs) <= length(signals)
       assert result.modalities_used == [:textual, :structured, :temporal]
-      
+
       # Check that fusion increased confidence
       fused_belief = List.first(result.beliefs)
-      assert fused_belief.confidence > 0.7  # Higher than any single signal
+      # Higher than any single signal
+      assert fused_belief.confidence > 0.7
     end
 
     test "preserves signal derivation chain" do
       signals = create_multimodal_signals(3)
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       belief = List.first(result.beliefs)
       assert length(belief.derived_from) >= 1
-      
+
       # All derived_from IDs should match signal IDs
       signal_ids = Enum.map(signals, & &1.id)
       derived_ids = belief.derived_from
@@ -155,10 +161,11 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         create_signal(:textual, 0.95, content: "High confidence data"),
         create_signal(:visual, 0.90, content: "Supporting visual evidence")
       ]
+
       input = create_level_input(1, signals: high_conf_signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       belief = List.first(result.beliefs)
       assert belief.confidence > 0.8
       assert result.confidence > 0.8
@@ -216,14 +223,15 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         create_signal(:textual, 1.0, content: "Maximum confidence"),
         create_signal(:visual, 0.0, content: "Minimum confidence")
       ]
+
       input = create_level_input(1, signals: extreme_signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       # Output confidence should be within bounds
       assert result.confidence >= 0.0
       assert result.confidence <= 1.0
-      
+
       belief = List.first(result.beliefs)
       assert belief.confidence >= 0.0
       assert belief.confidence <= 1.0
@@ -236,10 +244,11 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         create_signal(:textual, 0.9, content: "User exists in system"),
         create_signal(:structured, 0.8, content: %{user_id: "123", exists: true})
       ]
+
       input = create_level_input(1, signals: existence_signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       factual_beliefs = Enum.filter(result.beliefs, &(&1.type == :factual))
       assert length(factual_beliefs) >= 1
     end
@@ -249,6 +258,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         create_signal(:textual, 0.8, content: "System should maintain security"),
         create_signal(:structured, 0.9, content: %{goal: "security", priority: "high"})
       ]
+
       input = create_level_input(1, signals: goal_signals)
 
       {:ok, result} = BeliefFormation.process(input)
@@ -267,10 +277,11 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         create_signal(:textual, 0.7, content: "The system believes user is authenticated"),
         create_signal(:textual, 0.8, content: "Confidence in authentication is high")
       ]
+
       input = create_level_input(1, signals: meta_signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       meta_beliefs = Enum.filter(result.beliefs, &(&1.type == :meta))
       # Meta beliefs are more complex, may not always be detected at level 1
       assert length(meta_beliefs) >= 0
@@ -278,10 +289,14 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
 
     test "handles mixed belief types in single input" do
       mixed_signals = [
-        create_signal(:textual, 0.9, content: "User Alice exists"),           # factual
-        create_signal(:textual, 0.8, content: "System should log events"),   # goal
-        create_signal(:textual, 0.7, content: "Maybe user is administrator") # hypothetical
+        # factual
+        create_signal(:textual, 0.9, content: "User Alice exists"),
+        # goal
+        create_signal(:textual, 0.8, content: "System should log events"),
+        # hypothetical
+        create_signal(:textual, 0.7, content: "Maybe user is administrator")
       ]
+
       input = create_level_input(1, signals: mixed_signals)
 
       {:ok, result} = BeliefFormation.process(input)
@@ -326,18 +341,18 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
     test "belief count matches belief list length" do
       signals = create_multimodal_signals(5)
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       assert result.belief_count == length(result.beliefs)
     end
 
     test "signal count matches input" do
       signals = create_multimodal_signals(7)
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       assert result.signal_count == 7
     end
 
@@ -347,10 +362,11 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         create_signal(:visual, 0.7),
         create_signal(:auditory, 0.9)
       ]
+
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       expected_modalities = [:textual, :visual, :auditory]
       assert Enum.sort(result.modalities_used) == Enum.sort(expected_modalities)
     end
@@ -360,9 +376,9 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
     test "beliefs have required fields" do
       signals = create_multimodal_signals(3)
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       belief = List.first(result.beliefs)
       assert Map.has_key?(belief, :id)
       assert Map.has_key?(belief, :type)
@@ -378,12 +394,13 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
     test "belief IDs are unique and properly formatted" do
       signals = create_multimodal_signals(5)
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       belief_ids = Enum.map(result.beliefs, & &1.id)
-      assert length(belief_ids) == length(Enum.uniq(belief_ids))  # All unique
-      
+      # All unique
+      assert length(belief_ids) == length(Enum.uniq(belief_ids))
+
       # All should follow "bel-{16 hex chars}" format
       assert Enum.all?(belief_ids, &Regex.match?(~r/^bel-[0-9a-f]{16}$/, &1))
     end
@@ -392,6 +409,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       signals = [
         create_signal(:structured, 0.9, content: %{user: "alice", action: "login"})
       ]
+
       input = create_level_input(1, signals: signals)
 
       {:ok, result} = BeliefFormation.process(input)
@@ -412,14 +430,15 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       signals = create_multimodal_signals(2)
       before_processing = DateTime.utc_now()
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
       after_processing = DateTime.utc_now()
-      
+
       belief = List.first(result.beliefs)
       assert DateTime.compare(belief.timestamp, before_processing) in [:gt, :eq]
       assert DateTime.compare(belief.timestamp, after_processing) in [:lt, :eq]
-      assert belief.timestamp == belief.last_updated  # Should be same at creation
+      # Should be same at creation
+      assert belief.timestamp == belief.last_updated
     end
   end
 
@@ -427,13 +446,13 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
     test "scales reasonably with signal count" do
       small_signals = create_multimodal_signals(5)
       large_signals = create_multimodal_signals(25)
-      
+
       small_input = create_level_input(1, signals: small_signals)
       large_input = create_level_input(1, signals: large_signals)
-      
+
       {time_small, _} = :timer.tc(fn -> BeliefFormation.process(small_input) end)
       {time_large, _} = :timer.tc(fn -> BeliefFormation.process(large_input) end)
-      
+
       # Should scale roughly linearly (allow 2-10x for 5x input)
       ratio = time_large / time_small
       assert ratio >= 2.0
@@ -442,15 +461,17 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
 
     test "handles many beliefs efficiently" do
       # Create input that should generate multiple beliefs
-      diverse_signals = 1..20 |> Enum.map(fn i ->
-        modality = Enum.at([:textual, :structured, :visual], rem(i, 3))
-        create_signal(modality, 0.8, content: "Content #{i}")
-      end)
-      
+      diverse_signals =
+        1..20
+        |> Enum.map(fn i ->
+          modality = Enum.at([:textual, :structured, :visual], rem(i, 3))
+          create_signal(modality, 0.8, content: "Content #{i}")
+        end)
+
       input = create_level_input(1, signals: diverse_signals)
-      
+
       {time_micro, {:ok, result}} = :timer.tc(fn -> BeliefFormation.process(input) end)
-      
+
       assert length(result.beliefs) >= 1
       # Should complete in reasonable time (< 100ms)
       assert time_micro < 100_000
@@ -463,7 +484,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         input = create_level_input(1, signals: signals)
         {:ok, _result} = BeliefFormation.process(input)
       end)
-      
+
       # If we get here without OOM, memory usage is reasonable
       assert true
     end
@@ -487,8 +508,9 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         create_signal(:textual, 0.8, content: nil),
         create_signal(:visual, 0.7, content: "")
       ]
+
       input = create_level_input(1, signals: signals)
-      
+
       # Should not crash, should handle gracefully
       assert {:ok, result} = BeliefFormation.process(input)
       assert is_list(result.beliefs)
@@ -499,10 +521,11 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
         create_signal(:textual, 0.0, content: "No confidence"),
         create_signal(:textual, 1.0, content: "Perfect confidence")
       ]
+
       input = create_level_input(1, signals: extreme_signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       # Should create beliefs and handle confidence appropriately
       assert length(result.beliefs) >= 1
       assert result.confidence >= 0.0
@@ -516,14 +539,16 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
           modality: :textual,
           confidence: 0.8,
           content: "Test content",
-          timestamp: "not_a_datetime"  # Malformed timestamp
+          # Malformed timestamp
+          timestamp: "not_a_datetime"
         }
       ]
+
       input = %{
         signals: signals,
         dependency_outputs: %{0 => create_level_output(0, signals: signals)}
       }
-      
+
       # Should handle gracefully, not crash
       result = BeliefFormation.process(input)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
@@ -534,14 +559,15 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
     test "processes full pipeline scenario" do
       scenario = create_full_pipeline_scenario()
       input = scenario.initial_input
-      
+
       # Add level 0 dependency output
-      input_with_deps = Map.put(input, :dependency_outputs, %{
-        0 => create_level_output(0, signals: input.signals)
-      })
-      
+      input_with_deps =
+        Map.put(input, :dependency_outputs, %{
+          0 => create_level_output(0, signals: input.signals)
+        })
+
       {:ok, result} = BeliefFormation.process(input_with_deps)
-      
+
       # Execute scenario assertions
       scenario.assertions.level_1.(result)
     end
@@ -549,13 +575,14 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
     test "processes contradiction scenario" do
       scenario = create_contradiction_scenario()
       input = scenario.initial_input
-      
-      input_with_deps = Map.put(input, :dependency_outputs, %{
-        0 => create_level_output(0, signals: input.signals)
-      })
-      
+
+      input_with_deps =
+        Map.put(input, :dependency_outputs, %{
+          0 => create_level_output(0, signals: input.signals)
+        })
+
       {:ok, result} = BeliefFormation.process(input_with_deps)
-      
+
       # Should create beliefs despite contradictions (conflict resolution at higher levels)
       assert length(result.beliefs) >= 1
     end
@@ -563,15 +590,17 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
     test "processes benchmark scenario efficiently" do
       scenario = create_benchmark_scenario(30)
       input = scenario.initial_input
-      
-      input_with_deps = Map.put(input, :dependency_outputs, %{
-        0 => create_level_output(0, signals: input.signals)
-      })
-      
-      {time_micro, {:ok, result}} = :timer.tc(fn ->
-        BeliefFormation.process(input_with_deps)
-      end)
-      
+
+      input_with_deps =
+        Map.put(input, :dependency_outputs, %{
+          0 => create_level_output(0, signals: input.signals)
+        })
+
+      {time_micro, {:ok, result}} =
+        :timer.tc(fn ->
+          BeliefFormation.process(input_with_deps)
+        end)
+
       assert length(result.beliefs) >= 1
       # Should meet performance target (200ms = 200,000 microseconds)
       target_time = scenario.performance_targets.level_1 * 1000
@@ -583,11 +612,11 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
     test "test helpers work with belief formation" do
       belief_system = create_belief_system(3)
       assert length(belief_system) == 3
-      
+
       # Each belief should have proper structure
       Enum.each(belief_system, fn belief ->
         assert Map.has_key?(belief, :id)
-        assert Map.has_key?(belief, :type) 
+        assert Map.has_key?(belief, :type)
         assert Map.has_key?(belief, :confidence)
         assert String.starts_with?(belief.id, "bel-")
       end)
@@ -596,9 +625,9 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
     test "assert_valid_level_output works for level 1" do
       signals = create_multimodal_signals(3)
       input = create_level_input(1, signals: signals)
-      
+
       {:ok, result} = BeliefFormation.process(input)
-      
+
       # Should not raise
       assert_valid_level_output(result, 1)
     end

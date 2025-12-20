@@ -1001,7 +1001,13 @@ defmodule Prismatic.SEADF.Pipeline do
   end
 
   @doc false
-  @spec generate_test_for_function(String.t(), String.t(), non_neg_integer(), boolean(), String.t()) ::
+  @spec generate_test_for_function(
+          String.t(),
+          String.t(),
+          non_neg_integer(),
+          boolean(),
+          String.t()
+        ) ::
           String.t()
   defp generate_test_for_function(module_name, func_name, arity, has_spec, content) do
     short_module = module_name |> String.split(".") |> List.last()
@@ -1038,11 +1044,11 @@ defmodule Prismatic.SEADF.Pipeline do
         :setter
 
       String.ends_with?(func_name, "?") or String.starts_with?(func_name, "is_") or
-          String.starts_with?(func_name, "has_") or String.starts_with?(func_name, "valid") ->
+        String.starts_with?(func_name, "has_") or String.starts_with?(func_name, "valid") ->
         :predicate
 
       String.starts_with?(func_name, "to_") or String.starts_with?(func_name, "from_") or
-          String.starts_with?(func_name, "parse_") or String.starts_with?(func_name, "format_") ->
+        String.starts_with?(func_name, "parse_") or String.starts_with?(func_name, "format_") ->
         :transformer
 
       true ->

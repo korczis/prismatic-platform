@@ -62,35 +62,46 @@ defmodule PrismaticNabla.EvidenceTest do
 
     test "rejects invalid type" do
       {:ok, acc} = Evidence.new()
-      assert {:error, :invalid_type} = Evidence.add_evidence(acc, :invalid, %{content: "x", source: :y})
+
+      assert {:error, :invalid_type} =
+               Evidence.add_evidence(acc, :invalid, %{content: "x", source: :y})
     end
 
     test "requires content" do
       {:ok, acc} = Evidence.new()
-      assert {:error, :content_required} = Evidence.add_evidence(acc, :supporting, %{source: :test})
+
+      assert {:error, :content_required} =
+               Evidence.add_evidence(acc, :supporting, %{source: :test})
     end
 
     test "requires source" do
       {:ok, acc} = Evidence.new()
-      assert {:error, :source_required} = Evidence.add_evidence(acc, :supporting, %{content: "data"})
+
+      assert {:error, :source_required} =
+               Evidence.add_evidence(acc, :supporting, %{content: "data"})
     end
 
     test "rejects invalid reliability" do
       {:ok, acc} = Evidence.new()
-      assert {:error, :invalid_reliability} = Evidence.add_evidence(acc, :supporting, %{
-        content: "data",
-        source: :test,
-        reliability: 1.5
-      })
+
+      assert {:error, :invalid_reliability} =
+               Evidence.add_evidence(acc, :supporting, %{
+                 content: "data",
+                 source: :test,
+                 reliability: 1.5
+               })
     end
 
     test "accepts valid reliability" do
       {:ok, acc} = Evidence.new()
-      {:ok, acc} = Evidence.add_evidence(acc, :supporting, %{
-        content: "data",
-        source: :test,
-        reliability: 0.9
-      })
+
+      {:ok, acc} =
+        Evidence.add_evidence(acc, :supporting, %{
+          content: "data",
+          source: :test,
+          reliability: 0.9
+        })
+
       item = hd(acc.evidence_items)
       assert item.reliability == 0.9
     end
@@ -99,12 +110,14 @@ defmodule PrismaticNabla.EvidenceTest do
   describe "add_evidence/3 - item structure" do
     test "evidence item has correct structure" do
       {:ok, acc} = Evidence.new()
-      {:ok, acc} = Evidence.add_evidence(acc, :supporting, %{
-        content: "test data",
-        source: :api,
-        reliability: 0.8,
-        metadata: %{key: "value"}
-      })
+
+      {:ok, acc} =
+        Evidence.add_evidence(acc, :supporting, %{
+          content: "test data",
+          source: :api,
+          reliability: 0.8,
+          metadata: %{key: "value"}
+        })
 
       item = hd(acc.evidence_items)
       assert String.starts_with?(item.id, "ev-")
@@ -210,7 +223,9 @@ defmodule PrismaticNabla.EvidenceTest do
   describe "aggregate/1" do
     test "returns aggregate result structure" do
       {:ok, acc} = Evidence.new()
-      {:ok, acc} = Evidence.add_evidence(acc, :supporting, %{content: "a", source: :x, reliability: 0.9})
+
+      {:ok, acc} =
+        Evidence.add_evidence(acc, :supporting, %{content: "a", source: :x, reliability: 0.9})
 
       result = Evidence.aggregate(acc)
 
@@ -225,7 +240,9 @@ defmodule PrismaticNabla.EvidenceTest do
 
     test "score is positive for supporting evidence" do
       {:ok, acc} = Evidence.new()
-      {:ok, acc} = Evidence.add_evidence(acc, :supporting, %{content: "a", source: :x, reliability: 0.9})
+
+      {:ok, acc} =
+        Evidence.add_evidence(acc, :supporting, %{content: "a", source: :x, reliability: 0.9})
 
       result = Evidence.aggregate(acc)
       assert result.score > 0
@@ -233,7 +250,9 @@ defmodule PrismaticNabla.EvidenceTest do
 
     test "score is negative for weakening evidence" do
       {:ok, acc} = Evidence.new()
-      {:ok, acc} = Evidence.add_evidence(acc, :weakening, %{content: "a", source: :x, reliability: 0.9})
+
+      {:ok, acc} =
+        Evidence.add_evidence(acc, :weakening, %{content: "a", source: :x, reliability: 0.9})
 
       result = Evidence.aggregate(acc)
       assert result.score < 0
@@ -273,7 +292,8 @@ defmodule PrismaticNabla.EvidenceTest do
         assert result.normalized_score == 0.5
         assert result.confidence == :low
       rescue
-        FunctionClauseError -> :ok  # Float.round(0, 4) fails - known edge case
+        # Float.round(0, 4) fails - known edge case
+        FunctionClauseError -> :ok
       end
     end
   end
@@ -281,7 +301,9 @@ defmodule PrismaticNabla.EvidenceTest do
   describe "weighted_net/1" do
     test "returns aggregate score" do
       {:ok, acc} = Evidence.new()
-      {:ok, acc} = Evidence.add_evidence(acc, :supporting, %{content: "a", source: :x, reliability: 0.9})
+
+      {:ok, acc} =
+        Evidence.add_evidence(acc, :supporting, %{content: "a", source: :x, reliability: 0.9})
 
       weighted = Evidence.weighted_net(acc)
       aggregate = Evidence.aggregate(acc)
@@ -346,9 +368,14 @@ defmodule PrismaticNabla.EvidenceTest do
     test "high confidence with strong agreement and volume" do
       {:ok, acc} = Evidence.new()
       # Add multiple high-reliability supporting evidence
-      {:ok, acc} = Evidence.add_evidence(acc, :supporting, %{content: "a", source: :x, reliability: 0.9})
-      {:ok, acc} = Evidence.add_evidence(acc, :supporting, %{content: "b", source: :y, reliability: 0.9})
-      {:ok, acc} = Evidence.add_evidence(acc, :supporting, %{content: "c", source: :z, reliability: 0.8})
+      {:ok, acc} =
+        Evidence.add_evidence(acc, :supporting, %{content: "a", source: :x, reliability: 0.9})
+
+      {:ok, acc} =
+        Evidence.add_evidence(acc, :supporting, %{content: "b", source: :y, reliability: 0.9})
+
+      {:ok, acc} =
+        Evidence.add_evidence(acc, :supporting, %{content: "c", source: :z, reliability: 0.8})
 
       result = Evidence.aggregate(acc)
       assert result.confidence == :high
@@ -357,8 +384,11 @@ defmodule PrismaticNabla.EvidenceTest do
     test "low confidence with conflicting evidence" do
       {:ok, acc} = Evidence.new()
       # Add conflicting evidence
-      {:ok, acc} = Evidence.add_evidence(acc, :supporting, %{content: "a", source: :x, reliability: 0.5})
-      {:ok, acc} = Evidence.add_evidence(acc, :weakening, %{content: "b", source: :y, reliability: 0.5})
+      {:ok, acc} =
+        Evidence.add_evidence(acc, :supporting, %{content: "a", source: :x, reliability: 0.5})
+
+      {:ok, acc} =
+        Evidence.add_evidence(acc, :weakening, %{content: "b", source: :y, reliability: 0.5})
 
       result = Evidence.aggregate(acc)
       # Conflicting evidence leads to lower confidence
@@ -369,10 +399,14 @@ defmodule PrismaticNabla.EvidenceTest do
   describe "reliability weighting" do
     test "high reliability has more weight" do
       {:ok, acc1} = Evidence.new()
-      {:ok, acc1} = Evidence.add_evidence(acc1, :supporting, %{content: "a", source: :x, reliability: 0.9})
+
+      {:ok, acc1} =
+        Evidence.add_evidence(acc1, :supporting, %{content: "a", source: :x, reliability: 0.9})
 
       {:ok, acc2} = Evidence.new()
-      {:ok, acc2} = Evidence.add_evidence(acc2, :supporting, %{content: "a", source: :x, reliability: 0.3})
+
+      {:ok, acc2} =
+        Evidence.add_evidence(acc2, :supporting, %{content: "a", source: :x, reliability: 0.3})
 
       result1 = Evidence.aggregate(acc1)
       result2 = Evidence.aggregate(acc2)

@@ -496,17 +496,19 @@ defmodule PrismaticMonteCarlo do
       range = max_val - min_val
       bin_width = if range == 0, do: 1, else: range / num_bins
 
-      bins = for i <- 0..(num_bins - 1) do
-        lower = min_val + i * bin_width
-        upper = min_val + (i + 1) * bin_width
-        {lower, upper}
-      end
+      bins =
+        for i <- 0..(num_bins - 1) do
+          lower = min_val + i * bin_width
+          upper = min_val + (i + 1) * bin_width
+          {lower, upper}
+        end
 
-      counts = Enum.map(bins, fn {lower, upper} ->
-        Enum.count(numeric_samples, fn x ->
-          x >= lower and (x < upper or (upper == max_val and x == upper))
+      counts =
+        Enum.map(bins, fn {lower, upper} ->
+          Enum.count(numeric_samples, fn x ->
+            x >= lower and (x < upper or (upper == max_val and x == upper))
+          end)
         end)
-      end)
 
       total = length(numeric_samples)
 
@@ -600,7 +602,9 @@ defmodule PrismaticMonteCarlo do
 
   defp run_parallel(simulation_fn, params, iterations) do
     1..iterations
-    |> Task.async_stream(fn i -> simulation_fn.(i, params) end, max_concurrency: System.schedulers_online() * 2)
+    |> Task.async_stream(fn i -> simulation_fn.(i, params) end,
+      max_concurrency: System.schedulers_online() * 2
+    )
     |> Enum.map(fn {:ok, result} -> result end)
   end
 
@@ -619,7 +623,17 @@ defmodule PrismaticMonteCarlo do
     {samples, false, iterations}
   end
 
-  defp converge_loop(simulation_fn, params, samples, iterations, prev_mean, threshold, min, max, batch_size) do
+  defp converge_loop(
+         simulation_fn,
+         params,
+         samples,
+         iterations,
+         prev_mean,
+         threshold,
+         min,
+         max,
+         batch_size
+       ) do
     # Run a batch
     new_samples = for i <- 1..batch_size, do: simulation_fn.(iterations + i, params)
     all_samples = samples ++ new_samples
@@ -636,10 +650,30 @@ defmodule PrismaticMonteCarlo do
       if change < threshold do
         {all_samples, true, new_iterations}
       else
-        converge_loop(simulation_fn, params, all_samples, new_iterations, current_mean, threshold, min, max, batch_size)
+        converge_loop(
+          simulation_fn,
+          params,
+          all_samples,
+          new_iterations,
+          current_mean,
+          threshold,
+          min,
+          max,
+          batch_size
+        )
       end
     else
-      converge_loop(simulation_fn, params, all_samples, new_iterations, current_mean, threshold, min, max, batch_size)
+      converge_loop(
+        simulation_fn,
+        params,
+        all_samples,
+        new_iterations,
+        current_mean,
+        threshold,
+        min,
+        max,
+        batch_size
+      )
     end
   end
 
@@ -681,7 +715,7 @@ defmodule PrismaticMonteCarlo do
       u = :rand.uniform()
 
       if u < 1 - 0.0331 * x * x * x * x or
-         :math.log(u) < 0.5 * x * x + d * (1 - v + :math.log(v)) do
+           :math.log(u) < 0.5 * x * x + d * (1 - v + :math.log(v)) do
         d * v
       else
         loop_gamma(d, c)
@@ -784,7 +818,7 @@ defmodule PrismaticMonteCarlo do
     if n == 0 do
       0.0
     else
-      k = (p / 100) * (n - 1)
+      k = p / 100 * (n - 1)
       f = floor(k)
       c = ceil(k)
 
@@ -800,12 +834,13 @@ defmodule PrismaticMonteCarlo do
 
   defp confidence_interval(mean, std_dev, n, confidence) do
     # Z-scores for common confidence levels
-    z = case confidence do
-      0.90 -> 1.645
-      0.95 -> 1.96
-      0.99 -> 2.576
-      _ -> 1.96
-    end
+    z =
+      case confidence do
+        0.90 -> 1.645
+        0.95 -> 1.96
+        0.99 -> 2.576
+        _ -> 1.96
+      end
 
     margin = z * std_dev / :math.sqrt(n)
     {Float.round(mean - margin, 6), Float.round(mean + margin, 6)}
@@ -817,9 +852,10 @@ defmodule PrismaticMonteCarlo do
     if n < 3 or std_dev == 0 do
       0.0
     else
-      sum_cubed = Enum.reduce(samples, 0, fn x, acc ->
-        acc + :math.pow((x - mean) / std_dev, 3)
-      end)
+      sum_cubed =
+        Enum.reduce(samples, 0, fn x, acc ->
+          acc + :math.pow((x - mean) / std_dev, 3)
+        end)
 
       Float.round(n / ((n - 1) * (n - 2)) * sum_cubed, 4)
     end
@@ -831,13 +867,14 @@ defmodule PrismaticMonteCarlo do
     if n < 4 or std_dev == 0 do
       0.0
     else
-      sum_fourth = Enum.reduce(samples, 0, fn x, acc ->
-        acc + :math.pow((x - mean) / std_dev, 4)
-      end)
+      sum_fourth =
+        Enum.reduce(samples, 0, fn x, acc ->
+          acc + :math.pow((x - mean) / std_dev, 4)
+        end)
 
       excess_kurtosis =
-        (n * (n + 1)) / ((n - 1) * (n - 2) * (n - 3)) * sum_fourth -
-        3 * (n - 1) * (n - 1) / ((n - 2) * (n - 3))
+        n * (n + 1) / ((n - 1) * (n - 2) * (n - 3)) * sum_fourth -
+          3 * (n - 1) * (n - 1) / ((n - 2) * (n - 3))
 
       Float.round(excess_kurtosis, 4)
     end

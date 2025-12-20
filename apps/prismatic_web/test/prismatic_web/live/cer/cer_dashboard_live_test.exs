@@ -328,9 +328,7 @@ defmodule PrismaticWeb.Cer.CerDashboardLiveTest do
       non_existent_id = "VET-99999999-999999"
 
       # This should NOT crash the LiveView
-      result =
-        view
-        |> render_click("show_vetting_detail", %{"vetting_id" => non_existent_id})
+      result = render_click(view, "show_vetting_detail", %{"vetting_id" => non_existent_id})
 
       # View should still be functional - verify it rendered something
       assert is_binary(result)
@@ -343,8 +341,7 @@ defmodule PrismaticWeb.Cer.CerDashboardLiveTest do
       # Attempt to show detail for a VET ID that doesn't exist
       non_existent_id = "VET-99999999-999999"
 
-      view
-      |> render_click("show_vetting_detail", %{"vetting_id" => non_existent_id})
+      render_click(view, "show_vetting_detail", %{"vetting_id" => non_existent_id})
 
       # Check that the correct module is handling the view (view didn't crash)
       assert view.module == PrismaticWeb.CerDashboardLive
@@ -361,9 +358,7 @@ defmodule PrismaticWeb.Cer.CerDashboardLiveTest do
       # Attempt to show detail for a VET ID that doesn't exist
       non_existent_id = "VET-99999999-999999"
 
-      html =
-        view
-        |> render_click("show_vetting_detail", %{"vetting_id" => non_existent_id})
+      html = render_click(view, "show_vetting_detail", %{"vetting_id" => non_existent_id})
 
       # The socket.assigns.show_vetting_modal should be false
       # So any modal-related content should not be displayed
@@ -382,8 +377,7 @@ defmodule PrismaticWeb.Cer.CerDashboardLiveTest do
       ]
 
       for id <- ghost_ids do
-        view
-        |> render_click("show_vetting_detail", %{"vetting_id" => id})
+        render_click(view, "show_vetting_detail", %{"vetting_id" => id})
       end
 
       # View should still be functional after all ghost clicks - verify it renders
@@ -396,8 +390,7 @@ defmodule PrismaticWeb.Cer.CerDashboardLiveTest do
       {:ok, view, _html} = live(conn, ~p"/cer/dashboard")
 
       # Click ghost VET
-      view
-      |> render_click("show_vetting_detail", %{"vetting_id" => "VET-GHOST-ID"})
+      render_click(view, "show_vetting_detail", %{"vetting_id" => "VET-GHOST-ID"})
 
       # View should still render and be usable
       html = render(view)

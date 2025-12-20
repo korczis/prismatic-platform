@@ -145,41 +145,46 @@ defmodule PrismaticMonteCarlo.MycelialIntegration do
     start_time = System.monotonic_time(:millisecond)
 
     # Simulate distributed execution with parallel tasks
-    node_tasks = for node_id <- 1..nodes do
-      Task.async(fn ->
-        node_start = System.monotonic_time(:millisecond)
+    node_tasks =
+      for node_id <- 1..nodes do
+        Task.async(fn ->
+          node_start = System.monotonic_time(:millisecond)
 
-        # Each "node" runs with different seed for independence
-        seed = :rand.uniform(1_000_000_000) + node_id
+          # Each "node" runs with different seed for independence
+          seed = :rand.uniform(1_000_000_000) + node_id
 
-        {:ok, mc_result} = MonteCarlo.simulate(
-          simulation_fn,
-          params,
-          iterations: iterations_per_node,
-          seed: seed
-        )
+          {:ok, mc_result} =
+            MonteCarlo.simulate(
+              simulation_fn,
+              params,
+              iterations: iterations_per_node,
+              seed: seed
+            )
 
-        node_end = System.monotonic_time(:millisecond)
+          node_end = System.monotonic_time(:millisecond)
 
-        %{
-          node_id: "node_#{node_id}",
-          statistics: mc_result.statistics,
-          samples: mc_result.samples,
-          iterations: iterations_per_node,
-          execution_time_ms: node_end - node_start
-        }
-      end)
-    end
+          %{
+            node_id: "node_#{node_id}",
+            statistics: mc_result.statistics,
+            samples: mc_result.samples,
+            iterations: iterations_per_node,
+            execution_time_ms: node_end - node_start
+          }
+        end)
+      end
 
     # Collect results with timeout
-    node_results = Task.yield_many(node_tasks, timeout)
-    |> Enum.map(fn
-      {_task, {:ok, result}} -> result
-      {task, nil} ->
-        Task.shutdown(task, :brutal_kill)
-        nil
-    end)
-    |> Enum.reject(&is_nil/1)
+    node_results =
+      Task.yield_many(node_tasks, timeout)
+      |> Enum.map(fn
+        {_task, {:ok, result}} ->
+          result
+
+        {task, nil} ->
+          Task.shutdown(task, :brutal_kill)
+          nil
+      end)
+      |> Enum.reject(&is_nil/1)
 
     end_time = System.monotonic_time(:millisecond)
 
@@ -199,7 +204,9 @@ defmodule PrismaticMonteCarlo.MycelialIntegration do
         execution_time_ms: end_time - start_time
       }
 
-      Logger.info("Mycelial ensemble complete: #{length(node_results)} nodes, #{total_iterations} iterations")
+      Logger.info(
+        "Mycelial ensemble complete: #{length(node_results)} nodes, #{total_iterations} iterations"
+      )
 
       {:ok, result}
     end
@@ -278,15 +285,16 @@ defmodule PrismaticMonteCarlo.MycelialIntegration do
     min_propagation = Keyword.get(criteria, :min_propagation_count, 0)
     limit = Keyword.get(criteria, :limit, 100)
 
-    patterns = :ets.tab2list(@pattern_storage_table)
-    |> Enum.map(fn {_id, pattern} -> pattern end)
-    |> Enum.filter(fn pattern ->
-      pattern.domain == domain and
-      Map.get(pattern.success_metrics, :accuracy, 0) >= min_accuracy and
-      pattern.propagation_count >= min_propagation
-    end)
-    |> Enum.sort_by(fn p -> Map.get(p.success_metrics, :accuracy, 0) end, :desc)
-    |> Enum.take(limit)
+    patterns =
+      :ets.tab2list(@pattern_storage_table)
+      |> Enum.map(fn {_id, pattern} -> pattern end)
+      |> Enum.filter(fn pattern ->
+        pattern.domain == domain and
+          Map.get(pattern.success_metrics, :accuracy, 0) >= min_accuracy and
+          pattern.propagation_count >= min_propagation
+      end)
+      |> Enum.sort_by(fn p -> Map.get(p.success_metrics, :accuracy, 0) end, :desc)
+      |> Enum.take(limit)
 
     {:ok, patterns}
   rescue
@@ -315,14 +323,18 @@ defmodule PrismaticMonteCarlo.MycelialIntegration do
     case :ets.lookup(@pattern_storage_table, pattern_id) do
       [{^pattern_id, pattern}] ->
         # Merge custom params with pattern config
-        merged_params = Map.merge(
-          Map.get(pattern.simulation_config, :params, %{}),
-          custom_params
-        )
+        merged_params =
+          Map.merge(
+            Map.get(pattern.simulation_config, :params, %{}),
+            custom_params
+          )
 
         # Get simulation function or use default
-        simulation_fn = Map.get(pattern.simulation_config, :simulation_fn) ||
-                        fn _iter, params -> MonteCarlo.sample(:normal, mean: params[:mean] || 0, std: params[:std] || 1) end
+        simulation_fn =
+          Map.get(pattern.simulation_config, :simulation_fn) ||
+            fn _iter, params ->
+              MonteCarlo.sample(:normal, mean: params[:mean] || 0, std: params[:std] || 1)
+            end
 
         # Run simulation
         result = MonteCarlo.simulate(simulation_fn, merged_params, opts)
@@ -345,20 +357,27 @@ defmodule PrismaticMonteCarlo.MycelialIntegration do
   def network_status do
     ensure_pattern_storage()
 
-    patterns = :ets.tab2list(@pattern_storage_table)
-    |> Enum.map(fn {_id, pattern} -> pattern end)
+    patterns =
+      :ets.tab2list(@pattern_storage_table)
+      |> Enum.map(fn {_id, pattern} -> pattern end)
 
     domains = Enum.group_by(patterns, & &1.domain)
 
     %{
       total_patterns: length(patterns),
       domains: Map.keys(domains),
-      patterns_by_domain: Enum.map(domains, fn {domain, ps} -> {domain, length(ps)} end) |> Map.new(),
+      patterns_by_domain:
+        Enum.map(domains, fn {domain, ps} -> {domain, length(ps)} end) |> Map.new(),
       total_propagations: Enum.sum(Enum.map(patterns, & &1.propagation_count)),
-      avg_accuracy: if(length(patterns) > 0,
-        do: Enum.sum(Enum.map(patterns, &Map.get(&1.success_metrics, :accuracy, 0))) / length(patterns),
-        else: 0
-      )
+      avg_accuracy:
+        case patterns do
+          [_ | _] ->
+            Enum.sum(Enum.map(patterns, &Map.get(&1.success_metrics, :accuracy, 0))) /
+              length(patterns)
+
+          [] ->
+            0
+        end
     }
   end
 
@@ -370,24 +389,31 @@ defmodule PrismaticMonteCarlo.MycelialIntegration do
     total_iterations = Enum.sum(Enum.map(node_results, & &1.iterations))
 
     # Weight by number of iterations
-    weighted_mean = node_results
-    |> Enum.map(fn r -> r.statistics.mean * r.iterations end)
-    |> Enum.sum()
-    |> Kernel./(total_iterations)
+    weighted_mean =
+      node_results
+      |> Enum.map(fn r -> r.statistics.mean * r.iterations end)
+      |> Enum.sum()
+      |> Kernel./(total_iterations)
 
-    weighted_variance = node_results
-    |> Enum.map(fn r -> r.statistics.variance * r.iterations end)
-    |> Enum.sum()
-    |> Kernel./(total_iterations)
+    weighted_variance =
+      node_results
+      |> Enum.map(fn r -> r.statistics.variance * r.iterations end)
+      |> Enum.sum()
+      |> Kernel./(total_iterations)
 
     # Combine all samples for percentiles
     all_samples = Enum.flat_map(node_results, &Map.get(&1, :samples, []))
-    combined_stats = if Enum.empty?(all_samples), do: MonteCarlo.compute_statistics([0]), else: MonteCarlo.compute_statistics(all_samples)
 
-    %{combined_stats |
-      mean: Float.round(weighted_mean, 6),
-      variance: Float.round(weighted_variance, 6),
-      std_dev: Float.round(:math.sqrt(weighted_variance), 6)
+    combined_stats =
+      if Enum.empty?(all_samples),
+        do: MonteCarlo.compute_statistics([0]),
+        else: MonteCarlo.compute_statistics(all_samples)
+
+    %{
+      combined_stats
+      | mean: Float.round(weighted_mean, 6),
+        variance: Float.round(weighted_variance, 6),
+        std_dev: Float.round(:math.sqrt(weighted_variance), 6)
     }
   end
 
@@ -414,9 +440,11 @@ defmodule PrismaticMonteCarlo.MycelialIntegration do
     avg_mean = Enum.sum(means) / length(means)
 
     # Coefficient of variation (lower = higher consensus)
-    std_dev = :math.sqrt(
-      Enum.reduce(means, 0, fn m, acc -> acc + (m - avg_mean) * (m - avg_mean) end) / length(means)
-    )
+    std_dev =
+      :math.sqrt(
+        Enum.reduce(means, 0, fn m, acc -> acc + (m - avg_mean) * (m - avg_mean) end) /
+          length(means)
+      )
 
     cv = if avg_mean == 0, do: 1.0, else: abs(std_dev / avg_mean)
 
@@ -433,6 +461,7 @@ defmodule PrismaticMonteCarlo.MycelialIntegration do
     case :ets.whereis(@pattern_storage_table) do
       :undefined ->
         :ets.new(@pattern_storage_table, [:set, :named_table, :public, read_concurrency: true])
+
       _ ->
         :ok
     end

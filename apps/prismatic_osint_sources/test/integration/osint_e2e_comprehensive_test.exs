@@ -107,7 +107,8 @@ defmodule PrismaticOsintSources.Integration.OsintE2EComprehensiveTest do
     {SecEdgar, :us_sec_edgar, "US SEC EDGAR"},
     # Universal Sources (2)
     {EmailIntelligence, :email_intelligence, "Universal Email Intelligence"},
-    {EmailIntelligenceRateLimited, :email_intelligence_rate_limited, "Email Intelligence (Rate Limited)"}
+    {EmailIntelligenceRateLimited, :email_intelligence_rate_limited,
+     "Email Intelligence (Rate Limited)"}
   ]
 
   # Test data for various regions
@@ -601,11 +602,30 @@ defmodule PrismaticOsintSources.Integration.OsintE2EComprehensiveTest do
              "Expected 19 OSINT adapters, found #{length(@all_adapters)}"
 
       # Count by region
-      czech_count = Enum.count(@all_adapters, fn {_, id, _} -> String.starts_with?(Atom.to_string(id), "czech_") end)
-      eu_count = Enum.count(@all_adapters, fn {_, id, _} -> String.starts_with?(Atom.to_string(id), "eu_") end)
-      uk_count = Enum.count(@all_adapters, fn {_, id, _} -> String.starts_with?(Atom.to_string(id), "uk_") end)
-      us_count = Enum.count(@all_adapters, fn {_, id, _} -> String.starts_with?(Atom.to_string(id), "us_") end)
-      email_count = Enum.count(@all_adapters, fn {_, id, _} -> String.starts_with?(Atom.to_string(id), "email_") end)
+      czech_count =
+        Enum.count(@all_adapters, fn {_, id, _} ->
+          String.starts_with?(Atom.to_string(id), "czech_")
+        end)
+
+      eu_count =
+        Enum.count(@all_adapters, fn {_, id, _} ->
+          String.starts_with?(Atom.to_string(id), "eu_")
+        end)
+
+      uk_count =
+        Enum.count(@all_adapters, fn {_, id, _} ->
+          String.starts_with?(Atom.to_string(id), "uk_")
+        end)
+
+      us_count =
+        Enum.count(@all_adapters, fn {_, id, _} ->
+          String.starts_with?(Atom.to_string(id), "us_")
+        end)
+
+      email_count =
+        Enum.count(@all_adapters, fn {_, id, _} ->
+          String.starts_with?(Atom.to_string(id), "email_")
+        end)
 
       assert czech_count == 14, "Expected 14 Czech adapters"
       assert eu_count == 1, "Expected 1 EU adapter"

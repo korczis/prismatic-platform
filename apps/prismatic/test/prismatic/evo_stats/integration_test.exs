@@ -13,7 +13,8 @@ defmodule Prismatic.EvoStats.IntegrationTest do
   Authority: COSMIC CLEARANCE | Classification: INTEGRATION TESTS
   """
 
-  use ExUnit.Case, async: false  # Not async due to shared system state
+  # Not async due to shared system state
+  use ExUnit.Case, async: false
   alias Prismatic.EvoStats
 
   @moduletag :integration
@@ -140,7 +141,8 @@ defmodule Prismatic.EvoStats.IntegrationTest do
       assert {:ok, landscape} = EvoStats.get_fitness_landscape(session_id)
       pareto_front = landscape.pareto_front
 
-      assert length(pareto_front) >= 3  # Should have multiple solutions
+      # Should have multiple solutions
+      assert length(pareto_front) >= 3
       assert is_number(landscape.hypervolume)
       assert landscape.hypervolume > 0
 
@@ -152,15 +154,17 @@ defmodule Prismatic.EvoStats.IntegrationTest do
             sol_j = Enum.at(pareto_front, j)
 
             refute dominates?(sol_i.objectives, sol_j.objectives),
-              "Pareto front contains dominated solution"
+                   "Pareto front contains dominated solution"
           end
         end
       end
 
       # Verify objective coverage
-      objectives = Enum.flat_map(pareto_front, fn point ->
-        Map.keys(point.objectives)
-      end) |> Enum.uniq()
+      objectives =
+        Enum.flat_map(pareto_front, fn point ->
+          Map.keys(point.objectives)
+        end)
+        |> Enum.uniq()
 
       assert :accuracy in objectives
       assert :latency in objectives
@@ -169,12 +173,12 @@ defmodule Prismatic.EvoStats.IntegrationTest do
 
     test "Bayesian genetics with uncertainty quantification" do
       config = %{
-        @integration_config |
-        parameters: %{
-          search_depth: {:truncated_normal, %{mean: 5, std: 2, bounds: {1, 10}}},
-          confidence: {:beta, %{alpha: 2, beta: 1}}
-        },
-        options: Map.put(@integration_config.options, :uncertainty_quantification, true)
+        @integration_config
+        | parameters: %{
+            search_depth: {:truncated_normal, %{mean: 5, std: 2, bounds: {1, 10}}},
+            confidence: {:beta, %{alpha: 2, beta: 1}}
+          },
+          options: Map.put(@integration_config.options, :uncertainty_quantification, true)
       }
 
       assert {:ok, session_id} = EvoStats.start_evolution(config)
@@ -182,7 +186,8 @@ defmodule Prismatic.EvoStats.IntegrationTest do
       wait_for_evolution_progress(session_id, target_generation: 10)
 
       # Verify uncertainty quantification results
-      assert {:ok, landscape} = EvoStats.get_fitness_landscape(session_id, include_uncertainty: true)
+      assert {:ok, landscape} =
+               EvoStats.get_fitness_landscape(session_id, include_uncertainty: true)
 
       assert Map.has_key?(landscape, :confidence_intervals)
       assert Map.has_key?(landscape, :uncertainty_metrics)
@@ -208,8 +213,8 @@ defmodule Prismatic.EvoStats.IntegrationTest do
 
     test "AIAD-guided evolution with agent learning" do
       config = %{
-        @integration_config |
-        options: Map.put(@integration_config.options, :aiad_learning_enabled, true)
+        @integration_config
+        | options: Map.put(@integration_config.options, :aiad_learning_enabled, true)
       }
 
       assert {:ok, session_id} = EvoStats.start_evolution(config)
@@ -230,47 +235,53 @@ defmodule Prismatic.EvoStats.IntegrationTest do
       assert late_avg_confidence >= early_avg_confidence
 
       # Verify different agent types are active
-      agent_types = aiad_history
-      |> Enum.flat_map(fn rec -> Enum.map(rec.agents, & &1.agent) end)
-      |> Enum.uniq()
+      agent_types =
+        aiad_history
+        |> Enum.flat_map(fn rec -> Enum.map(rec.agents, & &1.agent) end)
+        |> Enum.uniq()
 
       assert :population_reviewer in agent_types
       assert :crossover_suggester in agent_types
       assert :stagnation_diagnostician in agent_types
 
       # Verify recommendations lead to improvements
-      fitness_improvements = aiad_history
-      |> Enum.map(& &1.fitness_improvement)
-      |> Enum.filter(&(&1 > 0))
+      fitness_improvements =
+        aiad_history
+        |> Enum.map(& &1.fitness_improvement)
+        |> Enum.filter(&(&1 > 0))
 
       assert length(fitness_improvements) > 0
     end
 
     test "distributed evolution coordination" do
       # Test distributed evolution across multiple coordinators
-      node_configs = Enum.map(1..3, fn node_id ->
-        %{@integration_config | node_id: node_id, distributed: true}
-      end)
+      node_configs =
+        Enum.map(1..3, fn node_id ->
+          %{@integration_config | node_id: node_id, distributed: true}
+        end)
 
       # Start evolution on multiple nodes
-      session_ids = Enum.map(node_configs, fn config ->
-        {:ok, session_id} = EvoStats.start_evolution(config)
-        session_id
-      end)
+      session_ids =
+        Enum.map(node_configs, fn config ->
+          {:ok, session_id} = EvoStats.start_evolution(config)
+          session_id
+        end)
 
       # Allow cross-node coordination
       Process.sleep(5000)
 
       # Verify coordination metrics
-      coordination_stats = Enum.map(session_ids, fn session_id ->
-        {:ok, stats} = EvoStats.get_coordination_stats(session_id)
-        stats
-      end)
+      coordination_stats =
+        Enum.map(session_ids, fn session_id ->
+          {:ok, stats} = EvoStats.get_coordination_stats(session_id)
+          stats
+        end)
 
       # Check that genetic material exchange occurred
-      total_exchanges = coordination_stats
-      |> Enum.map(& &1.genetic_exchanges)
-      |> Enum.sum()
+      total_exchanges =
+        coordination_stats
+        |> Enum.map(& &1.genetic_exchanges)
+        |> Enum.sum()
 
       assert total_exchanges > 0
 
@@ -278,7 +289,8 @@ defmodule Prismatic.EvoStats.IntegrationTest do
       consensus_levels = Enum.map(coordination_stats, & &1.consensus_level)
       avg_consensus = Enum.sum(consensus_levels) / length(consensus_levels)
 
-      assert avg_consensus > 0.5  # Should achieve reasonable consensus
+      # Should achieve reasonable consensus
+      assert avg_consensus > 0.5
 
       # Cleanup distributed sessions
       Enum.each(session_ids, &EvoStats.stop_evolution/1)
@@ -291,7 +303,8 @@ defmodule Prismatic.EvoStats.IntegrationTest do
       api_config = Map.drop(@integration_config, [:options])
 
       # POST /api/evo_stats/evolve
-      assert {:ok, %{"session_id" => session_id}} = simulate_api_post("/evo_stats/evolve", api_config)
+      assert {:ok, %{"session_id" => session_id}} =
+               simulate_api_post("/evo_stats/evolve", api_config)
 
       # GET /api/evo_stats/status/:session_id
       assert {:ok, status_response} = simulate_api_get("/evo_stats/status/#{session_id}")
@@ -316,10 +329,13 @@ defmodule Prismatic.EvoStats.IntegrationTest do
           "search_depth" => %{"type" => "normal", "mean" => 6, "std" => 1.5}
         }
       }
+
       assert {:ok, _} = simulate_api_put("/evo_stats/bayesian/#{session_id}", bayesian_update)
 
       # GET /api/evo_stats/convergence/:session_id
-      assert {:ok, convergence_response} = simulate_api_get("/evo_stats/convergence/#{session_id}")
+      assert {:ok, convergence_response} =
+               simulate_api_get("/evo_stats/convergence/#{session_id}")
+
       assert is_boolean(convergence_response["converged"])
 
       # GET /api/evo_stats/export/:session_id
@@ -337,7 +353,7 @@ defmodule Prismatic.EvoStats.IntegrationTest do
 
       # Invalid session ID
       assert {:error, %{"error" => "Evolution session not found"}} =
-        simulate_api_get("/evo_stats/status/invalid_session")
+               simulate_api_get("/evo_stats/status/invalid_session")
 
       # Invalid configuration
       invalid_config = %{"invalid_field" => "invalid_value"}
@@ -346,7 +362,7 @@ defmodule Prismatic.EvoStats.IntegrationTest do
 
       # Stop non-existent session
       assert {:error, %{"error" => "Evolution session not found"}} =
-        simulate_api_post("/evo_stats/stop/nonexistent", %{})
+               simulate_api_post("/evo_stats/stop/nonexistent", %{})
     end
   end
 
@@ -384,10 +400,10 @@ defmodule Prismatic.EvoStats.IntegrationTest do
     @tag :performance
     test "handles high-frequency evolution cycles" do
       config = %{
-        @integration_config |
-        generations: 100,
-        population_size: 100,
-        options: Map.put(@integration_config.options, :high_performance, true)
+        @integration_config
+        | generations: 100,
+          population_size: 100,
+          options: Map.put(@integration_config.options, :high_performance, true)
       }
 
       start_time = System.monotonic_time(:millisecond)
@@ -399,7 +415,8 @@ defmodule Prismatic.EvoStats.IntegrationTest do
       elapsed = System.monotonic_time(:millisecond) - start_time
 
       # Should complete 50 generations in reasonable time
-      assert elapsed < 60_000  # Less than 60 seconds
+      # Less than 60 seconds
+      assert elapsed < 60_000
 
       # Verify system responsiveness during high load
       assert {:ok, status} = EvoStats.get_status(session_id)
@@ -407,29 +424,33 @@ defmodule Prismatic.EvoStats.IntegrationTest do
 
       # Memory usage should be reasonable
       memory_usage = :erlang.memory(:total)
-      assert memory_usage < 1_000_000_000  # Less than 1GB
+      # Less than 1GB
+      assert memory_usage < 1_000_000_000
     end
 
     @tag :stress
     test "concurrent evolution sessions" do
       # Start multiple concurrent sessions
-      session_configs = Enum.map(1..5, fn i ->
-        %{@integration_config | session_id: "test_session_#{i}", generations: 20}
-      end)
+      session_configs =
+        Enum.map(1..5, fn i ->
+          %{@integration_config | session_id: "test_session_#{i}", generations: 20}
+        end)
 
-      session_ids = Enum.map(session_configs, fn config ->
-        {:ok, session_id} = EvoStats.start_evolution(config)
-        session_id
-      end)
+      session_ids =
+        Enum.map(session_configs, fn config ->
+          {:ok, session_id} = EvoStats.start_evolution(config)
+          session_id
+        end)
 
       # Allow concurrent evolution
       Process.sleep(10_000)
 
       # Verify all sessions are progressing
-      session_statuses = Enum.map(session_ids, fn session_id ->
-        {:ok, status} = EvoStats.get_status(session_id)
-        {session_id, status}
-      end)
+      session_statuses =
+        Enum.map(session_ids, fn session_id ->
+          {:ok, status} = EvoStats.get_status(session_id)
+          {session_id, status}
+        end)
 
       Enum.each(session_statuses, fn {session_id, status} ->
         assert status.generation > 5, "Session #{session_id} not progressing"
@@ -480,7 +501,8 @@ defmodule Prismatic.EvoStats.IntegrationTest do
   end
 
   defp collect_aiad_loop(session_id, history, max_count, count) do
-    Process.sleep(1000)  # Wait for evolution step
+    # Wait for evolution step
+    Process.sleep(1000)
 
     case EvoStats.get_aiad_recommendations(session_id) do
       {:ok, recommendations} ->
@@ -489,6 +511,7 @@ defmodule Prismatic.EvoStats.IntegrationTest do
           agents: recommendations.agents,
           fitness_improvement: recommendations.fitness_improvement || 0
         }
+
         collect_aiad_loop(session_id, [entry | history], max_count, count + 1)
 
       {:error, _} ->
@@ -497,9 +520,10 @@ defmodule Prismatic.EvoStats.IntegrationTest do
   end
 
   defp calculate_avg_confidence(recommendations) do
-    confidences = Enum.flat_map(recommendations, fn rec ->
-      Enum.map(rec.agents, & &1.confidence)
-    end)
+    confidences =
+      Enum.flat_map(recommendations, fn rec ->
+        Enum.map(rec.agents, & &1.confidence)
+      end)
 
     if length(confidences) > 0 do
       Enum.sum(confidences) / length(confidences)
@@ -522,24 +546,28 @@ defmodule Prismatic.EvoStats.IntegrationTest do
         update = %{event: event, data: data, timestamp: System.system_time(:millisecond)}
         collect_updates_loop([update | updates], remaining - 1)
     after
-      2000 -> Enum.reverse(updates)  # Timeout after 2 seconds
+      # Timeout after 2 seconds
+      2000 -> Enum.reverse(updates)
     end
   end
 
   defp dominates?(objectives_a, objectives_b) do
     keys = Map.keys(objectives_a)
 
-    all_better_or_equal = Enum.all?(keys, fn key ->
-      val_a = Map.get(objectives_a, key, :infinity)
-      val_b = Map.get(objectives_b, key, :infinity)
-      val_a <= val_b  # Assuming minimization
-    end)
+    all_better_or_equal =
+      Enum.all?(keys, fn key ->
+        val_a = Map.get(objectives_a, key, :infinity)
+        val_b = Map.get(objectives_b, key, :infinity)
+        # Assuming minimization
+        val_a <= val_b
+      end)
 
-    at_least_one_strictly_better = Enum.any?(keys, fn key ->
-      val_a = Map.get(objectives_a, key, :infinity)
-      val_b = Map.get(objectives_b, key, :infinity)
-      val_a < val_b
-    end)
+    at_least_one_strictly_better =
+      Enum.any?(keys, fn key ->
+        val_a = Map.get(objectives_a, key, :infinity)
+        val_b = Map.get(objectives_b, key, :infinity)
+        val_a < val_b
+      end)
 
     all_better_or_equal and at_least_one_strictly_better
   end
@@ -565,39 +593,44 @@ defmodule Prismatic.EvoStats.IntegrationTest do
   defp simulate_api_get(path) do
     case path do
       "/evo_stats/status/" <> _session_id ->
-        {:ok, %{
-          "status" => "running",
-          "generation" => 5,
-          "best_fitness" => 85.5,
-          "diversity" => 0.7
-        }}
+        {:ok,
+         %{
+           "status" => "running",
+           "generation" => 5,
+           "best_fitness" => 85.5,
+           "diversity" => 0.7
+         }}
 
       "/evo_stats/landscape/" <> _session_id ->
-        {:ok, %{
-          "evaluated_points" => 150,
-          "pareto_front" => [%{"objectives" => %{"accuracy" => 0.8, "latency" => 120}}],
-          "hypervolume" => 0.65
-        }}
+        {:ok,
+         %{
+           "evaluated_points" => 150,
+           "pareto_front" => [%{"objectives" => %{"accuracy" => 0.8, "latency" => 120}}],
+           "hypervolume" => 0.65
+         }}
 
       "/evo_stats/population/" <> _session_id ->
-        {:ok, %{
-          "generation" => 5,
-          "size" => 30,
-          "individuals" => []
-        }}
+        {:ok,
+         %{
+           "generation" => 5,
+           "size" => 30,
+           "individuals" => []
+         }}
 
       "/evo_stats/convergence/" <> _session_id ->
-        {:ok, %{
-          "converged" => false,
-          "geweke_test" => %{"z_score" => 1.2, "p_value" => 0.23},
-          "effective_sample_size" => 450
-        }}
+        {:ok,
+         %{
+           "converged" => false,
+           "geweke_test" => %{"z_score" => 1.2, "p_value" => 0.23},
+           "effective_sample_size" => 450
+         }}
 
       "/evo_stats/export/" <> session_id ->
-        {:ok, %{
-          "session_id" => session_id,
-          "results" => %{"best_fitness" => 85.5}
-        }}
+        {:ok,
+         %{
+           "session_id" => session_id,
+           "results" => %{"best_fitness" => 85.5}
+         }}
 
       _ ->
         {:error, %{"error" => "Evolution session not found"}}

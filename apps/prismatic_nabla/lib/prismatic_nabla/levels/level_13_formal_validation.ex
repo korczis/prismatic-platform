@@ -257,7 +257,9 @@ defmodule PrismaticNabla.Levels.FormalValidation do
     source_counts = beliefs_by_source |> Map.values() |> Enum.map(&length/1)
 
     max_source_reliance =
-      if Enum.empty?(source_counts), do: 0.0, else: Enum.max(source_counts) / max(1, length(beliefs))
+      if Enum.empty?(source_counts),
+        do: 0.0,
+        else: Enum.max(source_counts) / max(1, length(beliefs))
 
     independent_ratio = 1.0 - max_source_reliance
 
@@ -388,7 +390,10 @@ defmodule PrismaticNabla.Levels.FormalValidation do
   defp extract_beliefs(_), do: []
 
   defp extract_identity_model(%{identity_model: model}), do: model
-  defp extract_identity_model(%{dependency_outputs: %{9 => output}}), do: Map.get(output, :identity_model)
+
+  defp extract_identity_model(%{dependency_outputs: %{9 => output}}),
+    do: Map.get(output, :identity_model)
+
   defp extract_identity_model(_), do: nil
 
   defp extract_philosophical_output(%{dependency_outputs: %{12 => output}}), do: output
@@ -396,7 +401,10 @@ defmodule PrismaticNabla.Levels.FormalValidation do
   defp extract_philosophical_output(_), do: %{}
 
   defp extract_contradictions(%{contradictions: c}) when is_list(c), do: c
-  defp extract_contradictions(%{dependency_outputs: %{4 => output}}), do: Map.get(output, :contradictions, [])
+
+  defp extract_contradictions(%{dependency_outputs: %{4 => output}}),
+    do: Map.get(output, :contradictions, [])
+
   defp extract_contradictions(_), do: []
 
   defp build_validation_context(beliefs, identity_model, contradictions) do
@@ -469,7 +477,8 @@ defmodule PrismaticNabla.Levels.FormalValidation do
     |> Enum.filter(fn [earlier, later] ->
       case {Map.get(earlier, :timestamp), Map.get(later, :timestamp)} do
         {%DateTime{} = t1, %DateTime{} = t2} ->
-          DateTime.diff(t2, t1, :second) > 86400  # More than 1 day gap
+          # More than 1 day gap
+          DateTime.diff(t2, t1, :second) > 86400
 
         _ ->
           false
@@ -577,39 +586,49 @@ defmodule PrismaticNabla.Levels.FormalValidation do
     |> Enum.flat_map(fn violation ->
       case violation.invariant do
         :belief_consistency ->
-          [%{
-            priority: violation.severity,
-            action: "Review and resolve contradictory beliefs at Level 7 (Paradox Mapping)",
-            invariant: :belief_consistency
-          }]
+          [
+            %{
+              priority: violation.severity,
+              action: "Review and resolve contradictory beliefs at Level 7 (Paradox Mapping)",
+              invariant: :belief_consistency
+            }
+          ]
 
         :identity_coherence ->
-          [%{
-            priority: violation.severity,
-            action: "Strengthen identity model coherence at Level 9 (Self Modeling)",
-            invariant: :identity_coherence
-          }]
+          [
+            %{
+              priority: violation.severity,
+              action: "Strengthen identity model coherence at Level 9 (Self Modeling)",
+              invariant: :identity_coherence
+            }
+          ]
 
         :temporal_continuity ->
-          [%{
-            priority: violation.severity,
-            action: "Validate temporal ordering of beliefs and resolve causal gaps",
-            invariant: :temporal_continuity
-          }]
+          [
+            %{
+              priority: violation.severity,
+              action: "Validate temporal ordering of beliefs and resolve causal gaps",
+              invariant: :temporal_continuity
+            }
+          ]
 
         :source_independence ->
-          [%{
-            priority: violation.severity,
-            action: "Diversify information sources to reduce correlation",
-            invariant: :source_independence
-          }]
+          [
+            %{
+              priority: violation.severity,
+              action: "Diversify information sources to reduce correlation",
+              invariant: :source_independence
+            }
+          ]
 
         :provenance_validity ->
-          [%{
-            priority: violation.severity,
-            action: "Ensure all beliefs have valid provenance chains",
-            invariant: :provenance_validity
-          }]
+          [
+            %{
+              priority: violation.severity,
+              action: "Ensure all beliefs have valid provenance chains",
+              invariant: :provenance_validity
+            }
+          ]
       end
     end)
   end

@@ -232,7 +232,10 @@ defmodule Mix.Tasks.EvoStats.Evolve do
     demo = Keyword.get(opts, :demo, false)
 
     unless demo do
-      Mix.shell().error("Error: --demo flag required for now (custom functions not yet supported)")
+      Mix.shell().error(
+        "Error: --demo flag required for now (custom functions not yet supported)"
+      )
+
       exit({:shutdown, 1})
     end
 

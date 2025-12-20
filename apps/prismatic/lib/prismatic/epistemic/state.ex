@@ -25,14 +25,14 @@ defmodule Prismatic.Epistemic.State do
   @type reason :: String.t()
 
   @type t :: %__MODULE__{
-    state: state(),
-    reason: reason() | nil,
-    provenance: map() | nil,
-    evidence: list() | nil,
-    violations: list() | nil,
-    timestamp: DateTime.t(),
-    confidence: float() | nil
-  }
+          state: state(),
+          reason: reason() | nil,
+          provenance: map() | nil,
+          evidence: list() | nil,
+          violations: list() | nil,
+          timestamp: DateTime.t(),
+          confidence: float() | nil
+        }
 
   @enforce_keys [:state, :timestamp]
   defstruct [
@@ -55,7 +55,8 @@ defmodule Prismatic.Epistemic.State do
   Create new epistemic state with timestamp.
   """
   @spec new(state(), keyword()) :: t()
-  def new(state, opts \\ []) when state in [:unknown, :hypothesis, :supported, :contested, :compromised, :invalid] do
+  def new(state, opts \\ [])
+      when state in [:unknown, :hypothesis, :supported, :contested, :compromised, :invalid] do
     %__MODULE__{
       state: state,
       reason: Keyword.get(opts, :reason),
@@ -77,11 +78,12 @@ defmodule Prismatic.Epistemic.State do
       when to_state in [:unknown, :hypothesis, :supported, :contested, :compromised, :invalid] do
     if valid_transition?(from_state, to_state) do
       new_state = %__MODULE__{
-        current |
-        state: to_state,
-        reason: reason,
-        timestamp: DateTime.utc_now()
+        current
+        | state: to_state,
+          reason: reason,
+          timestamp: DateTime.utc_now()
       }
+
       {:ok, new_state}
     else
       {:error, {:invalid_transition, from_state, to_state}}
@@ -98,12 +100,15 @@ defmodule Prismatic.Epistemic.State do
   def from_verdict(decision, confidence) do
     case {decision, confidence} do
       {:accept, conf} when conf > 0.85 -> :supported
-      {:accept, conf} when conf > 0.65 -> :hypothesis  # Conservative
+      # Conservative
+      {:accept, conf} when conf > 0.65 -> :hypothesis
       {:reject, _} -> :invalid
       {:undecidable, _} -> :unknown
       {:escalate, _} -> :contested
-      {_, conf} when conf < 0.3 -> :unknown  # Low confidence = unknown
-      _ -> :hypothesis  # Default to hypothesis, not supported
+      # Low confidence = unknown
+      {_, conf} when conf < 0.3 -> :unknown
+      # Default to hypothesis, not supported
+      _ -> :hypothesis
     end
   end
 
@@ -120,12 +125,22 @@ defmodule Prismatic.Epistemic.State do
 
   # Private: Validate state transitions
   @spec valid_transition?(state(), state()) :: boolean()
-  defp valid_transition?(:unknown, to_state) when to_state in [:hypothesis, :supported, :invalid], do: true
-  defp valid_transition?(:hypothesis, to_state) when to_state in [:supported, :contested, :compromised, :invalid], do: true
-  defp valid_transition?(:supported, to_state) when to_state in [:contested, :compromised, :invalid], do: true
-  defp valid_transition?(:contested, to_state) when to_state in [:supported, :compromised, :invalid], do: true
+  defp valid_transition?(:unknown, to_state) when to_state in [:hypothesis, :supported, :invalid],
+    do: true
+
+  defp valid_transition?(:hypothesis, to_state)
+       when to_state in [:supported, :contested, :compromised, :invalid], do: true
+
+  defp valid_transition?(:supported, to_state)
+       when to_state in [:contested, :compromised, :invalid], do: true
+
+  defp valid_transition?(:contested, to_state)
+       when to_state in [:supported, :compromised, :invalid], do: true
+
   defp valid_transition?(:compromised, to_state) when to_state in [:invalid], do: true
-  defp valid_transition?(:invalid, _to_state), do: false  # Terminal state
-  defp valid_transition?(same, same), do: true  # Self-transition always allowed
+  # Terminal state
+  defp valid_transition?(:invalid, _to_state), do: false
+  # Self-transition always allowed
+  defp valid_transition?(same, same), do: true
   defp valid_transition?(_, _), do: false
 end

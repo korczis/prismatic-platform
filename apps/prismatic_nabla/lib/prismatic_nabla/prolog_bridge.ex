@@ -586,30 +586,33 @@ defmodule PrismaticNabla.PrologBridge do
 
     content_atom = content_to_prolog(content)
 
-    {:compound, :nabla_belief, [
-      {:atom, safe_atom(id)},
-      {:atom, type},
-      content_atom,
-      {:number, Float.round(confidence, 3)}
-    ]}
+    {:compound, :nabla_belief,
+     [
+       {:atom, safe_atom(id)},
+       {:atom, type},
+       content_atom,
+       {:number, Float.round(confidence, 3)}
+     ]}
   end
 
   defp build_contradiction_fact(belief_a_id, belief_b_id, severity) do
-    {:compound, :nabla_contradiction, [
-      {:atom, safe_atom(belief_a_id)},
-      {:atom, safe_atom(belief_b_id)},
-      {:atom, severity}
-    ]}
+    {:compound, :nabla_contradiction,
+     [
+       {:atom, safe_atom(belief_a_id)},
+       {:atom, safe_atom(belief_b_id)},
+       {:atom, severity}
+     ]}
   end
 
   defp build_paradox_fact(paradox_id, paradox_type, involved_beliefs) do
     beliefs_list = Enum.map(involved_beliefs, &{:atom, safe_atom(&1)})
 
-    {:compound, :nabla_paradox, [
-      {:atom, safe_atom(paradox_id)},
-      {:atom, paradox_type},
-      {:list, beliefs_list}
-    ]}
+    {:compound, :nabla_paradox,
+     [
+       {:atom, safe_atom(paradox_id)},
+       {:atom, paradox_type},
+       {:list, beliefs_list}
+     ]}
   end
 
   defp assert_prolog_fact(bridge, fact) do
@@ -663,26 +666,29 @@ defmodule PrismaticNabla.PrologBridge do
   end
 
   defp build_contradiction_query do
-    {:compound, :nabla_contradiction, [
-      {:var, "BeliefA"},
-      {:var, "BeliefB"},
-      {:var, "Severity"}
-    ]}
+    {:compound, :nabla_contradiction,
+     [
+       {:var, "BeliefA"},
+       {:var, "BeliefB"},
+       {:var, "Severity"}
+     ]}
   end
 
   defp build_support_query(hypothesis) do
-    {:compound, :supports_hypothesis, [
-      {:var, "BeliefId"},
-      {:atom, safe_atom(hypothesis)}
-    ]}
+    {:compound, :supports_hypothesis,
+     [
+       {:var, "BeliefId"},
+       {:atom, safe_atom(hypothesis)}
+     ]}
   end
 
   defp build_inference_export_query do
-    {:compound, :inferred_conclusion, [
-      {:var, "Conclusion"},
-      {:var, "SupportingFacts"},
-      {:var, "Confidence"}
-    ]}
+    {:compound, :inferred_conclusion,
+     [
+       {:var, "Conclusion"},
+       {:var, "SupportingFacts"},
+       {:var, "Confidence"}
+     ]}
   end
 
   defp parse_goal(goal) when is_binary(goal) do
@@ -720,17 +726,19 @@ defmodule PrismaticNabla.PrologBridge do
     [
       # Rule: Derive hypothesis support from belief confidence
       {
-        {:compound, :supports_hypothesis, [
-          {:var, "BeliefId"},
-          {:var, "HypothesisId"}
-        ]},
+        {:compound, :supports_hypothesis,
+         [
+           {:var, "BeliefId"},
+           {:var, "HypothesisId"}
+         ]},
         [
-          {:compound, :nabla_belief, [
-            {:var, "BeliefId"},
-            {:var, "_Type"},
-            {:var, "Content"},
-            {:var, "Confidence"}
-          ]},
+          {:compound, :nabla_belief,
+           [
+             {:var, "BeliefId"},
+             {:var, "_Type"},
+             {:var, "Content"},
+             {:var, "Confidence"}
+           ]},
           {:compound, :relevant_to, [{:var, "Content"}, {:var, "HypothesisId"}]},
           {:compound, :>, [{:var, "Confidence"}, {:number, 0.5}]}
         ]
@@ -738,23 +746,26 @@ defmodule PrismaticNabla.PrologBridge do
 
       # Rule: Detect logical inconsistency
       {
-        {:compound, :logical_inconsistency, [
-          {:var, "BeliefA"},
-          {:var, "BeliefB"}
-        ]},
+        {:compound, :logical_inconsistency,
+         [
+           {:var, "BeliefA"},
+           {:var, "BeliefB"}
+         ]},
         [
-          {:compound, :nabla_belief, [
-            {:var, "BeliefA"},
-            {:var, "_TypeA"},
-            {:var, "ContentA"},
-            {:var, "_ConfA"}
-          ]},
-          {:compound, :nabla_belief, [
-            {:var, "BeliefB"},
-            {:var, "_TypeB"},
-            {:var, "ContentB"},
-            {:var, "_ConfB"}
-          ]},
+          {:compound, :nabla_belief,
+           [
+             {:var, "BeliefA"},
+             {:var, "_TypeA"},
+             {:var, "ContentA"},
+             {:var, "_ConfA"}
+           ]},
+          {:compound, :nabla_belief,
+           [
+             {:var, "BeliefB"},
+             {:var, "_TypeB"},
+             {:var, "ContentB"},
+             {:var, "_ConfB"}
+           ]},
           {:compound, :not_equal, [{:var, "BeliefA"}, {:var, "BeliefB"}]},
           {:compound, :contradicts, [{:var, "ContentA"}, {:var, "ContentB"}]}
         ]
@@ -762,18 +773,20 @@ defmodule PrismaticNabla.PrologBridge do
 
       # Rule: Generate inference from related beliefs
       {
-        {:compound, :inferred_conclusion, [
-          {:var, "Conclusion"},
-          {:var, "SupportingFacts"},
-          {:var, "Confidence"}
-        ]},
+        {:compound, :inferred_conclusion,
+         [
+           {:var, "Conclusion"},
+           {:var, "SupportingFacts"},
+           {:var, "Confidence"}
+         ]},
         [
-          {:compound, :nabla_belief, [
-            {:var, "FactId"},
-            {:atom, :fact},
-            {:var, "FactContent"},
-            {:var, "FactConf"}
-          ]},
+          {:compound, :nabla_belief,
+           [
+             {:var, "FactId"},
+             {:atom, :fact},
+             {:var, "FactContent"},
+             {:var, "FactConf"}
+           ]},
           {:compound, :implies, [{:var, "FactContent"}, {:var, "Conclusion"}]},
           {:compound, :collect_facts, [{:var, "Conclusion"}, {:var, "SupportingFacts"}]},
           {:compound, :aggregate_confidence, [{:var, "SupportingFacts"}, {:var, "Confidence"}]}
@@ -782,16 +795,18 @@ defmodule PrismaticNabla.PrologBridge do
 
       # Rule: Identify belief requiring revision
       {
-        {:compound, :needs_revision, [
-          {:var, "BeliefId"},
-          {:var, "Reason"}
-        ]},
+        {:compound, :needs_revision,
+         [
+           {:var, "BeliefId"},
+           {:var, "Reason"}
+         ]},
         [
-          {:compound, :nabla_contradiction, [
-            {:var, "BeliefId"},
-            {:var, "_OtherId"},
-            {:atom, :high}
-          ]},
+          {:compound, :nabla_contradiction,
+           [
+             {:var, "BeliefId"},
+             {:var, "_OtherId"},
+             {:atom, :high}
+           ]},
           {:compound, :=, [{:var, "Reason"}, {:atom, :high_severity_contradiction}]}
         ]
       }
@@ -837,7 +852,10 @@ defmodule PrismaticNabla.PrologBridge do
 
   defp generate_inference_belief_id(solution) do
     content = Map.get(solution, "Conclusion", "")
-    hash = :crypto.hash(:md5, inspect(content)) |> Base.encode16(case: :lower) |> binary_part(0, 8)
+
+    hash =
+      :crypto.hash(:md5, inspect(content)) |> Base.encode16(case: :lower) |> binary_part(0, 8)
+
     "prolog_inference_#{hash}"
   end
 end

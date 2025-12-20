@@ -197,7 +197,8 @@ defmodule PrismaticNabla.FailureHandler do
       iex> response.context.violated_axiom
       :signal_plurality
   """
-  @spec handle(failure_type(), map()) :: {:ok, failure_response()} | {:error, :unknown_failure_type}
+  @spec handle(failure_type(), map()) ::
+          {:ok, failure_response()} | {:error, :unknown_failure_type}
   def handle(failure_type, context \\ %{})
 
   def handle(failure_type, context) when failure_type in @failure_types do

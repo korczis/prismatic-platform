@@ -519,7 +519,11 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
   end
 
   @impl true
-  def handle_call({:propose_parameter_change, parameter, old_value, new_value, evidence}, _from, state) do
+  def handle_call(
+        {:propose_parameter_change, parameter, old_value, new_value, evidence},
+        _from,
+        state
+      ) do
     proposal = create_proposal(state.instance_id, parameter, old_value, new_value, evidence)
 
     # Store proposal
@@ -631,7 +635,8 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
         state.pheromone_trails
       end
 
-    {:noreply, %{state | local_genetics: new_local_genetics, pheromone_trails: new_pheromone_trails}}
+    {:noreply,
+     %{state | local_genetics: new_local_genetics, pheromone_trails: new_pheromone_trails}}
   end
 
   @impl true
@@ -776,7 +781,10 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
         # Apply mutation
         mutated_config = apply_mutation(child_config, state.config.immigration_rate)
 
-        new_metrics = %{state.metrics | crossovers_performed: state.metrics.crossovers_performed + 1}
+        new_metrics = %{
+          state.metrics
+          | crossovers_performed: state.metrics.crossovers_performed + 1
+        }
 
         {:ok, mutated_config, %{state | metrics: new_metrics}}
     end
@@ -1004,7 +1012,8 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
     {active, completed} =
       state.consensus_state.active_proposals
       |> Enum.reduce({%{}, state.consensus_state.completed_proposals}, fn {id, proposal},
-                                                                          {active_acc, completed_acc} ->
+                                                                          {active_acc,
+                                                                           completed_acc} ->
         cond do
           # Expired
           DateTime.compare(now, proposal.expires_at) == :gt ->
@@ -1032,7 +1041,14 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
         end
       end)
 
-    %{state | consensus_state: %{state.consensus_state | active_proposals: active, completed_proposals: completed}}
+    %{
+      state
+      | consensus_state: %{
+          state.consensus_state
+          | active_proposals: active,
+            completed_proposals: completed
+        }
+    }
   end
 
   defp apply_consensus_decision(proposal) do

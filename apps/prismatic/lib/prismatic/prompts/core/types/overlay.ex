@@ -54,7 +54,7 @@ defmodule Prismatic.Prompts.Core.Types.Overlay do
       end
 
     errors =
-      if map_size(overlay.modifications || %{}) == 0 do
+      if (overlay.modifications || %{}) == %{} do
         ["Modifications cannot be empty" | errors]
       else
         errors

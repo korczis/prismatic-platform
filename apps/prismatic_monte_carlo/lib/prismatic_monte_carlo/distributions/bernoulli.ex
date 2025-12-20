@@ -67,7 +67,6 @@ defmodule PrismaticMonteCarlo.Distributions.Bernoulli do
 
   use PrismaticMonteCarlo.Distributions.Base
 
-
   @typedoc "Bernoulli distribution struct"
   @type t :: %__MODULE__{p: float()}
 
@@ -325,6 +324,7 @@ defmodule PrismaticMonteCarlo.Distributions.Bernoulli do
   @impl true
   @spec skewness(t()) :: float()
   def skewness(%__MODULE__{p: p}) when p == 0 or p == 1, do: :infinity
+
   def skewness(%__MODULE__{p: p}) do
     (1.0 - 2.0 * p) / :math.sqrt(p * (1.0 - p))
   end
@@ -349,6 +349,7 @@ defmodule PrismaticMonteCarlo.Distributions.Bernoulli do
   @impl true
   @spec kurtosis(t()) :: float()
   def kurtosis(%__MODULE__{p: p}) when p == 0 or p == 1, do: :infinity
+
   def kurtosis(%__MODULE__{p: p}) do
     q = 1.0 - p
     (1.0 - 6.0 * p * q) / (p * q)
@@ -407,6 +408,7 @@ defmodule PrismaticMonteCarlo.Distributions.Bernoulli do
   @impl true
   @spec entropy(t()) :: float()
   def entropy(%__MODULE__{p: p}) when p == 0 or p == 1, do: 0.0
+
   def entropy(%__MODULE__{p: p}) do
     q = 1.0 - p
     -p * :math.log(p) - q * :math.log(q)

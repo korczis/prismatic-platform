@@ -19,7 +19,10 @@ defmodule PrismaticWeb.HawkeyeLandingLive do
     {:ok,
      socket
      |> assign(:page_title, "HAWKEYE - Privacy-First B2B Visitor Intelligence")
-     |> assign(:meta_description, "Understand company intent and decision-maker signals without forms, dark patterns, or black-box identification.")}
+     |> assign(
+       :meta_description,
+       "Understand company intent and decision-maker signals without forms, dark patterns, or black-box identification."
+     )}
   end
 
   @impl true

@@ -189,7 +189,8 @@ defmodule PrismaticMonteCarlo.NablaIntegration do
          aggregate: %{
            mean_confidence: aggregate_stats.mean,
            confidence_variance: aggregate_stats.variance,
-           total_entropy: Enum.sum(Enum.map(belief_uncertainties, fn {_, u} -> u.entropy_estimate end))
+           total_entropy:
+             Enum.sum(Enum.map(belief_uncertainties, fn {_, u} -> u.entropy_estimate end))
          },
          iterations: iterations
        },
@@ -844,7 +845,10 @@ defmodule PrismaticMonteCarlo.NablaIntegration do
         ["Fast convergence achieved at depth #{depth}"]
 
       converged ->
-        ["Convergence achieved but required #{depth} iterations", "Consider simplifying recursive structure"]
+        [
+          "Convergence achieved but required #{depth} iterations",
+          "Consider simplifying recursive structure"
+        ]
 
       true ->
         [

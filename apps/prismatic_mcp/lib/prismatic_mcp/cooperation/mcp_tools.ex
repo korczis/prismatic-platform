@@ -87,15 +87,16 @@ defmodule PrismaticMcp.Cooperation.MCPTools do
     envelope_type_str = Map.get(args, "envelope_type")
 
     # Convert string to atom safely
-    envelope_type = case envelope_type_str do
-      "goal" -> :goal
-      "plan" -> :plan
-      "act" -> :act
-      "result" -> :result
-      "checkpoint" -> :checkpoint
-      "escalation" -> :escalation
-      _ -> {:error, :invalid_envelope_type}
-    end
+    envelope_type =
+      case envelope_type_str do
+        "goal" -> :goal
+        "plan" -> :plan
+        "act" -> :act
+        "result" -> :result
+        "checkpoint" -> :checkpoint
+        "escalation" -> :escalation
+        _ -> {:error, :invalid_envelope_type}
+      end
 
     case envelope_type do
       {:error, reason} ->

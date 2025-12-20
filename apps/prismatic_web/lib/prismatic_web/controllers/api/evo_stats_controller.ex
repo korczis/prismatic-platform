@@ -227,15 +227,16 @@ defmodule PrismaticWeb.API.EvoStatsController do
         |> put_status(:ok)
         |> json(%{
           session_id: session_id,
-          agents: Enum.map(recommendations.agents, fn {agent_type, recommendation} ->
-            %{
-              agent: agent_type,
-              recommendation: recommendation.suggestion,
-              confidence: recommendation.confidence,
-              evidence: recommendation.evidence,
-              performance_score: recommendation.performance_score
-            }
-          end),
+          agents:
+            Enum.map(recommendations.agents, fn {agent_type, recommendation} ->
+              %{
+                agent: agent_type,
+                recommendation: recommendation.suggestion,
+                confidence: recommendation.confidence,
+                evidence: recommendation.evidence,
+                performance_score: recommendation.performance_score
+              }
+            end),
           summary: recommendations.summary,
           performance_metrics: recommendations.performance_metrics
         })
@@ -392,10 +393,9 @@ defmodule PrismaticWeb.API.EvoStatsController do
   end
 
   defp parse_parameters(parameters_map) when is_map(parameters_map) do
-    Enum.map(parameters_map, fn {name, config} ->
+    Map.new(parameters_map, fn {name, config} ->
       {String.to_atom(name), parse_parameter_config(config)}
     end)
-    |> Map.new()
   end
 
   defp parse_parameter_config(%{"type" => "uniform", "min" => min, "max" => max}) do
@@ -428,10 +428,9 @@ defmodule PrismaticWeb.API.EvoStatsController do
   end
 
   defp parse_distributions(distributions_map) when is_map(distributions_map) do
-    Enum.map(distributions_map, fn {name, config} ->
+    Map.new(distributions_map, fn {name, config} ->
       {String.to_atom(name), parse_distribution_config(config)}
     end)
-    |> Map.new()
   end
 
   defp parse_distribution_config(%{"type" => "truncated_normal", "mean" => mean, "std" => std, "bounds" => [min, max]}) do

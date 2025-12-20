@@ -254,7 +254,9 @@ defmodule PrismaticNabla.Levels.RawPerception do
   Returns a description of what this level does.
   """
   @spec description() :: String.t()
-  def description, do: "Subsymbolic input processing - the foundational layer that processes sensory data before semantic encoding"
+  def description,
+    do:
+      "Subsymbolic input processing - the foundational layer that processes sensory data before semantic encoding"
 
   @impl PrismaticNabla.Levels.LevelBehaviour
   @doc """
@@ -271,9 +273,12 @@ defmodule PrismaticNabla.Levels.RawPerception do
   defp image_binary?(data) when is_binary(data) do
     # Check for common image magic bytes
     case data do
-      <<0xFF, 0xD8, 0xFF, _rest::binary>> -> true  # JPEG
-      <<0x89, 0x50, 0x4E, 0x47, _rest::binary>> -> true  # PNG
-      <<0x47, 0x49, 0x46, _rest::binary>> -> true  # GIF
+      # JPEG
+      <<0xFF, 0xD8, 0xFF, _rest::binary>> -> true
+      # PNG
+      <<0x89, 0x50, 0x4E, 0x47, _rest::binary>> -> true
+      # GIF
+      <<0x47, 0x49, 0x46, _rest::binary>> -> true
       _ -> false
     end
   end
@@ -281,9 +286,12 @@ defmodule PrismaticNabla.Levels.RawPerception do
   defp audio_binary?(data) when is_binary(data) do
     # Check for common audio magic bytes
     case data do
-      <<"RIFF", _rest::binary>> -> true  # WAV
-      <<0xFF, 0xFB, _rest::binary>> -> true  # MP3
-      <<"ID3", _rest::binary>> -> true  # MP3 with ID3
+      # WAV
+      <<"RIFF", _rest::binary>> -> true
+      # MP3
+      <<0xFF, 0xFB, _rest::binary>> -> true
+      # MP3 with ID3
+      <<"ID3", _rest::binary>> -> true
       _ -> false
     end
   end
@@ -416,15 +424,14 @@ defmodule PrismaticNabla.Levels.RawPerception do
   end
 
   defp calculate_depth(map, depth \\ 0)
+
+  defp calculate_depth(map, depth) when is_map(map) and map == %{}, do: depth
+
   defp calculate_depth(map, depth) when is_map(map) do
-    if map_size(map) == 0 do
-      depth
-    else
-      map
-      |> Map.values()
-      |> Enum.map(&calculate_depth(&1, depth + 1))
-      |> Enum.max()
-    end
+    map
+    |> Map.values()
+    |> Enum.map(&calculate_depth(&1, depth + 1))
+    |> Enum.max()
   end
 
   defp calculate_depth(_, depth), do: depth

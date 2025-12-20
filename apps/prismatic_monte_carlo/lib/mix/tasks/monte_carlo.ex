@@ -166,7 +166,8 @@ defmodule Mix.Tasks.MonteCarlo do
 
     start_time = System.monotonic_time(:millisecond)
 
-    {:ok, result} = MonteCarlo.simulate(portfolio_sim, %{}, iterations: iterations, parallel: true)
+    {:ok, result} =
+      MonteCarlo.simulate(portfolio_sim, %{}, iterations: iterations, parallel: true)
 
     var = MonteCarlo.value_at_risk(result.samples, var_level)
     cvar = MonteCarlo.expected_shortfall(result.samples, cvar_level)
@@ -263,6 +264,7 @@ defmodule Mix.Tasks.MonteCarlo do
           results:
             Enum.map(results, fn r ->
               percentiles = Map.get(r.statistics, :percentiles, %{})
+
               %{
                 value: r.param_value,
                 mean: Map.get(r.statistics, :mean),
@@ -279,10 +281,15 @@ defmodule Mix.Tasks.MonteCarlo do
         Mix.shell().info("RESULTS (Duration: #{duration}ms)")
         print_divider()
 
-        header = String.pad_trailing(param, 12) <> " │ " <>
-                 String.pad_trailing("Mean", 10) <> " │ " <>
-                 String.pad_trailing("Std Dev", 10) <> " │ " <>
-                 "VaR 95%"
+        header =
+          String.pad_trailing(param, 12) <>
+            " │ " <>
+            String.pad_trailing("Mean", 10) <>
+            " │ " <>
+            String.pad_trailing("Std Dev", 10) <>
+            " │ " <>
+            "VaR 95%"
+
         Mix.shell().info(header)
 
         Mix.shell().info(String.duplicate("─", 60))
@@ -290,10 +297,16 @@ defmodule Mix.Tasks.MonteCarlo do
         Enum.each(results, fn r ->
           stats = r.statistics
           percentiles = Map.get(stats, :percentiles, %{})
-          row = String.pad_trailing("#{r.param_value}", 12) <> " │ " <>
-                String.pad_trailing(format_percent(Map.get(stats, :mean)), 10) <> " │ " <>
-                String.pad_trailing(format_percent(Map.get(stats, :std_dev)), 10) <> " │ " <>
-                format_percent(Map.get(percentiles, 5))
+
+          row =
+            String.pad_trailing("#{r.param_value}", 12) <>
+              " │ " <>
+              String.pad_trailing(format_percent(Map.get(stats, :mean)), 10) <>
+              " │ " <>
+              String.pad_trailing(format_percent(Map.get(stats, :std_dev)), 10) <>
+              " │ " <>
+              format_percent(Map.get(percentiles, 5))
+
           Mix.shell().info(row)
         end)
 
@@ -321,7 +334,9 @@ defmodule Mix.Tasks.MonteCarlo do
       duration = System.monotonic_time(:microsecond) - start_time
       avg = duration / 100_000
 
-      Mix.shell().info("   #{String.pad_trailing(to_string(dist), 12)}: #{Float.round(avg, 2)}μs/sample")
+      Mix.shell().info(
+        "   #{String.pad_trailing(to_string(dist), 12)}: #{Float.round(avg, 2)}μs/sample"
+      )
     end)
 
     Mix.shell().info("")

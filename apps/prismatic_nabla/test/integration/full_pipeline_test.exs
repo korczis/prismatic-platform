@@ -89,10 +89,11 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
         %{content: "signal_3", source: "source_3", reliability: 0.9}
       ]
 
-      evidence = Enum.reduce(evidence_items, evidence, fn item, acc ->
-        {:ok, updated} = Evidence.add_evidence(acc, :supporting, item)
-        updated
-      end)
+      evidence =
+        Enum.reduce(evidence_items, evidence, fn item, acc ->
+          {:ok, updated} = Evidence.add_evidence(acc, :supporting, item)
+          updated
+        end)
 
       assert Evidence.sufficient?(evidence)
 
@@ -126,10 +127,11 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
     test "creates valid hypothesis with sufficient signals" do
       signals = create_valid_signals(3)
 
-      {:ok, hypothesis} = Hypothesis.create(:existence, "test_entity", signals,
-        statement: "Test entity exists",
-        assumptions: [%{premise: "system_active"}]
-      )
+      {:ok, hypothesis} =
+        Hypothesis.create(:existence, "test_entity", signals,
+          statement: "Test entity exists",
+          assumptions: [%{premise: "system_active"}]
+        )
 
       assert hypothesis.type == :existence
       assert hypothesis.subject == "test_entity"
@@ -141,14 +143,14 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
       single_signal = [%{modality: :textual}]
 
       assert {:error, :insufficient_signals} =
-        Hypothesis.create(:existence, "entity", single_signal)
+               Hypothesis.create(:existence, "entity", single_signal)
     end
 
     test "rejects invalid hypothesis type" do
       signals = create_valid_signals(2)
 
       assert {:error, {:invalid_type, :invalid}} =
-        Hypothesis.create(:invalid, "entity", signals)
+               Hypothesis.create(:invalid, "entity", signals)
     end
 
     test "prevents cross-type inference" do
@@ -158,7 +160,7 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
       {:ok, h2} = Hypothesis.create(:risk, "entity", signals)
 
       assert {:violation, _msg} =
-        Hypothesis.prevent_cross_type_inference(h1, h2)
+               Hypothesis.prevent_cross_type_inference(h1, h2)
     end
   end
 
@@ -176,9 +178,10 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
         %{modality: :temporal, confidence: 0.8, timestamp: DateTime.utc_now()}
       ]
 
-      {:ok, hypothesis} = Hypothesis.create(:existence, "strong_entity", signals,
-        assumptions: [%{premise: "system_active"}]
-      )
+      {:ok, hypothesis} =
+        Hypothesis.create(:existence, "strong_entity", signals,
+          assumptions: [%{premise: "system_active"}]
+        )
 
       result = TrinityGate.evaluate(hypothesis)
 
@@ -198,7 +201,7 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
       }
 
       assert {:blocked, :layer1, :hold, %{failure_mode: :orphan_entity}} =
-        TrinityGate.evaluate(hypothesis)
+               TrinityGate.evaluate(hypothesis)
     end
 
     test "confidence impact calculation" do
@@ -218,7 +221,9 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
 
       assert EpistemicStateMachine.current_state(sm) == :unknown
 
-      {:ok, sm} = EpistemicStateMachine.transition(sm, :hypothesize, metadata: %{reason: "initial"})
+      {:ok, sm} =
+        EpistemicStateMachine.transition(sm, :hypothesize, metadata: %{reason: "initial"})
+
       assert EpistemicStateMachine.current_state(sm) == :hypothesized
 
       {:ok, sm} = EpistemicStateMachine.transition(sm, :support, metadata: %{evidence: "found"})
@@ -238,14 +243,15 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
 
       # Can't validate from unknown - returns {:error, {:invalid_transition, from, trigger}}
       assert {:error, {:invalid_transition, :unknown, :validate}} =
-        EpistemicStateMachine.transition(sm, :validate)
+               EpistemicStateMachine.transition(sm, :validate)
     end
 
     test "refutation from hypothesized state" do
       {:ok, sm} = EpistemicStateMachine.new(id: "test_belief")
       {:ok, sm} = EpistemicStateMachine.transition(sm, :hypothesize)
       # Refute directly from hypothesized (before support)
-      {:ok, sm} = EpistemicStateMachine.transition(sm, :refute, metadata: %{reason: "contradicted"})
+      {:ok, sm} =
+        EpistemicStateMachine.transition(sm, :refute, metadata: %{reason: "contradicted"})
 
       assert EpistemicStateMachine.current_state(sm) == :refuted
     end
@@ -295,7 +301,8 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
 
       severity = Contradiction.severity(contradiction)
       assert is_float(severity) or is_integer(severity)
-      assert severity >= 0  # Severity should be non-negative
+      # Severity should be non-negative
+      assert severity >= 0
     end
 
     test "contradiction converted to evidence" do
@@ -317,10 +324,11 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
   describe "failure handling pipeline" do
     test "handles insufficient signals failure" do
       # handle/2 returns {:ok, response} or {:error, reason}
-      {:ok, failure} = FailureHandler.handle(:insufficient_signals, %{
-        available_signals: 1,
-        required_signals: 2
-      })
+      {:ok, failure} =
+        FailureHandler.handle(:insufficient_signals, %{
+          available_signals: 1,
+          required_signals: 2
+        })
 
       assert failure.failure_type == :insufficient_signals
       assert is_binary(failure.explanation)
@@ -339,7 +347,14 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
 
       case result do
         {:failure, failure_type, _details} ->
-          assert failure_type in [:insufficient_signals, :missing_provenance, :expired_data, :no_convergence, :axiom_violation, :trinity_blocked]
+          assert failure_type in [
+                   :insufficient_signals,
+                   :missing_provenance,
+                   :expired_data,
+                   :no_convergence,
+                   :axiom_violation,
+                   :trinity_blocked
+                 ]
 
         :ok ->
           # No failure detected is also valid
@@ -384,10 +399,12 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
         claim: "Test claim",
         confidence: 0.75,
         signal_clusters: [
-          %{signals: [
-            %{source: "source_1", provenance: %{origin: "test1"}},
-            %{source: "source_2", provenance: %{origin: "test2"}}
-          ]}
+          %{
+            signals: [
+              %{source: "source_1", provenance: %{origin: "test1"}},
+              %{source: "source_2", provenance: %{origin: "test2"}}
+            ]
+          }
         ],
         contradictions: []
       }
@@ -493,19 +510,23 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
 
       # Step 3: Create evidence with proper format
       {:ok, evidence} = Evidence.new(hypothesis_id: "test_claim")
-      evidence_items = Enum.map(signals, fn s ->
-        %{content: s.content, source: s.source, reliability: s.confidence}
-      end)
-      evidence = Enum.reduce(evidence_items, evidence, fn item, acc ->
-        {:ok, updated} = Evidence.add_evidence(acc, :supporting, item)
-        updated
-      end)
+
+      evidence_items =
+        Enum.map(signals, fn s ->
+          %{content: s.content, source: s.source, reliability: s.confidence}
+        end)
+
+      evidence =
+        Enum.reduce(evidence_items, evidence, fn item, acc ->
+          {:ok, updated} = Evidence.add_evidence(acc, :supporting, item)
+          updated
+        end)
+
       assert Evidence.sufficient?(evidence)
 
       # Step 4: Create hypothesis
-      {:ok, hypothesis} = Hypothesis.create(:existence, "test_entity", signals,
-        assumptions: [%{premise: "test"}]
-      )
+      {:ok, hypothesis} =
+        Hypothesis.create(:existence, "test_entity", signals, assumptions: [%{premise: "test"}])
 
       # Step 5: Trinity Gate validation
       gate_result = TrinityGate.evaluate(hypothesis)

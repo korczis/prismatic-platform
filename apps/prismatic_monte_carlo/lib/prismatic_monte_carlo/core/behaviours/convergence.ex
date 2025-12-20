@@ -333,8 +333,15 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Convergence do
       def reset(state) do
         # Try to preserve threshold and min_samples if they exist
         opts = []
-        opts = if Map.has_key?(state, :threshold), do: [threshold: state.threshold] ++ opts, else: opts
-        opts = if Map.has_key?(state, :min_samples), do: [min_samples: state.min_samples] ++ opts, else: opts
+
+        opts =
+          if Map.has_key?(state, :threshold), do: [threshold: state.threshold] ++ opts, else: opts
+
+        opts =
+          if Map.has_key?(state, :min_samples),
+            do: [min_samples: state.min_samples] ++ opts,
+            else: opts
+
         init(opts)
       end
 
@@ -362,7 +369,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Convergence do
       @impl PrismaticMonteCarlo.Core.Behaviours.Convergence
       def estimate_remaining(_state), do: :unknown
 
-      defoverridable [reset: 1, check_batch: 2, estimate_remaining: 1]
+      defoverridable reset: 1, check_batch: 2, estimate_remaining: 1
     end
   end
 
@@ -501,16 +508,14 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Convergence do
       check: fn state, value ->
         {base_converged, new_base_state} = module.check(state.base_state, value)
 
-        new_consecutive = if base_converged do
-          state.consecutive_count + 1
-        else
-          0
-        end
+        new_consecutive =
+          if base_converged do
+            state.consecutive_count + 1
+          else
+            0
+          end
 
-        new_state = %{state |
-          base_state: new_base_state,
-          consecutive_count: new_consecutive
-        }
+        new_state = %{state | base_state: new_base_state, consecutive_count: new_consecutive}
 
         {new_consecutive >= required, new_state}
       end,

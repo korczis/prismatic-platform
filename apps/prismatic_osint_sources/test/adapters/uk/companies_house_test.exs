@@ -478,8 +478,8 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
       _result = CompaniesHouse.search("Test", limit: 1)
 
       # Check for telemetry event
-      assert_receive {:telemetry, [:prismatic, :osint, :uk_companies_house, :search], measurements,
-                      metadata},
+      assert_receive {:telemetry, [:prismatic, :osint, :uk_companies_house, :search],
+                      measurements, metadata},
                      1000
 
       assert Map.has_key?(measurements, :duration)

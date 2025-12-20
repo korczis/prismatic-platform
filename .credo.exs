@@ -6,6 +6,7 @@ Code.require_file("lib/prismatic/credo/check/impl_missing.ex")
 Code.require_file("lib/prismatic/credo/check/undefined_module_attribute.ex")
 Code.require_file("lib/prismatic/credo/check/infinity_timeout.ex")
 Code.require_file("lib/prismatic/credo/check/empty_check_guard.ex")
+Code.require_file("lib/prismatic/credo/check/path_wildcard_in_lib.ex")
 
 %{
   configs: [
@@ -91,6 +92,16 @@ Code.require_file("lib/prismatic/credo/check/empty_check_guard.ex")
              check_enum_count: true,
              check_map_size: true,
              exclude_paths: ["test/"]
+           ]},
+
+          # Path.wildcard in lib/ - O(n) filesystem traversal
+          # Pattern: Use git ls-tree or mix git_trees for O(1) performance
+          # Protocol: .claude/protocols/GIT-TREES-EFFICIENCY-PROTOCOL.md
+          {Prismatic.Credo.Check.PathWildcardInLib,
+           [
+             priority: :high,
+             allow_in_tests: true,
+             exclude_paths: ["test/", "benchmark/", "demo/", "lib/mix/tasks/"]
            ]},
 
           ## ============================================================
