@@ -551,12 +551,12 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
     memory = :erlang.memory()
 
     %{
-      total_bytes: memory[:total],
-      process_bytes: memory[:processes],
-      binary_bytes: memory[:binary],
-      ets_bytes: memory[:ets],
-      atom_bytes: memory[:atom],
-      system_bytes: memory[:system]
+      total_bytes: Keyword.get(memory, :total),
+      process_bytes: Keyword.get(memory, :processes),
+      binary_bytes: Keyword.get(memory, :binary),
+      ets_bytes: Keyword.get(memory, :ets),
+      atom_bytes: Keyword.get(memory, :atom),
+      system_bytes: Keyword.get(memory, :system)
     }
   end
 
@@ -718,7 +718,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
     status =
       cond do
         Enum.any?(regressions, &(&1.regression_pct > 0.50)) -> :critical
-        length(regressions) > 0 -> :warning
+        not Enum.empty?(regressions) -> :warning
         true -> :ok
       end
 
@@ -917,7 +917,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
     **Regressions**: #{length(analysis.regressions)}
     **Improvements**: #{length(analysis.improvements)}
 
-    #{if length(analysis.regressions) > 0 do
+    #{if not Enum.empty?(analysis.regressions) do
       """
       ### Regressions
 
@@ -931,7 +931,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
       ""
     end}
 
-    #{if length(analysis.improvements) > 0 do
+    #{if not Enum.empty?(analysis.improvements) do
       """
       ### Improvements
 

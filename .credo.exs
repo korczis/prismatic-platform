@@ -1,8 +1,11 @@
+# Prismatic Custom Credo Checks (lib/prismatic/credo/check/)
 Code.require_file("lib/prismatic/credo/check/unsafe_map_access.ex")
 Code.require_file("lib/prismatic/credo/check/genserver_timeout.ex")
 Code.require_file("lib/prismatic/credo/check/process_sleep_in_lib.ex")
 Code.require_file("lib/prismatic/credo/check/impl_missing.ex")
 Code.require_file("lib/prismatic/credo/check/undefined_module_attribute.ex")
+Code.require_file("lib/prismatic/credo/check/infinity_timeout.ex")
+Code.require_file("lib/prismatic/credo/check/empty_check_guard.ex")
 
 %{
   configs: [
@@ -64,6 +67,30 @@ Code.require_file("lib/prismatic/credo/check/undefined_module_attribute.ex")
           {Prismatic.Credo.Check.UndefinedModuleAttribute,
            [
              priority: :normal
+           ]},
+
+          ## P2 - Prismatic Custom Checks (2025-12-20)
+
+          # Infinity Timeout - detects :infinity in GenServer.call, Task.await
+          # Pattern: GenServer.call(srv, msg, :infinity) -> GenServer.call(srv, msg, 30_000)
+          {Prismatic.Credo.Check.InfinityTimeout,
+           [
+             priority: :high,
+             exclude_paths: ["test/"],
+             check_receive_blocks: true,
+             check_gen_server: true,
+             check_tasks: true
+           ]},
+
+          # Empty Check Guard - detects expensive empty checks
+          # Pattern: length(list) == 0 -> Enum.empty?(list)
+          {Prismatic.Credo.Check.EmptyCheckGuard,
+           [
+             priority: :normal,
+             check_length: true,
+             check_enum_count: true,
+             check_map_size: true,
+             exclude_paths: ["test/"]
            ]},
 
           ## ============================================================
