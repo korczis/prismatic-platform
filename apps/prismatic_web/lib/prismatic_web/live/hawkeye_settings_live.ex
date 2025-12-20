@@ -24,19 +24,25 @@ defmodule PrismaticWeb.HawkeyeSettingsLive do
   @impl true
   def handle_event("save_tracking", %{"tracking" => tracking_params}, socket) do
     # TODO: Save tracking settings to database
+    # Convert string keys to atom keys to match existing settings structure
+    atom_params = for {k, v} <- tracking_params, into: %{}, do: {String.to_existing_atom(k), v}
+
     {:noreply,
      socket
      |> put_flash(:info, "Tracking settings saved successfully")
-     |> assign(:settings, Map.merge(socket.assigns.settings, %{tracking: tracking_params}))}
+     |> assign(:settings, put_in(socket.assigns.settings, [:tracking], Map.merge(socket.assigns.settings.tracking, atom_params)))}
   end
 
   @impl true
   def handle_event("save_notifications", %{"notifications" => notif_params}, socket) do
     # TODO: Save notification settings
+    # Convert string keys to atom keys to match existing settings structure
+    atom_params = for {k, v} <- notif_params, into: %{}, do: {String.to_existing_atom(k), v}
+
     {:noreply,
      socket
      |> put_flash(:info, "Notification settings saved successfully")
-     |> assign(:settings, Map.merge(socket.assigns.settings, %{notifications: notif_params}))}
+     |> assign(:settings, put_in(socket.assigns.settings, [:notifications], Map.merge(socket.assigns.settings.notifications, atom_params)))}
   end
 
   @impl true
