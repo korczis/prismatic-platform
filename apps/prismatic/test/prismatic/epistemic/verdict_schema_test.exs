@@ -1,7 +1,7 @@
 defmodule Prismatic.Epistemic.VerdictSchemaTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Epistemic.VerdictSchema
+  alias Prismatic.Epistemic.{VerdictSchema, State}
 
   describe "from_trinity_bridge/3" do
     test "creates verdict from Trinity Bridge result" do
@@ -138,6 +138,62 @@ defmodule Prismatic.Epistemic.VerdictSchemaTest do
       verdict = VerdictSchema.from_trinity_bridge(result, 0.8, metadata: metadata)
 
       assert Map.has_key?(verdict, :metadata) or Map.has_key?(verdict, :context)
+    end
+  end
+
+  describe "epistemic state integration (STEP 1)" do
+    test "includes epistemic_state field in all verdicts" do
+      result = %{claim: "Test", context: %{}}
+      verdict = VerdictSchema.from_trinity_bridge(result, 0.8)
+
+      assert Map.has_key?(verdict, :epistemic_state)
+      assert verdict.epistemic_state in State.states()
+      assert Map.has_key?(verdict, :state_transitions)
+      assert verdict.state_transitions == []
+    end
+
+    test "epistemic_state reflects conservative verdict mapping" do
+      # High confidence accept -> :supported
+      result1 = %{claim: "Strong evidence", context: %{}, lean4_proof_valid: true}
+      verdict1 = VerdictSchema.from_trinity_bridge(result1, 0.9)
+      assert verdict1.epistemic_state == :supported
+
+      # Medium confidence accept -> :hypothesis (conservative)
+      verdict2 = VerdictSchema.from_trinity_bridge(result1, 0.7)
+      assert verdict2.epistemic_state == :hypothesis
+
+      # Low confidence -> :unknown
+      verdict3 = VerdictSchema.from_trinity_bridge(result1, 0.2)
+      assert verdict3.epistemic_state == :unknown
+    end
+
+    test "all verdict types include epistemic_state" do
+      # OSINT verdict
+      osint_verdict = VerdictSchema.from_osint(%{assessment_claim: "Test"}, 0.8)
+      assert osint_verdict.epistemic_state in State.states()
+
+      # Autoevolve verdict
+      autoevolve_verdict = VerdictSchema.from_autoevolve(%{issue_title: "Test"}, 0.85)
+      assert autoevolve_verdict.epistemic_state in State.states()
+
+      # UI verdict
+      ui_verdict = VerdictSchema.from_ui_interaction(%{interaction_claim: "Test"}, 0.9)
+      assert ui_verdict.epistemic_state in State.states()
+
+      # LLM verdict
+      llm_verdict = VerdictSchema.from_llm_reasoning(%{reasoning_claim: "Test"}, 0.75)
+      assert llm_verdict.epistemic_state in State.states()
+    end
+
+    test "aggregated verdicts include epistemic_state" do
+      verdict1 = VerdictSchema.from_trinity_bridge(%{claim: "Test 1", context: %{}}, 0.8)
+      verdict2 = VerdictSchema.from_trinity_bridge(%{claim: "Test 2", context: %{}}, 0.9)
+
+      aggregated = VerdictSchema.aggregate_verdicts([verdict1, verdict2])
+
+      assert Map.has_key?(aggregated, :epistemic_state)
+      assert aggregated.epistemic_state in State.states()
+      assert aggregated.state_transitions == []
     end
   end
 end

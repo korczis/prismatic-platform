@@ -38,6 +38,8 @@ defmodule Prismatic.MCP.Application do
           # MCP Server - JSON-RPC 2.0 endpoint for agent coordination
           {Prismatic.MCP.Server, []},
 
+          # Note: AuthManager and RateLimiter removed - using simplified MCP integration
+
           # Blackboard - ETS-based shared memory for multi-agent coordination
           {Prismatic.MCP.Blackboard, []},
 

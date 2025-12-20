@@ -402,10 +402,76 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzer do
     {:ok, predictions}
   end
 
-  defp detect_anomalies(_metrics) do
-    # Placeholder - implement statistical anomaly detection
-    {:ok, []}
+  defp detect_anomalies(metrics) do
+    # Enterprise-grade statistical anomaly detection using Z-score method
+    anomalies = []
+
+    # Analyze quality scores for anomalies
+    anomalies =
+      if length(metrics.quality_scores) >= 5 do
+        quality_anomalies = detect_zscore_anomalies(metrics.quality_scores, "quality_score", 2.0)
+        anomalies ++ quality_anomalies
+      else
+        anomalies
+      end
+
+    # Check for session count anomalies based on system metrics
+    process_count = :erlang.system_info(:process_count)
+    expected_sessions = div(process_count, 30)
+    session_deviation = abs(metrics.session_count - expected_sessions) / max(1, expected_sessions)
+
+    anomalies =
+      if session_deviation > 0.5 do
+        [
+          %{
+            metric: "session_count",
+            type: :deviation,
+            value: metrics.session_count,
+            expected: expected_sessions,
+            deviation: Float.round(session_deviation * 100, 1),
+            severity: if(session_deviation > 1.0, do: :high, else: :medium),
+            detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+          | anomalies
+        ]
+      else
+        anomalies
+      end
+
+    {:ok, anomalies}
   end
+
+  defp detect_zscore_anomalies(values, metric_name, threshold) when length(values) >= 3 do
+    mean = Enum.sum(values) / length(values)
+    variance = Enum.reduce(values, 0, fn v, acc -> acc + :math.pow(v - mean, 2) end) / length(values)
+    std_dev = :math.sqrt(variance)
+
+    if std_dev > 0 do
+      values
+      |> Enum.with_index()
+      |> Enum.filter(fn {v, _idx} ->
+        z_score = abs(v - mean) / std_dev
+        z_score > threshold
+      end)
+      |> Enum.map(fn {v, idx} ->
+        z_score = (v - mean) / std_dev
+
+        %{
+          metric: metric_name,
+          type: :zscore_outlier,
+          value: v,
+          z_score: Float.round(z_score, 2),
+          index: idx,
+          severity: if(abs(z_score) > 3.0, do: :high, else: :medium),
+          detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      end)
+    else
+      []
+    end
+  end
+
+  defp detect_zscore_anomalies(_, _, _), do: []
 
   defp classify_health_trend(indicators) do
     quality_indicator = Enum.find(indicators, &(&1.metric == "quality_score"))
@@ -516,9 +582,155 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzer do
     {:ok, trends}
   end
 
-  defp identify_bottlenecks(_metrics) do
-    # Placeholder - implement bottleneck detection
-    {:ok, []}
+  defp identify_bottlenecks(metrics) do
+    # Enterprise-grade bottleneck detection using Erlang VM introspection
+    bottlenecks = []
+
+    # Check scheduler bottleneck
+    run_queue = :erlang.statistics(:run_queue)
+    schedulers = :erlang.system_info(:schedulers_online)
+    scheduler_load = run_queue / schedulers
+
+    bottlenecks =
+      if scheduler_load > 2.0 do
+        [
+          %{
+            type: :scheduler,
+            severity: if(scheduler_load > 5.0, do: :critical, else: :high),
+            metric: "scheduler_load",
+            value: Float.round(scheduler_load, 2),
+            threshold: 2.0,
+            impact: "CPU-bound operations experiencing delays",
+            recommendation: "Consider increasing scheduler count or optimizing CPU-intensive tasks"
+          }
+          | bottlenecks
+        ]
+      else
+        bottlenecks
+      end
+
+    # Check memory bottleneck
+    memory_info = :erlang.memory()
+    total_memory = memory_info[:total] || 0
+    memory_gb = total_memory / (1024 * 1024 * 1024)
+
+    bottlenecks =
+      if memory_gb > 2.0 do
+        [
+          %{
+            type: :memory,
+            severity: if(memory_gb > 3.5, do: :critical, else: :high),
+            metric: "memory_usage_gb",
+            value: Float.round(memory_gb, 2),
+            threshold: 2.0,
+            impact: "High memory pressure may cause GC pauses",
+            recommendation: "Review memory-intensive operations and implement caching strategies"
+          }
+          | bottlenecks
+        ]
+      else
+        bottlenecks
+      end
+
+    # Check process bottleneck
+    process_count = :erlang.system_info(:process_count)
+    process_limit = :erlang.system_info(:process_limit)
+    process_ratio = process_count / process_limit
+
+    bottlenecks =
+      if process_ratio > 0.3 do
+        [
+          %{
+            type: :process,
+            severity: if(process_ratio > 0.5, do: :high, else: :medium),
+            metric: "process_utilization",
+            value: Float.round(process_ratio * 100, 1),
+            threshold: 30.0,
+            impact: "Process pool nearing capacity limits",
+            recommendation: "Review process spawning patterns and implement pooling"
+          }
+          | bottlenecks
+        ]
+      else
+        bottlenecks
+      end
+
+    # Check for I/O bottleneck from port count
+    port_count = length(:erlang.ports())
+    port_limit = :erlang.system_info(:port_limit)
+    port_ratio = port_count / port_limit
+
+    bottlenecks =
+      if port_ratio > 0.2 do
+        [
+          %{
+            type: :io,
+            severity: if(port_ratio > 0.4, do: :high, else: :medium),
+            metric: "port_utilization",
+            value: Float.round(port_ratio * 100, 1),
+            threshold: 20.0,
+            impact: "I/O operations may be constrained",
+            recommendation: "Review file and network I/O patterns, consider connection pooling"
+          }
+          | bottlenecks
+        ]
+      else
+        bottlenecks
+      end
+
+    # Analyze metrics for trend-based bottlenecks
+    bottlenecks =
+      Enum.reduce(metrics, bottlenecks, fn {metric_name, values}, acc ->
+        if length(values) >= 5 do
+          trend = calculate_simple_trend(values)
+
+          if trend.direction == :down and abs(trend.change_percent) > 20 do
+            [
+              %{
+                type: :performance_degradation,
+                severity: :medium,
+                metric: to_string(metric_name),
+                value: List.last(values) || 0,
+                threshold: "20% decline",
+                impact: "Metric showing significant degradation trend",
+                recommendation: "Investigate recent changes affecting #{metric_name}"
+              }
+              | acc
+            ]
+          else
+            acc
+          end
+        else
+          acc
+        end
+      end)
+
+    {:ok, bottlenecks}
+  end
+
+  defp calculate_simple_trend(values) when length(values) < 2 do
+    %{direction: :stable, change_percent: 0}
+  end
+
+  defp calculate_simple_trend(values) do
+    first_half = Enum.take(values, div(length(values), 2))
+    second_half = Enum.drop(values, div(length(values), 2))
+
+    first_avg = if Enum.empty?(first_half), do: 0, else: Enum.sum(first_half) / length(first_half)
+
+    second_avg =
+      if Enum.empty?(second_half), do: 0, else: Enum.sum(second_half) / length(second_half)
+
+    change = if first_avg != 0, do: (second_avg - first_avg) / first_avg * 100, else: 0
+
+    direction =
+      cond do
+        change > 5 -> :up
+        change < -5 -> :down
+        true -> :stable
+      end
+
+    %{direction: direction, change_percent: Float.round(change, 1)}
   end
 
   defp forecast_performance(metrics, _time_range) do
@@ -534,16 +746,194 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzer do
     {:ok, predictions}
   end
 
-  defp detect_performance_regressions(_metrics) do
-    # Placeholder - detect sudden drops in performance
-    {:ok, []}
+  defp detect_performance_regressions(metrics) do
+    # Enterprise-grade regression detection using change-point analysis
+    regressions = []
+
+    regressions =
+      Enum.reduce(metrics, regressions, fn {metric_name, values}, acc ->
+        if length(values) >= 5 do
+          detected = detect_metric_regression(values, to_string(metric_name))
+          acc ++ detected
+        else
+          acc
+        end
+      end)
+
+    # Also check system-level regressions
+    system_regressions = detect_system_regressions()
+    regressions = regressions ++ system_regressions
+
+    {:ok, regressions}
   end
 
-  defp suggest_optimizations(_bottlenecks) do
+  defp detect_metric_regression(values, metric_name) when length(values) >= 5 do
+    # Calculate rolling statistics
+    window_size = min(5, div(length(values), 2))
+    recent_values = Enum.take(values, -window_size)
+    older_values = Enum.take(values, window_size)
+
+    recent_avg = Enum.sum(recent_values) / length(recent_values)
+    older_avg = Enum.sum(older_values) / length(older_values)
+
+    # Calculate standard deviation of older values
+    older_variance =
+      Enum.reduce(older_values, 0, fn v, acc -> acc + :math.pow(v - older_avg, 2) end) /
+        length(older_values)
+
+    older_std = :math.sqrt(older_variance)
+
+    # Detect regression: recent average significantly lower than older average
+    # Use 2 standard deviations as threshold
+    regression_threshold = older_avg - 2 * max(older_std, 0.01 * older_avg)
+
+    if recent_avg < regression_threshold and older_avg > 0 do
+      change_percent = (recent_avg - older_avg) / older_avg * 100
+
+      [
+        %{
+          metric: metric_name,
+          type: :performance_regression,
+          previous_value: Float.round(older_avg, 2),
+          current_value: Float.round(recent_avg, 2),
+          change_percent: Float.round(change_percent, 1),
+          severity: if(abs(change_percent) > 30, do: :high, else: :medium),
+          detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          recommendation: "Investigate recent changes affecting #{metric_name}"
+        }
+      ]
+    else
+      []
+    end
+  end
+
+  defp detect_metric_regression(_, _), do: []
+
+  defp detect_system_regressions do
+    regressions = []
+
+    # Check for GC pressure regression
+    gc_count = :erlang.statistics(:garbage_collection) |> elem(0)
+    reductions = :erlang.statistics(:reductions) |> elem(0)
+    gc_ratio = gc_count / max(1, reductions) * 1_000_000
+
+    regressions =
+      if gc_ratio > 100 do
+        [
+          %{
+            metric: "gc_pressure",
+            type: :system_regression,
+            current_value: Float.round(gc_ratio, 2),
+            threshold: 100,
+            severity: if(gc_ratio > 200, do: :high, else: :medium),
+            detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            recommendation: "High GC pressure detected - review memory allocation patterns"
+          }
+          | regressions
+        ]
+      else
+        regressions
+      end
+
+    # Check for scheduler overload regression
+    run_queue = :erlang.statistics(:run_queue)
+    schedulers = :erlang.system_info(:schedulers_online)
+    queue_ratio = run_queue / schedulers
+
+    regressions =
+      if queue_ratio > 5.0 do
+        [
+          %{
+            metric: "scheduler_queue",
+            type: :system_regression,
+            current_value: Float.round(queue_ratio, 2),
+            threshold: 5.0,
+            severity: if(queue_ratio > 10.0, do: :critical, else: :high),
+            detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            recommendation: "Scheduler overload detected - review CPU-intensive operations"
+          }
+          | regressions
+        ]
+      else
+        regressions
+      end
+
+    regressions
+  end
+
+  defp suggest_optimizations(bottlenecks) do
+    # Enterprise-grade optimization suggestions based on detected bottlenecks
+    base_suggestions = [
+      "Maintain current optimization practices",
+      "Continue monitoring system performance"
+    ]
+
+    if Enum.empty?(bottlenecks) do
+      base_suggestions
+    else
+      # Generate specific suggestions based on bottleneck types
+      Enum.flat_map(bottlenecks, fn bottleneck ->
+        generate_bottleneck_suggestions(bottleneck)
+      end)
+      |> Enum.uniq()
+      |> Enum.take(10)
+    end
+  end
+
+  defp generate_bottleneck_suggestions(%{type: :scheduler} = bottleneck) do
+    base = [
+      "Consider async/parallel processing for CPU-intensive tasks",
+      "Review hot code paths for optimization opportunities",
+      "Implement work distribution across more processes"
+    ]
+
+    if bottleneck.severity == :critical do
+      ["CRITICAL: Reduce scheduler load immediately" | base]
+    else
+      base
+    end
+  end
+
+  defp generate_bottleneck_suggestions(%{type: :memory}) do
     [
-      "Optimize database queries",
-      "Add caching where appropriate",
-      "Review algorithmic complexity"
+      "Review large data structures for memory efficiency",
+      "Implement streaming for large dataset processing",
+      "Add ETS caching with TTL for frequently accessed data",
+      "Consider using binary references for large strings"
+    ]
+  end
+
+  defp generate_bottleneck_suggestions(%{type: :process}) do
+    [
+      "Implement process pooling for worker processes",
+      "Review process lifecycle management",
+      "Consider using Task.Supervisor for short-lived tasks",
+      "Optimize process message queues"
+    ]
+  end
+
+  defp generate_bottleneck_suggestions(%{type: :io}) do
+    [
+      "Implement connection pooling for database/network",
+      "Use buffered I/O for file operations",
+      "Consider async I/O patterns",
+      "Review network timeout configurations"
+    ]
+  end
+
+  defp generate_bottleneck_suggestions(%{type: :performance_degradation, metric: metric}) do
+    [
+      "Investigate recent changes affecting #{metric}",
+      "Review code changes in related modules",
+      "Check for dependency updates that may impact performance",
+      "Add performance benchmarks for regression detection"
+    ]
+  end
+
+  defp generate_bottleneck_suggestions(_) do
+    [
+      "Review system metrics for optimization opportunities",
+      "Consider profiling for detailed analysis"
     ]
   end
 

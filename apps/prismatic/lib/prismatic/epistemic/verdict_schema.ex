@@ -46,7 +46,7 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   """
 
   alias Prismatic.Formal.EpistemicIR
-  alias Prismatic.Epistemic.{ReasoningTrace, VerdictMetrics, ReplayData}
+  alias Prismatic.Epistemic.{State, ReasoningTrace, VerdictMetrics, ReplayData}
 
   require Logger
 
@@ -71,6 +71,12 @@ defmodule Prismatic.Epistemic.VerdictSchema do
     :evidence,
     # ReasoningTrace struct
     :reasoning,
+
+    # Epistemic state integration (STEP 1)
+    # First-class epistemic state
+    :epistemic_state,
+    # State transition history
+    :state_transitions,
 
     # Metrics and tracking
     # VerdictMetrics struct
@@ -115,6 +121,8 @@ defmodule Prismatic.Epistemic.VerdictSchema do
           sources: [String.t()] | nil,
           evidence: [EpistemicIR.t()] | nil,
           reasoning: ReasoningTrace.t() | nil,
+          epistemic_state: State.state() | nil,
+          state_transitions: [map()] | nil,
           metrics: VerdictMetrics.t() | nil,
           context: map() | nil,
           dependencies: [String.t()] | nil,
@@ -175,6 +183,8 @@ defmodule Prismatic.Epistemic.VerdictSchema do
       sources: ["trinity_bridge", "kuzu_db", "prolog", "lean4"],
       evidence: evidence,
       reasoning: reasoning,
+      epistemic_state: State.from_verdict(decision, confidence),
+      state_transitions: [],
       metrics: metrics,
       context: Map.get(trinity_result, :context, %{}),
       dependencies: [],
@@ -228,6 +238,8 @@ defmodule Prismatic.Epistemic.VerdictSchema do
       sources: ["gitlab", "autoevolve_engine", "scoring_model", "test_suite"],
       evidence: evidence,
       reasoning: reasoning,
+      epistemic_state: State.from_verdict(decision, confidence),
+      state_transitions: [],
       metrics: metrics,
       context: Map.get(autoevolve_result, :context, %{}),
       dependencies: [],
@@ -274,6 +286,8 @@ defmodule Prismatic.Epistemic.VerdictSchema do
       sources: extract_osint_sources(osint_result),
       evidence: evidence,
       reasoning: reasoning,
+      epistemic_state: State.from_verdict(decision, confidence),
+      state_transitions: [],
       metrics: metrics,
       context: Map.get(osint_result, :context, %{}),
       dependencies: [],
@@ -319,6 +333,8 @@ defmodule Prismatic.Epistemic.VerdictSchema do
       sources: ["user_interface", "interaction_log", "context_analyzer"],
       evidence: evidence,
       reasoning: reasoning,
+      epistemic_state: State.from_verdict(decision, confidence),
+      state_transitions: [],
       metrics: metrics,
       context: Map.get(ui_result, :context, %{}),
       dependencies: [],
@@ -364,6 +380,8 @@ defmodule Prismatic.Epistemic.VerdictSchema do
       sources: ["llm_engine", "reasoning_chain", "context_window"],
       evidence: evidence,
       reasoning: reasoning,
+      epistemic_state: State.from_verdict(decision, confidence),
+      state_transitions: [],
       metrics: metrics,
       context: Map.get(llm_result, :context, %{}),
       dependencies: [],
@@ -431,6 +449,8 @@ defmodule Prismatic.Epistemic.VerdictSchema do
       sources: all_sources,
       evidence: combined_evidence,
       reasoning: combined_reasoning,
+      epistemic_state: State.from_verdict(aggregate_decision, aggregate_confidence),
+      state_transitions: [],
       metrics: combined_metrics,
       context: merge_verdict_contexts(verdicts),
       dependencies: verdict_dependencies,
