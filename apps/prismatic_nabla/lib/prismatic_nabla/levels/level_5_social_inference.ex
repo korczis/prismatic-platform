@@ -367,15 +367,15 @@ defmodule PrismaticNabla.Levels.SocialInference do
     # Autonomy perception based on goal presence and causal beliefs
     autonomy =
       cond do
-        length(self_goals) > 0 and causal_beliefs > 0 -> 0.8
-        length(self_goals) > 0 -> 0.6
+        not Enum.empty?(self_goals) and causal_beliefs > 0 -> 0.8
+        not Enum.empty?(self_goals) -> 0.6
         causal_beliefs > 0 -> 0.4
-        length(self_beliefs) > 0 -> 0.3
+        not Enum.empty?(self_beliefs) -> 0.3
         true -> 0.1
       end
 
     %{
-      is_agent: length(self_beliefs) > 0 or length(self_goals) > 0,
+      is_agent: not Enum.empty?(self_beliefs) or not Enum.empty?(self_goals),
       self_beliefs: self_beliefs,
       self_goals: self_goals,
       causal_beliefs: causal_beliefs,

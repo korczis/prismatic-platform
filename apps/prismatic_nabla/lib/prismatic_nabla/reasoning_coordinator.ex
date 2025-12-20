@@ -784,7 +784,7 @@ defmodule PrismaticNabla.ReasoningCoordinator do
   end
 
   defp converged?(old_posteriors, new_posteriors, epsilon \\ 0.01) do
-    if map_size(old_posteriors) == 0 or map_size(new_posteriors) == 0 do
+    if old_posteriors == %{} or new_posteriors == %{} do
       false
     else
       Enum.all?(new_posteriors, fn {hyp_id, new_val} ->

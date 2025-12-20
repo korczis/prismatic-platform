@@ -329,7 +329,11 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
 
       # Integrity = combination of connectivity and core confidence
       # High confidence core beliefs = good integrity even without connections
-      connection_ratio = if length(core_ids) > 0, do: connected_core / length(core_ids), else: 0.0
+      connection_ratio =
+        case core_ids do
+          [] -> 0.0
+          _ -> connected_core / length(core_ids)
+        end
 
       # Weighted: 40% connectivity, 60% core confidence
       connection_ratio * 0.4 + avg_core_confidence * 0.6

@@ -374,8 +374,8 @@ defmodule PrismaticNabla.Levels.SelfModeling do
   defp calculate_narrative_coherence(past, present, future) do
     # Coherence based on connection between temporal components
     has_past = past.event_count > 0
-    has_present = length(present.current_traits) > 0 or length(present.active_goals) > 0
-    has_future = length(future.projected_goals) > 0
+    has_present = not Enum.empty?(present.current_traits) or not Enum.empty?(present.active_goals)
+    has_future = not Enum.empty?(future.projected_goals)
 
     base_score =
       cond do
@@ -516,7 +516,7 @@ defmodule PrismaticNabla.Levels.SelfModeling do
     coherence_factor = coherence.score * 0.4
 
     completeness_factor =
-      if length(identity_model.goals) > 0 and length(identity_model.values) > 0 do
+      if not Enum.empty?(identity_model.goals) and not Enum.empty?(identity_model.values) do
         0.3
       else
         0.15

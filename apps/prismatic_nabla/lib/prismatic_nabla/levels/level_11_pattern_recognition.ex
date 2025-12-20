@@ -154,36 +154,47 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
     circular = detect_circular_references(beliefs)
 
     patterns =
-      if length(circular) > 0 do
-        [
-          %{
-            type: :circular,
-            description: "Circular belief references detected",
-            strength: min(1.0, length(circular) / 3),
-            evidence: circular
-          }
-          | patterns
-        ]
-      else
-        patterns
+      case circular do
+        [] ->
+          patterns
+
+        _ ->
+          count = length(circular)
+
+          [
+            %{
+              type: :circular,
+              description: "Circular belief references detected",
+              strength: min(1.0, count / 3),
+              evidence: circular
+            }
+            | patterns
+          ]
       end
 
     # Clustering pattern
     clusters = cluster_beliefs_by_content(beliefs)
 
     patterns =
-      if length(clusters) > 1 do
-        [
-          %{
-            type: :clustering,
-            description: "#{length(clusters)} belief clusters identified",
-            strength: min(1.0, length(clusters) / 5),
-            evidence: Enum.map(clusters, fn {k, v} -> {k, length(v)} end)
-          }
-          | patterns
-        ]
-      else
-        patterns
+      case clusters do
+        [] ->
+          patterns
+
+        [_single] ->
+          patterns
+
+        _ ->
+          count = length(clusters)
+
+          [
+            %{
+              type: :clustering,
+              description: "#{count} belief clusters identified",
+              strength: min(1.0, count / 5),
+              evidence: Enum.map(clusters, fn {k, v} -> {k, length(v)} end)
+            }
+            | patterns
+          ]
       end
 
     patterns
@@ -215,36 +226,44 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
     repetitive = Enum.filter(grouped, fn {_k, v} -> length(v) > 1 end)
 
     patterns =
-      if length(repetitive) > 0 do
-        [
-          %{
-            type: :repetitive_action,
-            description: "Repetitive action patterns detected",
-            strength: min(1.0, length(repetitive) / 3),
-            actions: Map.keys(Map.new(repetitive))
-          }
-          | patterns
-        ]
-      else
-        patterns
+      case repetitive do
+        [] ->
+          patterns
+
+        _ ->
+          count = length(repetitive)
+
+          [
+            %{
+              type: :repetitive_action,
+              description: "Repetitive action patterns detected",
+              strength: min(1.0, count / 3),
+              actions: Map.keys(Map.new(repetitive))
+            }
+            | patterns
+          ]
       end
 
     # Goal-directed pattern
     goal_beliefs = Enum.filter(beliefs, &(Map.get(&1, :type) == :goal))
 
     patterns =
-      if length(goal_beliefs) > 0 do
-        [
-          %{
-            type: :goal_directed,
-            description: "Goal-directed behavior patterns",
-            strength: min(1.0, length(goal_beliefs) / 5),
-            goal_count: length(goal_beliefs)
-          }
-          | patterns
-        ]
-      else
-        patterns
+      case goal_beliefs do
+        [] ->
+          patterns
+
+        _ ->
+          count = length(goal_beliefs)
+
+          [
+            %{
+              type: :goal_directed,
+              description: "Goal-directed behavior patterns",
+              strength: min(1.0, count / 5),
+              goal_count: count
+            }
+            | patterns
+          ]
       end
 
     patterns
@@ -353,69 +372,77 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
 
     # Generate structural abstraction
     abstractions =
-      if length(structural) > 0 do
-        dominant_structural = List.first(structural)
+      case structural do
+        [] ->
+          abstractions
 
-        [
-          %{
-            type: :structural_abstraction,
-            from: :structural_patterns,
-            abstraction: abstract_structural(dominant_structural),
-            level: 1
-          }
-          | abstractions
-        ]
-      else
-        abstractions
+        [dominant_structural | _] ->
+          [
+            %{
+              type: :structural_abstraction,
+              from: :structural_patterns,
+              abstraction: abstract_structural(dominant_structural),
+              level: 1
+            }
+            | abstractions
+          ]
       end
 
     # Generate behavioral abstraction
     abstractions =
-      if length(behavioral) > 0 do
-        [
-          %{
-            type: :behavioral_abstraction,
-            from: :behavioral_patterns,
-            abstraction: "Agent exhibits #{length(behavioral)} behavioral patterns",
-            level: 1
-          }
-          | abstractions
-        ]
-      else
-        abstractions
+      case behavioral do
+        [] ->
+          abstractions
+
+        _ ->
+          count = length(behavioral)
+
+          [
+            %{
+              type: :behavioral_abstraction,
+              from: :behavioral_patterns,
+              abstraction: "Agent exhibits #{count} behavioral patterns",
+              level: 1
+            }
+            | abstractions
+          ]
       end
 
     # Generate narrative abstraction
     abstractions =
-      if length(narrative) > 0 do
-        narrative_types = Enum.map(narrative, & &1.type)
+      case narrative do
+        [] ->
+          abstractions
 
-        [
-          %{
-            type: :narrative_abstraction,
-            from: :narrative_patterns,
-            abstraction: "Narrative follows #{inspect(narrative_types)} patterns",
-            level: 2
-          }
-          | abstractions
-        ]
-      else
-        abstractions
+        _ ->
+          narrative_types = Enum.map(narrative, & &1.type)
+
+          [
+            %{
+              type: :narrative_abstraction,
+              from: :narrative_patterns,
+              abstraction: "Narrative follows #{inspect(narrative_types)} patterns",
+              level: 2
+            }
+            | abstractions
+          ]
       end
 
     # Meta-abstraction if multiple types present
-    if length(abstractions) >= 2 do
-      [
-        %{
-          type: :meta_abstraction,
-          from: :multiple,
-          abstraction: "Integrated cognitive-behavioral-narrative system",
-          level: 3
-        }
-        | abstractions
-      ]
-    else
-      abstractions
+    case abstractions do
+      [_, _ | _] ->
+        [
+          %{
+            type: :meta_abstraction,
+            from: :multiple,
+            abstraction: "Integrated cognitive-behavioral-narrative system",
+            level: 3
+          }
+          | abstractions
+        ]
+
+      _ ->
+        abstractions
     end
   end
 
@@ -433,37 +460,39 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
 
     # Insight from archetypes
     insights =
-      if length(archetypal_patterns) > 0 do
-        dominant = List.first(archetypal_patterns)
+      case archetypal_patterns do
+        [] ->
+          insights
 
-        [
-          %{
-            type: :archetypal_insight,
-            content:
-              "Dominant archetype (#{dominant.archetype}) suggests #{archetype_meaning(dominant.archetype)}",
-            confidence: dominant.strength
-          }
-          | insights
-        ]
-      else
-        insights
+        [dominant | _] ->
+          [
+            %{
+              type: :archetypal_insight,
+              content:
+                "Dominant archetype (#{dominant.archetype}) suggests #{archetype_meaning(dominant.archetype)}",
+              confidence: dominant.strength
+            }
+            | insights
+          ]
       end
 
     # Insight from abstractions
     insights =
-      if length(abstractions) > 0 do
-        max_level = abstractions |> Enum.map(& &1.level) |> Enum.max()
+      case abstractions do
+        [] ->
+          insights
 
-        [
-          %{
-            type: :abstraction_insight,
-            content: "Abstraction depth #{max_level} indicates #{abstraction_meaning(max_level)}",
-            confidence: 0.6
-          }
-          | insights
-        ]
-      else
-        insights
+        _ ->
+          max_level = abstractions |> Enum.map(& &1.level) |> Enum.max()
+
+          [
+            %{
+              type: :abstraction_insight,
+              content: "Abstraction depth #{max_level} indicates #{abstraction_meaning(max_level)}",
+              confidence: 0.6
+            }
+            | insights
+          ]
       end
 
     # Insight from crisis analysis
