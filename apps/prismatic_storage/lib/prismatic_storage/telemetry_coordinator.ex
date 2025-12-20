@@ -166,7 +166,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           _pid ->
             raw_data = PrismaticStorage.Telemetry.SystemCollector.get_metrics()
             # Handle empty metrics gracefully
-            if map_size(raw_data) == 0 do
+            if raw_data == %{} do
               collect_real_system_data()
             else
               raw_data

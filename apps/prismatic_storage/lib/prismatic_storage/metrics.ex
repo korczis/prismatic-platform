@@ -667,7 +667,7 @@ defmodule PrismaticStorage.Metrics do
     # Get cached latency metrics or collect fresh ones
     latency_data = Process.get(:metrics_latency, %{})
 
-    if map_size(latency_data) == 0 do
+    if latency_data == %{} do
       collect_fresh_latency_metrics()
     else
       latency_data
