@@ -138,18 +138,21 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
             </thead>
             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
               <%= for visitor <- @recent_visitors do %>
-                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer">
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="flex items-center">
+                    <.link
+                      navigate={~p"/hawkeye/visitors/#{visitor.session_id}"}
+                      class="flex items-center"
+                    >
                       <div>
-                        <div class="text-sm font-medium text-gray-900 dark:text-white">
+                        <div class="text-sm font-medium text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400">
                           <%= visitor.company_name %>
                         </div>
                         <div class="text-sm text-gray-500 dark:text-gray-400">
                           <%= visitor.company_domain %>
                         </div>
                       </div>
-                    </div>
+                    </.link>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                     <%= visitor.city %>, <%= visitor.country_code %>
@@ -275,6 +278,7 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
     # Mock data - replace with real Context.list_recent_sessions()
     visitors = [
       %{
+        session_id: "sess_acme_001",
         company_name: "Acme Corporation",
         company_domain: "acme.com",
         city: "San Francisco",
@@ -285,6 +289,7 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
         total_duration_ms: 420_000
       },
       %{
+        session_id: "sess_techstart_002",
         company_name: "TechStart Inc",
         company_domain: "techstart.io",
         city: "Austin",
@@ -295,6 +300,7 @@ defmodule PrismaticWeb.HawkeyeDashboardLive do
         total_duration_ms: 180_000
       },
       %{
+        session_id: "sess_global_003",
         company_name: "Global Systems",
         company_domain: "globalsys.com",
         city: "London",
