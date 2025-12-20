@@ -5,10 +5,18 @@ defmodule Prismatic3NL.L2Learning.PatternRecognizerTest do
   alias Prismatic3NL.L2Learning.Core.ModelRegistry
 
   setup do
-    start_supervised!({ModelRegistry, []})
-    start_supervised!({PatternRecognizer, []})
+    # Ensure the processes are running (may be started by Application supervisor)
+    ensure_started(ModelRegistry)
+    ensure_started(PatternRecognizer)
 
     :ok
+  end
+
+  defp ensure_started(module) do
+    case Process.whereis(module) do
+      nil -> start_supervised!({module, []})
+      _pid -> :ok
+    end
   end
 
   describe "recognize_patterns/2" do

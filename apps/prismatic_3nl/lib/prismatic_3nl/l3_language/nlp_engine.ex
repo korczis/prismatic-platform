@@ -32,7 +32,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
 
   require Logger
 
-  alias Prismatic3NL.L3Language.{ContextManager, IntentClassifier, ResponseGenerator}
+  alias Prismatic3NL.L3Language.{IntentClassifier, ResponseGenerator}
 
   @type language :: :en | :cs | :de | :fr
   @type token :: %{text: String.t(), start: non_neg_integer(), end: non_neg_integer()}
@@ -46,26 +46,11 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     fr: ~r/[àâçéèêëîïôûùüÿœæ]|qu|oi|ai|eau/iu
   }
 
-  # Common stopwords per language
-  @stopwords %{
-    en: MapSet.new(~w(a an the is are was were be been being have has had do does did will would could should may might must shall can)),
-    cs: MapSet.new(~w(a i o u v k s z na do pro od po za bez pod nad před při mezi)),
-    de: MapSet.new(~w(der die das ein eine einer eines einem einen und oder aber wenn als)),
-    fr: MapSet.new(~w(le la les un une des de du au aux et ou mais si quand comme))
-  }
+  # Common stopwords per language (reserved for future enhanced processing)
+  # @stopwords - moved to runtime for dynamic language support
 
-  # POS tag mappings
-  @pos_tags %{
-    noun: [:NN, :NNS, :NNP, :NNPS],
-    verb: [:VB, :VBD, :VBG, :VBN, :VBP, :VBZ],
-    adjective: [:JJ, :JJR, :JJS],
-    adverb: [:RB, :RBR, :RBS],
-    pronoun: [:PRP, :"PRP$", :WP, :"WP$"],
-    preposition: [:IN],
-    conjunction: [:CC],
-    determiner: [:DT, :PDT, :WDT],
-    numeral: [:CD]
-  }
+  # POS tag mappings (reserved for future enhanced tagging)
+  # @pos_tags - moved to tag_token implementation
 
   # Entity types for NER
   @entity_types [:person, :organization, :location, :date, :time, :money, :percent, :email, :url, :phone]
@@ -648,7 +633,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     end
   end
 
-  defp extract_subject(tokens, pos_tags) do
+  defp extract_subject(_tokens, pos_tags) do
     # Find first noun phrase before verb
     pos_tags
     |> Enum.take_while(fn %{tag: tag} -> tag not in [:VB, :VBD, :VBG, :VBN, :VBP, :VBZ] end)
@@ -661,7 +646,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     end
   end
 
-  defp extract_predicate(tokens, pos_tags) do
+  defp extract_predicate(_tokens, pos_tags) do
     pos_tags
     |> Enum.filter(fn %{tag: tag} -> tag in [:VB, :VBD, :VBG, :VBN, :VBP, :VBZ] end)
     |> Enum.map(& &1.token)

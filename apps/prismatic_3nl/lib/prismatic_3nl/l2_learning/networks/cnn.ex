@@ -317,9 +317,7 @@ defmodule Prismatic3NL.L2Learning.Networks.CNN do
     Map.put(config, :input_shape, input_shape)
   end
 
-  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
-  defp ensure_tensor(%Nx.Tensor{} = tensor), do: tensor
-  defp ensure_tensor(data), do: Nx.tensor(data)
+  # ensure_tensor/1 is provided by Behaviour
 
   defp compute_confidence(output) do
     if Nx.rank(output) > 0 and Nx.axis_size(output, -1) > 1 do

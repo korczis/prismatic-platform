@@ -254,8 +254,8 @@ defmodule Prismatic3NL.L2Learning.Networks.Transformer do
     scores = Nx.dot(q_heads, [3], k_heads, [3])
     scores = Nx.divide(scores, scale)
 
-    # Softmax
-    attention_weights = Nx.softmax(scores, axis: -1)
+    # Softmax (use Axon.Activations.softmax which supports axis option)
+    attention_weights = Axon.Activations.softmax(scores, axis: -1)
 
     # Apply attention
     output = Nx.dot(attention_weights, v_heads)
@@ -272,7 +272,7 @@ defmodule Prismatic3NL.L2Learning.Networks.Transformer do
     |> Axon.dense(d_model, name: "#{name}_ff2")
   end
 
-  defp add_and_norm(input, sublayer_output, d_model, dropout, name) do
+  defp add_and_norm(input, sublayer_output, _d_model, dropout, name) do
     # Residual connection
     residual = Axon.layer(
       fn x, y, _opts -> Nx.add(x, y) end,
@@ -288,9 +288,7 @@ defmodule Prismatic3NL.L2Learning.Networks.Transformer do
   # Helper Functions
   # ============================================================================
 
-  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
-  defp ensure_tensor(%Nx.Tensor{} = tensor), do: tensor
-  defp ensure_tensor(data), do: Nx.tensor(data)
+  # ensure_tensor/1 is provided by Behaviour
 
   defp determine_loss(opts) do
     case Keyword.get(opts, :task, :classification) do

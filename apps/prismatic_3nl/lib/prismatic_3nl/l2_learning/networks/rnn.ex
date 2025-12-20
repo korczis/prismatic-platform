@@ -189,28 +189,20 @@ defmodule Prismatic3NL.L2Learning.Networks.RNN do
       end
 
     # Handle LSTM/GRU output structure
+    # Axon.lstm/gru return a container with {output_sequence, state}
+    # The rnn_layer is a container, we need to extract the sequence output
+    {output_sequence, _state} = rnn_layer
+
     output =
-      case rnn_layer do
-        # LSTM returns {output_sequence, {hidden_state, cell_state}}
-        %Axon{} = layer ->
-          if return_sequences do
-            # Get the output sequence from LSTM
-            Axon.nx(layer, fn output ->
-              case output do
-                {seq, _states} -> seq
-                other -> other
-              end
-            end)
-          else
-            # Get the last hidden state
-            Axon.nx(layer, fn output ->
-              case output do
-                {_seq, {hidden, _cell}} -> hidden
-                {seq, _} -> Nx.take(seq, -1, axis: 1)
-                other -> other
-              end
-            end)
-          end
+      if return_sequences do
+        # Return full sequence
+        output_sequence
+      else
+        # Get the last hidden state by taking the last timestep
+        Axon.nx(output_sequence, fn seq ->
+          seq_len = Nx.axis_size(seq, 1)
+          Nx.take(seq, seq_len - 1, axis: 1)
+        end)
       end
 
     if bidirectional do
@@ -236,16 +228,11 @@ defmodule Prismatic3NL.L2Learning.Networks.RNN do
             )
         end
 
-      backward_output =
-        Axon.nx(backward, fn output ->
-          case output do
-            {seq, _states} -> seq
-            other -> other
-          end
-        end)
+      # Extract sequence from backward container
+      {backward_seq, _backward_state} = backward
 
       # Concatenate forward and backward
-      Axon.concatenate([output, backward_output], axis: -1)
+      Axon.concatenate([output, backward_seq], axis: -1)
     else
       output
     end
@@ -289,9 +276,7 @@ defmodule Prismatic3NL.L2Learning.Networks.RNN do
     Map.put(config, :input_shape, input_shape)
   end
 
-  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
-  defp ensure_tensor(%Nx.Tensor{} = tensor), do: tensor
-  defp ensure_tensor(data), do: Nx.tensor(data)
+  # ensure_tensor/1 is provided by Behaviour
 
   defp determine_loss(opts) do
     case Keyword.get(opts, :task, :classification) do

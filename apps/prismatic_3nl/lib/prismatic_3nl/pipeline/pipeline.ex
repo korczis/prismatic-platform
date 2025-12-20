@@ -34,7 +34,6 @@ defmodule Prismatic3NL.Pipeline do
   require Logger
 
   alias Prismatic3NL.Layers.{L1Logic, L2Neural, L3Linguistic}
-  alias Prismatic3NL.Pipeline.{Stage, FeedbackLoop}
 
   @type query :: String.t() | map()
   @type context :: map()
@@ -383,7 +382,7 @@ defmodule Prismatic3NL.Pipeline do
 
   defp determine_routing_strategy(complexity, options) do
     prefer_speed = Map.get(options, :prefer_speed, false)
-    complexity_threshold = Map.get(options, :complexity_threshold, @complexity_thresholds.moderate)
+    _complexity_threshold = Map.get(options, :complexity_threshold, @complexity_thresholds.moderate)
 
     cond do
       complexity < @complexity_thresholds.simple ->

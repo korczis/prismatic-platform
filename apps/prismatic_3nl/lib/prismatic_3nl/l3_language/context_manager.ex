@@ -208,14 +208,9 @@ defmodule Prismatic3NL.L3Language.ContextManager do
       }
     }
 
-    case Prismatic3NL.L3Language.ContextManager.Store.put(context_id, context) do
-      :ok ->
-        new_state = %{state | context_count: state.context_count + 1}
-        {:reply, {:ok, context}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    :ok = Prismatic3NL.L3Language.ContextManager.Store.put(context_id, context)
+    new_state = %{state | context_count: state.context_count + 1}
+    {:reply, {:ok, context}, new_state}
   end
 
   @impl true

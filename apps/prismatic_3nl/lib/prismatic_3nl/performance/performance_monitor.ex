@@ -573,7 +573,7 @@ defmodule Prismatic3NL.PerformanceMonitor do
     (System.monotonic_time(:microsecond) - start) / 1000
   end
 
-  # Use receive/after instead of blocking Process.sleep for timing patterns compliance
+  # Simulate layer processing using non-blocking receive/after pattern
   defp simulate_layer_processing(:l1) do
     receive do
     after

@@ -49,8 +49,7 @@ defmodule Prismatic3NL.Coordinator do
 
   require Logger
 
-  alias Prismatic3NL.{Pipeline, FusionEngine, PerformanceMonitor}
-  alias Prismatic3NL.Layers.{L1Logic, L2Neural, L3Linguistic}
+  alias Prismatic3NL.{Pipeline, FusionEngine}
 
   @type query :: String.t() | map()
   @type context :: map()
@@ -399,7 +398,7 @@ defmodule Prismatic3NL.Coordinator do
     %{state | stats: new_stats}
   end
 
-  defp calculate_running_avg(current_avg, new_value, count) when count == 0 do
+  defp calculate_running_avg(_current_avg, new_value, _count = 0) do
     new_value / 1.0
   end
 
@@ -479,7 +478,7 @@ defmodule Prismatic3NL.Coordinator do
     :ok
   end
 
-  defp determine_overall_status(state) do
+  defp determine_overall_status(_state) do
     layer_statuses = [
       check_layer_health(:l1),
       check_layer_health(:l2),

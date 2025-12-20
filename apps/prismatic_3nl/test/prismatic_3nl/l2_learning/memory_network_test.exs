@@ -4,9 +4,17 @@ defmodule Prismatic3NL.L2Learning.MemoryNetworkTest do
   alias Prismatic3NL.L2Learning.MemoryNetwork
 
   setup do
-    start_supervised!({MemoryNetwork, []})
+    # Ensure the process is running (may be started by Application supervisor)
+    ensure_started(MemoryNetwork)
 
     :ok
+  end
+
+  defp ensure_started(module) do
+    case Process.whereis(module) do
+      nil -> start_supervised!({module, []})
+      _pid -> :ok
+    end
   end
 
   describe "remember/4" do

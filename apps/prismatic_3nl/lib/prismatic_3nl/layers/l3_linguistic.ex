@@ -73,9 +73,9 @@ defmodule Prismatic3NL.Layers.L3Linguistic do
     tokens = tokenize(query, language)
     parsed = parse(tokens, language)
 
-    # Extract concepts and entities
-    concepts = extract_concepts(query, language)
-    entities = extract_entities(query, language)
+    # Extract concepts and entities (unwrap {:ok, result} tuples)
+    {:ok, concepts} = extract_concepts(query, language)
+    {:ok, entities} = extract_entities(query, language)
 
     # Build semantic context
     semantic_context = build_semantic_context(concepts, entities, context)

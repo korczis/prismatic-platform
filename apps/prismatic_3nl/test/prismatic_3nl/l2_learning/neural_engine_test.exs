@@ -5,11 +5,18 @@ defmodule Prismatic3NL.L2Learning.NeuralEngineTest do
   alias Prismatic3NL.L2Learning.Core.ModelRegistry
 
   setup do
-    # Start required processes if not running
-    start_supervised!({ModelRegistry, []})
-    start_supervised!({NeuralEngine, []})
+    # Ensure the processes are running (may be started by Application supervisor)
+    ensure_started(ModelRegistry)
+    ensure_started(NeuralEngine)
 
     :ok
+  end
+
+  defp ensure_started(module) do
+    case Process.whereis(module) do
+      nil -> start_supervised!({module, []})
+      _pid -> :ok
+    end
   end
 
   describe "build/2" do
@@ -54,7 +61,11 @@ defmodule Prismatic3NL.L2Learning.NeuralEngineTest do
       # Create synthetic data
       key = Nx.Random.key(42)
       {data, _} = Nx.Random.normal(key, shape: {100, 10})
-      labels = Nx.broadcast(0, {100, 5}) |> Nx.put_slice([0, 0], Nx.broadcast(1, {100, 1}))
+      # Create one-hot labels: [1,0,0,0,0] for all samples (class 0)
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {100, 1}),
+        Nx.broadcast(0.0, {100, 4})
+      ], axis: 1)
 
       {:ok, model} = NeuralEngine.build(:classifier,
         input_shape: {nil, 10},
@@ -79,7 +90,11 @@ defmodule Prismatic3NL.L2Learning.NeuralEngineTest do
       key = Nx.Random.key(42)
       {data, key} = Nx.Random.normal(key, shape: {50, 10})
       {test_data, _} = Nx.Random.normal(key, shape: {5, 10})
-      labels = Nx.broadcast(0, {50, 3}) |> Nx.put_slice([0, 0], Nx.broadcast(1, {50, 1}))
+      # Create one-hot labels: [1,0,0] for all samples (class 0)
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {50, 1}),
+        Nx.broadcast(0.0, {50, 2})
+      ], axis: 1)
 
       {:ok, model} = NeuralEngine.build(:classifier,
         input_shape: {nil, 10},
@@ -103,7 +118,11 @@ defmodule Prismatic3NL.L2Learning.NeuralEngineTest do
     test "retrieves model version" do
       key = Nx.Random.key(42)
       {data, _} = Nx.Random.normal(key, shape: {20, 5})
-      labels = Nx.broadcast(0, {20, 2}) |> Nx.put_slice([0, 0], Nx.broadcast(1, {20, 1}))
+      # Create one-hot labels: [1,0] for all samples (class 0)
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {20, 1}),
+        Nx.broadcast(0.0, {20, 1})
+      ], axis: 1)
 
       {:ok, model} = NeuralEngine.build(:classifier,
         input_shape: {nil, 5},

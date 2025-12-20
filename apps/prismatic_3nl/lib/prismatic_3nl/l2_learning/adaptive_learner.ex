@@ -109,7 +109,9 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
   @spec supervised_learning(atom(), term(), term(), keyword()) ::
           {:ok, Types.model_id()} | {:error, term()}
   def supervised_learning(model_type, data, labels, opts \\ []) do
-    GenServer.call(__MODULE__, {:supervised_learning, model_type, data, labels, opts}, :infinity)
+    # Use 10 minute timeout for learning operations (configurable via opts)
+    timeout = Keyword.get(opts, :timeout, :timer.minutes(10))
+    GenServer.call(__MODULE__, {:supervised_learning, model_type, data, labels, opts}, timeout)
   end
 
   @doc """
@@ -138,7 +140,9 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
   @spec unsupervised_learning(term(), keyword()) ::
           {:ok, map()} | {:error, term()}
   def unsupervised_learning(data, opts \\ []) do
-    GenServer.call(__MODULE__, {:unsupervised_learning, data, opts}, :infinity)
+    # Use 10 minute timeout for learning operations (configurable via opts)
+    timeout = Keyword.get(opts, :timeout, :timer.minutes(10))
+    GenServer.call(__MODULE__, {:unsupervised_learning, data, opts}, timeout)
   end
 
   @doc """
@@ -171,7 +175,9 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
   @spec reinforcement_learning(term(), term(), keyword()) ::
           {:ok, term()} | {:error, term()}
   def reinforcement_learning(environment, policy, opts \\ []) do
-    GenServer.call(__MODULE__, {:reinforcement_learning, environment, policy, opts}, :infinity)
+    # Use 30 minute timeout for RL operations (configurable via opts)
+    timeout = Keyword.get(opts, :timeout, :timer.minutes(30))
+    GenServer.call(__MODULE__, {:reinforcement_learning, environment, policy, opts}, timeout)
   end
 
   @doc """
@@ -203,7 +209,9 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
   @spec transfer_learning(term(), term(), keyword()) ::
           {:ok, Types.model_id()} | {:error, term()}
   def transfer_learning(source_model, target_domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:transfer_learning, source_model, target_domain, opts}, :infinity)
+    # Use 10 minute timeout for transfer learning (configurable via opts)
+    timeout = Keyword.get(opts, :timeout, :timer.minutes(10))
+    GenServer.call(__MODULE__, {:transfer_learning, source_model, target_domain, opts}, timeout)
   end
 
   @doc """
@@ -941,8 +949,9 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
   # Helper Functions
   # ============================================================================
 
-  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
+  # Order: struct match first, then guard-based list match, then catch-all
   defp ensure_tensor(%Nx.Tensor{} = tensor), do: tensor
+  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
   defp ensure_tensor(data), do: Nx.tensor(data)
 
   defp add_to_history(state, entry) do

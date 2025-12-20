@@ -84,6 +84,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   defstruct [
     :prolog_engine,
     :fact_store,
+    :supervisor,
     :rules,
     :rule_count
   ]
@@ -261,10 +262,12 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   def init(opts) do
     prolog_engine = Keyword.get(opts, :prolog_engine)
     fact_store = Keyword.get(opts, :fact_store)
+    supervisor = Keyword.get(opts, :supervisor)
 
     state = %__MODULE__{
       prolog_engine: prolog_engine,
       fact_store: fact_store,
+      supervisor: supervisor,
       rules: %{},
       rule_count: 0
     }
@@ -298,9 +301,11 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
           end)
 
         # Assert to Prolog engine if available
-        if state.prolog_engine do
+        prolog_engine = get_prolog_engine(state)
+
+        if prolog_engine do
           PrologEngine.assert_rule(
-            state.prolog_engine,
+            prolog_engine,
             head_predicate,
             head_args,
             body
@@ -579,11 +584,35 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   defp perform_validation(state) do
     # Check for undefined predicates
     all_predicates = collect_all_predicates(state)
-    defined_predicates = Map.keys(state.rules) |> MapSet.new()
+    defined_rule_predicates = Map.keys(state.rules) |> MapSet.new()
 
+    # Get fact store to check for defined facts
+    fact_store = get_fact_store(state)
+
+    # Get predicates that have facts defined (computed for reference, validation uses predicate_has_facts? inline)
+    _defined_fact_predicates =
+      if fact_store do
+        # Get stats which includes predicate_stats
+        try do
+          stats = Prismatic3NL.L1Logic.FactStore.stats(fact_store)
+          stats.predicates |> Map.keys() |> MapSet.new(fn pred -> {pred, :any} end)
+        catch
+          _, _ -> MapSet.new()
+        end
+      else
+        MapSet.new()
+      end
+
+    # Predicates can be satisfied by either rules or facts
+    # For simplicity, we consider a predicate defined if it has rules OR if we don't have fact store access
+    # (since in that case we can't verify facts)
     undefined =
       all_predicates
-      |> Enum.reject(fn pred -> MapSet.member?(defined_predicates, pred) end)
+      |> Enum.reject(fn {pred, _arity} = key ->
+        MapSet.member?(defined_rule_predicates, key) or
+          fact_store == nil or
+          predicate_has_facts?(fact_store, pred)
+      end)
 
     # Check for circular dependencies
     circular = detect_circular_dependencies(state)
@@ -595,6 +624,24 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
       rule_count: state.rule_count
     }
   end
+
+  defp predicate_has_facts?(fact_store, predicate) do
+    try do
+      facts = Prismatic3NL.L1Logic.FactStore.get_all(fact_store, predicate)
+      length(facts) > 0
+    catch
+      _, _ -> false
+    end
+  end
+
+  defp get_fact_store(%{fact_store: pid}) when is_pid(pid), do: pid
+
+  defp get_fact_store(%{supervisor: sup}) when not is_nil(sup) do
+    alias Prismatic3NL.L1Logic.Supervisor, as: L1Sup
+    L1Sup.get_child(sup, Prismatic3NL.L1Logic.FactStore)
+  end
+
+  defp get_fact_store(_state), do: nil
 
   defp collect_all_predicates(state) do
     state.rules
@@ -652,4 +699,18 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
       %{module: __MODULE__}
     )
   end
+
+  # ===========================================================================
+  # Component Reference Resolution
+  # ===========================================================================
+
+  # Get prolog engine reference - either direct or via supervisor lookup
+  defp get_prolog_engine(%{prolog_engine: pid}) when is_pid(pid), do: pid
+
+  defp get_prolog_engine(%{supervisor: sup}) when not is_nil(sup) do
+    alias Prismatic3NL.L1Logic.Supervisor, as: L1Sup
+    L1Sup.get_child(sup, PrologEngine)
+  end
+
+  defp get_prolog_engine(_state), do: nil
 end

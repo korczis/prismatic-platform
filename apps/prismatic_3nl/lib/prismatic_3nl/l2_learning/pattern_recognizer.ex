@@ -692,8 +692,9 @@ defmodule Prismatic3NL.L2Learning.PatternRecognizer do
     cosine_similarity(data, template_tensor)
   end
 
-  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
+  # Order: struct match first, then guard-based list match, then catch-all
   defp ensure_tensor(%Nx.Tensor{} = tensor), do: tensor
+  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
   defp ensure_tensor(data), do: Nx.tensor([data])
 
   defp generate_pattern_id do
@@ -709,8 +710,8 @@ defmodule Prismatic3NL.L2Learning.PatternRecognizer do
     cache =
       if map_size(cache) >= max_size do
         # Remove first (oldest) entry
-        {_oldest_key, _} = Enum.at(cache, 0)
-        Map.delete(cache, _oldest_key)
+        {oldest_key, _} = Enum.at(cache, 0)
+        Map.delete(cache, oldest_key)
       else
         cache
       end

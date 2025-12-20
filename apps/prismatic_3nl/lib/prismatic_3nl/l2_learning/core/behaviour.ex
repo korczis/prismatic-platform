@@ -132,7 +132,7 @@ defmodule Prismatic3NL.L2Learning.Core.Behaviour do
       @impl true
       def validate_config(_config), do: :ok
 
-      # Default parameter initialization using Axon.init
+      # Default parameter initialization using Axon.build
       @impl true
       def init_params(model, opts) do
         try do
@@ -140,7 +140,9 @@ defmodule Prismatic3NL.L2Learning.Core.Behaviour do
           input_shape = Keyword.fetch!(opts, :input_shape)
 
           template = Nx.template(input_shape, :f32)
-          params = Axon.init(model, template, %{}, compiler: EXLA)
+          # Use Axon.build/2 instead of deprecated Axon.init/4
+          {init_fn, _predict_fn} = Axon.build(model, compiler: EXLA)
+          params = init_fn.(template, %{})
 
           {:ok, params}
         rescue
@@ -230,8 +232,9 @@ defmodule Prismatic3NL.L2Learning.Core.Behaviour do
         }
       end
 
-      defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
+      # Order: struct match first, then guard-based list match, then catch-all
       defp ensure_tensor(%Nx.Tensor{} = tensor), do: tensor
+      defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
       defp ensure_tensor(data), do: Nx.tensor([data])
 
       defp classification_task?(predictions, _labels) do

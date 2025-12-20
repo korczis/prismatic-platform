@@ -41,9 +41,6 @@ defmodule Prismatic3NL.Layers.L2Neural do
   # Default embedding dimension
   @embedding_dim 384
 
-  # Pattern types
-  @pattern_types [:sequence, :cluster, :anomaly, :trend, :correlation]
-
   # ============================================================================
   # Public API
   # ============================================================================
@@ -189,7 +186,7 @@ defmodule Prismatic3NL.Layers.L2Neural do
     chars = String.graphemes(text)
 
     # Create a sparse embedding based on character frequencies
-    freq_map =
+    _freq_map =
       chars
       |> Enum.reduce(%{}, fn char, acc ->
         Map.update(acc, char, 1, &(&1 + 1))

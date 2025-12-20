@@ -6,11 +6,19 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
   alias Prismatic3NL.L2Learning.Core.ModelRegistry
 
   setup do
-    start_supervised!({ModelRegistry, []})
-    start_supervised!({NeuralEngine, []})
-    start_supervised!({AdaptiveLearner, []})
+    # Ensure the processes are running (may be started by Application supervisor)
+    ensure_started(ModelRegistry)
+    ensure_started(NeuralEngine)
+    ensure_started(AdaptiveLearner)
 
     :ok
+  end
+
+  defp ensure_started(module) do
+    case Process.whereis(module) do
+      nil -> start_supervised!({module, []})
+      _pid -> :ok
+    end
   end
 
   describe "supervised_learning/4" do
@@ -20,8 +28,11 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
       key = Nx.Random.key(42)
       {data, _} = Nx.Random.normal(key, shape: {100, 10})
 
-      # One-hot encoded labels for 3 classes
-      labels = Nx.broadcast(0, {100, 3}) |> Nx.put_slice([0, 0], Nx.broadcast(1, {100, 1}))
+      # One-hot encoded labels for 3 classes: [1,0,0] for all samples
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {100, 1}),
+        Nx.broadcast(0.0, {100, 2})
+      ], axis: 1)
 
       {:ok, model_id} = AdaptiveLearner.supervised_learning(
         :classifier,
@@ -138,7 +149,11 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
     test "tracks learning history" do
       key = Nx.Random.key(42)
       {data, _} = Nx.Random.normal(key, shape: {50, 5})
-      labels = Nx.broadcast(0, {50, 2}) |> Nx.put_slice([0, 0], Nx.broadcast(1, {50, 1}))
+      # One-hot encoded labels: [1,0] for all samples
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {50, 1}),
+        Nx.broadcast(0.0, {50, 1})
+      ], axis: 1)
 
       {:ok, model_id} = AdaptiveLearner.supervised_learning(
         :classifier,

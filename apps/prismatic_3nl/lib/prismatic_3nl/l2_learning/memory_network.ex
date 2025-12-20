@@ -601,7 +601,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
         end
 
       # Softmax
-      attention_weights = Nx.softmax(masked_scores, axis: -1)
+      attention_weights = Axon.Activations.softmax(masked_scores, axis: -1)
 
       # Apply dropout if specified
       dropout = Keyword.get(opts, :dropout, 0.0)
@@ -648,7 +648,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
       scale = :math.sqrt(d_k)
       scores = Nx.dot(q_heads, [3], k_heads, [3])
       scaled_scores = Nx.divide(scores, scale)
-      attention_weights = Nx.softmax(scaled_scores, axis: -1)
+      attention_weights = Axon.Activations.softmax(scaled_scores, axis: -1)
 
       # Apply attention
       head_outputs = Nx.dot(attention_weights, v_heads)
@@ -724,8 +724,9 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   # Private Functions - Utilities
   # ============================================================================
 
-  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
+  # Order: struct match first, then guard-based list match, then catch-all
   defp ensure_tensor(%Nx.Tensor{} = tensor), do: tensor
+  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
   defp ensure_tensor(data), do: Nx.tensor([data])
 
   defp oldest_entry(store) do

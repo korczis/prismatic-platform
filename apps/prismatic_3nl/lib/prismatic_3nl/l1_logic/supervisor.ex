@@ -94,11 +94,13 @@ defmodule Prismatic3NL.L1Logic.Supervisor do
     max_facts = Keyword.get(opts, :max_facts, 100_000)
     query_timeout = Keyword.get(opts, :query_timeout, 5_000)
     max_depth = Keyword.get(opts, :max_depth, 1_000)
+    sup_name = Keyword.get(opts, :name, __MODULE__)
 
     Logger.info("[L1Logic.Supervisor] Starting with backend: #{prolog_backend}")
 
     # Note: Children are started without names so they are managed via Supervisor.which_children
     # This allows multiple L1Logic instances to coexist (e.g., in tests)
+    # Components that need sibling references receive the supervisor name for dynamic lookup
     children = [
       # FactStore must start first as other components depend on it
       %{
@@ -113,20 +115,21 @@ defmodule Prismatic3NL.L1Logic.Supervisor do
       },
 
       # RuleManager handles rule loading and management
-      # Note: prolog_engine and fact_store refs are set after start via set_refs
+      # Note: prolog_engine and fact_store refs are looked up via supervisor
       %{
         id: RuleManager,
-        start: {RuleManager, :start_link, [[]]}
+        start: {RuleManager, :start_link, [[supervisor: sup_name]]}
       },
 
       # InferenceEngine provides high-level query processing
-      # Note: refs are set after start via set_refs
+      # Note: refs are looked up dynamically via supervisor
       %{
         id: InferenceEngine,
         start:
           {InferenceEngine, :start_link,
            [
              [
+               supervisor: sup_name,
                timeout: query_timeout,
                max_depth: max_depth
              ]

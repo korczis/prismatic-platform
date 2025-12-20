@@ -118,7 +118,9 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   @spec train(term(), term(), term(), keyword()) ::
           {:ok, Types.model_id()} | {:error, term()}
   def train(model, data, labels, opts \\ []) do
-    GenServer.call(__MODULE__, {:train, model, data, labels, opts}, :infinity)
+    # Use 10 minute timeout for training operations (configurable via opts)
+    timeout = Keyword.get(opts, :timeout, :timer.minutes(10))
+    GenServer.call(__MODULE__, {:train, model, data, labels, opts}, timeout)
   end
 
   @doc """
@@ -138,7 +140,9 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   @spec build_and_train(atom(), term(), term(), keyword()) ::
           {:ok, Types.model_id()} | {:error, term()}
   def build_and_train(model_type, data, labels, opts \\ []) do
-    GenServer.call(__MODULE__, {:build_and_train, model_type, data, labels, opts}, :infinity)
+    # Use 10 minute timeout for build and train operations (configurable via opts)
+    timeout = Keyword.get(opts, :timeout, :timer.minutes(10))
+    GenServer.call(__MODULE__, {:build_and_train, model_type, data, labels, opts}, timeout)
   end
 
   @doc """
@@ -555,8 +559,9 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
     {train_data, train_labels, val_data, val_labels}
   end
 
-  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
+  # Order: struct match first, then guard-based list match, then catch-all
   defp ensure_tensor(%Nx.Tensor{} = tensor), do: tensor
+  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
   defp ensure_tensor(data), do: Nx.tensor(data)
 
   defp build_optimizer(:adam, lr), do: Polaris.Optimizers.adam(learning_rate: lr)

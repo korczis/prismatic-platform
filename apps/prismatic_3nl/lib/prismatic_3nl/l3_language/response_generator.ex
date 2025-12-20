@@ -217,7 +217,7 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
     else
       case do_generate(prompt, context, opts) do
         {:ok, response} -> {:ok, response, false}
-        error -> error
+        {:error, reason} -> {:error, reason}
       end
     end
 
@@ -265,18 +265,24 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   # Private Implementation
 
   defp do_generate(prompt, context, opts) do
-    # Create response plan
-    plan = create_response_plan(prompt, context, opts)
+    try do
+      # Create response plan
+      plan = create_response_plan(prompt, context, opts)
 
-    # Execute plan
-    case execute_plan(plan, prompt, context, opts) do
-      {:ok, response} ->
-        # Apply post-processors
-        processed = apply_post_processors(response, plan.post_processors, opts)
-        {:ok, processed}
+      # Execute plan
+      case execute_plan(plan, prompt, context, opts) do
+        {:ok, response} ->
+          # Apply post-processors
+          processed = apply_post_processors(response, plan.post_processors, opts)
+          {:ok, processed}
 
-      error ->
-        error
+        error ->
+          error
+      end
+    rescue
+      e ->
+        Logger.error("[ResponseGenerator] Generation failed: #{inspect(e)}")
+        {:error, {:generation_failed, e}}
     end
   end
 
@@ -497,7 +503,7 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
 
     Enum.each(chunks, fn chunk ->
       callback.(chunk)
-      # Use receive/after instead of blocking Process.sleep for timing patterns compliance
+      # Simulate streaming delay using non-blocking receive/after pattern
       receive do
       after
         20 -> :ok

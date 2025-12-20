@@ -476,12 +476,11 @@ defmodule Prismatic3NL.FusionEngine do
   defp generate_debug_explanation(result) do
     detailed = generate_detailed_explanation(result)
 
-    %{
-      detailed
-      | raw_result: result,
-        timestamp: DateTime.utc_now(),
-        level: :debug
-    }
+    Map.merge(detailed, %{
+      raw_result: result,
+      timestamp: DateTime.utc_now(),
+      level: :debug
+    })
   end
 
   # ============================================================================

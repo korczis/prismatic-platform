@@ -516,7 +516,8 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
   end
 
   defp to_prolog_term(arg) when is_list(arg) do
-    {:list, Enum.map(arg, &to_prolog_term/1)}
+    # Return plain list - PrismaticLogicProlog.Term.normalize handles lists directly
+    Enum.map(arg, &to_prolog_term/1)
   end
 
   defp to_prolog_term({:var, name}), do: {:var, name}

@@ -270,7 +270,7 @@ defmodule Prismatic3NL.L2Learning.Networks.Attention do
         scores = Nx.dot(q, [2], k, [2])
         scale = :math.sqrt(Nx.axis_size(q, -1))
         scaled = Nx.divide(scores, scale)
-        Nx.softmax(scaled, axis: -1)
+        Axon.Activations.softmax(scaled, axis: -1)
       end,
       [query_proj, key_proj],
       name: "multiplicative_attention"
@@ -331,7 +331,7 @@ defmodule Prismatic3NL.L2Learning.Networks.Attention do
     # Attention scores
     scale = :math.sqrt(d_k)
     scores = Nx.dot(q_heads, [3], k_heads, [3]) |> Nx.divide(scale)
-    attention_weights = Nx.softmax(scores, axis: -1)
+    attention_weights = Axon.Activations.softmax(scores, axis: -1)
 
     # Apply attention
     output = Nx.dot(attention_weights, v_heads)
@@ -350,7 +350,7 @@ defmodule Prismatic3NL.L2Learning.Networks.Attention do
 
         scores = Nx.dot(query, [2], key, [2])
         scaled_scores = Nx.divide(scores, scale)
-        attention_weights = Nx.softmax(scaled_scores, axis: -1)
+        attention_weights = Axon.Activations.softmax(scaled_scores, axis: -1)
 
         Nx.dot(attention_weights, value)
       end,
@@ -418,7 +418,7 @@ defmodule Prismatic3NL.L2Learning.Networks.Attention do
       end
 
     # Softmax
-    attention_weights = Nx.softmax(masked_scores, axis: -1)
+    attention_weights = Axon.Activations.softmax(masked_scores, axis: -1)
 
     # Apply dropout
     attention_weights =
@@ -463,9 +463,7 @@ defmodule Prismatic3NL.L2Learning.Networks.Attention do
   # Helper Functions
   # ============================================================================
 
-  defp ensure_tensor(data) when is_list(data), do: Nx.tensor(data)
-  defp ensure_tensor(%Nx.Tensor{} = tensor), do: tensor
-  defp ensure_tensor(data), do: Nx.tensor(data)
+  # ensure_tensor/1 is provided by Behaviour
 
   defp compute_confidence(output) do
     if Nx.rank(output) > 0 and Nx.axis_size(output, -1) > 1 do
