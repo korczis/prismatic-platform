@@ -1,12 +1,16 @@
 defmodule PrismaticCore.SessionContext.IRBridge do
   @moduledoc """
-  Session Context IR Bridge - integration layer between SessionContext and IR/PVM.
+  Session Context IR Bridge - delegating to canonical implementation.
 
-  This module provides bridging functions for:
-  - Reasoning state persistence and restoration
-  - IR execution progress tracking
-  - Execution trace management
-  - Graph snapshots and checkpoints
+  This module delegates to `Prismatic.SessionContext.IRBridge` for all
+  IR/PVM integration functionality. It exists in prismatic_core to provide
+  a stable API for the IR/PVM pipeline without depending on the full
+  prismatic application.
+
+  ## Canonical Implementation
+
+  All functionality is implemented in `Prismatic.SessionContext.IRBridge`.
+  This module provides compatible signatures for cross-app usage.
 
   ## Purpose
 
@@ -15,10 +19,19 @@ defmodule PrismaticCore.SessionContext.IRBridge do
   - `IR/PVM` execution pipeline (reasoning and analysis)
   - Agent coordination and orchestration
 
-  ## Implementation Status
+  ## Features
 
-  Currently stub implementation for Phase 4 warning elimination.
-  Production implementation deferred to future sprints.
+  - Reasoning state persistence and restoration (database-backed)
+  - IR execution progress tracking with telemetry
+  - Execution trace management with chronological timeline
+  - Graph snapshots and checkpoints with rollback capability
+  - Audit export and serialization validation
+
+  ## Usage
+
+  For most use cases, use `Prismatic.SessionContext.IRBridge` directly.
+  This module is provided for IR/PVM pipeline code that cannot depend
+  on the full prismatic application.
   """
 
   require Logger
@@ -28,195 +41,256 @@ defmodule PrismaticCore.SessionContext.IRBridge do
   @type reasoning_state :: map()
   @type trace_data :: map()
   @type graph_data :: map()
+  @type restored_context :: %{
+          graph: map(),
+          runtime: map(),
+          execution_depth: non_neg_integer(),
+          metadata: map()
+        }
 
   @doc """
   Restores reasoning state from session context.
 
-  Takes a session context map and extracts the IR/PVM reasoning state,
-  allowing resumption of interrupted reasoning pipelines.
+  Delegates to `Prismatic.SessionContext.IRBridge.restore_reasoning_state/1`.
 
   ## Parameters
 
-  - `ctx` - Session context map containing ir_state field
+  - `ctx` - Session context struct or map containing ir_state field
 
   ## Returns
 
-  - `{:ok, ir_context}` on success with restored IR context
-  - `{:error, :no_state}` if no IR state exists
-  - `{:error, reason}` on other failures
+  - `{:ok, restored_context}` with graph, runtime, execution_depth, metadata
+  - `{:error, :no_state}` if no current_state exists
+  - `{:error, :invalid_state}` if current_state is malformed
 
   ## Examples
 
-      iex> ctx = %{ir_state: %{registers: %{}, instruction_pointer: 5}}
-      iex> Prismatic.SessionContext.IRBridge.restore_reasoning_state(ctx)
-      {:ok, %{registers: %{}, instruction_pointer: 5}}
-
+      iex> {:ok, restored} = PrismaticCore.SessionContext.IRBridge.restore_reasoning_state(ctx)
+      iex> restored.graph
+      %{"nodes" => [...], "edges" => [...]}
   """
   @spec restore_reasoning_state(session_context()) ::
-          {:ok, ir_context()} | {:error, term()}
+          {:ok, restored_context()} | {:error, term()}
   def restore_reasoning_state(ctx) when is_map(ctx) do
-    case Map.get(ctx, :ir_state) do
-      nil ->
-        Logger.debug("No IR state found in session context - returning empty state")
-        {:ok, %{}}
-
-      ir_state when is_map(ir_state) ->
-        Logger.debug("Restored IR state from session context")
-        {:ok, ir_state}
-
-      _ ->
-        {:error, :invalid_ir_state}
-    end
+    Prismatic.SessionContext.IRBridge.restore_reasoning_state(ctx)
   end
 
   @doc """
   Updates reasoning progress in session context.
 
-  Records incremental progress updates for long-running reasoning operations,
-  enabling progress tracking and resumption on failures.
+  Delegates to `Prismatic.SessionContext.IRBridge.update_reasoning_progress/2`.
 
   ## Parameters
 
-  - `ctx` - Session context map
+  - `ctx` - Session context struct or map
   - `reasoning_step` - Progress data map with phase, depth, node_count, etc.
 
   ## Returns
 
-  - `{:ok, updated_ctx}` with updated progress field
+  - `{:ok, updated_ctx}` with progress updated
   - `{:error, reason}` on failure
 
   ## Examples
 
-      iex> ctx = %{}
-      iex> step = %{phase: "osint_collection", progress_pct: 35}
-      iex> Prismatic.SessionContext.IRBridge.update_reasoning_progress(ctx, step)
-      {:ok, %{reasoning_progress: %{phase: "osint_collection", progress_pct: 35}}}
-
+      iex> progress = %{"execution_depth" => 3, "current_phase" => "graph_expansion"}
+      iex> {:ok, ctx} = PrismaticCore.SessionContext.IRBridge.update_reasoning_progress(ctx, progress)
   """
   @spec update_reasoning_progress(session_context(), map()) ::
           {:ok, session_context()} | {:error, term()}
-  def update_reasoning_progress(ctx, reasoning_step) when is_map(ctx) and is_map(reasoning_step) do
-    updated_ctx = Map.put(ctx, :reasoning_progress, reasoning_step)
-    Logger.debug("Updated reasoning progress: #{inspect(reasoning_step)}")
-    {:ok, updated_ctx}
+  def update_reasoning_progress(ctx, reasoning_step)
+      when is_map(ctx) and is_map(reasoning_step) do
+    Prismatic.SessionContext.IRBridge.update_reasoning_progress(ctx, reasoning_step)
   end
 
   @doc """
   Saves reasoning state to session context.
 
-  Persists IR/PVM reasoning state to session context for durability and resumption.
-  Called after significant reasoning milestones or before long-running operations.
+  Delegates to `Prismatic.SessionContext.IRBridge.save_reasoning_state/2`.
 
   ## Parameters
 
-  - `ctx` - Session context map
-  - `ir_context` - IR context map with reasoning state (registers, instruction_pointer, etc.)
+  - `ctx` - Session context struct or map
+  - `ir_context` - IR context map with reasoning state
 
   ## Returns
 
-  - `{:ok, updated_ctx}` with ir_state field populated
+  - `{:ok, updated_ctx}` with ir_state populated and persisted
   - `{:error, reason}` on failure
 
   ## Examples
 
-      iex> ctx = %{}
-      iex> ir_context = %{registers: %{"r1" => data}, instruction_pointer: 5}
-      iex> Prismatic.SessionContext.IRBridge.save_reasoning_state(ctx, ir_context)
-      {:ok, %{ir_state: %{registers: %{"r1" => data}, instruction_pointer: 5}}}
-
+      iex> ir_context = %{graph: %{"nodes" => []}, runtime: %{}, execution_depth: 0, metadata: %{}}
+      iex> {:ok, ctx} = PrismaticCore.SessionContext.IRBridge.save_reasoning_state(ctx, ir_context)
   """
   @spec save_reasoning_state(session_context(), ir_context()) ::
           {:ok, session_context()} | {:error, term()}
   def save_reasoning_state(ctx, ir_context) when is_map(ctx) and is_map(ir_context) do
-    updated_ctx = Map.put(ctx, :ir_state, ir_context)
-    Logger.debug("Saved IR state to session context (#{map_size(ir_context)} keys)")
-    {:ok, updated_ctx}
+    Prismatic.SessionContext.IRBridge.save_reasoning_state(ctx, ir_context)
   end
 
   @doc """
   Adds execution trace to session context.
 
-  Appends execution trace data for audit trail, debugging, and analysis.
-  Traces include agent actions, reasoning steps, data fetches, and decisions.
+  Delegates to `Prismatic.SessionContext.IRBridge.add_execution_trace/2`.
 
   ## Parameters
 
-  - `ctx` - Session context map
-  - `trace_data` - Trace entry map with timestamp, agent, action, result
+  - `ctx` - Session context struct or map
+  - `trace_data` - Trace entry map with instruction_id, duration_ms, status, etc.
 
   ## Returns
 
-  - `{:ok, updated_ctx}` with trace appended to execution_traces list
+  - `{:ok, updated_ctx}` with trace appended
   - `{:error, reason}` on failure
 
   ## Examples
 
-      iex> ctx = %{execution_traces: []}
-      iex> trace = %{timestamp: ~U[2025-11-24 12:00:00Z], agent: "osint-agent", action: "fetch"}
-      iex> Prismatic.SessionContext.IRBridge.add_execution_trace(ctx, trace)
-      {:ok, %{execution_traces: [%{timestamp: ~U[...], agent: "osint-agent", action: "fetch"}]}}
-
+      iex> trace = %{"instruction_id" => "fetch_osint", "duration_ms" => 120, "status" => "completed"}
+      iex> {:ok, ctx} = PrismaticCore.SessionContext.IRBridge.add_execution_trace(ctx, trace)
   """
   @spec add_execution_trace(session_context(), trace_data()) ::
           {:ok, session_context()} | {:error, term()}
   def add_execution_trace(ctx, trace_data) when is_map(ctx) and is_map(trace_data) do
-    existing_traces = Map.get(ctx, :execution_traces, [])
-    updated_traces = existing_traces ++ [trace_data]
-    updated_ctx = Map.put(ctx, :execution_traces, updated_traces)
-
-    Logger.debug("Added execution trace (total traces: #{length(updated_traces)})")
-    {:ok, updated_ctx}
+    Prismatic.SessionContext.IRBridge.add_execution_trace(ctx, trace_data)
   end
 
   @doc """
   Creates graph snapshot for checkpoint and rollback.
 
-  Captures current state of reasoning graph for later restoration or analysis.
-  Used for:
-  - Checkpoint/rollback mechanisms
-  - Debugging complex reasoning failures
-  - Historical analysis of reasoning evolution
+  Delegates to `Prismatic.SessionContext.IRBridge.snapshot_graph/3`.
 
   ## Parameters
 
-  - `ctx` - Session context map
+  - `ctx` - Session context struct or map
   - `graph_data` - Graph map with nodes, edges, metadata
   - `label` - Descriptive label for snapshot (optional)
 
   ## Returns
 
-  - `{:ok, snapshot_id}` with unique snapshot identifier
+  - `{:ok, updated_ctx}` with snapshot added
   - `{:error, reason}` on failure
 
   ## Examples
 
-      iex> ctx = %{}
-      iex> graph = %{nodes: [...], edges: [...]}
-      iex> Prismatic.SessionContext.IRBridge.snapshot_graph(ctx, graph, "phase_1_complete")
-      {:ok, "snapshot_1732453200000"}
-
+      iex> graph = %{"nodes" => [%{"id" => "n1"}], "edges" => []}
+      iex> {:ok, ctx} = PrismaticCore.SessionContext.IRBridge.snapshot_graph(ctx, graph, "checkpoint_1")
   """
   @spec snapshot_graph(session_context(), graph_data(), String.t() | nil) ::
-          {:ok, String.t()} | {:error, term()}
+          {:ok, session_context()} | {:error, term()}
   def snapshot_graph(ctx, graph_data, label \\ nil)
       when is_map(ctx) and is_map(graph_data) do
-    snapshot_id = "snapshot_#{:erlang.system_time(:millisecond)}"
+    Prismatic.SessionContext.IRBridge.snapshot_graph(ctx, graph_data, label)
+  end
 
-    snapshot_entry = %{
-      id: snapshot_id,
-      graph: graph_data,
-      label: label,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    }
+  @doc """
+  Lists all graph snapshots.
 
-    existing_snapshots = Map.get(ctx, :graph_snapshots, [])
-    updated_snapshots = existing_snapshots ++ [snapshot_entry]
+  Delegates to `Prismatic.SessionContext.IRBridge.list_snapshots/1`.
 
-    Logger.debug(
-      "Created graph snapshot: #{snapshot_id} (label: #{label || "none"}), " <>
-        "total snapshots: #{length(updated_snapshots)}"
-    )
+  ## Parameters
 
-    {:ok, snapshot_id}
+  - `ctx` - Session context struct or map
+
+  ## Returns
+
+  - List of snapshot maps with id, graph, label, timestamp, metadata
+  """
+  @spec list_snapshots(session_context()) :: [map()]
+  def list_snapshots(ctx) when is_map(ctx) do
+    Prismatic.SessionContext.IRBridge.list_snapshots(ctx)
+  end
+
+  @doc """
+  Restores IR context from a specific snapshot.
+
+  Delegates to `Prismatic.SessionContext.IRBridge.restore_snapshot/2`.
+
+  ## Parameters
+
+  - `ctx` - Session context struct or map
+  - `snapshot_id` - Unique snapshot identifier
+
+  ## Returns
+
+  - `{:ok, restored_context}` with graph and metadata from snapshot
+  - `{:error, :snapshot_not_found}` if snapshot doesn't exist
+  """
+  @spec restore_snapshot(session_context(), String.t()) ::
+          {:ok, restored_context()} | {:error, :snapshot_not_found}
+  def restore_snapshot(ctx, snapshot_id) when is_map(ctx) and is_binary(snapshot_id) do
+    Prismatic.SessionContext.IRBridge.restore_snapshot(ctx, snapshot_id)
+  end
+
+  @doc """
+  Gets execution timeline in chronological order (oldest first).
+
+  Delegates to `Prismatic.SessionContext.IRBridge.get_execution_timeline/1`.
+
+  ## Parameters
+
+  - `ctx` - Session context struct or map
+
+  ## Returns
+
+  - List of trace maps in chronological order
+  """
+  @spec get_execution_timeline(session_context()) :: [map()]
+  def get_execution_timeline(ctx) when is_map(ctx) do
+    Prismatic.SessionContext.IRBridge.get_execution_timeline(ctx)
+  end
+
+  @doc """
+  Exports complete reasoning audit trail.
+
+  Delegates to `Prismatic.SessionContext.IRBridge.export_reasoning_audit/1`.
+
+  ## Parameters
+
+  - `ctx` - Session context struct or map
+
+  ## Returns
+
+  - Audit export map with session data, snapshots, traces, and metadata
+  """
+  @spec export_reasoning_audit(session_context()) :: map()
+  def export_reasoning_audit(ctx) when is_map(ctx) do
+    Prismatic.SessionContext.IRBridge.export_reasoning_audit(ctx)
+  end
+
+  @doc """
+  Validates round-trip serialization integrity.
+
+  Delegates to `Prismatic.SessionContext.IRBridge.validate_serialization/1`.
+
+  ## Parameters
+
+  - `ir_context` - IR context map to validate
+
+  ## Returns
+
+  - `{:ok, :identical}` if round-trip produces identical data
+  - `{:error, :mismatch}` if data differs after round-trip
+  """
+  @spec validate_serialization(ir_context()) :: {:ok, :identical} | {:error, :mismatch}
+  def validate_serialization(ir_context) when is_map(ir_context) do
+    Prismatic.SessionContext.IRBridge.validate_serialization(ir_context)
+  end
+
+  @doc """
+  Benchmarks serialization performance.
+
+  Delegates to `Prismatic.SessionContext.IRBridge.benchmark_performance/1`.
+
+  ## Parameters
+
+  - `ir_context` - IR context map to benchmark
+
+  ## Returns
+
+  - `{:ok, metrics}` with timing and size metrics
+  """
+  @spec benchmark_performance(ir_context()) :: {:ok, map()}
+  def benchmark_performance(ir_context) when is_map(ir_context) do
+    Prismatic.SessionContext.IRBridge.benchmark_performance(ir_context)
   end
 end
