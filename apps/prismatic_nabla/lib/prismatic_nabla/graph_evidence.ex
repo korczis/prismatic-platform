@@ -630,7 +630,7 @@ defmodule PrismaticNabla.GraphEvidence do
           node = Map.get(result, "n", result)
 
           # Check entity type if filter specified
-          labels = Map.get(node, "labels", [])
+          labels = Map.get(node, "labels") || []
 
           type_match =
             Enum.empty?(entity_types) or
@@ -693,11 +693,11 @@ defmodule PrismaticNabla.GraphEvidence do
               source: :kuzu,
               confidence: path_confidence(path_length),
               supports: true,
-              entities: Map.get(r, "node_ids", []),
-              relationships: Map.get(r, "edges", []),
+              entities: Map.get(r, "node_ids") || [],
+              relationships: Map.get(r, "edges") || [],
               path: %{
-                nodes: Map.get(r, "node_ids", []),
-                edges: Map.get(r, "edges", []),
+                nodes: Map.get(r, "node_ids") || [],
+                edges: Map.get(r, "edges") || [],
                 length: path_length,
                 weight: path_length * 1.0
               },
@@ -811,8 +811,8 @@ defmodule PrismaticNabla.GraphEvidence do
   # ===========================================================================
 
   defp do_validate_hypothesis_structure(adapter, hypothesis) do
-    entities = Map.get(hypothesis, :entities, [])
-    relationships = Map.get(hypothesis, :relationships, [])
+    entities = Map.get(hypothesis, :entities) || []
+    relationships = Map.get(hypothesis, :relationships) || []
     _claim = Map.get(hypothesis, :claim, "")
 
     # Track validation state
@@ -845,13 +845,16 @@ defmodule PrismaticNabla.GraphEvidence do
     supporting_evidence =
       supporting_evidence ++
         Enum.map(valid_rels, fn rel ->
+          from = Map.get(rel, :from)
+          rel_type = Map.get(rel, :type)
+          to = Map.get(rel, :to)
           %{
-            id: "val:rel:#{rel[:from]}-#{rel[:type]}-#{rel[:to]}",
+            id: "val:rel:#{from}-#{rel_type}-#{to}",
             type: :structural_match,
             source: :kuzu,
             confidence: 0.9,
             supports: true,
-            entities: [rel[:from], rel[:to]],
+            entities: [from, to],
             relationships: [rel],
             timestamp: DateTime.utc_now()
           }
@@ -860,13 +863,16 @@ defmodule PrismaticNabla.GraphEvidence do
     contradicting_evidence =
       contradicting_evidence ++
         Enum.map(invalid_rels, fn rel ->
+          from = Map.get(rel, :from)
+          rel_type = Map.get(rel, :type)
+          to = Map.get(rel, :to)
           %{
-            id: "val:missing_rel:#{rel[:from]}-#{rel[:type]}-#{rel[:to]}",
+            id: "val:missing_rel:#{from}-#{rel_type}-#{to}",
             type: :structural_match,
             source: :kuzu,
             confidence: 0.85,
             supports: false,
-            entities: [rel[:from], rel[:to]],
+            entities: [from, to],
             relationships: [],
             metadata: %{expected_relationship: rel},
             timestamp: DateTime.utc_now()
@@ -932,9 +938,9 @@ defmodule PrismaticNabla.GraphEvidence do
   defp validate_relationships(adapter, relationships) do
     {valid, invalid, issues} =
       Enum.reduce(relationships, {[], [], []}, fn rel, {v_acc, i_acc, issue_acc} ->
-        from = rel[:from]
-        to = rel[:to]
-        type = rel[:type] || rel[:relationship]
+        from = Map.get(rel, :from)
+        to = Map.get(rel, :to)
+        type = Map.get(rel, :type) || Map.get(rel, :relationship)
 
         if from && to && type do
           query = """
@@ -976,7 +982,7 @@ defmodule PrismaticNabla.GraphEvidence do
              ) do
           {:ok, results} when is_list(results) and length(results) > 0 ->
             Enum.map(results, fn r ->
-              cycle = Map.get(r, "cycle", [])
+              cycle = Map.get(r, "cycle") || []
 
               %{
                 id: "val:cycle:#{entity}",
@@ -1053,8 +1059,8 @@ defmodule PrismaticNabla.GraphEvidence do
             path_length = Map.get(r, "path_length", 1)
 
             %{
-              nodes: Map.get(r, "node_ids", []),
-              edges: Map.get(r, "edge_details", []),
+              nodes: Map.get(r, "node_ids") || [],
+              edges: Map.get(r, "edge_details") || [],
               length: path_length,
               weight: path_length * 1.0
             }
@@ -1117,7 +1123,7 @@ defmodule PrismaticNabla.GraphEvidence do
            ) do
         {:ok, results} when is_list(results) and length(results) > 0 ->
           Enum.map(results, fn r ->
-            cycle_path = Map.get(r, "cycle_path", [])
+            cycle_path = Map.get(r, "cycle_path") || []
             cycle_length = length(cycle_path) - 1
 
             severity =
@@ -1192,7 +1198,7 @@ defmodule PrismaticNabla.GraphEvidence do
            ) do
         {:ok, results} when is_list(results) and length(results) > 0 ->
           Enum.map(results, fn r ->
-            chain = Map.get(r, "ownership_chain", [])
+            chain = Map.get(r, "ownership_chain") || []
             chain_length = length(chain) - 1
 
             severity =
@@ -1267,7 +1273,7 @@ defmodule PrismaticNabla.GraphEvidence do
       metadata: %{
         evidence_id: Map.get(evidence, :id),
         evidence_type: Map.get(evidence, :type),
-        entities: Map.get(evidence, :entities, []),
+        entities: Map.get(evidence, :entities) || [],
         original_evidence: evidence
       }
     }

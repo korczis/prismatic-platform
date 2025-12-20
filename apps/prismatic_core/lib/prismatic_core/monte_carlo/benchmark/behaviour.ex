@@ -273,12 +273,12 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Behaviour do
       violations = []
 
       violations =
-        if budget[:max_average_us] && result.average_us > budget[:max_average_us] do
+        if Map.get(budget, :max_average_us) && result.average_us > Map.get(budget, :max_average_us) do
           [
             %{
               type: :average_time,
               actual: result.average_us,
-              budget: budget[:max_average_us],
+              budget: Map.get(budget, :max_average_us),
               variant: result.variant
             }
             | violations
@@ -288,12 +288,12 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Behaviour do
         end
 
       violations =
-        if budget[:max_memory_kb] && result.memory_kb > budget[:max_memory_kb] do
+        if Map.get(budget, :max_memory_kb) && result.memory_kb > Map.get(budget, :max_memory_kb) do
           [
             %{
               type: :memory,
               actual: result.memory_kb,
-              budget: budget[:max_memory_kb],
+              budget: Map.get(budget, :max_memory_kb),
               variant: result.variant
             }
             | violations
@@ -303,12 +303,12 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Behaviour do
         end
 
       violations =
-        if budget[:min_ips] && result.ips < budget[:min_ips] do
+        if Map.get(budget, :min_ips) && result.ips < Map.get(budget, :min_ips) do
           [
             %{
               type: :throughput,
               actual: result.ips,
-              budget: budget[:min_ips],
+              budget: Map.get(budget, :min_ips),
               variant: result.variant
             }
             | violations

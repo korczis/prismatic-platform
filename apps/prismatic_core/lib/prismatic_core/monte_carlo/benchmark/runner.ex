@@ -534,7 +534,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
     slow_benchmarks =
       results
       |> Enum.reject(&Map.has_key?(&1, :error))
-      |> Enum.filter(fn r -> (r[:average_us] || 0) > 10_000 end)
+      |> Enum.filter(fn r -> (Map.get(r, :average_us) || 0) > 10_000 end)
 
     recommendations =
       if length(slow_benchmarks) > 0 do
@@ -558,9 +558,9 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
       results
       |> Enum.reject(&Map.has_key?(&1, :error))
       |> Enum.filter(fn r ->
-        budget = r[:budget] || %{}
-        (budget[:max_average_us] && (r[:average_us] || 0) > budget[:max_average_us]) ||
-          (budget[:min_ips] && (r[:ips] || 0) < budget[:min_ips])
+        budget = Map.get(r, :budget) || %{}
+        (Map.get(budget, :max_average_us) && (Map.get(r, :average_us) || 0) > Map.get(budget, :max_average_us)) ||
+          (Map.get(budget, :min_ips) && (Map.get(r, :ips) || 0) < Map.get(budget, :min_ips))
       end)
 
     recommendations =
@@ -601,9 +601,9 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
         :telemetry.execute(
           [:prismatic_core, :monte_carlo, :benchmark, :result],
           %{
-            ips: result[:ips] || 0,
-            average_us: result[:average_us] || 0,
-            memory_kb: result[:memory_kb] || 0
+            ips: Map.get(result, :ips) || 0,
+            average_us: Map.get(result, :average_us) || 0,
+            memory_kb: Map.get(result, :memory_kb) || 0
           },
           %{
             name: result.benchmark.name,

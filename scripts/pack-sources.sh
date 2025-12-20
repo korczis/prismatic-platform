@@ -63,6 +63,11 @@ SPLIT_ARCHIVE=false
 SPLIT_SIZE_MB=450
 ESTIMATE_ONLY=false
 COMPRESSION_LEVEL=9
+INCLUDE_GARDEN=false
+INCLUDE_SESSION=true
+INCLUDE_MYCELIAL=false
+INCLUDE_OSINT=false
+FOCUS_MODE=""
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Helper functions
@@ -124,6 +129,14 @@ ADVANCED OPTIONS:
   --split-size N        Custom split size in MB (default: 450)
   --estimate            Estimate size without creating archive
   --compress N          Compression level 0-9 (default: 9, best)
+
+MYCELIAL EVOLUTION OPTIONS:
+  --garden              Include Garden legacy repositories (22 repos)
+  --session             Include latest session context (default: on)
+  --no-session          Exclude session context
+  --mycelial            Include mycelial network patterns and evolution data
+  --osint               Include OSINT sources and adapters metadata
+  --focus MODE          Focus mode: source, docs, agents, osint, architecture
 
 INCLUDED FOR AI CONTEXT:
   ✓ CLAUDE.md, AGENTS.md, README.md    - AI instructions & overview
@@ -233,17 +246,30 @@ generate_manifest() {
   local checksum
   checksum=$(shasum -a 256 "$target" | cut -d' ' -f1)
 
+  # Get git info if available
+  local git_branch git_commit git_author
+  git_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")
+  git_commit=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+  git_author=$(git log -1 --format='%an' 2>/dev/null || echo "unknown")
+
   cat > "$manifest" << EOF
 {
   "name": "$(basename "$target")",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "created": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
   "platform": "prismatic-platform",
+  "generator": "pack-sources.sh (mycelial-evolved)",
   "stats": {
     "file_count": $file_count,
     "size_bytes": $size,
     "size_human": "$(human_size "$size")",
     "checksum_sha256": "$checksum"
+  },
+  "git": {
+    "branch": "$git_branch",
+    "commit": "$git_commit",
+    "author": "$git_author",
+    "depth": $GIT_DEPTH
   },
   "options": {
     "include_git": $INCLUDE_GIT,
@@ -252,10 +278,24 @@ generate_manifest() {
     "git_depth": $GIT_DEPTH,
     "fast_mode": $FAST_MODE
   },
+  "mycelial_evolution": {
+    "garden": $INCLUDE_GARDEN,
+    "session_context": $INCLUDE_SESSION,
+    "mycelial_patterns": $INCLUDE_MYCELIAL,
+    "osint_sources": $INCLUDE_OSINT,
+    "focus_mode": "${FOCUS_MODE:-null}"
+  },
   "contents": {
     "source_code": ["apps/*/lib", "apps/*/test", "config/"],
     "ai_context": ["CLAUDE.md", "AGENTS.md", ".aiad/", ".claude/"],
-    "infrastructure": [".github/", ".gitlab/", "Dockerfile*", "fly.toml"]
+    "infrastructure": [".github/", ".gitlab/", "Dockerfile*", "fly.toml"],
+    "mycelial": ["session-context/", "fragments/", "protocols/"]
+  },
+  "ai_compatibility": {
+    "chatgpt": true,
+    "claude": true,
+    "gemini": true,
+    "target_size_mb": $MAX_SIZE_MB
   }
 }
 EOF
@@ -367,6 +407,34 @@ while [[ $# -gt 0 ]]; do
       COMPRESSION_LEVEL="$2"
       shift 2
       ;;
+    --garden)
+      INCLUDE_GARDEN=true
+      shift
+      ;;
+    --session)
+      INCLUDE_SESSION=true
+      shift
+      ;;
+    --no-session)
+      INCLUDE_SESSION=false
+      shift
+      ;;
+    --mycelial)
+      INCLUDE_MYCELIAL=true
+      shift
+      ;;
+    --osint)
+      INCLUDE_OSINT=true
+      shift
+      ;;
+    --focus)
+      if [[ -z "${2:-}" ]]; then
+        log_error "--focus requires a mode: source, docs, agents, osint, architecture"
+        exit 1
+      fi
+      FOCUS_MODE="$2"
+      shift 2
+      ;;
     -h|--help)
       show_help
       ;;
@@ -435,6 +503,13 @@ echo -e "  Parallel:   ${CYAN}$PARALLEL_JOBS${NC} jobs"
 echo -e "  Compress:   ${CYAN}level $COMPRESSION_LEVEL${NC}"
 $GENERATE_MANIFEST && echo -e "  Manifest:   ${GREEN}yes${NC}"
 $SPLIT_ARCHIVE && echo -e "  Split:      ${GREEN}${SPLIT_SIZE_MB}MB${NC} parts"
+
+echo -e "\n${BOLD}Mycelial Evolution:${NC}"
+echo -e "  Garden:     $($INCLUDE_GARDEN && echo -e "${GREEN}yes${NC} (22 legacy repos)" || echo -e "${YELLOW}no${NC}")"
+echo -e "  Session:    $($INCLUDE_SESSION && echo -e "${GREEN}yes${NC} (real-time context)" || echo -e "${YELLOW}no${NC}")"
+echo -e "  Mycelial:   $($INCLUDE_MYCELIAL && echo -e "${GREEN}yes${NC} (network patterns)" || echo -e "${YELLOW}no${NC}")"
+echo -e "  OSINT:      $($INCLUDE_OSINT && echo -e "${GREEN}yes${NC} (adapters + sources)" || echo -e "${YELLOW}no${NC}")"
+[[ -n "$FOCUS_MODE" ]] && echo -e "  Focus:      ${CYAN}$FOCUS_MODE${NC}"
 echo ""
 
 # Estimate mode - calculate sizes without creating archive
@@ -641,6 +716,44 @@ EXTRA_FILES=(
   "protos/"
 )
 
+# ═══════════════════════════════════════════════════════════════════════════════
+# MYCELIAL EVOLUTION: Garden, Session, OSINT, and Mycelial Network Patterns
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Garden legacy repositories (22 repos of cultivatable knowledge)
+GARDEN_DIRS=(
+  "garden/"
+  ".aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md"
+  ".aiad/philosophy/GARDENING-PHILOSOPHY.md"
+  ".aiad/patterns/garden-patterns.library.md"
+  ".aiad/knowledge/garden-knowledge-base.kb.md"
+)
+
+# Session context (real-time platform state)
+SESSION_DIRS=(
+  ".claude/session-context/"
+  ".claude/LATEST_SESSION.md"
+)
+
+# Mycelial network patterns
+MYCELIAL_DIRS=(
+  ".aiad/agents/"
+  ".aiad/commands/"
+  ".aiad/pipelines/"
+  ".aiad/policies/"
+  ".aiad/adapters/"
+  ".claude/fragments/"
+  ".claude/protocols/"
+)
+
+# OSINT sources and adapters
+OSINT_DIRS=(
+  "apps/prismatic_osint_sources/lib/prismatic_osint_sources/adapters/"
+  "apps/prismatic_osint_core/lib/"
+  ".claude/documentation/OSINT*.md"
+  ".aiad/guides/*osint*.md"
+)
+
 # Build exclusion list (COMPREHENSIVE - exclude all build artifacts)
 EXCLUDES=(
   # Build artifacts
@@ -758,6 +871,64 @@ if $INCLUDE_DOCS; then
   for d in "${DOC_DIRS[@]}"; do
     INCLUDE_LIST+=("$d")
   done
+fi
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# MYCELIAL EVOLUTION: Add enhanced knowledge sources
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Add Garden repositories if enabled
+if $INCLUDE_GARDEN; then
+  for d in "${GARDEN_DIRS[@]}"; do
+    INCLUDE_LIST+=("$d")
+  done
+fi
+
+# Add session context if enabled (default: on)
+if $INCLUDE_SESSION; then
+  for d in "${SESSION_DIRS[@]}"; do
+    INCLUDE_LIST+=("$d")
+  done
+fi
+
+# Add mycelial network patterns if enabled
+if $INCLUDE_MYCELIAL; then
+  for d in "${MYCELIAL_DIRS[@]}"; do
+    INCLUDE_LIST+=("$d")
+  done
+fi
+
+# Add OSINT sources if enabled
+if $INCLUDE_OSINT; then
+  for d in "${OSINT_DIRS[@]}"; do
+    INCLUDE_LIST+=("$d")
+  done
+fi
+
+# Handle focus modes
+if [[ -n "$FOCUS_MODE" ]]; then
+  case "$FOCUS_MODE" in
+    source)
+      log "Focus: Source code only"
+      INCLUDE_LIST=("${CORE_FILES[@]}" "${CONFIG_DIRS[@]}" "${SOURCE_PATTERNS[@]}")
+      ;;
+    docs)
+      log "Focus: Documentation only"
+      INCLUDE_LIST=("${CORE_FILES[@]}" "${DOC_DIRS[@]}" ".aiad/")
+      ;;
+    agents)
+      log "Focus: Agent ecosystem"
+      INCLUDE_LIST=("${CORE_FILES[@]}" ".aiad/" ".claude/agents" ".claude/commands" ".claude/workflows")
+      ;;
+    osint)
+      log "Focus: OSINT intelligence"
+      INCLUDE_LIST=("${CORE_FILES[@]}" "apps/prismatic_osint_*/" ".aiad/guides/*osint*")
+      ;;
+    architecture)
+      log "Focus: Architecture documentation"
+      INCLUDE_LIST=("${CORE_FILES[@]}" "docs/architecture/" ".aiad/" "apps/*/CLAUDE.md")
+      ;;
+  esac
 fi
 
 # Display what we're including (verbose mode)

@@ -397,12 +397,12 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
     memory = :erlang.memory()
 
     %{
-      total: memory[:total],
-      processes: memory[:processes],
-      binary: memory[:binary],
-      ets: memory[:ets],
-      atom: memory[:atom],
-      system: memory[:system],
+      total: Map.get(memory, :total),
+      processes: Map.get(memory, :processes),
+      binary: Map.get(memory, :binary),
+      ets: Map.get(memory, :ets),
+      atom: Map.get(memory, :atom),
+      system: Map.get(memory, :system),
       timestamp: DateTime.utc_now()
     }
   end
@@ -414,9 +414,9 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
       case Process.info(pid, [:garbage_collection]) do
         [{:garbage_collection, gc_info}] ->
           %{
-            number_of_gcs: acc.number_of_gcs + (gc_info[:minor_gcs] || 0),
-            words_reclaimed: acc.words_reclaimed + (gc_info[:recent_size] || 0),
-            heap_size: acc.heap_size + (gc_info[:heap_size] || 0)
+            number_of_gcs: acc.number_of_gcs + (Map.get(gc_info, :minor_gcs) || 0),
+            words_reclaimed: acc.words_reclaimed + (Map.get(gc_info, :recent_size) || 0),
+            heap_size: acc.heap_size + (Map.get(gc_info, :heap_size) || 0)
           }
 
         _ ->
