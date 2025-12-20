@@ -193,7 +193,7 @@ defmodule Mix.Tasks.Evidence.Enforce do
   end
 
   defp check_evidence_status({opts, issues}, opts_map) do
-    unless opts_map[:json] do
+    unless Map.get(opts_map, :json) do
       Mix.shell().info("Checking evidence status for #{length(issues)} issues...")
     end
 
@@ -236,7 +236,7 @@ defmodule Mix.Tasks.Evidence.Enforce do
   end
 
   defp match_commits({opts, issues}, opts_map) do
-    unless opts_map[:json] do
+    unless Map.get(opts_map, :json) do
       Mix.shell().info("Matching commits to issues...")
     end
 
@@ -304,8 +304,8 @@ defmodule Mix.Tasks.Evidence.Enforce do
   end
 
   defp add_evidence({opts, issues}, opts_map) do
-    if opts_map[:dry_run] do
-      unless opts_map[:json] do
+    if Map.get(opts_map, :dry_run) do
+      unless Map.get(opts_map, :json) do
         Mix.shell().info("DRY RUN - No changes will be made")
       end
 
@@ -322,7 +322,7 @@ defmodule Mix.Tasks.Evidence.Enforce do
 
           case add_evidence_comment(iid, commits, opts_map) do
             :ok ->
-              unless opts_map[:json] do
+              unless Map.get(opts_map, :json) do
                 Mix.shell().info("  Added evidence to issue ##{iid}")
               end
 
