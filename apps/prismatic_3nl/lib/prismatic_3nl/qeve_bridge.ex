@@ -317,49 +317,6 @@ defmodule Prismatic3NL.QeveBridge do
   end
 
   # ============================================================================
-  # Private Functions - NLP Processing (with fallback for standalone operation)
-  # ============================================================================
-
-  defp process_nlp(input, context) do
-    # Try to use NLPEngine if available, otherwise fallback to basic processing
-    if Code.ensure_loaded?(NLPEngine) and function_exported?(NLPEngine, :process, 3) do
-      case NLPEngine.process(input, context, []) do
-        {:ok, result} -> result
-        {:error, _} -> basic_nlp_result(input)
-      end
-    else
-      basic_nlp_result(input)
-    end
-  end
-
-  defp basic_nlp_result(input) do
-    %{
-      tokens: String.split(input, ~r/\s+/),
-      entities: [],
-      sentiment: :neutral,
-      intent: :unknown
-    }
-  end
-
-  defp try_context_manager_create(session_id, opts) do
-    # Try to use ContextManager if available, otherwise silently skip
-    if Code.ensure_loaded?(ContextManager) and function_exported?(ContextManager, :create, 2) do
-      ContextManager.create(session_id, opts)
-    else
-      :ok
-    end
-  end
-
-  defp try_context_manager_add_turn(session_id, role, content) do
-    # Try to use ContextManager if available, otherwise silently skip
-    if Code.ensure_loaded?(ContextManager) and function_exported?(ContextManager, :add_turn, 3) do
-      ContextManager.add_turn(session_id, role, content)
-    else
-      :ok
-    end
-  end
-
-  # ============================================================================
   # Private Functions - Certainty Extraction
   # ============================================================================
 
