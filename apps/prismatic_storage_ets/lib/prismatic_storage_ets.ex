@@ -475,18 +475,27 @@ defmodule PrismaticStorageEts do
         key ->
           case :ets.lookup(table, key) do
             [{^key, value, expires_at}] ->
+              # Get next key BEFORE potentially deleting current key
+              next_key = :ets.next(table, key)
+
               if expired?(expires_at) do
                 :ets.delete(table, key)
-                next_key = :ets.next(table, key)
                 {[], next_key}
               else
-                next_key = :ets.next(table, key)
                 {[{key, value}], next_key}
               end
 
             [] ->
-              next_key = :ets.next(table, key)
-              {[], next_key}
+              # Key was deleted between iteration calls, try to continue
+              # Use first/next safely to handle deleted key scenario
+              try do
+                next_key = :ets.next(table, key)
+                {[], next_key}
+              catch
+                :error, :badarg ->
+                  # Key doesn't exist, restart from first
+                  {[], :ets.first(table)}
+              end
           end
       end,
       fn _ -> :ok end
@@ -680,7 +689,7 @@ defmodule PrismaticStorageEts do
   end
 
   defp cleanup_loop(table, interval) do
-    # Non-blocking delay using Process.send_after instead of Process.sleep
+    # Non-blocking delay using receive/after pattern (no blocking sleep)
     receive do
       :cleanup_tick ->
         cleanup_expired_entries(table)

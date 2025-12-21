@@ -492,10 +492,12 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
       anomalies
     end
 
+    count = length(anomalies)
+
     %{
       detected: anomalies,
-      count: length(anomalies),
-      has_anomalies: length(anomalies) > 0
+      count: count,
+      has_anomalies: count > 0
     }
   end
 
@@ -845,31 +847,32 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
     if phases == [], do: ["browsing_phase"], else: phases
   end
 
+  defp calculate_avg_page_time([]), do: 0
+
   defp calculate_avg_page_time(page_timings) do
-    if length(page_timings) > 0 do
-      total = page_timings |> Enum.map(& &1.duration) |> Enum.sum()
-      round(total / length(page_timings))
-    else
-      0
-    end
+    count = length(page_timings)
+    total = page_timings |> Enum.map(& &1.duration) |> Enum.sum()
+    round(total / count)
   end
 
-  defp classify_session_velocity(transitions) do
-    if length(transitions) > 0 do
-      speeds = Enum.map(transitions, & &1.transition_speed)
+  defp classify_session_velocity([]), do: "single_page"
 
-      cond do
-        Enum.count(speeds, &(&1 in ["instant", "fast"])) > length(speeds) * 0.6 ->
-          "rapid"
-        Enum.count(speeds, &(&1 == "normal")) > length(speeds) * 0.5 ->
-          "steady"
-        Enum.count(speeds, &(&1 in ["slow", "idle"])) > length(speeds) * 0.5 ->
-          "methodical"
-        true ->
-          "mixed"
-      end
-    else
-      "single_page"
+  defp classify_session_velocity(transitions) do
+    speeds = Enum.map(transitions, & &1.transition_speed)
+    count = length(speeds)
+
+    cond do
+      Enum.count(speeds, &(&1 in ["instant", "fast"])) > count * 0.6 ->
+        "rapid"
+
+      Enum.count(speeds, &(&1 == "normal")) > count * 0.5 ->
+        "steady"
+
+      Enum.count(speeds, &(&1 in ["slow", "idle"])) > count * 0.5 ->
+        "methodical"
+
+      true ->
+        "mixed"
     end
   end
 
@@ -882,11 +885,12 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
 
     # Check for reasonable transitions
     normal_transitions = Enum.count(transitions, & &1.transition_speed in ["normal", "slow"])
-    transition_quality = if length(transitions) > 0 do
-      normal_transitions / length(transitions)
-    else
-      0.5
-    end
+
+    transition_quality =
+      case transitions do
+        [] -> 0.5
+        _ -> normal_transitions / length(transitions)
+      end
 
     # Combined quality score
     (page_quality * 0.6 + transition_quality * 0.4)
@@ -924,48 +928,55 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
     |> Map.new()
   end
 
+  defp calculate_average_metrics([]) do
+    %{
+      avg_session_duration: 0,
+      avg_pages_per_session: 0,
+      avg_page_time: 0,
+      common_velocity: "unknown"
+    }
+  end
+
   defp calculate_average_metrics(session_timings) do
-    if length(session_timings) > 0 do
-      %{
-        avg_session_duration: session_timings
-          |> Enum.map(& &1.session_duration)
-          |> Enum.sum()
-          |> Kernel./(length(session_timings))
-          |> round(),
-        avg_pages_per_session: session_timings
-          |> Enum.map(& &1.total_pages)
-          |> Enum.sum()
-          |> Kernel./(length(session_timings))
-          |> Float.round(1),
-        avg_page_time: session_timings
-          |> Enum.map(& &1.avg_page_time)
-          |> Enum.sum()
-          |> Kernel./(length(session_timings))
-          |> round(),
-        common_velocity: session_timings
-          |> Enum.map(& &1.session_velocity)
-          |> Enum.frequencies()
-          |> Enum.max_by(fn {_k, v} -> v end, fn -> {"unknown", 0} end)
-          |> elem(0)
-      }
-    else
-      %{
-        avg_session_duration: 0,
-        avg_pages_per_session: 0,
-        avg_page_time: 0,
-        common_velocity: "unknown"
-      }
-    end
+    count = length(session_timings)
+
+    %{
+      avg_session_duration:
+        session_timings
+        |> Enum.map(& &1.session_duration)
+        |> Enum.sum()
+        |> Kernel./(count)
+        |> round(),
+      avg_pages_per_session:
+        session_timings
+        |> Enum.map(& &1.total_pages)
+        |> Enum.sum()
+        |> Kernel./(count)
+        |> Float.round(1),
+      avg_page_time:
+        session_timings
+        |> Enum.map(& &1.avg_page_time)
+        |> Enum.sum()
+        |> Kernel./(count)
+        |> round(),
+      common_velocity:
+        session_timings
+        |> Enum.map(& &1.session_velocity)
+        |> Enum.frequencies()
+        |> Enum.max_by(fn {_k, v} -> v end, fn -> {"unknown", 0} end)
+        |> elem(0)
+    }
   end
 
   defp identify_consistent_patterns(session_timings) do
+    count = length(session_timings)
     patterns = []
 
     # Check for consistent session duration
     durations = Enum.map(session_timings, & &1.session_category)
     duration_freq = Enum.frequencies(durations)
 
-    patterns = if Map.get(duration_freq, "medium", 0) > length(session_timings) * 0.5 do
+    patterns = if Map.get(duration_freq, "medium", 0) > count * 0.5 do
       ["consistent_medium_sessions" | patterns]
     else
       patterns
@@ -978,7 +989,7 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
     {common_velocity, freq} = velocity_freq
       |> Enum.max_by(fn {_k, v} -> v end, fn -> {"mixed", 0} end)
 
-    patterns = if freq > length(session_timings) * 0.6 do
+    patterns = if freq > count * 0.6 do
       ["consistent_#{common_velocity}_pace" | patterns]
     else
       patterns
@@ -1031,7 +1042,7 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
       time_preference: time_profile,
       engagement_style: engagement_profile,
       browsing_pace: pace_profile,
-      is_consistent: length(patterns) > 0,
+      is_consistent: not Enum.empty?(patterns),
       profile_summary: "#{time_profile} | #{engagement_profile} | #{pace_profile}"
     }
   end

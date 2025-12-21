@@ -428,7 +428,7 @@ defmodule Prismatic.Prompts.DSL do
   defp validate_type(name, value, type),
     do: {:error, "Parameter '#{name}' must be of type #{type}, got #{inspect(value)}"}
 
-  defp validate_constraints(_name, _value, constraints) when map_size(constraints) == 0,
+  defp validate_constraints(_name, _value, constraints) when constraints == %{},
     do: :ok
 
   defp validate_constraints(name, value, constraints) do

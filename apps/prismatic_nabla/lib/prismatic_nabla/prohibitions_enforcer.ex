@@ -392,9 +392,11 @@ defmodule PrismaticNabla.ProhibitionsEnforcer do
     resolution_method = Map.get(output, :contradiction_resolution, :preserve)
     has_averaged_values? = detect_averaged_values(output)
 
+    has_contradictions? = not Enum.empty?(contradictions)
+
     hidden? =
-      (length(contradictions) > 0 and resolution_method in [:average, :hide, :merge]) or
-        (length(contradictions) > 0 and has_averaged_values?)
+      (has_contradictions? and resolution_method in [:average, :hide, :merge]) or
+        (has_contradictions? and has_averaged_values?)
 
     if hidden? do
       {true,
@@ -418,17 +420,19 @@ defmodule PrismaticNabla.ProhibitionsEnforcer do
     missing = expected_signals -- present_signals
     unconsidered_missing = missing -- absences_considered
 
-    if length(unconsidered_missing) > 0 do
-      {true,
-       %{
-         expected_signals: expected_signals,
-         present_signals: present_signals,
-         missing_signals: missing,
-         unconsidered_absences: unconsidered_missing,
-         reason: "Expected signals missing without consideration"
-       }}
-    else
-      false
+    case unconsidered_missing do
+      [_ | _] ->
+        {true,
+         %{
+           expected_signals: expected_signals,
+           present_signals: present_signals,
+           missing_signals: missing,
+           unconsidered_absences: unconsidered_missing,
+           reason: "Expected signals missing without consideration"
+         }}
+
+      [] ->
+        false
     end
   end
 
@@ -462,16 +466,18 @@ defmodule PrismaticNabla.ProhibitionsEnforcer do
         not has_provenance?(ev)
       end)
 
-    if length(orphans) > 0 do
-      {true,
-       %{
-         orphan_count: length(orphans),
-         total_evidence: length(evidence),
-         orphan_ids: Enum.map(orphans, &Map.get(&1, :id, "unknown")),
-         reason: "Evidence used without traceable provenance"
-       }}
-    else
-      false
+    case orphans do
+      [_ | _] ->
+        {true,
+         %{
+           orphan_count: length(orphans),
+           total_evidence: length(evidence),
+           orphan_ids: Enum.map(orphans, &Map.get(&1, :id, "unknown")),
+           reason: "Evidence used without traceable provenance"
+         }}
+
+      [] ->
+        false
     end
   end
 
@@ -657,7 +663,8 @@ defmodule PrismaticNabla.ProhibitionsEnforcer do
   defp extract_justification_strength(output) when is_map(output) do
     evidence_count = extract_evidence_count(output)
     modality_count = extract_modality_count(output)
-    has_contradictions? = length(extract_contradictions(output, %{})) > 0
+    contradictions = extract_contradictions(output, %{})
+    has_contradictions? = match?([_ | _], contradictions)
 
     cond do
       evidence_count >= 5 and modality_count >= 3 and not has_contradictions? -> :strong

@@ -251,13 +251,17 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     # Show failed tools
     failed = Enum.filter(summary.results, &(Map.get(&1, :status) == :failed))
 
-    if length(failed) > 0 do
-      Mix.shell().info("")
-      Mix.shell().info("#{IO.ANSI.red()}Failed tools:#{IO.ANSI.reset()}")
+    case failed do
+      [] ->
+        :ok
 
-      Enum.each(failed, fn r ->
-        Mix.shell().info("  - #{r.tool}: #{r.message}")
-      end)
+      _ ->
+        Mix.shell().info("")
+        Mix.shell().info("#{IO.ANSI.red()}Failed tools:#{IO.ANSI.reset()}")
+
+        Enum.each(failed, fn r ->
+          Mix.shell().info("  - #{r.tool}: #{r.message}")
+        end)
     end
   end
 

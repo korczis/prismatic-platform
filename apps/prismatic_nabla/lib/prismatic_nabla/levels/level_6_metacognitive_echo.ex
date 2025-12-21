@@ -164,7 +164,7 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
 
     # Recurse: What does target believe about what I believe?
     recursive_models =
-      if depth < max_depth and length(target_beliefs) > 0 do
+      if depth < max_depth and not Enum.empty?(target_beliefs) do
         # Swap perspective
         build_tom_for_agent(target_agent, self_agent, target_beliefs, depth + 1, max_depth)
       else

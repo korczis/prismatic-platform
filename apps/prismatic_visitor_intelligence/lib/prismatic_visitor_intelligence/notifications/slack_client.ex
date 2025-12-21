@@ -408,19 +408,23 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
       }
     ]
 
-    blocks = if intel.recommended_actions && length(intel.recommended_actions) > 0 do
-      blocks ++ [
-        %{
-          type: "section",
-          text: %{
-            type: "mrkdwn",
-            text: "*Recommended Actions:*\n" <> format_actions(intel.recommended_actions)
-          }
-        }
-      ]
-    else
-      blocks
-    end
+    blocks =
+      case Map.get(intel, :recommended_actions) do
+        [_ | _] = actions ->
+          blocks ++
+            [
+              %{
+                type: "section",
+                text: %{
+                  type: "mrkdwn",
+                  text: "*Recommended Actions:*\n" <> format_actions(actions)
+                }
+              }
+            ]
+
+        _ ->
+          blocks
+      end
 
     %{blocks: blocks}
   end

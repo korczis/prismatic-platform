@@ -825,9 +825,10 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
       # Remove element
       2 ->
-        if length(value) > 0,
-          do: List.delete_at(value, :rand.uniform(length(value)) - 1),
-          else: value
+        case value do
+          [_ | _] -> List.delete_at(value, :rand.uniform(length(value)) - 1)
+          [] -> value
+        end
 
       # No change
       3 ->
@@ -931,7 +932,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
   end
 
   defp calculate_average_fitness(population) do
-    if length(population) > 0 do
+    if match?([_ | _], population) do
       population
       |> Enum.map(& &1.genome.fitness_score)
       |> Enum.sum()

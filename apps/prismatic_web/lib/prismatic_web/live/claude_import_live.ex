@@ -65,7 +65,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
     current = socket.assigns.current
     patch = socket.assigns.patch
 
-    if map_size(base) == 0 or map_size(patch) == 0 do
+    if base == %{} or patch == %{} do
       {:noreply, put_flash(socket, :warning, "Load both canon and plan first")}
     else
       case safe_semantic_merge(base, current, patch) do

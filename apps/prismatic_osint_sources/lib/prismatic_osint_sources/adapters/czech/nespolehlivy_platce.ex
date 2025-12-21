@@ -187,7 +187,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatce do
       end
 
     case make_request("/vyhledavani/public", %{param_key => value}) do
-      {:ok, %{"platciList" => payers}} when is_list(payers) and length(payers) > 0 ->
+      {:ok, %{"platciList" => [_ | _] = payers}} ->
         formatted_results = Enum.map(payers, &format_payer/1)
         {:ok, formatted_results}
 
@@ -375,7 +375,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatce do
       metadata: %{
         unreliable_status: payer.unreliable_status,
         publication_date: payer.publication_date,
-        has_bank_accounts: length(payer.bank_accounts || []) > 0
+        has_bank_accounts: not Enum.empty?(payer.bank_accounts || [])
       }
     }
   end

@@ -688,7 +688,7 @@ defmodule PrismaticNabla.GraphEvidence do
       """
 
       case safe_query(adapter, query, timeout: timeout, params: %{"from" => from, "to" => to}) do
-        {:ok, results} when is_list(results) and length(results) > 0 ->
+        {:ok, [_ | _] = results} ->
           Enum.map(results, fn r ->
             path_length = Map.get(r, "path_length", 1)
 
@@ -989,7 +989,7 @@ defmodule PrismaticNabla.GraphEvidence do
                timeout: 10_000,
                params: %{"id" => entity}
              ) do
-          {:ok, results} when is_list(results) and length(results) > 0 ->
+          {:ok, results} when is_list(results) and match?([_ | _], results) ->
             Enum.map(results, fn r ->
               cycle = Map.get(r, "cycle") || []
 
@@ -1013,7 +1013,7 @@ defmodule PrismaticNabla.GraphEvidence do
     evidence = evidence ++ cycle_check
 
     issues =
-      if length(cycle_check) > 0 do
+      if match?([_ | _], cycle_check) do
         issues ++ ["Circular references detected involving hypothesis entities"]
       else
         issues
@@ -1062,7 +1062,7 @@ defmodule PrismaticNabla.GraphEvidence do
            timeout: timeout,
            params: %{"from" => from_entity, "to" => to_entity}
          ) do
-      {:ok, results} when is_list(results) and length(results) > 0 ->
+      {:ok, [_ | _] = results} ->
         paths =
           Enum.map(results, fn r ->
             path_length = Map.get(r, "path_length", 1)
@@ -1132,7 +1132,7 @@ defmodule PrismaticNabla.GraphEvidence do
              timeout: 10_000,
              params: %{"id" => entity}
            ) do
-        {:ok, results} when is_list(results) and length(results) > 0 ->
+        {:ok, results} when is_list(results) and match?([_ | _], results) ->
           Enum.map(results, fn r ->
             cycle_path = Map.get(r, "cycle_path") || []
             cycle_length = length(cycle_path) - 1
@@ -1210,7 +1210,7 @@ defmodule PrismaticNabla.GraphEvidence do
              timeout: 10_000,
              params: %{"id" => entity}
            ) do
-        {:ok, results} when is_list(results) and length(results) > 0 ->
+        {:ok, results} when is_list(results) and match?([_ | _], results) ->
           Enum.map(results, fn r ->
             chain = Map.get(r, "ownership_chain") || []
             chain_length = length(chain) - 1

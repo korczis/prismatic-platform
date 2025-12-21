@@ -89,11 +89,12 @@ defmodule PrismaticStorageEtsTest do
 
   describe "TTL functionality" do
     test "TTL expiration", %{adapter: adapter} do
-      # Set very short TTL
-      assert :ok = PrismaticStorageEts.put(adapter, "key1", "value1", ttl: 10)
+      # Set very short TTL (50ms to ensure expiration)
+      assert :ok = PrismaticStorageEts.put(adapter, "key1", "value1", ttl: 50)
       assert {:ok, "value1"} = PrismaticStorageEts.get(adapter, "key1")
 
       # Wait for expiration
+      Process.sleep(60)
       assert {:error, :not_found} = PrismaticStorageEts.get(adapter, "key1")
     end
 
@@ -166,11 +167,12 @@ defmodule PrismaticStorageEtsTest do
     end
 
     test "get_batch filters expired entries", %{adapter: adapter} do
-      # Put some entries with very short TTL
-      PrismaticStorageEts.put(adapter, "key1", "value1", ttl: 10)
+      # Put some entries with very short TTL (50ms to ensure expiration)
+      PrismaticStorageEts.put(adapter, "key1", "value1", ttl: 50)
       PrismaticStorageEts.put(adapter, "key2", "value2")
 
       # Wait for first key to expire
+      Process.sleep(60)
       {:ok, results} = PrismaticStorageEts.get_batch(adapter, ["key1", "key2"])
 
       # Should only return non-expired key
@@ -291,11 +293,12 @@ defmodule PrismaticStorageEtsTest do
     end
 
     test "query filters expired entries", %{adapter: adapter} do
-      # Add entry with short TTL
-      PrismaticStorageEts.put(adapter, "expire_soon", "value1", ttl: 10)
+      # Add entry with short TTL (50ms to ensure expiration)
+      PrismaticStorageEts.put(adapter, "expire_soon", "value1", ttl: 50)
       PrismaticStorageEts.put(adapter, "keep_alive", "value2")
 
       # Wait for expiration
+      Process.sleep(60)
       {:ok, results} = PrismaticStorageEts.query(adapter, :all)
 
       # Should only return non-expired entry
@@ -337,11 +340,13 @@ defmodule PrismaticStorageEtsTest do
     end
 
     test "count excludes expired entries", %{adapter: adapter} do
-      PrismaticStorageEts.put(adapter, "expire1", "value1", ttl: 10)
+      # Set short TTL (50ms to ensure expiration)
+      PrismaticStorageEts.put(adapter, "expire1", "value1", ttl: 50)
       PrismaticStorageEts.put(adapter, "keep1", "value2")
       PrismaticStorageEts.put(adapter, "keep2", "value3")
 
       # Wait for expiration
+      Process.sleep(60)
       {:ok, count} = PrismaticStorageEts.count(adapter, :all)
       assert count == 2
     end
@@ -713,6 +718,110 @@ defmodule PrismaticStorageEtsTest do
 
       assert success_count >= 3,
              "Expected at least 3/5 health checks to succeed, got #{success_count}"
+    end
+  end
+
+  describe "adapter with compression" do
+    test "creates adapter with compression enabled" do
+      adapter = PrismaticStorageEts.new(compressed: true)
+
+      assert is_struct(adapter, PrismaticStorageEts)
+      assert adapter.config.compressed == true
+
+      # Verify operations work with compressed table
+      assert :ok = PrismaticStorageEts.put(adapter, "compressed_key", "compressed_value")
+      assert {:ok, "compressed_value"} = PrismaticStorageEts.get(adapter, "compressed_key")
+    end
+  end
+
+  describe "edge cases" do
+    test "handles very large values", %{adapter: adapter} do
+      # Create a large value (100KB)
+      large_value = String.duplicate("x", 100_000)
+
+      assert :ok = PrismaticStorageEts.put(adapter, "large_key", large_value)
+      assert {:ok, ^large_value} = PrismaticStorageEts.get(adapter, "large_key")
+    end
+
+    test "handles complex nested data structures", %{adapter: adapter} do
+      complex_value = %{
+        users: [
+          %{id: 1, name: "Alice", tags: ["admin", "active"]},
+          %{id: 2, name: "Bob", tags: ["user"]}
+        ],
+        metadata: %{
+          created_at: DateTime.utc_now(),
+          nested: %{deep: %{value: 42}}
+        },
+        tuple_data: {:ok, "tuple_value"}
+      }
+
+      assert :ok = PrismaticStorageEts.put(adapter, "complex_key", complex_value)
+      assert {:ok, ^complex_value} = PrismaticStorageEts.get(adapter, "complex_key")
+    end
+
+    test "handles binary keys", %{adapter: adapter} do
+      binary_key = <<1, 2, 3, 4, 5>>
+
+      assert :ok = PrismaticStorageEts.put(adapter, binary_key, "binary_key_value")
+      assert {:ok, "binary_key_value"} = PrismaticStorageEts.get(adapter, binary_key)
+    end
+
+    test "handles tuple keys", %{adapter: adapter} do
+      tuple_key = {:user, 123}
+
+      assert :ok = PrismaticStorageEts.put(adapter, tuple_key, "tuple_key_value")
+      assert {:ok, "tuple_key_value"} = PrismaticStorageEts.get(adapter, tuple_key)
+    end
+
+    test "stream with no entries returns empty", %{adapter: adapter} do
+      stream = PrismaticStorageEts.stream(adapter)
+      results = Enum.to_list(stream)
+      assert results == []
+    end
+
+    test "stream filters out expired entries during iteration", %{adapter: adapter} do
+      # Add one entry that will expire and one that won't
+      PrismaticStorageEts.put(adapter, "stream_expire", "value1", ttl: 30)
+      PrismaticStorageEts.put(adapter, "stream_keep", "value2")
+
+      # Wait for first entry to expire
+      Process.sleep(40)
+
+      # Stream should only return non-expired entry
+      stream = PrismaticStorageEts.stream(adapter)
+      results = Enum.to_list(stream)
+
+      assert length(results) == 1
+      assert {"stream_keep", "value2"} in results
+    end
+
+    test "get_batch with all non-existent keys", %{adapter: adapter} do
+      {:ok, results} = PrismaticStorageEts.get_batch(adapter, ["nonexistent1", "nonexistent2"])
+      assert results == []
+    end
+
+    test "stream_into error handling", %{adapter: adapter} do
+      # Create a stream that raises an error
+      error_stream =
+        Stream.map(1..3, fn
+          2 -> raise "Intentional error"
+          i -> {"key_#{i}", "value_#{i}"}
+        end)
+
+      # Should return error tuple
+      assert {:error, %RuntimeError{}} = PrismaticStorageEts.stream_into(adapter, error_stream)
+    end
+  end
+
+  describe "cleanup_interval configuration" do
+    test "adapter respects custom cleanup interval" do
+      # Create adapter with very short cleanup interval (100ms)
+      adapter = PrismaticStorageEts.new(cleanup_interval: 100)
+
+      assert adapter.config.cleanup_interval == 100
+      assert is_pid(adapter.cleanup_pid)
+      assert Process.alive?(adapter.cleanup_pid)
     end
   end
 end

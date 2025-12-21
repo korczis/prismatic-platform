@@ -508,7 +508,7 @@ defmodule PrismaticBlackboard.Query.Optimizer do
 
     # Aggregation note
     notes =
-      if length(Map.get(query, :aggregations) || []) > 0 do
+      if not Enum.empty?(Map.get(query, :aggregations) || []) do
         ["Aggregations optimized for streaming execution" | notes]
       else
         notes

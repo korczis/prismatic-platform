@@ -650,7 +650,7 @@ defmodule PrismaticCer.Storage.SearchIntelligence do
       String.contains?(content_fields, term)
     end)
 
-    if length(query_terms) > 0, do: matches / length(query_terms) * 0.5, else: 0.0
+    if not Enum.empty?(query_terms), do: matches / length(query_terms) * 0.5, else: 0.0
   end
 
   defp calculate_risk_relevance(hit, query_terms) do
@@ -664,10 +664,11 @@ defmodule PrismaticCer.Storage.SearchIntelligence do
   end
 
   defp extract_risk_indicators(hit) do
+    legal_issues = Map.get(hit, "legal_issues", [])
     [
       Map.get(hit, "risk_level"),
       if(Map.get(hit, "compliant") == false, do: "non_compliant", else: nil),
-      if(length(Map.get(hit, "legal_issues", [])) > 0, do: "has_legal_issues", else: nil)
+      if(match?([_ | _], legal_issues), do: "has_legal_issues", else: nil)
     ]
     |> Enum.filter(&(!is_nil(&1)))
   end

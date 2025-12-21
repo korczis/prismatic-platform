@@ -247,8 +247,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Szif do
     year = Keyword.get(opts, :year, current_year())
 
     case make_request("/seznam-prijemcu", %{"ico" => ico, "rok" => year}) do
-      {:ok, %{"beneficiaries" => beneficiaries}}
-      when is_list(beneficiaries) and length(beneficiaries) > 0 ->
+      {:ok, %{"beneficiaries" => [_ | _] = beneficiaries}} ->
         formatted = Enum.map(beneficiaries, &format_beneficiary/1)
         {:ok, formatted}
 
@@ -284,8 +283,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Szif do
            "rok" => year,
            "limit" => limit
          }) do
-      {:ok, %{"beneficiaries" => beneficiaries}}
-      when is_list(beneficiaries) and length(beneficiaries) > 0 ->
+      {:ok, %{"beneficiaries" => [_ | _] = beneficiaries}} ->
         formatted = Enum.map(beneficiaries, &format_beneficiary/1)
         {:ok, formatted}
 

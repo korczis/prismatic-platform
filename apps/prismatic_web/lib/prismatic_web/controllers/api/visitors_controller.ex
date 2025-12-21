@@ -236,11 +236,9 @@ defmodule PrismaticWeb.API.VisitorsController do
         &(&1 != nil)
       )
 
-    if length(scores) > 0 do
-      avg = Enum.sum(scores) / length(scores)
-      Float.round(avg, 2)
-    else
-      0.0
+    case scores do
+      [] -> 0.0
+      _ -> Float.round(Enum.sum(scores) / length(scores), 2)
     end
   end
 

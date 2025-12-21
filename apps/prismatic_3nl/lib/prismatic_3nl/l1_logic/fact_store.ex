@@ -256,9 +256,12 @@ defmodule Prismatic3NL.L1Logic.FactStore do
         :ets.insert(state.facts_table, {key, args})
 
         # Insert into index table (first argument index)
-        if length(args) > 0 do
-          first_arg = hd(args)
-          :ets.insert(state.index_table, {{predicate, first_arg}, args})
+        case args do
+          [first_arg | _] ->
+            :ets.insert(state.index_table, {{predicate, first_arg}, args})
+
+          [] ->
+            :ok
         end
 
         # Update stats
@@ -290,9 +293,12 @@ defmodule Prismatic3NL.L1Logic.FactStore do
         :ets.delete_object(state.facts_table, match)
 
         # Remove from index
-        if length(args) > 0 do
-          first_arg = hd(args)
-          :ets.delete_object(state.index_table, {{predicate, first_arg}, args})
+        case args do
+          [first_arg | _] ->
+            :ets.delete_object(state.index_table, {{predicate, first_arg}, args})
+
+          [] ->
+            :ok
         end
 
         new_state = %{

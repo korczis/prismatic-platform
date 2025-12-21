@@ -353,7 +353,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
 
         result = %{
           solutions: normalize_solutions(solutions),
-          success: length(solutions) > 0,
+          success: not Enum.empty?(solutions),
           execution_time_ms: execution_time_ms,
           backtrack_count: length(solutions)
         }
@@ -542,15 +542,17 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
       end
 
     solution_summary =
-      if length(solutions) > 0 do
-        bindings =
-          solutions
-          |> Enum.take(max_depth)
-          |> Enum.map(&format_bindings/1)
+      case solutions do
+        [] ->
+          ["  No solutions found"]
 
-        ["  Solutions: #{Enum.join(bindings, ", ")}"]
-      else
-        ["  No solutions found"]
+        _ ->
+          bindings =
+            solutions
+            |> Enum.take(max_depth)
+            |> Enum.map(&format_bindings/1)
+
+          ["  Solutions: #{Enum.join(bindings, ", ")}"]
       end
 
     [header | rule_explanations] ++ solution_summary

@@ -1046,10 +1046,9 @@ defmodule PrismaticWeb.VisitorChannel do
         end)
 
       avg_time =
-        if length(time_diffs) > 0 do
-          Enum.sum(time_diffs) / length(time_diffs)
-        else
-          999
+        case time_diffs do
+          [] -> 999
+          diffs -> Enum.sum(diffs) / length(diffs)
         end
 
       # Less than 2 seconds average indicates rapid navigation

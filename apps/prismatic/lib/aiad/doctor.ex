@@ -155,7 +155,7 @@ defmodule AIAD.Doctor do
 
         # Check for empty entities
         issues =
-          if map_size(agents) == 0 do
+          if agents == %{} do
             [{:warning, "No agents defined"} | issues]
           else
             issues

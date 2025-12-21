@@ -689,7 +689,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
           |> Enum.filter(fn {assign, _idx} -> assign == cluster_idx end)
           |> Enum.map(fn {_assign, idx} -> idx end)
 
-        if length(point_indices) == 0 do
+        if Enum.empty?(point_indices) do
           Nx.broadcast(0.0, {1, n_features})
         else
           points =

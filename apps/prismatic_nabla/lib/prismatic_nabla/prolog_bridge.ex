@@ -648,7 +648,7 @@ defmodule PrismaticNabla.PrologBridge do
         result = %{
           goal: inspect(goal),
           solutions: solutions,
-          success: length(solutions) > 0,
+          success: not Enum.empty?(solutions),
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 

@@ -514,7 +514,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
         acc -> {:cont, Enum.reverse(acc), []}
       end
     )
-    |> Enum.filter(fn chunk -> length(chunk) > 0 end)
+    |> Enum.filter(fn chunk -> match?([_ | _], chunk) end)
     |> Enum.map(fn chunk ->
       words = Enum.map(chunk, fn {word, _} -> word end)
       value = Enum.join(words, " ")
@@ -827,16 +827,15 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     end)
   end
 
+  defp calculate_sentiment_confidence([], _positive_words, _negative_words), do: 0.0
+
   defp calculate_sentiment_confidence(words, positive_words, negative_words) do
     sentiment_words = Enum.count(words, fn word ->
       MapSet.member?(positive_words, word) or MapSet.member?(negative_words, word)
     end)
 
-    if length(words) > 0 do
-      Float.round(min(1.0, sentiment_words / length(words) + 0.3), 2)
-    else
-      0.0
-    end
+    word_count = length(words)
+    Float.round(min(1.0, sentiment_words / word_count + 0.3), 2)
   end
 
   defp do_detect_language(text) do

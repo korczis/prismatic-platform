@@ -238,7 +238,7 @@ defmodule PrismaticBifurcation.Alerting do
       detection_result.confidence >= confidence_threshold ->
         :imminent
 
-      length(detection_result.weak_signals) > 0 ->
+      not Enum.empty?(detection_result.weak_signals) ->
         estimate_from_weak_signals(detection_result.weak_signals, signal_weight)
 
       detection_result.confidence > 0.5 ->
@@ -356,18 +356,19 @@ defmodule PrismaticBifurcation.Alerting do
   end
 
   @spec calculate_weak_signal_factor([Detection.weak_signal()]) :: float()
-  defp calculate_weak_signal_factor(weak_signals) do
-    if length(weak_signals) == 0 do
-      0.0
-    else
-      # Average strength of weak signals, scaled
-      avg_strength = weak_signals
-                    |> Enum.map(& &1.strength)
-                    |> Enum.sum()
-                    |> Kernel./(length(weak_signals))
+  defp calculate_weak_signal_factor([]), do: 0.0
 
-      avg_strength * 0.2  # Weak signals add up to 20% risk
-    end
+  defp calculate_weak_signal_factor(weak_signals) do
+    # Average strength of weak signals, scaled
+    count = length(weak_signals)
+
+    avg_strength =
+      weak_signals
+      |> Enum.map(& &1.strength)
+      |> Enum.sum()
+      |> Kernel./(count)
+
+    avg_strength * 0.2  # Weak signals add up to 20% risk
   end
 
   @spec calculate_context_modifiers(map()) :: map()
@@ -436,18 +437,20 @@ defmodule PrismaticBifurcation.Alerting do
   end
 
   @spec analyze_risk_trend(Detection.result()) :: atom()
+  defp analyze_risk_trend(%{weak_signals: []} = _detection_result), do: :stable
+
   defp analyze_risk_trend(detection_result) do
     # Analyze weak signals for trend information
-    if length(detection_result.weak_signals) > 0 do
-      increasing_signals = Enum.count(detection_result.weak_signals, fn signal ->
+    weak_signals = detection_result.weak_signals
+    count = length(weak_signals)
+
+    increasing_signals =
+      Enum.count(weak_signals, fn signal ->
         signal.temporal_pattern == :increasing
       end)
 
-      if increasing_signals > length(detection_result.weak_signals) / 2 do
-        :increasing
-      else
-        :stable
-      end
+    if increasing_signals > count / 2 do
+      :increasing
     else
       :stable
     end

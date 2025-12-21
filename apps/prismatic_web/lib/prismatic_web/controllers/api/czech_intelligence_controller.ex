@@ -1242,7 +1242,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   end
 
   defp find_peak_hour(hourly_volumes) do
-    if map_size(hourly_volumes) == 0 do
+    if hourly_volumes == %{} do
       "N/A"
     else
       {peak_hour, _volume} = Enum.max_by(hourly_volumes, fn {_hour, vol} -> vol end)
@@ -1251,7 +1251,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   end
 
   defp calculate_average_hourly_volume(hourly_volumes) do
-    if map_size(hourly_volumes) == 0 do
+    if hourly_volumes == %{} do
       0
     else
       total = Enum.sum(Map.values(hourly_volumes))
@@ -1504,7 +1504,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     missing_registrations = get_in(entity_data, [:compliance, :missing_registrations]) || []
 
     factors =
-      if length(missing_registrations) > 0 do
+      if not Enum.empty?(missing_registrations) do
         [{:missing_registrations, 0.15 * length(missing_registrations)} | factors]
       else
         factors

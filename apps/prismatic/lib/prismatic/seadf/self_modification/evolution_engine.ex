@@ -917,7 +917,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     fitness_function = Keyword.get(opts, :fitness_function, &default_fitness_function/1)
 
     initial_population =
-      if map_size(state.population) == 0 do
+      if state.population == %{} do
         # Create initial random population
         create_initial_population(state.config.population_size)
       else
@@ -1048,14 +1048,12 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   # Private Implementation - Utilities
   # ============================================================================
 
+  defp find_best_agent(population) when population == %{}, do: nil
+
   defp find_best_agent(population) do
-    if map_size(population) == 0 do
-      nil
-    else
-      population
-      |> Map.values()
-      |> Enum.max_by(& &1.fitness)
-    end
+    population
+    |> Map.values()
+    |> Enum.max_by(& &1.fitness)
   end
 
   defp build_lineage(agent, population) do
@@ -1064,23 +1062,23 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     |> Enum.reject(&is_nil/1)
   end
 
-  defp calculate_fitness_distribution(population) do
-    if map_size(population) == 0 do
-      %{min: 0.0, max: 0.0, avg: 0.0, std_dev: 0.0}
-    else
-      fitnesses = Map.values(population) |> Enum.map(& &1.fitness)
-      count = length(fitnesses)
-      sum = Enum.sum(fitnesses)
-      avg = sum / count
-      variance = Enum.sum(Enum.map(fitnesses, fn f -> (f - avg) * (f - avg) end)) / count
+  defp calculate_fitness_distribution(population) when population == %{} do
+    %{min: 0.0, max: 0.0, avg: 0.0, std_dev: 0.0}
+  end
 
-      %{
-        min: Enum.min(fitnesses),
-        max: Enum.max(fitnesses),
-        avg: avg,
-        std_dev: :math.sqrt(variance)
-      }
-    end
+  defp calculate_fitness_distribution(population) do
+    fitnesses = Map.values(population) |> Enum.map(& &1.fitness)
+    count = length(fitnesses)
+    sum = Enum.sum(fitnesses)
+    avg = sum / count
+    variance = Enum.sum(Enum.map(fitnesses, fn f -> (f - avg) * (f - avg) end)) / count
+
+    %{
+      min: Enum.min(fitnesses),
+      max: Enum.max(fitnesses),
+      avg: avg,
+      std_dev: :math.sqrt(variance)
+    }
   end
 
   defp generate_agent_id do
