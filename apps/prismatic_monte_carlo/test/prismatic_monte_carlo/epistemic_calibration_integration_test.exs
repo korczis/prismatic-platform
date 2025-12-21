@@ -42,8 +42,8 @@ defmodule PrismaticMonteCarlo.EpistemicCalibrationIntegrationTest do
           assert Map.has_key?(calibration, :simulation_metrics)
           assert calibration.simulation_metrics.iterations > 0
 
-        {:error, reason} ->
-          IO.inspect(reason, label: "Calibration error")
+        {:error, _reason} ->
+          # Expected when module not yet implemented
           :ok
       end
     end
