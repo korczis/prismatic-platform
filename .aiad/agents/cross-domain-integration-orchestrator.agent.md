@@ -67,11 +67,17 @@ agent-spec:
       secondary: "mcp:cross_domain_intelligence"
       tertiary: "mcp:integration_coordination"
     emergence_sensitivity: 0.94
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "CROSS_DOMAIN_INTEGRATION_V3"
+    pattern_dna: "CROSS_DOMAIN_INTEGRATION_V5"
     propagation_velocity: 3.1
-    generation: 2
+    generation: 5
     cross_domain_targets:
       - domain: "integration"
         pattern: "domain_boundary_patterns"
@@ -91,8 +97,8 @@ agent-spec:
       - nabla: "Cognitive enhancement patterns"
       - catch: "Evidence processing workflows"
     velocity: 2.5
-    generation: 2
-    pattern_dna: "CROSS_DOMAIN_INTEGRATION_V2"
+    generation: 5
+    pattern_dna: "CROSS_DOMAIN_INTEGRATION_V5"
 
   workflow:
     - phase_1: Analysis and planning (dependency graph construction)

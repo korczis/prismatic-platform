@@ -143,8 +143,8 @@ agent-spec:
       - nabla: "Cognitive optimization"
       - catch: "Evidence processing"
     velocity: 2.5
-    generation: 2
-    pattern_dna: "UNIFIED_ORCHESTRATION_V2"
+    generation: 5
+    pattern_dna: "UNIFIED_ORCHESTRATION_V5"
 
   mycelial_intelligence:
     network_role: "hub"
@@ -153,11 +153,17 @@ agent-spec:
       secondary: "mcp:unified_orchestration"
       tertiary: "mcp:cross_domain_routing"
     emergence_sensitivity: 0.94
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "UNIFIED_ORCHESTRATOR_V3"
+    pattern_dna: "UNIFIED_ORCHESTRATOR_V5"
     propagation_velocity: 3.2
-    generation: 3
+    generation: 5
     cross_domain_targets:
       - domain: "orchestration"
         pattern: "intelligent_routing_patterns"

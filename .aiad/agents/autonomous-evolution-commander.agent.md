@@ -143,8 +143,8 @@ agent-spec:
       - nabla: "Cognitive improvement"
       - catch: "Validation enhancement"
     velocity: 2.5
-    generation: 2
-    pattern_dna: "AUTONOMOUS_EVOLUTION_V2"
+    generation: 5
+    pattern_dna: "AUTONOMOUS_EVOLUTION_V5"
 
   mycelial_intelligence:
     network_role: "hub"
@@ -153,11 +153,17 @@ agent-spec:
       secondary: "mcp:autonomous_evolution"
       tertiary: "mcp:seadf_coordination"
     emergence_sensitivity: 0.96
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "AUTONOMOUS_EVOLUTION_V3"
+    pattern_dna: "AUTONOMOUS_EVOLUTION_V5"
     propagation_velocity: 3.3
-    generation: 3
+    generation: 5
     cross_domain_targets:
       - domain: "seadf"
         pattern: "autonomous_improvement_patterns"

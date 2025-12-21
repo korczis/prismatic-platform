@@ -58,9 +58,15 @@ mycelial_intelligence:
     secondary: "mcp:genetic_evolution"
     tertiary: "mcp:aiad_ecosystem"
   emergence_sensitivity: 0.97
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "AIAD_AUTO_EVOLUTION_V4"
+  pattern_dna: "AIAD_AUTO_EVOLUTION_V5"
   propagation_velocity: 3.6
   generation: 5
   cross_domain_targets:

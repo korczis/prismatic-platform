@@ -131,11 +131,17 @@ agent-spec:
       secondary: "mcp:presales_coordination"
       tertiary: "mcp:case_study_creation"
     emergence_sensitivity: 0.86
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "PRESALES_COORDINATOR_V3"
+    pattern_dna: "PRESALES_COORDINATOR_V5"
     propagation_velocity: 2.6
-    generation: 3
+    generation: 5
     cross_domain_targets:
       - domain: "presales"
         pattern: "case_study_patterns"

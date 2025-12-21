@@ -545,9 +545,15 @@ mycelial_intelligence:
     secondary: "mcp:intelligence_selection"
     tertiary: "mcp:aiad_routing"
   emergence_sensitivity: 0.91
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "INTELLIGENCE_SELECTOR_V4"
+  pattern_dna: "INTELLIGENCE_SELECTOR_V5"
   propagation_velocity: 2.9
   generation: 5
   cross_domain_targets:

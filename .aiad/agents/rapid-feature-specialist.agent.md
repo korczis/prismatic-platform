@@ -137,8 +137,8 @@ agent-spec:
     targets:
       - development: "Rapid patterns"
     velocity: 3.0
-    generation: 2
-    pattern_dna: "RAPID_FEATURE_V2"
+    generation: 5
+    pattern_dna: "RAPID_FEATURE_V5"
 
   workflow:
     - phase_1: Requirements analysis (1 min)
@@ -170,6 +170,12 @@ agent-spec:
       pattern_dna: V5_ENHANCED_COLLECTIVE
     collective_participation: true
     emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Overview

@@ -249,11 +249,17 @@ mycelial_intelligence:
     secondary: "mcp:session_intelligence"
     tertiary: "mcp:context_management"
   emergence_sensitivity: 0.88
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "SESSION_CONTEXT_COORD_V3"
+  pattern_dna: "SESSION_CONTEXT_COORD_V5"
   propagation_velocity: 2.7
-  generation: 3
+  generation: 5
   cross_domain_targets:
     - domain: "session"
       pattern: "context_synthesis_patterns"

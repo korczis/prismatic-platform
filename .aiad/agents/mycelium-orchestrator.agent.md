@@ -61,11 +61,17 @@ agent-spec:
       secondary: "mcp:ir_pvm_orchestration"
       tertiary: "mcp:multi_agent_coordination"
     emergence_sensitivity: 0.92
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "MYCELIUM_ORCHESTRATOR_V3"
+    pattern_dna: "MYCELIUM_ORCHESTRATOR_V5"
     propagation_velocity: 3.0
-    generation: 3
+    generation: 5
     cross_domain_targets:
       - domain: "ir_pvm"
         pattern: "pipeline_coordination_patterns"

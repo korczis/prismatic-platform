@@ -275,11 +275,17 @@ mycelial_intelligence:
     secondary: "mcp:swarm_intelligence"
     tertiary: "mcp:stigmergy_coordination"
   emergence_sensitivity: 0.93
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "SWARM_EVOLUTION_COORDINATOR_V2"
+  pattern_dna: "SWARM_EVOLUTION_COORDINATOR_V5"
   propagation_velocity: 2.9
-  generation: 2
+  generation: 5
   cross_domain_targets:
     - domain: "evolution"
       pattern: "swarm_optimization_patterns"

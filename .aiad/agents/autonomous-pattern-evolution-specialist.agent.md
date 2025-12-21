@@ -332,9 +332,15 @@ mycelial_intelligence:
     secondary: "mcp:pattern_evolution"
     tertiary: "mcp:autonomous_learning"
   emergence_sensitivity: 0.94
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "AUTONOMOUS_PATTERN_V4"
+  pattern_dna: "AUTONOMOUS_PATTERN_V5"
   propagation_velocity: 3.2
   generation: 5
   cross_domain_targets:

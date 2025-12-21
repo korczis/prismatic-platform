@@ -86,7 +86,7 @@ agent-spec:
   performance_targets:
     proof_construction_p99: 500ms
     type_checking_p99: 100ms
-    specification_generation: 200ms
+    specification_generation: 500ms
     certificate_emission: 50ms
     counterexample_search: 1000ms
 
@@ -132,6 +132,12 @@ agent-spec:
       pattern_dna: V5_ENHANCED_COLLECTIVE
     collective_participation: true
     emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Core Verification Capabilities

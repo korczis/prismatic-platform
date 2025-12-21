@@ -211,9 +211,15 @@ mycelial_intelligence:
     secondary: "mcp:financial_intelligence"
     tertiary: "mcp:business_analysis"
   emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "BUSINESS_FINANCIAL_V4"
+  pattern_dna: "BUSINESS_FINANCIAL_V5"
   propagation_velocity: 2.3
   generation: 5
   cross_domain_targets:

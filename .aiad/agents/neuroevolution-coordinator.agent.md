@@ -164,11 +164,17 @@ agent-spec:
       secondary: "mcp:neuroevolution_intelligence"
       tertiary: "mcp:doctrine_coordination"
     emergence_sensitivity: 0.95
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "NEUROEVOLUTION_COORDINATOR_V2"
+    pattern_dna: "NEUROEVOLUTION_COORDINATOR_V5"
     propagation_velocity: 3.0
-    generation: 2
+    generation: 5
     cross_domain_targets:
       - domain: "evolution"
         pattern: "evolutionary_pressure_patterns"

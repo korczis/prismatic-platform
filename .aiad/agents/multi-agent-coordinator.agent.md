@@ -135,11 +135,17 @@ mycelial_intelligence:
     secondary: "mcp:multi_agent_coordination"
     tertiary: "mcp:squad_orchestration"
   emergence_sensitivity: 0.91
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "MULTI_AGENT_COORD_V3"
+  pattern_dna: "MULTI_AGENT_COORD_V5"
   propagation_velocity: 2.9
-  generation: 3
+  generation: 5
   cross_domain_targets:
     - domain: "coordination"
       pattern: "squad_handoff_patterns"

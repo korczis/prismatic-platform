@@ -29,7 +29,7 @@ agent-spec:
     "emergence_sensitivity": 0.90,
     "collective_participation": true,
     "healing_capabilities": true,
-    "pattern_dna": "PVM_ADAPTIVE_SCHEDULER_V2",
+    "pattern_dna": "PVM_ADAPTIVE_SCHEDULER_V5",
     "propagation_velocity": 2.7,
     "generation": 2,
     "cross_domain_targets": [
@@ -86,6 +86,12 @@ mycelial_intelligence:
     pattern_dna: V5_ENHANCED_COLLECTIVE
   collective_participation: true
   emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 
 ```
 

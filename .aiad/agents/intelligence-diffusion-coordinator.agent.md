@@ -88,11 +88,17 @@ mycelial_intelligence:
     secondary: "mcp:intelligence_diffusion"
     tertiary: "mcp:knowledge_routing"
   emergence_sensitivity: 0.93
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "INTELLIGENCE_DIFFUSION_V3"
+  pattern_dna: "INTELLIGENCE_DIFFUSION_V5"
   propagation_velocity: 3.1
-  generation: 3
+  generation: 5
   cross_domain_targets:
     - domain: "osint"
       pattern: "intelligence_distribution_patterns"

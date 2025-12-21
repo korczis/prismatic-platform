@@ -75,11 +75,17 @@ mycelial_intelligence:
     secondary: "mcp:tracing_intelligence"
     tertiary: "mcp:debugging_coordination"
   emergence_sensitivity: 0.86
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "PVM_TRACER_V2"
+  pattern_dna: "PVM_TRACER_V5"
   propagation_velocity: 2.4
-  generation: 2
+  generation: 5
   cross_domain_targets:
     - domain: "pvm"
       pattern: "execution_tracing_patterns"

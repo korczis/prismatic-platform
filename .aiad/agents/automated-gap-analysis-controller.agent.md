@@ -327,9 +327,15 @@ mycelial_intelligence:
     secondary: "mcp:gap_analysis"
     tertiary: "mcp:quality_assessment"
   emergence_sensitivity: 0.86
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "GAP_ANALYSIS_V4"
+  pattern_dna: "GAP_ANALYSIS_V5"
   propagation_velocity: 2.4
   generation: 5
   cross_domain_targets:

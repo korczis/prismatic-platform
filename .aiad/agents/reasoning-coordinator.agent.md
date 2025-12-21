@@ -124,11 +124,17 @@ agent-spec:
       secondary: "mcp:reasoning_orchestration"
       tertiary: "mcp:multi_paradigm_fusion"
     emergence_sensitivity: 0.95
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "REASONING_COORDINATOR_V3"
+    pattern_dna: "REASONING_COORDINATOR_V5"
     propagation_velocity: 3.3
-    generation: 3
+    generation: 5
     cross_domain_targets:
       - domain: "reasoning"
         pattern: "multi_paradigm_fusion_patterns"

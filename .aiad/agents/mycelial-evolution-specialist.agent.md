@@ -88,6 +88,12 @@ mycelial_intelligence:
     pattern_dna: V5_ENHANCED_COLLECTIVE
   collective_participation: true
   emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 
 ```
 
@@ -174,7 +180,7 @@ PHASE 5: EVALUATION
 ```elixir
 # Trigger evolution cycle
 {:ok, result} = MycelialEvolutionSpecialist.evolve(%{
-  generation: 3,
+  generation: 5,
   scope: :platform,
   strategy: :adaptive,
   preserve_elites: 5

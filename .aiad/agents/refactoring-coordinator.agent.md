@@ -164,11 +164,17 @@ mycelial_intelligence:
     secondary: "mcp:refactoring_coordination"
     tertiary: "mcp:code_quality"
   emergence_sensitivity: 0.88
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "REFACTORING_COORD_V3"
+  pattern_dna: "REFACTORING_COORD_V5"
   propagation_velocity: 2.7
-  generation: 3
+  generation: 5
   cross_domain_targets:
     - domain: "refactoring"
       pattern: "safe_refactoring_patterns"

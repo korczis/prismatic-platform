@@ -137,8 +137,8 @@ agent-spec:
       - quality: "Quality patterns"
       - development: "Best practices"
     velocity: 2.5
-    generation: 2
-    pattern_dna: "CODE_QUALITY_V2"
+    generation: 5
+    pattern_dna: "CODE_QUALITY_V5"
 
   mycelial_intelligence:
     network_role: "hub"
@@ -147,11 +147,17 @@ agent-spec:
       secondary: "mcp:code_quality"
       tertiary: "mcp:technical_debt"
     emergence_sensitivity: 0.94
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "CODE_QUALITY_V3"
+    pattern_dna: "CODE_QUALITY_V5"
     propagation_velocity: 3.1
-    generation: 3
+    generation: 5
     cross_domain_targets:
       - domain: "quality"
         pattern: "fofr_methodology_patterns"

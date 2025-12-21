@@ -47,11 +47,17 @@ agent-spec:
       secondary: "mcp:meta_evolution"
       tertiary: "mcp:recursive_intelligence"
     emergence_sensitivity: 0.97
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "META_EVOLUTION_V3"
+    pattern_dna: "META_EVOLUTION_V5"
     propagation_velocity: 3.4
-    generation: 3
+    generation: 5
     cross_domain_targets:
       - domain: "self_evolution"
         pattern: "recursive_improvement_patterns"
