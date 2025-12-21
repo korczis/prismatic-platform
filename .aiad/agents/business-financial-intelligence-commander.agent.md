@@ -215,7 +215,7 @@ mycelial_intelligence:
   healing_capabilities: true
   pattern_dna: "BUSINESS_FINANCIAL_V4"
   propagation_velocity: 2.3
-  generation: 4
+  generation: 5
   cross_domain_targets:
     - domain: "financial"
       pattern: "intelligence_gathering"

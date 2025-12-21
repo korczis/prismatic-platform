@@ -449,7 +449,7 @@ mycelial_intelligence:
   healing_capabilities: true
   pattern_dna: "BRUTAL_GITLAB_V4"
   propagation_velocity: 2.6
-  generation: 4
+  generation: 5
   cross_domain_targets:
     - domain: "gitlab"
       pattern: "session_enforcement"

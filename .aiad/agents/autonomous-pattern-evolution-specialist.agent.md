@@ -336,7 +336,7 @@ mycelial_intelligence:
   healing_capabilities: true
   pattern_dna: "AUTONOMOUS_PATTERN_V4"
   propagation_velocity: 3.2
-  generation: 4
+  generation: 5
   cross_domain_targets:
     - domain: "pattern"
       pattern: "autonomous_evolution"

@@ -89,7 +89,7 @@ agent-spec:
     healing_capabilities: true
     pattern_dna: "CASCADE_QUALITY_V4"
     propagation_velocity: 3.0
-    generation: 4
+    generation: 5
     cross_domain_targets:
       - domain: "quality"
         pattern: "cascade_detection"

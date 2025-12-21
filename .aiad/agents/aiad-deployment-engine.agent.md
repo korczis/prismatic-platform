@@ -495,7 +495,7 @@ mycelial_intelligence:
   healing_capabilities: true
   pattern_dna: "DEPLOYMENT_ENGINE_V4"
   propagation_velocity: 2.5
-  generation: 4
+  generation: 5
   cross_domain_targets:
     - domain: "deployment"
       pattern: "continuous_delivery"

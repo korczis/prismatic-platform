@@ -161,7 +161,7 @@ mycelial_intelligence:
   healing_capabilities: true
   pattern_dna: "AGENT_DISCOVERY_SPECIALIST_V4"
   propagation_velocity: 2.2
-  generation: 4
+  generation: 5
   cross_domain_targets:
     - domain: "ecosystem"
       pattern: "collaborative_evolution"

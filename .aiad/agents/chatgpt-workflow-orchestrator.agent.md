@@ -423,7 +423,7 @@ mycelial_intelligence:
   healing_capabilities: true
   pattern_dna: "CHATGPT_WORKFLOW_V4"
   propagation_velocity: 2.2
-  generation: 4
+  generation: 5
   cross_domain_targets:
     - domain: "workflow"
       pattern: "orchestration"

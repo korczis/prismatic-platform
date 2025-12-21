@@ -48,7 +48,7 @@ agent-spec:
     healing_capabilities: true
     pattern_dna: "ABSOLUTE_ENFORCEMENT_V4"
     propagation_velocity: 3.5
-    generation: 4
+    generation: 5
     cross_domain_targets:
       - domain: "quality"
         pattern: "absolute_enforcement"

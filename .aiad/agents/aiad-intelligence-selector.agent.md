@@ -549,7 +549,7 @@ mycelial_intelligence:
   healing_capabilities: true
   pattern_dna: "INTELLIGENCE_SELECTOR_V4"
   propagation_velocity: 2.9
-  generation: 4
+  generation: 5
   cross_domain_targets:
     - domain: "intelligence"
       pattern: "optimal_selection"

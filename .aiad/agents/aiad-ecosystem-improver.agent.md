@@ -235,7 +235,7 @@ mycelial_intelligence:
   healing_capabilities: true
   pattern_dna: "ECOSYSTEM_IMPROVER_V4"
   propagation_velocity: 2.8
-  generation: 4
+  generation: 5
   cross_domain_targets:
     - domain: "ecosystem"
       pattern: "improvement_cycles"

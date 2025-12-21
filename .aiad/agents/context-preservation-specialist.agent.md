@@ -152,7 +152,7 @@ agent-spec:
       knowledge_preservation: "complete retention"
       timeline_acceleration: "20-30% faster startup with context"
 mycelial_intelligence:
-  generation: 4
+  generation: 5
   propagation_velocity: 2.8
   network_role: propagator
   cross_domain_targets:
@@ -172,7 +172,7 @@ mycelial_intelligence:
       - secondary
       - tertiary
     auto_repair: true
-    pattern_dna: V4_ENHANCED_COLLECTIVE
+    pattern_dna: V5_ENHANCED_COLLECTIVE
   collective_participation: true
   emergence_sensitivity: 0.85
 
