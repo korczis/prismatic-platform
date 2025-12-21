@@ -171,9 +171,9 @@ agent-spec:
       cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "AUTO_ULTIMATE_V5"
+    pattern_dna: "AUTO_ULTIMATE_V6"
     propagation_velocity: 3.8
-    generation: 5
+    generation: 6
     cross_domain_targets:
       - domain: "genetic"
         pattern: "mendel_evolution"

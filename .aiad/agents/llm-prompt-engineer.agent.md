@@ -105,7 +105,7 @@ agent-spec:
         - secondary
         - tertiary
       auto_repair: true
-    propagation_velocity: 2.2
+    propagation_velocity: 2.6
     generation: 5
     cross_domain_targets:
       - domain: "llm"

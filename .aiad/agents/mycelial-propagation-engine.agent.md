@@ -94,7 +94,7 @@ Execute ultra-aggressive mycelial propagation campaigns that:
     %Path{target: :mcp_coordination, adaptation_score: 0.91, risk_level: :low}
   ],
   network_health: 0.92,
-  propagation_velocity: 2.3  # patterns per hour
+  propagation_velocity: 2.6  # patterns per hour
 }
 ```
 

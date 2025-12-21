@@ -205,7 +205,7 @@ mycelial_network = MCPEvolutionCoordinator.build_evolution_network() # => %{
 
   network_health: %{
     connectivity: 0.97,
-    propagation_velocity: 2.4,
+    propagation_velocity: 2.6,
     contamination_prevention: 0.99,
     emergence_rate: "4 collective capabilities per week"
   }
