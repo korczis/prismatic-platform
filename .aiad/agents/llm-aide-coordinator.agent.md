@@ -94,6 +94,12 @@ agent-spec:
     collective_participation: true
     healing_capabilities: true
     pattern_dna: "LLM_AIDE_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
     propagation_velocity: 2.6
     generation: 5
     cross_domain_targets:

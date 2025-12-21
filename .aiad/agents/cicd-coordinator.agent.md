@@ -398,6 +398,12 @@ mycelial_intelligence:
   collective_participation: true
   healing_capabilities: true
   pattern_dna: "CICD_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
   propagation_velocity: 2.9
   generation: 5
   cross_domain_targets:

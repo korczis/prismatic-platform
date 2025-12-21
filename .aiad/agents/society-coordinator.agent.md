@@ -84,6 +84,12 @@ mycelial_integration:
     - nabla: "consensus_patterns"
     - catch: "validation_protocols"
   pattern_dna: "SOCIETY_COORDINATION_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
   generation: 5
   velocity_target: 2.5
 
@@ -103,6 +109,12 @@ mycelial_intelligence:
   collective_participation: true
   healing_capabilities: true
   pattern_dna: "SOCIETY_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
   propagation_velocity: 3.0
   generation: 5
   cross_domain_targets:

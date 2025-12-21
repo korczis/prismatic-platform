@@ -138,6 +138,12 @@ agent-spec:
     collective_participation: true
     healing_capabilities: true
     pattern_dna: "EVOLUTION_FUSION_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
     propagation_velocity: 3.5
     generation: 5
     cross_domain_targets:

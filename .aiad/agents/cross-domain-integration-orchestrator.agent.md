@@ -76,6 +76,12 @@ agent-spec:
     collective_participation: true
     healing_capabilities: true
     pattern_dna: "CROSS_DOMAIN_INTEGRATION_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
     propagation_velocity: 3.1
     generation: 5
     cross_domain_targets:
@@ -99,6 +105,12 @@ agent-spec:
     velocity: 2.5
     generation: 5
     pattern_dna: "CROSS_DOMAIN_INTEGRATION_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
 
   workflow:
     - phase_1: Analysis and planning (dependency graph construction)
