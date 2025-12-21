@@ -126,7 +126,7 @@ defmodule RouteTestingSupreme.Discovery do
       end
     end)
 
-    if length(additional_routes) > 0 do
+    if additional_routes != [] do
       Logger.info("✅ Other apps: #{length(additional_routes)} routes discovered")
     end
 

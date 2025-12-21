@@ -297,9 +297,11 @@ defmodule PrismaticNabla.Levels.SocialInference do
           (subject == agent2.id and mentions_agent?(value, agent1))
       end)
 
-    if Enum.empty?(connecting_beliefs) do
-      nil
-    else
+    case connecting_beliefs do
+      [] ->
+        nil
+
+      [_ | _] ->
       # Determine relationship type from beliefs
       rel_type = determine_relationship_type(connecting_beliefs)
 
@@ -367,15 +369,15 @@ defmodule PrismaticNabla.Levels.SocialInference do
     # Autonomy perception based on goal presence and causal beliefs
     autonomy =
       cond do
-        not Enum.empty?(self_goals) and causal_beliefs > 0 -> 0.8
-        not Enum.empty?(self_goals) -> 0.6
+        self_goals != [] and causal_beliefs > 0 -> 0.8
+        self_goals != [] -> 0.6
         causal_beliefs > 0 -> 0.4
-        not Enum.empty?(self_beliefs) -> 0.3
+        self_beliefs != [] -> 0.3
         true -> 0.1
       end
 
     %{
-      is_agent: not Enum.empty?(self_beliefs) or not Enum.empty?(self_goals),
+      is_agent: self_beliefs != [] or self_goals != [],
       self_beliefs: self_beliefs,
       self_goals: self_goals,
       causal_beliefs: causal_beliefs,
@@ -384,14 +386,16 @@ defmodule PrismaticNabla.Levels.SocialInference do
   end
 
   defp calculate_confidence(agents, goal_attributions) do
-    if Enum.empty?(agents) do
-      0.5
-    else
-      # Confidence based on agent identification and goal inference success
-      agent_factor = min(1.0, length(agents) / 5.0)
-      goal_factor = if Enum.empty?(goal_attributions), do: 0.3, else: 0.7
+    case agents do
+      [] ->
+        0.5
 
-      Float.round((agent_factor + goal_factor) / 2, 3)
+      [_ | _] ->
+        # Confidence based on agent identification and goal inference success
+        agent_factor = min(1.0, length(agents) / 5.0)
+        goal_factor = if goal_attributions == [], do: 0.3, else: 0.7
+
+        Float.round((agent_factor + goal_factor) / 2, 3)
     end
   end
 end

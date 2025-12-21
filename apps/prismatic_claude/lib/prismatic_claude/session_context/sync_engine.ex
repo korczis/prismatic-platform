@@ -365,23 +365,25 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
     # Detect conflicts
     conflicts = detect_conflicts(collaboration, changes)
 
-    if Enum.empty?(conflicts) do
-      # No conflicts - apply changes directly
-      apply_changes(collaboration, changes, user_id)
-    else
-      case strategy do
-        :auto ->
-          # Attempt automatic merge
-          attempt_auto_merge(collaboration, changes, conflicts, user_id)
+    case conflicts do
+      [] ->
+        # No conflicts - apply changes directly
+        apply_changes(collaboration, changes, user_id)
 
-        :manual ->
-          # Return conflicts for manual resolution
-          {:error, :conflict, conflicts}
+      [_ | _] ->
+        case strategy do
+          :auto ->
+            # Attempt automatic merge
+            attempt_auto_merge(collaboration, changes, conflicts, user_id)
 
-        _ ->
-          # Use specified strategy
-          apply_strategy(collaboration, changes, conflicts, user_id, strategy)
-      end
+          :manual ->
+            # Return conflicts for manual resolution
+            {:error, :conflict, conflicts}
+
+          _ ->
+            # Use specified strategy
+            apply_strategy(collaboration, changes, conflicts, user_id, strategy)
+        end
     end
   end
 
@@ -399,21 +401,21 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
             edit["content"] != new_content
         end)
 
-      if Enum.empty?(concurrent_edits) do
-        conflicts
-      else
-        # Conflict detected
-        latest_edit = List.first(concurrent_edits)
+      case concurrent_edits do
+        [] ->
+          conflicts
 
-        conflict = %{
-          section: to_string(section),
-          local_content: new_content,
-          remote_content: latest_edit["content"],
-          ancestor_content: get_ancestor_content(collaboration, to_string(section)),
-          detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+        [latest_edit | _] ->
+          # Conflict detected
+          conflict = %{
+            section: to_string(section),
+            local_content: new_content,
+            remote_content: latest_edit["content"],
+            ancestor_content: get_ancestor_content(collaboration, to_string(section)),
+            detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
 
-        [conflict | conflicts]
+          [conflict | conflicts]
       end
     end)
   end

@@ -543,7 +543,7 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   def evaluate_performance(%IRCase{} = ir_case, history) when is_list(history) do
     params = @default_performance_params
 
-    if Enum.empty?(history) do
+    if history == [] do
       # Estimate based on structure
       estimate_performance_from_structure(ir_case, params)
     else
@@ -609,7 +609,7 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   def evaluate_cost(%IRCase{} = ir_case, history) when is_list(history) do
     params = @default_cost_params
 
-    if Enum.empty?(history) do
+    if history == [] do
       # Estimate based on structure
       estimate_cost_from_structure(ir_case, params)
     else
@@ -646,7 +646,7 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
 
     # Missing outputs penalty
     penalties =
-      if Enum.empty?(ir_case.outputs) do
+      if ir_case.outputs == [] do
         [%{type: :missing_outputs, value: 0.1, description: "No outputs defined"} | penalties]
       else
         penalties
@@ -685,7 +685,7 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   defp calculate_diversity_bonus(%IRCase{} = ir_case, context) do
     population_hashes = Map.get(context, :population_hashes, [])
 
-    if Enum.empty?(population_hashes) do
+    if population_hashes == [] do
       0.0
     else
       case_hash = hash_ir_structure(ir_case)
@@ -981,7 +981,7 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   defp calculate_depth_from(node, adj, current_depth) do
     neighbors = Map.get(adj, node, [])
 
-    if Enum.empty?(neighbors) do
+    if neighbors == [] do
       current_depth
     else
       neighbors
@@ -1043,12 +1043,12 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
     older = Enum.drop(history, 5) |> Enum.take(5)
 
     recent_success_rate =
-      if Enum.empty?(recent),
+      if recent == [],
         do: 0.0,
         else: Enum.count(recent, &Map.get(&1, :success, false)) / length(recent)
 
     older_success_rate =
-      if Enum.empty?(older),
+      if older == [],
         do: recent_success_rate,
         else: Enum.count(older, &Map.get(&1, :success, false)) / length(older)
 

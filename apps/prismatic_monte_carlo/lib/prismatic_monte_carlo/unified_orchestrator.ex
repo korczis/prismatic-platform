@@ -592,7 +592,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
         is_nil(r) or Map.get(r, :status) == :skipped
       end)
 
-    if Enum.empty?(active_results) do
+    if active_results == [] do
       {:inconclusive, 0.0}
     else
       statuses = Enum.map(active_results, &Map.get(&1, :status, :inconclusive))
@@ -645,7 +645,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
         recommendations
       end
 
-    if Enum.empty?(recommendations) do
+    if recommendations == [] do
       ["All verifications passed - maintain current quality standards"]
     else
       recommendations
@@ -823,7 +823,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
     high_corr =
       Enum.filter(correlations, fn {_, _, c} -> abs(c.correlation) > 0.7 end)
 
-    if Enum.empty?(high_corr) do
+    if high_corr == [] do
       Enum.map(domains, &[&1])
     else
       # Group connected domains

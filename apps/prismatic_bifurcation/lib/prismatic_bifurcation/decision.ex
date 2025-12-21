@@ -413,15 +413,17 @@ defmodule PrismaticBifurcation.Decision do
   defp estimate_future_uncertainty(trajectory, _current_state) do
     recent_decisions = Enum.take(trajectory, -10)
 
-    if length(recent_decisions) == 0 do
-      0.5  # Default uncertainty
-    else
-      avg_confidence = recent_decisions
-                      |> Enum.map(& &1.confidence)
-                      |> Enum.sum()
-                      |> Kernel./(length(recent_decisions))
+    case recent_decisions do
+      [] ->
+        0.5  # Default uncertainty
 
-      1.0 - avg_confidence  # Uncertainty is inverse of confidence
+      [_ | _] ->
+        avg_confidence = recent_decisions
+                        |> Enum.map(& &1.confidence)
+                        |> Enum.sum()
+                        |> Kernel./(length(recent_decisions))
+
+        1.0 - avg_confidence  # Uncertainty is inverse of confidence
     end
   end
 
@@ -510,13 +512,15 @@ defmodule PrismaticBifurcation.Decision do
   defp compute_recent_confidence(trajectory) do
     recent_decisions = Enum.take(trajectory, -5)
 
-    if length(recent_decisions) == 0 do
-      0.5
-    else
-      recent_decisions
-      |> Enum.map(& &1.confidence)
-      |> Enum.sum()
-      |> Kernel./(length(recent_decisions))
+    case recent_decisions do
+      [] ->
+        0.5
+
+      [_ | _] ->
+        recent_decisions
+        |> Enum.map(& &1.confidence)
+        |> Enum.sum()
+        |> Kernel./(length(recent_decisions))
     end
   end
 

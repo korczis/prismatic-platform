@@ -489,7 +489,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
   defp validate_ico(_), do: {:error, :invalid_ico}
 
   defp validate_bulk_queries(queries) when is_list(queries) do
-    if !Enum.empty?(queries) and length(queries) <= @max_bulk_queries do
+    if queries != [] and length(queries) <= @max_bulk_queries do
       validated =
         queries
         |> Enum.map(&validate_query/1)
@@ -670,9 +670,11 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     successes = results |> Enum.filter(&match?({:ok, _}, &1)) |> Enum.map(fn {:ok, r} -> r end)
     errors = Enum.filter(results, &match?({:error, _}, &1))
 
-    if Enum.empty?(errors) do
-      {:ok, format_bulk_results(successes, options)}
-    else
+    case errors do
+      [] ->
+        {:ok, format_bulk_results(successes, options)}
+
+      [_ | _] ->
       {:ok,
        %{
          successful_results: format_bulk_results(successes, options),
@@ -966,7 +968,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       query_type: detect_query_type(query),
       strategy: strategy,
       results_count: length(results),
-      success: !Enum.empty?(results),
+      success: results != [],
       # Would be measured
       response_time: 1000
     })
@@ -985,11 +987,13 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   # Helper calculations
   defp calculate_avg_confidence(results) do
-    if Enum.empty?(results) do
-      0.0
-    else
-      total_confidence = Enum.sum(Enum.map(results, & &1.confidence))
-      Float.round(total_confidence / length(results), 2)
+    case results do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        total_confidence = Enum.sum(Enum.map(results, & &1.confidence))
+        Float.round(total_confidence / length(results), 2)
     end
   end
 
@@ -1001,9 +1005,11 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
 
   defp calculate_strategy_effectiveness(results) do
     # Calculate actual strategy effectiveness based on results quality
-    if Enum.empty?(results) do
-      0.0
-    else
+    case results do
+      [] ->
+        0.0
+
+      [_ | _] ->
       # Effectiveness factors:
       # 1. Coverage - how many sources returned results
       # 2. Confidence - average confidence of results
@@ -1012,7 +1018,7 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
       sources_with_results =
         results
         |> Enum.group_by(& &1.source)
-        |> Enum.count(fn {_, items} -> not Enum.empty?(items) end)
+        |> Enum.count(fn {_, items} -> items != [] end)
 
       total_sources = results |> Enum.map(& &1.source) |> Enum.uniq() |> length()
 
@@ -1046,10 +1052,12 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
         acc + fields_present / length(required_fields)
       end)
 
-    if Enum.empty?(results) do
-      0.0
-    else
-      Float.round(total_score / length(results), 2)
+    case results do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        Float.round(total_score / length(results), 2)
     end
   end
 
@@ -1504,10 +1512,12 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
     missing_registrations = get_in(entity_data, [:compliance, :missing_registrations]) || []
 
     factors =
-      if not Enum.empty?(missing_registrations) do
-        [{:missing_registrations, 0.15 * length(missing_registrations)} | factors]
-      else
-        factors
+      case missing_registrations do
+        [_ | _] ->
+          [{:missing_registrations, 0.15 * length(missing_registrations)} | factors]
+
+        [] ->
+          factors
       end
 
     base_score = Enum.sum(Enum.map(factors, &elem(&1, 1)))

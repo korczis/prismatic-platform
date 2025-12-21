@@ -167,7 +167,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     session_id = sanitize_string(params["sid"] || params["session_id"], @max_session_id_length)
 
     # Only store event if we have valid data
-    if visitor_id && String.length(visitor_id) > 0 do
+    if visitor_id && visitor_id != "" do
       event = %{
         visitor_id: visitor_id,
         session_id: session_id,

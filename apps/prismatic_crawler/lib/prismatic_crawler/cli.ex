@@ -53,17 +53,19 @@ defmodule PrismaticCrawler.CLI do
     IO.puts("\n📊 ACTIVE SEARCH SESSIONS:")
     IO.puts("=" |> String.duplicate(30))
 
-    if Enum.empty?(sessions) do
-      IO.puts("No active sessions found.")
-    else
-      Enum.each(sessions, fn session ->
-        IO.puts("#{session.session_id}")
-        IO.puts("  Site: #{session.site}")
-        IO.puts("  Status: #{session.status}")
-        IO.puts("  Progress: #{session.progress}%")
-        IO.puts("  Started: #{session.start_time |> DateTime.to_string()}")
-        IO.puts("")
-      end)
+    case sessions do
+      [] ->
+        IO.puts("No active sessions found.")
+
+      _ ->
+        Enum.each(sessions, fn session ->
+          IO.puts("#{session.session_id}")
+          IO.puts("  Site: #{session.site}")
+          IO.puts("  Status: #{session.status}")
+          IO.puts("  Progress: #{session.progress}%")
+          IO.puts("  Started: #{session.start_time |> DateTime.to_string()}")
+          IO.puts("")
+        end)
     end
   end
 

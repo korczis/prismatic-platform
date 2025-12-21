@@ -471,12 +471,13 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 </button>
               </div>
               <div class="p-4">
-                <%= if Enum.empty?(@instances) do %>
-                  <div class="text-center py-8 text-gray-500">
-                    <.icon name="hero-server" class="w-12 h-12 mx-auto mb-2 text-gray-400" />
-                    <p class="text-sm">No active MCP instances</p>
-                  </div>
-                <% else %>
+                <%= case @instances do %>
+                  <% [] -> %>
+                    <div class="text-center py-8 text-gray-500">
+                      <.icon name="hero-server" class="w-12 h-12 mx-auto mb-2 text-gray-400" />
+                      <p class="text-sm">No active MCP instances</p>
+                    </div>
+                  <% [_ | _] -> %>
                   <div class="space-y-2">
                     <%= for instance <- @instances do %>
                       <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
@@ -508,15 +509,16 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 </.link>
               </div>
               <div class="p-4">
-                <%= if Enum.empty?(@tools) do %>
-                  <div class="text-center py-8 text-gray-500">
-                    <.icon
-                      name="hero-wrench-screwdriver"
-                      class="w-12 h-12 mx-auto mb-2 text-gray-400"
-                    />
-                    <p class="text-sm">No tools registered</p>
-                  </div>
-                <% else %>
+                <%= case @tools do %>
+                  <% [] -> %>
+                    <div class="text-center py-8 text-gray-500">
+                      <.icon
+                        name="hero-wrench-screwdriver"
+                        class="w-12 h-12 mx-auto mb-2 text-gray-400"
+                      />
+                      <p class="text-sm">No tools registered</p>
+                    </div>
+                  <% [_ | _] -> %>
                   <div class="space-y-2">
                     <%= for tool <- Enum.take(@tools, 5) do %>
                       <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer">
@@ -555,12 +557,13 @@ defmodule PrismaticWeb.MCPMonitoringLive do
               </.link>
             </div>
             <div class="p-4">
-              <%= if Enum.empty?(@recent_events) do %>
-                <div class="text-center py-8 text-gray-500">
-                  <.icon name="hero-rss" class="w-12 h-12 mx-auto mb-2 text-gray-400" />
-                  <p class="text-sm">No recent events</p>
-                </div>
-              <% else %>
+              <%= case @recent_events do %>
+                <% [] -> %>
+                  <div class="text-center py-8 text-gray-500">
+                    <.icon name="hero-rss" class="w-12 h-12 mx-auto mb-2 text-gray-400" />
+                    <p class="text-sm">No recent events</p>
+                  </div>
+                <% [_ | _] -> %>
                 <div class="space-y-1">
                   <%= for event <- Enum.take(@recent_events, 10) do %>
                     <div class="flex items-start p-3 rounded-lg hover:bg-gray-50 transition-colors">

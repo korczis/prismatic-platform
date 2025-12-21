@@ -230,7 +230,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
               <pre class="text-xs text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 rounded p-2 overflow-x-auto max-h-32"><%= inspect(entry["value"], pretty: true, limit: 50) %></pre>
             </div>
 
-            <%= if entry["tags"] && !Enum.empty?(entry["tags"]) do %>
+            <%= if entry["tags"] != nil and entry["tags"] != [] do %>
               <div class="flex flex-wrap gap-1 mb-2">
                 <%= for tag <- entry["tags"] do %>
                   <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
@@ -247,7 +247,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
         <% end %>
       </div>
 
-      <%= if Enum.empty?(@filtered_entries) do %>
+      <%= if @filtered_entries == [] do %>
         <div class="text-center py-12">
           <p class="text-gray-500 dark:text-gray-400">No entries found in this frame</p>
         </div>

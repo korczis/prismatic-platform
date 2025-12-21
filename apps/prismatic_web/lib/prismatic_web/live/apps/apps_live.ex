@@ -462,12 +462,14 @@ defmodule PrismaticWeb.Apps.AppsLive do
         |> assign(:loading, true)
         |> load_apps()
 
-      if Enum.empty?(socket.assigns.apps) do
-        # Retry after exponential backoff
-        Process.send_after(self(), {:retry_load_apps, attempt + 1}, to_timeout(second: attempt * 2))
-        {:noreply, socket}
-      else
-        {:noreply, assign(socket, :retry_count, 0)}
+      case socket.assigns.apps do
+        [] ->
+          # Retry after exponential backoff
+          Process.send_after(self(), {:retry_load_apps, attempt + 1}, to_timeout(second: attempt * 2))
+          {:noreply, socket}
+
+        [_ | _] ->
+          {:noreply, assign(socket, :retry_count, 0)}
       end
     rescue
       error ->
@@ -609,7 +611,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
           <% end %>
           
     <!-- Empty State -->
-          <%= if Enum.empty?(@filtered_apps) and not @loading do %>
+          <%= if @filtered_apps == [] and not @loading do %>
             <AppsComponents.apps_empty_state
               search_query={@search_query}
               has_filters={has_active_filters?(assigns)}
@@ -670,7 +672,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> assign(:loading, false)
 
     socket =
-      if Enum.empty?(apps) and is_nil(Map.get(socket.assigns, :current_user)) do
+      if apps == [] and is_nil(Map.get(socket.assigns, :current_user)) do
         put_flash(socket, :error, "Unable to load applications. Database tables may not be initialized.")
       else
         socket

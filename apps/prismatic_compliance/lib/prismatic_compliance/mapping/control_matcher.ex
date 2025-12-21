@@ -83,7 +83,10 @@ defmodule PrismaticCompliance.Mapping.ControlMatcher do
       requirement.controls
       |> Enum.map(fn control ->
         matching = Control.matching_evidence(control, evidence)
-        score = if Enum.empty?(matching), do: 0.0, else: calculate_match_score(control, matching)
+        score = case matching do
+          [] -> 0.0
+          [_ | _] -> calculate_match_score(control, matching)
+        end
         {control, matching, score}
       end)
 
@@ -115,10 +118,9 @@ defmodule PrismaticCompliance.Mapping.ControlMatcher do
     matching = Control.matching_evidence(control, evidence)
 
     score =
-      if Enum.empty?(matching) do
-        0.0
-      else
-        calculate_match_score(control, matching)
+      case matching do
+        [] -> 0.0
+        [_ | _] -> calculate_match_score(control, matching)
       end
 
     {score, matching}
@@ -183,7 +185,10 @@ defmodule PrismaticCompliance.Mapping.ControlMatcher do
       matching_evidence
       |> Enum.map(& &1.confidence)
       |> then(fn confs ->
-        if Enum.empty?(confs), do: 0.0, else: Enum.sum(confs) / length(confs)
+        case confs do
+          [] -> 0.0
+          [_ | _] -> Enum.sum(confs) / length(confs)
+        end
       end)
 
     # Apply control weight and evidence confidence
@@ -191,31 +196,33 @@ defmodule PrismaticCompliance.Mapping.ControlMatcher do
   end
 
   defp calculate_requirement_score(control_matches) do
-    if Enum.empty?(control_matches) do
-      0.0
-    else
-      total_weight =
-        control_matches
-        |> Enum.map(fn {control, _evidence, _score} ->
-          if control, do: control.weight, else: 1.0
-        end)
-        |> Enum.sum()
+    case control_matches do
+      [] ->
+        0.0
 
-      weighted_score =
-        control_matches
-        |> Enum.map(fn {control, _evidence, score} ->
-          weight = if control, do: control.weight, else: 1.0
-          score * weight
-        end)
-        |> Enum.sum()
+      [_ | _] ->
+        total_weight =
+          control_matches
+          |> Enum.map(fn {control, _evidence, _score} ->
+            if control, do: control.weight, else: 1.0
+          end)
+          |> Enum.sum()
 
-      if total_weight > 0, do: weighted_score / total_weight, else: 0.0
+        weighted_score =
+          control_matches
+          |> Enum.map(fn {control, _evidence, score} ->
+            weight = if control, do: control.weight, else: 1.0
+            score * weight
+          end)
+          |> Enum.sum()
+
+        if total_weight > 0, do: weighted_score / total_weight, else: 0.0
     end
   end
 
   defp create_finding(requirement, score, evidence, partial_threshold, compliant_threshold) do
     cond do
-      Enum.empty?(evidence) ->
+      evidence == [] ->
         Finding.not_assessed(requirement.id,
           requirement_name: requirement.name,
           reason: "No relevant evidence found"

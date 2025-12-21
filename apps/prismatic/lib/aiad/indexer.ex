@@ -71,20 +71,22 @@ defmodule AIAD.Indexer do
 
     files = Path.wildcard(glob_pattern)
 
-    if Enum.empty?(files) do
-      {:ok, []}
-    else
-      specs =
-        files
-        |> Enum.map(&index_file(&1, type, opts))
-        |> Enum.reject(&match?({:error, _}, &1))
+    case files do
+      [] ->
+        {:ok, []}
 
-      if Map.get(opts, :dry_run) do
-        {:ok, specs}
-      else
-        Builder.build_registry(specs, registry_path)
-        {:ok, specs}
-      end
+      [_ | _] ->
+        specs =
+          files
+          |> Enum.map(&index_file(&1, type, opts))
+          |> Enum.reject(&match?({:error, _}, &1))
+
+        if Map.get(opts, :dry_run) do
+          {:ok, specs}
+        else
+          Builder.build_registry(specs, registry_path)
+          {:ok, specs}
+        end
     end
   end
 

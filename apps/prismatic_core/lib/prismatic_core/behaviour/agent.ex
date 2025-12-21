@@ -278,8 +278,8 @@ defmodule PrismaticCore.Behaviour.Agent do
   @spec validate_task(task()) :: :ok | {:error, reason()}
   def validate_task(%{id: id, type: type} = task) when is_binary(id) and is_binary(type) do
     cond do
-      String.length(id) == 0 -> {:error, :empty_task_id}
-      String.length(type) == 0 -> {:error, :empty_task_type}
+      id == "" -> {:error, :empty_task_id}
+      type == "" -> {:error, :empty_task_type}
       not is_map(Map.get(task, :input, %{})) -> {:error, :invalid_input_format}
       true -> :ok
     end

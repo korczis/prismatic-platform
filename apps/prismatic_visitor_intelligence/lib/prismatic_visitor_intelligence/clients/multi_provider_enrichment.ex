@@ -961,7 +961,7 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
 
   defp maybe_set(map, _key, nil), do: map
   defp maybe_set(map, _key, value) when value == "", do: map
-  defp maybe_set(map, _key, value) when is_list(value) and length(value) == 0, do: map
+  defp maybe_set(map, _key, []), do: map
   defp maybe_set(map, key, value), do: Map.put(map, key, value)
 
   defp add_source(person, provider) do

@@ -1157,10 +1157,9 @@ defmodule Prismatic.Modalities do
       |> Enum.filter(fn {_key, value} -> is_number(value) end)
       |> Enum.map(fn {_key, value} -> value end)
 
-    if Enum.empty?(scalar_values) do
-      0.0
-    else
-      Enum.sum(scalar_values) / length(scalar_values)
+    case scalar_values do
+      [] -> 0.0
+      [_ | _] -> Enum.sum(scalar_values) / length(scalar_values)
     end
   end
 
@@ -1188,10 +1187,12 @@ defmodule Prismatic.Modalities do
         )
         |> Repo.all()
 
-      if Enum.empty?(events) do
-        # No events, return neutral volatility
-        0.3
-      else
+      case events do
+        [] ->
+          # No events, return neutral volatility
+          0.3
+
+        [_ | _] ->
         # Extract scalar values from events
         values =
           events
@@ -1357,89 +1358,92 @@ defmodule Prismatic.Modalities do
   defp generate_modality_bins(entity_type, entity_id, _modality_slug, time_bins) do
     # Query actual modality events and bin them by time
     try do
-      if Enum.empty?(time_bins) do
-        []
-      else
-        # Get time range
-        start_time = List.first(time_bins)
-        end_time = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      case time_bins do
+        [] ->
+          []
 
-        # Query all events in the time range for this entity and modality
-        events =
-          from(me in Prismatic.Modalities.Schema.ModalityEvent,
-            where:
-              me.entity_type == ^entity_type and me.entity_id == ^entity_id and
-                me.inserted_at >= ^start_time and me.inserted_at <= ^end_time,
-            select: %{
-              new_value: me.new_value,
-              inserted_at: me.inserted_at,
-              modality_id: me.modality_id
-            },
-            order_by: [asc: me.inserted_at]
-          )
-          |> Repo.all()
+        [_ | _] ->
+          # Get time range
+          start_time = List.first(time_bins)
+          end_time = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
-        # Note: Currently uses all events for the entity. When modality registry
-        # is implemented, add filtering: |> where([me], me.modality_slug == ^modality_slug)
-        # to enable per-modality event analysis.
+          # Query all events in the time range for this entity and modality
+          events =
+            from(me in Prismatic.Modalities.Schema.ModalityEvent,
+              where:
+                me.entity_type == ^entity_type and me.entity_id == ^entity_id and
+                  me.inserted_at >= ^start_time and me.inserted_at <= ^end_time,
+              select: %{
+                new_value: me.new_value,
+                inserted_at: me.inserted_at,
+                modality_id: me.modality_id
+              },
+              order_by: [asc: me.inserted_at]
+            )
+            |> Repo.all()
 
-        # Group events into time bins
-        bin_duration_seconds =
-          if length(time_bins) > 1 do
-            DateTime.diff(Enum.at(time_bins, 1), Enum.at(time_bins, 0), :second)
-          else
-            3600
-          end
+          # Note: Currently uses all events for the entity. When modality registry
+          # is implemented, add filtering: |> where([me], me.modality_slug == ^modality_slug)
+          # to enable per-modality event analysis.
 
-        # Create bins with actual event data
-        Enum.map(time_bins, fn bin_start ->
-          bin_end = DateTime.add(bin_start, bin_duration_seconds, :second)
+          # Group events into time bins
+          bin_duration_seconds =
+            if length(time_bins) > 1 do
+              DateTime.diff(Enum.at(time_bins, 1), Enum.at(time_bins, 0), :second)
+            else
+              3600
+            end
 
-          # Find events in this bin
-          bin_events =
-            Enum.filter(events, fn event ->
-              DateTime.compare(event.inserted_at, bin_start) in [:eq, :gt] and
-                DateTime.compare(event.inserted_at, bin_end) == :lt
-            end)
+          # Create bins with actual event data
+          Enum.map(time_bins, fn bin_start ->
+            bin_end = DateTime.add(bin_start, bin_duration_seconds, :second)
 
-          # Calculate bin statistics
-          if Enum.empty?(bin_events) do
-            %{
-              time: bin_start,
-              value: nil,
-              change_count: 0,
-              avg_value: nil
-            }
-          else
-            # Extract scalar values
-            values =
-              bin_events
-              |> Enum.map(fn event ->
-                case event.new_value do
-                  %{"value" => val} when is_number(val) -> val
-                  %{value: val} when is_number(val) -> val
-                  _ -> nil
-                end
+            # Find events in this bin
+            bin_events =
+              Enum.filter(events, fn event ->
+                DateTime.compare(event.inserted_at, bin_start) in [:eq, :gt] and
+                  DateTime.compare(event.inserted_at, bin_end) == :lt
               end)
-              |> Enum.filter(&(&1 != nil))
 
-            avg_value =
-              if Enum.empty?(values) do
-                nil
-              else
-                Enum.sum(values) / length(values)
-              end
+            # Calculate bin statistics
+            case bin_events do
+              [] ->
+                %{
+                  time: bin_start,
+                  value: nil,
+                  change_count: 0,
+                  avg_value: nil
+                }
 
-            last_value = List.last(values)
+              [_ | _] ->
+                # Extract scalar values
+                values =
+                  bin_events
+                  |> Enum.map(fn event ->
+                    case event.new_value do
+                      %{"value" => val} when is_number(val) -> val
+                      %{value: val} when is_number(val) -> val
+                      _ -> nil
+                    end
+                  end)
+                  |> Enum.filter(&(&1 != nil))
 
-            %{
-              time: bin_start,
-              value: last_value,
-              change_count: length(bin_events),
-              avg_value: avg_value
-            }
-          end
-        end)
+                avg_value =
+                  case values do
+                    [] -> nil
+                    [_ | _] -> Enum.sum(values) / length(values)
+                  end
+
+                last_value = List.last(values)
+
+                %{
+                  time: bin_start,
+                  value: last_value,
+                  change_count: length(bin_events),
+                  avg_value: avg_value
+                }
+            end
+          end)
       end
     rescue
       _ ->

@@ -137,11 +137,13 @@ defmodule PrismaticCompliance.Schema.Control do
   """
   @spec match_score(t(), map()) :: float()
   def match_score(%__MODULE__{evidence_matchers: matchers}, evidence) when is_map(evidence) do
-    if Enum.empty?(matchers) do
-      0.0
-    else
-      matched = Enum.count(matchers, &matcher_matches?(&1, evidence))
-      matched / length(matchers)
+    case matchers do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        matched = Enum.count(matchers, &matcher_matches?(&1, evidence))
+        matched / length(matchers)
     end
   end
 
@@ -163,7 +165,7 @@ defmodule PrismaticCompliance.Schema.Control do
 
   defp matches_evidence?(%__MODULE__{evidence_types: types, evidence_matchers: matchers}, evidence) do
     type_match = matches_evidence_type?(types, evidence)
-    matcher_match = Enum.empty?(matchers) or Enum.all?(matchers, &matcher_matches?(&1, evidence))
+    matcher_match = matchers == [] or Enum.all?(matchers, &matcher_matches?(&1, evidence))
     type_match and matcher_match
   end
 
@@ -173,7 +175,7 @@ defmodule PrismaticCompliance.Schema.Control do
       get_nested(evidence, [:evidence_type]) ||
         get_nested(evidence, [:artifact_type])
 
-    evidence_type in types or Enum.empty?(types)
+    evidence_type in types or types == []
   end
 
   defp matcher_matches?(%{field: field, value: value}, evidence) do

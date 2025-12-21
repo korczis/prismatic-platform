@@ -638,7 +638,7 @@ defmodule PrismaticNabla.GraphEvidence do
           labels = Map.get(node, "labels") || []
 
           type_match =
-            Enum.empty?(entity_types) or
+            entity_types == [] or
               Enum.any?(entity_types, &(&1 in labels))
 
           if type_match do
@@ -717,9 +717,11 @@ defmodule PrismaticNabla.GraphEvidence do
   end
 
   defp query_pattern_evidence(adapter, entities, relationship_types, timeout) do
-    if Enum.empty?(entities) do
-      []
-    else
+    case entities do
+      [] ->
+        []
+
+      [_ | _] ->
       # Look for known structural patterns involving these entities
       entity_list = Enum.join(entities, "', '")
       rel_filter = build_relationship_filter(relationship_types)
@@ -761,9 +763,11 @@ defmodule PrismaticNabla.GraphEvidence do
   end
 
   defp query_centrality_evidence(adapter, entities, timeout) do
-    if Enum.empty?(entities) do
-      []
-    else
+    case entities do
+      [] ->
+        []
+
+      [_ | _] ->
       # Calculate degree centrality for entities
       entity_list = Enum.join(entities, "', '")
 
@@ -907,11 +911,11 @@ defmodule PrismaticNabla.GraphEvidence do
         0.0
       end
 
-    valid = validity_score > 0.3 and Enum.empty?(missing_entities)
+    valid = validity_score > 0.3 and missing_entities == []
 
     confidence =
       cond do
-        valid and Enum.empty?(structural_issues) -> min(0.95, 0.5 + validity_score * 0.5)
+        valid and structural_issues == [] -> min(0.95, 0.5 + validity_score * 0.5)
         valid -> min(0.8, 0.4 + validity_score * 0.4)
         true -> max(0.1, 0.3 + validity_score * 0.2)
       end
@@ -989,7 +993,7 @@ defmodule PrismaticNabla.GraphEvidence do
                timeout: 10_000,
                params: %{"id" => entity}
              ) do
-          {:ok, results} when is_list(results) and match?([_ | _], results) ->
+          {:ok, [_ | _] = results} ->
             Enum.map(results, fn r ->
               cycle = Map.get(r, "cycle") || []
 
@@ -1132,7 +1136,7 @@ defmodule PrismaticNabla.GraphEvidence do
              timeout: 10_000,
              params: %{"id" => entity}
            ) do
-        {:ok, results} when is_list(results) and match?([_ | _], results) ->
+        {:ok, [_ | _] = results} ->
           Enum.map(results, fn r ->
             cycle_path = Map.get(r, "cycle_path") || []
             cycle_length = length(cycle_path) - 1
@@ -1210,7 +1214,7 @@ defmodule PrismaticNabla.GraphEvidence do
              timeout: 10_000,
              params: %{"id" => entity}
            ) do
-        {:ok, results} when is_list(results) and match?([_ | _], results) ->
+        {:ok, [_ | _] = results} ->
           Enum.map(results, fn r ->
             chain = Map.get(r, "ownership_chain") || []
             chain_length = length(chain) - 1

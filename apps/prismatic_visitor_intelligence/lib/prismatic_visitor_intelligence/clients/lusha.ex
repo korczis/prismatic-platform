@@ -439,10 +439,12 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
     cached_queries = Enum.map(cached_results, fn {query, _} -> query end)
     missing_queries = contact_queries -- cached_queries
 
-    if Enum.empty?(missing_queries) do
-      results = Enum.map(cached_results, fn {_, contact} -> contact end)
-      {:reply, {:ok, results}, state}
-    else
+    case missing_queries do
+      [] ->
+        results = Enum.map(cached_results, fn {_, contact} -> contact end)
+        {:reply, {:ok, results}, state}
+
+      [_ | _] ->
       case check_rate_limits(state, length(missing_queries)) do
         {:ok, state} ->
           perform_batch_lookup(missing_queries, cached_results, state)
@@ -932,18 +934,20 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
   end
 
   defp calculate_title_match(contact, target_titles) do
-    if Enum.empty?(target_titles) do
-      0.5
-    else
-      position = String.downcase(contact.position || "")
+    case target_titles do
+      [] ->
+        0.5
 
-      if Enum.any?(target_titles, fn title ->
-        String.contains?(position, String.downcase(title))
-      end) do
-        1.0
-      else
-        0.0
-      end
+      [_ | _] ->
+        position = String.downcase(contact.position || "")
+
+        if Enum.any?(target_titles, fn title ->
+          String.contains?(position, String.downcase(title))
+        end) do
+          1.0
+        else
+          0.0
+        end
     end
   end
 
@@ -985,12 +989,14 @@ defmodule PrismaticVisitorIntelligence.Clients.Lusha do
     end
 
     # Average all factors
-    if Enum.empty?(factors) do
-      0.5
-    else
-      Enum.map(factors, fn {_, score} -> score end)
-      |> Enum.sum()
-      |> Kernel./(length(factors))
+    case factors do
+      [] ->
+        0.5
+
+      [_ | _] ->
+        Enum.map(factors, fn {_, score} -> score end)
+        |> Enum.sum()
+        |> Kernel./(length(factors))
     end
   end
 

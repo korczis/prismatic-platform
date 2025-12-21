@@ -442,7 +442,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     end)
     |> Enum.uniq()
 
-    if length(high_value_sessions) > 0 do
+    if high_value_sessions != [] do
       Task.start(fn ->
         Logger.info("[BroadwayPipeline] Triggering enrichment for #{length(high_value_sessions)} high-value sessions")
 

@@ -479,7 +479,7 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
     values = extract_values(state.samples)
     base_stats = running_stats_to_map(state.running_stats)
 
-    if length(values) > 0 do
+    if values != [] do
       sorted = Enum.sort(values)
       n = length(sorted)
 

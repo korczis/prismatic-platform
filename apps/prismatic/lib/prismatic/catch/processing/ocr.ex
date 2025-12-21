@@ -309,7 +309,7 @@ defmodule Prismatic.Catch.Processing.OCR do
     # Real implementation would parse Tesseract's TSV output for actual confidence scores
 
     cond do
-      String.length(text) == 00 -> 50.0
+      text == "" -> 50.0
       String.match?(text, ~r/[a-zA-Z0-9]{3,}/) -> 85.0
       true -> 70.0
     end

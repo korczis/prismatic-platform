@@ -292,12 +292,14 @@ defmodule PrismaticCrawler.LLMValidator do
     data_json = Jason.encode!(data, pretty: true)
 
     missing_fields_str =
-      if Enum.empty?(completeness_report.missing) do
-        "None - all fields present"
-      else
-        Enum.map_join(completeness_report.missing, "\n", fn field ->
-          "- #{field}: #{Map.get(schema, field, "")}"
-        end)
+      case completeness_report.missing do
+        [] ->
+          "None - all fields present"
+
+        missing_fields ->
+          Enum.map_join(missing_fields, "\n", fn field ->
+            "- #{field}: #{Map.get(schema, field, "")}"
+          end)
       end
 
     """

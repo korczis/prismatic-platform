@@ -87,7 +87,8 @@ defmodule Prismatic.Performance.ParallelCoordinator do
   """
   @spec execute(String.t(), map(), execution_opts()) :: {:ok, String.t()} | {:error, term()}
   def execute(entity_id, context, opts \\ []) do
-    GenServer.call(__MODULE__, {:execute, entity_id, context, opts}, :infinity)
+    # Use 30-minute timeout for parallel coordination execution
+    GenServer.call(__MODULE__, {:execute, entity_id, context, opts}, 1_800_000)
   end
 
   @doc """

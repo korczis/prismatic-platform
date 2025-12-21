@@ -303,7 +303,7 @@ defmodule Mix.Tasks.EvoStats.Evolve do
         Mix.shell().info("  Duration: #{duration}ms")
 
         # Print convergence history
-        if length(result.history) > 0 do
+        if result.history != [] do
           Mix.shell().info("\n  Convergence History:")
 
           result.history

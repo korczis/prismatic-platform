@@ -379,7 +379,7 @@ defmodule PrismaticCore.Auth.RBAC do
       |> Enum.uniq()
 
     # Add default role if no roles assigned
-    roles = if Enum.empty?(roles), do: [state.config.default_role], else: roles
+    roles = if roles == [], do: [state.config.default_role], else: roles
 
     {:reply, roles, state}
   end
@@ -587,7 +587,7 @@ defmodule PrismaticCore.Auth.RBAC do
 
     # Add default role permissions if no roles assigned
     default_permissions =
-      if Enum.empty?(role_permissions) do
+      if role_permissions == [] do
         get_role_permissions(state.config.default_role, state)
       else
         []
@@ -636,7 +636,7 @@ defmodule PrismaticCore.Auth.RBAC do
   end
 
   # Checks context-based permissions
-  defp check_context_permission(_user_id, _permission, context, _state) when map_size(context) == 0 do
+  defp check_context_permission(_user_id, _permission, context, _state) when context == %{} do
     false
   end
 

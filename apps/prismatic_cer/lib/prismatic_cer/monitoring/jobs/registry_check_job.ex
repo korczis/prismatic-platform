@@ -277,7 +277,7 @@ defmodule PrismaticCer.Monitoring.Jobs.RegistryCheckJob do
     }
   end
 
-  defp summarize_source_state(source_state) when map_size(source_state) == 0, do: :unavailable
+  defp summarize_source_state(source_state) when source_state == %{}, do: :unavailable
 
   defp summarize_source_state(source_state) do
     %{

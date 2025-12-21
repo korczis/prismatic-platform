@@ -217,7 +217,7 @@ defmodule Prismatic.Evidence.Ref do
 
   # Validate tenant ID format
   defp validate_tenant_id(tenant_id) when is_binary(tenant_id) do
-    if String.length(tenant_id) > 0 do
+    if tenant_id != "" do
       :ok
     else
       {:error, :invalid_tenant_id}

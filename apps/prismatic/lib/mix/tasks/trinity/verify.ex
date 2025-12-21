@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Trinity.Verify do
 
     invalid = Enum.filter(domains, fn d -> d not in @valid_domains end)
 
-    if not Enum.empty?(invalid) do
+    if invalid != [] do
       Mix.shell().error("Error: Invalid domains: #{Enum.join(invalid, ", ")}")
       Mix.shell().info("Valid domains: #{Enum.join(@valid_domains, ", ")}")
       exit({:shutdown, 1})
@@ -146,22 +146,24 @@ defmodule Mix.Tasks.Trinity.Verify do
         content = File.read!(path)
         issues = validate_prolog_content(content, agent_name)
 
-        if Enum.empty?(issues) do
-          %{
-            status: :passed,
-            message: "Prolog verification passed",
-            details: %{
-              file: path,
-              size: byte_size(content),
-              rules_count: count_prolog_rules(content)
+        case issues do
+          [] ->
+            %{
+              status: :passed,
+              message: "Prolog verification passed",
+              details: %{
+                file: path,
+                size: byte_size(content),
+                rules_count: count_prolog_rules(content)
+              }
             }
-          }
-        else
-          %{
-            status: :failed,
-            message: "Prolog validation failed",
-            details: %{issues: issues}
-          }
+
+          [_ | _] ->
+            %{
+              status: :failed,
+              message: "Prolog validation failed",
+              details: %{issues: issues}
+            }
         end
     end
   end
@@ -185,22 +187,24 @@ defmodule Mix.Tasks.Trinity.Verify do
         content = File.read!(path)
         issues = validate_lean4_content(content, agent_name)
 
-        if Enum.empty?(issues) do
-          %{
-            status: :passed,
-            message: "Lean4 verification passed",
-            details: %{
-              file: path,
-              size: byte_size(content),
-              theorems_count: count_lean4_theorems(content)
+        case issues do
+          [] ->
+            %{
+              status: :passed,
+              message: "Lean4 verification passed",
+              details: %{
+                file: path,
+                size: byte_size(content),
+                theorems_count: count_lean4_theorems(content)
+              }
             }
-          }
-        else
-          %{
-            status: :failed,
-            message: "Lean4 validation failed",
-            details: %{issues: issues}
-          }
+
+          [_ | _] ->
+            %{
+              status: :failed,
+              message: "Lean4 validation failed",
+              details: %{issues: issues}
+            }
         end
     end
   end
@@ -224,22 +228,24 @@ defmodule Mix.Tasks.Trinity.Verify do
         content = File.read!(path)
         issues = validate_kuzudb_content(content, agent_name)
 
-        if Enum.empty?(issues) do
-          %{
-            status: :passed,
-            message: "KuzuDB verification passed",
-            details: %{
-              file: path,
-              size: byte_size(content),
-              tables_count: count_kuzudb_tables(content)
+        case issues do
+          [] ->
+            %{
+              status: :passed,
+              message: "KuzuDB verification passed",
+              details: %{
+                file: path,
+                size: byte_size(content),
+                tables_count: count_kuzudb_tables(content)
+              }
             }
-          }
-        else
-          %{
-            status: :failed,
-            message: "KuzuDB validation failed",
-            details: %{issues: issues}
-          }
+
+          [_ | _] ->
+            %{
+              status: :failed,
+              message: "KuzuDB validation failed",
+              details: %{issues: issues}
+            }
         end
     end
   end
@@ -263,20 +269,22 @@ defmodule Mix.Tasks.Trinity.Verify do
         content = File.read!(path)
         issues = validate_monte_carlo_content(content, agent_name)
 
-        if Enum.empty?(issues) do
-          %{
-            status: :passed,
-            message: "Monte Carlo verification passed",
-            details: %{
-              file: path,
-              size: byte_size(content),
-              tests_count: count_test_cases(content)
+        case issues do
+          [] ->
+            %{
+              status: :passed,
+              message: "Monte Carlo verification passed",
+              details: %{
+                file: path,
+                size: byte_size(content),
+                tests_count: count_test_cases(content)
+              }
             }
-          }
-        else
-          %{
-            status: :failed,
-            message: "Monte Carlo validation failed",
+
+          [_ | _] ->
+            %{
+              status: :failed,
+              message: "Monte Carlo validation failed",
             details: %{issues: issues}
           }
         end

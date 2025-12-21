@@ -520,7 +520,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.Inspector do
   defp validate_with_registry(%{__struct__: _} = dist) do
     errors = validation_errors(dist)
 
-    if Enum.empty?(errors) do
+    if errors == [] do
       :ok
     else
       {:error, errors}

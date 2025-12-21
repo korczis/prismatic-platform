@@ -1297,7 +1297,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       # Step 2: Check for tables configured for monitoring
       monitored_tables = Keyword.get(opts, :monitored_tables, [])
 
-      if Enum.empty?(monitored_tables) do
+      if monitored_tables == [] do
         # No specific tables to monitor, just report stats
         total_memory = Enum.reduce(all_tables, 0, fn table, acc ->
           case :ets.info(table, :memory) do
@@ -1477,7 +1477,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       test_hosts = Keyword.get(opts, :test_hosts, [])
 
       connectivity_results =
-        if Enum.empty?(test_hosts) do
+        if test_hosts == [] do
           %{tested: 0, reachable: 0}
         else
           test_connectivity_to_hosts(test_hosts)
@@ -1556,7 +1556,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       # For this implementation, we check ETS-based caching (most common in Elixir)
       cache_tables = Keyword.get(opts, :cache_tables, [])
 
-      if Enum.empty?(cache_tables) do
+      if cache_tables == [] do
         # No specific cache tables configured
         actions = actions ++ ["No cache tables configured for monitoring"]
 

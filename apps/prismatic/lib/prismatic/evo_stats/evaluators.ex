@@ -131,10 +131,9 @@ defmodule Prismatic.EvoStats.Evaluators do
 
       missing = required -- Map.keys(params)
 
-      if Enum.empty?(missing) do
-        :ok
-      else
-        {:error, "Missing required parameters: #{Enum.join(missing, ", ")}"}
+      case missing do
+        [] -> :ok
+        [_ | _] -> {:error, "Missing required parameters: #{Enum.join(missing, ", ")}"}
       end
     end
 
@@ -155,25 +154,41 @@ defmodule Prismatic.EvoStats.Evaluators do
     defp calculate_data_quality(results) do
       # Mock calculation - in practice would analyze completeness
       scores = Enum.map(results, fn r -> Map.get(r, :data_quality, Map.get(r, :score, 0)) end)
-      if Enum.empty?(scores), do: 0.0, else: Enum.sum(scores) / length(scores)
+
+      case scores do
+        [] -> 0.0
+        [_ | _] -> Enum.sum(scores) / length(scores)
+      end
     end
 
     defp calculate_accuracy(results) do
       # Mock calculation - in practice would compare against ground truth
       scores = Enum.map(results, fn r -> Map.get(r, :accuracy, Map.get(r, :score, 0) * 0.85) end)
-      if Enum.empty?(scores), do: 0.0, else: Enum.sum(scores) / length(scores)
+
+      case scores do
+        [] -> 0.0
+        [_ | _] -> Enum.sum(scores) / length(scores)
+      end
     end
 
     defp calculate_coverage(results) do
       # Mock calculation - in practice would measure information breadth
       scores = Enum.map(results, fn r -> Map.get(r, :coverage, Map.get(r, :score, 0) * 0.75) end)
-      if Enum.empty?(scores), do: 0.0, else: Enum.sum(scores) / length(scores)
+
+      case scores do
+        [] -> 0.0
+        [_ | _] -> Enum.sum(scores) / length(scores)
+      end
     end
 
     defp calculate_speed(results) do
       # Mock calculation - in practice would use actual timing data
       scores = Enum.map(results, fn r -> Map.get(r, :speed, :rand.uniform()) end)
-      if Enum.empty?(scores), do: 0.0, else: Enum.sum(scores) / length(scores)
+
+      case scores do
+        [] -> 0.0
+        [_ | _] -> Enum.sum(scores) / length(scores)
+      end
     end
 
     defp calculate_confidence_interval(results) do
@@ -269,10 +284,9 @@ defmodule Prismatic.EvoStats.Evaluators do
 
       missing = required -- Map.keys(params)
 
-      if Enum.empty?(missing) do
-        :ok
-      else
-        {:error, "Missing required parameters: #{Enum.join(missing, ", ")}"}
+      case missing do
+        [] -> :ok
+        [_ | _] -> {:error, "Missing required parameters: #{Enum.join(missing, ", ")}"}
       end
     end
 
@@ -324,10 +338,9 @@ defmodule Prismatic.EvoStats.Evaluators do
       var = calculate_var(returns, confidence_level)
       tail_losses = Enum.filter(returns, fn r -> r <= var end)
 
-      if Enum.empty?(tail_losses) do
-        0.0
-      else
-        Enum.sum(tail_losses) / length(tail_losses)
+      case tail_losses do
+        [] -> 0.0
+        [_ | _] -> Enum.sum(tail_losses) / length(tail_losses)
       end
     end
 
@@ -426,10 +439,9 @@ defmodule Prismatic.EvoStats.Evaluators do
 
       missing = required -- Map.keys(params)
 
-      if Enum.empty?(missing) do
-        :ok
-      else
-        {:error, "Missing required parameters: #{Enum.join(missing, ", ")}"}
+      case missing do
+        [] -> :ok
+        [_ | _] -> {:error, "Missing required parameters: #{Enum.join(missing, ", ")}"}
       end
     end
 
@@ -449,22 +461,38 @@ defmodule Prismatic.EvoStats.Evaluators do
 
     defp calculate_throughput(metrics) do
       throughputs = Enum.map(metrics, fn m -> Map.get(m, :throughput, 0.0) end)
-      if Enum.empty?(throughputs), do: 0.0, else: Enum.sum(throughputs) / length(throughputs)
+
+      case throughputs do
+        [] -> 0.0
+        [_ | _] -> Enum.sum(throughputs) / length(throughputs)
+      end
     end
 
     defp calculate_latency(metrics) do
       latencies = Enum.map(metrics, fn m -> Map.get(m, :latency, 100.0) end)
-      if Enum.empty?(latencies), do: 100.0, else: Enum.sum(latencies) / length(latencies)
+
+      case latencies do
+        [] -> 100.0
+        [_ | _] -> Enum.sum(latencies) / length(latencies)
+      end
     end
 
     defp calculate_memory_usage(metrics) do
       memories = Enum.map(metrics, fn m -> Map.get(m, :memory_mb, 100.0) end)
-      if Enum.empty?(memories), do: 100.0, else: Enum.sum(memories) / length(memories)
+
+      case memories do
+        [] -> 100.0
+        [_ | _] -> Enum.sum(memories) / length(memories)
+      end
     end
 
     defp calculate_cpu_utilization(metrics) do
       cpus = Enum.map(metrics, fn m -> Map.get(m, :cpu_percent, 50.0) end)
-      if Enum.empty?(cpus), do: 50.0, else: Enum.sum(cpus) / length(cpus)
+
+      case cpus do
+        [] -> 50.0
+        [_ | _] -> Enum.sum(cpus) / length(cpus)
+      end
     end
 
     defp calculate_performance_intervals(metrics) do
@@ -478,13 +506,15 @@ defmodule Prismatic.EvoStats.Evaluators do
     defp percentile_interval(metrics, key, percentile) do
       values = Enum.map(metrics, fn m -> Map.get(m, key, 0.0) end) |> Enum.sort()
 
-      if Enum.empty?(values) do
-        {0.0, 0.0}
-      else
-        lower_idx = trunc(length(values) * (100 - percentile) / 200)
-        upper_idx = trunc(length(values) * (100 + percentile) / 200) - 1
+      case values do
+        [] ->
+          {0.0, 0.0}
 
-        {Enum.at(values, lower_idx, 0.0), Enum.at(values, upper_idx, 0.0)}
+        [_ | _] ->
+          lower_idx = trunc(length(values) * (100 - percentile) / 200)
+          upper_idx = trunc(length(values) * (100 + percentile) / 200) - 1
+
+          {Enum.at(values, lower_idx, 0.0), Enum.at(values, upper_idx, 0.0)}
       end
     end
   end
@@ -592,7 +622,10 @@ defmodule Prismatic.EvoStats.Evaluators do
       fitnesses = Enum.map(results, fn {:ok, result, _weight} -> result.fitness end)
 
       avg_fitness =
-        if Enum.empty?(fitnesses), do: 0.0, else: Enum.sum(fitnesses) / length(fitnesses)
+        case fitnesses do
+          [] -> 0.0
+          [_ | _] -> Enum.sum(fitnesses) / length(fitnesses)
+        end
 
       all_metadata =
         Enum.reduce(results, %{}, fn {:ok, result, _weight}, acc ->

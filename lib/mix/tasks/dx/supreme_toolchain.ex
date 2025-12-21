@@ -226,7 +226,7 @@ defmodule Mix.Tasks.Dx.SupremeToolchain do
     Mix.shell().info("   Workflows: #{analysis.aiad_stats.workflows}")
     Mix.shell().info("   Workflow Efficiency: #{analysis.workflow_efficiency.efficiency_score}%")
 
-    if length(analysis.improvement_opportunities) > 0 do
+    if analysis.improvement_opportunities != [] do
       Mix.shell().info("")
       Mix.shell().info("🎯 Improvement Opportunities:")
       Enum.each(analysis.improvement_opportunities, fn opp ->

@@ -467,7 +467,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
     case result do
       {:ok, anomalies} ->
-        if state.enable_pubsub and not Enum.empty?(anomalies) do
+        if state.enable_pubsub and anomalies != [] do
           try do
             broadcast_anomalies(anomalies)
           rescue
@@ -895,10 +895,9 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
       sorted_performance = Enum.sort_by(agent_metrics, & &1.performance_score, :desc)
 
       performance =
-        if Enum.empty?(sorted_performance) do
-          [generate_system_agent_performance()]
-        else
-          sorted_performance
+        case sorted_performance do
+          [] -> [generate_system_agent_performance()]
+          [_ | _] -> sorted_performance
         end
 
       {:ok, performance}
@@ -1127,7 +1126,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
         if actual > 0, do: abs(actual - last_smoothed) / actual, else: 0
       end)
 
-    mape = if Enum.empty?(errors), do: 0, else: Enum.sum(errors) / length(errors)
+    mape = if errors == [], do: 0, else: Enum.sum(errors) / length(errors)
     Float.round(max(0.5, 1.0 - mape), 2)
   end
 
@@ -1156,7 +1155,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
   defp calculate_confidence_bounds(predictions) do
     values = Enum.map(predictions, & &1.value)
-    avg = if Enum.empty?(values), do: 0, else: Enum.sum(values) / length(values)
+    avg = if values == [], do: 0, else: Enum.sum(values) / length(values)
 
     %{
       lower_95: round(avg * 0.85),
@@ -1370,10 +1369,9 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
         recommendations
       end
 
-    if Enum.empty?(recommendations) do
-      ["Platform operating optimally - maintain current practices"]
-    else
-      recommendations
+    case recommendations do
+      [] -> ["Platform operating optimally - maintain current practices"]
+      [_ | _] -> recommendations
     end
   end
 

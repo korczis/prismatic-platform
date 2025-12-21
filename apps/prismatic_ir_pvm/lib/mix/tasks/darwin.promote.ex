@@ -140,7 +140,7 @@ defmodule Mix.Tasks.Darwin.Promote do
         []
     end
 
-    if Enum.empty?(experimental_lineages) do
+    if experimental_lineages == [] do
       IO.puts "\n#{ANSI.yellow()}No experimental lineages found.#{ANSI.reset()}"
       :ok
     else
@@ -163,17 +163,17 @@ defmodule Mix.Tasks.Darwin.Promote do
       eligibility.eligible?
     end)
 
-    if not Enum.empty?(eligible) do
+    if eligible != [] do
       IO.puts "#{ANSI.bright()}#{ANSI.green()}Ready for Promotion:#{ANSI.reset()}"
       show_candidate_table(eligible)
     end
 
-    if not Enum.empty?(not_eligible) do
+    if not_eligible != [] do
       IO.puts "\n#{ANSI.bright()}#{ANSI.yellow()}Not Yet Ready:#{ANSI.reset()}"
       show_candidate_table(not_eligible, show_reasons: true)
     end
 
-    if not Enum.empty?(eligible) do
+    if eligible != [] do
       IO.puts "\n#{ANSI.bright()}Next Steps:#{ANSI.reset()}"
       IO.puts "  • Promote individual: mix darwin.promote <lineage_id>"
       IO.puts "  • Promote all ready: mix darwin.promote --auto"
@@ -194,7 +194,7 @@ defmodule Mix.Tasks.Darwin.Promote do
       eligibility.eligible?
     end)
 
-    if Enum.empty?(eligible_lineages) do
+    if eligible_lineages == [] do
       IO.puts "\n#{ANSI.yellow()}No lineages are currently eligible for promotion.#{ANSI.reset()}"
       IO.puts "Run 'mix darwin.promote --list-candidates' to see current status."
     else
@@ -364,7 +364,7 @@ defmodule Mix.Tasks.Darwin.Promote do
     end
 
     %{
-      eligible?: Enum.empty?(reasons),
+      eligible?: reasons == [],
       reasons: Enum.reverse(reasons)
     }
   end

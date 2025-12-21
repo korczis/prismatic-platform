@@ -127,7 +127,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
 
     failed = Enum.filter(results, &(&1.tests_failed > 0))
 
-    if Enum.empty?(failed) do
+    if failed == [] do
       {:ok, results}
     else
       {:error, failed}
@@ -212,7 +212,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
 
     failed = Enum.filter(results, &(&1.tests_failed > 0))
 
-    if Enum.empty?(failed) do
+    if failed == [] do
       {:ok, results}
     else
       {:error, failed}
@@ -1012,7 +1012,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
       recommendations
     end
 
-    if Enum.empty?(recommendations) do
+    if recommendations == [] do
       ["Maintain current test quality"]
     else
       recommendations

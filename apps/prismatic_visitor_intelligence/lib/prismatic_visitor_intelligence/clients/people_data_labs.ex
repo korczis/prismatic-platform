@@ -378,9 +378,11 @@ defmodule PrismaticVisitorIntelligence.Clients.PeopleDataLabs do
       Map.has_key?(cached_results, build_person_cache_key(params))
     end)
 
-    if Enum.empty?(missing_params) do
-      {:reply, {:ok, Map.values(cached_results)}, state}
-    else
+    case missing_params do
+      [] ->
+        {:reply, {:ok, Map.values(cached_results)}, state}
+
+      [_ | _] ->
       case check_rate_limits(state, length(missing_params)) do
         {:ok, state} ->
           perform_batch_enrichment(missing_params, cached_results, state)
@@ -814,7 +816,7 @@ defmodule PrismaticVisitorIntelligence.Clients.PeopleDataLabs do
     levels1 = person1["job_title_levels"] || []
     levels2 = person2["job_title_levels"] || []
 
-    not Enum.empty?(levels1 -- (levels1 -- levels2))
+    (levels1 -- (levels1 -- levels2)) != []
   end
 
   defp same_location?(person1, person2) do
@@ -858,14 +860,16 @@ defmodule PrismaticVisitorIntelligence.Clients.PeopleDataLabs do
   end
 
   defp calculate_skills_match(person, required_skills) do
-    if Enum.empty?(required_skills) do
-      0.0
-    else
-      person_skills = MapSet.new(person.skills || [])
-      required_set = MapSet.new(required_skills)
+    case required_skills do
+      [] ->
+        0.0
 
-      matched = MapSet.intersection(person_skills, required_set) |> MapSet.size()
-      matched / length(required_skills)
+      [_ | _] ->
+        person_skills = MapSet.new(person.skills || [])
+        required_set = MapSet.new(required_skills)
+
+        matched = MapSet.intersection(person_skills, required_set) |> MapSet.size()
+        matched / length(required_skills)
     end
   end
 
@@ -912,25 +916,27 @@ defmodule PrismaticVisitorIntelligence.Clients.PeopleDataLabs do
   end
 
   defp calculate_company_fit(person, target_companies) do
-    if Enum.empty?(target_companies) do
-      0.5
-    else
-      current_company = person.job_company_name
-      past_companies = (person.experience || [])
-        |> Enum.map(& &1["company_name"])
-        |> Enum.reject(&is_nil/1)
+    case target_companies do
+      [] ->
+        0.5
 
-      all_companies = [current_company | past_companies]
+      [_ | _] ->
+        current_company = person.job_company_name
+        past_companies = (person.experience || [])
+          |> Enum.map(& &1["company_name"])
+          |> Enum.reject(&is_nil/1)
 
-      if Enum.any?(all_companies, fn company ->
-        Enum.any?(target_companies, fn target ->
-          String.downcase(company || "") == String.downcase(target)
-        end)
-      end) do
-        1.0
-      else
-        0.0
-      end
+        all_companies = [current_company | past_companies]
+
+        if Enum.any?(all_companies, fn company ->
+          Enum.any?(target_companies, fn target ->
+            String.downcase(company || "") == String.downcase(target)
+          end)
+        end) do
+          1.0
+        else
+          0.0
+        end
     end
   end
 

@@ -752,7 +752,7 @@ defmodule PrismaticNabla.Lean4Integration do
     source_counts = beliefs_by_source |> Map.values() |> Enum.map(&length/1)
 
     max_source_reliance =
-      if Enum.empty?(source_counts),
+      if source_counts == [],
         do: 0.0,
         else: Enum.max(source_counts) / max(1, length(beliefs))
 
@@ -762,7 +762,7 @@ defmodule PrismaticNabla.Lean4Integration do
 
     %{
       invariant: :source_independence,
-      valid: independent_ratio >= 0.5 and Enum.empty?(source_correlations),
+      valid: independent_ratio >= 0.5 and source_correlations == [],
       score: Float.round(independent_ratio * (1.0 - correlation_count * 0.1), 3),
       details: %{
         unique_sources: map_size(beliefs_by_source),
@@ -797,7 +797,7 @@ defmodule PrismaticNabla.Lean4Integration do
 
     %{
       invariant: :provenance_validity,
-      valid: provenance_coverage >= 0.8 and Enum.empty?(invalid_provenance),
+      valid: provenance_coverage >= 0.8 and invalid_provenance == [],
       score:
         Float.round(provenance_coverage * max(0.0, 1.0 - invalid_count * 0.2), 3),
       details: %{
@@ -901,9 +901,11 @@ defmodule PrismaticNabla.Lean4Integration do
   end
 
   defp calculate_evidence_quality_score(evidence) when is_list(evidence) do
-    if Enum.empty?(evidence) do
-      0.3
-    else
+    case evidence do
+      [] ->
+        0.3
+
+      [_ | _] ->
       # Score based on evidence properties
       scores =
         evidence
@@ -942,9 +944,11 @@ defmodule PrismaticNabla.Lean4Integration do
   end
 
   defp calculate_belief_coherence(beliefs) when is_list(beliefs) do
-    if Enum.empty?(beliefs) do
-      0.5
-    else
+    case beliefs do
+      [] ->
+        0.5
+
+      [_ | _] ->
       # Check belief confidences
       confidences = Enum.map(beliefs, &Map.get(&1, :confidence, 0.5))
       avg_confidence = Enum.sum(confidences) / length(confidences)

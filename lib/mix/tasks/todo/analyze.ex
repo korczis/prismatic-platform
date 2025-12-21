@@ -369,7 +369,7 @@ defmodule Mix.Tasks.Todo.Analyze do
     Enum.each(priority_order, fn category ->
       category_todos = Map.get(grouped, category, [])
 
-      if length(category_todos) > 0 do
+      if category_todos != [] do
         high_impact = Enum.filter(category_todos, &(&1.quality_impact == :high))
 
         Mix.shell().info("")
@@ -381,7 +381,7 @@ defmodule Mix.Tasks.Todo.Analyze do
         Mix.shell().info("**Estimated Quality Improvement**: #{estimate_quality_improvement(category_todos)}")
         Mix.shell().info("")
 
-        if length(high_impact) > 0 do
+        if high_impact != [] do
           Mix.shell().info("**Priority Items:**")
           Enum.take(high_impact, 3)
           |> Enum.each(fn todo ->

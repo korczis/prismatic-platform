@@ -299,7 +299,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
     case perform_anomaly_detection(state) do
       {:ok, anomalies} ->
         # Notify healing engine if anomalies detected
-        if not Enum.empty?(anomalies) do
+        if anomalies != [] do
           notify_healing_engine(anomalies)
         end
 
@@ -874,7 +874,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       DateTime.diff(f2.detected_at, f1.detected_at, :second)
     end)
 
-    if Enum.empty?(intervals) do
+    if intervals == [] do
       0.0
     else
       Enum.sum(intervals) / length(intervals)
@@ -893,7 +893,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       DateTime.diff(f2.detected_at, f1.detected_at, :second)
     end)
 
-    if Enum.empty?(intervals) or length(intervals) < 2 do
+    if intervals == [] or length(intervals) < 2 do
       0.5
     else
       # Calculate coefficient of variation (CV = stddev / mean)
@@ -1122,7 +1122,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
 
     # Check if each failure could be caused by previous failures
     Enum.reduce_while(sorted_failures, {true, []}, fn failure, {_follows_chain, seen_components} ->
-      if Enum.empty?(seen_components) do
+      if seen_components == [] do
         # First failure in chain - always valid
         {:cont, {true, [failure.component]}}
       else
@@ -1478,7 +1478,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
         end
       end
 
-    avg_util = if Enum.empty?(scheduler_util) do
+    avg_util = if scheduler_util == [] do
       0.0
     else
       Enum.sum(scheduler_util) / length(scheduler_util)

@@ -133,7 +133,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
   """
   @spec start_run(run_id()) :: {:ok, run_state()} | {:error, term()}
   def start_run(run_id) do
-    GenServer.call(__MODULE__, {:start_run, run_id}, :infinity)
+    # Use 5-minute timeout for investigation run startup
+    GenServer.call(__MODULE__, {:start_run, run_id}, 300_000)
   end
 
   @doc """

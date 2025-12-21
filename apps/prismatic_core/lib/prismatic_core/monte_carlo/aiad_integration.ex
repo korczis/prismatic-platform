@@ -306,7 +306,7 @@ defmodule PrismaticCore.MonteCarlo.AIADIntegration do
         {:error, :invalid_workflow_format}
       not Map.has_key?(workflow, :phases) ->
         {:error, :missing_phases}
-      Enum.empty?(workflow.phases) ->
+      workflow.phases == [] ->
         {:error, :empty_phases}
       true ->
         # Check for circular dependencies

@@ -729,11 +729,13 @@ defmodule PrismaticWeb.API.CandidatesController do
   end
 
   defp calculate_avg_score(candidates) do
-    if Enum.empty?(candidates) do
-      0.0
-    else
-      total = Enum.reduce(candidates, 0, fn c, acc -> acc + (c.score || 0) end)
-      Float.round(total / length(candidates), 2)
+    case candidates do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        total = Enum.reduce(candidates, 0, fn c, acc -> acc + (c.score || 0) end)
+        Float.round(total / length(candidates), 2)
     end
   end
 

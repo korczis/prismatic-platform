@@ -343,7 +343,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
 
     # Generate override if grounding is weak but meaning structures exist
     overrides =
-      if not grounding.grounded and not Enum.empty?(meaning_structures) do
+      if not grounding.grounded and meaning_structures != [] do
         [
           %{
             type: :meaning_reinforcement,
@@ -361,7 +361,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
   end
 
   defp calculate_philosophical_coherence(meaning_structures, framework_alignment) do
-    if Enum.empty?(meaning_structures) or Enum.empty?(framework_alignment) do
+    if meaning_structures == [] or framework_alignment == [] do
       0.5
     else
       # Coherence when meaning structures align with philosophical framework
@@ -411,9 +411,11 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
   end
 
   defp calculate_meaning_score(meaning_structures, grounding) do
-    if Enum.empty?(meaning_structures) do
-      grounding.score * 0.5
-    else
+    case meaning_structures do
+      [] ->
+        grounding.score * 0.5
+
+      [_ | _] ->
       avg_strength =
         meaning_structures
         |> Enum.map(& &1.strength)

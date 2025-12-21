@@ -485,43 +485,47 @@ defmodule Prismatic3NL.Layers.L3Linguistic do
     patterns = Map.get(accumulated, :patterns, [])
     embeddings = Map.get(accumulated, :embeddings, nil)
 
-    if Enum.empty?(patterns) and is_nil(embeddings) do
-      semantic_context
-    else
-      Map.merge(semantic_context, %{
-        pattern_hints: patterns,
-        embedding_context: if(embeddings, do: :available, else: :none)
-      })
+    case {patterns, embeddings} do
+      {[], nil} ->
+        semantic_context
+
+      _ ->
+        Map.merge(semantic_context, %{
+          pattern_hints: patterns,
+          embedding_context: if(embeddings, do: :available, else: :none)
+        })
     end
   end
 
   defp infer_topic(concepts) do
     topic_concepts = Enum.filter(concepts, fn c -> c.type == :topic end)
 
-    if Enum.empty?(topic_concepts) do
-      :unknown
-    else
-      best = Enum.max_by(topic_concepts, & &1.confidence)
-      best.value
+    case topic_concepts do
+      [] ->
+        :unknown
+
+      _ ->
+        best = Enum.max_by(topic_concepts, & &1.confidence)
+        best.value
     end
   end
 
   defp infer_intent(concepts, _entities) do
     action_concepts = Enum.filter(concepts, fn c -> c.type == :action end)
 
-    if Enum.empty?(action_concepts) do
-      :query
-    else
-      action = hd(action_concepts)
+    case action_concepts do
+      [] ->
+        :query
 
-      case action.value do
-        v when v in ~w(create add new) -> :create
-        v when v in ~w(update modify change) -> :update
-        v when v in ~w(delete remove) -> :delete
-        v when v in ~w(find search get) -> :query
-        v when v in ~w(analyze check verify) -> :analyze
-        _ -> :query
-      end
+      [action | _] ->
+        case action.value do
+          v when v in ~w(create add new) -> :create
+          v when v in ~w(update modify change) -> :update
+          v when v in ~w(delete remove) -> :delete
+          v when v in ~w(find search get) -> :query
+          v when v in ~w(analyze check verify) -> :analyze
+          _ -> :query
+        end
     end
   end
 
@@ -665,17 +669,21 @@ defmodule Prismatic3NL.Layers.L3Linguistic do
 
   defp calculate_confidence(concepts, entities) do
     concept_conf =
-      if Enum.empty?(concepts) do
-        0.5
-      else
-        Enum.sum(Enum.map(concepts, & &1.confidence)) / length(concepts)
+      case concepts do
+        [] ->
+          0.5
+
+        _ ->
+          Enum.sum(Enum.map(concepts, & &1.confidence)) / length(concepts)
       end
 
     entity_conf =
-      if Enum.empty?(entities) do
-        0.5
-      else
-        min(length(entities) * 0.1, 0.5) + 0.5
+      case entities do
+        [] ->
+          0.5
+
+        _ ->
+          min(length(entities) * 0.1, 0.5) + 0.5
       end
 
     (concept_conf + entity_conf) / 2

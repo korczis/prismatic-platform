@@ -964,7 +964,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Result Panel -->
       <%= if @tile_state.result do %>
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 max-h-40 overflow-y-auto">
-          <%= if Enum.empty?(@tile_state.result) do %>
+          <%= if @tile_state.result == [] do %>
             <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-2">No frames found</p>
           <% else %>
             <div class="space-y-2">
@@ -1363,7 +1363,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             </span>
           </div>
           <div class="max-h-32 overflow-y-auto space-y-2">
-            <%= if Enum.empty?(@tile_state.result.results) do %>
+            <%= if @tile_state.result.results == [] do %>
               <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-2">No results found</p>
             <% else %>
               <%= for result <- @tile_state.result.results do %>
@@ -1547,7 +1547,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             </span>
           </div>
           <div class="max-h-40 overflow-y-auto space-y-2">
-            <%= if Enum.empty?(@tile_state.result.events) do %>
+            <%= if @tile_state.result.events == [] do %>
               <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">No recent events</p>
             <% else %>
               <%= for event <- @tile_state.result.events do %>
@@ -1707,7 +1707,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
       <% end %>
       
     <!-- Recent Events (from PubSub) -->
-      <%= if not Enum.empty?(@recent_visitors) do %>
+      <%= if @recent_visitors != [] do %>
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 mb-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Recent Events</span>
@@ -1800,7 +1800,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <% end %>
         </div>
       <% else %>
-        <%= if @visitor_connections.count == 0 && Enum.empty?(@recent_visitors) do %>
+        <%= if @visitor_connections.count == 0 && @recent_visitors == [] do %>
           <div class="text-center py-4">
             <%= if @tile_state.loading do %>
               <svg class="animate-spin mx-auto h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24">

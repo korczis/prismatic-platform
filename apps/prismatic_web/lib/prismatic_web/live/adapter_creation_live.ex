@@ -466,7 +466,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           ),
         else: errors
 
-    if map_size(errors) == 0, do: {:ok, form_data}, else: {:error, errors}
+    if errors == %{}, do: {:ok, form_data}, else: {:error, errors}
   end
 
   defp validate_adapter_type(form_data) do
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         do: Map.put(errors, :type, "Adapter type is required"),
         else: errors
 
-    if map_size(errors) == 0, do: {:ok, form_data}, else: {:error, errors}
+    if errors == %{}, do: {:ok, form_data}, else: {:error, errors}
   end
 
   defp validate_configuration(form_data) do
@@ -506,7 +506,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           else: acc
       end)
 
-    if map_size(errors) == 0, do: {:ok, config}, else: {:error, errors}
+    if errors == %{}, do: {:ok, config}, else: {:error, errors}
   end
 
   defp validate_meilisearch_config(config) do
@@ -526,7 +526,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           else: acc
       end)
 
-    if map_size(errors) == 0, do: {:ok, config}, else: {:error, errors}
+    if errors == %{}, do: {:ok, config}, else: {:error, errors}
   end
 
   defp validate_kuzudb_config(config) do
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         do: Map.put(errors, :config_database_path, "Database path is required"),
         else: errors
 
-    if map_size(errors) == 0, do: {:ok, config}, else: {:error, errors}
+    if errors == %{}, do: {:ok, config}, else: {:error, errors}
   end
 
   defp validate_review(_form_data), do: {:ok, nil}

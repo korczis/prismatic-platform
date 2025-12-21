@@ -353,7 +353,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
 
         result = %{
           solutions: normalize_solutions(solutions),
-          success: not Enum.empty?(solutions),
+          success: solutions != [],
           execution_time_ms: execution_time_ms,
           backtrack_count: length(solutions)
         }
@@ -529,16 +529,18 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
       end
 
     rule_explanations =
-      if Enum.empty?(rules) do
-        ["  Matched as fact"]
-      else
-        Enum.flat_map(rules, fn rule ->
-          if verbose do
-            explain_rule_verbose(rule)
-          else
-            explain_rule_simple(rule)
-          end
-        end)
+      case rules do
+        [] ->
+          ["  Matched as fact"]
+
+        _ ->
+          Enum.flat_map(rules, fn rule ->
+            if verbose do
+              explain_rule_verbose(rule)
+            else
+              explain_rule_simple(rule)
+            end
+          end)
       end
 
     solution_summary =
@@ -601,7 +603,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
     contradictions = check_contradictions(state)
 
     %{
-      consistent: Enum.empty?(contradictions) and rule_validation.valid,
+      consistent: contradictions == [] and rule_validation.valid,
       warnings: contradictions,
       checked_facts: fact_count,
       checked_rules: rule_count,
@@ -644,11 +646,13 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
   defp normalize_value(other), do: other
 
   defp format_goal(predicate, args) do
-    if Enum.empty?(args) do
-      Atom.to_string(predicate)
-    else
-      args_str = Enum.map_join(args, ", ", &format_arg/1)
-      "#{predicate}(#{args_str})"
+    case args do
+      [] ->
+        Atom.to_string(predicate)
+
+      _ ->
+        args_str = Enum.map_join(args, ", ", &format_arg/1)
+        "#{predicate}(#{args_str})"
     end
   end
 

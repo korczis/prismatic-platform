@@ -285,7 +285,7 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
 
     invalid = Enum.reject(commands, &MapSet.member?(valid_commands, &1))
 
-    if Enum.empty?(invalid) do
+    if invalid == [] do
       :ok
     else
       {:error, "Unknown commands: #{Enum.join(invalid, ", ")}"}

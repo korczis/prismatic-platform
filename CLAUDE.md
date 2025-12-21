@@ -1,8 +1,8 @@
 # CLAUDE.md - Prismatic Platform
 
-**Version**: 5.7.0 (MYCELIAL EVOLUTION COMPLETE)
-**Last Updated**: 2025-12-20
-**Platform Statistics**: 354 agents | 170 commands | 83 workflows | 14 prompts | 55 apps | 7,343 Elixir files | ~1.79M LOC | 9,476 docs | 2,008 test files | **22 GARDEN repos** | **Quality Score 100/100** (13/13 PERFECT domains) | **905 QDP eliminated** | **MYCELIAL NETWORK**: 92 agents with mycelial intelligence | **ABSOLUTE PERFECTION**: First platform with living ecosystem evolution
+**Version**: 5.8.0 (AUTO-EVOLUTION COMPLETE)
+**Last Updated**: 2025-12-21
+**Platform Statistics**: 350 agents (344 main + 6 sandbox) | 173 commands (170 main + 3 sandbox) | 83 workflows | 14 prompts | 55 apps | 7,343 Elixir files | ~1.79M LOC | 9,476 docs | 2,008 test files | **22 GARDEN repos** | **Quality Score 100/100** (13/13 PERFECT domains) | **905 QDP eliminated** | **MYCELIAL NETWORK**: 92 agents with mycelial intelligence | **ABSOLUTE PERFECTION**: First platform with living ecosystem evolution
 **Archive**: Previous versions archived in `.claude/archive/`
 
 ---
@@ -11,8 +11,8 @@
 
 ### 🎯 Essential Documentation
 - **[AIAD Standard](.aiad/README.md)** - AI-Assisted Development standard (vendor-neutral, polyglot)
-- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 354 agents (100% AIAD-compatible)
-- **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 170 slash commands
+- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 350 agents (100% AIAD-compatible)
+- **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 173 slash commands
 - **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** - 9,476 document cross-reference
 - **[Latest Session](.claude/session-context/LATEST_SESSION.md)** - Current platform state
 - **[Workflows](.claude/workflows/)** - 83 workflows (46 Claude + 37 AIAD pipelines)

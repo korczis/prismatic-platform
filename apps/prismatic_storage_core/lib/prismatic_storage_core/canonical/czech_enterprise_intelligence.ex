@@ -1103,10 +1103,9 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
         value != nil and value != %{} and value != [] and value != ""
       end)
 
-    if length(required_fields) > 0 do
-      present_count / length(required_fields)
-    else
-      0.0
+    case required_fields do
+      [_ | _] -> present_count / length(required_fields)
+      [] -> 0.0
     end
   end
 

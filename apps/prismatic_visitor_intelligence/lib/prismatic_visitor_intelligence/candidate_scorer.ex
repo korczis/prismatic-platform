@@ -258,7 +258,7 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
     end
 
     # Check secondary roles (take best match)
-    secondary_score = if secondary_roles && length(secondary_roles) > 0 do
+    secondary_score = if secondary_roles && secondary_roles != [] do
       secondary_roles
       |> Enum.map(fn role ->
         role_key = to_string(Map.get(role, :role_key) || Map.get(role, "role_key"))

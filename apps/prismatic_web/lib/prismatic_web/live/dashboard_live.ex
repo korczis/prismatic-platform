@@ -954,7 +954,7 @@ defmodule PrismaticWeb.DashboardLive do
               </div>
             </div>
 
-            <%= if Enum.empty?(@adapters) do %>
+            <%= if @adapters == [] do %>
               <div class="p-6 text-center">
                 <svg
                   class="mx-auto h-12 w-12 text-gray-400"
@@ -1210,7 +1210,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </div>
               </div>
               <div class="p-6">
-                <%= if Enum.empty?(@adapters) do %>
+                <%= if @adapters == [] do %>
                   <div class="flex items-center justify-center h-48 text-gray-500">
                     <div class="text-center">
                       <div class="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-full flex items-center justify-center">
@@ -1349,7 +1349,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </div>
               </div>
               <div class="p-6">
-                <%= if Enum.empty?(@adapters) do %>
+                <%= if @adapters == [] do %>
                   <div class="flex items-center justify-center h-48 text-gray-500">
                     <div class="text-center">
                       <div class="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-full flex items-center justify-center">
@@ -1569,7 +1569,7 @@ defmodule PrismaticWeb.DashboardLive do
               </div>
               <div class="p-4">
                 <div class="space-y-1">
-                  <%= if Enum.empty?(@adapters) do %>
+                  <%= if @adapters == [] do %>
                     <div class="text-center py-8 text-gray-500">
                       <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
                         <svg

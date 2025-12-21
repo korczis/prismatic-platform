@@ -476,10 +476,12 @@ defmodule PrismaticWeb.DemoRunLive do
       total: length(scenario.prompts)
     })
 
-    if Enum.empty?(uuids) do
-      Logger.error("Failed to enqueue any prompts for scenario", scenario: scenario.name)
-      {:error, :enqueue_failed}
-    else
+    case uuids do
+      [] ->
+        Logger.error("Failed to enqueue any prompts for scenario", scenario: scenario.name)
+        {:error, :enqueue_failed}
+
+      [_ | _] ->
       Logger.info("Enqueued prompts", count: length(uuids), scenario: scenario.name)
 
       # 3. Wait for execution with periodic progress broadcasts
@@ -536,20 +538,21 @@ defmodule PrismaticWeb.DemoRunLive do
 
       # 5. If no real timelines available, create aggregated mock timeline
       timeline =
-        if Enum.empty?(timelines) do
-          Logger.info("No real timelines found, creating aggregate mock", scenario: scenario.name)
-          create_aggregate_mock_timeline(uuids, scenario)
-        else
-          # Use first timeline as primary (most detailed)
-          List.first(timelines)
+        case timelines do
+          [] ->
+            Logger.info("No real timelines found, creating aggregate mock", scenario: scenario.name)
+            create_aggregate_mock_timeline(uuids, scenario)
+
+          [first | _] ->
+            # Use first timeline as primary (most detailed)
+            first
         end
 
       # 6. Score execution
       scores =
-        if Enum.empty?(timelines) do
-          [Scoring.score_timeline(timeline)]
-        else
-          Enum.map(timelines, &Scoring.score_timeline/1)
+        case timelines do
+          [] -> [Scoring.score_timeline(timeline)]
+          [_ | _] -> Enum.map(timelines, &Scoring.score_timeline/1)
         end
 
       Logger.info("Scenario execution completed",

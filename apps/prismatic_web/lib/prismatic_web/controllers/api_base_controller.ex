@@ -207,10 +207,12 @@ defmodule PrismaticWeb.ApiBaseController do
         missing_fields =
           Enum.filter(required_fields, fn field -> is_nil(Map.get(params, field)) end)
 
-        if Enum.empty?(missing_fields) do
-          :ok
-        else
-          {:error, "Missing required fields: #{Enum.join(missing_fields, ", ")}"}
+        case missing_fields do
+          [] ->
+            :ok
+
+          [_ | _] ->
+            {:error, "Missing required fields: #{Enum.join(missing_fields, ", ")}"}
         end
       end
 

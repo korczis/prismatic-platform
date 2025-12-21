@@ -349,7 +349,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.Schema do
     provided = Keyword.keys(params)
     missing = required -- provided
 
-    if not Enum.empty?(missing) do
+    if missing != [] do
       {:error, {:missing_params, missing}}
     else
       # Validate each parameter
@@ -630,7 +630,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.Schema do
     provided = if is_map(params), do: Map.keys(params), else: Keyword.keys(params)
     missing = required -- provided
 
-    if Enum.empty?(missing) do
+    if missing == [] do
       :ok
     else
       {:error, {:missing_params, missing}}

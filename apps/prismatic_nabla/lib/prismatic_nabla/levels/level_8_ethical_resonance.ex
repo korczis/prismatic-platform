@@ -370,7 +370,7 @@ defmodule PrismaticNabla.Levels.EthicalResonance do
       cond do
         length(harm_indicators) > 3 -> :high
         length(harm_indicators) > 1 -> :medium
-        length(harm_indicators) > 0 -> :low
+        harm_indicators != [] -> :low
         true -> :minimal
       end
 

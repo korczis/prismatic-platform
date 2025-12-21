@@ -471,18 +471,16 @@ defmodule Prismatic.Traits do
   end
 
   defp calculate_average_strength(traits) do
-    if Enum.empty?(traits) do
-      0.0
-    else
-      Enum.map(traits, & &1.strength) |> Enum.sum() |> Kernel./(length(traits))
+    case traits do
+      [] -> 0.0
+      [_ | _] -> Enum.map(traits, & &1.strength) |> Enum.sum() |> Kernel./(length(traits))
     end
   end
 
   defp calculate_average_confidence(traits) do
-    if Enum.empty?(traits) do
-      0.0
-    else
-      Enum.map(traits, & &1.confidence) |> Enum.sum() |> Kernel./(length(traits))
+    case traits do
+      [] -> 0.0
+      [_ | _] -> Enum.map(traits, & &1.confidence) |> Enum.sum() |> Kernel./(length(traits))
     end
   end
 

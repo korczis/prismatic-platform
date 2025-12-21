@@ -260,11 +260,13 @@ defmodule Prismatic.Epistemic.IgnoranceModel do
         Enum.any?(unreliable_indicators, &String.contains?(source_str, &1))
       end)
 
-    if length(sources) == 0 do
-      # No sources is unreliable
-      true
-    else
-      unreliable_count / length(sources) > 0.5
+    case sources do
+      [] ->
+        # No sources is unreliable
+        true
+
+      _ ->
+        unreliable_count / length(sources) > 0.5
     end
   end
 

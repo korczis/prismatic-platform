@@ -1042,28 +1042,32 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   end
 
   defp calculate_success_rate(results) do
-    if Enum.empty?(results) do
-      0.0
-    else
-      successful =
-        Enum.count(results, fn result ->
-          Map.get(result, :quality_score, 0) > 0.5
-        end)
+    case results do
+      [] ->
+        0.0
 
-      successful / length(results)
+      [_ | _] ->
+        successful =
+          Enum.count(results, fn result ->
+            Map.get(result, :quality_score, 0) > 0.5
+          end)
+
+        successful / length(results)
     end
   end
 
   defp calculate_avg_quality(results) do
-    if Enum.empty?(results) do
-      0.0
-    else
-      total_quality =
-        Enum.reduce(results, 0.0, fn result, acc ->
-          acc + Map.get(result, :quality_score, 0.0)
-        end)
+    case results do
+      [] ->
+        0.0
 
-      total_quality / length(results)
+      [_ | _] ->
+        total_quality =
+          Enum.reduce(results, 0.0, fn result, acc ->
+            acc + Map.get(result, :quality_score, 0.0)
+          end)
+
+        total_quality / length(results)
     end
   end
 
@@ -1132,7 +1136,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   defp generate_performance_insights(state) do
     recent_performance = Enum.take(state.performance_history, 100)
 
-    if !Enum.empty?(recent_performance) do
+    if recent_performance != [] do
       avg_duration =
         recent_performance
         |> Enum.map(&Map.get(&1, :duration_ms, 0))
@@ -1161,28 +1165,30 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   end
 
   defp calculate_performance_trend(recent_performance) do
-    if Enum.empty?(recent_performance) do
-      :insufficient_data
-    else
-      # Simple trend calculation based on recent vs older performance
-      recent = Enum.take(recent_performance, 5)
-      older = Enum.drop(recent_performance, 5) |> Enum.take(5)
+    case recent_performance do
+      [] ->
+        :insufficient_data
 
-      recent_avg =
-        Enum.map(recent, &Map.get(&1, :duration_ms, 0))
-        |> Enum.sum()
-        |> div(length(recent))
+      [_ | _] ->
+        # Simple trend calculation based on recent vs older performance
+        recent = Enum.take(recent_performance, 5)
+        older = Enum.drop(recent_performance, 5) |> Enum.take(5)
 
-      older_avg =
-        Enum.map(older, &Map.get(&1, :duration_ms, 0))
-        |> Enum.sum()
-        |> div(length(older))
+        recent_avg =
+          Enum.map(recent, &Map.get(&1, :duration_ms, 0))
+          |> Enum.sum()
+          |> div(length(recent))
 
-      cond do
-        recent_avg < older_avg * 0.9 -> :improving
-        recent_avg > older_avg * 1.1 -> :degrading
-        true -> :stable
-      end
+        older_avg =
+          Enum.map(older, &Map.get(&1, :duration_ms, 0))
+          |> Enum.sum()
+          |> div(length(older))
+
+        cond do
+          recent_avg < older_avg * 0.9 -> :improving
+          recent_avg > older_avg * 1.1 -> :degrading
+          true -> :stable
+        end
     end
   end
 
@@ -1450,28 +1456,32 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   end
 
   defp calculate_avg_duration(data) do
-    if Enum.empty?(data) do
-      0
-    else
-      total =
-        Enum.reduce(data, 0, fn item, acc ->
-          acc + Map.get(item, :duration_ms, 0)
-        end)
+    case data do
+      [] ->
+        0
 
-      total / length(data)
+      [_ | _] ->
+        total =
+          Enum.reduce(data, 0, fn item, acc ->
+            acc + Map.get(item, :duration_ms, 0)
+          end)
+
+        total / length(data)
     end
   end
 
   defp calculate_success_rate_from_data(data) do
-    if Enum.empty?(data) do
-      0.0
-    else
-      successful =
-        Enum.count(data, fn item ->
-          Map.get(item, :success_rate, 0) > 0.5
-        end)
+    case data do
+      [] ->
+        0.0
 
-      successful / length(data)
+      [_ | _] ->
+        successful =
+          Enum.count(data, fn item ->
+            Map.get(item, :success_rate, 0) > 0.5
+          end)
+
+        successful / length(data)
     end
   end
 

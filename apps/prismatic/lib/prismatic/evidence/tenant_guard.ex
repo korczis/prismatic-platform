@@ -172,7 +172,7 @@ defmodule Prismatic.Evidence.TenantGuard do
   # Validate current tenant ID format and existence
   defp validate_current_tenant(tenant_id) when is_binary(tenant_id) do
     cond do
-      String.length(tenant_id) == 0 ->
+      tenant_id == "" ->
         {:error, :empty_tenant_id}
 
       String.match?(tenant_id, ~r/^[a-zA-Z0-9_-]+$/) ->

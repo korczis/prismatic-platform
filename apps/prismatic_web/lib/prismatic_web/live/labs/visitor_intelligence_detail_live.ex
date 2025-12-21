@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               <span class="text-3xl font-bold text-purple-600 dark:text-purple-400">{length(@fingerprints)}</span>
             </div>
             <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-              <%= if not Enum.empty?(@fingerprints) do %>
+              <%= if @fingerprints != [] do %>
                 {map_size(hd(@fingerprints).components || %{})} components captured
               <% else %>
                 No fingerprint data
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
         </div>
         
     <!-- Fingerprint Summary Card -->
-        <%= if not Enum.empty?(@fingerprints) do %>
+        <%= if @fingerprints != [] do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
@@ -575,7 +575,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
             <.icon name="hero-bolt" class="w-5 h-5 text-green-600 dark:text-green-400" /> Live Events
           </h2>
-          <%= if not Enum.empty?(@live_events) do %>
+          <%= if @live_events != [] do %>
             <span class="px-2.5 py-1 text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full border border-green-200 dark:border-green-800">
               {length(@live_events)} new
             </span>
@@ -588,7 +588,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           aria-live="polite"
           aria-label="Live events feed"
         >
-          <%= if Enum.empty?(@live_events) do %>
+          <%= if @live_events == [] do %>
             <div class="text-center py-12">
               <div class="w-16 h-16 bg-gray-100 dark:bg-gray-900/50 rounded-full flex items-center justify-center mx-auto border border-gray-200 dark:border-gray-700">
                 <.icon name="hero-signal" class="w-8 h-8 text-gray-400 dark:text-gray-500" />
@@ -635,7 +635,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           class="p-4 max-h-[600px] overflow-y-auto"
           style="scrollbar-width: thin; scrollbar-color: rgb(59 130 246 / 0.3) transparent;"
         >
-          <%= if Enum.empty?(@events) do %>
+          <%= if @events == [] do %>
             <div class="text-center py-12">
               <div class="w-16 h-16 bg-gray-100 dark:bg-gray-900/50 rounded-full flex items-center justify-center mx-auto border border-gray-200 dark:border-gray-700">
                 <.icon name="hero-inbox" class="w-8 h-8 text-gray-400 dark:text-gray-500" />
@@ -686,7 +686,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
   defp render_fingerprint_tab(assigns) do
     ~H"""
     <div role="tabpanel" id="tabpanel-fingerprint" aria-labelledby="tab-fingerprint">
-      <%= if not Enum.empty?(@fingerprints) do %>
+      <%= if @fingerprints != [] do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
           <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
             <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">

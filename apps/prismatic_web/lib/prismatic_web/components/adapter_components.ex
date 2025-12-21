@@ -519,7 +519,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
       allowed_adapters = Map.get(permissions, :allowed_adapter_ids, [])
 
       # If no specific restrictions, allow all
-      if Enum.empty?(allowed_adapters) do
+      if allowed_adapters == [] do
         true
       else
         adapter_id in allowed_adapters

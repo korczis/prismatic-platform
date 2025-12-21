@@ -615,7 +615,7 @@ defmodule Prismatic.Formal.TrinityBridge do
 
         # Validate ID format
         node_id = Map.get(node, :id, Map.get(node, "id"))
-        id_valid = is_binary(node_id) and String.length(node_id) > 0
+        id_valid = is_binary(node_id) and node_id != ""
 
         has_id and has_label and id_valid
       end)
@@ -643,8 +643,8 @@ defmodule Prismatic.Formal.TrinityBridge do
         from_id = Map.get(edge, :from, Map.get(edge, "from"))
         to_id = Map.get(edge, :to, Map.get(edge, "to"))
 
-        from_valid = is_binary(from_id) and String.length(from_id) > 0
-        to_valid = is_binary(to_id) and String.length(to_id) > 0
+        from_valid = is_binary(from_id) and from_id != ""
+        to_valid = is_binary(to_id) and to_id != ""
         no_self_loop = from_id != to_id
 
         has_from and has_to and has_type and from_valid and to_valid and no_self_loop
@@ -763,7 +763,7 @@ defmodule Prismatic.Formal.TrinityBridge do
         args_str = String.trim_trailing(args_str, ")")
 
         args =
-          if String.length(args_str) > 0 do
+          if args_str != "" do
             String.split(args_str, ",")
             |> Enum.map(&parse_prolog_argument/1)
           else

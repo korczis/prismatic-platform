@@ -173,208 +173,228 @@ defmodule PrismaticCompliance.Controls.LogManagement do
   end
 
   defp evaluate_retention(log_evidence) do
-    if Enum.empty?(log_evidence) do
-      0.0
-    else
-      retention_data =
-        log_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case log_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :retention_policy) or
-            Map.has_key?(data, :log_retention) or
-            Map.has_key?(data, :retention_days)
-        end)
+      [_ | _] ->
+        retention_data =
+          log_evidence
+          |> Enum.filter(fn ev ->
+            data = ev.data || %{}
 
-      if Enum.empty?(retention_data) do
-        # Has log evidence but no retention data
-        0.3
-      else
-        # Check retention duration
-        retention_days = get_retention_days(retention_data)
+            Map.has_key?(data, :retention_policy) or
+              Map.has_key?(data, :log_retention) or
+              Map.has_key?(data, :retention_days)
+          end)
 
-        cond do
-          retention_days >= @recommended_retention_days -> 1.0
-          retention_days >= @min_retention_days -> 0.8
-          retention_days >= 30 -> 0.5
-          retention_days > 0 -> 0.3
-          true -> 0.2
+        case retention_data do
+          [] ->
+            # Has log evidence but no retention data
+            0.3
+
+          [_ | _] ->
+            # Check retention duration
+            retention_days = get_retention_days(retention_data)
+
+            cond do
+              retention_days >= @recommended_retention_days -> 1.0
+              retention_days >= @min_retention_days -> 0.8
+              retention_days >= 30 -> 0.5
+              retention_days > 0 -> 0.3
+              true -> 0.2
+            end
         end
-      end
     end
   end
 
   defp evaluate_integrity(log_evidence) do
-    if Enum.empty?(log_evidence) do
-      0.0
-    else
-      integrity_data =
-        log_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case log_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :log_integrity) or
-            Map.has_key?(data, :tamper_protection) or
-            Map.has_key?(data, :immutable_logs) or
-            Map.has_key?(data, :log_signing)
-        end)
-
-      if Enum.empty?(integrity_data) do
-        0.3
-      else
-        # Check for specific integrity measures
-        has_tamper_protection =
-          Enum.any?(integrity_data, fn ev ->
+      [_ | _] ->
+        integrity_data =
+          log_evidence
+          |> Enum.filter(fn ev ->
             data = ev.data || %{}
-            Map.get(data, :tamper_protection, false) or Map.get(data, :immutable_logs, false)
+
+            Map.has_key?(data, :log_integrity) or
+              Map.has_key?(data, :tamper_protection) or
+              Map.has_key?(data, :immutable_logs) or
+              Map.has_key?(data, :log_signing)
           end)
 
-        has_signing =
-          Enum.any?(integrity_data, fn ev ->
-            Map.has_key?(ev.data || %{}, :log_signing)
-          end)
+        case integrity_data do
+          [] ->
+            0.3
 
-        score = 0.3
-        score = if has_tamper_protection, do: score + 0.4, else: score
-        score = if has_signing, do: score + 0.3, else: score
+          [_ | _] ->
+            # Check for specific integrity measures
+            has_tamper_protection =
+              Enum.any?(integrity_data, fn ev ->
+                data = ev.data || %{}
+                Map.get(data, :tamper_protection, false) or Map.get(data, :immutable_logs, false)
+              end)
 
-        score
-      end
+            has_signing =
+              Enum.any?(integrity_data, fn ev ->
+                Map.has_key?(ev.data || %{}, :log_signing)
+              end)
+
+            score = 0.3
+            score = if has_tamper_protection, do: score + 0.4, else: score
+            score = if has_signing, do: score + 0.3, else: score
+
+            score
+        end
     end
   end
 
   defp evaluate_analysis(log_evidence) do
-    if Enum.empty?(log_evidence) do
-      0.0
-    else
-      analysis_data =
-        log_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case log_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :log_analysis) or
-            Map.has_key?(data, :siem) or
-            Map.has_key?(data, :analysis_frequency) or
-            Map.has_key?(data, :automated_analysis)
-        end)
+      [_ | _] ->
+        analysis_data =
+          log_evidence
+          |> Enum.filter(fn ev ->
+            data = ev.data || %{}
 
-      if Enum.empty?(analysis_data) do
-        0.2
-      else
-        # Check for analysis capabilities
-        has_siem =
-          Enum.any?(analysis_data, fn ev ->
-            Map.has_key?(ev.data || %{}, :siem)
+            Map.has_key?(data, :log_analysis) or
+              Map.has_key?(data, :siem) or
+              Map.has_key?(data, :analysis_frequency) or
+              Map.has_key?(data, :automated_analysis)
           end)
 
-        has_automated =
-          Enum.any?(analysis_data, fn ev ->
-            Map.get(ev.data || %{}, :automated_analysis, false)
-          end)
+        case analysis_data do
+          [] ->
+            0.2
 
-        has_regular_review =
-          Enum.any?(analysis_data, fn ev ->
-            Map.has_key?(ev.data || %{}, :analysis_frequency)
-          end)
+          [_ | _] ->
+            # Check for analysis capabilities
+            has_siem =
+              Enum.any?(analysis_data, fn ev ->
+                Map.has_key?(ev.data || %{}, :siem)
+              end)
 
-        score = 0.2
-        score = if has_siem, do: score + 0.4, else: score
-        score = if has_automated, do: score + 0.2, else: score
-        score = if has_regular_review, do: score + 0.2, else: score
+            has_automated =
+              Enum.any?(analysis_data, fn ev ->
+                Map.get(ev.data || %{}, :automated_analysis, false)
+              end)
 
-        score
-      end
+            has_regular_review =
+              Enum.any?(analysis_data, fn ev ->
+                Map.has_key?(ev.data || %{}, :analysis_frequency)
+              end)
+
+            score = 0.2
+            score = if has_siem, do: score + 0.4, else: score
+            score = if has_automated, do: score + 0.2, else: score
+            score = if has_regular_review, do: score + 0.2, else: score
+
+            score
+        end
     end
   end
 
   defp evaluate_audit_trail(log_evidence) do
-    if Enum.empty?(log_evidence) do
-      0.0
-    else
-      audit_data =
-        log_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case log_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :audit_trail) or
-            Map.has_key?(data, :audit_events) or
-            Map.has_key?(data, :security_events)
-        end)
-
-      if Enum.empty?(audit_data) do
-        0.3
-      else
-        # Check audit trail completeness
-        has_security_events =
-          Enum.any?(audit_data, fn ev ->
-            Map.has_key?(ev.data || %{}, :security_events)
-          end)
-
-        has_user_activity =
-          Enum.any?(audit_data, fn ev ->
+      [_ | _] ->
+        audit_data =
+          log_evidence
+          |> Enum.filter(fn ev ->
             data = ev.data || %{}
-            Map.has_key?(data, :user_activity) or Map.has_key?(data, :access_logs)
+
+            Map.has_key?(data, :audit_trail) or
+              Map.has_key?(data, :audit_events) or
+              Map.has_key?(data, :security_events)
           end)
 
-        has_system_events =
-          Enum.any?(audit_data, fn ev ->
-            data = ev.data || %{}
-            Map.has_key?(data, :system_events) or Map.has_key?(data, :system_logs)
-          end)
+        case audit_data do
+          [] ->
+            0.3
 
-        score = 0.2
-        score = if has_security_events, do: score + 0.3, else: score
-        score = if has_user_activity, do: score + 0.25, else: score
-        score = if has_system_events, do: score + 0.25, else: score
+          [_ | _] ->
+            # Check audit trail completeness
+            has_security_events =
+              Enum.any?(audit_data, fn ev ->
+                Map.has_key?(ev.data || %{}, :security_events)
+              end)
 
-        score
-      end
+            has_user_activity =
+              Enum.any?(audit_data, fn ev ->
+                data = ev.data || %{}
+                Map.has_key?(data, :user_activity) or Map.has_key?(data, :access_logs)
+              end)
+
+            has_system_events =
+              Enum.any?(audit_data, fn ev ->
+                data = ev.data || %{}
+                Map.has_key?(data, :system_events) or Map.has_key?(data, :system_logs)
+              end)
+
+            score = 0.2
+            score = if has_security_events, do: score + 0.3, else: score
+            score = if has_user_activity, do: score + 0.25, else: score
+            score = if has_system_events, do: score + 0.25, else: score
+
+            score
+        end
     end
   end
 
   defp evaluate_storage(log_evidence) do
-    if Enum.empty?(log_evidence) do
-      0.0
-    else
-      storage_data =
-        log_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case log_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :log_storage) or
-            Map.has_key?(data, :storage_security) or
-            Map.has_key?(data, :backup) or
-            Map.has_key?(data, :encryption)
-        end)
-
-      if Enum.empty?(storage_data) do
-        0.4
-      else
-        # Check storage security
-        has_encryption =
-          Enum.any?(storage_data, fn ev ->
+      [_ | _] ->
+        storage_data =
+          log_evidence
+          |> Enum.filter(fn ev ->
             data = ev.data || %{}
-            Map.get(data, :encryption, false) or Map.get(data, :encrypted_storage, false)
+
+            Map.has_key?(data, :log_storage) or
+              Map.has_key?(data, :storage_security) or
+              Map.has_key?(data, :backup) or
+              Map.has_key?(data, :encryption)
           end)
 
-        has_backup =
-          Enum.any?(storage_data, fn ev ->
-            Map.has_key?(ev.data || %{}, :backup)
-          end)
+        case storage_data do
+          [] ->
+            0.4
 
-        has_access_control =
-          Enum.any?(storage_data, fn ev ->
-            data = ev.data || %{}
-            Map.has_key?(data, :access_control) or Map.has_key?(data, :storage_security)
-          end)
+          [_ | _] ->
+            # Check storage security
+            has_encryption =
+              Enum.any?(storage_data, fn ev ->
+                data = ev.data || %{}
+                Map.get(data, :encryption, false) or Map.get(data, :encrypted_storage, false)
+              end)
 
-        score = 0.3
-        score = if has_encryption, do: score + 0.3, else: score
-        score = if has_backup, do: score + 0.2, else: score
-        score = if has_access_control, do: score + 0.2, else: score
+            has_backup =
+              Enum.any?(storage_data, fn ev ->
+                Map.has_key?(ev.data || %{}, :backup)
+              end)
 
-        score
-      end
+            has_access_control =
+              Enum.any?(storage_data, fn ev ->
+                data = ev.data || %{}
+                Map.has_key?(data, :access_control) or Map.has_key?(data, :storage_security)
+              end)
+
+            score = 0.3
+            score = if has_encryption, do: score + 0.3, else: score
+            score = if has_backup, do: score + 0.2, else: score
+            score = if has_access_control, do: score + 0.2, else: score
+
+            score
+        end
     end
   end
 
@@ -463,17 +483,19 @@ defmodule PrismaticCompliance.Controls.LogManagement do
   end
 
   defp calculate_confidence(log_evidence, _all_evidence) do
-    if Enum.empty?(log_evidence) do
-      0.0
-    else
-      avg_confidence =
-        log_evidence
-        |> Enum.map(& &1.confidence)
-        |> then(&(Enum.sum(&1) / max(length(&1), 1)))
+    case log_evidence do
+      [] ->
+        0.0
 
-      coverage_factor = min(length(log_evidence) / 3, 1.0)
+      [_ | _] ->
+        avg_confidence =
+          log_evidence
+          |> Enum.map(& &1.confidence)
+          |> then(&(Enum.sum(&1) / max(length(&1), 1)))
 
-      Float.round(avg_confidence * coverage_factor, 3)
+        coverage_factor = min(length(log_evidence) / 3, 1.0)
+
+        Float.round(avg_confidence * coverage_factor, 3)
     end
   end
 

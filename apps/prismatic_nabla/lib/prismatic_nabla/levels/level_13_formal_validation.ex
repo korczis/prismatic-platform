@@ -257,7 +257,7 @@ defmodule PrismaticNabla.Levels.FormalValidation do
     source_counts = beliefs_by_source |> Map.values() |> Enum.map(&length/1)
 
     max_source_reliance =
-      if Enum.empty?(source_counts),
+      if source_counts == [],
         do: 0.0,
         else: Enum.max(source_counts) / max(1, length(beliefs))
 
@@ -267,7 +267,7 @@ defmodule PrismaticNabla.Levels.FormalValidation do
 
     %{
       invariant: :source_independence,
-      valid: independent_ratio >= 0.5 and Enum.empty?(source_correlations),
+      valid: independent_ratio >= 0.5 and source_correlations == [],
       score: independent_ratio * (1.0 - correlation_count * 0.1),
       details: %{
         unique_sources: map_size(beliefs_by_source),
@@ -303,7 +303,7 @@ defmodule PrismaticNabla.Levels.FormalValidation do
 
     %{
       invariant: :provenance_validity,
-      valid: provenance_coverage >= 0.8 and Enum.empty?(invalid_provenance),
+      valid: provenance_coverage >= 0.8 and invalid_provenance == [],
       score: provenance_coverage * max(0.0, 1.0 - invalid_count * 0.2),
       details: %{
         total_beliefs: length(beliefs),
@@ -542,10 +542,9 @@ defmodule PrismaticNabla.Levels.FormalValidation do
       |> Map.values()
       |> Enum.map(&Map.get(&1, :score, 0.0))
 
-    if Enum.empty?(scores) do
-      0.5
-    else
-      Float.round(Enum.sum(scores) / length(scores), 3)
+    case scores do
+      [] -> 0.5
+      [_ | _] -> Float.round(Enum.sum(scores) / length(scores), 3)
     end
   end
 

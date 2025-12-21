@@ -274,7 +274,7 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
       0 ->
         # Fallback to pages_visited if no events
         case Map.get(session, :pages_visited) do
-          pages when is_list(pages) and length(pages) > 0 ->
+          [_ | _] = pages ->
             unique_pages = pages |> Enum.uniq() |> length()
             total_pages = length(pages)
             Float.round(unique_pages / total_pages, 3)

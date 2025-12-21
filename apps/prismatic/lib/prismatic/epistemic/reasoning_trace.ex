@@ -609,32 +609,34 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   defp extract_llm_steps(result) do
     reasoning_steps = Map.get(result, :reasoning_steps, [])
 
-    if Enum.empty?(reasoning_steps) do
-      [
-        %{
-          id: "step_llm_inference",
-          type: :llm_reasoning,
-          content: "LLM reasoning process (details not available)",
-          evidence_refs: ["llm_output"],
-          confidence: Map.get(result, :confidence, 0.5),
-          logical_form: "Prompt(P) ∧ Model(M) → Response(R)",
-          timestamp: DateTime.utc_now()
-        }
-      ]
-    else
-      reasoning_steps
-      |> Enum.with_index()
-      |> Enum.map(fn {step, index} ->
-        %{
-          id: "step_llm_#{index}",
-          type: :llm_reasoning_step,
-          content: step,
-          evidence_refs: ["reasoning_step_#{index}"],
-          confidence: Map.get(result, :step_confidences, []) |> Enum.at(index, 0.6),
-          logical_form: "Step(S#{index}) ∧ Previous(S#{index - 1}) → Next(S#{index + 1})",
-          timestamp: DateTime.utc_now()
-        }
-      end)
+    case reasoning_steps do
+      [] ->
+        [
+          %{
+            id: "step_llm_inference",
+            type: :llm_reasoning,
+            content: "LLM reasoning process (details not available)",
+            evidence_refs: ["llm_output"],
+            confidence: Map.get(result, :confidence, 0.5),
+            logical_form: "Prompt(P) ∧ Model(M) → Response(R)",
+            timestamp: DateTime.utc_now()
+          }
+        ]
+
+      [_ | _] ->
+        reasoning_steps
+        |> Enum.with_index()
+        |> Enum.map(fn {step, index} ->
+          %{
+            id: "step_llm_#{index}",
+            type: :llm_reasoning_step,
+            content: step,
+            evidence_refs: ["reasoning_step_#{index}"],
+            confidence: Map.get(result, :step_confidences, []) |> Enum.at(index, 0.6),
+            logical_form: "Step(S#{index}) ∧ Previous(S#{index - 1}) → Next(S#{index + 1})",
+            timestamp: DateTime.utc_now()
+          }
+        end)
     end
   end
 
@@ -736,17 +738,19 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   end
 
   defp calculate_simple_consistency(steps, connections) do
-    if Enum.empty?(steps) do
-      0.0
-    else
-      valid_connections = Enum.count(connections, & &1.validity)
-      total_connections = length(connections)
+    case steps do
+      [] ->
+        0.0
 
-      if total_connections == 0 do
-        1.0
-      else
-        valid_connections / total_connections
-      end
+      [_ | _] ->
+        valid_connections = Enum.count(connections, & &1.validity)
+        total_connections = length(connections)
+
+        if total_connections == 0 do
+          1.0
+        else
+          valid_connections / total_connections
+        end
     end
   end
 
@@ -762,57 +766,68 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   end
 
   defp calculate_average_evidence(steps) do
-    if Enum.empty?(steps) do
-      0.0
-    else
-      total_evidence =
-        steps
-        |> Enum.map(&length(&1.evidence_refs || []))
-        |> Enum.sum()
+    case steps do
+      [] ->
+        0.0
 
-      total_evidence / length(steps)
+      [_ | _] ->
+        total_evidence =
+          steps
+          |> Enum.map(&length(&1.evidence_refs || []))
+          |> Enum.sum()
+
+        total_evidence / length(steps)
     end
   end
 
   defp calculate_completeness(steps, connections) do
-    if Enum.empty?(steps) do
-      0.0
-    else
-      factors = [
-        # Normalized step count (5 steps = perfect)
-        length(steps) / 5.0,
-        calculate_simple_consistency(steps, connections),
-        calculate_evidence_completeness(steps),
-        calculate_logical_flow_completeness(connections)
-      ]
+    case steps do
+      [] ->
+        0.0
 
-      # Average of factors, capped at 1.0
-      factors
-      |> Enum.sum()
-      |> Kernel./(length(factors))
-      |> min(1.0)
+      [_ | _] ->
+        factors = [
+          # Normalized step count (5 steps = perfect)
+          length(steps) / 5.0,
+          calculate_simple_consistency(steps, connections),
+          calculate_evidence_completeness(steps),
+          calculate_logical_flow_completeness(connections)
+        ]
+
+        # Average of factors, capped at 1.0
+        factors
+        |> Enum.sum()
+        |> Kernel./(length(factors))
+        |> min(1.0)
     end
   end
 
   defp calculate_evidence_completeness(steps) do
     steps_with_evidence =
       Enum.count(steps, fn step ->
-        not Enum.empty?(step.evidence_refs || [])
+        case step.evidence_refs || [] do
+          [] -> false
+          [_ | _] -> true
+        end
       end)
 
-    if Enum.empty?(steps) do
-      0.0
-    else
-      steps_with_evidence / length(steps)
+    case steps do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        steps_with_evidence / length(steps)
     end
   end
 
   defp calculate_logical_flow_completeness(connections) do
-    if Enum.empty?(connections) do
-      0.0
-    else
-      valid_connections = Enum.count(connections, & &1.validity)
-      valid_connections / length(connections)
+    case connections do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        valid_connections = Enum.count(connections, & &1.validity)
+        valid_connections / length(connections)
     end
   end
 
@@ -958,11 +973,13 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   end
 
   defp calculate_consistency_score(steps, violations) do
-    if Enum.empty?(steps) do
-      1.0
-    else
-      violation_penalty = length(violations) * 0.1
-      max(0.0, 1.0 - violation_penalty)
+    case steps do
+      [] ->
+        1.0
+
+      [_ | _] ->
+        violation_penalty = length(violations) * 0.1
+        max(0.0, 1.0 - violation_penalty)
     end
   end
 
@@ -1021,18 +1038,20 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   defp merge_logical_analyses(analyses) do
     analyses = Enum.reject(analyses, &is_nil/1)
 
-    if Enum.empty?(analyses) do
-      %{}
-    else
-      scores = Enum.map(analyses, &Map.get(&1, :consistency_score, 0.0))
-      avg_consistency = Enum.sum(scores) / length(analyses)
+    case analyses do
+      [] ->
+        %{}
 
-      %{
-        has_gaps: Enum.any?(analyses, &Map.get(&1, :has_gaps, false)),
-        fallacies: analyses |> Enum.flat_map(&Map.get(&1, :fallacies, [])) |> Enum.uniq(),
-        consistency_score: avg_consistency,
-        evidence_support: merge_evidence_support(analyses)
-      }
+      [_ | _] ->
+        scores = Enum.map(analyses, &Map.get(&1, :consistency_score, 0.0))
+        avg_consistency = Enum.sum(scores) / length(analyses)
+
+        %{
+          has_gaps: Enum.any?(analyses, &Map.get(&1, :has_gaps, false)),
+          fallacies: analyses |> Enum.flat_map(&Map.get(&1, :fallacies, [])) |> Enum.uniq(),
+          consistency_score: avg_consistency,
+          evidence_support: merge_evidence_support(analyses)
+        }
     end
   end
 
@@ -1055,10 +1074,12 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   defp calculate_merged_completeness(traces) do
     scores = Enum.map(traces, &(&1.completeness_score || 0.0))
 
-    if Enum.empty?(scores) do
-      0.0
-    else
-      Enum.sum(scores) / length(scores)
+    case scores do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        Enum.sum(scores) / length(scores)
     end
   end
 end

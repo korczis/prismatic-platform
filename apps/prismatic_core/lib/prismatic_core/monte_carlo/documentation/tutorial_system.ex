@@ -930,7 +930,7 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystem do
   end
 
   defp generate_formulas_markdown(formulas) do
-    if Enum.empty?(formulas) do
+    if formulas == [] do
       ""
     else
       Enum.map_join(formulas, "\n", &"$$#{&1}$$")
@@ -938,7 +938,7 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystem do
   end
 
   defp generate_exercises_markdown(exercises) do
-    if Enum.empty?(exercises) do
+    if exercises == [] do
       ""
     else
       """
@@ -971,7 +971,7 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystem do
   end
 
   defp generate_knowledge_checks_markdown(checks) do
-    if Enum.empty?(checks) do
+    if checks == [] do
       ""
     else
       """

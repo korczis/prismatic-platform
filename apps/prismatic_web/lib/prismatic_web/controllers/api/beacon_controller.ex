@@ -354,7 +354,7 @@ defmodule PrismaticWeb.API.BeaconController do
     %{
       event_id: params["event_id"],
       session_id: params["session_id"],
-      event_type: String.to_atom(params["event_type"] || "pageview"),
+      event_type: parse_event_type(params["event_type"]),
       page_url: params["page_url"],
       page_path: params["page_path"],
       page_title: params["page_title"],
@@ -404,6 +404,27 @@ defmodule PrismaticWeb.API.BeaconController do
   end
 
   defp parse_timestamp(_), do: DateTime.utc_now()
+
+  # Safe event type parsing to prevent atom exhaustion attacks
+  # Uses explicit case matching with allowlisted event types only
+  defp parse_event_type(nil), do: :pageview
+  defp parse_event_type(""), do: :pageview
+  defp parse_event_type(event_type) when is_binary(event_type) do
+    case event_type do
+      "pageview" -> :pageview
+      "click" -> :click
+      "scroll" -> :scroll
+      "custom" -> :custom
+      "interaction" -> :interaction
+      "form_submit" -> :form_submit
+      "button_click" -> :button_click
+      "link_click" -> :link_click
+      "error" -> :error
+      "timeout" -> :timeout
+      _ -> :pageview  # Safe default for unknown types
+    end
+  end
+  defp parse_event_type(_), do: :pageview
 
   defp get_client_ip(conn) do
     # Check for forwarded IP headers (in order of preference)

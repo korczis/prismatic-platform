@@ -441,12 +441,13 @@ defmodule PrismaticWeb.Mcp.ServerLive do
       </div>
 
       <div class="p-6">
-        <%= if Enum.empty?(@server.capabilities) do %>
-          <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-            <.icon name="hero-sparkles" class="w-12 h-12 mx-auto mb-2 text-gray-400" />
-            <p class="text-sm">No capabilities defined</p>
-          </div>
-        <% else %>
+        <%= case @server.capabilities do %>
+          <% [] -> %>
+            <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+              <.icon name="hero-sparkles" class="w-12 h-12 mx-auto mb-2 text-gray-400" />
+              <p class="text-sm">No capabilities defined</p>
+            </div>
+          <% [_ | _] -> %>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for capability <- @server.capabilities do %>
               <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow">
@@ -651,42 +652,44 @@ defmodule PrismaticWeb.Mcp.ServerLive do
     # Check if any endpoints failed
     failed = Enum.filter(results, &match?({:error, _, _}, &1))
 
-    if Enum.empty?(failed) do
-      Logger.info("HTTP connection test successful for #{server.name}",
-        server: server.name,
-        endpoints_tested: length(results)
-      )
+    case failed do
+      [] ->
+        Logger.info("HTTP connection test successful for #{server.name}",
+          server: server.name,
+          endpoints_tested: length(results)
+        )
 
-      :telemetry.execute(
-        [:prismatic_web, :mcp, :connection_test],
-        %{duration_ms: 0, endpoints_tested: length(results)},
-        %{server_name: server.name, type: :http, result: :success}
-      )
+        :telemetry.execute(
+          [:prismatic_web, :mcp, :connection_test],
+          %{duration_ms: 0, endpoints_tested: length(results)},
+          %{server_name: server.name, type: :http, result: :success}
+        )
 
-      put_flash(
-        socket,
-        :info,
-        "HTTP connection test successful (#{length(results)} endpoints verified)"
-      )
-    else
-      failed_names = Enum.map(failed, fn {:error, name, reason} -> "#{name}: #{reason}" end)
+        put_flash(
+          socket,
+          :info,
+          "HTTP connection test successful (#{length(results)} endpoints verified)"
+        )
 
-      Logger.warning("HTTP connection test failed for #{server.name}",
-        server: server.name,
-        failed_endpoints: failed_names
-      )
+      [_ | _] ->
+        failed_names = Enum.map(failed, fn {:error, name, reason} -> "#{name}: #{reason}" end)
 
-      :telemetry.execute(
-        [:prismatic_web, :mcp, :connection_test],
-        %{duration_ms: 0, endpoints_tested: length(results), failed: length(failed)},
-        %{server_name: server.name, type: :http, result: :failure}
-      )
+        Logger.warning("HTTP connection test failed for #{server.name}",
+          server: server.name,
+          failed_endpoints: failed_names
+        )
 
-      put_flash(
-        socket,
-        :error,
-        "Connection test failed for endpoints: #{Enum.join(failed_names, ", ")}"
-      )
+        :telemetry.execute(
+          [:prismatic_web, :mcp, :connection_test],
+          %{duration_ms: 0, endpoints_tested: length(results), failed: length(failed)},
+          %{server_name: server.name, type: :http, result: :failure}
+        )
+
+        put_flash(
+          socket,
+          :error,
+          "Connection test failed for endpoints: #{Enum.join(failed_names, ", ")}"
+        )
     end
   end
 

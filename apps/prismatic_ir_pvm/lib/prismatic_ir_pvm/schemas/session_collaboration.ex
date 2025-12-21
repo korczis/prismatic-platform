@@ -208,7 +208,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
       case participants do
         participants when is_list(participants) and participants != [] ->
           invalid = Enum.reject(participants, &(is_binary(&1) and String.length(&1) > 0))
-          if Enum.empty?(invalid), do: [], else: [participants: "contains invalid participant IDs"]
+          if invalid == [], do: [], else: [participants: "contains invalid participant IDs"]
 
         [] ->
           [participants: "must not be empty"]
@@ -245,7 +245,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
       case events do
         events when is_list(events) ->
           invalid = Enum.reject(events, &is_map(&1))
-          if Enum.empty?(invalid), do: [], else: [edit_events: "must be a list of maps"]
+          if invalid == [], do: [], else: [edit_events: "must be a list of maps"]
 
         _ ->
           [edit_events: "must be a list"]
@@ -258,7 +258,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
       case positions do
         positions when is_list(positions) ->
           invalid = Enum.reject(positions, &is_map(&1))
-          if Enum.empty?(invalid), do: [], else: [cursor_positions: "must be a list of maps"]
+          if invalid == [], do: [], else: [cursor_positions: "must be a list of maps"]
 
         _ ->
           [cursor_positions: "must be a list"]
@@ -271,7 +271,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
       case decisions do
         decisions when is_list(decisions) ->
           invalid = Enum.reject(decisions, &is_map(&1))
-          if Enum.empty?(invalid), do: [], else: [decisions: "must be a list of maps"]
+          if invalid == [], do: [], else: [decisions: "must be a list of maps"]
 
         _ ->
           [decisions: "must be a list"]
@@ -284,7 +284,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
       case annotations do
         annotations when is_list(annotations) ->
           invalid = Enum.reject(annotations, &is_map(&1))
-          if Enum.empty?(invalid), do: [], else: [annotations: "must be a list of maps"]
+          if invalid == [], do: [], else: [annotations: "must be a list of maps"]
 
         _ ->
           [annotations: "must be a list"]
@@ -297,7 +297,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
       case locks do
         locks when is_list(locks) ->
           invalid = Enum.reject(locks, &is_map(&1))
-          if Enum.empty?(invalid), do: [], else: [section_locks: "must be a list of maps"]
+          if invalid == [], do: [], else: [section_locks: "must be a list of maps"]
 
         _ ->
           [section_locks: "must be a list"]
@@ -310,7 +310,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
       case conflicts do
         conflicts when is_list(conflicts) ->
           invalid = Enum.reject(conflicts, &is_map(&1))
-          if Enum.empty?(invalid), do: [], else: [conflicts: "must be a list of maps"]
+          if invalid == [], do: [], else: [conflicts: "must be a list of maps"]
 
         _ ->
           [conflicts: "must be a list"]

@@ -166,7 +166,8 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
   """
   @spec orchestrate(String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def orchestrate(description, opts \\ []) do
-    GenServer.call(__MODULE__, {:orchestrate, description, opts}, :infinity)
+    # Use 20-minute timeout for complex orchestration tasks
+    GenServer.call(__MODULE__, {:orchestrate, description, opts}, 1_200_000)
   end
 
   @doc """

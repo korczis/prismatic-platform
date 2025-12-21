@@ -892,7 +892,7 @@ defmodule PVM.Dashboard.CostProfiler do
 
     records = get_records_in_window(state.cost_table, window_start, DateTime.utc_now())
 
-    if Enum.empty?(records) do
+    if records == [] do
       empty_summary(state)
     else
       total_cost = Enum.sum(Enum.map(records, & &1.actual_cost.financial_usd))
@@ -1409,7 +1409,7 @@ defmodule PVM.Dashboard.CostProfiler do
       window_start = DateTime.add(DateTime.utc_now(), -window_hours, :hour)
       records = get_records_in_window(state.cost_table, window_start, DateTime.utc_now())
 
-      if Enum.empty?(records) do
+      if records == [] do
         %{
           forecast_available: false,
           reason: "Insufficient data for forecasting (need at least 10 records)"
@@ -1439,7 +1439,7 @@ defmodule PVM.Dashboard.CostProfiler do
     window_start = DateTime.add(DateTime.utc_now(), -1, :hour)
     records = get_records_in_window(state.cost_table, window_start, DateTime.utc_now())
 
-    if Enum.empty?(records) do
+    if records == [] do
       0.0
     else
       Enum.sum(Enum.map(records, & &1.actual_cost.financial_usd))

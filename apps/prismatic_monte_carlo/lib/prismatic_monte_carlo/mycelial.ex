@@ -828,7 +828,7 @@ defmodule PrismaticMonteCarlo.Mycelial do
     {all_samples, contributions} = results
     execution_time = System.monotonic_time(:millisecond) - start_time
 
-    if Enum.empty?(all_samples) do
+    if all_samples == [] do
       {:error, :all_nodes_failed}
     else
       {:ok,
@@ -1009,7 +1009,7 @@ defmodule PrismaticMonteCarlo.Mycelial do
   defp germinate_risk_metric(%{config: config}, opts) do
     samples = Keyword.get(opts, :samples, [])
 
-    if Enum.empty?(samples) do
+    if samples == [] do
       {:ok, config}
     else
       value =
@@ -1165,7 +1165,7 @@ defmodule PrismaticMonteCarlo.Mycelial do
   end
 
   defp compute_agreement(values, _consensus) do
-    if Enum.empty?(values) do
+    if values == [] do
       0.0
     else
       # Convert to floats to avoid Float.round issues

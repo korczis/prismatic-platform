@@ -298,14 +298,14 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorer do
     preferred_matches = Enum.count(preferred_tech, &(&1 in company_tech))
 
     required_score =
-      if length(required_tech) > 0 do
+      if required_tech != [] do
         required_matches / length(required_tech) * 0.7
       else
         0.7
       end
 
     preferred_score =
-      if length(preferred_tech) > 0 do
+      if preferred_tech != [] do
         preferred_matches / length(preferred_tech) * 0.3
       else
         0.3

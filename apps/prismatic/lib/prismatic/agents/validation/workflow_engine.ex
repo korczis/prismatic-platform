@@ -690,13 +690,15 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
       end)
 
     # Complete workflow
-    if Enum.empty?(execution_errors) do
-      GenServer.cast(__MODULE__, {:workflow_completed, workflow_id, final_results})
-    else
-      GenServer.cast(
-        __MODULE__,
-        {:workflow_failed, workflow_id, {:step_failures, execution_errors}}
-      )
+    case execution_errors do
+      [] ->
+        GenServer.cast(__MODULE__, {:workflow_completed, workflow_id, final_results})
+
+      [_ | _] ->
+        GenServer.cast(
+          __MODULE__,
+          {:workflow_failed, workflow_id, {:step_failures, execution_errors}}
+        )
     end
   end
 
@@ -715,43 +717,47 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     {critical_results, critical_errors} =
       execute_step_batch(workflow_id, critical_steps, findings, requirements, %{})
 
-    if Enum.empty?(critical_errors) do
-      # Assess intermediate results to decide on optional steps
-      case assess_intermediate_results(critical_results, requirements) do
-        {:continue, selected_optional_steps} ->
-          # Execute selected optional steps
-          {optional_results, optional_errors} =
-            execute_step_batch(
-              workflow_id,
-              selected_optional_steps,
-              findings,
-              requirements,
-              critical_results
-            )
+    case critical_errors do
+      [] ->
+        # Assess intermediate results to decide on optional steps
+        case assess_intermediate_results(critical_results, requirements) do
+          {:continue, selected_optional_steps} ->
+            # Execute selected optional steps
+            {optional_results, optional_errors} =
+              execute_step_batch(
+                workflow_id,
+                selected_optional_steps,
+                findings,
+                requirements,
+                critical_results
+              )
 
-          final_results = Map.merge(critical_results, optional_results)
-          all_errors = critical_errors ++ optional_errors
+            final_results = Map.merge(critical_results, optional_results)
+            all_errors = critical_errors ++ optional_errors
 
-          if Enum.empty?(all_errors) do
-            GenServer.cast(__MODULE__, {:workflow_completed, workflow_id, final_results})
-          else
-            GenServer.cast(
-              __MODULE__,
-              {:workflow_failed, workflow_id, {:step_failures, all_errors}}
-            )
-          end
+            case all_errors do
+              [] ->
+                GenServer.cast(__MODULE__, {:workflow_completed, workflow_id, final_results})
 
-        {:stop, reason} ->
-          # Stop execution based on assessment
-          Logger.info("Adaptive workflow stopping early: #{reason}")
-          GenServer.cast(__MODULE__, {:workflow_completed, workflow_id, critical_results})
-      end
-    else
-      # Critical steps failed - abort workflow
-      GenServer.cast(
-        __MODULE__,
-        {:workflow_failed, workflow_id, {:critical_step_failures, critical_errors}}
-      )
+              [_ | _] ->
+                GenServer.cast(
+                  __MODULE__,
+                  {:workflow_failed, workflow_id, {:step_failures, all_errors}}
+                )
+            end
+
+          {:stop, reason} ->
+            # Stop execution based on assessment
+            Logger.info("Adaptive workflow stopping early: #{reason}")
+            GenServer.cast(__MODULE__, {:workflow_completed, workflow_id, critical_results})
+        end
+
+      [_ | _] ->
+        # Critical steps failed - abort workflow
+        GenServer.cast(
+          __MODULE__,
+          {:workflow_failed, workflow_id, {:critical_step_failures, critical_errors}}
+        )
     end
   end
 
@@ -1163,10 +1169,9 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
         errors
       end
 
-    if Enum.empty?(errors) do
-      :ok
-    else
-      {:error, Enum.reverse(errors)}
+    case errors do
+      [] -> :ok
+      [_ | _] -> {:error, Enum.reverse(errors)}
     end
   end
 
@@ -1286,16 +1291,18 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     # Process parallel execution results
     {successful_results, failed_results} = partition_workflow_results(task_results)
 
-    if Enum.empty?(failed_results) do
-      # All steps completed successfully
-      final_results = Enum.into(successful_results, %{})
-      GenServer.cast(__MODULE__, {:workflow_completed, workflow_id, final_results})
-    else
-      # Some steps failed
-      GenServer.cast(
-        __MODULE__,
-        {:workflow_failed, workflow_id, {:parallel_step_failures, failed_results}}
-      )
+    case failed_results do
+      [] ->
+        # All steps completed successfully
+        final_results = Enum.into(successful_results, %{})
+        GenServer.cast(__MODULE__, {:workflow_completed, workflow_id, final_results})
+
+      [_ | _] ->
+        # Some steps failed
+        GenServer.cast(
+          __MODULE__,
+          {:workflow_failed, workflow_id, {:parallel_step_failures, failed_results}}
+        )
     end
   end
 

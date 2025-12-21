@@ -762,10 +762,12 @@ defmodule PrismaticVisitorIntelligence.Context do
         |> Enum.filter(fn s ->
           NaiveDateTime.diff(NaiveDateTime.utc_now(), s.last_activity_at, :minute) < 5
         end)
-      events_per_minute = if not Enum.empty?(recent_sessions) do
-        (recent_sessions |> Enum.map(& &1.page_views) |> Enum.sum()) / 5.0
-      else
-        0.0
+      events_per_minute = case recent_sessions do
+        [_ | _] ->
+          (recent_sessions |> Enum.map(& &1.page_views) |> Enum.sum()) / 5.0
+
+        [] ->
+          0.0
       end
 
       stats = %{
@@ -774,9 +776,9 @@ defmodule PrismaticVisitorIntelligence.Context do
         high_intent_visitors: high_intent,
         events_per_minute: Float.round(events_per_minute, 1),
         total_page_views: total_page_views,
-        bot_percentage: if(not Enum.empty?(sessions), do: Float.round(bot_count / length(sessions) * 100, 1), else: 0.0),
+        bot_percentage: if(sessions != [], do: Float.round(bot_count / length(sessions) * 100, 1), else: 0.0),
         total_sessions: length(sessions),
-        average_engagement: if(not Enum.empty?(sessions),
+        average_engagement: if(sessions != [],
           do: Float.round(Enum.sum(Enum.map(sessions, & &1.engagement_score)) / length(sessions), 2),
           else: 0.0
         )

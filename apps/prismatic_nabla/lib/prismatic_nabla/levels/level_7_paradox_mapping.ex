@@ -220,9 +220,11 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
             contradictory_values?(intention_content, action_content)
         end)
 
-      if Enum.empty?(conflicting) do
-        []
-      else
+      case conflicting do
+        [] ->
+          []
+
+        [_ | _] ->
         [
           %{
             id: generate_id(),
@@ -435,17 +437,21 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
   end
 
   defp calculate_stability(paradoxes, containment) do
-    if Enum.empty?(paradoxes) do
-      1.0
-    else
-      # Calculate based on containment effectiveness
-      contained = length(containment)
-      total = length(paradoxes)
+    case paradoxes do
+      [] ->
+        1.0
 
-      avg_effectiveness =
-        if Enum.empty?(containment) do
-          0.5
-        else
+      [_ | _] ->
+        # Calculate based on containment effectiveness
+        contained = length(containment)
+        total = length(paradoxes)
+
+        avg_effectiveness =
+          case containment do
+            [] ->
+              0.5
+
+            [_ | _] ->
           containment
           |> Enum.map(fn c ->
             strategy = Map.get(c, :strategy, %{})

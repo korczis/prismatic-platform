@@ -356,7 +356,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.Validator do
   @spec validate_probability_vector(term()) :: validation_result()
   def validate_probability_vector(v) when is_list(v) do
     cond do
-      Enum.empty?(v) ->
+      v == [] ->
         {:error, :empty_vector}
 
       not Enum.all?(v, &is_number/1) ->
@@ -502,7 +502,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.Validator do
       |> Enum.filter(&match?({:error, _}, &1))
       |> Enum.map(fn {:error, reason} -> reason end)
 
-    if Enum.empty?(errors), do: :ok, else: {:error, errors}
+    if errors == [], do: :ok, else: {:error, errors}
   end
 
   @doc """

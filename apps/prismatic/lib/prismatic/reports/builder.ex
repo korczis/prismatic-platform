@@ -304,52 +304,58 @@ defmodule Prismatic.Reports.Builder do
   defp render_legal_signals(section) do
     source_data = section.source_data["czech_justice"] || []
 
-    if Enum.empty?(source_data) do
-      "<p>No legal data available.</p>"
-    else
-      """
-      <h3>Company Information</h3>
-      #{render_company_info(source_data)}
+    case source_data do
+      [] ->
+        "<p>No legal data available.</p>"
 
-      <h3>Beneficial Owners</h3>
-      #{render_beneficial_owners(source_data)}
+      [_ | _] ->
+        """
+        <h3>Company Information</h3>
+        #{render_company_info(source_data)}
 
-      <h3>Court Proceedings</h3>
-      #{render_court_proceedings(source_data)}
-      """
+        <h3>Beneficial Owners</h3>
+        #{render_beneficial_owners(source_data)}
+
+        <h3>Court Proceedings</h3>
+        #{render_court_proceedings(source_data)}
+        """
     end
   end
 
   defp render_reputation(section) do
     source_data = section.source_data["czech_media"] || []
 
-    if Enum.empty?(source_data) do
-      "<p>No media coverage found.</p>"
-    else
-      """
-      <h3>Media Analysis</h3>
-      <p>Found #{length(source_data)} media mentions</p>
-      <ul>
-        #{Enum.map(source_data, &"<li>#{inspect(&1)}</li>") |> Enum.join("\n")}
-      </ul>
-      """
+    case source_data do
+      [] ->
+        "<p>No media coverage found.</p>"
+
+      [_ | _] ->
+        """
+        <h3>Media Analysis</h3>
+        <p>Found #{length(source_data)} media mentions</p>
+        <ul>
+          #{Enum.map(source_data, &"<li>#{inspect(&1)}</li>") |> Enum.join("\n")}
+        </ul>
+        """
     end
   end
 
   defp render_red_flags(section) do
     findings = section.findings || []
 
-    if Enum.empty?(findings) do
-      "<p class='success'>No red flags identified.</p>"
-    else
-      """
-      <div class="red-flags">
-        <p><strong>⚠️ #{length(findings)} Red Flags Identified</strong></p>
-        <ul>
-          #{Enum.map(findings, &"<li class='red-flag'>#{inspect(&1)}</li>") |> Enum.join("\n")}
-        </ul>
-      </div>
-      """
+    case findings do
+      [] ->
+        "<p class='success'>No red flags identified.</p>"
+
+      [_ | _] ->
+        """
+        <div class="red-flags">
+          <p><strong>Warning: #{length(findings)} Red Flags Identified</strong></p>
+          <ul>
+            #{Enum.map(findings, &"<li class='red-flag'>#{inspect(&1)}</li>") |> Enum.join("\n")}
+          </ul>
+        </div>
+        """
     end
   end
 
@@ -378,9 +384,11 @@ defmodule Prismatic.Reports.Builder do
     if company && company["beneficial_owners"] do
       owners = company["beneficial_owners"]
 
-      if Enum.empty?(owners) do
-        "<p>No beneficial owners recorded.</p>"
-      else
+      case owners do
+        [] ->
+          "<p>No beneficial owners recorded.</p>"
+
+        [_ | _] ->
         """
         <ul>
           #{Enum.map(owners, &"<li>#{inspect(&1)}</li>") |> Enum.join("\n")}
@@ -398,14 +406,16 @@ defmodule Prismatic.Reports.Builder do
     if company && company["court_proceedings"] do
       proceedings = company["court_proceedings"]
 
-      if Enum.empty?(proceedings) do
-        "<p class='success'>No court proceedings found.</p>"
-      else
-        """
-        <ul>
-          #{Enum.map(proceedings, &"<li>#{inspect(&1)}</li>") |> Enum.join("\n")}
-        </ul>
-        """
+      case proceedings do
+        [] ->
+          "<p class='success'>No court proceedings found.</p>"
+
+        [_ | _] ->
+          """
+          <ul>
+            #{Enum.map(proceedings, &"<li>#{inspect(&1)}</li>") |> Enum.join("\n")}
+          </ul>
+          """
       end
     else
       "<p>No court proceeding data available.</p>"

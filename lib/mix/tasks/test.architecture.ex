@@ -192,7 +192,7 @@ defmodule Mix.Tasks.Test.Architecture do
     %{
       total_files: length(test_files),
       compliant_files: compliant_count,
-      compliance_rate: if(length(test_files) > 0, do: compliant_count / length(test_files), else: 0),
+      compliance_rate: if(test_files != [], do: compliant_count / length(test_files), else: 0),
       non_compliant_files: Enum.reject(compliance_results, & &1.is_compliant)
     }
   end
@@ -264,7 +264,7 @@ defmodule Mix.Tasks.Test.Architecture do
 
   defp calculate_compliance_score(test_files) do
     # Calculate percentage of files using Universal Test Architecture
-    if length(test_files) == 0 do
+    if test_files == [] do
       100.0
     else
       compliant_count = Enum.count(test_files, fn file_path ->
@@ -282,7 +282,7 @@ defmodule Mix.Tasks.Test.Architecture do
 
   defp estimate_test_coverage(test_files) do
     # Estimate test coverage based on test file quality
-    if length(test_files) == 0 do
+    if test_files == [] do
       0.0
     else
       # Simple heuristic: files with proper assertions and no placeholders
@@ -350,7 +350,7 @@ defmodule Mix.Tasks.Test.Architecture do
       not String.contains?(content, "use Prismatic.")
     end)
 
-    violations = if length(basic_exunit_files) > 0 do
+    violations = if basic_exunit_files != [] do
       [%{
         type: :basic_exunit_usage,
         message: "Files using basic ExUnit.Case instead of Universal Test Architecture",
@@ -367,7 +367,7 @@ defmodule Mix.Tasks.Test.Architecture do
       String.contains?(content, "Placeholder for future implementation")
     end)
 
-    violations = if length(files_with_placeholders) > 0 do
+    violations = if files_with_placeholders != [] do
       [%{
         type: :placeholder_tests,
         message: "Files containing placeholder tests",

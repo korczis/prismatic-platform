@@ -530,8 +530,18 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp count_elixir_files do
-    Path.wildcard("apps/**/*.{ex,exs}")
-    |> length()
+    case System.cmd("git", ["ls-files", "apps/", "--", "*.ex", "*.exs"]) do
+      {output, 0} ->
+        output
+        |> String.trim()
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> length()
+      _ ->
+        # Fallback to filesystem scan if git fails
+        Path.wildcard("apps/**/*.{ex,exs}")
+        |> length()
+    end
   end
 
   defp estimate_lines_of_code do
@@ -541,39 +551,112 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp count_umbrella_apps do
-    Path.wildcard("apps/*")
-    |> Enum.filter(&File.dir?/1)
-    |> length()
+    case System.cmd("git", ["ls-tree", "-d", "--name-only", "HEAD", "apps/"]) do
+      {output, 0} ->
+        output
+        |> String.trim()
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> length()
+
+      _ ->
+        # Fallback to filesystem scan if git fails
+        Path.wildcard("apps/*")
+        |> Enum.filter(&File.dir?/1)
+        |> length()
+    end
   end
 
   defp count_aiad_agents do
-    Path.wildcard(".aiad/agents/*.agent.md")
-    |> length()
+    case System.cmd("git", ["ls-tree", "--name-only", "HEAD", ".aiad/agents/"]) do
+      {output, 0} ->
+        output
+        |> String.trim()
+        |> String.split("\n")
+        |> Enum.filter(&String.ends_with?(&1, ".agent.md"))
+        |> length()
+
+      _ ->
+        # Fallback to filesystem scan if git fails
+        Path.wildcard(".aiad/agents/*.agent.md")
+        |> length()
+    end
   end
 
   defp count_aiad_commands do
-    Path.wildcard(".aiad/commands/*.cmd.md")
-    |> length()
+    case System.cmd("git", ["ls-tree", "--name-only", "HEAD", ".aiad/commands/"]) do
+      {output, 0} ->
+        output
+        |> String.trim()
+        |> String.split("\n")
+        |> Enum.filter(&String.ends_with?(&1, ".cmd.md"))
+        |> length()
+
+      _ ->
+        # Fallback to filesystem scan if git fails
+        Path.wildcard(".aiad/commands/*.cmd.md")
+        |> length()
+    end
   end
 
   defp count_test_files do
-    Path.wildcard("apps/**/test/**/*_test.exs")
-    |> length()
+    case System.cmd("git", ["ls-files", "apps/", "--", "*_test.exs"]) do
+      {output, 0} ->
+        output
+        |> String.trim()
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> length()
+      _ ->
+        # Fallback to filesystem scan if git fails
+        Path.wildcard("apps/**/test/**/*_test.exs")
+        |> length()
+    end
   end
 
   defp count_documentation_files do
-    Path.wildcard("**/*.md")
-    |> length()
+    case System.cmd("git", ["ls-files", "--", "*.md"]) do
+      {output, 0} ->
+        output
+        |> String.trim()
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> length()
+      _ ->
+        # Fallback to filesystem scan if git fails
+        Path.wildcard("**/*.md")
+        |> length()
+    end
   end
 
   defp count_workflows do
-    Path.wildcard(".claude/workflows/*.md")
-    |> length()
+    case System.cmd("git", ["ls-tree", "--name-only", "HEAD", ".claude/workflows/"]) do
+      {output, 0} ->
+        output
+        |> String.trim()
+        |> String.split("\n")
+        |> Enum.filter(&String.ends_with?(&1, ".md"))
+        |> length()
+      _ ->
+        # Fallback to filesystem scan if git fails
+        Path.wildcard(".claude/workflows/*.md")
+        |> length()
+    end
   end
 
   defp count_pipelines do
-    Path.wildcard(".aiad/pipelines/*.pipe.md")
-    |> length()
+    case System.cmd("git", ["ls-tree", "--name-only", "HEAD", ".aiad/pipelines/"]) do
+      {output, 0} ->
+        output
+        |> String.trim()
+        |> String.split("\n")
+        |> Enum.filter(&String.ends_with?(&1, ".pipe.md"))
+        |> length()
+      _ ->
+        # Fallback to filesystem scan if git fails
+        Path.wildcard(".aiad/pipelines/*.pipe.md")
+        |> length()
+    end
   end
 
   defp get_current_quality_score do
@@ -917,22 +1000,55 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp scan_markdown_files do
-    # Scan for all markdown files in the project
-    Path.wildcard("**/*.md")
-    |> Enum.reject(fn file ->
-      # Exclude certain directories
-      String.contains?(file, "_build/") or
-        String.contains?(file, "deps/") or
-        String.contains?(file, "node_modules/")
-    end)
-    |> Enum.sort()
+    # Scan for all markdown files in the project using git
+    case System.cmd("git", ["ls-files", "--", "*.md"]) do
+      {output, 0} ->
+        output
+        |> String.trim()
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> Enum.reject(fn file ->
+          # Exclude certain directories
+          String.contains?(file, "_build/") or
+            String.contains?(file, "deps/") or
+            String.contains?(file, "node_modules/")
+        end)
+        |> Enum.sort()
+      _ ->
+        # Fallback to filesystem scan if git fails
+        Path.wildcard("**/*.md")
+        |> Enum.reject(fn file ->
+          # Exclude certain directories
+          String.contains?(file, "_build/") or
+            String.contains?(file, "deps/") or
+            String.contains?(file, "node_modules/")
+        end)
+        |> Enum.sort()
+    end
   end
 
   defp find_compressible_sessions do
     # Find session files older than 24 hours for compression
     cutoff = DateTime.add(DateTime.utc_now(), -24, :hour)
 
-    Path.wildcard(".claude/session-context/*.md")
+    # Get session files using git ls-tree with fallback to filesystem
+    session_files = case System.cmd("git", ["ls-tree", "--name-only", "HEAD", ".claude/session-context/"]) do
+      {output, 0} ->
+        output
+        |> String.trim()
+        |> String.split("\n")
+        |> Enum.filter(&String.ends_with?(&1, ".md"))
+        |> Enum.reject(&(&1 == ""))
+      _ ->
+        # Fallback to filesystem scan if git fails
+        case File.ls(".claude/session-context/") do
+          {:ok, files} -> Enum.filter(files, &String.ends_with?(&1, ".md"))
+          _ -> []
+        end
+        |> Enum.map(&Path.join(".claude/session-context", &1))
+    end
+
+    session_files
     |> Enum.filter(fn file ->
       case File.stat(file) do
         {:ok, stat} ->

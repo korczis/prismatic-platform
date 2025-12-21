@@ -423,7 +423,7 @@ defmodule PrismaticWeb.McpLive do
         <h3 class="text-lg font-medium text-gray-900">Connected Instances</h3>
       </div>
       <div class="divide-y divide-gray-200">
-        <%= if Enum.empty?(@instances) do %>
+        <%= if @instances == [] do %>
           <div class="px-6 py-8 text-center text-gray-500">
             No instances connected
           </div>
@@ -651,7 +651,7 @@ defmodule PrismaticWeb.McpLive do
       </div>
 
       <div class="divide-y divide-gray-200 dark:divide-gray-700">
-        <%= if Enum.empty?(@task_queue) do %>
+        <%= if @task_queue == [] do %>
           <div class="px-6 py-12 text-center">
             <div class="text-4xl mb-3">📋</div>
             <p class="text-gray-500 dark:text-gray-400">No tasks in queue</p>
@@ -712,7 +712,7 @@ defmodule PrismaticWeb.McpLive do
       </div>
 
       <div class="p-6 max-h-96 overflow-y-auto space-y-4">
-        <%= if Enum.empty?(@coordination_messages) do %>
+        <%= if @coordination_messages == [] do %>
           <div class="text-center py-8">
             <div class="text-4xl mb-3">💬</div>
             <p class="text-gray-500 dark:text-gray-400">No coordination messages</p>
@@ -779,7 +779,7 @@ defmodule PrismaticWeb.McpLive do
       </div>
 
       <div class="p-6">
-        <%= if Enum.empty?(@artifacts) do %>
+        <%= if @artifacts == [] do %>
           <div class="text-center py-8">
             <div class="text-4xl mb-3">📦</div>
             <p class="text-gray-500 dark:text-gray-400">No artifacts yet</p>

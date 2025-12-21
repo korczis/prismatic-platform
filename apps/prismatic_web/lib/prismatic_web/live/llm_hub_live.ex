@@ -868,37 +868,44 @@ defmodule PrismaticWeb.LlmHubLive do
         )
       )
 
-    if Enum.empty?(turns) do
-      # No turns yet, return zero summary
-      summary = %{
-        total_cost: "0.00",
-        currency: "USD",
-        input_tokens: 0,
-        output_tokens: 0,
-        turns_count: 0,
-        avg_latency_ms: 0
-      }
+    case turns do
+      [] ->
+        # No turns yet, return zero summary
+        summary = %{
+          total_cost: "0.00",
+          currency: "USD",
+          input_tokens: 0,
+          output_tokens: 0,
+          turns_count: 0,
+          avg_latency_ms: 0
+        }
 
-      assign(socket, :cost_summary, summary)
-    else
-      # Calculate actual metrics
-      total_input = Enum.sum(Enum.map(turns, &(&1.input_tokens || 0)))
-      total_output = Enum.sum(Enum.map(turns, &(&1.output_tokens || 0)))
-      total_cost = Enum.sum(Enum.map(turns, &Decimal.to_float(&1.cost || Decimal.new(0))))
+        assign(socket, :cost_summary, summary)
 
-      latencies = turns |> Enum.map(&(&1.latency_ms || 0)) |> Enum.reject(&(&1 == 0))
-      avg_latency = if Enum.empty?(latencies), do: 0, else: div(Enum.sum(latencies), length(latencies))
+      [_ | _] ->
+        # Calculate actual metrics
+        total_input = Enum.sum(Enum.map(turns, &(&1.input_tokens || 0)))
+        total_output = Enum.sum(Enum.map(turns, &(&1.output_tokens || 0)))
+        total_cost = Enum.sum(Enum.map(turns, &Decimal.to_float(&1.cost || Decimal.new(0))))
 
-      summary = %{
-        total_cost: :erlang.float_to_binary(total_cost, decimals: 2),
-        currency: "USD",
-        input_tokens: total_input,
-        output_tokens: total_output,
-        turns_count: length(turns),
-        avg_latency_ms: avg_latency
-      }
+        latencies = turns |> Enum.map(&(&1.latency_ms || 0)) |> Enum.reject(&(&1 == 0))
 
-      assign(socket, :cost_summary, summary)
+        avg_latency =
+          case latencies do
+            [] -> 0
+            [_ | _] -> div(Enum.sum(latencies), length(latencies))
+          end
+
+        summary = %{
+          total_cost: :erlang.float_to_binary(total_cost, decimals: 2),
+          currency: "USD",
+          input_tokens: total_input,
+          output_tokens: total_output,
+          turns_count: length(turns),
+          avg_latency_ms: avg_latency
+        }
+
+        assign(socket, :cost_summary, summary)
     end
   rescue
     error ->
@@ -1219,7 +1226,7 @@ defmodule PrismaticWeb.LlmHubLive do
                 Societies
               </h3>
               <div class="space-y-1">
-                <%= if Enum.empty?(@societies) do %>
+                <%= if @societies == [] do %>
                   <div class="text-sm text-gray-500 dark:text-gray-400 italic py-2">
                     No societies found
                   </div>
@@ -1256,7 +1263,7 @@ defmodule PrismaticWeb.LlmHubLive do
                   Agents in {@current_society.name}
                 </h3>
                 <div class="space-y-1">
-                  <%= if Enum.empty?(@agents) do %>
+                  <%= if @agents == [] do %>
                     <div class="text-sm text-gray-500 dark:text-gray-400 italic py-2">
                       No agents in this society
                     </div>
@@ -1292,7 +1299,7 @@ defmodule PrismaticWeb.LlmHubLive do
                   Conversations
                 </h3>
                 <div class="space-y-1">
-                  <%= if Enum.empty?(@conversations) do %>
+                  <%= if @conversations == [] do %>
                     <div class="text-sm text-gray-500 dark:text-gray-400 italic py-2">
                       No conversations yet
                     </div>
@@ -1328,7 +1335,7 @@ defmodule PrismaticWeb.LlmHubLive do
           <%= if @current_conversation do %>
             <!-- Messages Area -->
             <div class="flex-1 overflow-y-auto p-6 space-y-4" id="messages-container">
-              <%= if Enum.empty?(@turns) do %>
+              <%= if @turns == [] do %>
                 <div class="flex items-center justify-center h-full">
                   <div class="text-center">
                     <.icon
@@ -1577,7 +1584,7 @@ defmodule PrismaticWeb.LlmHubLive do
             </div>
             
     <!-- Prompts Library -->
-            <%= if !Enum.empty?(@prompts) do %>
+            <%= if @prompts != [] do %>
               <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
                 <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
                   Quick Prompts

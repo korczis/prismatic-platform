@@ -421,11 +421,11 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     new_state = %{state | metrics: new_metrics, last_health_check: DateTime.utc_now()}
 
     # Handle issues based on autonomous mode
-    if not Enum.empty?(issues) and state.autonomous_mode and
+    if issues != [] and state.autonomous_mode and
          state.circuit_breaker_state == :closed do
       handle_autonomous_healing(issues, new_state)
     else
-      if not Enum.empty?(issues) do
+      if issues != [] do
         # Emit alert for non-autonomous mode
         fire_hooks(:issue_detected, issues, state)
         Blackboard.put("seadf", "level3:pending_issues", issues)
@@ -596,19 +596,23 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
   end
 
   defp calculate_healing_frequency(healings) do
-    if Enum.empty?(healings) do
-      0.0
-    else
-      length(healings) / max(10.0, length(healings))
+    case healings do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        length(healings) / max(10.0, length(healings))
     end
   end
 
   defp calculate_failure_rate(healings) do
-    if Enum.empty?(healings) do
-      0.0
-    else
-      failures = Enum.count(healings, fn h -> h.status == :failed end)
-      failures / length(healings)
+    case healings do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        failures = Enum.count(healings, fn h -> h.status == :failed end)
+        failures / length(healings)
     end
   end
 
@@ -625,7 +629,7 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
         Map.get(p, :probability, 0) > 0.7
       end)
 
-    if not Enum.empty?(high_probability_predictions) and state.autonomous_mode do
+    if high_probability_predictions != [] and state.autonomous_mode do
       Logger.info(
         "[Level3SelfHealing] Triggering predictive healing for #{length(high_probability_predictions)} predictions"
       )
@@ -941,7 +945,7 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     type_success_rates =
       Enum.map(by_type, fn {type, instances} ->
         successes = Enum.count(instances, fn i -> i.status == :success end)
-        rate = if Enum.empty?(instances), do: 0.0, else: successes / length(instances)
+        rate = if instances == [], do: 0.0, else: successes / length(instances)
         {type, rate}
       end)
       |> Enum.into(%{})
@@ -981,11 +985,13 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
   end
 
   defp calculate_healing_effectiveness(history) do
-    if Enum.empty?(history) do
-      1.0
-    else
-      successful = Enum.count(history, fn h -> h.status == :success end)
-      successful / length(history)
+    case history do
+      [] ->
+        1.0
+
+      [_ | _] ->
+        successful = Enum.count(history, fn h -> h.status == :success end)
+        successful / length(history)
     end
   end
 
@@ -1001,7 +1007,7 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
     # Filter to critical/high severity issues
     critical_issues = Enum.filter(issues, fn i -> i.severity in [:critical, :high] end)
 
-    if not Enum.empty?(critical_issues) do
+    if critical_issues != [] do
       case execute_healing_cascade(state) do
         {:ok, _result, new_state} -> new_state
         {:error, _reason} -> state

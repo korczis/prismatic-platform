@@ -568,7 +568,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
   @spec has_email?(map()) :: boolean()
   defp has_email?(visitor_data) do
     email = Map.get(visitor_data, :email) || get_in(visitor_data, [:enrichment_data, :email])
-    email != nil and is_binary(email) and String.length(email) > 0
+    email != nil and is_binary(email) and email != ""
   end
 
   @spec calculate_data_age(map()) :: non_neg_integer()
@@ -637,20 +637,22 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
   defp extract_role_cluster(visitor_data) do
     role_hypotheses = Map.get(visitor_data, :role_hypotheses, [])
 
-    if length(role_hypotheses) > 0 do
-      # Group by role category
-      categories =
-        role_hypotheses
-        |> Enum.map(&categorize_role/1)
-        |> Enum.frequencies()
+    case role_hypotheses do
+      [_ | _] ->
+        # Group by role category
+        categories =
+          role_hypotheses
+          |> Enum.map(&categorize_role/1)
+          |> Enum.frequencies()
 
-      # Return most common category
-      case Enum.max_by(categories, fn {_cat, count} -> count end, fn -> nil end) do
-        {category, _count} -> category
-        nil -> nil
-      end
-    else
-      nil
+        # Return most common category
+        case Enum.max_by(categories, fn {_cat, count} -> count end, fn -> nil end) do
+          {category, _count} -> category
+          nil -> nil
+        end
+
+      _ ->
+        nil
     end
   end
 
@@ -680,18 +682,20 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
   defp extract_candidate_roles(visitor_data) do
     role_hypotheses = Map.get(visitor_data, :role_hypotheses, [])
 
-    if length(role_hypotheses) > 0 do
-      role_hypotheses
-      |> Enum.sort_by(& &1.confidence, :desc)
-      |> Enum.take(3)
-      |> Enum.map(fn hypothesis ->
-        %{
-          role: Map.get(hypothesis, :role),
-          heuristic_score: Map.get(hypothesis, :confidence)
-        }
-      end)
-    else
-      nil
+    case role_hypotheses do
+      [_ | _] ->
+        role_hypotheses
+        |> Enum.sort_by(& &1.confidence, :desc)
+        |> Enum.take(3)
+        |> Enum.map(fn hypothesis ->
+          %{
+            role: Map.get(hypothesis, :role),
+            heuristic_score: Map.get(hypothesis, :confidence)
+          }
+        end)
+
+      _ ->
+        nil
     end
   end
 

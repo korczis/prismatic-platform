@@ -265,7 +265,7 @@ defmodule Prismatic.Mycelium.Living.Introspection do
       performance_snapshot = %{
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         memory: introspection.memory_state,
-        process_count: introspection.process_info[:process_count],
+        process_count: Map.get(introspection.process_info, :process_count, 0),
         cognitive_load: calculate_cognitive_load(state)
       }
 
@@ -412,12 +412,14 @@ defmodule Prismatic.Mycelium.Living.Introspection do
   end
 
   defp calculate_reasoning_consistency(patterns) do
-    if Enum.empty?(patterns) do
-      0.5
-    else
-      # Calculate consistency based on pattern stability
-      strengths = Enum.map(patterns, fn p -> Map.get(p, :strength, 0.5) end)
-      Enum.sum(strengths) / length(strengths)
+    case patterns do
+      [] ->
+        0.5
+
+      [_ | _] ->
+        # Calculate consistency based on pattern stability
+        strengths = Enum.map(patterns, fn p -> Map.get(p, :strength, 0.5) end)
+        Enum.sum(strengths) / length(strengths)
     end
   end
 
@@ -447,21 +449,23 @@ defmodule Prismatic.Mycelium.Living.Introspection do
   end
 
   defp summarize_decision_history(history) do
-    if Enum.empty?(history) do
-      %{total: 0, by_type: %{}, success_rate: 0.0}
-    else
-      by_type =
-        history
-        |> Enum.group_by(& &1.type)
-        |> Enum.map(fn {type, items} -> {type, length(items)} end)
-        |> Map.new()
+    case history do
+      [] ->
+        %{total: 0, by_type: %{}, success_rate: 0.0}
 
-      success_count = Enum.count(history, & &1.success)
+      [_ | _] ->
+        by_type =
+          history
+          |> Enum.group_by(& &1.type)
+          |> Enum.map(fn {type, items} -> {type, length(items)} end)
+          |> Map.new()
 
-      %{
-        total: length(history),
-        by_type: by_type,
-        success_rate: success_count / length(history),
+        success_count = Enum.count(history, & &1.success)
+
+        %{
+          total: length(history),
+          by_type: by_type,
+          success_rate: success_count / length(history),
         recent: Enum.take(history, 5)
       }
     end
@@ -497,20 +501,32 @@ defmodule Prismatic.Mycelium.Living.Introspection do
       recent = Enum.take(history, 5)
       older = Enum.drop(history, 5) |> Enum.take(5)
 
-      if !Enum.empty?(older) do
-        recent_avg = Enum.sum(Enum.map(recent, & &1.memory[:total])) / length(recent)
-        older_avg = Enum.sum(Enum.map(older, & &1.memory[:total])) / length(older)
+      case older do
+        [] ->
+          :insufficient_data
 
-        cond do
-          recent_avg > older_avg * 1.2 -> :increasing
-          recent_avg < older_avg * 0.8 -> :decreasing
-          true -> :stable
-        end
-      else
-        :insufficient_data
+        [_ | _] ->
+          recent_avg = Enum.sum(Enum.map(recent, &get_memory_total/1)) / length(recent)
+          older_avg = Enum.sum(Enum.map(older, &get_memory_total/1)) / length(older)
+
+          cond do
+            recent_avg > older_avg * 1.2 -> :increasing
+            recent_avg < older_avg * 0.8 -> :decreasing
+            true -> :stable
+          end
       end
     else
       :insufficient_data
+    end
+  end
+
+  defp get_memory_total(snapshot) do
+    case Map.fetch(snapshot, :memory) do
+      {:ok, memory} when is_map(memory) ->
+        Map.get(memory, :total, 0)
+
+      _ ->
+        0
     end
   end
 
@@ -735,21 +751,23 @@ defmodule Prismatic.Mycelium.Living.Introspection do
   # === Private Functions - Decision Analysis ===
 
   defp analyze_decision_patterns(history) do
-    if Enum.empty?(history) do
-      %{
-        patterns: [],
-        trends: :insufficient_data,
-        recommendations: ["Collect more decisions for pattern analysis"]
-      }
-    else
-      patterns =
-        history
-        |> Enum.group_by(& &1.type)
-        |> Enum.map(fn {type, decisions} ->
-          success_rate = Enum.count(decisions, & &1.success) / length(decisions)
+    case history do
+      [] ->
+        %{
+          patterns: [],
+          trends: :insufficient_data,
+          recommendations: ["Collect more decisions for pattern analysis"]
+        }
 
-          %{
-            type: type,
+      [_ | _] ->
+        patterns =
+          history
+          |> Enum.group_by(& &1.type)
+          |> Enum.map(fn {type, decisions} ->
+            success_rate = Enum.count(decisions, & &1.success) / length(decisions)
+
+            %{
+              type: type,
             count: length(decisions),
             success_rate: Float.round(success_rate, 3),
             strength: min(1.0, length(decisions) / 50)

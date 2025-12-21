@@ -302,13 +302,15 @@ defmodule PrismaticClaude.ReloadValidator do
 
     failed = Enum.filter(checks, fn {_name, result} -> not result end)
 
-    if Enum.empty?(failed) do
-      create_check_result("Resource Availability", :passed, :info,
-        "All required resources available", %{checks_passed: length(checks)})
-    else
-      missing = Enum.map(failed, fn {name, _} -> name end)
-      create_check_result("Resource Availability", :failed, :error,
-        "Missing resources: #{Enum.join(missing, ", ")}", %{missing: missing})
+    case failed do
+      [] ->
+        create_check_result("Resource Availability", :passed, :info,
+          "All required resources available", %{checks_passed: length(checks)})
+
+      [_ | _] ->
+        missing = Enum.map(failed, fn {name, _} -> name end)
+        create_check_result("Resource Availability", :failed, :error,
+          "Missing resources: #{Enum.join(missing, ", ")}", %{missing: missing})
     end
   end
 
@@ -319,12 +321,14 @@ defmodule PrismaticClaude.ReloadValidator do
       not Code.ensure_loaded?(module)
     end)
 
-    if Enum.empty?(missing) do
-      create_check_result("Dependencies", :passed, :info,
-        "All required modules available", %{modules_checked: length(required_modules)})
-    else
-      create_check_result("Dependencies", :failed, :error,
-        "Missing modules: #{Enum.join(missing, ", ")}", %{missing: missing})
+    case missing do
+      [] ->
+        create_check_result("Dependencies", :passed, :info,
+          "All required modules available", %{modules_checked: length(required_modules)})
+
+      [_ | _] ->
+        create_check_result("Dependencies", :failed, :error,
+          "Missing modules: #{Enum.join(missing, ", ")}", %{missing: missing})
     end
   end
 
@@ -366,12 +370,14 @@ defmodule PrismaticClaude.ReloadValidator do
       end
     end)
 
-    if Enum.empty?(permission_issues) do
-      create_check_result("Permissions", :passed, :info,
-        "All permission checks passed", nil)
-    else
-      create_check_result("Permissions", :warning, :warning,
-        "Permission issues with: #{Enum.join(permission_issues, ", ")}", nil)
+    case permission_issues do
+      [] ->
+        create_check_result("Permissions", :passed, :info,
+          "All permission checks passed", nil)
+
+      [_ | _] ->
+        create_check_result("Permissions", :warning, :warning,
+          "Permission issues with: #{Enum.join(permission_issues, ", ")}", nil)
     end
   end
 
@@ -388,13 +394,15 @@ defmodule PrismaticClaude.ReloadValidator do
       end
     end)
 
-    if Enum.empty?(unhealthy) do
-      create_check_result("Process Health", :passed, :info,
-        "All critical processes running", nil)
-    else
-      unhealthy_names = Enum.map(unhealthy, fn {_module, name} -> name end)
-      create_check_result("Process Health", :warning, :warning,
-        "Unhealthy processes: #{Enum.join(unhealthy_names, ", ")}", nil)
+    case unhealthy do
+      [] ->
+        create_check_result("Process Health", :passed, :info,
+          "All critical processes running", nil)
+
+      [_ | _] ->
+        unhealthy_names = Enum.map(unhealthy, fn {_module, name} -> name end)
+        create_check_result("Process Health", :warning, :warning,
+          "Unhealthy processes: #{Enum.join(unhealthy_names, ", ")}", nil)
     end
   end
 

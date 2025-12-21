@@ -302,7 +302,7 @@ defmodule PrismaticMonteCarlo.Pipeline.Processor do
         transform
 
       # List of transforms to compose
-      is_list(transforms) and length(transforms) > 0 ->
+      is_list(transforms) and transforms != [] ->
         fn sample ->
           Enum.reduce(transforms, sample, fn t, acc -> t.(acc) end)
         end

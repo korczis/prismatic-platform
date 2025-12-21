@@ -716,10 +716,10 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzer do
     first_half = Enum.take(values, div(length(values), 2))
     second_half = Enum.drop(values, div(length(values), 2))
 
-    first_avg = if Enum.empty?(first_half), do: 0, else: Enum.sum(first_half) / length(first_half)
+    first_avg = if first_half == [], do: 0, else: Enum.sum(first_half) / length(first_half)
 
     second_avg =
-      if Enum.empty?(second_half), do: 0, else: Enum.sum(second_half) / length(second_half)
+      if second_half == [], do: 0, else: Enum.sum(second_half) / length(second_half)
 
     change = if first_avg != 0, do: (second_avg - first_avg) / first_avg * 100, else: 0
 
@@ -868,7 +868,7 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzer do
       "Continue monitoring system performance"
     ]
 
-    if Enum.empty?(bottlenecks) do
+    if bottlenecks == [] do
       base_suggestions
     else
       # Generate specific suggestions based on bottleneck types
@@ -999,8 +999,8 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzer do
     first_half = Enum.take(values, div(length(values), 2))
     second_half = Enum.drop(values, div(length(values), 2))
 
-    avg_first = if Enum.empty?(first_half), do: 0, else: Enum.sum(first_half) / length(first_half)
-    avg_second = if Enum.empty?(second_half), do: 0, else: Enum.sum(second_half) / length(second_half)
+    avg_first = if first_half == [], do: 0, else: Enum.sum(first_half) / length(first_half)
+    avg_second = if second_half == [], do: 0, else: Enum.sum(second_half) / length(second_half)
 
     change = avg_second - avg_first
     change_pct = if avg_first > 0, do: change / avg_first * 100, else: 0

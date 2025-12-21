@@ -93,7 +93,7 @@ defmodule RouteTestingSupreme.Verification do
                      Path.wildcard("test/integration/api/*_integration_test.exs") ++
                      Path.wildcard("test/ui/pages/*_ui_test.exs")
 
-    if length(generated_files) > 0 do
+    if generated_files != [] do
       # Run generated tests specifically
       files_arg = Enum.join(generated_files, " ")
       {output, exit_code} = System.cmd("mix", ["test"] ++ generated_files, stderr_to_stdout: true)
@@ -164,7 +164,7 @@ defmodule RouteTestingSupreme.Verification do
 
     critical_routes = get_critical_routes()
     critical_tested = count_critical_tested_routes(critical_routes)
-    critical_coverage = if length(critical_routes) > 0 do
+    critical_coverage = if critical_routes != [] do
       critical_tested / length(critical_routes) * 100
     else
       100
@@ -217,7 +217,7 @@ defmodule RouteTestingSupreme.Verification do
     Logger.info("🛡️ Verifying security tests...")
 
     security_tests = Path.wildcard("test/**/*security*.exs")
-    security_results = if length(security_tests) > 0 do
+    security_results = if security_tests != [] do
       run_test_category("test/security")
     else
       %{passed: 0, failed: 0, status: :no_security_tests}
@@ -245,7 +245,7 @@ defmodule RouteTestingSupreme.Verification do
     Logger.info("⚡ Verifying performance tests...")
 
     performance_tests = Path.wildcard("test/**/*performance*.exs")
-    performance_results = if length(performance_tests) > 0 do
+    performance_results = if performance_tests != [] do
       run_test_category("test/performance")
     else
       %{passed: 0, failed: 0, status: :no_performance_tests}

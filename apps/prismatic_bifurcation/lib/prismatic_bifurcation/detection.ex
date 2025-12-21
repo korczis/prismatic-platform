@@ -544,7 +544,7 @@ defmodule PrismaticBifurcation.Detection do
   end
 
   @spec validate_detector_list([struct()]) :: :ok | {:error, term()}
-  defp validate_detector_list(detectors) when is_list(detectors) and match?([_ | _], detectors) do
+  defp validate_detector_list([_ | _] = detectors) do
     invalid_detectors = Enum.reject(detectors, fn detector ->
       is_struct(detector) and function_exported?(detector.__struct__, :detect, 3)
     end)

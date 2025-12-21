@@ -167,16 +167,18 @@ defmodule Prismatic.Scoring do
   def latency_analysis(%{steps: steps} = _timeline) do
     latencies = calculate_step_latencies(steps)
 
-    if Enum.empty?(latencies) do
-      %{p50: 0, p95: 0, p99: 0}
-    else
-      sorted = Enum.sort(latencies)
+    case latencies do
+      [] ->
+        %{p50: 0, p95: 0, p99: 0}
 
-      %{
-        p50: percentile(sorted, 50),
-        p95: percentile(sorted, 95),
-        p99: percentile(sorted, 99)
-      }
+      [_ | _] ->
+        sorted = Enum.sort(latencies)
+
+        %{
+          p50: percentile(sorted, 50),
+          p95: percentile(sorted, 95),
+          p99: percentile(sorted, 99)
+        }
     end
   end
 

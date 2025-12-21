@@ -280,7 +280,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
             </button>
           <% end %>
 
-          <%= if Enum.empty?(@societies) do %>
+          <%= if @societies == [] do %>
             <div class="py-8 text-center">
               <.icon name="hero-folder-open" class="mx-auto w-12 h-12 text-gray-400" />
               <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
     ~H"""
     <div class={["bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700", @class]}>
       <div class="p-4 space-y-1">
-        <%= if Enum.empty?(@channels) do %>
+        <%= if @channels == [] do %>
           <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
             No channels available
           </p>
@@ -831,7 +831,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
         {@cta_label}
       </button>
 
-      <%= if !Enum.empty?(@recent_topics) do %>
+      <%= if @recent_topics != [] do %>
         <div class="mt-8 w-full max-w-md">
           <h4 class="mb-3 text-sm font-semibold text-gray-700 dark:text-gray-300">
             Recent activity

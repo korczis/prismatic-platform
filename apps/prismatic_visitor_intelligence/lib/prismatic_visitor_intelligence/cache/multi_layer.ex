@@ -118,9 +118,11 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
     # Find missing keys
     missing_keys = keys -- Map.keys(ets_results)
 
-    if Enum.empty?(missing_keys) do
-      {:ok, ets_results}
-    else
+    case missing_keys do
+      [] ->
+        {:ok, ets_results}
+
+      [_ | _] ->
       # Try Redis for missing keys
       case get_many_from_redis(missing_keys) do
         {:ok, redis_results} ->
@@ -451,13 +453,15 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
       end
     end)
 
-    if Enum.empty?(commands) do
-      :ok
-    else
-      case Redix.pipeline(:multilayer_redis, commands) do
-        {:ok, _} -> :ok
-        _ -> :ok  # Graceful degradation
-      end
+    case commands do
+      [] ->
+        :ok
+
+      [_ | _] ->
+        case Redix.pipeline(:multilayer_redis, commands) do
+          {:ok, _} -> :ok
+          _ -> :ok  # Graceful degradation
+        end
     end
   rescue
     _ -> :ok

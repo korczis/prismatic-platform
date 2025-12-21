@@ -174,7 +174,7 @@ defmodule Mix.Tasks.Test.Hopax do
     alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
 
     case CommercialRegister.get_beneficial_owners(@hopax_ico) do
-      {:ok, owners} when match?([_ | _], owners) ->
+      {:ok, [_ | _] = owners} ->
         IO.puts("✓ (#{length(owners)} owners)")
         :ok
 

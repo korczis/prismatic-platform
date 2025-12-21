@@ -176,73 +176,79 @@ defmodule PrismaticCompliance.Reporting.ReportGenerator do
   defp recommendations_section(assessment) do
     recommendations = Assessment.all_recommendations(assessment)
 
-    if Enum.empty?(recommendations) do
-      """
-      ## Recommendations
+    case recommendations do
+      [] ->
+        """
+        ## Recommendations
 
-      No recommendations - all requirements are compliant.
-      """
-    else
-      rec_list =
-        recommendations
-        |> Enum.with_index(1)
-        |> Enum.map(fn {rec, idx} -> "#{idx}. #{rec}" end)
-        |> Enum.join("\n")
+        No recommendations - all requirements are compliant.
+        """
 
-      """
-      ## Recommendations
+      [_ | _] ->
+        rec_list =
+          recommendations
+          |> Enum.with_index(1)
+          |> Enum.map(fn {rec, idx} -> "#{idx}. #{rec}" end)
+          |> Enum.join("\n")
 
-      #{rec_list}
-      """
+        """
+        ## Recommendations
+
+        #{rec_list}
+        """
     end
   end
 
   defp gaps_section(assessment) do
     gaps = Assessment.all_gaps(assessment)
 
-    if Enum.empty?(gaps) do
-      """
-      ## Identified Gaps
+    case gaps do
+      [] ->
+        """
+        ## Identified Gaps
 
-      No gaps identified - all requirements have sufficient evidence.
-      """
-    else
-      gap_list =
-        gaps
-        |> Enum.map(&"- #{&1}")
-        |> Enum.join("\n")
+        No gaps identified - all requirements have sufficient evidence.
+        """
 
-      """
-      ## Identified Gaps
+      [_ | _] ->
+        gap_list =
+          gaps
+          |> Enum.map(&"- #{&1}")
+          |> Enum.join("\n")
 
-      #{gap_list}
-      """
+        """
+        ## Identified Gaps
+
+        #{gap_list}
+        """
     end
   end
 
   defp evidence_section(assessment) do
     evidence = assessment.evidence
 
-    if Enum.empty?(evidence) do
-      """
-      ## Supporting Evidence
+    case evidence do
+      [] ->
+        """
+        ## Supporting Evidence
 
-      No evidence collected for this assessment.
-      """
-    else
-      evidence_list =
-        evidence
-        |> Enum.take(20)
-        |> Enum.map(&format_evidence/1)
-        |> Enum.join("\n")
+        No evidence collected for this assessment.
+        """
 
-      """
-      ## Supporting Evidence
+      [_ | _] ->
+        evidence_list =
+          evidence
+          |> Enum.take(20)
+          |> Enum.map(&format_evidence/1)
+          |> Enum.join("\n")
 
-      #{evidence_list}
+        """
+        ## Supporting Evidence
 
-      #{if length(evidence) > 20, do: "_...and #{length(evidence) - 20} more evidence items_", else: ""}
-      """
+        #{evidence_list}
+
+        #{if length(evidence) > 20, do: "_...and #{length(evidence) - 20} more evidence items_", else: ""}
+        """
     end
   end
 

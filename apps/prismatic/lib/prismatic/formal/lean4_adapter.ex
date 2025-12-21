@@ -450,7 +450,7 @@ defmodule Prismatic.Formal.Lean4Adapter do
       imported_modules: imports,
       last_modified: last_modified,
       content_lines: length(lines),
-      content_size: String.length(content) > 0
+      content_size: content != ""
     }
   end
 
@@ -606,11 +606,11 @@ defmodule Prismatic.Formal.Lean4Adapter do
 
         # Check ID is non-empty
         id_value = Map.get(entity, :id, Map.get(entity, "id"))
-        id_valid = is_binary(id_value) and String.length(id_value) > 0
+        id_valid = is_binary(id_value) and id_value != ""
 
         # Check name is non-empty
         name_value = Map.get(entity, :name, Map.get(entity, "name"))
-        name_valid = is_binary(name_value) and String.length(name_value) > 0
+        name_valid = is_binary(name_value) and name_value != ""
 
         has_id and has_name and id_valid and name_valid
       end)

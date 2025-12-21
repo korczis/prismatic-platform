@@ -867,7 +867,8 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
     risks = []
 
     # Data quality risks
-    risks = if Map.get(candidate, :contact_data, %{}) == nil or map_size(Map.get(candidate, :contact_data, %{})) == 0 do
+    contact_data = Map.get(candidate, :contact_data, %{})
+    risks = if contact_data == nil or contact_data == %{} do
       [:missing_contact_data | risks]
     else
       risks
@@ -1033,7 +1034,7 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
 
     ## Risk Assessment
 
-    #{if length(result.risk_indicators) > 0 do
+    #{if result.risk_indicators != [] do
       "**Identified Risks:**\n" <>
       (result.risk_indicators |> Enum.map(fn risk -> "- #{risk |> to_string() |> String.replace("_", " ") |> String.upcase()}" end) |> Enum.join("\n"))
     else

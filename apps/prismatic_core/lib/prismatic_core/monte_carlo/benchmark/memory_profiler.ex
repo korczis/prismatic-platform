@@ -510,14 +510,14 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
       sample_count: length(samples),
       min_memory_bytes: Enum.min(memory_values, fn -> 0 end),
       max_memory_bytes: Enum.max(memory_values, fn -> 0 end),
-      avg_memory_bytes: if(not Enum.empty?(memory_values), do: Enum.sum(memory_values) / length(memory_values), else: 0),
+      avg_memory_bytes: if(memory_values != [], do: Enum.sum(memory_values) / length(memory_values), else: 0),
       trend: calculate_trend(samples),
       samples: samples
     }
   end
 
   defp calculate_current_stats(samples) do
-    if Enum.empty?(samples) do
+    if samples == [] do
       %{sample_count: 0}
     else
       memory_values = Enum.map(samples, & &1.total)

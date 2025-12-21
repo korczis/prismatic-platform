@@ -301,7 +301,7 @@ defmodule Prismatic.Blackboard.Frame do
   @spec valid?(t()) :: boolean()
   def valid?(%__MODULE__{} = frame) do
     is_binary(frame.id) and
-      String.length(frame.id) > 0 and
+      frame.id != "" and
       frame.type in @valid_frame_types and
       frame.level in @valid_frame_levels and
       is_map(frame.slots) and

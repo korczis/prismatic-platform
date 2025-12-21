@@ -758,7 +758,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   # Calculate weighted health score for a priority group
   defp calculate_priority_score(results, weight) when is_list(results) and is_number(weight) do
-    if Enum.empty?(results) do
+    if results == [] do
       0.0
     else
       # Score calculation: ok = 100%, warning = 60%, error = 0%
@@ -1009,10 +1009,9 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
         recommendations
       end
 
-    if Enum.empty?(recommendations) do
-      ["System operating normally", "Continue monitoring"]
-    else
-      recommendations
+    case recommendations do
+      [] -> ["System operating normally", "Continue monitoring"]
+      [_ | _] -> recommendations
     end
   end
 
@@ -1033,7 +1032,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   # Calculate availability percentage
   defp calculate_availability_percentage(incident_history, uptime_seconds) do
-    if Enum.empty?(incident_history) do
+    if incident_history == [] do
       100.0
     else
       # Simple calculation: assume each incident caused 5 minutes downtime
@@ -1398,7 +1397,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
         not Map.has_key?(result, field)
       end)
 
-    if Enum.empty?(missing_fields) do
+    if missing_fields == [] do
       # Validate field types
       cond do
         result.status not in [:success, :partial, :failed] ->
@@ -2353,22 +2352,24 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
         check.status == :critical
       end)
 
-    if Enum.empty?(critical_checks) do
-      state
-    else
-      incidents =
-        Enum.map(critical_checks, fn check ->
-          %{
-            type: :health_check_failure,
-            component: check.name,
-            severity: :critical,
-            message: check.message,
-            timestamp: check.timestamp
-          }
-        end)
+    case critical_checks do
+      [] ->
+        state
 
-      incident_history = incidents ++ Enum.take(state.incident_history, 999)
-      %{state | incident_history: incident_history}
+      [_ | _] ->
+        incidents =
+          Enum.map(critical_checks, fn check ->
+            %{
+              type: :health_check_failure,
+              component: check.name,
+              severity: :critical,
+              message: check.message,
+              timestamp: check.timestamp
+            }
+          end)
+
+        incident_history = incidents ++ Enum.take(state.incident_history, 999)
+        %{state | incident_history: incident_history}
     end
   end
 

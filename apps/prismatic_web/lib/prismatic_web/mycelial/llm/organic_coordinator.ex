@@ -1144,7 +1144,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
   defp vitality_to_status(_vitality), do: :dying
 
   defp calculate_network_health_score(nodes) do
-    if map_size(nodes) == 0 do
+    if nodes == %{} do
       0.0
     else
       total_vitality =

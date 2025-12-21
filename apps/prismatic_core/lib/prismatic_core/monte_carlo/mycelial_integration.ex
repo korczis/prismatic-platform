@@ -183,7 +183,7 @@ defmodule PrismaticCore.MonteCarlo.MycelialIntegration do
 
     end_time = System.monotonic_time(:millisecond)
 
-    if Enum.empty?(node_results) do
+    if node_results == [] do
       {:error, :all_nodes_failed}
     else
       # Aggregate results
@@ -386,7 +386,7 @@ defmodule PrismaticCore.MonteCarlo.MycelialIntegration do
 
     # Combine all samples for percentiles
     all_samples = Enum.flat_map(node_results, &Map.get(&1, :samples, []))
-    combined_stats = if Enum.empty?(all_samples), do: MonteCarlo.compute_statistics([0]), else: MonteCarlo.compute_statistics(all_samples)
+    combined_stats = if all_samples == [], do: MonteCarlo.compute_statistics([0]), else: MonteCarlo.compute_statistics(all_samples)
 
     %{combined_stats |
       mean: Float.round(weighted_mean, 6),

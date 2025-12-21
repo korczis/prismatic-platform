@@ -369,12 +369,14 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
 
     # Apply requested enrichments
     enriched_results =
-      if Enum.empty?(include) do
-        results.entries
-      else
-        Enum.map(results.entries, fn result ->
-          apply_includes(result, include)
-        end)
+      case include do
+        [] ->
+          results.entries
+
+        [_ | _] ->
+          Enum.map(results.entries, fn result ->
+            apply_includes(result, include)
+          end)
       end
 
     conn
@@ -898,10 +900,12 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
       |> Enum.map(&Map.get(&1, field))
       |> Enum.reject(&is_nil/1)
 
-    if Enum.empty?(scores) do
-      nil
-    else
-      Enum.sum(scores) / length(scores)
+    case scores do
+      [] ->
+        nil
+
+      [_ | _] ->
+        Enum.sum(scores) / length(scores)
     end
   end
 

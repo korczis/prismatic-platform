@@ -646,7 +646,7 @@ defmodule Prismatic.MCP.ClaudeClient do
         warnings = scan_for_warnings()
 
         %{
-          "status" => if(length(vulnerabilities) == 0, do: "clean", else: "issues_found"),
+          "status" => if(vulnerabilities == [], do: "clean", else: "issues_found"),
           "vulnerabilities" => vulnerabilities,
           "warnings" => warnings,
           "scan_tools" => ["sobelow", "credo_security"],

@@ -872,7 +872,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
   end
 
   defp score_page_patterns(page_indicators, visited_pages) do
-    if length(visited_pages) == 0 do
+    if visited_pages == [] do
       0.0
     else
       page_indicators
@@ -919,12 +919,8 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
         scores
     end
 
-    # Average the scores
-    if length(scores) > 0 do
-      Enum.sum(scores) / length(scores)
-    else
-      0.5
-    end
+    # Average the scores (scores is always non-empty after the above logic)
+    Enum.sum(scores) / length(scores)
   end
 
   defp score_intent_alignment(intent_config, intent_features) do
@@ -1440,7 +1436,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       |> Enum.chunk_every(3, 1, :discard)
       |> Enum.map(&Enum.frequencies/1)
 
-    if length(sections) > 0 do
+    if sections != [] do
       "Multi-section exploration"
     else
       "Limited exploration"

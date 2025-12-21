@@ -71,7 +71,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
             Selected Agents ({length(@selected_agents)})
           </label>
           <div class="border border-gray-300 dark:border-gray-600 rounded-lg p-3 max-h-40 overflow-y-auto bg-gray-50 dark:bg-gray-700">
-            <%= if Enum.empty?(@selected_agents) do %>
+            <%= if @selected_agents == [] do %>
               <p class="text-sm text-gray-500 dark:text-gray-400 italic">No agents selected</p>
             <% else %>
               <div class="flex flex-wrap gap-2">
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
         <% end %>
         
     <!-- DIFF Queue Preview -->
-        <%= if not Enum.empty?(@diff_queue) do %>
+        <%= if @diff_queue != [] do %>
           <div>
             <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
               Pending DIFFs ({length(@diff_queue)})
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
             <% else %>
               <button
                 type="submit"
-                disabled={Enum.empty?(@selected_agents)}
+                disabled={@selected_agents == []}
                 class={"px-4 py-2 text-sm font-medium text-white rounded-lg focus:ring-4 focus:outline-none #{launch_button_class(@selected_agents)}"}
               >
                 Launch Society A/B

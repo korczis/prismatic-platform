@@ -385,10 +385,12 @@ defmodule PrismaticCore.MonteCarlo do
     # Handle map results by extracting numeric values
     numeric_samples = extract_numeric_samples(samples)
 
-    if Enum.empty?(numeric_samples) do
-      empty_statistics()
-    else
-      n = length(numeric_samples)
+    case numeric_samples do
+      [] ->
+        empty_statistics()
+
+      [_ | _] ->
+        n = length(numeric_samples)
       sorted = Enum.sort(numeric_samples)
 
       mean = Enum.sum(numeric_samples) / n
@@ -418,10 +420,12 @@ defmodule PrismaticCore.MonteCarlo do
   def histogram(samples, num_bins \\ 20) do
     numeric_samples = extract_numeric_samples(samples)
 
-    if Enum.empty?(numeric_samples) do
-      []
-    else
-      min_val = Enum.min(numeric_samples)
+    case numeric_samples do
+      [] ->
+        []
+
+      [_ | _] ->
+        min_val = Enum.min(numeric_samples)
       max_val = Enum.max(numeric_samples)
       range = max_val - min_val
       bin_width = if range == 0, do: 1, else: range / num_bins
@@ -471,10 +475,9 @@ defmodule PrismaticCore.MonteCarlo do
     var = value_at_risk(sorted, confidence_level)
     tail = Enum.filter(sorted, &(&1 <= var))
 
-    if Enum.empty?(tail) do
-      var
-    else
-      Enum.sum(tail) / length(tail)
+    case tail do
+      [] -> var
+      [_ | _] -> Enum.sum(tail) / length(tail)
     end
   end
 
@@ -557,7 +560,7 @@ defmodule PrismaticCore.MonteCarlo do
 
     # Compute current mean
     numeric = extract_numeric_samples(all_samples)
-    current_mean = if Enum.empty?(numeric), do: 0, else: Enum.sum(numeric) / length(numeric)
+    current_mean = if numeric == [], do: 0, else: Enum.sum(numeric) / length(numeric)
 
     # Check convergence
     if new_iterations >= min and prev_mean != nil do

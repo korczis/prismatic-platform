@@ -419,9 +419,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
     end
   end
 
-  defp calculate_statistics(metrics) when length(metrics) == 0, do: %{}
-
-  defp calculate_statistics(metrics) do
+  # Note: This is always called with a non-empty list (metric is prepended in update_aggregations)
+  defp calculate_statistics([_ | _] = metrics) do
     values = Enum.map(metrics, & &1.value)
     sorted_values = Enum.sort(values)
     count = length(values)

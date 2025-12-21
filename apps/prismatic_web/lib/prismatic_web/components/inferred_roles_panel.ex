@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
       </div>
 
       <div class="p-4">
-        <%= if Enum.empty?(@sorted_roles) do %>
+        <%= if @sorted_roles == [] do %>
           <div class="text-center py-8">
             <svg
               class="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-4"
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
       </div>
       
     <!-- Evidence Section -->
-      <%= if not Enum.empty?(@evidence) do %>
+      <%= if @evidence != [] do %>
         <div class="mb-3">
           <p class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
             Evidence:
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
       <% end %>
       
     <!-- Behavioral Indicators -->
-      <%= if not Enum.empty?(@indicators) do %>
+      <%= if @indicators != [] do %>
         <div>
           <p class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
             Behavioral Indicators:
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
   # Helper functions
 
   defp extract_and_sort_roles(nil), do: []
-  defp extract_and_sort_roles(%{} = inferred_roles) when map_size(inferred_roles) == 0, do: []
+  defp extract_and_sort_roles(%{} = inferred_roles) when inferred_roles == %{}, do: []
 
   defp extract_and_sort_roles(inferred_roles) do
     case inferred_roles do

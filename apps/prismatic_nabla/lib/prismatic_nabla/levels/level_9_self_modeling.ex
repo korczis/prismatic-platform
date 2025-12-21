@@ -374,8 +374,8 @@ defmodule PrismaticNabla.Levels.SelfModeling do
   defp calculate_narrative_coherence(past, present, future) do
     # Coherence based on connection between temporal components
     has_past = past.event_count > 0
-    has_present = not Enum.empty?(present.current_traits) or not Enum.empty?(present.active_goals)
-    has_future = not Enum.empty?(future.projected_goals)
+    has_present = present.current_traits != [] or present.active_goals != []
+    has_future = future.projected_goals != []
 
     base_score =
       cond do
@@ -448,7 +448,7 @@ defmodule PrismaticNabla.Levels.SelfModeling do
   end
 
   defp calculate_trait_stability(current, prior) do
-    if Enum.empty?(current) or Enum.empty?(prior) do
+    if current == [] or prior == [] do
       0.5
     else
       current_set = MapSet.new(Enum.map(current, & &1.trait))
@@ -462,7 +462,7 @@ defmodule PrismaticNabla.Levels.SelfModeling do
   end
 
   defp calculate_goal_stability(current, prior) do
-    if Enum.empty?(current) or Enum.empty?(prior) do
+    if current == [] or prior == [] do
       0.5
     else
       current_goals = MapSet.new(Enum.map(current, & &1.goal))
@@ -476,7 +476,7 @@ defmodule PrismaticNabla.Levels.SelfModeling do
   end
 
   defp calculate_value_stability(current, prior) do
-    if Enum.empty?(current) or Enum.empty?(prior) do
+    if current == [] or prior == [] do
       0.5
     else
       current_values = MapSet.new(Enum.map(current, & &1.value))
@@ -516,7 +516,7 @@ defmodule PrismaticNabla.Levels.SelfModeling do
     coherence_factor = coherence.score * 0.4
 
     completeness_factor =
-      if not Enum.empty?(identity_model.goals) and not Enum.empty?(identity_model.values) do
+      if identity_model.goals != [] and identity_model.values != [] do
         0.3
       else
         0.15

@@ -281,7 +281,7 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
 
     # Generate report
     report = %{
-      valid: Enum.empty?(all_violations),
+      valid: all_violations == [],
       violations: all_violations,
       statistics: %{
         artifacts_validated: length(artifacts),
@@ -511,19 +511,21 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
   # ===========================================================================
 
   defp validate_evidence_ids(evidence_ids, node_id, violations) when is_list(evidence_ids) do
-    if Enum.empty?(evidence_ids) do
-      [
-        make_violation(
-          "inv_evidence_provenance",
-          "EvidenceProvenance",
-          :critical,
-          "Hypothesis must reference at least one evidence node",
-          node_id
-        )
-        | violations
-      ]
-    else
-      violations
+    case evidence_ids do
+      [] ->
+        [
+          make_violation(
+            "inv_evidence_provenance",
+            "EvidenceProvenance",
+            :critical,
+            "Hypothesis must reference at least one evidence node",
+            node_id
+          )
+          | violations
+        ]
+
+      [_ | _] ->
+        violations
     end
   end
 
@@ -567,19 +569,21 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
 
   defp validate_counterfactual_conditions(conditions, node_id, violations)
        when is_list(conditions) do
-    if Enum.empty?(conditions) do
-      [
-        make_violation(
-          "inv_hypothesis_counterfactual",
-          "HypothesisCounterfactual",
-          :critical,
-          "Hypothesis must include at least one counterfactual condition",
-          node_id
-        )
-        | violations
-      ]
-    else
-      violations
+    case conditions do
+      [] ->
+        [
+          make_violation(
+            "inv_hypothesis_counterfactual",
+            "HypothesisCounterfactual",
+            :critical,
+            "Hypothesis must include at least one counterfactual condition",
+            node_id
+          )
+          | violations
+        ]
+
+      [_ | _] ->
+        violations
     end
   end
 
@@ -598,19 +602,21 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
 
   defp validate_counterfactual_scenarios(scenarios, node_id, violations)
        when is_list(scenarios) do
-    if Enum.empty?(scenarios) do
-      [
-        make_violation(
-          "inv_hypothesis_counterfactual",
-          "HypothesisCounterfactual",
-          :warning,
-          "Reputation hypothesis should include alternative scenarios",
-          node_id
-        )
-        | violations
-      ]
-    else
-      violations
+    case scenarios do
+      [] ->
+        [
+          make_violation(
+            "inv_hypothesis_counterfactual",
+            "HypothesisCounterfactual",
+            :warning,
+            "Reputation hypothesis should include alternative scenarios",
+            node_id
+          )
+          | violations
+        ]
+
+      [_ | _] ->
+        violations
     end
   end
 
@@ -629,19 +635,21 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
 
   defp validate_alternative_interpretations(interpretations, node_id, violations)
        when is_list(interpretations) do
-    if Enum.empty?(interpretations) do
-      [
-        make_violation(
-          "inv_alternative_interpretations",
-          "AlternativeInterpretations",
-          :warning,
-          "Role hypothesis should include alternative interpretations",
-          node_id
-        )
-        | violations
-      ]
-    else
-      violations
+    case interpretations do
+      [] ->
+        [
+          make_violation(
+            "inv_alternative_interpretations",
+            "AlternativeInterpretations",
+            :warning,
+            "Role hypothesis should include alternative interpretations",
+            node_id
+          )
+          | violations
+        ]
+
+      [_ | _] ->
+        violations
     end
   end
 
@@ -712,20 +720,22 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
         Regex.match?(pattern, text)
       end)
 
-    if Enum.empty?(found_patterns) do
-      violations
-    else
-      [
-        make_violation(
-          "inv_observation_interpretation_boundary",
-          "ObservationInterpretationBoundary",
-          :error,
-          "Observation contains interpretive language",
-          node_id,
-          %{patterns_found: length(found_patterns)}
-        )
-        | violations
-      ]
+    case found_patterns do
+      [] ->
+        violations
+
+      [_ | _] ->
+        [
+          make_violation(
+            "inv_observation_interpretation_boundary",
+            "ObservationInterpretationBoundary",
+            :error,
+            "Observation contains interpretive language",
+            node_id,
+            %{patterns_found: length(found_patterns)}
+          )
+          | violations
+        ]
     end
   end
 
@@ -751,20 +761,22 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
         ])
       end)
 
-    if Enum.empty?(assertive_meanings) do
-      violations
-    else
-      [
-        make_violation(
-          "inv_weak_signal_assertion",
-          "WeakSignalAssertion",
-          :error,
-          "Weak signal potential_meanings contain assertive language",
-          signal.id,
-          %{assertive_meanings: assertive_meanings}
-        )
-        | violations
-      ]
+    case assertive_meanings do
+      [] ->
+        violations
+
+      [_ | _] ->
+        [
+          make_violation(
+            "inv_weak_signal_assertion",
+            "WeakSignalAssertion",
+            :error,
+            "Weak signal potential_meanings contain assertive language",
+            signal.id,
+            %{assertive_meanings: assertive_meanings}
+          )
+          | violations
+        ]
     end
   end
 
@@ -817,19 +829,21 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
       evidence_ids = Map.get(hypothesis, :evidence_ids, [])
       missing_refs = Enum.reject(evidence_ids, &MapSet.member?(artifact_ids, &1))
 
-      if Enum.empty?(missing_refs) do
-        []
-      else
-        [
-          make_violation(
-            "inv_cross_layer_consistency",
-            "CrossLayerConsistency",
-            :error,
-            "Hypothesis references non-existent artifacts",
-            Map.get(hypothesis, :id),
-            %{missing_artifact_ids: missing_refs}
-          )
-        ]
+      case missing_refs do
+        [] ->
+          []
+
+        [_ | _] ->
+          [
+            make_violation(
+              "inv_cross_layer_consistency",
+              "CrossLayerConsistency",
+              :error,
+              "Hypothesis references non-existent artifacts",
+              Map.get(hypothesis, :id),
+              %{missing_artifact_ids: missing_refs}
+            )
+          ]
       end
     end)
   end
@@ -906,7 +920,7 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     {:ok,
      %{
        verification_method: :synthetic,
-       valid: Enum.empty?(violations),
+       valid: violations == [],
        violations: violations,
        context: context,
        timestamp: DateTime.utc_now()
@@ -931,7 +945,7 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     {:ok,
      %{
        verification_method: :lean4,
-       valid: Enum.empty?(failed_proofs),
+       valid: failed_proofs == [],
        proofs: results,
        failed_count: length(failed_proofs),
        context: context,

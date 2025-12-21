@@ -370,7 +370,7 @@ defmodule PrismaticStorage.Metrics do
     end
   end
 
-  defp calculate_system_aggregates(adapter_metrics) when map_size(adapter_metrics) == 0 do
+  defp calculate_system_aggregates(adapter_metrics) when adapter_metrics == %{} do
     %{
       total_operations_per_second: 0.0,
       average_system_latency: 0.0,

@@ -316,7 +316,7 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Documentable do
         function_exported?(module, callback, 0)
       end)
 
-    if Enum.empty?(missing) do
+    if missing == [] do
       :ok
     else
       {:error, missing}

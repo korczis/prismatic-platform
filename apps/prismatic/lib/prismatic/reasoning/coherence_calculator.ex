@@ -339,10 +339,9 @@ defmodule Prismatic.Reasoning.CoherenceCalculator do
       end
 
     # If everything is good
-    if Enum.empty?(recommendations) do
-      ["Knowledge graph is in excellent health. No immediate actions required."]
-    else
-      Enum.reverse(recommendations)
+    case recommendations do
+      [] -> ["Knowledge graph is in excellent health. No immediate actions required."]
+      [_ | _] -> Enum.reverse(recommendations)
     end
   end
 end

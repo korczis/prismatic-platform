@@ -469,7 +469,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
     end
 
     # Entities
-    parts = if include_entities && length(context.entities) > 0 do
+    parts = if include_entities && context.entities != [] do
       entities_str = format_entities(context.entities)
       ["[Known Entities]\n#{entities_str}" | parts]
     else

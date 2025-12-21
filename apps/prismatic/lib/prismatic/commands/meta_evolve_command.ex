@@ -739,16 +739,14 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     |> Enum.join("\n")
   end
 
-  defp calculate_average_fitness(fitness_scores) when is_list(fitness_scores) do
-    if length(fitness_scores) > 0 do
-      avg =
-        fitness_scores |> Enum.map(& &1.fitness) |> Enum.sum() |> Kernel./(length(fitness_scores))
+  defp calculate_average_fitness([_ | _] = fitness_scores) do
+    avg =
+      fitness_scores |> Enum.map(& &1.fitness) |> Enum.sum() |> Kernel./(length(fitness_scores))
 
-      Float.round(avg, 3)
-    else
-      0.0
-    end
+    Float.round(avg, 3)
   end
+
+  defp calculate_average_fitness([]), do: 0.0
 
   defp calculate_average_fitness(_), do: 0.0
 

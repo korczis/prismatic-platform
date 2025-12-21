@@ -263,7 +263,7 @@ defmodule PrismaticCore.MonteCarlo.Documentation.Behaviour do
   defp generate_parameters_section(module) do
     params = module.parameters()
 
-    if Enum.empty?(params) do
+    if params == [] do
       ""
     else
       param_rows =
@@ -319,7 +319,7 @@ defmodule PrismaticCore.MonteCarlo.Documentation.Behaviour do
   defp generate_examples_section(module) do
     examples = module.examples()
 
-    if Enum.empty?(examples) do
+    if examples == [] do
       ""
     else
       example_blocks =
@@ -359,7 +359,7 @@ defmodule PrismaticCore.MonteCarlo.Documentation.Behaviour do
   defp generate_see_also_section(module) do
     see_also = module.see_also()
 
-    if Enum.empty?(see_also) do
+    if see_also == [] do
       ""
     else
       links =
@@ -392,7 +392,7 @@ defmodule PrismaticCore.MonteCarlo.Documentation.Behaviour do
   defp generate_references_section(module) do
     refs = module.references()
 
-    if Enum.empty?(refs) do
+    if refs == [] do
       ""
     else
       ref_list =

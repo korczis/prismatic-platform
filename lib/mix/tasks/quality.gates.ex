@@ -843,7 +843,7 @@ defmodule Mix.Tasks.Quality.Gates do
     end)
 
     # Debug logging to understand what's being counted
-    if length(filtered) > 0 do
+    if filtered != [] do
       IO.puts("Quality Gates found #{length(filtered)} platform warnings:")
       Enum.each(filtered, fn warning ->
         IO.puts("  - #{warning}")

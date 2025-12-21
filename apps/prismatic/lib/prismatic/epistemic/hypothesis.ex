@@ -497,8 +497,7 @@ defmodule Prismatic.Epistemic.Hypothesis do
   # PRIVATE HELPERS
   # ============================================================================
 
-  defp validate_counterfactuals(%{counterfactuals: cfs}) when is_list(cfs) and length(cfs) > 0,
-    do: :ok
+  defp validate_counterfactuals(%{counterfactuals: [_ | _]}), do: :ok
 
   defp validate_counterfactuals(_), do: {:error, :missing_counterfactuals}
 

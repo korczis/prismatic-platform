@@ -103,7 +103,7 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
       # Filter events by compliance
       {allowed, denied} = partition_by_compliance(events)
 
-      if not Enum.empty?(allowed) do
+      if allowed != [] do
         BroadwayPipeline.push_events(allowed)
       end
 
@@ -255,11 +255,13 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
 
     missing = Enum.filter(required_fields, &(not Map.has_key?(params, &1)))
 
-    if not Enum.empty?(missing) do
-      {:error, :invalid_event, "Missing fields: #{Enum.join(missing, ", ")}"}
-    else
-      event = normalize_event(params)
-      {:ok, event}
+    case missing do
+      [_ | _] ->
+        {:error, :invalid_event, "Missing fields: #{Enum.join(missing, ", ")}"}
+
+      [] ->
+        event = normalize_event(params)
+        {:ok, event}
     end
   end
 
@@ -270,11 +272,13 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
       validated = Enum.map(events, &validate_event/1)
       errors = Enum.filter(validated, &match?({:error, _, _}, &1))
 
-      if not Enum.empty?(errors) do
-        {:error, :invalid_batch, "#{length(errors)} invalid events in batch"}
-      else
-        events = Enum.map(validated, fn {:ok, event} -> event end)
-        {:ok, events}
+      case errors do
+        [_ | _] ->
+          {:error, :invalid_batch, "#{length(errors)} invalid events in batch"}
+
+        [] ->
+          events = Enum.map(validated, fn {:ok, event} -> event end)
+          {:ok, events}
       end
     end
   end
