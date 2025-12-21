@@ -95,11 +95,11 @@ defmodule PVM.IntegratedExecutor do
   """
   @spec execute(pid() | String.t(), Program.t()) :: {:ok, Runtime.t()} | {:error, term()}
   def execute(executor, program) when is_pid(executor) do
-    GenServer.call(executor, {:execute, program}, :infinity)
+    GenServer.call(executor, {:execute, program}, 600_000)
   end
 
   def execute(execution_id, program) when is_binary(execution_id) do
-    GenServer.call(via_tuple(execution_id), {:execute, program}, :infinity)
+    GenServer.call(via_tuple(execution_id), {:execute, program}, 600_000)
   end
 
   @doc """

@@ -259,7 +259,7 @@ defmodule PVM.MemoryAnalyzer do
   """
   @spec detect_leaks(GenServer.server(), keyword()) :: {:ok, [memory_leak()]}
   def detect_leaks(analyzer \\ __MODULE__, opts \\ []) do
-    GenServer.call(analyzer, {:detect_leaks, opts}, :infinity)
+    GenServer.call(analyzer, {:detect_leaks, opts}, 300_000)
   end
 
   @doc """

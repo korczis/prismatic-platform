@@ -274,7 +274,7 @@ defmodule Mix.Tasks.Knowledge.Benchmark do
       Task.async(fun)
     end)
 
-    Task.await_many(tasks, :infinity)
+    Task.await_many(tasks, 300_000)
 
     elapsed = System.monotonic_time(:microsecond) - start
     elapsed / 1000.0

@@ -254,7 +254,7 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   """
   @spec optimize(keyword()) :: {:ok, optimization_result()} | {:error, any()}
   def optimize(opts \\ []) do
-    GenServer.call(__MODULE__, {:optimize, opts}, :infinity)
+    GenServer.call(__MODULE__, {:optimize, opts}, 600_000)
   end
 
   @doc """
