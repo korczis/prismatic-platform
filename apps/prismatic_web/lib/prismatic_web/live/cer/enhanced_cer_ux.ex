@@ -422,7 +422,7 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
         </div>
       <% end %>
 
-      <%= if length(@error_info.actions) > 0 do %>
+      <%= if match?([_ | _], @error_info.actions) do %>
         <div class="flex justify-center space-x-3">
           <%= for action <- @error_info.actions do %>
             <button
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
           </div>
           
     <!-- Beneficial Owners -->
-          <%= if @vetting.beneficial_owners && length(@vetting.beneficial_owners) > 0 do %>
+          <%= if @vetting.beneficial_owners && @vetting.beneficial_owners != [] do %>
             <div>
               <h4 class="font-semibold text-gray-900 mb-3">Beneficial Owners</h4>
               <div class="space-y-2">
