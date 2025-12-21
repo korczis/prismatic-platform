@@ -86,8 +86,8 @@ defmodule Prismatic3NL.QeveBridge do
   @spec translate_to_epistemic(String.t(), map()) ::
           {:ok, epistemic_translation()} | {:error, term()}
   def translate_to_epistemic(input, context \\ %{}) do
-    # Process through NLP engine
-    {:ok, nlp_result} = NLPEngine.process(input, context)
+    # Process through NLP engine (with fallback for standalone operation)
+    nlp_result = process_nlp(input, context)
 
     # Extract certainty markers
     certainty_markers = extract_certainty_markers(input)
@@ -179,8 +179,8 @@ defmodule Prismatic3NL.QeveBridge do
     now = DateTime.utc_now()
     language = Keyword.get(opts, :language, :en)
 
-    # Initialize context manager
-    ContextManager.create(session_id, language: language)
+    # Initialize context manager (with fallback for standalone operation)
+    try_context_manager_create(session_id, language: language)
 
     {:ok,
      %{
@@ -210,8 +210,8 @@ defmodule Prismatic3NL.QeveBridge do
     # Translate statement
     {:ok, translation} = translate_to_epistemic(statement, %{})
 
-    # Add to context manager
-    ContextManager.add_turn(session.session_id, :user, statement)
+    # Add to context manager (with fallback for standalone operation)
+    try_context_manager_add_turn(session.session_id, :user, statement)
 
     # Create belief entry
     belief_id = length(session.accumulated_beliefs) + 1
@@ -314,6 +314,49 @@ defmodule Prismatic3NL.QeveBridge do
        verification: verification,
        reasoning_pattern: pattern
      }}
+  end
+
+  # ============================================================================
+  # Private Functions - NLP Processing (with fallback for standalone operation)
+  # ============================================================================
+
+  defp process_nlp(input, context) do
+    # Try to use NLPEngine if available, otherwise fallback to basic processing
+    if Code.ensure_loaded?(NLPEngine) and function_exported?(NLPEngine, :process, 3) do
+      case NLPEngine.process(input, context, []) do
+        {:ok, result} -> result
+        {:error, _} -> basic_nlp_result(input)
+      end
+    else
+      basic_nlp_result(input)
+    end
+  end
+
+  defp basic_nlp_result(input) do
+    %{
+      tokens: String.split(input, ~r/\s+/),
+      entities: [],
+      sentiment: :neutral,
+      intent: :unknown
+    }
+  end
+
+  defp try_context_manager_create(session_id, opts) do
+    # Try to use ContextManager if available, otherwise silently skip
+    if Code.ensure_loaded?(ContextManager) and function_exported?(ContextManager, :create, 2) do
+      ContextManager.create(session_id, opts)
+    else
+      :ok
+    end
+  end
+
+  defp try_context_manager_add_turn(session_id, role, content) do
+    # Try to use ContextManager if available, otherwise silently skip
+    if Code.ensure_loaded?(ContextManager) and function_exported?(ContextManager, :add_turn, 3) do
+      ContextManager.add_turn(session_id, role, content)
+    else
+      :ok
+    end
   end
 
   # ============================================================================
@@ -610,5 +653,89 @@ defmodule Prismatic3NL.QeveBridge do
       conclusion_present: has_conclusion,
       pattern_valid: pattern in [:conditional, :deductive, :causal, :declarative]
     }
+  end
+
+  # ============================================================================
+  # Private Functions - Standalone/GenServer Fallbacks
+  # ============================================================================
+
+  defp process_nlp(input, context) do
+    # Try GenServer first, fall back to standalone processing
+    try do
+      case NLPEngine.process(input, context) do
+        {:ok, result} -> result
+        {:error, _} -> standalone_nlp(input)
+      end
+    catch
+      :exit, _ -> standalone_nlp(input)
+    end
+  end
+
+  defp standalone_nlp(input) do
+    # Simple standalone NLP processing without GenServer
+    words = String.split(input, ~r/\s+/)
+    entities = extract_standalone_entities(input)
+
+    %{
+      tokens: words,
+      entities: entities,
+      semantic_structure: %{
+        text: input,
+        word_count: length(words)
+      }
+    }
+  end
+
+  defp extract_standalone_entities(input) do
+    # Simple regex-based entity extraction
+    entities = []
+
+    # Email extraction
+    entities =
+      case Regex.run(~r/[\w.+-]+@[\w.-]+\.\w+/, input) do
+        [email | _] -> [%{type: :email, value: email} | entities]
+        nil -> entities
+      end
+
+    # URL extraction
+    entities =
+      case Regex.run(~r/https?:\/\/[\w.-]+(?:\/[\w\/?&=.-]*)?/, input) do
+        [url | _] -> [%{type: :url, value: url} | entities]
+        nil -> entities
+      end
+
+    # Phone extraction
+    entities =
+      case Regex.run(~r/\+?\d{1,3}[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}/, input) do
+        [phone | _] -> [%{type: :phone, value: phone} | entities]
+        nil -> entities
+      end
+
+    # Money extraction
+    entities =
+      case Regex.run(~r/\$[\d,]+(?:\.\d{2})?|\d+(?:,\d{3})*(?:\.\d{2})?\s*(?:USD|EUR|CZK)/, input) do
+        [money | _] -> [%{type: :money, value: money} | entities]
+        nil -> entities
+      end
+
+    entities
+  end
+
+  defp try_context_manager_create(session_id, opts) do
+    # Try GenServer, silently ignore failures for standalone operation
+    try do
+      ContextManager.create(session_id, opts)
+    catch
+      :exit, _ -> :ok
+    end
+  end
+
+  defp try_context_manager_add_turn(session_id, role, content) do
+    # Try GenServer, silently ignore failures for standalone operation
+    try do
+      ContextManager.add_turn(session_id, role, content)
+    catch
+      :exit, _ -> :ok
+    end
   end
 end
