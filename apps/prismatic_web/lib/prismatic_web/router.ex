@@ -6,7 +6,6 @@ defmodule PrismaticWeb.Router do
   alias PrismaticWeb.Plugs.CerApiAuth
   alias PrismaticWeb.Plugs.CerRateLimiter
   alias PrismaticWeb.Plugs.CORS
-  alias PrismaticWeb.Plugs.HawkeyeRateLimiter
   alias PrismaticWeb.Plugs.InputValidator
   alias PrismaticWeb.Plugs.RateLimiter
   alias PrismaticWeb.Plugs.RBAC
@@ -15,7 +14,6 @@ defmodule PrismaticWeb.Router do
 
   pipeline :browser do
     plug :accepts, ["html"]
-    plug PrismaticWeb.Plugs.HawkeyeRedirect
     plug :fetch_session
     plug :fetch_live_flash
     plug :put_root_layout, html: {PrismaticWeb.Layouts, :root}
@@ -188,37 +186,26 @@ defmodule PrismaticWeb.Router do
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
-  # HAWKEYE Visitor Intelligence API - Protected with API key + rate limiting
-  pipeline :hawkeye_api do
     plug RequestLogger
     plug CORS
     plug :accepts, ["json"]
     plug PrismaticWeb.Plugs.ApiAuthPlug
-    plug HawkeyeRateLimiter, type: :visitor
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
-  # HAWKEYE Beacon API - Public but rate limited per domain
-  pipeline :hawkeye_beacon do
     plug RequestLogger
     plug CORS
     plug :accepts, ["json"]
-    plug HawkeyeRateLimiter, type: :beacon
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
-  # HAWKEYE Ingestion API - Dual-mode auth (HMAC-SHA256 + Bearer) with rate limiting (Issue #137)
-  pipeline :hawkeye_ingestion do
     plug RequestLogger
     plug CORS
     plug :accepts, ["json"]
     plug PrismaticWeb.Plugs.IngestionAuth
-    plug HawkeyeRateLimiter, type: :visitor
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
-  # HAWKEYE Ingestion Health - No auth required for health checks
-  pipeline :hawkeye_ingestion_health do
     plug RequestLogger
     plug CORS
     plug :accepts, ["json"]
@@ -229,11 +216,9 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :browser
 
-    # Root route - HAWKEYE public landing page (Issue #281)
     live_session :landing,
       root_layout: {PrismaticWeb.Layouts, :landing},
       on_mount: [PrismaticWeb.SocialMetaHook] do
-      live "/", HawkeyeLandingLive, :index
       live "/home", HomeLive, :index
       live "/labs", Labs.IndexLive, :index
       live "/labs/new", Labs.NewLive, :new
@@ -243,8 +228,6 @@ defmodule PrismaticWeb.Router do
       live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
       live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show
 
-      # HAWKEYE Public Dashboard - Dedicated subdomain endpoint (no authentication)
-      live "/hawkeye", VisitorsDashboardLive, :index
 
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
@@ -261,25 +244,11 @@ defmodule PrismaticWeb.Router do
     end
   end
 
-  # HAWKEYE Authenticated App - Sidebar + Topbar layout (Issues #282-#283)
   # Protected routes requiring authentication
   scope "/", PrismaticWeb do
     pipe_through :authenticated_browser
 
-    live_session :hawkeye_app,
       root_layout: {PrismaticWeb.Layouts, :root},
-      layout: {PrismaticWeb.Layouts, :hawkeye_app} do
-      live "/hawkeye/onboarding", HawkeyeOnboardingLive, :index
-      live "/hawkeye/dashboard", HawkeyeDashboardLive, :index
-      live "/hawkeye/visitors/:session_id", HawkeyeVisitorDetailLive, :show
-      live "/hawkeye/settings", HawkeyeSettingsLive, :index
-      live "/hawkeye/person", HawkeyePersonLive, :index
-      live "/hawkeye/company", HawkeyeCompanyLive, :index
-      live "/hawkeye/exports", HawkeyeExportsLive, :index
-      live "/hawkeye/alerts", HawkeyeAlertsLive, :index
-      live "/hawkeye/integrations", HawkeyeIntegrationsLive, :index
-      live "/hawkeye/script", HawkeyeScriptLive, :index
-      live "/hawkeye/support", HawkeyeSupportLive, :index
     end
   end
 
@@ -371,7 +340,6 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :secure_authenticated_browser
 
-    # HAWKEYE-7 Visitor Intelligence Dashboard - Real-time visitor monitoring with epistemic hardening
     live "/dashboard/visitors", VisitorsDashboardLive, :index
 
     # Block B - Observability Dashboard
@@ -428,9 +396,6 @@ defmodule PrismaticWeb.Router do
     live "/visitor-intelligence", VisitorIntelligenceLive, :index
     live "/visitor-intelligence/:session_id", VisitorIntelligenceLive, :show
 
-    # HAWKEYE Production Monitoring Dashboard - 4-tier epistemic honesty metrics
-    # NOTE(PLAT-19006): HawkeyeMonitoringLive module pending implementation
-    # live "/hawkeye/monitoring", HawkeyeMonitoringLive, :index
 
     # CER Compliance Dashboard - Critical Entity Resilience (Law 266/2025, Law 264/2025)
     live "/cer/dashboard", CerDashboardLive, :index
@@ -1131,10 +1096,8 @@ defmodule PrismaticWeb.Router do
     get "/stats", VisitorIntelligenceController, :stats
   end
 
-  # HAWKEYE-2 Beacon API routes (public but rate limited per domain - Issue #226 HAWKEYE-3)
   scope "/api/v1", PrismaticWeb.API do
     # Rate limiting per domain
-    pipe_through :hawkeye_beacon
 
     # JavaScript beacon script serving
     get "/beacon.js", BeaconController, :script
@@ -1150,11 +1113,9 @@ defmodule PrismaticWeb.Router do
     get "/beacon-test", BeaconController, :test_page
   end
 
-  # HAWKEYE Ingestion API - Production-grade event ingestion with dual-auth (Issue #137)
   # Supports both HMAC-SHA256 (server-to-server) and Bearer token (SDK/client) authentication
   scope "/api/v1/ingestion", PrismaticWeb.API do
     # Dual-mode auth (HMAC-SHA256 + Bearer) + rate limiting
-    pipe_through :hawkeye_ingestion
 
     # Single event ingestion
     post "/events", IngestionController, :ingest
@@ -1163,17 +1124,13 @@ defmodule PrismaticWeb.Router do
     post "/batch", IngestionController, :ingest_batch
   end
 
-  # HAWKEYE Ingestion Health Check - No auth required
   scope "/api/v1/ingestion", PrismaticWeb.API do
-    pipe_through :hawkeye_ingestion_health
 
     get "/health", IngestionController, :health
   end
 
-  # HAWKEYE Visitor Intelligence API v1 - Protected with API key auth (Issue #226 HAWKEYE-3)
   scope "/api/v1/visitors", PrismaticWeb do
     # API key auth + rate limiting
-    pipe_through :hawkeye_api
 
     # Session endpoints
     get "/sessions", VisitorIntelligenceApiController, :list_sessions
@@ -1201,10 +1158,8 @@ defmodule PrismaticWeb.Router do
     get "/health", VisitorIntelligenceApiController, :health
   end
 
-  # HAWKEYE-6 Customer-Facing Visitor API - Protected with Bearer token auth
   scope "/api/v1", PrismaticWeb.API do
     # API key auth + rate limiting
-    pipe_through :hawkeye_api
 
     # Customer-facing visitor endpoints with epistemic metadata
     # List recent visitors

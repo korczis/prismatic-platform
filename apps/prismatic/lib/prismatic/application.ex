@@ -14,10 +14,6 @@ defmodule Prismatic.Application do
     # Root cause: stdout/stderr disconnected during tests/compilation
     configure_safe_io()
 
-    # HAWKEYE STANDALONE MODE: Check if running in dashboard-only mode
-    # When HAWKEYE_STANDALONE_MODE=true, skip all background services and workers
-    # Only start minimal infrastructure needed for dashboard (Repo, PubSub)
-    hawkeye_standalone_mode? = System.get_env("HAWKEYE_STANDALONE_MODE") == "true"
 
     # GOLF SQUAD: Initialize feature flags table for deployment control
     # Mycelial intelligence deployment controlled via :mycelial_intelligence flag
@@ -53,11 +49,8 @@ defmodule Prismatic.Application do
           []
       end
 
-    # HAWKEYE STANDALONE: Minimal infrastructure only (Repo, PubSub)
-    # Skip all background workers, agents, societies, MCP, OSINT, etc.
+    # Build children list for supervision tree
     children =
-      if hawkeye_standalone_mode? do
-        Logger.info("🎯 HAWKEYE STANDALONE MODE: Starting dashboard-only infrastructure")
 
         [
           # Core Infrastructure (required for dashboard)
@@ -425,7 +418,6 @@ defmodule Prismatic.Application do
           ]
       end
 
-    # End of HAWKEYE standalone mode conditional
 
     # Start periodic cleanup for chat sessions (commented out for MCP demo)
     # Prismatic.LLM.ChatSessionSupervisor.start_cleanup_task(

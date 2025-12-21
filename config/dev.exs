@@ -281,13 +281,6 @@ config :prismatic_kernel,
 
 # ============================================================================
 # EPISTEMIC ASSERTIONS - DEVELOPMENT (STRICT MODE)
-# ============================================================================
-# HAWKEYE Epistemic Hardening - Phase 2.5
-# Strict mode for immediate feedback on epistemic violations
-config :prismatic_visitor_intelligence, :epistemic_assertions,
-  enabled: true,
-  # Raises EpistemicAssertionError on violations
-  mode: :strict
 
 # For development, we disable any cache and enable
 # debugging and code reloading.
