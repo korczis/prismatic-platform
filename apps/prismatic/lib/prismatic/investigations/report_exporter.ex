@@ -399,7 +399,7 @@ defmodule Prismatic.Investigations.ReportExporter do
   defp render_markdown_risk_assessment(report) do
     risk = report.risk_assessment || %{}
 
-    if map_size(risk) == 0 do
+    if risk == %{} do
       """
       ## Risk Assessment
 
@@ -683,7 +683,7 @@ defmodule Prismatic.Investigations.ReportExporter do
   defp render_html_risk_assessment(report) do
     risk = report.risk_assessment || %{}
 
-    if map_size(risk) == 0 do
+    if risk == %{} do
       """
       <h2>Risk Assessment</h2>
       <p>No risk assessment available.</p>

@@ -382,7 +382,7 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
     constraints = Map.get(nabla_mission, :constraints, %{})
 
     case nabla_mission.type do
-      :gradient_optimization when map_size(constraints) == 0 -> :convex
+      :gradient_optimization when constraints == %{} -> :convex
       :neural_network_tuning -> :non_convex
       :statistical_modeling -> :convex
       _ -> :unknown

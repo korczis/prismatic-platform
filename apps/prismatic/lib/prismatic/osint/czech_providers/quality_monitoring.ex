@@ -879,7 +879,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
 
   # Helper functions for calculations and analysis
 
-  defp calculate_overall_quality(quality_metrics) when map_size(quality_metrics) == 0, do: 0.0
+  defp calculate_overall_quality(quality_metrics) when quality_metrics == %{}, do: 0.0
 
   defp calculate_overall_quality(quality_metrics) do
     quality_scores =
@@ -923,7 +923,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
     end
   end
 
-  defp get_quality_trend_direction(trend_data) when map_size(trend_data) == 0, do: :unknown
+  defp get_quality_trend_direction(trend_data) when trend_data == %{}, do: :unknown
 
   defp get_quality_trend_direction(trend_data) do
     # Simplified trend calculation

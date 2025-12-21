@@ -281,7 +281,7 @@ defmodule Mix.Tasks.Test.Coverage.Check do
   defp calculate_file_coverage(_), do: 0.0
 
   defp calculate_overall(modules) when is_map(modules) do
-    if map_size(modules) == 0 do
+    if modules == %{} do
       0.0
     else
       total = Enum.reduce(modules, 0.0, fn {_, coverage}, acc -> acc + coverage end)

@@ -45,7 +45,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
 
     # Load tree data if not already loaded
     socket =
-      if map_size(socket.assigns.tree_data) == 0 do
+      if socket.assigns.tree_data == %{} do
         load_tree_data(socket)
       else
         socket

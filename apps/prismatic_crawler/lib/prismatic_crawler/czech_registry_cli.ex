@@ -366,7 +366,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
       IO.puts("• Correlation Confidence: #{Map.get(findings, :correlation_confidence)}%")
     end
 
-    if Map.get(summary, :summary_assessment) && length(Map.get(summary, :summary_assessment)) > 0 do
+    if Map.get(summary, :summary_assessment) && not Enum.empty?(Map.get(summary, :summary_assessment)) do
       IO.puts("")
       IO.puts("Assessment:")
 
@@ -375,7 +375,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
       end)
     end
 
-    if Map.get(summary, :critical_findings) && length(Map.get(summary, :critical_findings)) > 0 do
+    if Map.get(summary, :critical_findings) && not Enum.empty?(Map.get(summary, :critical_findings)) do
       IO.puts("")
       IO.puts("🚨 Critical Findings:")
 
@@ -529,7 +529,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
       IO.puts("")
       IO.puts("Legal Risk Level: #{format_risk_level(Map.get(risk, :risk_level))}")
 
-      if Map.get(risk, :risk_factors) && length(Map.get(risk, :risk_factors)) > 0 do
+      if Map.get(risk, :risk_factors) && not Enum.empty?(Map.get(risk, :risk_factors)) do
         IO.puts("")
         IO.puts("Risk Factors:")
 

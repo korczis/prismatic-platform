@@ -1255,7 +1255,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
       [%{period: "2024-01", completeness: 0.75, trend: :stable, change: 0.0}, ...]
   """
   @spec analyze_completeness_trends(map() | list()) :: [completeness_trend()]
-  def analyze_completeness_trends(dataset) when is_map(dataset) and map_size(dataset) == 0 do
+  def analyze_completeness_trends(dataset) when dataset == %{} do
     Logger.debug("Analyzing completeness trends for empty dataset")
     []
   end
@@ -1838,7 +1838,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     end
   end
 
-  defp validate_relationship_references(_entity, relationships) when map_size(relationships) == 0,
+  defp validate_relationship_references(_entity, relationships) when relationships == %{},
     do: :ok
 
   defp validate_relationship_references(entity, relationships) do

@@ -312,7 +312,7 @@ defmodule Prismatic.ErrorLedger.Event do
     meta
     |> Map.drop(excluded_keys)
     |> case do
-      empty when map_size(empty) == 0 -> nil
+      empty when empty == %{} -> nil
       filtered -> filtered
     end
   end

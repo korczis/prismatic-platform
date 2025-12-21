@@ -1364,7 +1364,7 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_priority_triggers(triggers) do
-    critical_html = if length(Map.get(triggers, :critical, [])) > 0 do
+    critical_html = if not Enum.empty?(Map.get(triggers, :critical, [])) do
       items = Enum.map(triggers.critical, fn t ->
         "<li><strong>Skore: #{t.score}</strong> - #{t.reason}</li>"
       end)
@@ -1373,7 +1373,7 @@ defmodule PrismaticCer.ReportBuilder do
       ""
     end
 
-    high_risk_html = if length(Map.get(triggers, :high_risk, [])) > 0 do
+    high_risk_html = if not Enum.empty?(Map.get(triggers, :high_risk, [])) do
       items = Enum.map(triggers.high_risk, fn t ->
         "<li><strong>Skore: #{t.score}</strong> - #{t.reason}</li>"
       end)

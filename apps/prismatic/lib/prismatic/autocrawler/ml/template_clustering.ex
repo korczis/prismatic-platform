@@ -572,7 +572,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   @spec find_similar_template(Nx.t(), state()) ::
           {:found, String.t(), float()} | {:not_found}
   defp find_similar_template(fingerprint, state) do
-    if map_size(state.templates) == 0 do
+    if state.templates == %{} do
       {:not_found}
     else
       # Compute similarities using EXLA
@@ -598,7 +598,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
           {:found, String.t(), float()} | {:not_found}
         ]
   defp batch_find_similar_templates(batch_fingerprints, state) do
-    if map_size(state.templates) == 0 do
+    if state.templates == %{} do
       batch_size = Nx.shape(batch_fingerprints) |> elem(0)
       List.duplicate({:not_found}, batch_size)
     else

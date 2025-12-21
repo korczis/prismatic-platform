@@ -833,7 +833,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
 
   defp has_insolvency?(insolvency_data) do
     Map.get(insolvency_data, :has_records, false) ||
-      length(Map.get(insolvency_data, :records, [])) > 0
+      not Enum.empty?(Map.get(insolvency_data, :records, []))
   end
 
   defp mask_identifier(identifier) when is_binary(identifier) do

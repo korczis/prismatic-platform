@@ -363,7 +363,7 @@ defmodule Prismatic.Investigations.EpistemicReport do
   end
 
   @spec render_risk_assessment_markdown(map()) :: String.t()
-  defp render_risk_assessment_markdown(risk) when map_size(risk) == 0 do
+  defp render_risk_assessment_markdown(risk) when risk == %{} do
     "No risk assessment available."
   end
 

@@ -272,7 +272,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
 
     adjustments = [
       if(Map.get(data, :verified_source), do: 0.2, else: 0),
-      if(length(Map.get(data, :entities, %{}) |> Map.get(:domains, [])) > 0, do: 0.1, else: 0),
+      if(not Enum.empty?(Map.get(data, :entities, %{}) |> Map.get(:domains, [])), do: 0.1, else: 0),
       if(Map.get(data, :source_classification) != :unknown, do: 0.1, else: 0),
       if(Map.get(data, :has_references), do: 0.1, else: 0)
     ]

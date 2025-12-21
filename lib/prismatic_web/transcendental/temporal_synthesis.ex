@@ -528,14 +528,14 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
   end
 
   defp calculate_wisdom_bank_quality(wisdom_bank) do
-    if map_size(wisdom_bank) == 0 do
+    if wisdom_bank == %{} do
       0.0
     else
       qualities = wisdom_bank
                  |> Map.values()
                  |> Enum.map(fn wisdom -> Map.get(wisdom, :applicability_score, 0.5) end)
 
-      Enum.sum(qualities) / length(qualities)
+      Enum.sum(qualities) / Enum.count(qualities)
     end
   end
 

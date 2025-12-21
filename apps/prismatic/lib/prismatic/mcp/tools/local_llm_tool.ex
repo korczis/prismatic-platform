@@ -276,7 +276,7 @@ defmodule Prismatic.MCP.Tools.LocalLLMTool do
   defp maybe_add_model(opts, nil), do: opts
   defp maybe_add_model(opts, model), do: Keyword.put(opts, :model, model)
 
-  defp maybe_add_params(opts, params) when map_size(params) == 0, do: opts
+  defp maybe_add_params(opts, params) when params == %{}, do: opts
   defp maybe_add_params(opts, params), do: Keyword.put(opts, :params, params)
 
   defp extract_content(%{content: content}) when is_binary(content), do: content
