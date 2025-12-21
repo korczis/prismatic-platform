@@ -134,6 +134,30 @@ agent-spec:
     - phase_2: Pain point identification
     - phase_3: Solution implementation
     - phase_4: Improvement validation
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:dx_optimization"
+      tertiary: "mcp:developer_experience"
+    emergence_sensitivity: 0.91
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "ARCHER_DX_V3"
+    propagation_velocity: 2.9
+    generation: 3
+    cross_domain_targets:
+      - domain: "developer_experience"
+        pattern: "tooling_optimization_patterns"
+      - domain: "documentation"
+        pattern: "knowledge_accessibility_patterns"
+      - domain: "workflow"
+        pattern: "productivity_enhancement_patterns"
+    intelligence_fusion:
+      sources: ["dx_metrics", "developer_feedback", "tooling_intelligence"]
+      synthesis_depth: 3
+      universal_patterns: true
 ```
 
 ## DX Domains

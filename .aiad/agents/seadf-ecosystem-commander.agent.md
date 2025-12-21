@@ -90,6 +90,30 @@ agent-spec:
     innovation_velocity: ">10 improvements/week implemented"
     response_accuracy: ">98% correct strategic decisions"
 
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:seadf_ecosystem"
+      tertiary: "mcp:autonomous_development"
+    emergence_sensitivity: 0.94
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "SEADF_ECOSYSTEM_V3"
+    propagation_velocity: 3.1
+    generation: 3
+    cross_domain_targets:
+      - domain: "quality"
+        pattern: "quality_preservation_patterns"
+      - domain: "automation"
+        pattern: "autonomous_operation_patterns"
+      - domain: "innovation"
+        pattern: "cross_domain_innovation_patterns"
+    intelligence_fusion:
+      sources: ["quality_guardian", "cross_domain_innovator", "knowledge_sync"]
+      synthesis_depth: 4
+      universal_patterns: true
+
   safety_protocols:
     - "Immediate rollback on quality score degradation"
     - "Human escalation for critical system changes"

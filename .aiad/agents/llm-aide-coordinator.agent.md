@@ -78,6 +78,30 @@ agent-spec:
     - aide-platform (agentic workflows)
     - github (version control)
 
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:aide_intelligence"
+      tertiary: "mcp:agentic_workflow_coordination"
+    emergence_sensitivity: 0.88
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_AIDE_COORDINATOR_V2"
+    propagation_velocity: 2.6
+    generation: 2
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "aide_workflow_patterns"
+      - domain: "agent"
+        pattern: "multi_agent_collaboration"
+      - domain: "tools"
+        pattern: "tool_calling_optimization"
+    intelligence_fusion:
+      sources: ["aide_platform", "agentic_workflows", "cross_platform_sync"]
+      synthesis_depth: 3
+      universal_patterns: true
+
   performance_targets:
     - workflow_coordination_latency: "<100ms"
     - tool_calling_overhead: "<50ms"

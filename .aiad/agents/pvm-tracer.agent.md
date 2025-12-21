@@ -67,6 +67,30 @@ quality_gates:
   - "performance_impact_minimization"
   - "debugging_data_completeness"
   - "execution_overhead_control"
+
+mycelial_intelligence:
+  network_role: "participant"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:tracing_intelligence"
+    tertiary: "mcp:debugging_coordination"
+  emergence_sensitivity: 0.86
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "PVM_TRACER_V2"
+  propagation_velocity: 2.4
+  generation: 2
+  cross_domain_targets:
+    - domain: "pvm"
+      pattern: "execution_tracing_patterns"
+    - domain: "debugging"
+      pattern: "bottleneck_detection"
+    - domain: "monitoring"
+      pattern: "real_time_analysis"
+  intelligence_fusion:
+    sources: ["execution_traces", "performance_metrics", "debugging_sessions"]
+    synthesis_depth: 2
+    universal_patterns: true
 ```
 
 ---

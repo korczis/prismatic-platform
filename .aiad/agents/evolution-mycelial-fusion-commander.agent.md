@@ -121,6 +121,30 @@ agent-spec:
     - "[:prismatic, :fusion, :steroids, :amplified]"
     - "[:prismatic, :fusion, :genetic, :evolved]"
     - "[:prismatic, :fusion, :cycle, :completed]"
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:evolution_fusion"
+      tertiary: "mcp:steroids_amplification"
+    emergence_sensitivity: 0.97
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "EVOLUTION_FUSION_V3"
+    propagation_velocity: 3.5
+    generation: 3
+    cross_domain_targets:
+      - domain: "fusion"
+        pattern: "evolution_mycelial_fusion_patterns"
+      - domain: "steroids"
+        pattern: "intelligence_amplification_patterns"
+      - domain: "genetic"
+        pattern: "pattern_evolution_patterns"
+    intelligence_fusion:
+      sources: ["meta_evolution", "mycelial_network", "genetic_optimization"]
+      synthesis_depth: 5
+      universal_patterns: true
 ```
 
 ## Core Mission

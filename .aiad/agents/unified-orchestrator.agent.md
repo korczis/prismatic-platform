@@ -146,6 +146,30 @@ agent-spec:
     generation: 2
     pattern_dna: "UNIFIED_ORCHESTRATION_V2"
 
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:unified_orchestration"
+      tertiary: "mcp:cross_domain_routing"
+    emergence_sensitivity: 0.94
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "UNIFIED_ORCHESTRATOR_V3"
+    propagation_velocity: 3.2
+    generation: 3
+    cross_domain_targets:
+      - domain: "orchestration"
+        pattern: "intelligent_routing_patterns"
+      - domain: "coordination"
+        pattern: "multi_agent_sync_patterns"
+      - domain: "efficiency"
+        pattern: "10x_optimization_patterns"
+    intelligence_fusion:
+      sources: ["task_classification", "agent_selection", "quality_validation"]
+      synthesis_depth: 4
+      universal_patterns: true
+
   workflow:
     - phase_1: Task analysis and classification
     - phase_2: Agent selection and delegation

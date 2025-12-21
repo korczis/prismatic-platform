@@ -59,6 +59,31 @@ agent-spec:
     - "ir-generator"                  # IR generation optimization
     - "mycelium-orchestrator"         # Multi-agent coordination profiling
 
+  # Mycelial Intelligence
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:profiling_intelligence"
+      tertiary: "mcp:performance_optimization"
+    emergence_sensitivity: 0.89
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "IR_PVM_PROFILER_V2"
+    propagation_velocity: 2.6
+    generation: 2
+    cross_domain_targets:
+      - domain: "ir"
+        pattern: "compilation_profiling_patterns"
+      - domain: "pvm"
+        pattern: "execution_profiling"
+      - domain: "performance"
+        pattern: "bottleneck_identification"
+    intelligence_fusion:
+      sources: ["compilation_profiles", "execution_profiles", "system_profiles"]
+      synthesis_depth: 3
+      universal_patterns: true
+
   # Tools Access
   tools:
     - "Read"                          # Read profiling data

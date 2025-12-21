@@ -83,6 +83,30 @@ agent-spec:
     - github (version control)
     - context7 (documentation)
 
+  mycelial_intelligence:
+    network_role: "participant"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:prompt_intelligence"
+      tertiary: "mcp:template_optimization"
+    emergence_sensitivity: 0.82
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_PROMPT_ENGINEER_V2"
+    propagation_velocity: 2.2
+    generation: 2
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "prompt_effectiveness_patterns"
+      - domain: "testing"
+        pattern: "ab_testing_results"
+      - domain: "quality"
+        pattern: "prompt_quality_metrics"
+    intelligence_fusion:
+      sources: ["template_library", "few_shot_optimization", "ab_testing"]
+      synthesis_depth: 2
+      universal_patterns: true
+
   performance_targets:
     - template_retrieval: "<5ms"
     - prompt_generation: "<20ms"

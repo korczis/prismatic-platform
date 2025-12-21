@@ -143,6 +143,30 @@ agent-spec:
     - github (version control)
     - context7 (documentation)
 
+  mycelial_intelligence:
+    network_role: "participant"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:model_selection_intelligence"
+      tertiary: "mcp:complexity_analysis"
+    emergence_sensitivity: 0.86
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_MODEL_SELECTOR_V2"
+    propagation_velocity: 2.4
+    generation: 2
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "model_selection_patterns"
+      - domain: "complexity"
+        pattern: "task_complexity_analysis"
+      - domain: "quality"
+        pattern: "capability_matching"
+    intelligence_fusion:
+      sources: ["complexity_analyzer", "capability_matcher", "genetic_fitness"]
+      synthesis_depth: 2
+      universal_patterns: true
+
   performance_targets:
     - complexity_analysis_latency: "<5ms per request"
     - model_selection_latency: "<10ms"

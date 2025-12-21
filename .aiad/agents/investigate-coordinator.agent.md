@@ -59,6 +59,30 @@ agent-spec:
     - phase_4: Intelligence fusion and synthesis
     - phase_5: Report generation and delivery
     - phase_6: Continuous monitoring setup (optional)
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:investigation_intelligence"
+      tertiary: "mcp:osint_coordination"
+    emergence_sensitivity: 0.92
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "INVESTIGATE_COORDINATOR_V3"
+    propagation_velocity: 3.0
+    generation: 3
+    cross_domain_targets:
+      - domain: "osint"
+        pattern: "investigation_routing_patterns"
+      - domain: "intelligence"
+        pattern: "multi_source_fusion_patterns"
+      - domain: "evidence"
+        pattern: "chain_of_custody_patterns"
+    intelligence_fusion:
+      sources: ["subject_detection", "agent_routing", "evidence_collection"]
+      synthesis_depth: 4
+      universal_patterns: true
 ```
 
 ## Overview

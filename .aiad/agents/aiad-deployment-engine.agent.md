@@ -482,3 +482,28 @@ Logger.error("Deployment failed: #{inspect(reason)}")
 
 **Last Updated**: 2025-11-19
 **Maintained By**: AIAD Infrastructure Team
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:deployment_engine"
+    tertiary: "mcp:cicd_integration"
+  emergence_sensitivity: 0.87
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "DEPLOYMENT_ENGINE_V4"
+  propagation_velocity: 2.5
+  generation: 4
+  cross_domain_targets:
+    - domain: "deployment"
+      pattern: "continuous_delivery"
+    - domain: "infrastructure"
+      pattern: "environment_management"
+    - domain: "reliability"
+      pattern: "zero_downtime"
+  intelligence_fusion:
+    sources: ["deployment_patterns", "infrastructure_metrics", "rollback_history"]
+    synthesis_depth: 3
+    universal_patterns: true

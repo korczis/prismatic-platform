@@ -551,3 +551,28 @@ preferences = %{
 **Last Updated**: 2025-11-19
 **Authority Level**: Specialist
 **Agent**: aiad-customization-specialist.v1
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "participant"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:aiad_ecosystem"
+    tertiary: "mcp:cross_domain"
+  emergence_sensitivity: 0.82
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "AIAD_CUSTOMIZATION_SPECIALIST_V4"
+  propagation_velocity: 2.2
+  generation: 4
+  cross_domain_targets:
+    - domain: "ecosystem"
+      pattern: "collaborative_evolution"
+    - domain: "quality"
+      pattern: "continuous_improvement"
+    - domain: "intelligence"
+      pattern: "pattern_sharing"
+  intelligence_fusion:
+    sources: ["domain_patterns", "ecosystem_metrics", "cross_domain_learning"]
+    synthesis_depth: 2
+    universal_patterns: true

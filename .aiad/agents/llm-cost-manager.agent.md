@@ -97,6 +97,30 @@ agent-spec:
     - github (version control)
     - context7 (documentation)
 
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:cost_intelligence"
+      tertiary: "mcp:budget_optimization"
+    emergence_sensitivity: 0.85
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_COST_MANAGER_V2"
+    propagation_velocity: 2.3
+    generation: 2
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "cost_optimization_patterns"
+      - domain: "budget"
+        pattern: "spending_alerts"
+      - domain: "routing"
+        pattern: "cost_aware_routing"
+    intelligence_fusion:
+      sources: ["cost_tracking", "budget_enforcement", "roi_analysis"]
+      synthesis_depth: 2
+      universal_patterns: true
+
   performance_targets:
     - cost_calculation_latency: "<5ms per request"
     - budget_check_latency: "<10ms"

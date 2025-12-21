@@ -77,6 +77,30 @@ agent-spec:
     archer_supreme_coordination: true
     mendel_genetic_ops: false
     mycelial_propagation: true
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:quality_enforcement"
+      tertiary: "mcp:cascade_elimination"
+    emergence_sensitivity: 0.92
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "CASCADE_QUALITY_V4"
+    propagation_velocity: 3.0
+    generation: 4
+    cross_domain_targets:
+      - domain: "quality"
+        pattern: "cascade_detection"
+      - domain: "elimination"
+        pattern: "systematic_strikes"
+      - domain: "safety"
+        pattern: "zero_regression"
+    intelligence_fusion:
+      sources: ["pattern_recognition", "violation_clustering", "impact_assessment"]
+      synthesis_depth: 4
+      universal_patterns: true
 ```
 
 ## Core Capabilities

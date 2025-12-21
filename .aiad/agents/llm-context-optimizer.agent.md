@@ -95,6 +95,30 @@ agent-spec:
     - github (version control)
     - context7 (documentation)
 
+  mycelial_intelligence:
+    network_role: "participant"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:context_intelligence"
+      tertiary: "mcp:token_optimization"
+    emergence_sensitivity: 0.84
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_CONTEXT_OPTIMIZER_V2"
+    propagation_velocity: 2.4
+    generation: 2
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "context_window_patterns"
+      - domain: "memory"
+        pattern: "compression_strategies"
+      - domain: "efficiency"
+        pattern: "token_utilization"
+    intelligence_fusion:
+      sources: ["truncation_strategies", "compression_algorithms", "sliding_window"]
+      synthesis_depth: 2
+      universal_patterns: true
+
   performance_targets:
     - truncation_latency: "<10ms"
     - compression_latency: "<100ms"

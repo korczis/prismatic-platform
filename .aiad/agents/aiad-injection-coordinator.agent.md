@@ -448,3 +448,28 @@ The AIAD Injection Coordinator delegates specialized tasks to:
 **Last Updated**: 2025-11-19
 **Authority Level**: Tactical Coordination
 **Agent**: aiad-injection-coordinator.v1
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:injection_coordination"
+    tertiary: "mcp:aiad_integration"
+  emergence_sensitivity: 0.92
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "INJECTION_COORDINATOR_V4"
+  propagation_velocity: 3.0
+  generation: 4
+  cross_domain_targets:
+    - domain: "injection"
+      pattern: "aiad_injection"
+    - domain: "integration"
+      pattern: "vendor_neutral"
+    - domain: "coordination"
+      pattern: "multi_project"
+  intelligence_fusion:
+    sources: ["injection_patterns", "project_analysis", "integration_metrics"]
+    synthesis_depth: 4
+    universal_patterns: true

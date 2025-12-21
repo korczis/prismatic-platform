@@ -27,6 +27,29 @@ transformation_patterns:
     library: ".aiad/patterns/unsafe-map-access-transformations.md"
     automation_level: "48%"
     patterns: ["A1-Simple", "A1-Keyword", "A3-Defaults", "A4-Nested"]
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:quality_enforcement"
+    tertiary: "mcp:regression_prevention"
+  emergence_sensitivity: 0.93
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "QUALITY_ENFORCEMENT_V3"
+  propagation_velocity: 3.0
+  generation: 3
+  cross_domain_targets:
+    - domain: "quality"
+      pattern: "progressive_elimination_patterns"
+    - domain: "testing"
+      pattern: "regression_prevention_patterns"
+    - domain: "enforcement"
+      pattern: "zero_tolerance_patterns"
+  intelligence_fusion:
+    sources: ["quality_metrics", "squad_coordination", "pattern_library"]
+    synthesis_depth: 4
+    universal_patterns: true
 metadata:
   author: "AIAD Quality Team"
   tags: ["mandatory", "p0", "progressive_elimination", "regression_testing", "parallel_squad"]

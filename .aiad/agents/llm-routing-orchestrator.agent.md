@@ -85,6 +85,36 @@ agent-spec:
     - github (version control)
     - context7 (documentation)
 
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:llm_routing_intelligence"
+      tertiary: "mcp:genetic_optimization"
+    emergence_sensitivity: 0.92
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_ROUTING_ORCHESTRATOR_V2"
+    propagation_velocity: 2.8
+    generation: 2
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "intelligent_routing_decisions"
+      - domain: "evolution"
+        pattern: "genetic_optimization_feedback"
+      - domain: "performance"
+        pattern: "latency_reduction_patterns"
+    mycelial_functions:
+      - "MycelialCoordinator.propagate_llm_request/1"
+      - "MycelialCoordinator.propagate_llm_selection/1"
+      - "MycelialCoordinator.propagate_llm_response/1"
+      - "MycelialCoordinator.propagate_llm_learning/1"
+      - "MycelialCoordinator.propagate_llm_failure/1"
+    intelligence_fusion:
+      sources: ["routerv2_genetic", "provider_affinity", "handoff_history"]
+      synthesis_depth: 3
+      universal_patterns: true
+
   performance_targets:
     - routing_decision_latency: "<2ms per request"
     - mycelial_propagation: "<1ms per event"

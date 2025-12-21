@@ -141,6 +141,30 @@ agent-spec:
     - phase_4: Variation (crossover + mutation)
     - phase_5: Replacement
     - phase_6: Convergence check
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:genetic_optimization"
+      tertiary: "mcp:evolution_coordination"
+    emergence_sensitivity: 0.89
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "MENDELIAN_GENETICS_V3"
+    propagation_velocity: 2.8
+    generation: 3
+    cross_domain_targets:
+      - domain: "genetic"
+        pattern: "crossover_mutation_patterns"
+      - domain: "fitness"
+        pattern: "selection_pressure_patterns"
+      - domain: "evolution"
+        pattern: "convergence_optimization_patterns"
+    intelligence_fusion:
+      sources: ["fitness_evaluation", "selection_strategies", "variation_operators"]
+      synthesis_depth: 3
+      universal_patterns: true
 ```
 
 ## Genetic Operations

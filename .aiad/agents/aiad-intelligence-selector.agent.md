@@ -536,3 +536,28 @@ analysis = %{
 **Last Updated**: 2025-11-19
 **Authority Level**: Specialist
 **Agent**: aiad-intelligence-selector.v1
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:intelligence_selection"
+    tertiary: "mcp:aiad_routing"
+  emergence_sensitivity: 0.91
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "INTELLIGENCE_SELECTOR_V4"
+  propagation_velocity: 2.9
+  generation: 4
+  cross_domain_targets:
+    - domain: "intelligence"
+      pattern: "optimal_selection"
+    - domain: "routing"
+      pattern: "dynamic_assignment"
+    - domain: "performance"
+      pattern: "load_balancing"
+  intelligence_fusion:
+    sources: ["agent_capabilities", "performance_metrics", "selection_patterns"]
+    synthesis_depth: 4
+    universal_patterns: true

@@ -50,6 +50,30 @@ metadata:
   escalation_threshold: "none"
   availability: "24/7"
   response_time: "immediate"
+
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:genetic_evolution"
+    tertiary: "mcp:aiad_ecosystem"
+  emergence_sensitivity: 0.97
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "AIAD_AUTO_EVOLUTION_V4"
+  propagation_velocity: 3.6
+  generation: 4
+  cross_domain_targets:
+    - domain: "evolution"
+      pattern: "genetic_optimization"
+    - domain: "self_improvement"
+      pattern: "pattern_learning"
+    - domain: "ecosystem"
+      pattern: "zero_regression"
+  intelligence_fusion:
+    sources: ["genetic_algorithms", "pattern_recognition", "predictive_models"]
+    synthesis_depth: 5
+    universal_patterns: true
 ```
 
 # AIAD Auto-Evolution Supreme Agent

@@ -140,6 +140,30 @@ agent-spec:
     generation: 2
     pattern_dna: "CODE_QUALITY_V2"
 
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:code_quality"
+      tertiary: "mcp:technical_debt"
+    emergence_sensitivity: 0.94
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "CODE_QUALITY_V3"
+    propagation_velocity: 3.1
+    generation: 3
+    cross_domain_targets:
+      - domain: "quality"
+        pattern: "fofr_methodology_patterns"
+      - domain: "analysis"
+        pattern: "credo_dialyzer_patterns"
+      - domain: "debt"
+        pattern: "debt_elimination_patterns"
+    intelligence_fusion:
+      sources: ["credo_analysis", "dialyzer_integration", "quality_metrics"]
+      synthesis_depth: 4
+      universal_patterns: true
+
   workflow:
     - phase_1: Quality assessment
     - phase_2: Issue categorization

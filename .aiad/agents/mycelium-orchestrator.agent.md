@@ -53,6 +53,30 @@ agent-spec:
     - "Write"                         # Write coordination results
     - "Task"                          # Spawn and coordinate agents
     - "Bash"                          # System coordination
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:ir_pvm_orchestration"
+      tertiary: "mcp:multi_agent_coordination"
+    emergence_sensitivity: 0.92
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "MYCELIUM_ORCHESTRATOR_V3"
+    propagation_velocity: 3.0
+    generation: 3
+    cross_domain_targets:
+      - domain: "ir_pvm"
+        pattern: "pipeline_coordination_patterns"
+      - domain: "orchestration"
+        pattern: "multi_agent_sync_patterns"
+      - domain: "fault_tolerance"
+        pattern: "recovery_coordination_patterns"
+    intelligence_fusion:
+      sources: ["ir_generator", "pvm_executor", "blackboard_system"]
+      synthesis_depth: 4
+      universal_patterns: true
 ```
 
 ## Core Mission

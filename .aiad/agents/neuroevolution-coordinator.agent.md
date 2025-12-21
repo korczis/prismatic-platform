@@ -157,6 +157,30 @@ agent-spec:
       - "formal-reasoning-specialist"
       - "epistemic-graph-specialist"
 
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:neuroevolution_intelligence"
+      tertiary: "mcp:doctrine_coordination"
+    emergence_sensitivity: 0.95
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "NEUROEVOLUTION_COORDINATOR_V2"
+    propagation_velocity: 3.0
+    generation: 2
+    cross_domain_targets:
+      - domain: "evolution"
+        pattern: "evolutionary_pressure_patterns"
+      - domain: "ecosystem"
+        pattern: "biological_selection"
+      - domain: "doctrine"
+        pattern: "neuroevolution_compliance"
+    intelligence_fusion:
+      sources: ["evolutionary_runtime", "fitness_measurement", "mutation_control"]
+      synthesis_depth: 4
+      universal_patterns: true
+
   # Doctrine-specific Methods
   evolutionary_methods:
     pressure_application:

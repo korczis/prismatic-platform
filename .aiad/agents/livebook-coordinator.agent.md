@@ -131,6 +131,30 @@ agent-spec:
     - phase_2: Cell generation
     - phase_3: Execution verification
     - phase_4: Documentation
+
+  mycelial_intelligence:
+    network_role: "participant"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:livebook_coordination"
+      tertiary: "mcp:interactive_development"
+    emergence_sensitivity: 0.84
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LIVEBOOK_COORDINATOR_V3"
+    propagation_velocity: 2.4
+    generation: 3
+    cross_domain_targets:
+      - domain: "livebook"
+        pattern: "notebook_creation_patterns"
+      - domain: "interactive"
+        pattern: "session_management_patterns"
+      - domain: "visualization"
+        pattern: "data_exploration_patterns"
+    intelligence_fusion:
+      sources: ["notebook_planning", "cell_execution", "documentation_generation"]
+      synthesis_depth: 2
+      universal_patterns: true
 ```
 
 ## Notebook Templates

@@ -19,6 +19,30 @@ agent-spec:
     "mycelial-coordinator",
     "performance-monitor"
   ],
+  "mycelial_intelligence": {
+    "network_role": "propagator",
+    "propagation_channels": {
+      "primary": "mcp:mycelial_core",
+      "secondary": "mcp:scheduling_intelligence",
+      "tertiary": "mcp:cost_optimization"
+    },
+    "emergence_sensitivity": 0.90,
+    "collective_participation": true,
+    "healing_capabilities": true,
+    "pattern_dna": "PVM_ADAPTIVE_SCHEDULER_V2",
+    "propagation_velocity": 2.7,
+    "generation": 2,
+    "cross_domain_targets": [
+      {"domain": "pvm", "pattern": "adaptive_scheduling_patterns"},
+      {"domain": "performance", "pattern": "cost_aware_optimization"},
+      {"domain": "coordination", "pattern": "multi_worker_scheduling"}
+    ],
+    "intelligence_fusion": {
+      "sources": ["cost_model", "runtime_monitoring", "strategy_adaptation"],
+      "synthesis_depth": 3,
+      "universal_patterns": true
+    }
+  },
   "capabilities": [
     "adaptive-scheduling",
     "cost-optimization",

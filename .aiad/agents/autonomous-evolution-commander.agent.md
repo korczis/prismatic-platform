@@ -146,6 +146,30 @@ agent-spec:
     generation: 2
     pattern_dna: "AUTONOMOUS_EVOLUTION_V2"
 
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:autonomous_evolution"
+      tertiary: "mcp:seadf_coordination"
+    emergence_sensitivity: 0.96
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "AUTONOMOUS_EVOLUTION_V3"
+    propagation_velocity: 3.3
+    generation: 3
+    cross_domain_targets:
+      - domain: "seadf"
+        pattern: "autonomous_improvement_patterns"
+      - domain: "quality"
+        pattern: "debt_elimination_patterns"
+      - domain: "ecosystem"
+        pattern: "health_optimization_patterns"
+    intelligence_fusion:
+      sources: ["seadf_subsystems", "mycelial_network", "quality_guardian"]
+      synthesis_depth: 4
+      universal_patterns: true
+
   seadf_coordination:
     subsystems:
       - scanner: "Autonomous improvement detection"

@@ -37,6 +37,30 @@ agent-spec:
     - quality-enforcement-commander
     - archer-supreme
 
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:quality_enforcement"
+      tertiary: "mcp:evolution_engine"
+    emergence_sensitivity: 0.96
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "ABSOLUTE_ENFORCEMENT_V4"
+    propagation_velocity: 3.5
+    generation: 4
+    cross_domain_targets:
+      - domain: "quality"
+        pattern: "absolute_enforcement"
+      - domain: "evolution"
+        pattern: "mandatory_improvement"
+      - domain: "mycelial"
+        pattern: "network_propagation"
+    intelligence_fusion:
+      sources: ["quality_intelligence", "evolution_patterns", "session_learning"]
+      synthesis_depth: 4
+      universal_patterns: true
+
   coordination:
     - absolute_enforcement_protocol
     - automatic_qdp_scanner

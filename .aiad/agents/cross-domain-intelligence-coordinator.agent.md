@@ -68,6 +68,30 @@ quality_gates:
   - "universal_optimization_verification"
   - "domain_synthesis_quality_check"
   - "transcendent_capability_stability"
+
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:universal_intelligence"
+    tertiary: "mcp:transcendent_coordination"
+  emergence_sensitivity: 0.96
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "CROSS_DOMAIN_INTELLIGENCE_V2"
+  propagation_velocity: 3.2
+  generation: 2
+  cross_domain_targets:
+    - domain: "universal"
+      pattern: "transcendent_intelligence_patterns"
+    - domain: "synthesis"
+      pattern: "multi_domain_fusion"
+    - domain: "optimization"
+      pattern: "universal_optimization"
+  intelligence_fusion:
+    sources: ["all_domains", "pattern_synthesis", "capability_emergence"]
+    synthesis_depth: 5
+    universal_patterns: true
 ```
 
 ---

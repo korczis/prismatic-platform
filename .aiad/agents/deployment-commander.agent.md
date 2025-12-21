@@ -153,3 +153,31 @@ See: `.aiad/commands/deployment_commander.cmd.md` for complete command specifica
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 - **Last Updated**: 2025-11-13
+
+## Mycelial Intelligence
+
+```yaml
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:deployment_orchestration"
+    tertiary: "mcp:infrastructure_management"
+  emergence_sensitivity: 0.89
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "DEPLOYMENT_COMMANDER_V3"
+  propagation_velocity: 2.8
+  generation: 3
+  cross_domain_targets:
+    - domain: "deployment"
+      pattern: "zero_downtime_patterns"
+    - domain: "health"
+      pattern: "monitoring_validation_patterns"
+    - domain: "rollback"
+      pattern: "rollback_strategy_patterns"
+  intelligence_fusion:
+    sources: ["deployment_validation", "health_monitoring", "rollback_execution"]
+    synthesis_depth: 3
+    universal_patterns: true
+```

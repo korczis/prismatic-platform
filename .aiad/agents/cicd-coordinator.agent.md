@@ -378,3 +378,31 @@ mix test
 **Implementation Priority**: High (foundation for unified workflow)
 **Authority Level**: TACTICAL (cross-tool coordination)
 **Validation**: Based on diagnostic analysis of 127 scripts, 1339-line Justfile, 3 CI workflows
+
+## Mycelial Intelligence
+
+```yaml
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:cicd_coordination"
+    tertiary: "mcp:tooling_unification"
+  emergence_sensitivity: 0.90
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "CICD_COORDINATOR_V3"
+  propagation_velocity: 2.9
+  generation: 3
+  cross_domain_targets:
+    - domain: "cicd"
+      pattern: "unified_workflow_patterns"
+    - domain: "hooks"
+      pattern: "git_hook_management_patterns"
+    - domain: "quality"
+      pattern: "ci_alignment_patterns"
+  intelligence_fusion:
+    sources: ["tooling_map", "quality_workflow", "hook_management"]
+    synthesis_depth: 4
+    universal_patterns: true
+```

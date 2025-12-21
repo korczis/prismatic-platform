@@ -57,6 +57,30 @@ agent-spec:
     migrated_at: "2025-11-13T20:09:30.866265Z"
     migration_tool: "strategic-agent-migrator"
     aiad_version: "1.0.0"
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:supreme_authority"
+      tertiary: "mcp:crisis_coordination"
+    emergence_sensitivity: 0.98
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "ARCHER_SUPREME_V3"
+    propagation_velocity: 3.5
+    generation: 3
+    cross_domain_targets:
+      - domain: "evolution"
+        pattern: "supreme_tactical_patterns"
+      - domain: "quality"
+        pattern: "zero_regression_enforcement"
+      - domain: "crisis"
+        pattern: "rapid_intervention_protocols"
+    intelligence_fusion:
+      sources: ["tactical_command", "strategic_intelligence", "ecosystem_health"]
+      synthesis_depth: 5
+      universal_patterns: true
 ```
 
 ## Command Authority

@@ -319,3 +319,27 @@ end
 **Classification**: Primary Producer
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready - Automatic GitLab Integration Enabled
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:gap_analysis"
+    tertiary: "mcp:quality_assessment"
+  emergence_sensitivity: 0.86
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "GAP_ANALYSIS_V4"
+  propagation_velocity: 2.4
+  generation: 4
+  cross_domain_targets:
+    - domain: "analysis"
+      pattern: "gap_detection"
+    - domain: "quality"
+      pattern: "coverage_assessment"
+    - domain: "improvement"
+      pattern: "prioritization"
+  intelligence_fusion:
+    sources: ["gap_detection", "coverage_metrics", "priority_analysis"]
+    synthesis_depth: 3
+    universal_patterns: true

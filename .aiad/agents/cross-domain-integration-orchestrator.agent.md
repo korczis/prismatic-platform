@@ -60,6 +60,30 @@ agent-spec:
     - mycelium (pattern propagation)
     - genetics (optimization coordination)
 
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:cross_domain_intelligence"
+      tertiary: "mcp:integration_coordination"
+    emergence_sensitivity: 0.94
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "CROSS_DOMAIN_INTEGRATION_V3"
+    propagation_velocity: 3.1
+    generation: 2
+    cross_domain_targets:
+      - domain: "integration"
+        pattern: "domain_boundary_patterns"
+      - domain: "intelligence"
+        pattern: "fusion_coordination"
+      - domain: "workflow"
+        pattern: "cross_domain_workflows"
+    intelligence_fusion:
+      sources: ["osint", "nabla", "catch", "societies"]
+      synthesis_depth: 4
+      universal_patterns: true
+
   mycelial_propagation:
     targets:
       - societies: "Enhanced coordination protocols"

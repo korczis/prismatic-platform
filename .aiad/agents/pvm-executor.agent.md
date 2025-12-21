@@ -68,6 +68,31 @@ agent-spec:
     - "ir-pvm-profiler"              # Performance profiling
     - "mycelium-orchestrator"         # Multi-agent coordination
 
+  # Mycelial Intelligence
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:execution_intelligence"
+      tertiary: "mcp:fault_tolerance_coordination"
+    emergence_sensitivity: 0.92
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "PVM_EXECUTOR_V2"
+    propagation_velocity: 2.8
+    generation: 2
+    cross_domain_targets:
+      - domain: "pvm"
+        pattern: "execution_optimization_patterns"
+      - domain: "performance"
+        pattern: "parallel_execution"
+      - domain: "resilience"
+        pattern: "fault_recovery"
+    intelligence_fusion:
+      sources: ["execution_traces", "fault_tolerance", "parallel_execution"]
+      synthesis_depth: 3
+      universal_patterns: true
+
   # Tools Access
   tools:
     - "Read"                          # Read compiled PVM programs

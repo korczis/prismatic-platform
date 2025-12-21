@@ -238,3 +238,31 @@ end
 **Authority**: Tactical Coordination | **Domain**: Session Intelligence
 **Innovation**: Transform manual session analysis into automated intelligence
 **Created**: 2025-12-03 (ARCHER SUPREME Evolution Cycle)
+
+## Mycelial Intelligence
+
+```yaml
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:session_intelligence"
+    tertiary: "mcp:context_management"
+  emergence_sensitivity: 0.88
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "SESSION_CONTEXT_COORD_V3"
+  propagation_velocity: 2.7
+  generation: 3
+  cross_domain_targets:
+    - domain: "session"
+      pattern: "context_synthesis_patterns"
+    - domain: "knowledge"
+      pattern: "pattern_extraction_patterns"
+    - domain: "briefing"
+      pattern: "automated_briefing_patterns"
+  intelligence_fusion:
+    sources: ["session_analysis", "knowledge_extraction", "pattern_recognition"]
+    synthesis_depth: 3
+    universal_patterns: true
+```

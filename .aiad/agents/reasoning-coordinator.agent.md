@@ -116,6 +116,30 @@ agent-spec:
   source: .aiad/agents/reasoning-coordinator.agent.md
   status: ACTIVE
   maturity: production
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:reasoning_orchestration"
+      tertiary: "mcp:multi_paradigm_fusion"
+    emergence_sensitivity: 0.95
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "REASONING_COORDINATOR_V3"
+    propagation_velocity: 3.3
+    generation: 3
+    cross_domain_targets:
+      - domain: "reasoning"
+        pattern: "multi_paradigm_fusion_patterns"
+      - domain: "bayesian"
+        pattern: "probabilistic_inference_patterns"
+      - domain: "formal"
+        pattern: "verification_proof_patterns"
+    intelligence_fusion:
+      sources: ["bayesian_analyst", "prolog_reasoner", "formal_validator"]
+      synthesis_depth: 5
+      universal_patterns: true
 ```
 
 ## Coordination Architecture

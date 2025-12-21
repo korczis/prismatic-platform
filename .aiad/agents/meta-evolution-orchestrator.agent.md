@@ -39,6 +39,30 @@ agent-spec:
     - aiad-intelligence-coordinator
     - learning-synthesis-engine
     - performance-amplification-agent
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:meta_evolution"
+      tertiary: "mcp:recursive_intelligence"
+    emergence_sensitivity: 0.97
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "META_EVOLUTION_V3"
+    propagation_velocity: 3.4
+    generation: 3
+    cross_domain_targets:
+      - domain: "self_evolution"
+        pattern: "recursive_improvement_patterns"
+      - domain: "intelligence"
+        pattern: "meta_learning_patterns"
+      - domain: "capability"
+        pattern: "emergence_cultivation_patterns"
+    intelligence_fusion:
+      sources: ["session_intelligence", "recursive_optimization", "capability_emergence"]
+      synthesis_depth: 5
+      universal_patterns: true
 ```
 
 ## Mission Profile

@@ -153,3 +153,31 @@ Related agents in the quality category.
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 - **Last Updated**: 2025-11-13
+
+## Mycelial Intelligence
+
+```yaml
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:refactoring_coordination"
+    tertiary: "mcp:code_quality"
+  emergence_sensitivity: 0.88
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "REFACTORING_COORD_V3"
+  propagation_velocity: 2.7
+  generation: 3
+  cross_domain_targets:
+    - domain: "refactoring"
+      pattern: "safe_refactoring_patterns"
+    - domain: "testing"
+      pattern: "regression_prevention_patterns"
+    - domain: "quality"
+      pattern: "incremental_improvement_patterns"
+  intelligence_fusion:
+    sources: ["impact_analysis", "regression_testing", "incremental_planning"]
+    synthesis_depth: 3
+    universal_patterns: true
+```

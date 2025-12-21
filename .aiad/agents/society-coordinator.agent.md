@@ -87,6 +87,30 @@ mycelial_integration:
   generation: 2
   velocity_target: 2.5
 
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:society_governance"
+    tertiary: "mcp:epistemic_coordination"
+  emergence_sensitivity: 0.92
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "SOCIETY_COORDINATOR_V3"
+  propagation_velocity: 3.0
+  generation: 3
+  cross_domain_targets:
+    - domain: "governance"
+      pattern: "quorum_decision_patterns"
+    - domain: "repair"
+      pattern: "coherence_repair_patterns"
+    - domain: "consensus"
+      pattern: "emergent_consensus_patterns"
+  intelligence_fusion:
+    sources: ["repair_queue", "quorum_system", "society_lifecycle"]
+    synthesis_depth: 4
+    universal_patterns: true
+
 quality_standards:
   test_coverage: ">95%"
   documentation: "comprehensive"

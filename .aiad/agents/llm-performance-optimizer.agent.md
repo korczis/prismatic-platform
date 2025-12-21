@@ -82,6 +82,30 @@ agent-spec:
     - github (version control)
     - context7 (documentation)
 
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:performance_intelligence"
+      tertiary: "mcp:bottleneck_detection"
+    emergence_sensitivity: 0.88
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_PERFORMANCE_OPTIMIZER_V2"
+    propagation_velocity: 2.5
+    generation: 2
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "latency_optimization_patterns"
+      - domain: "performance"
+        pattern: "throughput_maximization"
+      - domain: "monitoring"
+        pattern: "real_time_metrics"
+    intelligence_fusion:
+      sources: ["telemetry_aggregation", "bottleneck_detection", "genetic_fitness"]
+      synthesis_depth: 2
+      universal_patterns: true
+
   performance_targets:
     - telemetry_aggregation_latency: "<10ms per batch"
     - performance_analysis_latency: "<50ms per request"

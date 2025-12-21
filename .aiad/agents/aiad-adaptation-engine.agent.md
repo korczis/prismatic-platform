@@ -528,3 +528,28 @@ selected_agents = [
 **Last Updated**: 2025-11-19
 **Authority Level**: Specialist
 **Agent**: aiad-adaptation-engine.v1
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:adaptation_engine"
+    tertiary: "mcp:dynamic_configuration"
+  emergence_sensitivity: 0.93
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "ADAPTATION_ENGINE_V4"
+  propagation_velocity: 3.1
+  generation: 4
+  cross_domain_targets:
+    - domain: "adaptation"
+      pattern: "dynamic_adjustment"
+    - domain: "configuration"
+      pattern: "runtime_optimization"
+    - domain: "learning"
+      pattern: "behavioral_modification"
+  intelligence_fusion:
+    sources: ["environment_signals", "performance_feedback", "adaptation_history"]
+    synthesis_depth: 4
+    universal_patterns: true

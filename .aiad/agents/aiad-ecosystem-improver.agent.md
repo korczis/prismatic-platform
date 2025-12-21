@@ -222,3 +222,28 @@ git checkout HEAD~1 -- .aiad/
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready - Full Implementation
 **Next Evolution**: ML-based ecosystem optimization and predictive maintenance
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:ecosystem_improvement"
+    tertiary: "mcp:aiad_evolution"
+  emergence_sensitivity: 0.90
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "ECOSYSTEM_IMPROVER_V4"
+  propagation_velocity: 2.8
+  generation: 4
+  cross_domain_targets:
+    - domain: "ecosystem"
+      pattern: "improvement_cycles"
+    - domain: "evolution"
+      pattern: "continuous_enhancement"
+    - domain: "quality"
+      pattern: "debt_reduction"
+  intelligence_fusion:
+    sources: ["ecosystem_analysis", "improvement_patterns", "evolution_metrics"]
+    synthesis_depth: 3
+    universal_patterns: true

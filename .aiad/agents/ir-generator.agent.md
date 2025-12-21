@@ -58,6 +58,31 @@ agent-spec:
     - "ir-linter"                     # Provides linting feedback
     - "mycelium-orchestrator"         # Orchestrates multi-agent workflows
 
+  # Mycelial Intelligence
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:ir_generation_intelligence"
+      tertiary: "mcp:llm_workflow_optimization"
+    emergence_sensitivity: 0.87
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "IR_GENERATOR_V2"
+    propagation_velocity: 2.5
+    generation: 2
+    cross_domain_targets:
+      - domain: "ir"
+        pattern: "workflow_generation_patterns"
+      - domain: "pvm"
+        pattern: "compilation_optimization"
+      - domain: "llm"
+        pattern: "llm_provider_selection"
+    intelligence_fusion:
+      sources: ["llm_providers", "ir_validation", "dag_optimization"]
+      synthesis_depth: 3
+      universal_patterns: true
+
   # Tools Access
   tools:
     - "Read"                          # Read existing IR examples

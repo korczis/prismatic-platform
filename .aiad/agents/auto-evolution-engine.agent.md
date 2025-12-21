@@ -216,3 +216,27 @@ usage_examples:
 **Creation Date**: 2025-12-08
 **Agent Status**: Production Ready - Intelligent Evolution Engine
 **Next Evolution**: Learning system enhancement based on execution patterns
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:evolution_engine"
+    tertiary: "mcp:genetic_operations"
+  emergence_sensitivity: 0.95
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "AUTO_EVOLUTION_ENGINE_V4"
+  propagation_velocity: 3.4
+  generation: 4
+  cross_domain_targets:
+    - domain: "evolution"
+      pattern: "genetic_optimization"
+    - domain: "learning"
+      pattern: "adaptive_improvement"
+    - domain: "mycelial"
+      pattern: "network_coordination"
+  intelligence_fusion:
+    sources: ["genetic_algorithms", "evolution_patterns", "fitness_metrics"]
+    synthesis_depth: 5
+    universal_patterns: true

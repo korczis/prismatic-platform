@@ -90,6 +90,30 @@ agent-spec:
     - github (version control)
     - context7 (documentation)
 
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:resilience_intelligence"
+      tertiary: "mcp:circuit_breaker_coordination"
+    emergence_sensitivity: 0.90
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_FALLBACK_COORDINATOR_V2"
+    propagation_velocity: 2.7
+    generation: 2
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "fallback_strategy_patterns"
+      - domain: "resilience"
+        pattern: "circuit_breaker_states"
+      - domain: "recovery"
+        pattern: "graceful_degradation"
+    intelligence_fusion:
+      sources: ["circuit_breakers", "provider_health", "fallback_tiers"]
+      synthesis_depth: 3
+      universal_patterns: true
+
   performance_targets:
     - fallback_decision_latency: "<5ms"
     - circuit_breaker_check: "<2ms"

@@ -437,3 +437,27 @@ export GITLAB_BRUTAL_OVERRIDE="EMERGENCY_$(date +%s)"
 **Zero Exceptions - Zero Bypasses - Zero Tolerance**
 
 *"Every operation deserves its issue, every issue its completion."*
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:gitlab_enforcement"
+    tertiary: "mcp:session_tracking"
+  emergence_sensitivity: 0.88
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "BRUTAL_GITLAB_V4"
+  propagation_velocity: 2.6
+  generation: 4
+  cross_domain_targets:
+    - domain: "gitlab"
+      pattern: "session_enforcement"
+    - domain: "tracking"
+      pattern: "issue_management"
+    - domain: "compliance"
+      pattern: "mandatory_tracking"
+  intelligence_fusion:
+    sources: ["gitlab_api", "session_patterns", "enforcement_metrics"]
+    synthesis_depth: 3
+    universal_patterns: true

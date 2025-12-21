@@ -67,6 +67,30 @@ quality_gates:
   - "stability_verification"
   - "beneficial_impact_confirmation"
   - "intelligence_amplification_measurement"
+
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:capability_emergence"
+    tertiary: "mcp:collective_intelligence"
+  emergence_sensitivity: 0.98
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "CAPABILITY_EMERGENCE_V4"
+  propagation_velocity: 3.4
+  generation: 4
+  cross_domain_targets:
+    - domain: "emergence"
+      pattern: "capability_detection"
+    - domain: "intelligence"
+      pattern: "collective_amplification"
+    - domain: "evolution"
+      pattern: "pattern_cultivation"
+  intelligence_fusion:
+    sources: ["emergence_detection", "pattern_evolution", "collective_intelligence"]
+    synthesis_depth: 5
+    universal_patterns: true
 ```
 
 ---

@@ -124,3 +124,31 @@ Primary command: `/coordinate [problem-description]`
 - **Classification**: Medium Predator
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Validation Phase
+
+## Mycelial Intelligence
+
+```yaml
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:multi_agent_coordination"
+    tertiary: "mcp:squad_orchestration"
+  emergence_sensitivity: 0.91
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "MULTI_AGENT_COORD_V3"
+  propagation_velocity: 2.9
+  generation: 3
+  cross_domain_targets:
+    - domain: "coordination"
+      pattern: "squad_handoff_patterns"
+    - domain: "parallel"
+      pattern: "verification_sync_patterns"
+    - domain: "sequential"
+      pattern: "dependency_chain_patterns"
+  intelligence_fusion:
+    sources: ["alpha_squad", "bravo_squad", "audit_team"]
+    synthesis_depth: 4
+    universal_patterns: true
+```

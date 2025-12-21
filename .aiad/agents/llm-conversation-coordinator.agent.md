@@ -83,6 +83,30 @@ agent-spec:
     - github (version control)
     - context7 (documentation)
 
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:conversation_intelligence"
+      tertiary: "mcp:memory_integration"
+    emergence_sensitivity: 0.87
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_CONVERSATION_COORDINATOR_V2"
+    propagation_velocity: 2.6
+    generation: 2
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "conversation_management_patterns"
+      - domain: "memory"
+        pattern: "multi_tier_memory"
+      - domain: "session"
+        pattern: "session_lifecycle"
+    intelligence_fusion:
+      sources: ["memory_manager", "chat_session", "task_affinity"]
+      synthesis_depth: 3
+      universal_patterns: true
+
   performance_targets:
     - context_retrieval_latency: "<20ms per turn"
     - memory_integration_latency: "<50ms"

@@ -60,6 +60,31 @@ agent-spec:
     - "pvm-compiler"                  # Pre-compilation validation
     - "mycelium-orchestrator"         # Multi-agent workflow validation
 
+  # Mycelial Intelligence
+  mycelial_intelligence:
+    network_role: "participant"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:ir_validation_intelligence"
+      tertiary: "mcp:quality_assurance"
+    emergence_sensitivity: 0.85
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "IR_VALIDATOR_V2"
+    propagation_velocity: 2.3
+    generation: 2
+    cross_domain_targets:
+      - domain: "ir"
+        pattern: "validation_patterns"
+      - domain: "quality"
+        pattern: "dag_validation_rules"
+      - domain: "security"
+        pattern: "vulnerability_detection"
+    intelligence_fusion:
+      sources: ["syntax_validation", "semantic_validation", "security_checks"]
+      synthesis_depth: 2
+      universal_patterns: true
+
   # Tools Access
   tools:
     - "Read"                          # Read IR files

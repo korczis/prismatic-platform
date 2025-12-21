@@ -80,6 +80,30 @@ integration:
     - intelligence-diffusion.pipe
     - knowledge-routing.pipe
     - consumer-matching.pipe
+
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:intelligence_diffusion"
+    tertiary: "mcp:knowledge_routing"
+  emergence_sensitivity: 0.93
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "INTELLIGENCE_DIFFUSION_V3"
+  propagation_velocity: 3.1
+  generation: 3
+  cross_domain_targets:
+    - domain: "osint"
+      pattern: "intelligence_distribution_patterns"
+    - domain: "knowledge"
+      pattern: "knowledge_flow_patterns"
+    - domain: "routing"
+      pattern: "consumer_matching_patterns"
+  intelligence_fusion:
+    sources: ["osint_providers", "domain_consumers", "freshness_tracking"]
+    synthesis_depth: 4
+    universal_patterns: true
 ```
 
 ## Intelligence Flow Patterns

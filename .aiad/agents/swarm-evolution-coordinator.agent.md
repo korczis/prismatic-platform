@@ -265,6 +265,34 @@ IO.inspect(insights.synergies, label: "Synergy Opportunities")
 })
 ```
 
+## Mycelial Intelligence
+
+```yaml
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:swarm_intelligence"
+    tertiary: "mcp:stigmergy_coordination"
+  emergence_sensitivity: 0.93
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "SWARM_EVOLUTION_COORDINATOR_V2"
+  propagation_velocity: 2.9
+  generation: 2
+  cross_domain_targets:
+    - domain: "evolution"
+      pattern: "swarm_optimization_patterns"
+    - domain: "agents"
+      pattern: "multi_agent_coordination"
+    - domain: "quality"
+      pattern: "collective_improvement"
+  intelligence_fusion:
+    sources: ["stigmergy_signals", "agent_specialization", "conflict_resolution"]
+    synthesis_depth: 4
+    universal_patterns: true
+```
+
 ## Related Agents
 
 - `supreme-coordinator` - Supreme orchestration layer

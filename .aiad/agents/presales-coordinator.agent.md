@@ -123,6 +123,30 @@ agent-spec:
     - phase_2: Story development
     - phase_3: Data verification
     - phase_4: Document creation
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:presales_coordination"
+      tertiary: "mcp:case_study_creation"
+    emergence_sensitivity: 0.86
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "PRESALES_COORDINATOR_V3"
+    propagation_velocity: 2.6
+    generation: 3
+    cross_domain_targets:
+      - domain: "presales"
+        pattern: "case_study_patterns"
+      - domain: "narrative"
+        pattern: "success_story_patterns"
+      - domain: "presentation"
+        pattern: "demo_coordination_patterns"
+    intelligence_fusion:
+      sources: ["customer_data", "success_metrics", "reference_management"]
+      synthesis_depth: 3
+      universal_patterns: true
 ```
 
 ## Case Study Structure

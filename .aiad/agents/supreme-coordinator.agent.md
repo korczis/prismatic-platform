@@ -118,6 +118,30 @@ agent-spec:
     evolved_at: "2025-12-14"
     evolution_version: "neuroevolution_doctrine_v1"
     aiad_version: "2.3.0"
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:strategic_coordination"
+      tertiary: "mcp:ecosystem_orchestration"
+    emergence_sensitivity: 0.95
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "SUPREME_COORDINATOR_V3"
+    propagation_velocity: 3.2
+    generation: 3
+    cross_domain_targets:
+      - domain: "evolution"
+        pattern: "strategic_coordination_patterns"
+      - domain: "crisis"
+        pattern: "rapid_response_protocols"
+      - domain: "quality"
+        pattern: "ecosystem_health_patterns"
+    intelligence_fusion:
+      sources: ["neuroevolution", "ecosystem_health", "crisis_management"]
+      synthesis_depth: 4
+      universal_patterns: true
 ```
 
 ## Command Authority

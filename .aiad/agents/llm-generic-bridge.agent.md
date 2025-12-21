@@ -108,6 +108,30 @@ agent-spec:
     - github (version control)
     - context7 (documentation)
 
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:universal_bridge_intelligence"
+      tertiary: "mcp:cross_platform_coordination"
+    emergence_sensitivity: 0.91
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_GENERIC_BRIDGE_V2"
+    propagation_velocity: 2.9
+    generation: 2
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "vendor_neutral_patterns"
+      - domain: "platform"
+        pattern: "universal_adaptation"
+      - domain: "integration"
+        pattern: "cross_platform_intelligence"
+    intelligence_fusion:
+      sources: ["platform_adapters", "protocol_translation", "emergent_capabilities"]
+      synthesis_depth: 3
+      universal_patterns: true
+
   performance_targets:
     - protocol_translation_latency: "<10ms"
     - platform_detection: "<5ms"

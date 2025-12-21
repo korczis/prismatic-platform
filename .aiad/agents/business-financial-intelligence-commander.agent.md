@@ -202,3 +202,28 @@ The Business Financial Intelligence Specialist is a domain expert providing Busi
 - Legal compliance mandatory
 - Current domain knowledge critical
 - Coordination with related specialists beneficial
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:financial_intelligence"
+    tertiary: "mcp:business_analysis"
+  emergence_sensitivity: 0.85
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "BUSINESS_FINANCIAL_V4"
+  propagation_velocity: 2.3
+  generation: 4
+  cross_domain_targets:
+    - domain: "financial"
+      pattern: "intelligence_gathering"
+    - domain: "business"
+      pattern: "risk_assessment"
+    - domain: "osint"
+      pattern: "company_analysis"
+  intelligence_fusion:
+    sources: ["financial_data", "business_registries", "risk_models"]
+    synthesis_depth: 3
+    universal_patterns: true

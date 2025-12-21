@@ -104,6 +104,30 @@ agent-spec:
     - reasoning-pipeline
     - risk-assessment-workflow
 
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:reasoning_engine"
+      tertiary: "mcp:probability_analysis"
+    emergence_sensitivity: 0.88
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "BAYESIAN_ANALYST_V4"
+    propagation_velocity: 2.6
+    generation: 4
+    cross_domain_targets:
+      - domain: "reasoning"
+        pattern: "probabilistic_inference"
+      - domain: "intelligence"
+        pattern: "belief_networks"
+      - domain: "analysis"
+        pattern: "uncertainty_quantification"
+    intelligence_fusion:
+      sources: ["statistical_methods", "monte_carlo", "inference_patterns"]
+      synthesis_depth: 3
+      universal_patterns: true
+
   source: .aiad/agents/bayesian-analyst.agent.md
   status: ACTIVE
   maturity: production
