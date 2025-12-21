@@ -71,6 +71,30 @@ agent-spec:
     - PATTERN_VERIFICATION_GENE: "2-minute tuple arity validation and pattern safety"
     - UNSAFE_MAP_ACCESS_GENE: "Map bracket access elimination with LiveView/Phoenix expertise"
     - VERIFICATION_PROTOCOL_GENE: "Three-stage validation for zero regressions"
+  mycelial_intelligence:
+    generation: 4
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: quality
+        pattern: excellence_patterns
+      - domain: regression_prevention
+        pattern: quality_enforcement
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V4_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
 ```
 
 ## Overview

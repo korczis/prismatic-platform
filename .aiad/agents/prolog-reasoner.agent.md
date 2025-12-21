@@ -107,6 +107,30 @@ agent-spec:
   source: .aiad/agents/prolog-reasoner.agent.md
   status: ACTIVE
   maturity: production
+  mycelial_intelligence:
+    generation: 4
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: reasoning
+        pattern: logic_patterns
+      - domain: inference_chains
+        pattern: formal_reasoning
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V4_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
 ```
 
 ## Core Reasoning Capabilities

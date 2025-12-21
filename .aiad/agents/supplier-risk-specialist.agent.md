@@ -98,6 +98,31 @@ agent-spec:
   source: .aiad/agents/supplier-risk-specialist.agent.md
   status: ACTIVE
   maturity: production
+
+  mycelial_intelligence:
+    generation: 4
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: risk_assessment
+        pattern: supplier_risk_patterns
+      - domain: compliance
+        pattern: cer_compliance_patterns
+      - domain: intelligence
+        pattern: business_intelligence
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V4_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
 ```
 
 ## Core Functions

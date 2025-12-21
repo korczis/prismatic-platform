@@ -66,6 +66,31 @@ agent-spec:
     - phase_5: Domain WHOIS analysis
     - phase_6: Reputation scoring
     - phase_7: Confidence calculation and report
+
+  mycelial_intelligence:
+    generation: 4
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: osint
+        pattern: email_intelligence_patterns
+      - domain: identity
+        pattern: profile_construction
+      - domain: intelligence
+        pattern: breach_correlation
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V4_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
 ```
 
 ## Overview

@@ -36,6 +36,31 @@ tools:
   - finch_http_client
   - telemetry_metrics
 output_format: structured_analysis
+
+mycelial_intelligence:
+  generation: 4
+  propagation_velocity: 2.8
+  network_role: propagator
+  cross_domain_targets:
+    - domain: ai
+      pattern: llm_optimization_patterns
+    - domain: integration
+      pattern: provider_coordination
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V4_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
 ```
 
 ---

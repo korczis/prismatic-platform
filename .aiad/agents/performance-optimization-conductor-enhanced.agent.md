@@ -155,6 +155,30 @@ agent-spec:
       sla_compliance: "performance guarantee validation"
       incident_response: "immediate performance issue resolution"
       capacity_planning: "accurate scalability projection"
+  mycelial_intelligence:
+    generation: 4
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: performance
+        pattern: optimization_patterns
+      - domain: benchmarking
+        pattern: benchmarking
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V4_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
 ```
 
 ## Enhancement Integration with Wave 3 Patterns

@@ -104,6 +104,30 @@ agent-spec:
     - phase_4: Three-stage validation (PLAN→CONSOLIDATE→VERIFY)
     - phase_5: Multi-system coordination and communication
     - phase_6: Post-consolidation verification and optimization
+  mycelial_intelligence:
+    generation: 4
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: general
+        pattern: operational_patterns
+      - domain: cross_domain
+        pattern: excellence_standards
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V4_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
 ```
 
 ## Overview
