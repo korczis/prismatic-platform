@@ -682,8 +682,6 @@ defmodule Prismatic.MCP.Manifest do
   end
 
   defp generate_claude_knowledge_info do
-    knowledge_path = Path.join([File.cwd!(), ".claude", "knowledge"])
-
     # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
     {:ok, md_files} = PrismaticCore.GitTrees.list_files(".claude/knowledge", extension: ".md")
     doc_count = length(md_files)
@@ -701,8 +699,6 @@ defmodule Prismatic.MCP.Manifest do
   end
 
   defp generate_claude_osint_info do
-    osint_path = Path.join([File.cwd!(), ".claude", "knowledge", "06-osint", "27k-sources"])
-
     # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
     osint_rel_path = ".claude/knowledge/06-osint/27k-sources"
     {:ok, source_files} = PrismaticCore.GitTrees.list_files(osint_rel_path, extension: ".md")
