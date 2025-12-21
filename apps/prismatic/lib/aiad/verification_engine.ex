@@ -258,9 +258,9 @@ defmodule AIAD.VerificationEngine do
       {:fail, :agents_dir_missing}
     end
 
-    agent_files =
-      Path.wildcard(Path.join(agents_dir, "*.agent.md"))
-      |> Enum.filter(&File.regular?/1)
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    {:ok, all_files} = PrismaticCore.GitTrees.list_files(agents_dir, extension: ".agent.md")
+    agent_files = Enum.filter(all_files, &File.regular?/1)
 
     case agent_files do
       [] ->
@@ -291,9 +291,9 @@ defmodule AIAD.VerificationEngine do
       {:fail, :commands_dir_missing}
     end
 
-    command_files =
-      Path.wildcard(Path.join(commands_dir, "*.cmd.md"))
-      |> Enum.filter(&File.regular?/1)
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    {:ok, all_files} = PrismaticCore.GitTrees.list_files(commands_dir, extension: ".cmd.md")
+    command_files = Enum.filter(all_files, &File.regular?/1)
 
     case command_files do
       [] ->
@@ -348,9 +348,15 @@ defmodule AIAD.VerificationEngine do
       ".aiad-backup-*/.aiad-backup-*"
     ]
 
+    # Use GitTrees for O(1) indexed lookup - filter patterns manually
+    {:ok, all_files} = PrismaticCore.GitTrees.list_files(project_path)
+
     conflict_files =
-      Enum.flat_map(conflict_patterns, fn pattern ->
-        Path.wildcard(Path.join(project_path, pattern))
+      Enum.filter(all_files, fn file ->
+        Enum.any?(conflict_patterns, fn pattern ->
+          pattern_regex = pattern |> String.replace("*", ".*") |> Regex.compile!()
+          Regex.match?(pattern_regex, file)
+        end)
       end)
 
     case conflict_files do

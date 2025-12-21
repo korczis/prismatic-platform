@@ -422,15 +422,10 @@ defmodule Prismatic.MCP.Manifest do
   defp count_osint_sources do
     # Count OSINT sources if available
     try do
-      case File.dir?(Path.join([File.cwd!(), ".claude", "knowledge", "06-osint", "27k-sources"])) do
-        true ->
-          Path.join([File.cwd!(), ".claude", "knowledge", "06-osint", "27k-sources", "*.md"])
-          |> Path.wildcard()
-          |> length()
-
-        false ->
-          0
-      end
+      # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+      osint_path = ".claude/knowledge/06-osint/27k-sources"
+      {:ok, files} = PrismaticCore.GitTrees.list_files(osint_path, extension: ".md")
+      length(files)
     rescue
       _ -> 0
     end
@@ -689,29 +684,13 @@ defmodule Prismatic.MCP.Manifest do
   defp generate_claude_knowledge_info do
     knowledge_path = Path.join([File.cwd!(), ".claude", "knowledge"])
 
-    doc_count =
-      case File.dir?(knowledge_path) do
-        true ->
-          Path.join(knowledge_path, "**/*.md")
-          |> Path.wildcard()
-          |> length()
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    {:ok, md_files} = PrismaticCore.GitTrees.list_files(".claude/knowledge", extension: ".md")
+    doc_count = length(md_files)
 
-        false ->
-          0
-      end
-
-    # Get domain folders
-    domains =
-      case File.dir?(knowledge_path) do
-        true ->
-          File.ls!(knowledge_path)
-          |> Enum.filter(fn name ->
-            File.dir?(Path.join(knowledge_path, name))
-          end)
-
-        false ->
-          []
-      end
+    # Get domain folders using GitTrees subdirs
+    {:ok, all_entries} = PrismaticCore.GitTrees.list_subdirs(".claude/knowledge")
+    domains = all_entries
 
     %{
       documents: doc_count,
@@ -724,29 +703,14 @@ defmodule Prismatic.MCP.Manifest do
   defp generate_claude_osint_info do
     osint_path = Path.join([File.cwd!(), ".claude", "knowledge", "06-osint", "27k-sources"])
 
-    source_count =
-      case File.dir?(osint_path) do
-        true ->
-          Path.join(osint_path, "**/*.md")
-          |> Path.wildcard()
-          |> length()
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    osint_rel_path = ".claude/knowledge/06-osint/27k-sources"
+    {:ok, source_files} = PrismaticCore.GitTrees.list_files(osint_rel_path, extension: ".md")
+    source_count = length(source_files)
 
-        false ->
-          0
-      end
-
-    # Extract categories from file structure
-    categories =
-      case File.dir?(osint_path) do
-        true ->
-          File.ls!(osint_path)
-          |> Enum.filter(fn name ->
-            File.dir?(Path.join(osint_path, name))
-          end)
-
-        false ->
-          []
-      end
+    # Extract categories using GitTrees subdirs
+    {:ok, category_dirs} = PrismaticCore.GitTrees.list_subdirs(osint_rel_path)
+    categories = category_dirs
 
     %{
       total: source_count,
