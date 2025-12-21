@@ -14,7 +14,6 @@ defmodule PrismaticMonteCarlo.EpistemicCalibrationIntegrationTest do
 
   @moduletag :integration
   @moduletag :qeve
-  @moduletag :skip  # EpistemicCalibration module pending implementation
 
   describe "calibrate_confidence/2" do
     test "calibrates belief with single evidence source" do

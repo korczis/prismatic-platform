@@ -17,7 +17,6 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
 
   @moduletag :integration
   @moduletag :qeve
-  @moduletag :skip  # LeanBridge module pending implementation
 
   describe "verify_epistemic_state/1" do
     test "verifies valid epistemic state" do

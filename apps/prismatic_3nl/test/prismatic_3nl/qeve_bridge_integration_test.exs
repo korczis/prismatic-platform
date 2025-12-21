@@ -17,7 +17,6 @@ defmodule Prismatic3NL.QeveBridgeIntegrationTest do
 
   @moduletag :integration
   @moduletag :qeve
-  @moduletag :skip  # QeveBridge module pending implementation
 
   describe "translate_to_epistemic/2" do
     test "translates simple factual statement" do
