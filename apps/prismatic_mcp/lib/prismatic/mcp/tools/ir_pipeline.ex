@@ -848,7 +848,7 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
     %{
       "name" => spec.name,
       "type" => Atom.to_string(spec.type),
-      "value" => spec[:value]
+      "value" => Map.get(spec, :value)
     }
   end
 
