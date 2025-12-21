@@ -178,7 +178,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.Formatter do
   end
 
   @spec format_metrics(map()) :: String.t()
-  defp format_metrics(metrics) when map_size(metrics) == 0, do: ""
+  defp format_metrics(metrics) when metrics == %{}, do: ""
   defp format_metrics(metrics) do
     items = metrics
     |> Enum.map(fn {key, value} ->

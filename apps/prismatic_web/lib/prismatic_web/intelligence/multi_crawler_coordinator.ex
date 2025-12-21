@@ -527,7 +527,7 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
   end
 
   defp calculate_system_efficiency(state) do
-    if map_size(state.performance_metrics) == 0 do
+    if state.performance_metrics == %{} do
       0.0
     else
       efficiency_scores =

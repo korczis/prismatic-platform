@@ -444,7 +444,7 @@ defmodule Prismatic.OSINT.SourceNormalizer do
     |> URI.decode_query()
     |> Map.drop(tracking_params)
     |> then(fn params ->
-      if map_size(params) == 0 do
+      if Enum.empty?(params) do
         nil
       else
         params

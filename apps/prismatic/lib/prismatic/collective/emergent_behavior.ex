@@ -666,7 +666,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   # Private Functions - Entropy Calculation
   # ============================================================================
 
-  defp calculate_entropy(patterns) when map_size(patterns) == 0, do: 0.0
+  defp calculate_entropy(patterns) when patterns == %{}, do: 0.0
 
   defp calculate_entropy(patterns) do
     # Shannon entropy based on pattern distribution

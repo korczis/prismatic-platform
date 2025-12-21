@@ -198,7 +198,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
   """
   @spec aggregate(%__MODULE__{}) :: {:ok, map()} | {:error, term()}
   def aggregate(aggregator) do
-    if map_size(aggregator.agent_results) == 0 do
+    if Enum.empty?(aggregator.agent_results) do
       {:error, :no_results_to_aggregate}
     else
       start_time = System.monotonic_time(:millisecond)

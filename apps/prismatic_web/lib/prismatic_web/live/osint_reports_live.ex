@@ -715,7 +715,7 @@ defmodule PrismaticWeb.OsintReportsLive do
 
     # Add breach findings
     findings =
-      if report.breach_records && length(Map.get(report.breach_records, :breaches, [])) > 0 do
+      if report.breach_records && Map.get(report.breach_records, :breaches, []) != [] do
         breach_count = length(report.breach_records.breaches)
 
         [
@@ -732,7 +732,7 @@ defmodule PrismaticWeb.OsintReportsLive do
 
     # Add social media findings
     findings =
-      if report.social_profiles && length(Map.get(report.social_profiles, :profiles, [])) > 0 do
+      if report.social_profiles && Map.get(report.social_profiles, :profiles, []) != [] do
         social_count = length(report.social_profiles.profiles)
 
         [
@@ -800,12 +800,12 @@ defmodule PrismaticWeb.OsintReportsLive do
 
   defp count_findings(report) do
     breach_findings =
-      if report.breach_records && length(Map.get(report.breach_records, :breaches, [])) > 0,
+      if report.breach_records && Map.get(report.breach_records, :breaches, []) != [],
         do: 1,
         else: 0
 
     social_findings =
-      if report.social_profiles && length(Map.get(report.social_profiles, :profiles, [])) > 0,
+      if report.social_profiles && Map.get(report.social_profiles, :profiles, []) != [],
         do: 1,
         else: 0
 

@@ -758,7 +758,7 @@ defmodule PrismaticCer.TaxAuthority do
   end
 
   defp has_ownership_data?(ownership_data) do
-    map_size(ownership_data) > 0 && length(Map.get(ownership_data, :owners) || []) > 0
+    map_size(ownership_data) > 0 && (Map.get(ownership_data, :owners) || []) != []
   end
 
   defp extract_beneficial_owners(ownership_data, aml_data) do

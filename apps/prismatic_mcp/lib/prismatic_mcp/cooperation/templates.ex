@@ -532,7 +532,7 @@ defmodule PrismaticMcp.Cooperation.Templates do
     |> Enum.join("\n")
   end
 
-  defp format_context(context) when map_size(context) == 0, do: ""
+  defp format_context(context) when context == %{}, do: ""
 
   defp format_context(context) do
     """

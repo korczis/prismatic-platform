@@ -348,7 +348,7 @@ defmodule PrismaticWeb.API.ValidationController do
 
     # Validate inputs
     errors =
-      if not is_map(request.inputs) or map_size(request.inputs) == 0 do
+      if not is_map(request.inputs) or request.inputs == %{} do
         ["inputs must be a non-empty map" | errors]
       else
         errors

@@ -99,7 +99,7 @@ defmodule Prismatic.Quality.PerformanceTracker do
   def calculate_quality_contribution(results) when is_map(results) do
     benchmarks = Map.get(results, "benchmarks", %{})
 
-    if map_size(benchmarks) == 0 do
+    if Enum.empty?(benchmarks) do
       # No benchmarks run yet, neutral contribution
       10
     else

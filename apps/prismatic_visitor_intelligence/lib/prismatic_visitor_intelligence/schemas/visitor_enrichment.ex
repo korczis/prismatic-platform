@@ -232,7 +232,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorEnrichment do
       Enum.reduce(weights, 0.0, fn {field, weight}, acc ->
         case Map.get(results, field) do
           nil -> acc
-          data when map_size(data) == 0 -> acc
+          data when data == %{} -> acc
           _ -> acc + weight
         end
       end)

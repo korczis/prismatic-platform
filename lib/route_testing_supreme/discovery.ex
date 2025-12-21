@@ -254,7 +254,7 @@ defmodule RouteTestingSupreme.Discovery do
       by_app: Enum.group_by(routes, & &1.app) |> Enum.map(fn {k, v} -> {k, length(v)} end),
       by_criticality: Enum.group_by(routes, & &1.criticality) |> Enum.map(fn {k, v} -> {k, length(v)} end),
       by_auth: Enum.group_by(routes, & &1.auth_required) |> Enum.map(fn {k, v} -> {k, length(v)} end),
-      total_with_params: Enum.count(routes, &(length(&1.parameters) > 0)),
+      total_with_params: Enum.count(routes, &(&1.parameters != [])),
       total_critical: Enum.count(routes, &(&1.criticality == :critical)),
       total_api: Enum.count(routes, &(&1.type == :api)),
       total_liveview: Enum.count(routes, &(&1.type == :liveview))
