@@ -909,11 +909,11 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   end
 
   @spec calculate_avg_cluster_size(map()) :: float()
-  defp calculate_avg_cluster_size(templates) when map_size(templates) == 0, do: 0.0
+  defp calculate_avg_cluster_size(templates) when templates == %{}, do: 0.0
 
   defp calculate_avg_cluster_size(templates) do
     total_pages = templates |> Map.values() |> Enum.map(& &1.page_count) |> Enum.sum()
-    total_pages / map_size(templates)
+    total_pages / Enum.count(templates)
   end
 
   @spec update_stats_single(map(), non_neg_integer(), boolean()) :: map()

@@ -1094,7 +1094,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     end
   end
 
-  defp build_filter_string(filters) when map_size(filters) == 0, do: ""
+  defp build_filter_string(filters) when filters == %{}, do: ""
 
   defp build_filter_string(filters) do
     filters

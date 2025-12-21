@@ -635,7 +635,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
   defp validate_all_parameters(socket) do
     errors = validate_parameters(socket.assigns.selected_operation, socket.assigns.form_params)
 
-    if map_size(errors) == 0 do
+    if errors == %{} do
       :ok
     else
       {:error, errors}

@@ -582,7 +582,7 @@ defmodule Prismatic.Search.RAG do
     |> Enum.sort_by(& &1.relevance, :desc)
   end
 
-  defp build_filter_string(filters) when map_size(filters) == 0, do: nil
+  defp build_filter_string(filters) when filters == %{}, do: nil
 
   defp build_filter_string(filters) do
     filters

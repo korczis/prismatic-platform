@@ -134,7 +134,7 @@ defmodule Mix.Tasks.Prompt.Run do
     # Note: Currently returns empty map - full implementation pending
     {:ok, metadata} = PromptEngine.get_metadata(prompt_name)
 
-    if map_size(metadata) == 0 do
+    if Enum.empty?(metadata) do
       Mix.shell().info("\n📄 Prompt: #{prompt_name}")
       Mix.shell().info("Note: Prompt metadata not yet implemented")
       Mix.shell().info("Run 'mix prompt.run --list' to see available prompts\n")

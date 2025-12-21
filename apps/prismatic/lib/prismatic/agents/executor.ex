@@ -273,7 +273,7 @@ defmodule Prismatic.Agents.Executor do
       if(get_in(data, [:validation, :valid_format]), do: 0.2, else: 0),
       if(get_in(data, [:validation, :mx_records]), do: 0.3, else: 0),
       if(get_in(data, [:validation, :smtp_valid]), do: 0.3, else: 0),
-      if(length(Map.get(data, :breaches, [])) > 0, do: 0.2, else: 0.1)
+      if(not Enum.empty?(Map.get(data, :breaches, [])), do: 0.2, else: 0.1)
     ]
 
     Enum.sum(scores) |> Float.round(2)
