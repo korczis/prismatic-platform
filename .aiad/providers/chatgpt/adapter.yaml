@@ -381,6 +381,27 @@ custom_gpt_config:
     enabled: false
     note: "Can be enabled for direct API integration"
 
+# Specialized Conversations
+conversations:
+  analyze:
+    id: "ANALYZE"
+    name: "Code Analysis Specialist"
+    version: "1.0.0"
+    description: "Deep code review, architecture assessment, pattern detection, quality metrics"
+    directory: ".aiad/providers/chatgpt/conversations/analyze/"
+    system_prompt: ".aiad/providers/chatgpt/conversations/analyze/system-prompt.md"
+    functions: ".aiad/providers/chatgpt/conversations/analyze/functions.json"
+    template: ".aiad/providers/chatgpt/conversations/analyze/custom-gpt-template.json"
+    agent: "chatgpt-analyze"
+    capabilities:
+      - deep-code-review
+      - architecture-assessment
+      - pattern-detection
+      - quality-metrics
+      - refactoring-guidance
+      - claude-handoff
+    focus: "code-analysis"
+
 # Telemetry and metrics
 telemetry:
   track_usage: true
