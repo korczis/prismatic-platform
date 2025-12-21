@@ -18,7 +18,7 @@ performance:benchmark:
     - .cache_deps
     - .services_database
   before_script:
-    - apk add --no-cache git build-base postgresql-client curl
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client curl
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - mix deps.get
