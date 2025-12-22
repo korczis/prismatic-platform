@@ -108,6 +108,9 @@ defmodule PrismaticOsintCore.Tools.Resolver do
 
   @doc """
   List all tools in bin/external directory.
+
+  Uses git ls-tree for O(1) indexed lookup when available,
+  falls back to File.ls! for non-git environments.
   """
   @spec list_external_tools(keyword()) :: [String.t()]
   def list_external_tools(opts \\ []) do
@@ -115,21 +118,53 @@ defmodule PrismaticOsintCore.Tools.Resolver do
 
     if project_root do
       external_dir = Path.join([project_root, "bin", "external"])
+      relative_dir = "bin/external"
 
-      if File.dir?(external_dir) do
-        external_dir
-        |> File.ls!()
-        |> Enum.reject(&String.starts_with?(&1, "."))
-        |> Enum.filter(fn name ->
-          path = Path.join(external_dir, name)
-          File.regular?(path) and not File.dir?(path)
-        end)
-      else
-        []
+      # Try git ls-tree first for O(1) performance
+      case list_via_git_tree(project_root, relative_dir) do
+        {:ok, tools} ->
+          tools
+
+        {:error, _} ->
+          # Fallback to File.ls! for non-git environments
+          if File.dir?(external_dir) do
+            external_dir
+            # credo:disable-for-next-line Credo.Check.Custom.GitTreesUsage
+            |> File.ls!()
+            |> Enum.reject(&String.starts_with?(&1, "."))
+            |> Enum.filter(fn name ->
+              path = Path.join(external_dir, name)
+              File.regular?(path) and not File.dir?(path)
+            end)
+          else
+            []
+          end
       end
     else
       []
     end
+  end
+
+  # Use git ls-tree for O(1) indexed lookup
+  defp list_via_git_tree(project_root, relative_dir) do
+    case System.cmd("git", ["ls-tree", "--name-only", "HEAD", relative_dir],
+           cd: project_root,
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        tools =
+          output
+          |> String.split("\n", trim: true)
+          |> Enum.map(&Path.basename/1)
+          |> Enum.reject(&String.starts_with?(&1, "."))
+
+        {:ok, tools}
+
+      {_, _} ->
+        {:error, :git_unavailable}
+    end
+  rescue
+    _ -> {:error, :git_unavailable}
   end
 
   @doc """

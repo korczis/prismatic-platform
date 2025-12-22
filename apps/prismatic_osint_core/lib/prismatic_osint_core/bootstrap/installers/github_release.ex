@@ -149,7 +149,7 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
     binary_name = Map.get(tool, :binary_name)
     binary_path_in_archive = Map.get(tool, :binary_path_in_archive)
 
-    # Search for binary in various locations
+    # Search for binary in various locations (priority order)
     search_paths = [
       # Direct in extract dir
       Path.join(extract_dir, binary_name),
@@ -159,14 +159,51 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
       binary_path_in_archive && Path.join(extract_dir, binary_path_in_archive)
     ]
 
-    # Also search for any subdirectory containing the binary
-    wildcard_paths = Path.wildcard(Path.join([extract_dir, "**", binary_name]))
+    # Check priority paths first
+    priority_result =
+      search_paths
+      |> Enum.reject(&is_nil/1)
+      |> Enum.find(&File.exists?/1)
 
-    all_paths = (search_paths ++ wildcard_paths) |> Enum.reject(&is_nil/1)
+    case priority_result do
+      nil ->
+        # Fallback: recursive search using File.ls! (O(n) but no Path.wildcard)
+        case find_binary_recursive(extract_dir, binary_name) do
+          nil -> {:error, :binary_not_found}
+          path -> {:ok, path}
+        end
 
-    case Enum.find(all_paths, &File.exists?/1) do
-      nil -> {:error, :binary_not_found}
-      path -> {:ok, path}
+      path ->
+        {:ok, path}
+    end
+  end
+
+  # Recursive binary search using File.ls! instead of Path.wildcard
+  # More efficient for small extracted archives with controlled depth
+  defp find_binary_recursive(dir, binary_name, max_depth \\ 3)
+
+  defp find_binary_recursive(_dir, _binary_name, 0), do: nil
+
+  defp find_binary_recursive(dir, binary_name, max_depth) do
+    case File.ls(dir) do
+      {:ok, entries} ->
+        Enum.find_value(entries, fn entry ->
+          full_path = Path.join(dir, entry)
+
+          cond do
+            entry == binary_name and File.regular?(full_path) ->
+              full_path
+
+            File.dir?(full_path) ->
+              find_binary_recursive(full_path, binary_name, max_depth - 1)
+
+            true ->
+              nil
+          end
+        end)
+
+      {:error, _} ->
+        nil
     end
   end
 

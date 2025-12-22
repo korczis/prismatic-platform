@@ -475,32 +475,25 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   end
 
   defp load_agents_recursively(directory, default_classification) do
-    directory
-    |> File.ls!()
-    |> Enum.flat_map(fn item ->
-      item_path = Path.join(directory, item)
+    # Use git ls-tree for O(1) indexed lookups (PLAT-GitTrees optimization)
+    # Note: GitTrees.list_files always succeeds (has internal fallback to Path.wildcard)
+    {:ok, files} = PrismaticCore.GitTrees.list_files(directory, extension: ".md")
 
-      cond do
-        # Skip excluded files
-        item in ["README.md", "AGENT_REGISTRY.md", "FRONTMATTER_STANDARD.md", "registry.md"] ->
-          []
-
-        # Process .md files
-        String.ends_with?(item, ".md") ->
-          case load_agent_from_file(item_path, default_classification) do
-            nil -> []
-            agent -> [agent]
-          end
-
-        # Recursively process subdirectories
-        File.dir?(item_path) ->
-          load_agents_recursively(item_path, default_classification)
-
-        # Skip other file types
-        true ->
-          []
+    files
+    |> Enum.reject(&excluded_agent_file?/1)
+    |> Enum.flat_map(fn file_path ->
+      case load_agent_from_file(file_path, default_classification) do
+        nil -> []
+        agent -> [agent]
       end
     end)
+  end
+
+  @excluded_files ["README.md", "AGENT_REGISTRY.md", "FRONTMATTER_STANDARD.md", "registry.md"]
+
+  defp excluded_agent_file?(file_path) do
+    basename = Path.basename(file_path)
+    basename in @excluded_files
   end
 
   defp load_agent_from_file(file_path, default_classification) do

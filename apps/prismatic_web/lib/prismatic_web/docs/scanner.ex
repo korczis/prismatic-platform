@@ -135,9 +135,36 @@ defmodule PrismaticWeb.Docs.Scanner do
 
   @doc """
   Discover all documentation files in the specified directory.
+
+  Uses git ls-tree for O(1) indexed lookups instead of O(n) filesystem traversal.
+  Falls back to Path.wildcard if git is unavailable.
   """
   @spec discover_files(String.t(), boolean()) :: {:ok, list(String.t())} | {:error, term()}
   def discover_files(root_path, recursive \\ true) do
+    # Use git ls-tree for O(1) performance (PLAT-GitTrees optimization)
+    git_result =
+      if recursive do
+        PrismaticCore.GitTrees.list_files(root_path, extensions: @doc_extensions)
+      else
+        PrismaticCore.GitTrees.list_dir(root_path, extensions: @doc_extensions)
+      end
+
+    case git_result do
+      {:ok, files} ->
+        sorted_files = Enum.sort(files)
+        {:ok, sorted_files}
+
+      {:error, _reason} ->
+        # Fallback to Path.wildcard for non-git environments
+        fallback_discover_files(root_path, recursive)
+    end
+  rescue
+    error ->
+      {:error, {:discovery_failed, error}}
+  end
+
+  # Fallback for non-git environments
+  defp fallback_discover_files(root_path, recursive) do
     pattern =
       if recursive do
         Path.join([root_path, "**", "*"])
@@ -147,15 +174,13 @@ defmodule PrismaticWeb.Docs.Scanner do
 
     files =
       pattern
+      # credo:disable-for-next-line Credo.Check.Custom.GitTreesUsage
       |> Path.wildcard()
       |> Enum.filter(&File.regular?/1)
       |> Enum.filter(&is_documentation_file?/1)
       |> Enum.sort()
 
     {:ok, files}
-  rescue
-    error ->
-      {:error, {:discovery_failed, error}}
   end
 
   # Private functions
