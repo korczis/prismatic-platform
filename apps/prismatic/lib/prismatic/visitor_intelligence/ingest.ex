@@ -63,7 +63,7 @@ defmodule Prismatic.VisitorIntelligence.Ingest do
     with :ok <- check_feature_flags(workspace_id),
          :ok <- validate_payload(params),
          namespaced_params <- enforce_session_namespacing(workspace_id, params),
-         :ok <- enqueue_to_broadway(namespaced_params) do
+         :ok <- enqueue_to_broadway(workspace_id, namespaced_params) do
 
       # Emit telemetry for successfully enqueued event
       :telemetry.execute(
@@ -150,8 +150,8 @@ defmodule Prismatic.VisitorIntelligence.Ingest do
     params
   end
 
-  @spec enqueue_to_broadway(map()) :: :ok | {:error, :enqueue_failed, String.t()}
-  defp enqueue_to_broadway(event_params) do
+  @spec enqueue_to_broadway(String.t(), map()) :: :ok | {:error, :enqueue_failed, String.t()}
+  defp enqueue_to_broadway(workspace_id, event_params) do
     try do
       # Get the Broadway pipeline producer
       producer = Prismatic.VisitorIntelligence.Broadway.Producer
@@ -161,7 +161,8 @@ defmodule Prismatic.VisitorIntelligence.Ingest do
         data: event_params,
         metadata: %{
           timestamp: DateTime.utc_now(),
-          source: "ingest"
+          source: "ingest",
+          workspace_id: workspace_id
         }
       }
 

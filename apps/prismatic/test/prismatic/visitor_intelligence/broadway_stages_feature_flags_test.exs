@@ -4,13 +4,17 @@ defmodule Prismatic.VisitorIntelligence.Broadway.StagesFeatureFlagsTest do
   alias Prismatic.VisitorIntelligence.Broadway.Stages
   alias Prismatic.VisitorIntelligence.FeatureControl
   alias Prismatic.FeatureFlags
+  alias Prismatic.VisitorIntelligence.Broadway.CircuitBreaker
 
   # Simple mock context - doesn't need to support actual enrichment
   @mock_context %{
     config: %{},
     telemetry_metadata: %{},
     enrichment_adapters: [],
-    inference_adapters: []
+    inference_adapters: [],
+    circuit_breakers: %{
+      rb2b: CircuitBreaker.new(:rb2b)  # Mock circuit breaker for RB2B service
+    }
   }
 
   # Mock event structure used by Broadway
@@ -77,7 +81,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.StagesFeatureFlagsTest do
       # Event with workspace_123 should NOT be skipped (we can't test full processing)
       {:ok, result} = Stages.Enrichment.process(@base_event, @mock_context)
       # It might still fail due to missing context, but it shouldn't have skip flags
-      refute Map.has_key?(result, :enrichment_skipped) or result.enrichment_skipped != true
+      refute Map.get(result, :enrichment_skipped, false)
 
       # Event with different workspace should be skipped
       other_event = %{@base_event | session_id: "workspace_456:session_xyz"}

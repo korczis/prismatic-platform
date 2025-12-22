@@ -158,18 +158,37 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Stages.Enrichment do
     end
   end
 
-  # Helper function to extract workspace_id from namespaced session_id
+  # Helper function to extract workspace_id
+  # Prefers metadata.workspace_id, falls back to parsing session_id
   defp extract_workspace_id(event) do
-    case Map.get(event, :session_id) do
-      nil -> "default"
-      session_id when is_binary(session_id) ->
-        case String.split(session_id, ":", parts: 2) do
-          [workspace_id, _actual_session] -> workspace_id
-          _single_part -> "default"
-        end
-      _ -> "default"
+    cond do
+      # First priority: workspace_id from metadata (added by Ingest)
+      is_map(event) and Map.has_key?(event, :metadata) and Map.has_key?(event.metadata, :workspace_id) ->
+        workspace_id = event.metadata.workspace_id
+        if is_binary(workspace_id) and workspace_id != "", do: workspace_id, else: "default"
+
+      # Second priority: extract from namespaced session_id
+      is_map(event) and Map.has_key?(event, :session_id) ->
+        extract_workspace_from_session_id(event.session_id)
+
+      # Third priority: check data.session_id (Broadway wraps event in data field)
+      is_map(event) and Map.has_key?(event, :data) and is_map(event.data) and Map.has_key?(event.data, "session_id") ->
+        extract_workspace_from_session_id(event.data["session_id"])
+
+      true ->
+        "default"
     end
   end
+
+  # Helper to safely extract workspace_id from session_id string
+  defp extract_workspace_from_session_id(session_id) when is_binary(session_id) do
+    case String.split(session_id, ":", parts: 2) do
+      [workspace_id, _session] when workspace_id != "" -> workspace_id
+      _other -> "default"
+    end
+  end
+
+  defp extract_workspace_from_session_id(_), do: "default"
 
   defp enrich_ip_location(%{ip_address: ip} = event, context) when is_binary(ip) do
     case CircuitBreaker.call(context.circuit_breakers.ip_api, fn ->
@@ -464,18 +483,37 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Stages.Inference do
     end
   end
 
-  # Helper function to extract workspace_id from namespaced session_id
+  # Helper function to extract workspace_id
+  # Prefers metadata.workspace_id, falls back to parsing session_id
   defp extract_workspace_id(event) do
-    case Map.get(event, :session_id) do
-      nil -> "default"
-      session_id when is_binary(session_id) ->
-        case String.split(session_id, ":", parts: 2) do
-          [workspace_id, _actual_session] -> workspace_id
-          _single_part -> "default"
-        end
-      _ -> "default"
+    cond do
+      # First priority: workspace_id from metadata (added by Ingest)
+      is_map(event) and Map.has_key?(event, :metadata) and Map.has_key?(event.metadata, :workspace_id) ->
+        workspace_id = event.metadata.workspace_id
+        if is_binary(workspace_id) and workspace_id != "", do: workspace_id, else: "default"
+
+      # Second priority: extract from namespaced session_id
+      is_map(event) and Map.has_key?(event, :session_id) ->
+        extract_workspace_from_session_id(event.session_id)
+
+      # Third priority: check data.session_id (Broadway wraps event in data field)
+      is_map(event) and Map.has_key?(event, :data) and is_map(event.data) and Map.has_key?(event.data, "session_id") ->
+        extract_workspace_from_session_id(event.data["session_id"])
+
+      true ->
+        "default"
     end
   end
+
+  # Helper to safely extract workspace_id from session_id string
+  defp extract_workspace_from_session_id(session_id) when is_binary(session_id) do
+    case String.split(session_id, ":", parts: 2) do
+      [workspace_id, _session] when workspace_id != "" -> workspace_id
+      _other -> "default"
+    end
+  end
+
+  defp extract_workspace_from_session_id(_), do: "default"
 
   defp calculate_conversion_probability(event) do
     # Bayesian probability calculation
