@@ -25,6 +25,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Pipeline do
     CircuitBreaker,
     DeadLetterQueue
   }
+  alias Prismatic.VisitorIntelligence.Telemetry
 
   require Logger
 
@@ -51,11 +52,6 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Pipeline do
     # Push to in-memory queue (producer will consume)
     case Prismatic.VisitorIntelligence.Broadway.Producer.push(enriched_event) do
       :ok ->
-        :telemetry.execute(
-          [:hawkeye, :pipeline, :event, :received],
-          %{count: 1},
-          %{event_type: Map.get(event, :event_type, "unknown")}
-        )
         {:ok, event_id}
 
       {:error, :queue_full} ->
@@ -72,10 +68,12 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Pipeline do
   Starts the Broadway pipeline with configuration.
   """
   def start_link(opts) do
+    max_queue_size = opts[:max_queue_size] || 10_000
+
     Broadway.start_link(__MODULE__,
       name: __MODULE__,
       producer: [
-        module: {Prismatic.VisitorIntelligence.Broadway.Producer, []},
+        module: {Prismatic.VisitorIntelligence.Broadway.Producer, [max_queue_size: max_queue_size]},
         concurrency: 1
       ],
       processors: [
@@ -109,28 +107,18 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Pipeline do
 
   @impl true
   def handle_message(:default, %Message{data: raw_event} = message, context) do
-    start_time = System.monotonic_time()
+    workspace_id = Map.get(context, :workspace_id, "unknown")
+    message_id = Map.get(raw_event, :event_id, "unknown")
 
-    with {:ok, validated} <- Stages.Validation.process(raw_event),
-         {:ok, enriched} <- Stages.Enrichment.process(validated, context),
-         {:ok, scored} <- Stages.Scoring.process(enriched),
-         {:ok, inferred} <- Stages.Inference.process(scored) do
-
-      duration_ms = System.convert_time_unit(
-        System.monotonic_time() - start_time,
-        :native,
-        :millisecond
-      )
-
-      :telemetry.execute(
-        [:hawkeye, :pipeline, :processing, :complete],
-        %{duration: duration_ms},
-        %{
-          event_type: validated.event_type,
-          has_company: not is_nil(enriched[:company_name]),
-          has_person: not is_nil(enriched[:person_name])
-        }
-      )
+    # Process through stages with telemetry
+    with {:ok, validated} <- process_stage("validation", raw_event, workspace_id, message_id,
+                                          &Stages.Validation.process/1),
+         {:ok, enriched} <- process_stage("enrichment", validated, workspace_id, message_id,
+                                         fn data -> Stages.Enrichment.process(data, context) end),
+         {:ok, scored} <- process_stage("scoring", enriched, workspace_id, message_id,
+                                       &Stages.Scoring.process/1),
+         {:ok, inferred} <- process_stage("inference", scored, workspace_id, message_id,
+                                         &Stages.Inference.process/1) do
 
       message
       |> Message.update_data(fn _ -> inferred end)
@@ -173,20 +161,13 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Pipeline do
 
     results = Task.await_many(tasks, 5_000)
 
-    duration_ms = System.convert_time_unit(
+    _duration_ms = System.convert_time_unit(
       System.monotonic_time() - start_time,
       :native,
       :millisecond
     )
 
-    :telemetry.execute(
-      [:hawkeye, :pipeline, :batch, :storage],
-      %{
-        duration: duration_ms,
-        count: length(messages)
-      },
-      %{batch_type: :storage}
-    )
+    # Batch storage telemetry removed - using stage-level telemetry instead
 
     # Check for failures and retry if needed
     case Enum.find(results, &match?({:error, _}, &1)) do
@@ -214,11 +195,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Pipeline do
     # Store time-series metrics
     store_time_series_metrics(analytics_data)
 
-    :telemetry.execute(
-      [:hawkeye, :pipeline, :batch, :analytics],
-      %{count: length(messages)},
-      %{batch_type: :analytics}
-    )
+    # Analytics batch telemetry removed - using stage-level telemetry instead
 
     messages
   end
@@ -231,12 +208,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Pipeline do
         reason: inspect(reason)
       )
 
-      # Track failure metrics
-      :telemetry.execute(
-        [:hawkeye, :pipeline, :message, :failed],
-        %{count: 1},
-        %{reason: inspect(reason)}
-      )
+      # Failure telemetry handled by stage-level telemetry
     end)
 
     messages
@@ -378,6 +350,49 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Pipeline do
     case URI.parse(url) do
       %URI{host: host} -> host
       _ -> nil
+    end
+  end
+
+  # Helper function to wrap stage processing with telemetry
+  defp process_stage(stage_name, data, workspace_id, message_id, processor_fun) do
+    # Emit stage start
+    Telemetry.emit_stage_start(workspace_id, stage_name, message_id)
+    start_time = System.monotonic_time()
+
+    try do
+      case processor_fun.(data) do
+        {:ok, _result} = success ->
+          duration_ms = System.convert_time_unit(
+            System.monotonic_time() - start_time,
+            :native,
+            :millisecond
+          )
+          # Emit stage stop
+          Telemetry.emit_stage_stop(workspace_id, stage_name, message_id, duration_ms)
+          success
+
+        {:error, reason} = error ->
+          duration_ms = System.convert_time_unit(
+            System.monotonic_time() - start_time,
+            :native,
+            :millisecond
+          )
+          # Emit stage error
+          Telemetry.emit_stage_error(workspace_id, stage_name, message_id,
+                                    inspect(reason), duration_ms)
+          error
+      end
+    rescue
+      exception ->
+        duration_ms = System.convert_time_unit(
+          System.monotonic_time() - start_time,
+          :native,
+          :millisecond
+        )
+        # Emit stage error for exceptions
+        Telemetry.emit_stage_error(workspace_id, stage_name, message_id,
+                                  "exception: #{Exception.message(exception)}", duration_ms)
+        {:error, exception}
     end
   end
 
