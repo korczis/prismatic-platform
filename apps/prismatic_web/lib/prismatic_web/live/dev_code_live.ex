@@ -436,7 +436,7 @@ defmodule PrismaticWeb.DevCodeLive do
         </div>
       <% end %>
 
-      <%= if map_size(@workers) == 0 do %>
+      <%= if @workers == %{} do %>
         <div class="col-span-full text-center py-12">
           <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path

@@ -892,7 +892,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
           </div>
         </div>
       <% end %>
-      <%= if map_size(@distribution) == 0 do %>
+      <%= if @distribution == %{} do %>
         <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
           No data available
         </p>
@@ -923,7 +923,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
           </div>
         </div>
       <% end %>
-      <%= if map_size(@breakdown) == 0 do %>
+      <%= if @breakdown == %{} do %>
         <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
           No data available
         </p>

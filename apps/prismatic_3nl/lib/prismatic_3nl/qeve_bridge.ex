@@ -482,7 +482,7 @@ defmodule Prismatic3NL.QeveBridge do
     new_belief = translation.belief
     new_form = translation.logical_form
 
-    if String.length(current_context) == 0 do
+    if current_context == "" do
       "#{new_belief} [#{new_form}]"
     else
       "#{current_context}; #{new_belief} [#{new_form}]"

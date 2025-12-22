@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
 
             <button
               type="submit"
-              disabled={@loading or @rate_limited or String.length(@code) == 0}
+              disabled={@loading or @rate_limited or @code == ""}
               class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-base font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <%= if @loading do %>
