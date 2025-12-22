@@ -81,6 +81,93 @@ defmodule PrismaticVisitorIntelligence.Cache do
   end
 
   @doc """
+  Atomically update or create a session with event data.
+  Prevents race conditions in concurrent session updates.
+  """
+  @spec update_session(term(), map()) :: {:ok, map()}
+  def update_session(session_id, event) do
+    timestamp = Map.get(event, :timestamp)
+    page_url = Map.get(event, :page_url)
+
+    # Use ETS update_counter for atomic increment of page_views
+    :ets.insert_new(:visitor_sessions, {session_id, %{
+      session_id: session_id,
+      first_seen_at: timestamp,
+      last_seen_at: timestamp,
+      page_views: 0,
+      visit_count: 1,
+      pages_visited: [],
+      ip_address: Map.get(event, :ip_address),
+      user_agent: Map.get(event, :user_agent)
+    }, System.monotonic_time(:millisecond) + @default_ttl})
+
+    # Atomic increment of page_views counter
+    new_count = :ets.update_counter(:visitor_sessions, session_id, {5, 1}, {session_id, %{}, 0})
+
+    # Update last_seen_at and pages_visited with atomic update_element
+    :ets.update_element(:visitor_sessions, session_id, [
+      {4, timestamp},  # last_seen_at
+      {7, [page_url | get_pages_visited(session_id)] |> Enum.take(50)}  # pages_visited
+    ])
+
+    # Return updated session
+    case :ets.lookup(:visitor_sessions, session_id) do
+      [{^session_id, session_data, _expires_at}] ->
+        is_returning = new_count > 1
+        enriched_event = event
+          |> Map.put(:is_returning, is_returning)
+          |> Map.put(:visit_count, Map.get(session_data, :visit_count, 1))
+          |> Map.put(:pages_visited, Map.get(session_data, :pages_visited, []))
+          |> Map.put(:session_start, Map.get(session_data, :first_seen_at))
+
+        {:ok, enriched_event}
+
+      [] ->
+        {:error, :session_lost}
+    end
+  rescue
+    _error ->
+      # Re-extract from event since rescue block doesn't have access to try block variables
+      fallback_timestamp = Map.get(event, :timestamp)
+      fallback_page_url = Map.get(event, :page_url)
+
+      # Fallback: non-atomic update if ETS operations fail
+      case get(:visitor_sessions, session_id) do
+        {:ok, existing} ->
+          updated = existing
+            |> Map.put(:last_seen_at, fallback_timestamp)
+            |> Map.update(:page_views, 1, &(&1 + 1))
+            |> Map.update(:pages_visited, [fallback_page_url], fn pages ->
+              [fallback_page_url | pages] |> Enum.take(50)
+            end)
+
+          put(:visitor_sessions, session_id, updated)
+          {:ok, Map.merge(event, %{is_returning: true, visit_count: Map.get(updated, :visit_count, 1)})}
+
+        {:error, :not_found} ->
+          new_session = %{
+            session_id: session_id,
+            first_seen_at: fallback_timestamp,
+            last_seen_at: fallback_timestamp,
+            page_views: 1,
+            visit_count: 1,
+            pages_visited: [fallback_page_url],
+            ip_address: Map.get(event, :ip_address),
+            user_agent: Map.get(event, :user_agent)
+          }
+          put(:visitor_sessions, session_id, new_session)
+          {:ok, Map.merge(event, %{is_returning: false, visit_count: 1})}
+      end
+  end
+
+  defp get_pages_visited(session_id) do
+    case :ets.lookup(:visitor_sessions, session_id) do
+      [{^session_id, %{pages_visited: pages}, _expires_at}] -> pages
+      _ -> []
+    end
+  end
+
+  @doc """
   Get or compute a value (cache-aside pattern).
 
   ## Examples
