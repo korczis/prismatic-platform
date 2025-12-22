@@ -2,12 +2,31 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.VisitorIntelligence.Ingest
+  alias Prismatic.FeatureFlags
 
   import ExUnit.CaptureLog
+
+  # Helper function to enable VI for a workspace and ensure cleanup
+  defp enable_vi_for_workspace(workspace_id) do
+    # Enable global VI flags
+    FeatureFlags.enable(:vi_enabled)
+    FeatureFlags.enable(:vi_ingest_enabled)
+
+    # Enable for specific workspace
+    FeatureFlags.enable(:vi_enabled, users: [workspace_id])
+    FeatureFlags.enable(:vi_ingest_enabled, users: [workspace_id])
+
+    # Ensure cleanup
+    on_exit(fn ->
+      FeatureFlags.disable(:vi_enabled)
+      FeatureFlags.disable(:vi_ingest_enabled)
+    end)
+  end
 
   describe "process_event/2" do
     test "validates payload correctly" do
       workspace_id = "ws_test_123"
+      enable_vi_for_workspace(workspace_id)
 
       # Valid params should pass validation
       valid_params = %{
@@ -34,6 +53,7 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
 
     test "enforces session namespacing correctly" do
       workspace_id = "ws_test_456"
+      enable_vi_for_workspace(workspace_id)
       params = %{
         "session_id" => "sess_xyz",
         "event_type" => "page_view",
@@ -56,6 +76,7 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
 
     test "namespacing is idempotent - doesn't double namespace" do
       workspace_id = "ws_test_789"
+      enable_vi_for_workspace(workspace_id)
       already_namespaced_params = %{
         "session_id" => "ws_test_789:sess_already",
         "event_type" => "page_view",
@@ -71,6 +92,7 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
 
     test "returns error for missing required keys" do
       workspace_id = "ws_test"
+      enable_vi_for_workspace(workspace_id)
       invalid_params = %{
         "session_id" => "sess_abc"
         # missing event_type and timestamp
@@ -85,6 +107,7 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
 
     test "returns error for completely empty params" do
       workspace_id = "ws_test"
+      enable_vi_for_workspace(workspace_id)
       empty_params = %{}
 
       result = Ingest.process_event(workspace_id, empty_params)
@@ -106,6 +129,7 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
 
     test "logs warning on validation failure" do
       workspace_id = "ws_test"
+      enable_vi_for_workspace(workspace_id)
       invalid_params = %{"session_id" => "sess_abc"}
 
       log = capture_log(fn ->
@@ -126,6 +150,7 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
       end, nil)
 
       workspace_id = "ws_test"
+      enable_vi_for_workspace(workspace_id)
       params = %{
         "session_id" => "sess_abc",
         "event_type" => "page_view",
@@ -145,6 +170,7 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
 
     test "contract returns specified error types" do
       workspace_id = "ws_test"
+      enable_vi_for_workspace(workspace_id)
 
       # Test :invalid_payload error
       invalid_params = %{}

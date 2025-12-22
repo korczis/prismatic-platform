@@ -156,7 +156,9 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
         vi_enabled: false,
         vi_ingest_enabled: false,
         vi_enrichment_enabled: false,
-        vi_inference_enabled: false
+        vi_inference_enabled: false,
+        vi_rate_limiting_enabled: false,
+        vi_telemetry_enabled: false
       }
 
       assert FeatureControl.status("workspace_123") == expected_default
@@ -171,7 +173,9 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
         vi_enabled: true,
         vi_ingest_enabled: true,
         vi_enrichment_enabled: false,
-        vi_inference_enabled: false
+        vi_inference_enabled: false,
+        vi_rate_limiting_enabled: false,
+        vi_telemetry_enabled: false
       }
 
       assert FeatureControl.status("workspace_123") == expected
