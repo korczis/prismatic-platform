@@ -24,7 +24,7 @@ defmodule PrismaticWeb.BeaconApiController do
   use PrismaticWeb, :controller
 
   alias Phoenix.PubSub
-  alias Prismatic.VisitorIntelligence
+  alias Prismatic.VisitorIntelligence.Ingest
 
   require Logger
 
@@ -34,12 +34,6 @@ defmodule PrismaticWeb.BeaconApiController do
   @rate_limit_window 60
   @rate_limit_max_requests 1000
 
-  # Validation constants
-  @max_url_length 2000
-  @max_custom_properties 50
-
-  # Real-time broadcast topic
-  @pubsub_topic "visitor:intelligence:events"
 
   # ============================================================================
   # Main Beacon Endpoint - Enhanced with TimescaleDB Integration
@@ -62,23 +56,21 @@ defmodule PrismaticWeb.BeaconApiController do
   @spec beacon(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def beacon(conn, params) do
     with :ok <- validate_rate_limit(conn),
-         {:ok, session_attrs} <- build_session_attributes(conn, params),
-         {:ok, session} <- VisitorIntelligence.create_or_update_session(session_attrs),
-         {:ok, event_attrs} <- build_event_attributes(params, session.session_id),
-         {:ok, event} <- VisitorIntelligence.record_event(event_attrs),
-         :ok <- broadcast_event(event) do
-      # Update session metrics asynchronously
-      Task.start(fn ->
-        update_session_metrics(session, event)
-      end)
+         {:ok, ingest_params} <- prepare_ingest_params(conn, params),
+         :ok <- process_via_ingest(ingest_params) do
+
+      # Generate event_id for response consistency
+      event_id = generate_event_id()
+      # Generate session_id for response (will be namespaced by Ingest)
+      session_id = params["session_id"] || generate_session_id()
 
       conn
       |> put_cors_headers()
       |> json(%{
         status: "success",
-        event_id: event.event_id,
-        session_id: session.session_id,
-        timestamp: DateTime.to_iso8601(event.timestamp)
+        event_id: event_id,
+        session_id: session_id,
+        timestamp: DateTime.to_iso8601(DateTime.utc_now())
       })
     else
       {:error, :rate_limited} ->
@@ -86,6 +78,22 @@ defmodule PrismaticWeb.BeaconApiController do
         |> put_status(:too_many_requests)
         |> put_cors_headers()
         |> json(%{error: "Rate limit exceeded", retry_after: @rate_limit_window})
+
+      {:error, :invalid_payload, reason} ->
+        Logger.warning("Beacon API validation error: #{inspect(reason)}")
+
+        conn
+        |> put_status(:bad_request)
+        |> put_cors_headers()
+        |> json(%{error: reason})
+
+      {:error, :enqueue_failed, reason} ->
+        Logger.error("Beacon API enqueue failed: #{inspect(reason)}")
+
+        conn
+        |> put_status(:service_unavailable)
+        |> put_cors_headers()
+        |> json(%{error: "Service temporarily unavailable"})
 
       {:error, reason} ->
         Logger.warning("Beacon API error: #{inspect(reason)}")
@@ -117,47 +125,16 @@ defmodule PrismaticWeb.BeaconApiController do
   def batch(conn, %{"events" => events} = params) when is_list(events) do
     with :ok <- validate_rate_limit(conn),
          :ok <- validate_batch_size(events),
-         {:ok, session_attrs} <- build_session_attributes(conn, params),
-         {:ok, session} <- VisitorIntelligence.create_or_update_session(session_attrs) do
-      # Process events in parallel with error isolation
-      results =
-        events
-        |> Enum.take(@max_events_per_batch)
-        |> Task.async_stream(
-          fn event_data ->
-            process_single_event(event_data, session.session_id)
-          end,
-          max_concurrency: 10,
-          timeout: 5000,
-          on_timeout: :kill_task
-        )
-        |> Enum.reduce(%{success: 0, failed: 0, errors: []}, fn
-          {:ok, {:ok, _event}}, acc ->
-            %{acc | success: acc.success + 1}
-
-          {:ok, {:error, reason}}, acc ->
-            %{acc | failed: acc.failed + 1, errors: [reason | acc.errors]}
-
-          {:exit, _reason}, acc ->
-            %{acc | failed: acc.failed + 1, errors: ["timeout" | acc.errors]}
-        end)
-
-      # Update session metrics with batch stats
-      Task.start(fn ->
-        VisitorIntelligence.update_session_metrics(session.session_id, %{
-          page_views: results.success,
-          last_activity_at: DateTime.utc_now()
-        })
-      end)
+         {:ok, batch_results} <- process_events_via_ingest(conn, events, params) do
 
       conn
       |> put_cors_headers()
       |> json(%{
         status: "success",
-        session_id: session.session_id,
-        processed: results.success,
-        failed: results.failed,
-        errors: Enum.take(results.errors, 5),
+        session_id: params["session_id"] || generate_session_id(),
+        processed: batch_results.success,
+        failed: batch_results.failed,
+        errors: Enum.take(batch_results.errors, 5),
         timestamp: DateTime.to_iso8601(DateTime.utc_now())
       })
     else
@@ -191,32 +168,32 @@ defmodule PrismaticWeb.BeaconApiController do
   """
   @spec pixel(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def pixel(conn, params) do
-    # Fire-and-forget event recording
+    # Fire-and-forget event recording via Ingest
     Task.start(fn ->
       try do
-        session_attrs = build_session_attributes(conn, params)
+        workspace_id = params["workspace_id"] || "default"
 
-        case session_attrs do
-          {:ok, attrs} ->
-            case VisitorIntelligence.create_or_update_session(attrs) do
-              {:ok, session} ->
-                VisitorIntelligence.record_event(%{
-                  session_id: session.session_id,
-                  event_type: "pixel",
-                  page_url: params["url"],
-                  referrer: params["ref"],
-                  timestamp: DateTime.utc_now()
-                })
+        ingest_params = %{
+          "session_id" => params["session_id"] || generate_session_id(),
+          "event_type" => "pixel",
+          "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
+          "page_url" => params["url"],
+          "referrer" => params["ref"],
+          "user_agent" => get_user_agent(conn),
+          "ip_address" => get_client_ip(conn),
+          "metadata" => %{
+            "workspace_id" => workspace_id
+          }
+        }
+        |> Enum.reject(fn {_, v} -> is_nil(v) end)
+        |> Map.new()
 
-              _ ->
-                :ok
-            end
-
-          _ ->
-            :ok
+        case Ingest.process_event(workspace_id, ingest_params) do
+          :ok -> Logger.debug("Pixel event processed via ingest")
+          _ -> :ok  # Ignore errors in fire-and-forget mode
         end
       rescue
-        _ -> :ok
+        _ -> :ok  # Ignore errors in fire-and-forget mode
       end
     end)
 
@@ -242,7 +219,7 @@ defmodule PrismaticWeb.BeaconApiController do
     with :ok <- validate_rate_limit(conn),
          {:ok, session_id} <- validate_required(params, "session_id"),
          {:ok, identification} <- validate_identification(params),
-         {:ok, session} <- VisitorIntelligence.get_session(session_id),
+         {:ok, session} <- Prismatic.VisitorIntelligence.get_session_with_events(session_id),
          {:ok, updated_session} <- enrich_and_update_session(session, identification) do
       # Broadcast identification event for real-time dashboards
       broadcast_identification(updated_session, identification)
@@ -277,7 +254,7 @@ defmodule PrismaticWeb.BeaconApiController do
   def enrich(conn, params) do
     with :ok <- validate_rate_limit(conn),
          {:ok, session_id} <- validate_required(params, "session_id"),
-         {:ok, session} <- VisitorIntelligence.get_session(session_id),
+         {:ok, session} <- Prismatic.VisitorIntelligence.get_session_with_events(session_id),
          {:ok, enriched_session} <- trigger_enrichment(session) do
       conn
       |> put_cors_headers()
@@ -341,100 +318,8 @@ defmodule PrismaticWeb.BeaconApiController do
     end
   end
 
-  defp build_session_attributes(conn, params) do
-    {:ok,
-     %{
-       fingerprint: sanitize_string(params["fingerprint"], 128),
-       visitor_id: sanitize_string(params["visitor_id"], 128),
-       ip_address: get_client_ip(conn),
-       user_agent: get_user_agent(conn),
-       referrer: sanitize_string(params["referrer"], @max_url_length),
-       landing_page: sanitize_string(params["landing_page"] || params["url"], @max_url_length),
-       # UTM parameters
-       utm_source: sanitize_string(params["utm_source"], 100),
-       utm_medium: sanitize_string(params["utm_medium"], 100),
-       utm_campaign: sanitize_string(params["utm_campaign"], 100),
-       utm_term: sanitize_string(params["utm_term"], 100),
-       utm_content: sanitize_string(params["utm_content"], 100),
-       # Device info from user agent parsing
-       device_info: parse_device_info(get_user_agent(conn))
-     }}
-  rescue
-    _ -> {:error, "Invalid session attributes"}
-  end
 
-  defp build_event_attributes(params, session_id) do
-    {:ok,
-     %{
-       session_id: session_id,
-       event_type: sanitize_string(params["event_type"] || "pageview", 50),
-       page_url: sanitize_string(params["url"], @max_url_length),
-       page_path: sanitize_string(params["path"], 500),
-       page_title: sanitize_string(params["title"], 200),
-       page_category: sanitize_string(params["category"], 100),
-       referrer: sanitize_string(params["referrer"], @max_url_length),
-       # Interaction data
-       element_id: sanitize_string(params["element_id"], 100),
-       element_class: sanitize_string(params["element_class"], 200),
-       element_tag: sanitize_string(params["element_tag"], 50),
-       element_text: sanitize_string(params["element_text"], 200),
-       click_x: sanitize_integer(params["click_x"]),
-       click_y: sanitize_integer(params["click_y"]),
-       # Performance metrics
-       time_on_page_ms: sanitize_integer(params["time_on_page"]),
-       scroll_depth: sanitize_integer(params["scroll_depth"], 0, 100),
-       page_load_time: sanitize_integer(params["page_load_time"]),
-       # Custom properties
-       custom_properties: sanitize_custom_properties(params["properties"]),
-       timestamp: parse_timestamp(params["timestamp"]) || DateTime.utc_now()
-     }}
-  rescue
-    _ -> {:error, "Invalid event attributes"}
-  end
 
-  defp process_single_event(event_data, session_id) do
-    attrs = %{
-      session_id: session_id,
-      event_type: event_data["type"] || "unknown",
-      page_url: event_data["url"],
-      page_path: event_data["path"],
-      page_title: event_data["title"],
-      custom_properties: Map.drop(event_data, ["type", "url", "path", "title"]),
-      timestamp: parse_timestamp(event_data["timestamp"]) || DateTime.utc_now()
-    }
-
-    VisitorIntelligence.record_event(attrs)
-  end
-
-  defp update_session_metrics(session, event) do
-    # Calculate updated metrics based on event type
-    updates =
-      case event.event_type do
-        "pageview" ->
-          %{page_views: (session.page_views || 0) + 1}
-
-        "conversion" ->
-          %{
-            engagement_score: min(1.0, (session.engagement_score || 0.5) + 0.2),
-            intent_score: min(1.0, (session.intent_score || 0.3) + 0.3)
-          }
-
-        "form_submit" ->
-          %{
-            engagement_score: min(1.0, (session.engagement_score || 0.5) + 0.1),
-            intent_score: min(1.0, (session.intent_score || 0.3) + 0.2)
-          }
-
-        _ ->
-          %{last_activity_at: DateTime.utc_now()}
-      end
-
-    VisitorIntelligence.update_session_metrics(session.session_id, updates)
-  rescue
-    e ->
-      Logger.debug("Failed to update session metrics: #{inspect(e)}")
-      :ok
-  end
 
   defp enrich_and_update_session(session, identification) do
     # Trigger enrichment based on identification type
@@ -448,8 +333,10 @@ defmodule PrismaticWeb.BeaconApiController do
       end
 
     case enrichment_data do
-      {:ok, company_data} ->
-        VisitorIntelligence.enrich_session_with_company(session, company_data)
+      {:ok, _company_data} ->
+        # Company enrichment would be implemented here
+        # For now, return session as-is since enrichment functions are stubbed
+        {:ok, session}
 
       _ ->
         {:ok, session}
@@ -469,7 +356,7 @@ defmodule PrismaticWeb.BeaconApiController do
 
     # This branch is for future implementation when IP enrichment is available
     # {:ok, company_data} ->
-    #   VisitorIntelligence.enrich_session_with_company(session, company_data)
+    #   Prismatic.VisitorIntelligence.enrich_session_with_company(session, company_data)
   end
 
   defp enrich_from_email(email) do
@@ -778,17 +665,6 @@ defmodule PrismaticWeb.BeaconApiController do
     end
   end
 
-  defp broadcast_event(event) do
-    PubSub.broadcast(
-      Prismatic.PubSub,
-      @pubsub_topic,
-      {:beacon_event, event}
-    )
-
-    :ok
-  rescue
-    _ -> :ok
-  end
 
   defp broadcast_identification(session, identification) do
     PubSub.broadcast(
@@ -828,110 +704,8 @@ defmodule PrismaticWeb.BeaconApiController do
     end
   end
 
-  defp parse_device_info(user_agent) when is_binary(user_agent) do
-    %{
-      os: detect_os(user_agent),
-      browser: detect_browser(user_agent),
-      device_type: detect_device_type(user_agent),
-      # Would be sent from client
-      screen_resolution: nil
-    }
-  end
 
-  defp parse_device_info(_), do: %{}
 
-  defp detect_os(ua) do
-    cond do
-      ua =~ "Windows" -> "Windows"
-      ua =~ "Mac" -> "macOS"
-      ua =~ "Linux" -> "Linux"
-      ua =~ "Android" -> "Android"
-      ua =~ "iOS" or ua =~ "iPhone" or ua =~ "iPad" -> "iOS"
-      true -> "Unknown"
-    end
-  end
-
-  defp detect_browser(ua) do
-    cond do
-      ua =~ "Chrome" and not (ua =~ "Edge") -> "Chrome"
-      ua =~ "Safari" and not (ua =~ "Chrome") -> "Safari"
-      ua =~ "Firefox" -> "Firefox"
-      ua =~ "Edge" -> "Edge"
-      true -> "Unknown"
-    end
-  end
-
-  defp detect_device_type(ua) do
-    cond do
-      ua =~ "Mobile" or ua =~ "iPhone" or ua =~ "Android" -> "mobile"
-      ua =~ "iPad" or ua =~ "Tablet" -> "tablet"
-      true -> "desktop"
-    end
-  end
-
-  defp parse_timestamp(nil), do: nil
-
-  defp parse_timestamp(timestamp) when is_binary(timestamp) do
-    case DateTime.from_iso8601(timestamp) do
-      {:ok, dt, _} -> dt
-      _ -> nil
-    end
-  end
-
-  defp parse_timestamp(timestamp) when is_integer(timestamp) do
-    timestamp |> DateTime.from_unix(:millisecond) |> elem(1)
-  rescue
-    _ -> nil
-  end
-
-  defp parse_timestamp(_), do: nil
-
-  defp sanitize_string(nil, _max), do: nil
-
-  defp sanitize_string(value, max) when is_binary(value) do
-    value
-    |> String.trim()
-    |> String.slice(0, max)
-  end
-
-  defp sanitize_string(_, _), do: nil
-
-  defp sanitize_integer(nil), do: nil
-  defp sanitize_integer(value) when is_integer(value), do: value
-
-  defp sanitize_integer(value) when is_binary(value) do
-    case Integer.parse(value) do
-      {int, _} -> int
-      _ -> nil
-    end
-  end
-
-  defp sanitize_integer(_), do: nil
-
-  defp sanitize_integer(value, min, max) do
-    case sanitize_integer(value) do
-      nil -> nil
-      int -> int |> max(min) |> min(max)
-    end
-  end
-
-  defp sanitize_custom_properties(nil), do: %{}
-
-  defp sanitize_custom_properties(props) when is_map(props) do
-    props
-    |> Enum.take(@max_custom_properties)
-    |> Map.new(fn {k, v} ->
-      {sanitize_string(to_string(k), 100), sanitize_property_value(v)}
-    end)
-  end
-
-  defp sanitize_custom_properties(_), do: %{}
-
-  defp sanitize_property_value(value) when is_binary(value), do: sanitize_string(value, 500)
-  defp sanitize_property_value(value) when is_number(value), do: value
-  defp sanitize_property_value(value) when is_boolean(value), do: value
-  defp sanitize_property_value(value) when is_list(value), do: Enum.take(value, 10)
-  defp sanitize_property_value(_), do: nil
 
   defp get_client_ip(conn) do
     # Check forwarded headers for proxy/CDN scenarios
@@ -979,6 +753,128 @@ defmodule PrismaticWeb.BeaconApiController do
       tid ->
         tid
     end
+  end
+
+  # Helper functions for Ingest delegation
+
+  defp prepare_ingest_params(conn, params) do
+    # Extract workspace_id - BeaconApiController uses "default" workspace
+    workspace_id = params["workspace_id"] || "default"
+
+    # Prepare ingest-compatible parameters
+    ingest_params = %{
+      "session_id" => params["session_id"] || generate_session_id(),
+      "event_type" => params["event_type"] || "pageview",
+      "timestamp" => params["timestamp"] || DateTime.to_iso8601(DateTime.utc_now()),
+      "page_url" => params["url"],
+      "page_title" => params["title"],
+      "referrer" => params["referrer"],
+      "user_agent" => get_user_agent(conn),
+      "ip_address" => get_client_ip(conn),
+      "metadata" => %{
+        "workspace_id" => workspace_id,
+        "fingerprint" => params["fingerprint"],
+        "visitor_id" => params["visitor_id"],
+        "utm_source" => params["utm_source"],
+        "utm_medium" => params["utm_medium"],
+        "utm_campaign" => params["utm_campaign"],
+        "utm_term" => params["utm_term"],
+        "utm_content" => params["utm_content"],
+        "page_path" => params["path"],
+        "page_category" => params["category"]
+      }
+    }
+    |> Enum.reject(fn {_, v} -> is_nil(v) end)
+    |> Map.new()
+
+    {:ok, {workspace_id, ingest_params}}
+  rescue
+    error ->
+      {:error, :invalid_payload, "Failed to prepare ingest params: #{inspect(error)}"}
+  end
+
+  defp process_via_ingest({workspace_id, ingest_params}) do
+    case Ingest.process_event(workspace_id, ingest_params) do
+      :ok -> :ok
+      error -> error
+    end
+  end
+
+  defp generate_event_id do
+    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+  end
+
+  defp generate_session_id do
+    timestamp = System.system_time(:millisecond)
+    random = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+    "sess_#{timestamp}_#{random}"
+  end
+
+  defp process_events_via_ingest(conn, events, params) do
+    # Extract workspace_id
+    workspace_id = params["workspace_id"] || "default"
+
+    # Process events in parallel with error isolation
+    results =
+      events
+      |> Enum.take(@max_events_per_batch)
+      |> Task.async_stream(
+        fn event_data ->
+          process_single_event_via_ingest(conn, event_data, params, workspace_id)
+        end,
+        max_concurrency: 10,
+        timeout: 5000,
+        on_timeout: :kill_task
+      )
+      |> Enum.reduce(%{success: 0, failed: 0, errors: []}, fn
+        {:ok, :ok}, acc ->
+          %{acc | success: acc.success + 1}
+
+        {:ok, {:error, reason}}, acc ->
+          %{acc | failed: acc.failed + 1, errors: [reason | acc.errors]}
+
+        {:exit, _reason}, acc ->
+          %{acc | failed: acc.failed + 1, errors: ["timeout" | acc.errors]}
+      end)
+
+    Logger.debug("Batch via ingest: #{results.success} success, #{results.failed} failed")
+    {:ok, results}
+  rescue
+    error ->
+      {:error, "Batch processing failed: #{inspect(error)}"}
+  end
+
+  defp process_single_event_via_ingest(conn, event_data, base_params, workspace_id) do
+    # Merge event data with base params
+    merged_params = Map.merge(base_params, event_data)
+
+    # Prepare ingest params for this single event
+    ingest_params = %{
+      "session_id" => merged_params["session_id"] || generate_session_id(),
+      "event_type" => merged_params["event_type"] || "pageview",
+      "timestamp" => merged_params["timestamp"] || DateTime.to_iso8601(DateTime.utc_now()),
+      "page_url" => merged_params["url"],
+      "page_title" => merged_params["title"],
+      "referrer" => merged_params["referrer"],
+      "user_agent" => get_user_agent(conn),
+      "ip_address" => get_client_ip(conn),
+      "metadata" => %{
+        "workspace_id" => workspace_id,
+        "fingerprint" => merged_params["fingerprint"],
+        "visitor_id" => merged_params["visitor_id"],
+        "event_category" => merged_params["category"]
+      }
+    }
+    |> Enum.reject(fn {_, v} -> is_nil(v) end)
+    |> Map.new()
+
+    case Ingest.process_event(workspace_id, ingest_params) do
+      :ok -> :ok
+      error -> error
+    end
+  rescue
+    error ->
+      {:error, "Event processing failed: #{inspect(error)}"}
   end
 
   defp format_error(reason) when is_binary(reason), do: reason

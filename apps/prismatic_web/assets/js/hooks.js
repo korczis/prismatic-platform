@@ -79,6 +79,7 @@ import SocietyChatHooks from './hooks/society_chat.js';
 import CzechCrawlerCharts from './hooks/czech_crawler_charts.js';
 import StreamingChatHooks from './hooks/streaming-chat.js';
 import { LineChart, PieChart, DoughnutChart } from './hooks/hawkeye-charts.js';
+import VisitorTimelineChart from './hooks/visitor_timeline_chart.js';
 import {
   FitnessEvolutionChart,
   PopulationDiversityChart,
@@ -1257,7 +1258,8 @@ Object.assign(Hooks, {
   ParetoFrontierChart,
   ConvergenceDiagnosticsChart,
   AIADPerformanceChart,
-  EvoStatsStatus
+  EvoStatsStatus,
+  VisitorTimelineChart
 });
 
 // Import and assign cognitive hooks

@@ -287,6 +287,10 @@ defmodule Prismatic.Umbrella.MixProject do
         "cmd echo '✅ Setup complete. Run: just check'"
       ],
 
+      # 🎯 HAWKEYE Snapshot Operations
+      snapshot: ["hawkeye.snapshot"],
+      "snapshot.verify": ["hawkeye.snapshot.verify"],
+
       # Quick checks while coding - fast feedback loop (~30s)
       # Usage: mix check.fast
       "check.fast": [

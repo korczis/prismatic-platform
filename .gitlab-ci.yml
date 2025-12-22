@@ -34,6 +34,7 @@ stages:
   - build
   - deploy
   - verify
+  - audit
 
 # =============================================================================
 # Global Configuration
@@ -77,3 +78,57 @@ warmup:deps:
       changes:
         - mix.lock
         - "apps/*/mix.exs"
+
+# =============================================================================
+# Audit Stage - Source Code Snapshots
+# =============================================================================
+
+hawkeye_snapshot:
+  stage: audit
+  extends:
+    - .elixir_base
+    - .cache_deps
+  script:
+    - echo "🎯 HAWKEYE Snapshot Generator - CI Mode"
+    - echo "📦 Creating shareable source code snapshot..."
+    - mix deps.get --only prod
+    - mix snapshot --ci --minimal
+    - echo "✅ Snapshot generation complete"
+    - ls -la _handoff/
+    - echo "📊 Archive details:"
+    - ls -lh _handoff/*.zip
+  artifacts:
+    name: "hawkeye_snapshot_${CI_COMMIT_SHORT_SHA}_${CI_PIPELINE_ID}"
+    paths:
+      - _handoff/hawkeye_source_snapshot_*.zip
+      - _handoff/STATE_REPORT.md
+      - _handoff/SNAPSHOT_MANIFEST.md
+    expire_in: 7 days
+    reports:
+      dotenv: _handoff/.snapshot_vars
+  when: manual
+  allow_failure: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_MERGE_REQUEST_IID'
+  before_script:
+    - echo "Starting HAWKEYE snapshot generation..."
+    - echo "Commit: ${CI_COMMIT_SHORT_SHA}"
+    - echo "Branch: ${CI_COMMIT_REF_NAME}"
+    - echo "Pipeline: ${CI_PIPELINE_ID}"
+  after_script:
+    - |
+      if [ -f _handoff/hawkeye_source_snapshot_*.zip ]; then
+        SNAPSHOT_FILE=$(ls _handoff/hawkeye_source_snapshot_*.zip | head -1)
+        SNAPSHOT_SIZE=$(stat -f%z "$SNAPSHOT_FILE" 2>/dev/null || stat -c%s "$SNAPSHOT_FILE")
+        SNAPSHOT_SIZE_MB=$((SNAPSHOT_SIZE / 1024 / 1024))
+        echo "SNAPSHOT_FILE=${SNAPSHOT_FILE}" > _handoff/.snapshot_vars
+        echo "SNAPSHOT_SIZE_MB=${SNAPSHOT_SIZE_MB}" >> _handoff/.snapshot_vars
+        echo "📊 Final snapshot: ${SNAPSHOT_FILE} (${SNAPSHOT_SIZE_MB}MB)"
+      fi
+
+hawkeye_snapshot_nightly:
+  extends: hawkeye_snapshot
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  when: always

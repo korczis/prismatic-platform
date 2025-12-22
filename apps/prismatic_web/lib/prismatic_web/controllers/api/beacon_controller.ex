@@ -13,7 +13,7 @@ defmodule PrismaticWeb.API.BeaconController do
 
   use PrismaticWeb, :controller
 
-  alias Prismatic.VisitorIntelligence.Broadway.Pipeline, as: BroadwayPipeline
+  alias Prismatic.VisitorIntelligence.Ingest
 
   require Logger
 
@@ -333,125 +333,46 @@ defmodule PrismaticWeb.API.BeaconController do
   end
 
   defp process_beacon_async(params) do
-    # Transform beacon data to visitor event format
-    event = transform_to_visitor_event(params)
+    # Extract workspace_id for session namespacing (same logic as before)
+    workspace_id = get_in(params, ["metadata", "workspace_id"]) ||
+                   params["workspace_id"] ||
+                   "default"
 
-    # Push to Broadway pipeline
-    case BroadwayPipeline.push_event(event) do
-      {:ok, event_id} ->
-        Logger.debug("Beacon event processed: #{event_id}")
+    # Prepare ingest params - keep only essential fields for Ingest contract
+    ingest_params = %{
+      "session_id" => params["session_id"],
+      "event_type" => params["event_type"] || "pageview",
+      "timestamp" => params["timestamp"],
+      "page_url" => params["page_url"],
+      "page_title" => params["page_title"],
+      "referrer" => params["referrer"],
+      "user_agent" => params["user_agent"],
+      "ip_address" => params["ip_address"],
+      "metadata" => params["metadata"] || %{}
+    }
+    |> Enum.reject(fn {_, v} -> is_nil(v) end)
+    |> Map.new()
+
+    # Delegate to unified ingest
+    case Ingest.process_event(workspace_id, ingest_params) do
+      :ok ->
+        Logger.debug("Beacon event processed via ingest", workspace_id: workspace_id, event_type: ingest_params["event_type"])
+
+      {:error, :enqueue_failed, reason} ->
+        Logger.error("Failed to enqueue beacon event: #{inspect(reason)}")
+
+      {:error, :invalid_payload, reason} ->
+        Logger.warning("Invalid beacon payload: #{inspect(reason)}")
 
       {:error, reason} ->
-        Logger.error("Failed to process beacon event: #{inspect(reason)}")
+        Logger.error("Beacon ingest error: #{inspect(reason)}")
     end
   rescue
     error ->
       Logger.error("Beacon processing error: #{inspect(error)}")
   end
 
-  defp transform_to_visitor_event(params) do
-    # Calculate total_duration_ms from time_on_page_seconds
-    total_duration_ms = calculate_duration_ms(params["time_on_page_seconds"])
-
-    # Extract workspace_id for session namespacing
-    workspace_id = get_in(params, ["metadata", "workspace_id"]) ||
-                   params["workspace_id"] ||
-                   "default"
-
-    # Namespace session_id by workspace to prevent cross-workspace collisions
-    namespaced_session_id = namespace_session_id(workspace_id, params["session_id"])
-
-    # Map beacon fields to visitor event schema
-    %{
-      event_id: params["event_id"],
-      session_id: namespaced_session_id,
-      event_type: String.to_atom(params["event_type"] || "pageview"),
-      page_url: params["page_url"],
-      page_path: params["page_path"],
-      page_title: params["page_title"],
-      referrer: params["referrer"],
-      referrer_domain: params["referrer_domain"],
-      timestamp: parse_timestamp(params["timestamp"]),
-      time_on_page_seconds: params["time_on_page_seconds"],
-      total_duration_ms: total_duration_ms,
-      utm_source: params["utm_source"],
-      utm_medium: params["utm_medium"],
-      utm_campaign: params["utm_campaign"],
-      utm_term: params["utm_term"],
-      utm_content: params["utm_content"],
-      # Additional fields for Broadway pipeline
-      ip_address: params["ip_address"],
-      user_agent: params["user_agent"],
-      screen_width: params["screen_width"],
-      screen_height: params["screen_height"],
-      viewport_width: params["viewport_width"],
-      viewport_height: params["viewport_height"],
-      # Metadata includes all extra fields
-      metadata:
-        Map.merge(
-          params["metadata"] || %{},
-          %{
-            language: params["language"],
-            platform: params["platform"],
-            screen_depth: params["screen_depth"],
-            pixel_ratio: params["pixel_ratio"],
-            page_search: params["page_search"],
-            page_hash: params["page_hash"],
-            page_load_time: params["page_load_time"],
-            dom_ready_time: params["dom_ready_time"],
-            origin: params["origin"],
-            server_timestamp: params["server_timestamp"]
-          }
-        )
-    }
-    |> Enum.reject(fn {_, v} -> is_nil(v) end)
-    |> Map.new()
-  end
-
-  defp namespace_session_id(workspace_id, raw_session_id) do
-    case {workspace_id, raw_session_id} do
-      {nil, session_id} -> session_id
-      {_workspace, nil} -> nil
-      {workspace, session_id} when is_binary(workspace) and is_binary(session_id) ->
-        "#{workspace}:#{session_id}"
-      _ -> raw_session_id
-    end
-  end
-
-  defp calculate_duration_ms(time_on_page_seconds) do
-    result = case time_on_page_seconds do
-      seconds when is_integer(seconds) and seconds >= 0 ->
-        seconds * 1000
-
-      seconds when is_binary(seconds) ->
-        case Integer.parse(seconds) do
-          {num, _} when num >= 0 -> num * 1000
-          _ -> 0
-        end
-
-      seconds when is_float(seconds) and seconds >= 0.0 ->
-        trunc(seconds * 1000)
-
-      _ ->
-        0
-    end
-
-    # Log duration calculation for debugging (consistent with existing telemetry)
-    if result > 0 do
-      Logger.debug("Calculated duration: #{result}ms from #{inspect(time_on_page_seconds)}s")
-    end
-
-    result
-  end
-
-  defp parse_timestamp(timestamp) when is_binary(timestamp) do
-    case DateTime.from_iso8601(timestamp) do
-      {:ok, dt, _} -> dt
-      _ -> DateTime.utc_now()
-    end
-  end
-
-  defp parse_timestamp(_), do: DateTime.utc_now()
+  # Helper functions for beacon processing
 
   defp get_client_ip(conn) do
     # Check for forwarded IP headers (in order of preference)

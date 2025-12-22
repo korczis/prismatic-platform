@@ -186,32 +186,6 @@ defmodule PrismaticWeb.Router do
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
-    plug RequestLogger
-    plug CORS
-    plug :accepts, ["json"]
-    plug PrismaticWeb.Plugs.ApiAuthPlug
-    plug PutApiSpec, module: PrismaticWeb.ApiSpec
-  end
-
-    plug RequestLogger
-    plug CORS
-    plug :accepts, ["json"]
-    plug PutApiSpec, module: PrismaticWeb.ApiSpec
-  end
-
-    plug RequestLogger
-    plug CORS
-    plug :accepts, ["json"]
-    plug PrismaticWeb.Plugs.IngestionAuth
-    plug PutApiSpec, module: PrismaticWeb.ApiSpec
-  end
-
-    plug RequestLogger
-    plug CORS
-    plug :accepts, ["json"]
-    plug PutApiSpec, module: PrismaticWeb.ApiSpec
-  end
-
   # Public landing page scope - NO authentication required
   scope "/", PrismaticWeb do
     pipe_through :browser
@@ -248,8 +222,7 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :authenticated_browser
 
-      root_layout: {PrismaticWeb.Layouts, :root},
-    end
+    # Protected routes would go here
   end
 
   scope "/", PrismaticWeb do
@@ -341,6 +314,10 @@ defmodule PrismaticWeb.Router do
     pipe_through :secure_authenticated_browser
 
     live "/dashboard/visitors", VisitorsDashboardLive, :index
+
+    # Visitor Intelligence Dashboard with Recent Company Visitors Panel
+    live "/visitor-intelligence", Live.VisitorIntelligence.DashboardLive, :index
+    live "/visitor-intelligence/:session_id", Live.VisitorIntelligence.DashboardLive, :show
 
     # Block B - Observability Dashboard
     live "/observability", ObservabilityLive, :index

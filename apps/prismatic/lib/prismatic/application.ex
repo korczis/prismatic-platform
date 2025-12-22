@@ -51,7 +51,8 @@ defmodule Prismatic.Application do
 
     # Build children list for supervision tree
     children =
-
+      if Application.get_env(:prismatic, :dashboard_mode, false) do
+        # DASHBOARD MODE: Minimal components for dashboard-only operation
         [
           # Core Infrastructure (required for dashboard)
           Prismatic.Repo,
@@ -149,6 +150,17 @@ defmodule Prismatic.Application do
 
             # INVESTIGATIONS: OSINT-only E2E MVP - Epistemic Investigation Pipeline
             Prismatic.Investigations.Supervisor,
+
+            # HAWKEYE: Visitor Intelligence Broadway Pipeline
+            # Real-time visitor event processing with 4-stage pipeline
+            # Validation → Enrichment → Scoring → Inference
+            {Prismatic.VisitorIntelligence.Supervisor,
+             [
+               workspace_id: "default",
+               max_queue_size: 10_000,
+               enrichment_enabled: true,
+               inference_enabled: true
+             ]},
 
             # SESSION CONTEXT STORE: High-performance dual-storage (ETS + PostgreSQL)
             # <1ms ETS cache, persistent PostgreSQL storage for OSINT investigations
@@ -417,7 +429,6 @@ defmodule Prismatic.Application do
             Prismatic.Enforcement.Supervisor
           ]
       end
-
 
     # Start periodic cleanup for chat sessions (commented out for MCP demo)
     # Prismatic.LLM.ChatSessionSupervisor.start_cleanup_task(

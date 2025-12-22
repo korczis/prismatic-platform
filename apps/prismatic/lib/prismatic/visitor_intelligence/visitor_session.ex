@@ -25,6 +25,9 @@ defmodule Prismatic.VisitorIntelligence.VisitorSession do
     device_type os browser screen_resolution
     page_views total_duration_ms bounce_rate engagement_score intent_score intent_classification
     company_name company_domain company_industry company_size company_revenue_range company_confidence
+    person_name person_email person_role person_department person_seniority
+    person_linkedin_url person_phone person_confidence person_source
+    person_enriched_at person_enrichment_provider person_verified person_verification_method
     utm_source utm_medium utm_campaign utm_term utm_content
     referrer_url referrer_domain traffic_source
     consent_given consent_timestamp data_retention_expires_at
@@ -74,6 +77,25 @@ defmodule Prismatic.VisitorIntelligence.VisitorSession do
     field :company_size, :string
     field :company_revenue_range, :string
     field :company_confidence, :float
+
+    # Person identification
+    field :person_name, :string
+    field :person_email, :string
+    field :person_role, :string
+    field :person_department, :string
+    field :person_seniority, :string
+    field :person_linkedin_url, :string
+    field :person_phone, :string
+
+    # Person enrichment metadata
+    field :person_confidence, :float, default: 0.0
+    field :person_source, :string
+    field :person_enriched_at, :utc_datetime
+    field :person_enrichment_provider, :string
+
+    # Person verification
+    field :person_verified, :boolean, default: false
+    field :person_verification_method, :string
 
     # UTM tracking
     field :utm_source, :string
@@ -126,6 +148,10 @@ defmodule Prismatic.VisitorIntelligence.VisitorSession do
     )
     |> validate_number(:intent_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
     |> validate_number(:company_confidence,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
+    |> validate_number(:person_confidence,
       greater_than_or_equal_to: 0.0,
       less_than_or_equal_to: 1.0
     )
@@ -187,6 +213,33 @@ defmodule Prismatic.VisitorIntelligence.VisitorSession do
       greater_than_or_equal_to: 0.0,
       less_than_or_equal_to: 1.0
     )
+  end
+
+  @doc """
+  Updates person identification data.
+  """
+  def update_person_data(session, person_data) do
+    session
+    |> cast(person_data, [
+      :person_name,
+      :person_email,
+      :person_role,
+      :person_department,
+      :person_seniority,
+      :person_linkedin_url,
+      :person_phone,
+      :person_confidence,
+      :person_source,
+      :person_enriched_at,
+      :person_enrichment_provider,
+      :person_verified,
+      :person_verification_method
+    ])
+    |> validate_number(:person_confidence,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
+    |> put_change(:person_enriched_at, DateTime.utc_now() |> DateTime.truncate(:second))
   end
 
   # Private functions

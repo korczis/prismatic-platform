@@ -319,7 +319,7 @@ defmodule Prismatic.VisitorIntelligence do
     session_id = Map.get(session_attrs, :session_id)
 
     # Try to fetch existing session for atomic update
-    case Repo.get(VisitorSession, session_id) do
+    result = case Repo.get(VisitorSession, session_id) do
       nil ->
         # New session - insert with initial values
         %VisitorSession{}
@@ -333,6 +333,22 @@ defmodule Prismatic.VisitorIntelligence do
         existing
         |> VisitorSession.changeset(update_attrs)
         |> Repo.update()
+    end
+
+    # Broadcast session update for real-time dashboards
+    case result do
+      {:ok, session} ->
+        workspace_id = get_in(session.metadata, ["workspace_id"]) || "default"
+
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "visitor:#{workspace_id}",
+          {:session_updated, session}
+        )
+
+        {:ok, session}
+
+      error -> error
     end
   end
 
@@ -393,8 +409,72 @@ defmodule Prismatic.VisitorIntelligence do
   end
 
   # ============================================================================
+  # Dashboard Support Functions
+  # ============================================================================
+
+  @doc """
+  Gets recent visitors for dashboard. Wrapper around list_recent_company_visits.
+  """
+  def get_recent_visitors(workspace_id, limit \\ 10) when is_binary(workspace_id) do
+    list_recent_company_visits(workspace_id, limit: limit, order_by: :last_activity_at)
+  end
+
+  @doc """
+  Gets session statistics for dashboard.
+  """
+  def get_session_stats(workspace_id) when is_binary(workspace_id) do
+    %{
+      total_sessions: count_total_sessions(workspace_id),
+      active_sessions: count_active_sessions(workspace_id),
+      identified_persons: count_identified_persons(workspace_id)
+    }
+  end
+
+  @doc """
+  Gets count of active sessions (last activity within 1 hour).
+  """
+  def get_active_sessions_count(workspace_id) when is_binary(workspace_id) do
+    one_hour_ago = DateTime.utc_now() |> DateTime.add(-1, :hour)
+
+    from(s in VisitorSession,
+      where: fragment("?->>'workspace_id' = ?", s.metadata, ^workspace_id) and
+             s.last_activity_at > ^one_hour_ago,
+      select: count(s.session_id)
+    )
+    |> Repo.one()
+  end
+
+  # ============================================================================
   # Private Functions
   # ============================================================================
+
+  defp count_total_sessions(workspace_id) do
+    from(s in VisitorSession,
+      where: fragment("?->>'workspace_id' = ?", s.metadata, ^workspace_id),
+      select: count(s.session_id)
+    )
+    |> Repo.one()
+  end
+
+  defp count_active_sessions(workspace_id) do
+    one_hour_ago = DateTime.utc_now() |> DateTime.add(-1, :hour)
+
+    from(s in VisitorSession,
+      where: fragment("?->>'workspace_id' = ?", s.metadata, ^workspace_id) and
+             s.last_activity_at > ^one_hour_ago,
+      select: count(s.session_id)
+    )
+    |> Repo.one()
+  end
+
+  defp count_identified_persons(workspace_id) do
+    from(s in VisitorSession,
+      where: fragment("?->>'workspace_id' = ?", s.metadata, ^workspace_id) and
+             not is_nil(s.person_email),
+      select: count(s.session_id)
+    )
+    |> Repo.one()
+  end
 
   defp format_company_visit(session) do
     %{
