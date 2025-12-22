@@ -276,10 +276,20 @@ defmodule PrismaticLean4.TrinityBridge do
     ])
 
     if File.exists?(trinity_bridge_dir) do
-      trinity_bridge_dir
-      |> File.ls!()
-      |> Enum.filter(&String.ends_with?(&1, ".lean"))
-      |> length()
+      # Use git ls-tree for O(1) indexed lookups instead of File.ls! O(n) traversal
+      case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", trinity_bridge_dir],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} ->
+          output
+          |> String.split("\n", trim: true)
+          |> Enum.filter(&String.ends_with?(&1, ".lean"))
+          |> length()
+
+        {_error, _exit_code} ->
+          # Fallback: directory exists but not tracked in git (e.g., build artifacts)
+          0
+      end
     else
       0
     end

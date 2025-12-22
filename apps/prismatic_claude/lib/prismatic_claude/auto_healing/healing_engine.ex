@@ -3256,7 +3256,22 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       log_dir = "logs"
 
       if File.dir?(log_dir) do
-        log_files = File.ls!(log_dir)
+        log_files =
+          case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", log_dir],
+                 stderr_to_stdout: true
+               ) do
+            {output, 0} ->
+              output
+              |> String.split("\n", trim: true)
+              |> Enum.map(&Path.basename/1)
+
+            _ ->
+              # Fallback: use File.ls for untracked log files
+              case File.ls(log_dir) do
+                {:ok, files} -> files
+                _ -> []
+              end
+          end
 
         total_size =
           Enum.reduce(log_files, 0, fn file, acc ->

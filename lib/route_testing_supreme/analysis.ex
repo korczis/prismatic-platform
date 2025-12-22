@@ -40,7 +40,11 @@ defmodule RouteTestingSupreme.Analysis do
   end
 
   defp analyze_existing_tests do
-    test_files = Path.wildcard("test/**/*.exs")
+    # Use git ls-tree for O(1) indexed lookup instead of Path.wildcard
+    {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "test/"])
+    test_files = output
+      |> String.split("\n", trim: true)
+      |> Enum.filter(&String.ends_with?(&1, ".exs"))
 
     %{
       total_test_files: length(test_files),

@@ -349,7 +349,7 @@ defmodule RouteTestingSupreme.TestNaming do
   Validuje celkovou konzistenci naming conventions v projektu.
   """
   def validate_project_naming_consistency do
-    test_files = Path.wildcard("test/**/*.exs")
+    test_files = list_test_files_via_git("test")
 
     violations =
       Enum.flat_map(test_files, fn file ->
@@ -716,5 +716,19 @@ defmodule RouteTestingSupreme.TestNaming do
       performance: "#{base_name}_performance_test.exs",
       security: "#{base_name}_security_test.exs"
     }
+  end
+
+  defp list_test_files_via_git(base_path) do
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path <> "/"],
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        output
+        |> String.split("\n", trim: true)
+        |> Enum.filter(&String.ends_with?(&1, ".exs"))
+
+      _ ->
+        []
+    end
   end
 end

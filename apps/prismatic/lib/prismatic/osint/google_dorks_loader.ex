@@ -438,8 +438,15 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
 
   defp list_all_category_directories do
     if File.exists?(@dorks_base_path) do
-      {:ok, entries} = PrismaticCore.GitTrees.list_files(@dorks_base_path)
-      Enum.filter(entries, &File.dir?/1)
+      case System.cmd("git", ["ls-tree", "--name-only", "-d", "HEAD", "--", @dorks_base_path]) do
+        {output, 0} ->
+          output
+          |> String.split("\n", trim: true)
+          |> Enum.map(&Path.expand/1)
+
+        {_output, _code} ->
+          []
+      end
     else
       []
     end
@@ -504,19 +511,19 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   end
 
   defp analyze_subcategories(category_dir) do
-    {:ok, entries} = PrismaticCore.GitTrees.list_files(category_dir)
+    case System.cmd("git", ["ls-tree", "--name-only", "-d", "HEAD", "--", category_dir]) do
+      {output, 0} ->
+        output
+        |> String.split("\n", trim: true)
+        |> Enum.reduce(%{}, fn item_path, acc ->
+          item = Path.basename(item_path)
+          files = find_markdown_files(item_path)
+          Map.put(acc, item, %{files: length(files), path: item_path})
+        end)
 
-    entries
-    |> Enum.reduce(%{}, fn item_path, acc ->
-      item = Path.basename(item_path)
-
-      if File.dir?(item_path) do
-        files = find_markdown_files(item_path)
-        Map.put(acc, item, %{files: length(files), path: item_path})
-      else
-        acc
-      end
-    end)
+      {_output, _code} ->
+        %{}
+    end
   end
 
   defp extract_category_path(file_path) do

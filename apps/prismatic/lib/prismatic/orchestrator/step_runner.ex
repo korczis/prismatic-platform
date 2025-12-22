@@ -109,7 +109,7 @@ defmodule Prismatic.Orchestrator.StepRunner do
   """
   @spec execute_job(Job.t(), term(), keyword()) :: {:ok, term()} | {:error, term()}
   def execute_job(job, session, opts \\ []) do
-    GenServer.call(__MODULE__, {:execute_job, job, session, opts}, :infinity)
+    GenServer.call(__MODULE__, {:execute_job, job, session, opts}, 30_000)
   end
 
   @doc """

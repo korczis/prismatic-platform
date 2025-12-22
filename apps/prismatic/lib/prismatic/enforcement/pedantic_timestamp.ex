@@ -294,27 +294,34 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
   end
 
   defp discover_files_for_enforcement() do
-    # Find all files matching enforcement patterns using GitTrees O(1)
+    # Find all files matching enforcement patterns using git ls-tree O(1)
     all_files = []
 
     # Scan enforced directories
     directory_files =
       Enum.flat_map(@enforced_directories, fn dir_pattern ->
         if String.contains?(dir_pattern, "*") do
-          # Handle glob patterns - extract base path and pattern
+          # Handle glob patterns - extract base path and use git ls-tree
           case extract_base_path(dir_pattern) do
             {:ok, base_path} ->
-              {:ok, files} = PrismaticCore.GitTrees.list_files(base_path)
-              # Filter files that match the original glob pattern
-              Enum.filter(files, &matches_glob_pattern?(&1, dir_pattern))
+              {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path])
+
+              files =
+                output
+                |> String.split("\n", trim: true)
+                |> Enum.filter(&matches_glob_pattern?(&1, dir_pattern))
+
+              files
 
             {:error, _reason} ->
               []
           end
         else
-          # Non-glob directory - list all files recursively
-          {:ok, files} = PrismaticCore.GitTrees.list_files(dir_pattern)
-          files
+          # Non-glob directory - list all files recursively using git ls-tree
+          {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", dir_pattern])
+
+          output
+          |> String.split("\n", trim: true)
         end
       end)
 

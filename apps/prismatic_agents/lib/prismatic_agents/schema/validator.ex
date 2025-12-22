@@ -178,11 +178,27 @@ defmodule PrismaticAgents.Schema.Validator do
   end
 
   defp find_agent_files(base_path) do
-    Path.wildcard(Path.join([base_path, "**", "*.md"]))
+    find_files_via_git(base_path, &String.ends_with?(&1, ".md"))
   end
 
   defp find_markdown_files(base_path) do
-    Path.wildcard(Path.join([base_path, "**", "*.md"]))
+    find_files_via_git(base_path, &String.ends_with?(&1, ".md"))
+  end
+
+  # O(1) indexed lookup via git ls-tree instead of O(n) filesystem traversal
+  defp find_files_via_git(base_path, filter_fn) do
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path],
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        output
+        |> String.split("\n", trim: true)
+        |> Enum.filter(filter_fn)
+
+      _ ->
+        # Fallback to empty list if git command fails (e.g., not in a git repo)
+        []
+    end
   end
 
   defp extract_frontmatter(content) do

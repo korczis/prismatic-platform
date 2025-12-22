@@ -307,12 +307,26 @@ defmodule PrismaticWeb.MCPDiagnosticsController do
     test_dirs
     |> Enum.flat_map(fn dir ->
       if File.dir?(dir) do
-        Path.wildcard("#{dir}/**/*_test.exs")
+        list_test_files_via_git(dir)
       else
         []
       end
     end)
     |> Enum.map(&File.read!/1)
+  end
+
+  defp list_test_files_via_git(base_path) do
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path <> "/"],
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        output
+        |> String.split("\n", trim: true)
+        |> Enum.filter(&String.ends_with?(&1, "_test.exs"))
+
+      _ ->
+        []
+    end
   end
 
   defp analyze_coverage(routes, test_files) do

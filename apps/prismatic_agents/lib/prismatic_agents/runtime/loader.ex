@@ -43,7 +43,6 @@ defmodule PrismaticAgents.Runtime.Loader do
   require Logger
 
   @agents_directory ".claude/agents"
-  @agent_file_pattern "*.md"
 
   ## Public API
 
@@ -191,25 +190,63 @@ defmodule PrismaticAgents.Runtime.Loader do
   end
 
   defp find_agent_files_recursive(directory) do
+    # Use git ls-tree for O(1) indexed lookup instead of O(n) filesystem traversal
+    # Convert absolute path to relative path from repo root for git command
+    repo_root = find_git_root(directory)
+    relative_path = Path.relative_to(directory, repo_root)
+
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "#{relative_path}/"],
+           cd: repo_root,
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        output
+        |> String.split("\n", trim: true)
+        |> Enum.filter(&String.ends_with?(&1, ".md"))
+        |> Enum.map(&Path.join(repo_root, &1))
+        |> Enum.filter(&is_agent_spec_file?/1)
+
+      {_error, _exit_code} ->
+        # Fallback to filesystem traversal if git command fails
+        # (e.g., untracked files, not a git repo)
+        find_agent_files_filesystem(directory)
+    end
+  end
+
+  # Fallback filesystem-based search for non-git scenarios
+  defp find_agent_files_filesystem(directory) do
     # Get all .md files in current directory
     current_files =
-      Path.join(directory, @agent_file_pattern)
-      |> Path.wildcard()
+      directory
+      |> File.ls!()
+      |> Enum.filter(&String.ends_with?(&1, ".md"))
+      |> Enum.map(&Path.join(directory, &1))
       |> Enum.filter(&File.regular?/1)
       |> Enum.filter(&is_agent_spec_file?/1)
 
     # Get all subdirectories
     subdirs =
-      Path.join(directory, "*")
-      |> Path.wildcard()
+      directory
+      |> File.ls!()
+      |> Enum.map(&Path.join(directory, &1))
       |> Enum.filter(&File.dir?/1)
 
     # Recursively get files from subdirectories
     subdir_files =
       subdirs
-      |> Enum.flat_map(&find_agent_files_recursive/1)
+      |> Enum.flat_map(&find_agent_files_filesystem/1)
 
     current_files ++ subdir_files
+  rescue
+    _ -> []
+  end
+
+  # Find git repository root directory
+  defp find_git_root(directory) do
+    case System.cmd("git", ["rev-parse", "--show-toplevel"], cd: directory, stderr_to_stdout: true) do
+      {output, 0} -> String.trim(output)
+      {_error, _exit_code} -> directory
+    end
   end
 
   defp is_agent_spec_file?(file_path) do

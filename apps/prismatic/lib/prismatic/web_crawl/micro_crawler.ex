@@ -533,7 +533,7 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
   @spec execute_crawl(pid()) :: {:ok, crawl_result()} | {:error, term()}
   defp execute_crawl(crawler_pid) do
     try do
-      result = GenServer.call(crawler_pid, :execute_crawl, :infinity)
+      result = GenServer.call(crawler_pid, :execute_crawl, 600_000)
       GenServer.stop(crawler_pid, :normal)
       result
     catch

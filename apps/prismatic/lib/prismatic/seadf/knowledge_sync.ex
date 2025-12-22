@@ -530,7 +530,15 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp count_elixir_files do
-    {:ok, files} = PrismaticCore.GitTrees.list_files("apps/", extensions: [".ex", ".exs"])
+    {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "apps/"])
+
+    files =
+      output
+      |> String.split("\n", trim: true)
+      |> Enum.filter(fn file ->
+        String.ends_with?(file, ".ex") or String.ends_with?(file, ".exs")
+      end)
+
     length(files)
   end
 
@@ -556,12 +564,24 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp count_test_files do
-    {:ok, files} = PrismaticCore.GitTrees.list_files("apps/", pattern: ~r/_test\.exs$/)
+    {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "apps/"])
+
+    files =
+      output
+      |> String.split("\n", trim: true)
+      |> Enum.filter(&String.ends_with?(&1, "_test.exs"))
+
     length(files)
   end
 
   defp count_documentation_files do
-    {:ok, files} = PrismaticCore.GitTrees.list_files(".", extension: ".md")
+    {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD"])
+
+    files =
+      output
+      |> String.split("\n", trim: true)
+      |> Enum.filter(&String.ends_with?(&1, ".md"))
+
     length(files)
   end
 

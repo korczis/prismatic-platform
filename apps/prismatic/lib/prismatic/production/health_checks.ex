@@ -247,7 +247,7 @@ defmodule Prismatic.Production.HealthChecks do
   """
   @spec with_circuit_breaker(atom(), function()) :: {:ok, any()} | {:error, term()}
   def with_circuit_breaker(service_name, fun) when is_function(fun, 0) do
-    GenServer.call(__MODULE__, {:execute_with_circuit_breaker, service_name, fun}, :infinity)
+    GenServer.call(__MODULE__, {:execute_with_circuit_breaker, service_name, fun}, 10_000)
   end
 
   @doc """

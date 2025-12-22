@@ -8,13 +8,22 @@ defmodule PrismaticClaude.Loader do
   @spec discover(String.t()) :: {:ok, list()} | {:error, list()}
   def discover(root) do
     paths =
-      [
-        Path.join(root, "agents/**/*.{yml,yaml}"),
-        Path.join(root, "flows/**/*.{yml,yaml}"),
-        Path.join(root, "tasks/**/*.{yml,yaml}")
-      ]
-      |> Enum.flat_map(&Path.wildcard/1)
-      |> Enum.uniq()
+      case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", root],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} ->
+          output
+          |> String.split("\n", trim: true)
+          |> Enum.filter(fn path ->
+            (String.ends_with?(path, ".yml") or String.ends_with?(path, ".yaml")) and
+              (String.contains?(path, "/agents/") or String.contains?(path, "/flows/") or
+                 String.contains?(path, "/tasks/"))
+          end)
+          |> Enum.uniq()
+
+        _ ->
+          []
+      end
 
     if paths == [] do
       {:error, ["No .claude manifests found under #{root}"]}
