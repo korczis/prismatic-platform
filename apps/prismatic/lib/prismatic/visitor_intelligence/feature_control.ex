@@ -15,6 +15,9 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   - `:vi_enrichment_enabled` - Controls enrichment stage (default: false)
   - `:vi_inference_enabled` - Controls inference stage (default: false)
 
+  ### Protection Control
+  - `:vi_rate_limiting_enabled` - Controls rate limiting protection (default: false)
+
   ## Safe Defaults
 
   All flags default to DISABLED (false) for production safety:
@@ -77,6 +80,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   @vi_ingest_enabled_flag :vi_ingest_enabled
   @vi_enrichment_enabled_flag :vi_enrichment_enabled
   @vi_inference_enabled_flag :vi_inference_enabled
+  @vi_rate_limiting_enabled_flag :vi_rate_limiting_enabled
 
   @type workspace_id :: String.t()
 
@@ -171,6 +175,29 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   def inference_enabled?(_), do: false
 
   @doc """
+  Check if rate limiting is enabled for a workspace.
+
+  Controls whether rate limiting protection is applied to visitor intelligence
+  beacon endpoints. When disabled, rate limiter operates in pass-through mode.
+
+  ## Examples
+
+      FeatureControl.rate_limiting_enabled?("workspace_123")  # => true/false
+
+  ## Returns
+
+  - `true` - Rate limiting enabled for this workspace
+  - `false` - Rate limiting disabled (default) or workspace not in rollout
+  """
+  @spec rate_limiting_enabled?(workspace_id()) :: boolean()
+  def rate_limiting_enabled?(workspace_id) when is_binary(workspace_id) do
+    # Must have both master flag AND rate limiting flag enabled
+    enabled?(workspace_id) and check_flag(@vi_rate_limiting_enabled_flag, workspace_id)
+  end
+
+  def rate_limiting_enabled?(_), do: false
+
+  @doc """
   Get current feature flag status for debugging and monitoring.
 
   Returns status of all VI-related flags for a workspace.
@@ -195,7 +222,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
       vi_enabled: check_flag(@vi_enabled_flag, workspace_id),
       vi_ingest_enabled: check_flag(@vi_ingest_enabled_flag, workspace_id),
       vi_enrichment_enabled: check_flag(@vi_enrichment_enabled_flag, workspace_id),
-      vi_inference_enabled: check_flag(@vi_inference_enabled_flag, workspace_id)
+      vi_inference_enabled: check_flag(@vi_inference_enabled_flag, workspace_id),
+      vi_rate_limiting_enabled: check_flag(@vi_rate_limiting_enabled_flag, workspace_id)
     }
   end
 

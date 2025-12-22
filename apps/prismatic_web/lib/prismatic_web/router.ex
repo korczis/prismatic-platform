@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Router do
   alias PrismaticWeb.Plugs.RBAC
   alias PrismaticWeb.Plugs.RequestLogger
   alias PrismaticWeb.Plugs.RequireAuthenticatedUser
+  alias PrismaticWeb.Plugs.VisitorIntelligenceRateLimit
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -53,6 +54,12 @@ defmodule PrismaticWeb.Router do
   pipeline :sse_authenticated_api do
     plug :sse_api
     plug APIAuth
+  end
+
+  # Visitor Intelligence pipeline with rate limiting protection
+  pipeline :visitor_intelligence_api do
+    plug :accepts, ["json"]
+    plug VisitorIntelligenceRateLimit
   end
 
   pipeline :protected_browser do
@@ -1053,7 +1060,7 @@ defmodule PrismaticWeb.Router do
 
   # Visitor Intelligence API routes (public - no authentication for tracking)
   scope "/api/v1/visitor-intelligence", PrismaticWeb do
-    pipe_through :api
+    pipe_through :visitor_intelligence_api
 
     # Tracker script serving
     get "/tracker.js", VisitorIntelligenceController, :tracker_script
@@ -1074,7 +1081,7 @@ defmodule PrismaticWeb.Router do
   end
 
   scope "/api/v1", PrismaticWeb.API do
-    # Rate limiting per domain
+    pipe_through :visitor_intelligence_api
 
     # JavaScript beacon script serving
     get "/beacon.js", BeaconController, :script
@@ -1164,7 +1171,7 @@ defmodule PrismaticWeb.Router do
   # Enhanced Beacon API - High-frequency event capture with TimescaleDB (Issue #169)
   # ARCHER SUPREME COSMIC IMPLEMENTATION
   scope "/api/beacon", PrismaticWeb do
-    pipe_through :api
+    pipe_through :visitor_intelligence_api
 
     # Main beacon endpoint for event capture
     post "/", BeaconApiController, :beacon
