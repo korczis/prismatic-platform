@@ -33,9 +33,15 @@ defmodule PrismaticVisitorIntelligence.Pipeline.DatabaseStorage do
     end)
 
     successful = Enum.count(results, fn {status, _} -> status == :ok end)
+    failed = length(results) - successful
+
     Logger.info("[DatabaseStorage] Stored #{successful}/#{length(events_by_session)} sessions")
 
-    {:ok, successful}
+    if failed > 0 do
+      {:error, %{successful: successful, failed: failed, total: length(results)}}
+    else
+      {:ok, successful}
+    end
   end
 
   # Upsert visitor session with aggregated data

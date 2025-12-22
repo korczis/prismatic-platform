@@ -314,7 +314,9 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
       error -> error
     end
   rescue
-    _ -> {:ok, :allowed}
+    error ->
+      Logger.error("[BroadwayPipeline] Compliance check failed for event #{inspect(event)}: #{inspect(error)}")
+      {:error, :compliance_check_failed}
   end
 
   defp generate_fingerprint(event) do
@@ -332,44 +334,9 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   defp cache_session(event) do
     session_id = Map.get(event, :session_id)
 
-    # Update or create session in cache
-    case Cache.get(:visitor_sessions, session_id) do
-      {:ok, existing} ->
-        updated = existing
-          |> Map.put(:last_seen_at, Map.get(event, :timestamp))
-          |> Map.update(:page_views, 1, &(&1 + 1))
-          |> Map.update(:pages_visited, [Map.get(event, :page_url)], fn pages ->
-            [Map.get(event, :page_url) | pages] |> Enum.take(50)
-          end)
-
-        Cache.put(:visitor_sessions, session_id, updated)
-
-        {:ok, event
-          |> Map.put(:is_returning, true)
-          |> Map.put(:visit_count, Map.get(existing, :visit_count, 1))
-          |> Map.put(:pages_visited, Map.get(updated, :pages_visited, []))
-          |> Map.put(:session_start, Map.get(existing, :first_seen_at))
-        }
-
-      {:error, :not_found} ->
-        session = %{
-          session_id: session_id,
-          first_seen_at: Map.get(event, :timestamp),
-          last_seen_at: Map.get(event, :timestamp),
-          page_views: 1,
-          pages_visited: [Map.get(event, :page_url)],
-          visit_count: 1
-        }
-
-        Cache.put(:visitor_sessions, session_id, session)
-
-        {:ok, event
-          |> Map.put(:is_returning, false)
-          |> Map.put(:visit_count, 1)
-          |> Map.put(:pages_visited, [Map.get(event, :page_url)])
-          |> Map.put(:session_start, Map.get(event, :timestamp))
-        }
-    end
+    # Use atomic session update to prevent race conditions
+    # HAWKEYE-10: Fix session cache race condition (CRITICAL)
+    Cache.update_session(session_id, event)
   end
 
   defp extract_features(event) do
@@ -438,7 +405,12 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     end)
     |> Enum.map(fn msg ->
       # Return both session_id and customer_id for PubSub broadcasts
-      {Map.get(msg.data, :session_id), get_customer_id_from_event(msg.data)}
+      session_id = Map.get(msg.data, :session_id)
+      customer_id = get_customer_id_from_event(msg.data)
+      {session_id, customer_id}
+    end)
+    |> Enum.filter(fn {session_id, customer_id} ->
+      session_id && customer_id
     end)
     |> Enum.uniq()
 
@@ -761,8 +733,10 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
       # Extract customer_id from event (assuming it's available in event metadata or headers)
       customer_id = get_customer_id_from_event(event)
 
-      # HAWKEYE-9: Broadcast to customer-specific topic for LiveView subscriptions
-      customer_topic = "visitor_intelligence:customer_#{customer_id}"
+      # Skip broadcast if no valid customer_id
+      if customer_id do
+        # HAWKEYE-9: Broadcast to customer-specific topic for LiveView subscriptions
+        customer_topic = "visitor_intelligence:customer_#{customer_id}"
 
       # 1. :session_created - New visitor session detected
       # Broadcast when a new session is first created
@@ -889,16 +863,23 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
           visitor_priority: Map.get(event, :visitor_priority, nil)
         }}
       )
+      end
     end)
   end
 
   # HAWKEYE-9: Helper function to extract customer_id from event
   defp get_customer_id_from_event(event) do
-    # Try multiple sources for customer_id
-    Map.get(event, :customer_id) ||
-      get_in(event, [:metadata, :customer_id]) ||
-      get_in(event, [:headers, "x-customer-id"]) ||
-      "test_customer_123" # Default for testing
+    # Try multiple sources for customer_id - REQUIRE explicit customer_id
+    customer_id = Map.get(event, :customer_id) ||
+                  get_in(event, [:metadata, :customer_id]) ||
+                  get_in(event, [:headers, "x-customer-id"])
+
+    if customer_id do
+      customer_id
+    else
+      Logger.error("[BroadwayPipeline] No customer_id found in event: #{inspect(event)}")
+      nil
+    end
   end
 
   # HAWKEYE-9: Broadcast additional events for company and people enrichment phases

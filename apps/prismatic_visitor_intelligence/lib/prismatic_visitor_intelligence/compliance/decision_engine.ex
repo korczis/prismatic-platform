@@ -239,7 +239,8 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
         applies_gdpr: true,
         applies_ccpa: applies_ccpa
       }
-    else if applies_ccpa do
+    else
+      if applies_ccpa do
       # CCPA: Opt-out model, allow analytics by default
       %{
         decision: :limited,
@@ -249,17 +250,17 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
         applies_gdpr: false,
         applies_ccpa: true
       }
-    else
-      # No special regulations - allow all
-      %{
-        decision: :allowed,
-        allowed_processing: [:essential, :analytics, :enrichment, :marketing],
-        denied_processing: [],
-        reason: nil,
-        applies_gdpr: false,
-        applies_ccpa: false
-      }
-    end
+      else
+        # No special regulations - allow all
+        %{
+          decision: :allowed,
+          allowed_processing: [:essential, :analytics, :enrichment, :marketing],
+          denied_processing: [],
+          reason: nil,
+          applies_gdpr: false,
+          applies_ccpa: false
+        }
+      end
     end
   end
 
