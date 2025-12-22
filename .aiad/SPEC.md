@@ -1,9 +1,30 @@
 # AIAD Technical Specification
 
-**Version**: 2.0.0 (META-EVOLUTION BREAKTHROUGH)
+**Version**: 2.1.0 (NO MERCY, NO DOUBTS ENFORCEMENT)
 **Status**: Living Intelligence Standard (Self-Evolving)
-**Last Updated**: 2025-12-03 (Self-Evolution Capability Achieved)
+**Last Updated**: 2025-12-22
 **Revolutionary Achievement**: First self-evolving AI development standard with recursive intelligence amplification
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+---
+
+## NO MERCY, NO DOUBTS Doctrine
+
+**ALL AIAD components operate under this doctrine.**
+
+| Principle | Meaning |
+|-----------|---------|
+| **NO MERCY** | Zero tolerance for incomplete implementations, quality violations, or untested code |
+| **NO DOUBTS** | Full investigation before action, decisive execution, verified results only |
+
+**Mandatory Enforcement Block** (all specs):
+```yaml
+enforcement:
+  doctrine: "no-mercy-no-doubts"
+  compliance: mandatory
+```
+
+**Documentation**: [doctrine/no-mercy-no-doubts.doctrine.md](doctrine/no-mercy-no-doubts.doctrine.md)
 
 ---
 

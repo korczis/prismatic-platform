@@ -1,12 +1,14 @@
 # archer-supreme
 
 **Agent ID**: `archer-supreme`
-**Version**: 3.0.0
+**Version**: 3.1.0
 **Type**: evolutionary_organism
 **Hierarchy Level**: L1
 **Classification**: Apex Predator
-**Doctrine**: Prismatic Neuroevolution
+**Doctrine**: Prismatic Neuroevolution + **NO MERCY, NO DOUBTS**
 **Status**: active
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
 
 ## Purpose
 
@@ -51,6 +53,12 @@ agent-spec:
       - "supreme-coordinator"
       - "strategic-command"
       - "tactical-command"
+
+  # MANDATORY: NO MERCY, NO DOUBTS enforcement
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    compliance: mandatory
+    quality_gates: strict
 
   metadata:
     source: ".claude/agents/commandos/archer-supreme.md"
