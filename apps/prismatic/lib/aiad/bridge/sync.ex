@@ -277,9 +277,11 @@ defmodule AIAD.Bridge.Sync do
 
     try do
       if File.dir?(dir) do
+        # Use GitTrees O(1) lookup for JSON files
+        {:ok, json_files} = PrismaticCore.GitTrees.list_files(dir, extension: ".json")
+
         files =
-          File.ls!(dir)
-          |> Enum.filter(fn f -> String.ends_with?(f, ".json") end)
+          json_files
           |> Enum.sort(:desc)
           |> Enum.take(limit)
 

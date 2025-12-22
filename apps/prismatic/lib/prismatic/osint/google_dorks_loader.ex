@@ -438,10 +438,8 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
 
   defp list_all_category_directories do
     if File.exists?(@dorks_base_path) do
-      @dorks_base_path
-      |> File.ls!()
-      |> Enum.map(&Path.join(@dorks_base_path, &1))
-      |> Enum.filter(&File.dir?/1)
+      {:ok, entries} = PrismaticCore.GitTrees.list_files(@dorks_base_path)
+      Enum.filter(entries, &File.dir?/1)
     else
       []
     end
@@ -456,9 +454,9 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   end
 
   defp find_markdown_files(directory) do
-    directory
-    |> Path.join("**/*")
-    |> Path.wildcard()
+    {:ok, files} = PrismaticCore.GitTrees.list_files(directory)
+
+    files
     |> Enum.filter(fn file ->
       File.regular?(file) and Path.extname(file) in @supported_extensions
     end)
@@ -506,10 +504,11 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   end
 
   defp analyze_subcategories(category_dir) do
-    category_dir
-    |> File.ls!()
-    |> Enum.reduce(%{}, fn item, acc ->
-      item_path = Path.join(category_dir, item)
+    {:ok, entries} = PrismaticCore.GitTrees.list_files(category_dir)
+
+    entries
+    |> Enum.reduce(%{}, fn item_path, acc ->
+      item = Path.basename(item_path)
 
       if File.dir?(item_path) do
         files = find_markdown_files(item_path)

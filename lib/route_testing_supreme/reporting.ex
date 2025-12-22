@@ -338,9 +338,18 @@ defmodule RouteTestingSupreme.Reporting do
   defp format_test_distribution(_), do: "- Test distribution data not available"
 
   defp format_generated_tests do
-    # Count generated test files
-    generated_api = length(Path.wildcard("test/integration/api/*_integration_test.exs"))
-    generated_ui = length(Path.wildcard("test/ui/pages/*_ui_test.exs"))
+    # Count generated test files using GitTrees O(1) pattern
+    {:ok, api_files} = PrismaticCore.GitTrees.list_files("test/integration/api", extension: ".exs")
+    generated_api =
+      api_files
+      |> Enum.filter(&String.ends_with?(&1, "_integration_test.exs"))
+      |> length()
+
+    {:ok, ui_files} = PrismaticCore.GitTrees.list_files("test/ui/pages", extension: ".exs")
+    generated_ui =
+      ui_files
+      |> Enum.filter(&String.ends_with?(&1, "_ui_test.exs"))
+      |> length()
 
     """
     - **API Integration Tests**: #{generated_api} files generated

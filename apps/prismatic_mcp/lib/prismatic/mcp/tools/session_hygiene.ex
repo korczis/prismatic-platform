@@ -732,7 +732,9 @@ defmodule Prismatic.MCP.Tools.SessionHygiene do
 
   defp list_session_files do
     if File.dir?(@session_dir) do
-      Path.wildcard(Path.join(@session_dir, "*.md"))
+      {:ok, files} = PrismaticCore.GitTrees.list_files(@session_dir, extension: ".md")
+
+      files
       |> Enum.reject(
         &(String.contains?(&1, "/archive/") ||
             String.contains?(&1, "/compressed/"))
@@ -766,7 +768,14 @@ defmodule Prismatic.MCP.Tools.SessionHygiene do
 
   defp count_archive_files do
     if File.dir?(@archive_dir) do
-      Path.wildcard(Path.join(@archive_dir, "**/*.{md,gz}")) |> length()
+      {:ok, files} = PrismaticCore.GitTrees.list_files(@archive_dir)
+
+      files
+      |> Enum.filter(fn file ->
+        ext = Path.extname(file)
+        ext == ".md" or ext == ".gz"
+      end)
+      |> length()
     else
       0
     end
@@ -774,7 +783,8 @@ defmodule Prismatic.MCP.Tools.SessionHygiene do
 
   defp count_compressed_files do
     if File.dir?(@compressed_dir) do
-      Path.wildcard(Path.join(@compressed_dir, "*")) |> length()
+      {:ok, files} = PrismaticCore.GitTrees.list_files(@compressed_dir)
+      length(files)
     else
       0
     end

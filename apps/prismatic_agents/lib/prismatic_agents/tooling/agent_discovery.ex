@@ -261,25 +261,14 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
   end
 
   defp find_all_agent_files_recursive(directory) do
-    # Get all .md files in current directory (excluding documentation)
-    current_files =
-      Path.join(directory, "*.md")
-      |> Path.wildcard()
-      |> Enum.filter(&File.regular?/1)
-      |> Enum.filter(&is_agent_definition_file?/1)
+    # Get all .md files using GitTrees O(1) lookup
+    {:ok, files} = PrismaticCore.GitTrees.list_files(directory, extension: ".md")
 
-    # Get all subdirectories
-    subdirs =
-      Path.join(directory, "*")
-      |> Path.wildcard()
-      |> Enum.filter(&File.dir?/1)
-
-    # Recursively get files from subdirectories
-    subdir_files =
-      subdirs
-      |> Enum.flat_map(&find_all_agent_files_recursive/1)
-
-    current_files ++ subdir_files
+    # Convert to absolute paths and filter for agent definitions
+    files
+    |> Enum.map(&Path.join(directory, &1))
+    |> Enum.filter(&File.regular?/1)
+    |> Enum.filter(&is_agent_definition_file?/1)
   end
 
   defp is_agent_definition_file?(file_path) do

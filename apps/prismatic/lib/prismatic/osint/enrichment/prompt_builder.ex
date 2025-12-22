@@ -63,10 +63,8 @@ defmodule Prismatic.OSINT.Enrichment.PromptBuilder do
   """
   @spec list_templates() :: [String.t()]
   def list_templates do
-    @prompts_dir
-    |> Path.join("**/*.eex")
-    |> Path.wildcard()
-    |> Enum.map(&Path.relative_to(&1, @prompts_dir))
+    {:ok, files} = PrismaticCore.GitTrees.list_files(@prompts_dir, extension: ".eex")
+    Enum.map(files, &Path.relative_to(&1, @prompts_dir))
   end
 
   @doc """

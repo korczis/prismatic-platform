@@ -459,7 +459,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
       dir_atom = Map.get(dir_atom_map, dir_name, :unknown)
 
       if File.exists?(dir) do
-        files = Path.wildcard("#{dir}/**/*.exs")
+        {:ok, files} = PrismaticCore.GitTrees.list_files(dir, extension: ".exs")
         Map.put(acc, dir_atom, files)
       else
         Map.put(acc, dir_atom, [])
@@ -559,7 +559,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
 
   defp detect_naming_violations do
     # Scan all test files for naming convention violations
-    test_files = Path.wildcard("test/**/*.exs")
+    {:ok, test_files} = PrismaticCore.GitTrees.list_files("test", extension: ".exs")
 
     Enum.filter(test_files, fn file ->
       not TestNaming.follows_convention?(file, determine_category_from_path(file))
@@ -591,7 +591,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
 
   defp detect_quality_issues do
     # Detect test quality issues
-    test_files = Path.wildcard("test/**/*.exs")
+    {:ok, test_files} = PrismaticCore.GitTrees.list_files("test", extension: ".exs")
 
     Enum.flat_map(test_files, fn file ->
       QualityEnforcer.analyze_file_quality(file)
@@ -600,7 +600,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
 
   defp detect_documentation_gaps do
     # Detect missing documentation
-    test_files = Path.wildcard("test/**/*.exs")
+    {:ok, test_files} = PrismaticCore.GitTrees.list_files("test", extension: ".exs")
 
     Enum.filter(test_files, &(not has_moduledoc?(&1)))
     |> Enum.map(fn file ->

@@ -58,10 +58,10 @@ defmodule Prismatic.OSINT.Enrichment.FileScanner do
 
     start_time = System.monotonic_time(:millisecond)
 
+    {:ok, file_list} = PrismaticCore.GitTrees.list_files(base_dir, extension: ".md")
+
     files =
-      base_dir
-      |> Path.join("**/*.md")
-      |> Path.wildcard()
+      file_list
       |> Enum.reject(&String.contains?(&1, [".backup.md", "README.md", "STRUCTURE.md"]))
       |> Task.async_stream(&analyze_file(&1, base_dir),
         max_concurrency: 100,
