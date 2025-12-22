@@ -151,6 +151,119 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
   end
 
   @doc """
+  Propagate role inference pattern through mycelial network.
+
+  Enables cross-domain learning from decision-maker inference patterns.
+
+  ## Examples
+
+      Bridge.propagate_role_inference("session_123", [
+        %{role: :technical_leadership, confidence: 0.85, evidence: ["Viewed API docs"]}
+      ])
+
+  """
+  @spec propagate_role_inference(String.t(), list(map())) :: :ok | {:error, term()}
+  def propagate_role_inference(session_id, role_inferences) when is_list(role_inferences) do
+    primary_role = List.first(role_inferences)
+
+    if primary_role && Map.get(primary_role, :confidence, 0) >= 0.5 do
+      pattern = %{
+        namespace: @mycelial_namespace,
+        type: :role_inference,
+        session_id: session_id,
+        primary_role: Map.get(primary_role, :role),
+        primary_confidence: Map.get(primary_role, :confidence),
+        all_roles: Enum.map(role_inferences, fn r ->
+          %{role: r.role, confidence: r.confidence}
+        end),
+        evidence_count: length(Map.get(primary_role, :evidence, [])),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+
+      broadcast_pattern(pattern)
+    else
+      :ok
+    end
+  end
+
+  @doc """
+  Propagate decision-maker candidate scoring through mycelial network.
+
+  Enables pattern learning from successful decision-maker identifications.
+
+  ## Examples
+
+      Bridge.propagate_candidate_scoring("session_123", [
+        %{email: "cto@example.com", match_score: 0.92, role: :c_suite}
+      ])
+
+  """
+  @spec propagate_candidate_scoring(String.t(), list(map())) :: :ok | {:error, term()}
+  def propagate_candidate_scoring(session_id, scored_candidates) when is_list(scored_candidates) do
+    top_candidate = List.first(scored_candidates)
+
+    if top_candidate && Map.get(top_candidate, :match_score, 0) >= 0.6 do
+      pattern = %{
+        namespace: @mycelial_namespace,
+        type: :decision_maker_identified,
+        session_id: session_id,
+        top_candidate_score: Map.get(top_candidate, :match_score),
+        candidate_count: length(scored_candidates),
+        avg_score: calculate_avg_score(scored_candidates),
+        seniority_distribution: calculate_seniority_distribution(scored_candidates),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+
+      broadcast_pattern(pattern)
+    else
+      :ok
+    end
+  end
+
+  @doc """
+  Propagate Broadway pipeline metrics for network optimization.
+  """
+  @spec propagate_pipeline_metrics(map()) :: :ok | {:error, term()}
+  def propagate_pipeline_metrics(metrics) when is_map(metrics) do
+    pattern = %{
+      namespace: @mycelial_namespace,
+      type: :pipeline_metrics,
+      events_processed: Map.get(metrics, :events_processed, 0),
+      avg_latency_ms: Map.get(metrics, :avg_latency_ms, 0),
+      enrichment_success_rate: Map.get(metrics, :enrichment_success_rate, 0.0),
+      throughput_per_sec: Map.get(metrics, :throughput_per_sec, 0),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    broadcast_pattern(pattern)
+  end
+
+  # Helper functions for candidate scoring propagation
+  defp calculate_avg_score(candidates) do
+    if Enum.empty?(candidates) do
+      0.0
+    else
+      candidates
+      |> Enum.map(&Map.get(&1, :match_score, 0))
+      |> Enum.sum()
+      |> Kernel./(length(candidates))
+      |> Float.round(2)
+    end
+  end
+
+  defp calculate_seniority_distribution(candidates) do
+    candidates
+    |> Enum.group_by(&get_seniority/1)
+    |> Enum.map(fn {seniority, list} -> {seniority, length(list)} end)
+    |> Map.new()
+  end
+
+  defp get_seniority(candidate) do
+    metadata = Map.get(candidate, :metadata, %{})
+    Map.get(metadata, :seniority) || Map.get(metadata, "seniority") || :unknown
+  end
+
+  @doc """
   Query mycelial network for similar visitors/patterns.
 
   ## Examples

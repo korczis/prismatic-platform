@@ -400,7 +400,9 @@ defmodule Prismatic.LLM.RouterV2.Crossover do
     try do
       String.to_existing_atom(str)
     rescue
-      ArgumentError -> String.to_atom(str)
+      ArgumentError ->
+        # Return the string instead of creating new atom to prevent atom table exhaustion
+        str
     end
   end
 

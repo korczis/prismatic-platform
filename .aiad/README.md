@@ -1,16 +1,38 @@
 # .aiad/ - AI-Assisted Development Standard
 
-**Version**: 2.3.0
-**Status**: Production Ready (ABSOLUTE PERFECTION Achievement)
-**Last Updated**: 2025-12-15
-**Achievement**: 100/100 Quality Score, 13/13 PERFECT domains, 905 QDP eliminated, 289 agents, 144 commands, 37 pipelines, 24 workflows
+**Version**: 2.4.0
+**Status**: Production Ready (NO MERCY, NO DOUBTS Enforcement)
+**Last Updated**: 2025-12-22
+**Achievement**: 100/100 Quality Score, 13/13 PERFECT domains, 905 QDP eliminated, 350 agents, 173 commands, 37 pipelines, 83 workflows
+**Doctrine**: **NO MERCY, NO DOUBTS** - Absolute execution without compromise
 
-### Garden Integration (NEW)
+### Garden Integration
 **22 repositories** | **~3,050+ files** | **20+ years history** | **55+ patterns** | **14 extractable components**
 
 ---
 
-## 🎯 What is AIAD?
+## NO MERCY, NO DOUBTS
+
+**ALL AIAD TOOLING OPERATES UNDER THIS DOCTRINE**
+
+| Principle | Meaning |
+|-----------|---------|
+| **NO MERCY** | Zero tolerance for incomplete implementations, quality violations, or untested code. Complete execution or no execution. |
+| **NO DOUBTS** | Full investigation before action, decisive execution once decided, evidence-based decisions only, verified results or no claims. |
+
+**Enforcement**: Every agent, command, workflow, fragment, and policy MUST include:
+
+```yaml
+enforcement:
+  doctrine: "no-mercy-no-doubts"
+  compliance: mandatory
+```
+
+**Documentation**: [doctrine/no-mercy-no-doubts.doctrine.md](doctrine/no-mercy-no-doubts.doctrine.md) | [policies/no-mercy-no-doubts-enforcement.policy.md](policies/no-mercy-no-doubts-enforcement.policy.md)
+
+---
+
+## What is AIAD?
 
 **AIAD** (AI-Assisted Development) is a **vendor-neutral, polyglot standard** for defining AI agent behaviors, commands, and workflows in a machine-readable format.
 

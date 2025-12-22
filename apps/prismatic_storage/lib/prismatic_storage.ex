@@ -1335,4 +1335,334 @@ defmodule PrismaticStorage do
   defp format_error_message(error) when is_binary(error), do: error
   defp format_error_message(error) when is_atom(error), do: Atom.to_string(error)
   defp format_error_message(error), do: inspect(error)
+
+  # ============================================================================
+  # Unified Export API
+  # ============================================================================
+
+  @doc """
+  Exports data from an adapter in the specified format.
+
+  Provides a unified export interface across all storage adapters (ETS, Ecto,
+  Meilisearch, KuzuDB), enabling consistent data portability and backup.
+
+  ## Supported Formats
+
+  | Adapter | Formats |
+  |---------|---------|
+  | ETS | `:json`, `:erlang_term`, `:csv`, `:jsonl` |
+  | Ecto | `:json`, `:csv`, `:sql`, `:jsonl` |
+  | Meilisearch | `:json`, `:jsonl` |
+  | KuzuDB | `:json`, `:cypher`, `:csv` |
+
+  ## Options
+
+  - `:filter` - Function to filter records `(key, value) -> boolean()`
+  - `:pretty` - Pretty-print JSON output (default: false)
+  - `:include_metadata` - Include export metadata (default: true)
+  - `:batch_size` - Number of records per batch (default: 1000)
+
+  ## Examples
+
+      # Export from ETS adapter as JSON
+      iex> {:ok, json} = PrismaticStorage.export(:cache, :json)
+      iex> is_binary(json)
+      true
+
+      # Export with filtering
+      iex> {:ok, json} = PrismaticStorage.export(:cache, :json,
+      ...>   filter: fn key, _ -> String.starts_with?(key, "user:") end
+      ...> )
+
+      # Export to Erlang term format (most efficient for Elixir)
+      iex> {:ok, binary} = PrismaticStorage.export(:cache, :erlang_term, compressed: true)
+
+  """
+  @spec export(adapter_name(), atom(), opts()) :: {:ok, binary()} | {:error, error()}
+  def export(adapter_name, format, opts \\ []) do
+    with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
+         :ok <- validate_export_support(adapter) do
+      adapter.__struct__.export(adapter, format, opts)
+    end
+  end
+
+  @doc """
+  Exports data asynchronously, returning a Task.
+
+  Useful for large exports that should not block the calling process.
+
+  ## Examples
+
+      iex> {:ok, task} = PrismaticStorage.export_async(:cache, :json)
+      iex> {:ok, data} = Task.await(task, :timer.minutes(5))
+
+  """
+  @spec export_async(adapter_name(), atom(), opts()) :: {:ok, Task.t()} | {:error, error()}
+  def export_async(adapter_name, format, opts \\ []) do
+    with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
+         :ok <- validate_export_support(adapter) do
+      adapter.__struct__.export_async(adapter, format, opts)
+    end
+  end
+
+  @doc """
+  Creates a stream for exporting data in chunks.
+
+  Memory-efficient for large datasets. Use with `Stream.into/2` to write
+  directly to files.
+
+  ## Examples
+
+      # Stream to file
+      adapter
+      |> PrismaticStorage.export_stream(:cache, :jsonl)
+      |> Stream.into(File.stream!("backup.jsonl"))
+      |> Stream.run()
+
+  """
+  @spec export_stream(adapter_name(), atom(), opts()) :: Enumerable.t() | {:error, error()}
+  def export_stream(adapter_name, format, opts \\ []) do
+    with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
+         :ok <- validate_export_support(adapter) do
+      adapter.__struct__.export_stream(adapter, format, opts)
+    end
+  end
+
+  @doc """
+  Imports data into an adapter from the specified format.
+
+  ## Options
+
+  - `:upsert` - Update existing records (default: true)
+  - `:batch_size` - Records per batch insert (default: 1000)
+  - `:on_error` - Error handling: `:stop` | `:continue` | `:rollback`
+  - `:validate` - Validate records before import (default: true)
+
+  ## Examples
+
+      # Import JSON data
+      iex> json_data = ~s([{"key": "user:1", "value": {"name": "Alice"}}])
+      iex> {:ok, count} = PrismaticStorage.import_data(:cache, json_data, :json)
+      iex> count
+      1
+
+      # Import with error handling
+      iex> {:ok, count} = PrismaticStorage.import_data(:cache, data, :json,
+      ...>   on_error: :continue
+      ...> )
+
+  """
+  @spec import_data(adapter_name(), binary(), atom(), opts()) ::
+          {:ok, non_neg_integer()} | {:error, error()}
+  def import_data(adapter_name, data, format, opts \\ []) do
+    with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
+         :ok <- validate_export_support(adapter) do
+      adapter.__struct__.import_data(adapter, data, format, opts)
+    end
+  end
+
+  @doc """
+  Imports data from a stream in the specified format.
+
+  Efficiently imports large datasets from streams without loading all data
+  into memory.
+
+  ## Examples
+
+      # Import from file stream
+      iex> {:ok, count} = File.stream!("backup.jsonl")
+      ...> |> PrismaticStorage.import_stream(:cache, :jsonl)
+
+  """
+  @spec import_stream(Enumerable.t(), adapter_name(), atom(), opts()) ::
+          {:ok, non_neg_integer()} | {:error, error()}
+  def import_stream(stream, adapter_name, format, opts \\ []) do
+    with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
+         :ok <- validate_export_support(adapter) do
+      adapter.__struct__.import_stream(stream, adapter, format, opts)
+    end
+  end
+
+  @doc """
+  Returns the list of export formats supported by an adapter.
+
+  ## Examples
+
+      iex> PrismaticStorage.supported_export_formats(:cache)
+      {:ok, [:json, :erlang_term, :csv, :jsonl]}
+
+      iex> PrismaticStorage.supported_export_formats(:nonexistent)
+      {:error, :adapter_not_found}
+
+  """
+  @spec supported_export_formats(adapter_name()) :: {:ok, [atom()]} | {:error, error()}
+  def supported_export_formats(adapter_name) do
+    with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
+         :ok <- validate_export_support(adapter) do
+      {:ok, adapter.__struct__.supported_formats()}
+    end
+  end
+
+  @doc """
+  Validates import data without actually importing.
+
+  Useful for pre-flight validation before large imports.
+
+  ## Examples
+
+      iex> :ok = PrismaticStorage.validate_import(:cache, data, :json)
+
+      iex> {:error, errors} = PrismaticStorage.validate_import(:cache, bad_data, :json)
+      iex> Enum.count(errors) > 0
+      true
+
+  """
+  @spec validate_import(adapter_name(), binary(), atom(), opts()) ::
+          :ok | {:error, [{non_neg_integer(), error()}]}
+  def validate_import(adapter_name, data, format, opts \\ []) do
+    with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
+         :ok <- validate_export_support(adapter) do
+      adapter.__struct__.validate_import(adapter, data, format, opts)
+    end
+  end
+
+  @doc """
+  Returns export metadata including record count and checksums.
+
+  ## Examples
+
+      iex> {:ok, data} = PrismaticStorage.export(:cache, :json)
+      iex> {:ok, meta} = PrismaticStorage.export_metadata(:cache, data, :json)
+      iex> Map.keys(meta)
+      [:adapter, :adapter_version, :byte_size, :checksum, :exported_at,
+       :format, :record_count, :table_memory, :table_size]
+
+  """
+  @spec export_metadata(adapter_name(), binary(), atom()) :: {:ok, map()} | {:error, error()}
+  def export_metadata(adapter_name, data, format) do
+    with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
+         :ok <- validate_export_support(adapter) do
+      adapter.__struct__.export_metadata(adapter, data, format)
+    end
+  end
+
+  @doc """
+  Exports data from all registered adapters.
+
+  Returns a map of adapter names to their export results.
+
+  ## Options
+
+  - `:parallel` - Execute exports in parallel (default: true)
+  - `:adapters` - Specific adapters to export (default: all)
+  - All options from `export/3`
+
+  ## Examples
+
+      iex> {:ok, exports} = PrismaticStorage.export_all(:json)
+      iex> Map.keys(exports)
+      [:cache, :database, :search]
+
+      iex> {:ok, exports} = PrismaticStorage.export_all(:json, adapters: [:cache, :database])
+      iex> Map.keys(exports)
+      [:cache, :database]
+
+  """
+  @spec export_all(atom(), opts()) :: {:ok, map()} | {:error, error()}
+  def export_all(format, opts \\ []) do
+    parallel = Keyword.get(opts, :parallel, true)
+    adapters = Keyword.get(opts, :adapters, list_adapter_names())
+
+    results =
+      if parallel do
+        adapters
+        |> Task.async_stream(fn adapter_name ->
+          {adapter_name, export(adapter_name, format, opts)}
+        end, timeout: Keyword.get(opts, :timeout, 60_000))
+        |> Enum.map(fn
+          {:ok, result} -> result
+          {:exit, reason} -> {:error, {:task_failed, reason}}
+        end)
+        |> Enum.into(%{})
+      else
+        adapters
+        |> Enum.map(fn adapter_name ->
+          {adapter_name, export(adapter_name, format, opts)}
+        end)
+        |> Enum.into(%{})
+      end
+
+    {:ok, results}
+  end
+
+  @doc """
+  Creates a combined export archive from multiple adapters.
+
+  Returns a single binary containing exports from all specified adapters,
+  organized with metadata for easy import.
+
+  ## Options
+
+  - `:adapters` - Specific adapters to include (default: all)
+  - `:compress` - Apply gzip compression (default: true)
+
+  ## Examples
+
+      iex> {:ok, archive} = PrismaticStorage.create_export_archive(:json)
+      iex> is_binary(archive)
+      true
+
+  """
+  @spec create_export_archive(atom(), opts()) :: {:ok, binary()} | {:error, error()}
+  def create_export_archive(format, opts \\ []) do
+    adapters = Keyword.get(opts, :adapters, list_adapter_names())
+    compress = Keyword.get(opts, :compress, true)
+
+    case export_all(format, Keyword.put(opts, :adapters, adapters)) do
+      {:ok, exports} ->
+        archive = %{
+          "version" => "1.0.0",
+          "created_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+          "format" => format,
+          "adapters" => Enum.map(exports, fn {name, result} ->
+            case result do
+              {:ok, data} -> %{"name" => to_string(name), "data" => data, "status" => "success"}
+              {:error, reason} -> %{"name" => to_string(name), "error" => inspect(reason), "status" => "failed"}
+            end
+          end)
+        }
+
+        case Jason.encode(archive) do
+          {:ok, json} ->
+            if compress do
+              {:ok, :zlib.gzip(json)}
+            else
+              {:ok, json}
+            end
+
+          {:error, reason} ->
+            {:error, {:serialization_error, reason}}
+        end
+
+      error ->
+        error
+    end
+  end
+
+  # Private export helpers
+
+  defp validate_export_support(adapter) do
+    if implements_trait?(adapter, Traits.Exportable) do
+      :ok
+    else
+      # Check if the module has export functions directly
+      module = adapter.__struct__
+
+      if function_exported?(module, :export, 3) and function_exported?(module, :supported_formats, 0) do
+        :ok
+      else
+        {:error, :export_not_supported}
+      end
+    end
+  end
 end

@@ -243,7 +243,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
       |> Map.new()
 
     case make_request(:get, @companies_search, params) do
-      {:ok, %{"results" => %{"companies" => companies}}} ->
+      {:ok, %{"results" => %{"companies" => companies}}} when is_list(companies) ->
         {:ok, Enum.map(companies, &parse_search_result/1)}
 
       {:ok, %{"results" => %{"companies" => nil}}} ->

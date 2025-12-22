@@ -228,7 +228,7 @@ defmodule Prismatic.SEADF.Pipeline do
           execution_id = start_execution(queue_item)
 
           Logger.info(
-            "[SEADF.Pipeline] Started execution #{execution_id} for #{queue_item.opportunity.type}"
+            "[SEADF.Pipeline] Started execution #{inspect(execution_id)} for #{queue_item.opportunity.type}"
           )
 
           %{

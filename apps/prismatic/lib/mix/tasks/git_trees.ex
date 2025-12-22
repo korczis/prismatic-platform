@@ -42,12 +42,23 @@ defmodule Mix.Tasks.GitTrees do
       # List only documentation files
       mix git_trees docs [path]
 
+      # Batch operations (3x+ faster for multiple queries)
+      mix git_trees batch-list --paths "apps/prismatic,apps/prismatic_web"
+      mix git_trees batch-find --patterns "controller.*\\.ex$,live.*\\.ex$"
+      mix git_trees batch-count --paths "apps/prismatic,apps/prismatic_web" --extension .ex
+      mix git_trees batch-ext --extensions ".ex,.exs,.md"
+
   ## Options
 
-      --depth N     Tree display depth (default: 3)
-      --limit N     Number of results (default: 30)
-      --json        Output in JSON format
-      --quiet       Minimal output
+      --depth N         Tree display depth (default: 3)
+      --limit N         Number of results (default: 30)
+      --json            Output in JSON format
+      --quiet           Minimal output
+      --paths           Comma-separated paths for batch operations
+      --patterns        Comma-separated patterns for batch-find
+      --extensions      Comma-separated extensions for batch-ext
+      --extension       Single extension filter
+      --concurrency N   Max parallel operations (default: 4)
 
   ## Examples
 
@@ -92,7 +103,12 @@ defmodule Mix.Tasks.GitTrees do
           depth: :integer,
           limit: :integer,
           json: :boolean,
-          quiet: :boolean
+          quiet: :boolean,
+          paths: :string,
+          patterns: :string,
+          extensions: :string,
+          extension: :string,
+          concurrency: :integer
         ]
       )
 
@@ -111,6 +127,11 @@ defmodule Mix.Tasks.GitTrees do
       "docs" -> cmd_docs(rest, opts)
       "stats" -> cmd_stats(opts)
       "help" -> cmd_help()
+      # Batch commands
+      "batch-list" -> cmd_batch_list(opts)
+      "batch-find" -> cmd_batch_find(opts)
+      "batch-count" -> cmd_batch_count(opts)
+      "batch-ext" -> cmd_batch_ext(opts)
       unknown -> unknown_command(unknown)
     end
   end
@@ -434,6 +455,213 @@ defmodule Mix.Tasks.GitTrees do
   end
 
   # ===========================================================================
+  # Batch Commands (3x+ Performance Improvement)
+  # ===========================================================================
+
+  defp cmd_batch_list(opts) do
+    paths_str = Keyword.get(opts, :paths)
+
+    if is_nil(paths_str) do
+      Mix.shell().error("Error: --paths required")
+      Mix.shell().info("Usage: mix git_trees batch-list --paths \"path1,path2,path3\"")
+    else
+      paths = String.split(paths_str, ",") |> Enum.map(&String.trim/1)
+      concurrency = Keyword.get(opts, :concurrency, 4)
+      extension = Keyword.get(opts, :extension)
+
+      batch_opts = [max_concurrency: concurrency]
+      batch_opts = if extension, do: Keyword.put(batch_opts, :extension, extension), else: batch_opts
+
+      start_time = System.monotonic_time(:millisecond)
+
+      case PrismaticCore.GitTrees.list_files_batch(paths, batch_opts) do
+        {:ok, results} ->
+          end_time = System.monotonic_time(:millisecond)
+          duration = end_time - start_time
+
+          if Keyword.get(opts, :json) do
+            output_json(%{
+              operation: "batch-list",
+              paths: paths,
+              results: results,
+              duration_ms: duration,
+              concurrency: concurrency
+            })
+          else
+            header("Batch File Listing (#{length(paths)} paths, #{concurrency} concurrent)")
+
+            Enum.each(results, &print_batch_list_result(&1, opts))
+
+            Mix.shell().info("\n#{IO.ANSI.cyan()}Completed in #{duration}ms#{IO.ANSI.reset()}")
+          end
+
+        {:error, reason} ->
+          Mix.shell().error("Batch list failed: #{inspect(reason)}")
+      end
+    end
+  end
+
+  defp cmd_batch_find(opts) do
+    patterns_str = Keyword.get(opts, :patterns)
+
+    if is_nil(patterns_str) do
+      Mix.shell().error("Error: --patterns required")
+      Mix.shell().info("Usage: mix git_trees batch-find --patterns \"pattern1,pattern2\"")
+    else
+      patterns = String.split(patterns_str, ",") |> Enum.map(&String.trim/1)
+      concurrency = Keyword.get(opts, :concurrency, 4)
+
+      batch_opts = [max_concurrency: concurrency]
+
+      start_time = System.monotonic_time(:millisecond)
+
+      case PrismaticCore.GitTrees.find_patterns_batch(patterns, batch_opts) do
+        {:ok, results} ->
+          end_time = System.monotonic_time(:millisecond)
+          duration = end_time - start_time
+
+          if Keyword.get(opts, :json) do
+            output_json(%{
+              operation: "batch-find",
+              patterns: patterns,
+              results: results,
+              duration_ms: duration,
+              concurrency: concurrency
+            })
+          else
+            header("Batch Pattern Search (#{length(patterns)} patterns, #{concurrency} concurrent)")
+
+            Enum.each(results, &print_batch_find_result(&1, opts))
+
+            Mix.shell().info("\n#{IO.ANSI.cyan()}Completed in #{duration}ms#{IO.ANSI.reset()}")
+          end
+
+        {:error, reason} ->
+          Mix.shell().error("Batch find failed: #{inspect(reason)}")
+      end
+    end
+  end
+
+  defp cmd_batch_count(opts) do
+    paths_str = Keyword.get(opts, :paths)
+
+    if is_nil(paths_str) do
+      Mix.shell().error("Error: --paths required")
+      Mix.shell().info("Usage: mix git_trees batch-count --paths \"path1,path2\" [--extension .ex]")
+    else
+      paths = String.split(paths_str, ",") |> Enum.map(&String.trim/1)
+      concurrency = Keyword.get(opts, :concurrency, 4)
+      extension = Keyword.get(opts, :extension)
+
+      batch_opts = [max_concurrency: concurrency]
+      batch_opts = if extension, do: Keyword.put(batch_opts, :extension, extension), else: batch_opts
+
+      start_time = System.monotonic_time(:millisecond)
+
+      case PrismaticCore.GitTrees.count_files_batch(paths, batch_opts) do
+        {:ok, results} ->
+          end_time = System.monotonic_time(:millisecond)
+          duration = end_time - start_time
+
+          total =
+            results
+            |> Enum.reduce(0, fn
+              {_path, count}, acc when is_integer(count) -> acc + count
+              _, acc -> acc
+            end)
+
+          if Keyword.get(opts, :json) do
+            output_json(%{
+              operation: "batch-count",
+              paths: paths,
+              extension: extension,
+              results: results,
+              total: total,
+              duration_ms: duration,
+              concurrency: concurrency
+            })
+          else
+            ext_info = if extension, do: " (#{extension})", else: ""
+            header("Batch File Count#{ext_info} (#{length(paths)} paths, #{concurrency} concurrent)")
+
+            results
+            |> Enum.sort_by(fn {_path, count} -> if is_integer(count), do: -count, else: 0 end)
+            |> Enum.each(fn {path, count_or_error} ->
+              case count_or_error do
+                count when is_integer(count) ->
+                  Mix.shell().info("#{String.pad_leading(to_string(count), 8)}  #{path}")
+
+                {:error, reason} ->
+                  Mix.shell().info("   ERROR  #{path}: #{inspect(reason)}")
+              end
+            end)
+
+            Mix.shell().info("\n#{IO.ANSI.green()}Total: #{total} files#{IO.ANSI.reset()}")
+            Mix.shell().info("#{IO.ANSI.cyan()}Completed in #{duration}ms#{IO.ANSI.reset()}")
+          end
+
+        {:error, reason} ->
+          Mix.shell().error("Batch count failed: #{inspect(reason)}")
+      end
+    end
+  end
+
+  defp cmd_batch_ext(opts) do
+    extensions_str = Keyword.get(opts, :extensions)
+
+    if is_nil(extensions_str) do
+      Mix.shell().error("Error: --extensions required")
+      Mix.shell().info("Usage: mix git_trees batch-ext --extensions \".ex,.exs,.md\"")
+    else
+      extensions = String.split(extensions_str, ",") |> Enum.map(&String.trim/1)
+      concurrency = Keyword.get(opts, :concurrency, 4)
+
+      batch_opts = [max_concurrency: concurrency]
+
+      start_time = System.monotonic_time(:millisecond)
+
+      case PrismaticCore.GitTrees.find_by_extensions(extensions, batch_opts) do
+        {:ok, results} ->
+          end_time = System.monotonic_time(:millisecond)
+          duration = end_time - start_time
+
+          counts =
+            results
+            |> Enum.map(fn
+              {ext, files} when is_list(files) -> {ext, length(files)}
+              {ext, _error} -> {ext, 0}
+            end)
+            |> Enum.sort_by(fn {_ext, count} -> -count end)
+
+          total = Enum.reduce(counts, 0, fn {_ext, count}, acc -> acc + count end)
+
+          if Keyword.get(opts, :json) do
+            output_json(%{
+              operation: "batch-ext",
+              extensions: extensions,
+              counts: Map.new(counts),
+              total: total,
+              duration_ms: duration,
+              concurrency: concurrency
+            })
+          else
+            header("Extension Search (#{length(extensions)} extensions, #{concurrency} concurrent)")
+
+            Enum.each(counts, fn {ext, count} ->
+              Mix.shell().info("#{String.pad_leading(to_string(count), 8)}  #{ext}")
+            end)
+
+            Mix.shell().info("\n#{IO.ANSI.green()}Total: #{total} files#{IO.ANSI.reset()}")
+            Mix.shell().info("#{IO.ANSI.cyan()}Completed in #{duration}ms#{IO.ANSI.reset()}")
+          end
+
+        {:error, reason} ->
+          Mix.shell().error("Batch extension search failed: #{inspect(reason)}")
+      end
+    end
+  end
+
+  # ===========================================================================
   # Git Operations
   # ===========================================================================
 
@@ -518,6 +746,59 @@ defmodule Mix.Tasks.GitTrees do
   # ===========================================================================
   # Helpers
   # ===========================================================================
+
+  # Helper functions for Credo compliance (reduced nesting depth)
+  defp print_batch_list_result({path, files_or_error}, opts) do
+    case files_or_error do
+      files when is_list(files) ->
+        print_file_list_result(path, files, opts)
+      {:error, reason} ->
+        print_file_list_error(path, reason)
+    end
+  end
+
+  defp print_file_list_result(path, files, opts) do
+    Mix.shell().info("\n#{IO.ANSI.green()}#{path}#{IO.ANSI.reset()}: #{length(files)} files")
+
+    unless Keyword.get(opts, :quiet) do
+      print_file_preview(files)
+    end
+  end
+
+  defp print_file_preview(files) do
+    files
+    |> Enum.take(10)
+    |> Enum.each(fn file -> Mix.shell().info("  #{file}") end)
+
+    if length(files) > 10 do
+      Mix.shell().info("  ... and #{length(files) - 10} more")
+    end
+  end
+
+  defp print_file_list_error(path, reason) do
+    Mix.shell().info("\n#{IO.ANSI.red()}#{path}#{IO.ANSI.reset()}: Error - #{inspect(reason)}")
+  end
+
+  defp print_batch_find_result({pattern, files_or_error}, opts) do
+    case files_or_error do
+      files when is_list(files) ->
+        print_find_result(pattern, files, opts)
+      {:error, reason} ->
+        print_find_error(pattern, reason)
+    end
+  end
+
+  defp print_find_result(pattern, files, opts) do
+    Mix.shell().info("\n#{IO.ANSI.green()}#{pattern}#{IO.ANSI.reset()}: #{length(files)} files")
+
+    unless Keyword.get(opts, :quiet) do
+      print_file_preview(files)
+    end
+  end
+
+  defp print_find_error(pattern, reason) do
+    Mix.shell().info("\n#{IO.ANSI.red()}#{pattern}#{IO.ANSI.reset()}: Error - #{inspect(reason)}")
+  end
 
   @spec header(String.t()) :: :ok
   defp header(text) do

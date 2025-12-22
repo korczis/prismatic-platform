@@ -574,13 +574,13 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
 
   defp parse_flag_parts(["--" <> flag_name, value | rest], acc) do
     parsed_value = parse_flag_value(flag_name, value)
-    flag_atom = String.to_atom(flag_name)
+    flag_atom = String.to_existing_atom(flag_name)
     parse_flag_parts(rest, [{flag_atom, parsed_value} | acc])
   end
 
   defp parse_flag_parts(["--" <> flag_name | rest], acc) do
     # Boolean flag without value
-    flag_atom = String.to_atom(flag_name)
+    flag_atom = String.to_existing_atom(flag_name)
     parse_flag_parts(rest, [{flag_atom, true} | acc])
   end
 

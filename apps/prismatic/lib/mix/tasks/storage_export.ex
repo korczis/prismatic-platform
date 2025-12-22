@@ -85,8 +85,11 @@ defmodule Mix.Tasks.Storage.Export do
   def run(args) do
     {opts, _args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    # Start required applications
-    {:ok, _} = Application.ensure_all_started(:prismatic_storage)
+    # Start required applications safely
+    case Application.ensure_all_started(:logger) do
+      {:ok, _} -> :ok
+      {:error, _} -> :ok  # Already started
+    end
 
     format = parse_format(Keyword.get(opts, :format, "json"))
     output = Keyword.get(opts, :output)
@@ -106,7 +109,7 @@ defmodule Mix.Tasks.Storage.Export do
         export_all_adapters(format, output, export_opts, quiet)
 
       adapter = Keyword.get(opts, :adapter) ->
-        export_single_adapter(String.to_atom(adapter), format, output, export_opts, quiet)
+        export_single_adapter(safe_string_to_atom(adapter, [:ets, :ecto, :meilisearch, :kuzudb, :redis]), format, output, export_opts, quiet)
 
       true ->
         print_usage()
@@ -254,7 +257,9 @@ defmodule Mix.Tasks.Storage.Export do
   defp parse_format("erlang"), do: :erlang_term
   defp parse_format("cypher"), do: :cypher
   defp parse_format("sql"), do: :sql
-  defp parse_format(other), do: String.to_atom(other)
+  defp parse_format(other) do
+    safe_string_to_atom(other, [:csv, :xml, :yaml, :tsv, :ndjson])
+  end
 
   defp format_extension(:json), do: "json"
   defp format_extension(:jsonl), do: "jsonl"
@@ -286,5 +291,28 @@ defmodule Mix.Tasks.Storage.Export do
 
   defp print_usage do
     Mix.shell().info(@moduledoc)
+  end
+
+  # Safe string to atom conversion with allowlist
+  defp safe_string_to_atom(string, allowed_atoms) when is_binary(string) do
+    try do
+      atom = String.to_atom(string)
+      if atom in allowed_atoms do
+        atom
+      else
+        raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
+      end
+    rescue
+      _e ->
+        raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
+    end
+  end
+
+  defp safe_string_to_atom(atom, allowed_atoms) when is_atom(atom) do
+    if atom in allowed_atoms do
+      atom
+    else
+      raise ArgumentError, "Invalid atom: #{atom}. Allowed: #{inspect(allowed_atoms)}"
+    end
   end
 end

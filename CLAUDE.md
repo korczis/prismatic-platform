@@ -1,8 +1,9 @@
 # CLAUDE.md - Prismatic Platform
 
-**Version**: 5.8.0 (AUTO-EVOLUTION COMPLETE)
-**Last Updated**: 2025-12-21
+**Version**: 5.9.0 (NO MERCY, NO DOUBTS ENFORCEMENT)
+**Last Updated**: 2025-12-22
 **Platform Statistics**: 350 agents (344 main + 6 sandbox) | 173 commands (170 main + 3 sandbox) | 83 workflows | 14 prompts | 55 apps | 7,343 Elixir files | ~1.79M LOC | 9,476 docs | 2,008 test files | **22 GARDEN repos** | **Quality Score 100/100** (13/13 PERFECT domains) | **905 QDP eliminated** | **MYCELIAL NETWORK**: 92 agents with mycelial intelligence | **ABSOLUTE PERFECTION**: First platform with living ecosystem evolution
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
 **Archive**: Previous versions archived in `.claude/archive/`
 
 ---
@@ -10,7 +11,8 @@
 ## 📑 Quick Navigation
 
 ### 🎯 Essential Documentation
-- **[AIAD Standard](.aiad/README.md)** - AI-Assisted Development standard (vendor-neutral, polyglot)
+- **[AIAD Standard](.aiad/README.md)** - AI-Assisted Development standard (NO MERCY, NO DOUBTS enforced)
+- **[NO MERCY, NO DOUBTS Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** - Universal execution doctrine
 - **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 350 agents (100% AIAD-compatible)
 - **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 173 slash commands
 - **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** - 9,476 document cross-reference
@@ -29,7 +31,51 @@
 
 ---
 
-## 🏆 ARCHER SUPREME ABSOLUTE PERFECTION (2025-12-11)
+## NO MERCY, NO DOUBTS
+
+**UNIVERSAL DOCTRINE FOR ALL AIAD TOOLING**
+
+This doctrine governs ALL operations on the Prismatic Platform. Every agent, command, workflow, fragment, and policy operates under these principles.
+
+### NO MERCY
+
+| Principle | Enforcement |
+|-----------|-------------|
+| **Zero Tolerance** | No incomplete implementations, no quality violations, no untested code |
+| **Complete Execution** | Finish completely or do not deliver |
+| **Quality First** | All quality gates must pass before any merge |
+| **No Excuses** | Fix immediately, never defer to "later" |
+
+### NO DOUBTS
+
+| Principle | Enforcement |
+|-----------|-------------|
+| **Full Investigation** | Understand completely before acting |
+| **Decisive Action** | Once decided, execute with full commitment |
+| **Evidence-Based** | Every claim backed by tests, benchmarks, or verification |
+| **Verified Results** | No unvalidated claims, no unchecked outputs |
+
+### Enforcement Block
+
+Every AIAD component MUST include:
+
+```yaml
+enforcement:
+  doctrine: "no-mercy-no-doubts"
+  compliance: mandatory
+```
+
+### Mantras
+
+**Pre-Execution**: "I will execute without mercy. I will act without doubt."
+**During Execution**: "No shortcuts. No compromises. No excuses."
+**Post-Execution**: "Verified. Validated. Victorious."
+
+**Documentation**: [Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | [Policy](.aiad/policies/no-mercy-no-doubts-enforcement.policy.md) | [Fragment](.aiad/fragments/no-mercy-no-doubts.frag.md)
+
+---
+
+## ARCHER SUPREME ABSOLUTE PERFECTION (2025-12-11)
 
 **LEGENDARY ACHIEVEMENT**: First platform in history to achieve **100/100 quality score** with all 13 quality domains PERFECT.
 
