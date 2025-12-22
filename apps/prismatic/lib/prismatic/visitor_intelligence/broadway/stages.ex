@@ -122,17 +122,53 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Stages.Enrichment do
   """
 
   alias Prismatic.VisitorIntelligence.Broadway.CircuitBreaker
+  alias Prismatic.VisitorIntelligence.FeatureControl
   require Logger
 
   def process(event, context) do
-    enriched =
-      event
-      |> enrich_ip_location(context)
-      |> enrich_company_data(context)
-      |> enrich_person_data(context)
-      |> add_enrichment_metadata()
+    # Extract workspace_id from session_id for feature flag check
+    workspace_id = extract_workspace_id(event)
 
-    {:ok, enriched}
+    # Check if enrichment is enabled for this workspace
+    if FeatureControl.enrichment_enabled?(workspace_id) do
+      # Enrichment enabled - process normally
+      enriched =
+        event
+        |> enrich_ip_location(context)
+        |> enrich_company_data(context)
+        |> enrich_person_data(context)
+        |> add_enrichment_metadata()
+
+      {:ok, enriched}
+    else
+      # Enrichment disabled - pass through unchanged with metadata
+      event_with_metadata =
+        event
+        |> Map.put(:enrichment_skipped, true)
+        |> Map.update(:metadata, %{}, fn meta ->
+          Map.put(meta, :enrichment_disabled, true)
+        end)
+
+      Logger.debug("Enrichment stage skipped by feature flags",
+        workspace_id: workspace_id,
+        session_id: Map.get(event, :session_id)
+      )
+
+      {:ok, event_with_metadata}
+    end
+  end
+
+  # Helper function to extract workspace_id from namespaced session_id
+  defp extract_workspace_id(event) do
+    case Map.get(event, :session_id) do
+      nil -> "default"
+      session_id when is_binary(session_id) ->
+        case String.split(session_id, ":", parts: 2) do
+          [workspace_id, _actual_session] -> workspace_id
+          _single_part -> "default"
+        end
+      _ -> "default"
+    end
   end
 
   defp enrich_ip_location(%{ip_address: ip} = event, context) when is_binary(ip) do
@@ -392,15 +428,53 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Stages.Inference do
   - Suggest next best actions
   """
 
-  def process(event) do
-    inferred =
-      event
-      |> calculate_conversion_probability()
-      |> infer_decision_maker_likelihood()
-      |> suggest_next_actions()
-      |> add_inference_metadata()
+  alias Prismatic.VisitorIntelligence.FeatureControl
+  require Logger
 
-    {:ok, inferred}
+  def process(event) do
+    # Extract workspace_id from session_id for feature flag check
+    workspace_id = extract_workspace_id(event)
+
+    # Check if inference is enabled for this workspace
+    if FeatureControl.inference_enabled?(workspace_id) do
+      # Inference enabled - process normally
+      inferred =
+        event
+        |> calculate_conversion_probability()
+        |> infer_decision_maker_likelihood()
+        |> suggest_next_actions()
+        |> add_inference_metadata()
+
+      {:ok, inferred}
+    else
+      # Inference disabled - pass through unchanged with metadata
+      event_with_metadata =
+        event
+        |> Map.put(:inference_skipped, true)
+        |> Map.update(:metadata, %{}, fn meta ->
+          Map.put(meta, :inference_disabled, true)
+        end)
+
+      Logger.debug("Inference stage skipped by feature flags",
+        workspace_id: workspace_id,
+        session_id: Map.get(event, :session_id)
+      )
+
+      {:ok, event_with_metadata}
+    end
+  end
+
+  # Helper function to extract workspace_id from namespaced session_id
+  defp extract_workspace_id(event) do
+    case Map.get(event, :session_id) do
+      nil -> "default"
+      session_id when is_binary(session_id) ->
+        case String.split(session_id, ":", parts: 2) do
+          [workspace_id, _actual_session] -> workspace_id
+          _single_part -> "default"
+        end
+      _ -> "default"
+    end
   end
 
   defp calculate_conversion_probability(event) do

@@ -21,6 +21,7 @@ defmodule Prismatic.VisitorIntelligence.Ingest do
   """
 
   require Logger
+  alias Prismatic.VisitorIntelligence.FeatureControl
 
   @required_keys ~w(session_id event_type timestamp)
 
@@ -58,7 +59,9 @@ defmodule Prismatic.VisitorIntelligence.Ingest do
       %{workspace_id: workspace_id, event_type: params["event_type"]}
     )
 
-    with :ok <- validate_payload(params),
+    # Early feature flag checks - fail fast if disabled
+    with :ok <- check_feature_flags(workspace_id),
+         :ok <- validate_payload(params),
          namespaced_params <- enforce_session_namespacing(workspace_id, params),
          :ok <- enqueue_to_broadway(namespaced_params) do
 
@@ -72,6 +75,15 @@ defmodule Prismatic.VisitorIntelligence.Ingest do
       Logger.debug("VI event enqueued", workspace_id: workspace_id, event_type: params["event_type"])
       :ok
     else
+      {:error, :disabled} = error ->
+        # Emit telemetry for disabled attempts (for monitoring rollout)
+        :telemetry.execute(
+          [:prismatic, :vi, :ingest, :disabled],
+          %{count: 1},
+          %{workspace_id: workspace_id, event_type: params["event_type"]}
+        )
+        Logger.debug("VI ingest disabled by feature flags", workspace_id: workspace_id)
+        error
       {:error, :invalid_payload, reason} = error ->
         Logger.warning("VI ingest failed", workspace_id: workspace_id, error: reason)
         error
@@ -93,6 +105,20 @@ defmodule Prismatic.VisitorIntelligence.Ingest do
   end
 
   # Private functions
+
+  @spec check_feature_flags(String.t()) :: :ok | {:error, :disabled}
+  defp check_feature_flags(workspace_id) do
+    cond do
+      not FeatureControl.enabled?(workspace_id) ->
+        {:error, :disabled}
+
+      not FeatureControl.ingest_enabled?(workspace_id) ->
+        {:error, :disabled}
+
+      true ->
+        :ok
+    end
+  end
 
   @spec validate_payload(map()) :: :ok | {:error, :invalid_payload, String.t()}
   defp validate_payload(params) do
