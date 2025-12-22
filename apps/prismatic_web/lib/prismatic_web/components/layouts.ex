@@ -93,8 +93,9 @@ defmodule PrismaticWeb.Layouts do
 
   # Returns CSS classes for HAWKEYE sidebar navigation links.
   # Active links are highlighted with blue background.
-  @spec sidebar_link_class(boolean()) :: String.t()
-  defp sidebar_link_class(active) do
+  # Note: Reserved for future HAWKEYE sidebar implementation
+  @spec _sidebar_link_class(boolean()) :: String.t()
+  defp _sidebar_link_class(active) do
     base = "flex items-center space-x-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors"
 
     if active do

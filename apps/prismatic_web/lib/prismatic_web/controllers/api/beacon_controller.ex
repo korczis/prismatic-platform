@@ -13,7 +13,7 @@ defmodule PrismaticWeb.API.BeaconController do
 
   use PrismaticWeb, :controller
 
-  alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
+  alias Prismatic.VisitorIntelligence.Broadway.Pipeline, as: BroadwayPipeline
 
   require Logger
 
@@ -350,10 +350,21 @@ defmodule PrismaticWeb.API.BeaconController do
   end
 
   defp transform_to_visitor_event(params) do
+    # Calculate total_duration_ms from time_on_page_seconds
+    total_duration_ms = calculate_duration_ms(params["time_on_page_seconds"])
+
+    # Extract workspace_id for session namespacing
+    workspace_id = get_in(params, ["metadata", "workspace_id"]) ||
+                   params["workspace_id"] ||
+                   "default"
+
+    # Namespace session_id by workspace to prevent cross-workspace collisions
+    namespaced_session_id = namespace_session_id(workspace_id, params["session_id"])
+
     # Map beacon fields to visitor event schema
     %{
       event_id: params["event_id"],
-      session_id: params["session_id"],
+      session_id: namespaced_session_id,
       event_type: String.to_atom(params["event_type"] || "pageview"),
       page_url: params["page_url"],
       page_path: params["page_path"],
@@ -362,6 +373,7 @@ defmodule PrismaticWeb.API.BeaconController do
       referrer_domain: params["referrer_domain"],
       timestamp: parse_timestamp(params["timestamp"]),
       time_on_page_seconds: params["time_on_page_seconds"],
+      total_duration_ms: total_duration_ms,
       utm_source: params["utm_source"],
       utm_medium: params["utm_medium"],
       utm_campaign: params["utm_campaign"],
@@ -394,6 +406,42 @@ defmodule PrismaticWeb.API.BeaconController do
     }
     |> Enum.reject(fn {_, v} -> is_nil(v) end)
     |> Map.new()
+  end
+
+  defp namespace_session_id(workspace_id, raw_session_id) do
+    case {workspace_id, raw_session_id} do
+      {nil, session_id} -> session_id
+      {_workspace, nil} -> nil
+      {workspace, session_id} when is_binary(workspace) and is_binary(session_id) ->
+        "#{workspace}:#{session_id}"
+      _ -> raw_session_id
+    end
+  end
+
+  defp calculate_duration_ms(time_on_page_seconds) do
+    result = case time_on_page_seconds do
+      seconds when is_integer(seconds) and seconds >= 0 ->
+        seconds * 1000
+
+      seconds when is_binary(seconds) ->
+        case Integer.parse(seconds) do
+          {num, _} when num >= 0 -> num * 1000
+          _ -> 0
+        end
+
+      seconds when is_float(seconds) and seconds >= 0.0 ->
+        trunc(seconds * 1000)
+
+      _ ->
+        0
+    end
+
+    # Log duration calculation for debugging (consistent with existing telemetry)
+    if result > 0 do
+      Logger.debug("Calculated duration: #{result}ms from #{inspect(time_on_page_seconds)}s")
+    end
+
+    result
   end
 
   defp parse_timestamp(timestamp) when is_binary(timestamp) do
