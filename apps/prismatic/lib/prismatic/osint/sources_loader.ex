@@ -659,13 +659,24 @@ defmodule Prismatic.OSINT.SourcesLoader do
   end
 
   # ARCHER SUPREME OPTIMIZATION: Unified Stream/Enum loader with mode selection
+  # MENDEL Candidate 2: GitTrees O(1) optimization for O(n) File.ls replacement
   defp load_sources_from_filesystem_optimized(show_progress, stream_mode) do
     if show_progress do
       mode_desc = if stream_mode, do: "Stream (memory-efficient)", else: "Enum (traditional)"
       Logger.info("[OSINT Sources] Loading sources from #{@sources_dir} using #{mode_desc}")
     end
 
-    case File.ls(@sources_dir) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    countries_result = case PrismaticCore.GitTrees.list_dir(@sources_dir) do
+      {:ok, entries} ->
+        {:ok, entries}
+
+      {:error, _} ->
+        # Fallback to File.ls for non-git environments (Docker, CI, etc.)
+        File.ls(@sources_dir)
+    end
+
+    case countries_result do
       {:ok, countries} ->
         sources =
           if stream_mode do
@@ -706,10 +717,17 @@ defmodule Prismatic.OSINT.SourcesLoader do
   end
 
   # ARCHER SUPREME OPTIMIZATION: Stream-based country sources loading
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp load_country_sources_stream(country_code, show_progress) do
     country_path = Path.join(@sources_dir, country_code)
 
-    case File.ls(country_path) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    categories_result = case PrismaticCore.GitTrees.list_dir(country_path) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(country_path)
+    end
+
+    case categories_result do
       {:ok, categories} ->
         sources_stream =
           categories
@@ -739,10 +757,17 @@ defmodule Prismatic.OSINT.SourcesLoader do
   end
 
   # ARCHER SUPREME OPTIMIZATION: Stream-based category sources loading
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp load_category_sources_stream(country_code, category_dir) do
     category_path = Path.join([@sources_dir, country_code, category_dir])
 
-    case File.ls(category_path) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    subcategories_result = case PrismaticCore.GitTrees.list_dir(category_path) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(category_path)
+    end
+
+    case subcategories_result do
       {:ok, subcategories} ->
         subcategories
         |> Stream.filter(&File.dir?(Path.join(category_path, &1)))
@@ -756,10 +781,17 @@ defmodule Prismatic.OSINT.SourcesLoader do
   end
 
   # ARCHER SUPREME OPTIMIZATION: Stream-based subcategory sources loading
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp load_subcategory_sources_stream(country_code, category_dir, subcategory_dir) do
     subcategory_path = Path.join([@sources_dir, country_code, category_dir, subcategory_dir])
 
-    case File.ls(subcategory_path) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    files_result = case PrismaticCore.GitTrees.list_dir(subcategory_path) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(subcategory_path)
+    end
+
+    case files_result do
       {:ok, files} ->
         files
         |> Stream.filter(&String.ends_with?(&1, ".md"))

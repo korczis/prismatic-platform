@@ -779,7 +779,8 @@ defmodule PVM.Benchmark do
         run_sequential_benchmark(bench_fn, iterations_per_worker)
       end)
     end)
-    |> Enum.flat_map(fn task -> Task.await(task, :infinity) end)
+    # Bounded timeout: benchmarks should complete within 10 minutes per worker
+    |> Enum.flat_map(fn task -> Task.await(task, 600_000) end)
   end
 
   defp percentile(sorted_list, p) do

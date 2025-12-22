@@ -52,7 +52,8 @@ defmodule PrismaticStorageEts do
       PrismaticStorageCore.Traits.Storable,
       PrismaticStorageCore.Traits.Identifiable,
       PrismaticStorageCore.Traits.Queryable,
-      PrismaticStorageCore.Traits.Streamable
+      PrismaticStorageCore.Traits.Streamable,
+      PrismaticStorageCore.Traits.Exportable
     ]
 
   defstruct [

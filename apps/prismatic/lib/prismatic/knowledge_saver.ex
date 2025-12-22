@@ -999,12 +999,19 @@ defmodule Prismatic.KnowledgeSaver do
     Path.join([storage_dir, "**", session_id])
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization for session directory scanning
   defp scan_session_directories(storage_dir) do
     # Recursively scan storage directory for session directories
     # Returns list of {session_id, session_path, metadata} tuples
 
     # Pattern: priv/snapshots/YYYY/MM/DD/session_*/
-    case File.ls(storage_dir) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    years_result = case PrismaticCore.GitTrees.list_dir(storage_dir) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(storage_dir)
+    end
+
+    case years_result do
       {:ok, years} ->
         years
         |> Enum.flat_map(fn year ->
@@ -1022,8 +1029,15 @@ defmodule Prismatic.KnowledgeSaver do
     end
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp scan_year_directory(year_path, year) do
-    case File.ls(year_path) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    months_result = case PrismaticCore.GitTrees.list_dir(year_path) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(year_path)
+    end
+
+    case months_result do
       {:ok, months} ->
         months
         |> Enum.flat_map(fn month ->
@@ -1041,8 +1055,15 @@ defmodule Prismatic.KnowledgeSaver do
     end
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp scan_month_directory(month_path, year, month) do
-    case File.ls(month_path) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    days_result = case PrismaticCore.GitTrees.list_dir(month_path) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(month_path)
+    end
+
+    case days_result do
       {:ok, days} ->
         days
         |> Enum.flat_map(fn day ->
@@ -1060,8 +1081,15 @@ defmodule Prismatic.KnowledgeSaver do
     end
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp scan_day_directory(day_path, year, month, day) do
-    case File.ls(day_path) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    entries_result = case PrismaticCore.GitTrees.list_dir(day_path) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(day_path)
+    end
+
+    case entries_result do
       {:ok, entries} ->
         entries
         |> Enum.filter(fn entry ->
@@ -1217,11 +1245,18 @@ defmodule Prismatic.KnowledgeSaver do
     end
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp get_snapshots_info(session_dir) do
     snapshots_dir = Path.join(session_dir, "snapshots")
 
     if File.exists?(snapshots_dir) do
-      case File.ls(snapshots_dir) do
+      # Primary: O(1) git-indexed lookup via GitTrees
+      snapshots_result = case PrismaticCore.GitTrees.list_dir(snapshots_dir) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(snapshots_dir)
+      end
+
+      case snapshots_result do
         {:ok, files} ->
           total_size =
             files
@@ -1244,8 +1279,15 @@ defmodule Prismatic.KnowledgeSaver do
     end
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp get_session_size(session_dir) do
-    case File.ls(session_dir) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    files_result = case PrismaticCore.GitTrees.list_dir(session_dir) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(session_dir)
+    end
+
+    case files_result do
       {:ok, _files} ->
         total_size = calculate_directory_size(session_dir)
         {:ok, %{total: total_size}}
@@ -1255,8 +1297,15 @@ defmodule Prismatic.KnowledgeSaver do
     end
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp calculate_directory_size(dir) do
-    case File.ls(dir) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    files_result = case PrismaticCore.GitTrees.list_dir(dir) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(dir)
+    end
+
+    case files_result do
       {:ok, files} ->
         files
         |> Enum.map(&Path.join(dir, &1))

@@ -435,28 +435,28 @@ defmodule AIAD.IndexerTrinityBridge do
         monte_carlo_violations = Map.get(violation_groups, :monte_carlo_verification, [])
 
         recommendations = recommendations ++
-          if length(lean4_violations) > 0 do
+          if match?([_ | _], lean4_violations) do
             ["Create Lean4 theorem files for #{length(lean4_violations)} critical entities"]
           else
             []
           end
 
         recommendations = recommendations ++
-          if length(prolog_violations) > 0 do
+          if match?([_ | _], prolog_violations) do
             ["Add Prolog inference rules for #{length(prolog_violations)} high-priority entities"]
           else
             []
           end
 
         recommendations = recommendations ++
-          if length(kuzu_violations) > 0 do
+          if match?([_ | _], kuzu_violations) do
             ["Implement KuzuDB graph validation for #{length(kuzu_violations)} entities"]
           else
             []
           end
 
         recommendations = recommendations ++
-          if length(monte_carlo_violations) > 0 do
+          if match?([_ | _], monte_carlo_violations) do
             ["Create Monte Carlo test files for #{length(monte_carlo_violations)} entities"]
           else
             []
@@ -587,16 +587,97 @@ defmodule AIAD.IndexerTrinityBridge do
   # DELEGATED METHODS FROM ORIGINAL INDEXER
   # ============================================================================
 
-  # Delegate core indexing functionality - use fallback for standalone operation
-  defp index_all_entities(_opts) do
-    # Standalone fallback - return empty entities structure
+  # Delegate core indexing functionality to IndexerProfessional
+  defp index_all_entities(opts) do
+    # Use IndexerProfessional for actual entity discovery
+    case AIAD.IndexerProfessional.index_all(
+           Keyword.merge(opts, [
+             validate: false,
+             cross_references: false,
+             dry_run: true
+           ])
+         ) do
+      {:ok, result} ->
+        # Extract entities from professional indexer result
+        entities = result[:entities] || result.entities || %{}
+
+        %{
+          agents: entities[:agents] || entities.agents || [],
+          commands: entities[:commands] || entities.commands || [],
+          pipelines: entities[:pipelines] || entities.pipelines || [],
+          workflows: entities[:workflows] || entities.workflows || [],
+          prompts: entities[:prompts] || entities.prompts || []
+        }
+
+      {:error, reason} ->
+        Logger.error("[TrinityBridge] IndexerProfessional failed: #{inspect(reason)}")
+        # Fallback to direct indexing
+        do_direct_indexing(opts)
+    end
+  end
+
+  # Direct indexing fallback when professional indexer fails
+  defp do_direct_indexing(_opts) do
+    Logger.warning("[TrinityBridge] Using direct indexing fallback")
+
     %{
-      agents: [],
-      commands: [],
-      pipelines: [],
-      workflows: [],
-      prompts: []
+      agents: discover_entities(:agents),
+      commands: discover_entities(:commands),
+      pipelines: discover_entities(:pipelines),
+      workflows: discover_entities(:workflows),
+      prompts: discover_entities(:prompts)
     }
+  end
+
+  # Discover entities directly from filesystem
+  defp discover_entities(entity_type) do
+    config = entity_config(entity_type)
+
+    if config do
+      # Use git ls-tree for O(1) performance instead of Path.wildcard (O(n))
+      base_path = config.path
+      pattern_glob = config.pattern
+      exclude_files = Map.get(config, :exclude, [])
+
+      case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", base_path], stderr_to_stdout: true) do
+        {output, 0} ->
+          output
+          |> String.split("\n", trim: true)
+          |> Enum.filter(fn file ->
+            # Match pattern and exclude files
+            file_basename = Path.basename(file)
+            relative_to_base = Path.relative_to(file, base_path)
+
+            # Simple pattern matching for common cases
+            pattern_matches = case pattern_glob do
+              "*.md" -> String.ends_with?(file, ".md")
+              "*.agent.md" -> String.ends_with?(file, ".agent.md")
+              "*.cmd.md" -> String.ends_with?(file, ".cmd.md")
+              _ -> String.contains?(relative_to_base, String.replace(pattern_glob, "*", ""))
+            end
+
+            pattern_matches and file_basename not in exclude_files
+          end)
+
+        {_error, _exit_code} ->
+          # Fallback to Path.wildcard for non-git environments
+          pattern = Path.join(config.path, config.pattern)
+          Path.wildcard(pattern)
+          |> Enum.reject(fn file -> Path.basename(file) in exclude_files end)
+      end
+      |> Enum.map(fn file_path ->
+        %{
+          type: config.type,
+          source: file_path,
+          source_relative: Path.relative_to_cwd(file_path),
+          basename: Path.basename(file_path),
+          spec: %{"id" => Path.basename(file_path, ".md")},
+          indexed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        }
+      end)
+    else
+      []
+    end
   end
 
   defp generate_cross_references_internal(_results) do

@@ -443,11 +443,18 @@ defmodule PrismaticClaude.SessionContext.PatternDetector do
     {:ok, sessions}
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization for session data loading
   defp load_session_data(session_id) do
     # Load session data from file
     session_dir = ".claude/session-context"
 
-    case File.ls(session_dir) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    files_result = case PrismaticCore.GitTrees.list_dir(session_dir) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(session_dir)
+    end
+
+    case files_result do
       {:ok, files} ->
         matching = Enum.filter(files, &String.contains?(&1, session_id))
 
@@ -681,11 +688,18 @@ defmodule PrismaticClaude.SessionContext.PatternDetector do
     MapSet.to_list(common_actions)
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization for workflow pattern loading
   defp load_workflow_patterns do
     # Load stored workflow patterns
     pattern_dir = ".claude/patterns"
 
-    case File.ls(pattern_dir) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    files_result = case PrismaticCore.GitTrees.list_dir(pattern_dir) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(pattern_dir)
+    end
+
+    case files_result do
       {:ok, files} ->
         patterns =
           files
