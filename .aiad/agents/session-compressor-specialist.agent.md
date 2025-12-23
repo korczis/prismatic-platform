@@ -7,6 +7,7 @@ agent-spec:
   id: session-compressor-specialist
   name: Session Compressor Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Advanced session context compression specialist that compresses large session files while preserving critical intelligence, detects cross-session patterns, provides predictive recommendations, and integrates with the platform knowledge graph
   category: session-management
   priority: P0

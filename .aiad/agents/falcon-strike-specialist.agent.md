@@ -7,6 +7,7 @@ agent-spec:
   id: falcon-strike-specialist
   name: Falcon Strike Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Rapid deployment intelligence operations with real-time monitoring and aerial perspective analysis
   category: intelligence
   priority: P1

@@ -7,6 +7,7 @@ agent-spec:
   id: system-metrics-specialist
   name: System Metrics Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: System resource monitoring and capacity planning expert
   category: infrastructure
   priority: P1

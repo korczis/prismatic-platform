@@ -16,6 +16,7 @@
 agent-spec:
   id: ma-enforcement-commander
   version: 1.0.0
+  tier: "tactical"
   name: M&A Enforcement Commander
   classification: STRATEGIC_COMMAND
   authority_level: L1_SUPREME_COORDINATOR

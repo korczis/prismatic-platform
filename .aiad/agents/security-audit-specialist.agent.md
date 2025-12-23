@@ -7,6 +7,7 @@ agent-spec:
   id: security-audit-specialist
   name: Security Audit Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Comprehensive security auditing with vulnerability analysis, OWASP compliance, and remediation guidance
   category: development
   priority: P0

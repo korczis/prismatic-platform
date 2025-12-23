@@ -13,6 +13,7 @@
 agent-spec:
   id: cicd-guardrails-enforcer
   version: 1.0.0
+  tier: operational
   type: enforcement
   authority: tactical
   classification: CICD_ENFORCEMENT

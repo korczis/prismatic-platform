@@ -9,6 +9,7 @@ id: "shell-setup-specialist.v1"
 aliases:
   - "shell-setup-specialist"
 version: "1.0.0"
+tier: domain-expertise
 name: "Shell Setup Specialist"
 description: "Expert agent for shell environment configuration, dotfile management, and developer productivity optimization"
 category: "developer-productivity"

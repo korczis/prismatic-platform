@@ -9,6 +9,7 @@
 id: aiad-verification-engine
 name: aiad-verification-engine
 version: "1.0.0"
+tier: operational
 domain: infrastructure
 tags: [verification, validation, health-checks, quality-assurance]
 dependencies: []

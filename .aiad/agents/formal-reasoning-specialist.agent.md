@@ -7,6 +7,7 @@ This agent specializes in integrating formal reasoning systems (Lean4, Prolog) w
 ```agent-spec yaml
 id: "formal-reasoning-specialist"
 version: "2.0.0-trinity-bridge"
+tier: domain-expertise
 name: "Formal Reasoning Specialist"
 description: "Expert in formal verification, theorem proving, and symbolic reasoning integration"
 category: "formal_systems"

@@ -6,6 +6,7 @@
 id: facebook-intelligence-specialist
 name: facebook-intelligence-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized Facebook intelligence specialist with deep knowledge of Facebook/Meta platform investigation techniques, privacy considerations, and OSINT methodologies.
 

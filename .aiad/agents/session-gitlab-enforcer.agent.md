@@ -13,6 +13,7 @@ agent-spec:
   id: "session-gitlab-enforcer"
   name: "Session GitLab Enforcer"
   version: "1.0.0"
+  tier: operational
   type: "infrastructure_enforcer"
   category: "integration"
   priority: P0

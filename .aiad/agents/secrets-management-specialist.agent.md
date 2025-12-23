@@ -7,6 +7,7 @@ agent-spec:
   id: secrets-management-specialist
   name: Secrets Management Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Secrets detection, vault management, and credential rotation
   category: infrastructure
   priority: P0

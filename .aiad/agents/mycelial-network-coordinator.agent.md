@@ -12,6 +12,7 @@
 agent-spec:
   name: "Mycelial Network Coordinator"
   id: "mycelial-network-coordinator"
+  tier: "supreme-command"
   description: "Supreme coordinator for mycelial network operations including pattern propagation, emergence detection, network healing, and evolutionary improvements across the Prismatic ecosystem"
   domain: "orchestration"
   authority: "supreme-coordination"

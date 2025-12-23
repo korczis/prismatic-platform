@@ -18,6 +18,7 @@ agent-spec:
   name: "Autonomous Pattern Evolution Specialist"
   description: "Meta-intelligence agent that discovers, codifies, and evolves successful patterns from autonomous development cycles"
   version: "1.0.0"
+  tier: domain-expertise
 
   classification: "strategic"
   authority: "supreme_pattern"

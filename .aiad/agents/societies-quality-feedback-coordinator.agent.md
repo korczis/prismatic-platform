@@ -4,6 +4,7 @@
 id: "societies-quality-feedback-coordinator"
 name: "Societies Quality Feedback Coordinator"
 version: "1.0.0"
+tier: tactical
 category: "quality_feedback"
 classification: "mycelial_propagator"
 domain: "societies"

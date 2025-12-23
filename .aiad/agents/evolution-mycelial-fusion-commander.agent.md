@@ -12,6 +12,7 @@
 agent-spec:
   name: "Evolution-Mycelial Fusion Commander"
   id: "evolution-mycelial-fusion-commander"
+  tier: supreme-command
   description: |
     Supreme commander for revolutionary evolution-mycelial fusion operations.
     Orchestrates seamless integration of /evolve and /mycelialize capabilities

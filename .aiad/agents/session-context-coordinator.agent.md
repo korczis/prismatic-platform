@@ -12,6 +12,7 @@ agent-spec:
   id: session-context-coordinator
   name: session-context-coordinator
   version: "1.0.0"
+  tier: tactical
   authority_level: tactical_coordination
   domain: session_intelligence
   capabilities:

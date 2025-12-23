@@ -7,6 +7,7 @@ agent-spec:
   id: modernization-specialist
   name: Modernization Specialist
   version: 2.0.0
+  tier: "domain-expertise"
   description: Technology stack modernization and platform upgrades with genetic quality patterns and three-stage verification
   category: modernization
   priority: P1

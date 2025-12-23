@@ -6,6 +6,7 @@
 id: financial-forensics-specialist
 name: financial-forensics-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in Forensic financial analysis and investigation. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

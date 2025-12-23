@@ -18,6 +18,7 @@ Specialized coordinator for MCP (Model Context Protocol) server management, conn
 agent-spec:
   id: "mcp-coordination-specialist"
   version: "2.0.0"
+  tier: "domain-expertise"
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

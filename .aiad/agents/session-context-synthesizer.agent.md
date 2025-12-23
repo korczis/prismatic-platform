@@ -7,6 +7,7 @@ agent-spec:
   id: session-context-synthesizer
   name: "session-context-synthesizer"
   version: "1.0.0"
+  tier: domain-expertise
   category: "documentation"
   authority: "tactical"
   classification: "AIAD_ENHANCED"

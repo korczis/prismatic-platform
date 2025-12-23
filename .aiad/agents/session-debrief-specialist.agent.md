@@ -7,6 +7,7 @@ agent-spec:
   id: session-debrief-specialist
   name: "session-debrief-specialist"
   version: "1.0.0"
+  tier: domain-expertise
   category: "context_management"
   authority: "tactical"
   classification: "P0-CRITICAL"

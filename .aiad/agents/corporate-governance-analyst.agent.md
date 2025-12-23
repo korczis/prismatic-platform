@@ -6,6 +6,7 @@
 id: corporate-governance-analyst
 name: corporate-governance-analyst
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in Corporate governance intelligence and analysis. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

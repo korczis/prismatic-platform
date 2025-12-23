@@ -18,6 +18,7 @@ Advanced Monte Carlo simulation specialist integrating with MENDEL genetics, MYC
 agent-spec:
   id: "monte-carlo-simulation-specialist"
   version: "1.0.0"
+  tier: "domain-expertise"
   type: "evolutionary_organism"
 
   evolutionary:

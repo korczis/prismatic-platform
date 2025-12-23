@@ -13,6 +13,7 @@ agent-spec:
   id: chatgpt-consultation-coordinator
   name: chatgpt-consultation-coordinator
   version: "1.0.0"
+  tier: tactical
   type: domain-expertise
   domain: ai-consultation-workflows
   authority: tactical-autonomy

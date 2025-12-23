@@ -7,6 +7,7 @@ agent-spec:
   id: fix-specialist
   name: Fix Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Bug diagnosis and resolution with root cause analysis, regression prevention, and comprehensive validation
   category: development
   priority: P0

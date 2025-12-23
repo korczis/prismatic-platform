@@ -12,6 +12,7 @@ agent-spec:
   id: session-pattern-analyzer
   name: session-pattern-analyzer
   version: "1.0.0"
+  tier: domain-expertise
   authority_level: tactical_coordination
   domain: session_intelligence
   classification: learning_intelligence

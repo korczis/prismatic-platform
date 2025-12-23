@@ -14,6 +14,7 @@ agent-spec:
   id: brutal-gitlab-enforcer
   name: BRUTAL GitLab Enforcer
   version: "1.0.0"
+  tier: operational
   description: "Absolute GitLab issue enforcement with zero-tolerance policy for untracked operations"
   classification: ABSOLUTE_AUTHORITY
   authority_level: ARCHER_SUPREME

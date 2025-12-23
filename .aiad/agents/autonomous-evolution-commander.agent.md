@@ -18,6 +18,7 @@ Supreme commander for autonomous ecosystem evolution, coordinating the SEADF (Se
 agent-spec:
   id: "autonomous-evolution-commander"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

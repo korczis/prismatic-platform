@@ -3,6 +3,7 @@
 ```agent-spec
 id: mcp-service-controller
 version: 1.0.0
+tier: "tactical"
 name: MCP Service Controller
 classification: TACTICAL COORDINATION
 authority: Domain coordination and task orchestration

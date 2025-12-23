@@ -7,6 +7,7 @@ agent-spec:
   id: security-operations-specialist
   name: Security Operations Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Security monitoring, threat detection, and incident response coordination
   category: infrastructure
   priority: P0

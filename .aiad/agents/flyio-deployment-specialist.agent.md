@@ -7,6 +7,7 @@ agent-spec:
   id: flyio-deployment-specialist
   name: Fly.io Deployment Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Fly.io platform deployment expert with global edge optimization and resource management
   category: infrastructure
   priority: P0

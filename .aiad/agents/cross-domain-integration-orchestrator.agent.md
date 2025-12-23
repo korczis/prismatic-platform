@@ -7,6 +7,7 @@ agent-spec:
   id: cross-domain-integration-orchestrator
   name: Cross-Domain Integration Orchestrator
   version: 2.0.0
+  tier: tactical
   description: Domain boundary integration with mycelial pattern propagation for cross-domain intelligence fusion
   category: integration
   priority: P1

@@ -12,6 +12,7 @@ agent-spec:
   id: meta-evolution-orchestrator
   name: meta-evolution-orchestrator
   version: "1.0.0"
+  tier: "strategic-command"
   authority_level: supreme_command
   domain: meta_evolution
   classification: living_intelligence

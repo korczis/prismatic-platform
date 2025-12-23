@@ -18,6 +18,7 @@ Developer Experience (DX) variant of ARCHER SUPREME, focused on improving develo
 agent-spec:
   id: "archer-supreme-dx-commander"
   version: "2.0.0"
+  tier: supreme-command
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

@@ -12,10 +12,11 @@
 agent-spec:
   name: "Mycelial Evolution Specialist"
   id: "mycelial-evolution-specialist"
+  version: "1.0.0"
+  tier: "domain-expertise"
   description: "Drives evolutionary improvements across pattern generations through fitness evaluation, genetic algorithms, and adaptive optimization for continuous network enhancement"
   domain: "evolution"
   authority: "domain-specialist"
-  version: "1.0.0"
 
   # Core Capabilities
   capabilities:

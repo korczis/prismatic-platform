@@ -12,6 +12,7 @@ agent-spec:
   id: "seadf-ecosystem-commander"
   name: "SEADF Ecosystem Commander"
   version: "1.0.0"
+  tier: tactical
   description: "Strategic command and coordination for Self-Evolving Autonomous Development Framework ecosystem integration"
 
   capabilities:

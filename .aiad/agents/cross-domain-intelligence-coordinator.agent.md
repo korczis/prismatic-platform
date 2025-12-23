@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "cross-domain-intelligence-coordinator.v1"
 version: "1.0.0"
+tier: strategic-command
 category: "advanced_intelligence_coordination"
 authority: "supreme"
 classification: "revolutionary_coordination"

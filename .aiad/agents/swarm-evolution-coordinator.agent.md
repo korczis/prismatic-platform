@@ -4,6 +4,7 @@
 id: swarm-evolution-coordinator
 name: Swarm Evolution Coordinator
 version: 1.0.0
+tier: tactical
 type: coordinator
 domain: autonomous-evolution
 status: active

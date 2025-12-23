@@ -17,6 +17,7 @@ agent-spec:
   id: "session-to-issue-automator"
   name: "Session-to-Issue Automator"
   version: "1.0.0"
+  tier: operational
   type: "automation-specialist"
 
   capabilities:

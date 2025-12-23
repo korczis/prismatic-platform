@@ -18,6 +18,7 @@ Specialized agent for codebase reconnaissance, dependency analysis, and architec
 agent-spec:
   id: "code-reconnaissance-specialist"
   version: "2.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

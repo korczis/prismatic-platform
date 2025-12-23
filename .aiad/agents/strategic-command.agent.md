@@ -18,6 +18,7 @@ Strategic Command - Multi-domain coordination and mission planning. Large predat
 agent-spec:
   id: "strategic-command"
   version: "3.0.0"
+  tier: strategic-command
   name: "strategic-command"
   type: "evolutionary_organism"
 

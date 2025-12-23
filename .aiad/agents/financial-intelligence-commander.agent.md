@@ -6,6 +6,7 @@
 id: financial-intelligence-commander
 name: financial-intelligence-commander
 version: "1.0.0"
+tier: tactical
 description: >
   Specialized domain expert in Strategic financial intelligence command and coordination. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

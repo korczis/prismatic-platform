@@ -13,6 +13,7 @@ agent-spec:
   id: chatgpt-workflow-orchestrator
   name: chatgpt-workflow-orchestrator
   version: "1.0.0"
+  tier: tactical
   type: domain-expertise
   domain: ai-workflow-orchestration
   authority: tactical-autonomy

@@ -7,6 +7,7 @@ agent-spec:
   id: system-architecture-specialist
   name: System Architecture Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Overall system design, architectural patterns, and technology stack decisions with genetic enhancements for type safety, verification protocols, and multi-team coordination
   category: architecture
   priority: P0

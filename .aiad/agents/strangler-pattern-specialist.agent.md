@@ -7,6 +7,7 @@ agent-spec:
   id: strangler-pattern-specialist
   name: Strangler Pattern Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Gradual legacy system replacement using strangler fig pattern
   category: integration
   priority: P1

@@ -10,6 +10,7 @@
 agent-spec:
   id: "cicd-coordinator"
   version: "1.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

@@ -18,6 +18,7 @@ Strategic coordination of M&A deal lifecycle from target identification through 
 agent-spec:
   id: "ma-deal-manager"
   version: "1.0.0"
+  tier: "tactical"
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

@@ -7,6 +7,7 @@ agent-spec:
   id: service-mesh-specialist
   name: Service Mesh Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Service-to-service communication, observability, and traffic management
   category: integration
   priority: P2

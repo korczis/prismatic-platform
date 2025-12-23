@@ -7,6 +7,7 @@ agent-spec:
   id: code-consolidation-specialist
   name: Code Consolidation Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Codebase deduplication, shared library extraction, and code reuse
   category: consolidation
   priority: P2

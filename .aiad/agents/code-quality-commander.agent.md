@@ -18,6 +18,7 @@ Supreme commander for code quality enforcement across the Prismatic Platform. Co
 agent-spec:
   id: "code-quality-commander"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

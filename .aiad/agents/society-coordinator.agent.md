@@ -7,6 +7,7 @@ This agent specializes in coordinating epistemic societies, managing repair queu
 ```agent-spec yaml
 id: "society-coordinator"
 version: "2.0.0"
+tier: tactical
 name: "Society Coordinator"
 description: "Expert in society governance, repair queue management, emergent decision systems, and mycelial pattern propagation"
 category: "governance"

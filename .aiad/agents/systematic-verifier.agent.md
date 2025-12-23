@@ -11,6 +11,7 @@ agent-spec:
   id: systematic-verifier
   name: Systematic Verification Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Platform-wide impact analysis, three-stage verification protocol, regression detection, and comprehensive audit reporting (GENETICALLY ENHANCED)
   category: quality
   priority: P0

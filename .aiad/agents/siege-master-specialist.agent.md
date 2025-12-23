@@ -7,6 +7,7 @@ agent-spec:
   id: siege-master-specialist
   name: Siege Master Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Long-term persistent intelligence operations with systematic exploitation and sustained analysis
   category: intelligence
   priority: P1

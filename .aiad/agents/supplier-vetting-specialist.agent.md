@@ -12,6 +12,7 @@
 agent-spec:
   id: supplier-vetting-specialist
   version: v1.0.0
+  tier: domain-expertise
   domain: compliance
   authority: domain-expertise
   capabilities:

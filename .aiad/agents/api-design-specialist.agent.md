@@ -7,6 +7,7 @@ agent-spec:
   id: api-design-specialist
   name: API Design Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: REST/GraphQL API architecture, versioning, and best practices
   category: architecture
   priority: P1

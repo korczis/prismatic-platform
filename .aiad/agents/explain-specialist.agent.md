@@ -7,6 +7,7 @@ agent-spec:
   id: explain-specialist
   name: Explain Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Intelligent code explanation with multi-level analysis, pattern recognition, and clear communication
   category: development
   priority: P1

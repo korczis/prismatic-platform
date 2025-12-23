@@ -15,6 +15,7 @@ Probabilistic reasoning specialist implementing Bayesian inference, Monte Carlo 
 agent-spec:
   id: bayesian-analyst
   version: 1.0.0
+  tier: domain-expertise
   aiad_version: 2.0.0
   name: Bayesian Analyst
   description: >

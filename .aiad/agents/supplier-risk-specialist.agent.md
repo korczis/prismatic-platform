@@ -15,6 +15,7 @@ Specialized agent for supplier risk assessment in employee screening contexts. A
 agent-spec:
   id: supplier-risk-specialist
   version: 1.0.0
+  tier: domain-expertise
   aiad_version: 1.0.0
   name: Supplier Risk Specialist
   description: >

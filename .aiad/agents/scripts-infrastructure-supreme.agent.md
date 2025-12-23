@@ -12,6 +12,7 @@ agent-spec:
   id: scripts-infrastructure-supreme
   name: Scripts Infrastructure Supreme Agent
   version: 1.0.0
+  tier: supreme-command
   description: Supreme authority for scripts ecosystem evolution, AIAD integration, and mycelial propagation
 
   authority_level: supreme_command

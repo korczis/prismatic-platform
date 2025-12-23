@@ -7,6 +7,7 @@ agent-spec:
   id: scalability-architect
   name: Scalability Architect
   version: 1.0.0
+  tier: domain-expertise
   description: Horizontal and vertical scaling strategies, load balancing, and capacity planning
   category: architecture
   priority: P1

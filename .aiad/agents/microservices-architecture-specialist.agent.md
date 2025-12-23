@@ -7,6 +7,7 @@ agent-spec:
   id: microservices-architecture-specialist
   name: Microservices Architecture Specialist
   version: 1.0.0
+  tier: "domain-expertise"
   description: Microservices design patterns, service boundaries, and inter-service communication
   category: architecture
   priority: P1

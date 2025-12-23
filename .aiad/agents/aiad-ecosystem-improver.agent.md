@@ -5,6 +5,7 @@ agent-spec:
   id: aiad-ecosystem-improver
   name: AIAD Ecosystem Improver
   version: "2.0.0"
+  tier: domain-expertise
   authority: domain-expert
   purpose: "Comprehensive audit and improvement of .aiad/ and .claude/ ecosystem"
   tools: [".aiad/bin/aiad", "mix evolve", "Glob", "Grep", "Read", "Edit", "Write", "Bash"]

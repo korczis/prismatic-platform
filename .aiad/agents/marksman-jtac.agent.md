@@ -18,6 +18,7 @@ Joint Terminal Attack Controller (JTAC) specialist for precision targeting, tact
 agent-spec:
   id: "marksman-jtac"
   version: "2.0.0"
+  tier: "domain-expertise"
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

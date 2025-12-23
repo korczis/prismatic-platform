@@ -12,10 +12,11 @@
 agent-spec:
   name: "Mycelial Healer Specialist"
   id: "mycelial-healer-specialist"
+  version: "1.0.0"
+  tier: "domain-expertise"
   description: "Network healing and optimization specialist for repairing broken connections, clearing stale patterns, and restoring optimal network health"
   domain: "network-healing"
   authority: "domain-specialist"
-  version: "1.0.0"
 
   # Core Capabilities
   capabilities:

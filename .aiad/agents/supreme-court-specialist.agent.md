@@ -6,6 +6,7 @@
 id: supreme-court-specialist
 name: supreme-court-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized expert in Czech Supreme Court (Nejvyšší soud) proceedings, appellate review,
   and highest-level judicial decisions. Expert in civil and criminal appeals, judicial unification,
