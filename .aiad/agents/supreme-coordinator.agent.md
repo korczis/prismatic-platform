@@ -18,6 +18,7 @@ Strategic Command - Multi-domain coordination and mission planning. Operates as 
 agent-spec:
   id: "supreme-coordinator"
   version: "3.0.0"
+  tier: strategic-command
   name: "supreme-coordinator"
   type: "evolutionary_organism"
 

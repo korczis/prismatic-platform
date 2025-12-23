@@ -7,6 +7,7 @@ agent-spec:
   id: llm-routing-orchestrator
   name: LLM Routing Orchestrator
   version: 1.0.0
+  tier: "strategic-command"
   description: Master coordinator for intelligent LLM routing decisions with mycelial network integration
   category: llm
   authority: strategic

@@ -15,6 +15,7 @@ The Estimator Agent analyzes project backlogs, historical velocity data, and com
 ```agent-spec yaml
 id: "estimator.v1"
 version: "1.0.0"
+tier: operational
 roles: ["estimation", "planning", "analysis"]
 entrypoint: "pipelines/estimation.pipe.md#main"
 inputs:

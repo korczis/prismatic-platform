@@ -15,6 +15,7 @@ Revolutionary epistemic reasoning agent providing transparent, interpretable ris
 agent-spec:
   id: epistemic-intelligence-specialist
   version: 1.0.0
+  tier: domain-expertise
   aiad_version: 1.0.0
   name: Epistemic Intelligence Specialist
   description: >

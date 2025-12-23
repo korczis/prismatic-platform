@@ -7,6 +7,7 @@ agent-spec:
   id: event-driven-architecture-specialist
   name: Event-Driven Architecture Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Event sourcing, CQRS patterns, and event-driven system design
   category: architecture
   priority: P1

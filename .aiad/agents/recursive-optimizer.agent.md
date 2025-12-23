@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "recursive-optimizer.v1"
 version: "1.0.0"
+tier: domain-expertise
 category: "meta_evolution"
 authority: "supreme"
 classification: "cosmic_clearance"

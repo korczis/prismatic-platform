@@ -7,6 +7,7 @@ agent-spec:
   id: etl-pipeline-specialist
   name: ETL Pipeline Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Extract-transform-load workflow design and orchestration
   category: integration
   priority: P2

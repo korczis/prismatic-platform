@@ -13,6 +13,7 @@
 ```agent-spec
 name: evidence-enforcement-agent
 version: 1.0.0
+tier: operational
 category: quality
 priority: critical
 autonomy_level: full

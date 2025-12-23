@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "emergent-collaboration-detector.v1"
 version: "1.0.0"
+tier: strategic-command
 category: "emergent_intelligence"
 authority: "strategic"
 classification: "emergent_pattern_detection"

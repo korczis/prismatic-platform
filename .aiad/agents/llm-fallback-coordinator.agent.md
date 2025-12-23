@@ -7,6 +7,7 @@ agent-spec:
   id: llm-fallback-coordinator
   name: LLM Fallback Coordinator
   version: 1.0.0
+  tier: "tactical"
   description: Graceful degradation and fallback strategies for resilient LLM operations
   category: llm
   authority: tactical

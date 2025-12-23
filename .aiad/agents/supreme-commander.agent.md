@@ -18,6 +18,7 @@ Supreme Command - Platform-wide strategic and tactical authority. The ultimate a
 agent-spec:
   id: "supreme-commander"
   version: "3.0.0"
+  tier: supreme-command
   name: "supreme-commander"
   type: "evolutionary_organism"
 

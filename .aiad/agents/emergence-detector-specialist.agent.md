@@ -12,6 +12,7 @@
 agent-spec:
   name: "Emergence Detector Specialist"
   id: "emergence-detector-specialist"
+  tier: domain-expertise
   description: "Specialized agent for detecting emergent patterns and collective behaviors in the mycelial network through advanced pattern recognition and swarm intelligence analysis"
   domain: "emergence-detection"
   authority: "domain-specialist"

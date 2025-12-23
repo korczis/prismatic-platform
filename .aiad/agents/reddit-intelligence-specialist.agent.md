@@ -6,6 +6,7 @@
 id: reddit-intelligence-specialist
 name: reddit-intelligence-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in Reddit forum and community intelligence. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

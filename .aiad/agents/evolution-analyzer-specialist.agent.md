@@ -11,7 +11,9 @@
 ```yaml
 agent-spec:
   id: evolution-analyzer-specialist
-  version: "1.0.0"  name: evolution-analyzer-specialist
+  version: "1.0.0"
+  tier: domain-expertise
+  name: evolution-analyzer-specialist
   description: "Specialized agent for comprehensive ecosystem analysis and health scoring"
   authority: domain_expertise
   classification: ["analysis", "ecosystem", "health", "metrics"]

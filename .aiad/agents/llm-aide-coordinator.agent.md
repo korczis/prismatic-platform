@@ -7,6 +7,7 @@ agent-spec:
   id: llm-aide-coordinator
   name: LLM Aide Coordinator
   version: 1.0.0
+  tier: "tactical"
   description: Aide platform integration and cross-platform LLM coordination
   category: llm
   authority: tactical

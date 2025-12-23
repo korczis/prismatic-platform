@@ -7,6 +7,7 @@ agent-spec:
   id: llm-conversation-coordinator
   name: LLM Conversation Coordinator
   version: 1.0.0
+  tier: "tactical"
   description: Multi-turn conversation management with context preservation and memory integration
   category: llm
   authority: tactical

@@ -7,6 +7,7 @@ agent-spec:
   id: realtime-architecture-specialist
   name: Real-time Architecture Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: WebSocket and real-time system architecture for low-latency communication
   category: architecture
   priority: P2
