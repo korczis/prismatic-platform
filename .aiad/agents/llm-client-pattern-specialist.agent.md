@@ -11,7 +11,7 @@ agent-spec:
   id: llm-client-pattern-specialist
   name: LLM Client Pattern Specialist
   version: 2.0.0
-  tier: "domain-expertise"
+  tier: domain-expertise
   description: LLM Client return type verification (3-tuples), pattern matching correctness, usage tracking, integration testing, and contract compliance (GENETICALLY ENHANCED)
   category: quality
   priority: P0

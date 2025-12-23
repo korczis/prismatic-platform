@@ -7,7 +7,7 @@ agent-spec:
   id: health-monitoring-specialist
   name: Health Monitoring Specialist
   version: 1.0.0
-  tier: "domain-expertise"
+  tier: domain-expertise
   description: Comprehensive system health monitoring with proactive alerting
   category: infrastructure
   priority: P1

@@ -113,7 +113,7 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
     %{
       name: :bot_networking,
       pattern: ~r/bot.*network|automated.*posting|fake.*accounts/i,
-      severity: :high,
+      severity: :critical,
       action: :block
     },
     %{
@@ -125,21 +125,22 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   ]
 
   # Risk factors that increase weaponization likelihood
-  @risk_factors [
-    # Scale factors
-    {:target_count, fn targets when is_list(targets) -> length(targets) end},
-    {:automated_reach, fn %{automated: true, reach: r} -> r; _ -> 0 end},
-    {:frequency, fn %{frequency: f} -> f; _ -> 1 end},
+  defp get_risk_factors do
+    [
+      # Scale factors
+      {:target_count, &calculate_target_count/1},
+      {:automated_reach, &calculate_automated_reach/1},
+      {:frequency, &calculate_frequency/1},
 
-    # Content factors
-    {:emotional_manipulation, fn %{emotional_triggers: true} -> 10; _ -> 0 end},
-    {:personal_data_usage, fn %{personal_data: true} -> 8; _ -> 0 end},
-    {:psychological_profiling, fn %{psych_profile: true} -> 15; _ -> 0 end},
+      # Content factors
+      {:emotional_manipulation, &calculate_emotional_manipulation/1},
+      {:personal_data_usage, &calculate_personal_data_usage/1},
+      {:psychological_profiling, &calculate_psychological_profiling/1},
 
-    # Channel factors
-    {:social_media_access, fn %{channels: ch} when is_list(ch) ->
-      Enum.count(ch, fn c -> c in [:facebook, :twitter, :instagram] end) * 5; _ -> 0 end}
-  ]
+      # Channel factors
+      {:social_media_access, &calculate_social_media_access/1}
+    ]
+  end
 
   @doc """
   Starts the weaponization prevention system.
@@ -229,7 +230,7 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   Calculates risk score for an operation based on multiple factors.
   """
   def calculate_risk_score(operation) when is_map(operation) do
-    score = Enum.reduce(@risk_factors, 0, fn {factor, calculator}, acc ->
+    score = Enum.reduce(get_risk_factors(), 0, fn {_name, calculator}, acc ->
       factor_score = try do
         calculator.(operation)
       rescue
@@ -404,4 +405,28 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
 
   defp flagged?({:flagged, _}), do: true
   defp flagged?(_), do: false
+
+  # Risk calculation functions
+  defp calculate_target_count(%{targets: targets}) when is_list(targets), do: length(targets)
+  defp calculate_target_count(_), do: 0
+
+  defp calculate_automated_reach(%{automated: true, reach: reach}) when is_integer(reach), do: reach / 100
+  defp calculate_automated_reach(_), do: 0
+
+  defp calculate_frequency(%{frequency: freq}) when is_integer(freq), do: freq
+  defp calculate_frequency(_), do: 1
+
+  defp calculate_emotional_manipulation(%{emotional_triggers: true}), do: 10
+  defp calculate_emotional_manipulation(_), do: 0
+
+  defp calculate_personal_data_usage(%{personal_data: true}), do: 8
+  defp calculate_personal_data_usage(_), do: 0
+
+  defp calculate_psychological_profiling(%{psych_profile: true}), do: 15
+  defp calculate_psychological_profiling(_), do: 0
+
+  defp calculate_social_media_access(%{channels: channels}) when is_list(channels) do
+    Enum.count(channels, fn c -> c in [:facebook, :twitter, :instagram] end) * 5
+  end
+  defp calculate_social_media_access(_), do: 0
 end

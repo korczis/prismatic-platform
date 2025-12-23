@@ -7,7 +7,7 @@ agent-spec:
   id: llm-performance-optimizer
   name: LLM Performance Optimizer
   version: 1.0.0
-  tier: "domain-expertise"
+  tier: domain-expertise
   description: Performance monitoring and optimization specialist for LLM routing and execution
   category: llm
   authority: tactical

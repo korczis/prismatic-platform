@@ -7,7 +7,7 @@ agent-spec:
   id: integration-testing-specialist
   name: Integration Testing Specialist
   version: 1.0.0
-  tier: "domain-expertise"
+  tier: domain-expertise
   description: End-to-end integration testing across system boundaries
   category: quality
   priority: P1

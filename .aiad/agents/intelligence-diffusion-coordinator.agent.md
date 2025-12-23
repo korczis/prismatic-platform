@@ -6,7 +6,7 @@ name: "Intelligence Diffusion Coordinator"
 version: "1.0.0"
 category: "mycelial_network"
 classification: "coordinator"
-tier: "coordinator"
+tier: tactical
 
 description: |
   Coordinates intelligence diffusion across the mycelial network.

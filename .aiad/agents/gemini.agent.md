@@ -7,7 +7,7 @@ A specialized agent for Python-based tasks, data analysis, and alternative solut
 ```agent-spec yaml
 id: "gemini.v1"
 version: "1.0.0"
-tier: "domain-expertise"
+tier: domain-expertise
 roles: ["python-specialist", "data-analyst", "alternative-solution-provider"]
 capabilities: ["python-scripting", "code-execution", "data-analysis", "sequential-task-execution"]
 authority_level: "specialist"

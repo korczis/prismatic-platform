@@ -33,7 +33,8 @@ defmodule AIAD.IndexerUnified do
   - `:trinity_bridge` - Adds formal verification (default)
   """
 
-  alias AIAD.{Parser, Extractor, Builder, JSON}
+  alias AIAD.{Parser, Extractor, JSON}
+  # Note: Builder removed - was unused
   require Logger
 
   # ============================================================================

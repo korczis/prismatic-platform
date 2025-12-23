@@ -6,7 +6,7 @@ name: "Mycelial Genetic Evolver"
 version: "1.0.0"
 category: "mycelial_network"
 classification: "evolver"
-tier: "specialist"
+tier: domain-expertise
 
 description: |
   Genetic evolution specialist for mycelial network agents. Implements

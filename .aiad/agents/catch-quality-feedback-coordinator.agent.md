@@ -7,7 +7,7 @@ version: "1.0.0"
 category: "quality_feedback"
 classification: "mycelial_propagator"
 domain: "catch"
-tier: "coordinator"
+tier: tactical
 
 description: |
   Bidirectional quality feedback propagation coordinator for CATCH evidence

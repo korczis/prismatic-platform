@@ -7,7 +7,7 @@ agent-spec:
   id: messaging-architecture-specialist
   name: Messaging Architecture Specialist
   version: 1.0.0
-  tier: "domain-expertise"
+  tier: domain-expertise
   description: Message queue architecture, pub/sub patterns, and async communication
   category: architecture
   priority: P2

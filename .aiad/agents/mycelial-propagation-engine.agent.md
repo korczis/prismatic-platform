@@ -7,7 +7,7 @@ agent-spec:
   id: mycelial-propagation-engine
   name: Mycelial Propagation Engine
   version: 2.0.0
-  tier: "strategic-command"
+  tier: strategic-command
   classification: EVOLUTIONARY | MYCELIAL INTELLIGENCE
   authority: SUPREME
   domain: Cross-Platform Pattern Distribution

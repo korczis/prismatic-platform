@@ -18,7 +18,7 @@ Strategic post-merger integration planning and execution management to ensure su
 agent-spec:
   id: "ma-integration-planner"
   version: "1.0.0"
-  tier: "domain-expertise"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

@@ -18,7 +18,7 @@ Specialized coordinator for genetic algorithm optimization, pattern evolution, a
 agent-spec:
   id: "mendelian-genetics-coordinator"
   version: "2.0.0"
-  tier: "tactical"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

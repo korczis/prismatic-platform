@@ -7,7 +7,7 @@ A specialist agent for writing and verifying Lean 4 code. This agent can be used
 ```agent-spec yaml
 id: "lean-specialist.v1"
 version: "1.0.0"
-tier: "domain-expertise"
+tier: domain-expertise
 roles: ["formal-verification", "mathematics", "proof-engineering"]
 capabilities: ["lean4", "formal-proofs", "theorem-proving"]
 authority_level: "specialist"

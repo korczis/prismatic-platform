@@ -18,7 +18,7 @@ Deep technology stack assessment and integration planning for M&A transactions w
 agent-spec:
   id: "ma-tech-assessor"
   version: "1.0.0"
-  tier: "domain-expertise"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

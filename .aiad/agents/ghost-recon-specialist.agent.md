@@ -7,7 +7,7 @@ agent-spec:
   id: ghost-recon-specialist
   name: Ghost Recon Specialist
   version: 1.0.0
-  tier: "domain-expertise"
+  tier: domain-expertise
   description: Stealth intelligence collection with maximum operational security and attribution obfuscation
   category: intelligence
   priority: P0

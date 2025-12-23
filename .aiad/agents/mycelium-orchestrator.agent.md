@@ -13,7 +13,7 @@ agent-spec:
   id: mycelium-orchestrator
   name: "Mycelium Orchestrator"
   version: "1.0.0"
-  tier: "strategic-command"
+  tier: strategic-command
   description: "Advanced multi-agent coordination for IR/PVM workflows with distributed execution and intelligent task distribution"
   domain: "orchestration"
   authority: "strategic-command"

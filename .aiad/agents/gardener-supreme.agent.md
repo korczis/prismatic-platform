@@ -12,7 +12,7 @@ The ultimate orchestrator for all garden-related operations - a living archive o
 ```agent-spec yaml
 id: "gardener-supreme.v2"
 version: "2.0.0"
-tier: "supreme-command"
+tier: supreme-command
 authority_level: "supreme"
 
 formal_verification:

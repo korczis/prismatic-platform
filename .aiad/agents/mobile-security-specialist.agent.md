@@ -7,7 +7,7 @@ agent-spec:
   id: mobile-security-specialist
   name: Mobile Security Specialist
   version: 1.0.0
-  tier: "domain-expertise"
+  tier: domain-expertise
   description: Mobile app security assessment and secure coding practices
   category: infrastructure
   priority: P0

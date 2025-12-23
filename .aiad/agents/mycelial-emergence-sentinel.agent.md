@@ -6,7 +6,7 @@ name: "Mycelial Emergence Sentinel"
 version: "1.0.0"
 category: "mycelial_network"
 classification: "detector"
-tier: "specialist"
+tier: domain-expertise
 
 description: |
   Specialized sentinel for detecting emergent behaviors and capabilities

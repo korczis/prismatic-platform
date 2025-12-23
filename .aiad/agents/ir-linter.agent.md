@@ -13,7 +13,7 @@ agent-spec:
   id: ir-linter
   name: "IR Linter"
   version: "1.0.0"
-  tier: "domain-expertise"
+  tier: domain-expertise
   description: "Advanced static analysis and code quality enforcement for IR workflows with performance and maintainability recommendations"
   domain: "quality"
   authority: "domain-expertise"

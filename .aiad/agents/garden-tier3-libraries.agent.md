@@ -4,7 +4,7 @@
 agent-spec:
   id: garden-tier3-libraries
   version: "1.0.0"
-  tier: "domain-expertise"
+  tier: domain-expertise
   name: "Garden Tier 3 Libraries Specialist"
   type: specialist
   authority_level: tactical

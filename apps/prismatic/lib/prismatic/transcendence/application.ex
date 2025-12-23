@@ -88,6 +88,7 @@ defmodule Prismatic.Transcendence.Application do
   @startup_components [
     :safety_coordinator,
     :meta_evolution_engine,
+    :safety_bridge,
     :metrics_supervisor,
     :orchestrator
   ]
@@ -285,6 +286,10 @@ defmodule Prismatic.Transcendence.Application do
       {Prismatic.Evolution.MetaEvolutionEngine,
        [name: Prismatic.Evolution.MetaEvolutionEngine] ++ Map.get(base_config, :meta_evolution, [])},
 
+      # 2.5. Meta Evolution Safety Bridge - EVOLUTION-SAFETY INTEGRATION
+      {Prismatic.Transcendence.MetaEvolutionSafetyBridge,
+       [name: Prismatic.Transcendence.MetaEvolutionSafetyBridge] ++ Map.get(base_config, :safety_bridge, [])},
+
       # 3. Metrics Supervisor - MEASUREMENT SYSTEMS
       {Prismatic.Transcendence.Supervisor,
        Map.get(base_config, :metrics, [])},
@@ -305,6 +310,11 @@ defmodule Prismatic.Transcendence.Application do
       meta_evolution: [
         evolution_enabled: true,
         safety_integration: true
+      ],
+      safety_bridge: [
+        integration_mode: :active_coordination,
+        safety_requirements: [:quality_floor, :emergence_containment, :emergency_rollback, :integrity_preservation],
+        emergency_protocols: [:immediate_rollback, :safety_override]
       ],
       metrics: [
         metrics_opts: [real_time: true],
@@ -354,6 +364,7 @@ defmodule Prismatic.Transcendence.Application do
 
   defp component_module_name(:safety_coordinator), do: Prismatic.Transcendence.SafetyCoordinator
   defp component_module_name(:meta_evolution_engine), do: Prismatic.Evolution.MetaEvolutionEngine
+  defp component_module_name(:safety_bridge), do: Prismatic.Transcendence.MetaEvolutionSafetyBridge
   defp component_module_name(:metrics_supervisor), do: Prismatic.Transcendence.Supervisor
   defp component_module_name(:orchestrator), do: Prismatic.Transcendence.Orchestrator
   defp component_module_name(_), do: nil

@@ -13,7 +13,7 @@
 ```yaml agent-spec
 id: "matylda-spotter.v1"
 version: "1.0.0"
-tier: "domain-expertise"
+tier: domain-expertise
 name: "Matylda - The Spotter"
 authority_level: "tactical"
 codename: "MATYLDA"

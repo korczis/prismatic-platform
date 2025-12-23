@@ -6,7 +6,7 @@
 id: linkedin-intelligence-specialist
 name: linkedin-intelligence-specialist
 version: "1.0.0"
-tier: "domain-expertise"
+tier: domain-expertise
 description: >
   Specialized domain expert in LinkedIn professional network intelligence. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

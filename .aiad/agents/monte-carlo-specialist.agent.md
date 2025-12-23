@@ -4,7 +4,7 @@
 agent-spec:
   name: monte-carlo-specialist
   version: 1.0.0
-  tier: "domain-expertise"
+  tier: domain-expertise
   type: Domain Expertise
   authority: Tactical Autonomy
   domain: Statistical Computing

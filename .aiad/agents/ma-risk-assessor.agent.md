@@ -18,7 +18,7 @@ Comprehensive risk identification, assessment, and mitigation planning for M&A t
 agent-spec:
   id: "ma-risk-assessor"
   version: "1.0.0"
-  tier: "domain-expertise"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

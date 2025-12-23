@@ -13,7 +13,7 @@ agent-spec:
   id: ir-generator
   name: "IR Generator"
   version: "1.0.0"
-  tier: "domain-expertise"
+  tier: domain-expertise
   description: "LLM-powered generation of Information Retrieval (IR) workflows from natural language descriptions"
   domain: "execution"
   authority: "domain-expertise"

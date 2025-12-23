@@ -7,7 +7,7 @@ agent-spec:
   id: git-specialist
   name: Git Specialist
   version: 1.0.0
-  tier: "domain-expertise"
+  tier: domain-expertise
   description: Git version control expertise including branching, committing, merging, and workflow management
   category: development
   priority: P1

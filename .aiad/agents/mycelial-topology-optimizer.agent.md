@@ -6,7 +6,7 @@ name: "Mycelial Topology Optimizer"
 version: "1.0.0"
 category: "mycelial_network"
 classification: "optimizer"
-tier: "specialist"
+tier: domain-expertise
 
 description: |
   Network topology optimization specialist for the mycelial network.

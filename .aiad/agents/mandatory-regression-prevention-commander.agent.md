@@ -12,7 +12,7 @@
 ```agent-spec yaml
 id: "mandatory-regression-prevention-commander.v1"
 version: "1.0.0"
-tier: "tactical"
+tier: tactical
 roles: ["enforcement", "testing", "regression-prevention", "quality-assurance"]
 entrypoint: "pipelines/regression-enforcement.pipe.md#main"
 inputs:

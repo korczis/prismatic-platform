@@ -4,7 +4,7 @@
 agent-spec:
   id: garden-tier1-production
   version: "1.0.0"
-  tier: "domain-expertise"
+  tier: domain-expertise
   name: "Garden Tier 1 Production Specialist"
   type: specialist
   authority_level: tactical

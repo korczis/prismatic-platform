@@ -7,7 +7,7 @@ agent-spec:
   id: multi-agent-coordinator
   name: Multi-Agent Coordination Specialist
   version: 1.0.0
-  tier: "tactical"
+  tier: tactical
   description: Orchestrate sequential agent deployment, manage parallel verification teams, coordinate specialist squad handoffs, and track multi-agent operation progress
   category: coordination
   priority: P0

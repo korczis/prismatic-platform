@@ -235,7 +235,7 @@ overages:
 
 ### 2. **Professional Tier** ($99/month)
 ```yaml
-tier: professional
+tier: domain-expertise
 features:
   - agent_executions: 5000
   - command_invocations: 25000
@@ -251,7 +251,7 @@ overages:
 
 ### 3. **Enterprise Tier** ($499/month)
 ```yaml
-tier: enterprise
+tier: strategic-command
 features:
   - agent_executions: "unlimited"
   - command_invocations: "unlimited"

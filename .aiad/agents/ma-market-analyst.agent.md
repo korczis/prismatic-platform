@@ -18,7 +18,7 @@ Comprehensive market analysis for M&A transactions including competitive landsca
 agent-spec:
   id: "ma-market-analyst"
   version: "1.0.0"
-  tier: "domain-expertise"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

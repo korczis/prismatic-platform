@@ -7,7 +7,7 @@ agent-spec:
   id: multiuser-coordination-commander
   name: Multiuser Coordination Commander
   version: "1.0.0"
-  tier: "tactical"
+  tier: tactical
   category: coordination
   priority: P0
   authority: SUPREME_COMMAND

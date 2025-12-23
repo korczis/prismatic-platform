@@ -8,7 +8,7 @@ tier: tactical
 category: "quality_feedback"
 classification: "mycelial_propagator"
 domain: "societies"
-tier: "coordinator"
+tier: tactical
 
 description: |
   Bidirectional quality feedback propagation coordinator for Agent Societies domain.

@@ -13,7 +13,7 @@
 ```agent-spec
 id: gitlab-issue-sync-specialist
 version: 1.0.0
-tier: "domain-expertise"
+tier: domain-expertise
 classification: domain-expertise
 authority: tactical-execution
 

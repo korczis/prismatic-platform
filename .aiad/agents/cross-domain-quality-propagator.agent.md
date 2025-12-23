@@ -6,7 +6,7 @@ name: "Cross-Domain Quality Propagator"
 version: "1.0.0"
 category: "mycelial_network"
 classification: "propagator"
-tier: "specialist"
+tier: domain-expertise
 
 description: |
   Specialized mycelial propagator for cross-domain quality pattern distribution.

@@ -7,7 +7,7 @@ agent-spec:
   id: llm-prompt-engineer
   name: LLM Prompt Engineer
   version: 1.0.0
-  tier: "domain-expertise"
+  tier: domain-expertise
   description: Advanced prompt engineering and optimization for maximum LLM effectiveness
   category: llm
   authority: tactical

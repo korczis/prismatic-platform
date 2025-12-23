@@ -102,62 +102,68 @@ defmodule AIAD.HealerUnified do
   ]
 
   # ============================================================================
-  # REQUIRED FIELD DEFINITIONS
+  # REQUIRED FIELD DEFINITIONS (as functions to avoid module attribute escape issues)
   # ============================================================================
 
-  @required_agent_fields %{
-    "roles" => %{
-      default: ["specialist"],
-      validator: &is_list/1,
-      description: "Agent roles (e.g., specialist, coordinator, commander)"
-    },
-    "version" => %{
-      default: "1.0.0",
-      validator: fn v -> is_binary(v) and v =~ ~r/\d+\.\d+\.\d+/ end,
-      description: "Semantic version (MAJOR.MINOR.PATCH)"
-    },
-    "authority_level" => %{
-      default: "tactical",
-      validator: fn v -> v in ["tactical", "strategic", "supreme"] end,
-      description: "Authority level for agent operations"
-    },
-    "domain" => %{
-      default: "general",
-      validator: &is_binary/1,
-      description: "Primary domain of expertise"
+  defp required_agent_fields do
+    %{
+      "roles" => %{
+        default: ["specialist"],
+        validator: &is_list/1,
+        description: "Agent roles (e.g., specialist, coordinator, commander)"
+      },
+      "version" => %{
+        default: "1.0.0",
+        validator: fn v -> is_binary(v) and v =~ ~r/\d+\.\d+\.\d+/ end,
+        description: "Semantic version (MAJOR.MINOR.PATCH)"
+      },
+      "authority_level" => %{
+        default: "tactical",
+        validator: fn v -> v in ["tactical", "strategic", "supreme"] end,
+        description: "Authority level for agent operations"
+      },
+      "domain" => %{
+        default: "general",
+        validator: &is_binary/1,
+        description: "Primary domain of expertise"
+      }
     }
-  }
+  end
 
-  @required_command_fields %{
-    "version" => %{
-      default: "1.0.0",
-      validator: fn v -> is_binary(v) and v =~ ~r/\d+\.\d+\.\d+/ end,
-      description: "Semantic version (MAJOR.MINOR.PATCH)"
-    },
-    "authority_level" => %{
-      default: "standard",
-      validator: fn v -> v in ["standard", "elevated", "supreme"] end,
-      description: "Required authority level"
-    },
-    "agent" => %{
-      default: nil,
-      validator: &is_binary/1,
-      description: "Associated agent identifier"
+  defp required_command_fields do
+    %{
+      "version" => %{
+        default: "1.0.0",
+        validator: fn v -> is_binary(v) and v =~ ~r/\d+\.\d+\.\d+/ end,
+        description: "Semantic version (MAJOR.MINOR.PATCH)"
+      },
+      "authority_level" => %{
+        default: "standard",
+        validator: fn v -> v in ["standard", "elevated", "supreme"] end,
+        description: "Required authority level"
+      },
+      "agent" => %{
+        default: nil,
+        validator: &is_binary/1,
+        description: "Associated agent identifier"
+      }
     }
-  }
+  end
 
-  @required_pipeline_fields %{
-    "version" => %{
-      default: "1.0.0",
-      validator: fn v -> is_binary(v) and v =~ ~r/\d+\.\d+\.\d+/ end,
-      description: "Semantic version (MAJOR.MINOR.PATCH)"
-    },
-    "steps" => %{
-      default: [],
-      validator: &is_list/1,
-      description: "Pipeline execution steps"
+  defp required_pipeline_fields do
+    %{
+      "version" => %{
+        default: "1.0.0",
+        validator: fn v -> is_binary(v) and v =~ ~r/\d+\.\d+\.\d+/ end,
+        description: "Semantic version (MAJOR.MINOR.PATCH)"
+      },
+      "steps" => %{
+        default: [],
+        validator: &is_list/1,
+        description: "Pipeline execution steps"
+      }
     }
-  }
+  end
 
   # ============================================================================
   # PUBLIC API
@@ -394,10 +400,11 @@ defmodule AIAD.HealerUnified do
         {:ok, _} ->
           case File.cp_r(backup_path, healer.base_path) do
             {:ok, _} -> {:ok, "Rollback successful"}
-            {:error, reason} -> {:error, "Restore failed: #{inspect(reason)}"}
+            {:error, reason, _file} -> {:error, "Restore failed: #{inspect(reason)}"}
           end
 
-        {:error, reason} ->
+        # File.rm_rf returns {:error, reason, file} on failure
+        {:error, reason, _file} ->
           {:error, "Cleanup failed: #{inspect(reason)}"}
       end
     else
@@ -462,9 +469,9 @@ defmodule AIAD.HealerUnified do
 
   @spec scan_validation_issues(String.t()) :: [issue()]
   defp scan_validation_issues(base_path) do
-    agents = scan_entity_validation(base_path, "agents", "*.agent.md", :agent, @required_agent_fields)
-    commands = scan_entity_validation(base_path, "commands", "*.cmd.md", :command, @required_command_fields)
-    pipelines = scan_entity_validation(base_path, "pipelines", "*.pipe.md", :pipeline, @required_pipeline_fields)
+    agents = scan_entity_validation(base_path, "agents", "*.agent.md", :agent, required_agent_fields())
+    commands = scan_entity_validation(base_path, "commands", "*.cmd.md", :command, required_command_fields())
+    pipelines = scan_entity_validation(base_path, "pipelines", "*.pipe.md", :pipeline, required_pipeline_fields())
 
     agents ++ commands ++ pipelines
   end

@@ -18,7 +18,7 @@ Specialized coordinator for intelligence report generation, export, and dissemin
 agent-spec:
   id: "intelligence-export-coordinator"
   version: "2.0.0"
-  tier: "tactical"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

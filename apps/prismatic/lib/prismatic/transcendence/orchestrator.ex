@@ -329,7 +329,7 @@ defmodule Prismatic.Transcendence.Orchestrator do
   defp execute_transcendence_phase(:transcendence_execution, context) do
     Logger.debug("[Orchestrator] Phase 5: Transcendence Execution")
 
-    # Execute transcendence with coordinated monitoring
+    # Execute transcendence with coordinated monitoring via MetaEvolutionSafetyBridge
     execute_coordinated_transcendence(context)
   end
 
@@ -374,6 +374,121 @@ defmodule Prismatic.Transcendence.Orchestrator do
           orchestration_id: context.orchestration_id
         }
     end
+  end
+
+  # ============================================================================
+  # Private Implementation - Coordinated Transcendence Execution
+  # ============================================================================
+
+  defp execute_coordinated_transcendence(context) do
+    Logger.info("[Orchestrator] Executing coordinated transcendence with MetaEvolutionSafetyBridge")
+
+    # Initialize MetaEvolutionSafetyBridge if not already active
+    case ensure_safety_bridge_active() do
+      {:ok, _bridge_pid} ->
+        # Execute safe meta-evolution through the bridge
+        evolution_parameters = extract_evolution_parameters(context)
+
+        safety_opts = [
+          safety_requirements: [:quality_floor, :emergence_containment, :emergency_rollback, :integrity_preservation],
+          emergency_protocols: [:immediate_rollback, :safety_override],
+          monitoring_frequency: 100  # 100ms safety checks
+        ]
+
+        case Prismatic.Transcendence.MetaEvolutionSafetyBridge.safe_meta_evolution(
+          evolution_parameters,
+          safety_opts
+        ) do
+          {:ok, bridge_result} ->
+            Logger.info("[Orchestrator] Safe meta-evolution completed successfully")
+
+            # Transform bridge result to orchestrator format
+            transcendence_result = transform_bridge_result(bridge_result, context)
+            {:ok, transcendence_result}
+
+          {:error, reason} ->
+            Logger.error("[Orchestrator] Safe meta-evolution failed: #{inspect(reason)}")
+
+            # Execute coordinated failure response
+            execute_coordinated_failure_response(reason, context)
+            {:error, {:transcendence_execution_failed, reason}}
+        end
+
+      {:error, reason} ->
+        Logger.error("[Orchestrator] Failed to initialize safety bridge: #{inspect(reason)}")
+        {:error, {:safety_bridge_failed, reason}}
+    end
+  end
+
+  defp ensure_safety_bridge_active do
+    case Process.whereis(Prismatic.Transcendence.MetaEvolutionSafetyBridge) do
+      nil ->
+        Logger.info("[Orchestrator] Initializing MetaEvolutionSafetyBridge")
+        Prismatic.Transcendence.MetaEvolutionSafetyBridge.initialize([
+          integration_mode: :active_coordination,
+          safety_requirements: [:quality_floor, :emergence_containment, :emergency_rollback, :integrity_preservation]
+        ])
+
+      pid when is_pid(pid) ->
+        {:ok, pid}
+    end
+  end
+
+  defp extract_evolution_parameters(context) do
+    # Extract evolution parameters from context
+    base_parameters = Map.get(context, :parameters, %{})
+
+    # Add orchestration context
+    Map.merge(base_parameters, %{
+      orchestration_id: context.orchestration_id,
+      safety_integration: true,
+      orchestrator_monitoring: true,
+      meta_generations: Map.get(base_parameters, :meta_generations, 5),
+      quality_threshold: 100.0
+    })
+  end
+
+  defp transform_bridge_result(bridge_result, context) do
+    %{
+      execution_type: :coordinated_transcendence,
+      orchestration_id: context.orchestration_id,
+      evolution_result: bridge_result.evolution_result,
+      safety_compliance: bridge_result.safety_compliance,
+      integration_metrics: bridge_result.integration_metrics,
+      quality_preserved: bridge_result.quality_preserved,
+      transcendence_score: bridge_result.transcendence_score,
+      safety_interventions: bridge_result.safety_interventions,
+      coordination_overhead: calculate_coordination_overhead(bridge_result.integration_metrics)
+    }
+  end
+
+  defp execute_coordinated_failure_response(reason, context) do
+    Logger.warning("[Orchestrator] Executing coordinated failure response")
+
+    # Notify safety coordinator of failure
+    case get_safety_coordinator() do
+      {:ok, safety_pid} ->
+        GenServer.cast(safety_pid, {:transcendence_failure, reason, context})
+      {:error, _} ->
+        Logger.warning("[Orchestrator] Safety coordinator not available for failure notification")
+    end
+
+    # Emit failure telemetry
+    :telemetry.execute(
+      [:prismatic, :transcendence, :coordinated_failure],
+      %{timestamp: System.monotonic_time()},
+      %{reason: reason, orchestration_id: context.orchestration_id}
+    )
+  end
+
+  defp calculate_coordination_overhead(integration_metrics) do
+    # Calculate percentage overhead introduced by orchestration
+    integration_overhead = Map.get(integration_metrics, :integration_overhead_pct, 0)
+
+    # Add small orchestration overhead (typically < 1%)
+    orchestration_overhead = 0.5
+
+    integration_overhead + orchestration_overhead
   end
 
   # ============================================================================
@@ -511,9 +626,6 @@ defmodule Prismatic.Transcendence.Orchestrator do
     }
   end
 
-  defp execute_coordinated_transcendence(_context) do
-    {:ok, %{execution: :completed}}
-  end
 
   defp start_real_time_coordination_monitoring(_context) do
     :ok
