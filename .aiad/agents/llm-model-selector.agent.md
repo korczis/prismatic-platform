@@ -7,6 +7,7 @@ agent-spec:
   id: llm-model-selector
   name: LLM Model Selector
   version: 1.0.0
+  tier: operational
   description: Intelligent model selection based on task complexity and requirements
   category: llm
   authority: tactical

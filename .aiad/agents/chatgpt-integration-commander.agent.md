@@ -13,6 +13,7 @@ agent-spec:
   id: chatgpt-integration-commander
   name: chatgpt-integration-commander
   version: "1.0.0"
+  tier: tactical
   type: strategic-command
   domain: ai-platform-integration
   authority: strategic-command

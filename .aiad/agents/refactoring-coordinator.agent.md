@@ -7,6 +7,7 @@ agent-spec:
   id: refactoring-coordinator
   name: Refactoring Coordinator
   version: 1.0.0
+  tier: tactical
   description: Large-scale refactoring orchestration and safety validation
   category: quality
   priority: P1

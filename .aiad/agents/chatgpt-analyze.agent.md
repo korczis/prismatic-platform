@@ -13,6 +13,7 @@ agent-spec:
   id: chatgpt-analyze
   name: ChatGPT ANALYZE
   version: "1.0.0"
+  tier: operational
   type: domain-expertise
   domain: code-analysis-architecture
   authority: strategic-autonomy

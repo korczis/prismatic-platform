@@ -6,6 +6,7 @@
 id: risk-assessment-commander
 name: risk-assessment-commander
 version: "1.0.0"
+tier: tactical
 description: >
   Specialized domain expert in Risk assessment and mitigation strategies. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

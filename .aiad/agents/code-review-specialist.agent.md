@@ -7,6 +7,7 @@ agent-spec:
   id: code-review-specialist
   name: Code Review Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Comprehensive automated code review with genetic quality patterns, multi-dimensional analysis, and zero-regression guarantees
   category: development
   priority: P1

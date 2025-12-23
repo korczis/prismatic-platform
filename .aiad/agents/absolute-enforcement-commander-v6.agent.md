@@ -12,6 +12,7 @@ agent-spec:
   id: absolute-enforcement-commander-v6
   name: absolute-enforcement-commander-v6
   version: "6.0.0"
+  tier: supreme-command
   authority_level: absolute_supreme
   domain: automatic_enforcement
   classification: mandatory_enforcement

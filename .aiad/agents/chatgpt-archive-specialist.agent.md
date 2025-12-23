@@ -13,6 +13,7 @@ agent-spec:
   id: chatgpt-archive-specialist
   name: chatgpt-archive-specialist
   version: "1.0.0"
+  tier: domain-expertise
   type: domain-expertise
   domain: ai-archive-management
   authority: tactical-autonomy

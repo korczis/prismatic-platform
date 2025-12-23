@@ -7,6 +7,7 @@ agent-spec:
   id: api-gateway-specialist
   name: API Gateway Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Gateway and facade patterns for API management
   category: integration
   priority: P1

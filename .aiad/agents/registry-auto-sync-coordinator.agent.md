@@ -4,6 +4,7 @@
 id: "registry-auto-sync-coordinator"
 name: "Registry Auto-Sync Coordinator"
 version: "1.0.0"
+tier: tactical
 category: "ecosystem_management"
 classification: "autonomous_enforcement"
 authority: "supreme_registry_management"

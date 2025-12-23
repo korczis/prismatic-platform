@@ -20,6 +20,7 @@ Evolutionary epistemological organism responsible for implementing the Prismatic
 agent-spec:
   id: "neuroevolution-coordinator"
   version: "1.0.0"
+  tier: strategic-command
   name: "Neuroevolution Coordinator"
   type: "evolutionary_organism"
 
@@ -224,6 +225,7 @@ agent-spec:
     source: "doctrine_integration"
     created_by: "archer_supreme_neuroevolution_mission"
     doctrine_version: "1.0.0"
+    tier: strategic-command
     biological_compliance: "100%"
 ```
 

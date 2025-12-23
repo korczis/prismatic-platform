@@ -18,6 +18,7 @@ Specialized agent for case study creation and presales project coordination. Sup
 agent-spec:
   id: "presales-coordinator"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

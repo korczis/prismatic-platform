@@ -180,6 +180,7 @@ cost_structure:
 agent-spec:
   id: pricing-strategist
   version: 1.0.0
+  tier: domain-expertise
   classification: domain-specialist
   authority: tactical-execution
   domain: pricing-strategy

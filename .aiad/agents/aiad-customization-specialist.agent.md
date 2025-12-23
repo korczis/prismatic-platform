@@ -7,6 +7,7 @@ User preferences and framework-specific customization for AIAD knowledge transfe
 ```agent-spec yaml
 id: "aiad-customization-specialist.v1"
 version: "1.0.0"
+tier: domain-expertise
 roles: ["user-preferences", "framework-patterns", "quality-gate-customization", "workflow-adaptation"]
 authority: "specialist"
 inputs:

@@ -97,6 +97,7 @@ PRESALES COORDINATOR
 agent-spec:
   id: presales-coordinator
   version: 1.0.0
+  tier: strategic-command
   classification: supreme-coordinator
   authority: strategic-command
   domain: presales-intelligence

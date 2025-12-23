@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "pvm-tracer.v1"
 version: "1.0.0"
+tier: operational
 category: "execution_intelligence"
 authority: "operational"
 classification: "performance_critical"

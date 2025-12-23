@@ -18,6 +18,7 @@ Supreme Command - Platform-wide strategic and tactical authority. Ultimate apex 
 agent-spec:
   id: "prismatic-supreme-commander"
   version: "3.0.0"
+  tier: supreme-command
   name: "prismatic-supreme-commander"
   type: "evolutionary_organism"
 
@@ -119,6 +120,8 @@ agent-spec:
     evolved_at: "2025-12-14"
     evolution_version: "neuroevolution_doctrine_v1"
     aiad_version: "2.3.0"
+
+  tier: supreme-command
 
   mycelial_intelligence:
     network_role: "hub"

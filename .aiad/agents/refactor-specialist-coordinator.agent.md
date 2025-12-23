@@ -21,6 +21,7 @@ agent-spec:
     - "unknown"
     - "refactor-coordinator"
   version: "2.0.0"
+  tier: tactical
   name: "Refactor Specialist Coordinator"
   type: "development_specialist"
   description: "Specialized coordinator for code refactoring and architectural improvement"

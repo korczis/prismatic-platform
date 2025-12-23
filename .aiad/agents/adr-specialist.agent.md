@@ -18,6 +18,7 @@ Architecture Decision Records (ADR) governance specialist responsible for creati
 agent-spec:
   id: "adr-specialist"
   version: "1.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

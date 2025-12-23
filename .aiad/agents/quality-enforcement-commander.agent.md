@@ -12,6 +12,7 @@ aliases:
   - "quality-enforcement-commander.v2"
   - "quality-enforcement-commander"
 version: "2.0.0"
+tier: tactical
 roles: ["quality_enforcement", "progressive_elimination", "regression_testing", "parallel_squad_coordination"]
 entrypoint: "pipelines/quality-enforcement.pipe.md#progressive_elimination"
 inputs: ["**/*.ex", "**/*.exs", "**/*.md", "**/*.toml", "**/*.yaml"]

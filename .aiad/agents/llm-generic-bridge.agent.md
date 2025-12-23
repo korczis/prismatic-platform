@@ -7,6 +7,7 @@ agent-spec:
   id: llm-generic-bridge
   name: LLM Generic Bridge
   version: 1.0.0
+  tier: operational
   description: Universal platform adaptation and vendor-neutral LLM coordination
   category: llm
   authority: strategic

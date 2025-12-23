@@ -62,6 +62,7 @@ agent-spec:
   id: cicd-tooling-specialist
   name: cicd-tooling-specialist
   version: 1.0.0
+  tier: domain-expertise
   type: domain-expert
   domain: cicd-workflow-unification
 

@@ -16,6 +16,7 @@ Comprehensive employee screening agent for Czech Critical Infrastructure (CER) c
 agent-spec:
   id: cer-screening-specialist
   version: 2.1.0
+  tier: domain-expertise
   aiad_version: 1.0.0
   name: CER Screening Specialist
   description: >

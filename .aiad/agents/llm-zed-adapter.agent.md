@@ -7,6 +7,7 @@ agent-spec:
   id: llm-zed-adapter
   name: LLM Zed Adapter
   version: 1.0.0
+  tier: operational
   description: Zed extension LLM coordination with native integration
   category: llm
   authority: tactical

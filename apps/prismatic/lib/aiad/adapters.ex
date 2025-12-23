@@ -140,6 +140,8 @@ defmodule AIAD.Adapters.Claude do
 
   @behaviour AIAD.Adapters
 
+  @spec export(context :: map(), plan :: map(), opts :: keyword()) ::
+          {:ok, String.t()} | {:error, term()}
   @impl true
   def export(context, plan, _opts \\ []) do
     load_order_json =
@@ -169,12 +171,15 @@ defmodule AIAD.Adapters.Claude do
     end
   end
 
+  @spec export_dir() :: String.t()
   @impl true
   def export_dir, do: ".claude"
 
+  @spec export_filename() :: String.t()
   @impl true
   def export_filename, do: "aiad-index.json"
 
+  @spec format_version() :: String.t()
   @impl true
   def format_version, do: "1.0.0"
 

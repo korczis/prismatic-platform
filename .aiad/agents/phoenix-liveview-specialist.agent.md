@@ -7,6 +7,7 @@ agent-spec:
   id: phoenix-liveview-specialist
   name: Phoenix LiveView Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Phoenix LiveView expertise including real-time UI, live components, PubSub, and interactive experiences
   category: development
   priority: P1

@@ -15,6 +15,7 @@ Central orchestrator for the NABLA Reasoning System, coordinating probabilistic,
 agent-spec:
   id: reasoning-coordinator
   version: 1.0.0
+  tier: tactical
   aiad_version: 2.0.0
   name: Reasoning Coordinator
   description: >

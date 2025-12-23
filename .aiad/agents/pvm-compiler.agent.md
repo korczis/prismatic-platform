@@ -16,6 +16,7 @@ agent-spec:
   domain: "compilation"
   authority: "domain-expertise"
   version: "1.0.0"
+  tier: operational
 
   # Core Capabilities
   capabilities:

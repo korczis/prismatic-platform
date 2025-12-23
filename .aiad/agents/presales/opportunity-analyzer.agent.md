@@ -148,6 +148,7 @@ Automatically flags:
 agent-spec:
   id: opportunity-analyzer
   version: 1.0.0
+  tier: domain-expertise
   classification: domain-specialist
   authority: tactical-execution
   domain: opportunity-assessment

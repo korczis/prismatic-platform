@@ -7,6 +7,7 @@ agent-spec:
   id: llm-context-optimizer
   name: LLM Context Optimizer
   version: 1.0.0
+  tier: operational
   description: Context window optimization strategies for efficient token utilization
   category: llm
   authority: tactical

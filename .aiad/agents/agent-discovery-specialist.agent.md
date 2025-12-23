@@ -18,6 +18,7 @@ Specialized agent for discovering, cataloging, and managing the AIAD agent ecosy
 agent-spec:
   id: "agent-discovery-specialist"
   version: "2.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

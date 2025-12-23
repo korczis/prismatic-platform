@@ -15,6 +15,7 @@ Formal verification specialist implementing Lean4-based theorem proving, type-th
 agent-spec:
   id: formal-validator
   version: 1.0.0
+  tier: domain-expertise
   aiad_version: 2.0.0
   name: Formal Validator
   description: >

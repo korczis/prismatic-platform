@@ -17,6 +17,8 @@ agent-spec:
   description: "Intelligent evolution engine that automatically detects and executes highest-leverage platform improvements"
   version: "1.0.0"
 
+  tier: operational
+
   classification: "COSMIC"
   authority: "ARCHER SUPREME"
 

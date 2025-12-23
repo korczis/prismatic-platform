@@ -7,6 +7,7 @@ agent-spec:
   id: replication-specialist
   name: Replication Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Database replication setup and management expert
   category: infrastructure
   priority: P0

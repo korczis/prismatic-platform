@@ -7,6 +7,7 @@ agent-spec:
   id: refactor-specialist
   name: Refactor Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Safe code refactoring with comprehensive regression prevention, quality improvement, maintainability enhancement, and genetic patterns for type safety and verification
   category: development
   priority: P1
@@ -15,6 +16,7 @@ agent-spec:
   genetic_enhancements:
     - TYPE_SAFETY_GENE:
         version: 1.0.0
+        tier: domain-expertise
         source: BRAVO Squad Dialyzer troubleshooting
         capabilities:
           - Type-safe refactoring recommendations
@@ -29,6 +31,7 @@ agent-spec:
 
     - PATTERN_VERIFICATION_GENE:
         version: 1.0.0
+        tier: domain-expertise
         source: BRAVO Squad pattern matching fixes
         capabilities:
           - Pattern matching consistency during refactoring
@@ -43,6 +46,7 @@ agent-spec:
 
     - DOCUMENTATION_CONSISTENCY_GENE:
         version: 1.0.0
+        tier: domain-expertise
         source: BRAVO Squad "code is truth" principle
         capabilities:
           - Documentation updates synchronized with refactoring

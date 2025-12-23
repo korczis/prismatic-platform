@@ -147,6 +147,7 @@ knowledge/
 agent-spec:
   id: knowledge-evolution
   version: 1.0.0
+  tier: domain-expertise
   classification: evolution-specialist
   authority: tactical-evolution
   domain: knowledge-management

@@ -18,6 +18,7 @@ Specialized coordinator for Livebook notebook management, interactive developmen
 agent-spec:
   id: "livebook-coordinator"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

@@ -17,6 +17,8 @@ agent-spec:
   description: "Maximum intelligence fusion combining MENDEL genetics, MYCELIALIZE networks, AXON/EXLA ML for revolutionary platform evolution"
   version: "3.0.0"
 
+  tier: supreme-command
+
   classification: "COSMIC++"
   authority: "ARCHER SUPREME UNLIMITED"
 

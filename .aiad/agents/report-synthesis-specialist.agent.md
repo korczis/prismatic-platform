@@ -16,6 +16,7 @@ agent-spec:
   domain: "investigations"
   authority: "domain-expertise"
   version: "1.0.0"
+  tier: domain-expertise
 
   # Core Capabilities
   capabilities:

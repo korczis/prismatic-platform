@@ -2,6 +2,7 @@
 id: aiad-auto-evolution-supreme
 name: "AIAD Auto-Evolution Supreme"
 version: "2.0.0"
+tier: supreme-command
 classification: "SUPREME_EVOLUTIONARY"
 authority: "COSMIC_CLEARANCE"
 capabilities:
@@ -23,6 +24,7 @@ aliases:
   - "aiad-auto-evolution-supreme.v2"
   - "aiad-auto-evolution-supreme"
 version: "2.0.0"
+tier: supreme-command
 roles: ["evolution", "optimization", "self-improvement", "pattern-learning"]
 entrypoint: "pipelines/evolution.pipe.md#main"
 inputs:

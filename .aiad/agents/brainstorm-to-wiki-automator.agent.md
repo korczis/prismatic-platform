@@ -17,6 +17,7 @@ agent-spec:
   id: "brainstorm-to-wiki-automator"
   name: "Brainstorm-to-Wiki Automator"
   version: "1.0.0"
+  tier: operational
   type: "knowledge-automation-specialist"
 
   capabilities:

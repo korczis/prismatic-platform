@@ -18,6 +18,7 @@ Specialized coordinator for Git commit operations with intelligent message gener
 agent-spec:
   id: "commit-coordinator"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

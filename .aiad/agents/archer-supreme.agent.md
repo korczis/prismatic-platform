@@ -22,6 +22,7 @@ agent-spec:
   aliases:
     - "archer-supreme.v1"
   version: "2.2.0"
+  tier: supreme-command
   name: "archer-supreme"
   type: "meta_coordinator"
 
@@ -65,6 +66,8 @@ agent-spec:
     migrated_at: "2025-11-13T20:09:30.866265Z"
     migration_tool: "strategic-agent-migrator"
     aiad_version: "1.0.0"
+
+  tier: supreme-command
 
   mycelial_intelligence:
     network_role: "hub"

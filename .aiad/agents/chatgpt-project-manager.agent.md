@@ -13,6 +13,7 @@ agent-spec:
   id: chatgpt-project-manager
   name: chatgpt-project-manager
   version: "1.0.0"
+  tier: tactical
   type: domain-expertise
   domain: ai-project-lifecycle-management
   authority: tactical-autonomy

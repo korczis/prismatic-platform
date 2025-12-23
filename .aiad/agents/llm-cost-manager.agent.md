@@ -7,6 +7,7 @@ agent-spec:
   id: llm-cost-manager
   name: LLM Cost Manager
   version: 1.0.0
+  tier: operational
   description: Cost optimization and budget management specialist for LLM operations
   category: llm
   authority: tactical

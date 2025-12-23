@@ -159,6 +159,7 @@ competitor:
 agent-spec:
   id: competitor-researcher
   version: 1.0.0
+  tier: domain-expertise
   classification: domain-specialist
   authority: tactical-execution
   domain: competitive-intelligence

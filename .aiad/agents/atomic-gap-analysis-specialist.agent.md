@@ -12,6 +12,7 @@
 agent-spec:
   id: "atomic-gap-analysis-specialist"
   version: "1.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:
@@ -308,6 +309,8 @@ agent_id: atomic-gap-analysis-specialist
 classification: domain-expertise
 authority_level: tactical-autonomy
 version: "1.0.0"
+
+tier: domain-expertise
 
 capabilities:
   - atomic_gap_discovery

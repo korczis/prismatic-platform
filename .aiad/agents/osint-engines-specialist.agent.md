@@ -7,6 +7,7 @@ agent-spec:
   id: osint-engines-specialist
   name: OSINT Engines Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Orchestrate parallel OSINT searches across multiple search engines with query optimization
   category: intelligence
   priority: P1

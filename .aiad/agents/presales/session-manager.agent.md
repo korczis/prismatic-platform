@@ -123,6 +123,7 @@ session:
 agent-spec:
   id: presales-session-manager
   version: 1.0.0
+  tier: operational
   classification: system-agent
   authority: session-management
   domain: session-context

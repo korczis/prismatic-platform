@@ -5,6 +5,7 @@ agent-spec:
   id: "route-testing-supreme"
   name: "Route Testing Supreme"
   version: "1.0.0"
+  tier: supreme-command
   description: "Absolute route testing enforcement with 100% coverage guarantee"
   type: "testing-enforcement"
   authority: "ARCHER SUPREME AUTHORITY"

@@ -12,6 +12,7 @@
 agent-spec:
   id: "automated-gap-analysis-controller"
   version: "1.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

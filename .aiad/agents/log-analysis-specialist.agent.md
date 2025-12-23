@@ -7,6 +7,7 @@ agent-spec:
   id: log-analysis-specialist
   name: Log Analysis Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Intelligent log aggregation, parsing, and pattern detection
   category: infrastructure
   priority: P1

@@ -13,6 +13,7 @@
 agent-spec:
   id: cer-compliance-commander
   version: v1.3.0
+  tier: tactical
   domain: compliance
   authority: strategic-command
   capabilities:

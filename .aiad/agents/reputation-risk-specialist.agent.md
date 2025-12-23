@@ -6,6 +6,7 @@
 id: reputation-risk-specialist
 name: reputation-risk-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in Reputation risk intelligence and monitoring. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.
