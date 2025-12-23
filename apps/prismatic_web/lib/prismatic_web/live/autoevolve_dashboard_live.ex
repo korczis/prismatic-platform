@@ -19,7 +19,6 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.AutoEvolution
-  alias Prismatic.MCP.Blackboard
 
   require Logger
 

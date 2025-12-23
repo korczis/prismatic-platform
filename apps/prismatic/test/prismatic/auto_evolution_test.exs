@@ -331,8 +331,9 @@ defmodule Prismatic.AutoEvolutionTest do
       assert is_list(scopes)
       assert :all in scopes
       assert :agents in scopes
-      assert :commands in scopes
-      assert :workflows in scopes
+      assert :patterns in scopes
+      assert :quality in scopes
+      assert :network in scopes
     end
   end
 
