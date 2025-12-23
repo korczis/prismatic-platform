@@ -12,6 +12,7 @@
 agent-spec:
   id: osint-legal-economic-risk-specialist
   version: v1.0.0
+  tier: domain-expertise
   domain: osint
   authority: domain-expertise
   capabilities:

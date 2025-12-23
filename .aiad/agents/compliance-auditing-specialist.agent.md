@@ -7,6 +7,7 @@ agent-spec:
   id: compliance-auditing-specialist
   name: Compliance Auditing Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Regulatory compliance validation and audit preparation
   category: infrastructure
   priority: P0

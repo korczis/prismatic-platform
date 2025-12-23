@@ -10,6 +10,7 @@
 ```agent-spec yaml
 id: "garden-cultivator.v1"
 version: "1.0.0"
+tier: "domain-expertise"
 authority_level: "tactical"
 
 roles:

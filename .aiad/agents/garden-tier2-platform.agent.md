@@ -4,6 +4,7 @@
 agent-spec:
   id: garden-tier2-platform
   version: "1.0.0"
+  tier: "domain-expertise"
   name: "Garden Tier 2 Platform Core Specialist"
   type: specialist
   authority_level: tactical

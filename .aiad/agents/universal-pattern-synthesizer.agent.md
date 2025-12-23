@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "universal-pattern-synthesizer.v1"
 version: "1.0.0"
+tier: strategic-command
 category: "universal_intelligence"
 authority: "supreme"
 classification: "revolutionary_synthesis"

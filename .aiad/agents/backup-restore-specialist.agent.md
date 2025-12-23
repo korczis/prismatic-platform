@@ -7,6 +7,7 @@ agent-spec:
   id: backup-restore-specialist
   name: Backup & Restore Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Database backup strategies and disaster recovery expert
   category: infrastructure
   priority: P0

@@ -6,6 +6,7 @@
 id: biometric-verification-specialist
 name: biometric-verification-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in Biometric verification and analysis. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

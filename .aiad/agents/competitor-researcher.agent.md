@@ -18,6 +18,7 @@ Specialized agent for competitive intelligence gathering and analysis. Supports 
 agent-spec:
   id: "competitor-researcher"
   version: "2.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

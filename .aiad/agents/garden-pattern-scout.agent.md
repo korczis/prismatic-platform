@@ -10,6 +10,7 @@
 ```agent-spec yaml
 id: "garden-pattern-scout.v1"
 version: "1.0.0"
+tier: "domain-expertise"
 authority_level: "tactical"
 
 roles:

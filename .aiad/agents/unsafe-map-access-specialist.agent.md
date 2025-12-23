@@ -15,6 +15,7 @@ agent-spec:
   id: "unsafe-map-access-specialist"
   name: "UnsafeMapAccess Specialist"
   version: "2.0.0"
+  tier: domain-expertise
   classification: "tactical-specialist"
   domain: "quality-debt-elimination"
   authority: "domain-expertise"

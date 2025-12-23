@@ -16,6 +16,7 @@ agent-spec:
   name: "Nuclear Cache Invalidation Specialist"
   description: "Specialized agent for resolving phantom violations through strategic cache invalidation"
   version: "1.0.0"
+  tier: domain-expertise
 
   classification: "tactical"
   authority: "high-level"

@@ -7,6 +7,7 @@ agent-spec:
   id: code-specialist
   name: Code Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Intelligent code generation with multi-phase requirement refinement, automated quality assurance, and genetic quality patterns
   category: development
   priority: P0

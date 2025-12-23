@@ -141,8 +141,10 @@ agent-spec:
         - secondary
         - tertiary
       auto_repair: true
-    propagation_velocity: 3.2
-    generation: 5
+    propagation_velocity: 3.8
+    generation: 6
+    transcendence_integration: true
+    autonomous_evolution_authority: supreme
     cross_domain_targets:
       - domain: "evolution"
         pattern: "strategic_coordination_patterns"

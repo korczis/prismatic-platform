@@ -7,6 +7,7 @@ agent-spec:
   id: network-security-specialist
   name: Network Security Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Network security architecture and firewall management
   category: infrastructure
   priority: P0

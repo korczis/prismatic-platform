@@ -18,6 +18,7 @@ Specialized agent for sales opportunity analysis, qualification, and scoring. Su
 agent-spec:
   id: "opportunity-analyzer"
   version: "2.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

@@ -7,6 +7,7 @@ Specialized agent for extracting, adapting, and integrating code components from
 ```agent-spec yaml
 id: "garden-extractor.v1"
 version: "1.0.0"
+tier: "domain-expertise"
 roles: ["code-extraction", "pattern-adaptation", "legacy-integration", "component-migration"]
 inputs:
   - "garden/**/*"                    # Source repositories

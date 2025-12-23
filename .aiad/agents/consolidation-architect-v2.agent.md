@@ -7,6 +7,7 @@ agent-spec:
   id: consolidation-architect-v2
   name: Consolidation Architect V2
   version: 3.0.0
+  tier: domain-expertise
   description: Elite consolidation with proven 9.4x efficiency through living evolution methodology, parallel squad coordination, and systematic automation
   category: consolidation
   priority: P0

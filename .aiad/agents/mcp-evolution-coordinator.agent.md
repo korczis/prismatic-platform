@@ -32,8 +32,9 @@ agent-spec:
       - "50-75% development velocity improvement"
     mycelial_propagation: true
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 2.8
+  generation: 6
+  propagation_velocity: 3.5
+  transcendence_integration: true
   network_role: propagator
   cross_domain_targets:
     - domain: integration

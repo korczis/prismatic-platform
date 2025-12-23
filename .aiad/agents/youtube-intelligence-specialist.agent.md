@@ -6,6 +6,7 @@
 id: youtube-intelligence-specialist
 name: youtube-intelligence-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in YouTube video platform intelligence analysis. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

@@ -9,6 +9,7 @@
 id: aiad-backup-manager
 name: aiad-backup-manager
 version: "1.0.0"
+tier: operational
 domain: infrastructure
 tags: [backup, safety, rollback, recovery]
 dependencies: []

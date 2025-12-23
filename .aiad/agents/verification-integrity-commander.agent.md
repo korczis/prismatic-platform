@@ -206,6 +206,7 @@ agent-spec:
   id: verification-integrity-commander
   name: Verification Integrity Commander
   version: "1.0.0"
+  tier: tactical
   domain: quality-assurance
   type: commander
   authority: supreme

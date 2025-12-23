@@ -7,6 +7,7 @@ Prismatic reference removal and intelligent adaptation for AIAD knowledge transf
 ```agent-spec yaml
 id: "aiad-adaptation-engine.v1"
 version: "1.0.0"
+tier: operational
 roles: ["reference-removal", "template-adaptation", "example-transformation", "quality-validation"]
 authority: "specialist"
 inputs:

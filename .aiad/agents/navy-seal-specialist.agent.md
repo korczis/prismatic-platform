@@ -7,6 +7,7 @@ agent-spec:
   id: navy-seal-specialist
   name: Navy SEAL Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Specialized deep/dark web intelligence operations with advanced Tor and hidden service navigation
   category: intelligence
   priority: P0

@@ -16,6 +16,7 @@ agent-spec:
   domain: "health-monitoring"
   authority: "domain-specialist"
   version: "1.0.0"
+  tier: operational
 
   # Core Capabilities
   capabilities:

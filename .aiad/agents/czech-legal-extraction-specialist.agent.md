@@ -12,6 +12,7 @@
 agent-spec:
   id: czech-legal-extraction-specialist
   version: 1.0.0
+  tier: domain-expertise
   authority: domain-expertise
   domains:
     - czech-legal

@@ -7,6 +7,7 @@ agent-spec:
   id: commit-orchestrator
   name: "commit-orchestrator"
   version: "1.0.0"
+  tier: tactical
   category: "development"
   authority: "tactical"
   classification: "AIAD_ENHANCED"

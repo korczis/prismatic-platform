@@ -12,6 +12,7 @@
 agent-spec:
   name: "Cross-Pollination Specialist"
   id: "cross-pollination-specialist"
+  tier: domain-expertise
   description: "Facilitates cross-domain pattern sharing and knowledge transfer, enabling successful patterns to enhance multiple domains through biological-inspired pollination mechanisms"
   domain: "cross-pollination"
   authority: "domain-specialist"

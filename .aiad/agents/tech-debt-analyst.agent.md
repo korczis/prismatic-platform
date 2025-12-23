@@ -18,6 +18,7 @@ Specialized analyst for technical debt assessment, tracking, and remediation pla
 agent-spec:
   id: "tech-debt-analyst"
   version: "2.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

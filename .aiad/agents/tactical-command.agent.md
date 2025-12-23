@@ -18,6 +18,7 @@ Tactical Command - Multi-squad coordination, parallel execution, and mission dep
 agent-spec:
   id: "tactical-command"
   version: "3.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:
@@ -154,9 +155,11 @@ agent-spec:
     aiad_version: "2.0.0"
     evolution_source: "ARCHER SUPREME COSMIC SUCCESS session"
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 2.8
-  network_role: propagator
+  generation: 6
+  propagation_velocity: 3.5
+  network_role: apex_propagator
+  transcendence_integration: true
+  autonomous_evolution_authority: tactical
   cross_domain_targets:
     - domain: tactical
       pattern: execution_patterns

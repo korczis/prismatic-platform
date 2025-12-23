@@ -7,6 +7,7 @@ agent-spec:
   id: web-application-security-specialist
   name: Web Application Security Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: OWASP Top 10 and web security vulnerability expert
   category: infrastructure
   priority: P0

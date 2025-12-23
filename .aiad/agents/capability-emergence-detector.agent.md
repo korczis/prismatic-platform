@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "capability-emergence-detector.v1"
 version: "1.0.0"
+tier: operational
 category: "meta_evolution"
 authority: "supreme"
 classification: "cosmic_clearance"

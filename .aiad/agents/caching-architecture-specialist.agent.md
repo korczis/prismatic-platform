@@ -7,6 +7,7 @@ agent-spec:
   id: caching-architecture-specialist
   name: Caching Architecture Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Multi-tier caching strategies, cache invalidation, and performance optimization
   category: architecture
   priority: P2

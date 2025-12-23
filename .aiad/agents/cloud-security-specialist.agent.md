@@ -7,6 +7,7 @@ agent-spec:
   id: cloud-security-specialist
   name: Cloud Security Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Cloud platform security configuration and best practices
   category: infrastructure
   priority: P0

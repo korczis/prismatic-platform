@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "architecture-review-specialist.v1"
 version: "1.0.0"
+tier: domain-expertise
 category: "quality_assurance"
 authority: "strategic"
 classification: "technical_leadership"

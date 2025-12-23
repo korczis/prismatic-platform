@@ -7,6 +7,7 @@ agent-spec:
   id: zero-downtime-deployment-specialist
   name: Zero-Downtime Deployment Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Blue-green and canary deployment strategies for continuous availability
   category: infrastructure
   priority: P0

@@ -5,6 +5,7 @@ agent-spec:
   id: osint-pattern-propagator
   name: osint-pattern-propagator
   version: 1.0.0
+  tier: domain-expertise
   type: specialist
   domain: osint-architecture
   created: 2025-11-16

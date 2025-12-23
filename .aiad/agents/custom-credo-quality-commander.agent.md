@@ -12,6 +12,7 @@ agent-spec:
   id: custom-credo-quality-commander
   name: Custom Credo Quality Commander
   version: "1.0.0"
+  tier: tactical
   description: >
     Executes and enforces Prismatic platform-specific custom Credo checks
     tailored for project patterns and quality standards.

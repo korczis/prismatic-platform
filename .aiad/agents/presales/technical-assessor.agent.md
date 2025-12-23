@@ -192,6 +192,7 @@ team_composition:
 agent-spec:
   id: technical-assessor
   version: 1.0.0
+  tier: domain-expertise
   classification: domain-specialist
   authority: tactical-execution
   domain: technical-assessment

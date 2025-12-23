@@ -7,6 +7,7 @@ Performs deep analysis of external projects to detect language, framework, struc
 ```agent-spec yaml
 id: "aiad-project-analyzer.v1"
 version: "1.0.0"
+tier: operational
 roles: ["project-analysis", "language-detection", "framework-detection", "capability-assessment"]
 inputs:
   - "target_project/**/*"           # All project files for analysis

@@ -7,6 +7,7 @@ agent-spec:
   id: ui-flowbite-specialist
   name: UI Flowbite Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: UI/UX enhancement using Flowbite components and TailwindCSS with strict design system adherence
   category: development
   priority: P1

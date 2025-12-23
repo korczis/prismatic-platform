@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "billing-integration-specialist.v1"
 version: "1.0.0"
+tier: domain-expertise
 category: "business_intelligence"
 authority: "strategic"
 classification: "business_critical"

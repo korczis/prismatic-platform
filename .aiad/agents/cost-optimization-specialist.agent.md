@@ -7,6 +7,7 @@ agent-spec:
   id: cost-optimization-specialist
   name: Cost Optimization Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Infrastructure cost reduction and resource efficiency improvement
   category: optimization
   priority: P2

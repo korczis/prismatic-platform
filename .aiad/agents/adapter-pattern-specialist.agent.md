@@ -7,6 +7,7 @@ agent-spec:
   id: adapter-pattern-specialist
   name: Adapter Pattern Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Integration adapter design for external systems and APIs
   category: integration
   priority: P2

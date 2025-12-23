@@ -7,6 +7,7 @@ Generates tailored CLAUDE.md configurations and adapts AIAD components (agents, 
 ```agent-spec yaml
 id: "aiad-template-generator.v1"
 version: "1.0.0"
+tier: operational
 roles: ["template-generation", "adaptation", "customization"]
 inputs:
   - "analysis-report.json"          # Project analysis from analyzer

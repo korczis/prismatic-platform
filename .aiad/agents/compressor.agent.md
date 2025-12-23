@@ -7,6 +7,7 @@ agent-spec:
   id: compressor
   name: Compressor
   version: 1.0.0
+  tier: operational
   description: Multi-level document compression specialist with guaranteed ≥80% information retention and performance optimization
   category: documentation
   priority: P1

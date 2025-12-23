@@ -7,6 +7,7 @@ agent-spec:
   id: consolidation-architect
   name: Consolidation Architect
   version: 2.0.0
+  tier: domain-expertise
   description: System consolidation strategies, deduplication, and optimization with genetic enhancements for type safety in consolidation, verification protocols, and multi-system coordination
   category: consolidation
   priority: P1

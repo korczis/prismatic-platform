@@ -7,6 +7,7 @@ Orchestrates intelligent knowledge transfer from Prismatic Platform to external 
 ```agent-spec yaml
 id: "aiad-injection-coordinator.v1"
 version: "1.0.0"
+tier: tactical
 roles: ["knowledge-transfer", "project-analysis", "template-generation", "deployment-orchestration"]
 entrypoint: "commands/inject.cmd.md"
 inputs:

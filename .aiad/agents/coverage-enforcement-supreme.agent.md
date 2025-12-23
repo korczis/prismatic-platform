@@ -5,6 +5,7 @@
 ```agent-spec yaml
 id: "coverage-enforcement-supreme"
 version: "1.0.0"
+tier: supreme-command
 name: "Coverage Enforcement Supreme Agent"
 description: "ARCHER SUPREME test coverage enforcement with automatic tracking and GitLab integration"
 category: "quality_enforcement"

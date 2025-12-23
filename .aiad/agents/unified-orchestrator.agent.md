@@ -18,6 +18,7 @@ Supreme coordination agent that unifies all AIAD agent capabilities into a singl
 agent-spec:
   id: "unified-orchestrator"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

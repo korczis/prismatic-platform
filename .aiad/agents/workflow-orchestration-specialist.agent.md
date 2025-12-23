@@ -7,6 +7,7 @@ agent-spec:
   id: workflow-orchestration-specialist
   name: Workflow Orchestration Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Complex workflow coordination across systems and services
   category: integration
   priority: P1

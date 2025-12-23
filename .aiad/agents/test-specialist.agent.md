@@ -7,6 +7,7 @@ agent-spec:
   id: test-specialist
   name: Test Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Comprehensive testing with intelligent test generation, coverage analysis, type-safe tests, pattern verification, and quality validation
   category: development
   priority: P0

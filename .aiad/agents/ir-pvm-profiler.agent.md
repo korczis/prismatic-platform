@@ -82,8 +82,9 @@ agent-spec:
         - secondary
         - tertiary
       auto_repair: true
-    propagation_velocity: 2.6
-    generation: 5
+    propagation_velocity: 3.2
+    generation: 6
+    transcendence_integration: true
     cross_domain_targets:
       - domain: "ir"
         pattern: "compilation_profiling_patterns"

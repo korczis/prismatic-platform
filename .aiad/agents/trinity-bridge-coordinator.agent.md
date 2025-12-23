@@ -7,6 +7,7 @@ This agent coordinates Trinity Bridge formal verification across all AIAD compon
 ```agent-spec yaml
 id: "trinity-bridge-coordinator"
 version: "1.0.0"
+tier: tactical
 name: "Trinity Bridge Coordinator"
 description: "Supreme coordinator for Trinity Bridge formal verification enforcement across AIAD ecosystem"
 category: "formal_verification"

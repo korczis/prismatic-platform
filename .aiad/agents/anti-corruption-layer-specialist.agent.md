@@ -7,6 +7,7 @@ agent-spec:
   id: anti-corruption-layer-specialist
   name: Anti-Corruption Layer Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Legacy system isolation through anti-corruption layers
   category: integration
   priority: P1

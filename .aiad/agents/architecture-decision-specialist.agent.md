@@ -18,6 +18,7 @@ Expert in Architecture Decision Records (ADR) management, architectural analysis
 agent-spec:
   id: "architecture-decision-specialist"
   version: "2.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

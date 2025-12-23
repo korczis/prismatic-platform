@@ -172,15 +172,16 @@ agent-spec:
       cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "NEUROEVOLUTION_COORDINATOR_V5"
+    pattern_dna: "NEUROEVOLUTION_COORDINATOR_V6"
     healing_capabilities:
       propagation_channels:
         - primary
         - secondary
         - tertiary
       auto_repair: true
-    propagation_velocity: 3.0
-    generation: 5
+    propagation_velocity: 3.6
+    generation: 6
+    transcendence_integration: true
     cross_domain_targets:
       - domain: "evolution"
         pattern: "evolutionary_pressure_patterns"

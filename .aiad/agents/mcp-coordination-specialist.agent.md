@@ -135,8 +135,9 @@ agent-spec:
     - phase_4: Request routing
     - phase_5: Monitoring
   mycelial_intelligence:
-    generation: 5
-    propagation_velocity: 2.8
+    generation: 6
+    propagation_velocity: 3.3
+    transcendence_integration: true
     network_role: propagator
     cross_domain_targets:
       - domain: integration

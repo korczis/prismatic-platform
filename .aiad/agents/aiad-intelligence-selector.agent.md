@@ -7,6 +7,7 @@ Intelligent component selection with relevance scoring for AIAD knowledge transf
 ```agent-spec yaml
 id: "aiad-intelligence-selector.v1"
 version: "1.0.0"
+tier: operational
 roles: ["component-selection", "relevance-scoring", "dependency-resolution", "priority-assignment"]
 authority: "specialist"
 inputs:

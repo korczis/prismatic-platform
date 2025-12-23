@@ -7,6 +7,7 @@ agent-spec:
   id: alert-management-specialist
   name: Alert Management Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Intelligent alerting with notification routing and escalation
   category: infrastructure
   priority: P1

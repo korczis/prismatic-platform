@@ -6,6 +6,7 @@
 id: telegram-intelligence-specialist
 name: telegram-intelligence-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in Telegram messaging platform intelligence. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

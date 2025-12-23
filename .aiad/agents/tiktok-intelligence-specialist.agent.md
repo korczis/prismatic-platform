@@ -6,6 +6,7 @@
 id: tiktok-intelligence-specialist
 name: tiktok-intelligence-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in TikTok short-form video intelligence. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

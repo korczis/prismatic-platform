@@ -7,6 +7,7 @@ agent-spec:
   id: technical-debt-reduction-specialist
   name: Technical Debt Reduction Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Systematic technical debt elimination and prevention
   category: quality
   priority: P1

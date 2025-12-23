@@ -12,6 +12,7 @@ agent-spec:
   id: type-inference-debugger
   name: Type Inference Debugging Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Diagnose and resolve Dialyzer type inference issues, detect conflicting typespecs, identify vague type declarations, and optimize type system usage (GENETICALLY ENHANCED)
   category: quality
   priority: P0

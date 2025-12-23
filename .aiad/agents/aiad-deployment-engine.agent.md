@@ -9,6 +9,7 @@
 id: aiad-deployment-engine
 name: aiad-deployment-engine
 version: "1.0.0"
+tier: operational
 domain: infrastructure
 tags: [deployment, orchestration, safety, atomic-operations]
 dependencies:

@@ -6,6 +6,7 @@
 id: business-financial-intelligence-commander
 name: business-financial-intelligence-commander
 version: "1.0.0"
+tier: tactical
 description: >
   Specialized domain expert in Business and financial intelligence integration. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

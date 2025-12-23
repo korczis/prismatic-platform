@@ -7,6 +7,7 @@ agent-spec:
   id: wireless-security-specialist
   name: Wireless Security Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Wireless network security and encryption validation
   category: infrastructure
   priority: P0

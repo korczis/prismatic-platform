@@ -10,6 +10,7 @@
 agent-spec:
   id: "context-compression-enforcer"
   version: "1.0.0"
+  tier: operational
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

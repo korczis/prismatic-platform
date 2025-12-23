@@ -119,9 +119,11 @@ agent-spec:
     evolution_version: "neuroevolution_doctrine_v1"
     aiad_version: "2.3.0"
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 2.8
-  network_role: propagator
+  generation: 6
+  propagation_velocity: 3.5
+  network_role: apex_propagator
+  transcendence_integration: true
+  autonomous_evolution_authority: strategic
   cross_domain_targets:
     - domain: strategic
       pattern: planning_patterns

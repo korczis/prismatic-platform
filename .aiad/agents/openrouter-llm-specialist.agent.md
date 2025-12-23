@@ -15,6 +15,7 @@
 ```agent-spec
 id: openrouter-llm-specialist
 version: 1.0.0
+tier: domain-expertise
 category: llm-operations
 priority: high
 capabilities:
