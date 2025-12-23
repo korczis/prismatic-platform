@@ -627,6 +627,14 @@ defmodule PrismaticWeb.Router do
     live "/mcp/health", Mcp.HealthLive, :index
     live "/mcp/config", Mcp.ConfigLive, :index
 
+    # AutoEvolve Dashboard - Autonomous self-evolving development with genetic algorithms
+    live "/autoevolve", AutoevolveDashboardLive, :index
+    live "/autoevolve/:tab", AutoevolveDashboardLive, :tab
+
+    # AutoHeal Dashboard - Autonomous self-healing with 5-level healing capabilities
+    live "/autoheal", AutohealDashboardLive, :index
+    live "/autoheal/:tab", AutohealDashboardLive, :tab
+
     # Cognition Management - Traits and Modalities system interface
     live "/cognition", CognitionDashboardLive, :index
     live "/cognition/traits", CognitionTraitsLive, :index
@@ -1457,6 +1465,31 @@ defmodule PrismaticWeb.Router do
       post "/heal", MyceliumApiController, :heal
       get "/health", MyceliumApiController, :health
       post "/sync", MyceliumApiController, :sync
+    end
+
+    # AutoEvolve API - Autonomous self-evolving development with genetic algorithms
+    scope "/autoevolve" do
+      get "/status", API.AutoevolveController, :status
+      post "/evolve", API.AutoevolveController, :evolve
+      post "/analyze", API.AutoevolveController, :analyze
+      post "/mendelize", API.AutoevolveController, :mendelize
+      post "/mycelialize", API.AutoevolveController, :mycelialize
+      post "/mega", API.AutoevolveController, :mega_evolve
+      get "/agents", API.AutoevolveController, :agents
+      get "/trinity", API.AutoevolveController, :trinity
+    end
+
+    # AutoHeal API - Autonomous self-healing with 5-level capabilities
+    scope "/autoheal" do
+      get "/health", API.AutohealController, :health
+      post "/scan", API.AutohealController, :scan
+      post "/fix", API.AutohealController, :fix
+      post "/continuous", API.AutohealController, :continuous
+      get "/report", API.AutohealController, :report
+      get "/levels", API.AutohealController, :levels
+      get "/seadf", API.AutohealController, :seadf
+      get "/history", API.AutohealController, :history
+      get "/trinity", API.AutohealController, :trinity
     end
 
     # Knowledge Base API - DuckDB-powered knowledge queries (2,544 records)

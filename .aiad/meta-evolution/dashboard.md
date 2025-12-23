@@ -1,7 +1,7 @@
 # Meta-Evolution Intelligence Dashboard
 
-**Status**: ACTIVE | **Health**: OPERATIONAL | **Generation**: Continuous
-**Last Refresh**: Auto-updating | **Scope**: Ecosystem-wide
+**Status**: ACTIVE | **Health**: OPERATIONAL | **Generation**: 7 (NM/ND v2.0)
+**Last Refresh**: 2025-12-23 | **Scope**: Ecosystem-wide | **Latest Evolution**: NM/ND v2.0 Integration
 
 ---
 
@@ -41,12 +41,12 @@ This is the command center for monitoring how the system improves its ability to
 
 | Rank | Agent | Fitness | Trend | Generation | Specialty |
 |------|-------|---------|-------|------------|-----------|
-| 1 | archer-supreme | 0.98 | ▲ | 5 | Mission Execution |
+| 1 | archer-supreme | 0.98 | ▲ | 6 | Mission Execution + NM/ND v2.0 |
 | 2 | meta-evolution-orchestrator | 0.96 | ▲ | 3 | Self-Evolution |
 | 3 | unified-orchestrator | 0.95 | ● | 4 | Task Routing |
 | 4 | cascade-quality-specialist | 0.94 | ▲ | 6 | Quality Debt |
 | 5 | mycelial-propagation-engine | 0.93 | ▲ | 4 | Pattern Spread |
-| 6 | emergence-detector-specialist | 0.92 | ● | 3 | Capability Discovery |
+| 6 | nmnd-compliance-specialist | 0.92 | **NEW** | 1 | Doctrine Enforcement |
 | 7 | genetic-breeder-specialist | 0.91 | ▲ | 5 | Evolution |
 | 8 | session-pattern-analyzer | 0.90 | ▲ | 4 | Learning |
 | 9 | recursive-optimizer | 0.89 | ● | 3 | Self-Improvement |
@@ -59,9 +59,10 @@ This is the command center for monitoring how the system improves its ability to
 | 1 | /orchestrate | 97% | High | 0.95 |
 | 2 | /evolve | 95% | High | 0.94 |
 | 3 | /archer-supreme | 98% | Medium | 0.93 |
-| 4 | /mycelialize | 92% | Medium | 0.91 |
-| 5 | /mendelize | 90% | Medium | 0.90 |
-| 6 | /meta-evolve | 94% | Low | 0.89 |
+| 4 | /nmnd-status | **NEW** | New | 0.92 |
+| 5 | /mycelialize | 92% | Medium | 0.91 |
+| 6 | /mendelize | 90% | Medium | 0.90 |
+| 7 | /meta-evolve | 94% | Low | 0.89 |
 | 7 | /fix | 91% | High | 0.88 |
 | 8 | /test | 89% | High | 0.87 |
 | 9 | /refactor | 88% | Medium | 0.86 |

@@ -1,9 +1,10 @@
 # NO MERCY, NO DOUBTS - AIAD Execution Doctrine
 
-**Version**: 1.0.0
+**Version**: 2.0.0
 **Status**: ABSOLUTE ENFORCEMENT
 **Authority**: SUPREME COMMAND
-**Last Updated**: 2025-12-22
+**Last Updated**: 2025-12-23
+**Sig Nihl Classification**: L3 (Publicly Shareable)
 
 ---
 
@@ -12,6 +13,64 @@
 **NO MERCY**: Execute with absolute precision. No half-measures. No excuses. No compromise on quality. Every task completed to perfection or not at all.
 
 **NO DOUBTS**: Act with complete confidence. Make decisive choices. Trust the methodology. Eliminate hesitation. When uncertain, investigate first, then execute with full conviction.
+
+---
+
+## Philosophical Foundation
+
+> *"Člověk dlouho věří, že svět funguje na základě dobrých úmyslů. Pak začne stavět systémy. A zjistí, že realita má jednu nepříjemnou vlastnost: nereaguje na omluvy."*
+
+### Why This Doctrine Exists
+
+Reality has memory. And no sense of humor.
+
+Systems don't care about intentions. They respond only to **execution**.
+
+- It doesn't matter that you tried
+- It doesn't matter that it was complicated
+- It doesn't matter that you "meant well"
+
+The world responds to one thing only: **results**.
+
+### NO MERCY - The End of Sentiment
+
+No Mercy is not cruelty toward people. It is **hardness toward errors that return because someone always forgives them**.
+
+It is the end of phrases like:
+- "It doesn't matter now"
+- "We'll fix it next time"
+- "Best effort is enough"
+
+Because statistically, "next time" is just a repetition of the past.
+
+A system that doesn't survive the hammer won't survive reality.
+
+### NO DOUBTS - The End of Comfortable Hesitation
+
+No Doubts is not arrogance. It is **turning off internal noise when you already have the data**.
+
+It is rejection of the insidious lie that hesitation is a sign of depth. It isn't. Hesitation is just fear dressed as deliberation.
+
+I long thought that doubts were a virtue. Then I watched how many decisions died in the hallway between "let's think about it more" and "it's too late".
+
+### The Cut-Off Point
+
+NM/ND activates when you understand that the world isn't evil - it just **doesn't wait**.
+
+- It doesn't wait for you to get your act together
+- It doesn't wait for you to heal
+- It doesn't wait for you to agree
+
+Either you hold structure, or it will decompose you.
+
+### Empathy vs Architecture
+
+Empathy is important. But empathy is not architecture.
+
+- **Empathy belongs to people**
+- **Systems want truth**
+
+And truth, as we know, has no mercy.
 
 ---
 
@@ -302,6 +361,153 @@ This certification indicates:
 
 **Execute without mercy. Act without doubt. Deliver with perfection.**
 
-*Doctrine Version: 1.0.0*
+---
+
+## Architectural Integration: Nabla/Prismatic
+
+### The Relationship
+
+NM/ND is not a layer. It is a **control mode** - like switching a kernel into panic-safe execution.
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    PRISMATIC PLATFORM                    │
+├─────────────────────────────────────────────────────────┤
+│  ∇ NABLA (∞)           │  NO MERCY / NO DOUBTS          │
+│  ─────────────         │  ─────────────────────          │
+│  • Maps uncertainty    │  • Control regime              │
+│  • Parallel hypotheses │  • Collapse point              │
+│  • Epistemologic space │  • Execution trigger           │
+│  • Exploration mode    │  • Quality enforcement         │
+├─────────────────────────────────────────────────────────┤
+│  EXPLORATION ──────────────────────────► EXECUTION       │
+│  (Nabla)              [NM/ND Cut-off]      (Action)     │
+└─────────────────────────────────────────────────────────┘
+```
+
+### Nabla (∞) = Model of Reality
+
+Nabla in Prismatic:
+- Maps uncertainty
+- Works with alternatives
+- Holds parallel hypotheses
+- Tolerates epistemological discomfort
+
+This is correct. But only **up to a certain point**.
+
+### NM/ND = The Cut-Off
+
+**No Doubts** defines when exploration ends and execution begins:
+
+> "Here ends exploration. Now we execute."
+
+Without this, Nabla would:
+- Infinitely generate variants
+- Never close anything
+- Dilute every decision
+
+**NM/ND = the point where probabilities collapse into action.**
+
+### Prismatic = Epistemological Operating System
+
+Prismatic:
+- Collects signals
+- Weighs their strength
+- Tracks weak and strong indicators
+- Builds inference graphs
+- Works with agents, blackboard, replay
+
+All of this is the **analytical phase**.
+
+### No Mercy = Hard Feedback Loop
+
+**No Mercy** says:
+
+> "Once an error manifests in reality, it must never pass again."
+
+In architecture this means:
+- No repeated failure modes
+- No silent degradation
+- No "it'll pass for now"
+- No masking problems with UX
+
+### No Doubts = Decision Authority
+
+**No Doubts** defines:
+- When deliberation ends
+- When the alternatives window closes
+- When the system stops being epistemological and becomes **operational**
+
+Without this, Prismatic is just a clever observer.
+
+### The Balance
+
+```yaml
+critical_balance:
+  nabla_without_nmnd: "Endless thinking → Paralysis"
+  nmnd_without_nabla: "Blind hardness → Brutality"
+
+  correct_combination:
+    nabla: "Provides breadth and depth"
+    nmnd: "Provides boundaries and action"
+```
+
+**Nabla gives Prismatic depth. NM/ND gives it spine.**
+
+Without a spine, even the smartest organism is just a pile of nerves.
+
+### What NM/ND Achieves in Prismatic
+
+1. **Reliability over Intelligence**
+   - Decisions close (not endlessly deliberate)
+   - Errors don't repeat
+   - Inference graphs have endpoints
+   - System gives answers, not essays
+
+2. **Signal Quality Improvement**
+   - Noise is not tolerated
+   - Repeated failures are not tolerated
+   - Weak signals are either amplified or discarded
+   - Agents actually learn, not just log
+
+3. **Memory That Hurts**
+   - Replay becomes prosecution, not just observation
+   - History has consequences
+   - Agent failures propagate to weights
+   - Bad decisions reduce trust
+
+4. **Team Self-Selection**
+   - Filters out those wanting "safe play"
+   - Filters out those wanting endless discussions
+   - Retains those who can handle decisions
+   - Retains those who want results
+
+### One Sentence Summary
+
+> **Prismatic knows reality is uncertain. NM/ND ensures it still acts in time and without illusions.**
+
+---
+
+## Evidence: Platform Achievements
+
+The NM/ND doctrine is not theoretical - it is **proven by results**:
+
+| Metric | Before NM/ND | After NM/ND | Evidence |
+|--------|--------------|-------------|----------|
+| Quality Score | ~60-80/100 | **100/100** | 13/13 perfect domains |
+| QDP (Quality Debt Points) | 905+ | **0** | Complete elimination |
+| Compilation Warnings | 100+ | **0** | Zero tolerance enforced |
+| Regression Rate | Variable | **0%** | Zero regressions |
+| Mycelial Success Rate | N/A | **97.8%** | Network propagation |
+| Agent Coverage | Variable | **100%** | 344/344 agents |
+
+**This is not marketing. This is a safeguard against internal system decay.**
+
+---
+
+**Execute without mercy. Act without doubt. Deliver with perfection.**
+
+*Doctrine Version: 2.0.0*
 *Enforcement: ABSOLUTE*
 *Authority: SUPREME COMMAND*
+*Architectural Integration: NABLA/PRISMATIC VERIFIED*

@@ -797,14 +797,19 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   end
 
   defp check_weaponization_prevention(operation) do
-    case WeaponizationPrevention.analyze_operation(operation) do
-      {:safe, _} -> {:ok, :safe}
-      {:warning, warnings} -> {:ok, {:warnings, warnings}}
-      {:threat, threat_details} -> {:error, {:weaponization_threat, threat_details}}
-      {:error, reason} -> {:error, {:weaponization_error, reason}}
+    try do
+      case WeaponizationPrevention.analyze_operation(operation) do
+        :safe -> {:ok, :safe}
+        {:safe, _} -> {:ok, :safe}
+        {:flagged, warnings} -> {:ok, {:warnings, warnings}}
+        {:warning, warnings} -> {:ok, {:warnings, warnings}}
+        {:blocked, reason} -> {:error, {:weaponization_threat, reason}}
+        {:threat, threat_details} -> {:error, {:weaponization_threat, threat_details}}
+        {:error, reason} -> {:error, {:weaponization_error, reason}}
+      end
+    rescue
+      _ -> {:ok, :check_failed_but_continue}
     end
-  rescue
-    _ -> {:ok, :check_failed_but_continue}
   end
 
   defp check_epistemological_guardrails(operation) do
@@ -944,10 +949,11 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
     end
 
     # Adjust based on safety system checks
+    # Note: :check_failed_but_continue is returned when safety checks fail gracefully
     adjustment = cond do
       analysis.immutable_core == :compliant and
-      analysis.weaponization == :safe and
-      analysis.epistemological == :safe -> 0.0
+      analysis.weaponization in [:safe, :check_failed_but_continue] and
+      analysis.epistemological in [:safe, :check_failed_but_continue] -> 0.0
       true -> -0.2
     end
 

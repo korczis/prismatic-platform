@@ -1027,15 +1027,219 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
     end
   end
 
-  # Placeholder implementations for report generation functions
-  defp generate_executive_summary(_state), do: %{summary: "Quality monitoring operational"}
-  defp generate_quality_metrics_section(_state, _config), do: %{metrics: "placeholder"}
-  defp generate_provider_analysis_section(_state, _config), do: %{analysis: "placeholder"}
-  defp generate_storage_analysis_section(_state, _config), do: %{storage: "placeholder"}
-  defp generate_trend_analysis_section(_state, _config), do: %{trends: "placeholder"}
-  defp generate_alert_summary_section(_state), do: %{alerts: "placeholder"}
-  defp generate_recommendations_section(_state), do: %{recommendations: "placeholder"}
-  defp generate_appendices_section(_state, _config), do: %{appendices: "placeholder"}
+  # Report generation functions - 3NL L1 implementation
+  defp generate_executive_summary(state) do
+    quality_metrics = state.quality_metrics || %{}
+    active_alerts = state.active_alerts || []
+    provider_rankings = state.provider_rankings || []
+
+    overall_score = calculate_overall_quality_score(quality_metrics)
+    alert_count = length(active_alerts)
+    top_providers = Enum.take(provider_rankings, 3)
+
+    %{
+      summary: "Quality monitoring operational",
+      overall_quality_score: overall_score,
+      active_alert_count: alert_count,
+      top_providers: Enum.map(top_providers, fn p -> Map.get(p, :provider_id, "unknown") end),
+      status: determine_system_status(overall_score, alert_count),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+  end
+
+  defp generate_quality_metrics_section(state, _config) do
+    quality_metrics = state.quality_metrics || %{}
+
+    %{
+      metrics: %{
+        overall_score: calculate_overall_quality_score(quality_metrics),
+        completeness: Map.get(quality_metrics, :completeness, 0.0),
+        accuracy: Map.get(quality_metrics, :accuracy, 0.0),
+        freshness: Map.get(quality_metrics, :freshness, 0.0),
+        consistency: Map.get(quality_metrics, :consistency, 0.0)
+      },
+      thresholds: @quality_thresholds,
+      provider_count: map_size(quality_metrics),
+      last_updated: state.last_quality_check
+    }
+  end
+
+  defp generate_provider_analysis_section(state, _config) do
+    rankings = state.provider_rankings || []
+    quality_metrics = state.quality_metrics || %{}
+
+    provider_details =
+      Enum.map(rankings, fn ranking ->
+        provider_id = Map.get(ranking, :provider_id, "unknown")
+        _metrics = Map.get(quality_metrics, provider_id, %{})
+
+        %{
+          provider_id: provider_id,
+          rank: Map.get(ranking, :rank, 0),
+          score: Map.get(ranking, :score, 0.0),
+          trend: get_provider_quality_trend(provider_id),
+          samples: get_recent_provider_samples(provider_id),
+          alerts: get_provider_alerts(provider_id, state.active_alerts || [])
+        }
+      end)
+
+    %{
+      analysis: %{
+        total_providers: length(rankings),
+        provider_details: provider_details,
+        average_score: calculate_average_score(rankings),
+        score_distribution: calculate_score_distribution(rankings)
+      }
+    }
+  end
+
+  defp generate_storage_analysis_section(state, _config) do
+    storage_metrics = state.storage_metrics || %{}
+
+    %{
+      storage: %{
+        efficiency_score: calculate_storage_efficiency_score(storage_metrics),
+        memory_usage_mb: Map.get(storage_metrics, :memory_usage_mb, 0),
+        disk_usage_gb: Map.get(storage_metrics, :disk_usage_gb, 0),
+        query_latency_ms: Map.get(storage_metrics, :query_latency_ms, 0),
+        throughput_ops_sec: Map.get(storage_metrics, :throughput_ops_sec, 0),
+        bottlenecks: identify_storage_bottlenecks(storage_metrics),
+        recommendations: generate_storage_recommendations(storage_metrics),
+        thresholds: @storage_thresholds
+      }
+    }
+  end
+
+  defp generate_trend_analysis_section(state, config) do
+    hours_back = Map.get(config, :hours_back, 24)
+    trend_data = state.trend_data || []
+
+    %{
+      trends: %{
+        overall_trend: calculate_overall_trend(trend_data),
+        provider_trends: calculate_provider_trends(trend_data),
+        quality_distribution: calculate_quality_distribution(trend_data),
+        degradation_events: identify_quality_degradation_events(trend_data),
+        improvement_events: identify_quality_improvement_events(trend_data),
+        analysis_window_hours: hours_back,
+        data_points: length(trend_data)
+      }
+    }
+  end
+
+  defp generate_alert_summary_section(state) do
+    active_alerts = state.active_alerts || []
+    alert_history = state.alert_history || []
+
+    %{
+      alerts: %{
+        active_count: length(active_alerts),
+        active_alerts: Enum.take(active_alerts, 10),
+        critical_count: length(filter_alerts_by_severity(active_alerts, :critical)),
+        warning_count: length(filter_alerts_by_severity(active_alerts, :warning)),
+        info_count: length(filter_alerts_by_severity(active_alerts, :info)),
+        history_count: length(alert_history),
+        oldest_active: find_oldest_alert(active_alerts)
+      }
+    }
+  end
+
+  defp generate_recommendations_section(state) do
+    quality_metrics = state.quality_metrics || %{}
+    storage_metrics = state.storage_metrics || %{}
+    active_alerts = state.active_alerts || []
+
+    recommendations = []
+
+    # Quality-based recommendations
+    recommendations =
+      if calculate_overall_quality_score(quality_metrics) < @quality_thresholds.warning do
+        [%{priority: :high, category: :quality, action: "Review and improve data quality pipeline"} | recommendations]
+      else
+        recommendations
+      end
+
+    # Storage-based recommendations
+    recommendations =
+      case identify_storage_bottlenecks(storage_metrics) do
+        [] -> recommendations
+        bottlenecks -> [%{priority: :medium, category: :storage, action: "Address storage bottlenecks: #{inspect(bottlenecks)}"} | recommendations]
+      end
+
+    # Alert-based recommendations
+    critical_alerts = filter_alerts_by_severity(active_alerts, :critical)
+    critical_count = length(critical_alerts)
+    recommendations =
+      if critical_count > 0 do
+        [%{priority: :critical, category: :alerts, action: "Resolve #{critical_count} critical alerts immediately"} | recommendations]
+      else
+        recommendations
+      end
+
+    %{
+      recommendations: %{
+        items: Enum.reverse(recommendations),
+        count: length(recommendations),
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+    }
+  end
+
+  defp generate_appendices_section(state, config) do
+    %{
+      appendices: %{
+        configuration: state.monitoring_config || %{},
+        thresholds: %{
+          quality: @quality_thresholds,
+          storage: @storage_thresholds
+        },
+        intervals: %{
+          quality_check: @quality_check_interval,
+          trend_analysis: @trend_analysis_interval,
+          storage_validation: @storage_validation_interval,
+          alert_evaluation: @alert_evaluation_interval
+        },
+        report_config: config,
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+    }
+  end
+
+  # Helper functions for report generation
+  defp calculate_overall_quality_score(quality_metrics) when quality_metrics == %{}, do: 0.0
+  defp calculate_overall_quality_score(quality_metrics) do
+    scores = Map.values(quality_metrics)
+      |> Enum.filter(&is_map/1)
+      |> Enum.map(&Map.get(&1, :score, 0.0))
+
+    if Enum.empty?(scores), do: 0.0, else: Enum.sum(scores) / length(scores)
+  end
+
+  defp determine_system_status(_score, alert_count) when alert_count > 5, do: :degraded
+  defp determine_system_status(score, _alert_count) when score < 0.6, do: :critical
+  defp determine_system_status(score, _alert_count) when score < 0.75, do: :warning
+  defp determine_system_status(_, _), do: :healthy
+
+  defp calculate_average_score([]), do: 0.0
+  defp calculate_average_score(rankings) do
+    scores = Enum.map(rankings, &Map.get(&1, :score, 0.0))
+    Enum.sum(scores) / length(scores)
+  end
+
+  defp calculate_score_distribution(rankings) do
+    rankings
+    |> Enum.map(&Map.get(&1, :score, 0.0))
+    |> Enum.group_by(fn score ->
+      cond do
+        score >= 0.9 -> :excellent
+        score >= 0.75 -> :good
+        score >= 0.6 -> :acceptable
+        true -> :poor
+      end
+    end)
+    |> Enum.map(fn {category, scores} -> {category, length(scores)} end)
+    |> Enum.into(%{})
+  end
 
   # Additional helper functions
   defp get_recent_provider_samples(_provider_id), do: []

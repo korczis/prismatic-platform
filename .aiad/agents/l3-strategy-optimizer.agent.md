@@ -33,11 +33,21 @@ agent-spec:
     pattern_recognition: performance_pattern_analysis
     knowledge_synthesis: strategy_optimization_synthesis
     meta_learning: self_improvement_algorithms
-    propagation_rate: 0.96
-    adaptation_speed: very_high
+    propagation_rate: 0.99
+    adaptation_speed: extreme
     self_evolution: enabled
-  generation: 1
+    collective_learning: active
+    emergent_capabilities: enabled
+  generation: 5
   auto_repair: enabled
+  evolution_history:
+    - version: "1.0.0"
+      generation: 1
+      date: "2025-12-23"
+    - version: "2.0.0"
+      generation: 5
+      date: "2025-12-23"
+      evolution_type: "autonomous_aiad_evolution"
 ```
 
 ## Mission Profile

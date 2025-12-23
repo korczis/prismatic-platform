@@ -385,11 +385,13 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
 
     try do
       # Warmup phase
-      Logger.info("[Benchmarking] Warming up #{component} with #{config.warmup_iterations} iterations")
+      warmup_iters = Map.get(config, :warmup_iterations, 10)
+      Logger.info("[Benchmarking] Warming up #{component} with #{warmup_iters} iterations")
       execute_warmup_phase(component, config)
 
       # Main benchmark phase
-      Logger.info("[Benchmarking] Executing benchmark for #{component} with #{config.iterations} iterations")
+      iters = Map.get(config, :iterations, 100)
+      Logger.info("[Benchmarking] Executing benchmark for #{component} with #{iters} iterations")
       metrics = execute_component_benchmark_phase(component, config)
 
       # Performance profiling
@@ -425,7 +427,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   end
 
   defp execute_component_benchmark_phase(component, config) do
-    iterations = config.iterations
+    iterations = Map.get(config, :iterations, 100)
     start_time = System.monotonic_time(:millisecond)
 
     results = for i <- 1..iterations do
@@ -504,14 +506,17 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   end
 
   defp execute_warmup_phase(component, config) do
-    warmup_iterations = config.warmup_iterations
+    warmup_iterations = Map.get(config, :warmup_iterations, 10)
 
     for i <- 1..warmup_iterations do
       execute_component_operation(component, i)
     end
 
-    # Small delay to allow system to stabilize
-    Process.sleep(1_000)
+    # ARCHER SUPREME: Non-blocking stabilization delay using receive/after
+    receive do
+    after
+      1_000 -> :ok
+    end
   end
 
   defp calculate_component_metrics(results, total_duration_ms, config) do
@@ -615,7 +620,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   end
 
   defp execute_complete_transcendence_benchmark(config) do
-    iterations = config.iterations
+    iterations = Map.get(config, :iterations, 100)
     start_time = System.monotonic_time(:millisecond)
 
     results = for i <- 1..iterations do
@@ -649,7 +654,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   end
 
   defp execute_safety_evolution_coordination_benchmark(config) do
-    iterations = config.iterations
+    iterations = Map.get(config, :iterations, 100)
     start_time = System.monotonic_time(:millisecond)
 
     results = for i <- 1..iterations do
@@ -679,7 +684,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   end
 
   defp execute_emergency_response_benchmark(config) do
-    iterations = config.iterations
+    iterations = Map.get(config, :iterations, 100)
     # response_times collected via comprehension below
 
     results = for i <- 1..iterations do
@@ -707,8 +712,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   end
 
   defp execute_concurrent_operations_benchmark(config) do
-    concurrent_ops = config.concurrent_operations
-    duration_seconds = config.duration_seconds
+    concurrent_ops = Map.get(config, :concurrent_operations, 10)
+    duration_seconds = Map.get(config, :duration_seconds, 60)
 
     Logger.info("[Benchmarking] Running #{concurrent_ops} concurrent operations for #{duration_seconds} seconds")
 
@@ -822,9 +827,9 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     load_config = get_load_level_config(load_level, config)
 
     # Execute load test with appropriate configuration
-    concurrent_users = load_config.concurrent_users
-    duration_seconds = load_config.duration_seconds
-    ramp_up_seconds = load_config.ramp_up_seconds
+    concurrent_users = Map.get(load_config, :concurrent_users, 10)
+    duration_seconds = Map.get(load_config, :duration_seconds, 60)
+    ramp_up_seconds = Map.get(load_config, :ramp_up_seconds, 10)
 
     Logger.info("[Benchmarking] Load test: #{concurrent_users} users, #{duration_seconds}s duration, #{ramp_up_seconds}s ramp-up")
 
@@ -849,7 +854,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     base_delay = 1000 + :rand.uniform(2000)  # 1-3 seconds
     adjusted_delay = round(base_delay * (parameters.population_size / 10))
 
-    Process.sleep(adjusted_delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      adjusted_delay -> :ok
+    end
 
     {:ok, %{
       transcendence_score: 0.8 + (:rand.uniform() * 0.2),
@@ -862,7 +871,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     # Simulate MetaEvolutionSafetyBridge operation
     base_delay = 50 + :rand.uniform(100)  # 50-150ms
 
-    Process.sleep(base_delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      base_delay -> :ok
+    end
 
     {:ok, %{
       safety_compliance: 0.95 + (:rand.uniform() * 0.05),
@@ -875,7 +888,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     # Simulate SafetyCoordinator operation
     delay = 25 + :rand.uniform(50)  # 25-75ms
 
-    Process.sleep(delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      delay -> :ok
+    end
 
     {:ok, %{
       safety_decision: :approved,
@@ -888,7 +905,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     # Simulate Orchestrator operation
     delay = 500 + :rand.uniform(1500)  # 500ms-2s
 
-    Process.sleep(delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      delay -> :ok
+    end
 
     {:ok, %{
       phases_completed: 8,
@@ -899,28 +920,44 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
 
   defp simulate_quality_floor_operation(iteration) do
     delay = 10 + :rand.uniform(20)  # 10-30ms
-    Process.sleep(delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      delay -> :ok
+    end
 
     {:ok, %{quality_score: 100.0, iteration: iteration}}
   end
 
   defp simulate_emergence_containment_operation(iteration) do
     delay = 15 + :rand.uniform(25)  # 15-40ms
-    Process.sleep(delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      delay -> :ok
+    end
 
     {:ok, %{containment_status: :contained, iteration: iteration}}
   end
 
   defp simulate_emergency_rollback_operation(iteration) do
     delay = 30 + :rand.uniform(70)  # 30-100ms
-    Process.sleep(delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      delay -> :ok
+    end
 
     {:ok, %{rollback_status: :ready, iteration: iteration}}
   end
 
   defp simulate_integrity_preservation_operation(iteration) do
     delay = 20 + :rand.uniform(30)  # 20-50ms
-    Process.sleep(delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      delay -> :ok
+    end
 
     {:ok, %{integrity_status: :preserved, iteration: iteration}}
   end
@@ -928,7 +965,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   defp simulate_complete_transcendence_cycle(iteration) do
     # Simulate complete end-to-end transcendence
     delay = 5000 + :rand.uniform(5000)  # 5-10 seconds
-    Process.sleep(delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      delay -> :ok
+    end
 
     {:ok, %{
       transcendence_result: :success,
@@ -941,7 +982,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   defp simulate_safety_evolution_coordination(iteration) do
     # Simulate coordination between safety and evolution systems
     delay = 200 + :rand.uniform(300)  # 200-500ms
-    Process.sleep(delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      delay -> :ok
+    end
 
     {:ok, %{
       coordination_status: :synchronized,
@@ -959,7 +1004,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       :low -> 50 + :rand.uniform(100)       # 50-150ms
     end
 
-    Process.sleep(base_delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      base_delay -> :ok
+    end
 
     {:ok, %{
       threat_level: threat_level,
@@ -986,7 +1035,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       :coordination_sync -> 50 + :rand.uniform(100)
     end
 
-    Process.sleep(delay)
+    # ARCHER SUPREME: Non-blocking simulation delay using receive/after
+    receive do
+    after
+      delay -> :ok
+    end
 
     {:ok, %{operation: operation, worker_id: worker_id}}
   end
@@ -1049,8 +1102,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     execution_times = Enum.map(all_operations, & &1.execution_time_ms)
 
     total_operations = length(all_operations)
-    duration_seconds = config.duration_seconds
-    concurrent_workers = config.concurrent_operations
+    duration_seconds = Map.get(config, :duration_seconds, 60)
+    concurrent_workers = Map.get(config, :concurrent_operations, 10)
 
     %{
       total_operations: total_operations,
@@ -1082,8 +1135,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   defp execute_ramp_up_phase(target_users, ramp_up_seconds) do
     Logger.info("[Benchmarking] Ramp-up phase: 0 → #{target_users} users over #{ramp_up_seconds}s")
 
-    # Simulate gradual ramp-up
-    Process.sleep(ramp_up_seconds * 100)  # Shortened for testing
+    # ARCHER SUPREME: Non-blocking ramp-up simulation using receive/after
+    receive do
+    after
+      ramp_up_seconds * 100 -> :ok
+    end
 
     %{
       phase: :ramp_up,
@@ -1096,8 +1152,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   defp execute_sustained_load_phase(concurrent_users, duration_seconds) do
     Logger.info("[Benchmarking] Sustained load phase: #{concurrent_users} users for #{duration_seconds}s")
 
-    # Simulate sustained load
-    Process.sleep(duration_seconds * 100)  # Shortened for testing
+    # ARCHER SUPREME: Non-blocking sustained load simulation using receive/after
+    receive do
+    after
+      duration_seconds * 100 -> :ok
+    end
 
     # Simulate metrics
     total_operations = concurrent_users * duration_seconds * (2 + :rand.uniform(3))
@@ -1117,8 +1176,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   defp execute_ramp_down_phase(initial_users, ramp_down_seconds) do
     Logger.info("[Benchmarking] Ramp-down phase: #{initial_users} → 0 users over #{ramp_down_seconds}s")
 
-    # Simulate gradual ramp-down
-    Process.sleep(ramp_down_seconds * 100)  # Shortened for testing
+    # ARCHER SUPREME: Non-blocking ramp-down simulation using receive/after
+    receive do
+    after
+      ramp_down_seconds * 100 -> :ok
+    end
 
     %{
       phase: :ramp_down,

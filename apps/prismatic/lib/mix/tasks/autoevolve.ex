@@ -147,8 +147,7 @@ defmodule Mix.Tasks.Autoevolve do
     # Exit with appropriate code
     case result do
       {:ok, :complete} -> System.halt(0)
-      {:ok, :partial} -> System.halt(1)
-      {:error, _} -> System.halt(2)
+      _ -> System.halt(1)
     end
   end
 
@@ -868,8 +867,6 @@ defmodule Mix.Tasks.Autoevolve do
   end
 
   defp format_evolution_status(:active), do: "ACTIVE"
-  defp format_evolution_status(:idle), do: "IDLE"
-  defp format_evolution_status(:evolving), do: "EVOLVING"
   defp format_evolution_status(_), do: "UNKNOWN"
 
   ## Validation

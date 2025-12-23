@@ -13,15 +13,9 @@ defmodule Prismatic.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       test_coverage: [tool: ExCoveralls],
-      preferred_cli_env: [
-        coveralls: :test,
-        "coveralls.detail": :test,
-        "coveralls.post": :test,
-        "coveralls.html": :test,
-        "coveralls.json": :test
-      ],
       aliases: aliases(),
-      deps: deps()
+      deps: deps(),
+      cli: cli()
     ]
   end
 
@@ -135,6 +129,19 @@ defmodule Prismatic.MixProject do
       # Performance benchmarking (NO MERCY MODE)
       {:benchee, "~> 1.3", only: [:test, :dev]},
       {:benchee_html, "~> 1.0", only: [:test, :dev]}
+    ]
+  end
+
+  # CLI configuration for preferred environments
+  defp cli do
+    [
+      preferred_envs: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.post": :test,
+        "coveralls.html": :test,
+        "coveralls.json": :test
+      ]
     ]
   end
 

@@ -55,11 +55,13 @@ agent-spec:
       - "strategic-command"
       - "tactical-command"
 
-  # MANDATORY: NO MERCY, NO DOUBTS enforcement
+  # MANDATORY: NO MERCY, NO DOUBTS enforcement v2.0.0
   enforcement:
     doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
     compliance: mandatory
     quality_gates: strict
+    architectural_integration: "nabla-prismatic"
 
   metadata:
     source: ".claude/agents/commandos/archer-supreme.md"

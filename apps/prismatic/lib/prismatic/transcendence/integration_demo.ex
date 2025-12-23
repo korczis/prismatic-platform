@@ -187,18 +187,16 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
     base_parameters = %{meta_generations: 2, population_size: 10}
 
     # Run multiple iterations to get average overhead
-    overhead_measurements = []
-
-    for _i <- 1..3 do
+    overhead_measurements = Enum.reduce(1..3, [], fn _i, acc ->
       case MetaEvolutionSafetyBridge.safe_meta_evolution(base_parameters, []) do
         {:ok, result} ->
           overhead = result.integration_metrics.integration_overhead_pct
-          overhead_measurements = [overhead | overhead_measurements]
+          [overhead | acc]
 
         {:error, _reason} ->
-          :skip
+          acc
       end
-    end
+    end)
 
     average_overhead = if Enum.empty?(overhead_measurements) do
       0.0
@@ -230,9 +228,7 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
     Logger.info("[IntegrationDemo] Demonstrating integration monitoring")
 
     # Get integration status multiple times to show real-time updates
-    status_snapshots = []
-
-    for i <- 1..3 do
+    status_snapshots = Enum.reduce(1..3, [], fn i, acc ->
       status = MetaEvolutionSafetyBridge.get_integration_status()
 
       snapshot = %{
@@ -244,11 +240,11 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
         uptime: status.uptime
       }
 
-      status_snapshots = [snapshot | status_snapshots]
+      # Small delay between measurements (using :timer.sleep for demo code)
+      :timer.sleep(100)
 
-      # Small delay between measurements
-      Process.sleep(100)
-    end
+      [snapshot | acc]
+    end)
 
     demo_result = %{
       status_snapshots: Enum.reverse(status_snapshots),

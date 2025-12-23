@@ -7,6 +7,25 @@ defmodule Prismatic.Auth.ApiKey do
   import Ecto.Query
   alias Prismatic.Repo
 
+  @typedoc "API key struct"
+  @type t :: %__MODULE__{
+          id: Ecto.UUID.t() | nil,
+          key_hash: String.t() | nil,
+          customer_id: String.t() | nil,
+          name: String.t() | nil,
+          active: boolean(),
+          rate_limit_per_minute: non_neg_integer(),
+          rate_limit_per_hour: non_neg_integer(),
+          last_used_at: DateTime.t() | nil,
+          request_count: non_neg_integer(),
+          raw_key: String.t() | nil,
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
+
+  @typedoc "Options for API key generation"
+  @type generate_opts :: [rate_limit_per_minute: non_neg_integer(), rate_limit_per_hour: non_neg_integer()]
+
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
@@ -27,6 +46,7 @@ defmodule Prismatic.Auth.ApiKey do
   end
 
   @doc false
+  @spec changeset(t() | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
   def changeset(api_key, attrs) do
     api_key
     |> cast(attrs, [:customer_id, :name, :active, :rate_limit_per_minute, :rate_limit_per_hour])
@@ -39,6 +59,7 @@ defmodule Prismatic.Auth.ApiKey do
   Generates a new API key for a customer.
   Returns the raw key only on creation - it cannot be recovered later.
   """
+  @spec generate(String.t(), String.t(), generate_opts()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def generate(customer_id, name, opts \\ []) do
     raw_key = generate_raw_key()
     key_hash = hash_key(raw_key)
@@ -78,6 +99,7 @@ defmodule Prismatic.Auth.ApiKey do
   @doc """
   Validates an API key and returns the associated record if valid.
   """
+  @spec validate_key(String.t()) :: {:ok, t()} | {:error, :invalid_api_key}
   def validate_key(raw_api_key) do
     with "api_" <> raw_key <- raw_api_key,
          key_hash <- hash_key(raw_key),
@@ -100,6 +122,7 @@ defmodule Prismatic.Auth.ApiKey do
   @doc """
   Deactivates an API key.
   """
+  @spec deactivate(t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def deactivate(api_key) do
     api_key
     |> Ecto.Changeset.change(active: false)
@@ -109,6 +132,7 @@ defmodule Prismatic.Auth.ApiKey do
   @doc """
   Lists all API keys for a customer.
   """
+  @spec list_for_customer(String.t()) :: [t()]
   def list_for_customer(customer_id) do
     query =
       from(k in __MODULE__,

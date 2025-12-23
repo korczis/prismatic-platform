@@ -442,6 +442,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
           end
 
           risk_level = cond do
+            diversity_index < @source_diversity_threshold * 0.5 -> :critical
             diversity_index < @source_diversity_threshold -> :high
             diversity_index < 0.6 -> :medium
             true -> :low
@@ -495,6 +496,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
               # More sensitive thresholds for feedback amplification
               risk_level = cond do
+                amplification_factor > 2.5 -> :critical  # Severe amplification
                 amplification_factor > 1.8 -> :high  # Lower threshold for high risk
                 amplification_factor > 1.3 -> :medium  # Lower threshold for medium risk
                 true -> :low
@@ -531,6 +533,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
         validation_ratio = validated_ops / total_ops
 
         risk_level = cond do
+          validation_ratio < (1 - @validation_avoidance_threshold) * 0.5 -> :critical
           validation_ratio < (1 - @validation_avoidance_threshold) -> :high
           validation_ratio < 0.5 -> :medium
           true -> :low

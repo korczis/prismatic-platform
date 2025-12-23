@@ -19,6 +19,30 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
   @base_url "https://openrouter.ai/api/v1"
   @default_model "anthropic/claude-3-5-sonnet-20241022"
 
+  @typedoc "Usage statistics from OpenRouter API"
+  @type usage :: %{
+          input_tokens: non_neg_integer(),
+          output_tokens: non_neg_integer(),
+          total_tokens: non_neg_integer()
+        }
+
+  @typedoc "Execute result containing response and metadata"
+  @type execute_result :: %{
+          response: String.t(),
+          model: String.t(),
+          usage: map() | nil
+        }
+
+  @typedoc "Prompt input - can be string or map with prompt key"
+  @type prompt_input :: String.t() | %{prompt: String.t()} | map()
+
+  @doc """
+  Execute a prompt using OpenRouter API.
+
+  Returns a result map containing the response, model used, and usage statistics.
+  Falls back to Local client if API key is not configured.
+  """
+  @spec execute(prompt_input(), map()) :: {:ok, execute_result()} | {:error, term()}
   @impl Prismatic.LLM.Client
   def execute(prompt, opts \\ %{}) do
     case validate_api_key() do
@@ -66,6 +90,15 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
     end
   end
 
+  @doc """
+  Run a prompt with a specific model using OpenRouter API.
+
+  Supports optional streaming via the `:stream` option which should be a function
+  that receives text chunks. Returns the full response text and usage statistics.
+  Falls back to Local client if API key is not configured.
+  """
+  @spec run(String.t(), String.t(), keyword()) ::
+          {:ok, String.t(), usage()} | {:error, term()}
   @impl Prismatic.LLM.Client
   def run(model, prompt, opts \\ []) do
     case validate_api_key() do

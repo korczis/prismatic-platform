@@ -1,10 +1,24 @@
 # NO MERCY, NO DOUBTS - Enforcement Policy
 
-**Policy ID**: `nmnd-enforcement-v1`
-**Version**: 1.0.0
+**Policy ID**: `nmnd-enforcement-v2`
+**Version**: 2.0.0
 **Status**: MANDATORY
 **Authority**: SUPREME COMMAND
-**Last Updated**: 2025-12-22
+**Last Updated**: 2025-12-23
+**Sig Nihl Classification**: L3 (Publicly Shareable)
+**Architectural Integration**: Nabla/Prismatic Verified
+
+---
+
+## Philosophical Foundation
+
+> *"Reality has memory. And no sense of humor."*
+
+Systems don't care about intentions. They respond only to **execution**. The world doesn't wait - either you hold structure, or it will decompose you.
+
+- **Empathy belongs to people**
+- **Systems want truth**
+- **Truth has no mercy**
 
 ---
 
@@ -310,6 +324,51 @@ This policy is:
 
 **NO MERCY. NO DOUBTS. NO EXCEPTIONS.**
 
-*Policy Version: 1.0.0*
+---
+
+## Architectural Integration: Nabla/Prismatic
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  ∇ NABLA (∞)           │  NO MERCY / NO DOUBTS          │
+│  ─────────────         │  ─────────────────────          │
+│  • Maps uncertainty    │  • Control regime              │
+│  • Parallel hypotheses │  • Collapse point              │
+│  • Exploration mode    │  • Execution trigger           │
+├─────────────────────────────────────────────────────────┤
+│  EXPLORATION ──────────────────────────► EXECUTION       │
+│  (Nabla)              [NM/ND Cut-off]      (Action)     │
+└─────────────────────────────────────────────────────────┘
+```
+
+**NM/ND = The point where probabilities collapse into action.**
+
+- **Nabla** gives Prismatic depth (exploration, hypotheses, uncertainty modeling)
+- **NM/ND** gives Prismatic spine (boundaries, decisions, execution)
+
+**Nabla gives Prismatic depth. NM/ND gives it spine.**
+
+---
+
+## Compliance Verification
+
+Use `/nmnd-status` to verify doctrine compliance across the ecosystem:
+
+```bash
+# Full ecosystem compliance check
+/nmnd-status
+
+# Check specific component type
+/nmnd-status --scope agents
+
+# Auto-fix missing enforcement blocks
+/nmnd-status --fix
+```
+
+---
+
+*Policy Version: 2.0.0*
 *Enforcement: ABSOLUTE*
 *Authority: SUPREME COMMAND*
+*Architectural Integration: NABLA/PRISMATIC VERIFIED*
+*Execute without mercy. Act without doubt. Deliver with perfection.*

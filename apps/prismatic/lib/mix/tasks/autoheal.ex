@@ -136,7 +136,6 @@ defmodule Mix.Tasks.Autoheal do
     case result do
       {:ok, :complete} -> System.halt(0)
       {:ok, :partial} -> System.halt(1)
-      {:error, _} -> System.halt(2)
     end
   end
 
@@ -457,8 +456,8 @@ defmodule Mix.Tasks.Autoheal do
   defp scan_quality do
     # Run quality gates check
     case System.cmd("mix", ["quality.gates", "--quick"], stderr_to_stdout: true) do
-      {output, 0} -> []
-      {output, _} ->
+      {_output, 0} -> []
+      {output, _exit_code} ->
         output
         |> String.split("\n")
         |> Enum.filter(&String.contains?(&1, "violation"))
@@ -507,8 +506,6 @@ defmodule Mix.Tasks.Autoheal do
   end
 
   defp execute_healing(analysis, level, verbose) do
-    fixed_count = 0
-
     # Apply healing based on level
     fixed_count =
       case level do
@@ -673,14 +670,22 @@ defmodule Mix.Tasks.Autoheal do
     path
   end
 
-  defp format_health_status(:healthy), do: "HEALTHY"
-  defp format_health_status(:degraded), do: "DEGRADED"
-  defp format_health_status(:unhealthy), do: "UNHEALTHY"
-  defp format_health_status(_), do: "UNKNOWN"
+  defp format_health_status(status) do
+    case status do
+      :healthy -> "HEALTHY"
+      :degraded -> "DEGRADED"
+      :unhealthy -> "UNHEALTHY"
+      _ -> "UNKNOWN"
+    end
+  end
 
-  defp format_check_status(:passing), do: "PASSING"
-  defp format_check_status(:failing), do: "FAILING"
-  defp format_check_status(_), do: "UNKNOWN"
+  defp format_check_status(status) do
+    case status do
+      :passing -> "PASSING"
+      :failing -> "FAILING"
+      _ -> "UNKNOWN"
+    end
+  end
 
   defp format_process_status(name) do
     case Process.whereis(name) do

@@ -433,8 +433,12 @@ defmodule Prismatic.Transcendence.Production.Deployment do
         })
 
         # Wait before next batch (except for the last batch)
+        # ARCHER SUPREME: Non-blocking batch delay using receive/after
         if current_batch < total_batches do
-          :timer.sleep(strategy_config.batch_delay_ms)
+          receive do
+          after
+            strategy_config.batch_delay_ms -> :ok
+          end
         end
 
         execute_batch_loop(deployment, current_batch + 1, total_batches, batch_count, strategy_config)
@@ -454,8 +458,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     # Simulate deployment to batch of nodes
     deployment = add_deployment_log(deployment, "Deploying version #{deployment.config.version} to batch #{batch_number} (#{batch_count} nodes)")
 
-    # Simulate deployment time
-    :timer.sleep(5_000)
+    # ARCHER SUPREME: Non-blocking deployment simulation using receive/after
+    receive do
+    after
+      5_000 -> :ok
+    end
 
     deployment = add_deployment_log(deployment, "Batch #{batch_number} deployment completed")
     {:ok, deployment}
@@ -490,8 +497,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   defp deploy_to_green_environment(deployment) do
     deployment = add_deployment_log(deployment, "Deploying to green environment")
 
-    # Simulate green environment deployment
-    :timer.sleep(10_000)
+    # ARCHER SUPREME: Non-blocking deployment simulation using receive/after
+    receive do
+    after
+      10_000 -> :ok
+    end
 
     # Check for simulated deployment failure (never fails in simulation)
     deployment = add_deployment_log(deployment, "Green environment deployment completed")
@@ -508,8 +518,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
     deployment = add_deployment_log(deployment, "Warming up green environment for #{warmup_time}ms")
 
-    # Simulate warmup
-    :timer.sleep(warmup_time)
+    # ARCHER SUPREME: Non-blocking warmup simulation using receive/after
+    receive do
+    after
+      warmup_time -> :ok
+    end
 
     deployment = add_deployment_log(deployment, "Green environment warmup completed")
     {:ok, deployment}
@@ -525,8 +538,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
     deployment = add_deployment_log(deployment, "Switching traffic to green environment over #{switch_duration}ms")
 
-    # Simulate gradual traffic switch
-    :timer.sleep(switch_duration)
+    # ARCHER SUPREME: Non-blocking traffic switch simulation using receive/after
+    receive do
+    after
+      switch_duration -> :ok
+    end
 
     deployment = add_deployment_log(deployment, "Traffic switch to green environment completed")
     {:ok, deployment}
@@ -542,8 +558,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
     deployment = add_deployment_log(deployment, "Validating green environment for #{validation_duration}ms")
 
-    # Simulate validation period
-    :timer.sleep(validation_duration)
+    # ARCHER SUPREME: Non-blocking validation simulation using receive/after
+    receive do
+    after
+      validation_duration -> :ok
+    end
 
     case check_deployment_health(deployment, 30_000) do
       {:ok, health_status} ->
@@ -569,7 +588,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
     # Switch traffic back to blue environment
     deployment = add_deployment_log(deployment, "Switching traffic back to blue environment")
-    :timer.sleep(5_000)  # Simulate instant traffic switch
+    # ARCHER SUPREME: Non-blocking traffic switch simulation using receive/after
+    receive do
+    after
+      5_000 -> :ok
+    end
 
     deployment = add_deployment_log(deployment, "Blue-green rollback completed")
     deployment = update_deployment_status(deployment, :rolled_back)
@@ -584,8 +607,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   defp deploy_canary_version(deployment) do
     deployment = add_deployment_log(deployment, "Deploying canary version")
 
-    # Simulate canary deployment
-    :timer.sleep(5_000)
+    # ARCHER SUPREME: Non-blocking canary deployment simulation using receive/after
+    receive do
+    after
+      5_000 -> :ok
+    end
 
     deployment = add_deployment_log(deployment, "Canary version deployed successfully")
     {:ok, deployment}
@@ -617,8 +643,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
       max_traffic_percentage: max_percentage
     })
 
-    # Monitor period
-    :timer.sleep(increment_delay)
+    # ARCHER SUPREME: Non-blocking monitor period using receive/after
+    receive do
+    after
+      increment_delay -> :ok
+    end
 
     # Health check at this traffic level
     case check_canary_health(deployment, strategy_config) do
@@ -652,8 +681,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   defp complete_canary_deployment(deployment) do
     deployment = add_deployment_log(deployment, "Completing canary deployment - switching to 100% traffic")
 
-    # Switch all traffic to canary version
-    :timer.sleep(10_000)
+    # ARCHER SUPREME: Non-blocking traffic switch simulation using receive/after
+    receive do
+    after
+      10_000 -> :ok
+    end
 
     deployment = add_deployment_log(deployment, "Canary deployment completed successfully")
     {:ok, deployment}
@@ -707,8 +739,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     deployment = add_deployment_log(deployment, "Performing post-deployment validation for #{validation_duration}ms")
     deployment = update_deployment_status(deployment, :validating)
 
-    # Validation period
-    :timer.sleep(validation_duration)
+    # ARCHER SUPREME: Non-blocking validation period using receive/after
+    receive do
+    after
+      validation_duration -> :ok
+    end
 
     case check_deployment_health(deployment, 30_000) do
       {:ok, health_status} ->
@@ -824,8 +859,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   defp execute_rolling_rollback(deployment, reason) do
     deployment = add_deployment_log(deployment, "Executing rolling rollback")
 
-    # Rollback nodes in reverse order
-    :timer.sleep(15_000)
+    # ARCHER SUPREME: Non-blocking rollback simulation using receive/after
+    receive do
+    after
+      15_000 -> :ok
+    end
 
     deployment = add_deployment_log(deployment, "Rolling rollback completed")
     deployment = update_deployment_status(deployment, :rolled_back)
@@ -836,8 +874,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   defp execute_canary_rollback(deployment, reason) do
     deployment = add_deployment_log(deployment, "Executing canary rollback")
 
-    # Remove canary traffic immediately
-    :timer.sleep(5_000)
+    # ARCHER SUPREME: Non-blocking rollback simulation using receive/after
+    receive do
+    after
+      5_000 -> :ok
+    end
 
     deployment = add_deployment_log(deployment, "Canary rollback completed")
     deployment = update_deployment_status(deployment, :rolled_back)
@@ -1020,7 +1061,7 @@ defmodule Prismatic.Transcendence.Production.Deployment do
       execution_time_ms: calculate_execution_duration(deployment),
       health_validation: %{
         health_status: deployment.health_status,
-        final_health_check: deployment.metrics[:health_score] || 0.0
+        final_health_check: Map.get(deployment.metrics, :health_score, 0.0)
       },
       performance_impact: %{
         deployment_overhead: calculate_deployment_overhead(deployment)

@@ -1,0 +1,172 @@
+# Genetic Material: NM/ND v2.0 Integration Session
+# Extracted: 2025-12-23
+# Source: Claude Code Session - Doctrine Evolution
+# Fitness Score: 0.95 (High)
+
+genetic_material:
+  id: "nmnd-v2-integration-2025-12-23"
+  version: "1.0.0"
+  extraction_date: "2025-12-23"
+  source_session: "2025-12-23-nmnd-doctrine-v2-integration-session"
+  fitness_score: 0.95
+
+  # Core Genetic Traits
+  traits:
+    philosophical_integration:
+      id: "TRAIT-NMND-PHILOSOPHY-001"
+      type: "doctrine_enhancement"
+      fitness: 0.96
+      description: "Integration of ChatGPT philosophical insights into technical doctrine"
+      heritability: 0.9
+      characteristics:
+        - "Czech language philosophical quotes"
+        - "Reality-based metaphors (memory, humor)"
+        - "Empathy vs Architecture distinction"
+        - "Sig Nihl classification system"
+
+    architectural_fusion:
+      id: "TRAIT-NMND-ARCH-002"
+      type: "cross_domain_synthesis"
+      fitness: 0.94
+      description: "Nabla/Prismatic architecture integration with doctrine"
+      heritability: 0.85
+      characteristics:
+        - "Exploration → Execution flow diagram"
+        - "Probability collapse metaphor"
+        - "Spine vs Depth dichotomy"
+        - "Control regime classification"
+
+    documentation_propagation:
+      id: "TRAIT-NMND-DOC-003"
+      type: "ecosystem_synchronization"
+      fitness: 0.92
+      description: "Multi-file coordinated documentation updates"
+      heritability: 0.88
+      characteristics:
+        - "9 files updated in single session"
+        - "Consistent messaging across all docs"
+        - "Version synchronization (1.0.0 → 2.0.0)"
+        - "Cross-reference maintenance"
+
+    command_creation:
+      id: "TRAIT-NMND-CMD-004"
+      type: "tooling_evolution"
+      fitness: 0.91
+      description: "New /nmnd-status command creation pattern"
+      heritability: 0.87
+      characteristics:
+        - "Compliance verification design"
+        - "L1-L4 violation classification"
+        - "Auto-fix capability"
+        - "Scope-based filtering"
+
+    mantra_system:
+      id: "TRAIT-NMND-MANTRA-005"
+      type: "cultural_encoding"
+      fitness: 0.93
+      description: "Three-phase mantra system for execution"
+      heritability: 0.95
+      characteristics:
+        - "Pre-Execution: 'I will execute without mercy...'"
+        - "During Execution: 'No shortcuts...'"
+        - "Post-Execution: 'Verified. Validated. Victorious.'"
+
+    evidence_integration:
+      id: "TRAIT-NMND-EVIDENCE-006"
+      type: "proof_pattern"
+      fitness: 0.90
+      description: "Platform metrics as doctrine evidence"
+      heritability: 0.82
+      characteristics:
+        - "Before/After comparison tables"
+        - "Quality Score tracking (100/100)"
+        - "QDP elimination metrics (905 → 0)"
+        - "Zero regression claims"
+
+  # Successful Patterns for Propagation
+  propagation_patterns:
+    - pattern_id: "PAT-DOCTRINE-UPGRADE"
+      description: "Upgrading technical docs with philosophical depth"
+      applicable_domains: ["doctrine", "policy", "fragment", "readme"]
+      success_rate: 1.0
+      recommended_priority: "high"
+
+    - pattern_id: "PAT-ARCH-DIAGRAM"
+      description: "ASCII architecture diagrams in documentation"
+      applicable_domains: ["all"]
+      success_rate: 0.95
+      recommended_priority: "medium"
+
+    - pattern_id: "PAT-VERSION-SYNC"
+      description: "Multi-file version synchronization"
+      applicable_domains: ["documentation", "tooling"]
+      success_rate: 0.92
+      recommended_priority: "high"
+
+    - pattern_id: "PAT-EVIDENCE-TABLE"
+      description: "Before/After evidence tables"
+      applicable_domains: ["reports", "documentation", "doctrine"]
+      success_rate: 0.90
+      recommended_priority: "medium"
+
+  # Crossover Candidates
+  crossover_compatibility:
+    high_compatibility:
+      - "mycelial-propagation-patterns"
+      - "cascade-quality-methodology"
+      - "archer-supreme-execution-traits"
+
+    medium_compatibility:
+      - "session-learning-patterns"
+      - "emergence-detection-traits"
+
+  # Mutation Potential
+  mutation_zones:
+    - zone: "violation_levels"
+      mutability: 0.3
+      potential: "L5+ levels for edge cases"
+
+    - zone: "mantra_variants"
+      mutability: 0.4
+      potential: "Domain-specific mantras"
+
+    - zone: "propagation_automation"
+      mutability: 0.6
+      potential: "Full auto-propagation of enforcement blocks"
+
+  # Inheritance Rules
+  inheritance:
+    mandatory:
+      - "philosophical_foundation"
+      - "nabla_prismatic_integration"
+      - "enforcement_block_format"
+
+    optional:
+      - "czech_language_quotes"
+      - "sig_nihl_classification"
+
+  # Quality Gates for Propagation
+  quality_requirements:
+    min_fitness: 0.85
+    required_traits: ["philosophical_integration", "architectural_fusion"]
+    test_coverage: 0.9
+    documentation_complete: true
+
+# Lineage
+lineage:
+  parent_sessions:
+    - "2025-12-22-archer-supreme-nmnd-safety-implementation"
+    - "2025-12-11-archer-supreme-absolute-perfection"
+
+  generation: 7
+  branch: "doctrine-evolution"
+
+# Meta-Evolution Integration
+meta_evolution:
+  ready_for_breeding: true
+  breeding_priority: "high"
+  recommended_crossovers:
+    - with: "cascade-methodology-genetics"
+      expected_fitness: 0.96
+    - with: "mycelial-propagation-genetics"
+      expected_fitness: 0.94

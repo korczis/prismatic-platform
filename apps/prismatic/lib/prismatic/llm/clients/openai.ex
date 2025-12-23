@@ -43,6 +43,30 @@ defmodule Prismatic.LLM.Clients.OpenAI do
     "gpt-3.5-turbo" => "gpt-3.5-turbo"
   }
 
+  @typedoc "Usage statistics from OpenAI API"
+  @type usage :: %{
+          input_tokens: non_neg_integer(),
+          output_tokens: non_neg_integer(),
+          total_tokens: non_neg_integer()
+        }
+
+  @typedoc "Execute result containing response and metadata"
+  @type execute_result :: %{
+          response: String.t(),
+          model: String.t(),
+          usage: map() | nil
+        }
+
+  @typedoc "Prompt input - can be string or map with prompt key"
+  @type prompt_input :: String.t() | %{prompt: String.t()} | map()
+
+  @doc """
+  Execute a prompt using OpenAI API.
+
+  Returns a result map containing the response, model used, and usage statistics.
+  Falls back to Local client if API key is not configured.
+  """
+  @spec execute(prompt_input(), map()) :: {:ok, execute_result()} | {:error, term()}
   @impl Prismatic.LLM.Client
   def execute(prompt, opts \\ %{}) do
     case validate_api_key() do
@@ -103,6 +127,16 @@ defmodule Prismatic.LLM.Clients.OpenAI do
     end
   end
 
+  @doc """
+  Run a prompt with a specific model using OpenAI API.
+
+  Supports optional streaming via the `:stream` option which should be a function
+  that receives text chunks. Uses real-time SSE streaming for token-by-token responses.
+  Returns the full response text and usage statistics.
+  Falls back to Local client if API key is not configured.
+  """
+  @spec run(String.t(), String.t(), keyword()) ::
+          {:ok, String.t(), usage()} | {:error, term()}
   @impl Prismatic.LLM.Client
   def run(model, prompt, opts \\ []) do
     case validate_api_key() do
@@ -459,6 +493,7 @@ defmodule Prismatic.LLM.Clients.OpenAI do
 
   Returns a list of models that can be used with the OpenAI provider.
   """
+  @spec list_models() :: [String.t()]
   def list_models do
     Map.keys(@model_mappings)
   end
@@ -468,6 +503,7 @@ defmodule Prismatic.LLM.Clients.OpenAI do
 
   Verifies that the API key is configured and can make a basic request.
   """
+  @spec health_check() :: {:ok, :healthy} | {:error, term()}
   def health_check do
     case validate_api_key() do
       {:ok, api_key} ->
