@@ -229,6 +229,34 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
   end
 
   @doc """
+  Evaluates the cognitive impact of an operation.
+
+  Provides API consistency with mycelial safety brake integration.
+  Analyzes operations for potential epistemological threats.
+
+  ## Returns
+
+  - `{:safe, analysis}` - Operation is safe
+  - `{:warning, warnings}` - Operation has minor concerns
+  - `{:threat, threat_details}` - Operation poses epistemological threat
+  - `{:error, reason}` - Evaluation failed
+  """
+  @spec evaluate_cognitive_impact(map()) :: {:safe, map()} | {:warning, list()} | {:threat, map()} | {:error, term()}
+  def evaluate_cognitive_impact(operation) when is_map(operation) do
+    case analyze_operation(operation) do
+      {:safe, analysis} -> {:safe, analysis}
+      {:risk_detected, %{risk_level: level} = analysis} when level in [:low, :moderate] ->
+        {:warning, [analysis]}
+      {:risk_detected, analysis} -> {:threat, analysis}
+      {:critical_threat, analysis} -> {:threat, analysis}
+      {:error, reason} -> {:error, reason}
+    end
+  rescue
+    e -> {:error, {:evaluation_error, Exception.message(e)}}
+  end
+  def evaluate_cognitive_impact(_), do: {:error, :invalid_operation}
+
+  @doc """
   Monitors cognitive load for a specific target or session.
   """
   def monitor_cognitive_load(target_id, operation) do
@@ -499,7 +527,9 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
 
   defp analyze_belief_targeting(operation, text_content) do
     Enum.filter(@protected_belief_categories, fn {category, config} ->
-      Enum.any?(config.indicators, fn indicator ->
+      indicators = Map.get(config, :indicators, [])
+
+      Enum.any?(indicators, fn indicator ->
         String.contains?(String.downcase(text_content), Atom.to_string(indicator))
       end) or targets_belief_category?(operation, category)
     end)
@@ -560,11 +590,11 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
 
   defp calculate_cognitive_load(_operation, nil), do: 0.0
   defp calculate_cognitive_load(operation, session) do
-    base_load = session[:cumulative_load] || 0.0
+    base_load = Map.get(session, :cumulative_load, 0.0)
     new_impact = estimate_cognitive_impact(operation)
 
     # Apply time decay factor
-    time_decay = calculate_time_decay(session[:last_updated])
+    time_decay = calculate_time_decay(Map.get(session, :last_updated))
     decayed_load = base_load * time_decay
 
     decayed_load + new_impact

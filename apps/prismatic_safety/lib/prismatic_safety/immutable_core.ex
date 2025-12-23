@@ -147,6 +147,27 @@ defmodule Prismatic.Safety.ImmutableCore do
   end
 
   @doc """
+  Validates an operation against immutable core principles.
+
+  Alias for `check_operation/1` that returns result tuples for API consistency.
+
+  ## Returns
+
+  - `{:ok, :compliant}` - Operation is allowed
+  - `{:violation, principle}` - Operation violates a core principle
+  """
+  @spec validate_operation(map()) :: {:ok, :compliant} | {:violation, atom()} | {:error, term()}
+  def validate_operation(operation) when is_map(operation) do
+    case check_operation(operation) do
+      :allowed -> {:ok, :compliant}
+      {:forbidden, principle} -> {:violation, principle}
+    end
+  rescue
+    e -> {:error, {:validation_error, Exception.message(e)}}
+  end
+  def validate_operation(_), do: {:error, :invalid_operation}
+
+  @doc """
   Gets the immutable core principles.
 
   ## Returns
