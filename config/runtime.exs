@@ -370,6 +370,49 @@ if is_prod do
   # Add PrismaticDark endpoint configuration if needed
   config :stripity_stripe,
     api_key: System.get_env("STRIPE_SECRET_KEY")
+
+  # ============================================================================
+  # MAXMIND GEOIP2 / GEOLITE2 CONFIGURATION
+  # ============================================================================
+  # MaxMind MMDB databases for HAWKEYE visitor intelligence enrichment
+  # FREE with GeoLite2 databases: https://dev.maxmind.com/geoip/geolite2-free-geolocation-data
+  #
+  # Set environment variable: MAXMIND_LICENSE_KEY=your_license_key_here
+  # Databases auto-download from MaxMind API if license key provided
+  # Otherwise, manually place .mmdb files in: apps/prismatic/priv/maxmind/
+
+  maxmind_license_key = System.get_env("MAXMIND_LICENSE_KEY")
+
+  config :geolix,
+    databases: if maxmind_license_key do
+      # Auto-download from MaxMind API using license key
+      [
+        %{
+          id: :city,
+          adapter: Geolix.Adapter.MMDB2,
+          source: "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-City&license_key=#{maxmind_license_key}&suffix=tar.gz"
+        },
+        %{
+          id: :asn,
+          adapter: Geolix.Adapter.MMDB2,
+          source: "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-ASN&license_key=#{maxmind_license_key}&suffix=tar.gz"
+        }
+      ]
+    else
+      # Fallback to local files if no license key
+      [
+        %{
+          id: :city,
+          adapter: Geolix.Adapter.MMDB2,
+          source: Path.join(:code.priv_dir(:prismatic), "maxmind/GeoLite2-City.mmdb")
+        },
+        %{
+          id: :asn,
+          adapter: Geolix.Adapter.MMDB2,
+          source: Path.join(:code.priv_dir(:prismatic), "maxmind/GeoLite2-ASN.mmdb")
+        }
+      ]
+    end
 end
 
 if is_prod do

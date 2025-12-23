@@ -1,0 +1,100 @@
+# =============================================================================
+# Qdrant Vector Database - Production Fly.io Configuration
+# =============================================================================
+# Deploy with: fly deploy --config fly.qdrant.toml --app prismatic-qdrant-prod
+#
+# Qdrant is a vector similarity search engine optimized for AI/ML applications
+# https://qdrant.tech/
+# =============================================================================
+
+app = 'prismatic-qdrant-prod'
+primary_region = 'fra'
+
+[build]
+  image = 'qdrant/qdrant:latest'
+
+[deploy]
+  strategy = 'immediate'
+
+[env]
+  # Qdrant Configuration
+  # See: https://qdrant.tech/documentation/guides/configuration/
+
+  # Service Configuration
+  QDRANT__SERVICE__HTTP_PORT = '6333'
+  QDRANT__SERVICE__GRPC_PORT = '6334'
+
+  # Storage Configuration
+  QDRANT__STORAGE__STORAGE_PATH = '/qdrant/storage'
+  QDRANT__STORAGE__SNAPSHOTS_PATH = '/qdrant/storage/snapshots'
+
+  # Performance Tuning
+  QDRANT__SERVICE__MAX_REQUEST_SIZE_MB = '32'
+
+  # Logging
+  QDRANT__LOG_LEVEL = 'INFO'
+
+# =============================================================================
+# Persistent Volume Configuration (CRITICAL for vector data)
+# =============================================================================
+[[mounts]]
+  source = 'qdrant_data'
+  destination = '/qdrant/storage'
+  initial_size = '10gb'
+
+# =============================================================================
+# HTTP Service Configuration
+# =============================================================================
+[[services]]
+  protocol = 'tcp'
+  internal_port = 6333
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 80
+    handlers = ['http']
+    force_https = true
+
+  [[services.ports]]
+    port = 443
+    handlers = ['http', 'tls']
+
+  # Health Check (Qdrant /healthz endpoint)
+  [[services.tcp_checks]]
+    interval = '15s'
+    timeout = '10s'
+    grace_period = '30s'
+
+  [[services.http_checks]]
+    interval = '30s'
+    timeout = '10s'
+    grace_period = '60s'
+    method = 'GET'
+    path = '/healthz'
+    protocol = 'http'
+
+# =============================================================================
+# gRPC Service Configuration (Optional - for high-performance clients)
+# =============================================================================
+[[services]]
+  protocol = 'tcp'
+  internal_port = 6334
+
+  [[services.ports]]
+    port = 6334
+
+# =============================================================================
+# VM Configuration
+# =============================================================================
+[vm]
+  memory = '2gb'
+  cpu_kind = 'shared'
+  cpus = 2
+
+# =============================================================================
+# Experimental Features
+# =============================================================================
+[experimental]
+  auto_rollback = true

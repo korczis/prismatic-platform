@@ -110,7 +110,7 @@ primary_region = 'fra'
     timeout = '5s'
     grace_period = '180s'
     method = 'GET'
-    path = '/health/live'
+    path = '/health'
     protocol = 'http'
 
   # Readiness Check
@@ -121,6 +121,13 @@ primary_region = 'fra'
     method = 'GET'
     path = '/health/ready'
     protocol = 'http'
+
+# =============================================================================
+# Prometheus Metrics Configuration (ARCHER SUPREME Implementation)
+# =============================================================================
+[metrics]
+  port = 8080
+  path = "/metrics"
 
 # =============================================================================
 # VM Configuration (Full App - Increased Resources)

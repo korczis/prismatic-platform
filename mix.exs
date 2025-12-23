@@ -101,6 +101,10 @@ defmodule Prismatic.Umbrella.MixProject do
       # CSV processing for data export
       {:csv, "~> 3.2"},
 
+      # MaxMind GeoIP2 MMDB database reader for visitor intelligence
+      {:geolix, "~> 2.0"},
+      {:geolix_adapter_mmdb2, "~> 0.6.0"},
+
       # Fault tolerance libraries
       {:retry, "~> 0.19"},
       # Exponential backoff for retries

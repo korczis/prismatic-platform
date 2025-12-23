@@ -442,3 +442,4 @@ garden/the-rock/
 garden/gists/
 garden/gists-by-language/
 garden/github/
+.env.maxmind

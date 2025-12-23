@@ -119,6 +119,10 @@ defmodule Prismatic.MixProject do
       {:nx, "~> 0.7"},
       {:axon, "~> 0.6"},
 
+      # MaxMind GeoIP2 / GeoLite2 for IP geolocation (HAWKEYE enrichment)
+      {:geolix, "~> 2.0"},
+      {:geolix_adapter_mmdb2, "~> 0.6.0"},
+
       # Development and testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
       {:stream_data, "~> 1.1", only: [:test, :dev]}

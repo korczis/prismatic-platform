@@ -1,0 +1,6 @@
+# MaxMind MMDB database files (large binary files, downloaded separately)
+*.mmdb
+
+# Keep directory structure
+!.gitkeep
+!README.md
