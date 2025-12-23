@@ -13,6 +13,7 @@
 ```yaml agent-spec
 id: "leon-cleaner.v1"
 version: "1.0.0"
+tier: "operational"
 name: "Leon - The Cleaner"
 authority_level: "tactical"
 codename: "LEON"

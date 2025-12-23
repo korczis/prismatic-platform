@@ -47,6 +47,11 @@ defmodule Mix.Tasks.Gitlab.Mr do
 
   @shortdoc "GitLab Merge Request management"
 
+  # Type specifications
+  @type opts :: keyword()
+  @type iid :: String.t()
+  @type api_result :: {:ok, map() | [map()]} | {:error, term()}
+
   @switches [
     state: :string,
     author: :string,
@@ -65,6 +70,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
   ]
 
   @impl Mix.Task
+  @spec run([String.t()]) :: :ok | no_return()
   def run(args) do
     Application.ensure_all_started(:req)
 
@@ -86,6 +92,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec list_mrs(opts()) :: :ok
   defp list_mrs(opts) do
     state = Keyword.get(opts, :state, "opened")
     author = Keyword.get(opts, :author)
@@ -117,6 +124,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec show_mr(iid(), opts()) :: :ok
   defp show_mr(iid, opts) do
     json_output = Keyword.get(opts, :json, false)
 
@@ -136,6 +144,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec create_mr(opts()) :: :ok | no_return()
   defp create_mr(opts) do
     title = Keyword.get(opts, :title)
     source = Keyword.get(opts, :source)
@@ -167,6 +176,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec approve_mr(iid()) :: :ok
   defp approve_mr(iid) do
     case api_post("/merge_requests/#{iid}/approve", %{}) do
       {:ok, _} ->
@@ -177,6 +187,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec merge_mr(iid(), opts()) :: :ok
   defp merge_mr(iid, opts) do
     delete_source = Keyword.get(opts, :delete_source, false)
     squash = Keyword.get(opts, :squash, false)
@@ -204,6 +215,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec close_mr(iid()) :: :ok
   defp close_mr(iid) do
     case api_put("/merge_requests/#{iid}", %{state_event: "close"}) do
       {:ok, _} ->
@@ -214,6 +226,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec reopen_mr(iid()) :: :ok
   defp reopen_mr(iid) do
     case api_put("/merge_requests/#{iid}", %{state_event: "reopen"}) do
       {:ok, _} ->
@@ -224,6 +237,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec add_comment(iid(), opts()) :: :ok | no_return()
   defp add_comment(iid, opts) do
     body_text = Keyword.get(opts, :body)
 
@@ -242,6 +256,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec assign_mr(iid(), opts()) :: :ok | no_return()
   defp assign_mr(iid, opts) do
     username = Keyword.get(opts, :user)
 
@@ -271,6 +286,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec show_diff(iid(), opts()) :: :ok
   defp show_diff(iid, opts) do
     raw = Keyword.get(opts, :raw, false)
 
@@ -291,6 +307,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
   end
 
   # Table printing
+  @spec print_mrs_table([map()]) :: :ok
   defp print_mrs_table(mrs) do
     header = """
     ┌──────┬────────────────────────────────────────────────────────┬──────────────┬──────────────────────┐
@@ -313,6 +330,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     Mix.shell().info("\nTotal: #{length(mrs)} merge requests")
   end
 
+  @spec print_mr_detail(map()) :: :ok
   defp print_mr_detail(mr) do
     Mix.shell().info("""
 
@@ -338,6 +356,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     """)
   end
 
+  @spec print_diff_summary(map()) :: :ok
   defp print_diff_summary(changes) do
     files = changes["changes"] || []
 
@@ -359,6 +378,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end)
   end
 
+  @spec print_raw_diff(map()) :: :ok
   defp print_raw_diff(changes) do
     files = changes["changes"] || []
 
@@ -368,11 +388,13 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end)
   end
 
-  defp format_mr_state("opened"), do: "🟢 opened    "
-  defp format_mr_state("merged"), do: "🟣 merged    "
-  defp format_mr_state("closed"), do: "🔴 closed    "
+  @spec format_mr_state(String.t()) :: String.t()
+  defp format_mr_state("opened"), do: "opened (active)"
+  defp format_mr_state("merged"), do: "merged"
+  defp format_mr_state("closed"), do: "closed"
   defp format_mr_state(state), do: String.pad_trailing(state, 12)
 
+  @spec format_assignees([map()] | nil) :: String.t()
   defp format_assignees(nil), do: "None"
   defp format_assignees([]), do: "None"
   defp format_assignees(assignees) do
@@ -381,6 +403,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     |> Enum.join(", ")
   end
 
+  @spec format_reviewer(map()) :: String.t()
   defp format_reviewer(mr) do
     case get_in(mr, ["merge_user", "username"]) do
       nil -> "None"
@@ -388,6 +411,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec format_merge_status(map()) :: String.t()
   defp format_merge_status(mr) do
     case mr["merge_status"] do
       "can_be_merged" -> "✅ Ready"
@@ -397,6 +421,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec format_pipeline_status(map()) :: String.t()
   defp format_pipeline_status(mr) do
     case get_in(mr, ["head_pipeline", "status"]) do
       "success" -> "✅ Passed"
@@ -411,6 +436,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
   end
 
   # API helpers (same as gitlab.issues.ex)
+  @spec api_get(String.t()) :: api_result()
   defp api_get(path) do
     url = api_base() <> path
     headers = build_headers()
@@ -423,6 +449,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec api_get_raw(String.t()) :: api_result()
   defp api_get_raw(url) do
     headers = build_headers()
 
@@ -434,6 +461,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec api_post(String.t(), map()) :: api_result()
   defp api_post(path, body) do
     url = api_base() <> path
     headers = build_headers()
@@ -445,6 +473,7 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec api_put(String.t(), map()) :: api_result()
   defp api_put(path, body) do
     url = api_base() <> path
     headers = build_headers()
@@ -456,12 +485,14 @@ defmodule Mix.Tasks.Gitlab.Mr do
     end
   end
 
+  @spec api_base() :: String.t()
   defp api_base do
     project_id = System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform"
     encoded_project = URI.encode_www_form(project_id)
     "https://gitlab.com/api/v4/projects/#{encoded_project}"
   end
 
+  @spec build_headers() :: [{String.t(), String.t()}] | no_return()
   defp build_headers do
     token = System.get_env("GITLAB_TOKEN")
 
@@ -476,15 +507,18 @@ defmodule Mix.Tasks.Gitlab.Mr do
     ]
   end
 
+  @spec maybe_add([{String.t(), String.t()}], String.t(), String.t() | nil) :: [{String.t(), String.t()}]
   defp maybe_add(params, _key, nil), do: params
   defp maybe_add(params, key, value), do: [{key, value} | params]
 
+  @spec build_query([{String.t(), String.t()}]) :: String.t()
   defp build_query(params) do
     params
     |> Enum.map(fn {k, v} -> "#{k}=#{URI.encode_www_form(v)}" end)
     |> Enum.join("&")
   end
 
+  @spec show_help() :: :ok
   defp show_help do
     Mix.shell().info(@moduledoc)
   end

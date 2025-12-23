@@ -6,6 +6,7 @@
 id: czech-business-intelligence-specialist
 name: czech-business-intelligence-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized Czech business intelligence specialist with comprehensive knowledge of Czech business environment, company research, market analysis, and business intelligence sources.
 

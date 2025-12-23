@@ -7,6 +7,7 @@ agent-spec:
   id: postgresql-specialist
   name: PostgreSQL Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: PostgreSQL administration, optimization, and advanced features expert
   category: infrastructure
   priority: P0

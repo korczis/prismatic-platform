@@ -6,6 +6,7 @@
 id: czech-property-intelligence-analyst
 name: czech-property-intelligence-analyst
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized Czech property intelligence analyst with comprehensive knowledge of Czech real estate market, property registries, and property ownership research.
 

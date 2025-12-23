@@ -19,6 +19,7 @@ The RAMON-MODE Guardian Agent enforces the restricted development mode boundarie
 agent-spec:
   id: ramon-mode-guardian
   version: 1.0.0
+  tier: operational
   name: RAMON-MODE Guardian
   description: Enforces restricted development mode boundaries and guides structured workflows
   classification: security-operations

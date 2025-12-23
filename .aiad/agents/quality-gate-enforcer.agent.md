@@ -10,6 +10,7 @@
 agent-spec:
   id: "quality-gate-enforcer"
   version: "1.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

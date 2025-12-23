@@ -207,7 +207,7 @@ defmodule PrismaticLean4.TheoremLoader do
   # Fallback to File.ls! for non-git environments
   defp list_lean_files_via_fs(dir) do
     dir
-    # credo:disable-for-next-line Credo.Check.Custom.GitTreesUsage
+    # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
     |> File.ls!()
     |> Enum.filter(&String.ends_with?(&1, ".lean"))
   end

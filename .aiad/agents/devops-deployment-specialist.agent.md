@@ -18,6 +18,7 @@ Specialized agent for DevOps operations, service deployment, and infrastructure 
 agent-spec:
   id: "devops-deployment-specialist"
   version: "2.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

@@ -181,6 +181,201 @@ defmodule Prismatic.Utils.GitLabClient do
   end
 
   # ============================================================================
+  # PIPELINE API
+  # ============================================================================
+
+  @doc """
+  Gets the latest pipeline for a branch.
+
+  ## Parameters
+
+  - `config` - GitLab configuration map
+  - `branch` - Branch name (default: "main")
+
+  ## Examples
+
+      {:ok, pipeline} = GitLabClient.get_latest_pipeline(config, "main")
+  """
+  @spec get_latest_pipeline(map(), String.t()) :: {:ok, map()} | {:error, term()}
+  def get_latest_pipeline(config, branch \\ "main") do
+    project_id = encode_project_id(config.project_id)
+    url = build_url(config, "/projects/#{project_id}/pipelines")
+
+    query_params = %{
+      ref: branch,
+      per_page: 1,
+      order_by: "id",
+      sort: "desc"
+    }
+
+    case make_request(config, :get, url, query: query_params) do
+      {:ok, [pipeline | _]} -> {:ok, pipeline}
+      {:ok, []} -> {:error, :not_found}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @doc """
+  Triggers a new pipeline on a branch.
+
+  ## Parameters
+
+  - `config` - GitLab configuration map
+  - `branch` - Branch name to trigger pipeline on
+  - `variables` - Optional map of CI/CD variables
+
+  ## Examples
+
+      {:ok, pipeline} = GitLabClient.trigger_pipeline(config, "main")
+      {:ok, pipeline} = GitLabClient.trigger_pipeline(config, "main", %{DEPLOY_ENV: "staging"})
+  """
+  @spec trigger_pipeline(map(), String.t(), map()) :: {:ok, map()} | {:error, term()}
+  def trigger_pipeline(config, branch, variables \\ %{}) do
+    project_id = encode_project_id(config.project_id)
+    url = build_url(config, "/projects/#{project_id}/pipeline")
+
+    body =
+      %{ref: branch}
+      |> maybe_add_variables(variables)
+
+    make_request(config, :post, url, json: body)
+  end
+
+  @doc """
+  Gets a specific pipeline by ID.
+
+  ## Parameters
+
+  - `config` - GitLab configuration map
+  - `pipeline_id` - Pipeline ID
+
+  ## Examples
+
+      {:ok, pipeline} = GitLabClient.get_pipeline(config, 12345)
+  """
+  @spec get_pipeline(map(), pos_integer()) :: {:ok, map()} | {:error, term()}
+  def get_pipeline(config, pipeline_id) when is_integer(pipeline_id) do
+    project_id = encode_project_id(config.project_id)
+    url = build_url(config, "/projects/#{project_id}/pipelines/#{pipeline_id}")
+
+    make_request(config, :get, url)
+  end
+
+  @doc """
+  Waits for a pipeline to complete, polling at the specified interval.
+
+  ## Parameters
+
+  - `config` - GitLab configuration map
+  - `pipeline_id` - Pipeline ID to monitor
+  - `opts` - Options:
+    - `:poll_interval` - Milliseconds between polls (default: 5000)
+    - `:timeout` - Maximum wait time in milliseconds (default: 1800000 = 30 minutes)
+
+  ## Examples
+
+      {:ok, pipeline} = GitLabClient.wait_for_pipeline(config, 12345)
+      {:ok, pipeline} = GitLabClient.wait_for_pipeline(config, 12345, poll_interval: 10_000)
+  """
+  @spec wait_for_pipeline(map(), pos_integer(), keyword()) :: {:ok, map()} | {:error, term()}
+  def wait_for_pipeline(config, pipeline_id, opts \\ []) when is_integer(pipeline_id) do
+    poll_interval = Keyword.get(opts, :poll_interval, 5_000)
+    timeout = Keyword.get(opts, :timeout, 1_800_000)
+    deadline = System.monotonic_time(:millisecond) + timeout
+
+    do_wait_for_pipeline(config, pipeline_id, poll_interval, deadline)
+  end
+
+  defp do_wait_for_pipeline(config, pipeline_id, poll_interval, deadline) do
+    now = System.monotonic_time(:millisecond)
+
+    if now >= deadline do
+      {:error, :timeout}
+    else
+      case get_pipeline(config, pipeline_id) do
+        {:ok, %{"status" => status} = pipeline} when status in ["success", "failed", "canceled", "skipped"] ->
+          {:ok, pipeline}
+
+        {:ok, _pipeline} ->
+          # Pipeline still running, wait and poll again
+          receive do
+          after
+            poll_interval -> do_wait_for_pipeline(config, pipeline_id, poll_interval, deadline)
+          end
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    end
+  end
+
+  @doc """
+  Retries a failed pipeline.
+
+  ## Parameters
+
+  - `config` - GitLab configuration map
+  - `pipeline_id` - Pipeline ID to retry
+
+  ## Examples
+
+      {:ok, pipeline} = GitLabClient.retry_pipeline(config, 12345)
+  """
+  @spec retry_pipeline(map(), pos_integer()) :: {:ok, map()} | {:error, term()}
+  def retry_pipeline(config, pipeline_id) when is_integer(pipeline_id) do
+    project_id = encode_project_id(config.project_id)
+    url = build_url(config, "/projects/#{project_id}/pipelines/#{pipeline_id}/retry")
+
+    make_request(config, :post, url, json: %{})
+  end
+
+  @doc """
+  Cancels a running pipeline.
+
+  ## Parameters
+
+  - `config` - GitLab configuration map
+  - `pipeline_id` - Pipeline ID to cancel
+
+  ## Examples
+
+      {:ok, pipeline} = GitLabClient.cancel_pipeline(config, 12345)
+  """
+  @spec cancel_pipeline(map(), pos_integer()) :: {:ok, map()} | {:error, term()}
+  def cancel_pipeline(config, pipeline_id) when is_integer(pipeline_id) do
+    project_id = encode_project_id(config.project_id)
+    url = build_url(config, "/projects/#{project_id}/pipelines/#{pipeline_id}/cancel")
+
+    make_request(config, :post, url, json: %{})
+  end
+
+  @doc """
+  Gets jobs for a specific pipeline.
+
+  ## Parameters
+
+  - `config` - GitLab configuration map
+  - `pipeline_id` - Pipeline ID
+
+  ## Examples
+
+      {:ok, jobs} = GitLabClient.get_pipeline_jobs(config, 12345)
+  """
+  @spec get_pipeline_jobs(map(), pos_integer()) :: {:ok, [map()]} | {:error, term()}
+  def get_pipeline_jobs(config, pipeline_id) when is_integer(pipeline_id) do
+    project_id = encode_project_id(config.project_id)
+    url = build_url(config, "/projects/#{project_id}/pipelines/#{pipeline_id}/jobs")
+
+    make_request(config, :get, url)
+  end
+
+  @doc """
+  Alias for get_project/1 for compatibility with Mix.Tasks.Gitlab.
+  """
+  @spec get_project_info(map()) :: {:ok, map()} | {:error, term()}
+  def get_project_info(config), do: get_project(config)
+
+  # ============================================================================
   # HTTP REQUEST HANDLING
   # ============================================================================
 
@@ -310,6 +505,18 @@ defmodule Prismatic.Utils.GitLabClient do
       _ -> nil
     end)
     |> Enum.filter(&(&1 != nil))
+  end
+
+  defp maybe_add_variables(body, variables) when map_size(variables) == 0, do: body
+
+  defp maybe_add_variables(body, variables) do
+    # Convert variables map to GitLab format: [%{key: "KEY", value: "value"}, ...]
+    variables_list =
+      Enum.map(variables, fn {key, value} ->
+        %{key: to_string(key), value: to_string(value)}
+      end)
+
+    Map.put(body, :variables, variables_list)
   end
 
   # ============================================================================

@@ -50,6 +50,7 @@ agent-spec:
   id: gitlab-api-specialist
   name: gitlab-api-specialist
   version: 1.0.0
+  tier: "domain-expertise"
   type: domain-expert
   domain: gitlab-api
 

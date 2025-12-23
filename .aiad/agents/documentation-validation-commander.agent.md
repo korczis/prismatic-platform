@@ -12,6 +12,7 @@ agent-spec:
   id: documentation-validation-commander
   name: documentation-validation-commander
   version: "1.0.0"
+  tier: tactical
   authority_level: tactical_coordination
   domain: documentation_quality
   capabilities:

@@ -7,6 +7,7 @@ agent-spec:
   id: platform-integration-specialist
   name: Platform Integration Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Third-party platform integration and SaaS connectivity
   category: integration
   priority: P2

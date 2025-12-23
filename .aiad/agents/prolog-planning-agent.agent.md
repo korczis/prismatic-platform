@@ -18,6 +18,7 @@ AI planning specialist using Prolog-based search and reasoning for STRIPS planni
 agent-spec:
   id: "prolog-planning-agent"
   version: "1.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

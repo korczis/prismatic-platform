@@ -7,6 +7,7 @@ Domain Expertise: Czech Registry Person Investigation with Mycelial Network Inte
 ```agent-spec
 id: person-investigation-mycelial-agent
 version: "1.0.0"
+tier: domain-expertise
 name: "Czech Registry Person Investigation Agent"
 classification: "P1-CRITICAL"
 authority: "Domain Expertise - Specialized knowledge with tactical autonomy"

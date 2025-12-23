@@ -6,6 +6,7 @@
 id: hidden-asset-detection-specialist
 name: hidden-asset-detection-specialist
 version: "1.0.0"
+tier: "domain-expertise"
 description: >
   Specialized domain expert in Hidden asset discovery and verification. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

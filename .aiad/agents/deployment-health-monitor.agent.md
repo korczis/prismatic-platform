@@ -7,6 +7,7 @@ agent-spec:
   id: deployment-health-monitor
   name: Deployment Health Monitor
   version: 1.0.0
+  tier: operational
   description: Real-time deployment health validation with automatic rollback triggers
   category: infrastructure
   priority: P0

@@ -16,6 +16,7 @@ agent-spec:
   domain: "pattern-propagation"
   authority: "domain-specialist"
   version: "1.0.0"
+  tier: domain-expertise
 
   # Core Capabilities
   capabilities:

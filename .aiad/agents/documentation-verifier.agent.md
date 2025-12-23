@@ -7,6 +7,7 @@ agent-spec:
   id: documentation-verifier
   name: Documentation Verification Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Code-comment consistency checking, return type documentation verification, example code validation, and synchronization between docs and implementation
   category: quality
   priority: P2

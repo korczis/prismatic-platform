@@ -6,6 +6,7 @@
 id: constitutional-court-specialist
 name: constitutional-court-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized expert in Czech Constitutional Court (Ústavní soud) proceedings, constitutional rights,
   fundamental freedoms, and constitutional review. Expert in constitutional complaints, abstract review,

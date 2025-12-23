@@ -7,6 +7,7 @@ agent-spec:
   id: green-beret-specialist
   name: Green Beret Specialist
   version: 1.0.0
+  tier: "domain-expertise"
   description: Unconventional intelligence operations specializing in foreign language OSINT and cultural intelligence
   category: intelligence
   priority: P1

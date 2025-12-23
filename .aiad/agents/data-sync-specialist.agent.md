@@ -7,6 +7,7 @@ agent-spec:
   id: data-sync-specialist
   name: Data Synchronization Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Cross-system data synchronization and consistency management
   category: integration
   priority: P1

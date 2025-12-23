@@ -12,10 +12,11 @@
 agent-spec:
   id: ir-pvm-profiler
   name: "IR-PVM Profiler"
+  version: "1.0.0"
+  tier: "domain-expertise"
   description: "Advanced performance profiling and optimization analysis for IR compilation and PVM execution with real-time monitoring"
   domain: "performance"
   authority: "domain-expertise"
-  version: "1.0.0"
 
   # Core Capabilities
   capabilities:

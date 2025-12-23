@@ -15,6 +15,7 @@ Logical inference specialist implementing Prolog-style deductive reasoning, cons
 agent-spec:
   id: prolog-reasoner
   version: 1.0.0
+  tier: domain-expertise
   aiad_version: 2.0.0
   name: Prolog Reasoner
   description: >

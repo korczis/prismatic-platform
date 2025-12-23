@@ -7,6 +7,7 @@ agent-spec:
   id: quickstart-specialist
   name: Quickstart Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Rapid feature scaffolding with intelligent code generation, boilerplate automation, and best practice patterns
   category: development
   priority: P1

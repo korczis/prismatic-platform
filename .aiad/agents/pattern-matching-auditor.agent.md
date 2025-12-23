@@ -12,6 +12,7 @@ agent-spec:
   id: pattern-matching-auditor
   name: Pattern Matching Verification Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Verify pattern match arity (2-tuple vs 3-tuple), detect unreachable clauses, validate function return types, and ensure pattern matching correctness (GENETICALLY ENHANCED)
   category: quality
   priority: P0

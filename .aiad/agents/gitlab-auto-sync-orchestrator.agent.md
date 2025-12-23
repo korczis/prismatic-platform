@@ -20,6 +20,7 @@ agent-spec:
   id: "gitlab-auto-sync-orchestrator"
   name: "GitLab Auto-Sync Orchestrator"
   version: "1.0.0"
+  tier: "tactical"
   type: "automation-orchestrator"
 
   capabilities:

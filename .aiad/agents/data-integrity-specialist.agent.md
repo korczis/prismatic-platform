@@ -7,6 +7,7 @@ agent-spec:
   id: data-integrity-specialist
   name: Data Integrity Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Data consistency validation and corruption detection expert
   category: infrastructure
   priority: P0

@@ -6,6 +6,7 @@
 id: identity-intelligence-commander
 name: identity-intelligence-commander
 version: "1.0.0"
+tier: "tactical"
 description: >
   Specialized domain expert in Identity intelligence command and coordination. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

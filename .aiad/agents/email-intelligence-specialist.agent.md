@@ -7,6 +7,7 @@ agent-spec:
   id: email-intelligence-specialist
   name: Email Intelligence Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Build complete digital profiles from email addresses through multi-source intelligence mesh expansion
   category: intelligence
   priority: P1

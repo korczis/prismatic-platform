@@ -7,6 +7,7 @@ agent-spec:
   id: deployment-rollback-specialist
   name: Deployment Rollback Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Safe rollback execution with state preservation and validation
   category: infrastructure
   priority: P0

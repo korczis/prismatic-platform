@@ -44,6 +44,7 @@ agent-spec:
   id: gitlab-mr-specialist
   name: gitlab-mr-specialist
   version: 1.0.0
+  tier: "domain-expertise"
   type: domain-expert
   domain: gitlab-merge-requests
 

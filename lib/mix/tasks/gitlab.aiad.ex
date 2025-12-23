@@ -55,6 +55,19 @@ defmodule Mix.Tasks.Gitlab.Aiad do
 
   @shortdoc "AIAD integration for intelligent GitLab workflows"
 
+  # Type specifications for AIAD-GitLab integration
+  @type opts :: keyword()
+  @type iid :: String.t()
+  @type pipeline_id :: String.t()
+  @type agent_name :: String.t()
+  @type operation :: String.t()
+  @type analysis_result :: %{atom() => any()}
+  @type gitlab_issue :: %{String.t() => any()}
+  @type gitlab_mr :: %{String.t() => any()}
+  @type gitlab_pipeline :: %{String.t() => any()}
+  @type aiad_context :: %{atom() => any()}
+  @type display_format :: :markdown | :json | :table
+
   @switches [
     agent: :string,
     auto_analyze: :boolean,
@@ -69,6 +82,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
   ]
 
   @impl Mix.Task
+  @spec run([String.t()]) :: :ok
   def run(args) do
     Application.ensure_all_started(:req)
 
@@ -91,6 +105,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec create_issue_with_ai(opts()) :: :ok
   defp create_issue_with_ai(opts) do
     Mix.shell().info("🤖 Creating issue with AI assistance...")
 
@@ -119,6 +134,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec analyze_issue(iid(), opts()) :: :ok
   defp analyze_issue(iid, opts) do
     agent = Keyword.get(opts, :agent, "risk-intelligence-commander")
     verbose = Keyword.get(opts, :verbose, false)
@@ -153,6 +169,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec triage_issues(opts()) :: :ok
   defp triage_issues(opts) do
     priority_analysis = Keyword.get(opts, :priority_analysis, true)
     verbose = Keyword.get(opts, :verbose, false)
@@ -191,6 +208,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec analyze_mr(iid(), opts()) :: :ok
   defp analyze_mr(iid, opts) do
     agent = Keyword.get(opts, :agent, "code-review-specialist")
     verbose = Keyword.get(opts, :verbose, false)
@@ -223,6 +241,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec suggest_reviewers(iid(), opts()) :: :ok
   defp suggest_reviewers(iid, opts) do
     based_on_changes = Keyword.get(opts, :based_on_changes, true)
     verbose = Keyword.get(opts, :verbose, false)
@@ -252,6 +271,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec auto_comment(iid(), opts()) :: :ok
   defp auto_comment(iid, opts) do
     analysis_type = Keyword.get(opts, :analysis_type, "general")
     verbose = Keyword.get(opts, :verbose, false)
@@ -290,6 +310,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec pipeline_intelligence(pipeline_id(), opts()) :: :ok
   defp pipeline_intelligence(pipeline_id, opts) do
     three_nl = Keyword.get(opts, :"3nl_analysis", false)
     verbose = Keyword.get(opts, :verbose, false)
@@ -322,6 +343,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec deploy_readiness(opts()) :: :ok
   defp deploy_readiness(opts) do
     comprehensive = Keyword.get(opts, :comprehensive, false)
     verbose = Keyword.get(opts, :verbose, false)
@@ -346,6 +368,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec repo_health(opts()) :: :ok
   defp repo_health(opts) do
     comprehensive = Keyword.get(opts, :comprehensive, false)
     output_format = Keyword.get(opts, :output_format, "text")
@@ -371,6 +394,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec contributor_analysis(opts()) :: :ok
   defp contributor_analysis(opts) do
     timeframe = Keyword.get(opts, :timeframe, "30d")
     verbose = Keyword.get(opts, :verbose, false)
@@ -393,6 +417,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec technical_debt_assessment(opts()) :: :ok
   defp technical_debt_assessment(opts) do
     verbose = Keyword.get(opts, :verbose, false)
 
@@ -414,6 +439,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
   end
 
   # AIAD Agent Communication
+  @spec call_aiad_agent(agent_name(), operation(), aiad_context(), boolean()) :: {:ok, map()} | {:error, term()}
   defp call_aiad_agent(agent, operation, context, verbose) do
     endpoint = System.get_env("AIAD_API_ENDPOINT") || "http://localhost:4000/api/aiad"
 
@@ -440,11 +466,13 @@ defmodule Mix.Tasks.Gitlab.Aiad do
   end
 
   # GitLab API helpers (simplified versions)
+  @spec create_gitlab_issue(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   defp create_gitlab_issue(title, description) do
     # Placeholder - would use actual GitLab API
     {:ok, %{"iid" => 123, "title" => title}}
   end
 
+  @spec fetch_gitlab_issue(iid()) :: {:ok, gitlab_issue()} | {:error, term()}
   defp fetch_gitlab_issue(iid) do
     # Placeholder - would use actual GitLab API
     {:ok, %{
@@ -458,6 +486,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     }}
   end
 
+  @spec fetch_gitlab_issues(opts()) :: {:ok, [gitlab_issue()]} | {:error, term()}
   defp fetch_gitlab_issues(opts) do
     # Placeholder - would use actual GitLab API
     {:ok, [
@@ -471,6 +500,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     ]}
   end
 
+  @spec fetch_gitlab_mr_with_changes(iid()) :: {:ok, gitlab_mr()} | {:error, term()}
   defp fetch_gitlab_mr_with_changes(iid) do
     mr = %{
       "iid" => iid,
@@ -485,6 +515,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     {:ok, {mr, changes}}
   end
 
+  @spec fetch_gitlab_pipeline(pipeline_id()) :: {:ok, gitlab_pipeline()} | {:error, term()}
   defp fetch_gitlab_pipeline(pipeline_id) do
     {:ok, %{
       "id" => pipeline_id,
@@ -495,28 +526,68 @@ defmodule Mix.Tasks.Gitlab.Aiad do
   end
 
   # Helper functions (placeholders)
+  @spec calculate_issue_age(String.t()) :: integer()
   defp calculate_issue_age(_created_at), do: 5
+
+  @spec extract_change_summary(map()) :: map()
   defp extract_change_summary(_changes), do: %{}
+
+  @spec extract_changed_files(map()) :: [String.t()]
   defp extract_changed_files(_changes), do: []
+
+  @spec calculate_complexity_score(map()) :: float()
   defp calculate_complexity_score(_changes), do: 3.2
+
+  @spec fetch_pipeline_jobs(pipeline_id()) :: [map()]
   defp fetch_pipeline_jobs(_pipeline_id), do: []
+
+  @spec get_current_branch() :: String.t()
   defp get_current_branch(), do: "main"
+
+  @spec get_last_commit() :: String.t()
   defp get_last_commit(), do: "abc123"
+
+  @spec get_recent_changes() :: [map()]
   defp get_recent_changes(), do: []
+
+  @spec get_latest_pipeline_status() :: String.t()
   defp get_latest_pipeline_status(), do: "success"
+
+  @spec fetch_project_info() :: map()
   defp fetch_project_info(), do: %{}
+
+  @spec fetch_recent_activity() :: [map()]
   defp fetch_recent_activity(), do: []
+
+  @spec fetch_issue_metrics() :: map()
   defp fetch_issue_metrics(), do: %{}
+
+  @spec fetch_mr_metrics() :: map()
   defp fetch_mr_metrics(), do: %{}
+
+  @spec fetch_contributors(String.t()) :: [map()]
   defp fetch_contributors(_timeframe), do: []
+
+  @spec fetch_commit_activity(String.t()) :: [map()]
   defp fetch_commit_activity(_timeframe), do: []
+
+  @spec fetch_review_activity(String.t()) :: [map()]
   defp fetch_review_activity(_timeframe), do: []
+
+  @spec gather_codebase_metrics() :: map()
   defp gather_codebase_metrics(), do: %{}
+
+  @spec fetch_recent_technical_issues() :: [map()]
   defp fetch_recent_technical_issues(), do: []
+
+  @spec fetch_quality_trends() :: map()
   defp fetch_quality_trends(), do: []
+
+  @spec post_mr_comment(iid(), String.t()) :: {:ok, map()} | {:error, term()}
   defp post_mr_comment(_iid, _comment), do: {:ok, %{}}
 
   # Display functions
+  @spec display_issue_analysis(analysis_result(), iid(), boolean()) :: :ok
   defp display_issue_analysis(analysis, iid, verbose) do
     Mix.shell().info("""
 
@@ -535,6 +606,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec display_triage_results([{iid(), analysis_result()}], boolean()) :: :ok
   defp display_triage_results(results, verbose) do
     Mix.shell().info("\n🤖 Issue Triage Results")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
@@ -547,6 +619,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end)
   end
 
+  @spec display_mr_analysis(analysis_result(), iid(), boolean()) :: :ok
   defp display_mr_analysis(analysis, iid, verbose) do
     Mix.shell().info("""
 
@@ -561,6 +634,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     """)
   end
 
+  @spec display_reviewer_suggestions(analysis_result(), iid(), boolean()) :: :ok
   defp display_reviewer_suggestions(suggestions, iid, verbose) do
     Mix.shell().info("""
 
@@ -581,6 +655,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end)
   end
 
+  @spec display_pipeline_intelligence(analysis_result(), pipeline_id(), boolean()) :: :ok
   defp display_pipeline_intelligence(analysis, pipeline_id, verbose) do
     Mix.shell().info("""
 
@@ -593,6 +668,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     """)
   end
 
+  @spec display_readiness_assessment(analysis_result(), boolean()) :: :ok
   defp display_readiness_assessment(assessment, verbose) do
     Mix.shell().info("""
 
@@ -607,6 +683,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     """)
   end
 
+  @spec display_repo_health(analysis_result(), String.t(), boolean()) :: :ok
   defp display_repo_health(health, output_format, verbose) do
     case output_format do
       "markdown" ->
@@ -640,6 +717,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     end
   end
 
+  @spec display_contributor_analysis(analysis_result(), boolean()) :: :ok
   defp display_contributor_analysis(analysis, verbose) do
     Mix.shell().info("""
 
@@ -654,6 +732,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     """)
   end
 
+  @spec display_debt_assessment(analysis_result(), boolean()) :: :ok
   defp display_debt_assessment(assessment, verbose) do
     Mix.shell().info("""
 
@@ -668,6 +747,7 @@ defmodule Mix.Tasks.Gitlab.Aiad do
     """)
   end
 
+  @spec show_help() :: :ok
   defp show_help do
     Mix.shell().info(@moduledoc)
   end

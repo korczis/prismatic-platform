@@ -7,6 +7,7 @@ agent-spec:
   id: database-specialist
   name: Database Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: PostgreSQL expertise including schema design, query optimization, migration management, and data integrity
   category: development
   priority: P1

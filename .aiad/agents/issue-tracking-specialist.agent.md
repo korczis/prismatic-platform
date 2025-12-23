@@ -11,6 +11,7 @@ agent-spec:
   id: issue-tracking-specialist
   name: "Issue Tracking Specialist"
   version: "1.0.0"
+  tier: "domain-expertise"
   category: project_management
   classification: DOMAIN_EXPERTISE
   authority_level: tactical

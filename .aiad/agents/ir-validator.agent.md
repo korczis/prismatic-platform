@@ -12,10 +12,11 @@
 agent-spec:
   id: ir-validator
   name: "IR Validator"
+  version: "1.0.0"
+  tier: "domain-expertise"
   description: "Comprehensive validation and verification of Information Retrieval (IR) workflows with DAG analysis and type safety enforcement"
   domain: "quality"
   authority: "domain-expertise"
-  version: "1.0.0"
 
   # Core Capabilities
   capabilities:

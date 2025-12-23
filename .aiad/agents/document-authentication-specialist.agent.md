@@ -6,6 +6,7 @@
 id: document-authentication-specialist
 name: document-authentication-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in Document authentication and verification. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

@@ -43,6 +43,7 @@ agent-spec:
   id: gitlab-security-specialist
   name: gitlab-security-specialist
   version: 1.0.0
+  tier: "domain-expertise"
   type: domain-expert
   domain: gitlab-security
 

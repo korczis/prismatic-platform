@@ -7,6 +7,7 @@ agent-spec:
   id: "czech-registry-person-investigator"
   name: "Czech Registry Person Investigator"
   version: "1.0.0"
+  tier: domain-expertise
   description: "ARCHER SUPREME specialist for comprehensive Czech Registry person investigations and due diligence reporting"
 
   category: "intelligence"

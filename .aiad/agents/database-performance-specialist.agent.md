@@ -7,6 +7,7 @@ agent-spec:
   id: database-performance-specialist
   name: Database Performance Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Database performance monitoring and optimization expert
   category: infrastructure
   priority: P0

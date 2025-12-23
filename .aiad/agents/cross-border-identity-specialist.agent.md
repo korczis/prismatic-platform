@@ -6,6 +6,7 @@
 id: cross-border-identity-specialist
 name: cross-border-identity-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in Cross-border identity verification intelligence. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

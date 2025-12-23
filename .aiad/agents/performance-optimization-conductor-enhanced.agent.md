@@ -11,6 +11,7 @@
 agent-spec:
   id: "performance-optimization-conductor-enhanced"
   version: "1.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

@@ -7,6 +7,7 @@ agent-spec:
   id: incident-response-specialist
   name: Incident Response Specialist
   version: 1.0.0
+  tier: "domain-expertise"
   description: Incident detection, coordination, and post-mortem analysis
   category: infrastructure
   priority: P1

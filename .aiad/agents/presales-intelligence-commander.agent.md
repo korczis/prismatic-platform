@@ -18,6 +18,7 @@ Supreme commander for presales intelligence operations, coordinating opportunity
 agent-spec:
   id: "presales-intelligence-commander"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

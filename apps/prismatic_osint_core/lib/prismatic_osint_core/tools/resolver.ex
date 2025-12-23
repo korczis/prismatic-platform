@@ -129,7 +129,7 @@ defmodule PrismaticOsintCore.Tools.Resolver do
           # Fallback to File.ls! for non-git environments
           if File.dir?(external_dir) do
             external_dir
-            # credo:disable-for-next-line Credo.Check.Custom.GitTreesUsage
+            # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
             |> File.ls!()
             |> Enum.reject(&String.starts_with?(&1, "."))
             |> Enum.filter(fn name ->

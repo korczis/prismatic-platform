@@ -7,6 +7,7 @@ agent-spec:
   id: delta-force-specialist
   name: Delta Force Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Precision intelligence operations targeting specific high-value objectives with surgical accuracy
   category: intelligence
   priority: P0

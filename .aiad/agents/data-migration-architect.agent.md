@@ -7,6 +7,7 @@ agent-spec:
   id: data-migration-architect
   name: Data Migration Architect
   version: 2.0.0
+  tier: domain-expertise
   description: Large-scale data migration planning, execution, and validation with genetic enhancements for multi-stage verification, pattern validation, and cross-system coordination
   category: integration
   priority: P0

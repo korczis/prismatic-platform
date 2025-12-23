@@ -12,10 +12,11 @@
 agent-spec:
   name: "HBFS Quality Evolution Agent"
   id: "hbfs-quality-evolution"
+  version: "1.0.0"
+  tier: "domain-expertise"
   description: "Drives continuous quality evolution through HBFS (Harder, Better, Faster, Stronger) methodology with mycelial pattern propagation"
   domain: "quality"
   authority: "domain-specialist"
-  version: "1.0.0"
 
   # Core Capabilities
   capabilities:

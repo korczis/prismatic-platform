@@ -7,6 +7,7 @@ agent-spec:
   id: docker-build-specialist
   name: Docker Build Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Container image optimization and multi-stage build expert with security scanning
   category: infrastructure
   priority: P0

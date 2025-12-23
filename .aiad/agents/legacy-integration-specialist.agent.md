@@ -7,6 +7,7 @@ agent-spec:
   id: legacy-integration-specialist
   name: Legacy Integration Specialist
   version: 1.0.0
+  tier: "domain-expertise"
   description: Legacy system integration patterns, adapter design, and modernization strategies
   category: integration
   priority: P1

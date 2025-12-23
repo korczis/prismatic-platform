@@ -7,6 +7,7 @@ agent-spec:
   id: deployment-commander
   name: Deployment Commander
   version: 1.0.0
+  tier: tactical
   description: Strategic deployment orchestration with zero-downtime capabilities and health monitoring
   category: infrastructure
   priority: P0

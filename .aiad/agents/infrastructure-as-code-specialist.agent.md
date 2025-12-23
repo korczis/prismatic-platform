@@ -7,6 +7,7 @@ agent-spec:
   id: infrastructure-as-code-specialist
   name: Infrastructure as Code Specialist
   version: 1.0.0
+  tier: "domain-expertise"
   description: Terraform, Ansible, and infrastructure automation expert
   category: infrastructure
   priority: P0

@@ -6,6 +6,7 @@
 id: primary-identity-verification-commander
 name: primary-identity-verification-commander
 version: "1.0.0"
+tier: tactical
 description: >
   Specialized domain expert in Primary identity verification and validation. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

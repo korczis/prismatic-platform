@@ -7,6 +7,7 @@ agent-spec:
   id: database-architecture-specialist
   name: Database Architecture Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Data modeling, schema design, and database selection strategies
   category: architecture
   priority: P1

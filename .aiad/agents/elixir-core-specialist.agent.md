@@ -13,6 +13,7 @@
 agent-spec:
   id: "elixir-core-specialist"
   version: "2.0.0"
+  tier: domain-expertise
   name: "Elixir Core Specialist"
   type: "evolutionary_organism"
   description: "Deep Elixir and OTP expertise - implements biological architecture as code"

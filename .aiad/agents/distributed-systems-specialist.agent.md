@@ -7,6 +7,7 @@ agent-spec:
   id: distributed-systems-specialist
   name: Distributed Systems Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Distributed computing patterns, consensus algorithms, and system coordination
   category: architecture
   priority: P1

@@ -12,6 +12,7 @@
 agent-spec:
   id: production-deployment-specialist
   version: 1.0.0
+  tier: domain-expertise
   authority: tactical
   domain: deployment
 

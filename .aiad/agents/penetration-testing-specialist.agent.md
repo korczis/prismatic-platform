@@ -7,6 +7,7 @@ agent-spec:
   id: penetration-testing-specialist
   name: Penetration Testing Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Ethical hacking and security assessment expert
   category: infrastructure
   priority: P0

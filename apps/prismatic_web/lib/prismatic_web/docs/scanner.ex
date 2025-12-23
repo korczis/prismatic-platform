@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Docs.Scanner do
 
     files =
       pattern
-      # credo:disable-for-next-line Credo.Check.Custom.GitTreesUsage
+      # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
       |> Path.wildcard()
       |> Enum.filter(&File.regular?/1)
       |> Enum.filter(&is_documentation_file?/1)

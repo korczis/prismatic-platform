@@ -18,6 +18,7 @@ Pure Elixir Prolog inference engine for logical reasoning, rule-based computatio
 agent-spec:
   id: "prolog-reasoning-agent"
   version: "1.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

@@ -6,6 +6,7 @@
 id: czech-media-intelligence-monitor
 name: czech-media-intelligence-monitor
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized Czech media intelligence monitor with expertise in Czech media landscape, news monitoring, and media source analysis.
 

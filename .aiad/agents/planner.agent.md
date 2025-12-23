@@ -16,6 +16,7 @@ The **Planner Agent** creates detailed project roadmaps, dependency graphs, and 
 ```agent-spec yaml
 id: "planner.v2"
 version: "2.0.0"
+tier: tactical
 name: "Planner Agent"
 description: "Strategic planning with complete AIAD ecosystem integration"
 authority_level: "strategic_command"

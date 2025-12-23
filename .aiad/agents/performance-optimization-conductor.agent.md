@@ -7,6 +7,7 @@ agent-spec:
   id: performance-optimization-conductor
   name: Performance Optimization Conductor
   version: 1.0.0
+  tier: tactical
   description: System-wide performance optimization and bottleneck elimination
   category: optimization
   priority: P1

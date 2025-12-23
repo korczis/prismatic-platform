@@ -7,6 +7,7 @@ agent-spec:
   id: quality-gates-specialist
   name: Quality Gates Specialist
   version: 2.1.0
+  tier: domain-expertise
   description: Static analysis enforcement with quality gates, Credo, Dialyzer, pattern verification, UnsafeMapAccess elimination, and custom rule validation
   category: development
   priority: P0

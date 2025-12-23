@@ -5,6 +5,7 @@ agent-spec:
   id: pvm-adaptive-scheduler
   name: pvm-adaptive-scheduler
   version: "3.0.0"
+  tier: domain-expertise
   "description": "Intelligent adaptive scheduler for PVM instruction execution with cost optimization and runtime adaptation",
   "category": "cognitive-systems",
   "subcategory": "scheduling",

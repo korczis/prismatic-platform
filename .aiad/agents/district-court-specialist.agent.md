@@ -6,6 +6,7 @@
 id: district-court-specialist
 name: district-court-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized expert in Czech District Courts (Okresní soudy) proceedings, general jurisdiction,
   and standard civil and criminal cases. Expert in first-instance general proceedings and

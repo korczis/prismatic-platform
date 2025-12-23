@@ -6,6 +6,7 @@
 id: real-estate-valuation-specialist
 name: real-estate-valuation-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in Real estate valuation and market analysis. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

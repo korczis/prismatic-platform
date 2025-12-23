@@ -15,6 +15,7 @@ This agent specializes in implementing and maintaining the epistemic graph syste
 agent-spec:
   id: "epistemic-graph-specialist"
   version: "2.0.0"
+  tier: domain-expertise
   name: "Epistemic Graph Specialist"
   type: "evolutionary_organism"
   description: "Expert in epistemic reasoning, temporal decay, and graph-based knowledge systems"

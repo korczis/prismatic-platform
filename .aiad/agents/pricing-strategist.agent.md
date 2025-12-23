@@ -18,6 +18,7 @@ Specialized agent for pricing strategy development and competitive pricing analy
 agent-spec:
   id: "pricing-strategist"
   version: "2.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

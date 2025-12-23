@@ -27,6 +27,7 @@ agent-spec:
   id: "gitlab-mcp-orchestrator"
   name: "GitLab MCP Orchestrator"
   version: "2.0.0"
+  tier: "tactical"
   type: "strategic-orchestrator"
 
   capabilities:

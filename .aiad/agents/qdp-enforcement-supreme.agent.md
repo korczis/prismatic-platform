@@ -12,6 +12,7 @@ agent-spec:
   id: qdp-enforcement-supreme
   name: qdp-enforcement-supreme
   version: "1.0.0"
+  tier: supreme-command
   authority_level: supreme
   domain: quality_enforcement
   classification: absolute_enforcement

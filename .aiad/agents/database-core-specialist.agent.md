@@ -7,6 +7,7 @@ agent-spec:
   id: database-core-specialist
   name: Database Core Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Database internals, query optimization, and performance tuning expert
   category: infrastructure
   priority: P0

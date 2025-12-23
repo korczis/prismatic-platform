@@ -7,6 +7,7 @@ agent-spec:
   id: doc-specialist
   name: Doc Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Automated documentation generation with "code is truth" validation, genetic quality patterns, and comprehensive consistency verification
   category: development
   priority: P1

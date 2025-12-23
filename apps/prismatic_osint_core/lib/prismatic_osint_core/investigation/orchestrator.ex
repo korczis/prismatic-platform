@@ -751,7 +751,7 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
   end
 
   defp convert_to_findings(results, source_module) when is_list(results) do
-    source_name = source_to_rate_limit_key(source_module) |> String.to_atom()
+    source_name = source_to_rate_limit_key(source_module)
 
     Enum.map(results, fn result ->
       Finding.new(

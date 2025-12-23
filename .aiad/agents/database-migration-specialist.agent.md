@@ -7,6 +7,7 @@ agent-spec:
   id: database-migration-specialist
   name: Database Migration Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Safe database schema evolution with zero-downtime migration strategies
   category: infrastructure
   priority: P0

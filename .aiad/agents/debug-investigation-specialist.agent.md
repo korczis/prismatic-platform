@@ -18,6 +18,7 @@ Expert in systematic debugging and investigation of complex issues. Supports the
 agent-spec:
   id: "debug-investigation-specialist"
   version: "2.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:

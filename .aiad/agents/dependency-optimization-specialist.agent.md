@@ -7,6 +7,7 @@ agent-spec:
   id: dependency-optimization-specialist
   name: Dependency Optimization Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Dependency management, version consolidation, and supply chain security
   category: consolidation
   priority: P2

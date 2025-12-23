@@ -41,6 +41,11 @@ defmodule Mix.Tasks.Gitlab.Issues do
 
   @shortdoc "GitLab Issues management"
 
+  # Type specifications
+  @type opts :: keyword()
+  @type iid :: String.t()
+  @type api_result :: {:ok, map() | [map()]} | {:error, term()}
+
   @switches [
     state: :string,
     labels: :string,
@@ -54,6 +59,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
   ]
 
   @impl Mix.Task
+  @spec run([String.t()]) :: :ok | no_return()
   def run(args) do
     Application.ensure_all_started(:req)
 
@@ -72,6 +78,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     end
   end
 
+  @spec list_issues(opts()) :: :ok
   defp list_issues(opts) do
     state = Keyword.get(opts, :state, "opened")
     labels = Keyword.get(opts, :labels)
@@ -103,6 +110,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     end
   end
 
+  @spec show_issue(iid(), opts()) :: :ok
   defp show_issue(iid, opts) do
     json_output = Keyword.get(opts, :json, false)
 
@@ -122,6 +130,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     end
   end
 
+  @spec create_issue(opts()) :: :ok | no_return()
   defp create_issue(opts) do
     title = Keyword.get(opts, :title)
     description = Keyword.get(opts, :description, "")
@@ -150,6 +159,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     end
   end
 
+  @spec close_issue(iid()) :: :ok
   defp close_issue(iid) do
     case api_put("/issues/#{iid}", %{state_event: "close"}) do
       {:ok, _} ->
@@ -160,6 +170,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     end
   end
 
+  @spec reopen_issue(iid()) :: :ok
   defp reopen_issue(iid) do
     case api_put("/issues/#{iid}", %{state_event: "reopen"}) do
       {:ok, _} ->
@@ -170,6 +181,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     end
   end
 
+  @spec add_comment(iid(), opts()) :: :ok | no_return()
   defp add_comment(iid, opts) do
     body_text = Keyword.get(opts, :body)
 
@@ -188,6 +200,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     end
   end
 
+  @spec assign_issue(iid(), opts()) :: :ok | no_return()
   defp assign_issue(iid, opts) do
     username = Keyword.get(opts, :user)
 
@@ -218,6 +231,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
   end
 
   # Table printing
+  @spec print_issues_table([map()]) :: :ok
   defp print_issues_table(issues) do
     header = """
     ┌────────┬──────────────────────────────────────────────────────┬────────────┬──────────────────────┐
@@ -240,6 +254,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     Mix.shell().info("\nTotal: #{length(issues)} issues")
   end
 
+  @spec print_issue_detail(map()) :: :ok
   defp print_issue_detail(issue) do
     Mix.shell().info("""
 
@@ -260,10 +275,12 @@ defmodule Mix.Tasks.Gitlab.Issues do
     """)
   end
 
-  defp format_state("opened"), do: "🟢 opened  "
-  defp format_state("closed"), do: "🔴 closed  "
+  @spec format_state(String.t()) :: String.t()
+  defp format_state("opened"), do: "opened (active)"
+  defp format_state("closed"), do: "closed"
   defp format_state(state), do: String.pad_trailing(state, 10)
 
+  @spec format_assignees([map()] | nil) :: String.t()
   defp format_assignees(nil), do: "None"
   defp format_assignees([]), do: "None"
   defp format_assignees(assignees) do
@@ -273,6 +290,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
   end
 
   # API helpers
+  @spec api_get(String.t()) :: api_result()
   defp api_get(path) do
     url = api_base() <> path
     headers = build_headers()
@@ -285,6 +303,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     end
   end
 
+  @spec api_get_raw(String.t()) :: api_result()
   defp api_get_raw(url) do
     headers = build_headers()
 
@@ -296,6 +315,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     end
   end
 
+  @spec api_post(String.t(), map()) :: api_result()
   defp api_post(path, body) do
     url = api_base() <> path
     headers = build_headers()
@@ -307,6 +327,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     end
   end
 
+  @spec api_put(String.t(), map()) :: api_result()
   defp api_put(path, body) do
     url = api_base() <> path
     headers = build_headers()
@@ -318,12 +339,14 @@ defmodule Mix.Tasks.Gitlab.Issues do
     end
   end
 
+  @spec api_base() :: String.t()
   defp api_base do
     project_id = System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform"
     encoded_project = URI.encode_www_form(project_id)
     "https://gitlab.com/api/v4/projects/#{encoded_project}"
   end
 
+  @spec build_headers() :: [{String.t(), String.t()}] | no_return()
   defp build_headers do
     token = System.get_env("GITLAB_TOKEN")
 
@@ -338,15 +361,18 @@ defmodule Mix.Tasks.Gitlab.Issues do
     ]
   end
 
+  @spec maybe_add([{String.t(), String.t()}], String.t(), String.t() | nil) :: [{String.t(), String.t()}]
   defp maybe_add(params, _key, nil), do: params
   defp maybe_add(params, key, value), do: [{key, value} | params]
 
+  @spec build_query([{String.t(), String.t()}]) :: String.t()
   defp build_query(params) do
     params
     |> Enum.map(fn {k, v} -> "#{k}=#{URI.encode_www_form(v)}" end)
     |> Enum.join("&")
   end
 
+  @spec show_help() :: :ok
   defp show_help do
     Mix.shell().info(@moduledoc)
   end

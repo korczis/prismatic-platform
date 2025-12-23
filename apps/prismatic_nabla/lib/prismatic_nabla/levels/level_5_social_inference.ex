@@ -188,7 +188,13 @@ defmodule PrismaticNabla.Levels.SocialInference do
     id =
       cond do
         is_atom(ref) -> ref
-        is_binary(ref) -> String.to_atom(ref)
+        is_binary(ref) ->
+          # Use existing atom only to prevent atom table exhaustion
+          try do
+            String.to_existing_atom(ref)
+          rescue
+            ArgumentError -> :unknown_agent
+          end
         true -> :unknown_agent
       end
 

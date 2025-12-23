@@ -218,6 +218,7 @@ defmodule PrismaticAgents.Runtime.Loader do
     # Get all .md files in current directory
     current_files =
       directory
+      # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
       |> File.ls!()
       |> Enum.filter(&String.ends_with?(&1, ".md"))
       |> Enum.map(&Path.join(directory, &1))
@@ -227,6 +228,7 @@ defmodule PrismaticAgents.Runtime.Loader do
     # Get all subdirectories
     subdirs =
       directory
+      # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
       |> File.ls!()
       |> Enum.map(&Path.join(directory, &1))
       |> Enum.filter(&File.dir?/1)

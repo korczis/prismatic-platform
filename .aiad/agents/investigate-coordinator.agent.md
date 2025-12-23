@@ -7,6 +7,7 @@ agent-spec:
   id: investigate-coordinator
   name: Investigation Coordinator
   version: 1.0.0
+  tier: "tactical"
   description: Central investigation hub with intelligent subject detection and automated agent routing
   category: intelligence
   priority: P1

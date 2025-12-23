@@ -7,6 +7,7 @@ agent-spec:
   id: performance-monitoring-specialist
   name: Performance Monitoring Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Application performance monitoring with latency and throughput analysis
   category: infrastructure
   priority: P1

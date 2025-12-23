@@ -7,6 +7,7 @@ agent-spec:
   id: performance-specialist
   name: Performance Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Performance optimization through profiling, bottleneck identification, and systematic tuning
   category: development
   priority: P1

@@ -6,6 +6,7 @@
 id: cryptocurrency-asset-specialist
 name: cryptocurrency-asset-specialist
 version: "1.0.0"
+tier: domain-expertise
 description: >
   Specialized domain expert in Cryptocurrency asset investigation and tracking. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.
