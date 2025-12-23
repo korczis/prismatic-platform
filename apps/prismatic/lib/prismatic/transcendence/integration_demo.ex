@@ -36,7 +36,8 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
     demo_results = %{
       start_time: DateTime.utc_now() |> DateTime.truncate(:second),
       scenarios: [],
-      overall_status: :in_progress
+      overall_status: :in_progress,
+      completion_time: nil
     }
 
     try do
@@ -142,34 +143,32 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
 
     # Test different threat levels
     threat_levels = [:low, :medium, :high, :critical]
-    intervention_results = []
 
-    for threat_level <- threat_levels do
+    intervention_results = Enum.reduce(threat_levels, [], fn threat_level, acc ->
       start_time = System.monotonic_time(:millisecond)
 
       case MetaEvolutionSafetyBridge.emergency_safety_intervention(threat_level) do
         :ok ->
           response_time = System.monotonic_time(:millisecond) - start_time
           Logger.info("[IntegrationDemo] #{threat_level} intervention: #{response_time}ms")
-
-          intervention_results = [
-            %{threat_level: threat_level, response_time_ms: response_time, status: :success} |
-            intervention_results
-          ]
+          [%{threat_level: threat_level, response_time_ms: response_time, status: :success} | acc]
 
         {:error, reason} ->
           Logger.warning("[IntegrationDemo] #{threat_level} intervention failed: #{inspect(reason)}")
+          acc
       end
-    end
+    end)
 
     # Verify response time requirements
     critical_response = Enum.find(intervention_results, &(&1.threat_level == :critical))
-    response_time_valid = critical_response.response_time_ms < 50  # < 50ms for demo
+    response_time_valid = if critical_response, do: critical_response.response_time_ms < 50, else: false
+
+    fastest_response = if Enum.empty?(intervention_results), do: 0, else: Enum.min_by(intervention_results, & &1.response_time_ms).response_time_ms
 
     demo_result = %{
       interventions: Enum.reverse(intervention_results),
       response_time_requirement_met: response_time_valid,
-      fastest_response_ms: Enum.min_by(intervention_results, & &1.response_time_ms).response_time_ms
+      fastest_response_ms: fastest_response
     }
 
     Logger.info("[IntegrationDemo] Emergency intervention demo completed")
