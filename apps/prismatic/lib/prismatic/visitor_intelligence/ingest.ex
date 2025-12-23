@@ -22,6 +22,7 @@ defmodule Prismatic.VisitorIntelligence.Ingest do
 
   require Logger
   alias Prismatic.VisitorIntelligence.FeatureControl
+  alias Prismatic.VisitorIntelligence.Telemetry
 
   @required_keys ~w(session_id event_type timestamp)
 
@@ -53,11 +54,15 @@ defmodule Prismatic.VisitorIntelligence.Ingest do
           | {:error, :enqueue_failed, String.t()}
   def process_event(workspace_id, params) when is_binary(workspace_id) and is_map(params) do
     # Emit telemetry for received event
-    :telemetry.execute(
-      [:prismatic, :vi, :ingest, :received],
-      %{count: 1},
-      %{workspace_id: workspace_id, event_type: params["event_type"]}
-    )
+    payload_size = try do
+      byte_size(Jason.encode!(params))
+    rescue
+      _ -> 0
+    end
+
+    Telemetry.emit_ingest_received(workspace_id, params["event_type"], %{
+      payload_size: payload_size
+    })
 
     # Early feature flag checks - fail fast if disabled
     with :ok <- check_feature_flags(workspace_id),
@@ -66,31 +71,26 @@ defmodule Prismatic.VisitorIntelligence.Ingest do
          :ok <- enqueue_to_broadway(workspace_id, namespaced_params) do
 
       # Emit telemetry for successfully enqueued event
-      :telemetry.execute(
-        [:prismatic, :vi, :ingest, :enqueued],
-        %{count: 1},
-        %{workspace_id: workspace_id, event_type: params["event_type"]}
-      )
+      Telemetry.emit_ingest_enqueued(workspace_id, params["event_type"])
 
       Logger.debug("VI event enqueued", workspace_id: workspace_id, event_type: params["event_type"])
       :ok
     else
       {:error, :disabled} = error ->
         # Emit telemetry for disabled attempts (for monitoring rollout)
-        :telemetry.execute(
-          [:prismatic, :vi, :ingest, :disabled],
-          %{count: 1},
-          %{workspace_id: workspace_id, event_type: params["event_type"]}
-        )
+        Telemetry.emit_ingest_disabled(workspace_id, params["event_type"])
         Logger.debug("VI ingest disabled by feature flags", workspace_id: workspace_id)
         error
       {:error, :invalid_payload, reason} = error ->
+        Telemetry.emit_ingest_error(workspace_id, params["event_type"], "invalid_payload: #{reason}")
         Logger.warning("VI ingest failed", workspace_id: workspace_id, error: reason)
         error
       {:error, :enqueue_failed, reason} = error ->
+        Telemetry.emit_ingest_error(workspace_id, params["event_type"], "enqueue_failed: #{reason}")
         Logger.warning("VI ingest failed", workspace_id: workspace_id, error: reason)
         error
       {:error, reason} = error ->
+        Telemetry.emit_ingest_error(workspace_id, params["event_type"], "generic_error: #{inspect(reason)}")
         Logger.warning("VI ingest failed", workspace_id: workspace_id, error: reason)
         error
     end

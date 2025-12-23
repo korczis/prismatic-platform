@@ -37,7 +37,13 @@ defmodule PrismaticKernel.Application do
   @impl true
   @spec start(term(), term()) :: term()
   def start(_type, _args) do
-    Logger.info("Starting PrismaticKernel Application")
+    # ARCHER SUPREME HAWKEYE_MODE: Skip kernel system in lightweight mode
+    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
+      Logger.info("HAWKEYE_MODE: Skipping PrismaticKernel - not needed for Visitor Intelligence")
+      # Return minimal supervisor instead of :ignore to keep Mix happy
+      Supervisor.start_link([], strategy: :one_for_one, name: PrismaticKernel.Supervisor)
+    else
+      Logger.info("Starting PrismaticKernel Application")
 
     children = [
       # Core registry for kernel processes
@@ -95,6 +101,7 @@ defmodule PrismaticKernel.Application do
       {:error, reason} ->
         Logger.error("Failed to start PrismaticKernel Application: #{inspect(reason)}")
         {:error, reason}
+    end
     end
   end
 

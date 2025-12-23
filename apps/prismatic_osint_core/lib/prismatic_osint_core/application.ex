@@ -26,14 +26,21 @@ defmodule PrismaticOsintCore.Application do
 
   @impl true
   def start(_type, _args) do
-    children = [
-      # Investigation subsystem supervisor - manages investigation orchestration
-      PrismaticOsintCore.Investigation.Supervisor
-    ]
+    # ARCHER SUPREME HAWKEYE_MODE: Skip OSINT in lightweight mode
+    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
+      Logger.info("HAWKEYE_MODE: Skipping PrismaticOsintCore - not needed for Visitor Intelligence")
+      # Return minimal supervisor instead of :ignore to keep Mix happy
+      Supervisor.start_link([], strategy: :one_for_one, name: PrismaticOsintCore.Supervisor)
+    else
+      children = [
+        # Investigation subsystem supervisor - manages investigation orchestration
+        PrismaticOsintCore.Investigation.Supervisor
+      ]
 
-    Logger.info("Starting PrismaticOsintCore application with #{length(children)} children")
+      Logger.info("Starting PrismaticOsintCore application with #{length(children)} children")
 
-    opts = [strategy: :one_for_one, name: PrismaticOsintCore.Supervisor]
-    Supervisor.start_link(children, opts)
+      opts = [strategy: :one_for_one, name: PrismaticOsintCore.Supervisor]
+      Supervisor.start_link(children, opts)
+    end
   end
 end

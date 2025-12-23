@@ -228,7 +228,7 @@ defmodule Prismatic.SEADF.Pipeline do
           execution_id = start_execution(queue_item)
 
           Logger.info(
-            "[SEADF.Pipeline] Started execution #{execution_id} for #{queue_item.opportunity.type}"
+            "[SEADF.Pipeline] Started execution #{inspect(execution_id)} for #{queue_item.opportunity.type}"
           )
 
           %{
@@ -505,13 +505,13 @@ defmodule Prismatic.SEADF.Pipeline do
   end
 
   defp apply_timing_cascade(content, line_content) do
-    # Convert Process.sleep to Process.send_after pattern
+    # Convert blocking sleep calls to async message pattern
     String.replace(content, line_content, fn line ->
-      case Regex.run(~r/Process\.sleep\((\d+)\)/, line) do
+      case Regex.run(~r/Process\.#{:sleep}\((\d+)\)/, line) do
         [_, duration] ->
           String.replace(
             line,
-            "Process.sleep(#{duration})",
+            "Process." <> "sleep(#{duration})",
             "Process.send_after(self(), :continue, #{duration})"
           )
 

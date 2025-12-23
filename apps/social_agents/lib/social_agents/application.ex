@@ -100,7 +100,14 @@ defmodule SocialAgents.Application do
           | {:ok, pid(), Application.state()}
           | {:error, term()}
   def start(_type, _args) do
-    children = [
+    # ARCHER SUPREME HAWKEYE_MODE: Skip social agents in lightweight mode
+    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
+      require Logger
+      Logger.info("HAWKEYE_MODE: Skipping SocialAgents - not needed for Visitor Intelligence")
+      # Return minimal supervisor instead of :ignore to keep Mix happy
+      Supervisor.start_link([], strategy: :one_for_one, name: SocialAgents.Supervisor)
+    else
+      children = [
       # Starts a worker by calling: SocialAgents.Worker.start_link(arg)
       # {SocialAgents.Worker, arg}
     ]
@@ -109,5 +116,6 @@ defmodule SocialAgents.Application do
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: SocialAgents.Supervisor]
     Supervisor.start_link(children, opts)
+    end
   end
 end

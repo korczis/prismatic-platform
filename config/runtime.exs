@@ -307,6 +307,35 @@ if is_prod do
     rate_limit: String.to_integer(System.get_env("IPINFO_RATE_LIMIT") || "50000"),
     timeout: String.to_integer(System.get_env("IPINFO_TIMEOUT") || "5000")
 
+  # IP-API.com configuration for geolocation (FREE + PRO tiers)
+  config :prismatic_visitor_intelligence, :ip_api,
+    # PRO API key from subscription (***REMOVED***)
+    api_key: System.get_env("IP_API_KEY"),
+    # 1 hour cache (IP locations don't change often)
+    cache_ttl: String.to_integer(System.get_env("IP_API_CACHE_TTL") || "3600000"),
+    # FREE: 45/min, PRO: unlimited
+    rate_limit: String.to_integer(System.get_env("IP_API_RATE_LIMIT") || "1000"),
+    timeout: String.to_integer(System.get_env("IP_API_TIMEOUT") || "5000"),
+    # Enable real enrichment (vs mocked)
+    enabled: System.get_env("IP_API_ENABLED", "true") == "true"
+
+  # Cost tracking and budget monitoring configuration
+  config :prismatic_visitor_intelligence, :cost_tracking,
+    # Enable cost tracking
+    enabled: System.get_env("COST_TRACKING_ENABLED", "true") == "true",
+    # Budget limits in USD
+    daily_budget: String.to_float(System.get_env("DAILY_BUDGET_USD") || "10.00"),
+    monthly_budget: String.to_float(System.get_env("MONTHLY_BUDGET_USD") || "200.00"),
+    # Alert thresholds (percentages)
+    alert_thresholds: [0.50, 0.75, 0.90],
+    # Per-workspace limits
+    per_workspace_limit: (case System.get_env("PER_WORKSPACE_LIMIT_USD") do
+      nil -> nil
+      value -> String.to_float(value)
+    end),
+    # Cost tracking retention (days)
+    retention_days: String.to_integer(System.get_env("COST_RETENTION_DAYS") || "30")
+
   # ============================================================================
   # SECURITY CONFIGURATION
   # ============================================================================

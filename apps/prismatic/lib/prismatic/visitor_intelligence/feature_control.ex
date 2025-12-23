@@ -17,6 +17,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
 
   ### Protection Control
   - `:vi_rate_limiting_enabled` - Controls rate limiting protection (default: false)
+  - `:vi_telemetry_enabled` - Controls telemetry emission and logging (default: false)
 
   ## Safe Defaults
 
@@ -81,6 +82,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   @vi_enrichment_enabled_flag :vi_enrichment_enabled
   @vi_inference_enabled_flag :vi_inference_enabled
   @vi_rate_limiting_enabled_flag :vi_rate_limiting_enabled
+  @vi_telemetry_enabled_flag :vi_telemetry_enabled
 
   @type workspace_id :: String.t()
 
@@ -198,6 +200,29 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   def rate_limiting_enabled?(_), do: false
 
   @doc """
+  Check if telemetry emission is enabled for a workspace.
+
+  Controls whether telemetry events are emitted and logged for visitor intelligence
+  operations. When disabled, telemetry functions execute but events are not logged.
+
+  ## Examples
+
+      FeatureControl.telemetry_enabled?("workspace_123")  # => true/false
+
+  ## Returns
+
+  - `true` - Telemetry enabled for this workspace
+  - `false` - Telemetry disabled (default) or workspace not in rollout
+  """
+  @spec telemetry_enabled?(workspace_id()) :: boolean()
+  def telemetry_enabled?(workspace_id) when is_binary(workspace_id) do
+    # Must have both master flag AND telemetry flag enabled
+    enabled?(workspace_id) and check_flag(@vi_telemetry_enabled_flag, workspace_id)
+  end
+
+  def telemetry_enabled?(_), do: false
+
+  @doc """
   Get current feature flag status for debugging and monitoring.
 
   Returns status of all VI-related flags for a workspace.
@@ -209,7 +234,9 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
       #   vi_enabled: true,
       #   vi_ingest_enabled: true,
       #   vi_enrichment_enabled: false,
-      #   vi_inference_enabled: false
+      #   vi_inference_enabled: false,
+      #   vi_rate_limiting_enabled: true,
+      #   vi_telemetry_enabled: true
       # }
 
   ## Returns
@@ -223,7 +250,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
       vi_ingest_enabled: check_flag(@vi_ingest_enabled_flag, workspace_id),
       vi_enrichment_enabled: check_flag(@vi_enrichment_enabled_flag, workspace_id),
       vi_inference_enabled: check_flag(@vi_inference_enabled_flag, workspace_id),
-      vi_rate_limiting_enabled: check_flag(@vi_rate_limiting_enabled_flag, workspace_id)
+      vi_rate_limiting_enabled: check_flag(@vi_rate_limiting_enabled_flag, workspace_id),
+      vi_telemetry_enabled: check_flag(@vi_telemetry_enabled_flag, workspace_id)
     }
   end
 

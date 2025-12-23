@@ -205,6 +205,9 @@ defmodule Prismatic.FeatureFlags do
 
   @spec get_flag_config(flag_name()) :: {:ok, map()} | {:error, :not_found}
   defp get_flag_config(flag_name) do
+    # Ensure table exists before attempting lookup
+    ensure_table_exists()
+
     case :ets.lookup(__MODULE__, flag_name) do
       [{^flag_name, config}] -> {:ok, config}
       [] -> {:error, :not_found}
@@ -213,9 +216,34 @@ defmodule Prismatic.FeatureFlags do
 
   @spec store_flag_config(flag_name(), map()) :: :ok
   defp store_flag_config(flag_name, config) do
+    # Ensure table exists before attempting insert
+    ensure_table_exists()
+
     :ets.insert(__MODULE__, {flag_name, config})
     Logger.info("[FeatureFlags] Flag #{flag_name} updated: #{inspect(config)}")
     :ok
+  end
+
+  # Ensure ETS table exists, creating via server if needed
+  @spec ensure_table_exists() :: :ok
+  defp ensure_table_exists do
+    case :ets.whereis(__MODULE__) do
+      :undefined ->
+        # Table doesn't exist - ask server to ensure it exists
+        case Process.whereis(Prismatic.FeatureFlagsServer) do
+          nil ->
+            # Fallback: create table directly if server not available
+            init_table()
+
+          _pid ->
+            # Ask server to ensure table exists
+            Prismatic.FeatureFlagsServer.ensure_table_exists()
+        end
+
+      _table_ref ->
+        # Table exists
+        :ok
+    end
   end
 
   @spec check_flag_enabled(map(), user_id()) :: boolean()

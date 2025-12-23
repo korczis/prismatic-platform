@@ -121,7 +121,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Stages.Enrichment do
   - Domain intelligence
   """
 
-  alias Prismatic.VisitorIntelligence.Broadway.CircuitBreaker
+  alias Prismatic.VisitorIntelligence.Broadway.CircuitBreakerAdapter, as: CircuitBreaker
   alias Prismatic.VisitorIntelligence.FeatureControl
   require Logger
 
@@ -190,23 +190,62 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Stages.Enrichment do
 
   defp extract_workspace_from_session_id(_), do: "default"
 
-  defp enrich_ip_location(%{ip_address: ip} = event, context) when is_binary(ip) do
-    case CircuitBreaker.call(context.circuit_breakers.ip_api, fn ->
-      fetch_ip_location(ip)
+  defp enrich_ip_location(%{ip_address: ip} = event, _context) when is_binary(ip) do
+    # Use real IP-API.com enrichment with circuit breaker protection
+    case CircuitBreaker.call(:ip_api, fn ->
+      alias PrismaticVisitorIntelligence.Enrichment.IpApiClient
+
+      # Fetch location data from IP-API.com
+      case IpApiClient.enrich(ip) do
+        {:ok, data} ->
+          {:ok, %{
+            country: data.country,
+            city: data.city,
+            region: data.region,
+            timezone: data.timezone,
+            coordinates: data.coordinates,
+            isp: data.isp,
+            org: data.organization,
+            as: data.asn
+          }}
+        {:error, reason} ->
+          {:error, reason}
+      end
     end) do
-      {:ok, location} ->
+      {:ok, {:ok, location}} ->
+        # Successfully enriched with location data
         event
         |> Map.put(:visitor_country, location[:country])
         |> Map.put(:visitor_city, location[:city])
         |> Map.put(:visitor_region, location[:region])
         |> Map.put(:visitor_timezone, location[:timezone])
+        |> Map.update(:metadata, %{}, fn meta ->
+          Map.merge(meta, %{
+            location_coordinates: location[:coordinates],
+            isp_info: %{
+              isp: location[:isp],
+              org: location[:org],
+              as: location[:as]
+            }
+          })
+        end)
 
-      {:error, :circuit_open} ->
-        Logger.debug("IP enrichment circuit breaker open")
+      {:ok, {:error, reason}} ->
+        # IP-API returned an error but circuit breaker is still healthy
+        Logger.debug("IP location enrichment failed for #{ip}: #{inspect(reason)}")
         event
 
+      {:error, :circuit_open} ->
+        # Circuit breaker is open, skip enrichment
+        Logger.debug("IP enrichment circuit breaker open, skipping location lookup")
+        event
+        |> Map.update(:metadata, %{}, fn meta ->
+          Map.put(meta, :location_enrichment_skipped, true)
+        end)
+
       {:error, reason} ->
-        Logger.debug("IP enrichment failed: #{inspect(reason)}")
+        # Circuit breaker caught an exception
+        Logger.warning("IP enrichment error: #{inspect(reason)}")
         event
     end
   end
@@ -237,20 +276,71 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Stages.Enrichment do
     end
   end
 
-  defp try_clearbit_company(%{ip_address: ip, page_host: domain}, context)
+  defp try_clearbit_company(%{ip_address: ip, page_host: domain}, _context)
        when is_binary(ip) and is_binary(domain) do
-    case CircuitBreaker.call(context.circuit_breakers.clearbit, fn ->
-      # Mock implementation - would call actual Clearbit API
-      {:ok, %{
-        company_name: "Example Corp",
-        company_domain: domain,
-        company_industry: "Technology",
-        company_size: "51-200",
-        company_profile_id: "clearbit_" <> Base.encode16(:crypto.strong_rand_bytes(6))
-      }}
+    # Use IP-API for company enrichment with circuit breaker protection
+    # Note: We're renaming this from clearbit but keeping the function name for compatibility
+    case CircuitBreaker.call(:ip_api, fn ->
+      alias PrismaticVisitorIntelligence.Enrichment.IpApiClient
+
+      case IpApiClient.enrich(ip) do
+        {:ok, %{company_name: company_name, company_type: company_type} = data}
+          when not is_nil(company_name) and company_type != :isp ->
+
+          {:ok, %{
+            company_name: company_name,
+            company_domain: data.company_domain || domain,
+            company_industry: classify_industry_from_domain(domain),
+            company_size: estimate_company_size(company_name, data),
+            company_profile_id: "ip_api_" <> Base.encode16(:crypto.strong_rand_bytes(6)),
+            confidence_score: map_confidence_score(data.confidence),
+            source: "ip-api.com",
+            location: %{
+              city: data.city,
+              country: data.country,
+              coordinates: data.coordinates
+            },
+            enrichment_metadata: %{
+              isp: data.isp,
+              org: data.organization,
+              as: data.asn,
+              mobile: data.is_mobile,
+              proxy: data.is_proxy,
+              hosting: data.is_hosting
+            }
+          }}
+
+        {:ok, _low_confidence_data} ->
+          # ISP or low confidence - fallback to basic domain parsing
+          {:ok, %{
+            company_name: extract_company_from_domain(domain),
+            company_domain: domain,
+            company_industry: classify_industry_from_domain(domain),
+            company_size: "Unknown",
+            confidence_score: 0.3,
+            source: "domain_fallback"
+          }}
+
+        {:error, reason} ->
+          Logger.warning("IP-API enrichment failed for #{ip}: #{inspect(reason)}")
+          {:error, reason}
+      end
     end) do
-      {:ok, company} -> company
-      _ -> nil
+      {:ok, {:ok, company}} -> company
+      {:ok, {:error, _reason}} -> nil  # API error but circuit healthy
+      {:error, :circuit_open} ->
+        Logger.debug("Company enrichment circuit breaker open, using fallback")
+        # Provide minimal fallback data when circuit is open
+        %{
+          company_name: extract_company_from_domain(domain),
+          company_domain: domain,
+          company_industry: classify_industry_from_domain(domain),
+          company_size: "Unknown",
+          confidence_score: 0.1,
+          source: "circuit_breaker_fallback",
+          circuit_breaker_open: true
+        }
+      {:error, _exception} -> nil  # Exception caught by circuit breaker
     end
   end
   defp try_clearbit_company(_, _), do: nil
@@ -313,15 +403,6 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Stages.Enrichment do
   end
   defp infer_company_from_domain(_), do: nil
 
-  defp fetch_ip_location(_ip) do
-    # Mock implementation - would call actual IP API
-    {:ok, %{
-      country: "United States",
-      city: "San Francisco",
-      region: "California",
-      timezone: "America/Los_Angeles"
-    }}
-  end
 
   defp add_enrichment_metadata(event) do
     sources = []
@@ -330,6 +411,44 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Stages.Enrichment do
     sources = if event[:visitor_country], do: ["location" | sources], else: sources
 
     Map.put(event, :enrichment_sources, sources)
+  end
+
+  # Helper functions for IP-API enrichment
+  defp classify_industry_from_domain(domain) do
+    cond do
+      String.ends_with?(domain, ".edu") -> "Education"
+      String.ends_with?(domain, ".gov") -> "Government"
+      String.ends_with?(domain, ".org") -> "Non-Profit"
+      String.ends_with?(domain, [".io", ".tech"]) -> "Technology"
+      String.ends_with?(domain, ".com") -> "Business"
+      true -> "Other"
+    end
+  end
+
+  defp estimate_company_size(company_name, _data) do
+    # Basic estimation based on company name
+    cond do
+      String.contains?(String.downcase(company_name), ["inc", "corp", "llc", "ltd"]) -> "51-200"
+      String.contains?(String.downcase(company_name), ["group", "international"]) -> "201-500"
+      true -> "Unknown"
+    end
+  end
+
+  defp map_confidence_score(confidence) do
+    case confidence do
+      :high -> 0.85
+      :medium -> 0.65
+      :low -> 0.35
+      _ -> 0.50
+    end
+  end
+
+  defp extract_company_from_domain(domain) do
+    domain
+    |> String.replace(~r/^www\./, "")
+    |> String.split(".")
+    |> List.first()
+    |> String.capitalize()
   end
 end
 

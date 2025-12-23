@@ -86,6 +86,7 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
   require Logger
 
   alias Prismatic.VisitorIntelligence.FeatureControl
+  alias Prismatic.VisitorIntelligence.Telemetry
 
   @behaviour Plug
 
@@ -251,10 +252,17 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
       # Rate limited - return 429
       retry_after = calculate_retry_after(current_time, window_start, config[:window_size_ms])
 
+      # Emit telemetry for blocked request
+      limit_type = if ip_limit_exceeded, do: :ip, else: :workspace
+      Telemetry.emit_rate_limit_blocked(client_ip, workspace_id, conn.request_path, limit_type, retry_after)
+
       conn
       |> put_resp_header("retry-after", Integer.to_string(retry_after))
       |> send_rate_limit_response()
     else
+      # Rate limit allowed - emit telemetry
+      Telemetry.emit_rate_limit_allowed(client_ip, workspace_id, conn.request_path)
+
       # Optional cleanup (probabilistic)
       maybe_cleanup_old_entries(table, current_time, config)
       conn

@@ -12,7 +12,13 @@ defmodule PrismaticCrawler.Application do
   @impl true
   @spec start(term(), term()) :: term()
   def start(_type, _args) do
-    Logger.info("Starting PrismaticCrawler Application")
+    # ARCHER SUPREME HAWKEYE_MODE: Skip crawler system in lightweight mode
+    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
+      Logger.info("HAWKEYE_MODE: Skipping PrismaticCrawler - not needed for Visitor Intelligence")
+      # Return minimal supervisor instead of :ignore to keep Mix happy
+      Supervisor.start_link([], strategy: :one_for_one, name: PrismaticCrawler.Supervisor)
+    else
+      Logger.info("Starting PrismaticCrawler Application")
 
     # EMERGENCY FIX (2025-11-24): Conditional Req.Finch pool to prevent startup conflicts
     # Multiple umbrella apps try to start Req.Finch causing test suite failures
@@ -57,6 +63,7 @@ defmodule PrismaticCrawler.Application do
 
     opts = [strategy: :one_for_one, name: PrismaticCrawler.Supervisor]
     Supervisor.start_link(children, opts)
+    end
   end
 
   defp finch_pools do

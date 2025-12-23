@@ -10,19 +10,29 @@ defmodule PrismaticWeb.Application do
   @spec start(term(), term()) :: term()
   @impl true
   def start(_type, _args) do
-    # HAWKEYE STANDALONE MODE: Check if running in dashboard-only mode
+    # HAWKEYE MODES: Check runtime mode
+    prismatic_mode = System.get_env("PRISMATIC_MODE", "full")
     hawkeye_only_dashboard? = System.get_env("HAWKEYE_ONLY_DASHBOARD") == "true"
 
-    # Validate critical secrets are configured in production
-    if prod_env?() and not hawkeye_only_dashboard? do
+    # ARCHER SUPREME HAWKEYE_MODE: Lightweight runtime for Visitor Intelligence
+    hawkeye_mode? = prismatic_mode == "hawkeye"
+
+    # Validate critical secrets are configured in production (skip for lightweight modes)
+    if prod_env?() and not hawkeye_only_dashboard? and not hawkeye_mode? do
       validate_secrets!()
     end
 
     # Store startup time for uptime calculation
     Application.put_env(:prismatic_web, :start_time, System.system_time(:second))
 
-    # Initialize ETS tables only if not in dashboard-only mode
-    if !hawkeye_only_dashboard? do
+    # ARCHER SUPREME FIX: Initialize FeatureFlags ETS table immediately at startup
+    # Ensures table exists before any supervision tree starts
+    # This guarantees FeatureFlags.enabled?/2 never crashes even if supervisor fails
+    Prismatic.FeatureFlags.init_table()
+    Logger.info("[ARCHER SUPREME] FeatureFlags ETS table pre-initialized for production safety")
+
+    # Initialize ETS tables only if not in lightweight modes
+    if !hawkeye_only_dashboard? and !hawkeye_mode? do
       create_ets_table(:performance_metrics)
       create_ets_table(:route_statistics)
       create_ets_table(:apps_cache)
@@ -41,20 +51,42 @@ defmodule PrismaticWeb.Application do
     end
 
     children =
-      if hawkeye_only_dashboard? do
-        Logger.info("🎯 HAWKEYE DASHBOARD MODE: Starting minimal web infrastructure with database")
+      cond do
+        hawkeye_only_dashboard? ->
+          Logger.info("🎯 HAWKEYE DASHBOARD MODE: Starting minimal web infrastructure with database")
 
-        [
-          PrismaticWeb.Telemetry,
-          PrismaticWeb.Repo,
-          # Start to serve requests (dashboard endpoint at /dashboard/visitors)
-          PrismaticWeb.Endpoint
-        ]
-      else
+          [
+            PrismaticWeb.Telemetry,
+            PrismaticWeb.Repo,
+            # NOTE: FeatureFlagsServer starts in :prismatic app, not here
+            # Start to serve requests (dashboard endpoint at /dashboard/visitors)
+            PrismaticWeb.Endpoint
+          ]
+
+        hawkeye_mode? ->
+          Logger.info("🦅 ARCHER SUPREME HAWKEYE MODE: Starting lightweight Visitor Intelligence runtime")
+          Logger.info("HAWKEYE MODE: Only Visitor Intelligence features enabled - OSINT/LLM/Auth disabled")
+
+          children = [
+            PrismaticWeb.Telemetry,
+            PrismaticWeb.Repo,
+            # NOTE: FeatureFlagsServer starts in :prismatic app, not here
+            # Rate limiting ETS table for beacon endpoints
+            PrismaticWeb.Plugs.RateLimitStore,
+            # HTTP server for beacon endpoints and dashboard (LAST)
+            PrismaticWeb.Endpoint
+          ]
+
+          # Boot-time validation: Ensure required components will start
+          validate_hawkeye_requirements()
+          children
+
+        true ->
         # FULL APPLICATION MODE: Start all services
         [
           PrismaticWeb.Telemetry,
           PrismaticWeb.Repo,
+          # NOTE: FeatureFlagsServer starts in :prismatic app, not here
           # Phoenix.PubSub already started by prismatic app - reuse it
           # {Phoenix.PubSub, name: Prismatic.PubSub},
           # Session Collaboration Presence tracking
@@ -125,7 +157,7 @@ defmodule PrismaticWeb.Application do
         ]
       end
 
-    # End of HAWKEYE dashboard mode conditional
+    # End of runtime mode conditional (hawkeye_only_dashboard, hawkeye_mode, full)
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
@@ -204,5 +236,74 @@ defmodule PrismaticWeb.Application do
     end
 
     :ok
+  end
+
+  # ARCHER SUPREME SAFETY NETS: Validate HAWKEYE_MODE requirements before boot
+  defp validate_hawkeye_requirements do
+    Logger.info("HAWKEYE SAFETY: Validating required components...")
+
+    # Check FeatureFlags module exists
+    unless Code.ensure_loaded?(Prismatic.FeatureFlags) do
+      raise "HAWKEYE_MODE ABORT: Prismatic.FeatureFlags module not found - FeatureFlags required for VI kill-switches"
+    end
+
+    # Check VisitorIntelligence context exists
+    unless Code.ensure_loaded?(Prismatic.VisitorIntelligence) do
+      raise "HAWKEYE_MODE ABORT: Prismatic.VisitorIntelligence module not found - VI context required for beacon processing"
+    end
+
+    # Check database configured
+    unless Application.get_env(:prismatic_web, PrismaticWeb.Repo) do
+      raise "HAWKEYE_MODE ABORT: Database not configured - Repo required for visitor_sessions storage"
+    end
+
+    # Check Phoenix.PubSub configured (needed by VI dashboard)
+    unless Code.ensure_loaded?(Phoenix.PubSub) do
+      raise "HAWKEYE_MODE ABORT: Phoenix.PubSub not available - PubSub required for dashboard real-time updates"
+    end
+
+    Logger.info("HAWKEYE SAFETY: ✅ All requirements validated - safe to start")
+    :ok
+  end
+
+  @doc """
+  ARCHER SUPREME RUNTIME SELF-CHECK: Verify HAWKEYE_MODE is working correctly.
+
+  Call this function after boot to verify all required components started correctly.
+  Returns {:ok, :healthy} or {:error, reason}.
+  """
+  def hawkeye_self_check do
+    checks = [
+      {"FeatureFlags Server", fn -> Process.whereis(Prismatic.FeatureFlagsServer) != nil end},
+      {"FeatureFlags ETS", fn -> :ets.whereis(Prismatic.FeatureFlags) != :undefined end},
+      {"Database Connection", fn -> Ecto.Adapters.SQL.query(PrismaticWeb.Repo, "SELECT 1", []) end},
+      {"PubSub System", fn -> Process.whereis(Prismatic.PubSub) != nil end},
+      {"Endpoint Running", fn -> Process.whereis(PrismaticWeb.Endpoint) != nil end},
+      {"Rate Limit Store", fn -> Process.whereis(PrismaticWeb.Plugs.RateLimitStore) != nil end}
+    ]
+
+    results = Enum.map(checks, fn {name, check} ->
+      try do
+        case check.() do
+          true -> {name, :ok}
+          {:ok, _} -> {name, :ok}
+          false -> {name, {:error, :check_failed}}
+          {:error, reason} -> {name, {:error, reason}}
+          _ -> {name, {:error, :unexpected_result}}
+        end
+      rescue
+        e -> {name, {:error, Exception.message(e)}}
+      end
+    end)
+
+    failed = Enum.filter(results, fn {_name, status} -> status != :ok end)
+
+    if failed == [] do
+      Logger.info("HAWKEYE SELF-CHECK: ✅ All systems healthy")
+      {:ok, :healthy}
+    else
+      Logger.error("HAWKEYE SELF-CHECK: ❌ Failed checks: #{inspect(failed)}")
+      {:error, {:unhealthy, failed}}
+    end
   end
 end

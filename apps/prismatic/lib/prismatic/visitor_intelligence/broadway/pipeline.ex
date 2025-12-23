@@ -22,7 +22,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Pipeline do
   alias Prismatic.VisitorIntelligence
   alias Prismatic.VisitorIntelligence.Broadway.{
     Stages,
-    CircuitBreaker,
+    CircuitBreakerAdapter,
     DeadLetterQueue
   }
   alias Prismatic.VisitorIntelligence.Telemetry
@@ -219,11 +219,13 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Pipeline do
   # ============================================================================
 
   defp init_circuit_breakers do
+    # Circuit breakers are now managed by the supervisor
+    # This returns compatibility references for the old interface
     %{
-      clearbit: CircuitBreaker.new(:clearbit, threshold: 5, timeout: 60_000),
-      apollo: CircuitBreaker.new(:apollo, threshold: 5, timeout: 60_000),
-      rb2b: CircuitBreaker.new(:rb2b, threshold: 10, timeout: 30_000),
-      ip_api: CircuitBreaker.new(:ip_api, threshold: 10, timeout: 30_000)
+      clearbit: CircuitBreakerAdapter.new(:clearbit, threshold: 5, timeout: 60_000),
+      apollo: CircuitBreakerAdapter.new(:apollo, threshold: 5, timeout: 60_000),
+      rb2b: CircuitBreakerAdapter.new(:rb2b, threshold: 10, timeout: 30_000),
+      ip_api: CircuitBreakerAdapter.new(:ip_api, threshold: 10, timeout: 30_000)
     }
   end
 

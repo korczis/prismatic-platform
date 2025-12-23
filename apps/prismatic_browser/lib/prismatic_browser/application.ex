@@ -14,24 +14,31 @@ defmodule PrismaticBrowser.Application do
   @impl true
   @spec start(term(), term()) :: term()
   def start(_type, _args) do
-    children = [
-      # Browser pool for managing Playwright instances
-      {PrismaticBrowser.BrowserPool,
-       pool_size: browser_pool_size(),
-       headless: headless?(),
-       timeout: browser_timeout()},
+    # ARCHER SUPREME HAWKEYE_MODE: Skip browser automation in lightweight mode
+    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
+      Logger.info("HAWKEYE_MODE: Skipping PrismaticBrowser - not needed for Visitor Intelligence")
+      # Return minimal supervisor instead of :ignore to keep Mix happy
+      Supervisor.start_link([], strategy: :one_for_one, name: PrismaticBrowser.Supervisor)
+    else
+      children = [
+        # Browser pool for managing Playwright instances
+        {PrismaticBrowser.BrowserPool,
+         pool_size: browser_pool_size(),
+         headless: headless?(),
+         timeout: browser_timeout()},
 
-      # Telemetry reporter for monitoring
-      PrismaticBrowser.Telemetry
-    ]
+        # Telemetry reporter for monitoring
+        PrismaticBrowser.Telemetry
+      ]
 
-    opts = [strategy: :one_for_one, name: PrismaticBrowser.Supervisor]
+      opts = [strategy: :one_for_one, name: PrismaticBrowser.Supervisor]
 
-    Logger.info("Starting PrismaticBrowser application")
-    Logger.info("Browser pool size: #{browser_pool_size()}")
-    Logger.info("Headless mode: #{headless?()}")
+      Logger.info("Starting PrismaticBrowser application")
+      Logger.info("Browser pool size: #{browser_pool_size()}")
+      Logger.info("Headless mode: #{headless?()}")
 
-    Supervisor.start_link(children, opts)
+      Supervisor.start_link(children, opts)
+    end
   end
 
   defp browser_pool_size do

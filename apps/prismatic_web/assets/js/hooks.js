@@ -78,7 +78,8 @@ import MCPHooks from './mcp-hooks.js';
 import SocietyChatHooks from './hooks/society_chat.js';
 import CzechCrawlerCharts from './hooks/czech_crawler_charts.js';
 import StreamingChatHooks from './hooks/streaming-chat.js';
-import { LineChart, PieChart, DoughnutChart } from './hooks/hawkeye-charts.js';
+// TODO: hawkeye-charts.js not implemented yet
+// import { LineChart, PieChart, DoughnutChart } from './hooks/hawkeye-charts.js';
 import VisitorTimelineChart from './hooks/visitor_timeline_chart.js';
 import {
   FitnessEvolutionChart,
@@ -1079,9 +1080,11 @@ const Hooks = {
 
       // Update chart data based on type
       if (this.chartType === 'line') {
-        this.updateLineChart(data);
+        // TODO: implement hawkeye charts
+        // this.updateLineChart(data);
       } else if (this.chartType === 'doughnut') {
-        this.updateDoughnutChart(data);
+        // TODO: implement hawkeye charts
+        // this.updateDoughnutChart(data);
       } else if (this.chartType === 'bar') {
         this.updateBarChart(data);
       } else if (this.chartType === 'radar') {
@@ -3537,10 +3540,10 @@ Hooks.StreamingStopButton = StreamingChatHooks.StreamingStopButton;
 Hooks.ChatStreamingContainer = StreamingChatHooks.ChatStreamingContainer;
 Hooks.TypewriterEffect = StreamingChatHooks.TypewriterEffect;
 
-// HAWKEYE Chart Hooks
-Hooks.LineChart = LineChart;
-Hooks.PieChart = PieChart;
-Hooks.DoughnutChart = DoughnutChart;
+// HAWKEYE Chart Hooks - TODO: implement hawkeye-charts.js
+// Hooks.LineChart = LineChart;
+// Hooks.PieChart = PieChart;
+// Hooks.DoughnutChart = DoughnutChart;
 
 // Billing Usage Chart Hook - Real-time billing metrics visualization
 Hooks.UsageChart = {

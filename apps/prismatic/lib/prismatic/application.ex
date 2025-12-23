@@ -14,10 +14,13 @@ defmodule Prismatic.Application do
     # Root cause: stdout/stderr disconnected during tests/compilation
     configure_safe_io()
 
-
-    # GOLF SQUAD: Initialize feature flags table for deployment control
-    # Mycelial intelligence deployment controlled via :mycelial_intelligence flag
+    # ARCHER SUPREME FIX: Initialize FeatureFlags ETS table immediately at startup
+    # Ensures table exists before any supervision tree starts
+    # This guarantees FeatureFlags.enabled?/2 never crashes even if supervisor fails
     Prismatic.FeatureFlags.init_table()
+    Logger.info("[ARCHER SUPREME] FeatureFlags ETS table pre-initialized for production safety")
+
+    # Feature flags lifecycle management also handled by FeatureFlagsServer in supervision tree
 
     # CONDITIONAL WORKERS: Skip in test mode to prevent DBConnection.OwnershipError crashes
     # These workers crash during test startup and take down Phoenix.PubSub
@@ -65,7 +68,11 @@ defmodule Prismatic.Application do
         [
           # Core Infrastructure
           Prismatic.Repo,
-          {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore}
+          {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
+
+          # PRIORITY 1: Feature Flags Server - ETS table lifecycle management
+          # Started immediately after core infrastructure to ensure availability
+          Prismatic.FeatureFlagsServer
         ] ++
           req_finch_spec ++
           pubsub_spec ++

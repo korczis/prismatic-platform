@@ -37,7 +37,13 @@ defmodule PrismaticAgents.Application do
   @impl true
   @spec start(term(), term()) :: term()
   def start(_type, _args) do
-    Logger.info("Starting Prismatic Agents system with Horde distributed ecosystem...")
+    # ARCHER SUPREME HAWKEYE_MODE: Skip agent system in lightweight mode
+    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
+      Logger.info("HAWKEYE_MODE: Skipping PrismaticAgents - not needed for Visitor Intelligence")
+      # Return minimal supervisor instead of :ignore to keep Mix happy
+      Supervisor.start_link([], strategy: :one_for_one, name: PrismaticAgents.Supervisor)
+    else
+      Logger.info("Starting Prismatic Agents system with Horde distributed ecosystem...")
 
     children = [
       # Horde distributed ecosystem (NEW - ARCHER SUPREME Horde Integration)
@@ -86,14 +92,15 @@ defmodule PrismaticAgents.Application do
 
     opts = [strategy: :one_for_one, name: PrismaticAgents.Supervisor]
 
-    case Supervisor.start_link(children, opts) do
-      {:ok, pid} ->
-        Logger.info("Prismatic Agents system started successfully")
-        {:ok, pid}
+      case Supervisor.start_link(children, opts) do
+        {:ok, pid} ->
+          Logger.info("Prismatic Agents system started successfully")
+          {:ok, pid}
 
-      {:error, reason} ->
-        Logger.error("Failed to start Prismatic Agents system: #{inspect(reason)}")
-        {:error, reason}
+        {:error, reason} ->
+          Logger.error("Failed to start Prismatic Agents system: #{inspect(reason)}")
+          {:error, reason}
+      end
     end
   end
 
