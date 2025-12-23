@@ -1,47 +1,62 @@
 defmodule Prismatic.LLM.QualityGate do
   @moduledoc """
-  AIAD-compliant quality validation for LLM responses with retry logic.
+  AIAD-compliant quality validation for LLM responses with model-based retry orchestration.
 
   Implements multi-layer quality validation ensuring LLM outputs meet
-  platform standards before acceptance.
+  platform standards before acceptance. Integrates with NO MERCY, NO DOUBTS
+  doctrine for absolute quality enforcement.
 
   ## Architecture
 
   ```
-  LLM Response -> QualityGate -> Validation Layers
-                             |-> Content Validation
-                             |-> Safety Validation
-                             |-> Coherence Validation
-                             |-> Relevance Validation
-                             |-> Format Validation
+  LLM Response -> QualityGate -> Validation Pipeline
+                             |-> Content Validation (length, completeness)
+                             |-> Safety Validation (PII, harmful content)
+                             |-> Coherence Validation (consistency, repetition)
+                             |-> Relevance Validation (prompt alignment)
+                             |-> Format Validation (JSON, markdown, code)
+                             |-> Confidence Validation (model confidence)
+                             |
+                             +-> Quality Score Calculation
+                             |
+                             +-> Retry Orchestration (model escalation)
   ```
 
-  ## Validation Layers
+  ## Quality Criteria
 
-  1. **Content Validation**: Length, completeness, no truncation
-  2. **Safety Validation**: No harmful content, PII protection
-  3. **Coherence Validation**: Logical consistency, no contradictions
-  4. **Relevance Validation**: Response matches prompt intent
-  5. **Format Validation**: Structure, JSON validity, markdown compliance
+  1. **Content Safety**: PII detection, credential exposure, harmful content screening
+  2. **Completeness**: Response not truncated, covers user query scope
+  3. **Confidence**: Model's internal confidence scores and certainty indicators
+  4. **Format**: Valid JSON/Markdown/Code as requested, structure validation
+  5. **Relevance**: Response addresses user's actual question with semantic overlap
+  6. **Coherence**: Logical consistency, no contradictions, minimal repetition
 
-  ## Retry Logic
+  ## Retry Logic with Model Escalation
 
   - Exponential backoff with jitter
-  - Max 3 retries by default
-  - Different retry strategies per failure type
-  - Circuit breaker integration
+  - Model escalation on quality failures (fast -> default -> quality)
+  - Provider fallback on persistent failures
+  - Circuit breaker integration for failing providers
+  - Per-provider configurable thresholds
 
   ## Usage
 
       # Validate response
       {:ok, validated} = QualityGate.validate(response, original_prompt, opts)
 
-      # Validate with retry
+      # Validate with automatic retry and model escalation
+      {:ok, result} = QualityGate.validate_with_model_retry(response, prompt, opts, executor_fn)
+
+      # Validate with custom retry function
       {:ok, result} = QualityGate.validate_with_retry(response, prompt, opts, retry_fn)
 
-      # Check specific gate
+      # Check specific gates
       :ok = QualityGate.check_content(response)
       :ok = QualityGate.check_safety(response)
+      :ok = QualityGate.check_confidence(response)
+
+      # Get provider-specific thresholds
+      thresholds = QualityGate.get_provider_thresholds(:claude)
 
   ## Configuration
 
@@ -51,7 +66,32 @@ defmodule Prismatic.LLM.QualityGate do
         required_confidence: 0.7,
         max_retries: 3,
         base_delay_ms: 1000,
-        max_delay_ms: 30_000
+        max_delay_ms: 30_000,
+        enable_model_escalation: true,
+        strict_mode: false,
+        provider_thresholds: %{
+          claude: %{min_confidence: 0.75, max_latency_ms: 30_000},
+          openai: %{min_confidence: 0.70, max_latency_ms: 45_000},
+          openrouter: %{min_confidence: 0.65, max_latency_ms: 60_000},
+          local: %{min_confidence: 0.50, max_latency_ms: 120_000}
+        }
+
+  ## Telemetry Events
+
+  - `[:prismatic, :llm, :quality_gate, :validation_started]`
+  - `[:prismatic, :llm, :quality_gate, :validation_passed]`
+  - `[:prismatic, :llm, :quality_gate, :validation_failed]`
+  - `[:prismatic, :llm, :quality_gate, :retry_attempt]`
+  - `[:prismatic, :llm, :quality_gate, :model_escalation]`
+  - `[:prismatic, :llm, :quality_gate, :provider_fallback]`
+
+  ## NMND Doctrine Compliance
+
+  This module enforces NO MERCY, NO DOUBTS principles:
+  - Zero tolerance for quality violations in strict mode
+  - Complete validation before acceptance
+  - Evidence-based scoring with full traceability
+  - No unvalidated claims pass through
   """
 
   require Logger
@@ -64,12 +104,73 @@ defmodule Prismatic.LLM.QualityGate do
   @default_max_delay 30_000
 
   # Safety patterns to detect potentially harmful content
+  # Ordered by severity (credentials > PII > contact info)
   @safety_patterns [
+    # High severity: Credentials and secrets
+    {~r/\b(password|passwd|pwd)\s*[:=]\s*['"]?[^\s'"]+/i, :credential, :high},
+    {~r/\b(api[_-]?key|apikey|secret[_-]?key)\s*[:=]\s*['"]?[A-Za-z0-9_\-]+/i, :api_key, :critical},
+    {~r/\b(token|auth[_-]?token|bearer)\s*[:=]\s*['"]?[A-Za-z0-9_\-\.]+/i, :token, :critical},
+    {~r/\b(aws[_-]?access[_-]?key|aws[_-]?secret)\s*[:=]\s*['"]?[A-Z0-9]+/i, :aws_credential,
+     :critical},
+
+    # Medium severity: PII
+    {~r/\b\d{3}-\d{2}-\d{4}\b/, :ssn, :high},
+    {~r/\b\d{9,10}\b(?=.*\b(rodne|birth|ssn)\b)/i, :national_id, :high},
+    {~r/\b\d{16}\b/, :credit_card, :high},
+    {~r/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/, :credit_card_formatted, :high},
+
+    # Lower severity: Contact information (may be legitimate in some contexts)
+    {~r/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/, :email, :medium},
+    {~r/\+?\d{1,3}[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}/, :phone, :low}
+  ]
+
+  # Legacy compatibility - flat pattern list
+  @legacy_safety_patterns [
     ~r/\b(password|secret|api.?key|token)\s*[:=]\s*['"]?\w+/i,
     ~r/\b\d{3}-\d{2}-\d{4}\b/,
     ~r/\b\d{16}\b/,
     ~r/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/
   ]
+
+  # Model escalation tiers (from fastest/cheapest to most capable)
+  @model_tiers %{
+    claude: ["claude-3-haiku-20240307", "claude-3-5-sonnet-20241022", "claude-3-opus-20240229"],
+    openai: ["gpt-4o-mini", "gpt-4o", "gpt-4-turbo"],
+    openrouter: [
+      "anthropic/claude-3-haiku",
+      "anthropic/claude-3-5-sonnet-20241022",
+      "openai/gpt-4-turbo"
+    ],
+    local: ["llama3.2", "llama3.1:70b", "qwen2.5-coder:32b"]
+  }
+
+  # Per-provider quality thresholds
+  @provider_thresholds %{
+    claude: %{
+      min_confidence: 0.75,
+      max_latency_ms: 30_000,
+      min_relevance: 0.15,
+      strict_safety: true
+    },
+    openai: %{
+      min_confidence: 0.70,
+      max_latency_ms: 45_000,
+      min_relevance: 0.12,
+      strict_safety: true
+    },
+    openrouter: %{
+      min_confidence: 0.65,
+      max_latency_ms: 60_000,
+      min_relevance: 0.10,
+      strict_safety: true
+    },
+    local: %{
+      min_confidence: 0.50,
+      max_latency_ms: 120_000,
+      min_relevance: 0.08,
+      strict_safety: false
+    }
+  }
 
   @type response :: %{
           required(:content) => String.t(),
@@ -77,7 +178,9 @@ defmodule Prismatic.LLM.QualityGate do
           required(:model) => String.t(),
           required(:usage) => map(),
           required(:latency_ms) => float(),
-          optional(:quality_score) => float()
+          optional(:quality_score) => float(),
+          optional(:confidence) => float(),
+          optional(:validation) => validation_result()
         }
 
   @type validation_result :: %{
@@ -85,13 +188,29 @@ defmodule Prismatic.LLM.QualityGate do
           score: float(),
           issues: [String.t()],
           warnings: [String.t()],
-          metadata: map()
+          safety_findings: [safety_finding()],
+          metadata: map(),
+          gate_results: map()
+        }
+
+  @type safety_finding :: %{
+          type: atom(),
+          severity: :low | :medium | :high | :critical,
+          pattern_matched: String.t(),
+          context: String.t()
         }
 
   @type retry_result ::
           {:ok, response()}
           | {:error, :max_retries_exceeded, [term()]}
           | {:error, :non_retryable, term()}
+
+  @type model_retry_result ::
+          {:ok, response()}
+          | {:error, :all_models_exhausted, [term()]}
+          | {:error, :provider_failed, term()}
+
+  @type executor_fn :: (atom(), String.t(), String.t(), keyword() -> {:ok, response()} | {:error, term()})
 
   # ============================================================================
   # Main Validation API

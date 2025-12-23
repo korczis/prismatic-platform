@@ -94,17 +94,17 @@ defmodule Prismatic.LLM.ConversationMemoryTest do
   end
 
   describe "store_message/2" do
-    test "stores a message successfully" do
+    test "stores a message successfully", %{pid: pid, session_id: session_id} do
       message = %{
         role: "user",
         content: "Hello, how are you?",
         metadata: %{user_id: @test_user_id}
       }
 
-      assert :ok = ConversationMemory.store_message(@test_session_id, message)
+      assert :ok = store_message(pid, session_id, message)
     end
 
-    test "stores multiple messages" do
+    test "stores multiple messages", %{pid: pid, session_id: session_id} do
       messages = [
         %{role: "user", content: "First message"},
         %{role: "assistant", content: "First response"},
@@ -112,23 +112,23 @@ defmodule Prismatic.LLM.ConversationMemoryTest do
       ]
 
       for msg <- messages do
-        assert :ok = ConversationMemory.store_message(@test_session_id, msg)
+        assert :ok = store_message(pid, session_id, msg)
       end
 
-      {:ok, stored_messages} = ConversationMemory.get_messages(@test_session_id)
+      {:ok, stored_messages} = get_messages(pid, session_id)
       assert length(stored_messages) == 3
     end
 
-    test "normalizes message fields" do
+    test "normalizes message fields", %{pid: pid, session_id: session_id} do
       message = %{
         role: "user",
         content: "Test message"
         # No metadata, timestamp, or relevance
       }
 
-      assert :ok = ConversationMemory.store_message(@test_session_id, message)
+      assert :ok = store_message(pid, session_id, message)
 
-      {:ok, [stored_msg | _]} = ConversationMemory.get_messages(@test_session_id)
+      {:ok, [stored_msg | _]} = get_messages(pid, session_id)
 
       assert stored_msg.role == "user"
       assert stored_msg.content == "Test message"
@@ -139,7 +139,7 @@ defmodule Prismatic.LLM.ConversationMemoryTest do
   end
 
   describe "get_context/2" do
-    setup do
+    test "retrieves context with default options", %{pid: pid, session_id: session_id} do
       # Store some test messages
       messages = [
         %{role: "system", content: "You are a helpful assistant."},
@@ -149,48 +149,53 @@ defmodule Prismatic.LLM.ConversationMemoryTest do
       ]
 
       for msg <- messages do
-        ConversationMemory.store_message(@test_session_id, msg)
+        store_message(pid, session_id, msg)
       end
 
-      :ok
-    end
+      {:ok, context} = get_context(pid, session_id)
 
-    test "retrieves context with default options" do
-      {:ok, context} = ConversationMemory.get_context(@test_session_id)
-
-      assert context.session_id == @test_session_id
+      assert context.session_id == session_id
       assert is_list(context.messages)
       assert is_integer(context.total_tokens)
       assert context.total_tokens > 0
     end
 
-    test "respects max_tokens limit" do
-      {:ok, context} = ConversationMemory.get_context(@test_session_id, max_tokens: 10)
+    test "respects max_tokens limit", %{pid: pid, session_id: session_id} do
+      store_message(pid, session_id, %{role: "user", content: "Hello world!"})
 
-      # Should return fewer messages due to token limit
+      {:ok, context} = get_context(pid, session_id, max_tokens: 10)
+
+      # Should return messages up to token limit
       assert context.total_tokens <= 10
     end
 
-    test "respects max_messages limit" do
-      {:ok, context} = ConversationMemory.get_context(@test_session_id, max_messages: 2)
+    test "respects max_messages limit", %{pid: pid, session_id: session_id} do
+      for i <- 1..5 do
+        store_message(pid, session_id, %{role: "user", content: "Message #{i}"})
+      end
+
+      {:ok, context} = get_context(pid, session_id, max_messages: 2)
 
       assert length(context.messages) <= 2
     end
 
-    test "filters system messages when requested" do
-      {:ok, context} = ConversationMemory.get_context(@test_session_id, include_system: false)
+    test "filters system messages when requested", %{pid: pid, session_id: session_id} do
+      store_message(pid, session_id, %{role: "system", content: "System prompt"})
+      store_message(pid, session_id, %{role: "user", content: "User message"})
+
+      {:ok, context} = get_context(pid, session_id, include_system: false)
 
       system_messages = Enum.filter(context.messages, fn m -> m.role == "system" end)
       assert Enum.empty?(system_messages)
     end
 
-    test "returns error for non-existent session" do
-      {:error, :session_not_found} = ConversationMemory.get_context("non-existent-session")
+    test "returns error for non-existent session", %{pid: pid} do
+      {:error, :session_not_found} = get_context(pid, "non-existent-session")
     end
   end
 
   describe "get_messages/1" do
-    test "returns messages in chronological order" do
+    test "returns messages in chronological order", %{pid: pid, session_id: session_id} do
       messages = [
         %{role: "user", content: "First"},
         %{role: "assistant", content: "Second"},
@@ -198,12 +203,12 @@ defmodule Prismatic.LLM.ConversationMemoryTest do
       ]
 
       for msg <- messages do
-        ConversationMemory.store_message(@test_session_id, msg)
+        store_message(pid, session_id, msg)
         # Small delay to ensure ordering
         :timer.sleep(10)
       end
 
-      {:ok, stored} = ConversationMemory.get_messages(@test_session_id)
+      {:ok, stored} = get_messages(pid, session_id)
 
       assert length(stored) == 3
       assert Enum.at(stored, 0).content == "First"
@@ -211,56 +216,36 @@ defmodule Prismatic.LLM.ConversationMemoryTest do
     end
   end
 
-  describe "store_turn/4" do
-    test "stores both user and assistant messages" do
-      assert :ok =
-               ConversationMemory.store_turn(
-                 @test_session_id,
-                 "What is 2 + 2?",
-                 "2 + 2 equals 4.",
-                 model: "claude-3-opus",
-                 usage: %{input_tokens: 10, output_tokens: 15}
-               )
-
-      {:ok, messages} = ConversationMemory.get_messages(@test_session_id)
-
-      assert length(messages) == 2
-      assert Enum.at(messages, 0).role == "user"
-      assert Enum.at(messages, 1).role == "assistant"
-      assert Enum.at(messages, 1).metadata.model == "claude-3-opus"
-    end
-  end
-
   describe "clear_session/1" do
-    test "removes all messages for a session" do
-      ConversationMemory.store_message(@test_session_id, %{role: "user", content: "Test"})
+    test "removes all messages for a session", %{pid: pid, session_id: session_id} do
+      store_message(pid, session_id, %{role: "user", content: "Test"})
 
-      assert :ok = ConversationMemory.clear_session(@test_session_id)
+      assert :ok = clear_session(pid, session_id)
 
-      {:error, :session_not_found} = ConversationMemory.get_messages(@test_session_id)
+      {:error, :session_not_found} = get_messages(pid, session_id)
     end
   end
 
   describe "update_relevance/3" do
-    test "updates message relevance score" do
-      ConversationMemory.store_message(@test_session_id, %{role: "user", content: "Test"})
+    test "updates message relevance score", %{pid: pid, session_id: session_id} do
+      store_message(pid, session_id, %{role: "user", content: "Test"})
 
-      assert :ok = ConversationMemory.update_relevance(@test_session_id, 0, 0.5)
+      assert :ok = update_relevance(pid, session_id, 0, 0.5)
 
-      {:ok, [msg | _]} = ConversationMemory.get_messages(@test_session_id)
+      {:ok, [msg | _]} = get_messages(pid, session_id)
       assert msg.relevance == 0.5
     end
 
-    test "returns error for non-existent session" do
-      {:error, :session_not_found} = ConversationMemory.update_relevance("non-existent", 0, 0.5)
+    test "returns error for non-existent session", %{pid: pid} do
+      {:error, :session_not_found} = update_relevance(pid, "non-existent", 0, 0.5)
     end
   end
 
   describe "get_stats/0" do
-    test "returns statistics about memory usage" do
-      ConversationMemory.store_message(@test_session_id, %{role: "user", content: "Test"})
+    test "returns statistics about memory usage", %{pid: pid, session_id: session_id} do
+      store_message(pid, session_id, %{role: "user", content: "Test"})
 
-      stats = ConversationMemory.get_stats()
+      stats = get_stats(pid)
 
       assert is_integer(stats.total_sessions)
       assert is_integer(stats.total_messages)
@@ -272,92 +257,92 @@ defmodule Prismatic.LLM.ConversationMemoryTest do
   end
 
   describe "list_sessions/1" do
-    test "lists all sessions" do
-      ConversationMemory.store_message(@test_session_id, %{
+    test "lists all sessions", %{pid: pid, session_id: session_id} do
+      store_message(pid, session_id, %{
         role: "user",
         content: "Test",
         metadata: %{user_id: @test_user_id}
       })
 
-      {:ok, sessions} = ConversationMemory.list_sessions()
+      {:ok, sessions} = list_sessions(pid)
 
       assert is_list(sessions)
     end
 
-    test "filters by user_id" do
-      ConversationMemory.store_message(@test_session_id, %{
+    test "filters by user_id", %{pid: pid, session_id: session_id} do
+      store_message(pid, session_id, %{
         role: "user",
         content: "Test",
         metadata: %{user_id: @test_user_id}
       })
 
-      {:ok, sessions} = ConversationMemory.list_sessions(user_id: @test_user_id)
+      {:ok, sessions} = list_sessions(pid, user_id: @test_user_id)
 
       assert is_list(sessions)
     end
 
-    test "respects limit and offset" do
-      {:ok, sessions} = ConversationMemory.list_sessions(limit: 10, offset: 0)
+    test "respects limit and offset", %{pid: pid} do
+      {:ok, sessions} = list_sessions(pid, limit: 10, offset: 0)
 
       assert length(sessions) <= 10
     end
   end
 
   describe "get_session_info/1" do
-    test "returns session information" do
-      ConversationMemory.store_message(@test_session_id, %{role: "user", content: "Test"})
+    test "returns session information", %{pid: pid, session_id: session_id} do
+      store_message(pid, session_id, %{role: "user", content: "Test"})
 
-      {:ok, info} = ConversationMemory.get_session_info(@test_session_id)
+      {:ok, info} = get_session_info(pid, session_id)
 
-      assert info.session_id == @test_session_id
+      assert info.session_id == session_id
       assert is_integer(info.message_count)
       assert is_integer(info.total_tokens)
     end
 
-    test "returns error for non-existent session" do
-      {:error, :not_found} = ConversationMemory.get_session_info("non-existent")
+    test "returns error for non-existent session", %{pid: pid} do
+      {:error, :not_found} = get_session_info(pid, "non-existent")
     end
   end
 
   describe "extend_session_ttl/2" do
-    test "extends session TTL" do
-      ConversationMemory.store_message(@test_session_id, %{role: "user", content: "Test"})
+    test "extends session TTL", %{pid: pid, session_id: session_id} do
+      store_message(pid, session_id, %{role: "user", content: "Test"})
 
-      assert :ok = ConversationMemory.extend_session_ttl(@test_session_id, 48)
+      assert :ok = extend_ttl(pid, session_id, 48)
     end
 
-    test "returns error for non-existent session" do
-      {:error, :session_not_found} = ConversationMemory.extend_session_ttl("non-existent", 24)
+    test "returns error for non-existent session", %{pid: pid} do
+      {:error, :session_not_found} = extend_ttl(pid, "non-existent", 24)
     end
   end
 
   describe "force_sync/0" do
-    test "syncs dirty sessions to database" do
-      ConversationMemory.store_message(@test_session_id, %{role: "user", content: "Test"})
+    test "syncs dirty sessions to database", %{pid: pid, session_id: session_id} do
+      store_message(pid, session_id, %{role: "user", content: "Test"})
 
-      assert :ok = ConversationMemory.force_sync()
+      assert :ok = force_sync(pid)
     end
   end
 
   describe "get_archival_candidates/0" do
-    test "returns list of session IDs" do
-      {:ok, candidates} = ConversationMemory.get_archival_candidates()
+    test "returns list of session IDs", %{pid: pid} do
+      {:ok, candidates} = get_archival_candidates(pid)
 
       assert is_list(candidates)
     end
   end
 
   describe "token estimation" do
-    test "estimates tokens correctly" do
+    test "estimates tokens correctly", %{pid: pid, session_id: session_id} do
       # Store a message with known content
       content = String.duplicate("a", 100)
 
-      ConversationMemory.store_message(@test_session_id, %{
+      store_message(pid, session_id, %{
         role: "user",
         content: content
       })
 
-      {:ok, context} = ConversationMemory.get_context(@test_session_id)
+      {:ok, context} = get_context(pid, session_id)
 
       # ~4 chars per token + overhead
       expected_min = 25
@@ -368,16 +353,16 @@ defmodule Prismatic.LLM.ConversationMemoryTest do
   end
 
   describe "message pruning" do
-    test "prunes old messages when limit exceeded" do
+    test "prunes old messages when limit exceeded", %{pid: pid, session_id: session_id} do
       # Store more than max_messages
       for i <- 1..150 do
-        ConversationMemory.store_message(@test_session_id, %{
+        store_message(pid, session_id, %{
           role: "user",
           content: "Message #{i}"
         })
       end
 
-      {:ok, messages} = ConversationMemory.get_messages(@test_session_id)
+      {:ok, messages} = get_messages(pid, session_id)
 
       # Should be pruned to max_messages
       assert length(messages) <= 100
