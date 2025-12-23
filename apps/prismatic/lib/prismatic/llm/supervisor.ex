@@ -288,13 +288,16 @@ defmodule Prismatic.LLM.Supervisor do
       # 4. ConversationMemory - Dual-layer session memory (ETS + PostgreSQL)
       {Prismatic.LLM.ConversationMemory, []},
 
-      # 5. Orchestrator - Request coordination and load balancing
+      # 5. ConversationArchivalWorker - Background archival for cold storage
+      {Prismatic.LLM.ConversationArchivalWorker, []},
+
+      # 6. Orchestrator - Request coordination and load balancing
       {PrismaticWeb.LLM.Orchestrator, []},
 
-      # 6. MemoryManager - Multi-tier memory management
+      # 7. MemoryManager - Multi-tier memory management
       {PrismaticWeb.LLM.MemoryManager, []},
 
-      # 7. ChatSessionSupervisor - Dynamic supervisor for chat sessions
+      # 8. ChatSessionSupervisor - Dynamic supervisor for chat sessions
       {Prismatic.LLM.ChatSessionSupervisor, []}
     ]
 

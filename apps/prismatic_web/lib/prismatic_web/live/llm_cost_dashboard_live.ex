@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.LLMCostDashboardLive do
+defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   @moduledoc """
   LiveView dashboard for LLM cost tracking and analytics.
 
@@ -338,13 +338,13 @@ defmodule PrismaticWeb.LLMCostDashboardLive do
   defp generate_labels(:daily) do
     today = Date.utc_today()
 
-    Enum.map(6..0, fn days_ago ->
+    Enum.map(6..0//-1, fn days_ago ->
       Date.add(today, -days_ago) |> Date.to_string()
     end)
   end
 
   defp generate_labels(:monthly) do
-    Enum.map(5..0, fn months_ago ->
+    Enum.map(5..0//-1, fn months_ago ->
       Date.utc_today()
       |> Date.add(-months_ago * 30)
       |> Calendar.strftime("%b %Y")

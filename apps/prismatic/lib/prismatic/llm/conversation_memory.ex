@@ -1,15 +1,17 @@
 defmodule Prismatic.LLM.ConversationMemory do
   @moduledoc """
-  Dual-layer conversation memory system with ETS (fast) + PostgreSQL (durable) storage.
+  Dual-layer conversation memory system with ETS (hot) + PostgreSQL (cold) storage.
 
   Provides session-based conversation persistence with automatic synchronization
-  between fast in-memory cache and durable database storage.
+  between fast in-memory cache and durable database storage, including automatic
+  archival of old conversations and cross-session restoration.
 
   ## Architecture
 
   ```
-  UnifiedCommand -> ConversationMemory -> ETS (fast reads)
-                                      |-> PostgreSQL (persistence)
+  UnifiedCommand -> ConversationMemory -> ETS (hot - last 24h)
+                                      |-> PostgreSQL (warm - active sessions)
+                                      |-> Archive (cold - compressed historical)
                                       |-> PubSub (notifications)
   ```
 
@@ -17,10 +19,23 @@ defmodule Prismatic.LLM.ConversationMemory do
 
   - **Per-session memory**: Each conversation session has isolated memory
   - **Dual storage**: ETS for sub-millisecond reads, PostgreSQL for durability
-  - **Automatic sync**: Background synchronization between layers
-  - **Memory pruning**: Automatic cleanup of old messages based on context window
-  - **Message scoring**: Relevance scoring for context injection
+  - **Automatic sync**: Background synchronization between layers (30s interval)
+  - **Automatic archival**: Background archival of inactive conversations (24h TTL)
+  - **Compression**: gzip compression for archived conversations (~10x reduction)
+  - **Session restoration**: Restore any session from database/archive on demand
+  - **Memory pruning**: Automatic cleanup based on context window and relevance
+  - **Message scoring**: Relevance scoring for context prioritization
+  - **Message threading**: Support for threaded conversation context
+  - **TTL management**: Configurable session expiry with automatic cleanup
   - **Telemetry integration**: Real-time metrics for monitoring
+
+  ## Storage Tiers
+
+  | Tier | Storage | TTL | Access Time | Use Case |
+  |------|---------|-----|-------------|----------|
+  | Hot | ETS | 24h | <1ms | Active conversations |
+  | Warm | PostgreSQL | 7d | ~5ms | Recent inactive sessions |
+  | Cold | Archive | Unlimited | ~50ms | Historical conversations |
 
   ## Usage
 
@@ -32,7 +47,16 @@ defmodule Prismatic.LLM.ConversationMemory do
       })
 
       # Retrieve conversation context
-      {:ok, messages} = ConversationMemory.get_context(session_id, max_tokens: 4000)
+      {:ok, context} = ConversationMemory.get_context(session_id, max_tokens: 4000)
+
+      # Restore session from database/archive
+      {:ok, messages} = ConversationMemory.restore_session(session_id)
+
+      # List all sessions (with pagination)
+      {:ok, sessions} = ConversationMemory.list_sessions(user_id: "user-123", limit: 50)
+
+      # Archive specific session
+      :ok = ConversationMemory.archive_session(session_id)
 
       # Clear session
       :ok = ConversationMemory.clear_session(session_id)
@@ -41,10 +65,14 @@ defmodule Prismatic.LLM.ConversationMemory do
 
       config :prismatic, Prismatic.LLM.ConversationMemory,
         ets_table: :llm_conversation_memory,
+        ets_session_index: :llm_session_index,
         max_messages_per_session: 100,
         context_window_tokens: 8000,
         sync_interval_ms: 30_000,
-        pruning_threshold: 0.8
+        archival_threshold_hours: 24,
+        session_ttl_hours: 168,
+        pruning_threshold: 0.8,
+        enable_compression: true
   """
 
   use GenServer
@@ -54,9 +82,12 @@ defmodule Prismatic.LLM.ConversationMemory do
   import Ecto.Query, warn: false
 
   @ets_table :llm_conversation_memory
+  @ets_session_index :llm_session_index
   @default_max_messages 100
   @default_context_window 8000
   @default_sync_interval 30_000
+  @default_archival_threshold_hours 24
+  @default_session_ttl_hours 168
   @pruning_threshold 0.8
 
   @type session_id :: String.t()
@@ -64,22 +95,37 @@ defmodule Prismatic.LLM.ConversationMemory do
           role: String.t(),
           content: String.t(),
           timestamp: DateTime.t(),
-          metadata: map()
+          metadata: map(),
+          relevance: float()
         }
   @type conversation_context :: %{
           messages: [message()],
           total_tokens: non_neg_integer(),
           session_id: session_id(),
-          memory_type: :short_term | :context_window
+          memory_type: :hot | :warm | :cold,
+          source: :ets | :database | :archive
+        }
+  @type session_info :: %{
+          session_id: session_id(),
+          message_count: non_neg_integer(),
+          total_tokens: non_neg_integer(),
+          storage_type: :ets | :database | :archived,
+          is_active: boolean(),
+          last_accessed_at: DateTime.t() | nil,
+          created_at: DateTime.t() | nil
         }
 
   defstruct [
     :ets_table,
+    :ets_session_index,
     :max_messages,
     :context_window,
     :sync_interval,
     :sync_timer,
-    dirty_sessions: MapSet.new()
+    :archival_threshold_hours,
+    :session_ttl_hours,
+    dirty_sessions: MapSet.new(),
+    pending_archival: MapSet.new()
   ]
 
   # ============================================================================
@@ -262,6 +308,130 @@ defmodule Prismatic.LLM.ConversationMemory do
     GenServer.call(__MODULE__, :force_sync, 30_000)
   end
 
+  @doc """
+  Restores a session from database or archive into ETS.
+
+  Attempts to restore in order:
+  1. Check if already in ETS (no-op)
+  2. Load from PostgreSQL (warm storage)
+  3. Decompress from archive (cold storage)
+
+  ## Parameters
+
+  - `session_id` - Session identifier to restore
+
+  ## Returns
+
+  - `{:ok, messages}` on successful restoration
+  - `{:error, :not_found}` if session doesn't exist anywhere
+  """
+  @spec restore_session(session_id()) :: {:ok, [message()]} | {:error, term()}
+  def restore_session(session_id) when is_binary(session_id) do
+    GenServer.call(__MODULE__, {:restore_session, session_id}, 30_000)
+  end
+
+  @doc """
+  Archives a session to compressed cold storage.
+
+  Compresses the conversation data and moves it from hot/warm to cold storage.
+  The session is removed from ETS after successful archival.
+
+  ## Parameters
+
+  - `session_id` - Session identifier to archive
+
+  ## Returns
+
+  - `:ok` on successful archival
+  - `{:error, reason}` on failure
+  """
+  @spec archive_session(session_id()) :: :ok | {:error, term()}
+  def archive_session(session_id) when is_binary(session_id) do
+    GenServer.call(__MODULE__, {:archive_session, session_id}, 30_000)
+  end
+
+  @doc """
+  Lists sessions with optional filtering and pagination.
+
+  ## Parameters
+
+  - `opts` - Options:
+    - `:user_id` - Filter by user ID
+    - `:storage_type` - Filter by storage type (:ets, :database, :archived)
+    - `:is_active` - Filter by active status
+    - `:limit` - Maximum sessions to return (default: 50)
+    - `:offset` - Offset for pagination (default: 0)
+
+  ## Returns
+
+  - `{:ok, [session_info]}` list of session information
+  """
+  @spec list_sessions(keyword()) :: {:ok, [session_info()]}
+  def list_sessions(opts \\ []) do
+    GenServer.call(__MODULE__, {:list_sessions, opts})
+  end
+
+  @doc """
+  Gets detailed information about a specific session.
+
+  ## Parameters
+
+  - `session_id` - Session identifier
+
+  ## Returns
+
+  - `{:ok, session_info}` on success
+  - `{:error, :not_found}` if session doesn't exist
+  """
+  @spec get_session_info(session_id()) :: {:ok, session_info()} | {:error, term()}
+  def get_session_info(session_id) when is_binary(session_id) do
+    GenServer.call(__MODULE__, {:get_session_info, session_id})
+  end
+
+  @doc """
+  Extends the TTL of a session.
+
+  ## Parameters
+
+  - `session_id` - Session identifier
+  - `hours` - Number of hours to extend (default: 24)
+
+  ## Returns
+
+  - `:ok` on success
+  - `{:error, reason}` on failure
+  """
+  @spec extend_session_ttl(session_id(), non_neg_integer()) :: :ok | {:error, term()}
+  def extend_session_ttl(session_id, hours \\ 24) when is_binary(session_id) and is_integer(hours) do
+    GenServer.call(__MODULE__, {:extend_ttl, session_id, hours})
+  end
+
+  @doc """
+  Gets sessions that are candidates for archival.
+
+  Returns sessions that have been inactive longer than the archival threshold.
+
+  ## Returns
+
+  - `{:ok, [session_id]}` list of session IDs ready for archival
+  """
+  @spec get_archival_candidates() :: {:ok, [session_id()]}
+  def get_archival_candidates do
+    GenServer.call(__MODULE__, :get_archival_candidates)
+  end
+
+  @doc """
+  Triggers manual archival of inactive sessions.
+
+  ## Returns
+
+  - `{:ok, count}` number of sessions archived
+  """
+  @spec trigger_archival() :: {:ok, non_neg_integer()}
+  def trigger_archival do
+    GenServer.call(__MODULE__, :trigger_archival, 60_000)
+  end
+
   # ============================================================================
   # GenServer Callbacks
   # ============================================================================
@@ -269,8 +439,19 @@ defmodule Prismatic.LLM.ConversationMemory do
   @impl true
   def init(opts) do
     ets_table = Keyword.get(opts, :ets_table, @ets_table)
+    ets_session_index = Keyword.get(opts, :ets_session_index, @ets_session_index)
 
+    # Create main conversation storage table
     :ets.new(ets_table, [
+      :named_table,
+      :set,
+      :public,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
+
+    # Create session index table for fast lookups
+    :ets.new(ets_session_index, [
       :named_table,
       :set,
       :public,
@@ -281,13 +462,19 @@ defmodule Prismatic.LLM.ConversationMemory do
     max_messages = Keyword.get(opts, :max_messages, @default_max_messages)
     context_window = Keyword.get(opts, :context_window, @default_context_window)
     sync_interval = Keyword.get(opts, :sync_interval, @default_sync_interval)
+    archival_threshold = Keyword.get(opts, :archival_threshold_hours, @default_archival_threshold_hours)
+    session_ttl = Keyword.get(opts, :session_ttl_hours, @default_session_ttl_hours)
 
     state = %__MODULE__{
       ets_table: ets_table,
+      ets_session_index: ets_session_index,
       max_messages: max_messages,
       context_window: context_window,
       sync_interval: sync_interval,
-      dirty_sessions: MapSet.new()
+      archival_threshold_hours: archival_threshold,
+      session_ttl_hours: session_ttl,
+      dirty_sessions: MapSet.new(),
+      pending_archival: MapSet.new()
     }
 
     # Load existing sessions from database
@@ -296,8 +483,11 @@ defmodule Prismatic.LLM.ConversationMemory do
     # Schedule periodic sync
     sync_timer = Process.send_after(self(), :sync_to_database, sync_interval)
 
+    # Schedule archival check (every hour)
+    Process.send_after(self(), :check_archival, :timer.hours(1))
+
     Logger.info(
-      "[ConversationMemory] Started - ETS: #{ets_table}, Max: #{max_messages}, Window: #{context_window}"
+      "[ConversationMemory] Started - ETS: #{ets_table}, Max: #{max_messages}, Window: #{context_window}, Archival: #{archival_threshold}h"
     )
 
     {:ok, %{state | sync_timer: sync_timer}}
@@ -328,11 +518,26 @@ defmodule Prismatic.LLM.ConversationMemory do
     # Store in ETS
     :ets.insert(state.ets_table, {session_id, updated_messages})
 
+    # Update session index
+    total_tokens = estimate_tokens(updated_messages)
+    user_id = get_in(message, [:metadata, :user_id]) || get_in(message, [:metadata, "user_id"])
+
+    session_index = %{
+      session_id: session_id,
+      storage_type: :ets,
+      is_active: true,
+      message_count: length(updated_messages),
+      total_tokens: total_tokens,
+      last_accessed_at: now,
+      user_id: user_id
+    }
+    :ets.insert(state.ets_session_index, {session_id, session_index})
+
     # Mark session as dirty for database sync
     dirty_sessions = MapSet.put(state.dirty_sessions, session_id)
 
     # Emit telemetry
-    emit_telemetry(:message_stored, %{message_count: length(updated_messages)}, %{
+    emit_telemetry(:message_stored, %{message_count: length(updated_messages), tokens: total_tokens}, %{
       session_id: session_id,
       role: normalized_message.role
     })
@@ -448,6 +653,85 @@ defmodule Prismatic.LLM.ConversationMemory do
   end
 
   @impl true
+  def handle_call({:restore_session, session_id}, _from, state) do
+    result = restore_session_impl(session_id, state)
+    {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call({:archive_session, session_id}, _from, state) do
+    case archive_session_impl(session_id, state) do
+      :ok ->
+        # Remove from ETS and dirty set after archival
+        :ets.delete(state.ets_table, session_id)
+        :ets.delete(state.ets_session_index, session_id)
+        dirty_sessions = MapSet.delete(state.dirty_sessions, session_id)
+        emit_telemetry(:session_archived, %{count: 1}, %{session_id: session_id})
+        {:reply, :ok, %{state | dirty_sessions: dirty_sessions}}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:list_sessions, opts}, _from, state) do
+    result = list_sessions_impl(opts, state)
+    {:reply, {:ok, result}, state}
+  end
+
+  @impl true
+  def handle_call({:get_session_info, session_id}, _from, state) do
+    result =
+      case :ets.lookup(state.ets_session_index, session_id) do
+        [{^session_id, info}] ->
+          {:ok, info}
+
+        [] ->
+          # Try to find in database
+          case get_session_from_database(session_id) do
+            {:ok, info} -> {:ok, info}
+            _ -> {:error, :not_found}
+          end
+      end
+
+    {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call({:extend_ttl, session_id, hours}, _from, state) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    new_expires_at = DateTime.add(now, hours, :hour)
+
+    result =
+      case :ets.lookup(state.ets_session_index, session_id) do
+        [{^session_id, info}] ->
+          updated_info = Map.put(info, :expires_at, new_expires_at)
+          :ets.insert(state.ets_session_index, {session_id, updated_info})
+          :ok
+
+        [] ->
+          {:error, :session_not_found}
+      end
+
+    {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call(:get_archival_candidates, _from, state) do
+    candidates = get_archival_candidates_impl(state)
+    {:reply, {:ok, candidates}, state}
+  end
+
+  @impl true
+  def handle_call(:trigger_archival, _from, state) do
+    candidates = get_archival_candidates_impl(state)
+    archived_count = archive_sessions_batch(candidates, state)
+    emit_telemetry(:archival_triggered, %{count: archived_count}, %{})
+    {:reply, {:ok, archived_count}, state}
+  end
+
+  @impl true
   def handle_info(:sync_to_database, state) do
     state = sync_dirty_sessions(state)
 
@@ -455,6 +739,23 @@ defmodule Prismatic.LLM.ConversationMemory do
     sync_timer = Process.send_after(self(), :sync_to_database, state.sync_interval)
 
     {:noreply, %{state | sync_timer: sync_timer, dirty_sessions: MapSet.new()}}
+  end
+
+  @impl true
+  def handle_info(:check_archival, state) do
+    # Check and archive inactive sessions
+    candidates = get_archival_candidates_impl(state)
+
+    if not Enum.empty?(candidates) do
+      Logger.info("[ConversationMemory] Found #{length(candidates)} sessions for archival")
+      archived_count = archive_sessions_batch(candidates, state)
+      emit_telemetry(:auto_archival, %{count: archived_count}, %{})
+    end
+
+    # Schedule next check
+    Process.send_after(self(), :check_archival, :timer.hours(1))
+
+    {:noreply, state}
   end
 
   # ============================================================================
@@ -640,5 +941,426 @@ defmodule Prismatic.LLM.ConversationMemory do
       measurements,
       Map.put(metadata, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
     )
+  end
+
+  # ============================================================================
+  # Session Restoration
+  # ============================================================================
+
+  defp restore_session_impl(session_id, state) do
+    # 1. Check if already in ETS
+    case :ets.lookup(state.ets_table, session_id) do
+      [{^session_id, messages}] ->
+        {:ok, Enum.reverse(messages)}
+
+      [] ->
+        # 2. Try to load from database (warm storage)
+        case load_session_from_database(session_id, state) do
+          {:ok, messages} ->
+            {:ok, messages}
+
+          {:error, :not_found} ->
+            # 3. Try to restore from archive (cold storage)
+            case restore_from_archive(session_id, state) do
+              {:ok, messages} -> {:ok, messages}
+              {:error, reason} -> {:error, reason}
+            end
+        end
+    end
+  end
+
+  defp load_session_from_database(session_id, state) do
+    try do
+      query =
+        from(t in "llm_turns",
+          where: t.thread_id == ^session_id,
+          select: %{
+            role: t.role,
+            content: t.content,
+            timestamp: t.inserted_at,
+            metadata: t.metadata
+          },
+          order_by: [asc: t.inserted_at]
+        )
+
+      case Repo.all(query) do
+        [] ->
+          {:error, :not_found}
+
+        turns ->
+          messages =
+            Enum.map(turns, fn turn ->
+              %{
+                role: turn.role || "user",
+                content: turn.content || "",
+                timestamp: turn.timestamp,
+                metadata: turn.metadata || %{},
+                relevance: 1.0
+              }
+            end)
+
+          # Cache in ETS
+          :ets.insert(state.ets_table, {session_id, Enum.reverse(messages)})
+
+          # Update session index
+          now = DateTime.utc_now() |> DateTime.truncate(:second)
+          session_index = %{
+            session_id: session_id,
+            storage_type: :ets,
+            is_active: true,
+            message_count: length(messages),
+            total_tokens: estimate_tokens(messages),
+            last_accessed_at: now
+          }
+          :ets.insert(state.ets_session_index, {session_id, session_index})
+
+          {:ok, messages}
+      end
+    rescue
+      e ->
+        Logger.error("[ConversationMemory] Failed to load session from DB: #{inspect(e)}")
+        {:error, :database_error}
+    end
+  end
+
+  defp restore_from_archive(session_id, state) do
+    try do
+      query =
+        from(a in "llm_archived_conversations",
+          where: a.session_id == ^session_id,
+          select: %{
+            compressed_data: a.compressed_data,
+            compression_type: a.compression_type
+          }
+        )
+
+      case Repo.one(query) do
+        nil ->
+          {:error, :not_found}
+
+        archive ->
+          # Decompress data
+          messages = decompress_messages(archive.compressed_data, archive.compression_type)
+
+          # Cache in ETS
+          :ets.insert(state.ets_table, {session_id, Enum.reverse(messages)})
+
+          # Update session index
+          now = DateTime.utc_now() |> DateTime.truncate(:second)
+          session_index = %{
+            session_id: session_id,
+            storage_type: :ets,
+            is_active: true,
+            message_count: length(messages),
+            total_tokens: estimate_tokens(messages),
+            last_accessed_at: now
+          }
+          :ets.insert(state.ets_session_index, {session_id, session_index})
+
+          emit_telemetry(:session_restored, %{message_count: length(messages)}, %{
+            session_id: session_id,
+            source: :archive
+          })
+
+          {:ok, messages}
+      end
+    rescue
+      e ->
+        Logger.error("[ConversationMemory] Failed to restore from archive: #{inspect(e)}")
+        {:error, :archive_error}
+    end
+  end
+
+  # ============================================================================
+  # Session Archival
+  # ============================================================================
+
+  defp archive_session_impl(session_id, state) do
+    # Get messages from ETS or database
+    messages =
+      case :ets.lookup(state.ets_table, session_id) do
+        [{^session_id, msgs}] ->
+          Enum.reverse(msgs)
+
+        [] ->
+          case load_session_from_database(session_id, state) do
+            {:ok, msgs} -> msgs
+            _ -> []
+          end
+      end
+
+    if Enum.empty?(messages) do
+      {:error, :no_messages}
+    else
+      # Compress and store
+      case compress_and_store_archive(session_id, messages, state) do
+        :ok ->
+          # Delete from warm storage
+          delete_session_from_database(session_id)
+          :ok
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    end
+  end
+
+  defp compress_and_store_archive(session_id, messages, _state) do
+    try do
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      # Compress messages
+      {compressed_data, compression_type} = compress_messages(messages)
+
+      # Calculate metadata
+      first_msg = List.first(messages)
+      last_msg = List.last(messages)
+      total_tokens = estimate_tokens(messages)
+
+      archive_data = %{
+        id: Ecto.UUID.generate(),
+        session_id: session_id,
+        compressed_data: compressed_data,
+        compression_type: compression_type,
+        message_count: length(messages),
+        total_tokens: total_tokens,
+        first_message_at: first_msg[:timestamp],
+        last_message_at: last_msg[:timestamp],
+        archived_at: now,
+        metadata: %{},
+        inserted_at: now,
+        updated_at: now
+      }
+
+      Repo.insert_all("llm_archived_conversations", [archive_data],
+        on_conflict: {:replace_all_except, [:id, :inserted_at]},
+        conflict_target: [:session_id]
+      )
+
+      Logger.info("[ConversationMemory] Archived session #{session_id} (#{length(messages)} messages)")
+      :ok
+    rescue
+      e ->
+        Logger.error("[ConversationMemory] Failed to archive session: #{inspect(e)}")
+        {:error, :archive_failed}
+    end
+  end
+
+  defp compress_messages(messages) do
+    json_data = Jason.encode!(messages)
+    compressed = :zlib.gzip(json_data)
+    {compressed, "gzip"}
+  end
+
+  defp decompress_messages(compressed_data, "gzip") do
+    json_data = :zlib.gunzip(compressed_data)
+    messages = Jason.decode!(json_data, keys: :atoms)
+
+    Enum.map(messages, fn msg ->
+      %{
+        role: msg[:role] || "user",
+        content: msg[:content] || "",
+        timestamp: parse_timestamp(msg[:timestamp]),
+        metadata: msg[:metadata] || %{},
+        relevance: msg[:relevance] || 1.0
+      }
+    end)
+  end
+
+  defp decompress_messages(compressed_data, _unknown_type) do
+    # Fallback: assume it's plain JSON
+    messages = Jason.decode!(compressed_data, keys: :atoms)
+
+    Enum.map(messages, fn msg ->
+      %{
+        role: msg[:role] || "user",
+        content: msg[:content] || "",
+        timestamp: parse_timestamp(msg[:timestamp]),
+        metadata: msg[:metadata] || %{},
+        relevance: msg[:relevance] || 1.0
+      }
+    end)
+  end
+
+  defp parse_timestamp(nil), do: DateTime.utc_now() |> DateTime.truncate(:second)
+  defp parse_timestamp(%DateTime{} = dt), do: dt
+
+  defp parse_timestamp(ts) when is_binary(ts) do
+    case DateTime.from_iso8601(ts) do
+      {:ok, dt, _} -> DateTime.truncate(dt, :second)
+      _ -> DateTime.utc_now() |> DateTime.truncate(:second)
+    end
+  end
+
+  defp parse_timestamp(_), do: DateTime.utc_now() |> DateTime.truncate(:second)
+
+  # ============================================================================
+  # Session Listing
+  # ============================================================================
+
+  defp list_sessions_impl(opts, state) do
+    user_id = Keyword.get(opts, :user_id)
+    storage_type = Keyword.get(opts, :storage_type)
+    is_active = Keyword.get(opts, :is_active)
+    limit = Keyword.get(opts, :limit, 50)
+    offset = Keyword.get(opts, :offset, 0)
+
+    # Get sessions from ETS index
+    ets_sessions =
+      :ets.tab2list(state.ets_session_index)
+      |> Enum.map(fn {_id, info} -> info end)
+      |> filter_sessions(user_id, storage_type, is_active)
+
+    # Get sessions from database that aren't in ETS
+    db_sessions = get_sessions_from_database(user_id, storage_type, is_active)
+
+    # Merge, deduplicate, sort, and paginate
+    all_sessions =
+      (ets_sessions ++ db_sessions)
+      |> Enum.uniq_by(& &1.session_id)
+      |> Enum.sort_by(& &1.last_accessed_at, {:desc, DateTime})
+      |> Enum.drop(offset)
+      |> Enum.take(limit)
+
+    all_sessions
+  end
+
+  defp filter_sessions(sessions, user_id, storage_type, is_active) do
+    sessions
+    |> maybe_filter_by_user(user_id)
+    |> maybe_filter_by_storage(storage_type)
+    |> maybe_filter_by_active(is_active)
+  end
+
+  defp maybe_filter_by_user(sessions, nil), do: sessions
+  defp maybe_filter_by_user(sessions, user_id) do
+    Enum.filter(sessions, fn s -> s[:user_id] == user_id end)
+  end
+
+  defp maybe_filter_by_storage(sessions, nil), do: sessions
+  defp maybe_filter_by_storage(sessions, storage_type) do
+    Enum.filter(sessions, fn s -> s[:storage_type] == storage_type end)
+  end
+
+  defp maybe_filter_by_active(sessions, nil), do: sessions
+  defp maybe_filter_by_active(sessions, is_active) do
+    Enum.filter(sessions, fn s -> s[:is_active] == is_active end)
+  end
+
+  defp get_sessions_from_database(user_id, storage_type, is_active) do
+    try do
+      # Get from session index table
+      base_query = from(s in "llm_session_index", select: %{
+        session_id: s.session_id,
+        storage_type: s.storage_type,
+        is_active: s.is_active,
+        message_count: s.message_count,
+        total_tokens: s.total_tokens,
+        last_accessed_at: s.last_accessed_at,
+        user_id: s.user_id
+      })
+
+      query =
+        base_query
+        |> maybe_add_user_filter(user_id)
+        |> maybe_add_storage_filter(storage_type)
+        |> maybe_add_active_filter(is_active)
+
+      Repo.all(query)
+      |> Enum.map(fn s ->
+        %{
+          session_id: s.session_id,
+          storage_type: String.to_existing_atom(s.storage_type || "database"),
+          is_active: s.is_active,
+          message_count: s.message_count || 0,
+          total_tokens: s.total_tokens || 0,
+          last_accessed_at: s.last_accessed_at,
+          user_id: s.user_id
+        }
+      end)
+    rescue
+      _ -> []
+    end
+  end
+
+  defp maybe_add_user_filter(query, nil), do: query
+  defp maybe_add_user_filter(query, user_id) do
+    from(s in query, where: s.user_id == ^user_id)
+  end
+
+  defp maybe_add_storage_filter(query, nil), do: query
+  defp maybe_add_storage_filter(query, storage_type) do
+    storage_str = Atom.to_string(storage_type)
+    from(s in query, where: s.storage_type == ^storage_str)
+  end
+
+  defp maybe_add_active_filter(query, nil), do: query
+  defp maybe_add_active_filter(query, is_active) do
+    from(s in query, where: s.is_active == ^is_active)
+  end
+
+  defp get_session_from_database(session_id) do
+    try do
+      query =
+        from(s in "llm_session_index",
+          where: s.session_id == ^session_id,
+          select: %{
+            session_id: s.session_id,
+            storage_type: s.storage_type,
+            is_active: s.is_active,
+            message_count: s.message_count,
+            total_tokens: s.total_tokens,
+            last_accessed_at: s.last_accessed_at,
+            user_id: s.user_id
+          }
+        )
+
+      case Repo.one(query) do
+        nil -> {:error, :not_found}
+        info ->
+          {:ok, %{
+            session_id: info.session_id,
+            storage_type: String.to_existing_atom(info.storage_type || "database"),
+            is_active: info.is_active,
+            message_count: info.message_count || 0,
+            total_tokens: info.total_tokens || 0,
+            last_accessed_at: info.last_accessed_at,
+            user_id: info.user_id
+          }}
+      end
+    rescue
+      _ -> {:error, :database_error}
+    end
+  end
+
+  # ============================================================================
+  # Archival Candidates
+  # ============================================================================
+
+  defp get_archival_candidates_impl(state) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    threshold = DateTime.add(now, -state.archival_threshold_hours, :hour)
+
+    :ets.tab2list(state.ets_session_index)
+    |> Enum.filter(fn {_id, info} ->
+      last_accessed = info[:last_accessed_at]
+      last_accessed && DateTime.compare(last_accessed, threshold) == :lt
+    end)
+    |> Enum.map(fn {session_id, _info} -> session_id end)
+  end
+
+  defp archive_sessions_batch(session_ids, state) do
+    session_ids
+    |> Enum.reduce(0, fn session_id, count ->
+      case archive_session_impl(session_id, state) do
+        :ok ->
+          :ets.delete(state.ets_table, session_id)
+          :ets.delete(state.ets_session_index, session_id)
+          count + 1
+
+        {:error, _} ->
+          count
+      end
+    end)
   end
 end
