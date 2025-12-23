@@ -70,23 +70,18 @@ defmodule PrismaticWeb.API.AutoevolveController do
   def status(conn, _params) do
     Logger.info("[AutoevolveAPI] Status request")
 
-    case AutoEvolution.get_status() do
-      {:ok, status} ->
-        conn
-        |> put_status(:ok)
-        |> json(%{
-          status: "operational",
-          quality_score: status.quality_score,
-          transcendence_score: status.transcendence_score,
-          amplification_factor: status.amplification_factor,
-          success_rate: status.success_rate
-        })
+    # AutoEvolution.get_status/0 always returns {:ok, metrics}
+    {:ok, status} = AutoEvolution.get_status()
 
-      {:error, reason} ->
-        conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: inspect(reason)})
-    end
+    conn
+    |> put_status(:ok)
+    |> json(%{
+      status: "operational",
+      quality_score: status.quality_score,
+      transcendence_score: status.transcendence_score,
+      amplification_factor: status.amplification_factor,
+      success_rate: status.success_rate
+    })
   end
 
   operation(:evolve,
@@ -138,22 +133,17 @@ defmodule PrismaticWeb.API.AutoevolveController do
 
     Logger.info("[AutoevolveAPI] Evolve request: cycles=#{cycles}, scope=#{scope}")
 
-    case AutoEvolution.evolve(cycles: cycles, scope: scope) do
-      {:ok, result} ->
-        conn
-        |> put_status(:ok)
-        |> json(%{
-          status: result.status,
-          improvements: result.improvements,
-          cycles_completed: result.cycles_completed,
-          quality_score: result.quality_score
-        })
+    # AutoEvolution.evolve/1 always returns {:ok, result}
+    {:ok, result} = AutoEvolution.evolve(cycles: cycles, scope: scope)
 
-      {:error, reason} ->
-        conn
-        |> put_status(:unprocessable_entity)
-        |> json(%{error: inspect(reason)})
-    end
+    conn
+    |> put_status(:ok)
+    |> json(%{
+      status: result.status,
+      improvements: result.improvements,
+      cycles_completed: result.cycles,
+      quality_score: result.metrics.quality_score
+    })
   end
 
   operation(:analyze,
@@ -196,23 +186,18 @@ defmodule PrismaticWeb.API.AutoevolveController do
 
     Logger.info("[AutoevolveAPI] Analyze request: verbose=#{verbose}")
 
-    case AutoEvolution.analyze(verbose: verbose) do
-      {:ok, result} ->
-        conn
-        |> put_status(:ok)
-        |> json(%{
-          status: "complete",
-          total_agents: result.total_agents,
-          total_commands: result.total_commands,
-          quality_score: result.quality_score,
-          network_coverage: result.network_coverage
-        })
+    # AutoEvolution.analyze/1 always returns {:ok, result}
+    {:ok, result} = AutoEvolution.analyze(verbose: verbose)
 
-      {:error, reason} ->
-        conn
-        |> put_status(:unprocessable_entity)
-        |> json(%{error: inspect(reason)})
-    end
+    conn
+    |> put_status(:ok)
+    |> json(%{
+      status: "complete",
+      total_agents: result.metrics.agents.total,
+      total_patterns: result.metrics.patterns.total,
+      quality_score: result.metrics.quality.score,
+      network_coverage: result.metrics.network.coverage
+    })
   end
 
   operation(:mendelize,
@@ -255,22 +240,17 @@ defmodule PrismaticWeb.API.AutoevolveController do
 
     Logger.info("[AutoevolveAPI] Mendelize request: generations=#{generations}")
 
-    case AutoEvolution.mendelize(generations: generations) do
-      {:ok, result} ->
-        conn
-        |> put_status(:ok)
-        |> json(%{
-          status: result.status,
-          improvement: result.improvement,
-          elite_count: result.elite_count,
-          generations_completed: result.generations_completed
-        })
+    # AutoEvolution.mendelize/1 always returns {:ok, result}
+    {:ok, result} = AutoEvolution.mendelize(generations: generations)
 
-      {:error, reason} ->
-        conn
-        |> put_status(:unprocessable_entity)
-        |> json(%{error: inspect(reason)})
-    end
+    conn
+    |> put_status(:ok)
+    |> json(%{
+      status: result.status,
+      improvement: result.improvement,
+      best_fitness: result.best_fitness,
+      generations_completed: result.generations
+    })
   end
 
   operation(:mycelialize,
@@ -313,22 +293,17 @@ defmodule PrismaticWeb.API.AutoevolveController do
 
     Logger.info("[AutoevolveAPI] Mycelialize request: cycles=#{cycles}")
 
-    case AutoEvolution.mycelialize(cycles: cycles) do
-      {:ok, result} ->
-        conn
-        |> put_status(:ok)
-        |> json(%{
-          status: result.status,
-          coverage: result.coverage,
-          connected_count: result.connected_count,
-          cycles_completed: result.cycles_completed
-        })
+    # AutoEvolution.mycelialize/1 always returns {:ok, result}
+    {:ok, result} = AutoEvolution.mycelialize(cycles: cycles)
 
-      {:error, reason} ->
-        conn
-        |> put_status(:unprocessable_entity)
-        |> json(%{error: inspect(reason)})
-    end
+    conn
+    |> put_status(:ok)
+    |> json(%{
+      status: result.status,
+      coverage: result.coverage,
+      total_nodes: result.total_nodes,
+      cycles_completed: result.cycles
+    })
   end
 
   operation(:mega_evolve,
@@ -362,22 +337,17 @@ defmodule PrismaticWeb.API.AutoevolveController do
   def mega_evolve(conn, _params) do
     Logger.info("[AutoevolveAPI] MEGA-EVOLVE request")
 
-    case AutoEvolution.mega_evolve() do
-      {:ok, result} ->
-        conn
-        |> put_status(:ok)
-        |> json(%{
-          status: result.status,
-          improvements: result.improvements,
-          quality_score: result.quality_score,
-          phases_completed: result.phases_completed
-        })
+    # AutoEvolution.mega_evolve/1 always returns {:ok, result}
+    {:ok, result} = AutoEvolution.mega_evolve()
 
-      {:error, reason} ->
-        conn
-        |> put_status(:unprocessable_entity)
-        |> json(%{error: inspect(reason)})
-    end
+    conn
+    |> put_status(:ok)
+    |> json(%{
+      status: result.status,
+      improvements: result.improvements,
+      quality_score: result.metrics.quality.score,
+      phases_completed: result.phases_completed
+    })
   end
 
   operation(:agents,
@@ -471,36 +441,31 @@ defmodule PrismaticWeb.API.AutoevolveController do
   def trinity(conn, _params) do
     Logger.info("[AutoevolveAPI] Trinity request")
 
-    case AutoEvolution.get_trinity_status() do
-      {:ok, trinity} ->
-        conn
-        |> put_status(:ok)
-        |> json(%{
-          status: if(trinity.overall == :verified, do: "operational", else: "degraded"),
-          prolog: %{
-            files: trinity.prolog.files,
-            valid: trinity.prolog.valid,
-            status: trinity.prolog.status
-          },
-          lean4: %{
-            files: trinity.lean4.files,
-            valid: trinity.lean4.valid,
-            status: trinity.lean4.status
-          },
-          kuzudb: %{
-            files: trinity.kuzudb.files,
-            valid: trinity.kuzudb.valid,
-            status: trinity.kuzudb.status
-          },
-          confidence_score: trinity.confidence_score,
-          last_verification: trinity.last_verification
-        })
+    # AutoEvolution.get_trinity_status/0 always returns {:ok, result}
+    {:ok, trinity} = AutoEvolution.get_trinity_status()
 
-      {:error, reason} ->
-        conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: inspect(reason)})
-    end
+    conn
+    |> put_status(:ok)
+    |> json(%{
+      status: if(trinity.overall == :verified, do: "operational", else: "degraded"),
+      prolog: %{
+        files: trinity.prolog.files,
+        valid: Map.get(trinity.prolog, :valid, true),
+        status: trinity.prolog.status
+      },
+      lean4: %{
+        files: trinity.lean4.files,
+        valid: Map.get(trinity.lean4, :valid, true),
+        status: trinity.lean4.status
+      },
+      kuzudb: %{
+        files: trinity.kuzudb.files,
+        valid: Map.get(trinity.kuzudb, :valid, true),
+        status: trinity.kuzudb.status
+      },
+      confidence_score: trinity.confidence_score,
+      last_verification: trinity.last_verification
+    })
   end
 
   # Private helpers

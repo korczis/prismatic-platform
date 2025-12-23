@@ -82,15 +82,82 @@ enforcement:
 
 ---
 
+## 🧬 MANDATORY AUTONOMOUS EVOLUTION
+
+**EVERY LLM SESSION MUST TRIGGER PLATFORM IMPROVEMENT**
+
+### Universal Autoheal + Autoevolve Integration
+
+**NO EXCEPTIONS - NO BYPASS FLAGS - ABSOLUTE ENFORCEMENT**
+
+| Trigger Point | Action | Implementation | Authority |
+|---------------|--------|---------------|-----------|
+| **Session Start** | Auto-heal scan + baseline | `mix autoheal.baseline` | MANDATORY |
+| **Pre-Command** | Quality gate check | `mix quality.gates.check` | BLOCKING |
+| **Post-Command** | Evolution trigger | `mix autoevolve.cycle` | AUTOMATIC |
+| **Session End** | Healing + Evolution report | `mix autoheal + autoevolve` | MANDATORY |
+
+### LLM-Agnostic Protocol
+
+**ALL LLMs (Claude, ChatGPT, Gemini, etc.) MUST:**
+
+1. **Auto-trigger on startup**: Load platform state, run health check, set baseline
+2. **Monitor during work**: Track quality metrics, detect improvement opportunities
+3. **Auto-evolve on changes**: Every code change triggers autonomous improvement cycle
+4. **Mandatory session completion**: Cannot end without autoheal + autoevolve execution
+
+### Implementation Hooks
+
+```yaml
+# .aiad/hooks/mandatory-evolution.hook.yaml
+hooks:
+  session_start:
+    - action: autoheal.baseline
+      blocking: true
+    - action: autoevolve.status
+      blocking: false
+
+  pre_command:
+    - action: quality.gates.check
+      blocking: true
+
+  post_command:
+    - action: autoevolve.opportunity_scan
+      blocking: false
+    - action: autoheal.monitor
+      blocking: false
+
+  session_end:
+    - action: autoheal.cycle
+      blocking: true
+    - action: autoevolve.mega_cycle
+      blocking: true
+```
+
+### Enforcement Commands
+
+| Command | Purpose | Usage |
+|---------|---------|-------|
+| `/autoheal` | Autonomous healing cycle | Automatic trigger |
+| `/autoevolve` | Evolution + mycelial propagation | Automatic trigger |
+| `/mega-evolve` | Full unified improvement | Session completion |
+| `/orchestrate evolve + heal` | Combined orchestration | Universal trigger |
+
+**Documentation**: [AutoHeal Integration](guides/AUTOHEAL-MANDATORY-INTEGRATION.md) | [AutoEvolve Protocol](protocols/AUTOEVOLVE-UNIVERSAL-PROTOCOL.md)
+
+---
+
 ## What is AIAD?
 
-**AIAD** (AI-Assisted Development) is a **vendor-neutral, polyglot standard** for defining AI agent behaviors, commands, and workflows in a machine-readable format.
+**AIAD** (AI-Assisted Development) is a **vendor-neutral, polyglot standard** for defining AI agent behaviors, commands, and workflows in a machine-readable format that **includes mandatory autonomous improvement cycles**.
 
 It enables:
 - ✅ **One manifest, many tools** - Works with Claude Code, Zed, Aide, etc.
 - ✅ **Non-intrusive integration** - No modification of host tool configs
 - ✅ **Deterministic builds** - Same input → same output
 - ✅ **Human & machine readable** - Markdown with embedded specs
+- ✅ **Mandatory evolution** - Every session improves the platform
+- ✅ **Autonomous healing** - Self-repairing infrastructure
 
 ---
 

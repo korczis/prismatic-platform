@@ -1090,6 +1090,10 @@ defmodule PrismaticWeb.Router do
     # LLM-PVM REPL - Interactive Prompt Virtual Machine
     live "/llm-pvm-repl", LlmPvmReplLive, :index
 
+    # LLM Cost Dashboard - Unified LLM Integration Phase 5
+    live "/llm/costs", LLMCostDashboardLive, :index
+    live "/llm/costs/:tenant_id", LLMCostDashboardLive, :tenant
+
     # OPS Panel - MR-first operational automation
     live "/ops", OpsLive, :index
 

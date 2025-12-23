@@ -454,16 +454,39 @@ Exploration Phase                             Execution Phase
 
 ## ⚠️ MANDATORY REQUIREMENTS (P0 - ABSOLUTE)
 
-### 0. Automatic Startup Context Protocol
+### 0. Universal Autonomous Evolution Protocol
+
+**EVERY LLM SESSION MUST TRIGGER PLATFORM IMPROVEMENT - NO EXCEPTIONS**
+
+**ABSOLUTE ENFORCEMENT - ALL LLMs (Claude, ChatGPT, Gemini, etc.)**:
+
+| Phase | Action | Implementation | Authority |
+|-------|--------|---------------|-----------|
+| **Session Start** | Auto-heal baseline + evolution status | `mix autoheal.baseline && mix autoevolve status` | MANDATORY |
+| **Pre-Command** | Quality gate verification | `mix quality.gates.check --fast` | BLOCKING |
+| **Post-Command** | Evolution opportunity scan | `mix autoevolve.scan --quick` | AUTOMATIC |
+| **Session End** | Comprehensive heal + evolve cycle | `mix autoheal.cycle && mix autoevolve.mega` | MANDATORY |
+
+**Universal LLM Protocol**:
+1. ✅ Load platform state via `mix autoheal.baseline`
+2. ✅ Monitor quality gates via `mix quality.gates.check` before EVERY major command
+3. ✅ Auto-trigger evolution cycles via `mix autoevolve.cycle` after file modifications
+4. ✅ **MANDATORY SESSION COMPLETION**: Cannot end without `mix autoheal + autoevolve`
+
+**Hook Integration**: `.aiad/hooks/mandatory-evolution.hook.yaml` - Universal enforcement across all tools
+
+### 0.1 Automatic Startup Context Protocol
 
 **EVERY Claude Code session MUST automatically perform context load**
 
 **ON FIRST USER MESSAGE**:
-1. Check `.claude/session-context/` for latest session file
-2. Load most recent session context
-3. Display brief debrief (200-300 words): achievements, platform state, deliverables, next steps
-4. Recommend 3-5 logical next steps
-5. Wait for user directive
+1. **Execute**: `mix autoheal.baseline` (establish health baseline)
+2. Check `.claude/session-context/` for latest session file
+3. Load most recent session context
+4. **Execute**: `mix autoevolve status --brief` (load evolution state)
+5. Display brief debrief (200-300 words): achievements, platform state, deliverables, next steps
+6. Recommend 3-5 logical next steps
+7. Wait for user directive
 
 **Enforcement**: P0 Priority - No Exceptions - Auto-executing
 
@@ -609,9 +632,19 @@ apps/
 ### Development
 - **`/orchestrate`** - AI-powered task routing (10× efficiency)
 - `/code`, `/fix`, `/test`, `/refactor`, '/optimize'
+- **`/autoheal`** - Autonomous platform healing (MANDATORY integration)
+- **`/autoevolve`** - Genetic algorithm evolution + mycelial propagation (MANDATORY)
+- **`/mega-evolve`** - Combined heal + evolve ultimate cycle
 - `/evolve` - Living AIAD ecosystem evolution
 - '/svihadlo' - Ultra-fast feature implementation (5-15 min)
 - `/lean` - Execute Lean 4 code or prove a theorem.
+
+### Autonomous Evolution (HARDCODED)
+- **`/autoheal.baseline`** - Establish platform health baseline (session start)
+- **`/autoheal.cycle`** - Comprehensive healing cycle (session end)
+- **`/autoevolve.status`** - Evolution state and metrics
+- **`/autoevolve.mega`** - Full platform evolution (session completion)
+- **`/quality.gates.check`** - Pre-command quality verification
 
 ### Intelligence Operations
 - `/investigate`, `/email-osint`, `/google-hacking`

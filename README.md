@@ -10,9 +10,21 @@
 [![Phoenix](https://img.shields.io/badge/Phoenix-1.7+-orange)](https://phoenixframework.org/)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-**233 AI Agents. Production-Ready Orchestrator. Zero-Downtime Architecture.**
+**233 AI Agents. Production-Ready Orchestrator. Autonomous Evolution Engine.**
 
-Prismatic Platform is an enterprise-grade AI-orchestrated development and intelligence platform combining **233 specialized agents**, **70 slash commands**, **44 umbrella applications**, and a **production-certified 23K LOC Orchestrator** into a unified ecosystem. Built on Elixir/OTP for fault tolerance, real-time performance, and 99.99% uptime.
+Prismatic Platform is an enterprise-grade AI-orchestrated development and intelligence platform combining **233 specialized agents**, **70 slash commands**, **44 umbrella applications**, a **production-certified 23K LOC Orchestrator**, and **mandatory autonomous improvement cycles** into a unified ecosystem. Built on Elixir/OTP for fault tolerance, real-time performance, and 99.99% uptime.
+
+## 🧬 Autonomous Evolution Protocol
+
+**EVERY LLM SESSION IMPROVES THE PLATFORM - NO EXCEPTIONS**
+
+All AI interactions (Claude, ChatGPT, Gemini, etc.) automatically trigger:
+- ✅ **Autonomous Healing** (`/autoheal`) - Self-repairing platform infrastructure
+- ✅ **Genetic Evolution** (`/autoevolve`) - Genetic algorithm-based improvement cycles
+- ✅ **Quality Gates** - Real-time quality enforcement and regression prevention
+- ✅ **Mandatory Completion** - No session ends without platform improvement
+
+**Implementation**: AIAD Universal Hook (`.aiad/hooks/mandatory-evolution.hook.yaml`) - Cross-tool enforcement
 
 **🎯 Current State**: **Orchestrator Production Certified** (11K LOC + 7.5K tests + 4.8K docs, event sourcing, replay capability) | 2 compilation warnings | 121 cross-domain tests (100% Phase 2 coverage) | All tests passing | 1.46M LOC | 3,700+ docs | 4 CASCADE patterns
 

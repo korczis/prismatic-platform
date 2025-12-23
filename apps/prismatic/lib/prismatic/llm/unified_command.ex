@@ -15,6 +15,9 @@ defmodule Prismatic.LLM.UnifiedCommand do
   alias Prismatic.LLM.Clients.{Claude, OpenAI, OpenRouter, Local}
   alias Prismatic.LLM.Router
   alias Prismatic.LLM.CostTracker
+  alias Prismatic.LLM.ConversationMemory
+  alias Prismatic.LLM.QualityGate
+  alias Prismatic.LLM.AgentBridge
 
   @typedoc "Supported actions"
   @type action :: :chat | :complete | :stream | :models | :compare | :estimate | :health | :config | :benchmark
@@ -142,39 +145,39 @@ defmodule Prismatic.LLM.UnifiedCommand do
   # ============================================================================
 
   defp dispatch_action(:chat, prompt, opts, trace_id) do
-    ChatAction.execute(prompt, opts, trace_id)
+    __MODULE__.ChatAction.execute(prompt, opts, trace_id)
   end
 
   defp dispatch_action(:complete, prompt, opts, trace_id) do
-    CompleteAction.execute(prompt, opts, trace_id)
+    __MODULE__.CompleteAction.execute(prompt, opts, trace_id)
   end
 
   defp dispatch_action(:stream, prompt, opts, trace_id) do
-    StreamAction.execute(prompt, opts, trace_id)
+    __MODULE__.StreamAction.execute(prompt, opts, trace_id)
   end
 
   defp dispatch_action(:models, _prompt, opts, trace_id) do
-    ModelsAction.execute(opts, trace_id)
+    __MODULE__.ModelsAction.execute(opts, trace_id)
   end
 
   defp dispatch_action(:compare, prompt, opts, trace_id) do
-    CompareAction.execute(prompt, opts, trace_id)
+    __MODULE__.CompareAction.execute(prompt, opts, trace_id)
   end
 
   defp dispatch_action(:estimate, prompt, opts, trace_id) do
-    EstimateAction.execute(prompt, opts, trace_id)
+    __MODULE__.EstimateAction.execute(prompt, opts, trace_id)
   end
 
   defp dispatch_action(:health, _prompt, opts, trace_id) do
-    HealthAction.execute(opts, trace_id)
+    __MODULE__.HealthAction.execute(opts, trace_id)
   end
 
   defp dispatch_action(:config, _prompt, opts, trace_id) do
-    ConfigAction.execute(opts, trace_id)
+    __MODULE__.ConfigAction.execute(opts, trace_id)
   end
 
   defp dispatch_action(:benchmark, _prompt, opts, trace_id) do
-    BenchmarkAction.execute(opts, trace_id)
+    __MODULE__.BenchmarkAction.execute(opts, trace_id)
   end
 
   defp dispatch_action(action, _prompt, _opts, trace_id) do
@@ -189,29 +192,117 @@ defmodule Prismatic.LLM.UnifiedCommand do
   defmodule ChatAction do
     @moduledoc "Chat action implementation with conversation persistence"
 
+    require Logger
+
     def execute(prompt, opts, trace_id) do
-      with {:ok, provider, model} <- Prismatic.LLM.UnifiedCommand.select_provider_and_model(opts, trace_id),
-           {:ok, enhanced_prompt} <- enhance_prompt(prompt, opts, trace_id),
-           {:ok, response} <- Prismatic.LLM.UnifiedCommand.execute_llm_request(provider, model, enhanced_prompt, opts, trace_id),
-           {:ok, validated_response} <- Prismatic.LLM.UnifiedCommand.validate_response(response, prompt, opts, trace_id) do
+      parent = Prismatic.LLM.UnifiedCommand
+      session_id = Keyword.get(opts, :session_id)
+      use_quality_gates = Keyword.get(opts, :quality_gates, true)
 
-        # Track cost and store conversation if needed
-        Prismatic.LLM.UnifiedCommand.track_cost(validated_response, opts)
-        Prismatic.LLM.UnifiedCommand.store_conversation_if_needed(prompt, validated_response, opts)
+      with {:ok, provider, model} <- parent.select_provider_and_model(opts, trace_id),
+           {:ok, context} <- get_conversation_context(session_id, opts),
+           {:ok, enhanced_prompt} <- enhance_prompt(prompt, context, opts, trace_id),
+           {:ok, response} <- parent.execute_llm_request(provider, model, enhanced_prompt, opts, trace_id),
+           {:ok, validated_response} <- validate_with_quality_gates(response, prompt, opts, use_quality_gates, trace_id),
+           {:ok, agent_results} <- maybe_process_agent_commands(validated_response, opts) do
 
-        {:ok, format_chat_response(validated_response, trace_id)}
+        # Track cost
+        parent.track_cost(validated_response, opts)
+
+        # Store conversation turn if session_id provided
+        if session_id do
+          store_conversation_turn(session_id, prompt, validated_response, opts)
+        end
+
+        # Merge agent results into response
+        final_response = if agent_results && agent_results.commands_executed > 0 do
+          Map.put(validated_response, :agent_results, agent_results)
+        else
+          validated_response
+        end
+
+        {:ok, format_chat_response(final_response, trace_id)}
       else
         error -> error
       end
     end
 
-    defp enhance_prompt(prompt, opts, _trace_id) do
-      case opts[:context] || :auto do
-        :minimal -> {:ok, prompt}
-        :focused -> {:ok, add_focused_context(prompt)}
-        :comprehensive -> {:ok, add_comprehensive_context(prompt)}
-        :auto -> {:ok, add_auto_context(prompt, opts)}
+    defp get_conversation_context(nil, _opts), do: {:ok, []}
+
+    defp get_conversation_context(session_id, opts) do
+      max_tokens = Keyword.get(opts, :context_window, 4000)
+
+      case Prismatic.LLM.ConversationMemory.get_context(session_id, max_tokens: max_tokens) do
+        {:ok, context} -> {:ok, context.messages}
+        {:error, :session_not_found} -> {:ok, []}
+        error -> error
       end
+    end
+
+    defp validate_with_quality_gates(response, prompt, opts, true, trace_id) do
+      case Prismatic.LLM.QualityGate.validate(response, prompt, opts) do
+        {:ok, validated} -> {:ok, validated}
+        {:error, validation_result} ->
+          Logger.warning("QualityGate failed for trace_id=#{trace_id}: #{inspect(validation_result.issues)}")
+          # Return response with quality score 0 on failure but don't block
+          {:ok, Map.put(response, :quality_score, 0.0)}
+      end
+    end
+
+    defp validate_with_quality_gates(response, _prompt, _opts, false, _trace_id) do
+      {:ok, Map.put(response, :quality_score, 0.5)}
+    end
+
+    defp maybe_process_agent_commands(response, opts) do
+      if Keyword.get(opts, :enable_agent_bridge, false) do
+        Prismatic.LLM.AgentBridge.process_response(response, opts)
+      else
+        {:ok, nil}
+      end
+    end
+
+    defp store_conversation_turn(session_id, prompt, response, opts) do
+      model = Map.get(response, :model)
+      usage = Map.get(response, :usage, %{})
+      metadata = Keyword.get(opts, :metadata, %{})
+
+      Prismatic.LLM.ConversationMemory.store_turn(
+        session_id,
+        prompt,
+        response.content,
+        model: model,
+        usage: usage,
+        metadata: metadata
+      )
+    end
+
+    defp enhance_prompt(prompt, conversation_context, opts, _trace_id) do
+      base_prompt = case Keyword.get(opts, :context, :auto) do
+        :minimal -> prompt
+        :focused -> add_focused_context(prompt)
+        :comprehensive -> add_comprehensive_context(prompt)
+        :auto -> add_auto_context(prompt, opts)
+      end
+
+      # Inject conversation history if available
+      enhanced_prompt = if is_list(conversation_context) and length(conversation_context) > 0 do
+        history = format_conversation_history(conversation_context)
+        "#{history}\n\nUser: #{base_prompt}"
+      else
+        base_prompt
+      end
+
+      {:ok, enhanced_prompt}
+    end
+
+    defp format_conversation_history(messages) do
+      messages
+      |> Enum.map(fn msg ->
+        role = String.capitalize(msg.role || "user")
+        content = msg.content || ""
+        "#{role}: #{content}"
+      end)
+      |> Enum.join("\n\n")
     end
 
     defp add_focused_context(prompt) do
@@ -486,6 +577,232 @@ defmodule Prismatic.LLM.UnifiedCommand do
     end
   end
 
+  defmodule CompleteAction do
+    @moduledoc "Single completion without conversation state"
+
+    def execute(prompt, opts, trace_id) do
+      with {:ok, provider, model} <- Prismatic.LLM.UnifiedCommand.select_provider_and_model(opts, trace_id),
+           {:ok, response} <- Prismatic.LLM.UnifiedCommand.execute_llm_request(provider, model, prompt, opts, trace_id),
+           {:ok, validated_response} <- Prismatic.LLM.UnifiedCommand.validate_response(response, prompt, opts, trace_id) do
+
+        # Track cost but don't store conversation (stateless)
+        Prismatic.LLM.UnifiedCommand.track_cost(validated_response, opts)
+
+        {:ok, format_complete_response(validated_response, trace_id)}
+      else
+        error -> error
+      end
+    end
+
+    defp format_complete_response(response, trace_id) do
+      %{
+        content: response.content,
+        provider: response.provider,
+        model: response.model,
+        usage: response.usage,
+        cost: response.cost,
+        latency_ms: response.latency_ms,
+        quality_score: response.quality_score,
+        trace_id: trace_id,
+        type: :complete
+      }
+    end
+  end
+
+  defmodule CompareAction do
+    @moduledoc "Multi-provider comparison for specific tasks"
+
+    require Logger
+
+    def execute(prompt, opts, trace_id) do
+      providers = opts[:providers] || [:claude, :openai, :openrouter]
+      task = prompt
+
+      Logger.info("LLM Unified: Starting comparison across #{length(providers)} providers (#{trace_id})")
+
+      results = providers
+        |> Enum.map(fn provider ->
+          compare_provider(provider, task, opts, trace_id)
+        end)
+        |> Enum.reject(&is_nil/1)
+
+      analysis = analyze_comparison_results(results)
+
+      {:ok, %{
+        task: task,
+        results: results,
+        analysis: analysis,
+        trace_id: trace_id,
+        type: :compare
+      }}
+    end
+
+    defp compare_provider(provider, task, opts, trace_id) do
+      provider_opts = Keyword.put(opts, :provider, provider)
+      start_time = System.monotonic_time(:microsecond)
+
+      # Get default model for the provider
+      model = Prismatic.LLM.UnifiedCommand.get_model_for_profile(provider, :default)
+
+      case Prismatic.LLM.UnifiedCommand.execute_llm_request(provider, model, task, provider_opts, trace_id) do
+        {:ok, response} ->
+          latency_ms = (System.monotonic_time(:microsecond) - start_time) / 1000
+          estimated_cost = Prismatic.LLM.UnifiedCommand.estimate_cost(provider, response.model, response.usage.total_tokens || 0)
+
+          %{
+            provider: provider,
+            model: response.model,
+            content: response.content,
+            usage: response.usage,
+            latency_ms: latency_ms,
+            cost: estimated_cost,
+            quality_score: response.quality_score || 0.8
+          }
+
+        {:error, reason} ->
+          Logger.warning("LLM Unified: Provider #{provider} failed in comparison: #{inspect(reason)} (#{trace_id})")
+          %{
+            provider: provider,
+            error: reason,
+            latency_ms: nil,
+            cost: 0,
+            quality_score: 0
+          }
+      end
+    end
+
+    defp analyze_comparison_results(results) do
+      successful_results = Enum.filter(results, &(not Map.has_key?(&1, :error)))
+
+      if Enum.empty?(successful_results) do
+        %{
+          recommendation: "All providers failed",
+          best_provider: nil,
+          avg_latency: nil,
+          total_cost: 0
+        }
+      else
+        avg_latency = successful_results
+          |> Enum.map(& &1.latency_ms)
+          |> Enum.sum()
+          |> Kernel./(length(successful_results))
+
+        total_cost = Enum.sum(Enum.map(results, & &1.cost))
+
+        best_provider = successful_results
+          |> Enum.max_by(fn result ->
+            # Score based on quality, speed, and cost
+            quality_weight = result.quality_score * 0.5
+            speed_weight = (1000 / max(result.latency_ms, 1)) * 0.3
+            cost_weight = (1 - min(result.cost * 1000, 1)) * 0.2
+            quality_weight + speed_weight + cost_weight
+          end)
+
+        %{
+          recommendation: "Use #{best_provider.provider} for optimal balance",
+          best_provider: best_provider.provider,
+          avg_latency: avg_latency,
+          total_cost: total_cost
+        }
+      end
+    end
+  end
+
+  defmodule BenchmarkAction do
+    @moduledoc "Performance benchmarking across providers"
+
+    require Logger
+
+    def execute(opts, trace_id) do
+      providers = opts[:providers] || [:claude, :openai, :openrouter, :local]
+      iterations = opts[:iterations] || 10
+      test_prompt = "Explain the benefits of functional programming in 2 paragraphs."
+
+      Logger.info("LLM Unified: Starting benchmark with #{iterations} iterations across #{length(providers)} providers (#{trace_id})")
+
+      benchmark_results = providers
+        |> Enum.map(fn provider ->
+          benchmark_provider(provider, test_prompt, iterations, opts, trace_id)
+        end)
+        |> Enum.reject(&is_nil/1)
+
+      summary = calculate_benchmark_summary(benchmark_results)
+
+      {:ok, %{
+        test_prompt: test_prompt,
+        iterations: iterations,
+        providers: benchmark_results,
+        summary: summary,
+        trace_id: trace_id,
+        type: :benchmark
+      }}
+    end
+
+    defp benchmark_provider(provider, prompt, iterations, opts, trace_id) do
+      provider_opts = Keyword.put(opts, :provider, provider)
+
+      # Get default model for the provider
+      model = Prismatic.LLM.UnifiedCommand.get_model_for_profile(provider, :default)
+
+      results = 1..iterations
+        |> Enum.map(fn _i ->
+          start_time = System.monotonic_time(:microsecond)
+
+          case Prismatic.LLM.UnifiedCommand.execute_llm_request(provider, model, prompt, provider_opts, trace_id) do
+            {:ok, response} ->
+              latency_ms = (System.monotonic_time(:microsecond) - start_time) / 1000
+              %{
+                success: true,
+                latency_ms: latency_ms,
+                tokens: response.usage.total_tokens || 0,
+                quality_score: response.quality_score || 0.8
+              }
+
+            {:error, _reason} ->
+              %{success: false, latency_ms: nil, tokens: 0, quality_score: 0}
+          end
+        end)
+
+      successful_results = Enum.filter(results, & &1.success)
+
+      if Enum.empty?(successful_results) do
+        nil
+      else
+        latencies = Enum.map(successful_results, & &1.latency_ms)
+        tokens = Enum.map(successful_results, & &1.tokens)
+        quality_scores = Enum.map(successful_results, & &1.quality_score)
+
+        %{
+          provider: provider,
+          success_rate: length(successful_results) / length(results),
+          avg_latency_ms: Enum.sum(latencies) / length(latencies),
+          min_latency_ms: Enum.min(latencies),
+          max_latency_ms: Enum.max(latencies),
+          avg_tokens: Enum.sum(tokens) / length(tokens),
+          avg_quality: Enum.sum(quality_scores) / length(quality_scores),
+          total_iterations: iterations
+        }
+      end
+    end
+
+    defp calculate_benchmark_summary(results) do
+      if Enum.empty?(results) do
+        %{fastest_provider: nil, most_reliable: nil, best_quality: nil}
+      else
+        fastest = Enum.min_by(results, & &1.avg_latency_ms)
+        most_reliable = Enum.max_by(results, & &1.success_rate)
+        best_quality = Enum.max_by(results, & &1.avg_quality)
+
+        %{
+          fastest_provider: fastest.provider,
+          most_reliable: most_reliable.provider,
+          best_quality: best_quality.provider,
+          overall_avg_latency: Enum.sum(Enum.map(results, & &1.avg_latency_ms)) / length(results)
+        }
+      end
+    end
+  end
+
   # ============================================================================
   # Layer 2: Provider Selection
   # ============================================================================
@@ -556,7 +873,9 @@ defmodule Prismatic.LLM.UnifiedCommand do
   # Layer 3: Profile/Model Selection
   # ============================================================================
 
-  defp get_model_for_profile(provider, profile) do
+  @doc "Get model for provider/profile combination"
+  @spec get_model_for_profile(atom(), atom()) :: String.t()
+  def get_model_for_profile(provider, profile) do
     @profile_models
     |> get_in([provider, profile])
     || get_in(@profile_models, [provider, :default])
@@ -699,7 +1018,9 @@ defmodule Prismatic.LLM.UnifiedCommand do
     "llm_" <> Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)
   end
 
-  defp emit_telemetry(event, measurements, metadata) do
+  @doc "Emit telemetry event"
+  @spec emit_telemetry(atom(), map(), map()) :: :ok
+  def emit_telemetry(event, measurements, metadata) do
     :telemetry.execute([:prismatic, :llm, :unified, event], measurements, metadata)
   end
 end
