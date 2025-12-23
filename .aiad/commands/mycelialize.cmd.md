@@ -1,10 +1,13 @@
 # /mycelialize - Mycelial Pattern Propagation Command
 
 **Command**: `/mycelialize`
-**Version**: 2.0.0 (EVOLUTION FRAMEWORK INTEGRATION)
+**Version**: 2.1.0 (NO MERCY, NO DOUBTS ENFORCEMENT)
 **Authority**: SUPREME EVOLUTION
 **Classification**: NETWORK EVOLUTION | PATTERN PROPAGATION | ORGANIC INTELLIGENCE
-**Updated**: 2025-12-14 (ARCHER SUPREME Enhancement)
+**Updated**: 2025-12-22
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
 
 ## Command Specification
 

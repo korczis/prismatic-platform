@@ -1,5 +1,9 @@
 # Quality Assurance Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Comprehensive testing and validation workflow**
 
 ```pipeline-spec yaml

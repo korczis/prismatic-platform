@@ -1,5 +1,9 @@
 # Mycelial Orchestration Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Pipeline ID**: `mycelial-orchestration`
 **Version**: 1.0.0
 **Category**: mycelial-network

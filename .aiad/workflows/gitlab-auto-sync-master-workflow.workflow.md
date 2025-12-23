@@ -1,5 +1,9 @@
 # GitLab Auto-Sync Master Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow ID**: `gitlab-auto-sync-master`
 **Version**: 1.0.0
 **Classification**: AIAD Auto-Healing Workflow

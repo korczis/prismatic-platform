@@ -1,5 +1,9 @@
 # Czech Due Diligence Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Comprehensive Czech company investigation with business, legal, and financial intelligence**
 
 ```pipeline-spec yaml

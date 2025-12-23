@@ -1,5 +1,9 @@
 # Strategic Mission Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Pipeline ID**: `strategic-mission`
 **Version**: 1.0.0
 **Category**: strategic-operations

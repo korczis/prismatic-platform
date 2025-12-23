@@ -1,5 +1,9 @@
 # Session-to-GitLab Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Pipeline ID**: `session-to-gitlab-pipeline`
 **Version**: 1.0.0
 **Classification**: AIAD Auto-Healing Pipeline

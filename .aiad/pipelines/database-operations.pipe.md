@@ -1,5 +1,9 @@
 # Database Operations Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Safe database migration, backup, and optimization workflow**
 
 ```pipeline-spec yaml

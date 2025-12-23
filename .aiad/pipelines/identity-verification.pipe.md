@@ -1,5 +1,9 @@
 # Identity Verification Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Domain**: Domain Intelligence | Expert Analysis | Strategic Intelligence
 
 ```pipeline-spec yaml

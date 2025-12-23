@@ -1,5 +1,9 @@
 # Intelligent Orchestration Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Pipeline ID**: `orchestration`
 **Version**: 1.0.0
 **Category**: intelligent-routing

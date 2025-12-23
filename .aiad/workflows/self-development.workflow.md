@@ -1,5 +1,9 @@
 # Self-Development Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow Name**: Self-Development Multi-Instance Coordination
 **Version**: 1.0.0
 **Classification**: Multi-Instance Development Operations

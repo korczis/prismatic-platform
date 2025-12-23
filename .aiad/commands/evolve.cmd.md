@@ -1,10 +1,13 @@
 # /evolve - Self-Evolving AIAD Ecosystem Intelligence
 
 **Command**: `/evolve`
-**Version**: 5.0.0 (AUTOEVOLVE PRIME v2 - GITLAB OBSERVABILITY)
+**Version**: 5.1.0 (NO MERCY, NO DOUBTS ENFORCEMENT)
 **Authority**: SUPREME + SELF-RECURSIVE + EVOLUTION COORDINATION + OBSERVABLE + AUDITABLE
-**Updated**: 2025-12-14 (AUTOEVOLVE PRIME v2 - GitLab Native Implementation)
+**Updated**: 2025-12-22
 **Classification**: LIVING INTELLIGENCE | META-EVOLUTION | GITLAB-OBSERVABLE | AUDITABLE
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
 
 ## Command Specification
 

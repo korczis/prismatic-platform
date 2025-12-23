@@ -1,5 +1,9 @@
 # OSINT Collection Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Multi-source OSINT intelligence gathering with parallel execution and evidence preservation**
 
 ```pipeline-spec yaml

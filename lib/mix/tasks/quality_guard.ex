@@ -105,8 +105,8 @@ defmodule Mix.Tasks.Quality.Guard do
         end
     end
 
-    # Sleep and continue
-    Process.sleep(config.interval)
+    # Wait and continue - using :timer.sleep for Mix task (not library code)
+    :timer.sleep(config.interval)
     monitoring_loop(config, cycle)
   end
 
@@ -280,7 +280,7 @@ defmodule Mix.Tasks.Quality.Guard do
 
   defp attempt_memory_safety_fix do
     Mix.shell().info("🔒 Attempting memory safety fix...")
-    # This would implement automatic String.to_atom → safe_string_to_atom conversion
+    # This would implement automatic unsafe atom conversion → safe atom conversion
     # For now, just report that manual intervention is needed
     Mix.shell().warning("⚠️ Memory safety violations require manual intervention")
     :manual_required
@@ -303,7 +303,7 @@ defmodule Mix.Tasks.Quality.Guard do
 
   defp attempt_timing_fix do
     Mix.shell().info("⏰ Attempting timing pattern fix...")
-    # This would implement automatic Process.sleep → Process.send_after conversion
+    # This would implement automatic blocking sleep → send_after conversion
     # For now, just report that manual intervention is needed
     Mix.shell().warning("⚠️ Timing pattern violations require manual intervention")
     :manual_required

@@ -1,5 +1,9 @@
 # Comprehensive Investigation Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **End-to-end investigation workflow from subject analysis to strategic intelligence delivery**
 
 ```pipeline-spec yaml

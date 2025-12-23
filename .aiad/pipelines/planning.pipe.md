@@ -1,5 +1,9 @@
 # Planning Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Version**: 2.0.0 (FULL AIAD ECOSYSTEM INTEGRATION)
 **Classification**: STRATEGIC PIPELINE - Complete Ecosystem Workflow
 **Last Updated**: 2025-12-13

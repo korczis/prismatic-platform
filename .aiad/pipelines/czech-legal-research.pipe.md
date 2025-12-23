@@ -1,5 +1,9 @@
 # Czech Legal Research Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Domain**: Czech Legal Intelligence | Court Research | Legal Entity Analysis
 
 ```pipeline-spec yaml

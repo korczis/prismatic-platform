@@ -1,5 +1,9 @@
 # Zero-Downtime Deployment Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Complete deployment workflow with health validation and automatic rollback**
 
 ```pipeline-spec yaml

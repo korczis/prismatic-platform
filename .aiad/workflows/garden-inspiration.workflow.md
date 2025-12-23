@@ -1,5 +1,9 @@
 # Garden Inspiration Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow Name**: Garden Inspiration
 **Version**: 1.0.0
 **Classification**: Development Research Operations

@@ -1,5 +1,9 @@
 # Evolution Cycle Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow ID**: `evolution-cycle`
 **Domain**: Evolutionary Improvement
 **Version**: 2.0.0

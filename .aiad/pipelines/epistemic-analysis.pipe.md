@@ -1,5 +1,9 @@
 # Epistemic Analysis Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Advanced confidence scoring and intelligence quality assessment with multi-layered validation**
 
 ```pipeline-spec yaml

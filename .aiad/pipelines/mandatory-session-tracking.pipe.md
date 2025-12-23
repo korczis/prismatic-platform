@@ -1,5 +1,9 @@
 # AIAD Pipeline: mandatory-session-tracking
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 ## Pipeline Classification
 - **Type**: MANDATORY INFRASTRUCTURE PIPELINE
 - **Authority**: COSMIC CLEARANCE - Ultimate Enforcement

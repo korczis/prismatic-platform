@@ -1,5 +1,9 @@
 # Session Startup Enforcement Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow Name**: Session Startup Enforcement
 **Version**: 2.0.0
 **Classification**: P0 MANDATORY - System Critical

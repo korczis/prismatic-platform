@@ -1,5 +1,9 @@
 # Local Quality Workflow Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Created**: 2025-11-28 (Evolution based on CI/CD Diagnostic Session)
 **Pattern Source**: Unified local quality enforcement mirroring CI pipeline
 **Problem Solved**: Tooling fragmentation and CI push failures

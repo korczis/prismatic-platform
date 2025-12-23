@@ -1,5 +1,9 @@
 # OSINT Investigation Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow Name**: OSINT Investigation
 **Version**: 2.1.0
 **Classification**: Intelligence Operations

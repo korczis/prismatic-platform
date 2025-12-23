@@ -1,5 +1,9 @@
 # Session Compression Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Pipeline**: `session-compression`
 **Version**: 1.0.0
 **Classification**: STRATEGIC | AUTOMATION | INTELLIGENCE
