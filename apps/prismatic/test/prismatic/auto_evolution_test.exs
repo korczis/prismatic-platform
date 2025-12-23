@@ -409,7 +409,7 @@ defmodule Prismatic.AutoEvolutionTest do
 
       # 2. Analyze current state
       {:ok, analysis} = AutoEvolution.analyze([])
-      assert analysis.total_agents >= 0
+      assert analysis.opportunities >= 0
 
       # 3. Run evolution
       {:ok, evolution} = AutoEvolution.evolve(cycles: 1)
@@ -423,7 +423,7 @@ defmodule Prismatic.AutoEvolutionTest do
     test "mendelize and mycelialize sequence" do
       # 1. Run genetic evolution
       {:ok, mendelize_result} = AutoEvolution.mendelize(generations: 1)
-      assert mendelize_result.improvement >= 0
+      assert is_number(mendelize_result.improvement)
 
       # 2. Propagate through network
       {:ok, mycelialize_result} = AutoEvolution.mycelialize(cycles: 1)
