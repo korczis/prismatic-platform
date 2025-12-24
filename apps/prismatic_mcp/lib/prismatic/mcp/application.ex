@@ -65,7 +65,21 @@ defmodule Prismatic.MCP.Application do
           {PrismaticMcp.Cooperation, []},
 
           # Connection Pool - HTTP client pool for external MCP servers
-          connection_pool_spec()
+          connection_pool_spec(),
+
+          # === Background Services (Sync/Coop Enhancement) ===
+
+          # Background Task Queue - Priority-based async task processing
+          {Prismatic.MCP.Background.TaskQueue, []},
+
+          # Realtime Sync Engine - Event-driven synchronization
+          {Prismatic.MCP.Background.RealtimeSync, []},
+
+          # State Store - Persistent state management (ETS + DETS)
+          {Prismatic.MCP.Background.StateStore, []},
+
+          # Coordination Engine - Intelligent multi-agent coordination
+          {Prismatic.MCP.Background.CoordinationEngine, []}
         ]
 
     opts = [strategy: :one_for_one, name: Prismatic.MCP.Supervisor]
