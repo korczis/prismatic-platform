@@ -295,12 +295,12 @@ defmodule PrismaticWeb.API.CandidatesController do
     sessions
     |> Enum.map(fn session ->
       role_inference = RoleHypothesisEngine.infer_role(session)
-      primary_role = role_inference.primary_role
+      primary_role = Map.get(role_inference, :primary_role, %{role: :unknown, confidence: 0.0})
 
       Map.put(session, :role_match, %{
-        inferred_role: primary_role.role,
-        confidence: primary_role.confidence,
-        matches_target: role_matches?(primary_role.role, target_role)
+        inferred_role: Map.get(primary_role, :role, :unknown),
+        confidence: Map.get(primary_role, :confidence, 0.0),
+        matches_target: role_matches?(Map.get(primary_role, :role, :unknown), target_role)
       })
     end)
     |> Enum.filter(& &1.role_match.matches_target)

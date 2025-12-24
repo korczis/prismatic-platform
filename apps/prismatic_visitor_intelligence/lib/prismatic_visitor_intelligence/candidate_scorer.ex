@@ -188,13 +188,15 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
   end
 
   defp build_visitor_data(%VisitorSession{} = session) do
+    company_data = Map.get(session, :company_data) || %{}
+
     %{
       pages_visited: get_in(session.metadata || %{}, ["pages_visited"]) || [],
       intent_features: get_in(session.metadata || %{}, ["intent_features"]) || %{},
       timing_features: get_in(session.metadata || %{}, ["timing_features"]) || %{},
       company: %{
-        size: get_in(session.company_data || %{}, ["size"]) || "unknown",
-        industry: get_in(session.company_data || %{}, ["industry"]) || "unknown",
+        size: get_in(company_data, ["size"]) || "unknown",
+        industry: get_in(company_data, ["industry"]) || "unknown",
         domain: session.company_domain
       }
     }
